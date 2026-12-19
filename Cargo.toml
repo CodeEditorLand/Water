@@ -26,6 +26,7 @@ targets = [
 [lib]
 name = "Water"
 path = "Configuration/Source/Library.rs"
+crate-type = ["rlib", "cdylib"]
 
 [[bin]]
 name = "Water"

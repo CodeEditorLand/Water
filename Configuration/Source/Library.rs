@@ -26,7 +26,11 @@
 	clippy::single_match
 )]
 
+pub mod Addon;
+
 pub mod Atom;
+
+pub mod Shock;
 
 pub mod Event;
 

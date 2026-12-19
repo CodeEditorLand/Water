@@ -249,6 +249,21 @@ fn main() {
 		return;
 	}
 
+	if Args.len() >= 4 && Args[1] == "--shock" {
+		let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
+
+		match ::Water::Shock::Fn(&Args[2], &PathBuf::from(&Args[3]), &Probe) {
+			Ok(Outcome) => println!("Shock attached to {} -> {}", Args[2], Outcome),
+
+			Err(Error) => {
+				eprintln!("Shock refused: {}", Error);
+				std::process::exit(1);
+			},
+		}
+
+		return;
+	}
+
 	let Root = Args.get(1).map(PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("WaterDemo"));
 
 	match ::Water::Example::Fn(&Root) {
