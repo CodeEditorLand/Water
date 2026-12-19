@@ -3,11 +3,12 @@
 //! ## What this is
 //!
 //! The `Surface` generator lifted out of the Water Element so it builds on its
-//! own: reads `ProviderType::Enum` variants, matches them to Mountain's
-//! language-feature method files, translates through `maps/Mountain.json` to VS
-//! Code surfaces and writes `Generated/Water/LanguageFeatures.{rs,json}`. Water
-//! re-exports it as `Water::Surface`; `WaterCore` re-exports it as
-//! `WaterCore::Surface`.
+//! own: reads `ProviderType::Enum` variants, derives the exact VS Code
+//! language-feature table from the `WaterSchema` parsed schema (field names ->
+//! `VSCodeAPI/languages/<register method>`), gates every emitted identifier
+//! against the schema and writes
+//! `Generated/Water/<ILanguageFeaturesService>.{rs,json}`. Water re-exports it
+//! as `Water::Surface`; `WaterCore` re-exports it as `WaterCore::Surface`.
 //!
 //! ## What it refuses
 //!

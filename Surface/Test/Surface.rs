@@ -1,0 +1,312 @@
+//! # WaterSurface::Test::Surface: schema-driven surface contract
+//!
+//! ## What this is
+//!
+//! Fixture-based tests for the schema-driven ProviderType -> VS Code surface
+//! derivation: exact field keys, exact `VSCodeAPI/languages/<register method>`
+//! values, schema-derived artifact/function names, explicit omission of
+//! variants without a schema field, and the naming gate refusing invented
+//! identifiers.
+//!
+//! ## What it refuses
+//!
+//! - Any key or method that is not verbatim in the parsed VS Code schema, or a
+//!   generated artifact named by hand: the test fails.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;
+
+use WaterSurface::{JSON, Surface};
+
+fn Fixture(Name:&str) -> PathBuf {
+	Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("Test/Fixtures")
+		.join(Name)
+}
+
+/// Builds a temporary Land-shaped tree: `Element/Common` with the fixture
+/// ProviderType and the vendored-Editor-shaped schema fixture paths.
+fn Tree(Features:&str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Common = Root.path().join("Element/Common");
+
+	let Dto = Common
+		.join("Configuration")
+		.join("Source")
+		.join("LanguageFeature")
+		.join("DTO");
+
+	std::fs::create_dir_all(&Dto).expect("create DTO dir");
+
+	std::fs::copy(Fixture("ProviderType.rs"), Dto.join("ProviderType.rs"))
+		.expect("copy ProviderType fixture");
+
+	let Editor = Root
+		.path()
+		.join("Dependency")
+		.join("Microsoft")
+		.join("Dependency")
+		.join("Editor")
+		.join("src");
+
+	let FeaturesDir = Editor.join("vs").join("editor").join("common").join("services");
+
+	std::fs::create_dir_all(&FeaturesDir).expect("create features dir");
+
+	std::fs::copy(Fixture(Features), FeaturesDir.join("languageFeatures.ts"))
+		.expect("copy languageFeatures fixture");
+
+	let ExtHostDir = Editor.join("vs").join("workbench").join("api").join("common");
+
+	std::fs::create_dir_all(&ExtHostDir).expect("create extHost dir");
+
+	std::fs::copy(
+		Fixture("extHost.api.impl.ts"),
+		ExtHostDir.join("extHost.api.impl.ts"),
+	)
+	.expect("copy extHost fixture");
+
+	let Mountain = Root.path().join("Element/Mountain");
+
+	std::fs::create_dir_all(&Mountain).expect("create Mountain dir");
+
+	let WaterDir = Root.path().join("Water");
+
+	(Root, Common, Mountain, WaterDir)
+}
+
+#[test]
+fn Fn_Derives_Exact_Names() {
+	let (_Root, Common, Mountain, WaterDir) = Tree("languageFeatures.ts");
+
+	let Count = Surface::Fn(&Common, &Mountain, &WaterDir).expect("surface generated");
+
+	assert_eq!(Count, 14);
+
+	let Json = WaterDir
+		.join("Generated")
+		.join("Water")
+		.join("ILanguageFeaturesService.json");
+
+	assert!(Json.is_file(), "schema-derived artifact JSON missing");
+
+	let Value = JSON::Read(&Json).expect("generated JSON parses");
+
+	let Object = Value.as_object().expect("generated map is an object");
+
+	assert_eq!(Object.len(), 14);
+
+	let Expected = [
+		(
+			"completionProvider",
+			"VSCodeAPI/languages/registerCompletionItemProvider",
+		),
+		("hoverProvider", "VSCodeAPI/languages/registerHoverProvider"),
+		(
+			"definitionProvider",
+			"VSCodeAPI/languages/registerDefinitionProvider",
+		),
+		(
+			"typeDefinitionProvider",
+			"VSCodeAPI/languages/registerTypeDefinitionProvider",
+		),
+		(
+			"implementationProvider",
+			"VSCodeAPI/languages/registerImplementationProvider",
+		),
+		(
+			"referenceProvider",
+			"VSCodeAPI/languages/registerReferenceProvider",
+		),
+		(
+			"codeActionProvider",
+			"VSCodeAPI/languages/registerCodeActionsProvider",
+		),
+		(
+			"documentFormattingEditProvider",
+			"VSCodeAPI/languages/registerDocumentFormattingEditProvider",
+		),
+		(
+			"linkProvider",
+			"VSCodeAPI/languages/registerDocumentLinkProvider",
+		),
+		(
+			"inlayHintsProvider",
+			"VSCodeAPI/languages/registerInlayHintsProvider",
+		),
+		(
+			"documentSemanticTokensProvider",
+			"VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
+		),
+		("colorProvider", "VSCodeAPI/languages/registerColorProvider"),
+		(
+			"documentDropEditProvider",
+			"VSCodeAPI/languages/registerDocumentDropEditProvider",
+		),
+		(
+			"inlineCompletionsProvider",
+			"VSCodeAPI/languages/registerInlineCompletionItemProvider",
+		),
+	];
+
+	for (Key, SurfacePath) in Expected {
+		assert_eq!(
+			Object.get(Key).and_then(|Value| Value.as_str()),
+			Some(SurfacePath),
+			"wrong surface for field {Key}"
+		);
+	}
+
+	for Key in [
+		"Hover",
+		"Completion",
+		"hover",
+		"CallHierarchy",
+		"WorkspaceSymbol",
+		"FileDecoration",
+		"FeatureSurface",
+	] {
+		assert!(!Object.contains_key(Key), "unexpected non-schema key {Key}");
+	}
+
+	let Snippet = std::fs::read_to_string(
+		WaterDir
+			.join("Generated")
+			.join("Water")
+			.join("ILanguageFeaturesService.rs"),
+	)
+	.expect("generated Rust missing");
+
+	assert!(Snippet.contains("pub fn ILanguageFeaturesService"));
+
+	for Needle in [
+		"Enum :: Hover",
+		"VSCodeAPI/languages/registerHoverProvider",
+		"Enum :: Completion",
+		"VSCodeAPI/languages/registerCompletionItemProvider",
+		"Enum :: CodeAction",
+		"VSCodeAPI/languages/registerCodeActionsProvider",
+		"Enum :: InlineCompletion",
+		"VSCodeAPI/languages/registerInlineCompletionItemProvider",
+		"Enum :: DocumentLink",
+		"VSCodeAPI/languages/registerDocumentLinkProvider",
+		"_ => None",
+	] {
+		assert!(Snippet.contains(Needle), "generated snippet missing {Needle}");
+	}
+
+	for Omitted in ["CallHierarchy", "WorkspaceSymbol", "FileDecoration"] {
+		assert!(
+			!Snippet.contains(Omitted),
+			"variant without a schema field must be omitted: {Omitted}"
+		);
+	}
+}
+
+#[test]
+fn Gate_Refuses_Invented_Name() {
+	let Model = WaterSchema::Schema::Parse::Fn(
+		&Fixture("languageFeatures.ts"),
+		&Fixture("extHost.api.impl.ts"),
+	)
+	.expect("fixture schema parses");
+
+	let mut Map = BTreeMap::new();
+
+	Map.insert(
+		"hoverProvider".to_string(),
+		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+	);
+
+	Surface::Gate(&Map, &Model, "ILanguageFeaturesService").expect("valid schema names pass");
+
+	let mut Bad = Map.clone();
+
+	Bad.insert(
+		"inventedProvider".to_string(),
+		"VSCodeAPI/languages/registerInventedProvider".to_string(),
+	);
+
+	let Error = Surface::Gate(&Bad, &Model, "ILanguageFeaturesService")
+		.expect_err("invented names must be refused");
+
+	assert!(Error.contains("Naming gate refused"), "{Error}");
+
+	assert!(Error.contains("inventedProvider"), "{Error}");
+
+	assert!(Error.contains("registerInventedProvider"), "{Error}");
+
+	let Error = Surface::Gate(&Map, &Model, "FeatureSurface")
+		.expect_err("invented artifact name must be refused");
+
+	assert!(Error.contains("FeatureSurface"), "{Error}");
+}
+
+#[test]
+fn Fn_Refuses_Missing_Schema_Field() {
+	let (_Root, Common, Mountain, WaterDir) = Tree("languageFeatures_missing_hover.ts");
+
+	let Error = Surface::Fn(&Common, &Mountain, &WaterDir)
+		.expect_err("mapped variant without a schema field must be refused");
+
+	assert!(Error.contains("hoverProvider"), "{Error}");
+}
+
+#[test]
+fn Real_Repo_Derives_All_Mapped_Variants() {
+	let Repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+
+	let Features = Repo.join(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",
+	);
+
+	let ExtHost = Repo.join(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.api.impl.ts",
+	);
+
+	let Model = WaterSchema::Schema::Parse::Fn(&Features, &ExtHost).expect("real schema parses");
+
+	let Variants:Vec<String> = Surface::Variant_Fields()
+		.iter()
+		.map(|(Variant, _)| (*Variant).to_string())
+		.collect();
+
+	let Map = Surface::Map_Of(&Model, &Variants).expect("all mapped variants resolve");
+
+	assert_eq!(Map.len(), 29);
+
+	Surface::Gate(&Map, &Model, "ILanguageFeaturesService").expect("gate passes on real schema");
+
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Count = Surface::Fn(
+		&Repo.join("Element/Common"),
+		&Repo.join("Element/Mountain"),
+		Dir.path(),
+	)
+	.expect("real surface generated");
+
+	assert_eq!(Count, 29);
+
+	assert!(
+		Dir.path()
+			.join("Generated")
+			.join("Water")
+			.join("ILanguageFeaturesService.json")
+			.is_file()
+	);
+}

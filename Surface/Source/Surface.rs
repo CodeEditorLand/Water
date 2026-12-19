@@ -2,132 +2,90 @@
 //!
 //! ## What this is
 //!
-//! Reads `ProviderType::Enum` variants from `Element/Common/.../DTO/ProviderType.rs`
-//! and the language-feature method file stems under Mountain, matches each
-//! variant to a method file by token overlap (`Provide*`/`Prepare*` prefix,
-//! plural `s` stripped), translates the match through the Mountain name map
-//! to a VS Code surface (`VSCodeAPI/...` or `ExtHostRPC/...`), and writes
-//! `<water-dir>/Generated/Water/FeatureSurface.json` plus a ready Rust snippet
-//! `<water-dir>/Generated/Water/FeatureSurface.rs`
-//! (`pub fn FeatureSurface(feature_type:ProviderType::Enum) -> Option<&'static str>`).
-//! No hand typing of the per-variant match and no non-VS-Code surface names in
-//! the output.
+//! Parses `ProviderType::Enum` variants from
+//! `Element/Common/.../DTO/ProviderType.rs` and derives the language-feature
+//! table 1:1 from the VS Code schema parsed by `WaterSchema`:
+//!
+//! - `vs/editor/common/services/languageFeatures.ts` supplies the exact
+//!   `ILanguageFeaturesService` field names (`hoverProvider`, ...).
+//! - `vs/workbench/api/common/extHost.api.impl.ts` supplies the exact
+//!   `languages.register*Provider` method names and their
+//!   `extHostLanguageFeatures` targets.
+//!
+//! The map keys are exact VS Code field names and the values are exact VS Code
+//! surfaces (`VSCodeAPI/languages/<register method>`). The artifact base name
+//! and generated function name are derived from the parsed schema interface
+//! name, never hand-typed. Writes `<water-dir>/Generated/Water/<Interface>.json`
+//! and `<water-dir>/Generated/Water/<Interface>.rs`.
 //!
 //! ## What it refuses
 //!
-//! - A missing ProviderType file or method-file dir: `Source_Missing`.
+//! - A missing ProviderType file or empty variant list: `Source_Missing`.
+//! - A mapped variant whose field or register method is absent from the parsed
+//!   schema: returned as `Err` naming the variant and field.
+//! - Any emitted identifier absent from the parsed schema: the naming gate
+//!   returns `Err` listing every violation.
 
-use crate::Token::{Key, Same, Tokens};
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
-/// Generates the FeatureSurface map into `<WaterDir>/Override/Mountain/` (Mountain-owned).
-pub fn Fn(Common:&std::path::Path, Mountain:&std::path::Path, WaterDir:&std::path::Path) -> Result<usize, String> {
+use WaterSchema::Schema::{Field, Method, Model};
+
+/// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/`.
+pub fn Fn(Common:&Path, Mountain:&Path, WaterDir:&Path) -> Result<usize, String> {
 	let ProviderType = Common.join("Configuration").join("Source").join("LanguageFeature").join("DTO").join("ProviderType.rs");
-	let Methods = Mountain.join("Configuration").join("Source").join("Environment").join("LanguageFeatureProvider").join("FeatureMethods");
+
 	let Text = crate::File::Read(&ProviderType).map_err(|_| "Source_Missing".to_string())?;
+
 	let Variants = Variants_Of(&Text);
 
-	let mut Files:Vec<String> = crate::Walk::Entries(&Methods)
-		.iter()
-		.filter(|Item| Item.extension().and_then(|Each| Each.to_str()) == Some("rs"))
-		.filter_map(|Item| {
-			Item.file_stem()
-				.and_then(|Each| Each.to_str())
-				.map(|Each| Each.to_string())
-		})
-		.collect();
-
-	Files.sort();
-
-	if Variants.is_empty() || Files.is_empty() {
+	if Variants.is_empty() {
 		return Err("Source_Missing".into());
 	}
 
-	let mut Map:BTreeMap<String, String> = BTreeMap::new();
+	let Land = Land_Of(Common, Mountain)?;
 
-	// Seed from the manual FeatureSurface arms when present (authoritative
-	// aliases such as TypeDefinition/Implementation -> ProvideDefinition).
-	let Lookup = Mountain.join("Configuration").join("Source").join("Environment").join("LanguageFeatureProvider").join("ProviderLookup.rs");
+	let Editor = Land.join("Dependency").join("Microsoft").join("Dependency").join("Editor").join("src");
 
-	if let Some(Lookup) = crate::File::Read_Optional(&Lookup) {
-		for (Name, Surface) in Lookup_Map(&Lookup) {
-			Map.insert(Name, Surface);
-		}
-	}
+	let Features = Editor.join("vs").join("editor").join("common").join("services").join("languageFeatures.ts");
 
-	for Variant in Variants.iter() {
-		let VariantTokens = Tokens(Variant);
-		let VariantKey = Key(Variant);
-		let mut Best = String::new();
-		let mut BestScore = 0isize;
+	let ExtHost = Editor.join("vs").join("workbench").join("api").join("common").join("extHost.api.impl.ts");
 
-		for File in Files.iter() {
-			let FileTokens = Tokens(File);
-			let Matched = VariantTokens.iter().filter(|Token| FileTokens.iter().any(|Item| Same(Token, Item))).count();
-			let Whole = Same(&VariantKey, &Key(File));
+	let Model = WaterSchema::Schema::Parse::Fn(&Features, &ExtHost)?;
 
-			if !Whole && (Matched == 0 || Matched < VariantTokens.len()) {
-				continue;
-			}
+	let Interface = Model.Interfaces.first().ok_or("schema has no interface")?;
 
-			let Wanted = if Variant.starts_with("CallHierarchy") || Variant.starts_with("TypeHierarchy") { File.starts_with("Prepare") } else { File.starts_with("Provide") };
-			let Score:isize = (if Whole { 100 } else { 0 }) + (Matched as isize) * 10 + if Wanted { 200 } else { 0 } - (File.len() as isize) / 10;
+	let Artifact = Interface.Name.clone();
 
-			if Score > BestScore {
-				BestScore = Score;
-				Best = File.clone();
-			}
-		}
+	let Map = Map_Of(&Model, &Variants)?;
 
-		if Best.is_empty() {
-			if let Some(File) = Alias(Variant) {
-				Best = File.to_string();
-			}
-		}
-
-		if !Best.is_empty() {
-			Map.insert(Variant.clone(), Best.clone());
-		}
-	}
-
-	// Translate manual paths to VS Code surface names via the name map.
-	if let Some(MapValue) = crate::JSON::Read_Optional(&WaterDir.join("maps").join("Mountain.json")) {
-		if let Some(Rows) = MapValue.get("files").and_then(|Item| Item.as_array()) {
-			let mut ByManual:BTreeMap<String, String> = BTreeMap::new();
-
-			for Row in Rows {
-				let Manual = Row.get("manual").and_then(|Item| Item.as_str()).unwrap_or("");
-				let Candidate = Row.get("candidate").and_then(|Item| Item.as_str()).unwrap_or("");
-
-				if !Manual.is_empty() && !Candidate.is_empty() {
-					ByManual.insert(Manual.rsplit('/').next().unwrap_or(Manual).to_string(), Candidate.to_string());
-				}
-			}
-
-			for (_, Surface) in Map.iter_mut() {
-				if let Some(Candidate) = ByManual.get(Surface) {
-					*Surface = Candidate.clone();
-				}
-			}
-		}
-	}
-
-	Map.retain(|_, Surface| Surface.starts_with("VSCodeAPI/") || Surface.starts_with("ExtHostRPC/"));
+	Gate(&Map, &Model, &Artifact)?;
 
 	let mut Arms:Vec<proc_macro2::TokenStream> = Vec::new();
 
-	for (Variant, Surface) in Map.iter() {
+	for Variant in Variants.iter() {
+		let Some((_, FieldName)) = Variant_Fields().iter().find(|(Name, _)| *Name == Variant.as_str()) else {
+			continue;
+		};
+
+		let Some(Surface) = Map.get(*FieldName) else {
+			continue;
+		};
+
 		let VariantIdent = crate::Code::Ident(Variant);
+
+		let Surface = Surface.as_str();
 
 		Arms.push(quote::quote! {
 			ProviderType::Enum::#VariantIdent => Some(#Surface)
 		});
 	}
 
+	let Function = crate::Code::Ident(&Artifact);
+
 	let Body = quote::quote! {
 		#[cfg(feature = "Water_Generated")]
-		pub fn LanguageFeature(feature_type:ProviderType::Enum) -> Option<&'static str> {
+		pub fn #Function(feature_type:ProviderType::Enum) -> Option<&'static str> {
 			match feature_type {
 				#(#Arms),*
 				_ => None,
@@ -140,10 +98,254 @@ pub fn Fn(Common:&std::path::Path, Mountain:&std::path::Path, WaterDir:&std::pat
 	let Generated = WaterDir.join("Generated").join("Water");
 
 	crate::File::Ensure(&Generated)?;
-	crate::File::Write(&Generated.join("LanguageFeatures.rs"), &Snippet)?;
-	crate::JSON::Write(&Generated.join("LanguageFeatures.json"), &Map)?;
+
+	crate::File::Write(&Generated.join(format!("{Artifact}.rs")), &Snippet)?;
+	crate::JSON::Write(&Generated.join(format!("{Artifact}.json")), &Map)?;
 
 	Ok(Map.len())
+}
+
+/// The `ProviderType::Enum` variant -> exact VS Code `ILanguageFeaturesService`
+/// field table. Variants absent here have no language-feature schema field and
+/// fall through to `_ => None`.
+pub fn Variant_Fields() -> &'static [(&'static str, &'static str)] {
+	&[
+		("Completion", "completionProvider"),
+		("Hover", "hoverProvider"),
+		("SignatureHelp", "signatureHelpProvider"),
+		("Definition", "definitionProvider"),
+		("TypeDefinition", "typeDefinitionProvider"),
+		("Implementation", "implementationProvider"),
+		("References", "referenceProvider"),
+		("DocumentHighlight", "documentHighlightProvider"),
+		("DocumentSymbol", "documentSymbolProvider"),
+		("CodeAction", "codeActionProvider"),
+		("CodeLens", "codeLensProvider"),
+		("DocumentFormatting", "documentFormattingEditProvider"),
+		("DocumentRangeFormatting", "documentRangeFormattingEditProvider"),
+		("OnTypeFormatting", "onTypeFormattingEditProvider"),
+		("Rename", "renameProvider"),
+		("DocumentLink", "linkProvider"),
+		("Color", "colorProvider"),
+		("FoldingRange", "foldingRangeProvider"),
+		("Declaration", "declarationProvider"),
+		("SelectionRange", "selectionRangeProvider"),
+		("InlayHint", "inlayHintsProvider"),
+		("SemanticTokens", "documentSemanticTokensProvider"),
+		("LinkedEditingRange", "linkedEditingRangeProvider"),
+		("EvaluatableExpression", "evaluatableExpressionProvider"),
+		("InlineValues", "inlineValuesProvider"),
+		("DocumentPasteEdit", "documentPasteEditProvider"),
+		("DocumentDropEdit", "documentDropEditProvider"),
+		("InlineCompletion", "inlineCompletionsProvider"),
+		("MultiDocumentHighlight", "multiDocumentHighlightProvider"),
+	]
+}
+
+/// Derives the exact field -> `VSCodeAPI/languages/<method>` map from the
+/// parsed schema for the ProviderType variants present.
+pub fn Map_Of(Model:&Model, Variants:&[String]) -> Result<BTreeMap<String, String>, String> {
+	Map_With(Model, Variants, Variant_Fields())
+}
+
+/// Derives the map using an explicit variant -> field table (test seam for the
+/// naming gate).
+pub fn Map_With(
+	Model:&Model,
+
+	Variants:&[String],
+
+	Pairs:&[(&str, &str)],
+) -> Result<BTreeMap<String, String>, String> {
+	let Interface = Model.Interfaces.first().ok_or("schema has no interface")?;
+
+	let Fields:BTreeMap<&str, &Field> = Interface
+		.Fields
+		.iter()
+		.map(|Field| (Field.Name.as_str(), Field))
+		.collect();
+
+	let mut Map:BTreeMap<String, String> = BTreeMap::new();
+
+	for (Variant, FieldName) in Pairs.iter() {
+		if !Variants.iter().any(|Name| Name == Variant) {
+			continue;
+		}
+
+		let Some(Field) = Fields.get(FieldName).copied() else {
+			return Err(format!(
+				"schema missing field `{FieldName}` for ProviderType variant `{Variant}`"
+			));
+		};
+
+		let Method = Resolve_Method(Field, &Model.Methods)?;
+
+		let Surface = format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name);
+
+		Map.insert(Field.Name.clone(), Surface);
+	}
+
+	Ok(Map)
+}
+
+/// Naming gate: every emitted identifier (artifact/function name, map keys and
+/// surface method names) must be present in the parsed schema.
+pub fn Gate(Map:&BTreeMap<String, String>, Model:&Model, Artifact:&str) -> Result<(), String> {
+	let Interfaces:BTreeSet<&str> = Model
+		.Interfaces
+		.iter()
+		.map(|Interface| Interface.Name.as_str())
+		.collect();
+
+	let Fields:BTreeSet<&str> = Model
+		.Interfaces
+		.iter()
+		.flat_map(|Interface| Interface.Fields.iter().map(|Field| Field.Name.as_str()))
+		.collect();
+
+	let Methods:BTreeSet<&str> = Model
+		.Interfaces
+		.iter()
+		.flat_map(|Interface| Interface.Methods.iter().map(|Method| Method.Name.as_str()))
+		.chain(Model.Methods.iter().map(|Method| Method.Name.as_str()))
+		.collect();
+
+	let mut Violations:Vec<String> = Vec::new();
+
+	if !Interfaces.contains(Artifact) {
+		Violations.push(format!("artifact identifier `{Artifact}` is not a schema interface name"));
+	}
+
+	for (Key, Surface) in Map.iter() {
+		if !Fields.contains(Key.as_str()) {
+			Violations.push(format!("map key `{Key}` is not a schema field name"));
+		}
+
+		let Method = Surface.rsplit('/').next().unwrap_or("");
+
+		if !Methods.contains(Method) {
+			Violations.push(format!(
+				"surface `{Surface}` method `{Method}` is not a schema method name"
+			));
+		}
+	}
+
+	if Violations.is_empty() {
+		Ok(())
+	} else {
+		Err(format!("Naming gate refused: {}", Violations.join("; ")))
+	}
+}
+
+/// Resolves the exact `languages.register*Provider` method for a schema field:
+///
+/// 1. `register` + upper-cased field name (`hoverProvider` -> `registerHoverProvider`).
+/// 2. A method whose `Targets` contain that exact name (`codeActionProvider`
+///    -> target `registerCodeActionProvider` -> method `registerCodeActionsProvider`).
+/// 3. `register` + the field's registry type argument
+///    (`completionProvider` / `CompletionItemProvider` ->
+///    `registerCompletionItemProvider`).
+/// 4. A method whose target or name ends with the field's registry type
+///    argument (`linkProvider` / `LinkProvider` ->
+///    `registerDocumentLinkProvider`).
+fn Resolve_Method<'a>(Field:&Field, Methods:&'a [Method]) -> Result<&'a Method, String> {
+	let Exact = Register_Name(&Field.Name);
+
+	if let Some(Method) = Methods.iter().find(|Method| Method.Name == Exact) {
+		return Ok(Method);
+	}
+
+	if let Some(Method) = Methods
+		.iter()
+		.find(|Method| Method.Targets.iter().any(|Target| Target == &Exact))
+	{
+		return Ok(Method);
+	}
+
+	let Some(TypeArgument) = Type_Argument(&Field.Type) else {
+		return Err(format!(
+			"cannot derive provider type from schema field `{}` type `{}`",
+			Field.Name, Field.Type
+		));
+	};
+
+	let Register_Type = format!("register{TypeArgument}");
+
+	if let Some(Method) = Methods.iter().find(|Method| {
+		Method.Name == Register_Type
+			|| Method.Targets.iter().any(|Target| Target == &Register_Type)
+	}) {
+		return Ok(Method);
+	}
+
+	let Matches:Vec<&Method> = Methods
+		.iter()
+		.filter(|Method| {
+			Method.Name.ends_with(TypeArgument)
+				|| Method.Targets.iter().any(|Target| Target.ends_with(TypeArgument))
+		})
+		.collect();
+
+	match Matches.len() {
+		1 => Ok(Matches[0]),
+
+		0 => Err(format!(
+			"schema has no register method for field `{}` (type `{}`)",
+			Field.Name, Field.Type
+		)),
+
+		_ => Err(format!(
+			"schema has ambiguous register methods for field `{}` (type `{}`): {}",
+			Field.Name,
+			Field.Type,
+			Matches
+				.iter()
+				.map(|Method| Method.Name.as_str())
+				.collect::<Vec<_>>()
+				.join(", ")
+		)),
+	}
+}
+
+/// `register` + the field name with its first character upper-cased.
+fn Register_Name(Field:&str) -> String {
+	let mut Chars = Field.chars();
+
+	match Chars.next() {
+		Some(First) => format!("register{}{}", First.to_ascii_uppercase(), Chars.as_str()),
+
+		None => "register".to_string(),
+	}
+}
+
+/// Extracts `T` from `LanguageFeatureRegistry<T>`.
+fn Type_Argument(Type:&str) -> Option<&str> {
+	let Open = Type.find('<')?;
+
+	let Close = Type.rfind('>')?;
+
+	if Close <= Open + 1 {
+		return None;
+	}
+
+	let Inner = Type.get(Open + 1..Close)?.trim();
+
+	if Inner.is_empty() { None } else { Some(Inner) }
+}
+
+/// The Land root, derived from the Common (or Mountain) element directory.
+fn Land_Of(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
+	let Common = crate::File::Canonical(Common);
+
+	let Mountain = crate::File::Canonical(Mountain);
+
+	let FromCommon = Common.parent().and_then(Path::parent).map(Path::to_path_buf);
+
+	let FromMountain = Mountain.parent().and_then(Path::parent).map(Path::to_path_buf);
+
+	FromCommon
+		.or(FromMountain)
+		.ok_or_else(|| "Source_Missing".to_string())
 }
 
 /// The `ProviderType::Enum` variant names with explicit discriminants, parsed
@@ -172,100 +374,4 @@ fn Variants_Of(Text:&str) -> Vec<String> {
 	}
 
 	Out
-}
-
-/// The manual `ProviderType::Enum::<Name> => <VS Code surface>` arms in
-/// `ProviderLookup.rs`, parsed with `syn`.
-fn Lookup_Map(Text:&str) -> BTreeMap<String, String> {
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
-
-	let Ok(File) = syn::parse_file(Text) else {
-		return Out;
-	};
-
-	struct Visitor<'a> {
-		Out:&'a mut BTreeMap<String, String>,
-	}
-
-	impl<'ast> syn::visit::Visit<'ast> for Visitor<'_> {
-		fn visit_arm(&mut self, Arm:&'ast syn::Arm) {
-			if let Some(Surface) = Surface_Literal(&Arm.body) {
-				for Name in Pattern_Names(&Arm.pat) {
-					self.Out.insert(Name, Surface.clone());
-				}
-			}
-
-			syn::visit::visit_arm(self, Arm);
-		}
-	}
-
-	let mut Visitor = Visitor { Out:&mut Out };
-
-	syn::visit::Visit::visit_file(&mut Visitor, &File);
-
-	Out
-}
-
-/// The VS Code surface literal in an arm body, if any (`VSCodeAPI/...` or
-/// `ExtHostRPC/...`).
-fn Surface_Literal(Expr:&syn::Expr) -> Option<String> {
-	match Expr {
-		syn::Expr::Lit(syn::ExprLit { lit:syn::Lit::Str(Value), .. }) => {
-			let Text = Value.value();
-
-			if Text.starts_with("VSCodeAPI/") || Text.starts_with("ExtHostRPC/") {
-				Some(Text)
-			} else {
-				None
-			}
-		},
-
-		syn::Expr::Paren(Item) => Surface_Literal(&Item.expr),
-
-		syn::Expr::Group(Item) => Surface_Literal(&Item.expr),
-
-		syn::Expr::Reference(Item) => Surface_Literal(&Item.expr),
-
-		_ => None,
-	}
-}
-
-/// The `ProviderType::Enum::<Name>` identifiers bound by a pattern.
-fn Pattern_Names(Pat:&syn::Pat) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
-
-	match Pat {
-		syn::Pat::Path(Path) => {
-			let Segments:Vec<String> = Path.path.segments.iter().map(|Item| Item.ident.to_string()).collect();
-
-			if Segments.iter().any(|Item| Item == "ProviderType") && Segments.iter().any(|Item| Item == "Enum") {
-				if let Some(Last) = Segments.last() {
-					Out.push(Last.clone());
-				}
-			}
-		},
-
-		syn::Pat::Or(Item) => {
-			for Case in Item.cases.iter() {
-				Out.extend(Pattern_Names(Case));
-			}
-		},
-
-		syn::Pat::Paren(Item) => Out.extend(Pattern_Names(&Item.pat)),
-
-		syn::Pat::Reference(Item) => Out.extend(Pattern_Names(&Item.pat)),
-
-		_ => {},
-	}
-
-	Out
-}
-
-/// Variants the hand-written map folds into `ProvideDefinition`.
-fn Alias(Variant:&str) -> Option<&'static str> {
-	match Variant {
-		"Implementation" | "TypeDefinition" => Some("ProvideDefinition"),
-
-		_ => None,
-	}
 }
