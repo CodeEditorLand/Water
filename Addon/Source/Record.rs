@@ -23,6 +23,10 @@ pub fn Fn(
 	Stack:Vec<String>,
 	Pid:u32,
 ) -> napi::Result<()> {
+	if !Events::Armed::Get() {
+		return Ok(());
+	}
+
 	let Row = Events::Row::Struct {
 		Port,
 		ArgsBytes,
