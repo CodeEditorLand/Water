@@ -101,6 +101,16 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			Roots.insert("electron".into(), Version);
 		}
 
+		for Name in ["@types/minimist"] {
+			if let Some(Version) = Dev.get(Name).cloned() {
+				Roots.insert(Name.into(), Version);
+			}
+		}
+
+		if let Some(Version) = Dependencies.get("minimist").cloned() {
+			Roots.insert("minimist".into(), Version);
+		}
+
 		for Name in Want {
 			let Version = Dev
 				.get(&Name)
@@ -170,8 +180,17 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 		let EditorAbs = std::fs::canonicalize(Editor)
 			.unwrap_or_else(|_| Editor.to_path_buf());
 
+		std::fs::write(
+			Out.join("Stubs.d.ts"),
+			"declare module \"electron\";\ndeclare module \"original-fs\";\ndeclare namespace Electron { type CrossProcessExports = any; }\n",
+		)
+		.map_err(|Error| Error.to_string())?;
+
+		let SourceInclude = format!("{}/**/*.ts", EditorAbs.join("src").display());
+
 		let Tsconfig = serde_json::json!({
 			"extends": EditorAbs.join("src").join("tsconfig.json").to_string_lossy(),
+			"include": [SourceInclude, "Stubs.d.ts"],
 			"exclude": ["**/test/**", "**/*.test.ts"],
 			"compilerOptions": {
 				"types": Types,
