@@ -9,6 +9,9 @@
 //!
 //! - `No_Inspector_URL` when the endpoint has no debugger URL.
 
+/// HTTP timeout for `/json/list`, so a black-holed inspector cannot stall a batch.
+const Timeout:std::time::Duration = std::time::Duration::from_secs(5);
+
 /// Resolves a target (`host:port`, `http://...`, or `ws://...`) to a ws URL.
 pub async fn Fn(Target:&str) -> Result<String, String> {
 	if Target.starts_with("ws://") {
@@ -29,11 +32,26 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 
 	List.set_path(&format!("{}/json/list", Prefix));
 
-	let Response = reqwest::get(List.as_str())
+	let Response = reqwest::Client::new()
+		.get(List.as_str())
+		.timeout(Timeout)
+		.send()
 		.await
-		.map_err(|Error| format!("connect:{}", Error))?;
+		.map_err(|Error| {
+			if Error.is_timeout() {
+				"Timeout".to_string()
+			} else {
+				format!("connect:{}", Error)
+			}
+		})?;
 
-	let Text = Response.text().await.map_err(|Error| Error.to_string())?;
+	let Text = Response.text().await.map_err(|Error| {
+		if Error.is_timeout() {
+			"Timeout".to_string()
+		} else {
+			Error.to_string()
+		}
+	})?;
 
 	let Value = Tabular::JSON::Parse(&Text).map_err(|_| "No_Inspector_URL".to_string())?;
 
@@ -46,4 +64,105 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 	}
 
 	Err("No_Inspector_URL".into())
+}
+
+#[cfg(test)]
+mod Tests {
+	use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+	#[tokio::test]
+	async fn Passes_Ws_Urls_Through() {
+		let URL = "ws://127.0.0.1:9229/devtools/page/1";
+
+		assert_eq!(crate::Shock::Resolve::Fn(URL).await.unwrap(), URL);
+	}
+
+	#[tokio::test]
+	async fn Refuses_Unparsable_Target() {
+		assert_eq!(
+			crate::Shock::Resolve::Fn("http://[::1").await.unwrap_err(),
+			"No_Inspector_URL"
+		);
+	}
+
+	#[tokio::test]
+	async fn Resolves_WebSocket_Debugger_Url_From_Json_List() {
+		let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+
+		let Addr = Listener.local_addr().unwrap();
+
+		let Server = tokio::spawn(async move {
+			let (mut Socket, _) = Listener.accept().await.unwrap();
+
+			let mut Buffer = [0u8; 1024];
+
+			let Read = Socket.read(&mut Buffer).await.unwrap();
+
+			let Request = String::from_utf8_lossy(&Buffer[..Read]).to_string();
+
+			let Body = r#"[{"id":"1","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/1"}]"#;
+
+			let Response = format!(
+				"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+				Body.len(),
+				Body
+			);
+
+			Socket.write_all(Response.as_bytes()).await.unwrap();
+
+			Socket.shutdown().await.unwrap();
+
+			Request
+		});
+
+		let URL = crate::Shock::Resolve::Fn(&format!("http://{}/prefix", Addr))
+			.await
+			.unwrap();
+
+		assert_eq!(URL, "ws://127.0.0.1:9999/devtools/page/1");
+
+		let Request = Server.await.unwrap();
+
+		assert!(
+			Request.starts_with("GET /prefix/json/list HTTP/1.1"),
+			"unexpected request: {}",
+			Request
+		);
+	}
+
+	#[tokio::test]
+	async fn Refuses_Json_List_Without_Debugger_Url() {
+		let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+
+		let Addr = Listener.local_addr().unwrap();
+
+		let Server = tokio::spawn(async move {
+			let (mut Socket, _) = Listener.accept().await.unwrap();
+
+			let mut Buffer = [0u8; 1024];
+
+			let _ = Socket.read(&mut Buffer).await.unwrap();
+
+			let Body = "[]";
+
+			let Response = format!(
+				"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+				Body.len(),
+				Body
+			);
+
+			Socket.write_all(Response.as_bytes()).await.unwrap();
+
+			Socket.shutdown().await.unwrap();
+		});
+
+		assert_eq!(
+			crate::Shock::Resolve::Fn(&format!("http://{}", Addr))
+				.await
+				.unwrap_err(),
+			"No_Inspector_URL"
+		);
+
+		Server.await.unwrap();
+	}
 }

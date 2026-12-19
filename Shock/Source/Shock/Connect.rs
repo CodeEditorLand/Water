@@ -7,7 +7,10 @@
 //!
 //! ## What it refuses
 //!
-//! - Connection, resolve, parse or handshake failures.
+//! - Connection, resolve, parse or handshake failures, or `Timeout`.
+
+/// Handshake timeout so a stalled socket cannot hang a batch.
+const Timeout:std::time::Duration = std::time::Duration::from_secs(10);
 
 /// The open WebSocket stream type used by every Shock step.
 pub type Stream = tokio_tungstenite::WebSocketStream<
@@ -20,9 +23,13 @@ pub async fn Fn(Target:&str) -> Result<Stream, String> {
 
 	let _ = crate::Shock::Parse::Fn(&URL)?;
 
-	let (Stream, _) = tokio_tungstenite::connect_async(URL.as_str())
-		.await
-		.map_err(|Error| format!("connect:{}", Error))?;
+	let (Stream, _) = tokio::time::timeout(
+		Timeout,
+		tokio_tungstenite::connect_async(URL.as_str()),
+	)
+	.await
+	.map_err(|_| "Timeout".to_string())?
+	.map_err(|Error| format!("connect:{}", Error))?;
 
 	Ok(Stream)
 }

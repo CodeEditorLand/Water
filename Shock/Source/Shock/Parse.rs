@@ -29,3 +29,35 @@ pub fn Fn(URL:&str) -> Result<(String, u16, String), String> {
 
 	Ok((Host, Port, Path))
 }
+
+#[cfg(test)]
+mod Tests {
+	#[test]
+	fn Parses_Host_Port_Path_And_Query() {
+		let (Host, Port, Path) =
+			crate::Shock::Parse::Fn("ws://127.0.0.1:9229/devtools/page/1?x=1").unwrap();
+
+		assert_eq!(Host, "127.0.0.1");
+		assert_eq!(Port, 9229);
+		assert_eq!(Path, "/devtools/page/1?x=1");
+	}
+
+	#[test]
+	fn Defaults_Ws_Port_To_Eighty() {
+		let (Host, Port, Path) = crate::Shock::Parse::Fn("ws://example.test/").unwrap();
+
+		assert_eq!(Host, "example.test");
+		assert_eq!(Port, 80);
+		assert_eq!(Path, "/");
+	}
+
+	#[test]
+	fn Refuses_Non_Ws_And_Bad_Urls() {
+		assert_eq!(
+			crate::Shock::Parse::Fn("http://127.0.0.1:9229/").unwrap_err(),
+			"Bad_URL"
+		);
+
+		assert_eq!(crate::Shock::Parse::Fn("not a url").unwrap_err(), "Bad_URL");
+	}
+}

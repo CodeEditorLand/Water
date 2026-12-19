@@ -9,7 +9,9 @@
 //!
 //! ## What it refuses
 //!
-//! - `Inspector_Error`, `Exception`, `No_Response`.
+//! - `Inspector_Error`, `Evaluate_Exception` (first step),
+//!   `Call_Exception` (second step), `No_Object_Id`, `No_Response`,
+//!   `Timeout`.
 
 /// Evaluates `Expression` to a function and calls it with `Argument`.
 pub async fn Fn(
@@ -62,4 +64,51 @@ pub async fn Fn(
 		.and_then(|Item| Item.as_str())
 		.unwrap_or("ok")
 		.to_string())
+}
+
+#[cfg(test)]
+mod Tests {
+	#[tokio::test]
+	async fn Passes_Argument_And_Labels_Call_Exception() {
+		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![
+			r#"{"id":1,"result":{"result":{"objectId":"obj-1"}}}"#.into(),
+			r#"{"id":2,"result":{"exceptionDetails":{"text":"boom"}}}"#.into(),
+		])
+		.await;
+
+		let mut Stream = crate::Shock::Connect::Fn(&URL).await.unwrap();
+
+		let Error = crate::Shock::Call::Fn(&mut Stream, "function(Probe){}", "/tmp/probe.node")
+			.await
+			.unwrap_err();
+
+		assert!(
+			Error.starts_with("Call_Exception:"),
+			"unexpected: {}",
+			Error
+		);
+
+		let Seen = Server.await.unwrap();
+
+		let Second = Tabular::JSON::Parse(&Seen[1]).unwrap();
+
+		assert_eq!(
+			Second
+				.pointer("/params/arguments/0/value")
+				.and_then(|Item| Item.as_str()),
+			Some("/tmp/probe.node")
+		);
+
+		assert_eq!(
+			Second.pointer("/params/objectId").and_then(|Item| Item.as_str()),
+			Some("obj-1")
+		);
+
+		assert_eq!(
+			Second
+				.pointer("/params/functionDeclaration")
+				.and_then(|Item| Item.as_str()),
+			Some(Script::Call::Text)
+		);
+	}
 }

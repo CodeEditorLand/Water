@@ -7,7 +7,7 @@
 //!
 //! ## What it refuses
 //!
-//! - `Inspector_Error`, `Exception`, `No_Response`.
+//! - `Inspector_Error`, `Evaluate_Exception`, `No_Response`, `Timeout`.
 
 /// Evaluates `Expression` and returns the string value.
 pub async fn Fn(
@@ -26,7 +26,7 @@ pub async fn Fn(
 			"expression": Expression,
 			"returnByValue": true
 		}),
-		"Exception",
+		"Evaluate_Exception",
 	)
 	.await?;
 
@@ -35,4 +35,29 @@ pub async fn Fn(
 		.and_then(|Item| Item.as_str())
 		.unwrap_or("ok")
 		.to_string())
+}
+
+#[cfg(test)]
+mod Tests {
+	#[tokio::test]
+	async fn Uses_Evaluate_Exception_Label() {
+		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![
+			r#"{"id":1,"result":{"exceptionDetails":{"text":"boom"}}}"#.into(),
+		])
+		.await;
+
+		let mut Stream = crate::Shock::Connect::Fn(&URL).await.unwrap();
+
+		let Error = crate::Shock::Evaluate::Fn(&mut Stream, 1, "throw 1")
+			.await
+			.unwrap_err();
+
+		assert!(
+			Error.starts_with("Evaluate_Exception:"),
+			"unexpected: {}",
+			Error
+		);
+
+		Server.await.unwrap();
+	}
 }

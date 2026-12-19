@@ -7,7 +7,7 @@
 //! drains the addon's in-memory events. One file per concept under `Shock/`:
 //! `Resolve`, `Parse`, `Connect`, `SendText`, `SendPong`, `ReadText`,
 //! `Request`, `Evaluate`, `Call`, `Attach`, `Drain`, `Multi`, `MultiDrain`,
-//! `Switch`. Water re-exports it as `Water::Shock`.
+//! `Switch`, `Failure`. Water re-exports it as `Water::Shock`.
 //!
 //! ## What it refuses
 //!

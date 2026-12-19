@@ -9,14 +9,17 @@
 //! target (`createRequire`), and drains the addon's in-memory events via
 //! `Runtime.evaluate`. One file per concept: `Resolve`, `Parse`, `Connect`,
 //! `SendText`, `SendPong`, `ReadText`, `Request`, `Evaluate`, `Call`, `Attach`,
-//! `Drain`, `Multi`, `MultiDrain`, `Switch`.
+//! `Drain`, `Multi`, `MultiDrain`, `Switch`, `Failure`.
 //!
 //! ## What it refuses
 //!
 //! - No inspector endpoint or no `webSocketDebuggerUrl`: `No_Inspector_URL`.
-//! - A refused connection or closed socket: returned as `Err`.
+//! - A refused connection, closed socket or stalled peer: returned as `Err`
+//!   (`Timeout` when a resolve/connect/request timeout elapses).
 //! - An inspector `error` or evaluation exception: `Inspector_Error` /
-//!   `Exception`.
+//!   `Evaluate_Exception` / `Call_Exception`.
+//! - Per-target failures in `Multi` / `MultiDrain` / `Switch::Multi` never
+//!   abort the batch: they are encoded per target via `Failure`.
 
 #![allow(
 	non_snake_case,
@@ -38,6 +41,8 @@ pub mod Connect;
 pub mod Drain;
 
 pub mod Evaluate;
+
+pub mod Failure;
 
 pub mod Multi;
 
