@@ -73,6 +73,8 @@ fn Model() -> Model {
 			Methods:Vec::new(),
 		}],
 
+		Api:Vec::new(),
+
 		Methods:vec![
 			Method_Fn("registerCompletionItemProvider", &["registerCompletionItemProvider"]),
 			Method_Fn("registerHoverProvider", &["registerHoverProvider"]),
@@ -199,6 +201,19 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 		ExtHostDir.join("extHost.api.impl.ts"),
 	)
 	.expect("copy extHost fixture");
+
+	let DtsDir = Editor.join("src").join("vscode-dts");
+
+	std::fs::create_dir_all(&DtsDir).expect("create vscode-dts dir");
+
+	std::fs::write(
+		DtsDir.join("vscode.d.ts"),
+		"declare module 'vscode' {\n}\n",
+	)
+	.expect("write vscode.d.ts fixture");
+
+	JSON::Write(&WaterDir.join("schema.json"), &Model())
+		.expect("write schema.json");
 
 	JSON::Write(
 		&WaterDir.join("dictionary.json"),

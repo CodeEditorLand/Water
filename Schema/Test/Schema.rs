@@ -41,6 +41,10 @@ fn Real_ExtHost() -> PathBuf {
 	)
 }
 
+fn Real_Dts() -> PathBuf {
+	Repo().join("Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts")
+}
+
 fn Fixture(Name:&str) -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures").join(Name)
 }
@@ -346,6 +350,37 @@ fn Write_Schema_Json() {
 	assert_eq!(InterfaceMethods.len(), 1);
 
 	assert_eq!(InterfaceMethods[0]["name"], "setNotebookTypeResolver");
+
+	let Api = Value
+		.get("api")
+		.and_then(|Each| Each.as_array())
+		.expect("api array");
+
+	assert_eq!(Api.len(), 156);
+
+	for Entry in Api {
+		assert!(Entry.get("namespace").and_then(|Each| Each.as_str()).is_some());
+		assert!(Entry.get("name").and_then(|Each| Each.as_str()).is_some());
+		assert!(Entry.get("params").and_then(|Each| Each.as_array()).is_some());
+		assert!(Entry.get("returns").and_then(|Each| Each.as_str()).is_some());
+	}
+
+	let Execute = Api
+		.iter()
+		.find(|Each| {
+			Each["namespace"] == "commands" && Each["name"] == "executeCommand"
+		})
+		.expect("commands.executeCommand api entry");
+
+	assert_eq!(Execute["returns"], "Thenable<T>");
+
+	assert_eq!(Execute["params"][0]["name"], "command");
+	assert_eq!(Execute["params"][0]["type"], "string");
+	assert_eq!(Execute["params"][0]["optional"], false);
+
+	assert_eq!(Execute["params"][1]["name"], "rest");
+	assert_eq!(Execute["params"][1]["type"], "any[]");
+	assert_eq!(Execute["params"][1]["optional"], true);
 }
 
 #[test]

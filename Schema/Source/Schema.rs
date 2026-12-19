@@ -46,7 +46,6 @@ use oxc_ast::ast::{
 	ObjectPropertyKind,
 	PropertyKey,
 	Statement,
-	TSExternalModuleDeclaration,
 	TSInterfaceDeclaration,
 	TSMethodSignature,
 	TSModuleBlock,
@@ -175,12 +174,53 @@ pub struct Method {
 	pub Targets:Vec<String>,
 }
 
-/// Parses both files into the typed schema model.
+/// Parses the VS Code sources into the typed schema model.
 pub mod Parse {
 	use super::*;
 
-	/// Parse `LanguageFeatures` and `ExtHost` into a `Model`.
+	/// Parse `LanguageFeatures` and `ExtHost` into a `Model` without API
+	/// methods (`Api` is empty).
 	pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
+		Parse_Pair(LanguageFeatures, ExtHost).map(|(Interfaces, Methods)| Model {
+			Interfaces,
+
+			Methods,
+
+			Api:Vec::new(),
+		})
+	}
+
+	/// Parse `LanguageFeatures`, `ExtHost` and `VscodeDts` into a `Model`.
+	pub fn Fn_With_Api(
+		LanguageFeatures:&Path,
+
+		ExtHost:&Path,
+
+		VscodeDts:&Path,
+	) -> Result<Model, String> {
+		let (Interfaces, Methods) = Parse_Pair(LanguageFeatures, ExtHost)?;
+
+		let Api = Api(VscodeDts)?;
+
+		Ok(Model { Interfaces, Methods, Api })
+	}
+
+	/// Parse only the exported namespace functions from `vscode.d.ts`,
+	/// sorted by `(Namespace, Name)` with overloads in source order.
+	pub fn Api(VscodeDts:&Path) -> Result<Vec<Api>, String> {
+		let Text = crate::File::Read(VscodeDts)
+			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
+
+		Parse_Api(&Text, VscodeDts)
+	}
+
+	/// Shared two-file parse for `languageFeatures.ts` and
+	/// `extHost.api.impl.ts`.
+	fn Parse_Pair(
+		LanguageFeatures:&Path,
+
+		ExtHost:&Path,
+	) -> Result<(Vec<Interface>, Vec<Method>), String> {
 		let FeaturesText =
 			crate::File::Read(LanguageFeatures).map_err(|Error| {
 				format!("{}: {}", LanguageFeatures.display(), Error)
@@ -193,14 +233,17 @@ pub mod Parse {
 
 		let Methods = Parse_ExtHost(&ExtHostText, ExtHost)?;
 
-		Ok(Model { Interfaces:vec![Features], Methods })
+		Ok((vec![Features], Methods))
 	}
 }
 
 /// Parses the VS Code schema and writes `<Out>/schema.json`.
 ///
-/// Returns the number of extracted fields and methods (interface fields +
-/// interface methods + `languages` methods).
+/// The `vscode.d.ts` path is derived from `ExtHost`'s standard location
+/// (`<Editor>/src/vs/workbench/api/common/extHost.api.impl.ts` ->
+/// `<Editor>/src/vscode-dts/vscode.d.ts`). Returns the number of extracted
+/// language-feature declarations (interface fields + interface methods +
+/// `languages` methods); API methods are stored in `Model.Api`.
 pub fn Fn(
 	LanguageFeatures:&Path,
 
@@ -208,7 +251,27 @@ pub fn Fn(
 
 	Out:&Path,
 ) -> Result<usize, String> {
-	let Model = Parse::Fn(LanguageFeatures, ExtHost)?;
+	let VscodeDts = Vscode_Dts(ExtHost)?;
+
+	Fn_With_Api(LanguageFeatures, ExtHost, &VscodeDts, Out)
+}
+
+/// Parses the VS Code schema with an explicit `vscode.d.ts` path and writes
+/// `<Out>/schema.json`.
+///
+/// Returns the number of extracted language-feature declarations (interface
+/// fields + interface methods + `languages` methods); API methods are stored
+/// in `Model.Api`.
+pub fn Fn_With_Api(
+	LanguageFeatures:&Path,
+
+	ExtHost:&Path,
+
+	VscodeDts:&Path,
+
+	Out:&Path,
+) -> Result<usize, String> {
+	let Model = Parse::Fn_With_Api(LanguageFeatures, ExtHost, VscodeDts)?;
 
 	crate::File::Ensure(Out)?;
 
@@ -222,6 +285,16 @@ pub fn Fn(
 		+ Model.Methods.len();
 
 	Ok(Count)
+}
+
+/// Derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path.
+fn Vscode_Dts(ExtHost:&Path) -> Result<PathBuf, String> {
+	let Source = ExtHost
+		.ancestors()
+		.nth(5)
+		.ok_or_else(|| format!("cannot derive vscode.d.ts from {}", ExtHost.display()))?;
+
+	Ok(Source.join("vscode-dts").join("vscode.d.ts"))
 }
 
 /// Parse `ILanguageFeaturesService` from `languageFeatures.ts`.
@@ -290,6 +363,200 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 				Count
 			))
 		},
+	}
+}
+
+/// Parse the exported namespace functions from `vscode.d.ts`.
+fn Parse_Api(Text:&str, Path:&Path) -> Result<Vec<Api>, String> {
+	let Allocator = Allocator::default();
+
+	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
+
+	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+
+	Check_Diagnostics(&Parsed.diagnostics, Path)?;
+
+	let mut Found = false;
+
+	let mut Out:Vec<Api> = Vec::new();
+
+	for Statement in &Parsed.program.body {
+		if let Statement::TSExternalModuleDeclaration(Module) = Statement {
+			if Module.id.value.as_str() != Some("vscode") {
+				continue;
+			}
+
+			Found = true;
+
+			if let Some(Body) = &Module.body {
+				Module_Api(Body, Text, &mut Out);
+			}
+		}
+	}
+
+	if !Found {
+		return Err(format!(
+			"declare module 'vscode' not found in {}",
+			Path.display()
+		));
+	}
+
+	Out.sort_by(|Left, Right| {
+		Left.Namespace
+			.cmp(&Right.Namespace)
+			.then_with(|| Left.Name.cmp(&Right.Name))
+	});
+
+	Ok(Out)
+}
+
+/// Collects API functions from the `declare module 'vscode'` block.
+fn Module_Api(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Api>) {
+	for Statement in &Body.body {
+		match Statement {
+			Statement::ExportDeclaration(Export) => {
+				match &Export.declaration {
+					Declaration::TSNamespaceDeclaration(Namespace) => {
+						Namespace_Api(Namespace, Text, Out);
+					},
+
+					_ => {},
+				}
+			},
+
+			Statement::TSNamespaceDeclaration(Namespace) => {
+				Namespace_Api(Namespace, Text, Out);
+			},
+
+			_ => {},
+		}
+	}
+}
+
+/// Collects exported functions from a namespace declaration body.
+fn Namespace_Api(
+	Namespace:&TSNamespaceDeclaration<'_>,
+
+	Text:&str,
+
+	Out:&mut Vec<Api>,
+) {
+	let Name = Namespace.id.name.to_string();
+
+	Namespace_Body(&Name, &Namespace.body, Text, Out);
+}
+
+/// Walks a namespace body, descending nested namespaces with dotted names.
+fn Namespace_Body(
+	Namespace:&str,
+
+	Body:&TSNamespaceDeclarationBody<'_>,
+
+	Text:&str,
+
+	Out:&mut Vec<Api>,
+) {
+	match Body {
+		TSNamespaceDeclarationBody::TSModuleBlock(Block) => {
+			for Statement in &Block.body {
+				if let Statement::ExportDeclaration(Export) = Statement {
+					if let Declaration::FunctionDeclaration(Function) =
+						&Export.declaration
+					{
+						Add_Api(Namespace, Function, Text, Out);
+					}
+				}
+			}
+		},
+
+		TSNamespaceDeclarationBody::TSNamespaceDeclaration(Nested) => {
+			let Dotted = format!("{Namespace}.{}", Nested.id.name);
+
+			Namespace_Body(&Dotted, &Nested.body, Text, Out);
+		},
+	}
+}
+
+/// Adds one exported function as an API method.
+fn Add_Api(
+	Namespace:&str,
+
+	Function:&Function<'_>,
+
+	Text:&str,
+
+	Out:&mut Vec<Api>,
+) {
+	let Some(Name) = &Function.id else {
+		return;
+	};
+
+	let Params = Params_Api(Function, Text);
+
+	let Returns = Function
+		.return_type
+		.as_deref()
+		.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
+		.unwrap_or_default();
+
+	Out.push(Api {
+		Namespace:Namespace.to_string(),
+
+		Name:Name.name.to_string(),
+
+		Params,
+
+		Returns,
+	});
+}
+
+/// Reads the parameters of an API function, including a trailing rest
+/// parameter.
+fn Params_Api(Function:&Function<'_>, Text:&str) -> Vec<Api_Param> {
+	let mut Params:Vec<Api_Param> = Vec::new();
+
+	for Param in &Function.params.items {
+		Params.push(Api_Param {
+			Name:Pattern_Name(&Param.pattern, Text),
+
+			Type:Param
+				.type_annotation
+				.as_deref()
+				.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
+				.unwrap_or_default(),
+
+			Optional:Param.optional,
+		});
+	}
+
+	if let Some(Rest) = &Function.params.rest {
+		Params.push(Api_Param {
+			Name:Pattern_Name(&Rest.rest.argument, Text),
+
+			Type:Rest
+				.type_annotation
+				.as_deref()
+				.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
+				.unwrap_or_default(),
+
+			// A rest parameter accepts zero or more arguments, so callers may
+			// omit it.
+			Optional:true,
+		});
+	}
+
+	Params
+}
+
+/// Reads an exact binding name, or the pattern text for a destructured
+/// parameter.
+fn Pattern_Name(Pattern:&BindingPattern<'_>, Text:&str) -> String {
+	match Pattern {
+		BindingPattern::BindingIdentifier(Identifier) => {
+			Identifier.name.to_string()
+		},
+
+		_ => Slice(Text, Pattern.span()),
 	}
 }
 

@@ -274,6 +274,8 @@ fn Golden_Output_Deterministic() {
 
 			Targets:vec!["registerHoverProvider".to_string()],
 		}],
+
+		Api:Vec::new(),
 	};
 
 	assert_eq!(
@@ -370,7 +372,13 @@ fn Refuses_Malformed_Model() {
 	assert!(Error.contains(&Field_Name), "{Error}");
 	assert!(Error.contains("LanguageFeatureRegistry"), "{Error}");
 
-	let Empty = Model { Interfaces:Vec::new(), Methods:Model.Methods.clone() };
+	let Empty = Model {
+		Interfaces:Vec::new(),
+
+		Methods:Model.Methods.clone(),
+
+		Api:Vec::new(),
+	};
 
 	let Error = Fixture::Language_Features(&Empty)
 		.expect_err("model without interface refused");
