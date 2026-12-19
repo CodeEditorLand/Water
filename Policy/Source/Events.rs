@@ -218,50 +218,20 @@ pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 /// Returns an `Err` naming the path when the row is not an object, `Port` is
 /// present but not a string, or `Stack` is present but not an array.
 fn Event_Row(Event:&Value, Path:&Path) -> Result<Observed_Row, String> {
-	let Object = Event.as_object().ok_or_else(|| {
-		format!(
-			"Events_Invalid: {}: event row is not an object",
-			Path.display()
-		)
-	})?;
+	let Row =
+		::Events::Row::Struct::From_Value_Observed(Event).map_err(|Error| {
+			let Detail = match Error.as_str() {
+				"Row_Not_Object" => "event row is not an object",
 
-	let Port = match Object.get("Port") {
-		Some(Value::String(Port)) => Port.clone(),
+				"Row_Port_Not_String" => "event Port is not a string",
 
-		Some(_) => {
-			return Err(format!(
-				"Events_Invalid: {}: event Port is not a string",
-				Path.display()
-			));
-		},
+				_ => "event Stack is not an array",
+			};
 
-		None => String::new(),
-	};
+			format!("Events_Invalid: {}: {}", Path.display(), Detail)
+		})?;
 
-	let Stack = match Object.get("Stack") {
-		Some(Value::Array(Items)) => {
-			let mut Stack = Vec::new();
-
-			for Item in Items {
-				if let Some(Frame) = Item.as_str() {
-					Stack.push(Frame.to_string());
-				}
-			}
-
-			Stack
-		},
-
-		Some(Value::Null) | None => Vec::new(),
-
-		Some(_) => {
-			return Err(format!(
-				"Events_Invalid: {}: event Stack is not an array",
-				Path.display()
-			));
-		},
-	};
-
-	Ok(Observed_Row { Port, Stack })
+	Ok(Observed_Row { Port:Row.Port, Stack:Row.Stack })
 }
 
 /// Normalizes an observed port/frame into a graph node id, or `None` when it

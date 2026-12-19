@@ -17,7 +17,8 @@
 //!
 //! ## Limits
 //!
-//! - Counts are syntactic line matches, not a full TypeScript parse.
+//! - Counts come from OXC AST nodes via `Schema::Schema::Inventory`, not a full
+//!   TypeScript evaluation.
 //! - Nothing at this level: declaration file; `Parse` and `Report` own the
 //!   behaviour.
 

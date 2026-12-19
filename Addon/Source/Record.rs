@@ -54,21 +54,21 @@ pub fn Fn(
 	let Row = Events::Row::Struct {
 		Args:Args.unwrap_or_default(),
 
-		ArgsBytes,
+		ArgsBytes:ArgsBytes as u64,
 
-		DurationMS,
+		DurationMS:DurationMS as u64,
 
 		Error,
 
 		Flow,
 
-		PID,
+		PID:PID as u64,
 
 		Port,
 
 		Result:Result.unwrap_or_default(),
 
-		ResultBytes,
+		ResultBytes:ResultBytes as u64,
 
 		Stack,
 	};

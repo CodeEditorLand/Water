@@ -226,22 +226,7 @@ pub fn Dictionary(Value:&Value) -> BTreeSet<Surface> {
 /// Validated dictionary surfaces with canonical error text: a missing
 /// `surfaces` array or a non-string entry refuses.
 pub fn Dictionary_Checked(Value:&Value) -> Result<BTreeSet<Surface>, String> {
-	let Items = Value
-		.get("surfaces")
-		.and_then(|Item| Item.as_array())
-		.ok_or_else(|| "missing `surfaces` array".to_string())?;
-
-	let mut Out:BTreeSet<Surface> = BTreeSet::new();
-
-	for Item in Items.iter() {
-		let Name = Item
-			.as_str()
-			.ok_or_else(|| "`surfaces` entry is not a string".to_string())?;
-
-		Insert(&mut Out, Name);
-	}
-
-	Ok(Out)
+	Hosted::Dictionary::Checked(Value)
 }
 
 /// Dictionary surfaces that alias a schema callable method: a dictionary

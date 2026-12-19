@@ -776,11 +776,10 @@ fn VSCode(Repo:&Path, Root:&Path) {
 		.map(|Item| Item.ID.as_str())
 		.collect();
 	let Dictionary = serde_json::json!({ "surfaces": SurfaceRow });
-	let mut Rules:Vec<serde_json::Value> = vec![
-		serde_json::json!({ "match": "Node/*", "class": "mechanical", "template": "rust-node", "parity": "recorded" }),
-		serde_json::json!({ "match": "ExtHostRPC/*", "class": "mechanical", "template": "relay-row", "parity": "passthrough" }),
-		serde_json::json!({ "match": "Example/*", "class": "passthrough", "template": "passthrough", "parity": "recorded" }),
-	];
+	let mut Rules:Vec<serde_json::Value> = Water::Promoter::Load::Base()
+		.iter()
+		.map(|Rule| Rule.To_Value())
+		.collect();
 
 	for Surface in SurfaceRow.iter() {
 		let Member = Surface.rsplit('/').next().unwrap_or("");

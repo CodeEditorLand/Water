@@ -14,6 +14,11 @@
 //!   `Error` to `false`.
 //! - `To_JSON(&self) -> String`: one JSON object string, `{}` when the
 //!   serializer fails.
+//! - `From_Value_Observed(&Value) -> Result<Self, String>`: reads a row with
+//!   optional `Port` (missing defaults to empty) and strict `Port`/`Stack`
+//!   types for observed-event consumers; refuses a non-object row
+//!   (`Row_Not_Object`), non-string `Port` (`Row_Port_Not_String`) and
+//!   non-array/non-null `Stack` (`Row_Stack_Not_Array`).
 //! - `From_JSON(Text:&str) -> Result<Self, String>`: parses one JSON object
 //!   string and reads it through `From_Value`.
 //! - Refuses `From_Value` when `Port` is missing or not a string
@@ -24,8 +29,8 @@
 //!
 //! - `From_Value` defaults every field except `Port`; a mistyped field is not
 //!   reported.
-//! - The numeric fields are `u32`; a JSON value above `u32::MAX` truncates by
-//!   `as`.
+//! - The numeric fields are `u64`; a JSON value above `u64::MAX` or not an
+//!   unsigned integer defaults to `0`.
 //! - `Stack` drops non-string items without notice.
 
 /// One observed call.
@@ -35,13 +40,13 @@ pub struct Struct {
 	pub Port:String,
 
 	/// Size of the arguments in bytes.
-	pub ArgsBytes:u32,
+	pub ArgsBytes:u64,
 
 	/// Size of the result in bytes.
-	pub ResultBytes:u32,
+	pub ResultBytes:u64,
 
 	/// Duration in milliseconds.
-	pub DurationMS:u32,
+	pub DurationMS:u64,
 
 	/// Whether the call failed.
 	pub Error:bool,
@@ -53,7 +58,7 @@ pub struct Struct {
 	pub Stack:Vec<String>,
 
 	/// Process id.
-	pub PID:u32,
+	pub PID:u64,
 
 	/// Bounded JSON text sample of the arguments (empty when not sampled).
 	pub Args:String,
@@ -112,20 +117,17 @@ impl Struct {
 			.unwrap_or_default();
 
 		let ArgsBytes =
-			Value.get("ArgsBytes").and_then(|Item| Item.as_u64()).unwrap_or(0)
-				as u32;
+			Value.get("ArgsBytes").and_then(|Item| Item.as_u64()).unwrap_or(0);
 
 		let ResultBytes = Value
 			.get("ResultBytes")
 			.and_then(|Item| Item.as_u64())
-			.unwrap_or(0) as u32;
+			.unwrap_or(0);
 
 		let DurationMS =
-			Value.get("DurationMS").and_then(|Item| Item.as_u64()).unwrap_or(0)
-				as u32;
+			Value.get("DurationMS").and_then(|Item| Item.as_u64()).unwrap_or(0);
 
-		let PID =
-			Value.get("PID").and_then(|Item| Item.as_u64()).unwrap_or(0) as u32;
+		let PID = Value.get("PID").and_then(|Item| Item.as_u64()).unwrap_or(0);
 
 		let Error =
 			Value.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false);
@@ -154,6 +156,51 @@ impl Struct {
 			ResultBytes,
 			Stack,
 		})
+	}
+
+	/// Parses a row for observed-event consumers: `Port` is optional (missing
+	/// defaults to empty) but must be a string when present, and `Stack` must
+	/// be an array or null when present; every other field falls back to its
+	/// default.
+	///
+	/// # Errors
+	///
+	/// Returns `Row_Not_Object` when the value is not an object,
+	/// `Row_Port_Not_String` when `Port` is present but not a string, or
+	/// `Row_Stack_Not_Array` when `Stack` is present but neither an array nor
+	/// null.
+	pub fn From_Value_Observed(
+		Value:&serde_json::Value,
+	) -> Result<Self, String> {
+		let Object =
+			Value.as_object().ok_or_else(|| "Row_Not_Object".to_string())?;
+
+		match Object.get("Port") {
+			Some(serde_json::Value::String(_)) | None => {},
+
+			Some(_) => return Err("Row_Port_Not_String".to_string()),
+		}
+
+		match Object.get("Stack") {
+			Some(serde_json::Value::Array(_))
+			| Some(serde_json::Value::Null)
+			| None => {},
+
+			Some(_) => return Err("Row_Stack_Not_Array".to_string()),
+		}
+
+		if Object.contains_key("Port") {
+			return Self::From_Value(Value);
+		}
+
+		let mut Owned = Object.clone();
+
+		Owned.insert(
+			"Port".to_string(),
+			serde_json::Value::String(String::new()),
+		);
+
+		Self::From_Value(&serde_json::Value::Object(Owned))
 	}
 
 	/// Serializes the row as one JSON object string; `{}` if serialization

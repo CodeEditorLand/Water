@@ -20,9 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - Parsing is line/indent based and does not evaluate TypeScript; names and
-//!   counts reflect the literal source layout.
-//! - Feature directories are only counted, not inspected.
+//! - Declaration and shape counts come from OXC AST nodes via
+//!   `Schema::Schema::Inventory`; feature directories are only counted, not
+//!   inspected.
 
 use std::{collections::BTreeMap, path::Path};
 
@@ -36,160 +36,41 @@ fn CountDirs(Path:&Path) -> usize { crate::Walk::Directories(Path) }
 /// Returns `Err` when `vscode.d.ts` or `extHost.protocol.ts` cannot be read,
 /// or when `Fabric::Enumerate` rejects the generated weave.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
-	let Dts = crate::File::Read(&Repo.join("src/vscode-dts/vscode.d.ts"))
+	let DtsPath = Repo.join("src/vscode-dts/vscode.d.ts");
+
+	let DtsText = crate::File::Read(&DtsPath)
 		.map_err(|Error| format!("vscode.d.ts: {}", Error))?;
 
-	let mut Namespaces = 0usize;
+	let Dts = Schema::Schema::Inventory::Parse::Fn(&DtsText, &DtsPath)?;
 
-	let mut Declarations = 0usize;
+	let Namespaces = Dts.Namespaces;
 
-	let mut Members = 0usize;
+	let Declarations = Dts.Declarations;
 
-	let mut CurrentNamespace:Option<String> = None;
+	let Members = Dts.Members;
 
-	let mut Surface:Vec<(String, String)> = Vec::new();
+	let Surface = Dts.Surface;
 
-	for Line in Dts.lines() {
-		let Trim = Line.trim_start_matches('\t');
+	let ProtocolPath =
+		Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
 
-		let Indent = Line.len() - Trim.len();
+	let ProtocolText = crate::File::Read(&ProtocolPath)
+		.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
 
-		let Body = Trim.trim_end();
+	let Protocol = Schema::Schema::Inventory::Parse::Protocol(
+		&ProtocolText,
+		&ProtocolPath,
+	)?;
 
-		if Indent == 1 && Body.starts_with("export namespace ") {
-			let Name = (&Body["export namespace ".len()..])
-				.split(|C:char| C == ' ' || C == '{')
-				.next()
-				.unwrap_or("")
-				.to_string();
+	let Shapes = Protocol.Shapes;
 
-			if !Name.is_empty() {
-				Namespaces += 1;
+	let ShapeNames = Protocol.Shape_Names;
 
-				CurrentNamespace = Some(Name);
-			}
+	let DollarMethods = Protocol.Dollar_Methods;
 
-			continue;
-		}
+	let RegisterMethods = Protocol.Register_Methods;
 
-		if Indent <= 1 && Body == "}" {
-			CurrentNamespace = None;
-
-			continue;
-		}
-
-		if Indent == 2 {
-			if let Some(Rest) = Body.strip_prefix("export ") {
-				let Kind = Rest.split_whitespace().next().unwrap_or("");
-
-				if matches!(
-					Kind,
-					"function"
-						| "const"
-						| "let"
-						| "var"
-						| "class"
-						| "interface"
-						| "enum"
-						| "type"
-						| "namespace"
-				) {
-					let Name = Rest[Kind.len()..]
-						.trim_start()
-						.split(|C:char| {
-							C == '('
-								|| C == '<'
-								|| C == ' '
-								|| C == ':'
-								|| C == '{'
-								|| C == '='
-						})
-						.next()
-						.unwrap_or("");
-
-					if !Name.is_empty() {
-						Members += 1;
-
-						if let Some(Namespace) = &CurrentNamespace {
-							Surface.push((Namespace.clone(), Name.to_string()));
-						}
-					}
-				}
-			}
-		} else if Indent == 1 {
-			if let Some(Rest) = Body.strip_prefix("export ") {
-				if matches!(
-					Rest.split_whitespace().next().unwrap_or(""),
-					"interface"
-						| "class"
-						| "enum"
-						| "type"
-						| "const"
-						| "function"
-				) {
-					Declarations += 1;
-				}
-			}
-		}
-	}
-
-	let Protocol = crate::File::Read(
-		&Repo.join("src/vs/workbench/api/common/extHost.protocol.ts"),
-	)
-	.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
-
-	let mut Shapes = 0usize;
-
-	let mut DollarMethods = 0usize;
-
-	let mut RegisterMethods = 0usize;
-
-	let mut ProxyIdentifiers = 0usize;
-
-	let mut InShape = false;
-
-	let mut ShapeNames:Vec<String> = Vec::new();
-
-	for Line in Protocol.lines() {
-		let Trim = Line.trim_start();
-
-		if Line.starts_with("export interface ") {
-			let Name = (&Line["export interface ".len()..])
-				.split(|C:char| C == ' ' || C == '{' || C == '<')
-				.next()
-				.unwrap_or("");
-
-			if Name.ends_with("Shape") {
-				Shapes += 1;
-
-				ShapeNames.push(Name.to_string());
-
-				InShape = true;
-
-				continue;
-			}
-		}
-
-		if InShape {
-			if Trim == "}" && !Line.starts_with('\t') {
-				InShape = false;
-
-				continue;
-			}
-
-			if Trim.starts_with('$') && Trim.contains('(') {
-				DollarMethods += 1;
-
-				if Trim.starts_with("$register") {
-					RegisterMethods += 1;
-				}
-			}
-		}
-
-		if Trim.contains("createProxyIdentifier") && Trim.contains('(') {
-			ProxyIdentifiers += 1;
-		}
-	}
+	let ProxyIdentifiers = Protocol.Proxy_Identifiers;
 
 	let mut Manifests = 0usize;
 

@@ -12,21 +12,11 @@
 //! - Does not canonicalize input; the caller's string layout is the contract.
 //! - Unkeyed and not constant-time; does not verify or compare digests.
 
-use sha2::{Digest, Sha256};
+use sha2::Digest as _;
 
 /// Returns the lowercase hex sha256 digest of `Text`.
 pub fn Fn(Text:&str) -> String {
-	let mut Hasher = Sha256::new();
+	let Bytes = sha2::Sha256::digest(Text.as_bytes());
 
-	Hasher.update(Text.as_bytes());
-
-	let Bytes = Hasher.finalize();
-
-	let mut Out = String::with_capacity(64);
-
-	for Byte in Bytes.iter() {
-		Out.push_str(&format!("{:02x}", Byte));
-	}
-
-	Out
+	Hosted::Hex::Fn(&Bytes)
 }

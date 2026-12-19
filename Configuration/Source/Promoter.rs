@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the promoter children: `Rule` (one rule row: `Match`, `Class`,
-//!   `Template`, `Parity`), `Load` (`promoter.json` or default rules), and
-//!   `Classify` (first matching rule for a port, otherwise `semantic`).
+//!   `Template`, `Parity`), `Load` (`promoter.json`, base rules or defaults),
+//!   and `Classify` (first matching rule for a port, otherwise `semantic`).
 //! - Refuses nothing at this level: declaration file; children own their
 //!   contracts (mechanism: module boundary).
 //!

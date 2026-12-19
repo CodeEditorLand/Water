@@ -21,13 +21,7 @@ use crate::Model::Input_Digest;
 pub fn Hex(Bytes:&[u8]) -> String {
 	let Hash = sha2::Sha256::digest(Bytes);
 
-	let mut Out = String::with_capacity(Hash.len() * 2);
-
-	for Byte in Hash.iter() {
-		Out.push_str(&format!("{Byte:02x}"));
-	}
-
-	Out
+	Hosted::Hex::Fn(&Hash)
 }
 
 /// Lowercase hex sha256 over text.

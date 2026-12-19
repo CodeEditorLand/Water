@@ -48,7 +48,7 @@ use ::Events::{
 };
 
 /// Builds a row with fixed sizes and stack for tests.
-fn Row(Port:&str, PID:u32) -> Row::Struct {
+fn Row(Port:&str, PID:u64) -> Row::Struct {
 	Row::Struct {
 		Args:String::new(),
 		ArgsBytes:10,

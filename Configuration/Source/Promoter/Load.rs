@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Defaults() -> Vec<crate::Promoter::Rule::Struct>`: returns four rules:
-//!   `Node/*` mechanical `rust-node` recorded, `ExtHostRPC/*` mechanical
-//!   `relay-row` passthrough, `Example/*` passthrough `passthrough` recorded,
-//!   and `VSCodeAPI/window/show*` mechanical `discard-noop` nullack.
+//! - `Base() -> Vec<crate::Promoter::Rule::Struct>`: returns the three base
+//!   rules shared by defaults and the CLI: `Node/*` mechanical `rust-node`
+//!   recorded, `ExtHostRPC/*` mechanical `relay-row` passthrough, and
+//!   `Example/*` passthrough `passthrough` recorded.
+//! - `Defaults() -> Vec<crate::Promoter::Rule::Struct>`: returns `Base()` plus
+//!   `VSCodeAPI/window/show*` mechanical `discard-noop` nullack.
 //! - `Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct>`: reads
 //!   `<Root>/promoter.json` via `crate::JSON::Read_Optional`, takes the `rules`
 //!   array, and parses each object with string `match` and `class` fields
@@ -24,8 +26,8 @@
 
 use std::path::Path;
 
-/// Returns the built-in promoter rules.
-pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
+/// Returns the three base built-in promoter rules.
+pub fn Base() -> Vec<crate::Promoter::Rule::Struct> {
 	vec![
 		crate::Promoter::Rule::Struct {
 			Match:"Node/*".into(),
@@ -54,16 +56,24 @@ pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 
 			Parity:"recorded".into(),
 		},
-		crate::Promoter::Rule::Struct {
-			Match:"VSCodeAPI/window/show*".into(),
-
-			Class:"mechanical".into(),
-
-			Template:"discard-noop".into(),
-
-			Parity:"nullack".into(),
-		},
 	]
+}
+
+/// Returns the built-in promoter rules.
+pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
+	let mut Rules = Base();
+
+	Rules.push(crate::Promoter::Rule::Struct {
+		Match:"VSCodeAPI/window/show*".into(),
+
+		Class:"mechanical".into(),
+
+		Template:"discard-noop".into(),
+
+		Parity:"nullack".into(),
+	});
+
+	Rules
 }
 
 /// Loads `promoter.json` from `Root`, or returns the defaults.

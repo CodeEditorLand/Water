@@ -38,14 +38,10 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	let DictionaryPath = WaterDir.join("dictionary.json");
 
-	let DictionaryText = crate::File::Read(&DictionaryPath)
-		.map_err(|Error| format!("{}: {Error}", DictionaryPath.display()))?;
-
-	let DictionaryValue = crate::JSON::Parse(&DictionaryText)
-		.map_err(|Error| format!("{}: {Error}", DictionaryPath.display()))?;
-
-	let Dictionary = crate::Surface::Dictionary_Checked(&DictionaryValue)
-		.map_err(|Error| format!("{}: {Error}", DictionaryPath.display()))?;
+	let Dictionary = Hosted::Dictionary::Read_Checked(&DictionaryPath)
+		.map_err(|Error| {
+			format!("{}: {}", DictionaryPath.display(), Error.Message())
+		})?;
 
 	let Rows = Rows::Fn(&Model, &Dictionary);
 

@@ -342,39 +342,23 @@ fn Load_Events(
 			continue;
 		};
 
+		let Parsed =
+			::Events::Row::Struct::From_Value(Row).map_err(|Error| {
+				format!("{}: event {}: {}", Path.display(), Index, Error)
+			})?;
+
 		let Record = Record::Struct {
-			ArgsBytes:Row
-				.get("ArgsBytes")
-				.and_then(|Item| Item.as_u64())
-				.unwrap_or(0),
+			ArgsBytes:Parsed.ArgsBytes,
 
-			ResultBytes:Row
-				.get("ResultBytes")
-				.and_then(|Item| Item.as_u64())
-				.unwrap_or(0),
+			ResultBytes:Parsed.ResultBytes,
 
-			Error:Row
-				.get("Error")
-				.and_then(|Item| Item.as_bool())
-				.unwrap_or(false),
+			Error:Parsed.Error,
 
-			Flow:Row
-				.get("Flow")
-				.and_then(|Item| Item.as_str())
-				.unwrap_or("")
-				.to_string(),
+			Flow:Parsed.Flow,
 
-			Args:Row
-				.get("Args")
-				.and_then(|Item| Item.as_str())
-				.unwrap_or("")
-				.to_string(),
+			Args:Parsed.Args,
 
-			Result:Row
-				.get("Result")
-				.and_then(|Item| Item.as_str())
-				.unwrap_or("")
-				.to_string(),
+			Result:Parsed.Result,
 		};
 
 		Out.entry(Surface).or_default().push(Record);
@@ -425,11 +409,5 @@ fn Digest(Path:&Path) -> Result<String, String> {
 
 	let Hash = sha2::Sha256::digest(&Bytes);
 
-	let mut Out = String::with_capacity(Hash.len() * 2);
-
-	for Byte in Hash.iter() {
-		Out.push_str(&format!("{Byte:02x}"));
-	}
-
-	Ok(Out)
+	Ok(Hosted::Hex::Fn(&Hash))
 }

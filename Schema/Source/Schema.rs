@@ -392,6 +392,9 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 /// Exported `vscode.d.ts` API function parsing.
 pub mod API;
 
+/// Declaration and shape inventory parsing.
+pub mod Inventory;
+
 /// `extHost.protocol.ts` channel and signature parsing.
 pub mod Protocol;
 

@@ -236,34 +236,27 @@ fn Emitted_Of(
 ) -> Result<BTreeSet<String>, String> {
 	let Path = WaterDir.join("Map").join("Mountain.json");
 
-	let Text = crate::File::Read(&Path)
-		.map_err(|_| format!("Map_Missing: {}", Path.display()))?;
+	let Map = Hosted::Map::Read(&Path).map_err(|Error| {
+		match &Error {
+			Hosted::Map::Error::Read(_) => {
+				format!("Map_Missing: {}", Path.display())
+			},
 
-	let Map = crate::JSON::Parse(&Text)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+			_ => format!("{}: {}", Path.display(), Error.Message()),
+		}
+	})?;
 
-	let Rows = Map
-		.get("files")
-		.and_then(|Item| Item.as_array())
+	let Rows = Hosted::Map::Rows(&Map)
 		.ok_or_else(|| format!("{}: missing `files` array", Path.display()))?;
 
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
-	for Row in Rows.iter() {
-		let Kind =
-			Row.get("match").and_then(|Item| Item.as_str()).unwrap_or("none");
-
-		if Kind != "exact" {
-			continue;
-		}
-
-		for Key in ["surface", "candidate", "tile"] {
-			if let Some(Name) = Row.get(Key).and_then(|Item| Item.as_str()) {
-				if let Some(Symbol) =
-					crate::Identity::Preferred::Fn(Name, Schema, Dictionary)
-				{
-					Out.insert(Symbol);
-				}
+	for Row in Hosted::Map::Exact(Rows) {
+		for Name in Hosted::Map::Fields(Row) {
+			if let Some(Symbol) =
+				crate::Identity::Preferred::Fn(Name, Schema, Dictionary)
+			{
+				Out.insert(Symbol);
 			}
 		}
 	}

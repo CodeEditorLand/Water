@@ -24,14 +24,15 @@ use std::{collections::BTreeSet, path::Path};
 pub fn Fn(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Path = WaterDir.join("dictionary.json");
 
-	let Text = crate::File::Read(&Path)
-		.map_err(|_| format!("Dictionary_Missing: {}", Path.display()))?;
+	let Out = Hosted::Dictionary::Read_Checked(&Path).map_err(|Error| {
+		match &Error {
+			Hosted::Dictionary::Error::Read(_) => {
+				format!("Dictionary_Missing: {}", Path.display())
+			},
 
-	let Value = crate::JSON::Parse(&Text)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	let Out = crate::Surface::Dictionary_Checked(&Value)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+			_ => format!("{}: {}", Path.display(), Error.Message()),
+		}
+	})?;
 
 	if Out.is_empty() {
 		return Err(format!("Dictionary_Missing: {}", Path.display()));

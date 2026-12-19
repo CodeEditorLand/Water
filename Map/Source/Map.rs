@@ -18,8 +18,6 @@
 //!   matching or fallback is performed.
 //! - Does not check that a surface exists in the Reverse stubs.
 
-use std::collections::BTreeSet;
-
 /// Builds the schema surface name map into `<WaterDir>/Map/Mountain.json`.
 ///
 /// # Errors
@@ -27,16 +25,9 @@ use std::collections::BTreeSet;
 /// Returns `Dictionary_Missing` when `dictionary.json` cannot be read, parsed
 /// or yields no surfaces, and the write error when the map cannot be written.
 pub fn Fn(WaterDir:&std::path::Path) -> Result<usize, String> {
-	let DictionaryText = crate::File::Read(&WaterDir.join("dictionary.json"))
-		.map_err(|_| "Dictionary_Missing".to_string())?;
-
-	let DictionaryValue = Tabular::JSON::Parse(&DictionaryText)
-		.map_err(|_| "Dictionary_Missing".to_string())?;
-
-	let Dictionary:BTreeSet<String> =
-		Tabular::JSON::Strings(&DictionaryValue, "surfaces")
-			.into_iter()
-			.collect();
+	let Dictionary =
+		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("dictionary.json"))
+			.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	if Dictionary.is_empty() {
 		return Err("Dictionary_Missing".into());

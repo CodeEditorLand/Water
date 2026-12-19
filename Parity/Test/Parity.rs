@@ -333,13 +333,7 @@ fn Digest_File(Path:&Path) -> String {
 
 	let Hash = sha2::Sha256::digest(&Bytes);
 
-	let mut Out = String::with_capacity(Hash.len() * 2);
-
-	for Byte in Hash.iter() {
-		Out.push_str(&format!("{Byte:02x}"));
-	}
-
-	Out
+	Hosted::Hex::Fn(&Hash)
 }
 
 /// Sorted snapshot of every file under `<Dir>/receipts` (relative path, text).

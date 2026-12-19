@@ -194,30 +194,23 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 
 	let MapPath = WaterDir.join("Map").join("Mountain.json");
 
-	let MapText = crate::File::Read(&MapPath)
-		.map_err(|_| format!("Map_Missing: {}", MapPath.display()))?;
+	let Map = Hosted::Map::Read(&MapPath).map_err(|Error| {
+		match &Error {
+			Hosted::Map::Error::Read(_) => {
+				format!("Map_Missing: {}", MapPath.display())
+			},
 
-	let Map = crate::JSON::Parse(&MapText)
-		.map_err(|Error| format!("{}: {}", MapPath.display(), Error))?;
-
-	let Rows =
-		Map.get("files").and_then(|Item| Item.as_array()).ok_or_else(|| {
-			format!("{}: missing `files` array", MapPath.display())
-		})?;
-
-	for Row in Rows.iter() {
-		let Kind =
-			Row.get("match").and_then(|Item| Item.as_str()).unwrap_or("none");
-
-		// Fuzzy and none rows are gap rows, not emitted surfaces.
-		if Kind != "exact" {
-			continue;
+			_ => format!("{}: {}", MapPath.display(), Error.Message()),
 		}
+	})?;
 
-		for Key in ["candidate", "surface", "tile"] {
-			if let Some(Name) = Row.get(Key).and_then(|Item| Item.as_str()) {
-				Insert(&mut Out, Name);
-			}
+	let Rows = Hosted::Map::Rows(&Map).ok_or_else(|| {
+		format!("{}: missing `files` array", MapPath.display())
+	})?;
+
+	for Row in Hosted::Map::Exact(Rows) {
+		for Name in Hosted::Map::Fields(Row) {
+			Insert(&mut Out, Name);
 		}
 	}
 

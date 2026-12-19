@@ -321,27 +321,21 @@ pub fn Fn(
 
 	WaterDir:&std::path::Path,
 ) -> Result<usize, String> {
-	let Text = crate::File::Read(&WaterDir.join("Map").join("Mountain.json"))
-		.map_err(|_| "Map_Missing".to_string())?;
+	let Value = Hosted::Map::Read(&WaterDir.join("Map").join("Mountain.json"))
+		.map_err(|Error| {
+			match Error {
+				Hosted::Map::Error::Read(_) => "Map_Missing".to_string(),
 
-	let Value = Tabular::JSON::Parse(&Text)?;
+				Hosted::Map::Error::Parse(Message) => Message,
+			}
+		})?;
 
-	let Rows = Value
-		.get("files")
-		.and_then(|Item| Item.as_array())
-		.cloned()
-		.unwrap_or_default();
+	let Rows:Vec<serde_json::Value> =
+		Hosted::Map::Rows(&Value).map(|Rows| Rows.to_vec()).unwrap_or_default();
 
-	let DictionaryText = crate::File::Read(&WaterDir.join("dictionary.json"))
-		.map_err(|_| "Dictionary_Missing".to_string())?;
-
-	let DictionaryValue = Tabular::JSON::Parse(&DictionaryText)
-		.map_err(|_| "Dictionary_Missing".to_string())?;
-
-	let Surfaces:BTreeSet<String> =
-		Tabular::JSON::Strings(&DictionaryValue, "surfaces")
-			.into_iter()
-			.collect();
+	let Surfaces =
+		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("dictionary.json"))
+			.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	if Surfaces.is_empty() {
 		return Err("Dictionary_Missing".into());
@@ -352,11 +346,9 @@ pub fn Fn(
 	let mut Selected:BTreeMap<String, RowData> = BTreeMap::new();
 
 	for Row in Rows.iter() {
-		let Match =
-			Row.get("match").and_then(|Item| Item.as_str()).unwrap_or("none");
+		let Match = Hosted::Map::Match(Row);
 
-		let Candidate =
-			Row.get("candidate").and_then(|Item| Item.as_str()).unwrap_or("");
+		let Candidate = Hosted::Map::Field(Row, "candidate").unwrap_or("");
 
 		if Match == "none" || Candidate.is_empty() {
 			continue;
@@ -369,9 +361,7 @@ pub fn Fn(
 			));
 		}
 
-		if let Some(Declared) =
-			Row.get("surface").and_then(|Item| Item.as_str())
-		{
+		if let Some(Declared) = Hosted::Map::Field(Row, "surface") {
 			if !Declared.is_empty() && !Surfaces.contains(Declared) {
 				return Err(format!(
 					"Emit refused: Non_Schema_Surface:{}",
@@ -380,23 +370,17 @@ pub fn Fn(
 			}
 		}
 
-		let Tile = Row
-			.get("tile")
-			.and_then(|Item| Item.as_str())
+		let Tile = Hosted::Map::Field(Row, "tile")
 			.filter(|Item| !Item.is_empty())
 			.map(|Item| Item.to_string())
 			.unwrap_or_else(|| format!("Mountain/{}", Candidate));
 
-		let Provider = Row
-			.get("provider")
-			.and_then(|Item| Item.as_str())
+		let Provider = Hosted::Map::Field(Row, "provider")
 			.filter(|Item| !Item.is_empty())
 			.unwrap_or("Passthrough")
 			.to_string();
 
-		let State = Row
-			.get("state")
-			.and_then(|Item| Item.as_str())
+		let State = Hosted::Map::Field(Row, "state")
 			.filter(|Item| !Item.is_empty())
 			.unwrap_or("Generated")
 			.to_string();

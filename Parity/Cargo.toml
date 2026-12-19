@@ -14,6 +14,7 @@ name = "Parity"
 path = "Source/Library.rs"
 
 [dependencies]
+Events = { workspace = true }
 Hosted = { workspace = true }
 Core = { workspace = true }
 Reverse = { workspace = true }
