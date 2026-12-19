@@ -245,21 +245,32 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 	return Summary;
 }
 
-
 async function UiDrive(Native: any): Promise<any> {
 	const Steps: string[] = [];
 	const Record = (Step: string, Ok: boolean, Ms: number): void => {
 		Steps.push(Step + ":" + (Ok ? "ok" : "fail"));
 		if (Native && typeof Native.record === "function") {
 			try {
-				Native.record("Extension/UI/" + (Ok ? "ok" : "fail"), Step.length, 0, Ms, !Ok, "ui", [Step], process.pid);
+				Native.record(
+					"Extension/UI/" + (Ok ? "ok" : "fail"),
+					Step.length,
+					0,
+					Ms,
+					!Ok,
+					"ui",
+					[Step],
+					process.pid,
+				);
 			} catch (Error) {}
 		}
 	};
 	const Run = async (Step: string, Fn: () => Promise<any>): Promise<void> => {
 		const Start: number = Date.now();
 		try {
-			await Promise.race([Fn(), new Promise((Resolve) => setTimeout(Resolve, 400))]);
+			await Promise.race([
+				Fn(),
+				new Promise((Resolve) => setTimeout(Resolve, 400)),
+			]);
 			Record(Step, true, Date.now() - Start);
 		} catch (Error) {
 			Record(Step, false, Date.now() - Start);
@@ -273,19 +284,36 @@ async function UiDrive(Native: any): Promise<any> {
 	});
 	await Run("type", async () => {
 		const Editor: any = VSCode.window.activeTextEditor;
-		if (Editor) await Editor.edit((Builder: any) => Builder.insert(new VSCode.Position(0, 0), "// water ui drive\n"));
+		if (Editor)
+			await Editor.edit((Builder: any) =>
+				Builder.insert(
+					new VSCode.Position(0, 0),
+					"// water ui drive\n",
+				),
+			);
 	});
 	await Run("save", async () => {
 		await VSCode.commands.executeCommand("workbench.action.files.save");
 	});
 	await Run("symbols", async () => {
-		await VSCode.commands.executeCommand("vscode.executeDocumentSymbolProvider", Scratch);
+		await VSCode.commands.executeCommand(
+			"vscode.executeDocumentSymbolProvider",
+			Scratch,
+		);
 	});
 	await Run("definition", async () => {
-		await VSCode.commands.executeCommand("vscode.executeDefinitionProvider", Scratch, new VSCode.Position(0, 0));
+		await VSCode.commands.executeCommand(
+			"vscode.executeDefinitionProvider",
+			Scratch,
+			new VSCode.Position(0, 0),
+		);
 	});
 	await Run("references", async () => {
-		await VSCode.commands.executeCommand("vscode.executeReferenceProvider", Scratch, new VSCode.Position(0, 0));
+		await VSCode.commands.executeCommand(
+			"vscode.executeReferenceProvider",
+			Scratch,
+			new VSCode.Position(0, 0),
+		);
 	});
 	await Run("commands", async () => {
 		await VSCode.commands.executeCommand("workbench.action.showCommands");
@@ -297,10 +325,18 @@ async function UiDrive(Native: any): Promise<any> {
 		await VSCode.commands.executeCommand("workbench.action.splitEditor");
 	});
 	await Run("close", async () => {
-		await VSCode.commands.executeCommand("workbench.action.closeActiveEditor");
+		await VSCode.commands.executeCommand(
+			"workbench.action.closeActiveEditor",
+		);
 	});
 
-	console.log("[WaterUI]", JSON.stringify({ steps: Steps.length, failed: Steps.filter((Item) => Item.endsWith(":fail")).length }));
+	console.log(
+		"[WaterUI]",
+		JSON.stringify({
+			steps: Steps.length,
+			failed: Steps.filter((Item) => Item.endsWith(":fail")).length,
+		}),
+	);
 	return Steps;
 }
 
