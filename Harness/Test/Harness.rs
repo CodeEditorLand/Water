@@ -421,7 +421,7 @@ fn Events_Assemble_And_Flatten_Drain_Pairs() {
 		WaterDir:Path::new("/water"),
 	};
 
-	let Targets = vec!["ws://127.0.0.1:9333/devtools/page/1".to_string()];
+	let Target = vec!["ws://127.0.0.1:9333/devtools/page/1".to_string()];
 
 	let Drained = vec![
 		(
@@ -438,7 +438,7 @@ fn Events_Assemble_And_Flatten_Drain_Pairs() {
 		),
 	];
 
-	let Value = Events::Fn(&Context, &Targets, &Drained);
+	let Value = Events::Fn(&Context, &Target, &Drained);
 
 	assert_eq!(Value["port"], 9333);
 
@@ -550,7 +550,7 @@ fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 }
 
 #[test]
-fn Ready_Filter_Keeps_Node_Targets_With_Debugger_Urls() {
+fn Ready_Filter_Keeps_Node_Target_With_Debugger_Urls() {
 	let Value = serde_json::json!([
 		{
 			"id":"1",
@@ -596,7 +596,7 @@ fn Ready_Filter_Keeps_Node_Targets_With_Debugger_Urls() {
 }
 
 #[tokio::test]
-async fn Ready_Targets_Fetches_And_Filters_Json_List() {
+async fn Ready_Target_Fetches_And_Filters_Json_List() {
 	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -625,7 +625,7 @@ async fn Ready_Targets_Fetches_And_Filters_Json_List() {
 		Socket.shutdown().await.unwrap();
 	});
 
-	let URLs = Ready::Targets(&Address.to_string()).await.unwrap();
+	let URLs = Ready::Target(&Address.to_string()).await.unwrap();
 
 	assert_eq!(URLs, vec!["ws://127.0.0.1:9999/devtools/page/1".to_string()]);
 
@@ -936,7 +936,7 @@ fn EventMeta(Path:&str, Parser:&str) -> ::Events::Durable::Meta {
 }
 
 #[test]
-fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Targets() {
+fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 	let Dir = tempfile::tempdir().unwrap();
 
 	let File = Dir.path().join("events.redb");
@@ -947,14 +947,14 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Targets() {
 
 	Store.Append(Live, &[::Events::Row::Struct::From_Value(&EventRow("Live", 9)).unwrap()]).unwrap();
 
-	let Targets = vec!["ws://target/1".to_string()];
+	let Target = vec!["ws://target/1".to_string()];
 
 	let Drained = vec![(
 		"ws://target/1".to_string(),
 		serde_json::to_string(&vec![EventRow("Live", 9), EventRow("OnlyDrain", 9)]).unwrap(),
 	)];
 
-	Events::Merge(&mut Store, None, &Targets, &Drained).unwrap();
+	Events::Merge(&mut Store, None, &Target, &Drained).unwrap();
 
 	assert_eq!(Store.Count_All(), 2);
 
@@ -1014,9 +1014,9 @@ fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
 		WaterDir:Path::new("/water"),
 	};
 
-	let Targets = vec!["ws://target/1".to_string()];
+	let Target = vec!["ws://target/1".to_string()];
 
-	let Value = Events::From_Store(&Context, &Targets, &Store).unwrap();
+	let Value = Events::From_Store(&Context, &Target, &Store).unwrap();
 
 	let Expected_Keys = [
 		"drained",
@@ -1053,7 +1053,7 @@ fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
 		serde_json::to_string(&vec![EventRow("A", 1), EventRow("B", 1)]).unwrap(),
 	)];
 
-	let Direct = Events::Fn(&Context, &Targets, &Drained);
+	let Direct = Events::Fn(&Context, &Target, &Drained);
 
 	assert_eq!(Value, Direct);
 }

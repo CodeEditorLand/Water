@@ -159,7 +159,7 @@ fn Parse_Real_VSCode_Files() {
 		.expect("registerCodeActionsProvider method");
 
 	assert_eq!(
-		CodeActions.Targets,
+		CodeActions.Target,
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -170,7 +170,7 @@ fn Parse_Real_VSCode_Files() {
 		.expect("registerInlineCompletionItemProvider method");
 
 	assert_eq!(
-		InlineCompletions.Targets,
+		InlineCompletions.Target,
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -181,7 +181,7 @@ fn Parse_Real_VSCode_Files() {
 		.expect("registerDocumentDropEditProvider method");
 
 	assert_eq!(
-		DocumentDrop.Targets,
+		DocumentDrop.Target,
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 
@@ -190,7 +190,7 @@ fn Parse_Real_VSCode_Files() {
 			&& Method.Name.starts_with("register")
 			&& Method.Name.ends_with("Provider")
 			&& Method.Signature.starts_with(&format!("{}(", Method.Name))
-			&& !Method.Targets.is_empty()
+			&& !Method.Target.is_empty()
 	}));
 
 	// No duplicate method names.
@@ -256,7 +256,7 @@ fn Parse_Fixture_Near_Duplicates() {
 	));
 
 	assert_eq!(
-		Paste.Targets,
+		Paste.Target,
 		vec!["registerDocumentPasteEditProvider".to_string()]
 	);
 
@@ -266,7 +266,7 @@ fn Parse_Fixture_Near_Duplicates() {
 			.iter()
 			.find(|Method| Method.Name == "registerCodeActionsProvider")
 			.expect("method")
-			.Targets,
+			.Target,
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -278,7 +278,7 @@ fn Parse_Fixture_Near_Duplicates() {
 				Method.Name == "registerInlineCompletionItemProvider"
 			})
 			.expect("method")
-			.Targets,
+			.Target,
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -288,7 +288,7 @@ fn Parse_Fixture_Near_Duplicates() {
 			.iter()
 			.find(|Method| Method.Name == "registerDocumentDropEditProvider")
 			.expect("method")
-			.Targets,
+			.Target,
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 }

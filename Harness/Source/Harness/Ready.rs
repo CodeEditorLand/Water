@@ -77,7 +77,7 @@ pub fn Filter(Value:&Value) -> Vec<String> {
 }
 
 /// Fetches and filters `/json/list` from one inspector `Address`.
-pub async fn Targets(Address:&str) -> Result<Vec<String>, String> {
+pub async fn Target(Address:&str) -> Result<Vec<String>, String> {
 	let URL = format!("http://{}/json/list", Address);
 
 	let Response = reqwest::Client::new()
@@ -130,7 +130,7 @@ pub async fn Fn(
 		if Main.is_none()
 			&& TcpStream::connect_timeout(&Socket, Connect).is_ok()
 		{
-			if let Ok(URLs) = Targets(&MainAddress).await {
+			if let Ok(URLs) = Target(&MainAddress).await {
 				if !URLs.is_empty() {
 					Main = Some(URLs);
 				}
@@ -138,7 +138,7 @@ pub async fn Fn(
 		}
 
 		if let (Some(Address), None) = (&ExtAddress, &Ext) {
-			if let Ok(URLs) = Targets(Address).await {
+			if let Ok(URLs) = Target(Address).await {
 				if !URLs.is_empty() {
 					Ext = Some(URLs);
 				}

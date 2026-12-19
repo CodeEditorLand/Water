@@ -178,14 +178,14 @@ pub fn Symbols(Model:&Model) -> BTreeSet<Surface> {
 		Insert(&mut Out, &Interface.Name);
 
 		for Method in Interface.Methods.iter() {
-			for Target in Method.Targets.iter() {
+			for Target in Method.Target.iter() {
 				Insert(&mut Out, Target);
 			}
 		}
 	}
 
 	for Method in Model.Methods.iter() {
-		for Target in Method.Targets.iter() {
+		for Target in Method.Target.iter() {
 			Insert(&mut Out, Target);
 		}
 	}

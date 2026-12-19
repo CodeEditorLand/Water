@@ -25,7 +25,7 @@ pub async fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
 
 /// Switches the probe in every target on or off.
 pub async fn Multi(
-	Targets:&[String],
+	Target:&[String],
 
 	Mode:&str,
 ) -> Result<Vec<(String, String)>, String> {
@@ -35,7 +35,7 @@ pub async fn Multi(
 
 	let mut Out:Vec<(String, String)> = Vec::new();
 
-	for Target in Targets.iter() {
+	for Target in Target.iter() {
 		let Trimmed = Target.trim();
 
 		if Trimmed.is_empty() {
@@ -73,10 +73,10 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Failed_Target_Does_Not_Abort_Batch() {
-		let Targets:Vec<String> =
+		let Target:Vec<String> =
 			vec!["127.0.0.1:1".into(), "127.0.0.1:2".into()];
 
-		let Out = crate::Shock::Switch::Multi(&Targets, "on").await.unwrap();
+		let Out = crate::Shock::Switch::Multi(&Target, "on").await.unwrap();
 
 		assert_eq!(Out.len(), 2);
 

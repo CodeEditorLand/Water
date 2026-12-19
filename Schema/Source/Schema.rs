@@ -9,7 +9,7 @@
 //!   `readonly <field>: LanguageFeatureRegistry<T>` fields, and its methods.
 //! - `extHost.api.impl.ts`: the `languages` namespace object's exact
 //!   `register*Provider` methods, including the `extHostLanguageFeatures`
-//!   method each one calls (`Targets`).
+//!   method each one calls (`Target`).
 //! - `vscode.d.ts`: every exported namespace function
 //!   (`window.showInformationMessage`, `workspace.openTextDocument`,
 //!   `commands.executeCommand`, ...) with its parameter names/types/optionality
@@ -172,8 +172,12 @@ pub struct Method {
 	pub Signature:String,
 
 	/// `extHostLanguageFeatures.register*Provider` calls made by this method.
-	#[serde(default, skip_serializing_if = "Vec::is_empty")]
-	pub Targets:Vec<String>,
+	#[serde(
+		default,
+		skip_serializing_if = "Vec::is_empty",
+		rename = "targets"
+	)]
+	pub Target:Vec<String>,
 }
 
 /// Parses the VS Code sources into the typed schema model.
@@ -510,7 +514,7 @@ fn Method_Signature(
 
 		Signature,
 
-		Targets:Vec::new(),
+		Target:Vec::new(),
 	});
 }
 
@@ -568,7 +572,7 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 					Text,
 				);
 
-				let mut Collector = Target_Collector { Targets:Vec::new() };
+				let mut Collector = Target_Collector { Target:Vec::new() };
 
 				if let Some(Body) = &MethodProperty.value.body {
 					Collector.visit_function_body(Body);
@@ -581,7 +585,7 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 
 					Signature,
 
-					Targets:Collector.Targets,
+					Target:Collector.Target,
 				});
 			},
 
@@ -599,7 +603,7 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 						let Signature = Arrow_Signature(&Name, Arrow, Text);
 
 						let mut Collector =
-							Target_Collector { Targets:Vec::new() };
+							Target_Collector { Target:Vec::new() };
 
 						Collector.visit_arrow_function_expression(Arrow);
 
@@ -610,7 +614,7 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 
 							Signature,
 
-							Targets:Collector.Targets,
+							Target:Collector.Target,
 						});
 					},
 
@@ -623,7 +627,7 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 						);
 
 						let mut Collector =
-							Target_Collector { Targets:Vec::new() };
+							Target_Collector { Target:Vec::new() };
 
 						if let Some(Body) = &Function.body {
 							Collector.visit_function_body(Body);
@@ -636,7 +640,7 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 
 							Signature,
 
-							Targets:Collector.Targets,
+							Target:Collector.Target,
 						});
 					},
 
@@ -705,7 +709,7 @@ fn Params_Compact(Params:&str) -> String {
 /// Collects `extHostLanguageFeatures.register*Provider` calls in a method
 /// body.
 struct Target_Collector {
-	Targets:Vec<String>,
+	Target:Vec<String>,
 }
 
 impl<'a> Visit<'a> for Target_Collector {
@@ -716,9 +720,9 @@ impl<'a> Visit<'a> for Target_Collector {
 
 				if Object.name.as_str() == "extHostLanguageFeatures"
 					&& Is_Register_Provider(Name)
-					&& !self.Targets.iter().any(|Each| Each == Name)
+					&& !self.Target.iter().any(|Each| Each == Name)
 				{
-					self.Targets.push(Name.to_string());
+					self.Target.push(Name.to_string());
 				}
 			}
 		}

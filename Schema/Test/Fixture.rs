@@ -136,7 +136,7 @@ fn Round_Trip_Real_Model() {
 	assert_eq!(CodeActions.Namespace, "languages");
 
 	assert_eq!(
-		CodeActions.Targets,
+		CodeActions.Target,
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -147,7 +147,7 @@ fn Round_Trip_Real_Model() {
 		.expect("registerInlineCompletionItemProvider method");
 
 	assert_eq!(
-		InlineCompletions.Targets,
+		InlineCompletions.Target,
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -158,7 +158,7 @@ fn Round_Trip_Real_Model() {
 		.expect("registerDocumentDropEditProvider method");
 
 	assert_eq!(
-		DocumentDrop.Targets,
+		DocumentDrop.Target,
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 }
@@ -264,7 +264,7 @@ fn Golden_Output_Deterministic() {
 
 				Signature:NOTEBOOK_SIGNATURE.to_string(),
 
-				Targets:Vec::new(),
+				Target:Vec::new(),
 			}],
 		}],
 
@@ -275,7 +275,7 @@ fn Golden_Output_Deterministic() {
 
 			Signature:HOVER_SIGNATURE.to_string(),
 
-			Targets:vec!["registerHoverProvider".to_string()],
+			Target:vec!["registerHoverProvider".to_string()],
 		}],
 
 		API:Vec::new(),

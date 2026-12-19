@@ -156,7 +156,7 @@ struct Target {
 fn Classify_Surface(Graph: &Graph, Rules: &[Rule], Surface: &str) -> Surface_Evidence {
 	let Closure = Compute_Closure(Graph, Surface);
 
-	let mut Targets: Vec<Target> = Vec::new();
+	let mut Target: Vec<Target> = Vec::new();
 
 	for Node in &Closure.Nodes {
 		let Some(Method) = crate::Host_Method_For::Fn(Graph, Node) else {
@@ -165,7 +165,7 @@ fn Classify_Surface(Graph: &Graph, Rules: &[Rule], Surface: &str) -> Surface_Evi
 
 		let (Effect, Strategy, Reason) = crate::Match_Rules::Fn(Rules, Method);
 
-		Targets.push(Target {
+		Target.push(Target {
 			Node: Node.clone(),
 
 			Path: Closure.Paths[Node].clone(),
@@ -184,7 +184,7 @@ fn Classify_Surface(Graph: &Graph, Rules: &[Rule], Surface: &str) -> Surface_Evi
 
 	// Strongest effect wins; ties broken by the lexicographically smallest
 	// witness path, then the node id.
-	Targets.sort_by(|Left, Right| {
+	Target.sort_by(|Left, Right| {
 		Right
 			.Effect
 			.cmp(&Left.Effect)
@@ -194,7 +194,7 @@ fn Classify_Surface(Graph: &Graph, Rules: &[Rule], Surface: &str) -> Surface_Evi
 
 	let mut Evidence: Vec<String> = Vec::new();
 
-	for Target in &Targets {
+	for Target in &Target {
 		Evidence.push(format!(
 			"{} => {} [{}] ({})",
 			Target.Path.join(" -> "),
@@ -216,7 +216,7 @@ fn Classify_Surface(Graph: &Graph, Rules: &[Rule], Surface: &str) -> Surface_Evi
 
 	let Unresolved = Aggregate_Unresolved(Graph, &Closure.Nodes);
 
-	let mut Paths: Vec<Vec<String>> = Targets
+	let mut Paths: Vec<Vec<String>> = Target
 		.iter()
 		.map(|Target| Target.Path.clone())
 		.collect();
@@ -255,7 +255,7 @@ fn Classify_Surface(Graph: &Graph, Rules: &[Rule], Surface: &str) -> Surface_Evi
 		ClosureDigest: Closure_Digest(Graph, &Closure),
 	};
 
-	if let Some(Witness) = Targets.first() {
+	if let Some(Witness) = Target.first() {
 		let mut Effect = Witness.Effect;
 
 		let mut Strategy = Witness.Strategy;

@@ -313,7 +313,7 @@ pub fn Gate(
 ///
 /// 1. `register` + upper-cased field name (`hoverProvider` ->
 ///    `registerHoverProvider`).
-/// 2. A method whose `Targets` contain that exact name (`codeActionProvider` ->
+/// 2. A method whose `Target` contain that exact name (`codeActionProvider` ->
 ///    target `registerCodeActionProvider` -> method
 ///    `registerCodeActionsProvider`).
 /// 3. `register` + the field's registry type argument (`completionProvider` /
@@ -334,7 +334,7 @@ fn Resolve_Method<'a>(
 
 	if let Some(Method) = Methods
 		.iter()
-		.find(|Method| Method.Targets.iter().any(|Target| Target == &Exact))
+		.find(|Method| Method.Target.iter().any(|Target| Target == &Exact))
 	{
 		return Ok(Method);
 	}
@@ -350,7 +350,7 @@ fn Resolve_Method<'a>(
 
 	if let Some(Method) = Methods.iter().find(|Method| {
 		Method.Name == Register_Type
-			|| Method.Targets.iter().any(|Target| Target == &Register_Type)
+			|| Method.Target.iter().any(|Target| Target == &Register_Type)
 	}) {
 		return Ok(Method);
 	}
@@ -360,7 +360,7 @@ fn Resolve_Method<'a>(
 		.filter(|Method| {
 			Method.Name.ends_with(TypeArgument)
 				|| Method
-					.Targets
+					.Target
 					.iter()
 					.any(|Target| Target.ends_with(TypeArgument))
 		})

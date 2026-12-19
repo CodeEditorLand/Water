@@ -9,7 +9,7 @@
 //!   declaration with its `readonly` fields and method signatures.
 //! - `extHost.api.impl.ts`: the `vscode` / `extHostLanguageFeatures` /
 //!   `extension` / `checkSelector` declarations plus the `languages` object
-//!   with every `Model.Methods` signature and its `Targets` calls.
+//!   with every `Model.Methods` signature and its `Target` calls.
 //!
 //! Variants are produced by filtering the `Model` (`Without_Field`) before
 //! generation; no hand-edited fixture is needed.
@@ -136,11 +136,11 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 	let mut Members:Vec<String> = Vec::new();
 
 	for Method in &Model.Methods {
-		let Statements:Vec<String> = match Method.Targets.as_slice() {
+		let Statements:Vec<String> = match Method.Target.as_slice() {
 			[] => vec![TS::Return("undefined")],
 
-			Targets => {
-				Targets
+			Target => {
+				Target
 					.iter()
 					.enumerate()
 					.map(|(Index, Target)| {
@@ -148,7 +148,7 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 							"extHostLanguageFeatures",
 							Target,
 							"",
-							Index + 1 == Targets.len(),
+							Index + 1 == Target.len(),
 						)
 					})
 					.collect()

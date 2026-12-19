@@ -1,4 +1,4 @@
-//! # Water::Targets: split a comma-separated target list
+//! # Water::Target: split a comma-separated target list
 //!
 //! ## What this is
 //!

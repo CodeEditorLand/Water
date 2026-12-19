@@ -45,7 +45,7 @@ pub struct Context<'a> {
 pub fn Fn(
 	Context:&Context<'_>,
 
-	Targets:&[String],
+	Target:&[String],
 
 	Drained:&[(String, String)],
 ) -> Value {
@@ -86,7 +86,7 @@ pub fn Fn(
 		"port": Context.Port,
 		"serverRoot": Context.ServerRoot.to_string_lossy().to_string(),
 		"synthetic": Synthetic,
-		"targets": Targets,
+		"targets": Target,
 		"waterDir": Context.WaterDir.to_string_lossy().to_string()
 	})
 }
@@ -100,7 +100,7 @@ pub fn Merge(
 
 	Mark:Option<(u64, u64)>,
 
-	Targets:&[String],
+	Target:&[String],
 
 	Drained:&[(String, String)],
 ) -> Result<(), String> {
@@ -142,7 +142,7 @@ pub fn Merge(
 	}
 
 	let mut Ordered:Vec<String> =
-		Targets.iter().map(|Target| Target.trim().to_string()).collect();
+		Target.iter().map(|Target| Target.trim().to_string()).collect();
 
 	for (Target, _) in Pending.iter() {
 		if !Ordered.iter().any(|Known| Known == Target) {
@@ -180,7 +180,7 @@ pub fn Merge(
 pub fn From_Store(
 	Context:&Context<'_>,
 
-	Targets:&[String],
+	Target:&[String],
 
 	Store:&::Events::Durable::Store,
 ) -> Result<Value, String> {
@@ -205,7 +205,7 @@ pub fn From_Store(
 
 	let mut Used:BBTreeMap<String, ()> = BBTreeMap::new();
 
-	for Target in Targets {
+	for Target in Target {
 		let Items = By_Path.get(Target).cloned().unwrap_or_default();
 
 		let Text = serde_json::to_string(&Items)
@@ -227,5 +227,5 @@ pub fn From_Store(
 		Drained.push((Path.clone(), Text));
 	}
 
-	Ok(Fn(Context, Targets, &Drained))
+	Ok(Fn(Context, Target, &Drained))
 }

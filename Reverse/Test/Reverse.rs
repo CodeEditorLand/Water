@@ -64,7 +64,7 @@ fn Model() -> Model {
 				           NotebookInfoResolver | undefined): void"
 					.into(),
 
-				Targets:Vec::new(),
+				Target:Vec::new(),
 			}],
 		}],
 
@@ -79,7 +79,7 @@ fn Model() -> Model {
 				           vscode.HoverProvider): vscode.Disposable"
 					.into(),
 
-				Targets:vec!["registerHoverProvider".into()],
+				Target:vec!["registerHoverProvider".into()],
 			},
 			Method {
 				Name:"registerDefinitionProvider".into(),
@@ -91,7 +91,7 @@ fn Model() -> Model {
 				           vscode.DefinitionProvider): vscode.Disposable"
 					.into(),
 
-				Targets:vec!["registerDefinitionProvider".into()],
+				Target:vec!["registerDefinitionProvider".into()],
 			},
 		],
 

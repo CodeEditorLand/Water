@@ -76,7 +76,7 @@ fn Model() -> Model {
 				           NotebookInfoResolver | undefined): void"
 					.into(),
 
-				Targets:Vec::new(),
+				Target:Vec::new(),
 			}],
 		}],
 
@@ -89,7 +89,7 @@ fn Model() -> Model {
 			           provider: HoverProvider): Disposable"
 				.into(),
 
-			Targets:vec!["registerHoverProvider".into()],
+			Target:vec!["registerHoverProvider".into()],
 		}],
 
 		API:Vec::new(),

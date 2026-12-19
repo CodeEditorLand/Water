@@ -21,8 +21,8 @@ use std::path::{Path, PathBuf};
 
 use clap::{Parser, Subcommand};
 
-#[path = "Targets.rs"]
-mod Targets;
+#[path = "Target.rs"]
+mod Target;
 
 #[derive(Parser)]
 #[command(
@@ -46,11 +46,11 @@ enum Command {
 	#[command(name = "vscode")]
 	VSCode { Repo:PathBuf, Dir:PathBuf },
 	/// Attach the probe addon silently at the given targets
-	Shock { Targets:String, Dir:PathBuf },
+	Shock { Target:String, Dir:PathBuf },
 	/// Switch the probe on/off
-	Switch { Targets:String, Mode:String },
+	Switch { Target:String, Mode:String },
 	/// Drain in-memory events and run Splash
-	Drain { Targets:String, Dir:PathBuf },
+	Drain { Target:String, Dir:PathBuf },
 	/// Build the Mountain name map
 	Map { Mountain:PathBuf, Dir:PathBuf },
 	/// Emit the generated tree (+ Override overlay)
@@ -151,10 +151,10 @@ async fn main() {
 			VSCode(&Repo, &Dir);
 		},
 
-		Command::Shock { Targets: TargetsArg, Dir } => {
+		Command::Shock { Target: TargetArg, Dir } => {
 			let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
-			match Water::Shock::Multi::Fn(&crate::Targets::Fn(&TargetsArg), &Dir, &Probe)
+			match Water::Shock::Multi::Fn(&crate::Target::Fn(&TargetArg), &Dir, &Probe)
 				.await
 			{
 				Ok(Outcomes) => {
@@ -170,8 +170,8 @@ async fn main() {
 			}
 		},
 
-		Command::Switch { Targets: TargetsArg, Mode } => {
-			match Water::Shock::Switch::Multi(&crate::Targets::Fn(&TargetsArg), &Mode)
+		Command::Switch { Target: TargetArg, Mode } => {
+			match Water::Shock::Switch::Multi(&crate::Target::Fn(&TargetArg), &Mode)
 				.await
 			{
 				Ok(Outcomes) => {
@@ -187,8 +187,8 @@ async fn main() {
 			}
 		},
 
-		Command::Drain { Targets: TargetsArg, Dir } => {
-			Drain(&crate::Targets::Fn(&TargetsArg), &Dir).await;
+		Command::Drain { Target: TargetArg, Dir } => {
+			Drain(&crate::Target::Fn(&TargetArg), &Dir).await;
 		},
 
 		Command::Map { Mountain, Dir } => {
@@ -608,7 +608,7 @@ async fn main() {
 						.map(|Items| Items.len())
 						.unwrap_or(0);
 
-					let Targets = Value
+					let Target = Value
 						.get("targets")
 						.and_then(|Item| Item.as_array())
 						.map(|Items| Items.len())
@@ -628,7 +628,7 @@ async fn main() {
 								"eventsPath": Path.to_string_lossy(),
 								"port": Port,
 								"serverRoot": ServerRoot,
-								"targets": Targets,
+								"targets": Target,
 							});
 
 							println!("{}", Summary);
@@ -789,8 +789,8 @@ fn VSCode(Repo:&Path, Root:&Path) {
 	);
 }
 
-async fn Drain(Targets:&[String], Root:&Path) {
-	let Pairs = match Water::Shock::MultiDrain::Fn(Targets).await {
+async fn Drain(Target:&[String], Root:&Path) {
+	let Pairs = match Water::Shock::MultiDrain::Fn(Target).await {
 		Ok(Items) => Items,
 
 		Err(Error) => {

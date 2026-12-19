@@ -188,29 +188,29 @@ async fn Run(
 
 	Mark:Option<(u64, u64)>,
 ) -> Result<Value, String> {
-	let Targets = Ready::Fn(Port, ExtPort, Process).await?;
+	let Target = Ready::Fn(Port, ExtPort, Process).await?;
 
 	let ProbePath = Probe::Path(WaterDir)?;
 
 	let Attached =
-		WaterShock::Shock::Multi::Fn(&Targets, WaterDir, &ProbePath).await?;
+		WaterShock::Shock::Multi::Fn(&Target, WaterDir, &ProbePath).await?;
 
 	Check_Outcomes("Attach_Failed", &Attached)?;
 
-	let Switched = WaterShock::Shock::Switch::Multi(&Targets, "on").await?;
+	let Switched = WaterShock::Shock::Switch::Multi(&Target, "on").await?;
 
 	Check_Outcomes("Switch_Failed", &Switched)?;
 
 	Session.Activate().await?;
 
-	let Drained = Drain_Until(&Targets).await?;
+	let Drained = Drain_Until(&Target).await?;
 
 	{
 		let mut Ledger = Store
 			.lock()
 			.map_err(|_| "Events_Store_Poisoned".to_string())?;
 
-		Events::Merge(&mut Ledger, Mark, &Targets, &Drained)?;
+		Events::Merge(&mut Ledger, Mark, &Target, &Drained)?;
 	}
 
 	let Context = Events::Context {
@@ -227,7 +227,7 @@ async fn Run(
 		WaterDir,
 	};
 
-	Ok(Events::Fn(&Context, &Targets, &Drained))
+	Ok(Events::Fn(&Context, &Target, &Drained))
 }
 
 /// How long the drain keeps waiting after the last new event arrives.
@@ -242,19 +242,19 @@ const DrainPoll:Duration = Duration::from_millis(500);
 /// Drains every target until events arrive and then go quiet, accumulating
 /// each batch because `WaterShock::Shock::Drain` clears the store.
 async fn Drain_Until(
-	Targets:&[String],
+	Target:&[String],
 ) -> Result<Vec<(String, String)>, String> {
 	let Deadline = Instant::now() + DrainTimeout;
 
 	let mut Accum:Vec<(String, Vec<Value>)> =
-		Targets.iter().map(|Target| (Target.clone(), Vec::new())).collect();
+		Target.iter().map(|Target| (Target.clone(), Vec::new())).collect();
 
-	let mut LastRaw:Vec<Option<String>> = vec![None; Targets.len()];
+	let mut LastRaw:Vec<Option<String>> = vec![None; Target.len()];
 
 	let mut LastNew = Instant::now();
 
 	loop {
-		let Pairs = WaterShock::Shock::MultiDrain::Fn(Targets).await?;
+		let Pairs = WaterShock::Shock::MultiDrain::Fn(Target).await?;
 
 		let mut Added = 0usize;
 

@@ -12,7 +12,7 @@
 
 /// Attaches to every target.
 pub async fn Fn(
-	Targets:&[String],
+	Target:&[String],
 
 	WaterDir:&std::path::Path,
 
@@ -20,7 +20,7 @@ pub async fn Fn(
 ) -> Result<Vec<(String, String)>, String> {
 	let mut Out:Vec<(String, String)> = Vec::new();
 
-	for Target in Targets.iter() {
+	for Target in Target.iter() {
 		let Trimmed = Target.trim();
 
 		if Trimmed.is_empty() {
@@ -47,11 +47,11 @@ pub async fn Fn(
 mod Tests {
 	#[tokio::test]
 	async fn Failed_Target_Does_Not_Abort_Batch() {
-		let Targets:Vec<String> =
+		let Target:Vec<String> =
 			vec!["127.0.0.1:1".into(), "127.0.0.1:2".into()];
 
 		let Out = crate::Shock::Multi::Fn(
-			&Targets,
+			&Target,
 			std::path::Path::new("."),
 			"probe.node",
 		)

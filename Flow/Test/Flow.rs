@@ -146,7 +146,7 @@ fn Field_Fn(Name:&str, Type:&str) -> Field {
 	}
 }
 
-fn Method_Fn(Name:&str, Targets:&[&str]) -> Method {
+fn Method_Fn(Name:&str, Target:&[&str]) -> Method {
 	Method {
 		Name:Name.into(),
 
@@ -157,7 +157,7 @@ fn Method_Fn(Name:&str, Targets:&[&str]) -> Method {
 			 Disposable"
 		),
 
-		Targets:Targets.iter().map(|Item| (*Item).to_string()).collect(),
+		Target:Target.iter().map(|Item| (*Item).to_string()).collect(),
 	}
 }
 
