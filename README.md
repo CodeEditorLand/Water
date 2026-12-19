@@ -29,7 +29,7 @@ Splash loop.
 
 - `Probe.ts` is thin: no file operations, no buffers, no JSON. The addon
   supplies parameters (`globalThis.__WaterParams`: `MaxDepth`, `MaxEvents`,
-  `Flow`, `ProbePath`, `Pid`, `Surfaces`, `Hooks`, `Weave`) and owns the store
+  `Flow`, `ProbePath`, `PID`, `Surfaces`, `Hooks`, `Weave`) and owns the store
   (`globalThis.__WaterNative.record` / `.drain`). The probe wraps `vscode`
   (Proxy), Node builtins, `RPCProtocol._remoteCall` and `child_process`, tracks
   the stack with `AsyncLocalStorage`, records re-entry and forwards child events

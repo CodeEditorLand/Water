@@ -1,6 +1,3 @@
-[lints]
-workspace = true
-
 [package]
 authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
 autobenches = false
