@@ -24,6 +24,7 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use ::Water::{
+	Chip,
 	Example,
 	Fabric,
 	Layer,
