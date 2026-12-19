@@ -49,7 +49,7 @@ fn Row(Port:&str, PID:u32) -> Row::Struct {
 	}
 }
 
-fn MakeMakeMeta(Path:&str) -> Meta {
+fn MakeMeta(Path:&str) -> Meta {
 	Meta {
 		Parser:"probe".to_string(),
 		Path:Path.to_string(),

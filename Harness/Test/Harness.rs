@@ -45,6 +45,7 @@ use WaterHarness::Harness::{
 	ExtHost,
 	Home,
 	Launch,
+	Live,
 	Probe,
 	Ready,
 	Server,
@@ -909,4 +910,208 @@ fn Child_Stop_Kills_Descendants_In_Process_Group() {
 		"descendant {} survived Stop",
 		Descendant
 	);
+}
+
+fn EventRow(Port:&str, PID:u32) -> serde_json::Value {
+	serde_json::json!({
+		"ArgsBytes": 1,
+		"DurationMS": 1,
+		"Error": false,
+		"Flow": "flow",
+		"PID": PID,
+		"Port": Port,
+		"ResultBytes": 1,
+		"Stack": ["A"]
+	})
+}
+
+fn EventMeta(Path:&str, Parser:&str) -> ::Events::Durable::Meta {
+	::Events::Durable::Meta {
+		Parser:Parser.to_string(),
+
+		Path:Path.to_string(),
+
+		Revision:"1".to_string(),
+	}
+}
+
+#[test]
+fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Targets() {
+	let Dir = tempfile::tempdir().unwrap();
+
+	let File = Dir.path().join("events.redb");
+
+	let mut Store = ::Events::Durable::Store::Open(&File).unwrap();
+
+	let Live = Store.Register(&EventMeta("pid:9", "probe")).unwrap();
+
+	Store.Append(Live, &[::Events::Row::Struct::From_Value(&EventRow("Live", 9)).unwrap()]).unwrap();
+
+	let Targets = vec!["ws://target/1".to_string()];
+
+	let Drained = vec![(
+		"ws://target/1".to_string(),
+		serde_json::to_string(&vec![EventRow("Live", 9), EventRow("OnlyDrain", 9)]).unwrap(),
+	)];
+
+	Events::Merge(&mut Store, None, &Targets, &Drained).unwrap();
+
+	assert_eq!(Store.Count_All(), 2);
+
+	let Export = Store.Export().unwrap();
+
+	let Ports:Vec<&str> =
+		Export.iter().map(|Event| Event.Row.Port.as_str()).collect();
+
+	assert_eq!(Ports, vec!["Live", "OnlyDrain"]);
+
+	let Sessions = Store.Sessions();
+
+	assert_eq!(Sessions.len(), 2);
+
+	assert_eq!(Sessions[1].1.Path, "ws://target/1");
+
+	assert_eq!(Sessions[1].1.Parser, "drain");
+
+	assert_eq!(Store.Count(Sessions[1].0), 1);
+
+	let Reopened = ::Events::Durable::Store::Open(&File).unwrap();
+
+	assert_eq!(Reopened.Count_All(), 2);
+}
+
+#[test]
+fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
+	let Dir = tempfile::tempdir().unwrap();
+
+	let mut Store = ::Events::Durable::Store::Open(&Dir.path().join("events.redb")).unwrap();
+
+	let Session = Store.Register(&EventMeta("ws://target/1", "drain")).unwrap();
+
+	Store
+		.Append(
+			Session,
+
+			&[
+				::Events::Row::Struct::From_Value(&EventRow("A", 1)).unwrap(),
+
+				::Events::Row::Struct::From_Value(&EventRow("B", 1)).unwrap(),
+			],
+		)
+		.unwrap();
+
+	let Context = Events::Context {
+		Editor:Path::new("/editor"),
+
+		Installed:3,
+
+		Port:9229,
+
+		ServerRoot:Path::new("/server"),
+
+		Synthetic:None,
+
+		WaterDir:Path::new("/water"),
+	};
+
+	let Targets = vec!["ws://target/1".to_string()];
+
+	let Value = Events::From_Store(&Context, &Targets, &Store).unwrap();
+
+	let Expected_Keys = [
+		"drained",
+		"editor",
+		"environment",
+		"events",
+		"port",
+		"serverRoot",
+		"synthetic",
+		"targets",
+		"waterDir",
+	];
+
+	let Object = Value.as_object().unwrap();
+
+	assert_eq!(Object.len(), Expected_Keys.len());
+
+	for Key in Expected_Keys {
+		assert!(Object.contains_key(Key), "missing key {}", Key);
+	}
+
+	assert_eq!(Value["events"].as_array().unwrap().len(), 2);
+
+	assert_eq!(Value["events"][0]["Port"], "A");
+
+	assert_eq!(Value["drained"].as_array().unwrap().len(), 1);
+
+	assert_eq!(Value["drained"][0]["target"], "ws://target/1");
+
+	assert_eq!(Value["targets"].as_array().unwrap().len(), 1);
+
+	let Drained = vec![(
+		"ws://target/1".to_string(),
+		serde_json::to_string(&vec![EventRow("A", 1), EventRow("B", 1)]).unwrap(),
+	)];
+
+	let Direct = Events::Fn(&Context, &Targets, &Drained);
+
+	assert_eq!(Value, Direct);
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn Live_Socket_Reader_Feeds_Durable_Store() {
+	use std::sync::{Arc, Mutex};
+
+	use tokio::io::AsyncWriteExt;
+
+	let Dir = tempfile::tempdir().unwrap();
+
+	let Store = Arc::new(Mutex::new(
+		::Events::Durable::Store::Open(&Dir.path().join("events.redb")).unwrap(),
+	));
+
+	let mut Guard = Live::Start(Dir.path(), Store.clone()).unwrap();
+
+	let Socket = Live::Socket(Dir.path());
+
+	let Meta = EventMeta("pid:11", "probe");
+
+	let Row = ::Events::Row::Struct::From_Value(&EventRow("Socket/A", 11)).unwrap();
+
+	let Line = ::Events::Live::Encode(11, &Meta, &Row);
+
+	let mut Stream = tokio::net::UnixStream::connect(&Socket).await.unwrap();
+
+	Stream.write_all(Line.as_bytes()).await.unwrap();
+
+	Stream.shutdown().await.unwrap();
+
+	let Deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+
+	loop {
+		if Store.lock().unwrap().Count_All() == 1 {
+			break;
+		}
+
+		if std::time::Instant::now() >= Deadline {
+			panic!("live socket row never reached the durable store");
+		}
+
+		tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+	}
+
+	let Ledger = Store.lock().unwrap();
+
+	let Export = Ledger.Export().unwrap();
+
+	assert_eq!(Export[0].Row.Port, "Socket/A");
+
+	assert_eq!(Ledger.Sessions()[0].1.Path, "pid:11");
+
+	drop(Ledger);
+
+	Guard.Stop();
+
+	assert!(!Socket.exists());
 }

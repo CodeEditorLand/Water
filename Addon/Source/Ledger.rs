@@ -92,8 +92,10 @@ pub fn Open(Path:&str) -> Result<(), String> {
 pub fn Record(Row:Events::Row::Struct) -> Result<(), String> {
 	let mut Guard = Lock()?;
 
+	let Session = Guard.Session;
+
 	if let Some(Store) = Guard.Store.as_mut() {
-		Store.Append(Guard.Session, &[Row])?;
+		Store.Append(Session, &[Row])?;
 	}
 
 	Ok(())
@@ -104,8 +106,10 @@ pub fn Record(Row:Events::Row::Struct) -> Result<(), String> {
 pub fn Drain() -> Result<Option<Vec<Events::Row::Struct>>, String> {
 	let mut Guard = Lock()?;
 
+	let Session = Guard.Session;
+
 	match Guard.Store.as_mut() {
-		Some(Store) => Store.Drain(Guard.Session).map(Some),
+		Some(Store) => Store.Drain(Session).map(Some),
 
 		None => Ok(None),
 	}
@@ -120,4 +124,61 @@ pub fn Flush() -> Result<(), String> {
 	}
 
 	Ok(())
+}
+
+#[cfg(test)]
+mod Tests {
+	fn Row(Port:&str) -> Events::Row::Struct {
+		Events::Row::Struct {
+			ArgsBytes:4,
+			DurationMS:1,
+			Error:false,
+			Flow:"flow".to_string(),
+			PID:std::process::id(),
+			Port:Port.to_string(),
+			ResultBytes:8,
+			Stack:vec!["A".to_string()],
+		}
+	}
+
+	#[test]
+	fn Record_Then_Drain_Roundtrips_Through_Durable_Store() {
+		let Dir = tempfile::tempdir().unwrap();
+
+		let File = Dir.path().join("Harness").join("events.redb");
+
+		super::Open(&File.to_string_lossy()).unwrap();
+
+		super::Record(Row("Addon/A")).unwrap();
+
+		super::Record(Row("Addon/B")).unwrap();
+
+		super::Flush().unwrap();
+
+		let First = super::Drain().unwrap().expect("store open");
+
+		assert_eq!(First.len(), 2);
+
+		assert_eq!(First[0].Port, "Addon/A");
+
+		assert_eq!(First[1].Port, "Addon/B");
+
+		let Second = super::Drain().unwrap().expect("store open");
+
+		assert!(Second.is_empty());
+
+		super::Record(Row("Addon/C")).unwrap();
+
+		let Third = super::Drain().unwrap().expect("store open");
+
+		assert_eq!(Third.len(), 1);
+
+		assert_eq!(Third[0].Port, "Addon/C");
+
+		let Reopened = Events::Durable::Store::Open(&File).unwrap();
+
+		assert_eq!(Reopened.Count_All(), 3);
+
+		assert_eq!(Reopened.Cursor(1), 3);
+	}
 }

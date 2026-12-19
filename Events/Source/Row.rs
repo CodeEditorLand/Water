@@ -10,7 +10,7 @@
 //! - Nothing: a plain record.
 
 /// One observed call.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Struct {
 	/// Port id.
 	pub Port:String,
