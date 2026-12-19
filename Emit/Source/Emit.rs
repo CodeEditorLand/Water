@@ -101,29 +101,12 @@ struct ShortcutRow {
 
 /// Renders the manifest JSON (sorted file list) deterministically.
 fn Manifest_Text(Files:&BTreeSet<String>) -> String {
-	let mut Out = String::from("{\n  \"files\": [\n");
+	let Value = serde_json::json!({ "files": Files });
 
-	let mut First = true;
+	let mut Out = serde_json::to_string_pretty(&Value)
+		.unwrap_or_else(|_| String::from("{}"));
 
-	for Item in Files.iter() {
-		if !First {
-			Out.push_str(",\n");
-		}
-
-		First = false;
-
-		Out.push_str("    \"");
-
-		Out.push_str(&crate::Escape::Fn(Item));
-
-		Out.push('"');
-	}
-
-	if !First {
-		Out.push('\n');
-	}
-
-	Out.push_str("  ]\n}\n");
+	Out.push('\n');
 
 	Out
 }

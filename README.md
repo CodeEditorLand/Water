@@ -77,13 +77,18 @@ between the `VS Code` declaration and the running editor:
 - **Reconcile** - compute the declared / emitted / observed / gap ledger and run
   the whole pipeline to a digest-stable fixpoint.
 
-The core model is the `Fabric`: `Port` rows (a `Surface`, `Boundary`, `Host` or
-`Capability`) joined by directed `Wire` rows and selected into a legal `Weave`.
-A `Wafer` is the working row while developing; a `Tile` is the durable row
-written to the repository (`Water.redb` plus `Tile/<Route>/<slug>.json`). A
-`Seep` validates one crossing of a wire, a `Layer` wraps a tile in an onion
-chain, and `Splash` is the process that diffs the gap, promotes tiles and runs
-one full loop pass.
+The architecture chain is
+`Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`. The core model
+is the `Fabric`: `Port` rows (a `Surface`, `Boundary`, `Host` or `Capability`)
+joined by directed `Wire` rows and selected into a legal `Weave`. A `Wafer` is
+the working row while developing; a `Tile` is the durable row written to the
+repository (`Water.redb` plus `Tile/<Route>/<slug>.json`). A `Seep` validates
+one crossing of a wire, a `Layer` wraps a tile in an onion chain, `Water` is the
+repository, and `Splash` is the process that diffs the gap, promotes tiles and
+runs one full loop pass. `Core::Input` owns the shared readers (`Schema`,
+`Dictionary`, `Events`, `Rows`), `Core::Surface` owns exact surface identity,
+and `Core::Surface::Table` writes the shared Rust/TypeScript/JSON identity table
+(`Target/SurfaceTable.*`).
 
 **Water is engineered to:**
 
@@ -91,18 +96,19 @@ one full loop pass.
    transport legality and technology selection are checked by rules, not by
    convention (`Fabric`, `Seep`, `Layer`).
 2. **Generate Mountain's Tree** - Turn the `VS Code` schema and the Mountain
-   name map into `Configuration/Generated/` (`Surfaces.rs`, `Contract.rs`,
-   `Module.rs`, `Matrix.rs`) and the `Override/Water` overlay (`Map`, `Surface`,
-   `Emit`).
+   name map into `Configuration/Generated/` (`Surfaces.rs` with the `NATIVE`
+   handler table, `Contract.rs`, `Module.rs`, `Matrix.rs`) and the
+   `Override/Water` overlay (`Map`, `Surface`, `Emit`).
 3. **Probe a Live Server** - Load a napi-rs addon into a running `VS Code`
    server, wrap `vscode`, Node builtins, `RPCProtocol` and `child_process`, and
    keep the events in Rust memory (`Addon`, `Events`, `Shock`).
 4. **Reconcile the Ledger** - Compute `coverage.json`, `reverse.json` and
    `parity.json` from the schema, the map and the observed events (`Coverage`,
    `Reverse`, `Parity`, `Policy`).
-5. **Close the Loop** - Run schema → surface → emit → coverage → reverse →
-   parity (plus an optional live harness pass) until the digest repeats (`Flow`,
-   `Selfcheck`).
+5. **Close the Loop** - Run schema → `Core::Surface::Table` → surface → map →
+   emit → coverage → reverse → parity (plus an optional live harness pass) until
+   the digest repeats (`Flow`, `Selfcheck`), recording file-backed revisions
+   (`Flow::Revision`) and generating `Target/Docs/GOALS.md` (`Flow::Docs`).
 
 ---
 
@@ -114,9 +120,10 @@ and `Fabric::Strand` enumerates every legal path between two ports. Unknown
 technologies and illegal wires are refused, never guessed.
 
 **Durable Repository** - Water is a repository: tiles, layers, events, profiles,
-receipts and decisions live as files whose path is their identity. Canonical
-JSON is sealed by SHA-256; `Repository::Merge` owns the CRDT rule (none → write,
-same digest → no-op, different digest → `Digest_Conflict`).
+receipts and decisions live as files whose path is their identity, with
+`Water.redb` tables (`Tile`, `Receipt`) and `Tile/<Route>/*.json` projections.
+Canonical JSON is sealed by SHA-256; `Repository::Merge` owns the CRDT rule
+(none → write, same digest → no-op, different digest → `Digest_Conflict`).
 
 **Layer Chain** - Six layer kinds (`Middleware`, `Guard`, `Override`, `Retire`,
 `Rollback`, `Relay`) ordered by precedence tens (10, 20, 30). `Layer::Chain`
@@ -130,22 +137,36 @@ around the provider.
   mechanical rows, validate layers, write the repository, report.
 
 **Name Map and FeatureSurface** - `Map` derives one exact row per
-`dictionary.json` surface; `Surface` derives the language-feature table 1:1 from
-`ProviderType::Enum` and the parsed `VS Code` schema. Artifact names come from
-the parsed schema interface, never hand-typed.
+`dictionary.json` surface (`Map/Mountain.json`, 398 exact rows; no fuzzy
+matching); `Surface` derives the language-feature table 1:1 from
+`ProviderType::Enum` and the parsed `VS Code` schema. `Core::Surface` is the
+single identity owner (`Declared`, `Callable`, `Fields`, `API`, `Dictionary`,
+`Aliases`, `Union`, `Normalize`, `Gate`, `Metadata`) and `Core::Surface::Table`
+writes `Target/SurfaceTable.{json,rs,ts}` with identical rows for Rust and
+TypeScript. Artifact names come from the parsed schema interface, never
+hand-typed.
 
 **Generated Tree** - `Emit` writes Mountain's `Configuration/Generated/` tree
-using `quote`/`proc-macro2` (never `format!` Rust source): the sorted `Row`
-table, the generic `Contract` runtime, thin `<Surface>.rs` modules, `Module.rs`
-and `Matrix.rs`. Every emitted surface is gated against `dictionary.json` before
-anything is written.
+using `quote`/`proc-macro2` (never `format!` Rust source): `Surfaces.rs` (sorted
+`Row` table plus the `NATIVE` handler table from `shortcuts.json`),
+`Contract.rs` (the generic `Surface` trait + `Registry`), thin `<Surface>.rs`
+modules, `Module.rs` (header from the documented `Emit/Source/Module.md`
+Contract/Limits comment block) and `Matrix.rs`. `Override/Water/**` is overlaid
+on `Configuration/Override/` (`Overrides.rs` parsed with `syn`, winning by
+`Surface`); `.Water_Emit.json` cleans stale files. Every emitted surface is
+gated against `dictionary.json` before anything is written. The checked-in
+`Element/Mountain/Configuration/Generated/` is currently a 2-row fixture slice,
+not the full emitted tree. `Emit/Source/Module.md` currently has collapsed `//!`
+markers in its source text; regenerate through `Emit` rather than hand-editing
+either file.
 
 **Probe Addon** - `Addon` is a napi-rs `cdylib` (`probe.node`) that compiles
 `Probe.ts` with `Compile::Probe!` at build time, supplies parameters and owns
-the event store (`globalThis.__WaterNative.record` / `.drain`). Events live in
-Rust memory (`Events::Store`, ring-bounded by `WATER_MAX_EVENTS`) and can be
-persisted to a durable journal (`Events::Durable::Store`, bbtree tables over an
-append-only journal) with a live socket line protocol.
+the event store (`globalThis.__WaterNative.record` / `.drain` / `.arm` /
+`.armed` / `.open` / `.flush`). Events live in Rust memory (`Events::Store`,
+ring-bounded by `WATER_MAX_EVENTS`) and can be persisted to a durable journal
+(`Events::Durable::Store`, bbtree tables over an append-only journal) with a
+live socket line protocol (`WATER_EVENTS_SOCK`, `Events::Live`).
 
 **Shock Reverse Probe** - `Shock` is Splash reversed: an external client
 resolves `webSocketDebuggerUrl` from `/json/list`, connects the inspector
@@ -156,44 +177,70 @@ through `Runtime.evaluate`. One file per concept (`Resolve`, `Parse`, `Connect`,
 
 **Coverage Ledger** - `Coverage` writes `coverage.json` with sorted,
 deduplicated `declared` / `emitted` / `observed` / `gap` sets plus
-over-reporting lists (`emitted - declared`, `observed - declared`). Every set is
-a `BTreeSet`, so the output is deterministic.
+`dictionaryDeclared`, `dictionaryObserved`, `schemaDeclared`, `schemaObserved`,
+`unmatched` and over-reporting lists. Current receipt: declared 466, emitted
+827, observed 398, gap 4, unmatched 6. Every set is a `BTreeSet`, so the output
+is deterministic.
 
 **Reverse Normalization** - `Reverse` normalizes every observed port 1:1 against
 schema declared names first and dictionary-only surfaces second, writes
 `reverse.json` and Mountain-side stub artifacts, and classifies each surface as
-`observed`, `emitted`, `declared_only` or `unmatched`.
+`observed`, `emitted`, `declared_only` or `unmatched`. Current receipt: declared
+434, observed 398, emitted 398, artifacts 70, declared_only 33, dictionary_only
+366, unmatched 6, aliases 32.
 
 **Parity Classification** - `Parity` replays the recorded harness events against
 the declared surface set, writes `parity.json` and a deterministic receipt under
 `receipts/Parity.json`, and separates aliases and interface fields from the
-callable declared set.
+callable declared set. Current receipt: declared 402, observed 398, unexercised
+4, match 102, mismatch 0, expected 296, aliases 32, fields 32; replay args 105 /
+match 28 / mismatch 77 / skipped 349. `Parity::Shortcuts` proposes parity-proven
+`Provider: Native` shortcuts (`shortcuts.json`): 28 proposed / 28 entries (25
+`pure`, 3 `grammar`), and `Emit` promotes those rows into `Surfaces::NATIVE`.
 
 **Policy Classification** - `Policy` performs deterministic AST call-fact
 classification of `VS Code` API surfaces into `policy.json` with effect and
 strategy policy, observed stack evidence from `Harness/events.json`, and a
-closure digest.
+closure digest. Current receipt: 370 surfaces (pure 220, read 138, interactive
+5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2,
+skip 1) plus 22 `Policy::Corroborate` rows (15 Interactive, 4 Mock, 3 Skip) from
+4 VS Code test files with exact byte/line/column spans.
 
-**Fixpoint Flow and Gates** - `Flow` runs the pipeline pass by pass until the
-digest repeats or the pass cap is reached (`flow.json`); `Selfcheck` runs the
-gates, proves `reverse` and `parity` are byte-deterministic across two runs,
-checks `policy.json` and `receipts/`, and writes `selfcheck.json`.
+**Fixpoint Flow and Gates** - `Flow` runs `Schema` → `Core::Surface::Table` →
+`Surface` → `Map` → `Emit` → `Coverage` → `Reverse` → `Parity` pass by pass
+until the digest repeats or the pass cap is reached (`flow.json`); it records
+`Flow::Revision` (FileSHA, ParserVersion, ModelRevision, 159 surface
+fingerprints) in `revisions/latest.json` + `<FileSHA>.json` and `Flow::Docs`
+writes `Target/Docs/GOALS.md` from flow/coverage/parity/receipt numbers.
+`Selfcheck` runs 7 gates, proves `reverse` and `parity` are byte-deterministic
+across two runs, checks `policy.json` and `receipts/`, and writes
+`selfcheck.json` (current receipt `ok: true`).
 
-**Live Harness** - `Harness` composes the whole live run in one function under a
-child guard: argument validation, ephemeral `production` environment, Rest
-server build or reuse, synthetic extension materialisation, node launch under
-the inspector, attach/switch-on for both targets, drain, and cleanup.
+**Incremental Revisions** - `Flow::Revision` records `FileSHA` (sha256 over the
+four schema source files), `ParserVersion` (`Schema/0.1.0/oxc-0.163`),
+`ModelRevision` (hex-encoded `schema.json` bytes; 167,588 chars for 83,794
+bytes), and 159 surface fingerprints; resume and diff report added/removed/
+changed surfaces (current receipt: resumed true, all zero).
+
+**Live Harness** - `Harness` composes the whole live run; `Harness::Supervisor`
+owns argument validation, ephemeral `production` environment, Rest server cache
+build/reuse, synthetic extension materialisation, inspector ports, node launch,
+extension-host handshake/activation, probe install/attach/switch, drain, durable
+store merge/export, process-group cleanup and log capture. Latest receipt: 466
+events (main target 466 / ext-host target 0; synthetic 35 methods;
+`Harness/events.redb` present).
 
 **Procedural Extension** - `Extension` builds a runnable `water-probe` extension
 from `Extension.ts` (Rest-compiled), `dictionary.json` and `policy.json`:
 strategy maps (`FuzzSkip`, `Fuzzable`, `Mock`, `Sandbox`), generated argument
-samples from `API.json`, and schema-derived `languages.register*Provider` call
-sites for the synthetic path.
+samples from `API.json` (typed from schema `API_Params`: 320 params / 84 unique
+names / 143 types), and schema-derived `languages.register*Provider` call sites
+for the synthetic path (35 methods in the latest run).
 
 **Ephemeral Environments** - `Environment` provisions a throwaway, role-scoped
 **pnpm** environment (`development`, `production`, `extension`) from the
-Editor's `package.json`; the out directory is wiped and recreated on every call
-and the Editor tree is never modified.
+Editor's `package.json`; an up-to-date out directory is reused, otherwise it is
+wiped and recreated, and the Editor tree is never modified.
 
 **In-Process Typecheck** - `Typecheck` calls `tsrs` as a library with a custom
 diagnostic sink and writes structured `diagnostics.json`; no CLI process is
@@ -210,6 +257,32 @@ string literal - no build script, no separate step, no Rest binary.
 
 ---
 
+## Current Receipts 📊
+
+Snapshot from `Element/Water/Target/` (2026-12-19). Numbers are read from the
+JSON ledgers, not hand-tracked.
+
+| Ledger                                         | Current values                                                                                                                                                                                                                                                                 |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Flow (`flow.json`)                             | maxPasses 1, passes 1, stable false, digest `5f59fb08baad83c010932fd9b118851547f330c3475faef32011adc3f1013d75` (offline; `--live` available), resumed true, added/removed/changed 0                                                                                            |
+| Revision (`revisions/latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `schema.json` bytes (167,588 chars for 83,794 bytes; not sha256), 159 surface fingerprints                                            |
+| Coverage (`coverage.json`)                     | declared 466, emitted 827, observed 398, gap 4; dictionaryDeclared 398, dictionaryObserved 363, schemaDeclared 68, schemaObserved 35, unmatched 6                                                                                                                              |
+| Reverse (`reverse.json`)                       | declared 434, observed 398, emitted 398, artifacts 70, declared_only 33, dictionary_only 366, unmatched 6, aliases 32                                                                                                                                                          |
+| Parity (`parity.json`, `receipts/Parity.json`) | declared 402, observed 398, unexercised 4, match 102, mismatch 0, expected 296, aliases 32, fields 32; replay args 105 / match 28 / mismatch 77 / skipped 349                                                                                                                  |
+| Shortcuts (`shortcuts.json`)                   | proposed 28, entries 28 (25 `pure`, 3 `grammar`)                                                                                                                                                                                                                               |
+| Policy (`policy.json`)                         | total 370: pure 220, read 138, interactive 5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2, skip 1; corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) from 4 files; digest `74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392` |
+| Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types); dictionary 431 surfaces; fabric 254 members / 15 namespaces / 434 ports / 433 wires / 171 shapes / 1 weave   |
+| Harness (`Harness/events.json`)                | 466 events (150 ok / 316 error; fuzz/ok 101, fuzz/fail 290, synthetic/ok 33, ui/fail 23, flow 12, mock/ok 3, synthetic/fail 2, ui/ok 1, sandbox/fail 1); main target 466, ext-host target 0; synthetic 35 methods; environment production installed 0 (reused)                 |
+| Selfcheck (`selfcheck.json`)                   | ok true, 7 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, policy, receipts                                                                                                                                                                        |
+| Tests                                          | 196 `#[test]` in Water crates (174 in 17 `Test/*.rs` files + 22 inline) and 7 in `Substrate/Hosted`                                                                                                                                                                            |
+
+Known receipt mismatch: `Target/Docs/GOALS.md` and `flow.json` pass 1 report
+parity match 103 / expected 295, while `parity.json` and `receipts/Parity.json`
+report match 102 / expected 296. Regenerate with `Water flow` then `Water docs`
+after the latest parity run.
+
+---
+
 ## Core Architecture Principles 🏗️
 
 | Principle                      | Description                                                                                                                                                                                                   | Key Components                             |
@@ -219,6 +292,7 @@ string literal - no build script, no separate step, no Rest binary.
 | **Parameters Are Data**        | Parameters cross the boundary as data (`globalThis.__WaterParams`, CDP `Runtime.callFunctionOn` arguments); the code is compiled TypeScript.                                                                  | `Events::Parameters`, `Shock`, `Addon`     |
 | **Deterministic Repository**   | Path is identity; canonical JSON sealed by SHA-256; idempotent upserts; sorted `BTreeSet` outputs; `Digest_Conflict` on two different digests for one key.                                                    | `Repository`, `Seal`, `Coverage`, `Parity` |
 | **Two-Way Reconciliation**     | Forward generation and reverse observation meet in one ledger. The loop runs until the digest stops moving.                                                                                                   | `Flow`, `Coverage`, `Reverse`, `Parity`    |
+| **Parity-Proven Native**       | `Parity::Shortcuts` proposes `Provider: Native` only for `Pure` surfaces with deterministic recorded samples; `Emit` emits them into `Surfaces::NATIVE`; authored overrides still win.                        | `Parity`, `Emit`                           |
 | **Explicit Refusal**           | Every module documents what it refuses and returns a named error instead of guessing or silently dropping a row.                                                                                              | All crates                                 |
 
 ---
@@ -308,71 +382,73 @@ graph LR
 
 ## Key Components 🧩
 
-| Component       | Path                                          | Description                                                                                                                                                                                                                         |
-| --------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library Entry   | `Configuration/Source/Library.rs`             | Declares the Water modules and re-exports the generator/probe crates under `Water::*` names.                                                                                                                                        |
-| CLI             | `Configuration/Source/Binary.rs`              | `Water` clap binary: `demo`, `vscode`, `map`, `surface`, `emit`, `schema`, `coverage`, `reverse`, `parity`, `policy`, `flow`, `selfcheck`, `environment`, `typecheck`, `shock`, `switch`, `drain`, `harness`, `node`, `node-build`. |
-| Fabric Model    | `Configuration/Source/Fabric.rs`              | Ports, wires and weaves; `Legal`, `Enumerate`, `Strand`.                                                                                                                                                                            |
-| Wafer / Tile    | `Configuration/Source/Wafer.rs`, `Tile.rs`    | Development working row and durable repository row; state machine transitions.                                                                                                                                                      |
-| Splash          | `Configuration/Source/Splash.rs`              | `Diff`, `Promote` and one full `Run` pass.                                                                                                                                                                                          |
-| Repository      | `Configuration/Source/Repository.rs`          | Path mapping, canonical JSON write/read and the CRDT `Merge` rule.                                                                                                                                                                  |
-| Seep / Layer    | `Configuration/Source/Seep.rs`, `Layer.rs`    | Hop validation and the layer chain (precedence tens, collision refusal).                                                                                                                                                            |
-| Profile / Event | `Configuration/Source/Profile.rs`, `Event.rs` | In/out calls, bytes, latency percentiles, error count and digest.                                                                                                                                                                   |
-| VSCode Adapter  | `Configuration/Source/VSCode.rs`              | Parses `vscode.d.ts`, `extHost.protocol.ts`, extension manifests and contrib areas into a `Fabric`.                                                                                                                                 |
-| Token           | `Configuration/Source/Token.rs`               | PascalCase splitting, plural-tolerant token equality, whole-name keys (logic lives in `Lexical`).                                                                                                                                   |
-| Core            | `Core/` (`Core`)                              | Light generation core behind Mountain's build dependency: `Home` plus `Map`, `Surface`, `Emit`, `Token`.                                                                                                                            |
-| Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`).                                                                                                                                                                                      |
-| Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                                                                                                                                                       |
-| Emit            | `Emit/` (`Emit`)                              | Mountain's `Configuration/Generated/` tree and `Override/Water` overlay.                                                                                                                                                            |
-| Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                    |
-| Environment     | `Environment/` (`Environment`)                | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                           |
-| Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                        |
-| Harness         | `Harness/` (`Harness`)                        | Live `VS Code` server orchestration and child cleanup.                                                                                                                                                                              |
-| Node            | `Node/` (`Node`)                              | Node patch apply (`git2`), build and provision.                                                                                                                                                                                     |
-| Schema          | `Schema/` (`Schema`)                          | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                                                                                                                                                 |
-| Coverage        | `Coverage/` (`Coverage`)                      | Declared/emitted/observed/gap ledger (`coverage.json`).                                                                                                                                                                             |
-| Reverse         | `Reverse/` (`Reverse`)                        | Observed-to-schema normalization, `reverse.json`, Mountain stubs.                                                                                                                                                                   |
-| Parity          | `Parity/` (`Parity`)                          | Replay parity classification (`parity.json`) and receipts.                                                                                                                                                                          |
-| Policy          | `Policy/` (`Policy`)                          | Deterministic AST call-fact classification (`policy.json`).                                                                                                                                                                         |
-| Flow            | `Flow/` (`Flow`)                              | Two-way fixpoint (`flow.json`) and selfcheck gates (`selfcheck.json`).                                                                                                                                                              |
-| Events          | `Events/` (`Events`)                          | Probe memory: `Row`, ring `Store`, durable ledger, live socket protocol, `Parameters`, `Serialize`.                                                                                                                                 |
-| Addon           | `Addon/` (`probe.node`)                       | napi-rs shell over `Events`: install, record, drain, open, flush, `Compile::Probe!("Probe.ts")`.                                                                                                                                    |
-| Compile         | `Compile/` (proc macro)                       | `Compile::Probe!`: compile `.ts` with Rest as a library at build time.                                                                                                                                                              |
-| Script          | `Script/` (`Script`)                          | Injected scripts as separate `.ts` files compiled by Rest (`Attach`, `Call`, `Drain`, `Switch`).                                                                                                                                    |
-| Extension       | `Extension/` (`Extension`)                    | Procedural reverse-probe extension and synthetic provider call sites.                                                                                                                                                               |
-| Example         | `Example/`                                    | Miniature demo fabrics and record/passthrough examples.                                                                                                                                                                             |
+| Component       | Path                                          | Description                                                                                                                                                                                                                                 |
+| --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library Entry   | `Configuration/Source/Library.rs`             | Declares the Water modules and re-exports the generator/probe crates under `Water::*` names.                                                                                                                                                |
+| CLI             | `Configuration/Source/Binary.rs`              | `Water` clap binary: `demo`, `vscode`, `map`, `surface`, `emit`, `schema`, `coverage`, `reverse`, `parity`, `policy`, `flow`, `selfcheck`, `docs`, `environment`, `typecheck`, `shock`, `switch`, `drain`, `harness`, `node`, `node-build`. |
+| Fabric Model    | `Configuration/Source/Fabric.rs`              | Ports, wires and weaves; `Legal`, `Enumerate`, `Strand`.                                                                                                                                                                                    |
+| Wafer / Tile    | `Configuration/Source/Wafer.rs`, `Tile.rs`    | Development working row and durable repository row; state machine transitions.                                                                                                                                                              |
+| Splash          | `Configuration/Source/Splash.rs`              | `Diff`, `Promote` and one full `Run` pass.                                                                                                                                                                                                  |
+| Repository      | `Configuration/Source/Repository.rs`          | Path mapping, canonical JSON write/read and the CRDT `Merge` rule.                                                                                                                                                                          |
+| Seep / Layer    | `Configuration/Source/Seep.rs`, `Layer.rs`    | Hop validation and the layer chain (precedence tens, collision refusal).                                                                                                                                                                    |
+| Profile / Event | `Configuration/Source/Profile.rs`, `Event.rs` | In/out calls, bytes, latency percentiles, error count and digest.                                                                                                                                                                           |
+| VSCode Adapter  | `Configuration/Source/VSCode.rs`              | Parses `vscode.d.ts`, `extHost.protocol.ts`, extension manifests and contrib areas into a `Fabric`.                                                                                                                                         |
+| Token           | `Configuration/Source/Token.rs`               | PascalCase splitting, plural-tolerant token equality, whole-name keys (logic lives in `Lexical`).                                                                                                                                           |
+| Core            | `Core/` (`Core`)                              | Light generation core: `Home`, `Input` (`Schema`/`Dictionary`/`Events`/`Rows`), `Join`, `Surface` identity owner + `Surface::Table` (`Target/SurfaceTable.{json,rs,ts}`), plus `Map`, `Surface` (`FeatureSurface`), `Emit`, `Token`.        |
+| Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`; 398 exact rows, no fuzzy matching).                                                                                                                                                           |
+| Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` is the identity owner.                                                                                                                                        |
+| Emit            | `Emit/` (`Emit`)                              | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface) and `Override/Water` overlay.                                                                                                 |
+| Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                            |
+| Environment     | `Environment/` (`Environment`)                | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                                   |
+| Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                                |
+| Harness         | `Harness/` (`Harness`)                        | Live `VS Code` server orchestration; `Supervisor` owns env, server cache, inspector ports, attach/switch/activation, drain, store merge/export and process-group cleanup.                                                                   |
+| Node            | `Node/` (`Node`)                              | Node patch apply (`git2`), build and provision.                                                                                                                                                                                             |
+| Schema          | `Schema/` (`Schema`)                          | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                                                                                                                                                         |
+| Coverage        | `Coverage/` (`Coverage`)                      | Declared/emitted/observed/gap ledger (`coverage.json`).                                                                                                                                                                                     |
+| Reverse         | `Reverse/` (`Reverse`)                        | Observed-to-schema normalization, `reverse.json`, Mountain stubs.                                                                                                                                                                           |
+| Parity          | `Parity/` (`Parity`)                          | Replay parity classification (`parity.json`), receipts (`receipts/Parity.json`), `Replay` and `Shortcuts` (`shortcuts.json`).                                                                                                               |
+| Policy          | `Policy/` (`Policy`)                          | Deterministic AST call-fact classification (`policy.json`) and `Corroborate` test-span evidence.                                                                                                                                            |
+| Flow            | `Flow/` (`Flow`)                              | Two-way fixpoint (`flow.json`), `Docs` (`Target/Docs/GOALS.md`), `Revision` (`revisions/*.json`) and `Selfcheck` (`selfcheck.json`).                                                                                                        |
+| Events          | `Events/` (`Events`)                          | Probe memory: `Row`, ring `Store`, `Armed`, durable bbtree journal (`Durable`), live socket protocol (`Live`), `Parameters`, `Serialize`.                                                                                                   |
+| Addon           | `Addon/` (`probe.node`)                       | napi-rs shell over `Events`: install, record, drain, open, flush, `Compile::Probe!("Probe.ts")`.                                                                                                                                            |
+| Compile         | `Compile/` (proc macro)                       | `Compile::Probe!`: compile `.ts` with Rest as a library at build time.                                                                                                                                                                      |
+| Script          | `Script/` (`Script`)                          | Injected scripts as separate `.ts` files compiled by Rest (`Attach`, `Call`, `Drain`, `Switch`).                                                                                                                                            |
+| Extension       | `Extension/` (`Extension`)                    | Procedural reverse-probe extension and synthetic provider call sites.                                                                                                                                                                       |
+| Example         | `Example/`                                    | Miniature demo fabrics and record/passthrough examples.                                                                                                                                                                                     |
 
 ---
 
 ## Crates 🧩
 
-| Crate                                 | Path                        | Role                                                                                                 |
-| ------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `Water`                               | `Element/Water`             | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `Water::*` re-exports.      |
-| `Core`                                | `Element/Water/Core`        | Light generation core behind Mountain's build dependency.                                            |
-| `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`).                                                       |
-| `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                        |
-| `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree and `Override/Water` overlay.                               |
-| `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                  |
-| `Environment`                         | `Element/Water/Environment` | Ephemeral, role-scoped pnpm environments.                                                            |
-| `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                     |
-| `Harness`                             | `Element/Water/Harness`     | End-to-end live `VS Code` server run; returns the drained events JSON.                               |
-| `Node`                                | `Element/Water/Node`        | Apply the Node patch with `git2`, build, reset and provision `<Prefix>/bin/node`.                    |
-| `Schema`                              | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                  |
-| `Coverage`                            | `Element/Water/Coverage`    | Declared/emitted/observed/gap coverage ledger (`coverage.json`).                                     |
-| `Reverse`                             | `Element/Water/Reverse`     | Observed-to-schema normalization, `reverse.json` and Mountain-side stubs.                            |
-| `Parity`                              | `Element/Water/Parity`      | Replay parity classification (`parity.json`) and receipts.                                           |
-| `Policy`                              | `Element/Water/Policy`      | Deterministic AST call-fact classification of `VS Code` API surfaces (`policy.json`).                |
-| `Flow`                                | `Element/Water/Flow`        | Two-way fixpoint (`flow.json`) and selfcheck gates (`selfcheck.json`).                               |
-| `Events`                              | `Element/Water/Events`      | Probe memory and parameters: `Row`, `Store`, `Push`, `Take`, `MaxEvents`, `Parameters`, `Serialize`. |
-| `Addon`                               | `Element/Water/Addon`       | napi-rs `cdylib` (`probe.node`): one file per concept plus `Probe.ts` and `build.rs`.                |
-| `Compile`                             | `Element/Water/Compile`     | Proc macro `Compile::Probe!`: compile a `.ts` file with Rest as a library.                           |
-| `Script`                              | `Element/Water/Script`      | Injected scripts (`Attach`, `Call`, `Drain`, `Switch`) as `.ts` files compiled by Rest.              |
-| `Extension`                           | `Element/Water/Extension`   | Procedural reverse-probe extension, policy strategy maps and synthetic providers.                    |
-| `ExampleRecord`, `ExamplePassthrough` | `Element/Water/Example/*`   | Example crates for the recorded and passthrough paths.                                               |
+| Crate                                 | Path                        | Role                                                                                                                                             |
+| ------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Water`                               | `Element/Water`             | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `Water::*` re-exports.                                                  |
+| `Core`                                | `Element/Water/Core`        | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity + `Surface::Table`; re-exports `Map`/`Surface`/`Emit`/`Token`. |
+| `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`; 398 exact rows).                                                                                   |
+| `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` owns identity.                                                     |
+| `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`) and `Override/Water` overlay.                     |
+| `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                                                              |
+| `Environment`                         | `Element/Water/Environment` | Ephemeral, role-scoped pnpm environments.                                                                                                        |
+| `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                                                                 |
+| `Harness`                             | `Element/Water/Harness`     | End-to-end live `VS Code` server run; `Supervisor` owns the loop and returns drained events JSON.                                                |
+| `Node`                                | `Element/Water/Node`        | Apply the Node patch with `git2`, build, reset and provision `<Prefix>/bin/node`.                                                                |
+| `Schema`                              | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                                                              |
+| `Coverage`                            | `Element/Water/Coverage`    | Declared/emitted/observed/gap coverage ledger (`coverage.json`).                                                                                 |
+| `Reverse`                             | `Element/Water/Reverse`     | Observed-to-schema normalization, `reverse.json` and Mountain-side stubs.                                                                        |
+| `Parity`                              | `Element/Water/Parity`      | Replay parity classification (`parity.json`), receipts, `Replay` and `Shortcuts` (`shortcuts.json`).                                             |
+| `Policy`                              | `Element/Water/Policy`      | Deterministic AST call-fact classification (`policy.json`) and `Corroborate` test-span evidence.                                                 |
+| `Flow`                                | `Element/Water/Flow`        | Two-way fixpoint (`flow.json`), `Docs`, `Revision` and selfcheck gates (`selfcheck.json`).                                                       |
+| `Events`                              | `Element/Water/Events`      | Probe memory: `Row`, `Store`, `Armed`, durable journal (`Durable`), live socket (`Live`), `Parameters`.                                          |
+| `Addon`                               | `Element/Water/Addon`       | napi-rs `cdylib` (`probe.node`): one file per concept plus `Probe.ts` and `build.rs`.                                                            |
+| `Compile`                             | `Element/Water/Compile`     | Proc macro `Compile::Probe!`: compile a `.ts` file with Rest as a library.                                                                       |
+| `Script`                              | `Element/Water/Script`      | Injected scripts (`Attach`, `Call`, `Drain`, `Switch`) as `.ts` files compiled by Rest.                                                          |
+| `Extension`                           | `Element/Water/Extension`   | Procedural reverse-probe extension, policy strategy maps, typed args from `API.json`, synthetic providers.                                       |
+| `ExampleRecord`, `ExamplePassthrough` | `Element/Water/Example/*`   | Example crates for the recorded and passthrough paths.                                                                                           |
 
-No `Rest` dependency in the model crates and no napi in the core: the addon is
-the only native edge.
+The `Water` model crate (`Configuration/Source`), `Core`, `Map`, `Surface` and
+`Emit` carry no `Rest` or napi dependency; `Schema` and `Policy` use Rest's
+parser helpers, and the addon is the only native edge. Water has 196 tests
+across its crates (plus 7 in `Substrate/Hosted`).
 
 ---
 
@@ -381,15 +457,17 @@ the only native edge.
 - `Probe.ts` is thin: no file operations, no buffers, no JSON. The addon
   supplies parameters (`globalThis.__WaterParams`: `MaxDepth`, `MaxEvents`,
   `Flow`, `ProbePath`, `PID`, `Surface`, `Hook`, `Weave`) and owns the store
-  (`globalThis.__WaterNative.record` / `.drain`). The probe wraps `vscode`
-  (Proxy), Node builtins, `RPCProtocol._remoteCall` and `child_process`, tracks
-  the stack with `AsyncLocalStorage`, records re-entry and forwards child events
-  over `process.send`.
+  (`globalThis.__WaterNative.record` / `.drain` / `.arm` / `.armed` / `.open` /
+  `.flush`). The probe wraps `vscode` (Proxy), Node builtins,
+  `RPCProtocol._remoteCall` and `child_process`, tracks the stack with
+  `AsyncLocalStorage`, records re-entry and forwards child events over
+  `process.send`.
 - Events live in Rust memory (`Events::Store`, ring-bounded by
   `WATER_MAX_EVENTS`); children forward to the parent; `drain` serializes with
   `serde_json`. `Events::Durable::Store` adds an append-only journal with bbtree
-  tables over it, exposed through the `Open` / `Flush` napi exports and the live
-  socket line protocol.
+  tables over it, exposed through the `Open` / `Flush` napi exports and the
+  `WATER_EVENTS_SOCK` live socket line protocol (`Harness::Live` feeds the
+  durable store).
 - Shock (outside) attaches to one or more inspector/CDP endpoints, loads the
   addon in the target (`require(probe.node)` / `createRequire`), resumes the
   debugger, and drains the memory events via `Runtime.evaluate` → `Water drain`.
@@ -408,47 +486,47 @@ Water/
 │   └── Source/                 # Water crate root, model, unit, repository, CLI
 │       ├── Library.rs          # Module index and Water::* re-exports
 │       ├── Binary.rs           # Water CLI (clap)
-│       ├── Fabric.rs           # Port, Wire, Weave, Legal/Enumerate/Strand
+│       ├── Atom.rs / Port.rs / Role.rs / Wire.rs / Weave.rs / Fabric.rs
 │       ├── Wafer.rs            # Development working row and transitions
 │       ├── Tile.rs             # Durable repository row
 │       ├── State.rs            # Tile states
-│       ├── Layer.rs            # Layer chain and precedence
-│       ├── LayerKind.rs        # Middleware, Guard, Override, Retire, Rollback, Relay
-│       ├── Seep.rs             # One crossing of a wire
+│       ├── Layer.rs / LayerKind.rs / Chain.rs
+│       ├── Seep.rs / Check.rs  # One crossing of a wire
 │       ├── Splash.rs           # Diff, Promote, Run
-│       ├── Repository.rs       # Path, Read, Merge, Write
-│       ├── Profile.rs          # Calls, bytes, latency percentiles, errors
-│       ├── Promoter.rs         # Rule, Load, Classify
-│       ├── Receipt.rs / Report.rs / Seal.rs / Gap.rs / Event.rs
-│       ├── VSCode.rs           # VS Code repository adapter
+│       ├── Repository.rs       # Path, Read, Merge, Write, redb tables
+│       ├── Profile.rs / Fold.rs
+│       ├── Promoter.rs / Rule.rs / Load.rs / Classify.rs
+│       ├── Gap.rs / Receipt.rs / Report.rs / Seal.rs / Event.rs
+│       ├── VSCode.rs / Parse.rs / Report.rs
 │       └── Token.rs            # Token helpers (logic in Lexical)
-├── Core/                       # Core - generation core for Mountain build
-├── Map/                        # Map - schema surface name map
-├── Surface/                    # Surface - FeatureSurface map
-├── Emit/                       # Emit - Generated/Override tree
-├── Schema/                     # Schema - VS Code TypeScript schema parser
-├── Policy/                     # Policy - AST call-fact classification
-├── Coverage/                   # Coverage - coverage ledger
-├── Reverse/                    # Reverse - normalization and stubs
-├── Parity/                     # Parity - replay parity and receipts
-├── Flow/                       # Flow - fixpoint flow and selfcheck gates
-├── Shock/                      # Shock - inspector attach/call/drain
-├── Harness/                    # Harness - live server orchestration
-├── Environment/                # Environment - ephemeral pnpm envs
-├── Typecheck/                  # Typecheck - tsrs in-process typecheck
-├── Node/                       # Node - patch, build, provision Node
+├── Core/
+│   ├── Assets/SurfaceTable.ts
+│   └── Source/                 # Home, Input/{Schema,Dictionary,Events,Rows},
+│                               # Join/{Plain,Model,Meta,Row}, Surface/{Entry,
+│                               # Load,Rows,Table}
+├── Map/                        # Schema surface name map
+├── Surface/                    # FeatureSurface map
+├── Emit/                       # Generated/Override tree (Source/Module.md header)
+├── Schema/                     # VS Code TypeScript schema parser + Unified + Fixture
+├── Policy/                     # AST call-fact classification + Corroborate
+├── Coverage/                   # Declared/emitted/observed/gap ledger
+├── Reverse/                    # Normalization and stubs
+├── Parity/                     # Replay parity, receipts, Shortcuts
+├── Flow/                       # Flow, Docs, Revision, Selfcheck
+├── Shock/                      # Inspector resolve/connect/attach/call/drain/switch
+├── Harness/                    # Live orchestration + Supervisor + Live socket
+├── Environment/                # Ephemeral pnpm envs
+├── Typecheck/                  # tsrs in-process typecheck
+├── Node/                       # Patch, build, provision Node
 │   ├── Build.rs
 │   └── Patch/Node.patch
-├── Events/                     # Events - probe memory and parameters
-├── Addon/                      # probe.node (napi-rs)
-│   ├── Probe.ts
-│   └── build.rs
-├── Compile/                    # Compile::Probe! proc macro (Rest as a library)
+├── Events/                     # Probe memory, Durable journal, Live socket
+├── Addon/                      # probe.node (napi-rs) + Probe.ts
+├── Compile/                    # Compile::Probe! proc macro
 ├── Script/                     # Attach/Call/Drain/Switch .ts compiled by Rest
-├── Extension/                  # Procedural reverse-probe extension
+├── Extension/                  # Procedural extension + Synthetic
 ├── Example/                    # Record / Passthrough examples
-├── Test/
-│   └── Assembly.rs             # Element assembly tests
+├── Test/Assembly.rs
 ├── Cargo.toml
 └── README.md
 ```
@@ -470,15 +548,15 @@ ledger deterministic so the loop can converge.
 
 ### Integration 🔗
 
-| Consumer        | How Water is Used                                                                                                           |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Depends on `Core` as a build-dependency; compiles the emitted `Configuration/Generated/` tree and `Override/Water` overlay. |
-| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                 |
-| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                  |
-| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                          |
-| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                       |
-| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                   |
-| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                        |
+| Consumer        | How Water is Used                                                                                                                                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️ | Depends on `Core` as a build-dependency; features `Water_Generated`/`Water_Override`; `Build.rs` calls `Core::Map`/`Core::FeatureSurface`/`Core::Emit`; compiles `Configuration/Generated/` (currently a 2-row fixture slice) and `Override/Water`. |
+| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                         |
+| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                          |
+| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                  |
+| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                               |
+| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                           |
+| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                |
 
 ### Naming Authority 🧭
 
@@ -491,7 +569,8 @@ ledger deterministic so the loop can converge.
 The map is schema-derived only and carries no Mountain file paths. Generated and
 FeatureSurface artifacts are owned by Mountain (`Configuration/Generated/`,
 overlaid from `Override/Water/`); Water keeps only its data map
-(`Map/Mountain.json`) and `Target/` outputs.
+(`Map/Mountain.json`) and `Target/` outputs, including the shared identity table
+`Target/SurfaceTable.{json,rs,ts}`.
 
 ### The Rest Rule 📏
 
@@ -528,10 +607,11 @@ cargo build -p Addon   # produces Target/debug/probe.node (symlink, no cp)
 ### Test 🧪
 
 ```bash
-# Run the Water assembly tests
+# Run the Water assembly tests (13 tests)
 cargo test -p Water
 
-# Run the crate suites
+# Run the crate suites (196 Water tests total across 17 test files + inline)
+cargo test -p Core
 cargo test -p Coverage
 cargo test -p Flow
 cargo test -p Policy
@@ -585,12 +665,15 @@ cargo run -p Water -- parity <water-dir>
 # classify VS Code API surfaces into policy.json
 cargo run -p Water -- policy <Editor> <water-dir>
 
-# run the fixpoint flow (schema->surface->emit->coverage->reverse->parity)
-# until digest-stable; --live runs the live harness inside each pass
+# run the fixpoint flow (schema->SurfaceTable->surface->map->emit->coverage->
+# reverse->parity) until digest-stable; --live runs the live harness each pass
 cargo run -p Water -- flow <Editor> <water-dir> --max-passes 8 [--live]
 
 # run the selfcheck gates and write selfcheck.json
 cargo run -p Water -- selfcheck <water-dir>
+
+# write GOALS.md metrics from flow/coverage/parity receipts
+cargo run -p Water -- docs <water-dir> <docs-dir>
 
 # ephemeral pnpm environment for a role (wipes and re-provisions the out dir)
 cargo run -p Water -- environment <Editor> <out-dir> development|production|extension
@@ -659,6 +742,9 @@ println!("promoted={} receipts={}", Report.Active, Report.Receipt);
 | `napi` / `napi-build`                     | The `probe.node` addon                                         |
 | `Rest`                                    | Compile-time TypeScript compilation (`Compile::Probe!`)        |
 | `tsrs`                                    | In-process type-checking                                       |
+| `oxc_*`                                   | AST parsing for `Schema` and `Policy`                          |
+| `bbtree`                                  | Ordered event tables in `Events::Durable`                      |
+| `syn`, `prettyplease`                     | Rust source rendering/reading in `Hosted::Code` and `Emit`     |
 | `Hosted`, `Lexical`, `Spatial`, `Tabular` | Workspace substrates for JSON, token helpers, paths and tables |
 | `Common`                                  | Shared workspace types (workspace-internal crate)              |
 

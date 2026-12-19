@@ -1,0 +1,47 @@
+# Extension::Synthetic: schema-driven synthetic extension generator
+
+## Contract
+
+- `Languages_Methods(Model:&Model) -> Vec<&Method>`: the exact
+  `languages.register*Provider` methods in schema order.
+- `Package_Of(Model:&Model) -> Result<serde_json::Value, String>`: the generated
+  `package.json`, with `waterProbe.fuzz`, `waterProbe.find`, `waterProbe.ui`
+  plus one `waterProbe.call.<Name>` command per language method, a
+  `contributes.languages` entry (`water-probe`, `.waterprobe`), activation `*`
+  and main `./extension.js`.
+- `Text_Of(Model:&Model) -> Result<String, String>`: the generated
+  `extension.js` section: the compiled helper and provider fragments, one call
+  site per method with type-derived sample arguments, the method list, the calls
+  map, the command pushes, the runner and the wrapper.
+- `Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
+  `With_Policy(Model:&Model, Dictionary:&Path, WaterDir:&Path, Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`:
+  write `extension.js` (base `Extension::Text` plus the generated section),
+  `dictionary.json`, `package.json`, `FuzzSkip.json` and `API.json`, and return
+  the number of generated call sites.
+- `MUST` keep every JavaScript helper in a real `.ts` file under
+  `Extension/Synthetic/<Name>/<Name>.ts`, compiled at build time by
+  `Compile::Probe!`; schema-derived call sites, method list, calls map and
+  commands are emitted with `Hosted::TS` builders, and generated prose lives in
+  `Extension/Assets/Synthetic/*.md`.
+- `MUST` record each synthetic call through `__WaterNative.record` with the
+  exact `VSCodeAPI/languages/<method>` surface as `Port`, `synthetic/ok` or
+  `synthetic/fail` in `Flow`, and the error flag set (mechanism: the
+  `Synthetic/Run/Run.ts` template).
+- Refuses a schema with no `languages.register*Provider` method
+  (`Schema_Has_No_Languages_Methods`), a signature with no parameter list or
+  unbalanced parentheses, a parameter with no type or an empty name (error text
+  naming the method), a missing dictionary (`Dictionary_Missing`), a missing
+  policy (`Policy_Missing`) and a malformed policy (`Policy_Invalid: <reason>`)
+  (mechanism: `Result`).
+
+## Limits
+
+- `Sample_Arg` picks samples by substring match on the schema type name (`Uri`,
+  `Position`, `Range`, `Location`, `string[]`, `string`, `boolean`, `number`,
+  `Provider`, `DocumentSelector`, `Metadata`, `SemanticTokensLegend`); any other
+  type becomes `undefined`.
+- Parameter names and optionality are parsed but not used, apart from rest
+  detection (`...`).
+- `Model.API` truncates an argument list only when a first-overload entry exists
+  and has fewer parameters than the signature.
+- `Json_String` falls back to `""` if encoding fails.

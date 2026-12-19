@@ -19,6 +19,7 @@ path = "Source/Binary.rs"
 [dependencies]
 Compile = { workspace = true }
 Core = { workspace = true }
+Hosted = { workspace = true }
 Schema = { workspace = true }
 serde_json = { workspace = true }
 

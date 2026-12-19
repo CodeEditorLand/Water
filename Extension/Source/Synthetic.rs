@@ -1,53 +1,15 @@
-//! # Extension::Synthetic: schema-driven synthetic extension generator
-//!
-//! ## Contract
-//!
-//! - `Languages_Methods(Model:&Model) -> Vec<&Method>`: the exact
-//!   `languages.register*Provider` methods in schema order.
-//! - `Package_Of(Model:&Model) -> Result<serde_json::Value, String>`: the
-//!   generated `package.json`, with `waterProbe.fuzz`, `waterProbe.find`,
-//!   `waterProbe.ui` plus one `waterProbe.call.<Name>` command per language
-//!   method, a `contributes.languages` entry (`water-probe`, `.waterprobe`),
-//!   activation `*` and main `./extension.js`.
-//! - `Text_Of(Model:&Model) -> Result<String, String>`: the generated
-//!   `extension.js` section: the compiled helper and provider fragments, one
-//!   call site per method with type-derived sample arguments, the method list,
-//!   the calls map, the command pushes, the runner and the wrapper.
-//! - `Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
-//!   `With_Policy(Model:&Model, Dictionary:&Path, WaterDir:&Path,
-//!   Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`: write
-//!   `extension.js` (base `Extension::Text` plus the generated section),
-//!   `dictionary.json`, `package.json`, `FuzzSkip.json` and `API.json`, and
-//!   return the number of generated call sites.
-//! - `MUST` keep every JavaScript helper and template in a real `.ts` file
-//!   under `Extension/Synthetic/<Name>/<Name>.ts`, compiled at build time by
-//!   `Compile::Probe!`; Rust only substitutes schema-derived placeholders.
-//! - `MUST` record each synthetic call through `__WaterNative.record` with the
-//!   exact `VSCodeAPI/languages/<method>` surface as `Port`, `synthetic/ok` or
-//!   `synthetic/fail` in `Flow`, and the error flag set (mechanism: the
-//!   `Synthetic/Run/Run.ts` template).
-//! - Refuses a schema with no `languages.register*Provider` method
-//!   (`Schema_Has_No_Languages_Methods`), a signature with no parameter list or
-//!   unbalanced parentheses, a parameter with no type or an empty name (error
-//!   text naming the method), a missing dictionary (`Dictionary_Missing`), a
-//!   missing policy (`Policy_Missing`) and a malformed policy (`Policy_Invalid:
-//!   <reason>`) (mechanism: `Result`).
-//!
-//! ## Limits
-//!
-//! - `Sample_Arg` picks samples by substring match on the schema type name
-//!   (`Uri`, `Position`, `Range`, `Location`, `string[]`, `string`, `boolean`,
-//!   `number`, `Provider`, `DocumentSelector`, `Metadata`,
-//!   `SemanticTokensLegend`); any other type becomes `undefined`.
-//! - Parameter names and optionality are parsed but not used, apart from rest
-//!   detection (`...`).
-//! - `Model.API` truncates an argument list only when a first-overload entry
-//!   exists and has fewer parameters than the signature.
-//! - `Json_String` falls back to `""` if encoding fails.
+#![doc = include_str!("Synthetic.md")]
 
 use std::path::Path;
 
+use Hosted::TS;
 use Schema::Schema::{Method, Model};
+
+pub mod Package;
+
+pub mod Parse;
+
+pub use Package::{Languages_Methods, Package_Of};
 
 /// Tracks the helper source so cargo rebuilds when it changes.
 const _Helpers_Source:&str = include_str!("../Synthetic/Helpers/Helpers.ts");
@@ -103,6 +65,12 @@ const _Command_Source:&str = include_str!("../Synthetic/Command/Command.ts");
 /// Compiled `Synthetic/Command/Command.ts` (Rest, build time).
 const Command_Text:&str = Compile::Probe!("Synthetic/Command/Command.ts");
 
+/// Generated-header prose fragment, kept in its own file.
+const Generated_Note:&str = include_str!("../Assets/Synthetic/Generated.md");
+
+/// Call-site prose fragment, kept in its own file.
+const CallSites_Note:&str = include_str!("../Assets/Synthetic/CallSites.md");
+
 /// Writes the synthetic extension package into `Out`.
 ///
 /// Writes `extension.js` (Rest-compiled base + schema-derived calls),
@@ -145,7 +113,7 @@ pub fn With_Policy(
 
 	let Synthetic = Text_Of(Model)?;
 
-	let Package = Package_Of(Model)?;
+	let Package = Package::Package_Of(Model)?;
 
 	let Surfaces = crate::Build::Read_Policy(WaterDir, Policy)?;
 
@@ -165,78 +133,7 @@ pub fn With_Policy(
 
 	crate::Build::Write_API_Data(Out, Model)?;
 
-	Ok(Languages_Methods(Model).len())
-}
-
-/// Returns the exact `languages.register*Provider` methods from the schema, in
-/// schema order.
-pub fn Languages_Methods(Model:&Model) -> Vec<&Method> {
-	Model
-		.Methods
-		.iter()
-		.filter(|Method| {
-			Method.Namespace == "languages"
-				&& Method.Name.starts_with("register")
-				&& Method.Name.ends_with("Provider")
-		})
-		.collect()
-}
-
-/// Builds the generated `package.json` value from schema facts.
-///
-/// # Errors
-///
-/// Returns `Schema_Has_No_Languages_Methods` when the schema has no
-/// `languages.register*Provider` method.
-pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
-	let Methods = Languages_Methods(Model);
-
-	if Methods.is_empty() {
-		return Err("Schema_Has_No_Languages_Methods".to_string());
-	}
-
-	let mut Commands:Vec<serde_json::Value> = vec![
-		serde_json::json!({
-			"command": "waterProbe.fuzz",
-			"title": "Water Probe: Fuzz surfaces"
-		}),
-		serde_json::json!({
-			"command": "waterProbe.find",
-			"title": "Water Probe: Fuzzy find surfaces"
-		}),
-		serde_json::json!({
-			"command": "waterProbe.ui",
-			"title": "Water Probe: Drive UI surfaces"
-		}),
-	];
-
-	for Method in &Methods {
-		Commands.push(serde_json::json!({
-			"command": format!("waterProbe.call.{}", Method.Name),
-			"title": format!("Water Probe: Call {}", Method.Name)
-		}));
-	}
-
-	Ok(serde_json::json!({
-		"activationEvents": ["*"],
-		"contributes": {
-			"commands": Commands,
-			"languages": [
-				{
-					"aliases": ["Water Probe"],
-					"extensions": [".waterprobe"],
-					"id": "water-probe"
-				}
-			]
-		},
-		"description": "Procedural reverse probe: schema-derived synthetic VS Code surface calls",
-		"displayName": "Water Probe",
-		"engines": { "vscode": "^1.80.0" },
-		"main": "./extension.js",
-		"name": "water-probe",
-		"publisher": "water",
-		"version": "0.1.0"
-	}))
+	Ok(Package::Languages_Methods(Model).len())
 }
 
 /// Builds the generated `extension.js` text (the Rest-compiled base plus the
@@ -247,29 +144,26 @@ pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
 /// Returns `Schema_Has_No_Languages_Methods` or the `Params` parse error of a
 /// method signature.
 pub fn Text_Of(Model:&Model) -> Result<String, String> {
-	let Methods = Languages_Methods(Model);
+	let Methods = Package::Languages_Methods(Model);
 
 	if Methods.is_empty() {
 		return Err("Schema_Has_No_Languages_Methods".to_string());
 	}
 
-	let mut Out = String::new();
+	let mut Out = Hosted::Text::Builder::New();
 
-	Out.push_str(
-		"// Generated by Extension::Synthetic from Schema::Model facts.\n",
-	);
+	Out.Line(&TS::Comment(Generated_Note.trim()));
 
-	Out.push_str(
-		"// Schema-derived call sites: exact VS Code \
-		 languages.register*Provider names.\n\n",
-	);
+	Out.Line(&TS::Comment(CallSites_Note.trim()));
 
-	Out.push_str(Helpers_Text);
+	Out.Line("");
 
-	Out.push_str(Provider_Text);
+	Out.Text(Helpers_Text);
+
+	Out.Text(Provider_Text);
 
 	for Method in &Methods {
-		let mut Params = Params(Method)?;
+		let mut Params = Parse::Params(Method)?;
 
 		if let Some(API) = Model.API.iter().find(|Entry| {
 			Entry.Namespace == Method.Namespace && Entry.Name == Method.Name
@@ -280,276 +174,88 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 		}
 
 		let Args:Vec<String> =
-			Params.iter().map(Sample_Arg).collect::<Vec<String>>();
+			Params.iter().map(Parse::Sample_Arg).collect::<Vec<String>>();
 
-		let Call = Method_Text
-			.replace("WATERMETHOD", &Method.Name)
-			.replace("WATERARGS", &Args.join(", "));
+		let Call = Call_Site(&Method.Name, &Args.join(", "));
 
-		Out.push_str(&Call);
+		Out.Line(&Call);
 	}
 
 	let Method_Names:Vec<String> =
-		Methods.iter().map(|Each| Json_String(&Each.Name)).collect();
+		Methods.iter().map(|Each| Parse::Json_String(&Each.Name)).collect();
 
-	let Methods_Section =
-		Methods_Text.replace("WATERMETHODS", &Method_Names.join(", "));
+	let Methods_Section = TS::Const(
+		"__WaterSyntheticMethods",
+		None,
+		&format!("[{}]", Method_Names.join(", ")),
+	);
 
-	Out.push_str(&Methods_Section);
+	Out.Line(&Methods_Section);
 
 	let Call_Entries:Vec<String> = Methods
 		.iter()
-		.map(|Each| format!("{}: __WaterSynthetic_{}", Each.Name, Each.Name))
+		.map(|Each| {
+			TS::Property(&Each.Name, &format!("__WaterSynthetic_{}", Each.Name))
+		})
 		.collect();
 
-	let Calls_Section =
-		Calls_Text.replace("WATERCALLS", &Call_Entries.join(", "));
+	let Calls_Section = TS::Const(
+		"__WaterSyntheticCalls",
+		None,
+		&TS::InlineObject(&Call_Entries),
+	);
 
-	Out.push_str(&Calls_Section);
+	Out.Line(&Calls_Section);
 
-	let Command_Pushes:Vec<String> = Methods
-		.iter()
-		.map(|Each| Command_Text.replace("WATERMETHOD", &Each.Name))
-		.collect();
+	let Commands_Section = Commands_Function(&Methods);
 
-	let Commands_Section =
-		Commands_Text.replace("WATERCOMMANDS", &Command_Pushes.join("\n"));
+	Out.Line(&Commands_Section);
 
-	Out.push_str(&Commands_Section);
+	Out.Text(Run_Text);
 
-	Out.push_str(Run_Text);
+	Out.Text(Wrapper_Text);
 
-	Out.push_str(Wrapper_Text);
-
-	Ok(Out)
+	Ok(Out.Finish())
 }
 
-/// One parsed parameter of a schema method signature.
-struct Param {
-	/// Parameter name as written in the signature (unused by `Sample_Arg`).
-	#[allow(dead_code)]
-	Name:String,
+/// Renders one schema-derived call site function.
+fn Call_Site(Name:&str, Args:&str) -> String {
+	let Body = TS::Block(&[TS::Call("VSCode.languages", Name, Args, true)]);
 
-	/// Schema type text after the colon; drives `Sample_Arg`.
-	Type:String,
-
-	/// Whether the name ended with `?` (unused by `Sample_Arg`).
-	#[allow(dead_code)]
-	Optional:bool,
-
-	/// Whether the parameter was prefixed with `...`.
-	Rest:bool,
+	TS::Method(&format!("function __WaterSynthetic_{Name}()"), Some(&Body))
 }
 
-/// Parses a method signature into its top-level parameters.
-fn Params(Method:&Method) -> Result<Vec<Param>, String> {
-	let Signature = Method.Signature.as_str();
+/// Renders the command-registration function with one push per method.
+fn Commands_Function(Methods:&[&Method]) -> String {
+	let mut Statements:Vec<String> = vec![TS::Const("Commands", None, "[]")];
 
-	let Some(Open) = Signature.find('(') else {
-		return Err(format!(
-			"method `{}` signature has no parameter list: {}",
-			Method.Name, Signature
-		));
-	};
-
-	let mut Depth = 0usize;
-
-	let mut Close = None;
-
-	for (Index, Character) in Signature.char_indices().skip(Open) {
-		match Character {
-			'(' => Depth += 1,
-
-			')' => {
-				Depth -= 1;
-
-				if Depth == 0 {
-					Close = Some(Index);
-
-					break;
-				}
-			},
-
-			_ => {},
-		}
+	for Method in Methods {
+		Statements.push(Command_Push(&Method.Name));
 	}
 
-	let Some(Close) = Close else {
-		return Err(format!(
-			"method `{}` signature has unbalanced parentheses: {}",
-			Method.Name, Signature
-		));
-	};
+	Statements.push(TS::Return("Commands"));
 
-	let Inner = &Signature[Open + 1..Close];
-
-	let mut Out:Vec<Param> = Vec::new();
-
-	for Part in Split_Top_Level(Inner) {
-		let Part = Part.trim();
-
-		if Part.is_empty() {
-			continue;
-		}
-
-		Out.push(Parse_Param(Part, &Method.Name)?);
-	}
-
-	Ok(Out)
+	TS::Method(
+		"function __WaterSyntheticCommands()",
+		Some(&TS::Block(&Statements)),
+	)
 }
 
-/// Splits a parameter list on top-level commas.
-///
-/// Tracks `<...>`, `(...)`, `[...]` and `{...}` nesting; never refuses.
-fn Split_Top_Level(Text:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+/// Renders one command push for a schema method.
+fn Command_Push(Name:&str) -> String {
+	let Command = TS::Quote(&format!("waterProbe.call.{Name}"));
 
-	let mut Start = 0usize;
+	let Surface = TS::Quote(&format!("VSCodeAPI/languages/{Name}"));
 
-	let mut Angle = 0i32;
+	let Handler = format!(
+		"() => __WaterSyntheticCall({Surface}, __WaterSyntheticCalls.{Name})"
+	);
 
-	let mut Paren = 0i32;
+	let Registered = TS::Invoke(
+		"VSCode.commands",
+		"registerCommand",
+		&format!("{Command}, {Handler}"),
+	);
 
-	let mut Bracket = 0i32;
-
-	let mut Brace = 0i32;
-
-	for (Index, Character) in Text.char_indices() {
-		match Character {
-			'<' => Angle += 1,
-
-			'>' => Angle -= 1,
-
-			'(' => Paren += 1,
-
-			')' => Paren -= 1,
-
-			'[' => Bracket += 1,
-
-			']' => Bracket -= 1,
-
-			'{' => Brace += 1,
-
-			'}' => Brace -= 1,
-
-			',' if Angle == 0 && Paren == 0 && Bracket == 0 && Brace == 0 => {
-				Out.push(Text[Start..Index].to_string());
-
-				Start = Index + 1;
-			},
-
-			_ => {},
-		}
-	}
-
-	Out.push(Text[Start..].to_string());
-
-	Out
-}
-
-/// Parses one parameter (`[name][?]: type`, optionally prefixed with `...`).
-///
-/// # Errors
-///
-/// Returns an error naming `Method` and `Part` when the parameter has no
-/// colon, or an empty name or type.
-fn Parse_Param(Part:&str, Method:&str) -> Result<Param, String> {
-	let (Rest, Body) = match Part.strip_prefix("...") {
-		Some(Stripped) => (true, Stripped.trim()),
-
-		None => (false, Part),
-	};
-
-	let Some(Colon) = Body.find(':') else {
-		return Err(format!(
-			"method `{Method}` parameter `{Part}` has no type"
-		));
-	};
-
-	let Left = Body[..Colon].trim();
-
-	let Type = Body[Colon + 1..].trim().to_string();
-
-	let (Optional, Name) = match Left.strip_suffix('?') {
-		Some(Stripped) => (true, Stripped.trim().to_string()),
-
-		None => (false, Left.to_string()),
-	};
-
-	if Name.is_empty() || Type.is_empty() {
-		return Err(format!(
-			"method `{Method}` parameter `{Part}` is incomplete"
-		));
-	}
-
-	Ok(Param { Name, Type, Optional, Rest })
-}
-
-/// Derives a JS sample argument expression from a parameter's schema type.
-fn Sample_Arg(Param:&Param) -> String {
-	let Type = Param.Type.as_str();
-
-	if Param.Rest {
-		if Type.contains("string") {
-			return "...[\".\"]".to_string();
-		}
-
-		return "...[]".to_string();
-	}
-
-	if Type.contains("DocumentSelector") {
-		return r#""*""#.to_string();
-	}
-
-	if Type.contains("Metadata") {
-		return "{}".to_string();
-	}
-
-	if Type.contains("SemanticTokensLegend") {
-		return "{ tokenTypes: [], tokenModifiers: [] }".to_string();
-	}
-
-	if Type.contains("Provider") {
-		return format!("__WaterSyntheticProvider({})", Json_String(Type));
-	}
-
-	if Type.contains("string[]") {
-		return r#"["."]"#.to_string();
-	}
-
-	if Type.contains("string") {
-		return r#""""#.to_string();
-	}
-
-	if Type.contains("Uri") {
-		return "__WaterSyntheticUri()".to_string();
-	}
-
-	if Type.contains("Position") {
-		return "__WaterSyntheticPosition()".to_string();
-	}
-
-	if Type.contains("Range") {
-		return "__WaterSyntheticRange()".to_string();
-	}
-
-	if Type.contains("Location") {
-		return "__WaterSyntheticLocation()".to_string();
-	}
-
-	if Type.contains("boolean") {
-		return "false".to_string();
-	}
-
-	if Type.contains("number") {
-		return "0".to_string();
-	}
-
-	"undefined".to_string()
-}
-
-/// JSON-encodes a string for generated JavaScript; falls back to `""` when
-/// encoding fails.
-fn Json_String(Text:&str) -> String {
-	serde_json::to_string(Text).unwrap_or_else(|_| r#""""#.to_string())
+	TS::Call("Commands", "push", &Registered, false)
 }

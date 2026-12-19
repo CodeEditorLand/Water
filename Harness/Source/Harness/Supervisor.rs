@@ -201,7 +201,7 @@ fn Finish(
 async fn Run(
 	Process:&mut Child::Guard,
 
-	Session:&ExtHost::Session,
+	Session:&ExtHost::Session::Session,
 
 	Editor:&Path,
 

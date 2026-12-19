@@ -20,6 +20,7 @@
 
 use std::path::Path;
 
+use Hosted::Markdown;
 use serde_json::{Value, json};
 use sha2::Digest as _;
 
@@ -87,43 +88,27 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 
 	let _ = Mut;
 
-	let mut Out = String::new();
+	let Flow_Items:Vec<String> = vec![
+		format!("stable: {Stable}"),
+		format!("passes: {Passes}"),
+		format!("digest: {Digest}"),
+		format!(
+			"max passes: {}",
+			Flow.get("maxPasses").and_then(Value::as_u64).unwrap_or(0)
+		),
+		format!(
+			"resumed: {}",
+			Revision.get("resumed").and_then(Value::as_bool).unwrap_or(false)
+		),
+		format!("added surfaces: {}", Count(&Revision, "added")),
+		format!("removed surfaces: {}", Count(&Revision, "removed")),
+		format!("changed surfaces: {}", Count(&Revision, "changed")),
+	];
 
-	Out.push_str("# Water GOALS\n\n");
+	let Flow_Bullets:Vec<&str> =
+		Flow_Items.iter().map(String::as_str).collect();
 
-	Out.push_str("Generated from receipts; do not edit.\n\n");
-
-	Out.push_str("## Flow\n\n");
-
-	Out.push_str(&format!("- stable: {Stable}\n"));
-
-	Out.push_str(&format!("- passes: {Passes}\n"));
-
-	Out.push_str(&format!("- digest: {Digest}\n"));
-
-	Out.push_str(&format!(
-		"- max passes: {}\n",
-		Flow.get("maxPasses").and_then(Value::as_u64).unwrap_or(0)
-	));
-
-	Out.push_str(&format!(
-		"- resumed: {}\n",
-		Revision.get("resumed").and_then(Value::as_bool).unwrap_or(false)
-	));
-
-	Out.push_str(&format!("- added surfaces: {}\n", Count(&Revision, "added")));
-
-	Out.push_str(&format!(
-		"- removed surfaces: {}\n",
-		Count(&Revision, "removed")
-	));
-
-	Out.push_str(&format!(
-		"- changed surfaces: {}\n",
-		Count(&Revision, "changed")
-	));
-
-	Out.push_str("\n## Coverage\n\n");
+	let mut Coverage_Items:Vec<String> = Vec::new();
 
 	for (Key, Name) in [
 		("declared", "declared"),
@@ -137,10 +122,13 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 			.or_else(|| Flow_Coverage.get(Key).and_then(Value::as_u64))
 			.unwrap_or(0);
 
-		Out.push_str(&format!("- {Name}: {Value}\n"));
+		Coverage_Items.push(format!("{Name}: {Value}"));
 	}
 
-	Out.push_str("\n## Parity\n\n");
+	let Coverage_Bullets:Vec<&str> =
+		Coverage_Items.iter().map(String::as_str).collect();
+
+	let mut Parity_Items:Vec<String> = Vec::new();
 
 	for (Key, Name) in [
 		("declared", "declared"),
@@ -158,12 +146,24 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 			.or_else(|| Flow_Parity.get(Key).and_then(Value::as_u64))
 			.unwrap_or(0);
 
-		Out.push_str(&format!("- {Name}: {Value}\n"));
+		Parity_Items.push(format!("{Name}: {Value}"));
 	}
 
-	Out.push_str(&format!("- receipt: {Has_Receipt}\n"));
+	Parity_Items.push(format!("receipt: {Has_Receipt}"));
 
-	Ok(Out)
+	let Parity_Bullets:Vec<&str> =
+		Parity_Items.iter().map(String::as_str).collect();
+
+	Ok(Markdown::Document(&[
+		Markdown::Heading(1, "Water GOALS"),
+		Markdown::Paragraph("Generated from receipts; do not edit."),
+		Markdown::Heading(2, "Flow"),
+		Markdown::Bullet(&Flow_Bullets),
+		Markdown::Heading(2, "Coverage"),
+		Markdown::Bullet(&Coverage_Bullets),
+		Markdown::Heading(2, "Parity"),
+		Markdown::Bullet(&Parity_Bullets),
+	]))
 }
 
 /// Writes `<DocsDir>/GOALS.md` from `Text` and returns its metadata.
