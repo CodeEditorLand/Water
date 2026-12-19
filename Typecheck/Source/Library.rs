@@ -1,18 +1,20 @@
 //! # Typecheck::Library: the tsrs type-check crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Typecheck` library lifted out of the Water Element so it builds on its
-//! own: runs tsrs in-process against a directory's `tsconfig.json`, collects
-//! diagnostics through the system's `diagnostic_sink`, and writes structured
-//! diagnostics to `<dir>/diagnostics.json` (`Check` returns the report; `Fn`
-//! keeps the original CLI signature). Water re-exports it as
-//! `Water::Typecheck`.
+//! - Declares the `Typecheck` module; Water re-exports the crate as
+//!   `Water::Typecheck`.
+//! - `MUST` build as a standalone crate: runs tsrs in-process against a
+//!   directory's `tsconfig.json`, collects diagnostics through the system's
+//!   `diagnostic_sink`, and writes structured diagnostics to
+//!   `<dir>/diagnostics.json` (`Check` returns the report; `Fn` keeps the
+//!   original CLI signature).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Typecheck` owns the
+//! - Nothing at this level: declaration file; `Typecheck` owns the contract and
 //!   refusals.
+//! - `Crate root:` declares the module only.
 
 #![allow(
 	non_snake_case,
@@ -25,4 +27,5 @@
 	clippy::single_match
 )]
 
+/// In-process tsrs type-checking library.
 pub mod Typecheck;

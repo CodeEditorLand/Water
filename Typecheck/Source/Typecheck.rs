@@ -1,25 +1,32 @@
 //! # Typecheck::Typecheck: enhanced type-checking with tsrs (library, not a CLI)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Calls tsrs as a library: `tsrs_execute::execute::command_line(&ctx, sys,
-//! ["--noEmit", "-p", tsconfig])` with a custom `tsrs_execute::tsc::System`
-//! whose `diagnostic_sink` collects every diagnostic instead of printing text,
-//! and a `tsrs_core::context::Context::background().with_cancel()` context -
-//! the same entry the tsrs CLI uses, without spawning a process.
+//! - `Check(<Dir>) -> Result<serde_json::Value, String>`: runs
+//!   `tsrs_execute::execute::command_line(&ctx, sys, ["--noEmit", "-p",
+//!   tsconfig])` in-process with a `Capturing` system whose `diagnostic_sink`
+//!   collects diagnostics as structured records (`file`, `line`, `col`, `code`,
+//!   `category`, `source`, `message`; line and col are 1-based), writes
+//!   `<Dir>/diagnostics.json` through `Hosted::JSON`, and returns the report.
+//! - `Fn(<Dir>) -> Result<String, String>`: calls `Check` and returns an empty
+//!   string when the report is `ok`, otherwise `tsrs:<status>:<count>:<path>`.
+//! - `MUST` use the same tsrs entry the CLI uses without spawning a process.
+//! - Refuses a missing `tsconfig.json` (`Config_Missing:<path>`) and a failed
+//!   `diagnostics.json` write (mechanism: `Result`); `Fn` additionally refuses
+//!   a non-`Success` status or diagnostics with the formatted status, count and
+//!   report path (mechanism: `Result`).
 //!
-//! Diagnostics are converted to structured records (`file`, `line`, `col`,
-//! `code`, `category`, `source`, `message`; line and col are 1-based) and
-//! written to `<dir>/diagnostics.json` through `Hosted::JSON`. `Check` returns
-//! the whole report as a JSON value; `Fn` keeps the original
-//! `Fn(&Path) -> Result<String, String>` signature for the Water CLI.
+//! ## Limits
 //!
-//! ## What it refuses
+//! - The structured report is still written when diagnostics are present or the
+//!   run fails; `Check` returns `Ok` for those cases.
+//! - The `file` field is the diagnostic's file name only, not its full path;
+//!   `line` and `col` are `0` when the diagnostic has no file or position.
+//! - Each `Check` leaks one `Capturing` system via `Box::leak`; tsrs keeps
+//!   process-wide state, so tests serialize with a lock.
 //!
-//! - A missing `tsconfig.json`: `Config_Missing`.
-//! - Diagnostics / any non-Success exit: `Fn` returns the status, diagnostic
-//!   count and `diagnostics.json` path as `Err`; the structured report is still
-//!   written.
+//! Cohesive mechanism: `Check` and `Fn` share the tsrs run and report, with
+//! private `Capturing` and `Record` helpers beside them.
 
 use std::{
 	io::Write,
@@ -39,19 +46,24 @@ use tsrs_execute::{
 };
 use tsrs_vfs::FS;
 
+/// Shared callback type for collected diagnostics.
 type Sink = Box<dyn Fn(P<Diagnostic>) + Send + Sync>;
 
 /// A `tsrs_execute::tsc::System` that delegates to the OS system but collects
 /// diagnostics through `diagnostic_sink` as structured JSON records.
 struct Capturing {
+	/// The OS system that answers every other `System` method.
 	Inner:sys::OsSys,
 
+	/// Records pushed by the diagnostic sink.
 	Collected:Arc<Mutex<Vec<serde_json::Value>>>,
 
+	/// The sink closure handed to tsrs.
 	Sink:Sink,
 }
 
 impl Capturing {
+	/// Creates a capturing system with an empty diagnostic store.
 	fn New() -> Self {
 		let Collected = Arc::new(Mutex::new(Vec::new()));
 
@@ -106,7 +118,8 @@ impl System for Capturing {
 }
 
 /// Converts one tsrs diagnostic to the JSON record written to
-/// `diagnostics.json`.
+/// `diagnostics.json`; uses `(0, 0)` without a file or position and records
+/// the file name only.
 fn Record(Diagnostic:&Diagnostic) -> serde_json::Value {
 	let File = Diagnostic.file();
 
@@ -136,6 +149,11 @@ fn Record(Diagnostic:&Diagnostic) -> serde_json::Value {
 
 /// Type-checks `Dir/tsconfig.json` with tsrs, writes `<Dir>/diagnostics.json`
 /// and returns the structured report.
+///
+/// # Errors
+///
+/// Returns `Config_Missing:<path>` when `<Dir>/tsconfig.json` is missing, or a
+/// JSON write error when `diagnostics.json` cannot be written.
 pub fn Check(Dir:&Path) -> Result<serde_json::Value, String> {
 	let Config = Dir.join("tsconfig.json");
 
@@ -178,6 +196,11 @@ pub fn Check(Dir:&Path) -> Result<serde_json::Value, String> {
 }
 
 /// Type-checks `Dir/tsconfig.json` with tsrs (in-process).
+///
+/// # Errors
+///
+/// Returns `Config_Missing:<path>` or the report write error from `Check`, or
+/// `tsrs:<status>:<count>:<diagnostics.json path>` when the run is not `ok`.
 pub fn Fn(Dir:&Path) -> Result<String, String> {
 	let Report = Check(Dir)?;
 
@@ -197,17 +220,20 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 	}
 }
 
+/// Checks config refusal, structured diagnostic output and a clean project.
 #[cfg(test)]
 mod Tests {
 	use std::sync::atomic::{AtomicUsize, Ordering};
 
 	use super::*;
 
+	/// Unique suffix counter for scratch directories.
 	static Counter:AtomicUsize = AtomicUsize::new(0);
 
-	// tsrs keeps process-wide state; run its checks one at a time.
+	/// Serializes tests that run tsrs, which keeps process-wide state.
 	static Lock:Mutex<()> = Mutex::new(());
 
+	/// Creates an empty scratch directory for a test.
 	fn Scratch(Name:&str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir().join(format!(
 			"Typecheck-{}-{}-{}",
@@ -223,6 +249,7 @@ mod Tests {
 		Dir
 	}
 
+	/// Writes a minimal strict `tsconfig.json` and `Main.ts` into `Root`.
 	fn Project(Root:&std::path::Path, Source:&str) {
 		JSON::Write(
 			&Root.join("tsconfig.json"),
@@ -243,6 +270,7 @@ mod Tests {
 		Hosted::File::Write(&Root.join("Main.ts"), Source).unwrap();
 	}
 
+	/// Asserts a missing `tsconfig.json` returns `Config_Missing:`.
 	#[test]
 	fn Config_Missing() {
 		let Root = Scratch("missing");
@@ -254,6 +282,8 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 
+	/// Asserts TS2322 is recorded with file, 1-based line/col, category and
+	/// message, the report is written, and `Fn` refuses with `tsrs:` status.
 	#[test]
 	fn Diagnostics_Are_Written_As_Structured_Json() {
 		let _Guard = Lock.lock().unwrap_or_else(|Error| Error.into_inner());
@@ -311,6 +341,8 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 
+	/// Asserts a clean project returns an empty string and writes `ok: true`
+	/// with zero diagnostics.
 	#[test]
 	fn Clean_Project_Has_No_Diagnostics() {
 		let _Guard = Lock.lock().unwrap_or_else(|Error| Error.into_inner());

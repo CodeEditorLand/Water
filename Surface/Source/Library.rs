@@ -1,20 +1,24 @@
 //! # Surface::Library: the FeatureSurface map crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Surface` generator lifted out of the Water Element so it builds on its
-//! own: reads `ProviderType::Enum` variants, derives the exact VS Code
-//! language-feature table from the `Schema` parsed schema (field names ->
-//! `VSCodeAPI/languages/<register method>`), gates every emitted identifier
-//! against the schema and writes
-//! `Generated/Water/<ILanguageFeaturesService>.{rs,json}`. Water re-exports it
-//! as `Water::Surface`; `Core` re-exports it as
-//! `Core::FeatureSurface` (`Core::Surface` is the identity owner).
+//! - Declares the `Surface` module; re-exports `Hosted::{Code, File, JSON,
+//!   Walk}` and `Lexical::Token` for the generator.
+//! - `MUST` build as a standalone crate: derives the `ProviderType` -> VS Code
+//!   language-feature map from the parsed schema, gates every emitted
+//!   identifier against that schema and writes
+//!   `Generated/Water/<Interface>.{rs,json}`.
+//! - Water re-exports the crate as `Water::Surface`; `Core` re-exports it as
+//!   `Core::FeatureSurface` (`Core::Surface` is the identity owner).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Surface` owns the
+//! - Nothing at this level: declaration file; `Surface` owns the contract and
 //!   refusals.
+//! - `Core::Surface` is the separate surface identity owner; this crate owns
+//!   only the FeatureSurface map generator.
+//!
+//! Crate root: this file declares the module and re-exports only.
 
 #![allow(
 	non_snake_case,
@@ -30,4 +34,5 @@
 pub use Hosted::{Code, File, JSON, Walk};
 pub use Lexical::Token;
 
+/// Derives the FeatureSurface map and generated lookup from the parsed schema.
 pub mod Surface;

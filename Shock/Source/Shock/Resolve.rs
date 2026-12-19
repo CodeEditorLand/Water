@@ -1,19 +1,37 @@
 //! # Shock::Resolve: target to webSocketDebuggerUrl
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A `ws://` target passes through; otherwise `GET /json/list` over HTTP with
-//! `reqwest` and read `webSocketDebuggerUrl` out of the JSON response.
+//! - `Fn(<Target>) -> Result<String, String>`: returns a `ws://` target unchanged;
+//!   otherwise prefixes `http://` when needed, requests `<prefix>/json/list`
+//!   with `reqwest` under the 5-second `Timeout`, and returns the first
+//!   `webSocketDebuggerUrl` string in the JSON array.
+//! - `MUST` derive the list URL from the target's own path prefix
+//!   (`<prefix>/json/list`).
+//! - Refuses an unparsable target, an unparsable or non-array response or an
+//!   absent `webSocketDebuggerUrl` (`No_Inspector_URL`), a timeout (`Timeout`)
+//!   and another request error (`connect:<error>`) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `No_Inspector_URL` when the endpoint has no debugger URL.
+//! - Only `ws://` is passed through; `wss://` is treated as an HTTP base.
+//! - Only `http://` is recognized as an HTTP base; `https://` is not.
+//! - Only the first item carrying a `webSocketDebuggerUrl` is used; later items
+//!   are ignored.
+//! - The HTTP response status is not checked; any parseable JSON body is
+//!   accepted.
 
 /// HTTP timeout for `/json/list`, so a black-holed inspector cannot stall a
 /// batch.
 const Timeout:std::time::Duration = std::time::Duration::from_secs(5);
 
 /// Resolves a target (`host:port`, `http://...`, or `ws://...`) to a ws URL.
+///
+/// # Errors
+///
+/// Returns `No_Inspector_URL` when the target or response does not parse or no
+/// `webSocketDebuggerUrl` exists, `Timeout` when the request times out, or
+/// `connect:<error>` for another request failure.
 pub async fn Fn(Target:&str) -> Result<String, String> {
 	if Target.starts_with("ws://") {
 		return Ok(Target.to_string());
@@ -69,10 +87,12 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 	Err("No_Inspector_URL".into())
 }
 
+/// Checks pass-through, refusals and `/json/list` resolution.
 #[cfg(test)]
 mod Tests {
 	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
+	/// Asserts a `ws://` target is returned unchanged.
 	#[tokio::test]
 	async fn Passes_Ws_Urls_Through() {
 		let URL = "ws://127.0.0.1:9229/devtools/page/1";
@@ -80,6 +100,7 @@ mod Tests {
 		assert_eq!(crate::Shock::Resolve::Fn(URL).await.unwrap(), URL);
 	}
 
+	/// Asserts an unparsable target is refused with `No_Inspector_URL`.
 	#[tokio::test]
 	async fn Refuses_Unparsable_Target() {
 		assert_eq!(
@@ -88,6 +109,7 @@ mod Tests {
 		);
 	}
 
+	/// Asserts the debugger URL is read from `<prefix>/json/list`.
 	#[tokio::test]
 	async fn Resolves_WebSocket_Debugger_Url_From_Json_List() {
 		let Listener =
@@ -136,6 +158,7 @@ mod Tests {
 		);
 	}
 
+	/// Asserts an empty JSON list is refused with `No_Inspector_URL`.
 	#[tokio::test]
 	async fn Refuses_Json_List_Without_Debugger_Url() {
 		let Listener =

@@ -1,17 +1,23 @@
 //! # Shock::MultiDrain: drain several targets
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Drain` each target concurrently (one task per target), returning
-//! `(target, json)` pairs in target order. A failure on one target is encoded
-//! with `Shock::Failure::JSON` (`{"error":"<message>"}`) and the batch
-//! continues; successful entries stay JSON arrays of events.
+//! - `Fn(<Target>) -> Result<Vec<(String, String)>, String>`: trims and drops
+//!   blank targets, drains each remaining target concurrently via `Drain::Fn`,
+//!   and returns `(target, json)` pairs in target order.
+//! - `MUST` encode a failed target with `Failure::JSON`
+//!   (`{"error":"<message>"}`) and continue the batch; successful entries stay
+//!   JSON arrays of events.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at the batch level: per-target failures are returned in the pairs.
+//! - Always returns `Ok`: per-target failures are returned in the pairs, not as
+//!   `Err`.
+//! - Blank target entries are filtered out, so the output can be shorter than
+//!   the input slice.
 
-/// Drains every target concurrently, preserving target order.
+/// Drains every target concurrently, returning `(target, json)` pairs in
+/// target order.
 pub async fn Fn(Target:&[String]) -> Result<Vec<(String, String)>, String> {
 	let Trimmed:Vec<&str> = Target
 		.iter()
@@ -36,8 +42,11 @@ pub async fn Fn(Target:&[String]) -> Result<Vec<(String, String)>, String> {
 	Ok(futures_util::future::join_all(Futures).await)
 }
 
+/// Checks that one failed target does not abort a batch.
 #[cfg(test)]
 mod Tests {
+	/// Asserts both targets appear in order and each failed outcome is a JSON
+	/// object carrying an `error` field.
 	#[tokio::test]
 	async fn Failed_Target_Does_Not_Abort_Batch() {
 		let Target:Vec<String> =

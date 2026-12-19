@@ -1,31 +1,51 @@
 //! # Surface::Surface: generated FeatureSurface map (ProviderType -> VS Code surface)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses `ProviderType::Enum` variants from
-//! `Element/Common/.../DTO/ProviderType.rs` and derives the language-feature
-//! table 1:1 from the VS Code schema parsed by `Schema`:
+//! - `Fn(<Common>, <Mountain>, <WaterDir>) -> Result<usize, String>`: parses
+//!   `ProviderType::Enum` variants from
+//!   `<Common>/Configuration/Source/LanguageFeature/DTO/ProviderType.rs`,
+//!   parses the VS Code schema (`languageFeatures.ts`, `extHost.api.impl.ts`
+//!   under the derived Land root's vendored Editor tree), derives the field ->
+//!   `VSCodeAPI/languages/<method>` map, gates it, writes
+//!   `<WaterDir>/Generated/Water/<Interface>.rs` and `.json`, and returns the
+//!   map length.
+//! - `Variant_Fields() -> &'static [(&'static str, &'static str)]`: the
+//!   `ProviderType::Enum` variant -> exact `ILanguageFeaturesService` field
+//!   table.
+//! - `Map_Of(<Model>, <Variants>) -> Result<BTreeMap<String, String>, String>`
+//!   and `Map_With(<Model>, <Variants>, <Pairs>) -> Result<...>`: derive the
+//!   exact field -> surface map from the parsed schema for the variants
+//!   present; `Map_With` takes an explicit variant -> field table.
+//! - `Gate(<Map>, <Model>, <Artifact>) -> Result<(), String>`: naming gate
+//!   requiring `<Artifact>` to be a schema interface name, every map key a
+//!   schema field name and every surface method a schema method name.
+//! - `MUST` derive the artifact base name and generated function name from the
+//!   parsed schema interface name, never hand-typed; keys are exact VS Code
+//!   field names and values exact VS Code surfaces.
+//! - `MUST` clear previous `.rs` and `.json` files in `Generated/Water` before
+//!   writing so a renamed artifact leaves no stale overlay.
+//! - Refuses a missing or empty ProviderType file (`Source_Missing`), a missing
+//!   schema interface, a mapped variant whose field or register method is
+//!   absent or ambiguous, and any emitted identifier absent from the parsed
+//!   schema (mechanism: `Result`).
 //!
-//! - `vs/editor/common/services/languageFeatures.ts` supplies the exact
-//!   `ILanguageFeaturesService` field names (`hoverProvider`, ...).
-//! - `vs/workbench/api/common/extHost.api.impl.ts` supplies the exact
-//!   `languages.register*Provider` method names and their
-//!   `extHostLanguageFeatures` targets.
+//! ## Limits
 //!
-//! The map keys are exact VS Code field names and the values are exact VS Code
-//! surfaces (`VSCodeAPI/languages/<register method>`). The artifact base name
-//! and generated function name are derived from the parsed schema interface
-//! name, never hand-typed. Writes
-//! `<water-dir>/Generated/Water/<Interface>.json` and `<water-dir>/Generated/
-//! Water/<Interface>.rs`.
+//! - `Generated/Water` is owned by this generator: all existing `.rs` and
+//!   `.json` files there are deleted before writing.
+//! - Variants absent from `Variant_Fields` or from the derived map fall through
+//!   to `_ => None` in the generated function.
+//! - The generated Rust function is guarded by `#[cfg(feature =
+//!   "Water_Generated")]`.
+//! - Input paths are fixed to the ProviderType path under `<Common>` and the
+//!   vendored Editor tree under the derived Land root.
+//! - `Map_Of` / `Map_With` only include variants present in `<Variants>`;
+//!   unmapped pairs are skipped.
 //!
-//! ## What it refuses
-//!
-//! - A missing ProviderType file or empty variant list: `Source_Missing`.
-//! - A mapped variant whose field or register method is absent from the parsed
-//!   schema: returned as `Err` naming the variant and field.
-//! - Any emitted identifier absent from the parsed schema: the naming gate
-//!   returns `Err` listing every violation.
+//! Cohesive mechanism: the generator, map derivation, naming gate and private
+//! helpers share the parsed schema model; splitting them would weaken the
+//! schema-derived naming contract.
 
 use std::{
 	collections::{BTreeMap, BTreeSet},
@@ -35,6 +55,13 @@ use std::{
 use Schema::Schema::{Field, Method, Model};
 
 /// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/`.
+///
+/// # Errors
+///
+/// Returns `Source_Missing` when the ProviderType file is missing or empty or
+/// the Land root cannot be derived, a schema or register-method error naming
+/// the field (and variant where mapped), a naming-gate error listing every
+/// violation, or a write error for the generated files.
 pub fn Fn(
 	Common:&Path,
 
@@ -196,6 +223,11 @@ pub fn Variant_Fields() -> &'static [(&'static str, &'static str)] {
 
 /// Derives the exact field -> `VSCodeAPI/languages/<method>` map from the
 /// parsed schema for the ProviderType variants present.
+///
+/// # Errors
+///
+/// Returns an `Err` when the schema has no interface, a mapped field is
+/// missing, or no unique register method resolves for a field.
 pub fn Map_Of(
 	Model:&Model,
 
@@ -204,8 +236,13 @@ pub fn Map_Of(
 	Map_With(Model, Variants, Variant_Fields())
 }
 
-/// Derives the map using an explicit variant -> field table (test seam for the
-/// naming gate).
+/// Derives the map using an explicit variant -> field table; `Map_Of` supplies
+/// `Variant_Fields()`.
+///
+/// # Errors
+///
+/// Returns an `Err` when the schema has no interface, a mapped field is
+/// missing, or no unique register method resolves for a field.
 pub fn Map_With(
 	Model:&Model,
 
@@ -248,6 +285,12 @@ pub fn Map_With(
 
 /// Naming gate: every emitted identifier (artifact/function name, map keys and
 /// surface method names) must be present in the parsed schema.
+///
+/// # Errors
+///
+/// Returns `Naming gate refused: ...` listing every violation when the
+/// artifact is not an interface name, a key is not a field name, or a surface
+/// method is not a method name.
 pub fn Gate(
 	Map:&BTreeMap<String, String>,
 
@@ -405,7 +448,8 @@ fn Register_Name(Field:&str) -> String {
 	}
 }
 
-/// Extracts `T` from `LanguageFeatureRegistry<T>`.
+/// Extracts the trimmed generic argument between `<` and `>`, or `None` when
+/// absent or empty.
 fn Type_Argument(Type:&str) -> Option<&str> {
 	let Open = Type.find('<')?;
 
@@ -437,6 +481,9 @@ fn Land_Of(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
 
 /// The `ProviderType::Enum` variant names with explicit discriminants, parsed
 /// from Rust source with `syn`.
+///
+/// Returns an empty list when the source does not parse or has no top-level
+/// `Enum` item.
 fn Variants_Of(Text:&str) -> Vec<String> {
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();

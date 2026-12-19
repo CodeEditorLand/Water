@@ -1,19 +1,36 @@
 //! # Shock::Switch: toggle the probe switch in a target
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Evaluates `Script::Switch::Text` and calls it with `"on"` or `"off"` via
-//! `Runtime.callFunctionOn` (no JavaScript built in Rust). `Multi` switches
-//! every target concurrently, preserving target order; a per-target failure is
-//! encoded with `Shock::Failure::Text` (`Error:<message>`) and the batch
-//! continues.
+//! - `Fn(<Target>, <Mode>) -> Result<String, String>`: connects to `<Target>`
+//!   and calls `Script::Switch::Text` with `<Mode>` through `Call::Fn`.
+//! - `Multi(<Target>, <Mode>) -> Result<Vec<(String, String)>, String>`: trims
+//!   and drops blank targets, switches every target concurrently, and returns
+//!   `(target, outcome)` pairs in target order.
+//! - `MUST` build no JavaScript in Rust: the compiled script and mode are
+//!   passed verbatim.
+//! - `MUST` encode a per-target failure in `Multi` with `Failure::Text`
+//!   (`Error:<message>`) and continue the batch.
+//! - Refuses `<Mode>` other than `"on"` or `"off"` (`Bad_Mode`) in both
+//!   entries, and connect or call failures (mechanism: `Result` / `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Bad_Mode` when `Mode` is neither `"on"` nor `"off"`.
-//! - Connect or evaluation failures (per target in `Multi`).
+//! - `Multi` always returns `Ok` after mode validation: per-target failures are
+//!   returned in the pairs.
+//! - Blank target entries are filtered out, so `Multi` output can be shorter
+//!   than the input slice.
+//! - The script call is not awaited for a promise result.
+//!
+//! Cohesive mechanism: `Fn` and `Multi` share mode validation and `Multi`
+//! calls `Fn`; splitting them would duplicate the mode contract.
 
 /// Switches the probe in `Target` on or off.
+///
+/// # Errors
+///
+/// Returns `Bad_Mode` when `<Mode>` is neither `"on"` nor `"off"`, or a
+/// connect or call failure.
 pub async fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
 	if Mode != "on" && Mode != "off" {
 		return Err("Bad_Mode".into());
@@ -25,6 +42,11 @@ pub async fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
 }
 
 /// Switches the probe in every target concurrently, preserving target order.
+///
+/// # Errors
+///
+/// Returns `Bad_Mode` when `<Mode>` is neither `"on"` nor `"off"`; per-target
+/// connect or call failures are returned in the pairs instead.
 pub async fn Multi(
 	Target:&[String],
 
@@ -57,8 +79,11 @@ pub async fn Multi(
 	Ok(futures_util::future::join_all(Futures).await)
 }
 
+/// Checks mode validation, per-target failure isolation and the compiled
+/// script.
 #[cfg(test)]
 mod Tests {
+	/// Asserts both entries refuse a mode other than `"on"` or `"off"`.
 	#[tokio::test]
 	async fn Refuses_Bad_Mode() {
 		assert_eq!(
@@ -74,6 +99,8 @@ mod Tests {
 		);
 	}
 
+	/// Asserts a failed target does not abort the batch and outcomes start
+	/// with `Error:`.
 	#[tokio::test]
 	async fn Failed_Target_Does_Not_Abort_Batch() {
 		let Target:Vec<String> =
@@ -100,6 +127,7 @@ mod Tests {
 		);
 	}
 
+	/// Asserts the compiled switch script names `__WaterNative` and `arm`.
 	#[test]
 	fn Compiled_Script_Calls_Arm() {
 		assert!(Script::Switch::Text.contains("__WaterNative"));

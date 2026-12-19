@@ -1,17 +1,23 @@
 //! # Shock::SendPong: a pong frame
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sends one `tungstenite` `Message::Pong` with the ping payload.
+//! - `Fn(<Stream>, <Payload>) -> Result<(), String>`: writes one `tungstenite`
+//!   `Message::Pong` carrying `<Payload>` and awaits the sink send.
+//! - Refuses a socket write failure (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A socket write failure.
+//! - `tungstenite` owns frame encoding and masking.
 
 use futures_util::SinkExt;
 use tokio_tungstenite::tungstenite::Message;
 
 /// Writes one pong frame.
+///
+/// # Errors
+///
+/// Returns the string form of a socket write failure.
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 

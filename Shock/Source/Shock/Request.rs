@@ -1,20 +1,35 @@
 //! # Shock::Request: one CDP request/response round-trip
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sends `{ id, method, params }` as a text frame and reads frames until the
-//! response with that id: `error` becomes `Inspector_Error:<error>`,
-//! `/result/exceptionDetails` becomes `<Exception>:<details>`, otherwise the
-//! response value is returned.
+//! - `Fn(<Stream>, <Id>, <Method>, <Params>, <Exception>) ->
+//!   Result<serde_json::Value, String>`: sends `{ id, method, params }` as a
+//!   text frame and reads up to 128 frames until the JSON response with `id ==
+//!   <Id>`, returning the whole response value.
+//! - `MUST` label an inspector `error` as `Inspector_Error:<error>` and
+//!   `/result/exceptionDetails` as `<Exception>:<details>`.
+//! - Refuses an inspector error, an exception (labelled with `<Exception>`), no
+//!   matching response within 128 frames (`No_Response`) or an elapsed
+//!   10-second timeout (`Timeout`) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Inspector_Error`, `<Exception>`, `No_Response`, `Timeout`.
+//! - Non-JSON frames and responses with another `id` are ignored.
+//! - At most 128 frames are read before `No_Response`; the timeout covers both
+//!   send and read.
+//! - Test harness: `TestSupport::Serve` is the shared one-connection WebSocket
+//!   server used by the Shock request tests.
 
 /// Round-trip timeout for one request/response exchange.
 const Timeout:std::time::Duration = std::time::Duration::from_secs(10);
 
 /// Sends one CDP request and waits for its response value.
+///
+/// # Errors
+///
+/// Returns `Inspector_Error:<error>` on an inspector error,
+/// `<Exception>:<details>` on an exception, `No_Response` when 128 frames pass
+/// without a matching id, or `Timeout` when the exchange exceeds `Timeout`.
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 
@@ -64,6 +79,7 @@ pub async fn Fn(
 	.map_err(|_| "Timeout".to_string())?
 }
 
+/// Shared one-connection WebSocket test server for the Shock tests.
 #[cfg(test)]
 pub mod TestSupport {
 	use futures_util::{SinkExt, StreamExt};
@@ -71,6 +87,11 @@ pub mod TestSupport {
 
 	/// Starts a one-connection WebSocket server that answers each client text
 	/// frame with the next reply, returning the ws URL and the seen requests.
+	///
+	/// # Panics
+	///
+	/// Panics when the listener cannot bind, a connection cannot be accepted,
+	/// the handshake fails, or a reply cannot be sent.
 	pub async fn Serve(
 		Replies:Vec<String>,
 	) -> (String, tokio::task::JoinHandle<Vec<String>>) {
@@ -105,8 +126,11 @@ pub mod TestSupport {
 	}
 }
 
+/// Checks exception labelling and inspector error labelling.
 #[cfg(test)]
 mod Tests {
+	/// Asserts exception details are refused with the `<Exception>:` prefix
+	/// and the request carries the method.
 	#[tokio::test]
 	async fn Labels_Exception_Details() {
 		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![
@@ -137,6 +161,8 @@ mod Tests {
 		assert!(Seen[0].contains("\"method\":\"Runtime.evaluate\""));
 	}
 
+	/// Asserts an inspector error is refused with the `Inspector_Error:`
+	/// prefix.
 	#[tokio::test]
 	async fn Labels_Inspector_Error() {
 		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![

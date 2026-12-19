@@ -1,18 +1,23 @@
 //! # Shock::SendText: a text frame
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sends one `tungstenite` `Message::Text`; the crate owns frame encoding and
-//! masking.
+//! - `Fn(<Stream>, <Text>) -> Result<(), String>`: writes one `tungstenite`
+//!   `Message::Text` carrying `<Text>` and awaits the sink send.
+//! - Refuses a socket write failure (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A socket write failure.
+//! - `tungstenite` owns frame encoding and masking.
 
 use futures_util::SinkExt;
 use tokio_tungstenite::tungstenite::Message;
 
 /// Writes one text frame.
+///
+/// # Errors
+///
+/// Returns the string form of a socket write failure.
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 

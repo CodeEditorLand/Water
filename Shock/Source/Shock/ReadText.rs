@@ -1,19 +1,29 @@
 //! # Shock::ReadText: read frames until a text frame
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `tungstenite` messages (the crate owns frame decoding, unmasking and
-//! length parsing), answers pings with pongs, returns text frames, refuses
-//! close frames.
+//! - `Fn(<Stream>) -> Result<String, String>`: reads `tungstenite` messages
+//!   until a text frame; answers each ping with a pong via `SendPong::Fn`,
+//!   skips other non-text frames, and returns the text payload.
+//! - `MUST` keep reading across pings and non-text frames instead of returning
+//!   them.
+//! - Refuses a close frame or exhausted stream (`Closed`) and a socket or
+//!   pong-write error (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Closed` on a close frame or exhausted stream, or a socket error.
+//! - `tungstenite` owns frame decoding, unmasking and length parsing.
+//! - Binary and pong frames are skipped without surfacing their payload.
 
 use futures_util::StreamExt;
 use tokio_tungstenite::tungstenite::Message;
 
 /// Reads the next text frame payload.
+///
+/// # Errors
+///
+/// Returns `Closed` on a close frame or an exhausted stream, or the string
+/// form of a socket or pong-write error.
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 ) -> Result<String, String> {

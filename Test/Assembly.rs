@@ -1,14 +1,34 @@
 //! # Water::Test::Assembly: Element assembly tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for the Water Element: weave legality, strand enumeration, seep hop
-//! rules, tile state transitions, layer chain ordering, the repository merge
-//! rule, and the full Example loop pass.
+//! - Proves the Water model rules: weave enumeration accepts a legal tech
+//!   selection and refuses an unknown tech
+//!   (`Weave_Unknown_Tech:<port>:<tech>`), strand enumeration returns the path,
+//!   seep refuses surface-to-capability without transport or host
+//!   (`Transport_Unavailable`, `Capability_Needs_Host`) and accepts
+//!   surface-to-boundary, wafer transitions follow the state machine, layer
+//!   chains order by precedence and refuse collisions (`Precedence_Collision`),
+//!   and repository merge is idempotent and refuses conflicts
+//!   (`Digest_Conflict`).
+//! - Proves the higher-level flows: `Example::Fn` runs the full loop and writes
+//!   tile/clone files, `VSCode::Parse::Fn` builds a fabric from a fixture tree,
+//!   wafer clone creates a child and refuses depth out of range
+//!   (`Depth_Exceeded`), promoter classification matches prefixes and falls
+//!   back to semantic, and shared path and token helpers normalise, relate,
+//!   slug, split, compare and key.
+//! - `MUST` fail when any rule does not hold (mechanism: `assert!` /
+//!   `assert_eq!` panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any rule that does not hold: the test fails.
+//! - `Example_Runs_Full_Loop` and `VSCode_Parse_Builds_Fabric_From_Fixture`
+//!   write under the system temp directory and remove it afterwards.
+//! - The suite exercises no network or real Node/V8 target; targets are
+//!   loopback or fixture trees only.
+//!
+//! Test harness: cohesive fixtures and cases whose split would disturb fixture
+//! behaviour.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -52,6 +72,7 @@ use Water::{
 };
 use Spatial::Path as SharedPath;
 
+/// A minimal fabric: four ports and two wires for the rule tests.
 fn Mini() -> Fabric::Struct {
 	let Port = vec![
 		Port::Struct {
@@ -116,6 +137,7 @@ fn Mini() -> Fabric::Struct {
 	Fabric::Struct { Port, Weave:Vec::new(), Wire }
 }
 
+/// Asserts a legal tech selection enumerates and an unknown tech is refused.
 #[test]
 fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 	let Fabric = Mini();
@@ -140,6 +162,7 @@ fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 	);
 }
 
+/// Asserts strand enumeration finds the single path through the boundary.
 #[test]
 fn Strand_Enumerates_Paths() {
 	let Strands = Fabric::Strand::Fn(&Mini(), "A/Surface", "C/Surface", 8);
@@ -149,6 +172,7 @@ fn Strand_Enumerates_Paths() {
 	assert_eq!(Strands[0], vec!["A/Surface", "B/Boundary", "C/Surface"]);
 }
 
+/// Asserts surface-to-capability seep is refused without transport or host.
 #[test]
 fn Seep_Refuses_Surface_To_Capability() {
 	let Fabric = Mini();
@@ -182,6 +206,8 @@ fn Seep_Refuses_Surface_To_Capability() {
 	);
 }
 
+/// Asserts surface-to-boundary seep yields a request row with a 64-char
+/// digest.
 #[test]
 fn Seep_Accepts_Surface_To_Boundary() {
 	let Row = Seep::Check::Fn(
@@ -200,6 +226,8 @@ fn Seep_Accepts_Surface_To_Boundary() {
 	assert_eq!(Row.Digest.len(), 64);
 }
 
+/// Asserts wafer transitions follow Unbound -> Observed -> Bound -> Active ->
+/// Retired -> Archived and refuse an invalid `Bind`.
 #[test]
 fn Wafer_Transitions_Follow_State_Machine() {
 	let Tile = Wafer::Struct::New("R3", "A/Surface");
@@ -232,6 +260,7 @@ fn Wafer_Transitions_Follow_State_Machine() {
 	assert_eq!(Archived.State, State::Enum::Archived);
 }
 
+/// Asserts layer chains order by precedence and refuse a duplicate precedence.
 #[test]
 fn Layer_Chain_Orders_And_Refuses_Collision() {
 	let Layer = vec![
@@ -288,6 +317,8 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 	);
 }
 
+/// Asserts repository merge is idempotent for an equal row and refuses a
+/// conflicting digest.
 #[test]
 fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
 	let First = Repository::Merge::Fn(None, "row-a").unwrap();
@@ -303,6 +334,8 @@ fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
 	assert_eq!(Conflict.unwrap_err(), "Digest_Conflict");
 }
 
+/// Asserts the full Example loop reports expected counts and writes its tile
+/// and clone files.
 #[test]
 fn Example_Runs_Full_Loop() {
 	let Root =
@@ -355,6 +388,8 @@ fn Example_Runs_Full_Loop() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Asserts `VSCode::Parse::Fn` counts the fixture namespaces, shapes,
+/// manifests, contributions and fabric entries.
 #[test]
 fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 	let Root = std::env::temp_dir()
@@ -444,6 +479,8 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+/// Asserts wafer clone creates a child with the parent link and refuses depth
+/// zero or above the limit.
 #[test]
 fn Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth() {
 	let Base = Wafer::Transition::Fn(
@@ -478,6 +515,8 @@ fn Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth() {
 	);
 }
 
+/// Asserts promoter classification matches prefix rules and falls back to
+/// semantic for `openTextDocument`.
 #[test]
 fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 	let Rules = Promoter::Load::Defaults();
@@ -509,6 +548,7 @@ fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 	);
 }
 
+/// Asserts shared path helpers normalise, relate, strip suffixes and slug.
 #[test]
 fn Shared_Path_Normalises_Relates_And_Slugs() {
 	let Root = std::path::Path::new("/tmp/water-root");
@@ -540,10 +580,12 @@ fn Shared_Path_Normalises_Relates_And_Slugs() {
 	);
 }
 
+/// A root outside `/tmp/water-root` for the non-relative path assertion.
 fn SharedPath_Root() -> &'static std::path::Path {
 	std::path::Path::new("/elsewhere")
 }
 
+/// Asserts token splitting, plural-tolerant comparison and key extraction.
 #[test]
 fn Token_Splits_Matches_Plural_And_Keys() {
 	assert_eq!(

@@ -1,19 +1,30 @@
 //! # Surface::Test::Surface: schema-driven surface contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Schema-driven tests for the ProviderType -> VS Code surface derivation:
-//! exact field keys, exact `VSCodeAPI/languages/<register method>` values,
-//! schema-derived artifact/function names, explicit omission of variants
-//! without a schema field, and the naming gate refusing invented identifiers.
-//! The TypeScript schema fixtures are generated at test time by
-//! `Schema::Fixture` from the parsed VS Code schema; no hand-written TS
-//! fixture is checked in.
+//! - Proves exact schema-derived field keys and `VSCodeAPI/languages/<method>`
+//!   values for the `ProviderType` -> `ILanguageFeaturesService` map,
+//!   schema-derived artifact and function names (`ILanguageFeaturesService`),
+//!   and explicit omission of variants without a schema field.
+//! - Proves `Gate` accepts valid schema names and refuses an invented map key,
+//!   surface method or artifact name (`Naming gate refused`).
+//! - Proves `Fn` refuses a mapped variant whose schema field is missing
+//!   (`hoverProvider`) and resolves all 29 mapped variants on the real repo.
+//! - `MUST` fail when a key or method is not verbatim in the parsed VS Code
+//!   schema or an artifact is named by hand (mechanism: `assert!` /
+//!   `assert_eq!` panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any key or method that is not verbatim in the parsed VS Code schema, or a
-//!   generated artifact named by hand: the test fails.
+//! - TypeScript schema fixtures are generated at test time by `Schema::Fixture`
+//!   from the parsed VS Code schema; no hand-written TS fixture is checked in.
+//! - `Test/Fixtures/ProviderType.rs` is a checked-in hand-written fixture used
+//!   for the temporary tree; the real-repo test reads `Element/Common` and
+//!   `Element/Mountain` under the Land root.
+//! - Tests write only under temporary directories and do not modify the repo.
+//!
+//! Test harness: cohesive fixtures and cases whose split would disturb fixture
+//! behaviour.
 
 #![allow(
 	non_snake_case,
@@ -38,12 +49,19 @@ use ::Schema::{
 };
 use ::Surface::{JSON, Surface};
 
+/// The Land root above the `Surface` crate.
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
+/// Path to the checked-in `ProviderType.rs` fixture.
 fn ProviderType_Fixture() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures/ProviderType.rs")
 }
 
+/// Parses the real vendored VS Code schema into a model.
+///
+/// # Panics
+///
+/// Panics when the real schema files cannot be parsed.
 fn Real_Model() -> Model {
 	let Repo = Repo();
 
@@ -63,6 +81,11 @@ fn Real_Model() -> Model {
 /// Builds a temporary Land-shaped tree: `Element/Common` with the fixture
 /// ProviderType and the vendored-Editor-shaped schema paths populated with
 /// TypeScript fixtures generated from `Model` by `Schema::Fixture`.
+///
+/// # Panics
+///
+/// Panics when temporary directories or fixture files cannot be created or
+/// copied.
 fn Tree(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 	let Root = tempfile::tempdir().expect("temp dir");
 
@@ -122,6 +145,8 @@ fn Tree(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 	(Root, Common, Mountain, WaterDir)
 }
 
+/// Asserts the fixture ProviderType derives 14 exact map entries and
+/// `ILanguageFeaturesService.rs`/`.json` with omitted variants absent.
 #[test]
 fn Fn_Derives_Exact_Names() {
 	let Model = Real_Model();
@@ -247,6 +272,8 @@ fn Fn_Derives_Exact_Names() {
 	}
 }
 
+/// Asserts the naming gate passes valid schema names and refuses an invented
+/// key, method and artifact name.
 #[test]
 fn Gate_Refuses_Invented_Name() {
 	let Model = Real_Model();
@@ -295,6 +322,8 @@ fn Gate_Refuses_Invented_Name() {
 	assert!(Error.contains("FeatureSurface"), "{Error}");
 }
 
+/// Asserts a mapped variant whose schema field is missing is refused with the
+/// field name.
 #[test]
 fn Fn_Refuses_Missing_Schema_Field() {
 	let Model = Fixture::Without_Field(&Real_Model(), "hoverProvider");
@@ -307,6 +336,7 @@ fn Fn_Refuses_Missing_Schema_Field() {
 	assert!(Error.contains("hoverProvider"), "{Error}");
 }
 
+/// Asserts all 29 mapped variants resolve and pass the gate on the real repo.
 #[test]
 fn Real_Repo_Derives_All_Mapped_Variants() {
 	let Repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
