@@ -44,6 +44,7 @@ WaterHarness = { workspace = true }
 WaterMap = { workspace = true }
 WaterNode = { workspace = true }
 WaterParity = { workspace = true }
+WaterPolicy = { workspace = true }
 WaterReverse = { workspace = true }
 WaterShock = { workspace = true }
 WaterSurface = { workspace = true }
