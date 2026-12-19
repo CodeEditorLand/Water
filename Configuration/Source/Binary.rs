@@ -154,8 +154,12 @@ async fn main() {
 		Command::Shock { Target: TargetArg, Dir } => {
 			let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
-			match Water::Shock::Multi::Fn(&crate::Target::Fn(&TargetArg), &Dir, &Probe)
-				.await
+			match Water::Shock::Multi::Fn(
+				&crate::Target::Fn(&TargetArg),
+				&Dir,
+				&Probe,
+			)
+			.await
 			{
 				Ok(Outcomes) => {
 					for (Target, Outcome) in Outcomes {
@@ -171,8 +175,11 @@ async fn main() {
 		},
 
 		Command::Switch { Target: TargetArg, Mode } => {
-			match Water::Shock::Switch::Multi(&crate::Target::Fn(&TargetArg), &Mode)
-				.await
+			match Water::Shock::Switch::Multi(
+				&crate::Target::Fn(&TargetArg),
+				&Mode,
+			)
+			.await
 			{
 				Ok(Outcomes) => {
 					for (Target, Outcome) in Outcomes {
@@ -409,8 +416,8 @@ async fn main() {
 						.unwrap_or("");
 
 					println!(
-						"flow stable={} passes={} max_passes={} live={} digest={} -> \
-						 {}/flow.json",
+						"flow stable={} passes={} max_passes={} live={} \
+						 digest={} -> {}/flow.json",
 						Stable,
 						Passes.len(),
 						MaxPasses,
@@ -654,20 +661,23 @@ async fn main() {
 		Command::Policy { Editor, Out } => {
 			match WaterPolicy::Policy::Fn(&Editor, &Out) {
 				Ok(Value) => {
-					let Counts = Value.get("counts").cloned().unwrap_or_default();
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
 
 					let Total = Counts
 						.get("total")
 						.and_then(|Item| Item.as_u64())
 						.unwrap_or(0);
 
-					let Effects = Counts.get("effects").cloned().unwrap_or_default();
+					let Effects =
+						Counts.get("effects").cloned().unwrap_or_default();
 
 					let Strategies =
 						Counts.get("strategies").cloned().unwrap_or_default();
 
 					println!(
-						"policy {} surface(s) effects={} strategies={} -> {}/policy.json",
+						"policy {} surface(s) effects={} strategies={} -> \
+						 {}/policy.json",
 						Total,
 						Effects,
 						Strategies,
@@ -922,11 +932,7 @@ mod Tests {
 	#[test]
 	fn Flow_Parses_Live_Flag() {
 		let Cli = Cli::try_parse_from([
-			"Water",
-			"flow",
-			"Editor",
-			"WaterDir",
-			"--live",
+			"Water", "flow", "Editor", "WaterDir", "--live",
 		])
 		.expect("parse flow --live");
 

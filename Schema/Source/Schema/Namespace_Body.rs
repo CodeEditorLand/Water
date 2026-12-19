@@ -9,9 +9,7 @@
 //!
 //! - Nothing: pure AST walk.
 
-use oxc_ast::ast::{
-	Declaration, Statement, TSNamespaceDeclarationBody,
-};
+use oxc_ast::ast::{Declaration, Statement, TSNamespaceDeclarationBody};
 
 use super::API;
 

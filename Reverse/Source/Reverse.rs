@@ -484,9 +484,7 @@ fn Render(Tokens:TokenStream, Header:&str) -> Result<String, String> {
 }
 
 /// Whether `Name` can be passed to `proc_macro2::Ident::new` without a panic.
-fn Ident_Valid(Name:&str) -> bool {
-	WaterCore::Surface::Ident_Valid(Name)
-}
+fn Ident_Valid(Name:&str) -> bool { WaterCore::Surface::Ident_Valid(Name) }
 
 /// Inserts a non-empty exact name verbatim.
 fn Insert(Set:&mut BTreeSet<String>, Name:&str) {

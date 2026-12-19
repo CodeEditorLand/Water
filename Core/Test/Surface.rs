@@ -26,8 +26,11 @@
 use std::collections::BTreeSet;
 
 use serde_json::json;
-use WaterCore::Surface::{self, Kind};
-use WaterCore::{LeftJoin, LeftJoin_Of};
+use WaterCore::{
+	LeftJoin,
+	LeftJoin_Of,
+	Surface::{self, Kind},
+};
 use WaterSchema::Schema::{API, Field, Interface, Method, Model};
 
 fn Model() -> Model {
@@ -122,8 +125,7 @@ fn Declared_Callable_Fields_And_Api_Are_Exact() {
 	);
 
 	assert!(
-		Surface::Declared_All(&Model)
-			.contains("window.showInformationMessage")
+		Surface::Declared_All(&Model).contains("window.showInformationMessage")
 	);
 
 	assert!(
@@ -161,9 +163,8 @@ fn Dictionary_Extracts_Deduplicates_And_Validates() {
 
 	assert!(Missing.contains("missing `surfaces` array"), "{Missing}");
 
-	let Non_String =
-		Surface::Dictionary_Checked(&json!({ "surfaces": [1] }))
-			.expect_err("non-string entry must refuse");
+	let Non_String = Surface::Dictionary_Checked(&json!({ "surfaces": [1] }))
+		.expect_err("non-string entry must refuse");
 
 	assert!(Non_String.contains("not a string"), "{Non_String}");
 }
@@ -189,13 +190,17 @@ fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
 	let Union = Surface::Union_Declared(&Model, &Dictionary);
 
 	assert!(!Union.contains("VSCodeAPI/languages/registerHoverProvider"));
+
 	assert!(Union.contains("VSCodeAPI/languages/hoverProvider"));
+
 	assert!(Union.contains("VSCodeAPI/tasks/fetchTasks"));
+
 	assert_eq!(Union.len(), 6);
 
 	let All = Surface::Union_Declared_All(&Model, &Dictionary);
 
 	assert!(All.contains("VSCodeAPI/languages/registerHoverProvider"));
+
 	assert_eq!(All.len(), 7);
 }
 
@@ -234,7 +239,10 @@ fn Normalize_Is_Exact_And_Schema_First() {
 	);
 
 	assert_eq!(
-		Surface::Normalize("VSCodeAPI/languages/registerhoverprovider", &Schema),
+		Surface::Normalize(
+			"VSCodeAPI/languages/registerhoverprovider",
+			&Schema
+		),
 		None
 	);
 
@@ -267,12 +275,9 @@ fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 
 	assert!(Unknown.contains("not a declared surface"), "{Unknown}");
 
-	let Invalid = Surface::Gate(
-		"VSCodeAPI/tasks/fetchTasks",
-		&Model,
-		&Dictionary,
-	)
-	.expect_err("path is not a Rust identifier");
+	let Invalid =
+		Surface::Gate("VSCodeAPI/tasks/fetchTasks", &Model, &Dictionary)
+			.expect_err("path is not a Rust identifier");
 
 	assert!(Invalid.contains("not a valid Rust identifier"), "{Invalid}");
 
@@ -286,7 +291,9 @@ fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 		.expect_err("gate must collect every violation");
 
 	assert!(Error.contains("Naming gate refused"), "{Error}");
+
 	assert!(Error.contains("notInSchema"), "{Error}");
+
 	assert!(Error.contains("hover-provider"), "{Error}");
 }
 
@@ -323,18 +330,23 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 	let Unmatched = &Rows[0];
 
 	assert!(!Unmatched.Declared);
+
 	assert!(Unmatched.Observed);
+
 	assert_eq!(Unmatched.Namespace, "VSCodeAPI/tasks");
+
 	assert_eq!(Unmatched.Name, "fetchTasks");
 
 	let Declared_Only = &Rows[1];
 
 	assert!(Declared_Only.Declared);
+
 	assert!(!Declared_Only.Observed);
 
 	let Matched = &Rows[2];
 
 	assert!(Matched.Declared);
+
 	assert!(Matched.Observed);
 
 	for Row in Rows.iter() {
@@ -351,7 +363,9 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 		.expect("hover row");
 
 	assert_eq!(Hover.Kind, Kind::Field);
+
 	assert_eq!(Hover.Namespace, "ILanguageFeaturesService");
+
 	assert_eq!(Hover.Name, "hoverProvider");
 
 	let Register = Of
@@ -360,5 +374,6 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 		.expect("register row");
 
 	assert_eq!(Register.Kind, Kind::Callable);
+
 	assert_eq!(Register.Namespace, "languages");
 }

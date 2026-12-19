@@ -117,7 +117,8 @@ pub fn Language_Features(Model:&Model) -> Result<String, String> {
 			Members.push(TS::Method(&Method.Signature, None));
 		}
 
-		Interfaces.push(TS::Interface(&Interface.Name, &[Members.join("\n\n")]));
+		Interfaces
+			.push(TS::Interface(&Interface.Name, &[Members.join("\n\n")]));
 	}
 
 	Ok(format!("{}\n\n{}\n", Header.join("\n\n"), Interfaces.join("\n\n")))

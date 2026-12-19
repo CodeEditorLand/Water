@@ -19,12 +19,15 @@
 //!
 //! ## API
 //!
-//! - `Path(WaterDir)` resolves `WATER_EVENTS_STORE` or `<WaterDir>/Harness/events.redb`.
+//! - `Path(WaterDir)` resolves `WATER_EVENTS_STORE` or
+//!   `<WaterDir>/Harness/events.redb`.
 //! - `Store::Open(Path)` creates or replays the journal.
 //! - `Store::Register(Meta)` allocates and records a session id.
 //! - `Store::Append(Session, Rows)` commits a batch in one journal write.
-//! - `Store::Rows_Since` / `Store::Take_Since` / `Store::Drain` read from a cursor.
-//! - `Store::Count` / `Store::Export` / `Store::Export_After` report deterministically.
+//! - `Store::Rows_Since` / `Store::Take_Since` / `Store::Drain` read from a
+//!   cursor.
+//! - `Store::Count` / `Store::Export` / `Store::Export_After` report
+//!   deterministically.
 
 use std::{
 	fs::{self, OpenOptions},
@@ -51,8 +54,8 @@ impl Meta {
 	/// Wire object for session metadata.
 	pub fn To_Value(&self) -> serde_json::Value {
 		serde_json::json!({
-			"path": self.Path,
 			"parser": self.Parser,
+			"path": self.Path,
 			"revision": self.Revision
 		})
 	}
@@ -145,25 +148,31 @@ impl Store {
 		}
 
 		let Existing = if Path.exists() {
-			fs::read_to_string(Path)
-				.map_err(|Error| format!("Events_Store_Read_Failed: {}", Error))?
+			fs::read_to_string(Path).map_err(|Error| {
+				format!("Events_Store_Read_Failed: {}", Error)
+			})?
 		} else {
 			String::new()
 		};
 
-		let File = OpenOptions::new()
-			.create(true)
-			.append(true)
-			.open(Path)
-			.map_err(|Error| format!("Events_Store_Open_Failed: {}", Error))?;
+		let File =
+			OpenOptions::new().create(true).append(true).open(Path).map_err(
+				|Error| format!("Events_Store_Open_Failed: {}", Error),
+			)?;
 
 		let mut Store = Self {
 			File,
+
 			Path:Path.to_path_buf(),
+
 			Events:BBTreeMap::new(),
+
 			Sessions:BBTreeMap::new(),
+
 			Cursors:BBTreeMap::new(),
+
 			NextSession:1,
+
 			NextSeq:BBTreeMap::new(),
 		};
 
@@ -185,7 +194,8 @@ impl Store {
 				continue;
 			}
 
-			let Ok(Value) = serde_json::from_str::<serde_json::Value>(Line) else {
+			let Ok(Value) = serde_json::from_str::<serde_json::Value>(Line)
+			else {
 				continue;
 			};
 
@@ -235,7 +245,8 @@ impl Store {
 
 					let Next = Seq + 1;
 
-					let Entry = self.NextSeq.get(&Session).copied().unwrap_or(0);
+					let Entry =
+						self.NextSeq.get(&Session).copied().unwrap_or(0);
 
 					if Next > Entry {
 						self.NextSeq.insert(Session, Next);
@@ -268,7 +279,9 @@ impl Store {
 		let Start = self
 			.File
 			.metadata()
-			.map_err(|Error| format!("Events_Journal_Metadata_Failed: {}", Error))?
+			.map_err(|Error| {
+				format!("Events_Journal_Metadata_Failed: {}", Error)
+			})?
 			.len();
 
 		let Outcome = self
@@ -292,8 +305,8 @@ impl Store {
 		let Line = serde_json::json!({
 			"id": Id,
 			"op": "session",
-			"path": Meta.Path,
 			"parser": Meta.Parser,
+			"path": Meta.Path,
 			"revision": Meta.Revision
 		});
 
@@ -348,8 +361,9 @@ impl Store {
 			});
 
 			Lines.push_str(
-				&serde_json::to_string(&Line)
-					.map_err(|Error| format!("Events_Encode_Failed: {}", Error))?,
+				&serde_json::to_string(&Line).map_err(|Error| {
+					format!("Events_Encode_Failed: {}", Error)
+				})?,
 			);
 
 			Lines.push('\n');
@@ -382,9 +396,8 @@ impl Store {
 	) -> Result<Vec<crate::Row::Struct>, String> {
 		let mut Out:Vec<crate::Row::Struct> = Vec::new();
 
-		for (_, Bytes) in self
-			.Events
-			.range((Session, Cursor)..=(Session, u64::MAX))
+		for (_, Bytes) in
+			self.Events.range((Session, Cursor)..=(Session, u64::MAX))
 		{
 			let Text = String::from_utf8_lossy(Bytes.as_slice());
 
@@ -431,7 +444,11 @@ impl Store {
 	}
 
 	/// Persists the cursor for `Session` in the journal.
-	pub fn Set_Cursor(&mut self, Session:u64, Cursor:u64) -> Result<(), String> {
+	pub fn Set_Cursor(
+		&mut self,
+		Session:u64,
+		Cursor:u64,
+	) -> Result<(), String> {
 		let Line = serde_json::json!({
 			"cursor": Cursor,
 			"op": "cursor",
@@ -471,9 +488,7 @@ impl Store {
 
 	/// Number of rows stored for `Session`.
 	pub fn Count(&self, Session:u64) -> usize {
-		self.Events
-			.range((Session, 0)..=(Session, u64::MAX))
-			.count()
+		self.Events.range((Session, 0)..=(Session, u64::MAX)).count()
 	}
 
 	/// Number of rows stored across every session.
@@ -481,10 +496,7 @@ impl Store {
 
 	/// Session metadata in session-id order.
 	pub fn Sessions(&self) -> Vec<(u64, Meta)> {
-		self.Sessions
-			.iter()
-			.map(|(Id, Meta)| (*Id, Meta.clone()))
-			.collect()
+		self.Sessions.iter().map(|(Id, Meta)| (*Id, Meta.clone())).collect()
 	}
 
 	/// All events in deterministic `(session, seq)` order.
@@ -493,7 +505,10 @@ impl Store {
 	}
 
 	/// Events strictly after `Mark` in deterministic `(session, seq)` order.
-	pub fn Export_After(&self, Mark:Option<(u64, u64)>) -> Result<Vec<Event>, String> {
+	pub fn Export_After(
+		&self,
+		Mark:Option<(u64, u64)>,
+	) -> Result<Vec<Event>, String> {
 		let mut Out:Vec<Event> = Vec::new();
 
 		for (Key, Bytes) in self.Events.iter() {

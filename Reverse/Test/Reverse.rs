@@ -31,8 +31,18 @@ use std::{collections::BTreeSet, path::Path};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use WaterReverse::{
-	Aliases_Of, Callable, Code, Declared, Gate, JSON, Normalize, Normalize_Preferred,
-	Reverse, Status_Of, Symbols, Union_Declared,
+	Aliases_Of,
+	Callable,
+	Code,
+	Declared,
+	Gate,
+	JSON,
+	Normalize,
+	Normalize_Preferred,
+	Reverse,
+	Status_Of,
+	Symbols,
+	Union_Declared,
 };
 use WaterSchema::Schema::{Field, Interface, Method, Model};
 
@@ -882,10 +892,7 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	// Normalization is exact: no case folding, no token overlap.
 	assert_eq!(
-		Normalize::Fn(
-			"VSCodeAPI/languages/registerHoverProvider",
-			&Symbols
-		),
+		Normalize::Fn("VSCodeAPI/languages/registerHoverProvider", &Symbols),
 		Some("registerHoverProvider".to_string())
 	);
 
@@ -915,10 +922,7 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 	);
 
 	assert_eq!(
-		Normalize::Fn(
-			"VSCodeAPI/languages/registerhoverprovider",
-			&Symbols
-		),
+		Normalize::Fn("VSCodeAPI/languages/registerhoverprovider", &Symbols),
 		None
 	);
 
@@ -929,8 +933,8 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	Surfaces.insert("notInSchema".into());
 
-	let Error = Gate::Fn(&Surfaces, &Model, &Dictionary)
-		.expect_err("gate must refuse");
+	let Error =
+		Gate::Fn(&Surfaces, &Model, &Dictionary).expect_err("gate must refuse");
 
 	assert!(Error.contains("Naming gate refused"), "unexpected error: {Error}");
 

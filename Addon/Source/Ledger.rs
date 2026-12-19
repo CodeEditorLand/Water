@@ -12,8 +12,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A store path that cannot be opened or a session that cannot be
-//!   registered: returned as `Err` (the napi export wraps it with
+//! - A store path that cannot be opened or a session that cannot be registered:
+//!   returned as `Err` (the napi export wraps it with
 //!   `Events_Store_Open_Failed`).
 //! - An append or drain failure on an open store: returned as `Err`.
 
@@ -131,12 +131,19 @@ mod Tests {
 	fn Row(Port:&str) -> Events::Row::Struct {
 		Events::Row::Struct {
 			ArgsBytes:4,
+
 			DurationMS:1,
+
 			Error:false,
+
 			Flow:"flow".to_string(),
+
 			PID:std::process::id(),
+
 			Port:Port.to_string(),
+
 			ResultBytes:8,
+
 			Stack:vec!["A".to_string()],
 		}
 	}

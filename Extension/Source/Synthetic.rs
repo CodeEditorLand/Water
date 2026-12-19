@@ -241,13 +241,9 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 	for Method in &Methods {
 		let mut Params = Params(Method)?;
 
-		if let Some(API) = Model
-			.API
-			.iter()
-			.find(|Entry| {
-				Entry.Namespace == Method.Namespace && Entry.Name == Method.Name
-			})
-		{
+		if let Some(API) = Model.API.iter().find(|Entry| {
+			Entry.Namespace == Method.Namespace && Entry.Name == Method.Name
+		}) {
 			if Params.len() > API.Params.len() {
 				Params.truncate(API.Params.len());
 			}
@@ -266,27 +262,18 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 	let Method_Names:Vec<String> =
 		Methods.iter().map(|Each| Json_String(&Each.Name)).collect();
 
-	let Methods_Section = Methods_Text.replace(
-		"WATERMETHODS",
-		&Method_Names.join(", "),
-	);
+	let Methods_Section =
+		Methods_Text.replace("WATERMETHODS", &Method_Names.join(", "));
 
 	Out.push_str(&Methods_Section);
 
 	let Call_Entries:Vec<String> = Methods
 		.iter()
-		.map(|Each| {
-			format!(
-				"{}: __WaterSynthetic_{}",
-				Each.Name, Each.Name
-			)
-		})
+		.map(|Each| format!("{}: __WaterSynthetic_{}", Each.Name, Each.Name))
 		.collect();
 
-	let Calls_Section = Calls_Text.replace(
-		"WATERCALLS",
-		&Call_Entries.join(", "),
-	);
+	let Calls_Section =
+		Calls_Text.replace("WATERCALLS", &Call_Entries.join(", "));
 
 	Out.push_str(&Calls_Section);
 
@@ -295,10 +282,8 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 		.map(|Each| Command_Text.replace("WATERMETHOD", &Each.Name))
 		.collect();
 
-	let Commands_Section = Commands_Text.replace(
-		"WATERCOMMANDS",
-		&Command_Pushes.join("\n"),
-	);
+	let Commands_Section =
+		Commands_Text.replace("WATERCOMMANDS", &Command_Pushes.join("\n"));
 
 	Out.push_str(&Commands_Section);
 

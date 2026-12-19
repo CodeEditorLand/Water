@@ -109,8 +109,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Declared =
-		WaterCore::Surface::Union(&Schema, &Dictionary_Distinct);
+	let Declared = WaterCore::Surface::Union(&Schema, &Dictionary_Distinct);
 
 	let Fields:BTreeSet<String> = WaterCore::Surface::Fields(&Model)
 		.difference(&Declared)
@@ -402,9 +401,9 @@ fn Load_Events(
 			));
 		}
 
-		let Some(Surface) = WaterCore::Surface::Normalize_Preferred(
-			Port, Schema, Dictionary,
-		) else {
+		let Some(Surface) =
+			WaterCore::Surface::Normalize_Preferred(Port, Schema, Dictionary)
+		else {
 			continue;
 		};
 

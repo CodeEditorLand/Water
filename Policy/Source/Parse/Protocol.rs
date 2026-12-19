@@ -164,6 +164,7 @@ struct Protocol_Collector<'a> {
 impl<'a> Visit<'a> for Protocol_Collector<'a> {
 	fn visit_ts_interface_declaration(
 		&mut self,
+
 		It:&TSInterfaceDeclaration<'a>,
 	) {
 		let Name = It.id.name.to_string();
@@ -547,6 +548,7 @@ fn Collect_Conditional_Names(
 
 fn Collect_Function_Names(
 	Function:&TSFunctionType<'_>,
+
 	Out:&mut BTreeSet<String>,
 ) {
 	for Param in &Function.params.items {

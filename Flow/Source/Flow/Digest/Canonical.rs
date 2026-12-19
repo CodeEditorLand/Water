@@ -42,5 +42,6 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			.map_err(|Error| format!("{}: {Error}", Path.display()));
 	}
 
-	Hosted::File::Bytes(Path).map_err(|Error| format!("{}: {Error}", Path.display()))
+	Hosted::File::Bytes(Path)
+		.map_err(|Error| format!("{}: {Error}", Path.display()))
 }

@@ -7,6 +7,11 @@ export interface MainThreadBulkEditsShape {
 }
 
 export const MainContext = {
-	MainThreadQuickOpen: createProxyIdentifier<MainThreadQuickOpenShape>('MainThreadQuickOpen'),
-	MainThreadBulkEdits: createProxyIdentifier<MainThreadBulkEditsShape>('MainThreadBulkEdits'),
+	MainThreadBulkEdits: createProxyIdentifier<MainThreadBulkEditsShape>(
+		"MainThreadBulkEdits",
+	),
+
+	MainThreadQuickOpen: createProxyIdentifier<MainThreadQuickOpenShape>(
+		"MainThreadQuickOpen",
+	),
 };

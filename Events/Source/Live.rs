@@ -24,8 +24,8 @@ pub fn Encode(
 	Row:&crate::Row::Struct,
 ) -> String {
 	let Value = serde_json::json!({
-		"path": Meta.Path,
 		"parser": Meta.Parser,
+		"path": Meta.Path,
 		"pid": PID,
 		"revision": Meta.Revision,
 		"row": Row.To_Value()
@@ -35,7 +35,9 @@ pub fn Encode(
 }
 
 /// Decodes one live line into `(pid, meta, row)`.
-pub fn Decode(Line:&str) -> Result<(u32, crate::Durable::Meta, crate::Row::Struct), String> {
+pub fn Decode(
+	Line:&str,
+) -> Result<(u32, crate::Durable::Meta, crate::Row::Struct), String> {
 	let Value:serde_json::Value =
 		serde_json::from_str(Line).map_err(|Error| Error.to_string())?;
 
@@ -46,9 +48,8 @@ pub fn Decode(Line:&str) -> Result<(u32, crate::Durable::Meta, crate::Row::Struc
 
 	let Meta = crate::Durable::Meta::From_Value(&Value)?;
 
-	let Row_Value = Value
-		.get("row")
-		.ok_or_else(|| "Live_Row_Missing".to_string())?;
+	let Row_Value =
+		Value.get("row").ok_or_else(|| "Live_Row_Missing".to_string())?;
 
 	let Row = crate::Row::Struct::From_Value(Row_Value)?;
 

@@ -83,12 +83,14 @@ pub fn Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String> {
 		let Effect = Optional_String(Object, "Effect", Index)?;
 
 		let Skip_Raw = match Object.get("Skip") {
-			Some(Value) => Some(Value.as_bool().ok_or_else(|| {
-				format!(
-					"Policy_Invalid: surfaces[{Index}].Skip is not a \
-					 boolean"
-				)
-			})?),
+			Some(Value) => {
+				Some(Value.as_bool().ok_or_else(|| {
+					format!(
+						"Policy_Invalid: surfaces[{Index}].Skip is not a \
+						 boolean"
+					)
+				})?)
+			},
 
 			None => None,
 		};
@@ -267,7 +269,9 @@ pub fn Fn(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 /// Writes the base extension package using an explicit policy path.
 pub fn With_Policy(
 	WaterDir:&Path,
+
 	Policy:&Path,
+
 	Out:&Path,
 ) -> Result<(), String> {
 	Build_Base(WaterDir, Some(Policy), Out)

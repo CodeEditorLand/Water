@@ -21,15 +21,11 @@ pub fn Fn(
 	Meta:Option<&Meta>,
 ) -> Row {
 	let (Kind, Namespace, Name) = match Meta {
-		Some(Meta) => {
-			(Meta.Kind, Meta.Namespace.clone(), Meta.Name.clone())
-		},
+		Some(Meta) => (Meta.Kind, Meta.Namespace.clone(), Meta.Name.clone()),
 
 		None => {
 			let (Namespace, Name) = match Surface.rsplit_once('/') {
-				Some((Prefix, Last)) => {
-					(Prefix.to_string(), Last.to_string())
-				},
+				Some((Prefix, Last)) => (Prefix.to_string(), Last.to_string()),
 
 				None => (String::new(), Surface.to_string()),
 			};

@@ -22,11 +22,10 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::Model::Output;
-use crate::{Classify, Events, Parse, Rules};
+use crate::{Classify, Events, Model::Output, Parse, Rules};
 
 /// Parses, classifies and writes `<Out>/policy.json`; returns the document.
-pub fn Fn(Editor: &Path, Out: &Path) -> Result<Value, String> {
+pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}
@@ -42,36 +41,41 @@ pub fn Fn(Editor: &Path, Out: &Path) -> Result<Value, String> {
 	let Classified = Classify::Fn(&Graph)?;
 
 	let Document = Output {
-		Rules: Rules::Default(),
+		Rules:Rules::Default(),
 
-		Counts: Classified.Counts,
+		Counts:Classified.Counts,
 
-		Surfaces: Classified.Surfaces,
+		Surfaces:Classified.Surfaces,
 
-		Digest: Classified.Digest,
+		Digest:Classified.Digest,
 
-		Inputs: Graph.Inputs.clone(),
+		Inputs:Graph.Inputs.clone(),
 
 		Observed,
 
-		Parser: Graph.Parser.clone(),
+		Parser:Graph.Parser.clone(),
 
-		SourceDigest: Graph.Source_Digest.clone(),
+		SourceDigest:Graph.Source_Digest.clone(),
 
-		EditorCommit: Graph.Editor_Commit.clone(),
+		EditorCommit:Graph.Editor_Commit.clone(),
 	};
 
-	Hosted::File::Ensure(Out)
-		.map_err(|Error| format!("Output_Unwritable: {}: {}", Out.display(), Error))?;
+	Hosted::File::Ensure(Out).map_err(|Error| {
+		format!("Output_Unwritable: {}: {}", Out.display(), Error)
+	})?;
 
 	let Path = Out.join("policy.json");
 
-	Hosted::JSON::Write(&Path, &Document)
-		.map_err(|Error| format!("Policy_Unwritable: {}: {}", Path.display(), Error))?;
+	Hosted::JSON::Write(&Path, &Document).map_err(|Error| {
+		format!("Policy_Unwritable: {}: {}", Path.display(), Error)
+	})?;
 
-	serde_json::to_value(&Document)
-		.map_err(|Error| format!("Policy_Serialize: {}: {}", Path.display(), Error))
+	serde_json::to_value(&Document).map_err(|Error| {
+		format!("Policy_Serialize: {}: {}", Path.display(), Error)
+	})
 }
 
 /// Alias for `Fn`, for callers that prefer the noun.
-pub fn Policy(Editor: &Path, Out: &Path) -> Result<Value, String> { Fn(Editor, Out) }
+pub fn Policy(Editor:&Path, Out:&Path) -> Result<Value, String> {
+	Fn(Editor, Out)
+}

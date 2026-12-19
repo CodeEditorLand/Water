@@ -3,7 +3,10 @@
 // Compiled by Rest at build time (Compile::Probe!) into
 // Extension::Synthetic::Run::Text and appended to extension.js.
 
-async function __WaterSyntheticCall(Surface: string, Invoke: () => any): Promise<any> {
+async function __WaterSyntheticCall(
+	Surface: string,
+	Invoke: () => any,
+): Promise<any> {
 	const Result = { DurationMS: 0, Error: "", Ok: false, Surface: Surface };
 
 	const Start = Date.now();
@@ -19,9 +22,7 @@ async function __WaterSyntheticCall(Surface: string, Invoke: () => any): Promise
 					() => undefined,
 				),
 
-				new Promise((Resolve) =>
-					setTimeout(Resolve, 250),
-				),
+				new Promise((Resolve) => setTimeout(Resolve, 250)),
 			]);
 		}
 
@@ -34,8 +35,11 @@ async function __WaterSyntheticCall(Surface: string, Invoke: () => any): Promise
 
 	__WaterSyntheticRecord(
 		Result.Surface,
+
 		Result.Ok,
+
 		Result.Error,
+
 		Result.DurationMS,
 	);
 
@@ -44,8 +48,11 @@ async function __WaterSyntheticCall(Surface: string, Invoke: () => any): Promise
 
 function __WaterSyntheticRecord(
 	Surface: string,
+
 	Ok: boolean,
+
 	ErrorText: string,
+
 	DurationMS: number,
 ): void {
 	const Native = globalThis.__WaterNative;
@@ -54,12 +61,19 @@ function __WaterSyntheticRecord(
 		try {
 			globalThis.__WaterNative.record(
 				Surface,
+
 				Surface.length,
+
 				ErrorText.length,
+
 				DurationMS,
+
 				!Ok,
+
 				"synthetic/" + (Ok ? "ok" : "fail"),
+
 				ErrorText ? [Surface, ErrorText] : [Surface],
+
 				process.pid,
 			);
 		} catch (Error) {}
@@ -75,6 +89,7 @@ async function __WaterSyntheticRun(): Promise<any> {
 		Results.push(
 			await __WaterSyntheticCall(
 				"VSCodeAPI/languages/" + Method,
+
 				Caller,
 			),
 		);

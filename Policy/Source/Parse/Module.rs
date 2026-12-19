@@ -381,6 +381,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 
 	fn visit_ts_interface_declaration(
 		&mut self,
+
 		It:&TSInterfaceDeclaration<'a>,
 	) {
 		let Name = It.id.name.to_string();
@@ -398,11 +399,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		walk::walk_ts_interface_declaration(self, It);
 	}
 
-	fn visit_function(
-		&mut self,
-		It:&Oxc_Function<'a>,
-		Flags:ScopeFlags,
-	) {
+	fn visit_function(&mut self, It:&Oxc_Function<'a>, Flags:ScopeFlags) {
 		if It.r#type == FunctionType::FunctionDeclaration {
 			if let Some(Id) = &It.id {
 				if let Some(Body) = &It.body {
@@ -988,6 +985,7 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 
 	fn visit_assignment_expression(
 		&mut self,
+
 		It:&oxc_ast::ast::AssignmentExpression<'a>,
 	) {
 		let Facts = Facts_Of_Expression(&It.right);
@@ -1011,6 +1009,7 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 
 	fn visit_return_statement(
 		&mut self,
+
 		It:&oxc_ast::ast::ReturnStatement<'a>,
 	) {
 		if let Some(Argument) = &It.argument {
@@ -1109,6 +1108,7 @@ impl<'a> Visit<'a> for Facts_Collector {
 
 	fn visit_identifier_reference(
 		&mut self,
+
 		It:&oxc_ast::ast::IdentifierReference<'a>,
 	) {
 		self.Refs.insert(It.name.to_string());
@@ -1138,11 +1138,9 @@ fn Service_Accessor_Interface(Object:&Expression<'_>) -> Option<String> {
 	let Interface = match Unwrap_Expression(Argument) {
 		Expression::Identifier(Id) => Id.name.to_string(),
 
-		Other => Callee_Target(Other)?
-			.rsplit('.')
-			.next()
-			.unwrap_or("")
-			.to_string(),
+		Other => {
+			Callee_Target(Other)?.rsplit('.').next().unwrap_or("").to_string()
+		},
 	};
 
 	if Interface.is_empty() { None } else { Some(Interface) }
@@ -1409,7 +1407,9 @@ pub fn Simple_Type_Name(Type:&TSType<'_>) -> Option<String> {
 
 /// Reads `typeof vscode.<namespace>` from a type query.
 fn Type_Query_Name(Query:&TSTypeQuery<'_>) -> Option<String> {
-	let Some(TSTypeName::QualifiedName(Qualified)) = Query.expr_name.as_ts_type_name() else {
+	let Some(TSTypeName::QualifiedName(Qualified)) =
+		Query.expr_name.as_ts_type_name()
+	else {
 		return None;
 	};
 
@@ -1573,6 +1573,7 @@ impl<'a> Command_Collector<'a> {
 
 	fn Expression_Command_Id(
 		&self,
+
 		Expression:&Expression<'a>,
 	) -> Option<String> {
 		let Expression = Unwrap_Expression(Expression);
@@ -1592,7 +1593,9 @@ impl<'a> Command_Collector<'a> {
 
 	fn Handler(
 		&self,
+
 		Argument:&Argument<'a>,
+
 		Id:&str,
 	) -> Option<Command_Handler> {
 		if let Some(Expression) = Argument_Expression(Argument) {

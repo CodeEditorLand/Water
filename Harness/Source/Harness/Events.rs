@@ -118,7 +118,8 @@ pub fn Merge(
 		BBTreeMap::new();
 
 	for (Target, Text) in Drained {
-		let Ok(Value::Array(Items)) = serde_json::from_str::<Value>(Text) else {
+		let Ok(Value::Array(Items)) = serde_json::from_str::<Value>(Text)
+		else {
 			continue;
 		};
 

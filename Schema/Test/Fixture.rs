@@ -47,7 +47,14 @@ const CODE_ACTIONS_SIGNATURE:&str = concat!(
 
 const MINIMAL_FEATURES:&str = include_str!("Assets/MinimalFeatures.ts");
 
-const MINIMAL_EXTHOST:&str = "declare const vscode:any;\ndeclare const extHostLanguageFeatures:any;\ndeclare const extension:any;\ndeclare function checkSelector(selector: any):any;\n\nconst languages: typeof vscode.languages = {\n\tregisterHoverProvider(selector: vscode.DocumentSelector, provider: vscode.HoverProvider): vscode.Disposable {\n\t\treturn extHostLanguageFeatures.registerHoverProvider();\n\t},\n};\n";
+const MINIMAL_EXTHOST:&str =
+	"declare const vscode:any;\ndeclare const \
+	 extHostLanguageFeatures:any;\ndeclare const extension:any;\ndeclare \
+	 function checkSelector(selector: any):any;\n\nconst languages: typeof \
+	 vscode.languages = {\n\tregisterHoverProvider(selector: \
+	 vscode.DocumentSelector, provider: vscode.HoverProvider): \
+	 vscode.Disposable {\n\t\treturn \
+	 extHostLanguageFeatures.registerHoverProvider();\n\t},\n};\n";
 
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 

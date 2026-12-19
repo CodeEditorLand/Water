@@ -13,8 +13,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::Canonical;
-use super::Files;
+use super::{Canonical, Files};
 
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	use sha2::Digest as _;

@@ -22,5 +22,9 @@ pub fn Fn(
 
 	Observed:&BTreeSet<Surface>,
 ) -> Vec<Row> {
-	crate::LeftJoin_With::Fn(Declared, Observed, &crate::Surface::Metadata(Model))
+	crate::LeftJoin_With::Fn(
+		Declared,
+		Observed,
+		&crate::Surface::Metadata(Model),
+	)
 }

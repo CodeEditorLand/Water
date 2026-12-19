@@ -37,9 +37,7 @@ pub struct Guard {
 
 impl Guard {
 	/// A guard that owns no socket (non-unix or tests).
-	pub fn Empty() -> Self {
-		Self { Sender:None, Task:None, Socket:None }
-	}
+	pub fn Empty() -> Self { Self { Sender:None, Task:None, Socket:None } }
 
 	/// Stops the reader and removes the socket file.
 	pub fn Stop(&mut self) {
@@ -66,12 +64,12 @@ impl Drop for Guard {
 pub fn Socket(WaterDir:&Path) -> PathBuf {
 	let Text = WaterDir.to_string_lossy();
 
-	let mut Hash:u64 = 0xcbf29ce484222325;
+	let mut Hash:u64 = 0xCBF29CE484222325;
 
 	for Byte in Text.as_bytes() {
 		Hash ^= *Byte as u64;
 
-		Hash = Hash.wrapping_mul(0x100000001b3);
+		Hash = Hash.wrapping_mul(0x100000001B3);
 	}
 
 	std::env::temp_dir().join(format!("water-ev-{:016x}.sock", Hash))
@@ -156,6 +154,7 @@ fn Start_Unix(
 
 									let Ok((PID, Meta, Row)) =
 										::Events::Live::Decode(&Text)
+
 									else {
 										continue;
 									};
@@ -197,9 +196,5 @@ fn Start_Unix(
 		}
 	});
 
-	Ok(Guard {
-		Sender:Some(Sender),
-		Task:Some(Task),
-		Socket:Some(Socket),
-	})
+	Ok(Guard { Sender:Some(Sender), Task:Some(Task), Socket:Some(Socket) })
 }

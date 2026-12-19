@@ -11,8 +11,7 @@
 
 use std::path::Path;
 
-use super::Canonical;
-use super::Files;
+use super::{Canonical, Files};
 
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 	use sha2::Digest as _;

@@ -56,8 +56,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 
 	let Dictionary = Load_Dictionary(WaterDir)?;
 
-	let Declared =
-		WaterCore::Surface::Union_Declared_All(&Model, &Dictionary);
+	let Declared = WaterCore::Surface::Union_Declared_All(&Model, &Dictionary);
 
 	let Emitted = Emitted_Of(WaterDir)?;
 

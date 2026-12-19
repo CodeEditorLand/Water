@@ -5,7 +5,7 @@
 function __WaterSyntheticCommands() {
 	const Commands = [];
 
-	WATERCOMMANDS
+	WATERCOMMANDS;
 
 	return Commands;
 }

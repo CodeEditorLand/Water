@@ -559,7 +559,6 @@ fn Parse_Vscode_Dts_API() {
 
 	let Param_Count:usize = API.iter().map(|Entry| Entry.Params.len()).sum();
 
-
 	assert!(Param_Count > API.len());
 
 	assert!(API.iter().all(|Entry| !Entry.Returns.is_empty()));

@@ -4,99 +4,136 @@
 // Extension::Synthetic::Provider::Text and appended to extension.js after the
 // helper section.
 
-const __WaterSyntheticProviderEntries: { [Key: string]: Array<[string, () => any]> } = {
+const __WaterSyntheticProviderEntries: {
+	[Key: string]: Array<[string, () => any]>;
+} = {
+	"vscode.CallHierarchyProvider": [
+		["prepareCallHierarchy", () => undefined],
+
+		["provideCallHierarchyIncomingCalls", () => []],
+
+		["provideCallHierarchyOutgoingCalls", () => []],
+	],
+
 	"vscode.CodeActionProvider": [["provideCodeActions", () => []]],
-	"vscode.DocumentPasteEditProvider": [["provideDocumentPasteEdits", () => []]],
+
 	"vscode.CodeLensProvider": [["provideCodeLenses", () => []]],
-	"vscode.DefinitionProvider": [["provideDefinition", () => []]],
+
+	"vscode.CompletionItemProvider": [
+		["provideCompletionItems", () => ({ isIncomplete: false, items: [] })],
+	],
+
 	"vscode.DeclarationProvider": [["provideDeclaration", () => []]],
-	"vscode.ImplementationProvider": [["provideImplementation", () => []]],
-	"vscode.TypeDefinitionProvider": [["provideTypeDefinition", () => []]],
-	"vscode.HoverProvider": [["provideHover", () => ({ contents: [] })]],
-	"vscode.EvaluatableExpressionProvider": [
-		["provideEvaluatableExpression", () => undefined],
+
+	"vscode.DefinitionProvider": [["provideDefinition", () => []]],
+
+	"vscode.DocumentColorProvider": [
+		["provideDocumentColors", () => []],
+
+		["provideColorPresentations", () => []],
 	],
-	"vscode.InlineValuesProvider": [["provideInlineValues", () => []]],
-	"vscode.DocumentHighlightProvider": [
-		["provideDocumentHighlights", () => []],
-	],
-	"vscode.MultiDocumentHighlightProvider": [
-		["provideMultiDocumentHighlights", () => new Map()],
-	],
-	"vscode.LinkedEditingRangeProvider": [
-		["provideLinkedEditingRanges", () => ({ ranges: [] })],
-	],
-	"vscode.ReferenceProvider": [["provideReferences", () => []]],
-	"vscode.RenameProvider": [
-		["provideRenameEdits", () => __WaterSyntheticWorkspaceEdit()],
-	],
-	"vscode.NewSymbolNamesProvider": [
-		["provideNewSymbolNames", () => []],
-	],
-	"vscode.DocumentSymbolProvider": [
-		["provideDocumentSymbols", () => []],
-	],
-	"vscode.StructuralDiffProvider": [["provideStructuralDiff", () => []]],
-	"vscode.WorkspaceSymbolProvider": [
-		["provideWorkspaceSymbols", () => []],
-	],
+
+	"vscode.DocumentDropEditProvider": [["provideDocumentDropEdits", () => []]],
+
 	"vscode.DocumentFormattingEditProvider": [
 		["provideDocumentFormattingEdits", () => []],
 	],
+
+	"vscode.DocumentHighlightProvider": [
+		["provideDocumentHighlights", () => []],
+	],
+
+	"vscode.DocumentLinkProvider": [["provideDocumentLinks", () => []]],
+
+	"vscode.DocumentPasteEditProvider": [
+		["provideDocumentPasteEdits", () => []],
+	],
+
 	"vscode.DocumentRangeFormattingEditProvider": [
 		["provideDocumentRangeFormattingEdits", () => []],
 	],
-	"vscode.OnTypeFormattingEditProvider": [
-		["provideOnTypeFormattingEdits", () => []],
-	],
-	"vscode.DocumentSemanticTokensProvider": [
-		["provideDocumentSemanticTokens", () => ({ data: new Uint32Array(0) })],
-	],
+
 	"vscode.DocumentRangeSemanticTokensProvider": [
 		[
 			"provideDocumentRangeSemanticTokens",
+
 			() => ({ data: new Uint32Array(0) }),
 		],
 	],
-	"vscode.SignatureHelpProvider": [
-		[
-			"provideSignatureHelp",
-			() => ({
-				signatures: [],
 
-				activeSignature: 0,
+	"vscode.DocumentSemanticTokensProvider": [
+		["provideDocumentSemanticTokens", () => ({ data: new Uint32Array(0) })],
+	],
 
-				activeParameter: 0,
-			}),
-		],
+	"vscode.DocumentSymbolProvider": [["provideDocumentSymbols", () => []]],
+
+	"vscode.EvaluatableExpressionProvider": [
+		["provideEvaluatableExpression", () => undefined],
 	],
-	"vscode.CompletionItemProvider": [
-		["provideCompletionItems", () => ({ items: [], isIncomplete: false })],
-	],
+
+	"vscode.FoldingRangeProvider": [["provideFoldingRanges", () => []]],
+
+	"vscode.HoverProvider": [["provideHover", () => ({ contents: [] })]],
+
+	"vscode.ImplementationProvider": [["provideImplementation", () => []]],
+
+	"vscode.InlayHintsProvider": [["provideInlayHints", () => []]],
+
 	"vscode.InlineCompletionItemProvider": [
 		["provideInlineCompletionItems", () => ({ items: [] })],
 	],
-	"vscode.DocumentLinkProvider": [["provideDocumentLinks", () => []]],
-	"vscode.DocumentColorProvider": [
-		["provideDocumentColors", () => []],
-		["provideColorPresentations", () => []],
+
+	"vscode.InlineValuesProvider": [["provideInlineValues", () => []]],
+
+	"vscode.LinkedEditingRangeProvider": [
+		["provideLinkedEditingRanges", () => ({ ranges: [] })],
 	],
-	"vscode.FoldingRangeProvider": [["provideFoldingRanges", () => []]],
+
+	"vscode.MultiDocumentHighlightProvider": [
+		["provideMultiDocumentHighlights", () => new Map()],
+	],
+
+	"vscode.NewSymbolNamesProvider": [["provideNewSymbolNames", () => []]],
+
+	"vscode.OnTypeFormattingEditProvider": [
+		["provideOnTypeFormattingEdits", () => []],
+	],
+
+	"vscode.ReferenceProvider": [["provideReferences", () => []]],
+
+	"vscode.RenameProvider": [
+		["provideRenameEdits", () => __WaterSyntheticWorkspaceEdit()],
+	],
+
 	"vscode.SelectionRangeProvider": [["provideSelectionRanges", () => []]],
-	"vscode.CallHierarchyProvider": [
-		["prepareCallHierarchy", () => undefined],
-		["provideCallHierarchyIncomingCalls", () => []],
-		["provideCallHierarchyOutgoingCalls", () => []],
+
+	"vscode.SignatureHelpProvider": [
+		[
+			"provideSignatureHelp",
+
+			() => ({
+				activeParameter: 0,
+
+				activeSignature: 0,
+
+				signatures: [],
+			}),
+		],
 	],
+
+	"vscode.StructuralDiffProvider": [["provideStructuralDiff", () => []]],
+
+	"vscode.TypeDefinitionProvider": [["provideTypeDefinition", () => []]],
+
 	"vscode.TypeHierarchyProvider": [
 		["prepareTypeHierarchy", () => undefined],
+
 		["provideTypeHierarchySubtypes", () => []],
+
 		["provideTypeHierarchySupertypes", () => []],
 	],
-	"vscode.InlayHintsProvider": [["provideInlayHints", () => []]],
-	"vscode.DocumentDropEditProvider": [
-		["provideDocumentDropEdits", () => []],
-	],
+
+	"vscode.WorkspaceSymbolProvider": [["provideWorkspaceSymbols", () => []]],
 };
 
 function __WaterSyntheticProvider(TypeName: string): any {

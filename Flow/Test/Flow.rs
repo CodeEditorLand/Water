@@ -10,8 +10,8 @@
 //!   pass digest;
 //! - max passes: a cap of one pass stops with `stable: false`;
 //! - offline shape: pass records carry no `live` marker;
-//! - live probe missing: `Flow::Live_Probe` refuses with
-//!   `Probe_Missing:<path>` before running any pass;
+//! - live probe missing: `Flow::Live_Probe` refuses with `Probe_Missing:<path>`
+//!   before running any pass;
 //! - selfcheck ok: all gates pass, reverse/parity are byte-deterministic and
 //!   `policy.json` plus `receipts/` exist;
 //! - selfcheck fail: a missing `policy.json` or missing inputs record `ok:
@@ -374,7 +374,7 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 
 	assert_eq!(First.len(), 64);
 
-		assert_eq!(Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"), First);
+	assert_eq!(Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"), First);
 
 	assert_eq!(
 		Passes[1].pointer("/coverage/declared").and_then(Value::as_u64),
@@ -449,10 +449,8 @@ fn Offline_Passes_Carry_No_Live_Marker() {
 
 	let Value = Flow::Fn(&Editor, &Dir, 3).expect("flow");
 
-	for Item in Value
-		.get("passes")
-		.and_then(Value::as_array)
-		.expect("passes array")
+	for Item in
+		Value.get("passes").and_then(Value::as_array).expect("passes array")
 	{
 		assert!(
 			Item.get("live").is_none(),

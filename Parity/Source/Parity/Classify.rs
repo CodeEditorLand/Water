@@ -14,9 +14,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::Classification::Enum;
-use super::Expected_Flow;
-use super::Record::Struct;
+use super::{Classification::Enum, Expected_Flow, Record::Struct};
 
 /// Classifies one observed surface from its recorded call rows.
 pub fn Fn(Records:&[Struct]) -> Enum {
@@ -45,9 +43,5 @@ pub fn Fn(Records:&[Struct]) -> Enum {
 		return Enum::Mismatch;
 	}
 
-	if Has_Expected {
-		Enum::Expected
-	} else {
-		Enum::Match
-	}
+	if Has_Expected { Enum::Expected } else { Enum::Match }
 }

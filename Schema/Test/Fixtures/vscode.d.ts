@@ -7,12 +7,14 @@ declare module "vscode" {
 
 		export function showInformationMessage<T extends string>(
 			message: string,
+
 			options: MessageOptions,
 			...items: T[]
 		): Thenable<T | undefined>;
 
 		export function showTextDocument(
 			document: TextDocument,
+
 			column?: ViewColumn,
 		): Thenable<TextEditor>;
 	}
@@ -31,6 +33,7 @@ declare module "vscode" {
 	namespace comments {
 		export function createCommentController(
 			id: string,
+
 			label: string,
 		): CommentController;
 	}

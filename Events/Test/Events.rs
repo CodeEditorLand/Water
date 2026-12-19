@@ -33,7 +33,8 @@
 
 use Events::{
 	Durable::{Meta, Path, Store},
-	Row, Serialize,
+	Row,
+	Serialize,
 };
 
 fn Row(Port:&str, PID:u32) -> Row::Struct {
@@ -164,24 +165,40 @@ fn Deterministic_Export_Across_Reopen() {
 
 		Store.Drain(One).unwrap();
 
-		First_Text = serde_json::to_string(&Store.Export().unwrap().iter().map(|Event| {
-			serde_json::json!({
-				"row": Event.Row.To_Value(),
-				"seq": Event.Seq,
-				"session": Event.Session
-			})
-		}).collect::<Vec<_>>()).unwrap();
+		First_Text = serde_json::to_string(
+			&Store
+				.Export()
+				.unwrap()
+				.iter()
+				.map(|Event| {
+					serde_json::json!({
+						"row": Event.Row.To_Value(),
+						"seq": Event.Seq,
+						"session": Event.Session
+					})
+				})
+				.collect::<Vec<_>>(),
+		)
+		.unwrap();
 	}
 
 	let Reopened = Store::Open(&File).unwrap();
 
-	let Second_Text = serde_json::to_string(&Reopened.Export().unwrap().iter().map(|Event| {
-		serde_json::json!({
-			"row": Event.Row.To_Value(),
-			"seq": Event.Seq,
-			"session": Event.Session
-		})
-	}).collect::<Vec<_>>()).unwrap();
+	let Second_Text = serde_json::to_string(
+		&Reopened
+			.Export()
+			.unwrap()
+			.iter()
+			.map(|Event| {
+				serde_json::json!({
+					"row": Event.Row.To_Value(),
+					"seq": Event.Seq,
+					"session": Event.Session
+				})
+			})
+			.collect::<Vec<_>>(),
+	)
+	.unwrap();
 
 	assert_eq!(First_Text, Second_Text);
 

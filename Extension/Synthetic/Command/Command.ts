@@ -6,6 +6,7 @@ Commands.push(
 	VSCode.commands.registerCommand("waterProbe.call.WATERMETHOD", () =>
 		__WaterSyntheticCall(
 			"VSCodeAPI/languages/WATERMETHOD",
+
 			__WaterSyntheticCalls.WATERMETHOD,
 		),
 	),

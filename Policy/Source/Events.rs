@@ -26,6 +26,7 @@ use crate::{
 /// Applies observed events from `<WaterDir>/Harness/events.json` to `Graph`.
 pub fn Apply(
 	Graph:&mut Graph,
+
 	WaterDir:&Path,
 ) -> Result<Observed_Summary, String> {
 	let Path = WaterDir.join("Harness").join("events.json");

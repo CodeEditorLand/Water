@@ -308,10 +308,7 @@ async function TypedSample(Type: string, Optional: boolean): Promise<any> {
 		return undefined;
 	}
 
-	if (
-		Text.indexOf("Thenable<") === 0 ||
-		Text.indexOf("Promise<") === 0
-	) {
+	if (Text.indexOf("Thenable<") === 0 || Text.indexOf("Promise<") === 0) {
 		return undefined;
 	}
 
@@ -319,10 +316,7 @@ async function TypedSample(Type: string, Optional: boolean): Promise<any> {
 
 	const Name: string = TypedTypeName(Text);
 
-	if (
-		Name.indexOf("Array<") === 0 ||
-		Name.indexOf("ReadonlyArray<") === 0
-	) {
+	if (Name.indexOf("Array<") === 0 || Name.indexOf("ReadonlyArray<") === 0) {
 		return [];
 	}
 
@@ -808,8 +802,11 @@ function SandboxEdit(ScratchUri: any): any {
 
 function SandboxArg(
 	Member: string,
+
 	Index: number,
+
 	ScratchUri: any,
+
 	Doc: any,
 ): any {
 	const Lower = Member.toLowerCase();

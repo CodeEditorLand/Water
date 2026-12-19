@@ -945,13 +945,22 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 
 	let Live = Store.Register(&EventMeta("pid:9", "probe")).unwrap();
 
-	Store.Append(Live, &[::Events::Row::Struct::From_Value(&EventRow("Live", 9)).unwrap()]).unwrap();
+	Store
+		.Append(
+			Live,
+			&[::Events::Row::Struct::From_Value(&EventRow("Live", 9)).unwrap()],
+		)
+		.unwrap();
 
 	let Target = vec!["ws://target/1".to_string()];
 
 	let Drained = vec![(
 		"ws://target/1".to_string(),
-		serde_json::to_string(&vec![EventRow("Live", 9), EventRow("OnlyDrain", 9)]).unwrap(),
+		serde_json::to_string(&vec![
+			EventRow("Live", 9),
+			EventRow("OnlyDrain", 9),
+		])
+		.unwrap(),
 	)];
 
 	Events::Merge(&mut Store, None, &Target, &Drained).unwrap();
@@ -984,17 +993,17 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let mut Store = ::Events::Durable::Store::Open(&Dir.path().join("events.redb")).unwrap();
+	let mut Store =
+		::Events::Durable::Store::Open(&Dir.path().join("events.redb"))
+			.unwrap();
 
 	let Session = Store.Register(&EventMeta("ws://target/1", "drain")).unwrap();
 
 	Store
 		.Append(
 			Session,
-
 			&[
 				::Events::Row::Struct::From_Value(&EventRow("A", 1)).unwrap(),
-
 				::Events::Row::Struct::From_Value(&EventRow("B", 1)).unwrap(),
 			],
 		)
@@ -1050,7 +1059,8 @@ fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
 
 	let Drained = vec![(
 		"ws://target/1".to_string(),
-		serde_json::to_string(&vec![EventRow("A", 1), EventRow("B", 1)]).unwrap(),
+		serde_json::to_string(&vec![EventRow("A", 1), EventRow("B", 1)])
+			.unwrap(),
 	)];
 
 	let Direct = Events::Fn(&Context, &Target, &Drained);
@@ -1068,7 +1078,8 @@ async fn Live_Socket_Reader_Feeds_Durable_Store() {
 	let Dir = tempfile::tempdir().unwrap();
 
 	let Store = Arc::new(Mutex::new(
-		::Events::Durable::Store::Open(&Dir.path().join("events.redb")).unwrap(),
+		::Events::Durable::Store::Open(&Dir.path().join("events.redb"))
+			.unwrap(),
 	));
 
 	let mut Guard = Live::Start(Dir.path(), Store.clone()).unwrap();
@@ -1077,7 +1088,8 @@ async fn Live_Socket_Reader_Feeds_Durable_Store() {
 
 	let Meta = EventMeta("pid:11", "probe");
 
-	let Row = ::Events::Row::Struct::From_Value(&EventRow("Socket/A", 11)).unwrap();
+	let Row =
+		::Events::Row::Struct::From_Value(&EventRow("Socket/A", 11)).unwrap();
 
 	let Line = ::Events::Live::Encode(11, &Meta, &Row);
 
@@ -1087,7 +1099,8 @@ async fn Live_Socket_Reader_Feeds_Durable_Store() {
 
 	Stream.shutdown().await.unwrap();
 
-	let Deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+	let Deadline =
+		std::time::Instant::now() + std::time::Duration::from_secs(2);
 
 	loop {
 		if Store.lock().unwrap().Count_All() == 1 {

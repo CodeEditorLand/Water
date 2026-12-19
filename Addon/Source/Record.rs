@@ -9,8 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A poisoned ring or a failed durable append: returned as a typed napi
-//!   error (`Events_Append_Failed`). A socket write never fails the call.
+//! - A poisoned ring or a failed durable append: returned as a typed napi error
+//!   (`Events_Append_Failed`). A socket write never fails the call.
 
 use napi_derive::napi;
 

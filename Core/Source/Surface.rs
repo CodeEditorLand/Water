@@ -15,8 +15,8 @@
 //!   Dictionary)` map one observed name 1:1 to an exact declared surface.
 //! - `Gate(Name, Model, Dictionary)` / `Gate_All(Surfaces, Model, Dictionary)`
 //!   refuse unknown or non-identifier emitted names.
-//! - `LeftJoin(Declared, Observed)` produces deterministic sorted rows:
-//!   every declared row is kept and every unmatched observed row is kept.
+//! - `LeftJoin(Declared, Observed)` produces deterministic sorted rows: every
+//!   declared row is kept and every unmatched observed row is kept.
 //!
 //! ## What it refuses
 //!
@@ -202,17 +202,17 @@ pub fn Dictionary(Value:&Value) -> BTreeSet<Surface> {
 /// Validated dictionary surfaces with canonical error text: a missing
 /// `surfaces` array or a non-string entry refuses.
 pub fn Dictionary_Checked(Value:&Value) -> Result<BTreeSet<Surface>, String> {
-	let Items =
-		Value.get("surfaces").and_then(|Item| Item.as_array()).ok_or_else(
-			|| "missing `surfaces` array".to_string(),
-		)?;
+	let Items = Value
+		.get("surfaces")
+		.and_then(|Item| Item.as_array())
+		.ok_or_else(|| "missing `surfaces` array".to_string())?;
 
 	let mut Out:BTreeSet<Surface> = BTreeSet::new();
 
 	for Item in Items.iter() {
-		let Name = Item.as_str().ok_or_else(|| {
-			"`surfaces` entry is not a string".to_string()
-		})?;
+		let Name = Item
+			.as_str()
+			.ok_or_else(|| "`surfaces` entry is not a string".to_string())?;
 
 		Insert(&mut Out, Name);
 	}
@@ -418,12 +418,14 @@ pub fn Metadata(Model:&Model) -> BTreeMap<Surface, Meta> {
 				Method.Namespace.clone()
 			};
 
-			Out.entry(Method.Name.clone()).or_insert_with(|| Meta {
-				Kind:Kind::Callable,
+			Out.entry(Method.Name.clone()).or_insert_with(|| {
+				Meta {
+					Kind:Kind::Callable,
 
-				Namespace,
+					Namespace,
 
-				Name:Method.Name.clone(),
+					Name:Method.Name.clone(),
+				}
 			});
 		}
 	}
@@ -433,12 +435,14 @@ pub fn Metadata(Model:&Model) -> BTreeMap<Surface, Meta> {
 			continue;
 		}
 
-		Out.entry(Method.Name.clone()).or_insert_with(|| Meta {
-			Kind:Kind::Callable,
+		Out.entry(Method.Name.clone()).or_insert_with(|| {
+			Meta {
+				Kind:Kind::Callable,
 
-			Namespace:Method.Namespace.clone(),
+				Namespace:Method.Namespace.clone(),
 
-			Name:Method.Name.clone(),
+				Name:Method.Name.clone(),
+			}
 		});
 	}
 

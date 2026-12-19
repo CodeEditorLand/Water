@@ -22,7 +22,11 @@
 			"name": "showInformationMessage",
 			"params": [
 				{ "name": "message", "type": "string", "optional": false },
-				{ "name": "options", "type": "MessageOptions", "optional": false },
+				{
+					"name": "options",
+					"type": "MessageOptions",
+					"optional": false
+				},
 				{ "name": "items", "type": "any[]", "optional": true }
 			],
 			"returns": "Thenable<string | undefined>"
@@ -32,7 +36,11 @@
 			"name": "openTextDocument",
 			"params": [
 				{ "name": "uri", "type": "Uri", "optional": false },
-				{ "name": "options", "type": "TextDocumentContentOptions", "optional": true }
+				{
+					"name": "options",
+					"type": "TextDocumentContentOptions",
+					"optional": true
+				}
 			],
 			"returns": "Thenable<TextDocument>"
 		},
@@ -40,8 +48,16 @@
 			"namespace": "languages",
 			"name": "registerHoverProvider",
 			"params": [
-				{ "name": "selector", "type": "DocumentSelector", "optional": false },
-				{ "name": "provider", "type": "HoverProvider", "optional": false }
+				{
+					"name": "selector",
+					"type": "DocumentSelector",
+					"optional": false
+				},
+				{
+					"name": "provider",
+					"type": "HoverProvider",
+					"optional": false
+				}
 			],
 			"returns": "Disposable"
 		},
@@ -49,7 +65,11 @@
 			"namespace": "window",
 			"name": "showTextDocument",
 			"params": [
-				{ "name": "document", "type": "TextDocument", "optional": false },
+				{
+					"name": "document",
+					"type": "TextDocument",
+					"optional": false
+				},
 				{ "name": "column", "type": "ViewColumn", "optional": true }
 			],
 			"returns": "Thenable<TextEditor>"
@@ -59,7 +79,11 @@
 			"name": "showQuickPick",
 			"params": [
 				{ "name": "items", "type": "string[]", "optional": false },
-				{ "name": "options", "type": "QuickPickOptions", "optional": true }
+				{
+					"name": "options",
+					"type": "QuickPickOptions",
+					"optional": true
+				}
 			],
 			"returns": "Thenable<string | undefined>"
 		}

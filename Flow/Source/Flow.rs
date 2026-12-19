@@ -18,8 +18,8 @@
 //!    port)` (which reuses an already-built server tree unless
 //!    `WATER_REBUILD=1`), writes `<WaterDir>/Harness/events.json` (port from
 //!    `WATER_FLOW_PORT`, default 9231), re-reads the events, and re-runs
-//!    coverage -> reverse -> parity so the pass reflects the new events.
-//!    The probe path is `WATER_PROBE_PATH` when set, otherwise
+//!    coverage -> reverse -> parity so the pass reflects the new events. The
+//!    probe path is `WATER_PROBE_PATH` when set, otherwise
 //!    `<WaterDir>/debug/probe.node`, and must exist before the pass loop.
 //!
 //! After each pass the digest is computed over the ordered present files
@@ -136,17 +136,10 @@ fn Run(
 
 	// Validate the probe and port before any pass so a live run refuses
 	// without rewriting outputs.
-	let Probe = if Live {
-		Some(Probe_Path(&WaterDir, ProbeGiven)?)
-	} else {
-		None
-	};
+	let Probe =
+		if Live { Some(Probe_Path(&WaterDir, ProbeGiven)?) } else { None };
 
-	let Port = if Live {
-		Some(Live_Port()?)
-	} else {
-		None
-	};
+	let Port = if Live { Some(Live_Port()?) } else { None };
 
 	let mut Passes:Vec<Value> = Vec::new();
 

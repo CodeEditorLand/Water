@@ -761,10 +761,7 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	let Fixture = Policy_Json(&Out);
 
-	assert_eq!(
-		FuzzSkip_Surfaces(&Fixture),
-		vec!["VSCodeAPI/env/openExternal"]
-	);
+	assert_eq!(FuzzSkip_Surfaces(&Fixture), vec!["VSCodeAPI/env/openExternal"]);
 
 	assert_eq!(
 		Fuzzable_Surfaces(&Fixture),
@@ -791,9 +788,8 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 	);
 
 	for Key in ["FuzzSkip", "Mock", "Sandbox"] {
-		for Entry in Fixture[Key]
-			.as_array()
-			.unwrap_or_else(|| panic!("{Key} array"))
+		for Entry in
+			Fixture[Key].as_array().unwrap_or_else(|| panic!("{Key} array"))
 		{
 			Assert_Entry_Fields(Entry);
 		}
@@ -805,22 +801,13 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 		assert!(!Reason.is_empty(), "skip entry keeps its reason");
 	}
 
-	assert_eq!(
-		Fixture["Mock"][0]["Effect"],
-		serde_json::json!("Interactive")
-	);
+	assert_eq!(Fixture["Mock"][0]["Effect"], serde_json::json!("Interactive"));
 
 	assert_eq!(Fixture["Mock"][0]["Strategy"], serde_json::json!("Mock"));
 
-	assert_eq!(
-		Fixture["Sandbox"][0]["Effect"],
-		serde_json::json!("Mutating")
-	);
+	assert_eq!(Fixture["Sandbox"][0]["Effect"], serde_json::json!("Mutating"));
 
-	assert_eq!(
-		Fixture["Sandbox"][0]["Strategy"],
-		serde_json::json!("Sandbox")
-	);
+	assert_eq!(Fixture["Sandbox"][0]["Strategy"], serde_json::json!("Sandbox"));
 
 	// A different policy yields different generated strategy maps: the output
 	// is derived from policy.json, not a Rust-side constant.
@@ -955,8 +942,8 @@ fn Policy_Parse_Rejects_Malformed_Input() {
 
 	assert!(
 		Build::Parse_Policy(
-			"{\"surfaces\":[{\"Surface\":\"VSCodeAPI/custom/run\",\
-			 \"Strategy\":\"Bogus\"}]}"
+			"{\"surfaces\":[{\"Surface\":\"VSCodeAPI/custom/run\",\"Strategy\"\
+			 :\"Bogus\"}]}"
 		)
 		.expect_err("unknown Strategy refused")
 		.starts_with("Policy_Invalid:")
@@ -965,15 +952,17 @@ fn Policy_Parse_Rejects_Malformed_Input() {
 	// Backwards compatibility: a policy without Strategy derives it from the
 	// legacy Skip flag.
 	let Legacy = Build::Parse_Policy(
-		"{\"surfaces\":[{\"Surface\":\"VSCodeAPI/legacy/skip\",\
-		 \"Skip\":true},{\"Surface\":\"VSCodeAPI/legacy/run\",\
-		 \"Skip\":false}]}",
+		"{\"surfaces\":[{\"Surface\":\"VSCodeAPI/legacy/skip\",\"Skip\":true},\
+		 {\"Surface\":\"VSCodeAPI/legacy/run\",\"Skip\":false}]}",
 	)
 	.expect("legacy policy parses");
 
 	assert_eq!(Legacy[0].Strategy, "Skip");
+
 	assert_eq!(Legacy[0].Skip, true);
+
 	assert_eq!(Legacy[1].Strategy, "Fuzz");
+
 	assert_eq!(Legacy[1].Skip, false);
 }
 
@@ -997,7 +986,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 	let Policy_Text =
 		std::fs::read_to_string(Fixture_Policy()).expect("read fixture policy");
 
-	let Policy: serde_json::Value =
+	let Policy:serde_json::Value =
 		serde_json::from_str(&Policy_Text).expect("fixture policy JSON");
 
 	let Surfaces = Policy["surfaces"].as_array().expect("surfaces array");
@@ -1061,16 +1050,16 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 		("Mock", &Expected_Mock),
 		("Sandbox", &Expected_Sandbox),
 	] {
-		let Actual = Generated[Key]
-			.as_array()
-			.unwrap_or_else(|| panic!("{Key} array"));
+		let Actual =
+			Generated[Key].as_array().unwrap_or_else(|| panic!("{Key} array"));
 
 		assert_eq!(Actual.len(), Expected.len(), "{Key} entry count");
 
 		for (Entry, Row) in Actual.iter().zip(Expected.iter()) {
 			Assert_Entry_Fields(Entry);
 
-			for Field in ["Surface", "Effect", "Strategy", "Reason", "Channel"] {
+			for Field in ["Surface", "Effect", "Strategy", "Reason", "Channel"]
+			{
 				assert_eq!(
 					Entry[Field], Row[Field],
 					"{Key} {Field} is derived from policy.json"
@@ -1134,7 +1123,8 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 
 		assert!(
 			!Text.contains(&format!("\"{Surface}\"")),
-			"hardcoded non-Fuzz surface {Surface} remains in compiled extension"
+			"hardcoded non-Fuzz surface {Surface} remains in compiled \
+			 extension"
 		);
 	}
 }
@@ -1157,18 +1147,20 @@ fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
 	assert_eq!(Count, 1);
 
 	assert!(Out.join("API.json").is_file());
+
 	assert!(Out.join("FuzzSkip.json").is_file());
 
 	let Api_Text =
 		std::fs::read_to_string(Out.join("API.json")).expect("read API.json");
 
-	let Api: serde_json::Value =
+	let Api:serde_json::Value =
 		serde_json::from_str(&Api_Text).expect("API.json is valid JSON");
 
 	// The emitted map is exactly the schema's first-overload parameter map
 	// derived from fixture facts (no hardcoded API list).
-	let Expected = serde_json::to_value(WaterSchema::Schema::API_Params(&Model))
-		.expect("API_Params serializes");
+	let Expected =
+		serde_json::to_value(WaterSchema::Schema::API_Params(&Model))
+			.expect("API_Params serializes");
 
 	assert_eq!(Api, Expected);
 
@@ -1178,11 +1170,17 @@ fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
 
 	// First overload wins: message: string, items: any[] (optional).
 	assert_eq!(Show.len(), 2);
+
 	assert_eq!(Show[0]["name"], serde_json::json!("message"));
+
 	assert_eq!(Show[0]["type"], serde_json::json!("string"));
+
 	assert_eq!(Show[0]["optional"], serde_json::json!(false));
+
 	assert_eq!(Show[1]["name"], serde_json::json!("items"));
+
 	assert_eq!(Show[1]["type"], serde_json::json!("any[]"));
+
 	assert_eq!(Show[1]["optional"], serde_json::json!(true));
 
 	let Open = Api["workspace.openTextDocument"]
@@ -1190,7 +1188,9 @@ fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
 		.expect("openTextDocument params");
 
 	assert_eq!(Open.len(), 2);
+
 	assert_eq!(Open[0]["type"], serde_json::json!("Uri"));
+
 	assert_eq!(Open[1]["optional"], serde_json::json!(true));
 
 	let Register = Api["languages.registerHoverProvider"]
@@ -1198,7 +1198,9 @@ fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
 		.expect("registerHoverProvider params");
 
 	assert_eq!(Register.len(), 2);
+
 	assert_eq!(Register[0]["type"], serde_json::json!("DocumentSelector"));
+
 	assert_eq!(Register[1]["type"], serde_json::json!("HoverProvider"));
 
 	// The synthetic extension loads the generated map and synthesizes typed

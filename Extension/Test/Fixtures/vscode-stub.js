@@ -5,20 +5,23 @@
 class Position {
 	constructor(line, character) {
 		this.line = line;
+
 		this.character = character;
 	}
 }
 
 class Range {
 	constructor(startLine, startCharacter, endLine, endCharacter) {
-		this.start = { line: startLine, character: startCharacter };
-		this.end = { line: endLine, character: endCharacter };
+		this.start = { character: startCharacter, line: startLine };
+
+		this.end = { character: endCharacter, line: endLine };
 	}
 }
 
 class Location {
 	constructor(uri, position) {
 		this.uri = uri;
+
 		this.position = position;
 	}
 }
@@ -27,6 +30,7 @@ class CancellationTokenSource {
 	constructor() {
 		this.token = {
 			isCancellationRequested: false,
+
 			onCancellationRequested() {
 				return { dispose() {} };
 			},
@@ -42,10 +46,11 @@ class Disposable {
 
 const Uri = {
 	file(path) {
-		return { scheme: "file", fsPath: path, path: path };
+		return { fsPath: path, path: path, scheme: "file" };
 	},
+
 	parse(value) {
-		return { scheme: "untitled", path: value };
+		return { path: value, scheme: "untitled" };
 	},
 };
 
@@ -57,13 +62,22 @@ const workspace = {
 
 module.exports = {
 	CancellationTokenSource,
+
 	Disposable,
+
 	Location,
+
 	Position,
+
 	Range,
+
 	Uri,
-	workspace,
-	window: {},
-	languages: {},
+
 	commands: {},
+
+	languages: {},
+
+	window: {},
+
+	workspace,
 };

@@ -79,28 +79,24 @@ impl Struct {
 			})
 			.unwrap_or_default();
 
-		let ArgsBytes = Value
-			.get("ArgsBytes")
-			.and_then(|Item| Item.as_u64())
-			.unwrap_or(0) as u32;
+		let ArgsBytes =
+			Value.get("ArgsBytes").and_then(|Item| Item.as_u64()).unwrap_or(0)
+				as u32;
 
 		let ResultBytes = Value
 			.get("ResultBytes")
 			.and_then(|Item| Item.as_u64())
 			.unwrap_or(0) as u32;
 
-		let DurationMS = Value
-			.get("DurationMS")
-			.and_then(|Item| Item.as_u64())
-			.unwrap_or(0) as u32;
+		let DurationMS =
+			Value.get("DurationMS").and_then(|Item| Item.as_u64()).unwrap_or(0)
+				as u32;
 
-		let PID = Value.get("PID").and_then(|Item| Item.as_u64()).unwrap_or(0)
-			as u32;
+		let PID =
+			Value.get("PID").and_then(|Item| Item.as_u64()).unwrap_or(0) as u32;
 
-		let Error = Value
-			.get("Error")
-			.and_then(|Item| Item.as_bool())
-			.unwrap_or(false);
+		let Error =
+			Value.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false);
 
 		Ok(Self {
 			ArgsBytes,

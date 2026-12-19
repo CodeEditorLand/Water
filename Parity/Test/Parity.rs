@@ -155,9 +155,13 @@ fn Event(Port:&str, ArgsBytes:u64, ResultBytes:u64, Error:bool) -> Value {
 /// One recorded event row with an explicit `Flow`.
 fn Event_Flow(
 	Port:&str,
+
 	ArgsBytes:u64,
+
 	ResultBytes:u64,
+
 	Error:bool,
+
 	Flow:&str,
 ) -> Value {
 	json!({

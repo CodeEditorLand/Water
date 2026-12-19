@@ -90,9 +90,8 @@ pub async fn Fn(
 	));
 
 	let Mark = {
-		let Ledger = Store
-			.lock()
-			.map_err(|_| "Events_Store_Poisoned".to_string())?;
+		let Ledger =
+			Store.lock().map_err(|_| "Events_Store_Poisoned".to_string())?;
 
 		Ledger.Last()
 	};
@@ -206,9 +205,8 @@ async fn Run(
 	let Drained = Drain_Until(&Target).await?;
 
 	{
-		let mut Ledger = Store
-			.lock()
-			.map_err(|_| "Events_Store_Poisoned".to_string())?;
+		let mut Ledger =
+			Store.lock().map_err(|_| "Events_Store_Poisoned".to_string())?;
 
 		Events::Merge(&mut Ledger, Mark, &Target, &Drained)?;
 	}

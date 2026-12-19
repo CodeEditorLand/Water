@@ -8,8 +8,8 @@
 //! durable store from `WATER_EVENTS_STORE`, runs `Probe::Bootstrap`),
 //! `Ledger` (the process's durable `Events::Durable::Store` handle),
 //! `Record` and `Drain` (napi exports over the `Events` store), `Open` and
-//! `Flush` (napi exports for the durable store), `Exports` (`#[module_exports]`),
-//! `Probe` (`Compile::Probe!("Probe.ts")`).
+//! `Flush` (napi exports for the durable store), `Exports`
+//! (`#[module_exports]`), `Probe` (`Compile::Probe!("Probe.ts")`).
 //!
 //! ## What it refuses
 //!

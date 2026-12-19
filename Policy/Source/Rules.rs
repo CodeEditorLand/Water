@@ -38,11 +38,8 @@ pub const PICKER_TYPES:&[&str] = &[
 pub const URI_TYPES:&[&str] = &["UriComponents", "URI", "Uri", "vscode.Uri"];
 
 /// Parameter type names that mark a workspace-edit signature.
-pub const EDIT_TYPES:&[&str] = &[
-	"WorkspaceEdit",
-	"IWorkspaceEditDto",
-	"IWorkspaceEditStepDto",
-];
+pub const EDIT_TYPES:&[&str] =
+	&["WorkspaceEdit", "IWorkspaceEditDto", "IWorkspaceEditStepDto"];
 
 /// Channels whose methods are interactive pickers/dialogs.
 pub const INTERACTIVE_CHANNELS:&[&str] = &[
