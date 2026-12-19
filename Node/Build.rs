@@ -25,11 +25,11 @@
 //! ## Wiring
 //!
 //! This file lives beside the patch so `Node/**` owns the whole Node story.
-//! The CLI module (`Configuration/Source/Node.rs`) includes it as a submodule
-//! (`#[path = "../../Node/Build.rs"] pub mod Build;`) and can expose a
-//! `Water node build <repo> <patch> <prefix>` verb. It reuses the existing
+//! The `WaterNode` crate includes it from `Source/Library.rs` as
+//! `#[path = "../Build.rs"] pub mod Build;` and reuses the existing
 //! `Water::Node::Apply` and `Water::Node::Reset` owners instead of duplicating
-//! git2 code.
+//! git2 code. A future `Water node build <repo> <patch> <prefix>` verb can call
+//! `WaterNode::Build::Fn`.
 
 use std::{
 	path::{Path, PathBuf},
@@ -42,11 +42,11 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 		return Err("Repo_Invalid".into());
 	}
 
-	crate::Node::Apply(Repo, Patch)?;
+	Water::Node::Apply(Repo, Patch)?;
 
 	let Built = Build(Repo, Prefix);
 
-	let Reset = crate::Node::Reset(Repo);
+	let Reset = Water::Node::Reset(Repo);
 
 	Clean(Repo);
 
@@ -54,7 +54,7 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 
 	Reset?;
 
-	let Binary = crate::File::Canonical(Prefix).join("bin").join("node");
+	let Binary = Water::File::Canonical(Prefix).join("bin").join("node");
 
 	if !Binary.is_file() {
 		return Err("Node_Missing".into());
@@ -65,14 +65,14 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 
 /// Removes the untracked file added by `Patch/Node.patch`; `checkout_head`
 /// restores tracked files but leaves new untracked files behind.
-fn Clean(Repo:&Path) {
+pub fn Clean(Repo:&Path) {
 	let _ = std::fs::remove_file(Repo.join("lib").join("surveyor.js"));
 }
 
 fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
-	crate::File::Ensure(Prefix)?;
+	Water::File::Ensure(Prefix)?;
 
-	let Prefix = crate::File::Canonical(Prefix);
+	let Prefix = Water::File::Canonical(Prefix);
 
 	let Configure = Command::new("./configure")
 		.arg(format!("--prefix={}", Prefix.display()))

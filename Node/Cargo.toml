@@ -1,0 +1,25 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterNode"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterNode - apply, build and provision the patched Node"
+
+[lib]
+name = "WaterNode"
+path = "Source/Library.rs"
+
+[dependencies]
+Water = { workspace = true }
+git2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[test]]
+name = "Build"
+path = "Test/Build.rs"
