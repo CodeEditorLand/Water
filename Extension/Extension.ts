@@ -8,7 +8,9 @@
 // error flag, with step/error detail in the stack.
 // Activation fuzzes every safe dictionary surface with bounded concurrency,
 // a per-surface timeout and a total wall-clock cap; modal/blocking surfaces
-// are skipped via `FuzzSkip` and `commands.executeCommand` is guarded.
+// are skipped via `FuzzSkip`, generated from `policy.json` into
+// `FuzzSkip.json` beside this file at build time, and
+// `commands.executeCommand` is guarded.
 
 const VSCode: any = require("vscode");
 
@@ -69,20 +71,50 @@ const FuzzConcurrency: number = 12;
 const FuzzTimeoutMS: number = 250;
 const FuzzTotalCapMS: number = 20000;
 
-// Known modal, blocking or irreversible surfaces skipped by the fuzzer. Each
-// entry is an exact dictionary surface (Port) name.
-const FuzzSkip: string[] = [
-	"VSCodeAPI/env/openExternal",
-	"VSCodeAPI/window/showInputBox",
-	"VSCodeAPI/window/showOpenDialog",
-	"VSCodeAPI/window/showQuickPick",
-	"VSCodeAPI/window/showSaveDialog",
-	"VSCodeAPI/window/showWorkspaceFolderPick",
-	"VSCodeAPI/workspace/applyEdit",
-];
+// Known modal, blocking or irreversible surfaces skipped by the fuzzer. The
+// list and reasons are generated from `policy.json` by Extension::Build into
+// `FuzzSkip.json` beside extension.js; no skip surface is hardcoded here.
+function LoadFuzzSkipData(): any {
+	try {
+		const Raw: any = require("./FuzzSkip.json");
+
+		if (Raw && Array.isArray(Raw.FuzzSkip)) return Raw;
+	} catch (Error) {}
+
+	const Global: any = (globalThis as any).__WaterFuzzSkip;
+
+	if (Array.isArray(Global)) return { FuzzSkip: Global };
+
+	if (Global && Array.isArray(Global.FuzzSkip)) return Global;
+
+	return { FuzzSkip: [] };
+}
+
+const FuzzSkipData: any = LoadFuzzSkipData();
+
+const FuzzSkipEntries: any[] = Array.isArray(FuzzSkipData.FuzzSkip)
+	? FuzzSkipData.FuzzSkip
+	: [];
+
+const FuzzSkip: string[] = FuzzSkipEntries.map((Entry: any) =>
+	Entry && typeof Entry.Surface === "string" ? Entry.Surface : "",
+).filter((Surface: string) => Surface.length > 0);
+
+const FuzzSkipReasons: { [Key: string]: string } = {};
+
+for (const Entry of FuzzSkipEntries) {
+	if (Entry && typeof Entry.Surface === "string") {
+		FuzzSkipReasons[Entry.Surface] =
+			typeof Entry.Reason === "string" ? Entry.Reason : "";
+	}
+}
 
 function IsFuzzSkipped(Surface: string): boolean {
 	return FuzzSkip.indexOf(Surface) >= 0;
+}
+
+function FuzzSkipReason(Surface: string): string {
+	return FuzzSkipReasons[Surface] || "";
 }
 
 // Deduplicates exact surface names, preserving dictionary order.

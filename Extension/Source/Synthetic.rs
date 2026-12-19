@@ -16,6 +16,9 @@
 //!   `Location` samples), each recorded through `__WaterNative.record` with the
 //!   exact `VSCodeAPI/languages/<method>` surface as `Port` and ok/fail in the
 //!   flow field (`synthetic/ok` / `synthetic/fail`) and error flag.
+//! - `FuzzSkip.json`: the skip/fuzzable surface lists generated from
+//!   `<WaterDir>/policy.json` (or an explicit policy path), loaded by
+//!   `Extension.ts` at activation.
 //!
 //! ## What it refuses
 //!
@@ -24,6 +27,8 @@
 //! - A method signature that cannot be parsed into parameters: returned as
 //!   `Err` naming the method.
 //! - A missing dictionary: `Dictionary_Missing`.
+//! - A missing policy: `Policy_Missing`.
+//! - A malformed policy: `Policy_Invalid: <reason>`.
 
 use std::path::Path;
 
@@ -32,17 +37,38 @@ use WaterSchema::Schema::{Method, Model};
 /// Writes the synthetic extension package into `Out`.
 ///
 /// Writes `extension.js` (Rest-compiled base + schema-derived calls),
-/// `package.json` (schema-derived contributes), and copies `dictionary.json`.
-/// Returns the number of generated schema method call sites.
+/// `package.json` (schema-derived contributes), `dictionary.json`, and the
+/// generated `FuzzSkip.json`. Returns the number of generated schema method
+/// call sites.
 pub fn Fn(Model:&Model, Dictionary:&Path, Out:&Path) -> Result<usize, String> {
+	let WaterDir = Dictionary.parent().unwrap_or(Path::new("."));
+
+	With_Policy(Model, Dictionary, WaterDir, None, Out)
+}
+
+/// Writes the synthetic extension package using an explicit policy path when
+/// given, otherwise `<WaterDir>/policy.json`.
+pub fn With_Policy(
+	Model:&Model,
+
+	Dictionary:&Path,
+
+	WaterDir:&Path,
+
+	Policy:Option<&Path>,
+
+	Out:&Path,
+) -> Result<usize, String> {
 	let Dictionary_Text = WaterCore::File::Read(Dictionary)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	let Synthetic = Text_Of(Model)?;
 
-	let Combined = format!("{}\n\n{}\n", crate::Extension::Text, Synthetic);
-
 	let Package = Package_Of(Model)?;
+
+	let Surfaces = crate::Build::Read_Policy(WaterDir, Policy)?;
+
+	let Combined = format!("{}\n\n{}\n", crate::Extension::Text, Synthetic);
 
 	WaterCore::File::Ensure(Out)?;
 
@@ -51,6 +77,8 @@ pub fn Fn(Model:&Model, Dictionary:&Path, Out:&Path) -> Result<usize, String> {
 	WaterCore::File::Write(&Out.join("dictionary.json"), &Dictionary_Text)?;
 
 	WaterCore::JSON::Write(&Out.join("package.json"), &Package)?;
+
+	crate::Build::Write_Policy_Data(Out, &Surfaces)?;
 
 	Ok(Languages_Methods(Model).len())
 }

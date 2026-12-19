@@ -1,0 +1,67 @@
+{
+  "surfaces": [
+    {
+      "Surface": "VSCodeAPI/env/openExternal",
+      "Effect": "opens-external-application",
+      "Skip": true,
+      "Reason": "opens an external application",
+      "Channel": "ui"
+    },
+    {
+      "Surface": "VSCodeAPI/window/showInputBox",
+      "Effect": "modal-input",
+      "Skip": true,
+      "Reason": "modal input blocks activation",
+      "Channel": "ui"
+    },
+    {
+      "Surface": "VSCodeAPI/window/showOpenDialog",
+      "Effect": "modal-dialog",
+      "Skip": true,
+      "Reason": "modal open dialog blocks activation",
+      "Channel": "ui"
+    },
+    {
+      "Surface": "VSCodeAPI/window/showQuickPick",
+      "Effect": "modal-pick",
+      "Skip": true,
+      "Reason": "modal quick pick blocks activation",
+      "Channel": "ui"
+    },
+    {
+      "Surface": "VSCodeAPI/window/showSaveDialog",
+      "Effect": "modal-dialog",
+      "Skip": true,
+      "Reason": "modal save dialog blocks activation",
+      "Channel": "ui"
+    },
+    {
+      "Surface": "VSCodeAPI/window/showWorkspaceFolderPick",
+      "Effect": "modal-pick",
+      "Skip": true,
+      "Reason": "modal folder pick blocks activation",
+      "Channel": "ui"
+    },
+    {
+      "Surface": "VSCodeAPI/workspace/applyEdit",
+      "Effect": "mutates-workspace",
+      "Skip": true,
+      "Reason": "applies edits to the workspace",
+      "Channel": "workspace"
+    },
+    {
+      "Surface": "VSCodeAPI/commands/executeCommand",
+      "Effect": "dispatches-command",
+      "Skip": false,
+      "Reason": "",
+      "Channel": "command"
+    },
+    {
+      "Surface": "VSCodeAPI/window/activeTextEditor",
+      "Effect": "reads-editor",
+      "Skip": false,
+      "Reason": "",
+      "Channel": "ui"
+    }
+  ]
+}
