@@ -99,6 +99,21 @@ pub fn Fn(Common:&Path, Mountain:&Path, WaterDir:&Path) -> Result<usize, String>
 
 	crate::File::Ensure(&Generated)?;
 
+	// Generated/Water is owned by this generator: drop previous outputs before
+	// writing so a renamed artifact cannot leave a stale overlay behind.
+	if let Ok(Entries) = std::fs::read_dir(&Generated) {
+		for Entry in Entries.flatten() {
+			let Path = Entry.path();
+
+			if matches!(
+				Path.extension().and_then(|Extension| Extension.to_str()),
+				Some("rs" | "json")
+			) {
+				let _ = std::fs::remove_file(Path);
+			}
+		}
+	}
+
 	crate::File::Write(&Generated.join(format!("{Artifact}.rs")), &Snippet)?;
 	crate::JSON::Write(&Generated.join(format!("{Artifact}.json")), &Map)?;
 

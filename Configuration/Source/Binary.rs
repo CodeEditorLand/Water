@@ -179,7 +179,7 @@ async fn main() {
 
 		Command::Surface { Common, Mountain, Dir } => {
 			match Water::Surface::Fn(&Common, &Mountain, &Dir) {
-				Ok(Count) => println!("surface map {} variant(s) -> {}/Generated/Water/LanguageFeatures.rs", Count, Dir.display()),
+				Ok(Count) => println!("surface map {} variant(s) -> {}/Generated/Water/ILanguageFeaturesService.rs", Count, Dir.display()),
 
 				Err(Error) => {
 					eprintln!("Surface refused: {}", Error);
