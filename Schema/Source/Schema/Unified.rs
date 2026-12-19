@@ -15,7 +15,8 @@
 //! ## Limits
 //!
 //! - Does not write files; callers decide which projections to persist.
-//! - Protocol parsing is only run when `Protocol` path is supplied.
+//! - The protocol path is mandatory; a missing or unparsable protocol source
+//!   is refused through `Protocol::Parse`.
 
 use serde::{Deserialize, Serialize};
 

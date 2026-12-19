@@ -5,7 +5,8 @@
 //! - Tests the AST parser against both the vendored VS Code files and small
 //!   fixtures: exact interface fields, exact `languages.register*Provider`
 //!   method names, near-duplicates kept distinct, the written `schema.json`,
-//!   `vscode.d.ts` API functions and `API_Params`.
+//!   `vscode.d.ts` API functions and `API_Params`, plus `extHost.protocol.ts`
+//!   channels, aliases, method flags and `Unified::Parse::Fn` equivalence.
 //! - `MUST` fail when a count, name or shape does not match VS Code
 //!   (mechanism: `assert_eq!`/`assert!` panics).
 //!
@@ -60,6 +61,14 @@ fn Real_Dts() -> PathBuf {
 /// Path to a fixture file under `Test/Fixtures`.
 fn Fixture(Name:&str) -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures").join(Name)
+}
+
+/// Path to the vendored VS Code `extHost.protocol.ts`.
+fn Real_Protocol() -> PathBuf {
+	Repo().join(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/\
+		 extHost.protocol.ts",
+	)
 }
 
 /// Asserts the real files yield 32 fields, one interface method and 35
@@ -757,4 +766,268 @@ fn Missing_Vscode_Dts_Refused() {
 		Schema::Parse::API(&Other).expect_err("missing vscode module refused");
 
 	assert!(Error.contains("vscode"), "{Error}");
+}
+
+/// Asserts the real `extHost.protocol.ts` yields 89 MainThread channels, 564
+/// shape methods, exact runtime identifiers, aliases and return flags.
+#[test]
+fn Parse_Real_Protocol_Channels() {
+	let Text = std::fs::read_to_string(Real_Protocol())
+		.expect("vendored extHost.protocol.ts readable");
+
+	let Protocol = Schema::Schema::Protocol::Parse(&Text, &Real_Protocol())
+		.expect("vendored extHost.protocol.ts parses");
+
+	assert_eq!(Protocol.Channels.len(), 89);
+
+	let Methods:usize = Protocol
+		.Channels
+		.values()
+		.map(|Channel| Channel.Methods.len())
+		.sum();
+
+	assert_eq!(Methods, 564);
+
+	// Runtime identifier strings are kept verbatim even when they differ from
+	// the `MainContext` key or the shape interface name.
+	let Tools = Protocol
+		.Channels
+		.get("MainThreadChatSkills")
+		.expect("MainThreadChatSkills channel");
+
+	assert_eq!(Tools.Context_Key, "MainThreadLanguageModelTools");
+
+	assert_eq!(Tools.Shape, "MainThreadLanguageModelToolsShape");
+
+	assert_eq!(
+		Protocol.Aliases.get("MainThreadLanguageModelTools").map(String::as_str),
+		Some("MainThreadChatSkills")
+	);
+
+	assert_eq!(
+		Protocol.Aliases.get("MainThreadChatSkills").map(String::as_str),
+		Some("MainThreadChatSkills")
+	);
+
+	assert_eq!(
+		Protocol
+			.Channels
+			.get("MainThreadDiaglogs")
+			.expect("MainThreadDiaglogs channel")
+			.Context_Key,
+		"MainThreadDialogs"
+	);
+
+	let QuickOpen = Protocol
+		.Channels
+		.get("MainThreadQuickOpen")
+		.expect("MainThreadQuickOpen channel");
+
+	let Input = QuickOpen.Methods.get("$input").expect("$input method");
+
+	assert_eq!(Input.Channel, "MainThreadQuickOpen");
+
+	assert_eq!(Input.Method, "$input");
+
+	assert_eq!(Input.Return, "Promise<string | undefined>");
+
+	assert!(Input.Return_Optional_Thenable);
+
+	assert!(!Input.Return_Void);
+
+	assert!(Input.Param_Types.contains("IInputBoxOptions"));
+
+	assert!(Input.Param_Types.contains("CancellationToken"));
+
+	let Commands = Protocol
+		.Channels
+		.get("MainThreadCommands")
+		.expect("MainThreadCommands channel");
+
+	let Execute = Commands
+		.Methods
+		.get("$executeCommand")
+		.expect("$executeCommand method");
+
+	assert_eq!(Execute.Params.len(), 3);
+
+	assert_eq!(
+		Execute.Return,
+		"Promise<unknown | undefined>"
+	);
+
+	assert!(Execute.Return_Optional_Thenable);
+
+	assert!(Execute.Param_Types.contains("SerializableObjectWithBuffers"));
+
+	let Clipboard = Protocol
+		.Channels
+		.get("MainThreadClipboard")
+		.expect("MainThreadClipboard channel");
+
+	assert!(Clipboard.Methods.get("$writeText").expect("$writeText").Return_Void);
+
+	// Every distinct context key and canonical identifier is an alias.
+	assert_eq!(Protocol.Aliases.len(), 96);
+
+	assert!(Protocol.Channels.iter().all(|(Name, Channel)| {
+		Channel.Name == *Name
+			&& Channel.Methods.values().all(|Method| {
+				Method.Channel == Channel.Name && Method.Method.starts_with('$')
+			})
+	}));
+}
+
+/// Asserts the protocol fixture keeps `MainThread` entries, ignores `ExtHost`
+/// entries, records aliases and optional/void return flags.
+#[test]
+fn Parse_Protocol_Fixture_Flags_And_Aliases() {
+	let Path = Fixture("extHost.protocol.ts");
+
+	let Text = std::fs::read_to_string(&Path).expect("fixture protocol readable");
+
+	let Protocol =
+		Schema::Schema::Protocol::Parse(&Text, &Path).expect("fixture parses");
+
+	assert_eq!(Protocol.Channels.len(), 2);
+
+	assert!(!Protocol.Channels.contains_key("ExtHostIgnored"));
+
+	assert_eq!(Protocol.Aliases.len(), 4);
+
+	assert_eq!(
+		Protocol.Aliases.get("MainThreadAlias").map(String::as_str),
+		Some("MainThreadRenamed")
+	);
+
+	assert_eq!(
+		Protocol.Aliases.get("MainThreadRenamed").map(String::as_str),
+		Some("MainThreadRenamed")
+	);
+
+	let Renamed = Protocol
+		.Channels
+		.get("MainThreadRenamed")
+		.expect("MainThreadRenamed channel");
+
+	assert_eq!(Renamed.Context_Key, "MainThreadAlias");
+
+	assert_eq!(Renamed.Shape, "MainThreadRenamedShape");
+
+	let Run = Renamed.Methods.get("$run").expect("$run method");
+
+	assert_eq!(Run.Params.len(), 2);
+
+	assert_eq!(Run.Return, "Promise<void>");
+
+	assert!(Run.Return_Void);
+
+	assert!(!Run.Return_Optional_Thenable);
+
+	assert_eq!(
+		Run.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
+		vec!["CancellationToken", "WorkspaceEdit"]
+	);
+
+	let QuickOpen = Protocol
+		.Channels
+		.get("MainThreadQuickOpen")
+		.expect("MainThreadQuickOpen channel");
+
+	let Show = QuickOpen.Methods.get("$show").expect("$show method");
+
+	assert!(Show.Return_Optional_Thenable);
+
+	assert!(!Show.Return_Void);
+
+	assert_eq!(Show.Return, "Thenable<string | undefined>");
+
+	let Close = QuickOpen.Methods.get("$close").expect("$close method");
+
+	assert!(Close.Return_Void);
+
+	assert_eq!(Close.Params.len(), 0);
+}
+
+/// Asserts missing `MainContext` and missing shape interfaces are refused with
+/// the path, shape and channel named.
+#[test]
+fn Protocol_Refusals_Name_Missing_Parts() {
+	let No_Context = Fixture("vscode.d.ts");
+
+	let Text = std::fs::read_to_string(&No_Context).expect("dts readable");
+
+	let Error = Schema::Schema::Protocol::Parse(&Text, &No_Context)
+		.expect_err("missing MainContext refused");
+
+	assert!(Error.contains("MainContext"), "{Error}");
+
+	let Missing_Path = Fixture("extHost.protocol.missing.ts");
+
+	let Text = std::fs::read_to_string(&Missing_Path).expect("fixture readable");
+
+	let Error = Schema::Schema::Protocol::Parse(&Text, &Missing_Path)
+		.expect_err("missing shape refused");
+
+	assert!(Error.contains("MainThreadMissingShape"), "{Error}");
+
+	assert!(Error.contains("MainThreadMissing"), "{Error}");
+}
+
+/// Asserts `Unified::Parse::Fn` returns the same model and protocol as the
+/// owning modules and refuses a missing protocol source.
+#[test]
+fn Unified_Parse_Real_Sources() {
+	let Protocol_Path = Real_Protocol();
+
+	let Unified = Schema::Schema::Unified::Parse::Fn(
+		&Real_Features(),
+		&Real_ExtHost(),
+		&Real_Dts(),
+		&Protocol_Path,
+	)
+	.expect("unified parse succeeds");
+
+	let Model = Schema::Parse::Fn_With_API(
+		&Real_Features(),
+		&Real_ExtHost(),
+		&Real_Dts(),
+	)
+	.expect("model parses");
+
+	let Text = std::fs::read_to_string(&Protocol_Path).expect("protocol readable");
+
+	let Protocol = Schema::Schema::Protocol::Parse(&Text, &Protocol_Path)
+		.expect("protocol parses");
+
+	assert_eq!(Unified.Model, Model);
+
+	assert_eq!(Unified.Protocol, Protocol);
+
+	assert_eq!(Unified.Model.API.len(), 156);
+
+	assert_eq!(Unified.Protocol.Channels.len(), 89);
+
+	let Methods:usize = Unified
+		.Protocol
+		.Channels
+		.values()
+		.map(|Channel| Channel.Methods.len())
+		.sum();
+
+	assert_eq!(Methods, 564);
+
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Missing = Dir.path().join("no-protocol.ts");
+
+	let Error = Schema::Schema::Unified::Parse::Fn(
+		&Real_Features(),
+		&Real_ExtHost(),
+		&Real_Dts(),
+		&Missing,
+	)
+	.expect_err("missing protocol refused");
+
+	assert!(Error.contains("no-protocol.ts"), "{Error}");
 }

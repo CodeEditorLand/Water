@@ -351,3 +351,145 @@ fn RefusesMalformedEvents() {
 		Error
 	);
 }
+
+/// Adds fixture test files under a synthetic Editor test tree.
+fn Editor_With_Tests(Root:&Path) -> PathBuf {
+	let Editor = Editor(Root);
+
+	let Tests = Editor.join("src/vs/workbench/api/test");
+
+	fs::create_dir_all(&Tests).expect("api test dir");
+
+	fs::write(Tests.join("a.ts"), Fixture("TestCorroborate.ts"))
+		.expect("interactive test fixture");
+
+	fs::write(
+		Tests.join("b.ts"),
+		Fixture("TestCorroborateNoInteractive.ts"),
+	)
+	.expect("non-interactive test fixture");
+
+	Editor
+}
+
+/// Proves corroboration keeps interactive, skip and mock rows with spans in
+/// interactive files and drops mock rows from files without interactive APIs.
+#[test]
+fn Corroborate_Collects_Sorted_Spanned_Evidence() {
+	let Root = tempfile::tempdir().expect("temp root");
+
+	let Editor = Editor_With_Tests(Root.path());
+
+	let Rows = ::Policy::Corroborate::Fn(&Editor).expect("corroboration");
+
+	assert!(!Rows.is_empty());
+
+	let Kinds:Vec<&str> = Rows.iter().map(|Row| Row.Kind.as_str()).collect();
+
+	assert!(Kinds.contains(&"Interactive"));
+
+	assert!(Kinds.contains(&"Skip"));
+
+	assert!(Kinds.contains(&"Mock"));
+
+	assert!(Rows.iter().any(|Row| {
+		Row.File == "src/vs/workbench/api/test/a.ts"
+			&& Row.Kind == "Interactive"
+			&& Row.Name == "showQuickPick"
+	}));
+
+	assert!(Rows.iter().any(|Row| {
+		Row.File == "src/vs/workbench/api/test/a.ts"
+			&& Row.Kind == "Skip"
+			&& Row.Name == "skip"
+	}));
+
+	assert!(Rows.iter().any(|Row| {
+		Row.File == "src/vs/workbench/api/test/a.ts"
+			&& Row.Kind == "Mock"
+			&& Row.Name == "MainThreadQuickOpenShape"
+	}));
+
+	// The second file has no interactive reference, so only its skip row
+	// survives.
+	let Second:Vec<&::Policy::Corroborate::Evidence> = Rows
+		.iter()
+		.filter(|Row| Row.File == "src/vs/workbench/api/test/b.ts")
+		.collect();
+
+	assert_eq!(Second.len(), 1);
+
+	assert_eq!(Second[0].Kind, "Skip");
+
+	assert_eq!(Second[0].Name, "skip");
+
+	for Row in &Rows {
+		assert!(Row.Line >= 1 && Row.Column >= 1, "{Row:?}");
+
+		assert!(Row.Start < Row.End, "{Row:?}");
+
+		assert!(!Row.Text.is_empty(), "{Row:?}");
+
+		assert!(!Row.Text.contains('\n'), "{Row:?}");
+	}
+
+	for Pair in Rows.windows(2) {
+		let Left = (
+			&Pair[0].File,
+			Pair[0].Start,
+			&Pair[0].Kind,
+			&Pair[0].Name,
+		);
+
+		let Right = (
+			&Pair[1].File,
+			Pair[1].Start,
+			&Pair[1].Kind,
+			&Pair[1].Name,
+		);
+
+		assert!(Left < Right, "rows not sorted/deduped: {Left:?} >= {Right:?}");
+	}
+}
+
+/// Proves `policy.json` carries the corroboration rows with camelCase keys.
+#[test]
+fn Policy_Writes_Corroboration_Evidence() {
+	let Root = tempfile::tempdir().expect("temp root");
+
+	let Editor = Editor_With_Tests(Root.path());
+
+	let Out = Root.path().join("Out");
+
+	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
+
+	let Corroboration = Value["corroboration"]
+		.as_array()
+		.expect("corroboration array");
+
+	let Rows = ::Policy::Corroborate::Fn(&Editor).expect("corroboration");
+
+	assert_eq!(Corroboration.len(), Rows.len());
+
+	for Row in Corroboration {
+		for Key in [
+			"file", "line", "column", "start", "end", "kind", "name", "text",
+		] {
+			assert!(
+				Row.get(Key).is_some(),
+				"missing corroboration key {Key} in {Row}"
+			);
+		}
+
+		assert!(Row["line"].as_u64().unwrap_or(0) >= 1);
+
+		assert!(Row["kind"].as_str().is_some_and(|Kind| {
+			Kind == "Interactive" || Kind == "Skip" || Kind == "Mock"
+		}));
+	}
+
+	let Written = ::Schema::JSON::Read(&Out.join("policy.json"))
+		.expect("policy.json valid");
+
+	assert_eq!(Written["corroboration"], Value["corroboration"]);
+}

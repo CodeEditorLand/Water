@@ -1262,3 +1262,39 @@ fn Supervisor_Store_Open_Returns_Empty_Mark() {
 
 	assert!(Dir.path().join("Harness/events.redb").is_file());
 }
+
+/// Proves `Supervisor::Store_Open` reports the last `(session, seq)` mark
+/// after rows are appended and the store is reopened.
+#[test]
+fn Supervisor_Store_Open_Reports_Last_Mark_After_Append() {
+	let Dir = tempfile::tempdir().unwrap();
+
+	let (Store, Mark) =
+		Supervisor::Store_Open(Dir.path()).expect("store opens");
+
+	assert!(Mark.is_none());
+
+	let Session = {
+		let mut Ledger = Store.lock().unwrap();
+
+		let Session = Ledger.Register(&EventMeta("ws://target/1", "probe")).unwrap();
+
+		Ledger
+			.Append(
+				Session,
+				&[::Events::Row::Struct::From_Value(&EventRow("A", 1)).unwrap()],
+			)
+			.unwrap();
+
+		Session
+	};
+
+	drop(Store);
+
+	let (Reopened, Mark) =
+		Supervisor::Store_Open(Dir.path()).expect("store reopens");
+
+	assert_eq!(Mark, Some((Session, 0)));
+
+	assert_eq!(Reopened.lock().unwrap().Count_All(), 1);
+}

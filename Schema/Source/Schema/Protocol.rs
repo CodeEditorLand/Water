@@ -24,6 +24,8 @@
 //! ## Limits
 //!
 //! - Only interfaces named `MainThread*` and containing `Shape` are collected.
+//! - `MainContext` entries whose key does not start with `MainThread` (for
+//!   example `ExtHost*` proxies) are ignored.
 //! - Non-method interface members and unrecognized property values are skipped.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -284,6 +286,10 @@ impl<'a> Protocol_Collector<'a> {
 			let Some(Context_Key) = super::Key_Name(&Property.key) else {
 				continue;
 			};
+
+			if !Context_Key.starts_with("MainThread") {
+				continue;
+			}
 
 			let Expression::CallExpression(Call) = &Property.value else {
 				continue;

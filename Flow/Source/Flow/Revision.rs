@@ -12,7 +12,9 @@
 //!   `revisions/latest.json` and `revisions/<FileSHA>.json`.
 //! - `Check(<Editor>, <WaterDir>) -> Result<Value, String>`: compares the
 //!   current revision with the loaded one and returns `{resumed, added,
-//!   removed, changed, fileSha, parserVersion, modelRevision}`.
+//!   removed, changed, fileSha, parserVersion, modelRevision}`; `resumed` is
+//!   true only when fileSha, parserVersion, modelRevision and the surface
+//!   fingerprints all match.
 //! - `Diff(<Old>, <New>) -> (Vec<String>, Vec<String>, Vec<String>)`: sorted
 //!   added, removed and changed surface ids.
 //! - `MUST` derive every fact from the parsed schema model; fingerprints copy
@@ -140,6 +142,7 @@ pub fn Check(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 		Old.File_SHA == Current.File_SHA
 			&& Old.Parser_Version == Current.Parser_Version
 			&& Old.Model_Revision == Current.Model_Revision
+			&& Old.Surfaces == Current.Surfaces
 	});
 
 	let (Added, Removed, Changed) = match &Previous {
