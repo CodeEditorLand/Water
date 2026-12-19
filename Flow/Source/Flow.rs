@@ -13,10 +13,14 @@
 //! 4. coverage: `<WaterDir>/coverage.json`.
 //! 5. reverse: `<WaterDir>/reverse.json` and Mountain-side stubs.
 //! 6. parity: `<WaterDir>/parity.json` and `receipts/Parity.json`.
-//! 7. optional live harness when `WATER_FLOW_LIVE=1`: runs
-//!    `WaterHarness::Harness::Fn(Editor, WaterDir, port)` and writes
-//!    `<WaterDir>/Harness/events.json` (port from `WATER_FLOW_PORT`, default
-//!    9231).
+//! 7. optional live harness when requested (`--live`, `Flow::Live`, or
+//!    `WATER_FLOW_LIVE=1`): runs `WaterHarness::Harness::Fn(Editor, WaterDir,
+//!    port)` (which reuses an already-built server tree unless
+//!    `WATER_REBUILD=1`), writes `<WaterDir>/Harness/events.json` (port from
+//!    `WATER_FLOW_PORT`, default 9231), re-reads the events, and re-runs
+//!    coverage -> reverse -> parity so the pass reflects the new events.
+//!    The probe path is `WATER_PROBE_PATH` when set, otherwise
+//!    `<WaterDir>/debug/probe.node`, and must exist before the pass loop.
 //!
 //! After each pass the digest is computed over the ordered present files
 //! `schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
@@ -25,7 +29,9 @@
 //! stable and the loop stops; otherwise it runs another pass until
 //! `MaxPasses`. The result `<WaterDir>/flow.json` is
 //! `{passes:[{pass,digest,coverage:{declared,observed,gap},
-//! parity:{match,mismatch,expected,unexercised}}], stable, maxPasses}`.
+//! parity:{match,mismatch,expected,unexercised},live?:
+//! {requested,events,exit,port}}], stable, maxPasses}`; the `live` object is
+//! present only on live passes.
 //!
 //! ## What it refuses
 //!
@@ -34,6 +40,7 @@
 //! - Missing `Element/Common` above `WaterDir`: `Common_Source_Missing`.
 //! - Any stage refusal (schema, surface, emit, coverage, reverse, parity,
 //!   harness): propagated as `Err` naming the stage.
+//! - A missing probe file when live: `Probe_Missing:<path>`.
 //! - An invalid `WATER_FLOW_PORT` when live: `Flow refused: Port_Invalid`.
 
 use std::path::{Path, PathBuf};
@@ -51,14 +58,72 @@ const DIGEST_FILES:[&str; 6] = [
 	"Harness/events.json",
 ];
 
-/// Runs the fixpoint passes, writes `<WaterDir>/flow.json`, and returns the
-/// written JSON value.
+/// Runs the offline fixpoint passes (`WATER_FLOW_LIVE=1` still opts into the
+/// live harness), writes `<WaterDir>/flow.json`, and returns the written JSON
+/// value.
 pub fn Fn(
 	Editor:&Path,
 
 	WaterDir:&Path,
 
 	MaxPasses:u32,
+) -> Result<Value, String> {
+	let Given = if Live_Env() {
+		std::env::var("WATER_PROBE_PATH").unwrap_or_default()
+	} else {
+		String::new()
+	};
+
+	Run(Editor, WaterDir, MaxPasses, Live_Env(), &Given)
+}
+
+/// Runs the fixpoint passes with the live harness enabled inside every pass:
+/// schema -> surface -> emit -> coverage -> reverse -> parity -> harness ->
+/// events -> coverage -> reverse -> parity -> digest, stopping when the digest
+/// repeats or `MaxPasses` is reached.
+///
+/// The probe path is `WATER_PROBE_PATH` when set, otherwise
+/// `<WaterDir>/debug/probe.node`; the harness inherits `WATER_PROBE_PATH` from
+/// this process. The port is `WATER_FLOW_PORT` (default 9231).
+pub fn Live(
+	Editor:&Path,
+
+	WaterDir:&Path,
+
+	MaxPasses:u32,
+) -> Result<Value, String> {
+	let Given = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
+
+	Run(Editor, WaterDir, MaxPasses, true, &Given)
+}
+
+/// Live flow with an explicit probe-path input (`Given` is the
+/// `WATER_PROBE_PATH` value; empty falls back to
+/// `<WaterDir>/debug/probe.node`). Used by tests and callers that resolve the
+/// probe outside the environment.
+pub fn Live_Probe(
+	Editor:&Path,
+
+	WaterDir:&Path,
+
+	MaxPasses:u32,
+
+	Given:&str,
+) -> Result<Value, String> {
+	Run(Editor, WaterDir, MaxPasses, true, Given)
+}
+
+/// The shared fixpoint loop for offline and live flows.
+fn Run(
+	Editor:&Path,
+
+	WaterDir:&Path,
+
+	MaxPasses:u32,
+
+	Live:bool,
+
+	ProbeGiven:&str,
 ) -> Result<Value, String> {
 	if MaxPasses == 0 {
 		return Err("Flow refused: MaxPasses_Must_Be_Positive".into());
@@ -74,6 +139,20 @@ pub fn Fn(
 
 	let Scratch = WaterDir.join("Mountain");
 
+	// Validate the probe and port before any pass so a live run refuses
+	// without rewriting outputs.
+	let Probe = if Live {
+		Some(Probe_Path(&WaterDir, ProbeGiven)?)
+	} else {
+		None
+	};
+
+	let Port = if Live {
+		Some(Live_Port()?)
+	} else {
+		None
+	};
+
 	let mut Passes:Vec<Value> = Vec::new();
 
 	let mut Previous:Option<String> = None;
@@ -81,7 +160,14 @@ pub fn Fn(
 	let mut Stable = false;
 
 	for Pass in 1..=MaxPasses {
-		Pass_Fn(Editor, &WaterDir, &Common, &Scratch)?;
+		let Live_Record = Pass_Fn(
+			Editor,
+			&WaterDir,
+			&Common,
+			&Scratch,
+			Probe.as_deref(),
+			Port,
+		)?;
 
 		let Digest = Digest_Fn(&WaterDir)?;
 
@@ -89,13 +175,14 @@ pub fn Fn(
 
 		let Parity = Counts_Of(&WaterDir.join("parity.json"))?;
 
-		let Record = json!({
+		let mut Record = json!({
 			"coverage": {
 				"declared": Field(&Coverage, "declared"),
 				"gap": Field(&Coverage, "gap"),
 				"observed": Field(&Coverage, "observed"),
 			},
 			"digest": Digest,
+			"files": File_Digests(&WaterDir)?,
 			"parity": {
 				"expected": Field(&Parity, "expected"),
 				"match": Field(&Parity, "match"),
@@ -104,6 +191,10 @@ pub fn Fn(
 			},
 			"pass": Pass,
 		});
+
+		if let Some(Live_Record) = Live_Record {
+			Record["live"] = Live_Record;
+		}
 
 		Passes.push(Record);
 
@@ -129,6 +220,71 @@ pub fn Fn(
 
 /// Computes the deterministic SHA-256 digest over the present digest inputs of
 /// `WaterDir` (schema, optional policy, coverage, reverse, parity, optional
+/// Canonical bytes for one digest input. `Harness/events.json` is projected
+/// to its sorted `(Port, Error)` multiset so volatile per-row fields
+/// (`DurationMS`, `PID`, `Flow` timing labels) do not break the fixpoint.
+fn Canonical_Bytes(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
+	if Name == "Harness/events.json" {
+		let Value = Hosted::JSON::Read(Path)
+			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+		let mut Items:Vec<(String, bool)> = Value
+			.get("events")
+			.and_then(|Each| Each.as_array())
+			.map(|Rows| {
+				Rows.iter()
+					.filter_map(|Row| {
+						let Port = Row.get("Port")?.as_str()?.to_string();
+
+						let Error = Row
+							.get("Error")
+							.and_then(|Each| Each.as_bool())
+							.unwrap_or(false);
+
+						Some((Port, Error))
+					})
+					.collect()
+			})
+			.unwrap_or_default();
+
+		Items.sort();
+
+		return serde_json::to_vec(&Items)
+			.map_err(|Error| format!("{}: {Error}", Path.display()));
+	}
+
+	Hosted::File::Bytes(Path).map_err(|Error| format!("{}: {Error}", Path.display()))
+}
+
+/// Per-file SHA-256 of each present digest input (diagnostics for flow passes).
+pub fn File_Digests(WaterDir:&Path) -> Result<Value, String> {
+	use sha2::Digest as _;
+
+	let mut Out = serde_json::Map::new();
+
+	for Name in DIGEST_FILES {
+		let Path = WaterDir.join(Name);
+
+		if !Path.is_file() {
+			continue;
+		}
+
+		let Bytes = Canonical_Bytes(Name, &Path)?;
+
+		let Hash = sha2::Sha256::digest(&Bytes);
+
+		let mut Text = String::with_capacity(Hash.len() * 2);
+
+		for Byte in Hash.iter() {
+			Text.push_str(&format!("{Byte:02x}"));
+		}
+
+		Out.insert(Name.to_string(), Value::String(Text));
+	}
+
+	Ok(Value::Object(Out))
+}
+
 /// Harness events).
 pub fn Digest_Fn(WaterDir:&Path) -> Result<String, String> {
 	use sha2::Digest as _;
@@ -142,8 +298,7 @@ pub fn Digest_Fn(WaterDir:&Path) -> Result<String, String> {
 			continue;
 		}
 
-		let Bytes = Hosted::File::Bytes(&Path)
-			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+		let Bytes = Canonical_Bytes(Name, &Path)?;
 
 		Hasher.update(Name.as_bytes());
 
@@ -166,7 +321,8 @@ pub fn Digest_Fn(WaterDir:&Path) -> Result<String, String> {
 }
 
 /// Runs one forward pass: schema -> surface -> emit -> coverage -> reverse ->
-/// parity -> optional live harness.
+/// parity -> optional live harness -> re-read events -> coverage -> reverse ->
+/// parity. Returns the per-pass `live` record when live, else `None`.
 fn Pass_Fn(
 	Editor:&Path,
 
@@ -175,7 +331,11 @@ fn Pass_Fn(
 	Common:&Path,
 
 	Mountain:&Path,
-) -> Result<(), String> {
+
+	Probe:Option<&Path>,
+
+	Port:Option<u16>,
+) -> Result<Option<Value>, String> {
 	let (Features, ExtHost) = Editor_Sources(Editor)?;
 
 	WaterSchema::Schema::Fn(&Features, &ExtHost, WaterDir)
@@ -196,23 +356,67 @@ fn Pass_Fn(
 	WaterParity::Parity::Fn(WaterDir)
 		.map_err(|Error| format!("Flow parity: {Error}"))?;
 
-	if Live() {
-		let Port = Live_Port()?;
+	let (Some(_Probe), Some(Port)) = (Probe, Port) else {
+		return Ok(None);
+	};
 
-		let Value = Harness_Fn(Editor, WaterDir, Port)?;
+	// The harness reads `WATER_PROBE_PATH` from this process environment; when
+	// unset it resolves the same `<WaterDir>/debug/probe.node` fallback. The
+	// probe was already validated before the pass loop.
 
-		let Path = WaterDir.join("Harness").join("events.json");
+	let Value = Harness_Fn(Editor, WaterDir, Port)?;
 
-		Hosted::JSON::Write(&Path, &Value)
-			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-	}
+	let Path = WaterDir.join("Harness").join("events.json");
 
-	Ok(())
+	Hosted::JSON::Write(&Path, &Value)
+		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+	// Re-read the written events so coverage/reverse/parity run against the
+	// fresh ledger.
+	let Events = Hosted::JSON::Read(&Path)
+		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+	let Count = Events_Count(&Events);
+
+	WaterCoverage::Coverage::Fn(WaterDir, Editor)
+		.map_err(|Error| format!("Flow coverage: {Error}"))?;
+
+	WaterReverse::Reverse::Fn(WaterDir)
+		.map_err(|Error| format!("Flow reverse: {Error}"))?;
+
+	WaterParity::Parity::Fn(WaterDir)
+		.map_err(|Error| format!("Flow parity: {Error}"))?;
+
+	Ok(Some(json!({
+		"events": Count,
+		"exit": "ok",
+		"port": Port,
+		"requested": true,
+	})))
 }
 
 /// Whether the optional live harness pass is requested (`WATER_FLOW_LIVE=1`).
-fn Live() -> bool {
+fn Live_Env() -> bool {
 	std::env::var("WATER_FLOW_LIVE").map(|Item| Item == "1").unwrap_or(false)
+}
+
+/// Resolves and validates the probe addon path: `WATER_PROBE_PATH` (`Given`)
+/// when non-empty, else `<WaterDir>/debug/probe.node`. Missing files are
+/// refused as `Probe_Missing:<path>`.
+pub fn Probe_Path(WaterDir:&Path, Given:&str) -> Result<PathBuf, String> {
+	let Given = Given.trim();
+
+	let Probe = if Given.is_empty() {
+		WaterDir.join("debug").join("probe.node")
+	} else {
+		PathBuf::from(Given)
+	};
+
+	if !Probe.is_file() {
+		return Err(format!("Probe_Missing:{}", Probe.display()));
+	}
+
+	Ok(Probe)
 }
 
 /// The live harness inspector port from `WATER_FLOW_PORT` (default 9231).
@@ -225,6 +429,15 @@ fn Live_Port() -> Result<u16, String> {
 
 		_ => Ok(9231),
 	}
+}
+
+/// Counts the drained events array of a harness output value.
+fn Events_Count(Value:&Value) -> u64 {
+	Value
+		.get("events")
+		.and_then(Value::as_array)
+		.map(|Items| Items.len() as u64)
+		.unwrap_or(0)
 }
 
 /// Runs the async live harness on a dedicated thread with its own runtime so

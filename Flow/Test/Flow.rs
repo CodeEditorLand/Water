@@ -9,6 +9,9 @@
 //! - changed digest: changing `policy.json` changes the digest and the recorded
 //!   pass digest;
 //! - max passes: a cap of one pass stops with `stable: false`;
+//! - offline shape: pass records carry no `live` marker;
+//! - live probe missing: `Flow::Live_Probe` refuses with
+//!   `Probe_Missing:<path>` before running any pass;
 //! - selfcheck ok: all gates pass, reverse/parity are byte-deterministic and
 //!   `policy.json` plus `receipts/` exist;
 //! - selfcheck fail: a missing `policy.json` or missing inputs record `ok:
@@ -438,6 +441,60 @@ fn Max_Passes_Caps_Without_Stable() {
 		Flow::Fn(&Editor, &Dir, 0).expect_err("zero passes must refuse");
 
 	assert!(Error.contains("MaxPasses_Must_Be_Positive"), "{Error}");
+}
+
+#[test]
+fn Offline_Passes_Carry_No_Live_Marker() {
+	let (_Root, Editor, Dir) = Tree();
+
+	let Value = Flow::Fn(&Editor, &Dir, 3).expect("flow");
+
+	for Item in Value
+		.get("passes")
+		.and_then(Value::as_array)
+		.expect("passes array")
+	{
+		assert!(
+			Item.get("live").is_none(),
+			"offline pass must not carry a live marker: {Item}"
+		);
+	}
+}
+
+#[test]
+fn Live_Refuses_When_Probe_Is_Missing() {
+	let (_Root, Editor, Dir) = Tree();
+
+	let Expected = Dir.join("debug").join("probe.node");
+
+	let Error = Flow::Live_Probe(&Editor, &Dir, 2, "")
+		.expect_err("live flow must refuse without a probe");
+
+	assert!(
+		Error.contains("Probe_Missing:"),
+		"expected typed Probe_Missing error: {Error}"
+	);
+
+	assert!(
+		Error.contains(&Expected.display().to_string()),
+		"expected missing probe path {}: {Error}",
+		Expected.display()
+	);
+
+	let Explicit = Dir.join("absent").join("probe.node");
+
+	let Error = Flow::Live_Probe(&Editor, &Dir, 2, &Explicit.to_string_lossy())
+		.expect_err("live flow must refuse an explicit missing probe");
+
+	assert!(
+		Error.contains(&format!("Probe_Missing:{}", Explicit.display())),
+		"expected explicit probe path: {Error}"
+	);
+
+	assert!(
+		!Dir.join("flow.json").is_file(),
+		"probe refusal must happen before writing flow.json"
+	);
 }
 
 #[test]

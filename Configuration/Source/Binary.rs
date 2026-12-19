@@ -68,12 +68,14 @@ enum Command {
 	/// Classify replay parity and write parity.json + receipts
 	Parity { WaterDir:PathBuf },
 	/// Run the fixpoint flow (schema->surface->emit->coverage->reverse->parity)
-	/// until digest-stable
+	/// until digest-stable; `--live` runs the live harness inside each pass
 	Flow {
 		Editor:PathBuf,
 		WaterDir:PathBuf,
 		#[arg(long = "max-passes", default_value_t = 8)]
 		MaxPasses:u32,
+		#[arg(long)]
+		Live:bool,
 	},
 	/// Run the selfcheck gates and write selfcheck.json
 	Selfcheck { WaterDir:PathBuf },
@@ -381,8 +383,14 @@ async fn main() {
 			}
 		},
 
-		Command::Flow { Editor, WaterDir, MaxPasses } => {
-			match WaterFlow::Flow::Fn(&Editor, &WaterDir, MaxPasses) {
+		Command::Flow { Editor, WaterDir, MaxPasses, Live } => {
+			let Outcome = if Live {
+				WaterFlow::Flow::Live(&Editor, &WaterDir, MaxPasses)
+			} else {
+				WaterFlow::Flow::Fn(&Editor, &WaterDir, MaxPasses)
+			};
+
+			match Outcome {
 				Ok(Value) => {
 					let Passes = Value
 						.get("passes")
@@ -402,11 +410,12 @@ async fn main() {
 						.unwrap_or("");
 
 					println!(
-						"flow stable={} passes={} max_passes={} digest={} -> \
+						"flow stable={} passes={} max_passes={} live={} digest={} -> \
 						 {}/flow.json",
 						Stable,
 						Passes.len(),
 						MaxPasses,
+						Live,
 						Digest,
 						WaterDir.display()
 					);
@@ -449,6 +458,20 @@ async fn main() {
 							Field(&Parity, "expected"),
 							Field(&Parity, "unexercised")
 						);
+
+						if let Some(Live_Item) = Item.get("live") {
+							let Events = Field(Live_Item, "events");
+
+							let Exit = Live_Item
+								.get("exit")
+								.and_then(|Item| Item.as_str())
+								.unwrap_or("");
+
+							println!(
+								"  pass {} live events={} exit={}",
+								Number, Events, Exit
+							);
+						}
 					}
 				},
 
@@ -890,5 +913,76 @@ async fn Drain(Targets:&[String], Root:&Path) {
 
 			std::process::exit(1);
 		},
+	}
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	#[test]
+	fn Flow_Parses_Live_Flag() {
+		let Cli = Cli::try_parse_from([
+			"Water",
+			"flow",
+			"Editor",
+			"WaterDir",
+			"--live",
+		])
+		.expect("parse flow --live");
+
+		match Cli.Command {
+			Command::Flow { Editor, WaterDir, MaxPasses, Live } => {
+				assert_eq!(Editor, PathBuf::from("Editor"));
+
+				assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+
+				assert_eq!(MaxPasses, 8);
+
+				assert!(Live);
+			},
+
+			_ => panic!("expected flow command"),
+		}
+	}
+
+	#[test]
+	fn Flow_Live_Defaults_Off() {
+		let Cli = Cli::try_parse_from(["Water", "flow", "Editor", "WaterDir"])
+			.expect("parse flow");
+
+		match Cli.Command {
+			Command::Flow { MaxPasses, Live, .. } => {
+				assert_eq!(MaxPasses, 8);
+
+				assert!(!Live);
+			},
+
+			_ => panic!("expected flow command"),
+		}
+	}
+
+	#[test]
+	fn Flow_Parses_Live_With_Max_Passes() {
+		let Cli = Cli::try_parse_from([
+			"Water",
+			"flow",
+			"Editor",
+			"WaterDir",
+			"--max-passes",
+			"1",
+			"--live",
+		])
+		.expect("parse flow --max-passes 1 --live");
+
+		match Cli.Command {
+			Command::Flow { MaxPasses, Live, .. } => {
+				assert_eq!(MaxPasses, 1);
+
+				assert!(Live);
+			},
+
+			_ => panic!("expected flow command"),
+		}
 	}
 }

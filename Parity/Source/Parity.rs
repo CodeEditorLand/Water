@@ -219,7 +219,12 @@ fn Classify(Records:&[Record]) -> Classification {
 			}
 		}
 
-		By_Args.entry(Record.ArgsBytes).or_default().insert(Record.ResultBytes);
+		if !Record.Error {
+			By_Args
+				.entry(Record.ArgsBytes)
+				.or_default()
+				.insert(Record.ResultBytes);
+		}
 	}
 
 	if By_Args.values().any(|Item| Item.len() > 1) {

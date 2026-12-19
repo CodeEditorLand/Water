@@ -93,7 +93,7 @@ impl Settings {
 	) -> Self {
 		let Harness = WaterDir.join("Harness").join("Server");
 
-		let Socket = WaterDir.join("Harness").join("events.sock");
+		let Socket = super::Live::Socket(WaterDir);
 
 		Self {
 			Entry:Entry.to_string(),
