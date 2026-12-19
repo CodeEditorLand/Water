@@ -31,10 +31,9 @@ pub fn Fn(
 		}
 	}
 
-	std::fs::read_to_string(crate::Repository::Path::Fn(
+	crate::File::Read_Optional(&crate::Repository::Path::Fn(
 		&Repository.Root,
 		Route,
 		Surface,
 	))
-	.ok()
 }

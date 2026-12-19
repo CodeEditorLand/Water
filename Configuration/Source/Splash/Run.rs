@@ -182,13 +182,7 @@ pub fn Fn(
 	for Row in ReceiptRow.iter() {
 		let File = crate::Repository::Path::Receipt(&Repository.Root, &Row.ID);
 
-		if let Some(Parent) = File.parent() {
-			std::fs::create_dir_all(Parent)
-				.map_err(|Error| Error.to_string())?;
-		}
-
-		std::fs::write(&File, format!("{}\n", Row.Digest))
-			.map_err(|Error| Error.to_string())?;
+	crate::File::Write(&File, &format!("{}\n", Row.Digest))?;
 	}
 
 	let Active = WaferRow

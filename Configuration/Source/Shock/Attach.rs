@@ -12,19 +12,23 @@
 //! - Connect, evaluation or resume failures.
 
 /// Attaches to `Target`, loads the addon, returns the outcome.
-pub fn Fn(
+pub async fn Fn(
 	Target:&str,
 
 	_WaterDir:&std::path::Path,
 
 	ProbePath:&str,
 ) -> Result<String, String> {
-	let mut Stream = crate::Shock::Connect::Fn(Target)?;
+	let mut Stream = crate::Shock::Connect::Fn(Target).await?;
 
 	let Outcome =
-		crate::Shock::Call::Fn(&mut Stream, Script::Attach::Text, ProbePath)?;
+		crate::Shock::Call::Fn(&mut Stream, Script::Attach::Text, ProbePath).await?;
 
-	let _ = crate::Shock::SendText::Fn(&mut Stream, &serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" }).to_string());
+	let _ = crate::Shock::SendText::Fn(
+		&mut Stream,
+		&serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" }).to_string(),
+	)
+	.await;
 
 	Ok(Outcome)
 }

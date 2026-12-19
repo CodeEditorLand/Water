@@ -10,8 +10,8 @@
 //! - Connect or evaluation failures.
 
 /// Drains the in-memory events from `Target`, returns JSON.
-pub fn Fn(Target:&str) -> Result<String, String> {
-	let mut Stream = crate::Shock::Connect::Fn(Target)?;
+pub async fn Fn(Target:&str) -> Result<String, String> {
+	let mut Stream = crate::Shock::Connect::Fn(Target).await?;
 
-	crate::Shock::Evaluate::Fn(&mut Stream, 1, Script::Drain::Text)
+	crate::Shock::Evaluate::Fn(&mut Stream, 1, Script::Drain::Text).await
 }

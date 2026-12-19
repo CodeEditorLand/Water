@@ -2,15 +2,19 @@
 //!
 //! ## What this is
 //!
-//! `SendFrame` with opcode `0x8A` and the ping payload.
+//! Sends one `tungstenite` `Message::Pong` with the ping payload.
 //!
 //! ## What it refuses
 //!
 //! - A socket write failure.
 
-use std::net::TcpStream;
+use futures_util::SinkExt;
+use tokio_tungstenite::tungstenite::Message;
 
 /// Writes one pong frame.
-pub fn Fn(Stream:&mut TcpStream, Payload:&[u8]) -> Result<(), String> {
-	crate::Shock::SendFrame::Fn(Stream, 0x8A, Payload)
+pub async fn Fn(Stream:&mut crate::Shock::Connect::Stream, Payload:&[u8]) -> Result<(), String> {
+	Stream
+		.send(Message::Pong(Payload.to_vec().into()))
+		.await
+		.map_err(|Error| Error.to_string())
 }

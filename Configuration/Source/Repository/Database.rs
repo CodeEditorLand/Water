@@ -35,7 +35,7 @@ pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
 		}
 	}
 
-	std::fs::create_dir_all(Root).map_err(|Error| Error.to_string())?;
+	crate::File::Ensure(Root)?;
 
 	let Shared = Arc::new(
 		Database::create(Root.join("Water.redb"))

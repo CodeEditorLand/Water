@@ -2,7 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Splits `ws://host:port/path` into its parts (port defaults to 80).
+//! Splits `ws://host:port/path` into its parts with the `url` crate (port
+//! defaults to 80 for `ws`).
 //!
 //! ## What it refuses
 //!
@@ -10,21 +11,21 @@
 
 /// Parses a `ws://` URL.
 pub fn Fn(URL:&str) -> Result<(String, u16, String), String> {
-	let Rest = URL.strip_prefix("ws://").ok_or("Bad_URL")?;
+	let Parsed = url::Url::parse(URL).map_err(|_| "Bad_URL")?;
 
-	let (HostPort, Path) = match Rest.find('/') {
-		Some(Index) => (&Rest[..Index], &Rest[Index..]),
+	if Parsed.scheme() != "ws" {
+		return Err("Bad_URL".into());
+	}
 
-		None => (Rest, "/"),
-	};
+	let Host = Parsed.host_str().ok_or("Bad_URL")?.to_string();
 
-	let (Host, Port) = match HostPort.rsplit_once(':') {
-		Some((Host, Port)) => {
-			(Host.to_string(), Port.parse::<u16>().map_err(|_| "Bad_Port")?)
-		},
+	let Port = Parsed.port_or_known_default().ok_or("Bad_Port")?;
 
-		None => (HostPort.to_string(), 80u16),
-	};
+	let mut Path = Parsed.path().to_string();
 
-	Ok((Host, Port, Path.to_string()))
+	if let Some(Query) = Parsed.query() {
+		Path = format!("{}?{}", Path, Query);
+	}
+
+	Ok((Host, Port, Path))
 }

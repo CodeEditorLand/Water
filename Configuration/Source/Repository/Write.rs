@@ -12,32 +12,44 @@
 //! - A conflicting row: refused by `Repository::Merge`.
 
 use redb::{ReadableDatabase, ReadableTable};
+use serde::Serialize;
+
+#[derive(Serialize)]
+struct Row<'a> {
+	Id:&'a str,
+	Route:&'a str,
+	Surface:&'a str,
+	Provider:&'a str,
+	Handler:&'a str,
+	To:&'a str,
+	Via:&'a str,
+	State:&'a str,
+	Parent:Option<&'a str>,
+	Depth:u16,
+	Flow:&'a str,
+	Owner:&'a str,
+	Digest:&'a str,
+}
 
 /// Renders a tile to canonical JSON text.
 pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
-	format!(
-		"{{\"Id\":\"{}\",\"Route\":\"{}\",\"Surface\":\"{}\",\"Provider\":\"\
-		 {}\",\"Handler\":\"{}\",\"To\":\"{}\",\"Via\":\"{}\",\"State\":\"{}\"\
-		 ,\"Parent\":{},\"Depth\":{},\"Flow\":\"{}\",\"Owner\":\"{}\",\"\
-		 Digest\":\"{}\"}}\n",
-		Tile.ID,
-		Tile.Route,
-		Tile.Surface,
-		Tile.Provider,
-		Tile.Handler,
-		Tile.To,
-		Tile.Via,
-		Tile.State.Str(),
-		(match &Tile.Parent {
-			Some(Item) => format!("\"{}\"", Item),
+	let Row = Row {
+		Id:&Tile.ID,
+		Route:&Tile.Route,
+		Surface:&Tile.Surface,
+		Provider:&Tile.Provider,
+		Handler:&Tile.Handler,
+		To:&Tile.To,
+		Via:&Tile.Via,
+		State:Tile.State.Str(),
+		Parent:Tile.Parent.as_deref(),
+		Depth:Tile.Depth,
+		Flow:&Tile.Flow,
+		Owner:&Tile.Owner,
+		Digest:&Tile.Digest,
+	};
 
-			None => "null".into(),
-		}),
-		Tile.Depth,
-		Tile.Flow,
-		Tile.Owner,
-		Tile.Digest
-	)
+	format!("{}\n", serde_json::to_string(&Row).unwrap_or_default())
 }
 
 /// Writes a tile row, returning `Written`, `Unchanged` or a refusal.
@@ -106,11 +118,7 @@ pub fn Fn(
 		Write.commit().map_err(|Error| Error.to_string())?;
 	}
 
-	if let Some(Parent) = File.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Error| Error.to_string())?;
-	}
-
-	std::fs::write(&File, &Text).map_err(|Error| Error.to_string())?;
+	crate::File::Write(&File, &Text)?;
 
 	Ok("Written".into())
 }

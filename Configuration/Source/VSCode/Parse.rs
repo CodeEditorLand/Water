@@ -16,17 +16,11 @@
 
 use std::{collections::BTreeMap, path::Path};
 
-fn CountDirs(Path:&Path) -> usize {
-	std::fs::read_dir(Path)
-		.map(|Items| {
-			Items.flatten().filter(|Item| Item.path().is_dir()).count()
-		})
-		.unwrap_or(0)
-}
+fn CountDirs(Path:&Path) -> usize { crate::Walk::Directories(Path) }
 
 /// Parses the repository at `Repo` into a report + Fabric.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
-	let Dts = std::fs::read_to_string(&Repo.join("src/vscode-dts/vscode.d.ts"))
+	let Dts = crate::File::Read(&Repo.join("src/vscode-dts/vscode.d.ts"))
 		.map_err(|Error| format!("vscode.d.ts: {}", Error))?;
 
 	let mut Namespaces = 0usize;
@@ -123,7 +117,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		}
 	}
 
-	let Protocol = std::fs::read_to_string(
+	let Protocol = crate::File::Read(
 		&Repo.join("src/vs/workbench/api/common/extHost.protocol.ts"),
 	)
 	.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
@@ -197,73 +191,64 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 	let mut ActivationEvents = 0usize;
 
-	if let Ok(Entries) = std::fs::read_dir(Repo.join("extensions")) {
-		for Entry in Entries.flatten() {
-			let Ok(Text) =
-				std::fs::read_to_string(&Entry.path().join("package.json"))
-			else {
-				continue;
-			};
+	for Entry in crate::Walk::Entries(&Repo.join("extensions")) {
+		let Some(Value) = crate::JSON::Read_Optional(&Entry.join("package.json")) else {
+			continue;
+		};
 
-			let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text)
-			else {
-				continue;
-			};
+		Manifests += 1;
 
-			Manifests += 1;
+		if let Some(List) =
+			Value.get("activationEvents").and_then(|Item| Item.as_array())
+		{
+			ActivationEvents += List.len();
+		}
 
+		if let Some(Contributes) = Value.get("contributes") {
 			if let Some(List) =
-				Value.get("activationEvents").and_then(|Item| Item.as_array())
+				Contributes.get("commands").and_then(|Item| Item.as_array())
 			{
-				ActivationEvents += List.len();
+				Commands += List.len();
 			}
 
-			if let Some(Contributes) = Value.get("contributes") {
-				if let Some(List) =
-					Contributes.get("commands").and_then(|Item| Item.as_array())
-				{
-					Commands += List.len();
-				}
+			if let Some(List) = Contributes
+				.get("languages")
+				.and_then(|Item| Item.as_array())
+			{
+				Languages += List.len();
+			}
 
-				if let Some(List) = Contributes
-					.get("languages")
-					.and_then(|Item| Item.as_array())
-				{
-					Languages += List.len();
-				}
+			if let Some(List) =
+				Contributes.get("grammars").and_then(|Item| Item.as_array())
+			{
+				Grammars += List.len();
+			}
 
-				if let Some(List) =
-					Contributes.get("grammars").and_then(|Item| Item.as_array())
-				{
-					Grammars += List.len();
-				}
-
-				if let Some(Map) =
-					Contributes.get("menus").and_then(|Item| Item.as_object())
-				{
-					for Item in Map.values() {
-						if let Some(List) = Item.as_array() {
-							Menus += List.len();
-						}
-					}
-				}
-
-				if let Some(Map) =
-					Contributes.get("views").and_then(|Item| Item.as_object())
-				{
-					for Item in Map.values() {
-						if let Some(List) = Item.as_array() {
-							Views += List.len();
-						}
-					}
-				}
-
-				if let Some(Item) = Contributes.get("configuration") {
+			if let Some(Map) =
+				Contributes.get("menus").and_then(|Item| Item.as_object())
+			{
+				for Item in Map.values() {
 					if let Some(List) = Item.as_array() {
-						Configurations += List.len();
-					} else if Item.is_object() {
-						Configurations += 1;
+						Menus += List.len();
 					}
+				}
+			}
+
+			if let Some(Map) =
+				Contributes.get("views").and_then(|Item| Item.as_object())
+			{
+				for Item in Map.values() {
+					if let Some(List) = Item.as_array() {
+						Views += List.len();
+					}
+				}
+			}
+
+			if let Some(Item) = Contributes.get("configuration") {
+				if let Some(List) = Item.as_array() {
+					Configurations += List.len();
+				} else if Item.is_object() {
+					Configurations += 1;
 				}
 			}
 		}

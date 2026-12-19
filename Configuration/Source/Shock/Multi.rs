@@ -10,7 +10,7 @@
 //! - The first attach failure.
 
 /// Attaches to every target.
-pub fn Fn(
+pub async fn Fn(
 	Targets:&[String],
 
 	WaterDir:&std::path::Path,
@@ -28,7 +28,7 @@ pub fn Fn(
 
 		Out.push((
 			Trimmed.to_string(),
-			crate::Shock::Attach::Fn(Trimmed, WaterDir, ProbePath)?,
+			crate::Shock::Attach::Fn(Trimmed, WaterDir, ProbePath).await?,
 		));
 	}
 

@@ -18,7 +18,9 @@ pub fn Fn(
 
 	Surface:&str,
 ) -> std::path::PathBuf {
-	Root.join("tiles").join(Route).join(format!("{}.json", Slug(Surface)))
+	Root.join("tiles")
+		.join(Route)
+		.join(format!("{}.json", Spatial::Path::Slug(Surface, &['/', '.', '$'])))
 }
 
 /// Path for a clone tile row (`<base>@<depth>`).
@@ -33,15 +35,13 @@ pub fn Clone(
 ) -> std::path::PathBuf {
 	Root.join("tiles").join(Route).join(format!(
 		"{}@{}.json",
-		Slug(Surface),
+		Spatial::Path::Slug(Surface, &['/', '.', '$']),
 		Depth
 	))
 }
 
-fn Slug(Surface:&str) -> String { Surface.replace(['/', '.', '$'], "_") }
-
 /// Path for a receipt row.
 pub fn Receipt(Root:&std::path::Path, ID:&str) -> std::path::PathBuf {
 	Root.join("receipts")
-		.join(format!("{}.json", ID.replace(['/', ':', '.'], "_")))
+		.join(format!("{}.json", Spatial::Path::Slug(ID, &['/', ':', '.'])))
 }

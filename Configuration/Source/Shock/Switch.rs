@@ -10,14 +10,14 @@
 //! - Connect or evaluation failures.
 
 /// Switches the probe in `Target` on or off.
-pub fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
-	let mut Stream = crate::Shock::Connect::Fn(Target)?;
+pub async fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
+	let mut Stream = crate::Shock::Connect::Fn(Target).await?;
 
-	crate::Shock::Call::Fn(&mut Stream, Script::Switch::Text, Mode)
+	crate::Shock::Call::Fn(&mut Stream, Script::Switch::Text, Mode).await
 }
 
 /// Switches the probe in every target on or off.
-pub fn Multi(
+pub async fn Multi(
 	Targets:&[String],
 
 	Mode:&str,
@@ -31,7 +31,7 @@ pub fn Multi(
 			continue;
 		}
 
-		Out.push((Trimmed.to_string(), Fn(Trimmed, Mode)?));
+		Out.push((Trimmed.to_string(), Fn(Trimmed, Mode).await?));
 	}
 
 	Ok(Out)

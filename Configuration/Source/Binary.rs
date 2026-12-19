@@ -49,44 +49,29 @@ enum Command {
 	Typecheck { Dir:PathBuf },
 	/// Generate the FeatureSurface map
 	Surface { Common:PathBuf, Mountain:PathBuf, Dir:PathBuf },
-}
-
-fn Walk(Dir:&Path, Out:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			Walk(&Path, Out);
-		} else {
-			Out.push(Path);
-		}
-	}
+	/// Apply the Node patch with git2 (and optionally reset the checkout)
+	Node { Repo:PathBuf, Patch:PathBuf, #[arg(long)] Reset:bool },
 }
 
 fn Targets(Text:&str) -> Vec<String> {
 	Text.split(',').map(|Item| Item.to_string()).collect()
 }
 
-fn main() {
+#[tokio::main]
+async fn main() {
 	let Cli = Cli::parse();
 
 	match Cli.Command {
 		Command::Demo { Dir } => {
 			let Root = if Dir.is_empty() { Path::new(env!("CARGO_MANIFEST_DIR")).join("Target").join("WaterDemo") } else { PathBuf::from(Dir) };
 
-			match ::Water::Example::Fn(&Root) {
+			match Water::Example::Fn(&Root) {
 				Ok(Report) => {
 					println!("Water demo at {}", Root.display());
 					println!("tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}", Report.Tile, Report.Active, Report.Clone, Report.Gap, Report.Profile, Report.Events, Report.Receipt, Report.Layer);
 					println!("digest={}", Report.Digest);
 
-					let mut Files = Vec::new();
-					Walk(&Root, &mut Files);
-					Files.sort();
+					let Files = Water::Walk::Files(&Root, None);
 
 					for Item in Files {
 						println!("  {}", Item.strip_prefix(&Root).unwrap_or(&Item).display());
@@ -108,7 +93,7 @@ fn main() {
 		Command::Shock { Targets:TargetsArg, Dir } => {
 			let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
-			match ::Water::Shock::Multi::Fn(&Targets(&TargetsArg), &Dir, &Probe) {
+			match Water::Shock::Multi::Fn(&Targets(&TargetsArg), &Dir, &Probe).await {
 				Ok(Outcomes) => {
 					for (Target, Outcome) in Outcomes {
 						println!("Shock attached to {} -> {}", Target, Outcome);
@@ -123,7 +108,7 @@ fn main() {
 		},
 
 		Command::Switch { Targets:TargetsArg, Mode } => {
-			match ::Water::Shock::Switch::Multi(&Targets(&TargetsArg), &Mode) {
+			match Water::Shock::Switch::Multi(&Targets(&TargetsArg), &Mode).await {
 				Ok(Outcomes) => {
 					for (Target, Outcome) in Outcomes {
 						println!("Switched {} -> {}", Target, Outcome);
@@ -138,11 +123,11 @@ fn main() {
 		},
 
 		Command::Drain { Targets:TargetsArg, Dir } => {
-			Drain(&Targets(&TargetsArg), &Dir);
+			Drain(&Targets(&TargetsArg), &Dir).await;
 		},
 
 		Command::Map { Mountain, Dir } => {
-			match ::Water::Map::Fn(&Mountain, &Dir) {
+			match Water::Map::Fn(&Mountain, &Dir) {
 				Ok(Count) => println!("mapped {} file(s) -> {}/maps/Mountain.json", Count, Dir.display()),
 
 				Err(Error) => {
@@ -153,7 +138,7 @@ fn main() {
 		},
 
 		Command::Emit { Mountain, Dir } => {
-			match ::Water::Emit::Fn(&Mountain, &Dir) {
+			match Water::Emit::Fn(&Mountain, &Dir) {
 				Ok(Count) => println!("emitted {} file(s) -> {}/Configuration/Generated", Count, Mountain.display()),
 
 				Err(Error) => {
@@ -164,7 +149,7 @@ fn main() {
 		},
 
 		Command::Environment { Editor, Out, Role } => {
-			match ::Water::Environment::Fn(&Editor, &Out, &Role) {
+			match Water::Environment::Fn(&Editor, &Out, &Role) {
 				Ok(Count) => println!("environment {} -> {} ({} packages)", Role, Out.display(), Count),
 
 				Err(Error) => {
@@ -175,7 +160,7 @@ fn main() {
 		},
 
 		Command::Typecheck { Dir } => {
-			match ::Water::Typecheck::Fn(&Dir) {
+			match Water::Typecheck::Fn(&Dir) {
 				Ok(Output) => {
 					println!("typecheck ok: {}", Dir.display());
 
@@ -193,11 +178,35 @@ fn main() {
 		},
 
 		Command::Surface { Common, Mountain, Dir } => {
-			match ::Water::Surface::Fn(&Common, &Mountain, &Dir) {
-				Ok(Count) => println!("surface map {} variant(s) -> {}/Override/Mountain/FeatureSurface.rs", Count, Dir.display()),
+			match Water::Surface::Fn(&Common, &Mountain, &Dir) {
+				Ok(Count) => println!("surface map {} variant(s) -> {}/Generated/Water/LanguageFeatures.rs", Count, Dir.display()),
 
 				Err(Error) => {
 					eprintln!("Surface refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Node { Repo, Patch, Reset } => {
+			match Water::Node::Apply(&Repo, &Patch) {
+				Ok(()) => {
+					println!("node patch applied: {}", Repo.display());
+
+					if Reset {
+						match Water::Node::Reset(&Repo) {
+							Ok(()) => println!("node checkout reset: {}", Repo.display()),
+
+							Err(Error) => {
+								eprintln!("Node reset refused: {}", Error);
+								std::process::exit(1);
+							},
+						}
+					}
+				},
+
+				Err(Error) => {
+					eprintln!("Node refused: {}", Error);
 					std::process::exit(1);
 				},
 			}
@@ -208,7 +217,7 @@ fn main() {
 
 
 fn VSCode(Repo:&Path, Root:&Path) {
-	let Report = match ::Water::VSCode::Parse::Fn(Repo) {
+	let Report = match Water::VSCode::Parse::Fn(Repo) {
 		Ok(Item) => Item,
 
 		Err(Error) => {
@@ -217,9 +226,9 @@ fn VSCode(Repo:&Path, Root:&Path) {
 		},
 	};
 
-	let _ = std::fs::create_dir_all(Root);
+	let _ = Water::File::Ensure(Root);
 
-	let SurfaceRow:Vec<&str> = Report.Fabric.Port.iter().filter(|Item| Item.Role == ::Water::Role::Enum::Surface).map(|Item| Item.ID.as_str()).collect();
+	let SurfaceRow:Vec<&str> = Report.Fabric.Port.iter().filter(|Item| Item.Role == Water::Role::Enum::Surface).map(|Item| Item.ID.as_str()).collect();
 	let Dictionary = serde_json::json!({ "surfaces": SurfaceRow });
 	let mut Rules:Vec<serde_json::Value> = vec![
 		serde_json::json!({ "match": "Node/*", "class": "mechanical", "template": "rust-node", "parity": "recorded" }),
@@ -239,19 +248,19 @@ fn VSCode(Repo:&Path, Root:&Path) {
 
 	let FabricJSON = serde_json::json!({ "ports": Report.Fabric.Port.len(), "wires": Report.Fabric.Wire.len(), "weaves": Report.Fabric.Weave.len(), "namespaces": Report.Namespaces, "shapes": Report.Shapes, "members": Report.Members });
 
-	let _ = std::fs::write(Root.join("fabric.json"), serde_json::to_string_pretty(&FabricJSON).unwrap_or_default());
-	let _ = std::fs::write(Root.join("dictionary.json"), serde_json::to_string_pretty(&Dictionary).unwrap_or_default());
-	let _ = std::fs::write(Root.join("promoter.json"), serde_json::to_string_pretty(&Promoter).unwrap_or_default());
-	let _ = std::fs::write(Root.join("parameters.json"), serde_json::to_string_pretty(&Parameters).unwrap_or_default());
+	let _ = Water::JSON::Write(&Root.join("fabric.json"), &FabricJSON);
+	let _ = Water::JSON::Write(&Root.join("dictionary.json"), &Dictionary);
+	let _ = Water::JSON::Write(&Root.join("promoter.json"), &Promoter);
+	let _ = Water::JSON::Write(&Root.join("parameters.json"), &Parameters);
 
 	let SurfaceID = SurfaceRow.iter().find(|Item| **Item == "VSCodeAPI/workspace/openTextDocument").or_else(|| SurfaceRow.first()).map(|Item| Item.to_string()).unwrap_or_default();
 
 	if !SurfaceID.is_empty() {
-		let Wafer = ::Water::Wafer::Struct::New("R3", &SurfaceID);
-		let Wafer = ::Water::Wafer::Transition::Fn(&Wafer, "Observe", "vscode-parse").unwrap_or(Wafer);
-		let Tile = ::Water::Tile::From::Fn(&Wafer);
-		let Repository = ::Water::Repository::Struct::New(Root);
-		let Outcome = ::Water::Repository::Write::Fn(&Repository, &Tile).unwrap_or_else(|Error| Error);
+		let Wafer = Water::Wafer::Struct::New("R3", &SurfaceID);
+		let Wafer = Water::Wafer::Transition::Fn(&Wafer, "Observe", "vscode-parse").unwrap_or(Wafer);
+		let Tile = Water::Tile::From::Fn(&Wafer);
+		let Repository = Water::Repository::Struct::New(Root);
+		let Outcome = Water::Repository::Write::Fn(&Repository, &Tile).unwrap_or_else(|Error| Error);
 
 		println!("tile {} -> {} digest={}", Tile.ID, Outcome, Tile.Digest);
 	}
@@ -259,8 +268,8 @@ fn VSCode(Repo:&Path, Root:&Path) {
 	println!("wrote {}/dictionary.json, promoter.json, parameters.json", Root.display());
 }
 
-fn Drain(Targets:&[String], Root:&Path) {
-	let Pairs = match ::Water::Shock::MultiDrain::Fn(Targets) {
+async fn Drain(Targets:&[String], Root:&Path) {
+	let Pairs = match Water::Shock::MultiDrain::Fn(Targets).await {
 		Ok(Items) => Items,
 
 		Err(Error) => {
@@ -269,11 +278,11 @@ fn Drain(Targets:&[String], Root:&Path) {
 		},
 	};
 
-	let mut Events:Vec<::Water::Event::Struct> = Vec::new();
-	let mut PortRow:Vec<::Water::Port::Struct> = Vec::new();
+	let mut Events:Vec<Water::Event::Struct> = Vec::new();
+	let mut PortRow:Vec<Water::Port::Struct> = Vec::new();
 
 	for (Target, JSONText) in Pairs.iter() {
-		let Ok(List) = serde_json::from_str::<serde_json::Value>(JSONText) else {
+		let Ok(List) = Water::JSON::Parse(JSONText) else {
 			eprintln!("Drain refused: bad JSON from {}", Target);
 			std::process::exit(1);
 		};
@@ -288,7 +297,7 @@ fn Drain(Targets:&[String], Root:&Path) {
 			};
 			let Stack:Vec<String> = Value.get("Stack").and_then(|Item| Item.as_array()).map(|Items| Items.iter().filter_map(|Item| Item.as_str().map(|Text| Text.to_string())).collect()).unwrap_or_default();
 
-			Events.push(::Water::Event::Struct {
+			Events.push(Water::Event::Struct {
 				Port:Port.into(),
 				ArgsBytes:Value.get("ArgsBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
 				ResultBytes:Value.get("ResultBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
@@ -299,9 +308,9 @@ fn Drain(Targets:&[String], Root:&Path) {
 			});
 
 			if !PortRow.iter().any(|Item| Item.ID == Port) {
-				PortRow.push(::Water::Port::Struct {
+				PortRow.push(Water::Port::Struct {
 					ID:Port.into(),
-					Role: ::Water::Role::Enum::Surface,
+					Role: Water::Role::Enum::Surface,
 					Transports:vec!["InProcess".into()],
 					Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
 					In:vec![],
@@ -315,10 +324,10 @@ fn Drain(Targets:&[String], Root:&Path) {
 		println!("drained {} event(s) from {}", Count, Target);
 	}
 
-	let Fabric = ::Water::Fabric::Struct { Port:PortRow, Wire:Vec::new(), Weave:Vec::new() };
-	let Repository = ::Water::Repository::Struct::New(Root);
+	let Fabric = Water::Fabric::Struct { Port:PortRow, Wire:Vec::new(), Weave:Vec::new() };
+	let Repository = Water::Repository::Struct::New(Root);
 
-	match ::Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
+	match Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
 		Ok(Report) => {
 			println!("tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}", Report.Tile, Report.Active, Report.Clone, Report.Gap, Report.Profile, Report.Events, Report.Receipt, Report.Layer);
 			println!("digest={}", Report.Digest);

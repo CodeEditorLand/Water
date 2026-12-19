@@ -57,11 +57,7 @@ pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 
 /// Loads `promoter.json` from `Root`, or returns the defaults.
 pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
-	let Ok(Text) = std::fs::read_to_string(Root.join("promoter.json")) else {
-		return Defaults();
-	};
-
-	let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text) else {
+	let Some(Value) = crate::JSON::Read_Optional(&Root.join("promoter.json")) else {
 		return Defaults();
 	};
 
@@ -72,29 +68,19 @@ pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
 	let mut Out:Vec<crate::Promoter::Rule::Struct> = Vec::new();
 
 	for Item in List {
-		let Some(Match) = Item.get("match").and_then(|Value| Value.as_str())
-		else {
+		let Some(Match) = Tabular::JSON::Str(Item, "match") else {
 			continue;
 		};
 
-		let Some(Class) = Item.get("class").and_then(|Value| Value.as_str())
-		else {
+		let Some(Class) = Tabular::JSON::Str(Item, "class") else {
 			continue;
 		};
 
 		Out.push(crate::Promoter::Rule::Struct {
 			Class:Class.into(),
 			Match:Match.into(),
-			Parity:Item
-				.get("parity")
-				.and_then(|Value| Value.as_str())
-				.unwrap_or("")
-				.into(),
-			Template:Item
-				.get("template")
-				.and_then(|Value| Value.as_str())
-				.unwrap_or("")
-				.into(),
+			Parity:Tabular::JSON::Str(Item, "parity").unwrap_or("").into(),
+			Template:Tabular::JSON::Str(Item, "template").unwrap_or("").into(),
 		});
 	}
 

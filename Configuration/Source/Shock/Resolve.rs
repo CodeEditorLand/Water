@@ -2,21 +2,15 @@
 //!
 //! ## What this is
 //!
-//! A `ws://` target passes through; otherwise `GET /json/list` over HTTP and
-//! parse `webSocketDebuggerUrl` out of the JSON.
+//! A `ws://` target passes through; otherwise `GET /json/list` over HTTP with
+//! `reqwest` and read `webSocketDebuggerUrl` out of the JSON response.
 //!
 //! ## What it refuses
 //!
 //! - `No_Inspector_URL` when the endpoint has no debugger URL.
 
-use std::{
-	io::{Read, Write},
-	net::TcpStream,
-	time::Duration,
-};
-
 /// Resolves a target (`host:port`, `http://...`, or `ws://...`) to a ws URL.
-pub fn Fn(Target:&str) -> Result<String, String> {
+pub async fn Fn(Target:&str) -> Result<String, String> {
 	if Target.starts_with("ws://") {
 		return Ok(Target.to_string());
 	}
@@ -27,49 +21,29 @@ pub fn Fn(Target:&str) -> Result<String, String> {
 		format!("http://{}", Target)
 	};
 
-	let Rest = Base.trim_start_matches("http://");
+	let Parsed = url::Url::parse(&Base).map_err(|_| "No_Inspector_URL".to_string())?;
 
-	let (HostPort, Prefix) = match Rest.find('/') {
-		Some(Index) => (&Rest[..Index], &Rest[Index..]),
+	let Prefix = Parsed.path().trim_end_matches('/').to_string();
 
-		None => (Rest, ""),
-	};
+	let mut List = Parsed.clone();
 
-	let mut Stream = TcpStream::connect(HostPort)
+	List.set_path(&format!("{}/json/list", Prefix));
+
+	let Response = reqwest::get(List.as_str())
+		.await
 		.map_err(|Error| format!("connect:{}", Error))?;
 
-	let _ = Stream.set_read_timeout(Some(Duration::from_secs(10)));
+	let Text = Response.text().await.map_err(|Error| Error.to_string())?;
 
-	Stream
-		.write_all(
-			format!(
-				"GET {} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
-				format!("{}/json/list", Prefix.trim_end_matches('/')),
-				HostPort
-			)
-			.as_bytes(),
-		)
-		.map_err(|Error| Error.to_string())?;
+	let Value = Tabular::Json::Parse(&Text).map_err(|_| "No_Inspector_URL".to_string())?;
 
-	let mut Text = String::new();
+	let Items = Value.as_array().cloned().unwrap_or_default();
 
-	let _ = Stream.read_to_string(&mut Text);
+	for Item in Items.iter() {
+		if let Some(URL) = Tabular::Json::Str(Item, "webSocketDebuggerUrl") {
+			return Ok(URL.to_string());
+		}
+	}
 
-	let Needle = "\"webSocketDebuggerUrl\"";
-
-	let Some(Index) = Text.find(Needle) else {
-		return Err("No_Inspector_URL".into());
-	};
-
-	let Some(Start) = (&Text[Index + Needle.len()..]).find("ws://") else {
-		return Err("No_Inspector_URL".into());
-	};
-
-	let Rest = &Rest[Start..];
-
-	let Some(End) = Rest.find('"') else {
-		return Err("No_Inspector_URL".into());
-	};
-
-	Ok(Rest[..End].to_string())
+	Err("No_Inspector_URL".into())
 }

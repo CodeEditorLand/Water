@@ -18,7 +18,7 @@ use std::path::Path;
 /// Applies `Patch` to the repository at `Repo`.
 pub fn Apply(Repo:&Path, Patch:&Path) -> Result<(), String> {
 	let mut Repo = git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;
-	let Bytes = std::fs::read(Patch).map_err(|_| "Patch_Missing".to_string())?;
+	let Bytes = crate::File::Bytes(Patch).map_err(|_| "Patch_Missing".to_string())?;
 	let mut Diff = git2::Diff::from_buffer(&Bytes).map_err(|Error| Error.to_string())?;
 
 	Repo

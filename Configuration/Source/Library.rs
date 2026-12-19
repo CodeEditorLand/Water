@@ -36,6 +36,14 @@
 
 pub mod Atom;
 
+pub mod Code;
+
+pub mod File;
+
+pub mod JSON;
+
+pub mod Walk;
+
 pub mod Wafer;
 
 pub mod Shock;
@@ -85,6 +93,8 @@ pub mod State;
 pub mod Tile;
 
 pub mod Surface;
+
+pub mod Token;
 
 pub mod Typecheck;
 

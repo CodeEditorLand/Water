@@ -2,27 +2,27 @@
 //!
 //! ## What this is
 //!
-//! `Resolve` → `Parse` → TCP connect → timeouts → `Handshake`.
+//! `Resolve` → `Parse` → `tokio-tungstenite::connect_async`: the crate owns the
+//! TCP connect, the HTTP upgrade handshake and the WebSocket framing.
 //!
 //! ## What it refuses
 //!
 //! - Connection, resolve, parse or handshake failures.
 
-use std::{net::TcpStream, time::Duration};
+/// The open WebSocket stream type used by every Shock step.
+pub type Stream = tokio_tungstenite::WebSocketStream<
+	tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
+>;
 
 /// Connects to `Target` and completes the WebSocket handshake.
-pub fn Fn(Target:&str) -> Result<TcpStream, String> {
-	let (Host, Port, Path) =
-		crate::Shock::Parse::Fn(&crate::Shock::Resolve::Fn(Target)?)?;
+pub async fn Fn(Target:&str) -> Result<Stream, String> {
+	let URL = crate::Shock::Resolve::Fn(Target).await?;
 
-	let mut Stream = TcpStream::connect((Host.as_str(), Port))
+	let _ = crate::Shock::Parse::Fn(&URL)?;
+
+	let (Stream, _) = tokio_tungstenite::connect_async(URL.as_str())
+		.await
 		.map_err(|Error| format!("connect:{}", Error))?;
-
-	let _ = Stream.set_read_timeout(Some(Duration::from_secs(10)));
-
-	let _ = Stream.set_write_timeout(Some(Duration::from_secs(10)));
-
-	crate::Shock::Handshake::Fn(&mut Stream, &Host, Port, &Path)?;
 
 	Ok(Stream)
 }

@@ -11,6 +11,8 @@
 //!
 //! - A missing Mountain source root: `Source_Missing`.
 
+use crate::Token::{Same, Tokens};
+
 /// Builds the Mountain name map into `<WaterDir>/maps/Mountain.json`.
 pub fn Fn(
 	Mountain:&std::path::Path,
@@ -24,39 +26,18 @@ pub fn Fn(
 	}
 
 	let Dictionary:Vec<String> =
-		std::fs::read_to_string(WaterDir.join("dictionary.json"))
-			.ok()
-			.and_then(|Text| {
-				serde_json::from_str::<serde_json::Value>(&Text).ok()
-			})
-			.and_then(|Value| {
-				Value.get("surfaces").and_then(|Item| Item.as_array()).cloned()
-			})
-			.map(|Items| {
-				Items
-					.iter()
-					.filter_map(|Item| {
-						Item.as_str().map(|Text| Text.to_string())
-					})
-					.collect()
-			})
+		crate::JSON::Read_Optional(&WaterDir.join("dictionary.json"))
+			.map(|Value| Tabular::Json::Strings(&Value, "surfaces"))
 			.unwrap_or_default();
 
-	let mut Files:Vec<std::path::PathBuf> = Vec::new();
-
-	Walk(&Source, &mut Files);
-
-	Files.sort();
+	let Files = crate::Walk::Files(&Source, Some("rs"));
 
 	let mut Rows:Vec<serde_json::Value> = Vec::new();
 
 	for File in Files.iter() {
-		let Relative = File.strip_prefix(&Source).unwrap_or(File);
+		let RelativeText = Spatial::Path::Relative_Or(&Source, File);
 
-		let Surface = Relative
-			.to_string_lossy()
-			.trim_end_matches(".rs")
-			.replace('\\', "/");
+		let Surface = Spatial::Path::Strip_Suffix(&RelativeText, ".rs").to_string();
 
 		let Stem = File
 			.file_stem()
@@ -75,7 +56,7 @@ pub fn Fn(
 
 			let Shared = Tokens(&Member)
 				.iter()
-				.filter(|Token| FileTokens.contains(Token))
+				.filter(|Token| FileTokens.iter().any(|Item| Same(Token, Item)))
 				.count();
 
 			if Shared > BestScore {
@@ -95,10 +76,10 @@ pub fn Fn(
 
 		Rows.push(serde_json::json!({
 			"candidate": Best,
-			"file": Relative.to_string_lossy(),
+			"file": RelativeText,
 			"match": (if BestScore == 0 {
 			"none"
-		} else if FileTokens.iter().all(|Token| Tokens(&Best).contains(Token)) {
+		} else if FileTokens.iter().all(|Token| Tokens(&Best).iter().any(|Item| Same(Token, Item))) {
 			"exact"
 		} else {
 			"fuzzy"
@@ -114,54 +95,9 @@ pub fn Fn(
 
 	let Out = WaterDir.join("maps");
 
-	std::fs::create_dir_all(&Out).map_err(|Error| Error.to_string())?;
+	crate::File::Ensure(&Out)?;
 
-	std::fs::write(
-		Out.join("Mountain.json"),
-		serde_json::to_string_pretty(&Map).unwrap_or_default(),
-	)
-	.map_err(|Error| Error.to_string())?;
+	crate::JSON::Write(&Out.join("Mountain.json"), &Map)?;
 
 	Ok(Files.len())
-}
-
-fn Walk(Dir:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
-	let Ok(Items) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Item in Items.flatten() {
-		let Path = Item.path();
-
-		if Path.is_dir() {
-			Walk(&Path, Out);
-		} else if Path.extension().and_then(|Item| Item.to_str()) == Some("rs")
-		{
-			Out.push(Path);
-		}
-	}
-}
-
-fn Tokens(Name:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
-
-	let mut Current = String::new();
-
-	for Char in Name.chars() {
-		if Char.is_uppercase() && !Current.is_empty() {
-			Out.push(Current.to_lowercase());
-
-			Current = String::new();
-		}
-
-		if Char.is_alphanumeric() {
-			Current.push(Char);
-		}
-	}
-
-	if !Current.is_empty() {
-		Out.push(Current.to_lowercase());
-	}
-
-	Out
 }

@@ -18,4 +18,5 @@ path = "Source/Binary.rs"
 
 [dependencies]
 Compile = { workspace = true }
+WaterCore = { workspace = true }
 serde_json = { workspace = true }
