@@ -2,7 +2,7 @@
 //
 // Thin by design: no file operations, no buffers, no JSON. The addon supplies
 // parameters (globalThis.__WaterParams: MaxDepth, MaxEvents, Flow, ProbePath,
-// Pid) and owns the event store (globalThis.__WaterNative.record / .drain).
+// PID) and owns the event store (globalThis.__WaterNative.record / .drain).
 // This file only wraps `vscode` (Proxy), Node builtins, RPCProtocol and
 // child_process, tracks the call stack (AsyncLocalStorage), records re-entry
 // and forwards child events over process.send when an IPC channel exists.
@@ -22,7 +22,7 @@
 		Flow: "flow",
 		MaxDepth: 8,
 		MaxEvents: 100000,
-		Pid: process.pid,
+		PID: process.pid,
 		ProbePath: "",
 	};
 
@@ -63,7 +63,7 @@
 
 		Stack: string[],
 
-		Pid: number,
+		PID: number,
 	): void => {
 		if (!Native || typeof Native.record !== "function") return;
 
@@ -83,7 +83,7 @@
 
 				Stack,
 
-				Pid,
+				PID,
 			);
 		} catch (Error) {}
 	};
@@ -292,13 +292,13 @@
 
 	const Proxies = new WeakMap();
 
-	const WrapVSCode = (Api: any, Prefix: string): any => {
-		if (!Api || (typeof Api !== "object" && typeof Api !== "function"))
-			return Api;
+	const WrapVSCode = (API: any, Prefix: string): any => {
+		if (!API || (typeof API !== "object" && typeof API !== "function"))
+			return API;
 
-		if (Proxies.has(Api)) return Proxies.get(Api);
+		if (Proxies.has(API)) return Proxies.get(API);
 
-		const Wrapped = new Proxy(Api, {
+		const Wrapped = new Proxy(API, {
 			get(Target: any, Prop: any): any {
 				const Value = Reflect.get(Target, Prop, Target);
 
@@ -307,7 +307,7 @@
 				const NextPrefix: string = Prefix ? Prefix + "/" + Prop : Prop;
 
 				if (typeof Value === "function")
-					return Wrap("VSCodeApi/" + NextPrefix, Value.bind(Target));
+					return Wrap("VSCodeAPI/" + NextPrefix, Value.bind(Target));
 
 				if (Value && typeof Value === "object")
 					return WrapVSCode(Value, NextPrefix);
@@ -316,7 +316,7 @@
 			},
 		});
 
-		Proxies.set(Api, Wrapped);
+		Proxies.set(API, Wrapped);
 
 		return Wrapped;
 	};
@@ -397,7 +397,7 @@
 			Args: any,
 		): any {
 			return Wrap(
-				"ExtHostRpc/" +
+				"ExtHostRPC/" +
 					((Proxy &&
 						(Proxy.identifier
 							? Proxy.identifier.value || Proxy.identifier
