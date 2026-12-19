@@ -374,7 +374,7 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 
 	assert_eq!(First.len(), 64);
 
-	assert_eq!(Flow::Digest_Fn(&Dir).expect("digest"), First);
+		assert_eq!(Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"), First);
 
 	assert_eq!(
 		Passes[1].pointer("/coverage/declared").and_then(Value::as_u64),
@@ -551,7 +551,7 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 
 	assert_eq!(
 		Third_Digest,
-		Flow::Digest_Fn(&Dir).expect("digest"),
+		Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"),
 		"last pass digest must match the current directory"
 	);
 }

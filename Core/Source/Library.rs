@@ -23,6 +23,10 @@ pub use Hosted::{Code, File, JSON, Walk};
 pub use Lexical::Token;
 
 pub mod Home;
+pub mod LeftJoin;
+pub mod LeftJoin_Of;
+pub mod LeftJoin_With;
+pub mod Row_Of;
 pub mod Surface;
 
 pub use WaterMap::Map;

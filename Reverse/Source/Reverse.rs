@@ -77,9 +77,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Dictionary = Load_Dictionary(WaterDir)?;
 
-	let Schema_Declared = Declared(&Model);
+	let Schema_Declared = crate::Declared::Fn(&Model);
 
-	let Aliases = Aliases_Of(&Model, &Dictionary);
+	let Aliases = crate::Aliases_Of::Fn(&Model, &Dictionary);
 
 	let Dictionary_Distinct:BTreeSet<String> = Dictionary
 		.iter()
@@ -87,7 +87,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Declared = Union_Declared(&Model, &Dictionary);
+	let Declared = crate::Union_Declared::Fn(&Model, &Dictionary);
 
 	let Emitted = Emitted_Of(WaterDir, &Schema_Declared, &Dictionary_Distinct)?;
 
@@ -132,7 +132,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Artifacts:BTreeSet<String> = Schema_Declared.clone();
 
-	Gate(&Artifacts, &Model, &Dictionary)?;
+	crate::Gate::Fn(&Artifacts, &Model, &Dictionary)?;
 
 	let Paths = Write_Artifacts(
 		WaterDir,
@@ -196,97 +196,6 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	}
 
 	Ok(Out)
-}
-
-/// Declared surfaces: exact interface field names, interface method names and
-/// namespace method names (the same set `WaterCoverage` calls `declared`).
-pub fn Declared(Model:&Model) -> BTreeSet<String> {
-	WaterCore::Surface::Declared(Model)
-}
-
-/// Schema callable method names: interface methods and namespace methods
-/// (interface fields are registry slots, not callable surfaces).
-pub fn Callable(Model:&Model) -> BTreeSet<String> {
-	WaterCore::Surface::Callable(Model)
-}
-
-/// Dictionary surfaces that alias a schema callable method: a dictionary
-/// surface with a `/` whose final `/`-separated segment names a schema callable
-/// method is the same surface as that method, not a separate declaration.
-pub fn Aliases_Of(
-	Model:&Model,
-	Dictionary:&BTreeSet<String>,
-) -> BTreeSet<String> {
-	WaterCore::Surface::Aliases(Model, Dictionary)
-}
-
-/// Declared surfaces for normalization: exact schema declared names union the
-/// exact `dictionary.json` surfaces, deduplicated and sorted. Dictionary
-/// surfaces aliasing a schema callable method are excluded (they normalize to
-/// the schema method anyway).
-pub fn Union_Declared(
-	Model:&Model,
-	Dictionary:&BTreeSet<String>,
-) -> BTreeSet<String> {
-	WaterCore::Surface::Union_Declared(Model, Dictionary)
-}
-
-/// Every exact name declared in the schema: the declared surfaces plus
-/// interface names and method targets.
-pub fn Symbols(Model:&Model) -> BTreeSet<String> {
-	WaterCore::Surface::Symbols(Model)
-}
-
-/// Normalizes one observed `Port` 1:1 to an exact declared surface: the whole
-/// port when it is declared, otherwise its final `/`-separated segment when
-/// that is declared. Returns `None` otherwise (gap row).
-pub fn Normalize(Port:&str, Symbols:&BTreeSet<String>) -> Option<String> {
-	WaterCore::Surface::Normalize(Port, Symbols)
-}
-
-/// Normalizes one observed `Port` preferring schema-declared symbols over
-/// dictionary-only surfaces: an exact schema symbol or final `/` segment equal
-/// to a schema symbol wins, then the same match against dictionary surfaces.
-/// Returns `None` otherwise (gap row).
-pub fn Normalize_Preferred(
-	Port:&str,
-
-	Schema:&BTreeSet<String>,
-
-	Dictionary:&BTreeSet<String>,
-) -> Option<String> {
-	WaterCore::Surface::Normalize_Preferred(Port, Schema, Dictionary)
-}
-
-/// Per-surface status: observed wins over emitted; a declared surface in
-/// neither set is declared-only.
-pub fn Status_Of(
-	Surface:&str,
-
-	Observed:&BTreeSet<String>,
-
-	Emitted:&BTreeSet<String>,
-) -> &'static str {
-	if Observed.contains(Surface) {
-		"observed"
-	} else if Emitted.contains(Surface) {
-		"emitted"
-	} else {
-		"declared_only"
-	}
-}
-
-/// Naming gate: every emitted identifier must be an exact schema symbol or
-/// dictionary surface and a valid Rust identifier. Returns `Err` listing every
-/// violation.
-pub fn Gate(
-	Surfaces:&BTreeSet<String>,
-
-	Model:&Model,
-
-	Dictionary:&BTreeSet<String>,
-) -> Result<(), String> {
-	WaterCore::Surface::Gate_All(Surfaces, Model, Dictionary)
 }
 
 /// Resolves the events file: `<WaterDir>/Harness/events.json` when present,
@@ -390,7 +299,7 @@ fn Observed_Of(
 			));
 		}
 
-		match Normalize_Preferred(Port, Schema, Dictionary) {
+		match crate::Normalize_Preferred::Fn(Port, Schema, Dictionary) {
 			Some(Name) => {
 				Observed.insert(Name);
 			},
@@ -439,7 +348,7 @@ fn Emitted_Of(
 		for Key in ["surface", "candidate", "tile"] {
 			if let Some(Name) = Row.get(Key).and_then(|Item| Item.as_str()) {
 				if let Some(Symbol) =
-					Normalize_Preferred(Name, Schema, Dictionary)
+					crate::Normalize_Preferred::Fn(Name, Schema, Dictionary)
 				{
 					Out.insert(Symbol);
 				}
@@ -474,7 +383,7 @@ fn Write_Artifacts(
 	let mut Rows:Vec<TokenStream> = Vec::new();
 
 	for Surface in Artifacts.iter() {
-		let Status = Status_Of(Surface, Observed, Emitted);
+		let Status = crate::Status_Of::Fn(Surface, Observed, Emitted);
 
 		let Body = Surface_Source(Surface, Status)?;
 

@@ -47,16 +47,11 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 
+#[path = "Flow/Digest.rs"]
+pub mod Digest;
+
 /// Digest inputs, in fixed order; `policy.json` and `Harness/events.json` are
 /// included only when present.
-const DIGEST_FILES:[&str; 6] = [
-	"schema.json",
-	"policy.json",
-	"coverage.json",
-	"reverse.json",
-	"parity.json",
-	"Harness/events.json",
-];
 
 /// Runs the offline fixpoint passes (`WATER_FLOW_LIVE=1` still opts into the
 /// live harness), writes `<WaterDir>/flow.json`, and returns the written JSON
@@ -169,7 +164,7 @@ fn Run(
 			Port,
 		)?;
 
-		let Digest = Digest_Fn(&WaterDir)?;
+		let Digest = Digest::Digest_Fn::Fn(&WaterDir)?;
 
 		let Coverage = Counts_Of(&WaterDir.join("coverage.json"))?;
 
@@ -182,7 +177,7 @@ fn Run(
 				"observed": Field(&Coverage, "observed"),
 			},
 			"digest": Digest,
-			"files": File_Digests(&WaterDir)?,
+			"files": Digest::File_Digests::Fn(&WaterDir)?,
 			"parity": {
 				"expected": Field(&Parity, "expected"),
 				"match": Field(&Parity, "match"),
@@ -216,108 +211,6 @@ fn Run(
 	Hosted::JSON::Write(&WaterDir.join("flow.json"), &Value)?;
 
 	Ok(Value)
-}
-
-/// Computes the deterministic SHA-256 digest over the present digest inputs of
-/// `WaterDir` (schema, optional policy, coverage, reverse, parity, optional
-/// Canonical bytes for one digest input. `Harness/events.json` is projected
-/// to its sorted `(Port, Error)` multiset so volatile per-row fields
-/// (`DurationMS`, `PID`, `Flow` timing labels) do not break the fixpoint.
-fn Canonical_Bytes(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
-	if Name == "Harness/events.json" {
-		let Value = Hosted::JSON::Read(Path)
-			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-		let mut Items:Vec<(String, bool)> = Value
-			.get("events")
-			.and_then(|Each| Each.as_array())
-			.map(|Rows| {
-				Rows.iter()
-					.filter_map(|Row| {
-						let Port = Row.get("Port")?.as_str()?.to_string();
-
-						let Error = Row
-							.get("Error")
-							.and_then(|Each| Each.as_bool())
-							.unwrap_or(false);
-
-						Some((Port, Error))
-					})
-					.collect()
-			})
-			.unwrap_or_default();
-
-		Items.sort();
-
-		return serde_json::to_vec(&Items)
-			.map_err(|Error| format!("{}: {Error}", Path.display()));
-	}
-
-	Hosted::File::Bytes(Path).map_err(|Error| format!("{}: {Error}", Path.display()))
-}
-
-/// Per-file SHA-256 of each present digest input (diagnostics for flow passes).
-pub fn File_Digests(WaterDir:&Path) -> Result<Value, String> {
-	use sha2::Digest as _;
-
-	let mut Out = serde_json::Map::new();
-
-	for Name in DIGEST_FILES {
-		let Path = WaterDir.join(Name);
-
-		if !Path.is_file() {
-			continue;
-		}
-
-		let Bytes = Canonical_Bytes(Name, &Path)?;
-
-		let Hash = sha2::Sha256::digest(&Bytes);
-
-		let mut Text = String::with_capacity(Hash.len() * 2);
-
-		for Byte in Hash.iter() {
-			Text.push_str(&format!("{Byte:02x}"));
-		}
-
-		Out.insert(Name.to_string(), Value::String(Text));
-	}
-
-	Ok(Value::Object(Out))
-}
-
-/// Harness events).
-pub fn Digest_Fn(WaterDir:&Path) -> Result<String, String> {
-	use sha2::Digest as _;
-
-	let mut Hasher = sha2::Sha256::new();
-
-	for Name in DIGEST_FILES {
-		let Path = WaterDir.join(Name);
-
-		if !Path.is_file() {
-			continue;
-		}
-
-		let Bytes = Canonical_Bytes(Name, &Path)?;
-
-		Hasher.update(Name.as_bytes());
-
-		Hasher.update([0u8]);
-
-		Hasher.update((Bytes.len() as u64).to_le_bytes());
-
-		Hasher.update(&Bytes);
-	}
-
-	let Hash = Hasher.finalize();
-
-	let mut Out = String::with_capacity(Hash.len() * 2);
-
-	for Byte in Hash.iter() {
-		Out.push_str(&format!("{Byte:02x}"));
-	}
-
-	Ok(Out)
 }
 
 /// Runs one forward pass: schema -> surface -> emit -> coverage -> reverse ->

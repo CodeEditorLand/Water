@@ -30,7 +30,10 @@ use std::{collections::BTreeSet, path::Path};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use WaterReverse::{Code, JSON, Reverse};
+use WaterReverse::{
+	Aliases_Of, Callable, Code, Declared, Gate, JSON, Normalize, Normalize_Preferred,
+	Reverse, Status_Of, Symbols, Union_Declared,
+};
 use WaterSchema::Schema::{Field, Interface, Method, Model};
 
 fn Model() -> Model {
@@ -622,7 +625,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 		Some("observed")
 	);
 
-	let Schema = Reverse::Declared(&Model());
+	let Schema = Declared::Fn(&Model());
 
 	let Dictionary:BTreeSet<String> = BTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
@@ -631,7 +634,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	]);
 
 	assert_eq!(
-		Reverse::Normalize_Preferred(
+		Normalize_Preferred::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
 			&Schema,
 			&Dictionary
@@ -640,7 +643,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	);
 
 	assert_eq!(
-		Reverse::Normalize_Preferred(
+		Normalize_Preferred::Fn(
 			"VSCodeAPI/tasks/fetchTasks",
 			&Schema,
 			&Dictionary
@@ -649,7 +652,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	);
 
 	assert_eq!(
-		Reverse::Normalize_Preferred("Other/fetchTasks", &Schema, &Dictionary),
+		Normalize_Preferred::Fn("Other/fetchTasks", &Schema, &Dictionary),
 		Some("fetchTasks".to_string())
 	);
 }
@@ -710,7 +713,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	assert_eq!(Strings(&Value, "/observed"), vec!["registerHoverProvider"]);
 
-	let Schema = Reverse::Declared(&Model());
+	let Schema = Declared::Fn(&Model());
 
 	let Dictionary:BTreeSet<String> = BTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
@@ -719,13 +722,13 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 	]);
 
 	assert_eq!(
-		Reverse::Aliases_Of(&Model(), &Dictionary),
+		Aliases_Of::Fn(&Model(), &Dictionary),
 		BTreeSet::from([
 			"VSCodeAPI/languages/registerHoverProvider".to_string()
 		])
 	);
 
-	let Union = Reverse::Union_Declared(&Model(), &Dictionary);
+	let Union = Union_Declared::Fn(&Model(), &Dictionary);
 
 	assert_eq!(Union.len(), 7);
 
@@ -837,7 +840,7 @@ fn Clears_Stale_Artifacts() {
 fn Naming_Gate_Refuses_Unknown_Identifier() {
 	let Model = Model();
 
-	let Symbols = Reverse::Symbols(&Model);
+	let Symbols = Symbols::Fn(&Model);
 
 	let Dictionary:BTreeSet<String> = BTreeSet::from([
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
@@ -850,21 +853,21 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	Surfaces.insert("registerHoverProvider".into());
 
-	Reverse::Gate(&Surfaces, &Model, &Dictionary)
+	Gate::Fn(&Surfaces, &Model, &Dictionary)
 		.expect("schema identifiers pass the gate");
 
 	// The naming gate accepts dictionary surfaces as known names too.
 	let Mut_Dictionary:BTreeSet<String> =
 		BTreeSet::from(["fetchTasks".to_string()]);
 
-	Reverse::Gate(&Mut_Dictionary, &Model, &Dictionary)
+	Gate::Fn(&Mut_Dictionary, &Model, &Dictionary)
 		.expect("dictionary identifiers pass the gate");
 
 	// A dictionary path is known but not a valid Rust identifier.
 	let Path_Surface:BTreeSet<String> =
 		BTreeSet::from(["VSCodeAPI/tasks/fetchTasks".to_string()]);
 
-	let Error = Reverse::Gate(&Path_Surface, &Model, &Dictionary)
+	let Error = Gate::Fn(&Path_Surface, &Model, &Dictionary)
 		.expect_err("path is not a Rust identifier");
 
 	assert!(
@@ -879,32 +882,32 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	// Normalization is exact: no case folding, no token overlap.
 	assert_eq!(
-		Reverse::Normalize(
+		Normalize::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
 			&Symbols
 		),
 		Some("registerHoverProvider".to_string())
 	);
 
-	let Union = Reverse::Union_Declared(&Model, &Dictionary);
+	let Union = Union_Declared::Fn(&Model, &Dictionary);
 
 	assert_eq!(
-		Reverse::Normalize("VSCodeAPI/tasks/fetchTasks", &Union),
+		Normalize::Fn("VSCodeAPI/tasks/fetchTasks", &Union),
 		Some("VSCodeAPI/tasks/fetchTasks".to_string())
 	);
 
 	assert_eq!(
-		Reverse::Normalize("VSCodeAPI/languages/registerHoverProvider", &Union),
+		Normalize::Fn("VSCodeAPI/languages/registerHoverProvider", &Union),
 		Some("registerHoverProvider".to_string())
 	);
 
 	assert_eq!(
-		Reverse::Normalize("hoverProvider", &Symbols),
+		Normalize::Fn("hoverProvider", &Symbols),
 		Some("hoverProvider".into())
 	);
 
 	assert_eq!(
-		Reverse::Normalize(
+		Normalize::Fn(
 			"VSCodeAPI/languages/registerHoverProviderExtra",
 			&Symbols
 		),
@@ -912,7 +915,7 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 	);
 
 	assert_eq!(
-		Reverse::Normalize(
+		Normalize::Fn(
 			"VSCodeAPI/languages/registerhoverprovider",
 			&Symbols
 		),
@@ -920,13 +923,13 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 	);
 
 	assert_eq!(
-		Reverse::Normalize("VSCodeAPI/window/registerHoverProvider", &Symbols),
+		Normalize::Fn("VSCodeAPI/window/registerHoverProvider", &Symbols),
 		Some("registerHoverProvider".to_string())
 	);
 
 	Surfaces.insert("notInSchema".into());
 
-	let Error = Reverse::Gate(&Surfaces, &Model, &Dictionary)
+	let Error = Gate::Fn(&Surfaces, &Model, &Dictionary)
 		.expect_err("gate must refuse");
 
 	assert!(Error.contains("Naming gate refused"), "unexpected error: {Error}");
@@ -938,7 +941,7 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	Invalid.insert("hover-provider".into());
 
-	let Error = Reverse::Gate(&Invalid, &Model, &Dictionary)
+	let Error = Gate::Fn(&Invalid, &Model, &Dictionary)
 		.expect_err("invalid ident refused");
 
 	assert!(Error.contains("Naming gate refused"), "unexpected error: {Error}");

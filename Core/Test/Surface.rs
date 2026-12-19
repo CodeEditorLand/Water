@@ -27,6 +27,7 @@ use std::collections::BTreeSet;
 
 use serde_json::json;
 use WaterCore::Surface::{self, Kind};
+use WaterCore::{LeftJoin, LeftJoin_Of};
 use WaterSchema::Schema::{API, Field, Interface, Method, Model};
 
 fn Model() -> Model {
@@ -301,7 +302,7 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
-	let Rows = Surface::LeftJoin(&Declared, &Observed);
+	let Rows = LeftJoin::Fn(&Declared, &Observed);
 
 	assert_eq!(
 		Rows.iter().map(|Row| Row.Surface.as_str()).collect::<Vec<_>>(),
@@ -315,7 +316,7 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 
 	assert_eq!(
 		Rows,
-		Surface::LeftJoin(&Declared, &Observed),
+		LeftJoin::Fn(&Declared, &Observed),
 		"repeated joins must be byte-identical"
 	);
 
@@ -342,7 +343,7 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 
 	let Model = Model();
 
-	let Of = Surface::LeftJoin_Of(&Model, &Declared, &Observed);
+	let Of = LeftJoin_Of::Fn(&Model, &Declared, &Observed);
 
 	let Hover = Of
 		.iter()

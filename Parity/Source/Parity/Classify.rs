@@ -1,0 +1,53 @@
+//! # WaterParity::Parity::Classify: per-surface parity classification
+//!
+//! ## What this is
+//!
+//! Classifies one observed surface from its recorded call rows: a real
+//! mismatch is any recorded error whose `Flow` is not an expected probe
+//! failure, or duplicate non-error call records sharing `ArgsBytes` but
+//! disagreeing on `ResultBytes`. A surface with no real mismatch but at least
+//! one expected failure is `Expected`; otherwise `Match`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing: pure classification over already-validated rows.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use super::Classification::Enum;
+use super::Expected_Flow;
+use super::Record::Struct;
+
+/// Classifies one observed surface from its recorded call rows.
+pub fn Fn(Records:&[Struct]) -> Enum {
+	let mut By_Args:BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
+
+	let mut Has_Expected = false;
+
+	for Record in Records.iter() {
+		if Record.Error {
+			if Expected_Flow::Fn(&Record.Flow) {
+				Has_Expected = true;
+			} else {
+				return Enum::Mismatch;
+			}
+		}
+
+		if !Record.Error {
+			By_Args
+				.entry(Record.ArgsBytes)
+				.or_default()
+				.insert(Record.ResultBytes);
+		}
+	}
+
+	if By_Args.values().any(|Item| Item.len() > 1) {
+		return Enum::Mismatch;
+	}
+
+	if Has_Expected {
+		Enum::Expected
+	} else {
+		Enum::Match
+	}
+}

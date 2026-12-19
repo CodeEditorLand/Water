@@ -69,31 +69,23 @@ use std::{
 use serde_json::{Value, json};
 use WaterSchema::Schema::Model;
 
+#[path = "Parity/Classification.rs"]
+pub mod Classification;
+
+#[path = "Parity/Classify.rs"]
+pub mod Classify;
+
+#[path = "Parity/Expected_Flow.rs"]
+pub mod Expected_Flow;
+
+#[path = "Parity/Record.rs"]
+pub mod Record;
+
 /// Reverse artifact directory relative to `WaterDir`.
 pub const GENERATED:&str = "Reverse/Mountain/Generated";
 
 /// Receipt file relative to `WaterDir`.
 pub const RECEIPT:&str = "receipts/Parity.json";
-
-/// One recorded call record reduced to the fields the parity proxy compares.
-struct Record {
-	ArgsBytes:u64,
-
-	ResultBytes:u64,
-
-	Error:bool,
-
-	Flow:String,
-}
-
-/// Outcome of classifying one observed surface.
-enum Classification {
-	Match,
-
-	Expected,
-
-	Mismatch,
-}
 
 /// Runs the parity pass, writes `<WaterDir>/parity.json` and the receipt, and
 /// returns the written parity JSON value.
@@ -151,16 +143,16 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		let Records =
 			Events.get(Surface).map(|Items| Items.as_slice()).unwrap_or(&[]);
 
-		match Classify(Records) {
-			Classification::Match => {
+		match Classify::Fn(Records) {
+			Classification::Enum::Match => {
 				Match.insert(Surface.clone());
 			},
 
-			Classification::Expected => {
+			Classification::Enum::Expected => {
 				Expected.insert(Surface.clone());
 			},
 
-			Classification::Mismatch => {
+			Classification::Enum::Mismatch => {
 				Mismatch.insert(Surface.clone());
 			},
 		}
@@ -198,49 +190,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	crate::JSON::Write(&WaterDir.join(RECEIPT), &Receipt)?;
 
 	Ok(Value)
-}
-
-/// Classification rule for one observed surface. A real mismatch is any
-/// recorded error whose `Flow` is not an expected probe failure, or duplicate
-/// call records sharing `ArgsBytes` but disagreeing on `ResultBytes`. A
-/// surface with no real mismatch but at least one expected failure is
-/// `expected`; otherwise it is `match`.
-fn Classify(Records:&[Record]) -> Classification {
-	let mut By_Args:BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
-
-	let mut Has_Expected = false;
-
-	for Record in Records.iter() {
-		if Record.Error {
-			if Expected_Flow(&Record.Flow) {
-				Has_Expected = true;
-			} else {
-				return Classification::Mismatch;
-			}
-		}
-
-		if !Record.Error {
-			By_Args
-				.entry(Record.ArgsBytes)
-				.or_default()
-				.insert(Record.ResultBytes);
-		}
-	}
-
-	if By_Args.values().any(|Item| Item.len() > 1) {
-		return Classification::Mismatch;
-	}
-
-	if Has_Expected { Classification::Expected } else { Classification::Match }
-}
-
-/// Whether a `Flow` names an expected probe failure: `fuzz/fail`, `ui/fail`,
-/// `synthetic/fail`, or any flow containing `/fail`.
-fn Expected_Flow(Flow:&str) -> bool {
-	Flow.contains("fuzz/fail")
-		|| Flow.contains("ui/fail")
-		|| Flow.contains("synthetic/fail")
-		|| Flow.contains("/fail")
 }
 
 /// Reads `<WaterDir>/schema.json` into the typed schema model.
@@ -423,7 +372,7 @@ fn Load_Events(
 	Schema:&BTreeSet<String>,
 
 	Dictionary:&BTreeSet<String>,
-) -> Result<BTreeMap<String, Vec<Record>>, String> {
+) -> Result<BTreeMap<String, Vec<Record::Struct>>, String> {
 	let Text = crate::File::Read(Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
@@ -432,7 +381,7 @@ fn Load_Events(
 
 	let Rows = Event_Rows(Path, &Value)?;
 
-	let mut Out:BTreeMap<String, Vec<Record>> = BTreeMap::new();
+	let mut Out:BTreeMap<String, Vec<Record::Struct>> = BTreeMap::new();
 
 	for (Index, Row) in Rows.iter().enumerate() {
 		let Port = Row.get("Port").and_then(|Item| Item.as_str()).ok_or_else(
@@ -459,7 +408,7 @@ fn Load_Events(
 			continue;
 		};
 
-		let Record = Record {
+		let Record = Record::Struct {
 			ArgsBytes:Row
 				.get("ArgsBytes")
 				.and_then(|Item| Item.as_u64())
