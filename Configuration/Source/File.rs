@@ -27,15 +27,10 @@ pub fn Bytes(Path:&Path) -> Result<Vec<u8>, String> {
 	std::fs::read(Path).map_err(|Error| Error.to_string())
 }
 
-/// Creates parent directories and writes `Text` to `Path`.
+/// Creates parent directories and writes `Text` to `Path` when the bytes
+/// differ.
 pub fn Write(Path:&Path, Text:&str) -> Result<(), String> {
-	if let Some(Parent) = Path.parent() {
-		if !Parent.as_os_str().is_empty() {
-			std::fs::create_dir_all(Parent).map_err(|Error| Error.to_string())?;
-		}
-	}
-
-	std::fs::write(Path, Text).map_err(|Error| Error.to_string())
+	Projective::File::Write_Changed(Path, Text).map(|_| ())
 }
 
 /// Creates `Dir` and any missing parents.

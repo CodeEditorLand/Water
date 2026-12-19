@@ -36,6 +36,7 @@ path = "Configuration/Source/Binary.rs"
 Script = { workspace = true }
 Lexical = { workspace = true }
 Spatial = { workspace = true }
+Projective = { workspace = true }
 Tabular = { workspace = true }
 
 syn = { workspace = true }
