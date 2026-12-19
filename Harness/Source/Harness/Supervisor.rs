@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Editor, WaterDir, Port) -> Result<Value, String>`: owns the whole
-//!   live loop: argument validation, ephemeral environment, Rest server cache
+//! - `Fn(Editor, WaterDir, Port) -> Result<Value, String>`: owns the whole live
+//!   loop: argument validation, ephemeral environment, Rest server cache
 //!   build/reuse, synthetic extension preparation, inspector ports, launch,
 //!   extension-host handshake, probe install/attach/switch, activation, drain,
 //!   store merge/export, process-group cleanup and log capture.
@@ -131,7 +131,8 @@ pub async fn Fn(
 /// `Events_Store_Poisoned` when its lock is poisoned.
 pub fn Store_Open(
 	WaterDir:&Path,
-) -> Result<(Arc<Mutex<::Events::Durable::Store>>, Option<(u64, u64)>), String> {
+) -> Result<(Arc<Mutex<::Events::Durable::Store>>, Option<(u64, u64)>), String>
+{
 	let StorePath = ::Events::Durable::Path(WaterDir);
 
 	let Store = Arc::new(Mutex::new(
@@ -150,7 +151,9 @@ pub fn Store_Open(
 }
 
 /// Builds or reuses the Rest server tree and resolves its entry.
-async fn Server_Cache(WaterDir:&Path) -> Result<(std::path::PathBuf, String), String> {
+async fn Server_Cache(
+	WaterDir:&Path,
+) -> Result<(std::path::PathBuf, String), String> {
 	let RestRoot = Home::Rest();
 
 	Server::Build(&RestRoot).await?;
@@ -184,7 +187,7 @@ fn Finish(
 	Captured:Result<(), String>,
 ) -> Result<Value, String> {
 	match (Outcome, Stopped, Captured) {
-		(Err(Error), _, _) => Err(Error),
+		(Err(Error), ..) => Err(Error),
 
 		(Ok(_), Err(Error), _) => Err(Error),
 

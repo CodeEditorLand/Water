@@ -237,9 +237,7 @@ fn CorroborationEvidenceFromEditorTests() {
 
 	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
 
-	let Rows = Value["corroboration"]
-		.as_array()
-		.expect("corroboration array");
+	let Rows = Value["corroboration"].as_array().expect("corroboration array");
 
 	assert!(!Rows.is_empty(), "expected VS Code test evidence");
 

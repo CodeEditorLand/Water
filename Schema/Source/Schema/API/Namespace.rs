@@ -16,7 +16,9 @@ use super::Struct;
 /// Reads one namespace declaration and walks its body.
 pub fn Fn(
 	Namespace:&TSNamespaceDeclaration<'_>,
+
 	Text:&str,
+
 	Out:&mut Vec<Struct>,
 ) {
 	let Name = Namespace.id.name.to_string();

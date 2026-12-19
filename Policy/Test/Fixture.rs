@@ -363,11 +363,8 @@ fn Editor_With_Tests(Root:&Path) -> PathBuf {
 	fs::write(Tests.join("a.ts"), Fixture("TestCorroborate.ts"))
 		.expect("interactive test fixture");
 
-	fs::write(
-		Tests.join("b.ts"),
-		Fixture("TestCorroborateNoInteractive.ts"),
-	)
-	.expect("non-interactive test fixture");
+	fs::write(Tests.join("b.ts"), Fixture("TestCorroborateNoInteractive.ts"))
+		.expect("non-interactive test fixture");
 
 	Editor
 }
@@ -434,19 +431,10 @@ fn Corroborate_Collects_Sorted_Spanned_Evidence() {
 	}
 
 	for Pair in Rows.windows(2) {
-		let Left = (
-			&Pair[0].File,
-			Pair[0].Start,
-			&Pair[0].Kind,
-			&Pair[0].Name,
-		);
+		let Left = (&Pair[0].File, Pair[0].Start, &Pair[0].Kind, &Pair[0].Name);
 
-		let Right = (
-			&Pair[1].File,
-			Pair[1].Start,
-			&Pair[1].Kind,
-			&Pair[1].Name,
-		);
+		let Right =
+			(&Pair[1].File, Pair[1].Start, &Pair[1].Kind, &Pair[1].Name);
 
 		assert!(Left < Right, "rows not sorted/deduped: {Left:?} >= {Right:?}");
 	}
@@ -463,18 +451,17 @@ fn Policy_Writes_Corroboration_Evidence() {
 
 	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
-	let Corroboration = Value["corroboration"]
-		.as_array()
-		.expect("corroboration array");
+	let Corroboration =
+		Value["corroboration"].as_array().expect("corroboration array");
 
 	let Rows = ::Policy::Corroborate::Fn(&Editor).expect("corroboration");
 
 	assert_eq!(Corroboration.len(), Rows.len());
 
 	for Row in Corroboration {
-		for Key in [
-			"file", "line", "column", "start", "end", "kind", "name", "text",
-		] {
+		for Key in
+			["file", "line", "column", "start", "end", "kind", "name", "text"]
+		{
 			assert!(
 				Row.get(Key).is_some(),
 				"missing corroboration key {Key} in {Row}"

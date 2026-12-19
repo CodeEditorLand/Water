@@ -21,9 +21,9 @@
 //! - `MUST` spawn the child with `process_group(0)` on Unix so the server and
 //!   the extension host it forks share a process group `Child::Guard::Stop` can
 //!   kill as a tree.
-//! - `MUST` redirect the server child's stdout and stderr to `<LogDir>/Server.log`
-//!   (the forked extension host inherits them) so the run leaves logs under
-//!   `WaterDir/Harness/`.
+//! - `MUST` redirect the server child's stdout and stderr to
+//!   `<LogDir>/Server.log` (the forked extension host inherits them) so the run
+//!   leaves logs under `WaterDir/Harness/`.
 //! - Refuses a missing node binary (`Node_Missing: <program>`) and any other
 //!   spawn failure (`Node_Spawn_Failed: <message>`) (mechanism: `Result`).
 //!

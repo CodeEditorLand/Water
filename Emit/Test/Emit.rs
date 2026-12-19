@@ -995,11 +995,15 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 	);
 
 	let FirstAt = SurfacesFlat
-		.find(&Squash(&format!("Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"a\\\"]\"")))
+		.find(&Squash(&format!(
+			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"a\\\"]\""
+		)))
 		.expect("first handler");
 
 	let LastAt = SurfacesFlat
-		.find(&Squash(&format!("Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\"")))
+		.find(&Squash(&format!(
+			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\""
+		)))
 		.expect("last handler");
 
 	assert!(FirstAt < LastAt, "handler rows must sort by Args");
@@ -1079,20 +1083,17 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 	Write_Overrides(
 		&WaterDir,
 		&format!(
-			"pub const OVERRIDES:&[Row] = &[\n\
-			 	Row {{ Surface: \"{A}\", Provider: \"Discard\", State: \
-			 \"Override\" }},\n\
-			 	Row {{ Surface: \"{B}\", State: \"Override\" }},\n\
-			 ];\n"
+			"pub const OVERRIDES:&[Row] = &[\nRow {{ Surface: \"{A}\", \
+			 Provider: \"Discard\", State: \"Override\" }},\nRow {{ Surface: \
+			 \"{B}\", State: \"Override\" }},\n];\n"
 		),
 	);
 
 	Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
-	let SurfacesText = std::fs::read_to_string(
-		Generated(&Mountain).join("Surfaces.rs"),
-	)
-	.expect("surfaces");
+	let SurfacesText =
+		std::fs::read_to_string(Generated(&Mountain).join("Surfaces.rs"))
+			.expect("surfaces");
 
 	let SurfacesFlat = Squash(&SurfacesText);
 
@@ -1133,8 +1134,7 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 	let A = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) =
-		Setup(&[Row(A, "exact")], Some(&[A]));
+	let (Root, Mountain, WaterDir) = Setup(&[Row(A, "exact")], Some(&[A]));
 
 	Write_Shortcuts(
 		&WaterDir,
@@ -1187,10 +1187,7 @@ fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 		"removed shortcut must clear Native handler rows: {After}"
 	);
 
-	assert!(
-		AfterFlat.contains("pubconstNATIVE:&[Handler]=&[];"),
-		"{After}"
-	);
+	assert!(AfterFlat.contains("pubconstNATIVE:&[Handler]=&[];"), "{After}");
 
 	drop(Root);
 }
@@ -1200,8 +1197,7 @@ fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
 	let A = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) =
-		Setup(&[Row(A, "exact")], Some(&[A]));
+	let (Root, Mountain, WaterDir) = Setup(&[Row(A, "exact")], Some(&[A]));
 
 	Write_Shortcuts(&WaterDir, "{ not json");
 

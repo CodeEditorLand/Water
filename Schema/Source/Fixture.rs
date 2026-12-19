@@ -8,8 +8,8 @@
 //!   `languages` methods), matching `Schema::Fn`.
 //! - `Texts(<Model>) -> Result<Vec<(&'static str, String)>, String>`: returns
 //!   the same two `(file name, text)` pairs without writing them.
-//! - `Language_Features(<Model>) -> Result<String, String>`: emits
-//!   `type LanguageFeatureRegistry<T> = unknown;`, one provider type alias per
+//! - `Language_Features(<Model>) -> Result<String, String>`: emits `type
+//!   LanguageFeatureRegistry<T> = unknown;`, one provider type alias per
 //!   distinct field type argument in field order, and every `Model.Interfaces`
 //!   declaration with its `readonly` fields and method signatures.
 //! - `Ext_Host(<Model>) -> Result<String, String>`: emits the `vscode` /

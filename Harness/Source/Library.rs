@@ -5,10 +5,10 @@
 //! - `Harness::Harness::Fn(Editor, WaterDir, Port) -> Result<Value, String>`:
 //!   runs the whole live loop - provisions a `production` pnpm environment,
 //!   builds or reuses the VS Code server tree with `Rest::Server::Fn` as a
-//!   library, launches `serve.js` (or `out/server-main.js`) under
-//!   `node --inspect=127.0.0.1:<Port>` with `--extensions-dir`, opens the
-//!   server's ExtensionHost connection so the extension host forks under
-//!   `--inspect`, resolves both inspector targets from `/json/list`
+//!   library, launches `serve.js` (or `out/server-main.js`) under `node
+//!   --inspect=127.0.0.1:<Port>` with `--extensions-dir`, opens the server's
+//!   ExtensionHost connection so the extension host forks under `--inspect`,
+//!   resolves both inspector targets from `/json/list`
 //!   (`Shock`/`Harness::Ready`), loads the probe addon (`Shock::Multi`),
 //!   switches it on (`Shock::Switch::Multi`), sends the minimal workbench
 //!   handshake (`Harness::Activate`) so the synthetic extension is activated,

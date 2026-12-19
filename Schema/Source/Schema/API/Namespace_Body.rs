@@ -3,13 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<Namespace>, <Body>, <Text>, <Out>)`: walks a namespace body, adding
-//!   each exported function declaration through `Add::Fn` and descending
-//!   nested namespaces with dotted names (`<Namespace>.<Nested>`).
+//!   each exported function declaration through `Add::Fn` and descending nested
+//!   namespaces with dotted names (`<Namespace>.<Nested>`).
 //!
 //! ## Limits
 //!
-//! - Non-exported functions and exported non-function declarations are
-//!   skipped.
+//! - Non-exported functions and exported non-function declarations are skipped.
 //! - Pure AST walk: no errors or refusals.
 
 use oxc_ast::ast::{Declaration, Statement, TSNamespaceDeclarationBody};

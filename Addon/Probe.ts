@@ -354,8 +354,8 @@
 		Object.defineProperty(Wrapped, "name", { value: "Water:" + Surface });
 
 		Object.defineProperty(Wrapped, "__WaterSurface", {
-			value: Surface,
 			enumerable: false,
+			value: Surface,
 		});
 
 		return Wrapped;
@@ -477,6 +477,7 @@
 		if (typeof OriginalGetProxy === "function") {
 			RPCProtocol.prototype.getProxy = function (
 				this: any,
+
 				Identifier: any,
 			): any {
 				const Source = OriginalGetProxy.call(this, Identifier);
@@ -506,8 +507,7 @@
 						if (typeof Prop !== "string") return Value;
 
 						if (typeof Value === "function") {
-							const Surface =
-								"ExtHostRPC/" + Sid + "/" + Prop;
+							const Surface = "ExtHostRPC/" + Sid + "/" + Prop;
 
 							return Wrap(Surface, Value.bind(Target));
 						}
@@ -532,10 +532,7 @@
 
 				Args: any,
 			): any {
-				const Sid =
-					typeof Proxy === "string"
-						? Proxy
-						: Side(Proxy);
+				const Sid = typeof Proxy === "string" ? Proxy : Side(Proxy);
 
 				return Wrap(
 					"ExtHostRPC/" +

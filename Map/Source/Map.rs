@@ -5,12 +5,12 @@
 //! - `Fn(WaterDir) -> Result<usize, String>`: reads the deduplicated sorted
 //!   surfaces from `<WaterDir>/dictionary.json`, writes one exact row per
 //!   surface to `<WaterDir>/Map/Mountain.json` with `candidate` and `surface`
-//!   equal to the surface, `tile` as `Mountain/<surface>`, `match` as
-//!   `exact` and `score` as `1`, and returns the row count.
+//!   equal to the surface, `tile` as `Mountain/<surface>`, `match` as `exact`
+//!   and `score` as `1`, and returns the row count.
 //! - `MUST` derive every row from the schema surface dictionary only; it never
 //!   scans Mountain sources and never records file or manual provenance.
-//! - Refuses a missing, unreadable or malformed `<WaterDir>/dictionary.json`
-//!   or an empty `surfaces` list (`Dictionary_Missing`) (mechanism: `Result`).
+//! - Refuses a missing, unreadable or malformed `<WaterDir>/dictionary.json` or
+//!   an empty `surfaces` list (`Dictionary_Missing`) (mechanism: `Result`).
 //!
 //! ## Limits
 //!

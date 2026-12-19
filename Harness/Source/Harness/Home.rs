@@ -8,8 +8,8 @@
 //!   build.
 //! - `Land() -> PathBuf`: the Land workspace root, two parents above
 //!   `Core::Home::Root()` (`Element/Water`).
-//! - `Probe() -> PathBuf`: `<Land>/Target/debug/probe.node`, where
-//!   `cargo build -p Addon` leaves the default addon.
+//! - `Probe() -> PathBuf`: `<Land>/Target/debug/probe.node`, where `cargo build
+//!   -p Addon` leaves the default addon.
 //!
 //! ## Limits
 //!

@@ -15,8 +15,8 @@
 //! ## Limits
 //!
 //! - Does not write files; callers decide which projections to persist.
-//! - The protocol path is mandatory; a missing or unparsable protocol source
-//!   is refused through `Protocol::Parse`.
+//! - The protocol path is mandatory; a missing or unparsable protocol source is
+//!   refused through `Protocol::Parse`.
 
 use serde::{Deserialize, Serialize};
 
@@ -52,11 +52,15 @@ pub mod Parse {
 
 		ProtocolPath:&std::path::Path,
 	) -> Result<Struct, String> {
-		let Model =
-			crate::Schema::Parse::Fn_With_API(LanguageFeatures, ExtHost, VscodeDts)?;
+		let Model = crate::Schema::Parse::Fn_With_API(
+			LanguageFeatures,
+			ExtHost,
+			VscodeDts,
+		)?;
 
-		let Text = crate::File::Read(ProtocolPath)
-			.map_err(|Error| format!("{}: {}", ProtocolPath.display(), Error))?;
+		let Text = crate::File::Read(ProtocolPath).map_err(|Error| {
+			format!("{}: {}", ProtocolPath.display(), Error)
+		})?;
 
 		let Protocol = crate::Schema::Protocol::Parse(&Text, ProtocolPath)?;
 

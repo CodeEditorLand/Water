@@ -5,8 +5,8 @@
 //! - `Fn(<Stream>, <Id>, <Expression>) -> Result<String, String>`: sends
 //!   `Runtime.evaluate` with `returnByValue: true`, `awaitPromise: false` and
 //!   the given `Id` through `Request::Fn`, and returns the value string.
-//! - Refuses an inspector error, an evaluation exception, a missing response
-//!   or a timeout (`Inspector_Error`, `Evaluate_Exception`, `No_Response`,
+//! - Refuses an inspector error, an evaluation exception, a missing response or
+//!   a timeout (`Inspector_Error`, `Evaluate_Exception`, `No_Response`,
 //!   `Timeout`; mechanism: `Result`).
 //!
 //! ## Limits

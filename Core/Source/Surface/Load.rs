@@ -18,8 +18,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::Surface::Entry::Entry;
-use crate::Surface::Kind;
+use crate::Surface::{Entry::Entry, Kind};
 
 /// Reads and validates a generated `SurfaceTable.json`.
 pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
@@ -29,10 +28,10 @@ pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
 	let Value:Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let Items = Value
-		.get("surfaces")
-		.and_then(|Each| Each.as_array())
-		.ok_or_else(|| format!("{}: missing `surfaces` array", Path.display()))?;
+	let Items =
+		Value.get("surfaces").and_then(|Each| Each.as_array()).ok_or_else(
+			|| format!("{}: missing `surfaces` array", Path.display()),
+		)?;
 
 	let mut Out:Vec<Entry> = Vec::with_capacity(Items.len());
 
@@ -71,7 +70,8 @@ pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
 
 			Other => {
 				return Err(format!(
-					"{}: surfaces[{Index}].kind `{Other}` is not callable or field",
+					"{}: surfaces[{Index}].kind `{Other}` is not callable or \
+					 field",
 					Path.display()
 				));
 			},

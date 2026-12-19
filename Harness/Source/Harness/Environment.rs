@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Directory(WaterDir) -> PathBuf`: `<WaterDir>/Harness/Environment/production`.
+//! - `Directory(WaterDir) -> PathBuf`:
+//!   `<WaterDir>/Harness/Environment/production`.
 //! - `Provision(Editor, WaterDir) -> Result<usize, String>`: delegates to
 //!   `Environment::Environment::Fn(Editor, <directory>, "production")` and
 //!   returns the installed count.
-//! - Refuses a failing provisioner (missing `package.json`, failing
-//!   `pnpm install`) when `Environment::Environment::Fn` returns `Err`
+//! - Refuses a failing provisioner (missing `package.json`, failing `pnpm
+//!   install`) when `Environment::Environment::Fn` returns `Err`
 //!   (`Environment_Failed: <message>`, mechanism: `Result` via `map_err`).
 //!
 //! ## Limits

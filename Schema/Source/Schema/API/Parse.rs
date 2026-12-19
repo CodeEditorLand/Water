@@ -3,10 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Text>, <Path>) -> Result<Vec<Struct>, String>`: parses `Text` as
-//!   TypeScript with OXC, collects exported functions inside
-//!   `declare module 'vscode'` namespaces into `API::Struct` entries, and
-//!   returns them sorted by `(Namespace, Name)` with overloads in source
-//!   order.
+//!   TypeScript with OXC, collects exported functions inside `declare module
+//!   'vscode'` namespaces into `API::Struct` entries, and returns them sorted
+//!   by `(Namespace, Name)` with overloads in source order.
 //! - Refuses parse diagnostics (mechanism: `Result` naming the file and every
 //!   diagnostic).
 //! - Refuses a missing `declare module 'vscode'` block (mechanism: `Result`
@@ -15,8 +14,8 @@
 //! ## Limits
 //!
 //! - Other module blocks are ignored.
-//! - Function declarations only: exported variables, classes and interfaces
-//!   are not API entries.
+//! - Function declarations only: exported variables, classes and interfaces are
+//!   not API entries.
 
 use std::path::Path;
 

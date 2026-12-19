@@ -31,13 +31,13 @@
 //!   mismatch but at least one expected failure is `expected`.
 //! - `MUST` emit `<WaterDir>/parity.json` as
 //!   `{counts:{declared,aliases,fields,observed,unexercised,match,expected,
-//!   mismatch}, aliases:[], match:[], expected:[], mismatch:[],
-//!   unexercised:[], replay:{counts,diffs}}` with every list sorted and
-//!   unique, and the receipt as `{counts, digests, replay}` where `digests`
-//!   maps each present input (schema.json, dictionary.json, Map/Mountain.json
-//!   or maps/Mountain.json, the events file, policy.json, reverse.json,
-//!   coverage.json) to its lowercase SHA-256 hex digest; no timestamps, so two
-//!   runs are byte-identical.
+//!   mismatch}, aliases:[], match:[], expected:[], mismatch:[], unexercised:[],
+//!   replay:{counts,diffs}}` with every list sorted and unique, and the receipt
+//!   as `{counts, digests, replay}` where `digests` maps each present input
+//!   (schema.json, dictionary.json, Map/Mountain.json or maps/Mountain.json,
+//!   the events file, policy.json, reverse.json, coverage.json) to its
+//!   lowercase SHA-256 hex digest; no timestamps, so two runs are
+//!   byte-identical.
 //! - `MUST` call `Replay::Fn` to replay the bounded `Args` samples against the
 //!   generated contract handlers and include its `{counts, diffs}` value as
 //!   `replay` in both `parity.json` and the receipt, and call `Shortcuts::Fn`

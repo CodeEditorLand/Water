@@ -16,6 +16,7 @@
 
 export interface MainThreadQuickOpenShape extends IDisposable {
 	$show(options: QuickPickOptions): Thenable<string | undefined>;
+
 	$close(): void;
 }
 
@@ -28,13 +29,13 @@ export interface ExtHostIgnoredShape {
 }
 
 export const MainContext = {
+	ExtHostIgnored:
+		createProxyIdentifier<ExtHostIgnoredShape>("ExtHostIgnored"),
+
+	MainThreadAlias:
+		createProxyIdentifier<MainThreadRenamedShape>("MainThreadRenamed"),
+
 	MainThreadQuickOpen: createProxyIdentifier<MainThreadQuickOpenShape>(
 		"MainThreadQuickOpen",
 	),
-
-	MainThreadAlias: createProxyIdentifier<MainThreadRenamedShape>(
-		"MainThreadRenamed",
-	),
-
-	ExtHostIgnored: createProxyIdentifier<ExtHostIgnoredShape>("ExtHostIgnored"),
 };

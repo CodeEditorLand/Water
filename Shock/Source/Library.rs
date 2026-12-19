@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Shock` owns the refusals and
-//!   the child module list.
+//! - Nothing at this level: declaration file; `Shock` owns the refusals and the
+//!   child module list.
 //! - `Crate root:` this file declares the module tree and nothing else.
 
 #![allow(

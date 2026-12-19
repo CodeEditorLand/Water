@@ -2,17 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Target>, <WaterDir>, <ProbePath>) ->
-//!   Result<Vec<(String, String)>, String>`: trims and drops empty targets,
-//!   `Attach`es each concurrently (one task per target), and returns
-//!   `(target, outcome)` pairs in target order.
-//! - `MUST` encode a failed target with `Failure::Text` (`Error:<message>`)
-//!   and continue the batch.
+//! - `Fn(<Target>, <WaterDir>, <ProbePath>) -> Result<Vec<(String, String)>,
+//!   String>`: trims and drops empty targets, `Attach`es each concurrently (one
+//!   task per target), and returns `(target, outcome)` pairs in target order.
+//! - `MUST` encode a failed target with `Failure::Text` (`Error:<message>`) and
+//!   continue the batch.
 //!
 //! ## Limits
 //!
-//! - Always returns `Ok`: per-target failures are returned in the pairs, not
-//!   as `Err`.
+//! - Always returns `Ok`: per-target failures are returned in the pairs, not as
+//!   `Err`.
 //! - Blank target entries are filtered out, so the output can be shorter than
 //!   the input slice.
 
@@ -34,15 +33,14 @@ pub async fn Fn(
 		let Target = *Target;
 
 		async move {
-			let Outcome = match crate::Shock::Attach::Fn(
-				Target, WaterDir, ProbePath,
-			)
-			.await
-			{
-				Ok(Value) => Value,
+			let Outcome =
+				match crate::Shock::Attach::Fn(Target, WaterDir, ProbePath)
+					.await
+				{
+					Ok(Value) => Value,
 
-				Err(Error) => crate::Shock::Failure::Text(&Error),
-			};
+					Err(Error) => crate::Shock::Failure::Text(&Error),
+				};
 
 			(Target.to_string(), Outcome)
 		}

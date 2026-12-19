@@ -1,3 +1,18 @@
+//! # Addon/Build.rs: napi build setup and probe.node link
+//!
+//! ## Contract
+//!
+//! - Runs `napi_build::setup()` and emits `cargo:rerun-if-changed` for
+//!   `Probe.ts` and `Source/Library.rs`.
+//! - Links the built `libAddon.dylib` / `libAddon.so` / `Addon.dll` to
+//!   `<profile>/probe.node` so Node can load the addon without a copy step.
+//! - Ignores link/unlink failures; the build continues either way.
+//!
+//! ## Limits
+//!
+//! - Build-time only; it never runs in the compiled addon.
+//! - Uses the first ancestor containing a `build` directory as the profile.
+
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,

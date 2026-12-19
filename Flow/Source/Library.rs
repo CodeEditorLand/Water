@@ -7,11 +7,11 @@
 //!   reverse -> parity -> optional live harness, then digests the present
 //!   `schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
 //!   `parity.json` and `Harness/events.json`, stops when the digest repeats or
-//!   the pass cap is reached,
-//!   and writes `<WaterDir>/flow.json`) and `Selfcheck` (the gate sweep that
-//!   runs coverage/reverse/parity, proves reverse and parity are
-//!   byte-deterministic across two runs, checks `policy.json` and `receipts/`
-//!   exist, and writes `<WaterDir>/selfcheck.json`).
+//!   the pass cap is reached, and writes `<WaterDir>/flow.json`) and
+//!   `Selfcheck` (the gate sweep that runs coverage/reverse/parity, proves
+//!   reverse and parity are byte-deterministic across two runs, checks
+//!   `policy.json` and `receipts/` exist, and writes
+//!   `<WaterDir>/selfcheck.json`).
 //! - `MUST` keep the host helpers reachable at the crate root: re-exports
 //!   `Hosted::File`, `Hosted::JSON` and `Hosted::Walk`.
 //! - Refuses nothing at this level: `Flow` and `Selfcheck` own the refusals.

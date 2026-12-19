@@ -20,8 +20,10 @@
 //!   spellings are recognized.
 //! - Files outside `src/vs/workbench/api/test` are not scanned.
 
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -29,8 +31,8 @@ use oxc_ast::ast::{
 	Expression,
 	IdentifierReference,
 	StaticMemberExpression,
-	TSTypeReference,
 	TSTypeName,
+	TSTypeReference,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -52,7 +54,9 @@ const Interactive:[&str; 10] = [
 ];
 
 /// One test corroboration row written to `policy.json`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+	Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
+)]
 #[serde(rename_all = "camelCase")]
 pub struct Evidence {
 	/// Path relative to the Editor root, with forward slashes.
@@ -86,7 +90,12 @@ pub struct Evidence {
 ///
 /// Returns an error naming the file when a test file cannot be read or parsed.
 pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
-	let Root = Editor.join("src").join("vs").join("workbench").join("api").join("test");
+	let Root = Editor
+		.join("src")
+		.join("vs")
+		.join("workbench")
+		.join("api")
+		.join("test");
 
 	if !Root.is_dir() {
 		return Ok(Vec::new());
@@ -116,7 +125,28 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
 		}
 	}
 
-	Ok(Out.into_iter().collect())
+	Ok(Deduped(Out.into_iter().collect()))
+}
+
+/// Removes rows sharing file, span start, kind and name, keeping the first in
+/// sorted order.
+fn Deduped(Rows:Vec<Evidence>) -> Vec<Evidence> {
+	let mut Out:Vec<Evidence> = Vec::with_capacity(Rows.len());
+
+	for Row in Rows {
+		let Duplicate = Out.last().is_some_and(|Last| {
+			Last.File == Row.File
+				&& Last.Start == Row.Start
+				&& Last.Kind == Row.Kind
+				&& Last.Name == Row.Name
+		});
+
+		if !Duplicate {
+			Out.push(Row);
+		}
+	}
+
+	Out
 }
 
 /// Parses one test file and returns evidence without the relative file path.
@@ -201,11 +231,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	}
 
 	/// Records `mock` identifier references (e.g. generic `mock<Shape>`).
-	fn visit_identifier_reference(
-		&mut self,
-
-		It:&IdentifierReference<'a>,
-	) {
+	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		if It.name.as_str() == "mock" {
 			self.Add("Mock", "mock", It.span);
 		}

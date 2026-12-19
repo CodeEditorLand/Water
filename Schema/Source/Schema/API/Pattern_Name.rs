@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Pattern>, <Text>) -> String`: returns the exact identifier name for
-//!   a `BindingIdentifier`, otherwise the whitespace-collapsed source slice of
+//! - `Fn(<Pattern>, <Text>) -> String`: returns the exact identifier name for a
+//!   `BindingIdentifier`, otherwise the whitespace-collapsed source slice of
 //!   the pattern.
 //!
 //! ## Limits

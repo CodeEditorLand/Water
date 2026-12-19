@@ -11,9 +11,9 @@
 //!   type name's last segment.
 //! - `Collect_Type_Names(<Type>, <Out>)`: recursively collects type reference
 //!   names into `Out`.
-//! - `MUST` read proxy identifiers from the `MainContext` object
-//!   (`MainThreadX: createProxyIdentifier<MainThreadXShape>('MainThreadX')`),
-//!   retaining the exact identifier string used at runtime.
+//! - `MUST` read proxy identifiers from the `MainContext` object (`MainThreadX:
+//!   createProxyIdentifier<MainThreadXShape>('MainThreadX')`), retaining the
+//!   exact identifier string used at runtime.
 //! - `MUST` record each `MainThread*Shape` method's parameter type names,
 //!   return type names, `optionalThenable` and `void` shape flags.
 //! - Refuses missing `MainContext` entries or a channel whose shape interface

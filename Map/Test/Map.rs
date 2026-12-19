@@ -7,9 +7,9 @@
 //! - `Map_Path(WaterDir) -> PathBuf`: `<WaterDir>/Map/Mountain.json`.
 //! - Proves a missing, malformed or empty-`surfaces` `dictionary.json` is
 //!   refused with `Dictionary_Missing` and writes no map.
-//! - Proves a valid dictionary yields sorted unique exact rows with
-//!   `surface`, `candidate`, `tile`, `match` and `score` only, no file or
-//!   manual provenance, and returns the row count.
+//! - Proves a valid dictionary yields sorted unique exact rows with `surface`,
+//!   `candidate`, `tile`, `match` and `score` only, no file or manual
+//!   provenance, and returns the row count.
 //!
 //! ## Limits
 //!
@@ -27,7 +27,10 @@
 	clippy::single_match
 )]
 
-use std::{collections::BTreeSet, path::{Path, PathBuf}};
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
 
 use tempfile::TempDir;
 use ::Map::{JSON, Map};
@@ -106,9 +109,8 @@ fn Fn_Writes_Schema_Derived_Exact_Rows() {
 
 	let Second = "VSCodeAPI/tasks/fetchTasks";
 
-	let Dictionary = format!(
-		"{{\"surfaces\":[\"{Second}\",\"{First}\",\"{Second}\"]}}"
-	);
+	let Dictionary =
+		format!("{{\"surfaces\":[\"{Second}\",\"{First}\",\"{Second}\"]}}");
 
 	let (Root, WaterDir) = Setup(Some(&Dictionary));
 
@@ -128,19 +130,15 @@ fn Fn_Writes_Schema_Derived_Exact_Rows() {
 	let Surfaces:Vec<&str> = Rows
 		.iter()
 		.map(|Row| {
-			Row.get("surface")
-				.and_then(|Item| Item.as_str())
-				.expect("surface")
+			Row.get("surface").and_then(|Item| Item.as_str()).expect("surface")
 		})
 		.collect();
 
 	assert_eq!(Surfaces, vec![First, Second]);
 
 	for Row in Rows.iter() {
-		let Surface = Row
-			.get("surface")
-			.and_then(|Item| Item.as_str())
-			.expect("surface");
+		let Surface =
+			Row.get("surface").and_then(|Item| Item.as_str()).expect("surface");
 
 		let Keys:BTreeSet<&str> = Row
 			.as_object()

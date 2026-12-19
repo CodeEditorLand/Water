@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Prepare(WaterDir, ServerRoot) -> Result<Option<Prepared>, String>`: when
-//!   `<WaterDir>/schema.json` is a file, builds the schema-driven
-//!   `water-probe` extension with `Extension::Build::Synthetic::Fn` into
-//!   `<ServerRoot>/extensions/water-probe` so the server's extension scan
-//!   loads it; returns `Ok(None)` when no schema exists.
+//!   `<WaterDir>/schema.json` is a file, builds the schema-driven `water-probe`
+//!   extension with `Extension::Build::Synthetic::Fn` into
+//!   `<ServerRoot>/extensions/water-probe` so the server's extension scan loads
+//!   it; returns `Ok(None)` when no schema exists.
 //! - `MUST NOT` write under `ServerRoot` when `<WaterDir>/schema.json` is
 //!   absent.
 //! - Refuses a schema without `<WaterDir>/dictionary.json`

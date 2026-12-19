@@ -81,9 +81,9 @@ pub fn Fn(
 
 	for (Target, Text) in Drained {
 		let Parsed = match serde_json::from_str::<Value>(Text) {
-			Ok(Value::Array(Items)) => Value::Array(
-				Items.into_iter().map(Normalize_Row).collect(),
-			),
+			Ok(Value::Array(Items)) => {
+				Value::Array(Items.into_iter().map(Normalize_Row).collect())
+			},
 
 			Ok(Other) => Normalize_Row(Other),
 
@@ -104,7 +104,9 @@ pub fn Fn(
 
 		Counts.insert(Target.clone(), Entry + Count);
 
-		Rows.push(json!({ "count": Count, "events": Parsed, "target": Target }));
+		Rows.push(
+			json!({ "count": Count, "events": Parsed, "target": Target }),
+		);
 	}
 
 	let Synthetic = match Context.Synthetic {

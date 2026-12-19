@@ -21,8 +21,7 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the children own their
-//!   contracts.
+//! - Nothing at this level: declaration file; the children own their contracts.
 //! - Per-target failure encoding is a string convention (`Error:<message>` or
 //!   `{"error":"<message>"}`), not a typed error.
 //!

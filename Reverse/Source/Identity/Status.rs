@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Surface>, <Observed>, <Emitted>) -> &'static str`: returns
-//!   `observed` when the surface is observed, else `emitted` when emitted, else
+//! - `Fn(<Surface>, <Observed>, <Emitted>) -> &'static str`: returns `observed`
+//!   when the surface is observed, else `emitted` when emitted, else
 //!   `declared_only`.
 //! - `MUST` prefer observed over emitted when both contain the surface.
 //!

@@ -11,9 +11,9 @@
 //!   `{counts:{args,match,mismatch,skipped}, diffs:[{Args,Provider,Recorded,
 //!   Replayed,Surface}]}` with diffs sorted and unique.
 //! - `MUST` replay `Native` through the generated `NATIVE` handler table in
-//!   `Surfaces.rs` keyed by `(Surface, Args)`: a single recorded result
-//!   replays to `Ok(result)`; an ambiguous entry (conflicting results)
-//!   replays to `Err("Native_Ambiguous")`; a missing entry replays to
+//!   `Surfaces.rs` keyed by `(Surface, Args)`: a single recorded result replays
+//!   to `Ok(result)`; an ambiguous entry (conflicting results) replays to
+//!   `Err("Native_Ambiguous")`; a missing entry replays to
 //!   `Err("Native_Miss")`. When a `Native` surface has no generated table
 //!   entries, replay falls back to the deterministic recorded-result index
 //!   `(Surface, Args) -> Result` with the same single/ambiguous/missing rules.
@@ -52,11 +52,15 @@ pub fn Fn(
 ) -> Result<Value, String> {
 	let (Providers, Native) = Surfaces_Of(WaterDir)?;
 
-	let mut Index:BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
+	let mut Index:BTreeMap<(String, String), BTreeSet<String>> =
+		BTreeMap::new();
 
 	for (Surface, Records) in Events.iter() {
 		for Record in Records.iter() {
-			if Record.Error || Record.Args.is_empty() || Record.Result.is_empty() {
+			if Record.Error
+				|| Record.Args.is_empty()
+				|| Record.Result.is_empty()
+			{
 				continue;
 			}
 
@@ -89,13 +93,8 @@ pub fn Fn(
 				.cloned()
 				.unwrap_or_else(|| "Passthrough".to_string());
 
-			let Replayed = Replay_One(
-				&Provider,
-				Surface,
-				&Record.Args,
-				&Index,
-				&Native,
-			);
+			let Replayed =
+				Replay_One(&Provider, Surface, &Record.Args, &Index, &Native);
 
 			if Replayed == Ok(Record.Result.clone()) {
 				Match += 1;
@@ -115,17 +114,15 @@ pub fn Fn(
 
 	let Diff_Values:Vec<Value> = Diffs
 		.into_iter()
-		.map(
-			|(Surface, Args, Provider, Recorded, Replayed)| {
-				json!({
-					"Args": Args,
-					"Provider": Provider,
-					"Recorded": Recorded,
-					"Replayed": Replayed,
-					"Surface": Surface,
-				})
-			},
-		)
+		.map(|(Surface, Args, Provider, Recorded, Replayed)| {
+			json!({
+				"Args": Args,
+				"Provider": Provider,
+				"Recorded": Recorded,
+				"Replayed": Replayed,
+				"Surface": Surface,
+			})
+		})
 		.collect();
 
 	Ok(json!({
@@ -162,9 +159,7 @@ fn Replay_One(
 					return Err("Native_Ambiguous".to_string());
 				}
 
-				return Ok(
-					Results.iter().next().cloned().unwrap_or_default(),
-				);
+				return Ok(Results.iter().next().cloned().unwrap_or_default());
 			}
 
 			let Some(Results) =
@@ -303,7 +298,7 @@ fn Surfaces_Of(
 /// Extracts a string literal from an expression.
 fn String_Lit(Expr:&syn::Expr) -> Option<String> {
 	match Expr {
-		syn::Expr::Lit(syn::ExprLit { lit:syn::Lit::Str(Value), .. }) => {
+		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
 			Some(Value.value())
 		},
 

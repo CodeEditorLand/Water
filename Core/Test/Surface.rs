@@ -523,13 +523,11 @@ fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
 			.expect("read SurfaceTable.json");
 
-	let Rs_First =
-		std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
-			.expect("read SurfaceTable.rs");
+	let Rs_First = std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
+		.expect("read SurfaceTable.rs");
 
-	let Ts_First =
-		std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
-			.expect("read SurfaceTable.ts");
+	let Ts_First = std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
+		.expect("read SurfaceTable.ts");
 
 	assert_eq!(Count, Surface::Rows::Fn(&Model(), &Dictionary).len());
 
@@ -562,9 +560,8 @@ fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
 
 	assert!(!Ts_First.contains("__ROWS__"));
 
-	let Loaded =
-		Surface::Load::Fn(&Dir.path().join("SurfaceTable.json"))
-			.expect("load table");
+	let Loaded = Surface::Load::Fn(&Dir.path().join("SurfaceTable.json"))
+		.expect("load table");
 
 	assert_eq!(Loaded.len(), Count);
 
@@ -615,22 +612,22 @@ fn Load_Validates_Table_Json() {
 		&json!({
 			"surfaces": [
 				{
-					"id": "window.showInformationMessage",
-					"surface": "window.showInformationMessage",
-					"kind": "callable",
-					"namespace": "window",
-					"name": "showInformationMessage",
 					"declared": true,
-					"observed": false
+					"id": "window.showInformationMessage",
+					"kind": "callable",
+					"name": "showInformationMessage",
+					"namespace": "window",
+					"observed": false,
+					"surface": "window.showInformationMessage"
 				},
 				{
-					"id": "VSCodeAPI/tasks/fetchTasks",
-					"surface": "VSCodeAPI/tasks/fetchTasks",
-					"kind": "callable",
-					"namespace": "VSCodeAPI/tasks",
-					"name": "fetchTasks",
 					"declared": false,
-					"observed": true
+					"id": "VSCodeAPI/tasks/fetchTasks",
+					"kind": "callable",
+					"name": "fetchTasks",
+					"namespace": "VSCodeAPI/tasks",
+					"observed": true,
+					"surface": "VSCodeAPI/tasks/fetchTasks"
 				}
 			]
 		}),
@@ -677,48 +674,48 @@ fn Load_Validates_Table_Json() {
 		(
 			"missing-id",
 			json!({
-				"surface": "x",
-				"kind": "callable",
-				"namespace": "n",
-				"name": "x",
 				"declared": true,
-				"observed": true
+				"kind": "callable",
+				"name": "x",
+				"namespace": "n",
+				"observed": true,
+				"surface": "x"
 			}),
 		),
 		(
 			"empty-name",
 			json!({
-				"id": "x",
-				"surface": "x",
-				"kind": "callable",
-				"namespace": "n",
-				"name": "",
 				"declared": true,
-				"observed": true
+				"id": "x",
+				"kind": "callable",
+				"name": "",
+				"namespace": "n",
+				"observed": true,
+				"surface": "x"
 			}),
 		),
 		(
 			"bad-kind",
 			json!({
-				"id": "x",
-				"surface": "x",
-				"kind": "other",
-				"namespace": "n",
-				"name": "x",
 				"declared": true,
-				"observed": true
+				"id": "x",
+				"kind": "other",
+				"name": "x",
+				"namespace": "n",
+				"observed": true,
+				"surface": "x"
 			}),
 		),
 		(
 			"bad-declared",
 			json!({
-				"id": "x",
-				"surface": "x",
-				"kind": "callable",
-				"namespace": "n",
-				"name": "x",
 				"declared": "yes",
-				"observed": true
+				"id": "x",
+				"kind": "callable",
+				"name": "x",
+				"namespace": "n",
+				"observed": true,
+				"surface": "x"
 			}),
 		),
 	];
@@ -729,8 +726,8 @@ fn Load_Validates_Table_Json() {
 		::Core::JSON::Write(&Path, &json!({ "surfaces": [Item] }))
 			.expect("write invalid table");
 
-		let Error = Surface::Load::Fn(&Path)
-			.expect_err("malformed entry must refuse");
+		let Error =
+			Surface::Load::Fn(&Path).expect_err("malformed entry must refuse");
 
 		assert!(Error.contains("surfaces[0]"), "{Name}: {Error}");
 	}

@@ -299,8 +299,10 @@ fn Shortcuts_Of(
 			let Args =
 				Entry.get("Args").and_then(|Item| Item.as_str()).unwrap_or("");
 
-			let Result =
-				Entry.get("Result").and_then(|Item| Item.as_str()).unwrap_or("");
+			let Result = Entry
+				.get("Result")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("");
 
 			if Args.is_empty() {
 				continue;
@@ -746,10 +748,8 @@ pub fn Fn(
 
 	Count += 1;
 
-	let ModuleFile = crate::Code::Pretty(
-		quote! { #(#Modules)* },
-		include_str!("Module.md"),
-	);
+	let ModuleFile =
+		crate::Code::Pretty(quote! { #(#Modules)* }, include_str!("Module.md"));
 
 	crate::File::Write(&Out.join("Module.rs"), &ModuleFile)?;
 

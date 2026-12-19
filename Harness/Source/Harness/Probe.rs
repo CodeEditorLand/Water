@@ -13,7 +13,8 @@
 //!   resolution with an explicit fallback path.
 //! - `MUST` return a non-empty trimmed `Given` verbatim without checking that
 //!   it exists.
-//! - Refuses when no candidate is a file (`Probe_Missing`, mechanism: `Result`).
+//! - Refuses when no candidate is a file (`Probe_Missing`, mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!

@@ -5,18 +5,17 @@
 //! - `Fn(WaterDir, Events) -> Result<Value, String>`: reads
 //!   `<WaterDir>/policy.json` (`surfaces[]` with `Surface` and `Effect`),
 //!   selects every surface whose policy `Effect` is `Pure` and whose recorded
-//!   non-error calls are deterministic (`Args` maps to exactly one `Result`,
-//!   at least one call carries both samples), writes
-//!   `<WaterDir>/shortcuts.json` as
-//!   `{counts:{entries,proposed}, shortcuts:[{Entries:[{Args,Result}],Kind,
+//!   non-error calls are deterministic (`Args` maps to exactly one `Result`, at
+//!   least one call carries both samples), writes `<WaterDir>/shortcuts.json`
+//!   as `{counts:{entries,proposed}, shortcuts:[{Entries:[{Args,Result}],Kind,
 //!   Provider:"Native",Surface}]}` sorted by `Surface`/`Args`, and returns the
 //!   written value.
 //! - `MUST` assign `Kind` from the surface namespace: a `commands` segment is
 //!   `handler`, a `languages` segment is `grammar`, a `configuration` segment
 //!   is `default`, otherwise `pure`.
-//! - `MUST` propose nothing for a surface with no sampled calls, an error
-//!   call, or conflicting results for the same `Args`; a missing `policy.json`
-//!   yields an empty proposal.
+//! - `MUST` propose nothing for a surface with no sampled calls, an error call,
+//!   or conflicting results for the same `Args`; a missing `policy.json` yields
+//!   an empty proposal.
 //! - Refuses a malformed `policy.json` (mechanism: `Result` naming the path).
 //!
 //! ## Limits
@@ -65,8 +64,10 @@ pub fn Fn(
 			.unwrap_or_default();
 
 		for Item in Surfaces {
-			let Surface =
-				Item.get("Surface").and_then(|Item| Item.as_str()).unwrap_or("");
+			let Surface = Item
+				.get("Surface")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("");
 
 			let Effect =
 				Item.get("Effect").and_then(|Item| Item.as_str()).unwrap_or("");

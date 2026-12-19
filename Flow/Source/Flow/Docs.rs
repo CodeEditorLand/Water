@@ -41,8 +41,9 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 	let Parity = Hosted::JSON::Read_Optional(&WaterDir.join("parity.json"))
 		.unwrap_or_else(|| json!({}));
 
-	let Receipt =
-		Hosted::JSON::Read_Optional(&WaterDir.join("receipts").join("Parity.json"));
+	let Receipt = Hosted::JSON::Read_Optional(
+		&WaterDir.join("receipts").join("Parity.json"),
+	);
 
 	let Has_Receipt = Receipt.is_some();
 
@@ -110,10 +111,7 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 		Revision.get("resumed").and_then(Value::as_bool).unwrap_or(false)
 	));
 
-	Out.push_str(&format!(
-		"- added surfaces: {}\n",
-		Count(&Revision, "added")
-	));
+	Out.push_str(&format!("- added surfaces: {}\n", Count(&Revision, "added")));
 
 	Out.push_str(&format!(
 		"- removed surfaces: {}\n",
@@ -191,7 +189,9 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 		Hex.push_str(&format!("{Byte:02x}"));
 	}
 
-	Ok(json!({ "digest": Hex, "path": Path.display().to_string(), "text": Body }))
+	Ok(
+		json!({ "digest": Hex, "path": Path.display().to_string(), "text": Body }),
+	)
 }
 
 /// Counts an array or number field, defaulting to zero.
@@ -199,9 +199,7 @@ fn Count(Value:&Value, Name:&str) -> usize {
 	match Value.get(Name) {
 		Some(Value::Array(Items)) => Items.len(),
 
-		Some(Value::Number(Number)) => {
-			Number.as_u64().unwrap_or(0) as usize
-		},
+		Some(Value::Number(Number)) => Number.as_u64().unwrap_or(0) as usize,
 
 		_ => 0,
 	}

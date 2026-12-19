@@ -10,17 +10,15 @@
 //! - `MUST` run one forward pass in order: schema (`Schema::Schema::Fn`) ->
 //!   shared surface table (`Core::Surface::Table::Fn`) -> surface
 //!   (`Surface::Surface::Fn`) -> map (`Map::Map::Fn`) -> emit
-//!   (`Emit::Emit::Fn`) -> coverage -> reverse -> parity, then, when live,
-//!   the harness, a re-read of
-//!   `<WaterDir>/Harness/events.json` and coverage -> reverse -> parity again
-//!   (mechanism: `Pass_Fn`).
+//!   (`Emit::Emit::Fn`) -> coverage -> reverse -> parity, then, when live, the
+//!   harness, a re-read of `<WaterDir>/Harness/events.json` and coverage ->
+//!   reverse -> parity again (mechanism: `Pass_Fn`).
 //! - `MUST` digest each pass over the present `Files::Entries` files
 //!   (`schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
-//!   `parity.json`, `Harness/events.json`) with `Digest::Digest_Fn::Fn`,
-//!   record the per-file digests
-//!   from `Digest::File_Digests::Fn`, and stop when a pass digest equals the
-//!   previous one (`stable`) or `MaxPasses` is reached (mechanism: `for` loop
-//!   with `break`).
+//!   `parity.json`, `Harness/events.json`) with `Digest::Digest_Fn::Fn`, record
+//!   the per-file digests from `Digest::File_Digests::Fn`, and stop when a pass
+//!   digest equals the previous one (`stable`) or `MaxPasses` is reached
+//!   (mechanism: `for` loop with `break`).
 //! - `MUST` write `<WaterDir>/flow.json` as `{maxPasses, passes:[{pass, digest,
 //!   files, coverage:{declared, observed, gap}, parity:{expected, match,
 //!   mismatch, unexercised}, live?}], stable}`; `live` is `{requested, events,
@@ -172,10 +170,7 @@ fn Run(
 	let Resume = WaterDir.join("schema.json").is_file()
 		&& Revision::Check(Editor, &WaterDir)
 			.map(|Value| {
-				Value
-					.get("resumed")
-					.and_then(Value::as_bool)
-					.unwrap_or(false)
+				Value.get("resumed").and_then(Value::as_bool).unwrap_or(false)
 			})
 			.unwrap_or(false);
 
@@ -199,11 +194,13 @@ fn Run(
 				Revision::Diff(&Old.Surfaces, &Current_Revision.Surfaces)
 			},
 
-			None => (
-				Current_Revision.Surfaces.keys().cloned().collect(),
-				Vec::new(),
-				Vec::new(),
-			),
+			None => {
+				(
+					Current_Revision.Surfaces.keys().cloned().collect(),
+					Vec::new(),
+					Vec::new(),
+				)
+			},
 		};
 
 		Revision::Save(&WaterDir, &Current_Revision)?;
@@ -307,8 +304,7 @@ fn Pass_Fn(
 		Surface::Surface::Fn(Common, Mountain, WaterDir)
 			.map_err(|Error| format!("Flow surface: {Error}"))?;
 
-		Map::Map::Fn(WaterDir)
-			.map_err(|Error| format!("Flow map: {Error}"))?;
+		Map::Map::Fn(WaterDir).map_err(|Error| format!("Flow map: {Error}"))?;
 
 		Emit::Emit::Fn(Mountain, WaterDir)
 			.map_err(|Error| format!("Flow emit: {Error}"))?;

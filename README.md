@@ -69,8 +69,8 @@ every unit of work as a durable file-backed row, and drives a two-way loop
 between the `VS Code` declaration and the running editor:
 
 - **Forward** - parse the `VS Code` schema, derive the FeatureSurface map, map
-  the schema surfaces to tiles, and emit Mountain's
-  `Configuration/Generated/` tree.
+  the schema surfaces to tiles, and emit Mountain's `Configuration/Generated/`
+  tree.
 - **Reverse** - attach a probe addon to a live `VS Code` server, record every
   surface call in Rust memory, drain the events, normalize them against the
   schema, and classify replay parity.
@@ -130,9 +130,9 @@ around the provider.
   mechanical rows, validate layers, write the repository, report.
 
 **Name Map and FeatureSurface** - `Map` derives one exact row per
-`dictionary.json` surface; `Surface` derives the language-feature table 1:1
-from `ProviderType::Enum` and the parsed `VS Code` schema. Artifact names come
-from the parsed schema interface, never hand-typed.
+`dictionary.json` surface; `Surface` derives the language-feature table 1:1 from
+`ProviderType::Enum` and the parsed `VS Code` schema. Artifact names come from
+the parsed schema interface, never hand-typed.
 
 **Generated Tree** - `Emit` writes Mountain's `Configuration/Generated/` tree
 using `quote`/`proc-macro2` (never `format!` Rust source): the sorted `Row`
@@ -321,7 +321,7 @@ graph LR
 | VSCode Adapter  | `Configuration/Source/VSCode.rs`              | Parses `vscode.d.ts`, `extHost.protocol.ts`, extension manifests and contrib areas into a `Fabric`.                                                                                                                                 |
 | Token           | `Configuration/Source/Token.rs`               | PascalCase splitting, plural-tolerant token equality, whole-name keys (logic lives in `Lexical`).                                                                                                                                   |
 | Core            | `Core/` (`Core`)                              | Light generation core behind Mountain's build dependency: `Home` plus `Map`, `Surface`, `Emit`, `Token`.                                                                                                                            |
-| Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`).                                                                                                                                                                                           |
+| Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`).                                                                                                                                                                                      |
 | Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                                                                                                                                                       |
 | Emit            | `Emit/` (`Emit`)                              | Mountain's `Configuration/Generated/` tree and `Override/Water` overlay.                                                                                                                                                            |
 | Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                    |
@@ -350,7 +350,7 @@ graph LR
 | ------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `Water`                               | `Element/Water`             | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `Water::*` re-exports.      |
 | `Core`                                | `Element/Water/Core`        | Light generation core behind Mountain's build dependency.                                            |
-| `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`).                                                            |
+| `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`).                                                       |
 | `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                        |
 | `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree and `Override/Water` overlay.                               |
 | `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                  |
@@ -488,8 +488,8 @@ ledger deterministic so the loop can converge.
 - `tile` = `Mountain/<surface>`
 - generated file = `Configuration/Generated/<surface>.rs`
 
-The map is schema-derived only and carries no Mountain file paths. Generated
-and FeatureSurface artifacts are owned by Mountain (`Configuration/Generated/`,
+The map is schema-derived only and carries no Mountain file paths. Generated and
+FeatureSurface artifacts are owned by Mountain (`Configuration/Generated/`,
 overlaid from `Override/Water/`); Water keeps only its data map
 (`Map/Mountain.json`) and `Target/` outputs.
 

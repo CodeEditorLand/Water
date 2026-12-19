@@ -7,8 +7,8 @@
 //!   method names, near-duplicates kept distinct, the written `schema.json`,
 //!   `vscode.d.ts` API functions and `API_Params`, plus `extHost.protocol.ts`
 //!   channels, aliases, method flags and `Unified::Parse::Fn` equivalence.
-//! - `MUST` fail when a count, name or shape does not match VS Code
-//!   (mechanism: `assert_eq!`/`assert!` panics).
+//! - `MUST` fail when a count, name or shape does not match VS Code (mechanism:
+//!   `assert_eq!`/`assert!` panics).
 //!
 //! ## Limits
 //!
@@ -775,16 +775,13 @@ fn Parse_Real_Protocol_Channels() {
 	let Text = std::fs::read_to_string(Real_Protocol())
 		.expect("vendored extHost.protocol.ts readable");
 
-	let Protocol = Schema::Schema::Protocol::Parse(&Text, &Real_Protocol())
+	let Protocol = Schema::Protocol::Parse(&Text, &Real_Protocol())
 		.expect("vendored extHost.protocol.ts parses");
 
 	assert_eq!(Protocol.Channels.len(), 89);
 
-	let Methods:usize = Protocol
-		.Channels
-		.values()
-		.map(|Channel| Channel.Methods.len())
-		.sum();
+	let Methods:usize =
+		Protocol.Channels.values().map(|Channel| Channel.Methods.len()).sum();
 
 	assert_eq!(Methods, 564);
 
@@ -800,7 +797,10 @@ fn Parse_Real_Protocol_Channels() {
 	assert_eq!(Tools.Shape, "MainThreadLanguageModelToolsShape");
 
 	assert_eq!(
-		Protocol.Aliases.get("MainThreadLanguageModelTools").map(String::as_str),
+		Protocol
+			.Aliases
+			.get("MainThreadLanguageModelTools")
+			.map(String::as_str),
 		Some("MainThreadChatSkills")
 	);
 
@@ -851,10 +851,7 @@ fn Parse_Real_Protocol_Channels() {
 
 	assert_eq!(Execute.Params.len(), 3);
 
-	assert_eq!(
-		Execute.Return,
-		"Promise<unknown | undefined>"
-	);
+	assert_eq!(Execute.Return, "Promise<unknown | undefined>");
 
 	assert!(Execute.Return_Optional_Thenable);
 
@@ -865,7 +862,9 @@ fn Parse_Real_Protocol_Channels() {
 		.get("MainThreadClipboard")
 		.expect("MainThreadClipboard channel");
 
-	assert!(Clipboard.Methods.get("$writeText").expect("$writeText").Return_Void);
+	assert!(
+		Clipboard.Methods.get("$writeText").expect("$writeText").Return_Void
+	);
 
 	// Every distinct context key and canonical identifier is an alias.
 	assert_eq!(Protocol.Aliases.len(), 96);
@@ -884,10 +883,11 @@ fn Parse_Real_Protocol_Channels() {
 fn Parse_Protocol_Fixture_Flags_And_Aliases() {
 	let Path = Fixture("extHost.protocol.ts");
 
-	let Text = std::fs::read_to_string(&Path).expect("fixture protocol readable");
+	let Text =
+		std::fs::read_to_string(&Path).expect("fixture protocol readable");
 
 	let Protocol =
-		Schema::Schema::Protocol::Parse(&Text, &Path).expect("fixture parses");
+		Schema::Protocol::Parse(&Text, &Path).expect("fixture parses");
 
 	assert_eq!(Protocol.Channels.len(), 2);
 
@@ -957,16 +957,17 @@ fn Protocol_Refusals_Name_Missing_Parts() {
 
 	let Text = std::fs::read_to_string(&No_Context).expect("dts readable");
 
-	let Error = Schema::Schema::Protocol::Parse(&Text, &No_Context)
+	let Error = Schema::Protocol::Parse(&Text, &No_Context)
 		.expect_err("missing MainContext refused");
 
 	assert!(Error.contains("MainContext"), "{Error}");
 
 	let Missing_Path = Fixture("extHost.protocol.missing.ts");
 
-	let Text = std::fs::read_to_string(&Missing_Path).expect("fixture readable");
+	let Text =
+		std::fs::read_to_string(&Missing_Path).expect("fixture readable");
 
-	let Error = Schema::Schema::Protocol::Parse(&Text, &Missing_Path)
+	let Error = Schema::Protocol::Parse(&Text, &Missing_Path)
 		.expect_err("missing shape refused");
 
 	assert!(Error.contains("MainThreadMissingShape"), "{Error}");
@@ -980,7 +981,7 @@ fn Protocol_Refusals_Name_Missing_Parts() {
 fn Unified_Parse_Real_Sources() {
 	let Protocol_Path = Real_Protocol();
 
-	let Unified = Schema::Schema::Unified::Parse::Fn(
+	let Unified = Schema::Unified::Parse::Fn(
 		&Real_Features(),
 		&Real_ExtHost(),
 		&Real_Dts(),
@@ -995,9 +996,10 @@ fn Unified_Parse_Real_Sources() {
 	)
 	.expect("model parses");
 
-	let Text = std::fs::read_to_string(&Protocol_Path).expect("protocol readable");
+	let Text =
+		std::fs::read_to_string(&Protocol_Path).expect("protocol readable");
 
-	let Protocol = Schema::Schema::Protocol::Parse(&Text, &Protocol_Path)
+	let Protocol = Schema::Protocol::Parse(&Text, &Protocol_Path)
 		.expect("protocol parses");
 
 	assert_eq!(Unified.Model, Model);
@@ -1021,7 +1023,7 @@ fn Unified_Parse_Real_Sources() {
 
 	let Missing = Dir.path().join("no-protocol.ts");
 
-	let Error = Schema::Schema::Unified::Parse::Fn(
+	let Error = Schema::Unified::Parse::Fn(
 		&Real_Features(),
 		&Real_ExtHost(),
 		&Real_Dts(),

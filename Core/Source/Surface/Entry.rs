@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Entry` is the single row shape emitted to Rust, TypeScript and JSON:
-//!   `Id` is the exact observed/declared surface identity, `Surface` is its
+//! - `Entry` is the single row shape emitted to Rust, TypeScript and JSON: `Id`
+//!   is the exact observed/declared surface identity, `Surface` is its
 //!   canonical identity (dictionary aliases resolve to the callable method),
 //!   `Kind` is callable or field, `Namespace`/`Name` split the identity, and
 //!   `Declared`/`Observed` record which side declared it.

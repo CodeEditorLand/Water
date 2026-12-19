@@ -1102,12 +1102,22 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 			"{\"b\":2}",
 			"{\"ok\":false}",
 		),
-		Event_Sample("VSCodeAPI/languages/registerHoverProvider", false, "", ""),
+		Event_Sample(
+			"VSCodeAPI/languages/registerHoverProvider",
+			false,
+			"",
+			"",
+		),
 		Event_Sample("setNotebookTypeResolver", false, "[]", ""),
 		Event_Sample("setNotebookTypeResolver", false, "[1]", "x"),
 		Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "{}", "r"),
 		Event_Sample("VSCodeAPI/tasks/registerTaskProvider", false, "q", "r"),
-		Event_Sample("VSCodeAPI/tasks/registerTaskProvider", true, "err", "boom"),
+		Event_Sample(
+			"VSCodeAPI/tasks/registerTaskProvider",
+			true,
+			"err",
+			"boom",
+		),
 	];
 
 	Write_Events_Harness(&Dir, &Items);
@@ -1116,10 +1126,7 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 
 	let Replay = Value.get("replay").expect("replay object");
 
-	assert_eq!(
-		Replay.pointer("/counts/args").and_then(Value::as_u64),
-		Some(6)
-	);
+	assert_eq!(Replay.pointer("/counts/args").and_then(Value::as_u64), Some(6));
 
 	assert_eq!(
 		Replay.pointer("/counts/match").and_then(Value::as_u64),
@@ -1136,19 +1143,15 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 		Some(2)
 	);
 
-	let Diffs = Replay
-		.get("diffs")
-		.and_then(Value::as_array)
-		.expect("diffs array");
+	let Diffs =
+		Replay.get("diffs").and_then(Value::as_array).expect("diffs array");
 
 	assert_eq!(Diffs.len(), 3);
 
 	let Surfaces:Vec<&str> = Diffs
 		.iter()
 		.map(|Item| {
-			Item.get("Surface")
-				.and_then(Value::as_str)
-				.expect("diff surface")
+			Item.get("Surface").and_then(Value::as_str).expect("diff surface")
 		})
 		.collect();
 
@@ -1171,10 +1174,7 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 		Some("Err:Passthrough:VSCodeAPI/tasks/registerTaskProvider")
 	);
 
-	assert_eq!(
-		Diffs[2].get("Replayed").and_then(Value::as_str),
-		Some("")
-	);
+	assert_eq!(Diffs[2].get("Replayed").and_then(Value::as_str), Some(""));
 
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
@@ -1238,15 +1238,9 @@ fn Replay_Handles_Native_Miss_And_Ambiguity() {
 
 	let Value = Replay::Fn(&Dir, &Events).expect("replay");
 
-	assert_eq!(
-		Value.pointer("/counts/args").and_then(Value::as_u64),
-		Some(3)
-	);
+	assert_eq!(Value.pointer("/counts/args").and_then(Value::as_u64), Some(3));
 
-	assert_eq!(
-		Value.pointer("/counts/match").and_then(Value::as_u64),
-		Some(0)
-	);
+	assert_eq!(Value.pointer("/counts/match").and_then(Value::as_u64), Some(0));
 
 	assert_eq!(
 		Value.pointer("/counts/mismatch").and_then(Value::as_u64),
@@ -1258,27 +1252,19 @@ fn Replay_Handles_Native_Miss_And_Ambiguity() {
 		Some(0)
 	);
 
-	let Diffs = Value
-		.get("diffs")
-		.and_then(Value::as_array)
-		.expect("diffs array");
+	let Diffs =
+		Value.get("diffs").and_then(Value::as_array).expect("diffs array");
 
 	let Replayed:Vec<&str> = Diffs
 		.iter()
 		.map(|Item| {
-			Item.get("Replayed")
-				.and_then(Value::as_str)
-				.expect("replayed text")
+			Item.get("Replayed").and_then(Value::as_str).expect("replayed text")
 		})
 		.collect();
 
 	assert_eq!(
 		Replayed,
-		vec![
-			"Err:Native_Ambiguous",
-			"Err:Native_Ambiguous",
-			"Err:Native_Miss"
-		]
+		vec!["Err:Native_Ambiguous", "Err:Native_Ambiguous", "Err:Native_Miss"]
 	);
 }
 
@@ -1330,10 +1316,7 @@ fn Replay_Consults_Generated_Native_Table() {
 
 	let Replay = Value.get("replay").expect("replay object");
 
-	assert_eq!(
-		Replay.pointer("/counts/args").and_then(Value::as_u64),
-		Some(5)
-	);
+	assert_eq!(Replay.pointer("/counts/args").and_then(Value::as_u64), Some(5));
 
 	assert_eq!(
 		Replay.pointer("/counts/match").and_then(Value::as_u64),
@@ -1350,24 +1333,17 @@ fn Replay_Consults_Generated_Native_Table() {
 		Some(0)
 	);
 
-	let Diffs = Replay
-		.get("diffs")
-		.and_then(Value::as_array)
-		.expect("diffs array");
+	let Diffs =
+		Replay.get("diffs").and_then(Value::as_array).expect("diffs array");
 
 	let Replayed:Vec<&str> = Diffs
 		.iter()
 		.map(|Item| {
-			Item.get("Replayed")
-				.and_then(Value::as_str)
-				.expect("replayed text")
+			Item.get("Replayed").and_then(Value::as_str).expect("replayed text")
 		})
 		.collect();
 
-	assert_eq!(
-		Replayed,
-		vec!["r1", "Err:Native_Ambiguous", "Err:Native_Miss"]
-	);
+	assert_eq!(Replayed, vec!["r1", "Err:Native_Ambiguous", "Err:Native_Miss"]);
 }
 
 /// Proves `shortcuts.json` proposes only `Pure` surfaces with deterministic
@@ -1397,13 +1373,13 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 		&Dir.join("policy.json"),
 		&json!({
 			"surfaces": [
-				{ "Surface": "VSCodeAPI/commands/customCommand", "Effect": "Pure" },
-				{ "Surface": "VSCodeAPI/languages/customGrammar", "Effect": "Pure" },
-				{ "Surface": "VSCodeAPI/configuration/customDefault", "Effect": "Pure" },
-				{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Effect": "Pure" },
-				{ "Surface": "VSCodeAPI/tasks/conflict", "Effect": "Pure" },
-				{ "Surface": "VSCodeAPI/tasks/failing", "Effect": "Pure" },
-				{ "Surface": "VSCodeAPI/tasks/registerTaskProvider", "Effect": "Read" }
+				{ "Effect": "Pure", "Surface": "VSCodeAPI/commands/customCommand" },
+				{ "Effect": "Pure", "Surface": "VSCodeAPI/languages/customGrammar" },
+				{ "Effect": "Pure", "Surface": "VSCodeAPI/configuration/customDefault" },
+				{ "Effect": "Pure", "Surface": "VSCodeAPI/tasks/fetchTasks" },
+				{ "Effect": "Pure", "Surface": "VSCodeAPI/tasks/conflict" },
+				{ "Effect": "Pure", "Surface": "VSCodeAPI/tasks/failing" },
+				{ "Effect": "Read", "Surface": "VSCodeAPI/tasks/registerTaskProvider" }
 			]
 		}),
 	)
@@ -1459,9 +1435,7 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 		.iter()
 		.map(|Item| {
 			(
-				Item.get("Surface")
-					.and_then(Value::as_str)
-					.expect("surface"),
+				Item.get("Surface").and_then(Value::as_str).expect("surface"),
 				Item.get("Kind").and_then(Value::as_str).expect("kind"),
 			)
 		})
@@ -1479,15 +1453,10 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 
 	let Fetch = &List[3];
 
-	assert_eq!(
-		Fetch.get("Provider").and_then(Value::as_str),
-		Some("Native")
-	);
+	assert_eq!(Fetch.get("Provider").and_then(Value::as_str), Some("Native"));
 
-	let Entries = Fetch
-		.get("Entries")
-		.and_then(Value::as_array)
-		.expect("entries array");
+	let Entries =
+		Fetch.get("Entries").and_then(Value::as_array).expect("entries array");
 
 	assert_eq!(Entries.len(), 1);
 
@@ -1503,8 +1472,5 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 		.and_then(Value::as_str)
 		.expect("policy.json digest");
 
-	assert_eq!(
-		PolicyDigest,
-		Digest_File(&Dir.join("policy.json")).as_str()
-	);
+	assert_eq!(PolicyDigest, Digest_File(&Dir.join("policy.json")).as_str());
 }

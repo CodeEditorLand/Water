@@ -17,10 +17,10 @@
 //!
 //! ## Limits
 //!
-//! - A resume request failure or timeout is ignored; only the attach outcome
-//!   is returned.
-//! - `ResolveProbe` trims the given path and the environment value; it does
-//!   not check that the given addon exists.
+//! - A resume request failure or timeout is ignored; only the attach outcome is
+//!   returned.
+//! - `ResolveProbe` trims the given path and the environment value; it does not
+//!   check that the given addon exists.
 
 /// Timeout for the post-attach `Runtime.runIfWaitingForDebugger` request.
 const ResumeTimeout:std::time::Duration = std::time::Duration::from_secs(5);

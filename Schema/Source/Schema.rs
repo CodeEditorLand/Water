@@ -36,8 +36,8 @@
 //!   are recorded as `Field`; other properties are skipped.
 //! - Interface methods are recorded by exact name; `languages` object members
 //!   are recorded only when named `register*Provider`.
-//! - `API_Params` keeps only the first overload per `<Namespace>.<Name>`;
-//!   every overload stays in `Model.API`.
+//! - `API_Params` keeps only the first overload per `<Namespace>.<Name>`; every
+//!   overload stays in `Model.API`.
 //! - `Fn` derives `vscode.d.ts` only from the standard `extHost.api.impl.ts`
 //!   layout (`<Editor>/src/vs/workbench/api/common/` ->
 //!   `<Editor>/src/vscode-dts/vscode.d.ts`).

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(<Namespace>, <Function>, <Text>, <Out>)`: pushes one `API::Struct`
-//!   with the function name, parameters from `Params::Fn`, and return type
-//!   text sliced from `Text`; leaves `Returns` empty when there is no return
+//!   with the function name, parameters from `Params::Fn`, and return type text
+//!   sliced from `Text`; leaves `Returns` empty when there is no return
 //!   annotation.
-//! - Refuses an anonymous function declaration by skipping it (mechanism:
-//!   `let ... else return`).
+//! - Refuses an anonymous function declaration by skipping it (mechanism: `let
+//!   ... else return`).
 //!
 //! ## Limits
 //!

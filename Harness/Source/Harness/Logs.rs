@@ -8,8 +8,8 @@
 //!   `<timestamp>/remoteagent.log` becomes `Server.Remote.log`, and the newest
 //!   `output_logging_*/1-water.log` becomes `Output.log`.
 //! - `MUST` be best-effort for absent sources (a run without a log file still
-//!   succeeds) and refuse only a copy failure
-//!   (`Logs_Capture_Failed: <message>`).
+//!   succeeds) and refuse only a copy failure (`Logs_Capture_Failed:
+//!   <message>`).
 //!
 //! ## Limits
 //!
@@ -150,8 +150,7 @@ mod Tests {
 		);
 
 		assert_eq!(
-			std::fs::read_to_string(Harness.join("Server.Remote.log"))
-				.unwrap(),
+			std::fs::read_to_string(Harness.join("Server.Remote.log")).unwrap(),
 			"newer"
 		);
 

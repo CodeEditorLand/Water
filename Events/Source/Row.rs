@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Struct` is one observed call: `Port`, `ArgsBytes`, `ResultBytes`,
-//!   `DurationMS`, `Error`, `Flow`, the caller `Stack`, `PID`, and the
-//!   bounded `Args`/`Result` text samples for parity replay.
-//! - `To_Value(&self) -> serde_json::Value`: the wire object with keys
-//!   `Args`, `ArgsBytes`, `DurationMS`, `Error`, `Flow`, `PID`, `Port`,
-//!   `Result`, `ResultBytes` and `Stack`.
+//!   `DurationMS`, `Error`, `Flow`, the caller `Stack`, `PID`, and the bounded
+//!   `Args`/`Result` text samples for parity replay.
+//! - `To_Value(&self) -> serde_json::Value`: the wire object with keys `Args`,
+//!   `ArgsBytes`, `DurationMS`, `Error`, `Flow`, `PID`, `Port`, `Result`,
+//!   `ResultBytes` and `Stack`.
 //! - `From_Value(&Value) -> Result<Self, String>`: reads that wire object;
 //!   `Flow`/`Args`/`Result` default to empty, `Stack` keeps only its string
 //!   items, `ArgsBytes`/`ResultBytes`/`DurationMS`/`PID` default to `0` and

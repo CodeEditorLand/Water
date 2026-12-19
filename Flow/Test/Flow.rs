@@ -743,25 +743,26 @@ fn Revision_Resumes_And_Diffs_Surfaces() {
 		.expect("surfaces object")
 		.remove("VSCodeAPI/languages/registerHoverProvider");
 
-	JSON::Write(&Latest, &json!({
-		"fileSha": Mutated.get("fileSha").cloned().unwrap_or_default(),
-		"modelRevision": Mutated.get("modelRevision").cloned().unwrap_or_default(),
-		"parserVersion": Mutated.get("parserVersion").cloned().unwrap_or_default(),
-		"surfaces": Map,
-	}))
+	JSON::Write(
+		&Latest,
+		&json!({
+			"fileSha": Mutated.get("fileSha").cloned().unwrap_or_default(),
+			"modelRevision": Mutated.get("modelRevision").cloned().unwrap_or_default(),
+			"parserVersion": Mutated.get("parserVersion").cloned().unwrap_or_default(),
+			"surfaces": Map,
+		}),
+	)
 	.expect("write mutated revision");
 
 	let Check = Flow::Revision::Check(&Editor, &Dir).expect("revision check");
 
-	let Added = Check
-		.get("added")
-		.and_then(Value::as_array)
-		.expect("added array");
+	let Added =
+		Check.get("added").and_then(Value::as_array).expect("added array");
 
 	assert!(
-		Added
-			.iter()
-			.any(|Item| Item.as_str() == Some("VSCodeAPI/languages/registerHoverProvider")),
+		Added.iter().any(|Item| {
+			Item.as_str() == Some("VSCodeAPI/languages/registerHoverProvider")
+		}),
 		"removed surface must appear as added: {Check}"
 	);
 
@@ -804,9 +805,7 @@ fn Docs_Generates_Numbers_Without_Pointers() {
 	);
 
 	assert_eq!(
-		JSON::Read(&DocsDir.join("GOALS.md"))
-			.ok()
-			.and_then(|_| Some(())),
+		JSON::Read(&DocsDir.join("GOALS.md")).ok().and_then(|_| Some(())),
 		None,
 		"GOALS.md is Markdown, not JSON"
 	);

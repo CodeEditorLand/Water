@@ -28,13 +28,14 @@
 //! - Fingerprints cover declared surfaces and API methods only, not observed
 //!   events.
 
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::Digest as _;
-
 use Schema::Schema::Model;
 
 /// Parser/rules version pinned in revision records.
@@ -82,7 +83,10 @@ pub fn Save(WaterDir:&Path, Record:&Record) -> Result<(), String> {
 	Hosted::JSON::Write(&Dir.join("latest.json"), Record)?;
 
 	if !Record.File_SHA.is_empty() {
-		Hosted::JSON::Write(&Dir.join(format!("{}.json", Record.File_SHA)), Record)?;
+		Hosted::JSON::Write(
+			&Dir.join(format!("{}.json", Record.File_SHA)),
+			Record,
+		)?;
 	}
 
 	Ok(())
@@ -147,7 +151,10 @@ pub fn Check(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 	let (Added, Removed, Changed) = match &Previous {
 		Some(Old) => Diff(&Old.Surfaces, &Current.Surfaces),
-		None => (Current.Surfaces.keys().cloned().collect(), Vec::new(), Vec::new()),
+
+		None => {
+			(Current.Surfaces.keys().cloned().collect(), Vec::new(), Vec::new())
+		},
 	};
 
 	Ok(json!({
@@ -245,10 +252,7 @@ pub fn Fingerprints(Model:&Model) -> BTreeMap<String, String> {
 			.Params
 			.iter()
 			.map(|Param| {
-				format!(
-					"{}:{}:{}",
-					Param.Name, Param.Type, Param.Optional
-				)
+				format!("{}:{}:{}", Param.Name, Param.Type, Param.Optional)
 			})
 			.collect();
 
@@ -321,12 +325,11 @@ fn File_SHA(Paths:&[PathBuf]) -> Result<String, String> {
 	let mut Hasher = sha2::Sha256::new();
 
 	for Path in Paths {
-		let Name = Path
-			.file_name()
-			.and_then(|Each| Each.to_str())
-			.unwrap_or("");
+		let Name =
+			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
-		let Bytes = Hosted::File::Bytes(Path).unwrap_or_else(|_| b"<missing>".to_vec());
+		let Bytes =
+			Hosted::File::Bytes(Path).unwrap_or_else(|_| b"<missing>".to_vec());
 
 		Hasher.update(Name.as_bytes());
 

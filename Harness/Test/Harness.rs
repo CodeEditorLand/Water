@@ -1217,12 +1217,8 @@ async fn Live_Socket_Reader_Feeds_Durable_Store() {
 fn Logs_Capture_Copies_ExtHost_And_Server_Logs_Into_Harness() {
 	let Root = tempfile::tempdir().unwrap();
 
-	let LogsDir = Root
-		.path()
-		.join("Harness")
-		.join("Server")
-		.join("User")
-		.join("logs");
+	let LogsDir =
+		Root.path().join("Harness").join("Server").join("User").join("logs");
 
 	let Run = LogsDir.join("20260101T000000");
 
@@ -1277,12 +1273,14 @@ fn Supervisor_Store_Open_Reports_Last_Mark_After_Append() {
 	let Session = {
 		let mut Ledger = Store.lock().unwrap();
 
-		let Session = Ledger.Register(&EventMeta("ws://target/1", "probe")).unwrap();
+		let Session =
+			Ledger.Register(&EventMeta("ws://target/1", "probe")).unwrap();
 
 		Ledger
 			.Append(
 				Session,
-				&[::Events::Row::Struct::From_Value(&EventRow("A", 1)).unwrap()],
+				&[::Events::Row::Struct::From_Value(&EventRow("A", 1))
+					.unwrap()],
 			)
 			.unwrap();
 

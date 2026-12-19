@@ -4,9 +4,9 @@
 //!
 //! - `Text(<Error>) -> String`: encodes a failure as `Error:<message>` for the
 //!   free-form outcome strings used by `Multi` and `Switch::Multi`.
-//! - `JSON(<Error>) -> String`: encodes a failure as `{"error":"<message>"}`
-//!   so `MultiDrain` callers that parse JSON can skip the failed target
-//!   instead of refusing the whole batch.
+//! - `JSON(<Error>) -> String`: encodes a failure as `{"error":"<message>"}` so
+//!   `MultiDrain` callers that parse JSON can skip the failed target instead of
+//!   refusing the whole batch.
 //! - `MUST` keep one unreachable or broken target from discarding the outcomes
 //!   of the others.
 //!

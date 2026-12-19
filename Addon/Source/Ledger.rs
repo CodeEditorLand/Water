@@ -153,6 +153,7 @@ mod Tests {
 	fn Row(Port:&str) -> Events::Row::Struct {
 		Events::Row::Struct {
 			Args:String::new(),
+
 			ArgsBytes:4,
 
 			DurationMS:1,

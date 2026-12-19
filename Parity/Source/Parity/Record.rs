@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the fields the parity proxy compares for one observed call row -
-//!   `ArgsBytes`, `ResultBytes`, `Error`, `Flow` and the bounded `Args`/`Result`
-//!   text samples replayed against the contract handlers.
+//!   `ArgsBytes`, `ResultBytes`, `Error`, `Flow` and the bounded
+//!   `Args`/`Result` text samples replayed against the contract handlers.
 //!
 //! ## Limits
 //!

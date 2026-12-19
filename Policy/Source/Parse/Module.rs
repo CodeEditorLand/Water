@@ -77,7 +77,6 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
-
 use Schema::Schema::Protocol::Type_Name;
 
 /// One import binding.

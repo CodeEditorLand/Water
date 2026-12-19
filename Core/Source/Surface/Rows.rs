@@ -8,8 +8,8 @@
 //! - Dictionary paths whose final `/` segment names a schema callable resolve
 //!   `Surface` to that callable method (`Core::Surface::Aliases`); dictionary
 //!   paths naming a schema field keep `Kind::Field`.
-//! - `MUST` emit each exact `Id` once, sorted by `Id`, with `Declared` true
-//!   for schema identities and `Observed` true for dictionary identities.
+//! - `MUST` emit each exact `Id` once, sorted by `Id`, with `Declared` true for
+//!   schema identities and `Observed` true for dictionary identities.
 //!
 //! ## Limits
 //!
@@ -20,8 +20,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use Schema::Schema::Model;
 
-use crate::Surface::{Aliases, Fields, Kind, Metadata, Surface};
-use crate::Surface::Entry::Entry;
+use crate::Surface::{Aliases, Entry::Entry, Fields, Kind, Metadata, Surface};
 
 /// Builds the sorted shared identity rows from the parsed schema model and
 /// dictionary surfaces.
@@ -58,20 +57,22 @@ pub fn Fn(Model:&Model, Dictionary:&BTreeSet<Surface>) -> Vec<Entry> {
 
 		let Id = format!("{}.{}", Api.Namespace, Api.Name);
 
-		Map.entry(Id.clone()).or_insert_with(|| Entry {
-			Id:Id.clone(),
+		Map.entry(Id.clone()).or_insert_with(|| {
+			Entry {
+				Id:Id.clone(),
 
-			Surface:Id.clone(),
+				Surface:Id.clone(),
 
-			Kind:Kind::Callable,
+				Kind:Kind::Callable,
 
-			Namespace:Api.Namespace.clone(),
+				Namespace:Api.Namespace.clone(),
 
-			Name:Api.Name.clone(),
+				Name:Api.Name.clone(),
 
-			Declared:true,
+				Declared:true,
 
-			Observed:Dictionary.contains(&Id),
+				Observed:Dictionary.contains(&Id),
+			}
 		});
 	}
 

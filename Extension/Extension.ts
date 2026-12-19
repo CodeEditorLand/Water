@@ -35,6 +35,7 @@ function LoadTableSurfaces(): string[] | null {
 		const Raw: any = JSON.parse(
 			Fs.readFileSync(
 				require("path").join(__dirname, "SurfaceTable.json"),
+
 				"utf8",
 			),
 		);
@@ -597,7 +598,8 @@ function BoundedSample(Value: any): string {
 		else if (
 			typeof Buffer !== "undefined" &&
 			Buffer &&
-			((typeof Buffer.isBuffer === "function" && Buffer.isBuffer(Value)) ||
+			((typeof Buffer.isBuffer === "function" &&
+				Buffer.isBuffer(Value)) ||
 				Value instanceof Uint8Array)
 		) {
 			Raw = "<bytes:" + Value.byteLength + ">";
@@ -619,15 +621,25 @@ function BoundedSample(Value: any): string {
  */
 function RecordNative(
 	Native: any,
+
 	Port: string,
+
 	ArgsBytes: number,
+
 	ResultBytes: number,
+
 	DurationMS: number,
+
 	Error: boolean,
+
 	Flow: string,
+
 	Stack: string[],
+
 	PID: number,
+
 	ArgsText: string,
+
 	ResultText: string,
 ): void {
 	if (!Native || typeof Native.record !== "function") return;

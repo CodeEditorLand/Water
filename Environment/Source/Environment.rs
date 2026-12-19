@@ -108,10 +108,15 @@ fn Root_Present(Out:&Path, Name:&str) -> bool {
 /// `development`) generated stubs/tsconfig.
 fn Up_To_Date(
 	Out:&Path,
+
 	OutPackage:&serde_json::Value,
+
 	Role:&str,
+
 	EditorAbs:&Path,
+
 	Roots:&BTreeMap<String, String>,
+
 	Types:&[String],
 ) -> Option<usize> {
 	let Package:serde_json::Value =
@@ -128,9 +133,7 @@ fn Up_To_Date(
 		return None;
 	}
 
-	if Manifest["editor"].as_str()?
-		!= EditorAbs.to_string_lossy().as_ref()
-	{
+	if Manifest["editor"].as_str()? != EditorAbs.to_string_lossy().as_ref() {
 		return None;
 	}
 
@@ -477,12 +480,10 @@ mod Tests {
 
 		let Out = Root.join("Out");
 
-		let Roots:BTreeMap<String, String> = [(
-			"left-pad".to_string(),
-			"1.0.0".to_string(),
-		)]
-		.into_iter()
-		.collect();
+		let Roots:BTreeMap<String, String> =
+			[("left-pad".to_string(), "1.0.0".to_string())]
+				.into_iter()
+				.collect();
 
 		let Package = serde_json::json!({
 			"dependencies": Roots,

@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Stream>, <Expression>, <Argument>) -> Result<String, String>`:
-//!   evaluates `Expression` with `Runtime.evaluate` (`returnByValue: false`)
-//!   to obtain a function object, then invokes it with
-//!   `Runtime.callFunctionOn`, `functionDeclaration` `Script::Call::Text` and
-//!   the `Argument` value, returning the result string.
+//!   evaluates `Expression` with `Runtime.evaluate` (`returnByValue: false`) to
+//!   obtain a function object, then invokes it with `Runtime.callFunctionOn`,
+//!   `functionDeclaration` `Script::Call::Text` and the `Argument` value,
+//!   returning the result string.
 //! - `MUST` build no JavaScript in Rust: both steps send the compiled script
 //!   text and the caller's expression verbatim.
 //! - Refuses a missing object id (`No_Object_Id`), an inspector error, an

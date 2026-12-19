@@ -323,11 +323,16 @@ fn Golden_Output_Deterministic() {
 		API:Vec::new(),
 	};
 
+	let Generated =
+		Fixture::Language_Features(&Minimal).expect("minimal features");
+
+	eprintln!(
+		"=== GENERATED ===\n{}=== ASSET ===\n{}=== END ===",
+		Generated, MINIMAL_FEATURES
+	);
+
 	assert!(
-		Same_Program(
-			&Fixture::Language_Features(&Minimal).expect("minimal features"),
-			MINIMAL_FEATURES
-		),
+		Same_Program(&Generated, MINIMAL_FEATURES),
 		"minimal features fixture AST drifted"
 	);
 

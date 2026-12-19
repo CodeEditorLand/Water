@@ -7,8 +7,8 @@
 //!   `languageFeatures.ts`, `extHost.api.impl.ts` and `vscode.d.ts` with
 //!   Rest/OXC into the Water surface schema (the `ILanguageFeaturesService`
 //!   interface fields and methods, the exact `languages.register*Provider`
-//!   methods and the exported `vscode.d.ts` API functions), and `Fixture`
-//!   emits parseable TypeScript fixtures back from the parsed model.
+//!   methods and the exported `vscode.d.ts` API functions), and `Fixture` emits
+//!   parseable TypeScript fixtures back from the parsed model.
 //!
 //! ## Limits
 //!

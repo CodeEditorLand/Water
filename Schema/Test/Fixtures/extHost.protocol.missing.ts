@@ -13,7 +13,6 @@
  */
 
 export const MainContext = {
-	MainThreadMissing: createProxyIdentifier<MainThreadMissingShape>(
-		"MainThreadMissing",
-	),
+	MainThreadMissing:
+		createProxyIdentifier<MainThreadMissingShape>("MainThreadMissing"),
 };
