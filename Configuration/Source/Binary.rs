@@ -89,6 +89,8 @@ enum Command {
 	/// Apply the Node patch, build Node into Prefix, reset Repo, print node
 	#[command(name = "node-build")]
 	NodeBuild { Repo:PathBuf, Patch:PathBuf, Prefix:PathBuf },
+	/// Classify VS Code API surfaces into policy.json
+	Policy { Editor:PathBuf, Out:PathBuf },
 }
 
 fn Targets(Text:&str) -> Vec<String> {
@@ -622,6 +624,37 @@ async fn main() {
 
 				Err(Error) => {
 					eprintln!("Harness refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Policy { Editor, Out } => {
+			match WaterPolicy::Policy::Fn(&Editor, &Out) {
+				Ok(Value) => {
+					let Counts = Value.get("counts").cloned().unwrap_or_default();
+
+					let Total = Counts
+						.get("total")
+						.and_then(|Item| Item.as_u64())
+						.unwrap_or(0);
+
+					let Effects = Counts.get("effects").cloned().unwrap_or_default();
+
+					let Strategies =
+						Counts.get("strategies").cloned().unwrap_or_default();
+
+					println!(
+						"policy {} surface(s) effects={} strategies={} -> {}/policy.json",
+						Total,
+						Effects,
+						Strategies,
+						Out.display()
+					);
+				},
+
+				Err(Error) => {
+					eprintln!("Policy refused: {}", Error);
 					std::process::exit(1);
 				},
 			}

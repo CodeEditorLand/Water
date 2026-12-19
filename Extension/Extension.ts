@@ -6,11 +6,12 @@
 // Explicit `__WaterNative.record` calls pass the exact surface being invoked
 // (`VSCodeAPI/<ns>/<member>`) as Port; ok/fail lives in the flow field and
 // error flag, with step/error detail in the stack.
-// Activation fuzzes every safe dictionary surface with bounded concurrency,
-// a per-surface timeout and a total wall-clock cap; modal/blocking surfaces
-// are skipped via `FuzzSkip`, generated from `policy.json` into
-// `FuzzSkip.json` beside this file at build time, and
-// `commands.executeCommand` is guarded.
+// Activation drives every non-skipped dictionary surface according to its
+// policy strategy with bounded concurrency, a per-surface timeout and a total
+// wall-clock cap: Fuzz -> normal call, Mock -> safe mock/cancel call, Sandbox
+// -> untitled/scratch document only, Skip -> not executed. Strategy maps are
+// generated from `policy.json` into `FuzzSkip.json` beside this file at build
+// time, and `commands.executeCommand` is guarded.
 
 const VSCode: any = require("vscode");
 
@@ -71,25 +72,35 @@ const FuzzConcurrency: number = 12;
 
 const FuzzTimeoutMS: number = 250;
 
+const MockTimeoutMS: number = 100;
+
+const SandboxTimeoutMS: number = 250;
+
 const FuzzTotalCapMS: number = 20000;
 
-// Known modal, blocking or irreversible surfaces skipped by the fuzzer. The
-// list and reasons are generated from `policy.json` by Extension::Build into
-// `FuzzSkip.json` beside extension.js; no skip surface is hardcoded here.
+// Strategy maps generated from `policy.json` by Extension::Build into
+// `FuzzSkip.json` beside extension.js; no surface list is hardcoded here.
 function LoadFuzzSkipData(): any {
 	try {
 		const Raw: any = require("./FuzzSkip.json");
 
-		if (Raw && Array.isArray(Raw.FuzzSkip)) return Raw;
+		if (
+			Raw &&
+			(Array.isArray(Raw.FuzzSkip) ||
+				Array.isArray(Raw.Fuzzable) ||
+				Array.isArray(Raw.Mock) ||
+				Array.isArray(Raw.Sandbox))
+		)
+			return Raw;
 	} catch (Error) {}
 
 	const Global: any = (globalThis as any).__WaterFuzzSkip;
 
 	if (Array.isArray(Global)) return { FuzzSkip: Global };
 
-	if (Global && Array.isArray(Global.FuzzSkip)) return Global;
+	if (Global && typeof Global === "object") return Global;
 
-	return { FuzzSkip: [] };
+	return { FuzzSkip: [], Fuzzable: [], Mock: [], Sandbox: [] };
 }
 
 const FuzzSkipData: any = LoadFuzzSkipData();
@@ -119,6 +130,54 @@ function FuzzSkipReason(Surface: string): string {
 	return FuzzSkipReasons[Surface] || "";
 }
 
+const MockEntries: any[] = Array.isArray(FuzzSkipData.Mock)
+	? FuzzSkipData.Mock
+	: [];
+
+const SandboxEntries: any[] = Array.isArray(FuzzSkipData.Sandbox)
+	? FuzzSkipData.Sandbox
+	: [];
+
+const FuzzableEntries: any[] = Array.isArray(FuzzSkipData.Fuzzable)
+	? FuzzSkipData.Fuzzable
+	: [];
+
+// Per-surface strategy map: Fuzzable -> Fuzz, Mock -> Mock, Sandbox ->
+// Sandbox, FuzzSkip -> Skip (Skip wins on overlap). Exact surface names stay
+// the Port keys.
+const StrategyBySurface: { [Key: string]: string } = {};
+
+function RegisterStrategy(Entries: any[], Strategy: string): void {
+	for (const Entry of Entries) {
+		const Surface =
+			typeof Entry === "string"
+				? Entry
+				: Entry && typeof Entry.Surface === "string"
+					? Entry.Surface
+					: "";
+
+		if (Surface.length > 0) StrategyBySurface[Surface] = Strategy;
+	}
+}
+
+RegisterStrategy(FuzzableEntries, "Fuzz");
+
+RegisterStrategy(MockEntries, "Mock");
+
+RegisterStrategy(SandboxEntries, "Sandbox");
+
+RegisterStrategy(FuzzSkipEntries, "Skip");
+
+// Unknown surfaces default to Fuzz for backwards compatibility with policies
+// that only list skip entries.
+function StrategyFor(Surface: string): string {
+	const Known = StrategyBySurface[Surface];
+
+	if (Known) return Known;
+
+	return IsFuzzSkipped(Surface) ? "Skip" : "Fuzz";
+}
+
 // Deduplicates exact surface names, preserving dictionary order.
 function UniqueSurfaces(Surfaces: string[]): string[] {
 	const Seen: { [Key: string]: boolean } = {};
@@ -136,8 +195,9 @@ function UniqueSurfaces(Surfaces: string[]): string[] {
 	return Out;
 }
 
-// Deterministic selection: dedupe, drop the skip list, then fuzzy-find on
-// Query or take the first Limit (Limit <= 0 means every safe surface).
+// Deterministic selection: dedupe, drop skip-strategy surfaces, then
+// fuzzy-find on Query or take the first Limit (Limit <= 0 means every
+// non-skip surface; each is then executed by its own strategy).
 function SelectSurfaces(
 	Surfaces: string[],
 
@@ -146,7 +206,7 @@ function SelectSurfaces(
 	Limit: number,
 ): string[] {
 	const Safe: string[] = UniqueSurfaces(Surfaces).filter(
-		(Surface) => !IsFuzzSkipped(Surface),
+		(Surface) => StrategyFor(Surface) !== "Skip",
 	);
 
 	if (Query) return FuzzyFind(Safe, Query, Limit > 0 ? Limit : Safe.length);
@@ -315,13 +375,310 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 	return Result;
 }
 
+// Native open/save dialogs cannot be cancelled from the extension host, so
+// Mock skips them instead of leaving a modal open.
+function IsSafelyMockable(Member: string): boolean {
+	const Lower = Member.toLowerCase();
+
+	if (Lower.indexOf("opendialog") >= 0 || Lower.indexOf("savedialog") >= 0)
+		return false;
+
+	return true;
+}
+
+// Minimal argument list for a safe mock call: at most one sample argument,
+// with picker/dialog shapes and the guarded executeCommand probe.
+function MinimalArgs(Member: string, Fn: any, Surface: string): any[] {
+	if (Surface === "VSCodeAPI/commands/executeCommand")
+		return ["waterProbe.find"];
+
+	const Lower = Member.toLowerCase();
+
+	const Arity: number = Math.min(Math.max(Fn.length || 0, 0), 1);
+
+	if (Arity === 0) return [];
+
+	if (Lower.indexOf("quickpick") >= 0 || Lower.indexOf("pick") >= 0)
+		return [[]];
+
+	if (Lower.indexOf("inputbox") >= 0 || Lower.indexOf("dialog") >= 0)
+		return [{}];
+
+	return [SampleFor(Member, 0)];
+}
+
+async function MockSurface(Surface: string, Native: any): Promise<any> {
+	const Parts: string[] = Surface.split("/");
+
+	const Member: string = Parts[2] || "";
+
+	const Target: any = VSCode[Parts[1] || ""];
+
+	const Fn: any = Target ? Target[Member] : undefined;
+
+	const Result: any = {
+		DurationMS: 0,
+
+		Error: "",
+
+		Ok: false,
+
+		Strategy: "mock",
+
+		Surface: Surface,
+	};
+
+	if (!IsSafelyMockable(Member)) return null;
+
+	if (typeof Fn !== "function") {
+		Result.Error = "not-callable";
+	} else {
+		const Args: any[] = MinimalArgs(Member, Fn, Surface);
+
+		const Start: number = Date.now();
+
+		try {
+			const Value: any = Fn.apply(Target, Args);
+
+			if (Value && typeof Value.then === "function") {
+				const Outcome: string = await Promise.race([
+					Value.then(
+						() => "settled",
+
+						() => "settled",
+					),
+
+					new Promise((Resolve) =>
+						setTimeout(() => Resolve("timeout"), MockTimeoutMS),
+					),
+				]);
+
+				if (Outcome === "timeout") {
+					// Cancel a still-open quick input after the short mock
+					// timeout so the modal never blocks the harness.
+					try {
+						if (
+							VSCode.commands &&
+							typeof VSCode.commands.executeCommand === "function"
+						) {
+							const Cancel: any = VSCode.commands.executeCommand(
+								"workbench.action.closeQuickOpen",
+							);
+
+							if (Cancel && typeof Cancel.then === "function") {
+								await Promise.race([
+									Cancel.then(
+										() => undefined,
+
+										() => undefined,
+									),
+
+									new Promise((Resolve) =>
+										setTimeout(Resolve, MockTimeoutMS),
+									),
+								]);
+							}
+						}
+					} catch (Error) {}
+				}
+			}
+
+			Result.Ok = true;
+		} catch (Error) {
+			Result.Error = Describe(Error);
+		}
+
+		Result.DurationMS = Date.now() - Start;
+	}
+
+	if (Native && typeof Native.record === "function") {
+		try {
+			Native.record(
+				Surface,
+
+				Surface.length,
+
+				Result.Error.length,
+
+				Result.DurationMS,
+
+				!Result.Ok,
+
+				"mock/" + (Result.Ok ? "ok" : "fail"),
+
+				Result.Error ? [Surface, Result.Error] : [Surface],
+
+				process.pid,
+			);
+		} catch (Error) {}
+	}
+
+	return Result;
+}
+
+function IsUntitled(Doc: any, Uri: any): boolean {
+	const Value: any = Doc && Doc.uri ? Doc.uri : Uri;
+
+	return !!Value && Value.scheme === "untitled";
+}
+
+function SandboxEdit(ScratchUri: any): any {
+	if (typeof VSCode.WorkspaceEdit === "function") {
+		const Edit: any = new VSCode.WorkspaceEdit();
+
+		if (typeof Edit.insert === "function" && VSCode.Position) {
+			try {
+				Edit.insert(
+					ScratchUri,
+
+					new VSCode.Position(0, 0),
+
+					"// water sandbox\n",
+				);
+			} catch (Error) {}
+		}
+
+		return Edit;
+	}
+
+	return { changes: {} };
+}
+
+function SandboxArg(
+	Member: string,
+	Index: number,
+	ScratchUri: any,
+	Doc: any,
+): any {
+	const Lower = Member.toLowerCase();
+
+	if (Lower.indexOf("edit") >= 0) return SandboxEdit(ScratchUri);
+
+	if (Lower.indexOf("document") >= 0) return Doc || ScratchUri;
+
+	if (Lower.indexOf("uri") >= 0) return ScratchUri;
+
+	return SampleFor(Member, Index);
+}
+
+async function SandboxSurface(Surface: string, Native: any): Promise<any> {
+	const Parts: string[] = Surface.split("/");
+
+	const Member: string = Parts[2] || "";
+
+	const Target: any = VSCode[Parts[1] || ""];
+
+	const Fn: any = Target ? Target[Member] : undefined;
+
+	const Result: any = {
+		DurationMS: 0,
+
+		Error: "",
+
+		Ok: false,
+
+		Strategy: "sandbox",
+
+		Surface: Surface,
+	};
+
+	const ScratchUri: any = VSCode.Uri.parse(
+		"untitled:water-sandbox-" +
+			Date.now() +
+			"-" +
+			Math.floor(Math.random() * 1e6) +
+			".ts",
+	);
+
+	try {
+		const Doc: any = await VSCode.workspace.openTextDocument(ScratchUri);
+
+		if (!IsUntitled(Doc, ScratchUri)) {
+			Result.Error = "not-untitled";
+		} else if (typeof Fn !== "function") {
+			Result.Error = "not-callable";
+		} else {
+			const Arity: number = Math.min(Math.max(Fn.length || 0, 1), 3);
+
+			const Args: any[] = [];
+
+			for (let Index = 0; Index < Arity; Index += 1)
+				Args.push(SandboxArg(Member, Index, ScratchUri, Doc));
+
+			const Start: number = Date.now();
+
+			try {
+				const Value: any = Fn.apply(Target, Args);
+
+				if (Value && typeof Value.then === "function") {
+					await Promise.race([
+						Value.then(
+							() => undefined,
+
+							() => undefined,
+						),
+
+						new Promise((Resolve) =>
+							setTimeout(Resolve, SandboxTimeoutMS),
+						),
+					]);
+				}
+
+				Result.Ok = true;
+			} catch (Error) {
+				Result.Error = Describe(Error);
+			}
+
+			Result.DurationMS = Date.now() - Start;
+		}
+	} catch (Error) {
+		Result.Error = Describe(Error);
+	}
+
+	if (Native && typeof Native.record === "function") {
+		try {
+			Native.record(
+				Surface,
+
+				Surface.length,
+
+				Result.Error.length,
+
+				Result.DurationMS,
+
+				!Result.Ok,
+
+				"sandbox/" + (Result.Ok ? "ok" : "fail"),
+
+				Result.Error ? [Surface, Result.Error] : [Surface],
+
+				process.pid,
+			);
+		} catch (Error) {}
+	}
+
+	return Result;
+}
+
+async function RunSurface(Surface: string, Native: any): Promise<any> {
+	const Strategy: string = StrategyFor(Surface);
+
+	if (Strategy === "Skip") return null;
+
+	if (Strategy === "Mock") return MockSurface(Surface, Native);
+
+	if (Strategy === "Sandbox") return SandboxSurface(Surface, Native);
+
+	return FuzzSurface(Surface, Native);
+}
+
 async function FuzzAll(Limit: number, Query: string): Promise<any> {
 	const Surfaces: string[] = LoadSurfaces();
 
 	const Selected: string[] = SelectSurfaces(Surfaces, Query, Limit);
 
-	const Skipped: number = UniqueSurfaces(Surfaces).filter((Surface) =>
-		IsFuzzSkipped(Surface),
+	const Skipped: number = UniqueSurfaces(Surfaces).filter(
+		(Surface) => StrategyFor(Surface) === "Skip",
 	).length;
 
 	const Native: any = globalThis.__WaterNative;
@@ -342,7 +699,9 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 
 			Cursor += 1;
 
-			Results.push(await FuzzSurface(Selected[Index], Native));
+			const Outcome: any = await RunSurface(Selected[Index], Native);
+
+			if (Outcome) Results.push(Outcome);
 		}
 	};
 
@@ -715,9 +1074,9 @@ exports.activate = function (Context: any): void {
 	}
 
 	setTimeout(() => {
-		// Limit 0 selects every safe dictionary surface (deduplicated, skip
-		// list excluded), bounded by FuzzConcurrency / FuzzTimeoutMS /
-		// FuzzTotalCapMS.
+		// Limit 0 selects every non-skip dictionary surface (deduplicated),
+		// then dispatches each by policy strategy, bounded by FuzzConcurrency
+		// / FuzzTimeoutMS / FuzzTotalCapMS.
 		FuzzAll(0, "").catch(() => undefined);
 
 		UIDrive((globalThis as any).__WaterNative).catch(() => undefined);

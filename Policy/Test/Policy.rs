@@ -1,5 +1,8 @@
-//! Probe test: real Editor classification.
-use std::path::PathBuf;
+//! Policy tests: real Editor counts, exact classifications, determinism, refusals.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
 
 fn Editor() -> PathBuf {
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -7,23 +10,196 @@ fn Editor() -> PathBuf {
 		.join("Dependency/Microsoft/Dependency/Editor")
 }
 
+fn Surface<'a>(Value: &'a Value, Name: &str) -> &'a Value {
+	Value["surfaces"]
+		.as_array()
+		.expect("surfaces array")
+		.iter()
+		.find(|Row| Row["Surface"].as_str() == Some(Name))
+		.unwrap_or_else(|| panic!("surface missing: {}", Name))
+}
+
+fn Count(Map: &Value, Key: &str) -> u64 {
+	Map.get(Key).and_then(Value::as_u64).unwrap_or_else(|| {
+		panic!("count missing: {} in {}", Key, Map)
+	})
+}
+
 #[test]
-fn Probe() {
-	let Out = std::env::temp_dir().join("waterpolicy-probe-out");
-	let _ = std::fs::remove_dir_all(&Out);
-	let Value = WaterPolicy::Policy::Fn(&Editor(), &Out).expect("policy");
-	let Surfaces = Value["surfaces"].as_array().unwrap();
-	println!("COUNT {}", Surfaces.len());
-	println!("COUNTS {}", Value["counts"]);
-	for Row in Surfaces {
-		println!(
-			"ROW {} | {} | {} | skip={} | ch={} | reason={}",
-			Row["Surface"].as_str().unwrap_or(""),
-			Row["Effect"],
-			Row["Strategy"],
-			Row["Skip"],
-			Row["Channel"].as_str().unwrap_or(""),
-			Row["Reason"].as_str().unwrap_or("")
+fn CountsMatchPolicy() {
+	let Out = tempfile::tempdir().expect("temp out");
+	let Value = WaterPolicy::Policy::Fn(&Editor(), Out.path()).expect("policy");
+
+	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");
+	assert_eq!(Surfaces.len(), 370, "total surfaces");
+
+	let Counts = &Value["counts"];
+	assert_eq!(Count(Counts, "total"), 370);
+	assert_eq!(Count(Counts, "skip"), 1);
+
+	let Effects = &Counts["effects"];
+	assert_eq!(Count(Effects, "pure"), 220);
+	assert_eq!(Count(Effects, "read"), 137);
+	assert_eq!(Count(Effects, "mutating"), 4);
+	assert_eq!(Count(Effects, "notify"), 4);
+	assert_eq!(Count(Effects, "interactive"), 4);
+	assert_eq!(Count(Effects, "external"), 1);
+
+	let Strategies = &Counts["strategies"];
+	assert_eq!(Count(Strategies, "fuzz"), 361);
+	assert_eq!(Count(Strategies, "sandbox"), 4);
+	assert_eq!(Count(Strategies, "mock"), 4);
+	assert_eq!(Count(Strategies, "skip"), 1);
+}
+
+#[test]
+fn ExactClassifications() {
+	let Out = tempfile::tempdir().expect("temp out");
+	let Value = WaterPolicy::Policy::Fn(&Editor(), Out.path()).expect("policy");
+
+	struct Expected {
+		Surface: &'static str,
+		Effect: &'static str,
+		Strategy: &'static str,
+		Channel: &'static str,
+		Skip: bool,
+	}
+
+	let Cases = [
+		Expected {
+			Surface: "VSCodeAPI/window/showInformationMessage",
+			Effect: "Notify",
+			Strategy: "Fuzz",
+			Channel: "MainThreadMessageService",
+			Skip: false,
+		},
+		Expected {
+			Surface: "VSCodeAPI/window/showInputBox",
+			Effect: "Interactive",
+			Strategy: "Mock",
+			Channel: "MainThreadQuickOpen",
+			Skip: false,
+		},
+		Expected {
+			Surface: "VSCodeAPI/window/showQuickPick",
+			Effect: "Interactive",
+			Strategy: "Mock",
+			Channel: "MainThreadQuickOpen",
+			Skip: false,
+		},
+		Expected {
+			Surface: "VSCodeAPI/window/showOpenDialog",
+			Effect: "Interactive",
+			Strategy: "Mock",
+			Channel: "MainThreadDiaglogs",
+			Skip: false,
+		},
+		Expected {
+			Surface: "VSCodeAPI/window/showSaveDialog",
+			Effect: "Interactive",
+			Strategy: "Mock",
+			Channel: "MainThreadDiaglogs",
+			Skip: false,
+		},
+		Expected {
+			Surface: "VSCodeAPI/workspace/applyEdit",
+			Effect: "Mutating",
+			Strategy: "Sandbox",
+			Channel: "MainThreadBulkEdits",
+			Skip: false,
+		},
+		Expected {
+			Surface: "VSCodeAPI/env/openExternal",
+			Effect: "External",
+			Strategy: "Skip",
+			Channel: "MainThreadWindow",
+			Skip: true,
+		},
+		// Known gap: the workspace-folder-pick command edge is unresolved to the
+		// picker handler, so it currently resolves through MainThreadCommands.
+		Expected {
+			Surface: "VSCodeAPI/window/showWorkspaceFolderPick",
+			Effect: "Mutating",
+			Strategy: "Sandbox",
+			Channel: "MainThreadCommands",
+			Skip: false,
+		},
+	];
+
+	for Case in Cases {
+		let Row = Surface(&Value, Case.Surface);
+		assert_eq!(
+			Row["Effect"].as_str(),
+			Some(Case.Effect),
+			"effect of {}",
+			Case.Surface
+		);
+		assert_eq!(
+			Row["Strategy"].as_str(),
+			Some(Case.Strategy),
+			"strategy of {}",
+			Case.Surface
+		);
+		assert_eq!(
+			Row["Channel"].as_str(),
+			Some(Case.Channel),
+			"channel of {}",
+			Case.Surface
+		);
+		assert_eq!(
+			Row["Skip"].as_bool(),
+			Some(Case.Skip),
+			"skip of {}",
+			Case.Surface
 		);
 	}
+}
+
+#[test]
+fn DeterminismByteIdentical() {
+	let First = tempfile::tempdir().expect("first out");
+	let Second = tempfile::tempdir().expect("second out");
+
+	WaterPolicy::Policy::Fn(&Editor(), First.path()).expect("first policy");
+	WaterPolicy::Policy::Fn(&Editor(), Second.path()).expect("second policy");
+
+	let First_Bytes =
+		std::fs::read(First.path().join("policy.json")).expect("first policy.json");
+	let Second_Bytes =
+		std::fs::read(Second.path().join("policy.json")).expect("second policy.json");
+
+	assert_eq!(First_Bytes, Second_Bytes, "two runs must be byte-identical");
+}
+
+#[test]
+fn RefusesMissingEditor() {
+	let Out = tempfile::tempdir().expect("temp out");
+	let Missing = Out.path().join("NoSuchEditor");
+	let Error = WaterPolicy::Policy::Fn(&Missing, Out.path())
+		.expect_err("missing Editor must refuse");
+	assert!(
+		Error.contains("Editor_Missing"),
+		"unexpected refusal: {}",
+		Error
+	);
+}
+
+#[test]
+fn RefusesMissingSource() {
+	let Root = tempfile::tempdir().expect("temp root");
+	let Editor = Root.path().join("Editor");
+	let Common = Editor.join("src/vs/workbench/api/common");
+	std::fs::create_dir_all(&Common).expect("api common dir");
+	std::fs::write(Common.join("extHost.api.impl.ts"), "export {};\n")
+		.expect("api impl");
+
+	let Out = Root.path().join("Out");
+	let Error = WaterPolicy::Policy::Fn(&Editor, &Out)
+		.expect_err("missing protocol source must refuse");
+	assert!(
+		Error.contains("Source_Missing") && Error.contains("extHost.protocol.ts"),
+		"unexpected refusal: {}",
+		Error
+	);
+	let _ = Path::new(&Error);
 }

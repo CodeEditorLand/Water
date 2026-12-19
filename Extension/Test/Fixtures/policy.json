@@ -2,63 +2,72 @@
 	"surfaces": [
 		{
 			"Surface": "VSCodeAPI/env/openExternal",
-			"Effect": "opens-external-application",
+			"Effect": "External",
+			"Strategy": "Skip",
 			"Skip": true,
 			"Reason": "opens an external application",
 			"Channel": "ui"
 		},
 		{
 			"Surface": "VSCodeAPI/window/showInputBox",
-			"Effect": "modal-input",
-			"Skip": true,
-			"Reason": "modal input blocks activation",
+			"Effect": "Interactive",
+			"Strategy": "Mock",
+			"Skip": false,
+			"Reason": "modal input must be mocked or cancelled",
 			"Channel": "ui"
 		},
 		{
 			"Surface": "VSCodeAPI/window/showOpenDialog",
-			"Effect": "modal-dialog",
-			"Skip": true,
-			"Reason": "modal open dialog blocks activation",
+			"Effect": "Interactive",
+			"Strategy": "Mock",
+			"Skip": false,
+			"Reason": "native open dialog is not safely mockable",
 			"Channel": "ui"
 		},
 		{
 			"Surface": "VSCodeAPI/window/showQuickPick",
-			"Effect": "modal-pick",
-			"Skip": true,
-			"Reason": "modal quick pick blocks activation",
+			"Effect": "Interactive",
+			"Strategy": "Mock",
+			"Skip": false,
+			"Reason": "modal quick pick must be mocked or cancelled",
 			"Channel": "ui"
 		},
 		{
 			"Surface": "VSCodeAPI/window/showSaveDialog",
-			"Effect": "modal-dialog",
-			"Skip": true,
-			"Reason": "modal save dialog blocks activation",
+			"Effect": "Interactive",
+			"Strategy": "Mock",
+			"Skip": false,
+			"Reason": "native save dialog is not safely mockable",
 			"Channel": "ui"
 		},
 		{
 			"Surface": "VSCodeAPI/window/showWorkspaceFolderPick",
-			"Effect": "modal-pick",
-			"Skip": true,
-			"Reason": "modal folder pick blocks activation",
+			"Effect": "Interactive",
+			"Strategy": "Mock",
+			"Skip": false,
+			"Reason": "modal folder pick must be mocked or cancelled",
 			"Channel": "ui"
 		},
 		{
 			"Surface": "VSCodeAPI/workspace/applyEdit",
-			"Effect": "mutates-workspace",
-			"Skip": true,
-			"Reason": "applies edits to the workspace",
+			"Effect": "Mutating",
+			"Strategy": "Sandbox",
+			"Skip": false,
+			"Reason": "mutates documents; sandbox against an untitled scratch",
 			"Channel": "workspace"
 		},
 		{
 			"Surface": "VSCodeAPI/commands/executeCommand",
-			"Effect": "dispatches-command",
+			"Effect": "Read",
+			"Strategy": "Fuzz",
 			"Skip": false,
 			"Reason": "",
 			"Channel": "command"
 		},
 		{
 			"Surface": "VSCodeAPI/window/activeTextEditor",
-			"Effect": "reads-editor",
+			"Effect": "Read",
+			"Strategy": "Fuzz",
 			"Skip": false,
 			"Reason": "",
 			"Channel": "ui"

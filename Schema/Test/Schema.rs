@@ -501,13 +501,17 @@ fn Parse_Vscode_Dts_API() {
 
 	assert_eq!(Open.Returns, "Thenable<TextDocument>");
 
-	assert_eq!(Open.Params.len(), 1);
+	assert_eq!(Open.Params.len(), 2);
 
 	assert_eq!(Open.Params[0].Name, "uri");
 
 	assert_eq!(Open.Params[0].Type, "Uri");
 
 	assert!(!Open.Params[0].Optional);
+
+	assert_eq!(Open.Params[1].Name, "options");
+
+	assert!(Open.Params[1].Optional);
 
 	let Info = API
 		.iter()
@@ -555,7 +559,6 @@ fn Parse_Vscode_Dts_API() {
 
 	let Param_Count:usize = API.iter().map(|Entry| Entry.Params.len()).sum();
 
-	println!("api_methods={} api_params={}", API.len(), Param_Count);
 
 	assert!(Param_Count > API.len());
 
@@ -679,7 +682,7 @@ fn API_Params_Map() {
 
 	let Map = Schema::API_Params(&Model);
 
-	assert_eq!(Map.len(), 134);
+	assert_eq!(Map.len(), 123);
 
 	let Execute = Map.get("commands.executeCommand").expect("executeCommand");
 

@@ -16,8 +16,10 @@
 //!   `Location` samples), each recorded through `__WaterNative.record` with the
 //!   exact `VSCodeAPI/languages/<method>` surface as `Port` and ok/fail in the
 //!   flow field (`synthetic/ok` / `synthetic/fail`) and error flag.
-//! - `FuzzSkip.json`: the skip/fuzzable surface lists generated from
-//!   `<WaterDir>/policy.json` (or an explicit policy path), loaded by
+//! - `FuzzSkip.json`: the per-strategy surface maps generated from
+//!   `<WaterDir>/policy.json` (or an explicit policy path): `FuzzSkip`
+//!   (Skip/External entries), `Fuzzable` (Fuzz surface names), `Mock`
+//!   (Interactive entries) and `Sandbox` (Mutating entries), loaded by
 //!   `Extension.ts` at activation.
 //!
 //! ## What it refuses

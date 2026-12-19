@@ -7,10 +7,13 @@
 //! invented or near-duplicate names) into both `package.json` contributes and
 //! `extension.js` call sites, while preserving the existing `waterProbe.fuzz` /
 //! `waterProbe.ui` driver and the Rest-compiled build path. It also pins the
-//! fuzzer's activation contract: all safe dictionary surfaces, bounded
-//! concurrency/timeout/total cap, skip data generated from `policy.json` into
-//! `FuzzSkip.json` (no hardcoded skip list), guarded `executeCommand`,
-//! deterministic selection, and exact `Port`/`Flow`/error recording.
+//! fuzzer's activation contract: all non-skip dictionary surfaces dispatched
+//! by policy strategy (Fuzz normal call, Mock safe mock/cancel, Sandbox
+//! untitled/scratch only, Skip not executed), bounded
+//! concurrency/timeout/total cap, strategy maps generated from `policy.json`
+//! into `FuzzSkip.json` (no hardcoded surface lists), guarded
+//! `executeCommand`, deterministic selection, and exact
+//! `Port`/`Flow`/error recording.
 //!
 //! ## What it refuses
 //!
@@ -136,6 +139,25 @@ fn Fuzzable_Surfaces(Value:&serde_json::Value) -> Vec<String> {
 		.filter_map(|Each| Each.as_str())
 		.map(str::to_string)
 		.collect()
+}
+
+fn Strategy_Entry_Surfaces(Value:&serde_json::Value, Key:&str) -> Vec<String> {
+	Value[Key]
+		.as_array()
+		.unwrap_or_else(|| panic!("{Key} array"))
+		.iter()
+		.filter_map(|Each| Each["Surface"].as_str())
+		.map(str::to_string)
+		.collect()
+}
+
+fn Assert_Entry_Fields(Entry:&serde_json::Value) {
+	for Key in ["Surface", "Effect", "Strategy", "Reason", "Channel"] {
+		assert!(
+			Entry.get(Key).and_then(|Each| Each.as_str()).is_some(),
+			"strategy entry missing string field {Key}: {Entry}"
+		);
+	}
 }
 
 /// Extracts every `register...Provider` identifier token from text.
@@ -357,15 +379,7 @@ fn Fixture_Schema_Drives_Generated_Output() {
 
 	assert_eq!(
 		FuzzSkip_Surfaces(&FuzzSkip),
-		vec![
-			"VSCodeAPI/env/openExternal",
-			"VSCodeAPI/window/showInputBox",
-			"VSCodeAPI/window/showOpenDialog",
-			"VSCodeAPI/window/showQuickPick",
-			"VSCodeAPI/window/showSaveDialog",
-			"VSCodeAPI/window/showWorkspaceFolderPick",
-			"VSCodeAPI/workspace/applyEdit"
-		]
+		vec!["VSCodeAPI/env/openExternal"]
 	);
 
 	assert_eq!(
@@ -374,6 +388,22 @@ fn Fixture_Schema_Drives_Generated_Output() {
 			"VSCodeAPI/commands/executeCommand",
 			"VSCodeAPI/window/activeTextEditor"
 		]
+	);
+
+	assert_eq!(
+		Strategy_Entry_Surfaces(&FuzzSkip, "Mock"),
+		vec![
+			"VSCodeAPI/window/showInputBox",
+			"VSCodeAPI/window/showOpenDialog",
+			"VSCodeAPI/window/showQuickPick",
+			"VSCodeAPI/window/showSaveDialog",
+			"VSCodeAPI/window/showWorkspaceFolderPick"
+		]
+	);
+
+	assert_eq!(
+		Strategy_Entry_Surfaces(&FuzzSkip, "Sandbox"),
+		vec!["VSCodeAPI/workspace/applyEdit"]
 	);
 
 	let Package_Text = std::fs::read_to_string(Out.join("package.json"))
@@ -480,12 +510,20 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 
 	let FuzzSkip = Policy_Json(&Out);
 
-	assert_eq!(FuzzSkip_Surfaces(&FuzzSkip).len(), 7);
+	assert_eq!(FuzzSkip_Surfaces(&FuzzSkip).len(), 1);
 
 	assert_eq!(
 		FuzzSkip["FuzzSkip"][0]["Reason"],
 		serde_json::json!("opens an external application")
 	);
+
+	assert_eq!(FuzzSkip["FuzzSkip"][0]["Strategy"], serde_json::json!("Skip"));
+
+	assert_eq!(Strategy_Entry_Surfaces(&FuzzSkip, "Mock").len(), 5);
+
+	assert_eq!(Strategy_Entry_Surfaces(&FuzzSkip, "Sandbox").len(), 1);
+
+	assert_eq!(Fuzzable_Surfaces(&FuzzSkip).len(), 2);
 
 	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
 		.expect("read extension.js");
@@ -681,15 +719,7 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	assert_eq!(
 		FuzzSkip_Surfaces(&Fixture),
-		vec![
-			"VSCodeAPI/env/openExternal",
-			"VSCodeAPI/window/showInputBox",
-			"VSCodeAPI/window/showOpenDialog",
-			"VSCodeAPI/window/showQuickPick",
-			"VSCodeAPI/window/showSaveDialog",
-			"VSCodeAPI/window/showWorkspaceFolderPick",
-			"VSCodeAPI/workspace/applyEdit"
-		]
+		vec!["VSCodeAPI/env/openExternal"]
 	);
 
 	assert_eq!(
@@ -700,14 +730,56 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 		]
 	);
 
+	assert_eq!(
+		Strategy_Entry_Surfaces(&Fixture, "Mock"),
+		vec![
+			"VSCodeAPI/window/showInputBox",
+			"VSCodeAPI/window/showOpenDialog",
+			"VSCodeAPI/window/showQuickPick",
+			"VSCodeAPI/window/showSaveDialog",
+			"VSCodeAPI/window/showWorkspaceFolderPick"
+		]
+	);
+
+	assert_eq!(
+		Strategy_Entry_Surfaces(&Fixture, "Sandbox"),
+		vec!["VSCodeAPI/workspace/applyEdit"]
+	);
+
+	for Key in ["FuzzSkip", "Mock", "Sandbox"] {
+		for Entry in Fixture[Key]
+			.as_array()
+			.unwrap_or_else(|| panic!("{Key} array"))
+		{
+			Assert_Entry_Fields(Entry);
+		}
+	}
+
 	for Entry in Fixture["FuzzSkip"].as_array().expect("FuzzSkip array") {
 		let Reason = Entry["Reason"].as_str().expect("Reason string");
 
 		assert!(!Reason.is_empty(), "skip entry keeps its reason");
 	}
 
-	// A different policy yields a different generated skip/fuzzable list:
-	// the output is derived from policy.json, not a Rust-side constant.
+	assert_eq!(
+		Fixture["Mock"][0]["Effect"],
+		serde_json::json!("Interactive")
+	);
+
+	assert_eq!(Fixture["Mock"][0]["Strategy"], serde_json::json!("Mock"));
+
+	assert_eq!(
+		Fixture["Sandbox"][0]["Effect"],
+		serde_json::json!("Mutating")
+	);
+
+	assert_eq!(
+		Fixture["Sandbox"][0]["Strategy"],
+		serde_json::json!("Sandbox")
+	);
+
+	// A different policy yields different generated strategy maps: the output
+	// is derived from policy.json, not a Rust-side constant.
 	let Custom = Dir.path().join("custom-policy.json");
 
 	std::fs::write(
@@ -716,17 +788,43 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 			"surfaces": [
 				{
 					"Channel": "custom",
-					"Effect": "custom",
+					"Effect": "External",
 					"Reason": "custom skip reason",
 					"Skip": true,
+					"Strategy": "Skip",
 					"Surface": "VSCodeAPI/custom/skip"
 				},
 				{
 					"Channel": "custom",
-					"Effect": "custom",
+					"Effect": "Read",
 					"Reason": "",
 					"Skip": false,
+					"Strategy": "Fuzz",
 					"Surface": "VSCodeAPI/custom/run"
+				},
+				{
+					"Channel": "custom",
+					"Effect": "Interactive",
+					"Reason": "custom mock reason",
+					"Skip": false,
+					"Strategy": "Mock",
+					"Surface": "VSCodeAPI/custom/mock"
+				},
+				{
+					"Channel": "custom",
+					"Effect": "Mutating",
+					"Reason": "custom sandbox reason",
+					"Skip": false,
+					"Strategy": "Sandbox",
+					"Surface": "VSCodeAPI/custom/sandbox"
+				},
+				{
+					"Channel": "custom",
+					"Effect": "External",
+					"Reason": "external wins over fuzz",
+					"Skip": false,
+					"Strategy": "Fuzz",
+					"Surface": "VSCodeAPI/custom/external"
 				}
 			]
 		})
@@ -741,16 +839,37 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	let Custom_Value = Policy_Json(&Custom_Out);
 
-	assert_eq!(FuzzSkip_Surfaces(&Custom_Value), vec!["VSCodeAPI/custom/skip"]);
+	assert_eq!(
+		FuzzSkip_Surfaces(&Custom_Value),
+		vec!["VSCodeAPI/custom/skip", "VSCodeAPI/custom/external"]
+	);
 
 	assert_eq!(
 		Custom_Value["FuzzSkip"][0]["Reason"],
 		serde_json::json!("custom skip reason")
 	);
 
+	// External effect is skipped even when the strategy is Fuzz.
 	assert_eq!(Fuzzable_Surfaces(&Custom_Value), vec!["VSCodeAPI/custom/run"]);
 
-	// The fixture's skip surfaces do not leak into a custom-policy build.
+	assert_eq!(
+		Strategy_Entry_Surfaces(&Custom_Value, "Mock"),
+		vec!["VSCodeAPI/custom/mock"]
+	);
+
+	assert_eq!(
+		Strategy_Entry_Surfaces(&Custom_Value, "Sandbox"),
+		vec!["VSCodeAPI/custom/sandbox"]
+	);
+
+	assert_eq!(Custom_Value["Mock"][0]["Strategy"], serde_json::json!("Mock"));
+
+	assert_eq!(
+		Custom_Value["Sandbox"][0]["Strategy"],
+		serde_json::json!("Sandbox")
+	);
+
+	// The fixture's surfaces do not leak into a custom-policy build.
 	assert!(
 		!Custom_Value.to_string().contains("VSCodeAPI/window/showInputBox")
 	);
@@ -789,4 +908,189 @@ fn Policy_Parse_Rejects_Malformed_Input() {
 			.expect_err("missing Surface refused")
 			.starts_with("Policy_Invalid:")
 	);
+
+	assert!(
+		Build::Parse_Policy(
+			"{\"surfaces\":[{\"Surface\":\"VSCodeAPI/custom/run\",\
+			 \"Strategy\":\"Bogus\"}]}"
+		)
+		.expect_err("unknown Strategy refused")
+		.starts_with("Policy_Invalid:")
+	);
+
+	// Backwards compatibility: a policy without Strategy derives it from the
+	// legacy Skip flag.
+	let Legacy = Build::Parse_Policy(
+		"{\"surfaces\":[{\"Surface\":\"VSCodeAPI/legacy/skip\",\
+		 \"Skip\":true},{\"Surface\":\"VSCodeAPI/legacy/run\",\
+		 \"Skip\":false}]}",
+	)
+	.expect("legacy policy parses");
+
+	assert_eq!(Legacy[0].Strategy, "Skip");
+	assert_eq!(Legacy[0].Skip, true);
+	assert_eq!(Legacy[1].Strategy, "Fuzz");
+	assert_eq!(Legacy[1].Skip, false);
+}
+
+#[test]
+fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Water = Dir.path().join("water");
+
+	std::fs::create_dir_all(&Water).expect("water dir");
+
+	Write_Dictionary(&Water);
+
+	let Out = Dir.path().join("out");
+
+	Build::With_Policy(&Water, &Fixture_Policy(), &Out)
+		.expect("build with fixture policy");
+
+	let Generated = Policy_Json(&Out);
+
+	let Policy_Text =
+		std::fs::read_to_string(Fixture_Policy()).expect("read fixture policy");
+
+	let Policy: serde_json::Value =
+		serde_json::from_str(&Policy_Text).expect("fixture policy JSON");
+
+	let Surfaces = Policy["surfaces"].as_array().expect("surfaces array");
+
+	let mut Expected_Skip:Vec<serde_json::Value> = Vec::new();
+
+	let mut Expected_Fuzz:Vec<String> = Vec::new();
+
+	let mut Expected_Mock:Vec<serde_json::Value> = Vec::new();
+
+	let mut Expected_Sandbox:Vec<serde_json::Value> = Vec::new();
+
+	for Row in Surfaces {
+		let Surface = Row["Surface"].as_str().expect("Surface").to_string();
+
+		let Strategy = Row["Strategy"].as_str().expect("Strategy");
+
+		let Effect = Row["Effect"].as_str().expect("Effect");
+
+		let Skip = Row["Skip"].as_bool().unwrap_or(false);
+
+		if Skip || Strategy == "Skip" || Effect == "External" {
+			Expected_Skip.push(Row.clone());
+		} else if Strategy == "Fuzz" {
+			Expected_Fuzz.push(Surface);
+		} else if Strategy == "Mock" {
+			Expected_Mock.push(Row.clone());
+		} else if Strategy == "Sandbox" {
+			Expected_Sandbox.push(Row.clone());
+		}
+	}
+
+	assert_eq!(
+		FuzzSkip_Surfaces(&Generated),
+		Expected_Skip
+			.iter()
+			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
+			.collect::<Vec<String>>()
+	);
+
+	assert_eq!(Fuzzable_Surfaces(&Generated), Expected_Fuzz);
+
+	assert_eq!(
+		Strategy_Entry_Surfaces(&Generated, "Mock"),
+		Expected_Mock
+			.iter()
+			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
+			.collect::<Vec<String>>()
+	);
+
+	assert_eq!(
+		Strategy_Entry_Surfaces(&Generated, "Sandbox"),
+		Expected_Sandbox
+			.iter()
+			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
+			.collect::<Vec<String>>()
+	);
+
+	for (Key, Expected) in [
+		("FuzzSkip", &Expected_Skip),
+		("Mock", &Expected_Mock),
+		("Sandbox", &Expected_Sandbox),
+	] {
+		let Actual = Generated[Key]
+			.as_array()
+			.unwrap_or_else(|| panic!("{Key} array"));
+
+		assert_eq!(Actual.len(), Expected.len(), "{Key} entry count");
+
+		for (Entry, Row) in Actual.iter().zip(Expected.iter()) {
+			Assert_Entry_Fields(Entry);
+
+			for Field in ["Surface", "Effect", "Strategy", "Reason", "Channel"] {
+				assert_eq!(
+					Entry[Field], Row[Field],
+					"{Key} {Field} is derived from policy.json"
+				);
+			}
+		}
+	}
+
+	let Text = Compiled::Text;
+
+	// Strategy maps and per-surface dispatch are loaded from FuzzSkip.json.
+	for Needle in [
+		"function LoadFuzzSkipData(",
+		"Array.isArray(Raw.Fuzzable)",
+		"Array.isArray(Raw.Mock)",
+		"Array.isArray(Raw.Sandbox)",
+		"const StrategyBySurface",
+		"function RegisterStrategy(",
+		"RegisterStrategy(FuzzableEntries, \"Fuzz\")",
+		"RegisterStrategy(MockEntries, \"Mock\")",
+		"RegisterStrategy(SandboxEntries, \"Sandbox\")",
+		"RegisterStrategy(FuzzSkipEntries, \"Skip\")",
+		"function StrategyFor(",
+		"StrategyFor(Surface) !== \"Skip\"",
+		"function RunSurface(",
+		"Strategy === \"Skip\"",
+		"Strategy === \"Mock\"",
+		"Strategy === \"Sandbox\"",
+		"MockSurface(Surface, Native)",
+		"SandboxSurface(Surface, Native)",
+		"FuzzSurface(Surface, Native)",
+		"function MockSurface(",
+		"function SandboxSurface(",
+		"const MockTimeoutMS = 100;",
+		"const SandboxTimeoutMS = 250;",
+		"MockTimeoutMS",
+		"function IsSafelyMockable(",
+		"function MinimalArgs(",
+		"workbench.action.closeQuickOpen",
+		"function IsUntitled(",
+		"untitled:water-sandbox-",
+		"Value.scheme === \"untitled\"",
+		"\"mock/\" + (Result.Ok ? \"ok\" : \"fail\")",
+		"\"sandbox/\" + (Result.Ok ? \"ok\" : \"fail\")",
+		"\"fuzz/\" + (Result.Ok ? \"ok\" : \"fail\")",
+	] {
+		assert!(
+			Text.contains(Needle),
+			"compiled extension missing strategy logic: {Needle}"
+		);
+	}
+
+	// No non-Fuzz fixture surface is hardcoded in the compiled extension:
+	// every strategy comes from generated FuzzSkip.json data.
+	for Row in Surfaces {
+		if Row["Strategy"].as_str() == Some("Fuzz") {
+			continue;
+		}
+
+		let Surface = Row["Surface"].as_str().expect("Surface");
+
+		assert!(
+			!Text.contains(&format!("\"{Surface}\"")),
+			"hardcoded non-Fuzz surface {Surface} remains in compiled extension"
+		);
+	}
 }

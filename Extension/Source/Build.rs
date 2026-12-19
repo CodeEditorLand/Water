@@ -8,8 +8,9 @@
 //! `waterProbe.find` and `waterProbe.ui`, engines vscode), `dictionary.json`
 //! (copied from the Water directory; the extension reads it to fuzz the
 //! declared surfaces) and `FuzzSkip.json` (generated from
-//! `<WaterDir>/policy.json`: the skip entries with reasons and the fuzzable
-//! surface list loaded by `Extension.ts` at activation).
+//! `<WaterDir>/policy.json`: the per-strategy maps `FuzzSkip` (Skip/External),
+//! `Fuzzable` (Fuzz), `Mock` (Mock/Interactive) and `Sandbox`
+//! (Sandbox/Mutating), loaded by `Extension.ts` at activation).
 //!
 //! `Build::Synthetic::Fn` additionally reads `schema.json`
 //! (`WaterSchema::Model`) and delegates to `Extension::Synthetic`, generating
@@ -33,13 +34,17 @@ pub struct Policy_Surface {
 	/// Exact dictionary surface (Port) name.
 	pub Surface:String,
 
-	/// Policy effect classification.
+	/// Policy effect classification (`Pure`, `Read`, `Notify`, `Interactive`,
+	/// `Mutating`, `External`).
 	pub Effect:String,
+
+	/// Policy strategy classification (`Fuzz`, `Mock`, `Sandbox`, `Skip`).
+	pub Strategy:String,
 
 	/// Whether the fuzzer must skip this surface.
 	pub Skip:bool,
 
-	/// Human-readable skip reason (empty for fuzzable surfaces).
+	/// Human-readable reason (empty for fuzzable surfaces).
 	pub Reason:String,
 
 	/// Policy channel classification.
@@ -74,24 +79,54 @@ pub fn Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String> {
 
 		let Effect = Optional_String(Object, "Effect", Index)?;
 
-		let Skip = match Object.get("Skip") {
-			Some(Value) => {
-				Value.as_bool().ok_or_else(|| {
-					format!(
-						"Policy_Invalid: surfaces[{Index}].Skip is not a \
-						 boolean"
-					)
-				})?
-			},
+		let Skip_Raw = match Object.get("Skip") {
+			Some(Value) => Some(Value.as_bool().ok_or_else(|| {
+				format!(
+					"Policy_Invalid: surfaces[{Index}].Skip is not a \
+					 boolean"
+				)
+			})?),
 
-			None => false,
+			None => None,
 		};
+
+		let Strategy_Given = Optional_String(Object, "Strategy", Index)?;
+
+		// Backwards compatibility: a policy without `Strategy` derives it
+		// from the legacy `Skip` flag.
+		let Strategy = if Strategy_Given.is_empty() {
+			if Skip_Raw.unwrap_or(false) {
+				"Skip".to_string()
+			} else {
+				"Fuzz".to_string()
+			}
+		} else {
+			match Strategy_Given.as_str() {
+				"Fuzz" | "Mock" | "Sandbox" | "Skip" => Strategy_Given,
+
+				Other => {
+					return Err(format!(
+						"Policy_Invalid: surfaces[{Index}].Strategy is not \
+						 one of Fuzz, Mock, Sandbox, Skip: {Other}"
+					));
+				},
+			}
+		};
+
+		let Skip = Skip_Raw.unwrap_or(false) || Strategy == "Skip";
 
 		let Reason = Optional_String(Object, "Reason", Index)?;
 
 		let Channel = Optional_String(Object, "Channel", Index)?;
 
-		Out.push(Policy_Surface { Surface, Effect, Skip, Reason, Channel });
+		Out.push(Policy_Surface {
+			Surface,
+			Effect,
+			Strategy,
+			Skip,
+			Reason,
+			Channel,
+		});
 	}
 
 	Ok(Out)
@@ -143,31 +178,54 @@ pub fn Read_Policy(
 	Parse_Policy(&Text)
 }
 
-/// Renders the generated `FuzzSkip.json` value: skip entries with reasons and
-/// the fuzzable surface list, both in policy order.
+/// Whether a surface is excluded from execution: Skip strategy, legacy Skip
+/// flag, or External effect (never invoked by the extension).
+fn Is_Skip(Surface:&Policy_Surface) -> bool {
+	Surface.Skip || Surface.Strategy == "Skip" || Surface.Effect == "External"
+}
+
+/// One strategy map entry: exact surface plus its policy classifications.
+fn Entry(Surface:&Policy_Surface) -> serde_json::Value {
+	serde_json::json!({
+		"Channel": Surface.Channel,
+		"Effect": Surface.Effect,
+		"Reason": Surface.Reason,
+		"Strategy": Surface.Strategy,
+		"Surface": Surface.Surface,
+	})
+}
+
+/// Renders the generated `FuzzSkip.json` value: per-strategy maps in policy
+/// order. `FuzzSkip` (Skip or External) keeps full entries; `Fuzzable` (Fuzz)
+/// stays a surface-name list for backwards compatibility; `Mock`
+/// (Interactive) and `Sandbox` (Mutating) carry full entries.
 pub fn Policy_Value(Surfaces:&[Policy_Surface]) -> serde_json::Value {
-	let FuzzSkip:Vec<serde_json::Value> = Surfaces
-		.iter()
-		.filter(|Each| Each.Skip)
-		.map(|Each| {
-			serde_json::json!({
-				"Channel": Each.Channel,
-				"Effect": Each.Effect,
-				"Reason": Each.Reason,
-				"Surface": Each.Surface,
-			})
-		})
-		.collect();
+	let FuzzSkip:Vec<serde_json::Value> =
+		Surfaces.iter().filter(|Each| Is_Skip(Each)).map(Entry).collect();
 
 	let Fuzzable:Vec<serde_json::Value> = Surfaces
 		.iter()
-		.filter(|Each| !Each.Skip)
+		.filter(|Each| !Is_Skip(Each) && Each.Strategy == "Fuzz")
 		.map(|Each| serde_json::Value::String(Each.Surface.clone()))
+		.collect();
+
+	let Mock:Vec<serde_json::Value> = Surfaces
+		.iter()
+		.filter(|Each| !Is_Skip(Each) && Each.Strategy == "Mock")
+		.map(Entry)
+		.collect();
+
+	let Sandbox:Vec<serde_json::Value> = Surfaces
+		.iter()
+		.filter(|Each| !Is_Skip(Each) && Each.Strategy == "Sandbox")
+		.map(Entry)
 		.collect();
 
 	serde_json::json!({
 		"FuzzSkip": FuzzSkip,
 		"Fuzzable": Fuzzable,
+		"Mock": Mock,
+		"Sandbox": Sandbox,
 	})
 }
 
