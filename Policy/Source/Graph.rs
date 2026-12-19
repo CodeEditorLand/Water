@@ -431,6 +431,25 @@ fn Resolve_Call(
 
 	let Root = Segments[0];
 
+	// Chained service accessor call: `accessor.get(IQuickInputService).pick(...)`.
+	if let Some(Interface) = &Call.Service_Interface {
+		if let Some(Channel) = Rules::Service_Channel(Interface) {
+			let Node = format!("Workbench/{}/{}", Channel, Call.Method);
+
+			Out.Edges.push((Node, Call.ReturnUsed));
+
+			Out.Pseudo_Host = Some(Host_Method {
+				Channel:Channel.to_string(),
+
+				Method:Call.Method.clone(),
+
+				..Host_Method::default()
+			});
+		}
+
+		return Out;
+	}
+
 	let Some(Module) = Modules.get(Module_Path) else {
 		return Out;
 	};

@@ -6,59 +6,26 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-const PROTOCOL: &str = r#"
-export interface MainThreadQuickOpenShape {
-	$showQuickPick(options: QuickPickOptions): Thenable<string | undefined>;
+fn Fixture(Name: &str) -> String {
+	let Path = Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("Test/Fixtures")
+		.join(Name);
+
+	fs::read_to_string(&Path).unwrap_or_else(|Error| {
+		panic!("fixture {}: {Error}", Path.display())
+	})
 }
-
-export interface MainThreadBulkEditsShape {
-	$tryApplyWorkspaceEdit(edit: WorkspaceEdit): Thenable<boolean>;
-}
-
-export const MainContext = {
-	MainThreadQuickOpen: createProxyIdentifier<MainThreadQuickOpenShape>('MainThreadQuickOpen'),
-	MainThreadBulkEdits: createProxyIdentifier<MainThreadBulkEditsShape>('MainThreadBulkEdits'),
-};
-"#;
-
-const HELPER: &str = r#"
-export function A(): Thenable<string | undefined> {
-	return B();
-}
-
-export function B(): Thenable<string | undefined> {
-	const proxy = rpc.getProxy(MainContext.MainThreadQuickOpen);
-	return proxy.$showQuickPick({});
-}
-"#;
-
-const API_IMPL: &str = r#"
-import { A } from './extHost.helper';
-
-function localHelper(): number {
-	return 1;
-}
-
-const workspace: typeof vscode.workspace = {
-	pick: (): Thenable<string | undefined> => {
-		return A();
-	},
-	observed: (): number => {
-		return localHelper();
-	},
-	pure: (): number => {
-		return 1;
-	},
-};
-"#;
 
 fn Editor(Root: &Path) -> PathBuf {
 	let Editor = Root.join("Editor");
 	let Common = Editor.join("src/vs/workbench/api/common");
 	fs::create_dir_all(&Common).expect("api common");
-	fs::write(Common.join("extHost.protocol.ts"), PROTOCOL).expect("protocol");
-	fs::write(Common.join("extHost.helper.ts"), HELPER).expect("helper");
-	fs::write(Common.join("extHost.api.impl.ts"), API_IMPL).expect("api impl");
+	fs::write(Common.join("extHost.protocol.ts"), Fixture("extHost.protocol.ts"))
+		.expect("protocol");
+	fs::write(Common.join("extHost.helper.ts"), Fixture("extHost.helper.ts"))
+		.expect("helper");
+	fs::write(Common.join("extHost.api.impl.ts"), Fixture("extHost.api.impl.ts"))
+		.expect("api impl");
 	Editor
 }
 
@@ -102,6 +69,70 @@ fn WrapperChainAtoBtoHostIsInteractiveMock() {
 	assert!(Witness[1].ends_with("#A"), "witness[1] = {}", Witness[1]);
 	assert!(Witness[2].ends_with("#B"), "witness[2] = {}", Witness[2]);
 	assert_eq!(Witness[3], "ExtHostRPC/MainThreadQuickOpen/$showQuickPick");
+}
+
+#[test]
+fn CommandHandlerToPickerChannelIsInteractiveMock() {
+	let Root = tempfile::tempdir().expect("temp root");
+	let Editor = Editor(Root.path());
+	let Out = Root.path().join("Out");
+
+	let Value = WaterPolicy::Policy::Fn(&Editor, &Out).expect("policy");
+
+	for (Surface_Name, Command_Id) in [
+		("VSCodeAPI/workspace/pickFolder", "_workbench.pickFixtureFolder"),
+		(
+			"VSCodeAPI/workspace/pickChainedFolder",
+			"_workbench.pickFixtureChainedFolder",
+		),
+	] {
+		let Row = Surface(&Value, Surface_Name);
+		assert_eq!(Row["Effect"].as_str(), Some("Interactive"));
+		assert_eq!(Row["Strategy"].as_str(), Some("Mock"));
+		assert_eq!(Row["Channel"].as_str(), Some("WorkbenchQuickInput"));
+
+		let Witness: Vec<&str> = Row["Witness"]
+			.as_array()
+			.expect("witness")
+			.iter()
+			.filter_map(Value::as_str)
+			.collect();
+		assert_eq!(Witness.len(), 5, "surface -> helper -> command -> handler -> channel: {:?}", Witness);
+		assert_eq!(Witness[0], Surface_Name);
+		assert!(Witness[1].ends_with("#PickFolder") || Witness[1].ends_with("#PickChainedFolder"));
+		assert_eq!(Witness[2], format!("Command:{}", Command_Id));
+		assert!(Witness[3].ends_with(&format!("#Command:{}", Command_Id)));
+		assert_eq!(Witness[4], "Workbench/WorkbenchQuickInput/pick");
+
+		let Evidence: Vec<&str> = Row["Evidence"]
+			.as_array()
+			.expect("evidence")
+			.iter()
+			.filter_map(Value::as_str)
+			.collect();
+		assert!(
+			Evidence.iter().any(|Line| Line.contains(&format!(
+				"Command:{} -> {}#Command:{} -> Workbench/WorkbenchQuickInput/pick",
+				Command_Id, "src/vs/workbench/browser/actions/workspaceCommands.ts", Command_Id
+			))),
+			"evidence must record command -> handler -> channel: {:?}",
+			Evidence
+		);
+	}
+
+	let Missing = Surface(&Value, "VSCodeAPI/workspace/pickMissing");
+	assert_eq!(Missing["Effect"].as_str(), Some("Pure"));
+	let Unresolved: Vec<&str> = Missing["Unresolved"]
+		.as_array()
+		.expect("unresolved")
+		.iter()
+		.filter_map(Value::as_str)
+		.collect();
+	assert!(
+		Unresolved.iter().any(|Fact| Fact.contains("Command_Missing: _workbench.notRegistered")),
+		"unregistered command must stay unresolved: {:?}",
+		Unresolved
+	);
 }
 
 #[test]

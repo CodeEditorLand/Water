@@ -42,7 +42,6 @@ pub const EDIT_TYPES:&[&str] = &[
 	"WorkspaceEdit",
 	"IWorkspaceEditDto",
 	"IWorkspaceEditStepDto",
-	"SerializableObjectWithBuffers",
 ];
 
 /// Channels whose methods are interactive pickers/dialogs.

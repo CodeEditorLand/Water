@@ -120,6 +120,10 @@ pub struct Call {
 	/// Whether the call's result flows into the enclosing function's return.
 	pub ReturnUsed:bool,
 
+	/// Service interface name when the call is a chained service accessor
+	/// (`accessor.get(IQuickInputService).pick(...)`).
+	pub Service_Interface:Option<String>,
+
 	/// Source span start of the call expression.
 	pub Span_Start:u32,
 }
@@ -891,7 +895,15 @@ struct Facts {
 
 impl<'a> Visit<'a> for Function_Collector<'a> {
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		if let Some(Target) = Callee_Target(&It.callee) {
+		let Direct = Callee_Target(&It.callee);
+
+		let Chained = if Direct.is_none() {
+			Service_Accessor_Target(&It.callee)
+		} else {
+			None
+		};
+
+		if let Some(Target) = Direct {
 			let Method = Target.rsplit('.').next().unwrap_or("").to_string();
 
 			let Root = Target.split('.').next().unwrap_or("").to_string();
@@ -914,6 +926,24 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 				First_Arg_String,
 
 				ReturnUsed:false,
+
+				Service_Interface:None,
+
+				Span_Start:It.span.start,
+			});
+		} else if let Some((Interface, Method)) = Chained {
+			self.Calls.push(Call {
+				Target:format!("{}.{}", Interface, Method),
+
+				Method:Method.clone(),
+
+				Root:Interface.clone(),
+
+				First_Arg_String:None,
+
+				ReturnUsed:false,
+
+				Service_Interface:Some(Interface),
 
 				Span_Start:It.span.start,
 			});
@@ -1084,6 +1114,68 @@ impl<'a> Visit<'a> for Facts_Collector {
 		self.Refs.insert(It.name.to_string());
 
 		walk::walk_identifier_reference(self, It);
+	}
+}
+
+/// Extracts the service interface from a `...get(IService)` call expression.
+fn Service_Accessor_Interface(Object:&Expression<'_>) -> Option<String> {
+	let Object = Unwrap_Expression(Object);
+
+	let Expression::CallExpression(Call) = Object else {
+		return None;
+	};
+
+	let Target = Callee_Target(&Call.callee)?;
+
+	if Target != "get" && !Target.ends_with(".get") {
+		return None;
+	}
+
+	let First = Call.arguments.first()?;
+
+	let Argument = Argument_Expression(First)?;
+
+	let Interface = match Unwrap_Expression(Argument) {
+		Expression::Identifier(Id) => Id.name.to_string(),
+
+		Other => Callee_Target(Other)?
+			.rsplit('.')
+			.next()
+			.unwrap_or("")
+			.to_string(),
+	};
+
+	if Interface.is_empty() { None } else { Some(Interface) }
+}
+
+/// Extracts `(<expr>.get(IService)).method` as `(IService, method)`.
+pub fn Service_Accessor_Target(
+	Expression:&Expression<'_>,
+) -> Option<(String, String)> {
+	let Expression = Unwrap_Expression(Expression);
+
+	match Expression {
+		Expression::StaticMemberExpression(Member) => {
+			let Interface = Service_Accessor_Interface(&Member.object)?;
+
+			Some((Interface, Member.property.name.to_string()))
+		},
+
+		Expression::ComputedMemberExpression(Member) => {
+			let Expression::StringLiteral(Literal) =
+				Unwrap_Expression(&Member.expression)
+			else {
+				return None;
+			};
+
+			let Method = Literal.value.as_str()?.to_string();
+
+			let Interface = Service_Accessor_Interface(&Member.object)?;
+
+			Some((Interface, Method))
+		},
+
+		_ => None,
 	}
 }
 
