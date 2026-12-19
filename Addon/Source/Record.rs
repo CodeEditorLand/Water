@@ -3,10 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Port:String, ArgsBytes:u32, ResultBytes:u32, DurationMS:u32,
-//!   Error:bool, Flow:String, Stack:Vec<String>, PID:u32) -> napi::Result<()>`:
+//!   Error:bool, Flow:String, Stack:Vec<String>, PID:u32,
+//!   Args:Option<String>, Result:Option<String>) -> napi::Result<()>`:
 //!   when `Events::Armed` is true, pushes a `Events::Row::Struct` into the
 //!   in-memory ring, forwards it to the live socket best-effort, and appends it
-//!   to the open durable store.
+//!   to the open durable store. `Args`/`Result` are the bounded text samples
+//!   used by parity replay and default to empty when omitted.
 //! - `MUST` return `Ok(())` without recording when `Events::Armed` is false.
 //! - Refuses a failed ring push as a napi error (mechanism: `napi::Result` via
 //!   `map_err`).
@@ -40,12 +42,18 @@ pub fn Fn(
 	Stack:Vec<String>,
 
 	PID:u32,
+
+	Args:Option<String>,
+
+	Result:Option<String>,
 ) -> napi::Result<()> {
 	if !Events::Armed::Get() {
 		return Ok(());
 	}
 
 	let Row = Events::Row::Struct {
+		Args:Args.unwrap_or_default(),
+
 		ArgsBytes,
 
 		DurationMS,
@@ -57,6 +65,8 @@ pub fn Fn(
 		PID,
 
 		Port,
+
+		Result:Result.unwrap_or_default(),
 
 		ResultBytes,
 

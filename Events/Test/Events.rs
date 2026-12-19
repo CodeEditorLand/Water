@@ -50,12 +50,14 @@ use ::Events::{
 /// Builds a row with fixed sizes and stack for tests.
 fn Row(Port:&str, PID:u32) -> Row::Struct {
 	Row::Struct {
+		Args:String::new(),
 		ArgsBytes:10,
 		DurationMS:2,
 		Error:false,
 		Flow:"flow".to_string(),
 		PID,
 		Port:Port.to_string(),
+		Result:String::new(),
 		ResultBytes:20,
 		Stack:vec!["A".to_string(), "B".to_string()],
 	}

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the fields the parity proxy compares for one observed call row -
-//!   `ArgsBytes`, `ResultBytes`, `Error` and `Flow`.
+//!   `ArgsBytes`, `ResultBytes`, `Error`, `Flow` and the bounded `Args`/`Result`
+//!   text samples replayed against the contract handlers.
 //!
 //! ## Limits
 //!
@@ -22,4 +23,10 @@ pub struct Struct {
 
 	/// The flow name the call was recorded under.
 	pub Flow:String,
+
+	/// Bounded JSON text sample of the arguments (empty when not sampled).
+	pub Args:String,
+
+	/// Bounded JSON text sample of the result (empty when not sampled).
+	pub Result:String,
 }

@@ -152,6 +152,7 @@ pub fn Flush() -> Result<(), String> {
 mod Tests {
 	fn Row(Port:&str) -> Events::Row::Struct {
 		Events::Row::Struct {
+			Args:String::new(),
 			ArgsBytes:4,
 
 			DurationMS:1,
@@ -163,6 +164,8 @@ mod Tests {
 			PID:std::process::id(),
 
 			Port:Port.to_string(),
+
+			Result:String::new(),
 
 			ResultBytes:8,
 

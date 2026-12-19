@@ -48,6 +48,28 @@
 		}
 	};
 
+	const Text = (Value: any): string => {
+		try {
+			if (Value === undefined) return "";
+
+			const Raw =
+				typeof Value === "string"
+					? Value
+					: Buffer.isBuffer(Value) || Value instanceof Uint8Array
+						? "<bytes:" + Value.byteLength + ">"
+						: JSON.stringify(Value);
+
+			if (!Raw) return "";
+
+			return Raw.length > 512 ? Raw.slice(0, 512) : Raw;
+		} catch (Error) {
+			return "";
+		}
+	};
+
+	const Canonical = (Port: string): string =>
+		Port.replace(/\/+/g, "/").replace(/\/$/, "");
+
 	const Push = (
 		Port: string,
 
@@ -64,6 +86,10 @@
 		Stack: string[],
 
 		PID: number,
+
+		ArgsText: string,
+
+		ResultText: string,
 	): void => {
 		if (!Native || typeof Native.record !== "function") return;
 
@@ -84,6 +110,10 @@
 				Stack,
 
 				PID,
+
+				ArgsText,
+
+				ResultText,
 			);
 		} catch (Error) {}
 	};
@@ -108,6 +138,10 @@
 				Row[6],
 
 				Row[7],
+
+				Row[8] || "",
+
+				Row[9] || "",
 			);
 		}
 	};
@@ -127,6 +161,8 @@
 
 		Flow: string,
 	): void => {
+		Port = Canonical(Port);
+
 		const ArgsBytes = SizeOf(Args);
 
 		const ResultBytes = SizeOf(Result);
@@ -138,6 +174,10 @@
 		const EffectiveFlow = Flow || Params.Flow || "flow";
 
 		const EffectiveStack = Array.isArray(Stack) ? Stack.slice() : [];
+
+		const ArgsText = Text(Args);
+
+		const ResultText = Text(Result);
 
 		Push(
 			Port,
@@ -155,6 +195,10 @@
 			EffectiveStack,
 
 			Params.PID,
+
+			ArgsText,
+
+			ResultText,
 		);
 
 		if (typeof process.send === "function") {
@@ -169,6 +213,8 @@
 						EffectiveFlow,
 						EffectiveStack,
 						Params.PID,
+						ArgsText,
+						ResultText,
 					],
 				});
 			} catch (Error) {}
@@ -176,6 +222,8 @@
 	};
 
 	const Wrap = (Port: string, Fn: (...Args: any[]) => any): any => {
+		const Surface = Canonical(Port);
+
 		const Wrapped = function (this: any, ...Args: any[]): any {
 			const Current: any = Store.getStore();
 
@@ -285,7 +333,12 @@
 			}
 		};
 
-		Object.defineProperty(Wrapped, "name", { value: "Water:" + Port });
+		Object.defineProperty(Wrapped, "name", { value: "Water:" + Surface });
+
+		Object.defineProperty(Wrapped, "__WaterSurface", {
+			value: Surface,
+			enumerable: false,
+		});
 
 		return Wrapped;
 	};
@@ -383,36 +436,100 @@
 		)
 			return;
 
-		const Original: any = RPCProtocol.prototype._remoteCall;
+		const OriginalGetProxy = RPCProtocol.prototype.getProxy;
 
-		if (typeof Original !== "function") return;
+		const OriginalRemote = RPCProtocol.prototype._remoteCall;
 
-		RPCProtocol.prototype._remoteCall = function (
-			this: any,
+		const Side = (Identifier: any): string => {
+			if (!Identifier) return "RPC";
 
-			Proxy: any,
+			const Value =
+				Identifier.sid ||
+				Identifier.identifier ||
+				(Identifier.identifier && Identifier.identifier.value) ||
+				Identifier.id ||
+				Identifier;
 
-			Method: any,
-
-			Args: any,
-		): any {
-			return Wrap(
-				"ExtHostRPC/" +
-					((Proxy &&
-						(Proxy.identifier
-							? Proxy.identifier.value || Proxy.identifier
-							: Proxy)) ||
-						"RPC") +
-					"/" +
-					(typeof Method === "string"
-						? Method
-						: (Method && Method.name) || "call"),
-
-				function (this: any): any {
-					return Original.apply(this, arguments);
-				},
-			).apply(this, arguments);
+			return typeof Value === "string" ? Value : String(Value);
 		};
+
+		if (typeof OriginalGetProxy === "function") {
+			RPCProtocol.prototype.getProxy = function (
+				this: any,
+				Identifier: any,
+			): any {
+				const Source = OriginalGetProxy.call(this, Identifier);
+
+				if (!Source || typeof Source !== "object") return Source;
+
+				const Sid = Side(Identifier);
+
+				if (!this.__WaterRpcSides) {
+					this.__WaterRpcSides = new Map();
+				}
+
+				this.__WaterRpcSides.set(Sid, true);
+
+				if (typeof this.__WaterRpcProxies === "undefined") {
+					this.__WaterRpcProxies = new WeakMap();
+				}
+
+				const Cached = this.__WaterRpcProxies.get(Source);
+
+				if (Cached) return Cached;
+
+				const Wrapped = new globalThis.Proxy(Source, {
+					get(Target: any, Prop: any): any {
+						const Value = Reflect.get(Target, Prop, Target);
+
+						if (typeof Prop !== "string") return Value;
+
+						if (typeof Value === "function") {
+							const Surface =
+								"ExtHostRPC/" + Sid + "/" + Prop;
+
+							return Wrap(Surface, Value.bind(Target));
+						}
+
+						return Value;
+					},
+				});
+
+				this.__WaterRpcProxies.set(Source, Wrapped);
+
+				return Wrapped;
+			};
+		}
+
+		if (typeof OriginalRemote === "function") {
+			RPCProtocol.prototype._remoteCall = function (
+				this: any,
+
+				Proxy: any,
+
+				Method: any,
+
+				Args: any,
+			): any {
+				const Sid =
+					typeof Proxy === "string"
+						? Proxy
+						: Side(Proxy);
+
+				return Wrap(
+					"ExtHostRPC/" +
+						Sid +
+						"/" +
+						(typeof Method === "string"
+							? Method
+							: (Method && Method.name) || "call"),
+
+					function (this: any): any {
+						return OriginalRemote.apply(this, arguments);
+					},
+				).apply(this, arguments);
+			};
+		}
 
 		RPCProtocol.prototype.__WaterHooked = true;
 	};
@@ -578,8 +695,12 @@
 			if (Builtins.has(Key)) return WrapBuiltin(Key, Loaded);
 		}
 
-		if (Loaded && typeof Loaded === "object" && Loaded.RPCProtocol)
-			HookRpc(Loaded.RPCProtocol);
+		if (Loaded && typeof Loaded === "object") {
+			if (Loaded.RPCProtocol) HookRpc(Loaded.RPCProtocol);
+
+			if (Loaded.default && Loaded.default.RPCProtocol)
+				HookRpc(Loaded.default.RPCProtocol);
+		}
 
 		return Loaded;
 	};

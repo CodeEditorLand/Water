@@ -3,14 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct` is one observed call: `Port`, `ArgsBytes`, `ResultBytes`,
-//!   `DurationMS`, `Error`, `Flow`, the caller `Stack` and `PID`.
+//!   `DurationMS`, `Error`, `Flow`, the caller `Stack`, `PID`, and the
+//!   bounded `Args`/`Result` text samples for parity replay.
 //! - `To_Value(&self) -> serde_json::Value`: the wire object with keys
-//!   `ArgsBytes`, `DurationMS`, `Error`, `Flow`, `PID`, `Port`, `ResultBytes`
-//!   and `Stack`.
+//!   `Args`, `ArgsBytes`, `DurationMS`, `Error`, `Flow`, `PID`, `Port`,
+//!   `Result`, `ResultBytes` and `Stack`.
 //! - `From_Value(&Value) -> Result<Self, String>`: reads that wire object;
-//!   `Flow` defaults to empty, `Stack` keeps only its string items,
-//!   `ArgsBytes`/`ResultBytes`/`DurationMS`/`PID` default to `0` and `Error` to
-//!   `false`.
+//!   `Flow`/`Args`/`Result` default to empty, `Stack` keeps only its string
+//!   items, `ArgsBytes`/`ResultBytes`/`DurationMS`/`PID` default to `0` and
+//!   `Error` to `false`.
 //! - `To_JSON(&self) -> String`: one JSON object string, `{}` when the
 //!   serializer fails.
 //! - `From_JSON(Text:&str) -> Result<Self, String>`: parses one JSON object
@@ -53,6 +54,12 @@ pub struct Struct {
 
 	/// Process id.
 	pub PID:u32,
+
+	/// Bounded JSON text sample of the arguments (empty when not sampled).
+	pub Args:String,
+
+	/// Bounded JSON text sample of the result (empty when not sampled).
+	pub Result:String,
 }
 
 impl Struct {
@@ -60,12 +67,14 @@ impl Struct {
 	/// durable ledger stores).
 	pub fn To_Value(&self) -> serde_json::Value {
 		serde_json::json!({
+			"Args": self.Args,
 			"ArgsBytes": self.ArgsBytes,
 			"DurationMS": self.DurationMS,
 			"Error": self.Error,
 			"Flow": self.Flow,
 			"PID": self.PID,
 			"Port": self.Port,
+			"Result": self.Result,
 			"ResultBytes": self.ResultBytes,
 			"Stack": self.Stack
 		})
@@ -121,13 +130,27 @@ impl Struct {
 		let Error =
 			Value.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false);
 
+		let Args = Value
+			.get("Args")
+			.and_then(|Item| Item.as_str())
+			.unwrap_or("")
+			.to_string();
+
+		let Result = Value
+			.get("Result")
+			.and_then(|Item| Item.as_str())
+			.unwrap_or("")
+			.to_string();
+
 		Ok(Self {
+			Args,
 			ArgsBytes,
 			DurationMS,
 			Error,
 			Flow,
 			PID,
 			Port,
+			Result,
 			ResultBytes,
 			Stack,
 		})
