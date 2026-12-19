@@ -7,7 +7,9 @@
 //! (`ExtHost/MainThreadWorkspace/$openTextDocument`), a Node surface
 //! (`Node/fs/readFileSync`) and a capability (`Capability/OS.fs`), validates
 //! weave `R3`, enumerates strands, checks a legal seep and a refused seep,
-//! folds events into profiles and runs one Splash pass into the repository.
+//! folds events into profiles and runs one Splash pass into the repository -
+//! including one re-entrant call (`openTextDocument` on its own stack) that
+//! clones its tile (`<base>@1`, `Parent`, `Depth`, `Flow`).
 //!
 //! ## What it refuses
 //!
@@ -122,6 +124,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct,String> {
 			ResultBytes:4096,
 			DurationMS:4,
 			Error:false,
+			Flow:"flow-1".into(),
+			Stack:vec![],
 		},
 		crate::Event::Struct {
 			Port:"VSCodeApi/workspace/openTextDocument".into(),
@@ -129,6 +133,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct,String> {
 			ResultBytes:2048,
 			DurationMS:9,
 			Error:false,
+			Flow:"flow-1".into(),
+			Stack:vec![],
 		},
 		crate::Event::Struct {
 			Port:"Node/fs/readFileSync".into(),
@@ -136,6 +142,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct,String> {
 			ResultBytes:1024,
 			DurationMS:1,
 			Error:false,
+			Flow:"flow-1".into(),
+			Stack:vec![],
 		},
 		crate::Event::Struct {
 			Port:"ExtHost/MainThreadWorkspace/$openTextDocument".into(),
@@ -143,6 +151,20 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct,String> {
 			ResultBytes:4096,
 			DurationMS:6,
 			Error:false,
+			Flow:"flow-1".into(),
+			Stack:vec![],
+		},
+		crate::Event::Struct {
+			Port:"VSCodeApi/workspace/openTextDocument".into(),
+			ArgsBytes:64,
+			ResultBytes:512,
+			DurationMS:2,
+			Error:false,
+			Flow:"flow-1".into(),
+			Stack:vec![
+				"VSCodeApi/workspace/openTextDocument".into(),
+				"Node/fs/readFileSync".into(),
+			],
 		},
 	];
 

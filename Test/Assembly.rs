@@ -24,7 +24,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use ::Water::{Example, Fabric, Layer, LayerKind, Port, Repository, Role, Seep, Splash, State, Tile, VSCode, Weave, Wire};
+use ::Water::{Example, Fabric, Layer, LayerKind, Port, Promoter, Repository, Role, Seep, Splash, State, Tile, VSCode, Weave, Wire};
 
 fn Mini() -> Fabric::Struct {
 	let Ports = vec![
@@ -204,18 +204,21 @@ fn Example_Runs_Full_Loop() {
 
 	let Report = Example::Fn(&Root).unwrap();
 
-	assert_eq!(Report.Tiles, 3);
+	assert_eq!(Report.Tiles, 4);
 	assert_eq!(Report.Active, 1);
+	assert_eq!(Report.Clones, 1);
 	assert_eq!(Report.Gap, 3);
 	assert_eq!(Report.Profiles, 3);
-	assert_eq!(Report.Events, 4);
+	assert_eq!(Report.Events, 5);
 	assert_eq!(Report.Receipts, 1);
 	assert_eq!(Report.Layers, 2);
 	assert_eq!(Report.Digest.len(), 64);
 
 	let TileFile = Repository::Path::Fn(&Root, "R3", "Node/fs/readFileSync");
+	let CloneFile = Repository::Path::Clone(&Root, "R3", "VSCodeApi/workspace/openTextDocument", 1);
 
 	assert!(TileFile.exists());
+	assert!(CloneFile.exists());
 	assert!(Repository::Read::Fn(&Repository::Struct::New(&Root), "R3", "Node/fs/readFileSync").is_some());
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -269,4 +272,29 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 	assert!(Report.Fabric.Ports.iter().any(|Item| Item.ID == "VSCodeApi/workspace/openTextDocument"));
 
 	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Clone_On_Reentry_Creates_Child_Tile_And_Refuses_Over_Depth() {
+	let Base = Tile::Transition::Fn(&Tile::Struct::New("R3", "Node/fs/readFileSync"), "Observe", "loop").unwrap();
+	let Child = Tile::Clone::Fn(&Base, 1, "flow-1", 8).unwrap();
+
+	assert_eq!(Child.ID, "R3/Node/fs/readFileSync@1");
+	assert_eq!(Child.Parent.as_deref(), Some("R3/Node/fs/readFileSync"));
+	assert_eq!(Child.Depth, 1);
+	assert_eq!(Child.Flow, "flow-1");
+	assert_eq!(Child.State, State::Enum::Observed);
+	assert_eq!(Child.Digest.len(), 64);
+	assert_eq!(Tile::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(), "Depth_Exceeded");
+	assert_eq!(Tile::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(), "Depth_Exceeded");
+}
+
+#[test]
+fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
+	let Rules = Promoter::Load::Defaults();
+
+	assert_eq!(Promoter::Classify::Fn(&Rules, "Node/fs/readFileSync").Class, "mechanical");
+	assert_eq!(Promoter::Classify::Fn(&Rules, "ExtHostRpc/MainThreadCommandsShape").Class, "mechanical");
+	assert_eq!(Promoter::Classify::Fn(&Rules, "VSCodeApi/window/showInformationMessage").Class, "mechanical");
+	assert_eq!(Promoter::Classify::Fn(&Rules, "VSCodeApi/workspace/openTextDocument").Class, "semantic");
 }

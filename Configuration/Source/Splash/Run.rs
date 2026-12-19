@@ -2,19 +2,24 @@
 //!
 //! ## What this is
 //!
-//! One pass of the loop: fold events into profiles, diff declared surfaces
-//! against observed ports, create a tile per observed port, promote mechanical
-//! tiles to `Active` with a receipt, validate the layer chain on the first
-//! tile, write tiles and receipts into the repository and report counts.
+//! One pass of the loop: fold events into profiles, load promoter rules
+//! (`promoter.json` or defaults), diff declared surfaces against observed
+//! ports, create a tile per observed port, promote mechanical tiles to
+//! `Active` with a receipt, clone tiles on re-entry (a port present in its own
+//! call stack → `<base>@<depth>` with `Parent`/`Depth`/`Flow`), validate the
+//! layer chain on the first tile, write tiles and receipts into the repository
+//! and report counts.
 //!
 //! ## What it refuses
 //!
 //! - A layer chain with a precedence collision: refused by `Layer::Chain`.
 //! - A conflicting write: refused by `Repository::Write`.
+//! - A clone over `MaxDepth`: refused by `Tile::Clone` (`Depth_Exceeded`).
 
 /// Runs one Splash loop pass.
 pub fn Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct, Events:&[crate::Event::Struct]) -> Result<crate::Report::Struct,String> {
 	let Profiles = crate::Profile::Fold::Fn(Events);
+	let Rules = crate::Promoter::Load::Fn(&Repository.Root);
 	let Declared:Vec<String> = Fabric.Ports.iter().filter(|Item| Item.Role == crate::Role::Enum::Surface).map(|Item| Item.ID.clone()).collect();
 	let Observed:Vec<String> = {
 		let mut Seen:Vec<String> = Events.iter().map(|Item| Item.Port.clone()).collect();
@@ -25,17 +30,44 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct, 
 	let Gaps = crate::Splash::Diff::Fn(&Declared, &Observed, &[], &[]);
 	let mut Tiles:Vec<crate::Tile::Struct> = Vec::new();
 	let mut Receipts:Vec<crate::Receipt::Struct> = Vec::new();
+	let mut Clones = 0usize;
 
-	for Port in Observed.iter() {
-		let mut Tile = crate::Tile::Struct::New("R3", Port);
+	for Event in Events.iter() {
+		let Reentered = Event.Stack.iter().any(|Item| Item == &Event.Port);
+
+		if Reentered {
+			let Base = match Tiles.iter().find(|Item| Item.Surface == Event.Port && Item.Depth == 0) {
+				Some(Item) => Item.clone(),
+
+				None => {
+					let mut Tile = crate::Tile::Struct::New("R3", &Event.Port);
+					Tile = crate::Tile::Transition::Fn(&Tile, "Observe", "loop")?;
+					Tiles.push(Tile.clone());
+					Tile
+				},
+			};
+			let Depth = (Event.Stack.iter().filter(|Item| *Item == &Event.Port).count() as u16).max(1);
+			let Flow = if Event.Flow.is_empty() { "flow" } else { Event.Flow.as_str() };
+			let Child = crate::Tile::Clone::Fn(&Base, Depth, Flow, 8)?;
+
+			Clones += 1;
+			Tiles.push(Child);
+			continue;
+		}
+
+		if Tiles.iter().any(|Item| Item.Surface == Event.Port && Item.Depth == 0) {
+			continue;
+		}
+
+		let mut Tile = crate::Tile::Struct::New("R3", &Event.Port);
 		Tile = crate::Tile::Transition::Fn(&Tile, "Observe", "loop")?;
 
-		let Rule = Gaps.iter().find(|Item| &Item.Port == Port).map(|Item| Item.Class.clone()).unwrap_or_else(|| "semantic".into());
+		let Rule = crate::Promoter::Classify::Fn(&Rules, &Event.Port);
 
-		if Rule == "mechanical" {
+		if Rule.Class == "mechanical" {
 			Tile.Provider = "Native".into();
-			Tile.Handler = format!("handler:{}", Port);
-			let (Next, Receipt) = crate::Splash::Promote::Fn(&Tile, &[format!("profile:{}", Port)], "ci", "mechanical")?;
+			Tile.Handler = format!("handler:{}", Event.Port);
+			let (Next, Receipt) = crate::Splash::Promote::Fn(&Tile, &[format!("profile:{}", Event.Port)], "ci", "mechanical")?;
 			Tile = Next;
 			Receipts.push(Receipt);
 		}
@@ -86,11 +118,12 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct, 
 	}
 
 	let Active = Tiles.iter().filter(|Item| Item.State == crate::State::Enum::Active).count();
-	let Digest = crate::Seal::Fn(&format!("{}|{}|{}|{}|{}", Tiles.len(), Active, Gaps.len(), Profiles.len(), Receipts.len()));
+	let Digest = crate::Seal::Fn(&format!("{}|{}|{}|{}|{}|{}", Tiles.len(), Active, Clones, Gaps.len(), Profiles.len(), Receipts.len()));
 
 	Ok(crate::Report::Struct {
 		Tiles:Tiles.len(),
 		Active,
+		Clones,
 		Gap:Gaps.len(),
 		Profiles:Profiles.len(),
 		Events:Events.len(),
