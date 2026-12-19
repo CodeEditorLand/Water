@@ -1,4 +1,4 @@
-//! # Chip::Clone: child chip on re-entry
+//! # Wafer::Clone: child chip on re-entry
 //!
 //! ## What this is
 //!
@@ -13,11 +13,11 @@
 
 /// Creates a clone tile for `Base` at `Depth`.
 pub fn Fn(
-	Base:&crate::Chip::Struct,
+	Base:&crate::Wafer::Struct,
 	Depth:u16,
 	Flow:&str,
 	MaxDepth:u16,
-) -> Result<crate::Chip::Struct, String> {
+) -> Result<crate::Wafer::Struct, String> {
 	if Depth == 0 || Depth > MaxDepth {
 		return Err("Depth_Exceeded".into());
 	}
@@ -28,7 +28,7 @@ pub fn Fn(
 	Child.Depth = Depth;
 	Child.Flow = Flow.into();
 	Child.Evidence.push(format!("Clone:{}:{}", Base.ID, Flow));
-	Child.Digest = crate::Chip::Transition::Digest_Of(&Child);
+	Child.Digest = crate::Wafer::Transition::Digest_Of(&Child);
 
 	Ok(Child)
 }

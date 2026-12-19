@@ -28,7 +28,7 @@
 
 pub mod Atom;
 
-pub mod Chip;
+pub mod Wafer;
 
 pub mod Shock;
 

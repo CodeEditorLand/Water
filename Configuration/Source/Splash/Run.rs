@@ -38,7 +38,7 @@ pub fn Fn(
 		Seen
 	};
 	let Gaps = crate::Splash::Diff::Fn(&Declared, &Observed, &[], &[]);
-	let mut Tiles:Vec<crate::Chip::Struct> = Vec::new();
+	let mut Tiles:Vec<crate::Wafer::Struct> = Vec::new();
 	let mut Receipts:Vec<crate::Receipt::Struct> = Vec::new();
 	let mut Clones = 0usize;
 
@@ -53,9 +53,9 @@ pub fn Fn(
 				Some(Item) => Item.clone(),
 
 				None => {
-					let mut Tile = crate::Chip::Struct::New("R3", &Event.Port);
+					let mut Tile = crate::Wafer::Struct::New("R3", &Event.Port);
 					Tile =
-						crate::Chip::Transition::Fn(&Tile, "Observe", "loop")?;
+						crate::Wafer::Transition::Fn(&Tile, "Observe", "loop")?;
 					Tiles.push(Tile.clone());
 					Tile
 				},
@@ -69,7 +69,7 @@ pub fn Fn(
 			} else {
 				Event.Flow.as_str()
 			};
-			let Child = crate::Chip::Clone::Fn(&Base, Depth, Flow, 8)?;
+			let Child = crate::Wafer::Clone::Fn(&Base, Depth, Flow, 8)?;
 
 			Clones += 1;
 			Tiles.push(Child);
@@ -83,8 +83,8 @@ pub fn Fn(
 			continue;
 		}
 
-		let mut Tile = crate::Chip::Struct::New("R3", &Event.Port);
-		Tile = crate::Chip::Transition::Fn(&Tile, "Observe", "loop")?;
+		let mut Tile = crate::Wafer::Struct::New("R3", &Event.Port);
+		Tile = crate::Wafer::Transition::Fn(&Tile, "Observe", "loop")?;
 
 		let Rule = crate::Promoter::Classify::Fn(&Rules, &Event.Port);
 

@@ -24,7 +24,7 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use ::Water::{
-	Chip,
+	Wafer,
 	Example,
 	Fabric,
 	Layer,
@@ -177,20 +177,20 @@ fn Seep_Accepts_Surface_To_Boundary() {
 }
 
 #[test]
-fn Chip_Transitions_Follow_State_Machine() {
-	let Tile = Chip::Struct::New("R3", "A/Surface");
+fn Wafer_Transitions_Follow_State_Machine() {
+	let Tile = Wafer::Struct::New("R3", "A/Surface");
 
 	assert_eq!(Tile.State, State::Enum::Unbound);
 
-	let Observed = Chip::Transition::Fn(&Tile, "Observe", "loop").unwrap();
-	let Bound = Chip::Transition::Fn(&Observed, "Bind", "loop").unwrap();
-	let Active = Chip::Transition::Fn(&Bound, "Activate", "loop").unwrap();
+	let Observed = Wafer::Transition::Fn(&Tile, "Observe", "loop").unwrap();
+	let Bound = Wafer::Transition::Fn(&Observed, "Bind", "loop").unwrap();
+	let Active = Wafer::Transition::Fn(&Bound, "Activate", "loop").unwrap();
 
 	assert_eq!(Active.State, State::Enum::Active);
-	assert!(Chip::Transition::Fn(&Active, "Bind", "loop").is_err());
+	assert!(Wafer::Transition::Fn(&Active, "Bind", "loop").is_err());
 
-	let Retired = Chip::Transition::Fn(&Active, "Retire", "loop").unwrap();
-	let Archived = Chip::Transition::Fn(&Retired, "Archive", "loop").unwrap();
+	let Retired = Wafer::Transition::Fn(&Active, "Retire", "loop").unwrap();
+	let Archived = Wafer::Transition::Fn(&Retired, "Archive", "loop").unwrap();
 
 	assert_eq!(Archived.State, State::Enum::Archived);
 }
@@ -353,14 +353,14 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 }
 
 #[test]
-fn Clone_On_Reentry_Creates_Child_Chip_And_Refuses_Over_Depth() {
-	let Base = Chip::Transition::Fn(
-		&Chip::Struct::New("R3", "Node/fs/readFileSync"),
+fn Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth() {
+	let Base = Wafer::Transition::Fn(
+		&Wafer::Struct::New("R3", "Node/fs/readFileSync"),
 		"Observe",
 		"loop",
 	)
 	.unwrap();
-	let Child = Chip::Clone::Fn(&Base, 1, "flow-1", 8).unwrap();
+	let Child = Wafer::Clone::Fn(&Base, 1, "flow-1", 8).unwrap();
 
 	assert_eq!(Child.ID, "R3/Node/fs/readFileSync@1");
 	assert_eq!(Child.Parent.as_deref(), Some("R3/Node/fs/readFileSync"));
@@ -369,11 +369,11 @@ fn Clone_On_Reentry_Creates_Child_Chip_And_Refuses_Over_Depth() {
 	assert_eq!(Child.State, State::Enum::Observed);
 	assert_eq!(Child.Digest.len(), 64);
 	assert_eq!(
-		Chip::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(),
+		Wafer::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(),
 		"Depth_Exceeded"
 	);
 	assert_eq!(
-		Chip::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(),
+		Wafer::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(),
 		"Depth_Exceeded"
 	);
 }

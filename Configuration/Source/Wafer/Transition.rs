@@ -1,8 +1,8 @@
-//! # Chip::Transition: the chip state machine
+//! # Wafer::Transition: the chip state machine
 //!
 //! ## What this is
 //!
-//! Transitions on a Chip: `gap→Proposed`, `Proposed→Bound|Rejected|Blocked`,
+//! Transitions on a Wafer: `gap→Proposed`, `Proposed→Bound|Rejected|Blocked`,
 //! `Bound→Canary→Active`, `Observed→Bound→Active`, `Active→Stale→Observed`,
 //! `Active→Quarantined→Rollback|Active`, `Active→Pinned`, `Retired→Archived`,
 //! `Partial→Active`, `Retired→Rollback→Active`. Every transition appends the
@@ -14,31 +14,31 @@
 //!   --<event>-->`.
 
 /// Seals a tile row.
-pub fn Digest_Of(Chip:&crate::Chip::Struct) -> String {
+pub fn Digest_Of(Wafer:&crate::Wafer::Struct) -> String {
 	crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
-		Chip.ID,
-		Chip.Route,
-		Chip.Surface,
-		Chip.Provider,
-		Chip.Handler,
-		Chip.To,
-		Chip.Via,
-		Chip.State.Str(),
-		Chip.Owner,
-		Chip.Depth
+		Wafer.ID,
+		Wafer.Route,
+		Wafer.Surface,
+		Wafer.Provider,
+		Wafer.Handler,
+		Wafer.To,
+		Wafer.Via,
+		Wafer.State.Str(),
+		Wafer.Owner,
+		Wafer.Depth
 	))
 }
 
-/// Applies `Event` to `Chip`, returning the next chip.
+/// Applies `Event` to `Wafer`, returning the next chip.
 pub fn Fn(
-	Chip:&crate::Chip::Struct,
+	Wafer:&crate::Wafer::Struct,
 	Event:&str,
 	Why:&str,
-) -> Result<crate::Chip::Struct, String> {
+) -> Result<crate::Wafer::Struct, String> {
 	use crate::State::Enum as S;
 
-	let Next = match (Chip.State, Event) {
+	let Next = match (Wafer.State, Event) {
 		(S::Unbound, "Admit") => S::Bound,
 		(S::Unbound, "Observe") => S::Observed,
 		(S::Unbound, "Propose") => S::Proposed,
@@ -68,14 +68,14 @@ pub fn Fn(
 		(S::Rollback, "Activate") => S::Active,
 		(S::Pinned, "Retire") => S::Retired,
 		_ => {
-			return Err(format!("Refused: {} --{}-->", Chip.State.Str(), Event));
+			return Err(format!("Refused: {} --{}-->", Wafer.State.Str(), Event));
 		},
 	};
 
-	let mut NextChip = Chip.clone();
-	NextChip.State = Next;
-	NextChip.Evidence.push(format!("{}:{}", Event, Why));
-	NextChip.Digest = Digest_Of(&NextChip);
+	let mut NextWafer = Wafer.clone();
+	NextWafer.State = Next;
+	NextWafer.Evidence.push(format!("{}:{}", Event, Why));
+	NextWafer.Digest = Digest_Of(&NextWafer);
 
-	Ok(NextChip)
+	Ok(NextWafer)
 }

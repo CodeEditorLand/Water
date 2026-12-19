@@ -4,7 +4,7 @@
 //!
 //! The states of a Tile: Unbound, Observed, Bound, Active, Retired, Rollback,
 //! Proposed, Rejected, Blocked, Canary, Partial, Shadow, Stale, Quarantined,
-//! Pinned, Archived. `Chip::Transition` owns the transitions.
+//! Pinned, Archived. `Wafer::Transition` owns the transitions.
 //!
 //! ## What it refuses
 //!

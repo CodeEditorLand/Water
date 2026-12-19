@@ -12,20 +12,20 @@
 
 /// Promotes a tile to `Active`, returning the tile and its receipt.
 pub fn Fn(
-	Tile:&crate::Chip::Struct,
+	Tile:&crate::Wafer::Struct,
 	Evidence:&[String],
 	By:&str,
 	Why:&str,
-) -> Result<(crate::Chip::Struct, crate::Receipt::Struct), String> {
+) -> Result<(crate::Wafer::Struct, crate::Receipt::Struct), String> {
 	let Before = Tile.State;
 	let mut Next = Tile.clone();
 
 	if Next.State == crate::State::Enum::Observed {
-		Next = crate::Chip::Transition::Fn(&Next, "Bind", Why)?;
+		Next = crate::Wafer::Transition::Fn(&Next, "Bind", Why)?;
 	}
 
 	if Next.State == crate::State::Enum::Bound {
-		Next = crate::Chip::Transition::Fn(&Next, "Activate", Why)?;
+		Next = crate::Wafer::Transition::Fn(&Next, "Activate", Why)?;
 	}
 
 	if Next.State != crate::State::Enum::Active {
@@ -36,7 +36,7 @@ pub fn Fn(
 		Next.Evidence.push(Item.clone());
 	}
 
-	Next.Digest = crate::Chip::Transition::Digest_Of(&Next);
+	Next.Digest = crate::Wafer::Transition::Digest_Of(&Next);
 
 	let mut Row = crate::Receipt::Struct {
 		ID:format!("receipt:{}/{}", Next.ID, By),

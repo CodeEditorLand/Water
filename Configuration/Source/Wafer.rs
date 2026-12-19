@@ -1,15 +1,15 @@
-//! # Water::Chip: the development mechanism unit (working row)
+//! # Water::Wafer: the development mechanism unit (working row)
 //!
 //! ## What this is
 //!
 //! The unit Water works with while developing: a working row keyed
 //! `<Route>/<Surface>`, carrying provider, handler, relay target/transport,
-//! parity, state, clone frame, owner, evidence and digest. `Chip::Transition`
+//! parity, state, clone frame, owner, evidence and digest. `Wafer::Transition`
 //! owns the state machine; `Tile::New` starts at `Unbound`.
 //!
 //! ## What it refuses
 //!
-//! - An unknown transition: refused by `Chip::Transition` with a typed error.
+//! - An unknown transition: refused by `Wafer::Transition` with a typed error.
 
 pub mod Clone;
 
@@ -65,7 +65,7 @@ pub struct Struct {
 impl Struct {
 	/// Creates a new chip at `Unbound`.
 	pub fn New(Route:&str, Surface:&str) -> Struct {
-		let mut Chip = Struct {
+		let mut Wafer = Struct {
 			ID:format!("{}/{}", Route, Surface),
 			Route:Route.into(),
 			Surface:Surface.into(),
@@ -82,8 +82,8 @@ impl Struct {
 			Digest:String::new(),
 		};
 
-		Chip.Digest = crate::Chip::Transition::Digest_Of(&Chip);
+		Wafer.Digest = crate::Wafer::Transition::Digest_Of(&Wafer);
 
-		Chip
+		Wafer
 	}
 }
