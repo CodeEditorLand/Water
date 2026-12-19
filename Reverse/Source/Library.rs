@@ -6,10 +6,9 @@
 //! reads `<WaterDir>/schema.json`, `<WaterDir>/dictionary.json` surfaces, the
 //! drained events (`<WaterDir>/Harness/events.json`, else
 //! `<WaterDir>/events.json`) and `<WaterDir>/maps/Mountain.json`, normalizes
-//! observed `Port` values 1:1 against the union of exact schema declared names
-//! and dictionary surfaces, writes `<WaterDir>/reverse.json` and emits
-//! Mountain-side stub artifacts for schema surfaces under
-//! `<WaterDir>/Reverse/Mountain/Generated/`.
+//! observed `Port` values 1:1 schema-first (schema symbols, then dictionary-only
+//! surfaces), writes `<WaterDir>/reverse.json` and emits Mountain-side stub
+//! artifacts for schema surfaces under `<WaterDir>/Reverse/Mountain/Generated/`.
 //!
 //! ## What it refuses
 //!

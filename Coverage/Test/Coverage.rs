@@ -24,7 +24,7 @@
 	clippy::single_match
 )]
 
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use serde_json::json;
 use tempfile::TempDir;
@@ -247,6 +247,10 @@ fn Counts_And_Gaps_With_Events() {
 
 	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
 
+	assert_eq!(Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()), Some(2));
+
+	assert_eq!(Value.pointer("/counts/dictionaryObserved").and_then(|Item| Item.as_u64()), Some(0));
+
 	assert_eq!(Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()), Some(0));
 
 	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(3));
@@ -351,6 +355,10 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 
 	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
 
+	assert_eq!(Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()), Some(1));
+
+	assert_eq!(Value.pointer("/counts/dictionaryObserved").and_then(|Item| Item.as_u64()), Some(1));
+
 	assert_eq!(Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()), Some(1));
 
 	assert_eq!(
@@ -363,6 +371,99 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
 		Some(true)
+	);
+}
+
+#[test]
+fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	JSON::Write(
+		&Dir.join("dictionary.json"),
+		&json!({
+			"surfaces": [
+				"VSCodeAPI/languages/registerHoverProvider",
+				"VSCodeAPI/tasks/fetchTasks"
+			]
+		}),
+	)
+	.expect("write dictionary.json");
+
+	Write_Map(&Dir);
+
+	Write_Events(
+		&Dir,
+		&[
+			"VSCodeAPI/languages/registerHoverProvider",
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/fetchTasksExtra",
+		],
+	);
+
+	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+
+	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+
+	assert_eq!(Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()), Some(4));
+
+	assert_eq!(Value.pointer("/counts/dictionaryDeclared").and_then(|Item| Item.as_u64()), Some(2));
+
+	assert_eq!(Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()), Some(2));
+
+	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
+
+	assert_eq!(Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()), Some(1));
+
+	assert_eq!(Value.pointer("/counts/dictionaryObserved").and_then(|Item| Item.as_u64()), Some(1));
+
+	assert_eq!(Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()), Some(1));
+
+	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(4));
+
+	assert_eq!(
+		Strings(&Value, "/observed"),
+		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/unmatched"),
+		vec!["VSCodeAPI/tasks/fetchTasksExtra"]
+	);
+
+	let Schema:BTreeSet<String> =
+		BTreeSet::from(["registerHoverProvider".to_string()]);
+
+	let Dictionary:BTreeSet<String> = BTreeSet::from([
+		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+		"VSCodeAPI/tasks/fetchTasks".to_string(),
+		"fetchTasks".to_string(),
+	]);
+
+	assert_eq!(
+		Coverage::Normalize_Preferred(
+			"VSCodeAPI/languages/registerHoverProvider",
+			&Schema,
+			&Dictionary
+		),
+		Some("registerHoverProvider".to_string())
+	);
+
+	assert_eq!(
+		Coverage::Normalize_Preferred(
+			"VSCodeAPI/tasks/fetchTasks",
+			&Schema,
+			&Dictionary
+		),
+		Some("VSCodeAPI/tasks/fetchTasks".to_string())
+	);
+
+	assert_eq!(
+		Coverage::Normalize_Preferred("Other/fetchTasks", &Schema, &Dictionary),
+		Some("fetchTasks".to_string())
 	);
 }
 

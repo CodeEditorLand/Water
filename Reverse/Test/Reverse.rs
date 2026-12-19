@@ -279,6 +279,10 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 
 	assert_eq!(Count(&Value, "observed"), Some(2));
 
+	assert_eq!(Count(&Value, "schema_observed"), Some(2));
+
+	assert_eq!(Count(&Value, "dictionary_observed"), Some(0));
+
 	assert_eq!(Count(&Value, "emitted"), Some(2));
 
 	assert_eq!(Count(&Value, "declared_only"), Some(2));
@@ -491,6 +495,10 @@ fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 
 	assert_eq!(Count(&Value, "observed"), Some(3));
 
+	assert_eq!(Count(&Value, "schema_observed"), Some(1));
+
+	assert_eq!(Count(&Value, "dictionary_observed"), Some(2));
+
 	assert_eq!(Count(&Value, "dictionary_only"), Some(2));
 
 	assert_eq!(Count(&Value, "unmatched"), Some(1));
@@ -518,6 +526,105 @@ fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 			"dictionary-only surface emitted an artifact: {Name}"
 		);
 	}
+}
+
+#[test]
+fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	JSON::Write(
+		&Dir.join("dictionary.json"),
+		&json!({
+			"surfaces": [
+				"VSCodeAPI/languages/registerHoverProvider",
+				"VSCodeAPI/tasks/fetchTasks",
+				"fetchTasks"
+			]
+		}),
+	)
+	.expect("write dictionary.json");
+
+	Write_Map(&Dir);
+
+	Write_Events_Harness(
+		&Dir,
+		&[
+			"VSCodeAPI/languages/registerHoverProvider",
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/fetchTasksExtra",
+		],
+	);
+
+	let Value = Reverse::Fn(&Dir).expect("reverse");
+
+	assert_eq!(Count(&Value, "declared"), Some(8));
+
+	assert_eq!(Count(&Value, "observed"), Some(2));
+
+	assert_eq!(Count(&Value, "schema_observed"), Some(1));
+
+	assert_eq!(Count(&Value, "dictionary_observed"), Some(1));
+
+	assert_eq!(Count(&Value, "unmatched"), Some(1));
+
+	assert_eq!(
+		Strings(&Value, "/observed"),
+		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/unmatched"),
+		vec!["VSCodeAPI/tasks/fetchTasksExtra"]
+	);
+
+	// The schema artifact reflects the schema-scoped observed status even
+	// though the full path is also a dictionary surface.
+	assert_eq!(
+		Code::Const(
+			&std::fs::read_to_string(
+				Dir.join("Reverse/Mountain/Generated/registerHoverProvider.rs")
+			)
+			.expect("hover stub"),
+			"STATUS"
+		)
+		.as_deref(),
+		Some("observed")
+	);
+
+	let Schema = Reverse::Declared(&Model());
+
+	let Dictionary:BTreeSet<String> = BTreeSet::from([
+		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+		"VSCodeAPI/tasks/fetchTasks".to_string(),
+		"fetchTasks".to_string(),
+	]);
+
+	assert_eq!(
+		Reverse::Normalize_Preferred(
+			"VSCodeAPI/languages/registerHoverProvider",
+			&Schema,
+			&Dictionary
+		),
+		Some("registerHoverProvider".to_string())
+	);
+
+	assert_eq!(
+		Reverse::Normalize_Preferred(
+			"VSCodeAPI/tasks/fetchTasks",
+			&Schema,
+			&Dictionary
+		),
+		Some("VSCodeAPI/tasks/fetchTasks".to_string())
+	);
+
+	assert_eq!(
+		Reverse::Normalize_Preferred("Other/fetchTasks", &Schema, &Dictionary),
+		Some("fetchTasks".to_string())
+	);
 }
 
 #[test]
