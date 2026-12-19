@@ -15,9 +15,9 @@ crate-type = ["cdylib"]
 
 [dependencies]
 Compile = { workspace = true }
+Events = { path = "../Events" }
 napi = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/napi", features = ["compat-mode"] }
 napi-derive = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/macro", default-features = false }
-serde_json = { workspace = true }
 
 [build-dependencies]
 napi-build = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/build" }
