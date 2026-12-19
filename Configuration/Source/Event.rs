@@ -27,4 +27,11 @@ pub struct Struct {
 
 	/// Whether the call returned an error.
 	pub Error:bool,
+
+	/// Flow id (correlation across a strand).
+	pub Flow:String,
+
+	/// Call stack at the time of the call (port ids, outermost first);
+	/// a port present in its own stack is a re-entry and clones its tile.
+	pub Stack:Vec<String>,
 }

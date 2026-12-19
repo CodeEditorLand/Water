@@ -11,6 +11,8 @@
 //!
 //! - An unknown transition: refused by `Tile::Transition` with a typed error.
 
+pub mod Clone;
+
 pub mod Transition;
 
 /// A port resolved for one weave.

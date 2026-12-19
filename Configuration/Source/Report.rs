@@ -18,6 +18,9 @@ pub struct Struct {
 	/// Tiles promoted to `Active`.
 	pub Active:usize,
 
+	/// Clone tiles created on re-entry.
+	pub Clones:usize,
+
 	/// Gap rows.
 	pub Gap:usize,
 

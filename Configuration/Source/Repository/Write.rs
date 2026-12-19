@@ -37,7 +37,11 @@ pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 
 /// Writes a tile row, returning `Written`, `Unchanged` or a refusal.
 pub fn Fn(Repository:&crate::Repository::Struct, Tile:&crate::Tile::Struct) -> Result<String,String> {
-	let File = crate::Repository::Path::Fn(&Repository.Root, &Tile.Route, &Tile.Surface);
+	let File = if Tile.Depth > 0 && Tile.Parent.is_some() {
+		crate::Repository::Path::Clone(&Repository.Root, &Tile.Route, &Tile.Surface, Tile.Depth)
+	} else {
+		crate::Repository::Path::Fn(&Repository.Root, &Tile.Route, &Tile.Surface)
+	};
 	let Text = Canonical(Tile);
 	let Existing = std::fs::read_to_string(&File).ok();
 	let Changed = crate::Repository::Merge::Fn(Existing.as_deref(), &Text)?;

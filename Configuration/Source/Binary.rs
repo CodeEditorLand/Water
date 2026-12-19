@@ -172,8 +172,8 @@ fn main() {
 		Ok(Report) => {
 			println!("Water demo at {}", Root.display());
 			println!(
-				"tiles={} active={} gap={} profiles={} events={} receipts={} layers={}",
-				Report.Tiles, Report.Active, Report.Gap, Report.Profiles, Report.Events, Report.Receipts, Report.Layers
+				"tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}",
+				Report.Tiles, Report.Active, Report.Clones, Report.Gap, Report.Profiles, Report.Events, Report.Receipts, Report.Layers
 			);
 			println!("digest={}", Report.Digest);
 

@@ -42,6 +42,8 @@ pub mod LayerKind;
 
 pub mod Port;
 
+pub mod Promoter;
+
 pub mod Profile;
 
 pub mod Receipt;
