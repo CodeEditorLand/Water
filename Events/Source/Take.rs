@@ -1,16 +1,29 @@
-//! # Events::Take: take every row out of the ring
+//! # Events::Take: take every row out of the bbtree ring
 //!
 //! ## What this is
 //!
-//! Locks the store and replaces it with an empty vector, returning the rows.
+//! Scans the map in key order into a `Vec`, then replaces the map with an
+//! empty one and resets the count.
 //!
 //! ## What it refuses
 //!
 //! - A poisoned lock: `Store_Poisoned`.
 
-/// Takes all rows from the store.
+use bbtree::unsync::BBTreeMap;
+use std::ops::ControlFlow;
+
+/// Takes all rows from the store in sequence order.
 pub fn Fn() -> Result<Vec<crate::Row::Struct>, String> {
 	let mut Guard = crate::Store::Fn().lock().map_err(|_| "Store_Poisoned".to_string())?;
+	let mut Out:Vec<crate::Row::Struct> = Vec::new();
 
-	Ok(std::mem::take(&mut *Guard))
+	Guard.Map.scan(.., |_, Row:&crate::Row::Struct| {
+		Out.push(Row.clone());
+		ControlFlow::Continue(())
+	});
+
+	Guard.Map = BBTreeMap::new();
+	Guard.Count = 0;
+
+	Ok(Out)
 }

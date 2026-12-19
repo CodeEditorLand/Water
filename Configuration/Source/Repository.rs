@@ -13,11 +13,15 @@
 //!
 //! - Two different digests for one key: refused by `Repository::Merge`.
 
+pub mod Database;
+
 pub mod Merge;
 
 pub mod Path;
 
 pub mod Read;
+
+pub mod Table;
 
 pub mod Write;
 

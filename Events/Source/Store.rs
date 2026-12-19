@@ -1,19 +1,33 @@
-//! # Events::Store: the in-memory event ring
+//! # Events::Store: the in-memory event ring (bbtree)
 //!
 //! ## What this is
 //!
-//! One process-wide `Mutex<Vec<Row>>` behind a `OnceLock`.
+//! A `BBTreeMap<u64, Row>` (ordered B+-tree, `bbtree::unsync`) behind a
+//! `Mutex`, keyed by a monotonic sequence: the ring keeps the newest
+//! `MaxEvents` rows, `Take` scans in key order and resets the map.
 //!
 //! ## What it refuses
 //!
-//! - Nothing: the mutex is the only synchronization; a poisoned lock returns
-//!   an error at the call site.
+//! - Nothing: a poisoned lock returns an error at the call site.
 
+use bbtree::unsync::BBTreeMap;
 use std::sync::{Mutex, OnceLock};
 
-static Store:OnceLock<Mutex<Vec<crate::Row::Struct>>> = OnceLock::new();
+/// The store state: ordered rows, next sequence, current count.
+pub struct State {
+	/// Rows keyed by sequence.
+	pub Map:BBTreeMap<u64, crate::Row::Struct>,
+
+	/// Next sequence number.
+	pub Next:u64,
+
+	/// Number of rows in `Map`.
+	pub Count:usize,
+}
+
+static Store:OnceLock<Mutex<State>> = OnceLock::new();
 
 /// Returns the process-wide event store.
-pub fn Fn() -> &'static Mutex<Vec<crate::Row::Struct>> {
-	Store.get_or_init(|| Mutex::new(Vec::new()))
+pub fn Fn() -> &'static Mutex<State> {
+	Store.get_or_init(|| Mutex::new(State { Map:BBTreeMap::new(), Next:0, Count:0 }))
 }
