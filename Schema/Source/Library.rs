@@ -2,14 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Placeholder for the parser that reads VS Code's `languageFeatures.ts` and
-//! `extHost.api.impl.ts` and derives the Water surface schema. Compiles as a
-//! stub until the parser lands.
+//! The parser that reads VS Code's `languageFeatures.ts` and
+//! `extHost.api.impl.ts` with Rest/OXC and derives the Water surface schema:
+//! the `ILanguageFeaturesService` interface fields and methods plus the exact
+//! `languages.register*Provider` methods.
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: `Schema::Fn` returns `Not_Implemented` until the
-//!   parser lands.
+//! - Nothing at this level: it is a declaration file; `Schema` owns the
+//!   refusals.
 
 #![allow(
 	non_snake_case,
@@ -21,5 +22,7 @@
 	unused_assignments,
 	clippy::single_match
 )]
+
+pub use Hosted::{File, JSON};
 
 pub mod Schema;

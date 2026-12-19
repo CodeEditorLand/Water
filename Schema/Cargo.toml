@@ -13,6 +13,19 @@ description = "WaterSchema - the VS Code TypeScript schema parser (languageFeatu
 name = "WaterSchema"
 path = "Source/Library.rs"
 
+[dependencies]
+Hosted = { workspace = true }
+Rest = { workspace = true }
+oxc_allocator = { workspace = true }
+oxc_ast = { workspace = true }
+oxc_ast_visit = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_span = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
 [[test]]
 name = "Schema"
 path = "Test/Schema.rs"

@@ -1,19 +1,584 @@
-//! # WaterSchema::Schema: the VS Code TypeScript schema parser (placeholder)
+//! # WaterSchema::Schema: the VS Code TypeScript schema parser
 //!
 //! ## What this is
 //!
-//! Stub for parsing VS Code's `languageFeatures.ts` and `extHost.api.impl.ts`
-//! into the Water surface schema. No implementation yet.
+//! Parses two vendored VS Code TypeScript files with Rest/OXC and derives a
+//! typed schema whose identifiers are copied 1:1 from the source:
+//!
+//! - `languageFeatures.ts`: the `ILanguageFeaturesService` interface, its
+//!   `readonly <field>: LanguageFeatureRegistry<T>` fields, and its methods.
+//! - `extHost.api.impl.ts`: the `languages` namespace object's exact
+//!   `register*Provider` methods, including the `extHostLanguageFeatures`
+//!   method each one calls (`Targets`).
+//!
+//! `Parse::Fn` returns the typed `Model`; `Fn` writes `<Out>/schema.json` and
+//! returns the number of extracted fields and methods.
 //!
 //! ## What it refuses
 //!
-//! - Always: `Not_Implemented` until the parser lands.
+//! - A missing or unparsable source file: returned as `Err` naming the path.
+//! - A missing `ILanguageFeaturesService` interface or `languages` object:
+//!   returned as `Err`, never an empty schema.
+//! - A guessed or normalized identifier: names come from AST nodes verbatim,
+//!   so near-duplicates stay distinct.
+//! - A text scan: no regex, line scan or token matching decides a fact.
 
-/// Parses the VS Code TypeScript schema from `LanguageFeatures` and `ExtHost`
-/// and writes the derived schema under `Out`; placeholder returning
-/// `Not_Implemented`.
-pub fn Fn(LanguageFeatures:&std::path::Path, ExtHost:&std::path::Path, Out:&std::path::Path) -> Result<usize, String> {
-	let _ = (LanguageFeatures, ExtHost, Out);
+use std::path::Path;
 
-	Err("Not_Implemented".into())
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{
+	ArrowFunctionExpression,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	Function,
+	ObjectExpression,
+	ObjectPropertyKind,
+	PropertyKey,
+	TSInterfaceDeclaration,
+	TSMethodSignature,
+	TSPropertySignature,
+	TSSignature,
+	TSType,
+	TSTypeAnnotation,
+	TSTypeName,
+	VariableDeclarator,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_parser::Parser;
+use oxc_span::GetSpan;
+use serde::{Deserialize, Serialize};
+
+/// The derived VS Code language-feature schema.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Model {
+	/// Interfaces parsed from `languageFeatures.ts`.
+	pub Interfaces:Vec<Interface>,
+
+	/// `languages.register*Provider` methods parsed from `extHost.api.impl.ts`.
+	pub Methods:Vec<Method>,
+}
+
+/// One TypeScript interface from the schema.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Interface {
+	/// Exact interface name (`ILanguageFeaturesService`).
+	pub Name:String,
+
+	/// `readonly <field>: LanguageFeatureRegistry<T>` fields, in source order.
+	pub Fields:Vec<Field>,
+
+	/// Interface methods, in source order.
+	pub Methods:Vec<Method>,
+}
+
+/// One field of an interface.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Field {
+	/// Exact field name (`hoverProvider`, `completionProvider`, ...).
+	pub Name:String,
+
+	/// Exact field type text (`LanguageFeatureRegistry<HoverProvider>`).
+	pub Type:String,
+
+	/// Whether the source field is `readonly`.
+	pub Readonly:bool,
+}
+
+/// One method, either on an interface or on the `languages` namespace.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Method {
+	/// Exact method name (`registerCodeActionsProvider`, ...).
+	pub Name:String,
+
+	/// Namespace the method belongs to (`languages` or the interface name).
+	pub Namespace:String,
+
+	/// Signature with parameters and return type, whitespace collapsed.
+	pub Signature:String,
+
+	/// `extHostLanguageFeatures.register*Provider` calls made by this method.
+	#[serde(default, skip_serializing_if = "Vec::is_empty")]
+	pub Targets:Vec<String>,
+}
+
+/// Parses both files into the typed schema model.
+pub mod Parse {
+	use super::*;
+
+	/// Parse `LanguageFeatures` and `ExtHost` into a `Model`.
+	pub fn Fn(
+		LanguageFeatures:&Path,
+
+		ExtHost:&Path,
+	) -> Result<Model, String> {
+		let FeaturesText = crate::File::Read(LanguageFeatures)
+			.map_err(|Error| format!("{}: {}", LanguageFeatures.display(), Error))?;
+
+		let Features = Parse_Features(&FeaturesText, LanguageFeatures)?;
+
+		let ExtHostText = crate::File::Read(ExtHost)
+			.map_err(|Error| format!("{}: {}", ExtHost.display(), Error))?;
+
+		let Methods = Parse_ExtHost(&ExtHostText, ExtHost)?;
+
+		Ok(Model { Interfaces:vec![Features], Methods })
+	}
+}
+
+/// Parses the VS Code schema and writes `<Out>/schema.json`.
+///
+/// Returns the number of extracted fields and methods (interface fields +
+/// interface methods + `languages` methods).
+pub fn Fn(
+	LanguageFeatures:&Path,
+
+	ExtHost:&Path,
+
+	Out:&Path,
+) -> Result<usize, String> {
+	let Model = Parse::Fn(LanguageFeatures, ExtHost)?;
+
+	crate::File::Ensure(Out)?;
+
+	crate::JSON::Write(&Out.join("schema.json"), &Model)?;
+
+	let Count = Model
+		.Interfaces
+		.iter()
+		.map(|Each| Each.Fields.len() + Each.Methods.len())
+		.sum::<usize>()
+		+ Model.Methods.len();
+
+	Ok(Count)
+}
+
+/// Parse `ILanguageFeaturesService` from `languageFeatures.ts`.
+fn Parse_Features(Text:&str, Path:&Path) -> Result<Interface, String> {
+	let Allocator = Allocator::default();
+
+	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
+
+	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+
+	Check_Diagnostics(&Parsed.diagnostics, Path)?;
+
+	let mut Collector = Interface_Collector { Text, Out:Vec::new() };
+
+	Collector.visit_program(&Parsed.program);
+
+	match Collector.Out.len() {
+		1 => Ok(Collector.Out.remove(0)),
+
+		0 => Err(format!(
+			"interface ILanguageFeaturesService not found in {}",
+			Path.display()
+		)),
+
+		Count => Err(format!(
+			"expected one interface ILanguageFeaturesService in {}, found {}",
+			Path.display(),
+			Count
+		)),
+	}
+}
+
+/// Parse the `languages` namespace object from `extHost.api.impl.ts`.
+fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
+	let Allocator = Allocator::default();
+
+	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
+
+	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+
+	Check_Diagnostics(&Parsed.diagnostics, Path)?;
+
+	let mut Collector = Languages_Collector { Text, Out:Vec::new() };
+
+	Collector.visit_program(&Parsed.program);
+
+	match Collector.Out.len() {
+		1 => Ok(Collector.Out.remove(0)),
+
+		0 => Err(format!(
+			"languages namespace object not found in {}",
+			Path.display()
+		)),
+
+		Count => Err(format!(
+			"expected one languages namespace object in {}, found {}",
+			Path.display(),
+			Count
+		)),
+	}
+}
+
+/// Refuse a parse with diagnostics, naming the file and every diagnostic.
+fn Check_Diagnostics<T:std::fmt::Display>(
+	Diagnostics:&[T],
+
+	Path:&Path,
+) -> Result<(), String> {
+	if Diagnostics.is_empty() {
+		return Ok(());
+	}
+
+	let Errors:Vec<String> = Diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+	Err(format!(
+		"{}: parse errors: {}",
+		Path.display(),
+		Errors.join("; ")
+	))
+}
+
+/// Collects the `ILanguageFeaturesService` interface declaration.
+struct Interface_Collector<'a> {
+	Text:&'a str,
+
+	Out:Vec<Interface>,
+}
+
+impl<'a> Visit<'a> for Interface_Collector<'a> {
+	fn visit_ts_interface_declaration(&mut self, It:&TSInterfaceDeclaration<'a>) {
+		if It.id.name.as_str() != "ILanguageFeaturesService" {
+			return;
+		}
+
+		let Name = It.id.name.to_string();
+
+		let mut Fields:Vec<Field> = Vec::new();
+
+		let mut Methods:Vec<Method> = Vec::new();
+
+		for Member in &It.body.body {
+			match Member {
+				TSSignature::TSPropertySignature(Property) => {
+					Property_Field(Property, self.Text, &mut Fields);
+				},
+
+				TSSignature::TSMethodSignature(Method) => {
+					Method_Signature(Method, self.Text, &Name, &mut Methods);
+				},
+
+				_ => {},
+			}
+		}
+
+		self.Out.push(Interface { Name, Fields, Methods });
+	}
+}
+
+/// Adds one `readonly <field>: LanguageFeatureRegistry<T>` field.
+fn Property_Field(
+	Property:&TSPropertySignature<'_>,
+
+	Text:&str,
+
+	Out:&mut Vec<Field>,
+) {
+	let Some(Name) = Key_Name(&Property.key) else {
+		return;
+	};
+
+	let Some(Annotation) = &Property.type_annotation else {
+		return;
+	};
+
+	if !Property.readonly || !Is_Registry(&Annotation.type_annotation) {
+		return;
+	}
+
+	Out.push(Field {
+		Name,
+
+		Type:Slice(Text, Annotation.type_annotation.span()),
+
+		Readonly:Property.readonly,
+	});
+}
+
+/// Adds one interface method signature.
+fn Method_Signature(
+	Method:&TSMethodSignature<'_>,
+
+	Text:&str,
+
+	Namespace:&str,
+
+	Out:&mut Vec<Method>,
+) {
+	let Some(Name) = Key_Name(&Method.key) else {
+		return;
+	};
+
+	let Signature = Signature_Text(
+		&Name,
+		Method.params.span,
+		Method.return_type.as_deref(),
+		Text,
+	);
+
+	Out.push(Method {
+		Name,
+
+		Namespace:Namespace.to_string(),
+
+		Signature,
+
+		Targets:Vec::new(),
+	});
+}
+
+/// Collects the `languages` namespace object and its `register*Provider`
+/// methods.
+struct Languages_Collector<'a> {
+	Text:&'a str,
+
+	Out:Vec<Vec<Method>>,
+}
+
+impl<'a> Visit<'a> for Languages_Collector<'a> {
+	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
+		let BindingPattern::BindingIdentifier(Id) = &It.id else {
+			walk::walk_variable_declarator(self, It);
+
+			return;
+		};
+
+		if Id.name.as_str() != "languages" {
+			walk::walk_variable_declarator(self, It);
+
+			return;
+		}
+
+		let Some(Expression::ObjectExpression(Object)) = &It.init else {
+			walk::walk_variable_declarator(self, It);
+
+			return;
+		};
+
+		self.Out.push(Languages_Methods(Object, self.Text));
+	}
+}
+
+/// Reads the `register*Provider` methods out of the `languages` object.
+fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
+	let mut Methods:Vec<Method> = Vec::new();
+
+	for Property in &Object.properties {
+		match Property {
+			ObjectPropertyKind::MethodProperty(MethodProperty) => {
+				let Some(Name) = Key_Name(&MethodProperty.key) else {
+					continue;
+				};
+
+				if !Is_Register_Provider(&Name) {
+					continue;
+				}
+
+				let Signature = Signature_Text(
+					&Name,
+					MethodProperty.value.params.span,
+					MethodProperty.value.return_type.as_deref(),
+					Text,
+				);
+
+				let mut Collector = Target_Collector { Targets:Vec::new() };
+
+				if let Some(Body) = &MethodProperty.value.body {
+					Collector.visit_function_body(Body);
+				}
+
+				Methods.push(Method {
+					Name,
+
+					Namespace:"languages".to_string(),
+
+					Signature,
+
+					Targets:Collector.Targets,
+				});
+			},
+
+			ObjectPropertyKind::ObjectProperty(Property) => {
+				let Some(Name) = Key_Name(&Property.key) else {
+					continue;
+				};
+
+				if !Is_Register_Provider(&Name) {
+					continue;
+				}
+
+				match &Property.value {
+					Expression::ArrowFunctionExpression(Arrow) => {
+						let Signature = Arrow_Signature(&Name, Arrow, Text);
+
+						let mut Collector = Target_Collector { Targets:Vec::new() };
+
+						Collector.visit_arrow_function_expression(Arrow);
+
+						Methods.push(Method {
+							Name,
+
+							Namespace:"languages".to_string(),
+
+							Signature,
+
+							Targets:Collector.Targets,
+						});
+					},
+
+					Expression::FunctionExpression(Function) => {
+						let Signature = Signature_Text(
+							&Name,
+							Function.params.span,
+							Function.return_type.as_deref(),
+							Text,
+						);
+
+						let mut Collector = Target_Collector { Targets:Vec::new() };
+
+						if let Some(Body) = &Function.body {
+							Collector.visit_function_body(Body);
+						}
+
+						Methods.push(Method {
+							Name,
+
+							Namespace:"languages".to_string(),
+
+							Signature,
+
+							Targets:Collector.Targets,
+						});
+					},
+
+					_ => {},
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	Methods
+}
+
+/// Builds an arrow-function method signature from its AST spans.
+fn Arrow_Signature(Name:&str, Arrow:&ArrowFunctionExpression<'_>, Text:&str) -> String {
+	Signature_Text(
+		Name,
+		Arrow.params.span,
+		Arrow.return_type.as_deref(),
+		Text,
+	)
+}
+
+/// Builds `<name><params><return>` with whitespace collapsed.
+fn Signature_Text(
+	Name:&str,
+
+	ParamsSpan:oxc_span::Span,
+
+	ReturnType:Option<&TSTypeAnnotation<'_>>,
+
+	Text:&str,
+) -> String {
+	let Params = Slice(Text, ParamsSpan);
+
+	let Params = if Params.starts_with('(') {
+		Params
+	} else {
+		format!("({Params})")
+	};
+
+	let Return = ReturnType
+		.map(|Annotation| Slice(Text, Annotation.span))
+		.unwrap_or_default();
+
+	format!("{Name}{Params}{Return}")
+}
+
+/// Collects `extHostLanguageFeatures.register*Provider` calls in a method
+/// body.
+struct Target_Collector {
+	Targets:Vec<String>,
+}
+
+impl<'a> Visit<'a> for Target_Collector {
+	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+		if let Expression::StaticMemberExpression(Member) = &It.callee {
+			if let Expression::Identifier(Object) = &Member.object {
+				let Name = Member.property.name.as_str();
+
+				if Object.name.as_str() == "extHostLanguageFeatures"
+					&& Is_Register_Provider(Name)
+					&& !self.Targets.iter().any(|Each| Each == Name)
+				{
+					self.Targets.push(Name.to_string());
+				}
+			}
+		}
+
+		walk::walk_call_expression(self, It);
+	}
+}
+
+/// Whether a type annotation is `LanguageFeatureRegistry<T>`.
+fn Is_Registry(Type:&TSType<'_>) -> bool {
+	let TSType::TSTypeReference(Reference) = Type else {
+		return false;
+	};
+
+	if Reference.type_arguments.is_none() {
+		return false;
+	}
+
+	match &Reference.type_name {
+		TSTypeName::IdentifierReference(Name) => {
+			Name.name.as_str() == "LanguageFeatureRegistry"
+		},
+
+		_ => false,
+	}
+}
+
+/// Whether a method name is a `register*Provider` method.
+fn Is_Register_Provider(Name:&str) -> bool {
+	Name.starts_with("register") && Name.ends_with("Provider")
+}
+
+/// Reads an exact property key name from the AST.
+fn Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
+	match Key {
+		PropertyKey::StaticIdentifier(Ident) => Some(Ident.name.to_string()),
+
+		PropertyKey::StaticStringLiteral(Literal) => {
+			Literal.value.as_str().map(|Each| Each.to_string())
+		},
+
+		_ => None,
+	}
+}
+
+/// Slices a source span with whitespace collapsed.
+fn Slice(Text:&str, Span:oxc_span::Span) -> String {
+	let Start = (Span.start as usize).min(Text.len());
+
+	let End = (Span.end as usize).min(Text.len());
+
+	if Start >= End {
+		return String::new();
+	}
+
+	Text.get(Start..End)
+		.unwrap_or("")
+		.split_whitespace()
+		.collect::<Vec<_>>()
+		.join(" ")
 }
