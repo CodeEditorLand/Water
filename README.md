@@ -40,7 +40,7 @@ Splash loop.
 - Shock (outside) attaches to one or more inspector/CDP endpoints, loads the
   addon in the target (`require(probe.node)` / `createRequire`), resumes the
   debugger, and drains the memory events via `Runtime.evaluate` →
-  `Water --drain`.
+  `Water drain`. 
 - Parameters are derivable: `Events::Parameters::Derive(Port, ProbePath)` builds
   them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)` reads
   `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`,
@@ -55,13 +55,13 @@ cargo test -p Water
 cargo run -p Water -- <dir>
 
 # parse the vendored VS Code tree into fabric.json + dictionary.json + a tile
-cargo run -p Water -- --vscode <Editor repo> <dir>
+cargo run -p Water -- vscode <Editor repo> <dir>
 
 # reverse probe: load probe.node into one or more points (comma-separated)
-WATER_PROBE_PATH=<abs>/probe.node cargo run -p Water -- --shock 127.0.0.1:9231,127.0.0.1:9232 <dir>
+WATER_PROBE_PATH=<abs>/probe.node cargo run -p Water -- shock 127.0.0.1:9231,127.0.0.1:9232 <dir>
 
 # drain the in-memory events from those points and run Splash
-cargo run -p Water -- --drain 127.0.0.1:9231,127.0.0.1:9232 <dir>
+cargo run -p Water -- drain 127.0.0.1:9231,127.0.0.1:9232 <dir>
 
 # inside a Node process: build the addon, then preload probe.node
 cargo build -p Addon            # produces Target/debug/probe.node (symlink, no cp)
@@ -81,15 +81,27 @@ TS.
 ## Mountain bridge, environment, typecheck
 
 ```sh
-# name map: Mountain manual files -> Tile -> VS Code surface (maps/Mountain.json)
-Water --map <MountainRoot> <water-dir>
+# name map: Mountain manual files (provenance) -> VS Code surface (maps/Mountain.json)
+Water map <MountainRoot> <water-dir>
 
-# generated tree: Configuration/Generated/<Surface>.rs + Module.rs + Matrix.rs
-Water --emit <MountainRoot> <water-dir>
+# FeatureSurface: ProviderType variant -> VS Code surface, written to
+# <water-dir>/Override/Water/FeatureSurface.{rs,json} (Mountain-owned)
+Water surface <CommonRoot> <MountainRoot> <water-dir>
+
+# generated tree: Configuration/Generated/<VSCode surface>.rs + Module.rs + Matrix.rs,
+# then Override/Water/** overlaid on the same paths (Overrides win)
+Water emit <MountainRoot> <water-dir>
 
 # ephemeral pnpm environment for a role (wipes and re-provisions the out dir)
-Water --environment <Editor> <out-dir> development|production|extension
+Water environment <Editor> <out-dir> development|production|extension
 
 # tsrs type-checking as a library (no CLI process) over <dir>/tsconfig.json
-Water --typecheck <dir>
+Water typecheck <dir>
+
+# miniature demo (default dir: Element/Water/Target/WaterDemo)
+Water demo [dir]
 ```
+
+## Naming authority
+
+VS Code is the only naming authority: `surface` = `VSCodeAPI/<namespace>/<method>` or `ExtHostRPC/<Shape>/$method`, `tile` = `Mountain/<surface>`, generated file = `Configuration/Generated/<surface>.rs`. Mountain manual paths (`manual`) are provenance only and are never used as schema names. Generated + FeatureSurface artifacts are owned by Mountain (`Configuration/Generated/`, overlaid from `Override/Water/`); Water keeps only its data map (`maps/Mountain.json`) and `Target/` outputs.

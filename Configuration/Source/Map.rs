@@ -104,8 +104,9 @@ pub fn Fn(
 			"fuzzy"
 		}),
 			"score": BestScore,
-			"surface": Surface,
-			"tile": format!("Mountain/{}", Surface)
+			"manual": Surface,
+			"surface": if BestScore == 0 { String::new() } else { Best.clone() },
+			"tile": if BestScore == 0 { String::new() } else { format!("Mountain/{}", Best) }
 		}));
 	}
 

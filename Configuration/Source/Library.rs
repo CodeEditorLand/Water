@@ -60,6 +60,8 @@ pub mod LayerKind;
 
 pub mod Port;
 
+pub mod Node;
+
 pub mod Promoter;
 
 pub mod Profile;
@@ -81,6 +83,8 @@ pub mod Splash;
 pub mod State;
 
 pub mod Tile;
+
+pub mod Surface;
 
 pub mod Typecheck;
 
