@@ -13,8 +13,6 @@
 //!
 //! ## Limits
 //!
-//! - `Harness/events.json` is not in `Files::Entries`, so the projection is
-//!   reached only when a caller names it.
 //! - Rows without a string `Port` are dropped from the multiset without notice;
 //!   a missing `Error` reads as `false`.
 

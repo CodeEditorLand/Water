@@ -53,6 +53,18 @@ pub struct Context<'a> {
 	pub WaterDir:&'a Path,
 }
 
+/// Rewrites a row-shaped object through the wire `Row::Struct` conversion so
+/// drained and store-exported events share the same keys.
+fn Normalize_Row(Value:Value) -> Value {
+	if Value.get("Port").and_then(|Item| Item.as_str()).is_some() {
+		if let Ok(Row) = ::Events::Row::Struct::From_Value(&Value) {
+			return Row.To_Value();
+		}
+	}
+
+	Value
+}
+
 /// Assembles the result JSON from drain pairs.
 pub fn Fn(
 	Context:&Context<'_>,
@@ -68,8 +80,15 @@ pub fn Fn(
 	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for (Target, Text) in Drained {
-		let Parsed = serde_json::from_str::<Value>(Text)
-			.unwrap_or_else(|_| Value::String(Text.clone()));
+		let Parsed = match serde_json::from_str::<Value>(Text) {
+			Ok(Value::Array(Items)) => Value::Array(
+				Items.into_iter().map(Normalize_Row).collect(),
+			),
+
+			Ok(Other) => Normalize_Row(Other),
+
+			Err(_) => Value::String(Text.clone()),
+		};
 
 		let Count = if let Some(Items) = Parsed.as_array() {
 			Flat.extend(Items.iter().cloned());

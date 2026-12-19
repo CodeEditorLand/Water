@@ -5,8 +5,9 @@
 //! - Declares the `Flow` crate's two owners: `Flow` (the two-way fixpoint over
 //!   a Water directory: each pass runs schema -> surface -> emit -> coverage ->
 //!   reverse -> parity -> optional live harness, then digests the present
-//!   `schema.json`, `policy.json`, `coverage.json`, `reverse.json` and
-//!   `parity.json`, stops when the digest repeats or the pass cap is reached,
+//!   `schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
+//!   `parity.json` and `Harness/events.json`, stops when the digest repeats or
+//!   the pass cap is reached,
 //!   and writes `<WaterDir>/flow.json`) and `Selfcheck` (the gate sweep that
 //!   runs coverage/reverse/parity, proves reverse and parity are
 //!   byte-deterministic across two runs, checks `policy.json` and `receipts/`
@@ -19,7 +20,6 @@
 //!
 //! - Nothing at this level: declaration file; `Flow::Flow` owns the fixpoint
 //!   and `Flow::Selfcheck` owns the gate sweep.
-//! - The fixpoint digest does not include `Harness/events.json`.
 
 #![allow(
 	non_snake_case,

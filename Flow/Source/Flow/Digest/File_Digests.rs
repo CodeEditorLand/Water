@@ -13,8 +13,6 @@
 //! ## Limits
 //!
 //! - Omits absent files from the object.
-//! - Does not include `Harness/events.json`; `Files::Entries` lists the five
-//!   digest inputs.
 
 use std::path::Path;
 

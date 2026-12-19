@@ -1292,6 +1292,19 @@ fn Replay_Consults_Generated_Native_Table() {
 
 	let Dir = Root.path().join("Water");
 
+	let Dictionary = Dir.join("dictionary.json");
+
+	let mut Dictionary_Value =
+		JSON::Read(&Dictionary).expect("dictionary parses");
+
+	Dictionary_Value
+		.get_mut("surfaces")
+		.and_then(Value::as_array_mut)
+		.expect("dictionary surfaces")
+		.extend([json!("S"), json!("T")]);
+
+	JSON::Write(&Dictionary, &Dictionary_Value).expect("write dictionary");
+
 	Write_Surfaces(&Dir, &[("S", "Native"), ("T", "Native")]);
 
 	Write_Native(

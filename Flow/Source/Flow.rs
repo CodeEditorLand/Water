@@ -16,7 +16,8 @@
 //!   (mechanism: `Pass_Fn`).
 //! - `MUST` digest each pass over the present `Files::Entries` files
 //!   (`schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
-//!   `parity.json`) with `Digest::Digest_Fn::Fn`, record the per-file digests
+//!   `parity.json`, `Harness/events.json`) with `Digest::Digest_Fn::Fn`,
+//!   record the per-file digests
 //!   from `Digest::File_Digests::Fn`, and stop when a pass digest equals the
 //!   previous one (`stable`) or `MaxPasses` is reached (mechanism: `for` loop
 //!   with `break`).
@@ -37,8 +38,6 @@
 //!
 //! ## Limits
 //!
-//! - Does not digest `Harness/events.json`: `Files::Entries` lists the five
-//!   files above, so live events do not move the fixpoint digest.
 //! - Compares each pass digest with the previous pass only, not with every
 //!   earlier pass.
 //! - `Live_Probe`'s `Given` probe path is validated but not forwarded; the

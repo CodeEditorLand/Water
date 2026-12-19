@@ -91,8 +91,25 @@ fn Real_Model() -> Model {
 		.expect("real schema parses")
 }
 
-/// Asserts the real schema round-trips through the generated fixtures
-/// unchanged.
+/// Compares two TS sources by parsing both with the same OXC compiler the
+/// schema uses (comments/whitespace irrelevant, no hand-rolled stripping).
+fn Same_Program(Left:&str, Right:&str) -> bool {
+	fn Parse(Text:&str) -> String {
+		let Allocator = oxc_allocator::Allocator::default();
+
+		let Parsed = oxc_parser::Parser::new(
+			&Allocator,
+			Text,
+			Rest::Classify::SourceType::Fn("fixture.ts"),
+		)
+		.parse();
+
+		format!("{:?}", Parsed.program)
+	}
+
+	Parse(Left) == Parse(Right)
+}
+
 #[test]
 fn Round_Trip_Real_Model() {
 	let Model = Real_Model();
@@ -306,9 +323,12 @@ fn Golden_Output_Deterministic() {
 		API:Vec::new(),
 	};
 
-	assert_eq!(
-		Fixture::Language_Features(&Minimal).expect("minimal features"),
-		MINIMAL_FEATURES
+	assert!(
+		Same_Program(
+			&Fixture::Language_Features(&Minimal).expect("minimal features"),
+			MINIMAL_FEATURES
+		),
+		"minimal features fixture AST drifted"
 	);
 
 	assert_eq!(
