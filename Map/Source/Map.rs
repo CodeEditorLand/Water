@@ -1,4 +1,4 @@
-//! # Water::Map: the Mountain name map (manual file ↔ Tile ↔ surface)
+//! # WaterMap::Map: the Mountain name map (manual file ↔ Tile ↔ surface)
 //!
 //! ## What this is
 //!

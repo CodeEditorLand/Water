@@ -1,0 +1,18 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterTypecheck"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterTypecheck - enhanced type-checking with tsrs as a library"
+
+[lib]
+name = "WaterTypecheck"
+path = "Source/Library.rs"
+
+[dependencies]
+tsrs_core = { workspace = true }
+tsrs_execute = { workspace = true }

@@ -1,0 +1,21 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterEmit"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterEmit - write Mountain's Generated tree from the name map"
+
+[lib]
+name = "WaterEmit"
+path = "Source/Library.rs"
+
+[dependencies]
+Hosted = { workspace = true }
+Spatial = { workspace = true }
+Tabular = { workspace = true }
+proc-macro2 = { workspace = true }
+quote = { workspace = true }

@@ -8,6 +8,11 @@
 //! process (`Splash`), the profile (`Event`, `Profile`), and the demo
 //! (`Example`).
 //!
+//! The generators and probes live in their own crates and are re-exported here
+//! under their historical `Water::*` names: `WaterMap::Map`,
+//! `WaterSurface::Surface`, `WaterEmit::Emit`, `WaterShock::Shock`,
+//! `WaterEnvironment::Environment`, `WaterTypecheck::Typecheck`.
+//!
 //! ## What it refuses
 //!
 //! - Nothing at this level: it is a declaration file; consumers keep working
@@ -40,11 +45,11 @@ pub use Hosted::{Code, File, JSON, Walk};
 
 pub mod Wafer;
 
-pub mod Shock;
+pub use WaterShock::Shock;
 
-pub mod Emit;
+pub use WaterEmit::Emit;
 
-pub mod Environment;
+pub use WaterEnvironment::Environment;
 
 pub mod Event;
 
@@ -56,7 +61,7 @@ pub mod Gap;
 
 pub mod Layer;
 
-pub mod Map;
+pub use WaterMap::Map;
 
 pub mod LayerKind;
 
@@ -86,11 +91,11 @@ pub mod State;
 
 pub mod Tile;
 
-pub mod Surface;
+pub use WaterSurface::Surface;
 
 pub mod Token;
 
-pub mod Typecheck;
+pub use WaterTypecheck::Typecheck;
 
 pub mod VSCode;
 

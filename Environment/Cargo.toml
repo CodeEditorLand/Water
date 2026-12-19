@@ -1,0 +1,19 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterEnvironment"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterEnvironment - ephemeral, role-scoped pnpm environments"
+
+[lib]
+name = "WaterEnvironment"
+path = "Source/Library.rs"
+
+[dependencies]
+Hosted = { workspace = true }
+Tabular = { workspace = true }
+serde_json = { workspace = true }

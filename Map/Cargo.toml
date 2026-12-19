@@ -1,0 +1,21 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterMap"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterMap - the Mountain name map (manual file <-> Tile <-> surface)"
+
+[lib]
+name = "WaterMap"
+path = "Source/Library.rs"
+
+[dependencies]
+Hosted = { workspace = true }
+Lexical = { workspace = true }
+Spatial = { workspace = true }
+Tabular = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,18 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterSchema"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterSchema - the VS Code TypeScript schema parser (languageFeatures.ts + extHost.api.impl.ts)"
+
+[lib]
+name = "WaterSchema"
+path = "Source/Library.rs"
+
+[[test]]
+name = "Schema"
+path = "Test/Schema.rs"

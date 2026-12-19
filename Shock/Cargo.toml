@@ -1,0 +1,24 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterShock"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterShock - the probe from the outside (inspector attach, call, drain)"
+
+[lib]
+name = "WaterShock"
+path = "Source/Library.rs"
+
+[dependencies]
+Script = { workspace = true }
+Tabular = { workspace = true }
+futures-util = { workspace = true }
+reqwest = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tokio-tungstenite = { workspace = true }
+url = { workspace = true }

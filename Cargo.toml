@@ -34,30 +34,23 @@ path = "Configuration/Source/Binary.rs"
 
 [dependencies]
 Hosted = { workspace = true }
-Script = { workspace = true }
 Lexical = { workspace = true }
 Spatial = { workspace = true }
-Projective = { workspace = true }
 Tabular = { workspace = true }
+WaterEmit = { workspace = true }
+WaterEnvironment = { workspace = true }
+WaterMap = { workspace = true }
+WaterShock = { workspace = true }
+WaterSurface = { workspace = true }
+WaterTypecheck = { workspace = true }
 
-syn = { workspace = true }
-proc-macro2 = { workspace = true }
-quote = { workspace = true }
 clap = { workspace = true }
 redb = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 git2 = { workspace = true }
-walkdir = { workspace = true }
-futures-util = { workspace = true }
-reqwest = { workspace = true }
 tokio = { workspace = true }
-tokio-tungstenite = { workspace = true }
-url = { workspace = true }
-
-tsrs_core = { workspace = true }
-tsrs_execute = { workspace = true }
 
 [[test]]
 name = "Assembly"

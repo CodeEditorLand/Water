@@ -1,4 +1,4 @@
-//! # Water::Environment: ephemeral, role-scoped pnpm environments
+//! # WaterEnvironment::Environment: ephemeral, role-scoped pnpm environments
 //!
 //! ## What this is
 //!

@@ -1,4 +1,4 @@
-//! # Water::Surface: generated FeatureSurface map (ProviderType -> VS Code surface)
+//! # WaterSurface::Surface: generated FeatureSurface map (ProviderType -> VS Code surface)
 //!
 //! ## What this is
 //!

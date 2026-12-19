@@ -21,16 +21,12 @@
 
 pub use Hosted::{Code, File, JSON, Walk};
 
-#[path = "../../Configuration/Source/Token.rs"]
-pub mod Token;
+pub use Lexical::Token;
 
 pub mod Home;
 
-#[path = "../../Configuration/Source/Map.rs"]
-pub mod Map;
+pub use WaterMap::Map;
 
-#[path = "../../Configuration/Source/Surface.rs"]
-pub mod Surface;
+pub use WaterSurface::Surface;
 
-#[path = "../../Configuration/Source/Emit.rs"]
-pub mod Emit;
+pub use WaterEmit::Emit;

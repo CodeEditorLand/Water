@@ -1,0 +1,53 @@
+diff --git a/lib/internal/bootstrap/realm.js b/lib/internal/bootstrap/realm.js
+index 3423a5d..440197d 100644
+--- a/lib/internal/bootstrap/realm.js
++++ b/lib/internal/bootstrap/realm.js
+@@ -213,6 +213,7 @@ const builtinModulePolicies = [
+   ['sqlite', true, null],
+   ['quic', true, '--experimental-quic'],
+   ['stream/iter', false, '--experimental-stream-iter'],
++  ['surveyor', true, null],
+   ['test', true, null],
+   ['test/reporters', true, null],
+   ['vfs', true, '--experimental-vfs'],
+diff --git a/lib/internal/process/pre_execution.js b/lib/internal/process/pre_execution.js
+index f09f31e..d58cdde 100644
+--- a/lib/internal/process/pre_execution.js
++++ b/lib/internal/process/pre_execution.js
+@@ -92,6 +92,7 @@ function prepareExecution(options) {
+   setupNavigator();
+   setupWarningHandler();
+   setupOptionGatedBuiltins();
++  setupSurveyor();
+   setupWebStorage();
+   removeWebWorkersIfDisabled();
+   setupEventsource();
+@@ -494,6 +495,14 @@ function setupOptionGatedBuiltins() {
+   BuiltinModule.allowOptionGatedBuiltins(getOptionValue);
+ }
+ 
++// Water surveyor: load the probe addon into every process and worker when
++// WATER_PROBE_PATH is set. The builtin can also be required as node:surveyor.
++function setupSurveyor() {
++  if (!isBuildingSnapshot() && process.env.WATER_PROBE_PATH) {
++    require('surveyor');
++  }
++}
++
+ function setupWebStorage() {
+   if (getEmbedderOptions().noBrowserGlobals ||
+       !getOptionValue('--experimental-webstorage')) {
+diff --git a/lib/surveyor.js b/lib/surveyor.js
+new file mode 100644
+index 0000000..3fb6829
+--- /dev/null
++++ b/lib/surveyor.js
+@@ -0,0 +1,8 @@
++'use strict';
++
++// Water surveyor: load the probe addon (probe.node) from WATER_PROBE_PATH when
++// present. Exposed to user land as node:surveyor.
++const probePath = process.env.WATER_PROBE_PATH;
++if (probePath) {
++  process.dlopen(module, probePath);
++}

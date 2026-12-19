@@ -1,4 +1,4 @@
-//! # Water::Typecheck: enhanced type-checking with tsrs (library, not a CLI)
+//! # WaterTypecheck::Typecheck: enhanced type-checking with tsrs (library, not a CLI)
 //!
 //! ## What this is
 //!

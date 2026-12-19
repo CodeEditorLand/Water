@@ -1,4 +1,4 @@
-# Water · Node: custom Node patch + build plan
+# Water · Node: custom Node patch + build
 
 Node is cloned at `Land/Dependency/Development/Dependency/node` (fork
 `DependencyCodeEditorLand/node`). Water stores the patch and applies it at
@@ -8,48 +8,68 @@ compile time; the built Node is provisioned into the Water environment.
 
 ```
 Element/Water/Node/
+  Build.rs              # Water-side apply/build/provision helper (std::process for configure/make)
   Patch/Node.patch      # unified diff against the Node source (single source of truth)
-  (no shell script)     # Water::Node::Apply + a Water build verb, never Land's build
   README.md
 ```
 
-## Patch strategy
+## Patch (`Patch/Node.patch`)
 
-1. **Builtin `node:surveyor`** - register the probe addon as a Node builtin so
-   every Node process (extension host, utility, worker, child) loads it without
-   `NODE_OPTIONS`:
-   - `lib/internal/bootstrap/realm.js`: add `'surveyor'` to the internal
-     builtin list / expose `node:surveyor` → loads `probe.node` from
-     `process.env.WATER_PROBE_PATH` or an embedded default path.
-   - `src/node_builtin_loader.cc` (or the generated builtin list): add the
-     builtin source entry so `require('node:surveyor')` resolves in every
-     context (main, worker, bootstrap).
-   - Optional deep hooks (only in the custom Node, not in the addon):
-     `uv_fs_*` / `uv_spawn` / `uv_tcp_connect` interception for native-level
-     observability, and module-loader hooks before `Module._load`.
-2. **Patch file**: `Node/Patch/Node.patch` (unified diff), applied with **git2**
-   (`Water::Node::Apply`: `git2::Repository::open` + `git2::Diff::from_buffer` +
-   `Repository::apply`), never `git apply` or a shell command; `Water::Node::Reset`
-   restores the checkout with `checkout_head(force)` after the build.
-3. **Build** (Water runs this separately, never hooked into Land's build):
-   apply with `Water::Node::Apply` (git2), then run the Node build tooling from
-   Water (configure/make with `--prefix=<env>/node --without-npm`), never via
-   shell git commands. The output binary lives in the Water environment
-   (`Environment/<role>/node/bin/node`) and is used to serve VS Code
-   (`node serve.js` / `out/server-main.js`) with the probe built in.
-   After the build, `Water::Node::Reset` restores the checkout
-   (`checkout_head(force)`). The `Water node <repo> <patch> [--reset]` verb
-   applies the patch via git2 (and resets when `--reset` is given); the
-   `Water::Node` module (`Configuration/Source/Node.rs`) is in place.
-4. **Runtime vs compile-time**: the addon path (`probe.node` + `Script/Attach`)
-   works without a custom Node; the custom Node adds `node:surveyor` (no env
-   vars, no `--require`), deep libuv hooks, and symbol-level hooks. Water keeps
-   both: `Water shock` for stock Node/Electron, custom Node for full coverage.
+The patch is a unified diff against the Node checkout and stays small:
+
+1. **New `lib/surveyor.js`** - the `surveyor` builtin. When
+   `process.env.WATER_PROBE_PATH` is set it loads the probe addon
+   (`probe.node`) with `process.dlopen(module, probePath)`; otherwise it is a
+   no-op.
+2. **`lib/internal/bootstrap/realm.js`** - adds `['surveyor', true, null]` to
+   `builtinModulePolicies`, exposing it to user land as the scheme-only
+   builtin `node:surveyor` (bare `require('surveyor')` stays blocked).
+3. **`lib/internal/process/pre_execution.js`** - adds `setupSurveyor()` in
+   `prepareExecution()` so main threads, workers and child processes load the
+   addon automatically when `WATER_PROBE_PATH` is present (skipped while
+   building the startup snapshot via `isBuildingSnapshot()`).
+
+No C++ builtin list edit is needed in this Node tree: `configure.py` scans
+`lib/**/*.js` (`SearchFiles('lib', 'js')`) into `node_library_files`, and
+`js2c` embeds `lib/surveyor.js` as builtin id `surveyor` on the next configure.
+`require('node:surveyor')` resolves through `BuiltinModule`; deep hooks
+(`uv_fs_*` / `uv_spawn` / `uv_tcp_connect`, module-loader hooks before
+`Module._load`) remain optional custom-Node work, not part of this patch.
+
+## Apply, build, provision
+
+- **Apply/Reset** (`Configuration/Source/Node.rs`): `Water::Node::Apply` opens
+  the checkout with `git2::Repository::open`, builds `git2::Diff::from_buffer`
+  and applies with `Repository::apply`; `Water::Node::Reset` restores the
+  workdir with `checkout_head(force)`. Never `git apply` or a shell command.
+  The `Water node <repo> <patch> [--reset]` verb is already wired to these.
+- **Build/provision** (`Node/Build.rs`): `Build::Fn(Repo, Patch, Prefix)`:
+  1. checks `Repo/configure` exists (`Repo_Invalid` otherwise);
+  2. applies `Patch` with `Water::Node::Apply`;
+  3. runs `./configure --prefix=<Prefix> --without-npm`, `make -j<N>` and
+     `make install` in `Repo` via `std::process::Command` (external build
+     tools only);
+  4. always resets `Repo` with `Water::Node::Reset` (even on build failure);
+  5. returns `<Prefix>/bin/node` (`Node_Missing` if absent).
+  The output binary lives in the Water environment
+  (`Environment/<role>/node/bin/node`) and is used to serve VS Code
+  (`node serve.js` / `out/server-main.js`) with the probe built in.
+- **Wiring**: `Node/Build.rs` lives under `Node/**` and is included by the CLI
+  module as `#[path = "../../Node/Build.rs"] pub mod Build;` in
+  `Configuration/Source/Node.rs`; a future `Water node build <repo> <patch>
+  <prefix>` verb can call `Water::Node::Build::Fn`. It is not compiled until
+  that wiring lands.
+- **Runtime vs compile-time**: the addon path (`probe.node` + `Script/Attach`)
+  works without a custom Node; the custom Node adds `node:surveyor` (no
+  `NODE_OPTIONS`, no `--require`), and later deep libuv/symbol hooks. Water
+  keeps both: `Water shock` for stock Node/Electron, custom Node for full
+  coverage.
 
 ## Rules
 
 - Water never edits `Dependency/.../node` permanently: the patch is stored in
-  `Element/Water/Node/Patch/` and applied by Water's own build script; a dirty
-  checkout is reset with `git checkout -- .` after building.
-- No Land build hook: the Node build is a Water command (`Water node <repo> <patch> [--reset]`),
-  run separately; the environment is ephemeral.
+  `Element/Water/Node/Patch/` and applied by Water's own build helper; the
+  checkout is reset with `Water::Node::Reset` (`checkout_head(force)`) after
+  building.
+- No Land build hook: the Node build is a Water command, run separately; the
+  environment is ephemeral.

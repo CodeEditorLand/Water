@@ -10,10 +10,31 @@ Splash loop.
   (`Transition`, `Clone`), `State`, `Layer` (`Chain`), `LayerKind`, `Event`,
   `Profile` (`Fold`), `Promoter` (`Rule`, `Load`, `Classify`), `Repository`
   (`Path`, `Read`, `Merge`, `Write`), `Gap`, `Receipt`, `Report`, `Seal`,
-  `Splash` (`Diff`, `Promote`, `Run`), `VSCode` (`Parse`, `Report`), `Shock`
-  (one file per concept: `Resolve`, `Parse`, `Handshake`, `Connect`,
-  `SendFrame`, `SendText`, `SendPong`, `ReadText`, `Evaluate`, `Attach`,
-  `Drain`, `Multi`, `MultiDrain`), `Example`, `Binary`. No Rest, no napi.
+  `Splash` (`Diff`, `Promote`, `Run`), `VSCode` (`Parse`, `Report`), `Example`,
+  `Binary`. Re-exports the generator/probe crates below under their historical
+  `Water::*` names (`Water::Map`, `Water::Surface`, `Water::Emit`,
+  `Water::Shock`, `Water::Environment`, `Water::Typecheck`). No Rest, no napi.
+- `Element/Water/Core` (`WaterCore`, rlib) - the light generation core behind
+  Mountain's build dependency: `Home` plus re-exports of `Map`, `Surface`,
+  `Emit` and `Token` from the crates below (no `#[path]` re-includes).
+- `Element/Water/Map` (`WaterMap`, rlib) - `Map`: the Mountain name map
+  (manual file ↔ Tile ↔ surface, written to `<water-dir>/maps/Mountain.json`).
+- `Element/Water/Surface` (`WaterSurface`, rlib) - `Surface`: the generated
+  FeatureSurface map (ProviderType -> VS Code surface, written to
+  `<water-dir>/Generated/Water/LanguageFeatures.{rs,json}`).
+- `Element/Water/Emit` (`WaterEmit`, rlib) - `Emit`: writes Mountain's
+  `Configuration/Generated/` tree (`<Surface>.rs`, `Module.rs`, `Matrix.rs`)
+  and the `Generated/Water` / `Override/Water` overlays.
+- `Element/Water/Shock` (`WaterShock`, rlib) - Shock (one file per concept:
+  `Resolve`, `Parse`, `Connect`, `SendText`, `SendPong`, `ReadText`, `Request`,
+  `Evaluate`, `Call`, `Attach`, `Drain`, `Multi`, `MultiDrain`, `Switch`).
+- `Element/Water/Environment` (`WaterEnvironment`, rlib) - `Environment`:
+  ephemeral, role-scoped pnpm environments.
+- `Element/Water/Typecheck` (`WaterTypecheck`, rlib) - `Typecheck`: tsrs
+  in-process type-checking.
+- `Element/Water/Schema` (`WaterSchema`, rlib) - placeholder for the VS Code
+  TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`);
+  `Schema::Fn` returns `Not_Implemented` until the parser lands.
 - `Element/Water/Events` (rlib) - the probe's memory and parameters: `Row`,
   `Store`, `Push`, `Take`, `MaxEvents`, `Parameters` (`Struct`, `Fn` from env,
   `Derive` from a Fabric's surfaces), `Serialize`.
@@ -85,7 +106,7 @@ TS.
 Water map <MountainRoot> <water-dir>
 
 # FeatureSurface: ProviderType variant -> VS Code surface, written to
-# <water-dir>/Override/Water/FeatureSurface.{rs,json} (Mountain-owned)
+# <water-dir>/Generated/Water/LanguageFeatures.{rs,json} (Mountain-owned)
 Water surface <CommonRoot> <MountainRoot> <water-dir>
 
 # generated tree: Configuration/Generated/<VSCode surface>.rs + Module.rs + Matrix.rs,

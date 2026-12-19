@@ -1,4 +1,4 @@
-//! # Water::Emit: write Mountain's Generated tree from the name map
+//! # WaterEmit::Emit: write Mountain's Generated tree from the name map
 //!
 //! ## What this is
 //!
