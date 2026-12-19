@@ -47,8 +47,8 @@ function FuzzyScore(Query: string, Text: string): number {
 
 function FuzzyFind(Surfaces: string[], Query: string, Limit: number): string[] {
 	return Surfaces.map((Surface) => ({
-		Surface: Surface,
 		Score: FuzzyScore(Query, Surface),
+		Surface: Surface,
 	}))
 		.filter((Item) => Item.Score > 0)
 		.sort((A, B) => B.Score - A.Score)
@@ -140,13 +140,13 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 	const Fn: any = Target ? Target[Member] : undefined;
 
 	const Result: any = {
-		Surface: Surface,
-
-		Ok: false,
+		DurationMS: 0,
 
 		Error: "",
 
-		DurationMS: 0,
+		Ok: false,
+
+		Surface: Surface,
 	};
 
 	if (typeof Fn !== "function") {
@@ -220,25 +220,25 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 		Results.push(await FuzzSurface(Surface, globalThis.__WaterNative));
 
 	const Summary: any = {
-		total: Surfaces.length,
-
-		selected: Selected.length,
+		failed: Results.filter((Item) => !Item.Ok).length,
 
 		ok: Results.filter((Item) => Item.Ok).length,
 
-		failed: Results.filter((Item) => !Item.Ok).length,
-
 		results: Results,
+
+		selected: Selected.length,
+
+		total: Surfaces.length,
 	};
 
 	console.log(
 		"[WaterFuzz]",
 
 		JSON.stringify({
-			total: Summary.total,
-			selected: Summary.selected,
-			ok: Summary.ok,
 			failed: Summary.failed,
+			ok: Summary.ok,
+			selected: Summary.selected,
+			total: Summary.total,
 		}),
 	);
 

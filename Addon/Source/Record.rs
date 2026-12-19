@@ -35,11 +35,7 @@ pub fn Fn(
 	}
 
 	Events::Push::Fn(Events::Row::Struct {
-		Port,
-
 		ArgsBytes,
-
-		ResultBytes,
 
 		DurationMS,
 
@@ -47,9 +43,13 @@ pub fn Fn(
 
 		Flow,
 
-		Stack,
-
 		PID,
+
+		Port,
+
+		ResultBytes,
+
+		Stack,
 	})
 	.map_err(napi::Error::from_reason)
 }

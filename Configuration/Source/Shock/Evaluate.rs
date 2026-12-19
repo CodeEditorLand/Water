@@ -25,9 +25,9 @@ pub fn Fn(
 			"id": Id,
 			"method": "Runtime.evaluate",
 			"params": {
+				"awaitPromise": false,
 				"expression": Expression,
-				"returnByValue": true,
-				"awaitPromise": false
+				"returnByValue": true
 			}
 		})
 		.to_string(),

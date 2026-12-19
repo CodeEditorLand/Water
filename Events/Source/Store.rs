@@ -31,6 +31,6 @@ static Store:OnceLock<Mutex<State>> = OnceLock::new();
 /// Returns the process-wide event store.
 pub fn Fn() -> &'static Mutex<State> {
 	Store.get_or_init(|| {
-		Mutex::new(State { Map:BBTreeMap::new(), Next:0, Count:0 })
+		Mutex::new(State { Count:0, Map:BBTreeMap::new(), Next:0 })
 	})
 }

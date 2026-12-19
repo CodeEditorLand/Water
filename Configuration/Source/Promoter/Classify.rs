@@ -27,12 +27,12 @@ pub fn Fn(
 	}
 
 	crate::Promoter::Rule::Struct {
-		Match:"*".into(),
-
 		Class:"semantic".into(),
 
-		Template:String::new(),
+		Match:"*".into(),
 
 		Parity:String::new(),
+
+		Template:String::new(),
 	}
 }

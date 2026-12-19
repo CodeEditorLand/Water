@@ -27,12 +27,12 @@ pub fn Fn(
 	let Result = Upstream(Value);
 
 	Events.push(Water::Event::Struct {
-		Port:Port.into(),
 		ArgsBytes:Value.len(),
-		ResultBytes:Result.len(),
 		DurationMS:Start.elapsed().as_millis() as u64,
 		Error:false,
 		Flow:Flow.into(),
+		Port:Port.into(),
+		ResultBytes:Result.len(),
 		Stack:Vec::new(),
 	});
 

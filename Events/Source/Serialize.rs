@@ -15,14 +15,14 @@ pub fn Fn(Rows:&[crate::Row::Struct]) -> Result<String, String> {
 		.iter()
 		.map(|Row| {
 			serde_json::json!({
-				"Port": Row.Port,
 				"ArgsBytes": Row.ArgsBytes,
-				"ResultBytes": Row.ResultBytes,
 				"DurationMS": Row.DurationMS,
 				"Error": Row.Error,
 				"Flow": Row.Flow,
-				"Stack": Row.Stack,
-				"PID": Row.PID
+				"PID": Row.PID,
+				"Port": Row.Port,
+				"ResultBytes": Row.ResultBytes,
+				"Stack": Row.Stack
 			})
 		})
 		.collect();

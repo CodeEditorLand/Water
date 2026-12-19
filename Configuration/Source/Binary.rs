@@ -65,32 +65,32 @@ fn VSCode(Repo:&Path, Root:&Path) {
 
 			let Fabric = serde_json::json!({
 				"counts": {
-					"namespaces": Report.Namespaces,
+					"activation_events": Report.ActivationEvents,
+					"commands": Report.Commands,
+					"configurations": Report.Configurations,
 					"declarations": Report.Declarations,
-					"members": Report.Members,
-					"shapes": Report.Shapes,
 					"dollar_methods": Report.DollarMethods,
+					"editor_contribs": Report.EditorContribs,
+					"grammars": Report.Grammars,
+					"languages": Report.Languages,
+					"manifests": Report.Manifests,
+					"members": Report.Members,
+					"menus": Report.Menus,
+					"namespaces": Report.Namespaces,
+					"platform_dirs": Report.PlatformDirs,
 					"proxy_identifiers": Report.ProxyIdentifiers,
 					"register_methods": Report.RegisterMethods,
-					"manifests": Report.Manifests,
-					"commands": Report.Commands,
-					"languages": Report.Languages,
-					"grammars": Report.Grammars,
-					"menus": Report.Menus,
+					"shapes": Report.Shapes,
 					"views": Report.Views,
-					"configurations": Report.Configurations,
-					"activation_events": Report.ActivationEvents,
-					"workbench_contribs": Report.WorkbenchContribs,
-					"editor_contribs": Report.EditorContribs,
-					"platform_dirs": Report.PlatformDirs
+					"workbench_contribs": Report.WorkbenchContribs
 				},
-				"weaves": Report.Fabric.Weave.iter().map(|Item| Item.ID.clone()).collect::<Vec<_>>(),
 				"ports": Report.Fabric.Port.iter().map(|Item| serde_json::json!({
 					"id": Item.ID,
 					"role": Item.Role.Str(),
-					"transports": Item.Transports,
-					"techs": Item.Techs
+					"techs": Item.Techs,
+					"transports": Item.Transports
 				})).collect::<Vec<_>>(),
+				"weaves": Report.Fabric.Weave.iter().map(|Item| Item.ID.clone()).collect::<Vec<_>>(),
 				"wires": Report.Fabric.Wire.iter().map(|Item| serde_json::json!({
 					"from": Item.From,
 					"to": Item.To,
@@ -202,22 +202,22 @@ fn VSCode(Repo:&Path, Root:&Path) {
 					|| Member.starts_with("error");
 
 				Rules.push(serde_json::json!({
-					"match": Surface,
 					"class": if Mechanical { "mechanical" } else { "semantic" },
-					"template": if Mechanical { "discard-noop" } else { "" },
-					"parity": if Mechanical { "nullack" } else { "" }
+					"match": Surface,
+					"parity": if Mechanical { "nullack" } else { "" },
+					"template": if Mechanical { "discard-noop" } else { "" }
 				}));
 			}
 
 			let Promoter = serde_json::json!({ "rules": Rules });
 
 			let Parameters = serde_json::json!({
-				"Surface": SurfaceRow,
+				"Flow": "flow",
 				"Hook": ["vscode", "builtins", "rpc", "child_process"],
-				"Weave": "R3",
 				"MaxDepth": 8,
 				"MaxEvents": 100000,
-				"Flow": "flow"
+				"Surface": SurfaceRow,
+				"Weave": "R3"
 			});
 
 			std::fs::write(
@@ -295,13 +295,8 @@ fn Drain(Targets:&[String], Root:&Path) {
 				.unwrap_or_default();
 
 			Events.push(Water::Event::Struct {
-				Port:Port.into(),
 				ArgsBytes:Value
 					.get("ArgsBytes")
-					.and_then(|Item| Item.as_u64())
-					.unwrap_or(0) as usize,
-				ResultBytes:Value
-					.get("ResultBytes")
 					.and_then(|Item| Item.as_u64())
 					.unwrap_or(0) as usize,
 				DurationMS:Value
@@ -317,17 +312,22 @@ fn Drain(Targets:&[String], Root:&Path) {
 					.and_then(|Item| Item.as_str())
 					.unwrap_or("flow")
 					.into(),
+				Port:Port.into(),
+				ResultBytes:Value
+					.get("ResultBytes")
+					.and_then(|Item| Item.as_u64())
+					.unwrap_or(0) as usize,
 				Stack,
 			});
 
 			if !PortRow.iter().any(|Item| Item.ID == Port) {
 				PortRow.push(Water::Port::Struct {
 					ID:Port.into(),
-					Role: Water::Role::Enum::Surface,
-					Transports:vec!["InProcess".into()],
-					Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
 					In:vec![],
 					Out:vec![],
+					Role:Water::Role::Enum::Surface,
+					Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
+					Transports:vec!["InProcess".into()],
 				});
 			}
 
@@ -340,9 +340,9 @@ fn Drain(Targets:&[String], Root:&Path) {
 	let Fabric = Water::Fabric::Struct {
 		Port:PortRow,
 
-		Wire:Vec::new(),
-
 		Weave:Vec::new(),
+
+		Wire:Vec::new(),
 	};
 
 	let Repository = Water::Repository::Struct::New(Root);
@@ -459,10 +459,8 @@ fn main() {
 	}
 
 	if Args.len() >= 4 && Args[1] == "--map" {
-		match Water::Map::Fn(
-			&PathBuf::from(&Args[2]),
-			&PathBuf::from(&Args[3]),
-		) {
+		match Water::Map::Fn(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]))
+		{
 			Ok(Count) => {
 				println!(
 					"mapped {} file(s) -> {}/maps/Mountain.json",

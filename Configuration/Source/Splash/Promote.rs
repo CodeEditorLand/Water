@@ -43,23 +43,23 @@ pub fn Fn(
 	Next.Digest = crate::Wafer::Transition::Digest_Of(&Next);
 
 	let mut Row = crate::Receipt::Struct {
+		After:Next.State.Str().into(),
+
+		Before:Before.Str().into(),
+
+		By:By.into(),
+
+		Digest:String::new(),
+
+		Event:"Promote".into(),
+
+		Evidence:Evidence.to_vec(),
+
 		ID:format!("receipt:{}/{}", Next.ID, By),
 
 		Tile:Next.ID.clone(),
 
-		Event:"Promote".into(),
-
-		By:By.into(),
-
 		Why:Why.into(),
-
-		Before:Before.Str().into(),
-
-		After:Next.State.Str().into(),
-
-		Evidence:Evidence.to_vec(),
-
-		Digest:String::new(),
 	};
 
 	Row.Digest = crate::Seal::Fn(&format!(

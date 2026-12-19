@@ -152,7 +152,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	Selection.insert("Capability/OS.fs".to_string(), "OS".to_string());
 
-	let mut Fabric = crate::Fabric::Struct { Port, Wire, Weave:Vec::new() };
+	let mut Fabric = crate::Fabric::Struct { Port, Weave:Vec::new(), Wire };
 
 	Fabric.Weave.push(crate::Fabric::Enumerate::Fn(&Fabric, "R3", &Selection)?);
 

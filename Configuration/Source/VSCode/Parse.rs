@@ -284,19 +284,19 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 		Port.push(crate::Port::Struct {
 			ID:ID.clone(),
-			Role:crate::Role::Enum::Surface,
-			Transports:vec!["RPCProtocol".into(), "ShellIPC".into()],
-			Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
 			In:vec![],
 			Out:vec![],
+			Role:crate::Role::Enum::Surface,
+			Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
+			Transports:vec!["RPCProtocol".into(), "ShellIPC".into()],
 		});
 
 		Wire.push(crate::Wire::Struct {
+			Atoms:vec![],
+			Cost:1,
 			From:ID,
 			To:"Boundary/RPCProtocol".into(),
 			Transports:vec!["RPCProtocol".into()],
-			Atoms:vec![],
-			Cost:1,
 		});
 	}
 
@@ -305,63 +305,63 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 		Port.push(crate::Port::Struct {
 			ID:ID.clone(),
-			Role:crate::Role::Enum::Surface,
-			Transports:vec!["RPCProtocol".into()],
-			Techs:vec!["Node".into()],
 			In:vec![],
 			Out:vec![],
+			Role:crate::Role::Enum::Surface,
+			Techs:vec!["Node".into()],
+			Transports:vec!["RPCProtocol".into()],
 		});
 
 		Wire.push(crate::Wire::Struct {
+			Atoms:vec![],
+			Cost:1,
 			From:ID,
 			To:"Boundary/RPCProtocol".into(),
 			Transports:vec!["RPCProtocol".into()],
-			Atoms:vec![],
-			Cost:1,
 		});
 	}
 
 	Port.push(crate::Port::Struct {
 		ID:"Boundary/RPCProtocol".into(),
-		Role:crate::Role::Enum::Boundary,
-		Transports:vec!["RPCProtocol".into(), "ShellIPC".into()],
-		Techs:vec!["Node".into(), "Rust".into()],
 		In:vec![],
 		Out:vec![],
+		Role:crate::Role::Enum::Boundary,
+		Techs:vec!["Node".into(), "Rust".into()],
+		Transports:vec!["RPCProtocol".into(), "ShellIPC".into()],
 	});
 
 	Wire.push(crate::Wire::Struct {
+		Atoms:vec![],
+		Cost:1,
 		From:"Boundary/RPCProtocol".into(),
 		To:"Host/ExtHost".into(),
 		Transports:vec!["RPCProtocol".into()],
-		Atoms:vec![],
-		Cost:1,
 	});
 
 	Port.push(crate::Port::Struct {
 		ID:"Host/ExtHost".into(),
-		Role:crate::Role::Enum::Host,
-		Transports:vec!["RPCProtocol".into(), "InProcess".into()],
-		Techs:vec!["Node".into()],
 		In:vec![],
 		Out:vec![],
+		Role:crate::Role::Enum::Host,
+		Techs:vec!["Node".into()],
+		Transports:vec!["RPCProtocol".into(), "InProcess".into()],
 	});
 
 	Wire.push(crate::Wire::Struct {
+		Atoms:vec![],
+		Cost:1,
 		From:"Host/ExtHost".into(),
 		To:"Capability/OS".into(),
 		Transports:vec!["InProcess".into()],
-		Atoms:vec![],
-		Cost:1,
 	});
 
 	Port.push(crate::Port::Struct {
 		ID:"Capability/OS".into(),
-		Role:crate::Role::Enum::Capability,
-		Transports:vec!["InProcess".into()],
-		Techs:vec!["OS".into()],
 		In:vec![],
 		Out:vec![],
+		Role:crate::Role::Enum::Capability,
+		Techs:vec!["OS".into()],
+		Transports:vec!["InProcess".into()],
 	});
 
 	for Builtin in
@@ -371,19 +371,19 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 		Port.push(crate::Port::Struct {
 			ID:ID.clone(),
-			Role:crate::Role::Enum::Surface,
-			Transports:vec!["InProcess".into()],
-			Techs:vec!["Node".into(), "Rust".into()],
 			In:vec![],
 			Out:vec![],
+			Role:crate::Role::Enum::Surface,
+			Techs:vec!["Node".into(), "Rust".into()],
+			Transports:vec!["InProcess".into()],
 		});
 
 		Wire.push(crate::Wire::Struct {
+			Atoms:vec![],
+			Cost:1,
 			From:ID,
 			To:"Capability/OS".into(),
 			Transports:vec!["InProcess".into()],
-			Atoms:vec![],
-			Cost:1,
 		});
 	}
 
@@ -405,29 +405,29 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		);
 	}
 
-	let mut Fabric = crate::Fabric::Struct { Port, Wire, Weave:Vec::new() };
+	let mut Fabric = crate::Fabric::Struct { Port, Weave:Vec::new(), Wire };
 
 	Fabric.Weave.push(crate::Fabric::Enumerate::Fn(&Fabric, "R3", &Selection)?);
 
 	Ok(crate::VSCode::Report::Struct {
-		Namespaces,
+		ActivationEvents,
+		Commands,
+		Configurations,
 		Declarations,
-		Members,
-		Shapes,
 		DollarMethods,
+		EditorContribs,
+		Fabric,
+		Grammars,
+		Languages,
+		Manifests,
+		Members,
+		Menus,
+		Namespaces,
+		PlatformDirs,
 		ProxyIdentifiers,
 		RegisterMethods,
-		Manifests,
-		Commands,
-		Languages,
-		Grammars,
-		Menus,
+		Shapes,
 		Views,
-		Configurations,
-		ActivationEvents,
 		WorkbenchContribs,
-		EditorContribs,
-		PlatformDirs,
-		Fabric,
 	})
 }

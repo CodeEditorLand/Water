@@ -59,15 +59,13 @@ pub fn Fn(
 	}
 
 	let mut Row = crate::Seep::Struct {
-		ID:format!("seep:{}/{}", From, To),
-
-		From:From.into(),
-
-		To:To.into(),
-
-		Transport:Transport.into(),
-
 		Abilities:Abilities.iter().map(|Item| Item.to_string()).collect(),
+
+		Bounded:true,
+
+		Depth,
+
+		Digest:String::new(),
 
 		Direction:(if Abilities.iter().any(|Item| *Item == "Tee") {
 			"event"
@@ -76,21 +74,23 @@ pub fn Fn(
 		})
 		.into(),
 
-		Lossless:true,
+		Flow:Flow.into(),
 
-		Idempotent:false,
-
-		Bounded:true,
+		From:From.into(),
 
 		Guarded:true,
 
+		ID:format!("seep:{}/{}", From, To),
+
+		Idempotent:false,
+
+		Lossless:true,
+
 		SkipHost:false,
 
-		Flow:Flow.into(),
+		To:To.into(),
 
-		Depth,
-
-		Digest:String::new(),
+		Transport:Transport.into(),
 	};
 
 	Row.Digest = crate::Seal::Fn(&format!(

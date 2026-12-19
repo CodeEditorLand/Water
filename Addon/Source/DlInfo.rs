@@ -30,13 +30,13 @@ unsafe extern "C" {
 /// Returns the file path for `Anchor`, or an empty string.
 pub fn Fn(Anchor:*const c_void) -> String {
 	let mut Info = Struct {
-		dli_fname:std::ptr::null(),
-
 		dli_fbase:std::ptr::null_mut(),
 
-		dli_sname:std::ptr::null(),
+		dli_fname:std::ptr::null(),
 
 		dli_saddr:std::ptr::null_mut(),
+
+		dli_sname:std::ptr::null(),
 	};
 
 	if unsafe { dladdr(Anchor, &mut Info) } != 0 && !Info.dli_fname.is_null() {

@@ -12,32 +12,32 @@
 /// Converts a Wafer into the preserved Tile row.
 pub fn Fn(Wafer:&crate::Wafer::Struct) -> crate::Tile::Struct {
 	crate::Tile::Struct {
+		Depth:Wafer.Depth,
+
+		Digest:crate::Wafer::Transition::Digest_Of(Wafer),
+
+		Evidence:Wafer.Evidence.clone(),
+
+		Flow:Wafer.Flow.clone(),
+
+		Handler:Wafer.Handler.clone(),
+
 		ID:Wafer.ID.clone(),
 
-		Route:Wafer.Route.clone(),
+		Owner:Wafer.Owner.clone(),
 
-		Surface:Wafer.Surface.clone(),
+		Parent:Wafer.Parent.clone(),
 
 		Provider:Wafer.Provider.clone(),
 
-		Handler:Wafer.Handler.clone(),
+		Route:Wafer.Route.clone(),
+
+		State:Wafer.State,
+
+		Surface:Wafer.Surface.clone(),
 
 		To:Wafer.To.clone(),
 
 		Via:Wafer.Via.clone(),
-
-		State:Wafer.State,
-
-		Parent:Wafer.Parent.clone(),
-
-		Depth:Wafer.Depth,
-
-		Flow:Wafer.Flow.clone(),
-
-		Owner:Wafer.Owner.clone(),
-
-		Evidence:Wafer.Evidence.clone(),
-
-		Digest:crate::Wafer::Transition::Digest_Of(Wafer),
 	}
 }

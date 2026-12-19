@@ -83,15 +83,15 @@ pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
 		};
 
 		Out.push(crate::Promoter::Rule::Struct {
-			Match:Match.into(),
 			Class:Class.into(),
-			Template:Item
-				.get("template")
+			Match:Match.into(),
+			Parity:Item
+				.get("parity")
 				.and_then(|Value| Value.as_str())
 				.unwrap_or("")
 				.into(),
-			Parity:Item
-				.get("parity")
+			Template:Item
+				.get("template")
 				.and_then(|Value| Value.as_str())
 				.unwrap_or("")
 				.into(),

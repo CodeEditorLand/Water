@@ -27,9 +27,9 @@ pub fn Fn(
 			"id": 1,
 			"method": "Runtime.evaluate",
 			"params": {
+				"awaitPromise": false,
 				"expression": Expression,
-				"returnByValue": false,
-				"awaitPromise": false
+				"returnByValue": false
 			}
 		})
 		.to_string(),
@@ -72,11 +72,11 @@ pub fn Fn(
 			"id": 2,
 			"method": "Runtime.callFunctionOn",
 			"params": {
-				"objectId": ObjectId,
-				"functionDeclaration": Script::Call::Text,
 				"arguments": [ { "value": Argument } ],
-				"returnByValue": true,
-				"awaitPromise": false
+				"awaitPromise": false,
+				"functionDeclaration": Script::Call::Text,
+				"objectId": ObjectId,
+				"returnByValue": true
 			}
 		})
 		.to_string(),

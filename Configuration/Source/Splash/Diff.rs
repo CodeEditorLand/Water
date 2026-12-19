@@ -49,12 +49,12 @@ pub fn Fn(
 			};
 
 			Out.push(crate::Gap::Struct {
-				Port,
-				Declared:HasDeclared,
-				Observed:HasObserved,
-				Tested:HasTested,
-				Implemented:HasImplemented,
 				Class:Class.into(),
+				Declared:HasDeclared,
+				Implemented:HasImplemented,
+				Observed:HasObserved,
+				Port,
+				Tested:HasTested,
 			});
 		}
 	}

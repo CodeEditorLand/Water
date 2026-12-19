@@ -146,27 +146,27 @@ pub fn Fn(
 
 	if let Some(First) = WaferRow.first() {
 		Layer.push(crate::Layer::Struct {
-			ID:format!("{}#5/Middleware", First.ID),
-			Tile:First.ID.clone(),
-			Kind:crate::LayerKind::Enum::Middleware,
-			Handler:"trace".into(),
-			Precedence:5,
-			When:String::new(),
-			State:"Active".into(),
-			Why:"loop".into(),
 			Digest:String::new(),
+			Handler:"trace".into(),
+			ID:format!("{}#5/Middleware", First.ID),
+			Kind:crate::LayerKind::Enum::Middleware,
+			Precedence:5,
+			State:"Active".into(),
+			Tile:First.ID.clone(),
+			When:String::new(),
+			Why:"loop".into(),
 		});
 
 		Layer.push(crate::Layer::Struct {
-			ID:format!("{}#10/Guard", First.ID),
-			Tile:First.ID.clone(),
-			Kind:crate::LayerKind::Enum::Guard,
-			Handler:"guard_rate_limit".into(),
-			Precedence:10,
-			When:"args.force != true".into(),
-			State:"Active".into(),
-			Why:"loop".into(),
 			Digest:String::new(),
+			Handler:"guard_rate_limit".into(),
+			ID:format!("{}#10/Guard", First.ID),
+			Kind:crate::LayerKind::Enum::Guard,
+			Precedence:10,
+			State:"Active".into(),
+			Tile:First.ID.clone(),
+			When:"args.force != true".into(),
+			Why:"loop".into(),
 		});
 
 		crate::Layer::Chain::Fn(&Layer)?;
@@ -207,15 +207,15 @@ pub fn Fn(
 	));
 
 	Ok(crate::Report::Struct {
-		Tile:WaferRow.len(),
 		Active,
 		Clone,
-		Gap:Gap.len(),
-		Profile:Profile.len(),
+		Digest,
 		Events:Events.len(),
-		Receipt:ReceiptRow.len(),
+		Gap:Gap.len(),
 		Layer:Layer.len(),
 		Produced,
-		Digest,
+		Profile:Profile.len(),
+		Receipt:ReceiptRow.len(),
+		Tile:WaferRow.len(),
 	})
 }

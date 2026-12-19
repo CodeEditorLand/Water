@@ -51,9 +51,9 @@ pub fn Fn(
 			},
 		],
 
-		Wire:Vec::new(),
-
 		Weave:Vec::new(),
+
+		Wire:Vec::new(),
 	};
 
 	let mut Events:Vec<Water::Event::Struct> = Vec::new();
@@ -75,17 +75,17 @@ pub fn Fn(
 	);
 
 	Events.push(Water::Event::Struct {
-		Port:SelfPort.into(),
 		ArgsBytes:Value.len(),
-		ResultBytes:Passed.len(),
 		DurationMS:0,
 		Error:false,
 		Flow:"self".into(),
+		Port:SelfPort.into(),
+		ResultBytes:Passed.len(),
 		Stack:Vec::new(),
 	});
 
 	Ok((
-		crate::Call::Struct { Port:Port.into(), Value, Passed, Mocked },
+		crate::Call::Struct { Mocked, Passed, Port:Port.into(), Value },
 		Water::Splash::Run::Fn(
 			&Fabric,
 			&Water::Repository::Struct::New(Root),

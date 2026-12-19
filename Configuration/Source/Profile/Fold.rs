@@ -40,24 +40,24 @@ pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {
 		let P50 = Latency[Latency.len() / 2];
 
 		let mut Row = crate::Profile::Struct {
-			Port:Port.clone(),
+			Digest:String::new(),
 
-			InCalls,
+			Errors,
 
 			InBytes,
 
-			OutCalls:InCalls,
-
-			OutBytes,
+			InCalls,
 
 			LatencyP50:P50,
 
 			LatencyP95:Latency
 				[(Latency.len() * 95 / 100).min(Latency.len() - 1)],
 
-			Errors,
+			OutBytes,
 
-			Digest:String::new(),
+			OutCalls:InCalls,
+
+			Port:Port.clone(),
 		};
 
 		Row.Digest = crate::Seal::Fn(&format!(

@@ -19,11 +19,11 @@
 	const Native: any = globalThis.__WaterNative;
 
 	const Params: any = globalThis.__WaterParams || {
+		Flow: "flow",
 		MaxDepth: 8,
 		MaxEvents: 100000,
-		Flow: "flow",
-		ProbePath: "",
 		Pid: process.pid,
+		ProbePath: "",
 	};
 
 	const PreloadPath: string = Params.ProbePath || "";
@@ -191,14 +191,14 @@
 			) {
 				Record(Port, Args, undefined, 0, false, ParentStack, Flow);
 
-				return Store.run({ Stack: ParentStack, Flow: Flow }, () =>
+				return Store.run({ Flow: Flow, Stack: ParentStack }, () =>
 					Fn.apply(this, Args),
 				);
 			}
 
 			try {
 				const Result: any = Store.run(
-					{ Stack: ParentStack.concat([Port]), Flow: Flow },
+					{ Flow: Flow, Stack: ParentStack.concat([Port]) },
 
 					() => Fn.apply(this, Args),
 				);
@@ -597,10 +597,10 @@
 	}
 
 	globalThis.__WaterProbe = {
-		Params: Params,
 		Native: Native,
-		Wrap: Wrap,
+		Params: Params,
 		Record: Record,
+		Wrap: Wrap,
 	};
 
 	return globalThis.__WaterProbe;

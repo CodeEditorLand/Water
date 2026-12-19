@@ -31,8 +31,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<Water::Report::Struct, String> {
 
 				Out:vec!["Value".into()],
 			}],
-			Wire:Vec::new(),
 			Weave:Vec::new(),
+			Wire:Vec::new(),
 		},
 		&Water::Repository::Struct::New(Root),
 		&vec![Water::Event::Struct {

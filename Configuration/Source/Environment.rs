@@ -128,11 +128,11 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 	std::fs::create_dir_all(Out).map_err(|Error| Error.to_string())?;
 
 	let OutPackage = serde_json::json!({
-		"name": format!("water-environment-{}", Role),
-		"version": "1.0.0",
-		"private": true,
 		"dependencies": if Role == "development" { serde_json::json!({}) } else { serde_json::to_value(&Roots).unwrap_or_default() },
-		"devDependencies": if Role == "development" { serde_json::to_value(&Roots).unwrap_or_default() } else { serde_json::json!({}) }
+		"devDependencies": if Role == "development" { serde_json::to_value(&Roots).unwrap_or_default() } else { serde_json::json!({}) },
+		"name": format!("water-environment-{}", Role),
+		"private": true,
+		"version": "1.0.0"
 	});
 
 	std::fs::write(
@@ -182,22 +182,25 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 		std::fs::write(
 			Out.join("Stubs.d.ts"),
-			"declare module \"electron\";\ndeclare module \"original-fs\";\ndeclare namespace Electron { type CrossProcessExports = any; }\n",
+			"declare module \"electron\";\ndeclare module \
+			 \"original-fs\";\ndeclare namespace Electron { type \
+			 CrossProcessExports = any; }\n",
 		)
 		.map_err(|Error| Error.to_string())?;
 
-		let SourceInclude = format!("{}/**/*.ts", EditorAbs.join("src").display());
+		let SourceInclude =
+			format!("{}/**/*.ts", EditorAbs.join("src").display());
 
 		let Tsconfig = serde_json::json!({
-			"extends": EditorAbs.join("src").join("tsconfig.json").to_string_lossy(),
-			"include": [SourceInclude, "Stubs.d.ts"],
-			"exclude": ["**/test/**", "**/*.test.ts"],
 			"compilerOptions": {
-				"types": Types,
-				"typeRoots": ["./node_modules/@types", "./node_modules"],
+				"noEmit": true,
 				"rootDir": EditorAbs.join("src").to_string_lossy(),
-				"noEmit": true
-			}
+				"typeRoots": ["./node_modules/@types", "./node_modules"],
+				"types": Types
+			},
+			"exclude": ["**/test/**", "**/*.test.ts"],
+			"extends": EditorAbs.join("src").join("tsconfig.json").to_string_lossy(),
+			"include": [SourceInclude, "Stubs.d.ts"]
 		});
 
 		std::fs::write(
@@ -207,7 +210,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 		.map_err(|Error| Error.to_string())?;
 	}
 
-	let Manifest = serde_json::json!({ "role": Role, "editor": Editor.to_string_lossy(), "roots": Roots.len(), "installed": Installed, "ephemeral": true, "names": Roots.keys().collect::<Vec<_>>() });
+	let Manifest = serde_json::json!({ "editor": Editor.to_string_lossy(), "ephemeral": true, "installed": Installed, "names": Roots.keys().collect::<Vec<_>>(), "role": Role, "roots": Roots.len() });
 
 	std::fs::write(
 		Out.join("Manifest.json"),

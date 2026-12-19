@@ -111,7 +111,7 @@ fn Mini() -> Fabric::Struct {
 		},
 	];
 
-	Fabric::Struct { Port, Wire, Weave:Vec::new() }
+	Fabric::Struct { Port, Weave:Vec::new(), Wire }
 }
 
 #[test]

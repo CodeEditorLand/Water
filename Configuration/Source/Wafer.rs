@@ -66,33 +66,33 @@ impl Struct {
 	/// Creates a new chip at `Unbound`.
 	pub fn New(Route:&str, Surface:&str) -> Struct {
 		let mut Wafer = Struct {
+			Depth:0,
+
+			Digest:String::new(),
+
+			Evidence:Vec::new(),
+
+			Flow:String::new(),
+
+			Handler:String::new(),
+
 			ID:format!("{}/{}", Route, Surface),
 
-			Route:Route.into(),
+			Owner:String::new(),
 
-			Surface:Surface.into(),
+			Parent:None,
 
 			Provider:"Upstream".into(),
 
-			Handler:String::new(),
+			Route:Route.into(),
+
+			State:crate::State::Enum::Unbound,
+
+			Surface:Surface.into(),
 
 			To:String::new(),
 
 			Via:"InProcess".into(),
-
-			State:crate::State::Enum::Unbound,
-
-			Parent:None,
-
-			Depth:0,
-
-			Flow:String::new(),
-
-			Owner:String::new(),
-
-			Evidence:Vec::new(),
-
-			Digest:String::new(),
 		};
 
 		Wafer.Digest = crate::Wafer::Transition::Digest_Of(&Wafer);

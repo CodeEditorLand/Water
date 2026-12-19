@@ -25,20 +25,7 @@ pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
 	let Hook = List("WATER_HOOKS");
 
 	crate::Parameters::Struct {
-		MaxDepth:std::env::var("WATER_MAX_DEPTH")
-			.ok()
-			.and_then(|Item| Item.parse::<i32>().ok())
-			.unwrap_or(8),
-
-		MaxEvents:crate::MaxEvents::Fn() as i32,
-
 		Flow:std::env::var("WATER_FLOW").unwrap_or_else(|_| "flow".to_string()),
-
-		ProbePath:ProbePath.to_string(),
-
-		PID:std::process::id() as i32,
-
-		Surface:List("WATER_SURFACES"),
 
 		Hook:if Hook.is_empty() {
 			vec![
@@ -50,6 +37,19 @@ pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
 		} else {
 			Hook
 		},
+
+		MaxDepth:std::env::var("WATER_MAX_DEPTH")
+			.ok()
+			.and_then(|Item| Item.parse::<i32>().ok())
+			.unwrap_or(8),
+
+		MaxEvents:crate::MaxEvents::Fn() as i32,
+
+		PID:std::process::id() as i32,
+
+		ProbePath:ProbePath.to_string(),
+
+		Surface:List("WATER_SURFACES"),
 
 		Weave:std::env::var("WATER_WEAVE").unwrap_or_else(|_| "R3".to_string()),
 	}

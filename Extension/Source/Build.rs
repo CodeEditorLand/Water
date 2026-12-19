@@ -33,20 +33,20 @@ pub fn Fn(
 		Out.join("package.json"),
 
 		serde_json::to_string_pretty(&serde_json::json!({
-		"name": "water-probe",
-		"displayName": "Water Probe",
-		"description": "Procedural reverse probe: fuzzes the declared VS Code surface",
-		"version": "0.1.0",
-		"publisher": "water",
-		"engines": { "vscode": "^1.80.0" },
-		"main": "./extension.js",
 		"activationEvents": ["*"],
 		"contributes": {
 			"commands": [
 				{ "command": "waterProbe.fuzz", "title": "Water Probe: Fuzz surfaces" },
 				{ "command": "waterProbe.find", "title": "Water Probe: Fuzzy find surfaces" }
 			]
-		}
+		},
+		"description": "Procedural reverse probe: fuzzes the declared VS Code surface",
+		"displayName": "Water Probe",
+		"engines": { "vscode": "^1.80.0" },
+		"main": "./extension.js",
+		"name": "water-probe",
+		"publisher": "water",
+		"version": "0.1.0"
 	})).unwrap_or_default(),
 	)
 	.map_err(|Error| Error.to_string())?;

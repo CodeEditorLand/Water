@@ -89,14 +89,13 @@ pub fn Fn(
 
 		if BestScore < Required {
 			BestScore = 0;
+
 			Best.clear();
 		}
 
 		Rows.push(serde_json::json!({
-			"file": Relative.to_string_lossy(),
-			"surface": Surface,
-			"tile": format!("Mountain/{}", Surface),
 			"candidate": Best,
+			"file": Relative.to_string_lossy(),
 			"match": (if BestScore == 0 {
 			"none"
 		} else if FileTokens.iter().all(|Token| Tokens(&Best).contains(Token)) {
@@ -104,11 +103,13 @@ pub fn Fn(
 		} else {
 			"fuzzy"
 		}),
-			"score": BestScore
+			"score": BestScore,
+			"surface": Surface,
+			"tile": format!("Mountain/{}", Surface)
 		}));
 	}
 
-	let Map = serde_json::json!({ "route": "Mountain", "files": Rows });
+	let Map = serde_json::json!({ "files": Rows, "route": "Mountain" });
 
 	let Out = WaterDir.join("maps");
 

@@ -92,9 +92,9 @@ pub fn Probe(Input:TokenStream) -> TokenStream {
 		Rest::Configuration::ModuleFormat::Enum::Parse("esmodule");
 
 	let Options = Rest::Configuration::Compile::Struct {
+		Config,
 		Entry:vec![vec![Dir.to_string_lossy().to_string()]],
 		Exclude:vec!["node_modules".to_string(), ".d.ts".to_string()],
-		Config,
 		Output:Out.to_string_lossy().to_string(),
 		..Rest::Configuration::Compile::Struct::default()
 	};
