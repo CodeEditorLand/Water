@@ -13,7 +13,7 @@
 pub fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
 	let mut Stream = crate::Shock::Connect::Fn(Target)?;
 
-	crate::Shock::Call::Fn(&mut Stream, ::Script::Switch::Text, Mode)
+	crate::Shock::Call::Fn(&mut Stream, Script::Switch::Text, Mode)
 }
 
 /// Switches the probe in every target on or off.

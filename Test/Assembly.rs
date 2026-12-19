@@ -31,7 +31,7 @@
 
 use std::{collections::BTreeMap, path::PathBuf};
 
-use ::Water::{
+use Water::{
 	Example,
 	Fabric,
 	Layer,

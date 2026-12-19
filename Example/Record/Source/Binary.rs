@@ -36,7 +36,7 @@ fn main() {
 		.map(PathBuf::from)
 		.unwrap_or_else(|| std::env::temp_dir().join("ExampleRecord"));
 
-	match ::ExampleRecord::Run::Fn(&Root) {
+	match ExampleRecord::Run::Fn(&Root) {
 		Ok(Report) => {
 			println!("ExampleRecord at {}", Root.display());
 			println!(

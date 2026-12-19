@@ -85,6 +85,13 @@ pub fn Fn(
 			}
 		}
 
+		let Required = if FileTokens.len() > 1 { 2 } else { 1 };
+
+		if BestScore < Required {
+			BestScore = 0;
+			Best.clear();
+		}
+
 		Rows.push(serde_json::json!({
 			"file": Relative.to_string_lossy(),
 			"surface": Surface,

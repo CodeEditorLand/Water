@@ -34,7 +34,7 @@ fn main() {
 	let Water = PathBuf::from(&Args[1]);
 	let Out = PathBuf::from(&Args[2]);
 
-	match ::Extension::Build::Fn(&Water.join("dictionary.json"), &Out) {
+	match Extension::Build::Fn(&Water.join("dictionary.json"), &Out) {
 		Ok(()) => println!("wrote extension package at {}", Out.display()),
 
 		Err(Error) => {

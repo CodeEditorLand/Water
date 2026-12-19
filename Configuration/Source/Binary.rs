@@ -51,7 +51,7 @@ fn Walk(Dir:&Path, Out:&mut Vec<PathBuf>) {
 }
 
 fn VSCode(Repo:&Path, Root:&Path) {
-	match ::Water::VSCode::Parse::Fn(Repo) {
+	match Water::VSCode::Parse::Fn(Repo) {
 		Ok(Report) => {
 			let _ = std::fs::create_dir_all(Root);
 
@@ -59,7 +59,7 @@ fn VSCode(Repo:&Path, Root:&Path) {
 				.Fabric
 				.Port
 				.iter()
-				.filter(|Item| Item.Role == ::Water::Role::Enum::Surface)
+				.filter(|Item| Item.Role == Water::Role::Enum::Surface)
 				.map(|Item| Item.ID.as_str())
 				.collect();
 
@@ -158,15 +158,15 @@ fn VSCode(Repo:&Path, Root:&Path) {
 						.Fabric
 						.Port
 						.iter()
-						.find(|Item| Item.Role == ::Water::Role::Enum::Surface)
+						.find(|Item| Item.Role == Water::Role::Enum::Surface)
 				})
 				.map(|Item| Item.ID.clone())
 				.unwrap_or_default();
 
 			if !SurfaceID.is_empty() {
-				let Wafer = ::Water::Wafer::Struct::New("R3", &SurfaceID);
-				let Tile = ::Water::Tile::From::Fn(
-					&::Water::Wafer::Transition::Fn(
+				let Wafer = Water::Wafer::Struct::New("R3", &SurfaceID);
+				let Tile = Water::Tile::From::Fn(
+					&Water::Wafer::Transition::Fn(
 						&Wafer,
 						"Observe",
 						"vscode-parse",
@@ -177,8 +177,8 @@ fn VSCode(Repo:&Path, Root:&Path) {
 				println!(
 					"tile {} -> {} digest={}",
 					Tile.ID,
-					::Water::Repository::Write::Fn(
-						&::Water::Repository::Struct::New(Root),
+					Water::Repository::Write::Fn(
+						&Water::Repository::Struct::New(Root),
 						&Tile
 					)
 					.unwrap_or_else(|Error| Error),
@@ -248,7 +248,7 @@ fn VSCode(Repo:&Path, Root:&Path) {
 }
 
 fn Drain(Targets:&[String], Root:&Path) {
-	let Pairs = match ::Water::Shock::MultiDrain::Fn(Targets) {
+	let Pairs = match Water::Shock::MultiDrain::Fn(Targets) {
 		Ok(Items) => Items,
 
 		Err(Error) => {
@@ -258,9 +258,9 @@ fn Drain(Targets:&[String], Root:&Path) {
 		},
 	};
 
-	let mut Events:Vec<::Water::Event::Struct> = Vec::new();
+	let mut Events:Vec<Water::Event::Struct> = Vec::new();
 
-	let mut PortRow:Vec<::Water::Port::Struct> = Vec::new();
+	let mut PortRow:Vec<Water::Port::Struct> = Vec::new();
 
 	for (Target, JSON) in Pairs.iter() {
 		let Ok(List) = serde_json::from_str::<serde_json::Value>(JSON) else {
@@ -294,7 +294,7 @@ fn Drain(Targets:&[String], Root:&Path) {
 				})
 				.unwrap_or_default();
 
-			Events.push(::Water::Event::Struct {
+			Events.push(Water::Event::Struct {
 				Port:Port.into(),
 				ArgsBytes:Value
 					.get("ArgsBytes")
@@ -321,9 +321,9 @@ fn Drain(Targets:&[String], Root:&Path) {
 			});
 
 			if !PortRow.iter().any(|Item| Item.ID == Port) {
-				PortRow.push(::Water::Port::Struct {
+				PortRow.push(Water::Port::Struct {
 					ID:Port.into(),
-					Role: ::Water::Role::Enum::Surface,
+					Role: Water::Role::Enum::Surface,
 					Transports:vec!["InProcess".into()],
 					Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
 					In:vec![],
@@ -337,7 +337,7 @@ fn Drain(Targets:&[String], Root:&Path) {
 		println!("drained {} event(s) from {}", Count, Target);
 	}
 
-	let Fabric = ::Water::Fabric::Struct {
+	let Fabric = Water::Fabric::Struct {
 		Port:PortRow,
 
 		Wire:Vec::new(),
@@ -345,9 +345,9 @@ fn Drain(Targets:&[String], Root:&Path) {
 		Weave:Vec::new(),
 	};
 
-	let Repository = ::Water::Repository::Struct::New(Root);
+	let Repository = Water::Repository::Struct::New(Root);
 
-	match ::Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
+	match Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
 		Ok(Report) => {
 			println!("Water from in-memory probe events");
 
@@ -392,7 +392,7 @@ fn main() {
 	let Args:Vec<String> = std::env::args().collect();
 
 	if Args.len() >= 5 && Args[1] == "--environment" {
-		match ::Water::Environment::Fn(
+		match Water::Environment::Fn(
 			&PathBuf::from(&Args[2]),
 			&PathBuf::from(&Args[3]),
 			&Args[4],
@@ -415,7 +415,7 @@ fn main() {
 	}
 
 	if Args.len() >= 3 && Args[1] == "--typecheck" {
-		match ::Water::Typecheck::Fn(&PathBuf::from(&Args[2])) {
+		match Water::Typecheck::Fn(&PathBuf::from(&Args[2])) {
 			Ok(Output) => {
 				println!("typecheck ok: {}", Args[2]);
 
@@ -437,7 +437,7 @@ fn main() {
 	}
 
 	if Args.len() >= 4 && Args[1] == "--emit" {
-		match ::Water::Emit::Fn(
+		match Water::Emit::Fn(
 			&PathBuf::from(&Args[2]),
 			&PathBuf::from(&Args[3]),
 		) {
@@ -459,7 +459,7 @@ fn main() {
 	}
 
 	if Args.len() >= 4 && Args[1] == "--map" {
-		match ::Water::Map::Fn(
+		match Water::Map::Fn(
 			&PathBuf::from(&Args[2]),
 			&PathBuf::from(&Args[3]),
 		) {
@@ -490,7 +490,7 @@ fn main() {
 		let Targets:Vec<String> =
 			Args[2].split(',').map(|Item| Item.to_string()).collect();
 
-		match ::Water::Shock::Switch::Multi(&Targets, &Args[3]) {
+		match Water::Shock::Switch::Multi(&Targets, &Args[3]) {
 			Ok(Outcomes) => {
 				for (Target, Outcome) in Outcomes {
 					println!("Switched {} -> {}", Target, Outcome);
@@ -522,7 +522,7 @@ fn main() {
 		let Targets:Vec<String> =
 			Args[2].split(',').map(|Item| Item.to_string()).collect();
 
-		match ::Water::Shock::Multi::Fn(
+		match Water::Shock::Multi::Fn(
 			&Targets,
 			&PathBuf::from(&Args[3]),
 			&Probe,
@@ -548,7 +548,7 @@ fn main() {
 		.map(PathBuf::from)
 		.unwrap_or_else(|| std::env::temp_dir().join("WaterDemo"));
 
-	match ::Water::Example::Fn(&Root) {
+	match Water::Example::Fn(&Root) {
 		Ok(Report) => {
 			println!("Water demo at {}", Root.display());
 

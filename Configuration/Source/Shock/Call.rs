@@ -73,7 +73,7 @@ pub fn Fn(
 			"method": "Runtime.callFunctionOn",
 			"params": {
 				"objectId": ObjectId,
-				"functionDeclaration": ::Script::Call::Text,
+				"functionDeclaration": Script::Call::Text,
 				"arguments": [ { "value": Argument } ],
 				"returnByValue": true,
 				"awaitPromise": false

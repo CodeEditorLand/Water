@@ -22,7 +22,7 @@ pub fn Fn(
 	let mut Stream = crate::Shock::Connect::Fn(Target)?;
 
 	let Outcome =
-		crate::Shock::Call::Fn(&mut Stream, ::Script::Attach::Text, ProbePath)?;
+		crate::Shock::Call::Fn(&mut Stream, Script::Attach::Text, ProbePath)?;
 
 	let _ = crate::Shock::SendText::Fn(&mut Stream, &serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" }).to_string());
 

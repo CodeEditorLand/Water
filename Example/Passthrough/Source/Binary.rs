@@ -37,7 +37,7 @@ fn main() {
 		.map(PathBuf::from)
 		.unwrap_or_else(|| std::env::temp_dir().join("ExamplePassthrough"));
 
-	match ::ExamplePassthrough::Run::Fn(&Root) {
+	match ExamplePassthrough::Run::Fn(&Root) {
 		Ok((Call, Report)) => {
 			println!("ExamplePassthrough at {}", Root.display());
 			println!(

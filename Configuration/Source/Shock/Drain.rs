@@ -13,5 +13,5 @@
 pub fn Fn(Target:&str) -> Result<String, String> {
 	let mut Stream = crate::Shock::Connect::Fn(Target)?;
 
-	crate::Shock::Evaluate::Fn(&mut Stream, 1, ::Script::Drain::Text)
+	crate::Shock::Evaluate::Fn(&mut Stream, 1, Script::Drain::Text)
 }

@@ -77,3 +77,19 @@ be compiled by Rest and live beside the `.rs` file that uses it (e.g.
 parsed/evaluated. No JavaScript expression is built in Rust: parameters are
 passed as data (CDP `Runtime.callFunctionOn` arguments) and the code is compiled
 TS.
+
+## Mountain bridge, environment, typecheck
+
+```sh
+# name map: Mountain manual files -> Tile -> VS Code surface (maps/Mountain.json)
+Water --map <MountainRoot> <water-dir>
+
+# generated tree: Configuration/Generated/<Surface>.rs + Module.rs + Matrix.rs
+Water --emit <MountainRoot> <water-dir>
+
+# ephemeral pnpm environment for a role (wipes and re-provisions the out dir)
+Water --environment <Editor> <out-dir> development|production|extension
+
+# tsrs type-checking as a library (no CLI process) over <dir>/tsconfig.json
+Water --typecheck <dir>
+```
