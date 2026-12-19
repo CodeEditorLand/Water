@@ -31,7 +31,7 @@ unsafe extern "C" {
 }
 
 fn Check(Status:napi::sys::napi_status) -> Result<()> {
-	if Status == napi::sys::napi_ok {
+	if Status == napi::sys::Status::napi_ok {
 		Ok(())
 	} else {
 		Err(napi::Error::from_reason(format!("napi status {}", Status)))
