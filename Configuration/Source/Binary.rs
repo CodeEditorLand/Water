@@ -4,7 +4,7 @@
 //!
 //! Subcommands: `demo`, `vscode`, `shock`, `switch`, `drain`, `map`, `emit`,
 //! `environment`, `typecheck`, `surface`, `coverage`, `reverse`, `parity`,
-//! `node`, `harness`, `node-build`.
+//! `flow`, `selfcheck`, `node`, `harness`, `node-build`.
 
 #![allow(
 	non_snake_case,
@@ -67,6 +67,15 @@ enum Command {
 	Reverse { WaterDir:PathBuf },
 	/// Classify replay parity and write parity.json + receipts
 	Parity { WaterDir:PathBuf },
+	/// Run the fixpoint flow (schema->surface->emit->coverage->reverse->parity) until digest-stable
+	Flow {
+		Editor:PathBuf,
+		WaterDir:PathBuf,
+		#[arg(long = "max-passes", default_value_t = 8)]
+		MaxPasses:u32,
+	},
+	/// Run the selfcheck gates and write selfcheck.json
+	Selfcheck { WaterDir:PathBuf },
 	/// Apply the Node patch with git2 (and optionally reset the checkout)
 	Node {
 		Repo:PathBuf,
@@ -363,6 +372,145 @@ async fn main() {
 
 				Err(Error) => {
 					eprintln!("Parity refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Flow { Editor, WaterDir, MaxPasses } => {
+			match WaterFlow::Flow::Fn(&Editor, &WaterDir, MaxPasses) {
+				Ok(Value) => {
+					let Passes = Value
+						.get("passes")
+						.and_then(|Item| Item.as_array())
+						.cloned()
+						.unwrap_or_default();
+
+					let Stable = Value
+						.get("stable")
+						.and_then(|Item| Item.as_bool())
+						.unwrap_or(false);
+
+					let Digest = Passes
+						.last()
+						.and_then(|Item| Item.get("digest"))
+						.and_then(|Item| Item.as_str())
+						.unwrap_or("");
+
+					println!(
+						"flow stable={} passes={} max_passes={} digest={} -> \
+						 {}/flow.json",
+						Stable,
+						Passes.len(),
+						MaxPasses,
+						Digest,
+						WaterDir.display()
+					);
+
+					for Item in Passes.iter() {
+						let Number = Item
+							.get("pass")
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0);
+
+						let Digest = Item
+							.get("digest")
+							.and_then(|Item| Item.as_str())
+							.unwrap_or("");
+
+						let Coverage = Item
+							.get("coverage")
+							.cloned()
+							.unwrap_or_default();
+
+						let Parity = Item
+							.get("parity")
+							.cloned()
+							.unwrap_or_default();
+
+						let Field = |Value:&serde_json::Value, Name:&str| {
+							Value
+								.get(Name)
+								.and_then(|Item| Item.as_u64())
+								.unwrap_or(0)
+						};
+
+						println!(
+							"  pass {} digest={} coverage declared={} \
+							 observed={} gap={} parity match={} mismatch={} \
+							 expected={} unexercised={}",
+							Number,
+							Digest,
+							Field(&Coverage, "declared"),
+							Field(&Coverage, "observed"),
+							Field(&Coverage, "gap"),
+							Field(&Parity, "match"),
+							Field(&Parity, "mismatch"),
+							Field(&Parity, "expected"),
+							Field(&Parity, "unexercised")
+						);
+					}
+				},
+
+				Err(Error) => {
+					eprintln!("Flow refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Selfcheck { WaterDir } => {
+			match WaterFlow::Selfcheck::Fn(&WaterDir) {
+				Ok(Value) => {
+					let Ok_Flag = Value
+						.get("ok")
+						.and_then(|Item| Item.as_bool())
+						.unwrap_or(false);
+
+					let Checks = Value
+						.get("checks")
+						.and_then(|Item| Item.as_array())
+						.cloned()
+						.unwrap_or_default();
+
+					println!(
+						"selfcheck ok={} checks={} -> {}/selfcheck.json",
+						Ok_Flag,
+						Checks.len(),
+						WaterDir.display()
+					);
+
+					for Item in Checks.iter() {
+						let Name = Item
+							.get("name")
+							.and_then(|Item| Item.as_str())
+							.unwrap_or("");
+
+						let Passed = Item
+							.get("ok")
+							.and_then(|Item| Item.as_bool())
+							.unwrap_or(false);
+
+						let Detail = Item
+							.get("detail")
+							.and_then(|Item| Item.as_str())
+							.unwrap_or("");
+
+						println!(
+							"  [{}] {}: {}",
+							if Passed { "ok" } else { "fail" },
+							Name,
+							Detail
+						);
+					}
+
+					if !Ok_Flag {
+						std::process::exit(1);
+					}
+				},
+
+				Err(Error) => {
+					eprintln!("Selfcheck refused: {}", Error);
 					std::process::exit(1);
 				},
 			}

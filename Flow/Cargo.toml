@@ -1,0 +1,34 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterFlow"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterFlow - two-way fixpoint flow (schema -> surface -> emit -> coverage -> reverse -> parity -> digest) and selfcheck"
+
+[lib]
+name = "WaterFlow"
+path = "Source/Library.rs"
+
+[dependencies]
+Hosted = { workspace = true }
+WaterCoverage = { workspace = true }
+WaterEmit = { workspace = true }
+WaterHarness = { workspace = true }
+WaterParity = { workspace = true }
+WaterReverse = { workspace = true }
+WaterSchema = { workspace = true }
+WaterSurface = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[test]]
+name = "Flow"
+path = "Test/Flow.rs"

@@ -40,6 +40,7 @@ Tabular = { workspace = true }
 WaterCoverage = { workspace = true }
 WaterEmit = { workspace = true }
 WaterEnvironment = { workspace = true }
+WaterFlow = { workspace = true }
 WaterHarness = { workspace = true }
 WaterMap = { workspace = true }
 WaterNode = { workspace = true }

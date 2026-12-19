@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Parses two vendored VS Code TypeScript files with Rest/OXC and derives a
+//! Parses three vendored VS Code TypeScript files with Rest/OXC and derives a
 //! typed schema whose identifiers are copied 1:1 from the source:
 //!
 //! - `languageFeatures.ts`: the `ILanguageFeaturesService` interface, its
@@ -10,9 +10,15 @@
 //! - `extHost.api.impl.ts`: the `languages` namespace object's exact
 //!   `register*Provider` methods, including the `extHostLanguageFeatures`
 //!   method each one calls (`Targets`).
+//! - `vscode.d.ts`: every exported namespace function (`window.showInformationMessage`,
+//!   `workspace.openTextDocument`, `commands.executeCommand`, ...) with its
+//!   parameter names/types/optionality and return type text (`Api`).
 //!
-//! `Parse::Fn` returns the typed `Model`; `Fn` writes `<Out>/schema.json` and
-//! returns the number of extracted fields and methods.
+//! `Parse::Fn` returns the typed `Model` for the two language-feature files;
+//! `Parse::Fn_With_Api` additionally parses `vscode.d.ts`; `Parse::Api` parses
+//! only the API methods. `Fn` writes `<Out>/schema.json` (deriving the
+//! `vscode.d.ts` path from `extHost.api.impl.ts` when not given explicitly) and
+//! returns the number of extracted language-feature fields and methods.
 //!
 //! ## What it refuses
 //!
@@ -23,20 +29,29 @@
 //!   near-duplicates stay distinct.
 //! - A text scan: no regex, line scan or token matching decides a fact.
 
-use std::path::Path;
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	ArrowFunctionExpression,
 	BindingPattern,
 	CallExpression,
+	Declaration,
 	Expression,
 	Function,
 	ObjectExpression,
 	ObjectPropertyKind,
 	PropertyKey,
+	Statement,
+	TSExternalModuleDeclaration,
 	TSInterfaceDeclaration,
 	TSMethodSignature,
+	TSModuleBlock,
+	TSNamespaceDeclaration,
+	TSNamespaceDeclarationBody,
 	TSPropertySignature,
 	TSSignature,
 	TSType,
@@ -59,6 +74,59 @@ pub struct Model {
 	/// `languages.register*Provider` methods parsed from
 	/// `extHost.api.impl.ts`.
 	pub Methods:Vec<Method>,
+
+	/// Exported namespace functions parsed from `vscode.d.ts`, sorted by
+	/// `(Namespace, Name)` with source order preserved within overloads.
+	#[serde(default)]
+	pub Api:Vec<Api>,
+}
+
+/// One exported VS Code API function from `vscode.d.ts`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Api {
+	/// Exact namespace name (`window`, `workspace`, `commands`, ...).
+	pub Namespace:String,
+
+	/// Exact function name (`showInformationMessage`, `openTextDocument`, ...).
+	pub Name:String,
+
+	/// Parameters in source order, including a trailing rest parameter.
+	pub Params:Vec<Api_Param>,
+
+	/// Exact return type text from the AST (`Thenable<T | undefined>`).
+	pub Returns:String,
+}
+
+/// One parameter of an exported VS Code API function.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Api_Param {
+	/// Exact parameter identifier (or pattern text for a destructured
+	/// parameter).
+	pub Name:String,
+
+	/// Exact type text from the AST (`string`, `MessageOptions`, `T[]`).
+	pub Type:String,
+
+	/// Whether the parameter can be omitted: `?` on a formal parameter, or a
+	/// rest parameter (`...items: T[]`).
+	pub Optional:bool,
+}
+
+/// Maps `"<Namespace>.<Name>"` to its parameter list for every API method.
+///
+/// Overloaded functions keep the first source-order overload here; every
+/// overload remains in `Model.Api`.
+pub fn Api_Params(Model:&Model) -> BTreeMap<String, Vec<Api_Param>> {
+	let mut Map:BTreeMap<String, Vec<Api_Param>> = BTreeMap::new();
+
+	for Api in &Model.Api {
+		Map.entry(format!("{}.{}", Api.Namespace, Api.Name))
+			.or_insert_with(|| Api.Params.clone());
+	}
+
+	Map
 }
 
 /// One TypeScript interface from the schema.
