@@ -43,6 +43,7 @@ pub const Parser_Version:&str = "Schema/0.1.0/oxc-0.163";
 #[serde(rename_all = "camelCase")]
 pub struct Record {
 	/// sha256 over the schema source files.
+	#[serde(rename = "fileSha")]
 	pub File_SHA:String,
 
 	/// Parser/rules version that produced the model.

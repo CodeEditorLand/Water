@@ -21,6 +21,7 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
+use sha2::Digest as _;
 
 /// Renders the generated goals Markdown from the Water ledgers.
 ///

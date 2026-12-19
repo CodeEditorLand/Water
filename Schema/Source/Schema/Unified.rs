@@ -52,12 +52,12 @@ pub mod Parse {
 		ProtocolPath:&std::path::Path,
 	) -> Result<Struct, String> {
 		let Model =
-			super::Parse::Fn_With_API(LanguageFeatures, ExtHost, VscodeDts)?;
+			crate::Schema::Parse::Fn_With_API(LanguageFeatures, ExtHost, VscodeDts)?;
 
 		let Text = crate::File::Read(ProtocolPath)
 			.map_err(|Error| format!("{}: {}", ProtocolPath.display(), Error))?;
 
-		let Protocol = super::Protocol::Parse(&Text, ProtocolPath)?;
+		let Protocol = crate::Schema::Protocol::Parse(&Text, ProtocolPath)?;
 
 		Ok(Struct { Model, Protocol })
 	}
