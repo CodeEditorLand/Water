@@ -40,9 +40,12 @@ struct DlInfo {
 	dli_saddr:*mut c_void,
 }
 
-/// Embedded probe bootstrap, compiled from `Addon/Probe.ts` by Rest at build
-/// time into `$OUT_DIR/Bootstrap.js` and included here.
-pub const Bootstrap:&str = include_str!(concat!(env!("OUT_DIR"), "/Bootstrap.js"));
+/// Tracks the probe source so cargo rebuilds when it changes.
+const _ProbeSource:&str = include_str!("../../Addon/Probe.ts");
+
+/// Embedded probe bootstrap: `Addon/Probe.ts` compiled by Rest at compile
+/// time (inside the `Compile::Probe!` expansion; no build script).
+pub const Bootstrap:&str = Compile::Probe!("Addon/Probe.ts");
 
 fn Property(env:NapiEnv, object:NapiValue, name:&str) -> Result<NapiValue, ()> {
 	let CName = CString::new(name).map_err(|_| ())?;

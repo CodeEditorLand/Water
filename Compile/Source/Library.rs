@@ -1,0 +1,134 @@
+//! # Compile: Water's own proc macro
+//!
+//! ## What this is
+//!
+//! `Probe!("Addon/Probe.ts")` compiles a TypeScript file with **Rest as a
+//! library** at compile time and expands to the emitted JavaScript as a string
+//! literal, so `pub const Bootstrap:&str = Compile::Probe!("Addon/Probe.ts");`
+//! needs no build script, no separate step and no Rest binary: the proc macro
+//! depends on the `Rest` crate and calls `Rest::Compiler::Run::Fn` directly
+//! (driven by a small tokio runtime inside the expansion).
+//!
+//! ## What it refuses
+//!
+//! - A missing source file: the error names the file.
+//! - A Rest compile failure or a missing emitted `.js`: the error names it.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_variables
+)]
+
+use std::path::PathBuf;
+
+use proc_macro::TokenStream;
+
+/// Compiles the TypeScript file at `Input` with Rest (library call) and
+/// expands to the emitted JavaScript text.
+#[proc_macro]
+pub fn Probe(Input:TokenStream) -> TokenStream {
+	let Literal = match syn::parse::<syn::LitStr>(Input) {
+		Ok(Item) => Item,
+		Err(Error) => return Error.to_compile_error().into(),
+	};
+	let Relative = Literal.value();
+	let Manifest = match std::env::var("CARGO_MANIFEST_DIR") {
+		Ok(Item) => PathBuf::from(Item),
+		Err(_) => {
+			return syn::Error::new(
+				Literal.span(),
+				"CARGO_MANIFEST_DIR is not set",
+			)
+			.to_compile_error()
+			.into();
+		},
+	};
+	let Source = Manifest.join(&Relative);
+
+	if !Source.exists() {
+		return syn::Error::new(
+			Literal.span(),
+			format!("Probe source not found: {}", Source.display()),
+		)
+		.to_compile_error()
+		.into();
+	}
+
+	let Dir = Source
+		.parent()
+		.map(|Item| Item.to_path_buf())
+		.unwrap_or_else(|| Manifest.clone());
+	let Stem = Source
+		.file_stem()
+		.and_then(|Item| Item.to_str())
+		.unwrap_or("Probe")
+		.to_string();
+	let Out = std::env::temp_dir().join(format!(
+		"WaterCompile-{}-{}",
+		std::process::id(),
+		Stem
+	));
+	let _ = std::fs::remove_dir_all(&Out);
+	let _ = std::fs::create_dir_all(&Out);
+
+	let mut Config = Rest::Configuration::Compiler::Struct::default();
+
+	Config.Module = "commonjs".to_string();
+	Config.ModuleFormat =
+		Rest::Configuration::ModuleFormat::Enum::Parse("commonjs");
+
+	let Options = Rest::Configuration::Compile::Struct {
+		Entry:vec![vec![Dir.to_string_lossy().to_string()]],
+		Exclude:vec!["node_modules".to_string(), ".d.ts".to_string()],
+		Config,
+		Output:Out.to_string_lossy().to_string(),
+		..Rest::Configuration::Compile::Struct::default()
+	};
+
+	let Runtime = match tokio::runtime::Builder::new_multi_thread()
+		.enable_all()
+		.build()
+	{
+		Ok(Item) => Item,
+		Err(Error) => {
+			return syn::Error::new(
+				Literal.span(),
+				format!("tokio runtime: {}", Error),
+			)
+			.to_compile_error()
+			.into();
+		},
+	};
+
+	if let Err(Error) =
+		Runtime.block_on(Rest::Compiler::Run::Fn(Options, false))
+	{
+		return syn::Error::new(
+			Literal.span(),
+			format!("Rest compile failed for {}: {}", Source.display(), Error),
+		)
+		.to_compile_error()
+		.into();
+	}
+
+	let Compiled = Out.join(format!("{}.js", Stem));
+	let Text = match std::fs::read_to_string(&Compiled) {
+		Ok(Item) => Item,
+		Err(Error) => {
+			return syn::Error::new(
+				Literal.span(),
+				format!("Rest did not emit {}: {}", Compiled.display(), Error),
+			)
+			.to_compile_error()
+			.into();
+		},
+	};
+	let _ = std::fs::remove_dir_all(&Out);
+
+	let TextLiteral = proc_macro2::Literal::string(&Text);
+
+	quote::quote! { #TextLiteral }.into()
+}
