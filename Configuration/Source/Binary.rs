@@ -1,13 +1,17 @@
-//! # Water::Binary: run the Splash demo
+//! # Water::Binary: run the Splash demo or parse VS Code
 //!
 //! ## What this is
 //!
-//! Runs `Water::Example` into a root directory (arg 1 or a temp dir), prints
-//! the report and lists the files written under `tiles/` and `receipts/`.
+//! Two modes:
+//! - `Water <dir>` - the miniature demo (`Water::Example`).
+//! - `Water --vscode <repo> <dir>` - parse the real VS Code repository
+//!   (`Water::VSCode::Parse`) into `fabric.json` + `dictionary.json`, write a
+//!   real Tile for `VSCodeApi/workspace/openTextDocument`, and print the
+//!   report.
 //!
 //! ## What it refuses
 //!
-//! - A failing loop pass: exits non-zero with the refusal.
+//! - A failing loop pass or parse: exits non-zero with the refusal.
 
 #![allow(
 	non_snake_case,
@@ -38,8 +42,131 @@ fn Walk(Dir:&Path, Out:&mut Vec<PathBuf>) {
 	}
 }
 
+fn VSCode(Repo:&Path, Root:&Path) {
+	match ::Water::VSCode::Parse::Fn(Repo) {
+		Ok(Report) => {
+			let _ = std::fs::create_dir_all(Root);
+
+			let Surfaces:Vec<&str> = Report
+				.Fabric
+				.Ports
+				.iter()
+				.filter(|Item| Item.Role == ::Water::Role::Enum::Surface)
+				.map(|Item| Item.ID.as_str())
+				.collect();
+
+			let Fabric = serde_json::json!({
+				"counts": {
+					"namespaces": Report.Namespaces,
+					"declarations": Report.Declarations,
+					"members": Report.Members,
+					"shapes": Report.Shapes,
+					"dollar_methods": Report.DollarMethods,
+					"proxy_identifiers": Report.ProxyIdentifiers,
+					"register_methods": Report.RegisterMethods,
+					"manifests": Report.Manifests,
+					"commands": Report.Commands,
+					"languages": Report.Languages,
+					"grammars": Report.Grammars,
+					"menus": Report.Menus,
+					"views": Report.Views,
+					"configurations": Report.Configurations,
+					"activation_events": Report.ActivationEvents,
+					"workbench_contribs": Report.WorkbenchContribs,
+					"editor_contribs": Report.EditorContribs,
+					"platform_dirs": Report.PlatformDirs
+				},
+				"weaves": Report.Fabric.Weaves.iter().map(|Item| Item.ID.clone()).collect::<Vec<_>>(),
+				"ports": Report.Fabric.Ports.iter().map(|Item| serde_json::json!({
+					"id": Item.ID,
+					"role": Item.Role.Str(),
+					"transports": Item.Transports,
+					"techs": Item.Techs
+				})).collect::<Vec<_>>(),
+				"wires": Report.Fabric.Wires.iter().map(|Item| serde_json::json!({
+					"from": Item.From,
+					"to": Item.To,
+					"transports": Item.Transports
+				})).collect::<Vec<_>>()
+			});
+
+			let Dictionary = serde_json::json!({ "surfaces": Surfaces });
+
+			std::fs::write(Root.join("fabric.json"), serde_json::to_string_pretty(&Fabric).unwrap_or_default()).ok();
+			std::fs::write(Root.join("dictionary.json"), serde_json::to_string_pretty(&Dictionary).unwrap_or_default()).ok();
+
+			println!("VS Code parsed at {}", Repo.display());
+			println!(
+				"namespaces={} declarations={} members={} shapes={} $={} proxy={} $register={}",
+				Report.Namespaces,
+				Report.Declarations,
+				Report.Members,
+				Report.Shapes,
+				Report.DollarMethods,
+				Report.ProxyIdentifiers,
+				Report.RegisterMethods
+			);
+			println!(
+				"manifests={} commands={} languages={} grammars={} menus={} views={} configs={} activation={}",
+				Report.Manifests,
+				Report.Commands,
+				Report.Languages,
+				Report.Grammars,
+				Report.Menus,
+				Report.Views,
+				Report.Configurations,
+				Report.ActivationEvents
+			);
+			println!(
+				"features: workbench={} editor={} platform={}",
+				Report.WorkbenchContribs,
+				Report.EditorContribs,
+				Report.PlatformDirs
+			);
+			println!(
+				"fabric: ports={} wires={} weaves={}",
+				Report.Fabric.Ports.len(),
+				Report.Fabric.Wires.len(),
+				Report.Fabric.Weaves.len()
+			);
+
+			let Surface = Report
+				.Fabric
+				.Ports
+				.iter()
+				.find(|Item| Item.ID == "VSCodeApi/workspace/openTextDocument")
+				.or_else(|| Report.Fabric.Ports.iter().find(|Item| Item.Role == ::Water::Role::Enum::Surface))
+				.map(|Item| Item.ID.clone())
+				.unwrap_or_default();
+
+			if !Surface.is_empty() {
+				let Tile = ::Water::Tile::Struct::New("R3", &Surface);
+				let Tile = ::Water::Tile::Transition::Fn(&Tile, "Observe", "vscode-parse").unwrap_or(Tile);
+				let Repository = ::Water::Repository::Struct::New(Root);
+				let Outcome = ::Water::Repository::Write::Fn(&Repository, &Tile).unwrap_or_else(|Error| Error);
+
+				println!("tile {} -> {} digest={}", Tile.ID, Outcome, Tile.Digest);
+			}
+
+			println!("wrote {}/fabric.json, dictionary.json", Root.display());
+		},
+
+		Err(Error) => {
+			eprintln!("VSCode parse refused: {}", Error);
+			std::process::exit(1);
+		},
+	}
+}
+
 fn main() {
-	let Root = std::env::args().nth(1).map(PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("WaterDemo"));
+	let Args:Vec<String> = std::env::args().collect();
+
+	if Args.len() >= 4 && Args[1] == "--vscode" {
+		VSCode(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]));
+		return;
+	}
+
+	let Root = Args.get(1).map(PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("WaterDemo"));
 
 	match ::Water::Example::Fn(&Root) {
 		Ok(Report) => {

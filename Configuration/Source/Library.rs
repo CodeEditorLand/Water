@@ -62,6 +62,8 @@ pub mod State;
 
 pub mod Tile;
 
+pub mod VSCode;
+
 pub mod Weave;
 
 pub mod Wire;
