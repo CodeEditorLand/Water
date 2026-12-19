@@ -20,6 +20,7 @@ Rest = { workspace = true }
 WaterCore = { workspace = true }
 WaterEnvironment = { workspace = true }
 WaterShock = { workspace = true }
+
 reqwest = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }

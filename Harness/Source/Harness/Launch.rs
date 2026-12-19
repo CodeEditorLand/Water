@@ -8,6 +8,9 @@
 //!
 //! ## Why these flags
 //!
+//! - `--host 127.0.0.1` binds the server to IPv4 so the harness's raw
+//!   connection matches the inspector's loopback address (Node resolves
+//!   `localhost` to `::1` on this host).
 //! - `--extensions-dir <ServerRoot>/extensions` is the server CLI's user
 //!   extension root (`serverEnvironmentService.js`); it scans
 //!   `<ServerRoot>/extensions/water-probe` along with the builtins.
@@ -95,6 +98,8 @@ impl Settings {
 		vec![
 			format!("--inspect={}:{}", Host, self.Port),
 			self.Entry.clone(),
+			"--host".to_string(),
+			Host.to_string(),
 			"--extensions-dir".to_string(),
 			self.ExtensionsDir.to_string_lossy().to_string(),
 			"--port".to_string(),

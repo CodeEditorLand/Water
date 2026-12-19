@@ -4,10 +4,12 @@
 //!
 //! One call, `Harness::Fn(Editor, WaterDir, Port)`, that runs the whole live
 //! loop: provisions a `production` pnpm environment (`WaterEnvironment`),
-//! builds the VS Code server tree with `Rest::Server::Fn` as a library,
-//! launches `serve.js` (or `out/server-main.js`) under
-//! `node --inspect=127.0.0.1:<port>`, waits for the inspector and resolves its
-//! `webSocketDebuggerUrl` (`WaterShock::Resolve`), loads the probe addon
+//! builds or reuses the VS Code server tree with `Rest::Server::Fn` as a
+//! library, launches `serve.js` (or `out/server-main.js`) under
+//! `node --inspect=127.0.0.1:<port>` with `--extensions-dir`, opens the
+//! server's ExtensionHost connection so the extension host forks under
+//! `--inspect`, resolves both inspector targets from `/json/list`
+//! (`WaterShock`/`Harness::Ready`), loads the probe addon
 //! (`WaterShock::Multi`), switches it on (`WaterShock::Switch::Multi`), drains
 //! the in-memory events (`WaterShock::MultiDrain`) and returns them as JSON.
 //! The server child is killed and reaped on success and on every error path.
@@ -20,8 +22,8 @@
 //!   `Product_Not_Server`, `Server_Build_Failed`.
 //! - A missing server entry or probe addon: `Server_Tree_Missing`,
 //!   `Server_Entry_Missing`, `Probe_Missing`.
-//! - A server that exits or never opens its inspector: `Server_Exited`,
-//!   `Inspector_Timeout`.
+//! - A server that exits, never opens its inspector, or refuses the ext-host
+//!   handshake: `Server_Exited`, `Inspector_Timeout`, `ExtHost_*`.
 //! - A per-target Shock failure: `Attach_Failed`, `Switch_Failed`.
 //! - Nothing at this level: it is a declaration file; `Harness` owns the
 //!   refusals.

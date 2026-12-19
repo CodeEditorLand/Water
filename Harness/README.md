@@ -18,32 +18,51 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
 2. **Environment** (`Harness::Environment`): provisions `production` via
    `WaterEnvironment::Environment::Fn` into
    `<WaterDir>/Harness/Environment/production`.
-3. **Server build** (`Harness::Server`): calls `Rest::Server::Fn` as a library
-   (no Rest CLI) from `Element/Rest` under a serialised working-directory guard,
-   then resolves Rest's `Layout::Default` target tree and picks `serve.js` (or
-   `out/server-main.js`).
+3. **Server build / reuse** (`Harness::Server`): when Rest's
+   `Layout::Default` target already has `serve.js` (or `out/server-main.js`)
+   and `extensions.manifest.json`, the build is skipped and `server reused` is
+   printed; set `WATER_REBUILD=1` to force `Rest::Server::Fn` (prints
+   `server built`). A build runs as a library (no Rest CLI) from `Element/Rest`
+   under a serialised working-directory guard.
 4. **Synthetic** (`Harness::Synthetic`): when `<WaterDir>/schema.json` exists,
    builds `Extension::Build::Synthetic::Fn` into
    `<server-root>/extensions/water-probe` before launch; otherwise a no-op.
 5. **Launch** (`Harness::Launch`): spawns
-   `node --inspect=127.0.0.1:<Port> <entry> --inspect-extensions` in the server
-   root as a background child. `WATER_NODE` overrides the node binary.
-   `--inspect-extensions` is VS Code's server CLI flag (Node rejects it before
-   the script), so it sits after the entry.
-6. **Ready / resolve** (`Harness::Ready`): polls `127.0.0.1:<Port>` (checking
-   the child for early exit), then resolves the target with
-   `WaterShock::Shock::Resolve::Fn` to its `ws://` debugger URL.
-7. **Attach / switch** (`Harness::Fn`): resolves the probe path (`WATER_PROBE_PATH`,
-   `<WaterDir>/probe.node`, `<WaterDir>/debug/probe.node`), attaches via
-   `WaterShock::Shock::Multi::Fn`, switches on via
+   `node --inspect=127.0.0.1:<Port> <entry>` in the server root with the VS
+   Code server flags `--host 127.0.0.1`, `--extensions-dir
+   <server-root>/extensions` (so the server scans `extensions/water-probe` as
+   a user extension), `--port <ServerPort>`, `--without-connection-token`,
+   `--user-data-dir <WaterDir>/Harness/Server/User` and `--server-data-dir
+   <WaterDir>/Harness/Server/Data`. `WATER_NODE` overrides the node binary.
+   `--extensionDevelopmentPath` and `--inspect-extensions` are **not** in the
+   server's option table, so the harness does not pass them.
+6. **Extension host** (`Harness::ExtHost`): the VS Code server only forks an
+   extension host when a client opens an `ExtensionHost` connection. This stage
+   waits for the server port, performs the raw WebSocket upgrade with
+   `skipWebSocketFrames=true`, sends the `auth` / `sign` / `connectionType`
+   control messages (`desiredConnectionType: 2`, `args: { language, port }`),
+   reads the server's `{ debugPort }`, and keeps the socket alive for the run.
+   The server's `ExtensionHostConnection.start` then forks the extension host
+   with `--inspect=<debugPort>`.
+7. **Ready / resolve** (`Harness::Ready`): polls `127.0.0.1:<Port>` and the
+   extension-host inspector port (checking the child for early exit), fetches
+   `/json/list` from each, filters to `node` targets with a
+   `webSocketDebuggerUrl`, and returns the main target followed by the
+   extension-host target. If the extension-host inspector does not appear
+   before the deadline, the main target is still returned.
+8. **Attach / switch** (`Harness::Fn`): resolves the probe path (explicit
+   `WATER_PROBE_PATH`, `<WaterDir>/probe.node`, `<WaterDir>/debug/probe.node`,
+   then `<Land>/Target/debug/probe.node`), attaches via
+   `WaterShock::Shock::Multi::Fn` to every resolved target, switches on via
    `WaterShock::Shock::Switch::Multi` (`"on"`), and refuses any per-target
    `Error:` outcome.
-8. **Drain** (`Harness::Events`): `WaterShock::Shock::MultiDrain::Fn` pairs are
+9. **Drain** (`Harness::Events`): `WaterShock::Shock::MultiDrain::Fn` pairs are
    assembled into JSON (`events` flattened, `drained` per target, plus
    `environment`, `synthetic`, `targets`, `port`, `editor`, `waterDir`,
    `serverRoot`).
-9. **Cleanup** (`Harness::Child`): `Stop` kills and reaps the server child on
-   success and on every error path; `Drop` is the safety net.
+10. **Cleanup** (`Harness::Child` + `ExtHost::Session`): `Stop` kills and reaps
+    the server child on success and on every error path; `Session::drop` closes
+    the extension-host connection; `Child::Guard::drop` is the safety net.
 
 ## Commands
 
@@ -58,10 +77,11 @@ cargo build -p WaterHarness
 ## Live run prerequisites (not exercised by the tests above)
 
 ```sh
-# probe addon (produces Target/debug/probe.node)
+# probe addon (produces Target/debug/probe.node at the Land root)
 cargo build -p Addon
 
-# a built VS Code server tree is produced by the harness itself via Rest::Server::Fn;
+# a built VS Code server tree is produced by the harness itself via Rest::Server::Fn
+# on the first run, then reused (set WATER_REBUILD=1 to force a rebuild);
 # node must be on PATH (or point WATER_NODE at the custom Node built by
 # Element/Water/Node/Build.rs)
 node --version
@@ -72,6 +92,12 @@ editor checkout, a built `probe.node`, and a working node inspector. Call
 `Harness::Fn(Editor, WaterDir, Port)` from a binary or integration harness with
 those in place.
 
+The extension-host connection starts the ext host process and exposes its
+inspector target; activation of the synthetic extension's contributions is
+driven by the workbench RPC on that connection, which a minimal harness client
+does not send. The harness attaches the probe to both the main and extension
+host targets so events produced in either process are drained.
+
 ## Error labels
 
 `Port_Invalid`, `Editor_Missing`, `Editor_Package_Missing`,
@@ -81,7 +107,9 @@ those in place.
 `Server_Entry_Missing`, `Dictionary_Missing`, `Synthetic_Build_Failed: ...`,
 `Node_Missing: ...`, `Node_Spawn_Failed: ...`, `Server_Exited: ...`,
 `Inspector_Timeout`, `Child_Status_Failed`, `Probe_Missing`,
-`Attach_Failed: ...`, `Switch_Failed: ...`, `Child_Stop_Failed`.
+`Attach_Failed: ...`, `Switch_Failed: ...`, `Child_Stop_Failed`,
+`Port_Unavailable`, `Server_Listen_Timeout`, `ExtHost_Connect_Failed: ...`,
+`ExtHost_Handshake_Failed: ...`, `ExtHost_Start_Failed: ...`.
 
 ## Rule
 

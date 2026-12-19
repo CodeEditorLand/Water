@@ -41,9 +41,11 @@ use WaterHarness::Harness::{
 	Child,
 	Environment,
 	Events,
+	ExtHost,
 	Home,
 	Launch,
 	Probe,
+	Ready,
 	Server,
 	Synthetic,
 	Validate,
@@ -154,16 +156,62 @@ fn WaterDir_Validation_Refuses_Empty_Path() {
 }
 
 #[test]
-fn Launch_Arguments_Carry_Inspector_And_Extensions_Flag() {
-	let Args = Launch::Arguments(9333, "serve.js");
+fn Launch_Arguments_Carry_Inspector_Extensions_And_Server_Flags() {
+	let Settings = Launch::Settings {
+		Entry:"serve.js".to_string(),
+
+		ExtensionsDir:PathBuf::from("/server/extensions"),
+
+		Port:9333,
+
+		ServerDataDir:PathBuf::from("/water/Harness/Server/Data"),
+
+		ServerPort:8001,
+
+		UserDataDir:PathBuf::from("/water/Harness/Server/User"),
+	};
+
+	let Args = Settings.Arguments();
 
 	assert_eq!(
 		Args,
 		vec![
 			"--inspect=127.0.0.1:9333".to_string(),
 			"serve.js".to_string(),
-			"--inspect-extensions".to_string()
+			"--host".to_string(),
+			"127.0.0.1".to_string(),
+			"--extensions-dir".to_string(),
+			"/server/extensions".to_string(),
+			"--port".to_string(),
+			"8001".to_string(),
+			"--without-connection-token".to_string(),
+			"--user-data-dir".to_string(),
+			"/water/Harness/Server/User".to_string(),
+			"--server-data-dir".to_string(),
+			"/water/Harness/Server/Data".to_string()
 		]
+	);
+
+	assert!(!Args.iter().any(|Arg| Arg == "--inspect-extensions"));
+
+	assert!(!Args.iter().any(|Arg| Arg == "--extensionDevelopmentPath"));
+}
+
+#[test]
+fn Launch_Settings_Derive_Extensions_And_Data_Under_Server_And_Water_Dir() {
+	let Settings =
+		Launch::Settings::New(Path::new("/server"), Path::new("/water"), "serve.js", 9333, 8001);
+
+	assert_eq!(Settings.ExtensionsDir, PathBuf::from("/server/extensions"));
+
+	assert_eq!(
+		Settings.UserDataDir,
+		PathBuf::from("/water/Harness/Server/User")
+	);
+
+	assert_eq!(
+		Settings.ServerDataDir,
+		PathBuf::from("/water/Harness/Server/Data")
 	);
 }
 
@@ -192,27 +240,102 @@ fn Server_Root_Refuses_Missing_Tree() {
 }
 
 #[test]
-fn Home_Points_At_The_Water_Harness_And_Rest() {
-	assert!(Home::Root().ends_with("Element/Water/Harness"));
+fn Server_Target_Uses_Rest_Default_Layout() {
+	let Target = Server::Target(Path::new("/rest"));
 
-	assert!(Home::Rest().ends_with("Element/Rest"));
+	assert!(Target.ends_with("Target/Microsoft/VSCode"));
 }
 
 #[test]
-fn Probe_Resolve_Prefers_Given_Then_Water_Dir() {
+fn Server_Reusable_Tree_Requires_Entry_And_Manifest() {
 	let Root = tempfile::tempdir().unwrap();
 
-	assert_eq!(Probe::Resolve(Root.path(), "  "), Err("Probe_Missing".into()));
+	assert!(!Server::Reusable_Tree(Root.path()));
+
+	std::fs::write(Root.path().join("serve.js"), "//").unwrap();
+
+	assert!(!Server::Reusable_Tree(Root.path()));
+
+	std::fs::write(Root.path().join("extensions.manifest.json"), "{}").unwrap();
+
+	assert!(Server::Reusable_Tree(Root.path()));
+
+	let OutOnly = tempfile::tempdir().unwrap();
+
+	std::fs::create_dir_all(OutOnly.path().join("out")).unwrap();
+
+	std::fs::write(OutOnly.path().join("out/server-main.js"), "//").unwrap();
+
+	std::fs::write(OutOnly.path().join("extensions.manifest.json"), "{}").unwrap();
+
+	assert!(Server::Reusable_Tree(OutOnly.path()));
+}
+
+#[test]
+fn Server_Reusable_Resolves_Rest_Target_Tree() {
+	if std::env::var("WATER_REBUILD").ok().as_deref() == Some("1") {
+		return;
+	}
+
+	let Base = tempfile::tempdir().unwrap();
+
+	let RestRoot = Base.path().join("Rest");
+
+	let Tree = RestRoot.join("Target/Microsoft/VSCode");
+
+	std::fs::create_dir_all(&Tree).unwrap();
+
+	std::fs::write(Tree.join("serve.js"), "//").unwrap();
+
+	std::fs::write(Tree.join("extensions.manifest.json"), "{}").unwrap();
+
+	assert!(Server::Reusable(&RestRoot));
+}
+
+#[test]
+fn Home_Points_At_The_Water_Harness_Rest_And_Land_Probe() {
+	assert!(Home::Root().ends_with("Element/Water/Harness"));
+
+	assert!(Home::Rest().ends_with("Element/Rest"));
+
+	assert!(Home::Land().ends_with("Land"));
+
+	assert!(Home::Probe().ends_with("Target/debug/probe.node"));
+}
+
+#[test]
+fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Missing = Root.path().join("missing-probe.node");
 
 	assert_eq!(
-		Probe::Resolve(Root.path(), " /abs/probe.node ").unwrap(),
+		Probe::Resolve_With(Root.path(), "  ", &Missing),
+		Err("Probe_Missing".into())
+	);
+
+	assert_eq!(
+		Probe::Resolve_With(Root.path(), " /abs/probe.node ", &Missing).unwrap(),
 		"/abs/probe.node"
+	);
+
+	let Fallback = tempfile::tempdir().unwrap();
+
+	let LandProbe = Fallback.path().join("Target/debug/probe.node");
+
+	std::fs::create_dir_all(LandProbe.parent().unwrap()).unwrap();
+
+	std::fs::write(&LandProbe, "x").unwrap();
+
+	assert_eq!(
+		Probe::Resolve_With(Root.path(), "", &LandProbe).unwrap(),
+		LandProbe.to_string_lossy()
 	);
 
 	std::fs::write(Root.path().join("probe.node"), "x").unwrap();
 
 	assert_eq!(
-		Probe::Resolve(Root.path(), "").unwrap(),
+		Probe::Resolve_With(Root.path(), "", &LandProbe).unwrap(),
 		Root.path().join("probe.node").to_string_lossy()
 	);
 
@@ -223,9 +346,28 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir() {
 	std::fs::write(Debug.path().join("debug/probe.node"), "x").unwrap();
 
 	assert_eq!(
-		Probe::Resolve(Debug.path(), "").unwrap(),
+		Probe::Resolve_With(Debug.path(), "", &LandProbe).unwrap(),
 		Debug.path().join("debug/probe.node").to_string_lossy()
 	);
+}
+
+#[test]
+fn Probe_Candidates_Include_Land_Target_Debug_Probe() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Candidates = Probe::Candidates(Root.path());
+
+	assert_eq!(
+		Candidates[0],
+		Root.path().join("probe.node")
+	);
+
+	assert_eq!(
+		Candidates[1],
+		Root.path().join("debug/probe.node")
+	);
+
+	assert!(Candidates[2].ends_with("Target/debug/probe.node"));
 }
 
 #[test]
@@ -341,6 +483,104 @@ fn Events_Record_Prepared_Synthetic() {
 	assert_eq!(Value["synthetic"]["methods"], 5);
 
 	assert_eq!(Value["synthetic"]["path"], "/server/extensions/water-probe");
+}
+
+#[test]
+fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
+	let Frame = ExtHost::Frame(2, b"hi");
+
+	assert_eq!(Frame.len(), 13 + 2);
+
+	assert_eq!(Frame[0], 2);
+
+	assert_eq!(&Frame[1..9], &[0u8; 8]);
+
+	assert_eq!(u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]), 2);
+
+	assert_eq!(&Frame[13..], b"hi");
+
+	let Control = ExtHost::Control_Frame(r#"{"type":"auth"}"#);
+
+	assert_eq!(Control[0], 2);
+
+	assert_eq!(&Control[13..], br#"{"type":"auth"}"#);
+}
+
+#[test]
+fn Ready_Filter_Keeps_Node_Targets_With_Debugger_Urls() {
+	let Value = serde_json::json!([
+		{
+			"id":"1",
+			"title":"node /server/serve.js",
+			"type":"node",
+			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/1"
+		},
+		{
+			"id":"2",
+			"title":"page",
+			"type":"page",
+			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/2"
+		},
+		{
+			"id":"3",
+			"title":"node no url",
+			"type":"node"
+		},
+		{
+			"id":"4",
+			"title":"duplicate",
+			"type":"node",
+			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/1"
+		},
+		{
+			"id":"5",
+			"title":"ext host",
+			"webSocketDebuggerUrl":"ws://127.0.0.1:9230/devtools/page/5"
+		}
+	]);
+
+	assert_eq!(
+		Ready::Filter(&Value),
+		vec![
+			"ws://127.0.0.1:9229/devtools/page/1".to_string(),
+			"ws://127.0.0.1:9230/devtools/page/5".to_string()
+		]
+	);
+}
+
+#[tokio::test]
+async fn Ready_Targets_Fetches_And_Filters_Json_List() {
+	use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+
+	let Address = Listener.local_addr().unwrap();
+
+	let Server = tokio::spawn(async move {
+		let (mut Socket, _) = Listener.accept().await.unwrap();
+
+		let mut Buffer = [0u8; 2048];
+
+		let _ = Socket.read(&mut Buffer).await.unwrap();
+
+		let Body = r#"[{"id":"1","type":"node","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/1"},{"id":"2","type":"page","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/2"}]"#;
+
+		let Response = format!(
+			"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+			Body.len(),
+			Body
+		);
+
+		Socket.write_all(Response.as_bytes()).await.unwrap();
+
+		Socket.shutdown().await.unwrap();
+	});
+
+	let URLs = Ready::Targets(&Address.to_string()).await.unwrap();
+
+	assert_eq!(URLs, vec!["ws://127.0.0.1:9999/devtools/page/1".to_string()]);
+
+	Server.await.unwrap();
 }
 
 #[cfg(unix)]

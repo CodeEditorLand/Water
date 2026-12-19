@@ -3,10 +3,12 @@
 //! ## What this is
 //!
 //! `Fn(Editor, WaterDir, Port)` composes the stages in order: argument
-//! validation, ephemeral `production` environment, Rest server build, optional
-//! synthetic extension materialisation, node launch under the inspector,
-//! inspector resolution/attach/switch-on, drain, and child cleanup. Each stage
-//! is a small module; this file owns only the order and the cleanup guarantee.
+//! validation, ephemeral `production` environment, Rest server build (or
+//! reuse), optional synthetic extension materialisation, node launch under the
+//! inspector, extension-host connection handshake (spawns the ext host with
+//! `--inspect`), inspector resolution/attach/switch-on for both the main and
+//! extension-host targets, drain, and child cleanup. Each stage is a small
+//! module; this file owns only the order and the cleanup guarantee.
 //!
 //! ## Why it exists
 //!
@@ -28,6 +30,8 @@ pub mod Child;
 pub mod Environment;
 
 pub mod Events;
+
+pub mod ExtHost;
 
 pub mod Home;
 
@@ -80,13 +84,23 @@ pub async fn Fn(
 
 	let Prepared = Synthetic::Prepare(WaterDir, &ServerRoot)?;
 
-	let mut Process = Launch::Fn(&ServerRoot, &Entry, Port)?;
+	let ServerPort = ExtHost::Free_Port()?;
+
+	let ExtPort = ExtHost::Distinct_Port(&[Port, ServerPort])?;
+
+	let Settings =
+		Launch::Settings::New(&ServerRoot, WaterDir, &Entry, Port, ServerPort);
+
+	let mut Process = Launch::Fn(&ServerRoot, &Settings)?;
+
+	let Session = ExtHost::Start(ServerPort, ExtPort, &mut Process).await?;
 
 	let Outcome = Run(
 		&mut Process,
 		Editor,
 		WaterDir,
 		Port,
+		Some(Session.DebugPort),
 		&ServerRoot,
 		Installed,
 		Prepared.as_ref(),
@@ -94,6 +108,8 @@ pub async fn Fn(
 	.await;
 
 	let Stopped = Process.Stop();
+
+	drop(Session);
 
 	match (Outcome, Stopped) {
 		(Err(Error), _) => Err(Error),
@@ -114,15 +130,15 @@ async fn Run(
 
 	Port:u16,
 
+	ExtPort:Option<u16>,
+
 	ServerRoot:&Path,
 
 	Installed:usize,
 
 	Prepared:Option<&Synthetic::Prepared>,
 ) -> Result<Value, String> {
-	let Target = Ready::Fn(Port, Process).await?;
-
-	let Targets = vec![Target];
+	let Targets = Ready::Fn(Port, ExtPort, Process).await?;
 
 	let ProbePath = Probe::Path(WaterDir)?;
 
