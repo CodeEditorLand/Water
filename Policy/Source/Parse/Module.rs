@@ -781,7 +781,20 @@ fn Collect_Arrow_Function<'a>(
 			)
 		},
 
-		ArrowFunctionBody::Expression(Expression) => {
+		Other => {
+			let Some(Expression) = Other.as_expression() else {
+				return Collect_Function_Body(
+					Name,
+					Class,
+					&Arrow.params.items,
+					None,
+					None,
+					Arrow.r#async,
+					Arrow.span.start,
+					Text,
+				);
+			};
+
 			Collect_Function_Body(
 				Name,
 				Class,
@@ -1304,13 +1317,13 @@ pub fn Simple_Type_Name(Type:&TSType<'_>) -> Option<String> {
 
 /// Reads `typeof vscode.<namespace>` from a type query.
 fn Type_Query_Name(Query:&TSTypeQuery<'_>) -> Option<String> {
-	let TSTypeQueryExprName::QualifiedName(Qualified) = &Query.expr_name else {
+	let Some(TSTypeName::QualifiedName(Qualified)) = Query.expr_name.as_ts_type_name() else {
 		return None;
 	};
 
 	let Right = Qualified.right.name.to_string();
 
-	let TSTypeQueryExprName::IdentifierReference(Left) = &Qualified.left else {
+	let TSTypeName::IdentifierReference(Left) = &Qualified.left else {
 		return None;
 	};
 
@@ -1441,7 +1454,7 @@ impl<'a> Command_Collector<'a> {
 					Command_Handler::Inline(Function)
 				},
 
-				Named(Name) => Command_Handler::Named(Name),
+				Command_Handler::Named(Name) => Command_Handler::Named(Name),
 			};
 
 			self.Registrations.push(Command_Registration {

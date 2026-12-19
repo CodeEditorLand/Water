@@ -146,7 +146,7 @@ pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 
 		Protocol.Aliases.insert(Context_Key, Name.clone());
 
-		Protocol.Aliases.insert(Name, Name);
+		Protocol.Aliases.insert(Name.clone(), Name);
 	}
 
 	Ok(Protocol)
@@ -168,7 +168,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 	) {
 		let Name = It.id.name.to_string();
 
-		if !Name.starts_with("MainThread") || !Name.ends_with("Shape") {
+		if !Name.starts_with("MainThread") || !Name.contains("Shape") {
 			return;
 		}
 
@@ -186,7 +186,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 			Methods.insert(Method_Name, Signature(Method, self.Text));
 		}
 
-		self.Interfaces.insert(Name, Methods);
+		self.Interfaces.insert(Name.clone(), Methods);
 	}
 
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
@@ -446,7 +446,7 @@ pub fn Collect_Type_Names(Type:&TSType<'_>, Out:&mut BTreeSet<String>) {
 			Collect_Type_Names(&Array.element_type, Out);
 		},
 
-		TSType::TSTypeOperator(Operator) => {
+		TSType::TSTypeOperatorType(Operator) => {
 			Collect_Type_Names(&Operator.type_annotation, Out);
 		},
 
@@ -491,7 +491,7 @@ pub fn Collect_Type_Names(Type:&TSType<'_>, Out:&mut BTreeSet<String>) {
 
 		TSType::TSTupleType(Tuple) => {
 			for Element in &Tuple.element_types {
-				if let TSTupleElement::TSType(Type) = Element {
+				if let Some(Type) = Element.as_ts_type() {
 					Collect_Type_Names(Type, Out);
 				}
 			}
@@ -555,9 +555,7 @@ fn Collect_Function_Names(
 		}
 	}
 
-	if let Some(Annotation) = &Function.return_type {
-		Collect_Type_Names(&Annotation.type_annotation, Out);
-	}
+	Collect_Type_Names(&Function.return_type.type_annotation, Out);
 }
 
 /// Reads an exact property key name from the AST.
