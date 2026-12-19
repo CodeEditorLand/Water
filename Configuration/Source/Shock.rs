@@ -91,7 +91,27 @@ pub fn Fn(
 	Err("No_Response".into())
 }
 
-fn Resolve(Target:&str) -> Result<String, String> {
+/// Attaches to `Targets` (one or more inspector/CDP endpoints), injects the
+/// probe into each, returns `(target, outcome)` pairs.
+pub fn Multi(Targets:&[String], WaterDir:&std::path::Path, ProbePath:&str) -> Result<Vec<(String, String)>,String> {
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	for Target in Targets.iter() {
+		let Trimmed = Target.trim();
+
+		if Trimmed.is_empty() {
+			continue;
+		}
+
+		let Outcome = Fn(Trimmed, WaterDir, ProbePath)?;
+
+		Out.push((Trimmed.to_string(), Outcome));
+	}
+
+	Ok(Out)
+}
+
+fn Resolve(Target:&str) -> Result<String,String> {
 	if Target.starts_with("ws://") {
 		return Ok(Target.to_string());
 	}

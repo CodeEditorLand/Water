@@ -26,7 +26,7 @@
 	clippy::single_match
 )]
 
-pub mod Addon;
+pub mod Probe;
 
 pub mod Atom;
 

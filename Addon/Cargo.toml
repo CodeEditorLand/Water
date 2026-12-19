@@ -1,0 +1,22 @@
+[lints]
+workspace = true
+
+[package]
+name = "Addon"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+
+[lib]
+name = "Addon"
+path = "Source/Library.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/napi" }
+napi-derive = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/macro", default-features = false }
+Water = { path = ".." }
+
+[build-dependencies]
+napi-build = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/build" }
