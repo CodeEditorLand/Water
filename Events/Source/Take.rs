@@ -1,19 +1,29 @@
 //! # Events::Take: take every row out of the bbtree ring
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scans the map in key order into a `Vec`, then replaces the map with an
-//! empty one and resets the count.
+//! - `Fn() -> Result<Vec<crate::Row::Struct>, String>`: locks the store, scans
+//!   the map in key order cloning every row into the result, replaces the map
+//!   with an empty one and resets `Count` to `0`.
+//! - `MUST` return rows in sequence order (mechanism: `BBTreeMap::scan` over
+//!   the full key range).
+//! - `MUST NOT` reset `Next`: sequences keep increasing after a take.
+//! - Refuses a poisoned lock (`Store_Poisoned`) (mechanism: `Result`/`?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A poisoned lock: `Store_Poisoned`.
+//! - Clones every row and holds the lock for the whole scan.
+//! - Does not clear `Next`; a later `Push` continues from the last sequence.
 
 use std::ops::ControlFlow;
 
 use bbtree::BBTreeMap;
 
 /// Takes all rows from the store in sequence order.
+///
+/// # Errors
+///
+/// Returns `Store_Poisoned` when the mutex is poisoned.
 pub fn Fn() -> Result<Vec<crate::Row::Struct>, String> {
 	let mut Guard =
 		crate::Store::Fn().lock().map_err(|_| "Store_Poisoned".to_string())?;

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Root:&std::path::Path, Route:&str, Surface:&str) ->
-//!   std::path::PathBuf`: returns `Root/tiles/<Route>/<slug(Surface)>.json`,
+//!   std::path::PathBuf`: returns `Root/Tile/<Route>/<slug(Surface)>.json`,
 //!   slugging `/`, `.` and `$` through `Spatial::Path::Slug`.
 //! - `Clone(Root:&std::path::Path, Route:&str, Surface:&str, Depth:u16) ->
 //!   std::path::PathBuf`: returns
-//!   `Root/tiles/<Route>/<slug(Surface)>@<Depth>.json`.
+//!   `Root/Tile/<Route>/<slug(Surface)>@<Depth>.json`.
 //! - `Receipt(Root:&std::path::Path, ID:&str) -> std::path::PathBuf`: returns
 //!   `Root/receipts/<slug(ID)>.json`, slugging `/`, `:` and `.`.
 //! - Refuses nothing: total path construction (mechanism: pure functions).
@@ -27,7 +27,7 @@ pub fn Fn(
 
 	Surface:&str,
 ) -> std::path::PathBuf {
-	Root.join("tiles").join(Route).join(format!(
+	Root.join("Tile").join(Route).join(format!(
 		"{}.json",
 		Spatial::Path::Slug(Surface, &['/', '.', '$'])
 	))
@@ -43,7 +43,7 @@ pub fn Clone(
 
 	Depth:u16,
 ) -> std::path::PathBuf {
-	Root.join("tiles").join(Route).join(format!(
+	Root.join("Tile").join(Route).join(format!(
 		"{}@{}.json",
 		Spatial::Path::Slug(Surface, &['/', '.', '$']),
 		Depth

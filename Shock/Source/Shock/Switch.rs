@@ -4,8 +4,9 @@
 //!
 //! Evaluates `Script::Switch::Text` and calls it with `"on"` or `"off"` via
 //! `Runtime.callFunctionOn` (no JavaScript built in Rust). `Multi` switches
-//! every target in order; a per-target failure is encoded with
-//! `Shock::Failure::Text` (`Error:<message>`) and the batch continues.
+//! every target concurrently, preserving target order; a per-target failure is
+//! encoded with `Shock::Failure::Text` (`Error:<message>`) and the batch
+//! continues.
 //!
 //! ## What it refuses
 //!
@@ -23,7 +24,7 @@ pub async fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
 	crate::Shock::Call::Fn(&mut Stream, Script::Switch::Text, Mode).await
 }
 
-/// Switches the probe in every target on or off.
+/// Switches the probe in every target concurrently, preserving target order.
 pub async fn Multi(
 	Target:&[String],
 
@@ -33,25 +34,27 @@ pub async fn Multi(
 		return Err("Bad_Mode".into());
 	}
 
-	let mut Out:Vec<(String, String)> = Vec::new();
+	let Trimmed:Vec<&str> = Target
+		.iter()
+		.map(|Target| Target.trim())
+		.filter(|Target| !Target.is_empty())
+		.collect();
 
-	for Target in Target.iter() {
-		let Trimmed = Target.trim();
+	let Futures = Trimmed.iter().map(|Target| {
+		let Target = *Target;
 
-		if Trimmed.is_empty() {
-			continue;
+		async move {
+			let Outcome = match Fn(Target, Mode).await {
+				Ok(Value) => Value,
+
+				Err(Error) => crate::Shock::Failure::Text(&Error),
+			};
+
+			(Target.to_string(), Outcome)
 		}
+	});
 
-		let Outcome = match Fn(Trimmed, Mode).await {
-			Ok(Value) => Value,
-
-			Err(Error) => crate::Shock::Failure::Text(&Error),
-		};
-
-		Out.push((Trimmed.to_string(), Outcome));
-	}
-
-	Ok(Out)
+	Ok(futures_util::future::join_all(Futures).await)
 }
 
 #[cfg(test)]

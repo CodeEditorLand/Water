@@ -1,28 +1,30 @@
 //! # Flow::Selfcheck: gate sweep over a Water directory
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Fn(WaterDir)` runs the gates and writes `<WaterDir>/selfcheck.json`:
+//! - `Fn(WaterDir) -> Result<Value, String>`: runs the gates in fixed order and
+//!   writes `<WaterDir>/selfcheck.json`:
+//!   - `coverage`: `Coverage::Coverage::Fn(WaterDir, WaterDir)`.
+//!   - `reverse` and `reverse_determinism`: `Reverse::Reverse::Fn` twice,
+//!     comparing the raw bytes of `reverse.json`.
+//!   - `parity` and `parity_determinism`: `Parity::Parity::Fn` twice, comparing
+//!     the raw bytes of `parity.json`.
+//!   - `policy`: `<WaterDir>/policy.json` exists.
+//!   - `receipts`: `<WaterDir>/receipts/` exists and holds at least one file.
+//! - `MUST` record a failing stage as `ok:false` with its error as `detail` and
+//!   continue, so every gate is reported; `ok` is true only when every check
+//!   passed.
+//! - Refuses an unwritable `<WaterDir>/selfcheck.json` (mechanism: `Result` via
+//!   `Hosted::JSON::Write`).
 //!
-//! - `coverage`: runs `Coverage::Coverage::Fn(WaterDir, WaterDir)`
-//!   (`schema.json` is present in a prepared directory, so the Editor fallback
-//!   is never used).
-//! - `reverse` and `reverse_determinism`: runs `Reverse::Reverse::Fn` twice and
-//!   compares the raw bytes of `reverse.json`.
-//! - `parity` and `parity_determinism`: runs `Parity::Parity::Fn` twice and
-//!   compares the raw bytes of `parity.json`.
-//! - `policy`: checks `<WaterDir>/policy.json` exists.
-//! - `receipts`: checks `<WaterDir>/receipts/` exists and holds at least one
-//!   file.
+//! ## Limits
 //!
-//! Output `{checks:[{name,ok,detail}], ok}` in fixed check order; `ok` is true
-//! only when every check passed. A failing stage is recorded as `ok:false`
-//! with its error as `detail`; the sweep continues so every gate is reported.
-//!
-//! ## What it refuses
-//!
-//! - Writing `selfcheck.json` when the directory is unwritable: `Err`.
-//! - Nothing else: gate failures are data (`ok:false`), not `Err`.
+//! - Gate failures are data (`ok:false`), not `Err`; only the final write can
+//!   fail.
+//! - The `receipts` check does not distinguish a missing directory from an
+//!   empty one: both report `receipts/ missing`.
+//! - `schema.json` is expected to be present in a prepared directory, so the
+//!   Editor fallback of `Coverage` is never used.
 
 use std::path::Path;
 
@@ -30,6 +32,10 @@ use serde_json::{Value, json};
 
 /// Runs every gate, writes `<WaterDir>/selfcheck.json`, and returns the
 /// written JSON value.
+///
+/// # Errors
+///
+/// Returns the write error when `<WaterDir>/selfcheck.json` cannot be written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let mut Checks:Vec<Value> = Vec::new();
 

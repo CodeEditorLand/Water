@@ -1,18 +1,31 @@
 //! # Flow::Flow::Digest::Digest_Fn: fixpoint digest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Deterministic SHA-256 over the present digest inputs of `WaterDir`, using
-//! `Canonical::Fn` bytes.
+//! - `Fn(WaterDir:&Path) -> Result<String, String>`: SHA-256 over each present
+//!   `Files::Entries` file, feeding the name bytes, a `0u8` separator, the
+//!   little-endian `u64` byte length and the `Canonical::Fn` bytes, returned as
+//!   lower-case hex.
+//! - `MUST` feed the same input in the same order every call, so equal files
+//!   yield equal digests (mechanism: `Files::Entries` order).
+//! - Refuses an unreadable input through `Canonical::Fn` (mechanism:
+//!   `Result`/`?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unreadable input: `Err` naming the file and error.
+//! - Skips absent files without notice; a directory without any input digests
+//!   the empty byte stream.
+//! - Covers no directory metadata, mtime or file list beyond `Files::Entries`.
 
 use std::path::Path;
 
 use super::{Canonical, Files};
 
+/// Computes the fixpoint digest of `WaterDir`.
+///
+/// # Errors
+///
+/// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 	use sha2::Digest as _;
 

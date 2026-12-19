@@ -107,7 +107,7 @@ fn Write_Dictionary(Dir:&Path) {
 	.expect("write dictionary.json");
 }
 
-/// Writes a `maps/Mountain.json` with exact, fuzzy and none rows.
+/// Writes a `Map/Mountain.json` with exact, fuzzy and none rows.
 fn Write_Map(Dir:&Path) {
 	let Map = json!({
 		"files": [
@@ -142,10 +142,10 @@ fn Write_Map(Dir:&Path) {
 		"route": "Mountain"
 	});
 
-	let Path = Dir.join("maps").join("Mountain.json");
+	let Path = Dir.join("Map").join("Mountain.json");
 
-	std::fs::create_dir_all(Path.parent().expect("maps parent"))
-		.expect("create maps dir");
+	std::fs::create_dir_all(Path.parent().expect("Map parent"))
+		.expect("create Map dir");
 
 	JSON::Write(&Path, &Map).expect("write Mountain map");
 }
@@ -398,10 +398,10 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 
 	let Map = json!({ "files": [], "route": "Mountain" });
 
-	let MapPath = Dir.join("maps").join("Mountain.json");
+	let MapPath = Dir.join("Map").join("Mountain.json");
 
-	std::fs::create_dir_all(MapPath.parent().expect("maps parent"))
-		.expect("create maps dir");
+	std::fs::create_dir_all(MapPath.parent().expect("Map parent"))
+		.expect("create Map dir");
 
 	JSON::Write(&MapPath, &Map).expect("write map");
 
@@ -586,7 +586,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	);
 }
 
-/// Checks observation from `tiles/**/*.json` when no events file exists.
+/// Checks observation from `Tile/**/*.json` when no events file exists.
 #[test]
 fn Observed_From_Tile_Receipts_When_No_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -599,17 +599,17 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 
 	let Map = json!({ "files": [], "route": "Mountain" });
 
-	let MapPath = Dir.join("maps").join("Mountain.json");
+	let MapPath = Dir.join("Map").join("Mountain.json");
 
-	std::fs::create_dir_all(MapPath.parent().expect("maps parent"))
-		.expect("create maps dir");
+	std::fs::create_dir_all(MapPath.parent().expect("Map parent"))
+		.expect("create Map dir");
 
 	JSON::Write(&MapPath, &Map).expect("write map");
 
-	let TilePath = Dir.join("tiles").join("R3").join("hover.json");
+	let TilePath = Dir.join("Tile").join("R3").join("hover.json");
 
 	std::fs::create_dir_all(TilePath.parent().expect("tile parent"))
-		.expect("create tiles dir");
+		.expect("create Tile dir");
 
 	JSON::Write(
 		&TilePath,

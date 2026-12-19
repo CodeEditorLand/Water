@@ -5,10 +5,14 @@
 //! - `Roles: [&str; 3]` lists the supported roles: `production`, `development`
 //!   and `extension`.
 //! - `Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String>`: clears
-//!   `Out`, writes a minimal `package.json`, installs with `pnpm install
-//!   --ignore-scripts --lockfile=false --prefer-offline` when there are roots,
-//!   writes `Manifest.json`, and for `development` also writes `Stubs.d.ts` and
-//!   `tsconfig.json`; returns the installed package count.
+//!   `Out` and installs with `pnpm install --ignore-scripts --lockfile=false
+//!   --prefer-offline` when there are roots, unless the existing `Out` is
+//!   already up to date (`package.json`, `Manifest.json` role/editor/roots,
+//!   every root package under `node_modules`, and for `development` the
+//!   generated `Stubs.d.ts`/`tsconfig.json` all match), in which case pnpm is
+//!   skipped and the recorded installed count returned; writes a minimal
+//!   `package.json`, `Manifest.json`, and for `development` also `Stubs.d.ts`
+//!   and `tsconfig.json`; returns the installed package count.
 //! - `MUST` derive roots from `<Editor>/package.json`: `production` takes
 //!   `dependencies` and `optionalDependencies`; `development` takes `electron`,
 //!   `@types/minimist`, `minimist` and the `types` entries from
@@ -26,7 +30,8 @@
 //! ## Limits
 //!
 //! - Nothing survives the run unless the caller keeps `Out`; `Out` is cleared
-//!   first on every call.
+//!   first on every rebuild. An up-to-date `Out` is reused in place, including
+//!   any extra files a caller placed there.
 //! - A pnpm spawn failure or a JSON/file error is returned as its error text,
 //!   not wrapped in a code.
 
@@ -83,6 +88,76 @@ fn Manifest(
 		"rootCount": Roots.len(),
 		"roots": Roots
 	})
+}
+
+/// Whether the named root package exists under `Out/node_modules`.
+fn Root_Present(Out:&Path, Name:&str) -> bool {
+	let Modules = Out.join("node_modules");
+
+	let Path = match Name.split_once('/') {
+		Some((Scope, Package)) => Modules.join(Scope).join(Package),
+
+		None => Modules.join(Name),
+	};
+
+	Path.is_dir()
+}
+
+/// Returns the recorded installed count when `Out` already matches the desired
+/// package.json, manifest role/editor/roots, root packages and (for
+/// `development`) generated stubs/tsconfig.
+fn Up_To_Date(
+	Out:&Path,
+	OutPackage:&serde_json::Value,
+	Role:&str,
+	EditorAbs:&Path,
+	Roots:&BTreeMap<String, String>,
+	Types:&[String],
+) -> Option<usize> {
+	let Package:serde_json::Value =
+		JSON::Parse(&File::Read(&Out.join("package.json")).ok()?).ok()?;
+
+	if &Package != OutPackage {
+		return None;
+	}
+
+	let Manifest:serde_json::Value =
+		JSON::Parse(&File::Read(&Out.join("Manifest.json")).ok()?).ok()?;
+
+	if Manifest["role"].as_str()? != Role {
+		return None;
+	}
+
+	if Manifest["editor"].as_str()?
+		!= EditorAbs.to_string_lossy().as_ref()
+	{
+		return None;
+	}
+
+	if Manifest["roots"] != serde_json::to_value(Roots).ok()? {
+		return None;
+	}
+
+	if Roots.keys().any(|Name| !Root_Present(Out, Name)) {
+		return None;
+	}
+
+	if Role == "development" {
+		let Stub_Text = File::Read(&Out.join("Stubs.d.ts")).ok()?;
+
+		if Stub_Text != Stubs() {
+			return None;
+		}
+
+		let Config:serde_json::Value =
+			JSON::Parse(&File::Read(&Out.join("tsconfig.json")).ok()?).ok()?;
+
+		if Config != Development_Tsconfig(EditorAbs, Types) {
+			return None;
+		}
+	}
+
+	Manifest["installed"].as_u64().map(|Count| Count as usize)
 }
 
 /// Wipes `Out`, provisions `Role` there with pnpm, returns installed count.
@@ -163,9 +238,6 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 	let EditorAbs = File::Canonical(Editor);
 
-	// Ephemeral: always start from an empty directory.
-	File::Clear(Out)?;
-
 	let OutPackage = serde_json::json!({
 		"dependencies": if Role == "development" { serde_json::json!({}) } else { serde_json::to_value(&Roots).unwrap_or_default() },
 		"devDependencies": if Role == "development" { serde_json::to_value(&Roots).unwrap_or_default() } else { serde_json::json!({}) },
@@ -173,6 +245,15 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 		"private": true,
 		"version": "1.0.0"
 	});
+
+	if let Some(Installed) =
+		Up_To_Date(Out, &OutPackage, Role, &EditorAbs, &Roots, &Types)
+	{
+		return Ok(Installed);
+	}
+
+	// Ephemeral: always start from an empty directory when rebuilding.
+	File::Clear(Out)?;
 
 	JSON::Write(&Out.join("package.json"), &OutPackage)?;
 
@@ -373,6 +454,77 @@ mod Tests {
 		assert!(Stubs().contains("declare module \"electron\""));
 
 		assert!(Stubs().contains("declare module \"original-fs\""));
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+
+	/// Checks that an up-to-date environment skips pnpm and preserves files.
+	#[test]
+	fn Up_To_Date_Production_Skips_Pnpm_And_Preserves_Files() {
+		let Root = Scratch("uptodate");
+
+		let Editor = Root.join("Editor");
+
+		File::Ensure(&Editor).unwrap();
+
+		JSON::Write(
+			&Editor.join("package.json"),
+			&serde_json::json!({ "dependencies": { "left-pad": "1.0.0" } }),
+		)
+		.unwrap();
+
+		let EditorAbs = File::Canonical(&Editor);
+
+		let Out = Root.join("Out");
+
+		let Roots:BTreeMap<String, String> = [(
+			"left-pad".to_string(),
+			"1.0.0".to_string(),
+		)]
+		.into_iter()
+		.collect();
+
+		let Package = serde_json::json!({
+			"dependencies": Roots,
+			"devDependencies": {},
+			"name": "water-environment-production",
+			"private": true,
+			"version": "1.0.0"
+		});
+
+		JSON::Write(&Out.join("package.json"), &Package).unwrap();
+
+		JSON::Write(
+			&Out.join("Manifest.json"),
+			&Manifest(&EditorAbs, "production", 2, &Roots),
+		)
+		.unwrap();
+
+		File::Ensure(&Out.join("node_modules/left-pad")).unwrap();
+
+		File::Write(&Out.join("marker.txt"), "keep").unwrap();
+
+		assert_eq!(Fn(&Editor, &Out, "production"), Ok(2));
+
+		assert!(Out.join("marker.txt").is_file());
+
+		assert_eq!(
+			Up_To_Date(&Out, &Package, "production", &EditorAbs, &Roots, &[]),
+			Some(2)
+		);
+
+		let Changed = serde_json::json!({
+			"dependencies": { "left-pad": "2.0.0" },
+			"devDependencies": {},
+			"name": "water-environment-production",
+			"private": true,
+			"version": "1.0.0"
+		});
+
+		assert_eq!(
+			Up_To_Date(&Out, &Changed, "production", &EditorAbs, &Roots, &[]),
+			None
+		);
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}

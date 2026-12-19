@@ -1,14 +1,16 @@
 //! # Script::Drain: the expression that drains the addon's memory store
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles `Drain/Drain.ts` with Rest at build time; the compiled text is an
-//! IIFE that calls `globalThis.__WaterNative.drain()` and returns the JSON
-//! array text (or `'[]'` when no probe is loaded).
+//! - `Text:&str`: compiled `Drain/Drain.ts` (Rest, build time); an IIFE that
+//!   calls `globalThis.__WaterNative.drain()` when the addon exposes `drain`
+//!   and returns the JSON array text, else `'[]'`.
+//! - Refuses a missing or uncompilable source (mechanism: `Compile::Probe!`
+//!   macro fails the build).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or uncompilable source: the macro fails the build.
+//! - Returns the addon's text verbatim; it does not validate the JSON.
 
 /// Tracks the script source so cargo rebuilds when it changes.
 const _Source:&str = include_str!("../Drain/Drain.ts");

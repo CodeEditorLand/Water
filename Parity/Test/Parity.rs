@@ -1,22 +1,29 @@
 //! # Parity::Test::Parity: replay parity and receipts contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fixture-based tests over temporary Water directories: declared surfaces
-//! from schema callable methods union dictionary (dictionary aliases of schema
-//! methods deduplicated and counted as `aliases`; interface fields excluded
-//! and counted as `fields`), schema-first observed normalization against
-//! reverse artifacts, `match` / `expected` / `mismatch` / `unexercised`
-//! classification (expected probe failure flows, real errors, duplicate
-//! conflicting `ResultBytes`), `parity.json` shape,
-//! deterministic output across runs, receipt digests of present inputs with
-//! counts, events fallback from Harness to root, and refusal of missing or
-//! malformed inputs and invalid reverse stubs.
+//! - Fixture helpers (`Model`, `Write_Schema`, `Write_Dictionary`,
+//!   `Write_Stubs`, `Write_Events_Harness`, `Write_Optional`, `Fixture`) build
+//!   temporary Water directories.
+//! - `Classifies_Match_Mismatch_And_Unexercised`,
+//!   `Interface_Fields_Are_Not_Declared_Surfaces`,
+//!   `Dictionary_Aliases_Are_Excluded_From_Declared` and
+//!   `Expected_Failures_Are_Classified_Separately` prove declared/alias/field
+//!   counts and `match`/`expected`/`mismatch`/`unexercised` classification.
+//! - `Deterministic_Output_Across_Runs`, `Receipts_*` and
+//!   `Prefers_Harness_Events_And_Falls_Back_To_Root_Events` prove deterministic
+//!   `parity.json` and receipts, present-file digests and events fallback.
+//! - `Refuses_Missing_Inputs_And_Invalid_Artifacts` proves missing schema,
+//!   dictionary, events or reverse artifacts and malformed inputs/stubs return
+//!   `Err`.
+//! - `MUST` fail the test when any count, list, ordering, digest or refusal
+//!   drifts.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any count, list, ordering, digest or output byte that drifts between runs,
-//!   and any missing input that is silently accepted: the test fails.
+//! - Fixtures use synthetic schema, dictionary and reverse stubs, not a real
+//!   Editor or generated Reverse tree.
+//! - Only the `parity.json` and `receipts/Parity.json` surfaces are asserted.
 
 #![allow(
 	non_snake_case,
@@ -44,6 +51,8 @@ const SCHEMA_NAMES:[&str; 4] = [
 	"registerHoverProvider",
 ];
 
+/// Builds the fixture schema model with interface fields, one interface method
+/// and one namespace method.
 fn Model() -> Model {
 	Model {
 		Interfaces:vec![Interface {
@@ -197,10 +206,10 @@ fn Write_Events_Harness(Dir:&Path, Items:&[Value]) {
 
 /// Writes the optional map, reverse and coverage files.
 fn Write_Optional(Dir:&Path) {
-	let Map = Dir.join("maps").join("Mountain.json");
+	let Map = Dir.join("Map").join("Mountain.json");
 
-	std::fs::create_dir_all(Map.parent().expect("maps parent"))
-		.expect("create maps dir");
+	std::fs::create_dir_all(Map.parent().expect("Map parent"))
+		.expect("create Map dir");
 
 	JSON::Write(&Map, &json!({ "files": [], "route": "Mountain" }))
 		.expect("write map");
@@ -227,6 +236,7 @@ fn Fixture() -> TempDir {
 	Root
 }
 
+/// Reads a JSON array pointer as strings.
 fn Strings(Value:&Value, Pointer:&str) -> Vec<String> {
 	Value
 		.pointer(Pointer)
@@ -237,10 +247,12 @@ fn Strings(Value:&Value, Pointer:&str) -> Vec<String> {
 		.collect()
 }
 
+/// Reads a numeric `/counts/<Name>` value.
 fn Count(Value:&Value, Name:&str) -> Option<u64> {
 	Value.pointer(&format!("/counts/{Name}")).and_then(|Item| Item.as_u64())
 }
 
+/// Returns lowercase hex sha256 of a file's bytes.
 fn Digest_File(Path:&Path) -> String {
 	use sha2::Digest as _;
 
@@ -293,6 +305,8 @@ fn Receipts(Dir:&Path) -> Vec<(String, String)> {
 	Out
 }
 
+/// Proves declared/alias/field counts and match/mismatch/unexercised
+/// classification, plus the `parity.json` top-level and count key sets.
 #[test]
 fn Classifies_Match_Mismatch_And_Unexercised() {
 	let Root = Fixture();
@@ -407,6 +421,8 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 	assert_eq!(Written, Value);
 }
 
+/// Proves interface field ports are excluded from declared and observed and
+/// counted as `fields`.
 #[test]
 fn Interface_Fields_Are_Not_Declared_Surfaces() {
 	let Root = Fixture();
@@ -463,6 +479,9 @@ fn Interface_Fields_Are_Not_Declared_Surfaces() {
 	);
 }
 
+/// Proves full-path dictionary aliases of schema methods are excluded from
+/// declared and counted as `aliases`, while distinct surfaces and bare
+/// duplicates remain declared.
 #[test]
 fn Dictionary_Aliases_Are_Excluded_From_Declared() {
 	let Root = Fixture();
@@ -524,6 +543,9 @@ fn Dictionary_Aliases_Are_Excluded_From_Declared() {
 	assert_eq!(Strings(&Value, "/match"), vec!["registerHoverProvider"]);
 }
 
+/// Proves expected fuzz/ui/synthetic failure flows classify as `expected`,
+/// while real errors with ok flows and conflicting duplicate `ResultBytes`
+/// classify as `mismatch`.
 #[test]
 fn Expected_Failures_Are_Classified_Separately() {
 	let Root = Fixture();
@@ -614,6 +636,8 @@ fn Expected_Failures_Are_Classified_Separately() {
 	);
 }
 
+/// Proves `parity.json`, `receipts/Parity.json` and all receipts are
+/// byte-identical across repeated runs.
 #[test]
 fn Deterministic_Output_Across_Runs() {
 	let Root = Fixture();
@@ -667,6 +691,8 @@ fn Deterministic_Output_Across_Runs() {
 	assert!(!FirstReceipt.is_empty());
 }
 
+/// Proves receipts record the same counts and lowercase sha256 digests for
+/// every present optional and required input.
 #[test]
 fn Receipts_Record_Present_Digests_And_Counts() {
 	let Root = Fixture();
@@ -700,7 +726,7 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 			"Harness/events.json",
 			"coverage.json",
 			"dictionary.json",
-			"maps/Mountain.json",
+			"Map/Mountain.json",
 			"reverse.json",
 			"schema.json"
 		])
@@ -726,6 +752,7 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 	}
 }
 
+/// Proves receipts include only files that are present.
 #[test]
 fn Receipts_Only_Include_Present_Files() {
 	let Root = Fixture();
@@ -759,6 +786,8 @@ fn Receipts_Only_Include_Present_Files() {
 	);
 }
 
+/// Proves `Harness/events.json` takes precedence over root `events.json` and
+/// the receipt digests only the file used.
 #[test]
 fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	let Root = Fixture();
@@ -802,6 +831,9 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	assert!(Receipt.pointer("/digests/Harness~1events.json").is_none());
 }
 
+/// Proves missing schema, dictionary, events or reverse artifacts and
+/// malformed events, schema, ports or reverse stubs are refused with the
+/// expected error text.
 #[test]
 fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 	// Missing schema.

@@ -1,14 +1,20 @@
 //! # ExamplePassthrough::Binary: run the passthrough example
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs `ExamplePassthrough::Run::Fn` into a root (arg 1 or a temp dir),
-//! prints the call struct (value, passed, mocked) and the produced
-//! `Tile::Struct` rows.
+//! - `main()`: takes an optional root path as the first argument (default
+//!   `std::env::temp_dir()/ExamplePassthrough`), runs
+//!   `ExamplePassthrough::Run::Fn`, prints the root, the call fields (`value`,
+//!   `passed`, `mocked`), the report counts and each produced `Tile::Struct`.
+//! - Refuses a `Run::Fn` error by printing `ExamplePassthrough refused:
+//!   <Error>` to stderr and exiting `1` (mechanism:
+//!   `match`/`std::process::exit`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A refused pass: exits non-zero.
+//! - Writes nothing itself; every file comes from `Run::Fn` under the root.
+//! - An absent first argument falls back to the temp default; further arguments
+//!   are ignored and the path is not validated.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

@@ -1,19 +1,38 @@
 //! # Events::Live: the best-effort socket line protocol
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One newline-delimited JSON line per recorded row, written to the unix
-//! socket named by `WATER_EVENTS_SOCK` when set. The line carries the process
-//! id, the session metadata (`revision`, `parser`, `path`) and the row wire
-//! object. `Send` is non-blocking and best-effort: a missing listener, a full
-//! buffer or a broken pipe drops the connection and never fails the record
-//! call. The supervisor side decodes lines with `Decode` and appends them to
-//! its durable store.
+//! - `Encode(PID:u32, Meta:&crate::Durable::Meta, Row:&crate::Row::Struct) ->
+//!   String`: renders one newline-terminated JSON line carrying `pid`, the
+//!   session metadata (`parser`, `path`, `revision`) and `row`.
+//! - `Decode(Line:&str) -> Result<(u32, crate::Durable::Meta,
+//!   crate::Row::Struct), String>`: parses one line back into its pid, metadata
+//!   and row.
+//! - `Meta() -> crate::Durable::Meta`: the probe session metadata, with
+//!   `Parser` `"probe"`, `Path` `"pid:<pid>"` and `Revision` `"1"`.
+//! - `Send(Row:&crate::Row::Struct)`: writes one encoded line to the unix
+//!   socket named by `WATER_EVENTS_SOCK`; on non-unix it does nothing.
+//! - `MUST NOT` fail or block the caller: a missing variable, a failed connect,
+//!   a poisoned mutex or a failed write is dropped (mechanism: `let ...
+//!   else`/`match`/`Option`).
+//! - `MUST` reuse one connection per process and drop it after a failed write
+//!   so the next call reconnects (mechanism:
+//!   `OnceLock<Mutex<Option<UnixStream>>>`).
+//! - Refuses `Decode` when the line is not JSON, `pid` is missing
+//!   (`Live_PID_Missing`), `row` is missing (`Live_Row_Missing`), the metadata
+//!   fails `Durable::Meta::From_Value`, or the row fails
+//!   `Row::Struct::From_Value` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at the write side: every failure is swallowed by design.
-//! - A malformed line at `Decode`: returned as `Err`.
+//! - Does not guarantee delivery: the socket is non-blocking and a full send
+//!   buffer loses the line.
+//! - `Send` ignores a whitespace-only `WATER_EVENTS_SOCK` and never reports an
+//!   error to the caller.
+//! - `Decode` does not authenticate the sender; `pid` is whatever the line
+//!   carries, and `Encode` fills it with `std::process::id()`.
+//! - The supervisor side that decodes lines and appends them to its durable
+//!   store lives in `Harness::Harness::Live`, not here.
 
 /// Encodes one live line (with trailing newline).
 pub fn Encode(
@@ -35,6 +54,12 @@ pub fn Encode(
 }
 
 /// Decodes one live line into `(pid, meta, row)`.
+///
+/// # Errors
+///
+/// Returns `Live_PID_Missing` or `Live_Row_Missing`, the JSON parse error
+/// text, or the error text of `Durable::Meta::From_Value` /
+/// `Row::Struct::From_Value`.
 pub fn Decode(
 	Line:&str,
 ) -> Result<(u32, crate::Durable::Meta, crate::Row::Struct), String> {
@@ -70,7 +95,7 @@ pub fn Meta() -> crate::Durable::Meta {
 }
 
 /// Writes one row to `WATER_EVENTS_SOCK` when set; non-blocking and
-/// best-effort, never fails the caller.
+/// best-effort, never fails the caller. Does nothing off unix.
 pub fn Send(Row:&crate::Row::Struct) {
 	#[cfg(unix)]
 	{
@@ -83,6 +108,8 @@ pub fn Send(Row:&crate::Row::Struct) {
 	}
 }
 
+/// Unix `Send`: connects lazily, writes the encoded line, and drops the
+/// cached connection after a failed write.
 #[cfg(unix)]
 fn Send_Unix(Row:&crate::Row::Struct) {
 	use std::{

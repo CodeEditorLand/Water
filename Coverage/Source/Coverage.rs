@@ -7,10 +7,10 @@
 //!   JSON value.
 //! - `MUST` define `declared` as `Core::Surface::Union_Declared_All` (schema
 //!   declared surfaces union every dictionary surface), `emitted` as exact
-//!   `maps/Mountain.json` row fields (`candidate`/`surface`/`tile`) plus JSON
+//!   `Map/Mountain.json` row fields (`candidate`/`surface`/`tile`) plus JSON
 //!   keys, string values and `.rs` stems under `<WaterDir>/Generated/Water/**`,
 //!   and `observed` as normalized ports from `Harness/events.json` else
-//!   `events.json`, otherwise tile receipt `Surface` values under `tiles/`.
+//!   `events.json`, otherwise tile receipt `Surface` values under `Tile/`.
 //! - `MUST` normalize observed ports schema-first: an exact schema symbol or
 //!   final `/` segment equal to one, then the same against dictionary surfaces;
 //!   unmatched ports stay verbatim in `unmatched`.
@@ -25,7 +25,7 @@
 //! - Refuses a missing, unreadable or malformed `schema.json`, a missing or
 //!   empty `dictionary.json` (`Dictionary_Missing`), or an Editor missing the
 //!   two schema TypeScript sources (mechanism: `Result`).
-//! - Refuses a missing `maps/Mountain.json` (`Map_Missing`) or a map without a
+//! - Refuses a missing `Map/Mountain.json` (`Map_Missing`) or a map without a
 //!   `files` array (mechanism: `Result`).
 //! - Refuses malformed generated JSON, events (missing `Port`) or tile receipts
 //!   (missing `Surface`) with the file path (mechanism: `Result`).
@@ -216,7 +216,7 @@ pub fn Normalize_Preferred(
 fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
-	let MapPath = WaterDir.join("maps").join("Mountain.json");
+	let MapPath = WaterDir.join("Map").join("Mountain.json");
 
 	let MapText = crate::File::Read(&MapPath)
 		.map_err(|_| format!("Map_Missing: {}", MapPath.display()))?;
@@ -341,7 +341,7 @@ fn Event_Rows(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
 }
 
 /// Observed normalized surfaces from `Harness/events.json` or `events.json`
-/// when present, otherwise tile receipt surfaces under `tiles/`. Unmatched
+/// when present, otherwise tile receipt surfaces under `Tile/`. Unmatched
 /// ports are kept verbatim. The flag reports whether an observation source was
 /// present.
 fn Observed_Of(
@@ -390,7 +390,7 @@ fn Observed_Of(
 		return Ok((Out, Unmatched, true));
 	}
 
-	let TilesDir = WaterDir.join("tiles");
+	let TilesDir = WaterDir.join("Tile");
 
 	if TilesDir.is_dir() {
 		let Files = crate::Walk::Files(&TilesDir, Some("json"));

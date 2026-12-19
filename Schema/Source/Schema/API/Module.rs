@@ -1,18 +1,22 @@
 //! # Schema::Schema::API::Module: walk a module block for namespaces
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Collects API functions from the `declare module 'vscode'` block by
-//! descending exported and bare namespace declarations.
+//! - `Fn(<Body>, <Text>, <Out>)`: descends every exported and bare `namespace`
+//!   declaration in the `declare module 'vscode'` block, delegating each to
+//!   `Namespace::Fn`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: pure AST walk.
+//! - Only namespace declarations are visited; functions, variables and other
+//!   top-level statements are skipped.
+//! - Pure AST walk: no errors or refusals.
 
 use oxc_ast::ast::{Declaration, Statement, TSModuleBlock};
 
 use super::Struct;
 
+/// Walks a module block and visits each namespace declaration.
 pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
 	for Statement in &Body.body {
 		match Statement {

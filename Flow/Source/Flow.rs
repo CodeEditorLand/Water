@@ -1,47 +1,48 @@
 //! # Flow::Flow: two-way fixpoint over a Water directory
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Fn(Editor, WaterDir, MaxPasses)` runs the forward pipeline pass by pass:
+//! - `Fn(Editor:&Path, WaterDir:&Path, MaxPasses:u32) -> Result<Value,
+//!   String>`: runs the fixpoint passes and writes `<WaterDir>/flow.json`;
+//!   `WATER_FLOW_LIVE=1` opts into the live harness. `Live(Editor, WaterDir,
+//!   MaxPasses)` forces the live harness, `Live_Probe(Editor, WaterDir,
+//!   MaxPasses, Given)` forces it with an explicit probe path.
+//! - `MUST` run one forward pass in order: schema (`Schema::Schema::Fn`) ->
+//!   shared surface table (`Core::Surface::Table::Fn`) -> surface
+//!   (`Surface::Surface::Fn`) -> emit (`Emit::Emit::Fn`) -> coverage ->
+//!   reverse -> parity, then, when live, the harness, a re-read of
+//!   `<WaterDir>/Harness/events.json` and coverage -> reverse -> parity again
+//!   (mechanism: `Pass_Fn`).
+//! - `MUST` digest each pass over the present `Files::Entries` files
+//!   (`schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
+//!   `parity.json`) with `Digest::Digest_Fn::Fn`, record the per-file digests
+//!   from `Digest::File_Digests::Fn`, and stop when a pass digest equals the
+//!   previous one (`stable`) or `MaxPasses` is reached (mechanism: `for` loop
+//!   with `break`).
+//! - `MUST` write `<WaterDir>/flow.json` as `{maxPasses, passes:[{pass, digest,
+//!   files, coverage:{declared, observed, gap}, parity:{expected, match,
+//!   mismatch, unexercised}, live?}], stable}`; `live` is `{requested, events,
+//!   exit, port}` and present only on live passes.
+//! - `MUST` validate the probe path and port before the first pass so a live
+//!   refusal leaves no pass output (mechanism: `Probe_Path`/`Live_Port` before
+//!   the loop).
+//! - Refuses `MaxPasses` of zero (`Flow refused: MaxPasses_Must_Be_Positive`),
+//!   an unwritable `WaterDir` (`Flow refused: WaterDir_Unwritable: <error>`), a
+//!   missing `Element/Common` above `WaterDir` (`Common_Source_Missing`), a
+//!   missing probe file when live (`Probe_Missing:<path>`), an invalid
+//!   `WATER_FLOW_PORT` (`Flow refused: Port_Invalid: <text>`), missing Editor
+//!   schema sources (`Schema_Source_Missing`) and any stage error, prefixed
+//!   `Flow <stage>: ` (mechanism: `Result`/`?`).
 //!
-//! 1. schema: parse the Editor's `languageFeatures.ts` and
-//!    `extHost.api.impl.ts` into `<WaterDir>/schema.json`.
-//! 2. surface: derive the FeatureSurface map from `Element/Common`'s
-//!    `ProviderType.rs` and the same schema into `<WaterDir>/Generated/Water`.
-//! 3. emit: write the generated Mountain tree from `maps/Mountain.json` into
-//!    the scratch `<WaterDir>/Mountain` (never the real Element/Mountain).
-//! 4. coverage: `<WaterDir>/coverage.json`.
-//! 5. reverse: `<WaterDir>/reverse.json` and Mountain-side stubs.
-//! 6. parity: `<WaterDir>/parity.json` and `receipts/Parity.json`.
-//! 7. optional live harness when requested (`--live`, `Flow::Live`, or
-//!    `WATER_FLOW_LIVE=1`): runs `Harness::Harness::Fn(Editor, WaterDir, port)`
-//!    (which reuses an already-built server tree unless `WATER_REBUILD=1`),
-//!    writes `<WaterDir>/Harness/events.json` (port from `WATER_FLOW_PORT`,
-//!    default 9231), re-reads the events, and re-runs coverage -> reverse ->
-//!    parity so the pass reflects the new events. The probe path is
-//!    `WATER_PROBE_PATH` when set, otherwise `<WaterDir>/debug/probe.node`, and
-//!    must exist before the pass loop.
+//! ## Limits
 //!
-//! After each pass the digest is computed over the ordered present files
-//! `schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
-//! `parity.json`, `Harness/events.json` with SHA-256 (name, length and bytes
-//! for each). If the digest equals the previous pass's digest the fixpoint is
-//! stable and the loop stops; otherwise it runs another pass until
-//! `MaxPasses`. The result `<WaterDir>/flow.json` is
-//! `{passes:[{pass,digest,coverage:{declared,observed,gap},
-//! parity:{match,mismatch,expected,unexercised},live?:
-//! {requested,events,exit,port}}], stable, maxPasses}`; the `live` object is
-//! present only on live passes.
-//!
-//! ## What it refuses
-//!
-//! - `MaxPasses` of zero: `Flow refused: MaxPasses_Must_Be_Positive`.
-//! - Missing Editor schema sources: `Schema_Source_Missing`.
-//! - Missing `Element/Common` above `WaterDir`: `Common_Source_Missing`.
-//! - Any stage refusal (schema, surface, emit, coverage, reverse, parity,
-//!   harness): propagated as `Err` naming the stage.
-//! - A missing probe file when live: `Probe_Missing:<path>`.
-//! - An invalid `WATER_FLOW_PORT` when live: `Flow refused: Port_Invalid`.
+//! - Does not digest `Harness/events.json`: `Files::Entries` lists the five
+//!   files above, so live events do not move the fixpoint digest.
+//! - Compares each pass digest with the previous pass only, not with every
+//!   earlier pass.
+//! - `Live_Probe`'s `Given` probe path is validated but not forwarded; the
+//!   harness resolves `WATER_PROBE_PATH` from the process environment.
+//! - `WATER_FLOW_LIVE` is read once when `Fn` is entered.
 
 use std::path::{Path, PathBuf};
 
@@ -50,12 +51,16 @@ use serde_json::{Value, json};
 #[path = "Flow/Digest.rs"]
 pub mod Digest;
 
-/// Digest inputs, in fixed order; `policy.json` and `Harness/events.json` are
-/// included only when present.
-
 /// Runs the offline fixpoint passes (`WATER_FLOW_LIVE=1` still opts into the
 /// live harness), writes `<WaterDir>/flow.json`, and returns the written JSON
 /// value.
+///
+/// # Errors
+///
+/// Returns `Flow refused: MaxPasses_Must_Be_Positive`,
+/// `Flow refused: WaterDir_Unwritable: <error>`, `Common_Source_Missing`,
+/// `Probe_Missing:<path>`, `Flow refused: Port_Invalid: <text>`,
+/// `Schema_Source_Missing`, or a `Flow <stage>: <error>` refusal.
 pub fn Fn(
 	Editor:&Path,
 
@@ -80,6 +85,10 @@ pub fn Fn(
 /// The probe path is `WATER_PROBE_PATH` when set, otherwise
 /// `<WaterDir>/debug/probe.node`; the harness inherits `WATER_PROBE_PATH` from
 /// this process. The port is `WATER_FLOW_PORT` (default 9231).
+///
+/// # Errors
+///
+/// Returns the same refusals as `Fn`, with the probe path always validated.
 pub fn Live(
 	Editor:&Path,
 
@@ -96,6 +105,11 @@ pub fn Live(
 /// `WATER_PROBE_PATH` value; empty falls back to
 /// `<WaterDir>/debug/probe.node`). Used by tests and callers that resolve the
 /// probe outside the environment.
+///
+/// # Errors
+///
+/// Returns the same refusals as `Fn`, with `Given` validated as the probe
+/// path.
 pub fn Live_Probe(
 	Editor:&Path,
 
@@ -227,6 +241,9 @@ fn Pass_Fn(
 	Schema::Schema::Fn(&Features, &ExtHost, WaterDir)
 		.map_err(|Error| format!("Flow schema: {Error}"))?;
 
+	Core::Surface::Table::Fn(WaterDir)
+		.map_err(|Error| format!("Flow surface-table: {Error}"))?;
+
 	Surface::Surface::Fn(Common, Mountain, WaterDir)
 		.map_err(|Error| format!("Flow surface: {Error}"))?;
 
@@ -289,6 +306,10 @@ fn Live_Env() -> bool {
 /// Resolves and validates the probe addon path: `WATER_PROBE_PATH` (`Given`)
 /// when non-empty, else `<WaterDir>/debug/probe.node`. Missing files are
 /// refused as `Probe_Missing:<path>`.
+///
+/// # Errors
+///
+/// Returns `Probe_Missing:<path>` when the resolved path is not a file.
 pub fn Probe_Path(WaterDir:&Path, Given:&str) -> Result<PathBuf, String> {
 	let Given = Given.trim();
 

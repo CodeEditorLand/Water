@@ -1,16 +1,21 @@
 //! # Policy::Match::Matcher: does a rule matcher accept a host method
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Checks channel, method name, parameter type membership and return shape
-//! (`optionalThenable`/`void`) against one host method signature.
+//! - `Fn(<Matcher>, <Method>) -> bool`: checks channel, method name, parameter
+//!   type membership and return shape (`optionalThenable`/`void`) against one
+//!   host method signature.
+//! - `MUST` treat an empty constraint as unconstrained; an unknown return-shape
+//!   string matches nothing.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: pure predicate.
+//! - Parameter types match by name membership, not position or count.
+//! - Only the return shapes `optionalThenable` and `void` are recognized.
 
 use crate::Model::{Host_Method, Matcher};
 
+/// Returns whether one rule matcher accepts the host method.
 pub fn Fn(Matcher:&Matcher, Method:&Host_Method) -> bool {
 	if let Some(Channel) = &Matcher.Channel {
 		if &Method.Channel != Channel {

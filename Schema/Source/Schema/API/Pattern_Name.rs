@@ -1,17 +1,20 @@
 //! # Schema::Schema::API::Pattern_Name: binding pattern name
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads an exact binding name, or the pattern text for a destructured
-//! parameter.
+//! - `Fn(<Pattern>, <Text>) -> String`: returns the exact identifier name for
+//!   a `BindingIdentifier`, otherwise the whitespace-collapsed source slice of
+//!   the pattern.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: falls back to the exact source slice.
+//! - Never fails: a destructured pattern falls back to its source text, which
+//!   is not a single identifier.
 
 use oxc_ast::ast::BindingPattern;
 use oxc_span::GetSpan;
 
+/// Reads the exact binding name or the pattern's source text.
 pub fn Fn(Pattern:&BindingPattern<'_>, Text:&str) -> String {
 	match Pattern {
 		BindingPattern::BindingIdentifier(Identifier) => {

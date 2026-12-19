@@ -13,7 +13,7 @@
 //! ## Limits
 //!
 //! - Nothing at this level: a Tile is the sealed output of a Wafer; this file
-//!   does not persist the row to `Water.redb` or `tiles/`.
+//!   does not persist the row to `Water.redb` or `Tile/`.
 
 pub mod From;
 

@@ -1,22 +1,37 @@
 //! # Policy::Parse: file discovery, parsing and pinned input digests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Discovers every `extHost*.ts` module under
-//! `Editor/src/vs/workbench/api/common` (including `extHost.api.impl.ts` and
-//! `extHost.protocol.ts`), parses them with Rest/OXC, discovers command
-//! registration files for literal `executeCommand('<id>')` targets, hashes
-//! every pinned source file with SHA-256, and hands the modules, protocol and
-//! command registrations to `Graph::Build`.
+//! - `Fn(<Editor>) -> Result<Graph, String>`: parses the Editor and builds the
+//!   static call graph without observed events.
+//! - `Graph(<Editor>) -> Result<Graph, String>` and `Editor(<Editor>) ->
+//!   Result<Graph, String>`: aliases for `Fn`.
+//! - `Parse_Editor(<Editor>) -> Result<Parsed, String>`: discovers every
+//!   `extHost*.ts` module under `Editor/src/vs/workbench/api/common`, parses
+//!   it, discovers command registration files for literal
+//!   `executeCommand('<id>')` targets, and hashes every pinned source file.
+//! - `Relative(<Editor>, <Path>) -> String`: renders a path relative to the
+//!   Editor root with forward slashes.
+//! - `Editor_Commit(<Editor>) -> Option<String>`: reads the Editor's git HEAD
+//!   commit when available.
+//! - Refuses a missing Editor directory, missing `api/common` directory, or
+//!   missing `extHost.api.impl.ts` / `extHost.protocol.ts` (mechanism: `Result`
+//!   naming the path).
+//! - Refuses an unreadable, non-UTF-8 or unparsable source file (mechanism:
+//!   `Result` naming the path and detail).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing Editor directory, missing `api/common` directory, or missing
-//!   `extHost.api.impl.ts` / `extHost.protocol.ts`: `Err` naming the path.
-//! - An unreadable or unparsable source file: `Err` naming the path and detail.
+//! - Command registration discovery scans only `src/vs/workbench`, skipping
+//!   `test`, `node_modules` and `target`, and only files containing
+//!   `registerCommand` and a needed command id; missing registrations become
+//!   `Graph::Unresolved` facts rather than `Err`.
+//! - `Editor_Commit` returns `None` when git metadata is absent or unreadable.
 
+/// Parses one TypeScript module's AST facts.
 pub mod Module;
 
+/// Parses protocol channels and signatures.
 pub mod Protocol;
 
 use std::{
@@ -35,6 +50,11 @@ use crate::{
 pub const Parser_Version:&str = "Policy/0.1.0/oxc-0.163";
 
 /// Parses the Editor and builds the static call graph (no observed events).
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when the Editor or a required source file
+/// is missing, unreadable, non-UTF-8 or unparsable.
 pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> {
 	let Parsed = Parse_Editor(Editor)?;
 
@@ -56,27 +76,47 @@ pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> {
 }
 
 /// Alias for `Fn`, for callers that prefer the noun.
+///
+/// # Errors
+///
+/// Same as `Fn`.
 pub fn Graph(Editor:&Path) -> Result<Graph_Model, String> { Fn(Editor) }
 
 /// Alias for `Fn`.
+///
+/// # Errors
+///
+/// Same as `Fn`.
 pub fn Editor(Editor:&Path) -> Result<Graph_Model, String> { Fn(Editor) }
 
 /// All parsed source facts before graph resolution.
 pub struct Parsed {
+	/// Parsed modules keyed by path relative to the Editor root.
 	pub Modules:BTreeMap<String, Parsed_Module>,
 
+	/// Parsed protocol channels and aliases.
 	pub Protocol:Protocol::Protocol,
 
+	/// Command registrations found in workbench modules.
 	pub Commands:Vec<Command_Registration>,
 
+	/// Pinned source inputs with their digests, sorted.
 	pub Inputs:Vec<Input_Digest>,
 
+	/// Digest over all pinned inputs.
 	pub Source_Digest:String,
 
+	/// Editor git commit when available.
 	pub Editor_Commit:Option<String>,
 }
 
 /// Discovers, parses and hashes the Editor inputs.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when the Editor, `api/common`, the API
+/// implementation or protocol file is missing, or a source file is unreadable,
+/// non-UTF-8 or unparsable.
 pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));

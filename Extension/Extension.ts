@@ -26,7 +26,37 @@ const DictionaryPath: string = require("path").join(
 	"dictionary.json",
 );
 
+function LoadTableSurfaces(): string[] | null {
+	try {
+		const Raw: any = JSON.parse(
+			Fs.readFileSync(
+				require("path").join(__dirname, "SurfaceTable.json"),
+				"utf8",
+			),
+		);
+
+		if (!Array.isArray(Raw.surfaces)) return null;
+
+		const Surfaces: string[] = [];
+
+		for (const Entry of Raw.surfaces) {
+			if (!Entry || Entry.observed !== true) continue;
+
+			if (typeof Entry.id === "string" && Entry.id.length > 0)
+				Surfaces.push(Entry.id);
+		}
+
+		return Surfaces;
+	} catch (Error) {
+		return null;
+	}
+}
+
 function LoadSurfaces(): string[] {
+	const From_Table: string[] | null = LoadTableSurfaces();
+
+	if (From_Table !== null) return From_Table;
+
 	try {
 		const Raw: any = JSON.parse(Fs.readFileSync(DictionaryPath, "utf8"));
 

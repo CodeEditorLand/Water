@@ -1,12 +1,17 @@
-//! # Events::MaxEvents: the ring bound
+//! # Events::MaxEvents: the in-memory ring bound
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `WATER_MAX_EVENTS` (default 100000), at least 1.
+//! - `Fn() -> usize`: reads `WATER_MAX_EVENTS` and returns the bound, default
+//!   `100000`, never below `1`.
+//! - `MUST` return at least `1` (mechanism: `.max(1)`).
+//! - Refuses an unparsable value by falling back to the default (mechanism:
+//!   `Option::and_then`/`unwrap_or`); `0` parses and is then clamped to `1`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A zero or unparsable value: falls back to the default.
+//! - Reads the environment on every call; it does not cache the value.
+//! - A non-UTF-8 variable is treated as unset.
 
 /// Returns the maximum number of rows kept in memory.
 pub fn Fn() -> usize {

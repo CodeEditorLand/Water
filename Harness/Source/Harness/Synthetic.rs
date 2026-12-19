@@ -1,17 +1,22 @@
 //! # Harness::Harness::Synthetic: optionally materialise the synthetic extension
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! When `WaterDir/schema.json` exists, builds the schema-driven `water-probe`
-//! extension with `Extension::Build::Synthetic::Fn` into
-//! `<ServerRoot>/extensions/water-probe` before the server starts, so the
-//! server's extension scan loads it. When no schema is present the stage is a
-//! no-op (`Ok(None)`).
+//! - `Prepare(WaterDir, ServerRoot) -> Result<Option<Prepared>, String>`: when
+//!   `<WaterDir>/schema.json` is a file, builds the schema-driven
+//!   `water-probe` extension with `Extension::Build::Synthetic::Fn` into
+//!   `<ServerRoot>/extensions/water-probe` so the server's extension scan
+//!   loads it; returns `Ok(None)` when no schema exists.
+//! - `MUST NOT` write under `ServerRoot` when `<WaterDir>/schema.json` is
+//!   absent.
+//! - Refuses a schema without `<WaterDir>/dictionary.json`
+//!   (`Dictionary_Missing`) and a failing extension build
+//!   (`Synthetic_Build_Failed: <reason>`) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A schema without `dictionary.json`: `Dictionary_Missing`.
-//! - A schema or extension build failure: `Synthetic_Build_Failed: <reason>`.
+//! - Does not verify that the server later loads or activates the built
+//!   extension.
 
 use std::path::{Path, PathBuf};
 
@@ -26,6 +31,12 @@ pub struct Prepared {
 }
 
 /// Builds the synthetic extension into the server tree when a schema exists.
+///
+/// # Errors
+///
+/// Returns `Dictionary_Missing` when `schema.json` exists without
+/// `dictionary.json`, and `Synthetic_Build_Failed: <reason>` when
+/// `Extension::Build::Synthetic::Fn` fails.
 pub fn Prepare(
 	WaterDir:&Path,
 

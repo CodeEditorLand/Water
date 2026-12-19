@@ -1,14 +1,18 @@
 //! # Script::Attach: the expression that loads the probe addon in a target
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles `Attach/Attach.ts` with Rest at build time; the compiled text is
-//! an IIFE that reads `globalThis.__WaterProbePath__`, loads the addon with
-//! `createRequire` (or `require`) and returns `'installed'`.
+//! - `Text:&str`: compiled `Attach/Attach.ts` (Rest, build time); an IIFE
+//!   taking the probe path argument that loads the addon with `process.dlopen`
+//!   when available, else `process.getBuiltinModule("module")._load`, else
+//!   `require`, and returns `'installed'`.
+//! - Refuses a missing or uncompilable source (mechanism: `Compile::Probe!`
+//!   macro fails the build).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or uncompilable source: the macro fails the build.
+//! - The compiled text performs no I/O until it is called in the target; it
+//!   does not read `globalThis.__WaterProbePath__`.
 
 /// Tracks the script source so cargo rebuilds when it changes.
 const _Source:&str = include_str!("../Attach/Attach.ts");

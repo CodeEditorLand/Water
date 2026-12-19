@@ -6,9 +6,9 @@
 //!   Walk}`.
 //! - `MUST` build as a standalone crate: `Coverage::Fn` reads `schema.json` (or
 //!   parses the Editor via `Schema`) union `dictionary.json`,
-//!   `maps/Mountain.json`, `Generated/Water/**`, optional observed events
+//!   `Map/Mountain.json`, `Generated/Water/**`, optional observed events
 //!   (`Harness/events.json` else `events.json`) or tile receipts
-//!   (`tiles/**/*.json`), and writes `<WaterDir>/coverage.json`.
+//!   (`Tile/**/*.json`), and writes `<WaterDir>/coverage.json`.
 //!
 //! ## Limits
 //!

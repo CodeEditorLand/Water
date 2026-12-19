@@ -1,16 +1,19 @@
 //! # Reverse::Identity::Normalize: exact 1:1 port normalization
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Delegates to `Core::Surface::Normalize`: the whole port when declared,
-//! otherwise its final `/`-separated segment when declared.
+//! - `Fn(<Port>, <Symbols>) -> Option<String>`: delegates to
+//!   `Core::Surface::Normalize`, returning the whole port when declared,
+//!   otherwise its final `/`-separated segment when declared.
+//! - Refuses a gap row with `None` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: returns `None` for a gap row.
+//! - Pure delegate: matching rules are defined by `Core::Surface::Normalize`.
 
 use std::collections::BTreeSet;
 
+/// Normalizes a port to an exact declared surface, when one matches.
 pub fn Fn(Port:&str, Symbols:&BTreeSet<String>) -> Option<String> {
 	Core::Surface::Normalize(Port, Symbols)
 }

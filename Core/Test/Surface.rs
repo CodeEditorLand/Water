@@ -388,3 +388,350 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 
 	assert_eq!(Register.Namespace, "languages");
 }
+
+/// Writes `schema.json` and `dictionary.json` for the shared table tests.
+fn Table_Dir(Dictionary:&BTreeSet<String>) -> tempfile::TempDir {
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	::Core::JSON::Write(&Dir.path().join("schema.json"), &Model())
+		.expect("write schema.json");
+
+	let Surfaces:Vec<String> = Dictionary.iter().cloned().collect();
+
+	::Core::JSON::Write(
+		&Dir.path().join("dictionary.json"),
+		&json!({ "surfaces": Surfaces }),
+	)
+	.expect("write dictionary.json");
+
+	Dir
+}
+
+/// Checks deterministic sorted rows, declared/observed flags and dictionary
+/// alias resolution for callables and fields.
+#[test]
+fn Rows_Are_Deterministic_And_Resolve_Aliases() {
+	let Model = Model();
+
+	let Dictionary:BTreeSet<String> = BTreeSet::from([
+		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+		"VSCodeAPI/languages/hoverProvider".to_string(),
+		"VSCodeAPI/tasks/fetchTasks".to_string(),
+	]);
+
+	let Rows = Surface::Rows::Fn(&Model, &Dictionary);
+
+	assert_eq!(Rows, Surface::Rows::Fn(&Model, &Dictionary));
+
+	let Ids:Vec<&str> = Rows.iter().map(|Row| Row.Id.as_str()).collect();
+
+	let mut Sorted = Ids.clone();
+
+	Sorted.sort();
+
+	assert_eq!(Ids, Sorted, "rows must be sorted by Id");
+
+	assert_eq!(
+		Ids.len(),
+		Ids.iter().collect::<BTreeSet<_>>().len(),
+		"each exact Id must appear once"
+	);
+
+	let Alias = Rows
+		.iter()
+		.find(|Row| Row.Id == "VSCodeAPI/languages/registerHoverProvider")
+		.expect("alias row");
+
+	assert_eq!(Alias.Surface, "registerHoverProvider");
+
+	assert_eq!(Alias.Kind, Kind::Callable);
+
+	assert_eq!(Alias.Namespace, "VSCodeAPI/languages");
+
+	assert_eq!(Alias.Name, "registerHoverProvider");
+
+	assert!(!Alias.Declared);
+
+	assert!(Alias.Observed);
+
+	let Field = Rows
+		.iter()
+		.find(|Row| Row.Id == "VSCodeAPI/languages/hoverProvider")
+		.expect("field path row");
+
+	assert_eq!(Field.Surface, "VSCodeAPI/languages/hoverProvider");
+
+	assert_eq!(Field.Kind, Kind::Field);
+
+	assert_eq!(Field.Name, "hoverProvider");
+
+	assert!(!Field.Declared);
+
+	assert!(Field.Observed);
+
+	let Unknown = Rows
+		.iter()
+		.find(|Row| Row.Id == "VSCodeAPI/tasks/fetchTasks")
+		.expect("unknown path row");
+
+	assert_eq!(Unknown.Surface, "VSCodeAPI/tasks/fetchTasks");
+
+	assert_eq!(Unknown.Kind, Kind::Callable);
+
+	assert_eq!(Unknown.Namespace, "VSCodeAPI/tasks");
+
+	assert_eq!(Unknown.Name, "fetchTasks");
+
+	let Callable = Rows
+		.iter()
+		.find(|Row| Row.Id == "registerHoverProvider")
+		.expect("declared callable row");
+
+	assert_eq!(Callable.Surface, "registerHoverProvider");
+
+	assert!(Callable.Declared);
+
+	assert!(!Callable.Observed);
+
+	let Api = Rows
+		.iter()
+		.find(|Row| Row.Id == "window.showInformationMessage")
+		.expect("API row");
+
+	assert_eq!(Api.Kind, Kind::Callable);
+
+	assert_eq!(Api.Namespace, "window");
+
+	assert!(Api.Declared);
+}
+
+/// Checks that the shared table writes byte-identical JSON, Rust and
+/// TypeScript artifacts across repeated runs and that JSON rows round-trip
+/// through `Load::Fn`.
+#[test]
+fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
+	let Dictionary:BTreeSet<String> = BTreeSet::from([
+		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+		"VSCodeAPI/tasks/fetchTasks".to_string(),
+	]);
+
+	let Dir = Table_Dir(&Dictionary);
+
+	let Count = Surface::Table::Fn(Dir.path()).expect("table");
+
+	let Json_First =
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
+			.expect("read SurfaceTable.json");
+
+	let Rs_First =
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
+			.expect("read SurfaceTable.rs");
+
+	let Ts_First =
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
+			.expect("read SurfaceTable.ts");
+
+	assert_eq!(Count, Surface::Rows::Fn(&Model(), &Dictionary).len());
+
+	let Value:serde_json::Value =
+		serde_json::from_str(&Json_First).expect("valid SurfaceTable.json");
+
+	let Items = Value
+		.get("surfaces")
+		.and_then(|Each| Each.as_array())
+		.expect("surfaces array");
+
+	assert_eq!(Items.len(), Count);
+
+	let Ids:Vec<&str> = Items
+		.iter()
+		.map(|Item| Item.get("id").and_then(|Each| Each.as_str()).unwrap())
+		.collect();
+
+	let mut Sorted = Ids.clone();
+
+	Sorted.sort();
+
+	assert_eq!(Ids, Sorted, "table rows must be sorted by id");
+
+	assert!(Rs_First.contains("SURFACE_TABLE"));
+
+	assert!(Rs_First.contains("pub struct Entry"));
+
+	assert!(Ts_First.contains("SURFACE_TABLE"));
+
+	assert!(!Ts_First.contains("__ROWS__"));
+
+	let Loaded =
+		Surface::Load::Fn(&Dir.path().join("SurfaceTable.json"))
+			.expect("load table");
+
+	assert_eq!(Loaded.len(), Count);
+
+	assert_eq!(Loaded[0].Id, Ids[0]);
+
+	assert_eq!(Loaded[0].Kind.As_Str(), Items[0]["kind"].as_str().unwrap());
+
+	let Count_Again = Surface::Table::Fn(Dir.path()).expect("table again");
+
+	assert_eq!(Count_Again, Count);
+
+	assert_eq!(
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
+			.expect("read json again"),
+		Json_First
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
+			.expect("read rs again"),
+		Rs_First
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
+			.expect("read ts again"),
+		Ts_First
+	);
+
+	let Missing = tempfile::tempdir().expect("empty dir");
+
+	assert!(
+		Surface::Table::Fn(Missing.path()).is_err(),
+		"missing schema.json must refuse"
+	);
+}
+
+/// Checks `Load::Fn` accepts valid table JSON and refuses every malformed
+/// shape with a path-naming error.
+#[test]
+fn Load_Validates_Table_Json() {
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Valid = Dir.path().join("SurfaceTable.json");
+
+	::Core::JSON::Write(
+		&Valid,
+		&json!({
+			"surfaces": [
+				{
+					"id": "window.showInformationMessage",
+					"surface": "window.showInformationMessage",
+					"kind": "callable",
+					"namespace": "window",
+					"name": "showInformationMessage",
+					"declared": true,
+					"observed": false
+				},
+				{
+					"id": "VSCodeAPI/tasks/fetchTasks",
+					"surface": "VSCodeAPI/tasks/fetchTasks",
+					"kind": "callable",
+					"namespace": "VSCodeAPI/tasks",
+					"name": "fetchTasks",
+					"declared": false,
+					"observed": true
+				}
+			]
+		}),
+	)
+	.expect("write valid table");
+
+	let Rows = Surface::Load::Fn(&Valid).expect("load valid table");
+
+	assert_eq!(Rows.len(), 2);
+
+	assert_eq!(Rows[0].Id, "VSCodeAPI/tasks/fetchTasks");
+
+	assert_eq!(Rows[1].Id, "window.showInformationMessage");
+
+	assert_eq!(Rows[0].Kind, Kind::Callable);
+
+	assert!(!Rows[0].Declared);
+
+	assert!(Rows[0].Observed);
+
+	let Missing = Dir.path().join("missing.json");
+
+	let Error = Surface::Load::Fn(&Missing).expect_err("missing file");
+
+	assert!(Error.contains("missing.json"), "{Error}");
+
+	let Malformed = Dir.path().join("malformed.json");
+
+	std::fs::write(&Malformed, "not json").expect("write malformed");
+
+	assert!(Surface::Load::Fn(&Malformed).is_err());
+
+	let No_Surfaces = Dir.path().join("no-surfaces.json");
+
+	::Core::JSON::Write(&No_Surfaces, &json!({})).expect("write no surfaces");
+
+	let Error =
+		Surface::Load::Fn(&No_Surfaces).expect_err("missing surfaces array");
+
+	assert!(Error.contains("missing `surfaces` array"), "{Error}");
+
+	let Cases = [
+		("non-object", json!("bad")),
+		(
+			"missing-id",
+			json!({
+				"surface": "x",
+				"kind": "callable",
+				"namespace": "n",
+				"name": "x",
+				"declared": true,
+				"observed": true
+			}),
+		),
+		(
+			"empty-name",
+			json!({
+				"id": "x",
+				"surface": "x",
+				"kind": "callable",
+				"namespace": "n",
+				"name": "",
+				"declared": true,
+				"observed": true
+			}),
+		),
+		(
+			"bad-kind",
+			json!({
+				"id": "x",
+				"surface": "x",
+				"kind": "other",
+				"namespace": "n",
+				"name": "x",
+				"declared": true,
+				"observed": true
+			}),
+		),
+		(
+			"bad-declared",
+			json!({
+				"id": "x",
+				"surface": "x",
+				"kind": "callable",
+				"namespace": "n",
+				"name": "x",
+				"declared": "yes",
+				"observed": true
+			}),
+		),
+	];
+
+	for (Name, Item) in Cases {
+		let Path = Dir.path().join(format!("{Name}.json"));
+
+		::Core::JSON::Write(&Path, &json!({ "surfaces": [Item] }))
+			.expect("write invalid table");
+
+		let Error = Surface::Load::Fn(&Path)
+			.expect_err("malformed entry must refuse");
+
+		assert!(Error.contains("surfaces[0]"), "{Name}: {Error}");
+	}
+}

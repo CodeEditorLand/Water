@@ -1,14 +1,21 @@
 //! # ExampleRecord::Run: one call, one Tile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds a Fabric with one Surface port, records one `Event` for it, runs
-//! `Water::Splash::Run` and returns the `Report` (including `Produced`: the
-//! `Tile::Struct` rows).
+//! - `Fn(Root:&std::path::Path) -> Result<Water::Report::Struct, String>`:
+//!   declares a Fabric with one `Surface` port (`Example/Record/call`), records
+//!   one event for it (`Flow: "record"`, `Error: false`, zero duration,
+//!   `ArgsBytes` and `ResultBytes` from `Call::Struct::Value`), and runs
+//!   `Water::Splash::Run::Fn`.
+//! - Refuses a refused Water pass by propagating its error (mechanism:
+//!   `Result`/`?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A refused Water pass: propagated as `Err`.
+//! - Tile `Provider` and state come from the promoter rules under `Root`; the
+//!   default `Example/*` rule classifies the port as `passthrough`.
+//! - The fabric declares no `Weave` or `Wire` entries and records one event
+//!   only.
 
 /// Runs the recording example into `Root`.
 pub fn Fn(Root:&std::path::Path) -> Result<Water::Report::Struct, String> {

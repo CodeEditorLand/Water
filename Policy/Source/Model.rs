@@ -1,18 +1,21 @@
 //! # Policy::Model: policy types, graph model and evidence output
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The typed shapes shared by the parser, the recursive call graph, the
-//! classifier and `policy.json`: the capability `Effect` lattice
-//! (`Pure < Read < Notify < Interactive < Mutating < External`), the
-//! `Strategy` lattice (`Fuzz`, `Mock`, `Sandbox`, `Skip`), rules as data
-//! (`Rule`/`Matcher`), host channel signatures, the merged graph model, and
-//! the deterministic evidence rows written per API surface.
+//! - `Effect` orders capability from `Pure` through `External`.
+//! - `Strategy` selects harness handling: `Fuzz`, `Mock`, `Sandbox`, `Skip`.
+//! - `Rule`/`Matcher` express classification rules as data.
+//! - `Graph` carries surfaces, symbols, adjacency, host signatures, aliases,
+//!   unresolved facts, pinned inputs, observed summary and command handlers.
+//! - `Output` is the serialized `policy.json` document; `Counts` aggregates
+//!   effect and strategy totals.
+//! - `MUST` apply `camelCase` serde renaming where the derive declares it.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Parse` and `Policy` own
-//!   the refusals.
+//! - Schema index: declaration file; `Parse`, `Graph`, `Classify` and `Policy`
+//!   own their refusals.
+//! - `Graph`, `Host_Method`, `Symbol` and `Edge` are not serialized directly.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -32,16 +35,22 @@ use serde::{Deserialize, Serialize};
 	Deserialize,
 )]
 pub enum Effect {
+	/// Pure local computation with no observable effect.
 	Pure,
 
+	/// Reads state without side effects.
 	Read,
 
+	/// Emits a notification or message without requiring a response.
 	Notify,
 
+	/// Requires an interactive user response.
 	Interactive,
 
+	/// Mutates workspace or editor state.
 	Mutating,
 
+	/// Opens an external resource or leaves the editor.
 	External,
 }
 
@@ -73,12 +82,16 @@ impl Effect {
 	Deserialize,
 )]
 pub enum Strategy {
+	/// Exercise by fuzzing with synthetic inputs.
 	Fuzz,
 
+	/// Exercise against a mock or stub implementation.
 	Mock,
 
+	/// Exercise in an isolated sandbox.
 	Sandbox,
 
+	/// Do not exercise the surface.
 	Skip,
 }
 
@@ -120,12 +133,16 @@ pub struct Matcher {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Rule {
+	/// Effect assigned when any matcher accepts the host method.
 	pub Effect:Effect,
 
+	/// Human-readable reason recorded in the evidence row.
 	pub Reason:String,
 
+	/// Strategy assigned when any matcher accepts the host method.
 	pub Strategy:Strategy,
 
+	/// Matchers where any one accepting the method selects this rule.
 	pub Any:Vec<Matcher>,
 }
 
@@ -133,8 +150,10 @@ pub struct Rule {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Input_Digest {
+	/// Path relative to the Editor root.
 	pub Path:String,
 
+	/// Lowercase hex sha256 of the file bytes.
 	pub Digest:String,
 }
 
@@ -151,8 +170,10 @@ pub struct Edge {
 /// A parsed host channel method signature from `extHost.protocol.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Host_Method {
+	/// Canonical host channel identifier.
 	pub Channel:String,
 
+	/// Host method name (`$...`).
 	pub Method:String,
 
 	/// Compact type text per parameter, in declaration order.
@@ -177,20 +198,26 @@ pub struct Host_Method {
 /// Metadata for one static symbol node (API surface or ext-host function).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Symbol {
+	/// Node id used in the graph.
 	pub Id:String,
 
+	/// Module path relative to the Editor root.
 	pub Module:String,
 
+	/// Symbol name inside the module.
 	pub Name:String,
 
+	/// Enclosing class or API namespace, when any.
 	pub Class:Option<String>,
 }
 
 /// One observed event row reduced to its port/stack facts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct Observed_Row {
+	/// Observed port string.
 	pub Port:String,
 
+	/// Outermost-first stack frames.
 	#[serde(default)]
 	pub Stack:Vec<String>,
 }
@@ -199,15 +226,20 @@ pub struct Observed_Row {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Observed_Summary {
+	/// Whether an events file was found and applied.
 	pub Present:bool,
 
+	/// Number of event rows read.
 	pub Events:usize,
 
+	/// Number of distinct observed edges merged.
 	pub Edges:usize,
 
+	/// Display path of the events file, when present.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub Path:Option<String>,
 
+	/// sha256 digest of the events file, when present.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub Digest:Option<String>,
 }
@@ -255,32 +287,46 @@ pub struct Graph {
 /// Evidence for one API surface in `policy.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Surface_Evidence {
+	/// Surface root id (`VSCodeAPI/<ns>/<method>`).
 	pub Surface:String,
 
+	/// Strongest reachable effect.
 	pub Effect:Effect,
 
+	/// Strategy derived from the effect.
 	pub Strategy:Strategy,
 
+	/// Whether the strategy is `Skip`.
 	pub Skip:bool,
 
+	/// Reason for the selected effect and strategy.
 	pub Reason:String,
 
+	/// Witness host channel, when a host target was reached.
 	pub Channel:String,
 
+	/// Direct callee node ids of the surface.
 	pub Callees:Vec<String>,
 
+	/// Witness path to the strongest host target, when any.
 	pub Witness:Vec<String>,
 
+	/// Distinct witness paths, sorted.
 	pub Paths:Vec<Vec<String>>,
 
+	/// Evidence labels for all matched host targets, sorted.
 	pub Evidence:Vec<String>,
 
+	/// Evidence labels for the witness path edges.
 	pub WitnessEvidence:Vec<String>,
 
+	/// Unresolved facts in the surface closure, sorted.
 	pub Unresolved:Vec<String>,
 
+	/// Digest of this evidence row.
 	pub Digest:String,
 
+	/// Digest of the closure nodes and internal edges.
 	pub ClosureDigest:String,
 }
 
@@ -288,12 +334,16 @@ pub struct Surface_Evidence {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Counts {
+	/// Total number of surfaces.
 	pub Total:usize,
 
+	/// Surface count per effect key.
 	pub Effects:BTreeMap<String, usize>,
 
+	/// Surface count per strategy key.
 	pub Strategies:BTreeMap<String, usize>,
 
+	/// Number of surfaces marked `Skip`.
 	pub Skip:usize,
 }
 
@@ -301,16 +351,22 @@ pub struct Counts {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Output {
+	/// Ordered rule table used for classification.
 	pub Rules:Vec<Rule>,
 
+	/// Aggregate counts over all surfaces.
 	pub Counts:Counts,
 
+	/// Per-surface evidence rows, sorted by surface.
 	pub Surfaces:Vec<Surface_Evidence>,
 
+	/// Digest over the surfaces and counts.
 	pub Digest:String,
 
+	/// Pinned source inputs and their digests.
 	pub Inputs:Vec<Input_Digest>,
 
+	/// Observed events summary.
 	pub Observed:Observed_Summary,
 
 	/// Parser/rules version pinned in the output.

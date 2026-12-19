@@ -1,13 +1,31 @@
 //! # Events::Row: one observed call
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The row the probe records: port, byte sizes, duration, error flag, flow,
-//! call stack and pid.
+//! - `Struct` is one observed call: `Port`, `ArgsBytes`, `ResultBytes`,
+//!   `DurationMS`, `Error`, `Flow`, the caller `Stack` and `PID`.
+//! - `To_Value(&self) -> serde_json::Value`: the wire object with keys
+//!   `ArgsBytes`, `DurationMS`, `Error`, `Flow`, `PID`, `Port`, `ResultBytes`
+//!   and `Stack`.
+//! - `From_Value(&Value) -> Result<Self, String>`: reads that wire object;
+//!   `Flow` defaults to empty, `Stack` keeps only its string items,
+//!   `ArgsBytes`/`ResultBytes`/`DurationMS`/`PID` default to `0` and `Error` to
+//!   `false`.
+//! - `To_JSON(&self) -> String`: one JSON object string, `{}` when the
+//!   serializer fails.
+//! - `From_JSON(Text:&str) -> Result<Self, String>`: parses one JSON object
+//!   string and reads it through `From_Value`.
+//! - Refuses `From_Value` when `Port` is missing or not a string
+//!   (`Row_Port_Missing`), and `From_JSON` when the text is not JSON
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a plain record.
+//! - `From_Value` defaults every field except `Port`; a mistyped field is not
+//!   reported.
+//! - The numeric fields are `u32`; a JSON value above `u32::MAX` truncates by
+//!   `as`.
+//! - `Stack` drops non-string items without notice.
 
 /// One observed call.
 #[derive(Clone, Debug)]
@@ -53,8 +71,13 @@ impl Struct {
 		})
 	}
 
-	/// Parses a row from its wire object; a missing or mistyped field is
-	/// refused with a labelled error.
+	/// Parses a row from its wire object; only a missing or mistyped `Port`
+	/// is refused (`Row_Port_Missing`), every other field falls back to its
+	/// default.
+	///
+	/// # Errors
+	///
+	/// Returns `Row_Port_Missing` when `Port` is absent or not a string.
 	pub fn From_Value(Value:&serde_json::Value) -> Result<Self, String> {
 		let Port = Value
 			.get("Port")
@@ -110,12 +133,18 @@ impl Struct {
 		})
 	}
 
-	/// Serializes the row as one JSON object string.
+	/// Serializes the row as one JSON object string; `{}` if serialization
+	/// fails.
 	pub fn To_JSON(&self) -> String {
 		serde_json::to_string(&self.To_Value()).unwrap_or_else(|_| "{}".into())
 	}
 
 	/// Parses a row from one JSON object string.
+	///
+	/// # Errors
+	///
+	/// Returns the `serde_json` parse error text when `Text` is not JSON, or
+	/// `Row_Port_Missing` from `From_Value`.
 	pub fn From_JSON(Text:&str) -> Result<Self, String> {
 		let Value:serde_json::Value =
 			serde_json::from_str(Text).map_err(|Error| Error.to_string())?;

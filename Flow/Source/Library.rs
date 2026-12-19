@@ -1,25 +1,25 @@
 //! # Flow::Library: the fixpoint flow and selfcheck crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two owners lifted out of the Water CLI:
-//!
-//! - `Flow`: the two-way fixpoint over a Water directory. Each pass runs schema
-//!   -> surface -> emit -> coverage -> reverse -> parity -> optional live
-//!   harness (then re-reads events and repeats coverage/reverse/parity), then
-//!   digests `schema.json`, optional `policy.json`, `coverage.json`,
-//!   `reverse.json`, `parity.json` and `Harness/events.json`; the loop stops
-//!   when the digest repeats (stable) or the pass cap is reached, and writes
-//!   `<WaterDir>/flow.json`. `Flow::Live` enables the live harness per pass
-//!   (probe from `WATER_PROBE_PATH` or `<WaterDir>/debug/probe.node`).
-//! - `Selfcheck`: runs coverage/reverse/parity, proves reverse and parity are
+//! - Declares the `Flow` crate's two owners: `Flow` (the two-way fixpoint over
+//!   a Water directory: each pass runs schema -> surface -> emit -> coverage ->
+//!   reverse -> parity -> optional live harness, then digests the present
+//!   `schema.json`, `policy.json`, `coverage.json`, `reverse.json` and
+//!   `parity.json`, stops when the digest repeats or the pass cap is reached,
+//!   and writes `<WaterDir>/flow.json`) and `Selfcheck` (the gate sweep that
+//!   runs coverage/reverse/parity, proves reverse and parity are
 //!   byte-deterministic across two runs, checks `policy.json` and `receipts/`
-//!   exist, and writes `<WaterDir>/selfcheck.json`.
+//!   exist, and writes `<WaterDir>/selfcheck.json`).
+//! - `MUST` keep the host helpers reachable at the crate root: re-exports
+//!   `Hosted::File`, `Hosted::JSON` and `Hosted::Walk`.
+//! - Refuses nothing at this level: `Flow` and `Selfcheck` own the refusals.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Flow` and `Selfcheck`
-//!   own the refusals.
+//! - Nothing at this level: declaration file; `Flow::Flow` owns the fixpoint
+//!   and `Flow::Selfcheck` owns the gate sweep.
+//! - The fixpoint digest does not include `Harness/events.json`.
 
 #![allow(
 	non_snake_case,

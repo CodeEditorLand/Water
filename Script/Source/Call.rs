@@ -1,14 +1,17 @@
 //! # Script::Call: the `Runtime.callFunctionOn` function declaration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles `Call/Call.ts` with Rest at build time; the compiled text is the
-//! function declaration that calls the evaluated Attach function with the
-//! probe path argument (`this(Probe)`).
+//! - `Text:&str`: compiled `Call/Call.ts` (Rest, build time); the function
+//!   declaration `function Call(this, Probe) { return this(Probe); }` passed as
+//!   `Runtime.callFunctionOn`'s `functionDeclaration`.
+//! - Refuses a missing or uncompilable source (mechanism: `Compile::Probe!`
+//!   macro fails the build).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or uncompilable source: the macro fails the build.
+//! - Only the declaration: the function to invoke is supplied as `this` by the
+//!   caller's `objectId`.
 
 /// Tracks the script source so cargo rebuilds when it changes.
 const _Source:&str = include_str!("../Call/Call.ts");

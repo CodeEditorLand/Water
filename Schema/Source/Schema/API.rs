@@ -1,15 +1,19 @@
 //! # Schema::Schema::API: exported `vscode.d.ts` API functions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares the API parsing children (`Parse`, `Module`, `Namespace`,
-//! `Namespace_Body`, `Add`, `Params`, `Pattern_Name`) and owns the `Struct`
-//! shape of one exported VS Code API function.
+//! - Declares the API parsing children (`Add`, `Module`, `Namespace`,
+//!   `Namespace_Body`, `Params`, `Parse`, `Pattern_Name`).
+//! - `Struct`: one exported VS Code API function with `Namespace`, `Name`,
+//!   `Params` in source order (including a trailing rest parameter) and
+//!   `Returns` as the exact return type text from the AST.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own the
-//!   parse refusals.
+//! - Nothing at this level: declaration file; the children own the parse
+//!   refusals.
+//!
+//! Schema index: this file declares its children and owns `Struct`.
 
 /// Add one exported function declaration as an API entry.
 pub mod Add;

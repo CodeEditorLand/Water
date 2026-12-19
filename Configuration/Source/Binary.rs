@@ -210,7 +210,7 @@ async fn main() {
 			match Water::Map::Fn(&Mountain, &Dir) {
 				Ok(Count) => {
 					println!(
-						"mapped {} file(s) -> {}/maps/Mountain.json",
+						"mapped {} file(s) -> {}/Map/Mountain.json",
 						Count,
 						Dir.display()
 					)

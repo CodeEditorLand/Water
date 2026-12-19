@@ -1,18 +1,30 @@
 //! # Shock::Call: evaluate a function and call it with an argument
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Runtime.evaluate` (by value false) returns the function object; then
-//! `Runtime.callFunctionOn` invokes it with `functionDeclaration`
-//! (`Script::Call::Text`) and the argument value (`ProbePath`), returning the
-//! result string. No JavaScript is built in Rust.
+//! - `Fn(<Stream>, <Expression>, <Argument>) -> Result<String, String>`:
+//!   evaluates `Expression` with `Runtime.evaluate` (`returnByValue: false`)
+//!   to obtain a function object, then invokes it with
+//!   `Runtime.callFunctionOn`, `functionDeclaration` `Script::Call::Text` and
+//!   the `Argument` value, returning the result string.
+//! - `MUST` build no JavaScript in Rust: both steps send the compiled script
+//!   text and the caller's expression verbatim.
+//! - Refuses a missing object id (`No_Object_Id`), an inspector error, an
+//!   evaluation exception (`Evaluate_Exception`) or call exception
+//!   (`Call_Exception`), a missing response or a timeout (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Inspector_Error`, `Evaluate_Exception` (first step), `Call_Exception`
-//!   (second step), `No_Object_Id`, `No_Response`, `Timeout`.
+//! - Returns `"ok"` when the call result carries no string value.
+//! - Uses request ids `1` and `2` for the two steps.
 
 /// Evaluates `Expression` to a function and calls it with `Argument`.
+///
+/// # Errors
+///
+/// Returns an `Err` when the first evaluation yields no object id, on an
+/// inspector error, on an evaluation or call exception, on a missing response,
+/// or on a timeout.
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 
@@ -65,8 +77,12 @@ pub async fn Fn(
 		.to_string())
 }
 
+/// Checks that the second step passes the argument and labels call
+/// exceptions.
 #[cfg(test)]
 mod Tests {
+	/// Asserts `Runtime.callFunctionOn` receives the argument, object id and
+	/// script, and a call exception is refused with `Call_Exception:`.
 	#[tokio::test]
 	async fn Passes_Argument_And_Labels_Call_Exception() {
 		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![

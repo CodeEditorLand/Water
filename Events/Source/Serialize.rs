@@ -1,15 +1,26 @@
 //! # Events::Serialize: rows to JSON array text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `serde_json` over `Row::Struct` with the wire keys `Port`, `ArgsBytes`,
-//! `ResultBytes`, `DurationMS`, `Error`, `Flow`, `Stack`, `PID`.
+//! - `Fn(Rows:&[crate::Row::Struct]) -> Result<String, String>`: maps each row
+//!   through `Row::Struct::To_Value` and serializes the array as JSON text with
+//!   the wire keys `Port`, `ArgsBytes`, `ResultBytes`, `DurationMS`, `Error`,
+//!   `Flow`, `Stack`, `PID`.
+//! - `MUST NOT` reorder or alter rows: the array follows the slice order
+//!   (mechanism: `iter().map().collect()`).
+//! - Refuses a serialization failure as `Err` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A serialization failure: returned as `Err`.
+//! - An empty slice yields `[]`.
+//! - The error path exists for `serde_json`; the rows are already `Value`s, so
+//!   the current row shapes do not reach it.
 
 /// Serializes rows to a JSON array string.
+///
+/// # Errors
+///
+/// Returns the `serde_json` error text when the array cannot be serialized.
 pub fn Fn(Rows:&[crate::Row::Struct]) -> Result<String, String> {
 	let Items:Vec<serde_json::Value> =
 		Rows.iter().map(|Row| Row.To_Value()).collect();

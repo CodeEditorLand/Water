@@ -1,13 +1,15 @@
 //! # Parity::Parity::Expected_Flow: expected probe failure flow
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether a recorded `Flow` names an expected probe failure: `fuzz/fail`,
-//! `ui/fail`, `synthetic/fail`, or any flow containing `/fail`.
+//! - `Fn(Flow) -> bool`: true when `Flow` contains `/fail`; the explicit
+//!   `fuzz/fail`, `ui/fail` and `synthetic/fail` alternatives are subsumed by
+//!   it.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a pure predicate.
+//! - A substring predicate; it does not parse the flow path or check that the
+//!   flow exists.
 
 /// Whether a `Flow` names an expected probe failure.
 pub fn Fn(Flow:&str) -> bool {

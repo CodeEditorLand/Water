@@ -1,16 +1,23 @@
 //! # Harness::Test::Harness: offline harness tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for the live harness that do not need a running VS Code server:
-//! argument validation, missing-editor refusal, port validation, launch
-//! arguments, server entry selection, probe resolution, synthetic gating,
-//! events JSON assembly and child cleanup.
+//! - `Port_*`, `Missing_Editor_*`, `Editor_Without_*`, `WaterDir_*`: prove
+//!   input validation and refusal codes.
+//! - `Launch_*`, `Server_*`, `Home_*`, `Probe_*`, `Synthetic_*`,
+//!   `Environment_*`: prove path derivation, entry selection, probe resolution
+//!   and synthetic gating.
+//! - `Events_*`, `ExtHost_*`, `Ready_*`, `Activate_*`, `Child_*`, `Logs_*`:
+//!   prove event assembly, store merging and export, ext-host framing and vsda
+//!   stubbing, target filtering, activation payloads, child cleanup and log
+//!   capture.
+//! - `MUST` fail the test when any asserted rule does not hold.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any rule that does not hold: the test fails. The live run itself is not
-//!   exercised here.
+//! - No running VS Code server or live extension host is exercised.
+//! - `Server_Reusable_Resolves_Rest_Target_Tree` skips when `WATER_REBUILD=1`.
+//! - Unix-only tests are skipped on non-Unix targets.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -46,6 +53,7 @@ use ::Harness::Harness::{
 	Home,
 	Launch,
 	Live,
+	Logs,
 	Probe,
 	Ready,
 	Server,
@@ -53,6 +61,7 @@ use ::Harness::Harness::{
 	Validate,
 };
 
+/// Creates a temp Editor tree with `src/` and an empty `package.json`.
 fn EditorTree() -> tempfile::TempDir {
 	let Root = tempfile::tempdir().unwrap();
 
@@ -63,6 +72,7 @@ fn EditorTree() -> tempfile::TempDir {
 	Root
 }
 
+/// Proves port `0` is refused as `Port_Invalid` before the Editor is checked.
 #[tokio::test]
 async fn Port_Zero_Is_Refused_Before_Editor() {
 	let Water = tempfile::tempdir().unwrap();
@@ -74,6 +84,7 @@ async fn Port_Zero_Is_Refused_Before_Editor() {
 	assert_eq!(Error, "Port_Invalid");
 }
 
+/// Proves a missing Editor directory is refused as `Editor_Missing`.
 #[tokio::test]
 async fn Missing_Editor_Is_Refused() {
 	let Water = tempfile::tempdir().unwrap();
@@ -85,6 +96,8 @@ async fn Missing_Editor_Is_Refused() {
 	assert_eq!(Error, "Editor_Missing");
 }
 
+/// Proves an Editor without `package.json` is refused as
+/// `Editor_Package_Missing`.
 #[tokio::test]
 async fn Editor_Without_Package_Json_Is_Refused() {
 	let Editor = tempfile::tempdir().unwrap();
@@ -99,6 +112,7 @@ async fn Editor_Without_Package_Json_Is_Refused() {
 	assert_eq!(Error, "Editor_Package_Missing");
 }
 
+/// Proves an Editor without `src/` is refused as `Editor_Source_Missing`.
 #[tokio::test]
 async fn Editor_Without_Source_Is_Refused() {
 	let Editor = tempfile::tempdir().unwrap();
@@ -113,6 +127,7 @@ async fn Editor_Without_Source_Is_Refused() {
 	assert_eq!(Error, "Editor_Source_Missing");
 }
 
+/// Proves a file at the Water directory path is refused as `WaterDir_Invalid`.
 #[tokio::test]
 async fn WaterDir_That_Is_A_File_Is_Refused() {
 	let Editor = EditorTree();
@@ -128,6 +143,7 @@ async fn WaterDir_That_Is_A_File_Is_Refused() {
 	assert_eq!(Error, "WaterDir_Invalid");
 }
 
+/// Proves `Validate::Port` refuses `0` and accepts `1..=65535`.
 #[test]
 fn Port_Validation_Accepts_Non_Zero() {
 	assert_eq!(Validate::Port(0), Err("Port_Invalid".into()));
@@ -137,6 +153,8 @@ fn Port_Validation_Accepts_Non_Zero() {
 	assert!(Validate::Port(65535).is_ok());
 }
 
+/// Proves `Validate::Editor` accepts a tree with `src/` and refuses a missing
+/// path.
 #[test]
 fn Editor_Validation_Accepts_A_Tree() {
 	let Editor = EditorTree();
@@ -149,6 +167,7 @@ fn Editor_Validation_Accepts_A_Tree() {
 	);
 }
 
+/// Proves `Validate::WaterDir` refuses an empty path.
 #[test]
 fn WaterDir_Validation_Refuses_Empty_Path() {
 	assert_eq!(
@@ -157,6 +176,8 @@ fn WaterDir_Validation_Refuses_Empty_Path() {
 	);
 }
 
+/// Proves launch arguments carry the inspector, host, extensions, port, token
+/// and data flags but not extension-development flags.
 #[test]
 fn Launch_Arguments_Carry_Inspector_Extensions_And_Server_Flags() {
 	let Settings = Launch::Settings {
@@ -165,6 +186,8 @@ fn Launch_Arguments_Carry_Inspector_Extensions_And_Server_Flags() {
 		ExtensionsDir:PathBuf::from("/server/extensions"),
 
 		Environment:Vec::new(),
+
+		LogDir:PathBuf::from("/water/Harness"),
 
 		Port:9333,
 
@@ -203,6 +226,8 @@ fn Launch_Arguments_Carry_Inspector_Extensions_And_Server_Flags() {
 	assert!(!Args.iter().any(|Arg| Arg == "--extensionDevelopmentPath"));
 }
 
+/// Proves `Launch::Settings::New` derives extension and user/server data
+/// directories under the server and Water roots.
 #[test]
 fn Launch_Settings_Derive_Extensions_And_Data_Under_Server_And_Water_Dir() {
 	let Settings = Launch::Settings::New(
@@ -226,6 +251,8 @@ fn Launch_Settings_Derive_Extensions_And_Data_Under_Server_And_Water_Dir() {
 	);
 }
 
+/// Proves `Server::Entry` refuses a missing entry and prefers `serve.js` over
+/// `out/server-main.js`.
 #[test]
 fn Server_Entry_Prefers_Serve_Then_Server_Main() {
 	let Root = tempfile::tempdir().unwrap();
@@ -243,6 +270,8 @@ fn Server_Entry_Prefers_Serve_Then_Server_Main() {
 	assert_eq!(Server::Entry(Root.path()).unwrap(), "serve.js");
 }
 
+/// Proves `Server::Root` refuses a tree without a server root as
+/// `Server_Tree_Missing`.
 #[test]
 fn Server_Root_Refuses_Missing_Tree() {
 	let Rest = tempfile::tempdir().unwrap();
@@ -250,6 +279,7 @@ fn Server_Root_Refuses_Missing_Tree() {
 	assert_eq!(Server::Root(Rest.path()).unwrap_err(), "Server_Tree_Missing");
 }
 
+/// Proves `Server::Target` ends in `Target/Microsoft/VSCode`.
 #[test]
 fn Server_Target_Uses_Rest_Default_Layout() {
 	let Target = Server::Target(Path::new("/rest"));
@@ -257,6 +287,8 @@ fn Server_Target_Uses_Rest_Default_Layout() {
 	assert!(Target.ends_with("Target/Microsoft/VSCode"));
 }
 
+/// Proves `Server::Reusable_Tree` requires both an entry and
+/// `extensions.manifest.json`.
 #[test]
 fn Server_Reusable_Tree_Requires_Entry_And_Manifest() {
 	let Root = tempfile::tempdir().unwrap();
@@ -283,6 +315,8 @@ fn Server_Reusable_Tree_Requires_Entry_And_Manifest() {
 	assert!(Server::Reusable_Tree(OutOnly.path()));
 }
 
+/// Proves `Server::Reusable` finds a tree under
+/// `<Rest>/Target/Microsoft/VSCode` unless `WATER_REBUILD=1`.
 #[test]
 fn Server_Reusable_Resolves_Rest_Target_Tree() {
 	if std::env::var("WATER_REBUILD").ok().as_deref() == Some("1") {
@@ -304,6 +338,8 @@ fn Server_Reusable_Resolves_Rest_Target_Tree() {
 	assert!(Server::Reusable(&RestRoot));
 }
 
+/// Proves `Home` paths end at the Water harness, Rest, Land and debug probe
+/// locations.
 #[test]
 fn Home_Points_At_The_Water_Harness_Rest_And_Land_Probe() {
 	assert!(Home::Root().ends_with("Element/Water/Harness"));
@@ -315,6 +351,8 @@ fn Home_Points_At_The_Water_Harness_Rest_And_Land_Probe() {
 	assert!(Home::Probe().ends_with("Target/debug/probe.node"));
 }
 
+/// Proves probe resolution prefers a given path, then Water-dir candidates,
+/// then the Land fallback.
 #[test]
 fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 	let Root = tempfile::tempdir().unwrap();
@@ -364,6 +402,8 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 	);
 }
 
+/// Proves probe candidates start with Water `probe.node` and
+/// `debug/probe.node` and include the Land debug probe.
 #[test]
 fn Probe_Candidates_Include_Land_Target_Debug_Probe() {
 	let Root = tempfile::tempdir().unwrap();
@@ -377,6 +417,8 @@ fn Probe_Candidates_Include_Land_Target_Debug_Probe() {
 	assert!(Candidates[2].ends_with("Target/debug/probe.node"));
 }
 
+/// Proves `Synthetic::Prepare` is a no-op without `schema.json` and refuses a
+/// missing dictionary as `Dictionary_Missing`.
 #[test]
 fn Synthetic_Is_Noop_Without_Schema_And_Refuses_Missing_Dictionary() {
 	let Water = tempfile::tempdir().unwrap();
@@ -395,6 +437,8 @@ fn Synthetic_Is_Noop_Without_Schema_And_Refuses_Missing_Dictionary() {
 	);
 }
 
+/// Proves `Environment::Directory` resolves to
+/// `<Water>/Harness/Environment/production`.
 #[test]
 fn Environment_Directory_Is_Under_Water_Dir() {
 	let Root = Path::new("/water");
@@ -405,6 +449,8 @@ fn Environment_Directory_Is_Under_Water_Dir() {
 	);
 }
 
+/// Proves `Events::Fn` records context, targets, per-target counts, drain pairs
+/// and flattened events including non-JSON text.
 #[test]
 fn Events_Assemble_And_Flatten_Drain_Pairs() {
 	let Context = Events::Context {
@@ -452,6 +498,10 @@ fn Events_Assemble_And_Flatten_Drain_Pairs() {
 
 	assert_eq!(Value["drained"].as_array().unwrap().len(), 3);
 
+	assert_eq!(Value["counts"]["ws://127.0.0.1:9333/devtools/page/1"], 4);
+
+	assert_eq!(Value["drained"][0]["count"], 2);
+
 	assert_eq!(Value["events"].as_array().unwrap().len(), 4);
 
 	assert_eq!(Value["events"][0]["Port"], "A");
@@ -461,6 +511,7 @@ fn Events_Assemble_And_Flatten_Drain_Pairs() {
 	assert_eq!(Value["events"][3], "not-json");
 }
 
+/// Proves `Events::Fn` records prepared synthetic extension methods and path.
 #[test]
 fn Events_Record_Prepared_Synthetic() {
 	let Prepared = Synthetic::Prepared {
@@ -492,6 +543,8 @@ fn Events_Record_Prepared_Synthetic() {
 	assert_eq!(Value["synthetic"]["path"], "/server/extensions/water-probe");
 }
 
+/// Proves `ExtHost::Disable_Stub_Vsda` moves a stub `vsda` to `vsda.disabled`
+/// and keeps a real module.
 #[test]
 fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
 	let Root = tempfile::tempdir().unwrap();
@@ -525,6 +578,8 @@ fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
 	assert!(RealVsda.is_dir());
 }
 
+/// Proves `ExtHost::Frame` and `Control_Frame` encode a 13-byte control header
+/// and body.
 #[test]
 fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 	let Frame = ExtHost::Frame(2, b"hi");
@@ -549,6 +604,8 @@ fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 	assert_eq!(&Control[13..], br#"{"type":"auth"}"#);
 }
 
+/// Proves `Ready::Filter` keeps distinct node/untyped targets with debugger
+/// URLs, drops page and URL-less entries, and deduplicates URLs.
 #[test]
 fn Ready_Filter_Keeps_Node_Target_With_Debugger_Urls() {
 	let Value = serde_json::json!([
@@ -595,6 +652,8 @@ fn Ready_Filter_Keeps_Node_Target_With_Debugger_Urls() {
 	);
 }
 
+/// Proves `Ready::Target` fetches a JSON target list and filters it to node
+/// targets with URLs.
 #[tokio::test]
 async fn Ready_Target_Fetches_And_Filters_Json_List() {
 	use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -632,6 +691,8 @@ async fn Ready_Target_Fetches_And_Filters_Json_List() {
 	Server.await.unwrap();
 }
 
+/// Proves `Activate` frame, RPC request/reply encoding and parsing, and default
+/// reply values round-trip.
 #[test]
 fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 	let Frame = Activate::Frame(Activate::Regular, 7, 3, b"hi");
@@ -690,6 +751,8 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 	assert_eq!(Activate::Reply_For("$anythingElse"), serde_json::json!(null));
 }
 
+/// Proves `Activate::Config_Data` has empty contents, keys and overrides for
+/// every scope and empty folders/scopes.
 #[test]
 fn Activate_Config_Data_Has_Empty_Models_And_Scopes() {
 	let Config = Activate::Config_Data();
@@ -714,6 +777,8 @@ fn Activate_Config_Data_Has_Empty_Models_And_Scopes() {
 	assert_eq!(Config["configurationScopes"], serde_json::json!([]));
 }
 
+/// Proves `Activate::Init_Data` includes the synthetic extension description,
+/// location, `myExtensions` and activation events.
 #[test]
 fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
 	let Root = tempfile::tempdir().unwrap();
@@ -774,6 +839,8 @@ fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
 	assert_eq!(Data["environment"]["appRoot"]["scheme"], "file");
 }
 
+/// Proves `Activate::Init_Data` returns empty extension lists and activation
+/// events without a synthetic extension.
 #[test]
 fn Activate_Init_Data_Is_Empty_Without_Synthetic_Extension() {
 	let Root = tempfile::tempdir().unwrap();
@@ -787,6 +854,9 @@ fn Activate_Init_Data_Is_Empty_Without_Synthetic_Extension() {
 	assert_eq!(Data["extensions"]["activationEvents"], serde_json::json!({}));
 }
 
+/// Proves `Activate::Extension_Description` refuses a missing manifest as
+/// `Synthetic_Manifest_Missing` and invalid JSON as
+/// `Synthetic_Manifest_Invalid`.
 #[test]
 fn Activate_Extension_Description_Refuses_Missing_Manifest() {
 	let Root = tempfile::tempdir().unwrap();
@@ -804,6 +874,7 @@ fn Activate_Extension_Description_Refuses_Missing_Manifest() {
 	);
 }
 
+/// Proves `Child::Guard::Stop` kills and reaps a process and is idempotent.
 #[cfg(unix)]
 #[test]
 fn Child_Stop_Kills_And_Reaps_Process() {
@@ -843,6 +914,7 @@ fn Child_Stop_Kills_And_Reaps_Process() {
 	assert!(Guard.Stop().is_ok());
 }
 
+/// Proves `Child::Guard::Stop` kills descendants in the process group.
 #[cfg(unix)]
 #[test]
 fn Child_Stop_Kills_Descendants_In_Process_Group() {
@@ -912,6 +984,7 @@ fn Child_Stop_Kills_Descendants_In_Process_Group() {
 	);
 }
 
+/// Builds one serialized event row for store tests.
 fn EventRow(Port:&str, PID:u32) -> serde_json::Value {
 	serde_json::json!({
 		"ArgsBytes": 1,
@@ -925,6 +998,7 @@ fn EventRow(Port:&str, PID:u32) -> serde_json::Value {
 	})
 }
 
+/// Builds durable-store session metadata for tests.
 fn EventMeta(Path:&str, Parser:&str) -> ::Events::Durable::Meta {
 	::Events::Durable::Meta {
 		Parser:Parser.to_string(),
@@ -935,6 +1009,8 @@ fn EventMeta(Path:&str, Parser:&str) -> ::Events::Durable::Meta {
 	}
 }
 
+/// Proves `Events::Merge` dedupes live rows, records the drain target session
+/// and persists across reopen.
 #[test]
 fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 	let Dir = tempfile::tempdir().unwrap();
@@ -989,6 +1065,8 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 	assert_eq!(Reopened.Count_All(), 2);
 }
 
+/// Proves `Events::From_Store` exports the same JSON shape and keys as
+/// `Events::Fn`.
 #[test]
 fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
 	let Dir = tempfile::tempdir().unwrap();
@@ -1028,6 +1106,7 @@ fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
 	let Value = Events::From_Store(&Context, &Target, &Store).unwrap();
 
 	let Expected_Keys = [
+		"counts",
 		"drained",
 		"editor",
 		"environment",
@@ -1068,6 +1147,8 @@ fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
 	assert_eq!(Value, Direct);
 }
 
+/// Proves the live Unix-socket reader feeds rows into the durable store and
+/// removes the socket on stop.
 #[cfg(unix)]
 #[tokio::test]
 async fn Live_Socket_Reader_Feeds_Durable_Store() {
@@ -1127,4 +1208,40 @@ async fn Live_Socket_Reader_Feeds_Durable_Store() {
 	Guard.Stop();
 
 	assert!(!Socket.exists());
+}
+
+/// Proves `Logs::Capture` copies ExtHost and server remote logs into the
+/// harness directory.
+#[test]
+fn Logs_Capture_Copies_ExtHost_And_Server_Logs_Into_Harness() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let LogsDir = Root
+		.path()
+		.join("Harness")
+		.join("Server")
+		.join("User")
+		.join("logs");
+
+	let Run = LogsDir.join("20260101T000000");
+
+	std::fs::create_dir_all(&Run).unwrap();
+
+	std::fs::write(LogsDir.join("remoteexthost.log"), "ext").unwrap();
+
+	std::fs::write(Run.join("remoteagent.log"), "agent").unwrap();
+
+	Logs::Capture(Root.path()).unwrap();
+
+	let Harness = Root.path().join("Harness");
+
+	assert_eq!(
+		std::fs::read_to_string(Harness.join("ExtHost.log")).unwrap(),
+		"ext"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Harness.join("Server.Remote.log")).unwrap(),
+		"agent"
+	);
 }

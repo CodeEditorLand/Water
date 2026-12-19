@@ -1,16 +1,21 @@
 //! # Policy::Host::Method_For: resolve a host node to its protocol method
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves a graph node id to its protocol host method when it is a host call
-//! node.
+//! - `Fn(<Graph>, <Node>) -> Option<&Host_Method>`: resolves a graph node id to
+//!   its protocol host method when it is a host call node.
+//! - Refuses non-host nodes and unknown channel/method pairs (mechanism:
+//!   `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-host node or unknown channel/method: `None`.
+//! - Only nodes of the form `ExtHostRPC/<Channel>/<Method>` or
+//!   `Workbench/<Channel>/<Method>` are recognized; other node kinds return
+//!   `None`.
 
 use crate::Model::{Graph, Host_Method};
 
+/// Resolves a host node id to its protocol method, when present.
 pub fn Fn<'a>(Graph:&'a Graph, Node:&str) -> Option<&'a Host_Method> {
 	let (Channel, Method) = crate::Host::Parts::Fn(Node)?;
 

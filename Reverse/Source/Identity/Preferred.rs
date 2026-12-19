@@ -1,16 +1,20 @@
 //! # Reverse::Identity::Preferred: schema-first normalization
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Delegates to `Core::Surface::Normalize_Preferred`: schema symbols win
-//! over dictionary-only surfaces.
+//! - `Fn(<Port>, <Schema>, <Dictionary>) -> Option<String>`: delegates to
+//!   `Core::Surface::Normalize_Preferred`, where schema symbols win over
+//!   dictionary-only surfaces.
+//! - Refuses a gap row with `None` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: returns `None` for a gap row.
+//! - Pure delegate: preference rules are defined by
+//!   `Core::Surface::Normalize_Preferred`.
 
 use std::collections::BTreeSet;
 
+/// Normalizes a port preferring schema symbols over dictionary surfaces.
 pub fn Fn(
 	Port:&str,
 

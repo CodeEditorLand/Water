@@ -1,23 +1,29 @@
 //! # Policy::Rules: channel classification rules as data
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The deterministic rule table that maps a host channel method to a
-//! capability `Effect` and `Strategy`. Rules match either by channel name,
-//! method name, a combination of both, or by parameter type names and return
-//! shape parsed from `extHost.protocol.ts` signatures:
+//! - `Default() -> Vec<Rule>`: builds the ordered rule table mapping host
+//!   channels and signatures to an `Effect` and `Strategy`.
+//! - `Service_Channel(<Interface>) -> Option<&'static str>`: maps a workbench
+//!   service interface to its capability channel.
+//! - `Strategy_For(<Effect>) -> Strategy`: returns the default strategy for an
+//!   effect.
+//! - `MUST` classify dialog/quick-input/quick-pick channels and picker
+//!   signatures as `Interactive`/`Mock`, URI open methods and channel-specific
+//!   openers as `External`/`Skip`, bulk-edit methods and workspace edits as
+//!   `Mutating`/`Sandbox`, and message/notification channels and `$showMessage`
+//!   or `$showNotification` as `Notify`/`Fuzz`.
+//! - `MUST` keep the ordered table deterministic.
 //!
-//! - `Interactive`: quick-input/quick-pick/dialog channels, or a method with
-//!   picker option parameters and an optional `Thenable<T | undefined>` return.
-//! - `External`: an `openUri`/`openExternal` method taking a URI parameter.
-//! - `Mutating`: bulk-edit channel methods or methods taking a workspace edit.
-//! - `Notify`: message/notification channels and `$showMessage`.
-//! - anything else on a host channel is `Read`.
+//! ## Limits
 //!
-//! ## What it refuses
+//! - Unmatched host methods fall through to `Read`; surfaces reaching no host
+//!   method fall through to `Pure` in `Classify`.
+//! - The `MainThreadDiaglogs` spelling is retained as the runtime identifier
+//!   alongside `MainThreadDialogs`.
 //!
-//! - Nothing at this level: unmatched host methods fall through to `Read` (and
-//!   surfaces reaching no host method fall through to `Pure`).
+//! Because: classification is data so a rule change does not change the
+//! matcher.
 
 use crate::Model::{Effect, Matcher, Rule, Strategy};
 

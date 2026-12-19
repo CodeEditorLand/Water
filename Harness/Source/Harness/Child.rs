@@ -1,27 +1,26 @@
 //! # Harness::Harness::Child: kill-and-reap ownership of the server child
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Guard` owns the spawned node process. `Stop` kills and reaps it explicitly;
-//! `Drop` repeats the kill and reap when a caller returns early or unwinds, so
-//! no server process is leaked on any path.
+//! - `Guard::New(Child) -> Guard`: takes ownership of a spawned child.
+//! - `Guard::Stop(&mut self) -> Result<(), String>`: sends `SIGTERM` then
+//!   `SIGKILL` to the process group with `libc::killpg` and reaps the child;
+//!   idempotent.
+//! - `Drop` MUST repeat `Stop`, so no server process leaks on an early return
+//!   or unwind.
+//! - `MUST` catch descendants: on Unix the launcher spawns the server as its
+//!   own process-group leader (`process_group(0)`), because the VS Code server
+//!   forks the extension host (`bootstrap-fork.js`) and killing only the
+//!   `serve.js` child would leak it; the direct child is killed as a fallback
+//!   when the group does not exist.
+//! - Refuses a leaked process tree (mechanism: `Drop` calls `Stop`).
+//! - Refuses a panic: `Stop` reports `Child_Stop_Failed` and `Try_Wait` reports
+//!   `Child_Status_Failed` (mechanism: `Result`).
 //!
-//! ## Process tree
+//! ## Limits
 //!
-//! The VS Code server forks the extension host (`bootstrap-fork.js`), so
-//! killing only the `serve.js` child leaks the extension host. On Unix the
-//! launcher spawns the server as its own process-group leader
-//! (`process_group(0)`), and `Stop` sends `SIGTERM` then `SIGKILL` to the whole
-//! group with `libc::killpg`, catching every descendant in the tree. The child
-//! is still killed directly as a fallback when the group does not exist (for a
-//! guard created over a child spawned without a process group).
-//!
-//! ## What it refuses
-//!
-//! - A leaked process tree: `Stop` and `Drop` both take the child, signal the
-//!   group and reap the child.
-//! - A panic: kill/wait errors are ignored in `Drop`; `Stop` reports
-//!   `Child_Stop_Failed` instead of panicking.
+//! - `Drop` ignores kill and wait errors and cannot report a failure.
+//! - On non-Unix it kills only the direct child, not its descendants.
 
 use std::time::{Duration, Instant};
 
@@ -47,6 +46,10 @@ impl Guard {
 
 	/// Non-blocking exit check (`Ok(None)` when still running or already
 	/// stopped).
+	///
+	/// # Errors
+	///
+	/// Returns `Child_Status_Failed` when the child status cannot be read.
 	pub fn Try_Wait(
 		&mut self,
 	) -> Result<Option<std::process::ExitStatus>, String> {
@@ -60,6 +63,11 @@ impl Guard {
 	}
 
 	/// Kills the whole process tree and reaps the child; idempotent.
+	///
+	/// # Errors
+	///
+	/// Returns `Child_Stop_Failed` when the direct child cannot be reaped after
+	/// `SIGKILL`.
 	pub fn Stop(&mut self) -> Result<(), String> {
 		let Some(mut Child) = self.Inner.take() else {
 			return Ok(());

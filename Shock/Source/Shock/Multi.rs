@@ -1,16 +1,22 @@
 //! # Shock::Multi: attach to several targets
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Comma-separated targets (`host:port,host:port`): `Attach` each in order,
-//! returning `(target, outcome)` pairs. A failure on one target is encoded
-//! with `Shock::Failure::Text` (`Error:<message>`) and the batch continues.
+//! - `Fn(<Target>, <WaterDir>, <ProbePath>) ->
+//!   Result<Vec<(String, String)>, String>`: trims and drops empty targets,
+//!   `Attach`es each concurrently (one task per target), and returns
+//!   `(target, outcome)` pairs in target order.
+//! - `MUST` encode a failed target with `Failure::Text` (`Error:<message>`)
+//!   and continue the batch.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at the batch level: per-target failures are returned in the pairs.
+//! - Always returns `Ok`: per-target failures are returned in the pairs, not
+//!   as `Err`.
+//! - Blank target entries are filtered out, so the output can be shorter than
+//!   the input slice.
 
-/// Attaches to every target.
+/// Attaches to every target concurrently, preserving target order.
 pub async fn Fn(
 	Target:&[String],
 
@@ -18,33 +24,38 @@ pub async fn Fn(
 
 	ProbePath:&str,
 ) -> Result<Vec<(String, String)>, String> {
-	let mut Out:Vec<(String, String)> = Vec::new();
+	let Trimmed:Vec<&str> = Target
+		.iter()
+		.map(|Target| Target.trim())
+		.filter(|Target| !Target.is_empty())
+		.collect();
 
-	for Target in Target.iter() {
-		let Trimmed = Target.trim();
+	let Futures = Trimmed.iter().map(|Target| {
+		let Target = *Target;
 
-		if Trimmed.is_empty() {
-			continue;
+		async move {
+			let Outcome = match crate::Shock::Attach::Fn(
+				Target, WaterDir, ProbePath,
+			)
+			.await
+			{
+				Ok(Value) => Value,
+
+				Err(Error) => crate::Shock::Failure::Text(&Error),
+			};
+
+			(Target.to_string(), Outcome)
 		}
+	});
 
-		let Outcome = match crate::Shock::Attach::Fn(
-			Trimmed, WaterDir, ProbePath,
-		)
-		.await
-		{
-			Ok(Value) => Value,
-
-			Err(Error) => crate::Shock::Failure::Text(&Error),
-		};
-
-		Out.push((Trimmed.to_string(), Outcome));
-	}
-
-	Ok(Out)
+	Ok(futures_util::future::join_all(Futures).await)
 }
 
+/// Checks that one failed target does not abort a batch.
 #[cfg(test)]
 mod Tests {
+	/// Asserts both targets appear in order and each failed outcome starts
+	/// with `Error:`.
 	#[tokio::test]
 	async fn Failed_Target_Does_Not_Abort_Batch() {
 		let Target:Vec<String> =

@@ -1,12 +1,15 @@
-//! # ExamplePassthrough::Call: the one single struct
+//! # ExamplePassthrough::Call: the call the example carries
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Port, input value, the passed-through result and the mocked result.
+//! - `Struct` holds one call: `Port`, the input `Value`, the real upstream
+//!   result `Passed` and the mock upstream result `Mocked`.
+//! - Refuses nothing: plain data record (mechanism: no `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a plain struct.
+//! - Carries no methods and no validation; the values are whatever `Pass::Fn`
+//!   returned.
 
 /// The one struct the example carries through.
 pub struct Struct {

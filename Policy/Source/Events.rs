@@ -1,18 +1,33 @@
 //! # Policy::Events: observed stack evidence from `Harness/events.json`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `<WaterDir>/Harness/events.json` when present, normalizes observed
-//! ports (`VSCodeAPI/<ns>/<method>`,
-//! `ExtHostRPC/<ProxyIdentifier.value>/<method>`, `Workbench/<channel>/
-//! <method>`) through the protocol aliases, and merges each event's
-//! outermost-first `Stack` chain as `ObservedStack` edges into the graph.
+//! - `Apply(<Graph>, <WaterDir>) -> Result<Observed_Summary, String>`: applies
+//!   `<WaterDir>/Harness/events.json` when present.
+//! - `Apply_Path(<Graph>, <Path>, <Display_Path>) -> Result<Observed_Summary,
+//!   String>`: applies events from an explicit path; a missing file resets
+//!   `Observed` to default and returns `Ok`.
+//! - `Read(<Path>) -> Result<Vec<Observed_Row>, String>`: reads and parses
+//!   event rows.
+//! - `Parse_Rows(<Text>, <Path>) -> Result<Vec<Observed_Row>, String>`: accepts
+//!   an `events` array, a `drained` array of entries carrying `events`, or a
+//!   top-level array.
+//! - `Normalize_Port(<Graph>, <Port>) -> Option<String>`: normalizes
+//!   `VSCodeAPI/<ns>/<method>`, `ExtHostRPC/<ProxyIdentifier.value>/<method>`,
+//!   `Workbench/<channel>/<method>` and `Command:<id>` ports.
+//! - `MUST` merge each stack chain as `ObservedStack` edges with `ReturnUsed`
+//!   set.
+//! - Refuses malformed JSON, non-UTF-8 input, non-object event rows and
+//!   non-string `Port`/`Stack` fields when the file is present (mechanism:
+//!   `Result` with the path in the message).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Malformed JSON or a non-object/non-array event row when the file is
-//!   present: returned as `Err` naming the path.
-//! - A missing file is not an error: observed evidence is simply absent.
+//! - A missing file is not an error in `Apply`/`Apply_Path`; observed evidence
+//!   is absent.
+//! - Ports that do not match a known surface, channel, alias or command symbol
+//!   are ignored.
+//! - Observed edges are merged into the static graph, not substituted for it.
 
 use std::{collections::BTreeSet, path::Path};
 
@@ -24,6 +39,11 @@ use crate::{
 };
 
 /// Applies observed events from `<WaterDir>/Harness/events.json` to `Graph`.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when the file is unreadable, not UTF-8,
+/// malformed JSON, or has an invalid event row.
 pub fn Apply(
 	Graph:&mut Graph,
 
@@ -35,6 +55,13 @@ pub fn Apply(
 }
 
 /// Applies observed events from an explicit path.
+///
+/// A missing file resets `Graph.Observed` to default and returns `Ok`.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when the file is unreadable, not UTF-8,
+/// malformed JSON, or has an invalid event row.
 pub fn Apply_Path(
 	Graph:&mut Graph,
 
@@ -121,6 +148,11 @@ pub fn Apply_Path(
 }
 
 /// Reads and parses event rows from a file.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when the file is unreadable or its rows
+/// are malformed.
 pub fn Read(Path:&Path) -> Result<Vec<Observed_Row>, String> {
 	let Text = std::fs::read_to_string(Path).map_err(|Error| {
 		format!("Events_Unreadable: {}: {}", Path.display(), Error)
@@ -130,6 +162,11 @@ pub fn Read(Path:&Path) -> Result<Vec<Observed_Row>, String> {
 }
 
 /// Parses `events.json` text into normalized event rows.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when the JSON is malformed, lacks an
+/// `events`/`drained` array or top-level array, or contains an invalid row.
 pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 	let Value:Value = serde_json::from_str(Text).map_err(|Error| {
 		format!("Events_Invalid: {}: {}", Path.display(), Error)
@@ -174,6 +211,12 @@ pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 	))
 }
 
+/// Reads one event object into `Port` and string `Stack` frames.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when the row is not an object, `Port` is
+/// present but not a string, or `Stack` is present but not an array.
 fn Event_Row(Event:&Value, Path:&Path) -> Result<Observed_Row, String> {
 	let Object = Event.as_object().ok_or_else(|| {
 		format!(

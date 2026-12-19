@@ -1,19 +1,25 @@
 //! # Schema::Schema::API::Add: add one exported function
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Adds one exported function declaration as an `API` entry with its params
-//! and return type text.
+//! - `Fn(<Namespace>, <Function>, <Text>, <Out>)`: pushes one `API::Struct`
+//!   with the function name, parameters from `Params::Fn`, and return type
+//!   text sliced from `Text`; leaves `Returns` empty when there is no return
+//!   annotation.
+//! - Refuses an anonymous function declaration by skipping it (mechanism:
+//!   `let ... else return`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Anonymous function declarations: skipped.
+//! - Does not validate or normalize the name, parameters or return type.
+//! - Appends to `Out` without sorting or deduplication.
 
 use oxc_ast::ast::Function;
 use oxc_span::GetSpan;
 
 use super::Struct;
 
+/// Adds one exported function declaration as an `API` entry.
 pub fn Fn(
 	Namespace:&str,
 

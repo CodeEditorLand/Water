@@ -1,15 +1,20 @@
 //! # Map::Test::Map: dictionary refusal and map generation contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fixture-based tests for the Map generator: a missing, malformed or
-//! empty-surfaces `dictionary.json` fails loudly with `Dictionary_Missing`
-//! instead of silently producing an all-`none` map; a valid dictionary yields
-//! a map with exact candidate/surface names.
+//! - `Setup(Files, Dictionary) -> (TempDir, PathBuf, PathBuf)`: builds a
+//!   fixture `Element/Mountain/Configuration/Source` tree and a `WaterDir`
+//!   holding an optional `dictionary.json`.
+//! - `Map_Path(WaterDir) -> PathBuf`: `<WaterDir>/Map/Mountain.json`.
+//! - Proves a missing, malformed or empty-`surfaces` `dictionary.json` is
+//!   refused with `Dictionary_Missing` and writes no map.
+//! - Proves a valid dictionary yields a map whose row names the exact candidate
+//!   surface with `match: "fuzzy"` and returns the file count.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any silent empty-dictionary map or missing refusal: the test fails.
+//! - Fixture tests only; they do not scan the real `Element/Mountain` tree.
+//! - Do not cover a single-token stem or an unmatched file (`match: "none"`).
 
 #![allow(
 	non_snake_case,
@@ -27,6 +32,8 @@ use std::path::{Path, PathBuf};
 use tempfile::TempDir;
 use ::Map::{JSON, Map};
 
+/// Builds a temporary Mountain source tree with `Files` and a `WaterDir` with
+/// an optional `dictionary.json`; returns `(root, Mountain, WaterDir)`.
 fn Setup(
 	Files:&[&str],
 	Dictionary:Option<&str>,
@@ -61,10 +68,12 @@ fn Setup(
 	(Root, Mountain, WaterDir)
 }
 
+/// The map output path `<WaterDir>/Map/Mountain.json`.
 fn Map_Path(WaterDir:&Path) -> PathBuf {
-	WaterDir.join("maps").join("Mountain.json")
+	WaterDir.join("Map").join("Mountain.json")
 }
 
+/// Proves `Map::Fn` refuses a missing dictionary and writes no map.
 #[test]
 fn Fn_Refuses_Missing_Dictionary() {
 	let (Root, Mountain, WaterDir) = Setup(&["hoverProvider.rs"], None);
@@ -81,6 +90,7 @@ fn Fn_Refuses_Missing_Dictionary() {
 	drop(Root);
 }
 
+/// Proves an empty `surfaces` list is refused as `Dictionary_Missing`.
 #[test]
 fn Fn_Refuses_Empty_Surfaces() {
 	let (Root, Mountain, WaterDir) =
@@ -95,6 +105,7 @@ fn Fn_Refuses_Empty_Surfaces() {
 	drop(Root);
 }
 
+/// Proves malformed `dictionary.json` text is refused as `Dictionary_Missing`.
 #[test]
 fn Fn_Refuses_Malformed_Dictionary() {
 	let (Root, Mountain, WaterDir) =
@@ -109,6 +120,7 @@ fn Fn_Refuses_Malformed_Dictionary() {
 	drop(Root);
 }
 
+/// Proves one matching file yields one row naming the exact dictionary surface.
 #[test]
 fn Fn_Writes_Exact_Candidate_From_Dictionary() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";

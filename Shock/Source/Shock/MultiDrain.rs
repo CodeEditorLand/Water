@@ -2,36 +2,38 @@
 //!
 //! ## What this is
 //!
-//! `Drain` each target in order, returning `(target, json)` pairs. A failure
-//! on one target is encoded with `Shock::Failure::JSON`
-//! (`{"error":"<message>"}`) and the batch continues; successful entries stay
-//! JSON arrays of events.
+//! `Drain` each target concurrently (one task per target), returning
+//! `(target, json)` pairs in target order. A failure on one target is encoded
+//! with `Shock::Failure::JSON` (`{"error":"<message>"}`) and the batch
+//! continues; successful entries stay JSON arrays of events.
 //!
 //! ## What it refuses
 //!
 //! - Nothing at the batch level: per-target failures are returned in the pairs.
 
-/// Drains every target.
+/// Drains every target concurrently, preserving target order.
 pub async fn Fn(Target:&[String]) -> Result<Vec<(String, String)>, String> {
-	let mut Out:Vec<(String, String)> = Vec::new();
+	let Trimmed:Vec<&str> = Target
+		.iter()
+		.map(|Target| Target.trim())
+		.filter(|Target| !Target.is_empty())
+		.collect();
 
-	for Target in Target.iter() {
-		let Trimmed = Target.trim();
+	let Futures = Trimmed.iter().map(|Target| {
+		let Target = *Target;
 
-		if Trimmed.is_empty() {
-			continue;
+		async move {
+			let Outcome = match crate::Shock::Drain::Fn(Target).await {
+				Ok(Value) => Value,
+
+				Err(Error) => crate::Shock::Failure::JSON(&Error),
+			};
+
+			(Target.to_string(), Outcome)
 		}
+	});
 
-		let Outcome = match crate::Shock::Drain::Fn(Trimmed).await {
-			Ok(Value) => Value,
-
-			Err(Error) => crate::Shock::Failure::JSON(&Error),
-		};
-
-		Out.push((Trimmed.to_string(), Outcome));
-	}
-
-	Ok(Out)
+	Ok(futures_util::future::join_all(Futures).await)
 }
 
 #[cfg(test)]

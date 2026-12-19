@@ -1,22 +1,22 @@
 //! # Policy::Policy: the one-call entry point
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Policy::Fn(Editor, Out)` parses the Editor (`Parse::Fn`), applies
-//! observed stack evidence from `<Out>/Harness/events.json` when present
-//! (`Events::Apply`), classifies every surface (`Classify::Fn`), and writes
-//! `<Out>/policy.json` (`Model::Output`) with sorted surfaces, rules, counts,
-//! parser/editor-commit/source digests and the closure digest. It returns
-//! the written document as a JSON value.
+//! - `Fn(<Editor>, <Out>) -> Result<Value, String>`: parses the Editor, applies
+//!   `<Out>/Harness/events.json` when present, classifies every surface, writes
+//!   `<Out>/policy.json` and returns the document as a JSON value.
+//! - `Policy(<Editor>, <Out>) -> Result<Value, String>`: alias for `Fn`.
+//! - `MUST` write sorted surfaces, rules, counts, parser, editor commit, source
+//!   digest, observed summary and closure digest into the document.
+//! - Refuses a missing Editor directory, non-directory `Out`, missing or
+//!   unparsable source, malformed `Harness/events.json`, or an unwritable
+//!   output path (mechanism: `Result` with the path in the message).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing Editor directory or missing/unparsable source: `Err` from
-//!   `Parse::Fn` naming the path.
-//! - Malformed `Harness/events.json` when the file is present: `Err` from
-//!   `Events::Apply`.
-//! - An `Out` path that exists but is not a directory, or an unwritable
-//!   `policy.json`: `Err` naming the path.
+//! - Only `<Out>/policy.json` is written; existing unrelated files are
+//!   untouched.
+//! - Observed events come from `<Out>`, not from the Editor directory.
 
 use std::path::Path;
 
@@ -25,6 +25,12 @@ use serde_json::Value;
 use crate::{Classify, Events, Model::Output, Parse, Rules};
 
 /// Parses, classifies and writes `<Out>/policy.json`; returns the document.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when `Editor` is missing, `Out` is not a
+/// directory, source parsing fails, observed events are malformed, or the
+/// output cannot be written or serialized.
 pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
@@ -76,6 +82,10 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 }
 
 /// Alias for `Fn`, for callers that prefer the noun.
+///
+/// # Errors
+///
+/// Same as `Fn`.
 pub fn Policy(Editor:&Path, Out:&Path) -> Result<Value, String> {
 	Fn(Editor, Out)
 }

@@ -1,27 +1,44 @@
 //! # Policy::Parse::Module: one TypeScript module's AST facts
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses a single VS Code TypeScript module with Rest/OXC and records the
-//! facts the graph resolver needs:
+//! - `Parse(<Text>, <Relative_Path>) -> Result<Module, String>`: parses one
+//!   module and collects imports, functions, classes, namespaces, interfaces,
+//!   proxy bindings and variable initializer shapes.
+//! - `Parse_Commands(<Text>, <Relative_Path>) ->
+//!   Result<(Vec<Command_Registration>, Module), String>`: parses the module
+//!   and collects `CommandsRegistry.registerCommand` registrations.
+//! - `Service_Accessor_Target(<Expression>) -> Option<(String, String)>`:
+//!   extracts `(<expr>.get(IService)).method`.
+//! - `Callee_Target(<Expression>) -> Option<String>`: extracts a call target
+//!   chain.
+//! - `Proxy_Key_From_Expression(<Expression>) -> Option<String>`: reads the
+//!   context key from `getProxy(MainContext.X)`.
+//! - `Infer_Var_Init(<Expression>) -> Option<Var_Init>`: infers a variable
+//!   initializer shape.
+//! - `Argument_Expression(<Argument>) -> Option<&Expression>`: unwraps an
+//!   expression argument.
+//! - `Unwrap_Expression(<Expression>) -> &Expression`: unwraps parentheses,
+//!   assertions and `await`.
+//! - `New_Class_From_Expression(<Expression>) -> Option<String>`: reads `new
+//!   Class(...)`.
+//! - `Simple_Type_Name(<Type>) -> Option<String>`: reads a simple type
+//!   reference.
+//! - `MUST` record every call expression inside a function body with target
+//!   chain, literal first argument and whether its result flows to a return.
+//! - `MUST` keep nested class bodies separate from the enclosing function.
+//! - Refuses unparsable source (mechanism: `Result` naming the path and
+//!   diagnostics).
 //!
-//! - imports (`local -> source/imported/namespace/type-only`);
-//! - top-level and helper function declarations, class methods, and the
-//!   `extHost.api.impl.ts` namespace objects (`const ns: typeof vscode.ns = {
-//!   ... }`);
-//! - every call expression inside a function body (target chain, literal first
-//!   argument, and whether the call's result flows into the function's return
-//!   value);
-//! - proxy bindings (`const proxy = ...getProxy(MainContext.X)`, `this._proxy =
-//!   ...`, `this.#proxy = ...`), variable initializer types (`new Class`,
-//!   `accessor.get(I...)`, `rpcProtocol.set(_, expr)`, `factory(...)`), and
-//!   interface heritage (`interface I extends Class`).
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - Unparsable source: returned as `Err` naming the path and diagnostics.
-//! - Nothing else: missing declarations are reported later by `Graph` as
-//!   unresolved facts, never guessed here.
+//! - Missing declarations are not errors here; `Graph` reports them as
+//!   unresolved facts.
+//! - Only static identifiers/string-literal property keys and
+//!   `CommandsRegistry` registrations in two-argument or object form are
+//!   recognized.
+//! - Type and call extraction covers the AST shapes matched in this file, not
+//!   arbitrary computed expressions.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -66,12 +83,16 @@ use crate::Parse::Protocol::Type_Name;
 /// One import binding.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Import {
+	/// Module specifier as written in the source.
 	pub Source:String,
 
+	/// Imported export name (`default` or `*` for default/namespace imports).
 	pub Imported:String,
 
+	/// Whether this is a namespace (`* as X`) import.
 	pub Namespace:bool,
 
+	/// Whether the import is type-only.
 	pub Type_Only:bool,
 }
 
@@ -131,12 +152,16 @@ pub struct Call {
 /// One parsed function/helper/method/API surface body.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Function {
+	/// Function or method name.
 	pub Name:String,
 
+	/// Enclosing class or namespace, when any.
 	pub Class:Option<String>,
 
+	/// Parameter names in declaration order.
 	pub Params:Vec<String>,
 
+	/// Call facts collected in the body.
 	pub Calls:Vec<Call>,
 
 	/// Local proxy bindings in this function (`const proxy`, `this._proxy`).
@@ -148,16 +173,20 @@ pub struct Function {
 	/// `return new X(...)` class name when present (factory return type).
 	pub Returns_New:Option<String>,
 
+	/// Whether the function is declared `async`.
 	pub Async:bool,
 
+	/// Source span start of the function.
 	pub Span_Start:u32,
 }
 
 /// One parsed class.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Class {
+	/// Class name.
 	pub Name:String,
 
+	/// Method name -> body facts.
 	pub Methods:BTreeMap<String, Function>,
 
 	/// `this._proxy` / `this.#proxy` -> context key from `getProxy(...)`.
@@ -173,10 +202,13 @@ pub struct Module {
 	/// Path relative to the Editor root (`src/vs/...`).
 	pub Path:String,
 
+	/// Local binding -> import facts.
 	pub Imports:BTreeMap<String, Import>,
 
+	/// Top-level function name -> body facts.
 	pub Functions:BTreeMap<String, Function>,
 
+	/// Class name -> class facts.
 	pub Classes:BTreeMap<String, Class>,
 
 	/// API namespace -> method -> body facts.
@@ -198,10 +230,13 @@ pub struct Module {
 /// One command registration (`CommandsRegistry.registerCommand(...)`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Command_Registration {
+	/// Registered command id.
 	pub Id:String,
 
+	/// Module path containing the registration.
 	pub Module:String,
 
+	/// Inline body or named handler reference.
 	pub Handler:Command_Handler,
 }
 
@@ -216,6 +251,11 @@ pub enum Command_Handler {
 }
 
 /// Parses one module from source text.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path and parser diagnostics when the source
+/// does not parse.
 pub fn Parse(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 	let Allocator = Allocator::default();
 
@@ -248,6 +288,11 @@ pub fn Parse(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 }
 
 /// Parses command registrations from one module's source text.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path and parser diagnostics when the source
+/// does not parse.
 pub fn Parse_Commands(
 	Text:&str,
 
@@ -297,6 +342,7 @@ struct Structure_Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Structure_Collector<'a> {
+	/// Records named, default and namespace imports with their type-only flag.
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		let Source = It.source.value.as_str().map(|Each| Each.to_string());
 
@@ -379,6 +425,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		walk::walk_import_declaration(self, It);
 	}
 
+	/// Records an interface's extended type names.
 	fn visit_ts_interface_declaration(
 		&mut self,
 
@@ -399,6 +446,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		walk::walk_ts_interface_declaration(self, It);
 	}
 
+	/// Records top-level function declarations and walks nested functions.
 	fn visit_function(&mut self, It:&Oxc_Function<'a>, Flags:ScopeFlags) {
 		if It.r#type == FunctionType::FunctionDeclaration {
 			if let Some(Id) = &It.id {
@@ -424,6 +472,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		walk::walk_function(self, It, Flags);
 	}
 
+	/// Pushes a named class and records it before walking its body.
 	fn visit_class(&mut self, It:&Oxc_Class<'a>) {
 		let Name =
 			It.id.as_ref().map(|Id| Id.name.to_string()).unwrap_or_default();
@@ -444,6 +493,8 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		self.Class_Stack.pop();
 	}
 
+	/// Records class methods and folds constructor proxy/field facts into the
+	/// class.
 	fn visit_method_definition(&mut self, It:&MethodDefinition<'a>) {
 		let Some(Class_Name) = self.Class_Stack.last().cloned() else {
 			walk::walk_method_definition(self, It);
@@ -503,6 +554,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		walk::walk_method_definition(self, It);
 	}
 
+	/// Records a class field's simple type annotation.
 	fn visit_property_definition(
 		&mut self,
 
@@ -531,6 +583,8 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		walk::walk_property_definition(self, It);
 	}
 
+	/// Records namespace objects, const strings, proxy bindings and variable
+	/// initializer shapes.
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(Id) = &It.id else {
 			walk::walk_variable_declarator(self, It);
@@ -891,6 +945,7 @@ struct Facts {
 }
 
 impl<'a> Visit<'a> for Function_Collector<'a> {
+	/// Records a direct or service-accessor call fact and walks its arguments.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		let Direct = Callee_Target(&It.callee);
 
@@ -949,6 +1004,7 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 		walk::walk_call_expression(self, It);
 	}
 
+	/// Records local variable facts, proxy bindings and initializer shapes.
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Id) = &It.id {
 			let Name = Id.name.to_string();
@@ -983,6 +1039,8 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 		walk::walk_variable_declarator(self, It);
 	}
 
+	/// Records proxy assignments, `this.` initializer types and reassignment
+	/// facts.
 	fn visit_assignment_expression(
 		&mut self,
 
@@ -1007,6 +1065,7 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 		walk::walk_assignment_expression(self, It);
 	}
 
+	/// Records returned expression facts and factory `return new` classes.
 	fn visit_return_statement(
 		&mut self,
 
@@ -1023,8 +1082,7 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 		walk::walk_return_statement(self, It);
 	}
 
-	// Nested class bodies are separate symbols; do not attribute their calls
-	// to the enclosing function.
+	/// Skips nested class bodies so their calls stay separate.
 	fn visit_class(&mut self, _It:&Oxc_Class<'a>) {}
 }
 
@@ -1092,6 +1150,7 @@ fn Facts_Of_Expression(Expression:&Expression<'_>) -> Facts {
 	Facts { Call_Spans:Collector.Call_Spans, Refs:Collector.Refs }
 }
 
+/// Facts gathered from one expression.
 #[derive(Default)]
 struct Facts_Collector {
 	Call_Spans:BTreeSet<u32>,
@@ -1100,12 +1159,14 @@ struct Facts_Collector {
 }
 
 impl<'a> Visit<'a> for Facts_Collector {
+	/// Records a call span start.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		self.Call_Spans.insert(It.span.start);
 
 		walk::walk_call_expression(self, It);
 	}
 
+	/// Records a referenced identifier name.
 	fn visit_identifier_reference(
 		&mut self,
 
@@ -1464,6 +1525,7 @@ struct Command_Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Command_Collector<'a> {
+	/// Detects `CommandsRegistry.registerCommand` calls and walks children.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Target) = Callee_Target(&It.callee) {
 			if Target == "CommandsRegistry.registerCommand" {
@@ -1476,6 +1538,7 @@ impl<'a> Visit<'a> for Command_Collector<'a> {
 }
 
 impl<'a> Command_Collector<'a> {
+	/// Parses one `registerCommand` call in two-argument or object form.
 	fn Registration(&mut self, Call:&CallExpression<'a>) {
 		let Some(First) = Call.arguments.first() else {
 			return;
@@ -1559,6 +1622,7 @@ impl<'a> Command_Collector<'a> {
 		}
 	}
 
+	/// Reads a literal or const-string command id argument.
 	fn Command_Id(&self, Argument:&Argument<'a>) -> Option<String> {
 		if let Argument::StringLiteral(Literal) = Argument {
 			return Literal.value.as_str().map(|Each| Each.to_string());
@@ -1571,6 +1635,7 @@ impl<'a> Command_Collector<'a> {
 		None
 	}
 
+	/// Reads a string literal or known const-string identifier as a command id.
 	fn Expression_Command_Id(
 		&self,
 
@@ -1591,6 +1656,7 @@ impl<'a> Command_Collector<'a> {
 		}
 	}
 
+	/// Reads a handler argument expression.
 	fn Handler(
 		&self,
 
@@ -1605,6 +1671,7 @@ impl<'a> Command_Collector<'a> {
 		None
 	}
 
+	/// Reads an inline arrow/function expression or a named handler identifier.
 	fn Expression_Handler(
 		&self,
 

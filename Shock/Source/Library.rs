@@ -1,18 +1,16 @@
 //! # Shock::Library: the Shock probe crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shock (Splash reversed) lifted out of the Water Element so it builds on its
-//! own: attaches to a running Node/V8 inspector, loads the probe addon and
-//! drains the addon's in-memory events. One file per concept under `Shock/`:
-//! `Resolve`, `Parse`, `Connect`, `SendText`, `SendPong`, `ReadText`,
-//! `Request`, `Evaluate`, `Call`, `Attach`, `Drain`, `Multi`, `MultiDrain`,
-//! `Switch`, `Failure`. Water re-exports it as `Water::Shock`.
+//! - Declares the `Shock` module; Water re-exports it as `Water::Shock`.
+//! - `MUST` build as a standalone crate: attaches to a running Node/V8
+//!   inspector, loads the probe addon and drains the addon's in-memory events.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Shock` owns the
-//!   refusals.
+//! - Nothing at this level: declaration file; `Shock` owns the refusals and
+//!   the child module list.
+//! - `Crate root:` this file declares the module tree and nothing else.
 
 #![allow(
 	non_snake_case,
@@ -25,4 +23,5 @@
 	clippy::single_match
 )]
 
+/// The probe from the outside: attach, evaluate, call, drain and switch.
 pub mod Shock;

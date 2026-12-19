@@ -1,15 +1,20 @@
 //! # Schema::Test::Fixture: procedural fixture contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests the procedural TypeScript fixture generator: round-trip of the real
-//! parsed schema (`Schema -> Fixture -> Schema`), deterministic golden output,
-//! filtered variants dropping a field, and refusal of malformed models.
+//! - Tests the procedural TypeScript fixture generator: round-trip of the real
+//!   parsed schema (`Schema -> Fixture -> Schema`), deterministic golden
+//!   output, filtered variants dropping a field, and refusal of malformed
+//!   models.
+//! - `MUST` fail when an identifier, signature, field or target is lost or
+//!   altered after regeneration (mechanism: `assert_eq!`/`assert!` panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any lost or altered identifier, signature, field or target after
-//!   regeneration: the test fails.
+//! - Reads the vendored Editor `languageFeatures.ts` and `extHost.api.impl.ts`
+//!   from the repository; those files must exist for the real-model tests.
+//! - Compares minimal fixtures against inline expected strings; a formatting
+//!   change in `Hosted::TS` requires updating them.
 
 #![allow(
 	non_snake_case,
@@ -29,24 +34,29 @@ use ::Schema::{
 	Schema::{self, Field, Interface, Method, Model},
 };
 
+/// Exact `setNotebookTypeResolver` signature expected in the fixture.
 const NOTEBOOK_SIGNATURE:&str = concat!(
 	"setNotebookTypeResolver(resolver: ",
 	"NotebookInfoResolver | undefined): void"
 );
 
+/// Exact `registerHoverProvider` signature expected in the minimal fixture.
 const HOVER_SIGNATURE:&str = concat!(
 	"registerHoverProvider(selector: vscode.DocumentSelector, ",
 	"provider: vscode.HoverProvider): vscode.Disposable"
 );
 
+/// Exact `registerCodeActionsProvider` signature expected in the fixture.
 const CODE_ACTIONS_SIGNATURE:&str = concat!(
 	"registerCodeActionsProvider(selector: vscode.DocumentSelector, ",
 	"provider: vscode.CodeActionProvider, ",
 	"metadata?: vscode.CodeActionProviderMetadata): vscode.Disposable"
 );
 
+/// Expected `languageFeatures.ts` text for the minimal model.
 const MINIMAL_FEATURES:&str = include_str!("Assets/MinimalFeatures.ts");
 
+/// Expected `extHost.api.impl.ts` text for the minimal model.
 const MINIMAL_EXTHOST:&str =
 	"declare const vscode:any;\ndeclare const \
 	 extHostLanguageFeatures:any;\ndeclare const extension:any;\ndeclare \
@@ -56,8 +66,10 @@ const MINIMAL_EXTHOST:&str =
 	 vscode.Disposable {\n\t\treturn \
 	 extHostLanguageFeatures.registerHoverProvider();\n\t},\n};\n";
 
+/// Returns the repository root three levels above the crate manifest.
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
+/// Path to the vendored VS Code `languageFeatures.ts`.
 fn Real_Features() -> PathBuf {
 	Repo().join(concat!(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/",
@@ -65,6 +77,7 @@ fn Real_Features() -> PathBuf {
 	))
 }
 
+/// Path to the vendored VS Code `extHost.api.impl.ts`.
 fn Real_ExtHost() -> PathBuf {
 	Repo().join(concat!(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/",
@@ -72,11 +85,14 @@ fn Real_ExtHost() -> PathBuf {
 	))
 }
 
+/// Parses the vendored VS Code files into the real schema model.
 fn Real_Model() -> Model {
 	Schema::Parse::Fn(&Real_Features(), &Real_ExtHost())
 		.expect("real schema parses")
 }
 
+/// Asserts the real schema round-trips through the generated fixtures
+/// unchanged.
 #[test]
 fn Round_Trip_Real_Model() {
 	let Model = Real_Model();
@@ -170,6 +186,8 @@ fn Round_Trip_Real_Model() {
 	);
 }
 
+/// Asserts repeated generation is byte-identical and matches the minimal
+/// golden texts.
 #[test]
 fn Golden_Output_Deterministic() {
 	let Model = Real_Model();
@@ -299,6 +317,8 @@ fn Golden_Output_Deterministic() {
 	);
 }
 
+/// Asserts dropping `hoverProvider` removes the field and its provider alias
+/// end to end.
 #[test]
 fn Filtered_Variant_Drops_Field() {
 	let Model = Real_Model();
@@ -372,6 +392,8 @@ fn Filtered_Variant_Drops_Field() {
 	assert_eq!(Reparsed.Methods, Model.Methods);
 }
 
+/// Asserts non-registry field types and empty interface lists are refused
+/// with the field or interface named.
 #[test]
 fn Refuses_Malformed_Model() {
 	let mut Model = Real_Model();

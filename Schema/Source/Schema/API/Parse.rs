@@ -1,13 +1,22 @@
 //! # Schema::Schema::API::Parse: parse `vscode.d.ts` API functions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses `declare module 'vscode'` with OXC and collects exported functions
-//! into sorted `API` entries (namespace, name, params, returns).
+//! - `Fn(<Text>, <Path>) -> Result<Vec<Struct>, String>`: parses `Text` as
+//!   TypeScript with OXC, collects exported functions inside
+//!   `declare module 'vscode'` namespaces into `API::Struct` entries, and
+//!   returns them sorted by `(Namespace, Name)` with overloads in source
+//!   order.
+//! - Refuses parse diagnostics (mechanism: `Result` naming the file and every
+//!   diagnostic).
+//! - Refuses a missing `declare module 'vscode'` block (mechanism: `Result`
+//!   naming the path).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Parse diagnostics or a missing `declare module 'vscode'`: `Err`.
+//! - Other module blocks are ignored.
+//! - Function declarations only: exported variables, classes and interfaces
+//!   are not API entries.
 
 use std::path::Path;
 
@@ -17,6 +26,12 @@ use oxc_parser::Parser;
 
 use super::Struct;
 
+/// Parses exported functions from `declare module 'vscode'`.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path on parse diagnostics or when no
+/// `declare module 'vscode'` block is present.
 pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 	let Allocator = Allocator::default();
 

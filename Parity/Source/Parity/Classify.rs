@@ -1,16 +1,18 @@
 //! # Parity::Parity::Classify: per-surface parity classification
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Classifies one observed surface from its recorded call rows: a real
-//! mismatch is any recorded error whose `Flow` is not an expected probe
-//! failure, or duplicate non-error call records sharing `ArgsBytes` but
-//! disagreeing on `ResultBytes`. A surface with no real mismatch but at least
-//! one expected failure is `Expected`; otherwise `Match`.
+//! - `Fn(Records) -> Enum`: classifies one observed surface from its recorded
+//!   call rows - a real mismatch is any recorded error whose `Flow` is not an
+//!   expected probe failure, or duplicate non-error call records sharing
+//!   `ArgsBytes` but disagreeing on `ResultBytes`; a surface with no real
+//!   mismatch but at least one expected failure is `Expected`, otherwise
+//!   `Match`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: pure classification over already-validated rows.
+//! - Pure classification over already-validated rows; it does not verify row
+//!   provenance or read files.
 
 use std::collections::{BTreeMap, BTreeSet};
 

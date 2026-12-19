@@ -1,24 +1,35 @@
-//! # Extension::Test::Synthetic: schema-driven generation contract
+//! # Extension::Test::Synthetic: schema-driven generation and policy contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Verifies that the synthetic extension generator emits exactly the VS Code
-//! `languages.register*Provider` method names present in the parsed schema (no
-//! invented or near-duplicate names) into both `package.json` contributes and
-//! `extension.js` call sites, while preserving the existing `waterProbe.fuzz` /
-//! `waterProbe.ui` driver and the Rest-compiled build path. It also pins the
-//! fuzzer's activation contract: all non-skip dictionary surfaces dispatched
-//! by policy strategy (Fuzz normal call, Mock safe mock/cancel, Sandbox
-//! untitled/scratch only, Skip not executed), bounded
-//! concurrency/timeout/total cap, strategy maps generated from `policy.json`
-//! into `FuzzSkip.json` (no hardcoded surface lists), guarded
-//! `executeCommand`, deterministic selection, and exact
-//! `Port`/`Flow`/error recording.
+//! - Covers `Synthetic::Fn`, `Synthetic::With_Policy`, `Build::Synthetic::Fn`,
+//!   `Build::Fn`, `Build::With_Policy` and `Build::Parse_Policy`: generated
+//!   `package.json` commands and `extension.js` call sites carry exactly the
+//!   schema's `languages.register*Provider` names, no invented or
+//!   near-duplicate names.
+//! - Covers the fuzzer activation contract in the compiled `Extension.ts`:
+//!   strategy maps loaded from `FuzzSkip.json`, bounded concurrency, timeout
+//!   and total cap, guarded `executeCommand`, deterministic selection and exact
+//!   `Port`/`Flow`/error recording.
+//! - Covers policy parsing: malformed JSON, missing `surfaces`, non-boolean
+//!   `Skip`, missing `Surface` and unknown `Strategy` refuse with
+//!   `Policy_Invalid:`; a policy without `Strategy` derives it from `Skip`.
+//! - Covers `API.json` emission from the fixture schema and typed-argument
+//!   synthesis through the `node` harness (`typed-args.cjs` +
+//!   `vscode-stub.js`).
+//! - `MUST` fail when a generated identifier is absent from the schema, a base
+//!   command is missing, the Rest-only build breaks, or a policy is not refused
+//!   (mechanism: `assert!`/`assert_eq!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any generated identifier absent from the schema: the test fails.
-//! - Missing base commands or broken Rest-only build: the test fails.
+//! - Requires `node` on `PATH` for the typed-args test; it does not skip when
+//!   `node` is absent.
+//! - Only `Generates_Exact_Method_Names_From_Schema` prefers the real VS Code
+//!   schema files; the other tests read the `Element/Water/Extension/Test/
+//!   Fixtures` files.
+//! - The fuzzer assertions match substrings of the compiled text, not runtime
+//!   behaviour.
 
 #![allow(
 	non_snake_case,
@@ -39,8 +50,11 @@ use std::{
 use ::Extension::{Build, Extension as Compiled, Synthetic};
 use ::Schema::Schema::Model;
 
+/// Repository root above the crate (`../../..` from the manifest directory).
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
+/// Path to the real VS Code `languageFeatures.ts` source in the dependency
+/// tree.
 fn Real_Features() -> PathBuf {
 	Repo().join(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/\
@@ -48,6 +62,7 @@ fn Real_Features() -> PathBuf {
 	)
 }
 
+/// Path to the real VS Code `extHost.api.impl.ts` source.
 fn Real_ExtHost() -> PathBuf {
 	Repo().join(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/\
@@ -55,14 +70,17 @@ fn Real_ExtHost() -> PathBuf {
 	)
 }
 
+/// Path to the fixture `languageFeatures.ts`.
 fn Fixture_Features() -> PathBuf {
 	Repo().join("Element/Water/Schema/Test/Fixtures/languageFeatures.ts")
 }
 
+/// Path to the fixture `extHost.api.impl.ts`.
 fn Fixture_ExtHost() -> PathBuf {
 	Repo().join("Element/Water/Schema/Test/Fixtures/extHost.api.impl.ts")
 }
 
+/// Parses the real VS Code sources when both exist, otherwise the fixtures.
 fn Real_Or_Fixture_Model() -> Model {
 	let Features = Real_Features();
 	let ExtHost = Real_ExtHost();
@@ -76,11 +94,13 @@ fn Real_Or_Fixture_Model() -> Model {
 		.expect("fixture schema parses")
 }
 
+/// Parses the fixture sources into a schema model.
 fn Fixture_Model() -> Model {
 	::Schema::Schema::Parse::Fn(&Fixture_Features(), &Fixture_ExtHost())
 		.expect("fixture schema parses")
 }
 
+/// The `languages.register*Provider` method names of `Model`, in schema order.
 fn Expected_Methods(Model:&Model) -> Vec<String> {
 	Model
 		.Methods
@@ -94,6 +114,7 @@ fn Expected_Methods(Model:&Model) -> Vec<String> {
 		.collect()
 }
 
+/// Writes an empty-surface `dictionary.json` into `Dir` and returns its path.
 fn Write_Dictionary(Dir:&Path) -> PathBuf {
 	let Path = Dir.join("dictionary.json");
 
@@ -102,22 +123,27 @@ fn Write_Dictionary(Dir:&Path) -> PathBuf {
 	Path
 }
 
+/// Path to the fixture `policy.json`.
 fn Fixture_Policy() -> PathBuf {
 	Repo().join("Element/Water/Extension/Test/Fixtures/policy.json")
 }
 
+/// Path to the fixture `schema.json`.
 fn Fixture_Schema() -> PathBuf {
 	Repo().join("Element/Water/Extension/Test/Fixtures/schema.json")
 }
 
+/// Path to the `vscode` stub module the typed-args harness imports.
 fn Fixture_Vscode_Stub() -> PathBuf {
 	Repo().join("Element/Water/Extension/Test/Fixtures/vscode-stub.js")
 }
 
+/// Path to the `node` harness that exercises generated typed arguments.
 fn Fixture_Typed_Args_Harness() -> PathBuf {
 	Repo().join("Element/Water/Extension/Test/Fixtures/typed-args.cjs")
 }
 
+/// Reads the fixture `schema.json` into a schema model.
 fn Fixture_Schema_Model() -> Model {
 	let Value = ::Schema::JSON::Read(&Fixture_Schema())
 		.expect("read fixture schema.json");
@@ -125,6 +151,8 @@ fn Fixture_Schema_Model() -> Model {
 	serde_json::from_value(Value).expect("fixture schema model")
 }
 
+/// Installs the `vscode` stub into `Out/node_modules`, runs the typed-args
+/// harness with `node` for `Surfaces`, and parses its JSON output.
 fn Run_Typed_Args(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 	let Stub = Out.join("node_modules").join("vscode");
 
@@ -151,6 +179,7 @@ fn Run_Typed_Args(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 	serde_json::from_str(Text.trim()).expect("typed args JSON")
 }
 
+/// Copies the fixture policy to `Dir/policy.json` and returns its path.
 fn Write_Policy(Dir:&Path) -> PathBuf {
 	let Path = Dir.join("policy.json");
 
@@ -159,6 +188,7 @@ fn Write_Policy(Dir:&Path) -> PathBuf {
 	Path
 }
 
+/// Reads and parses the generated `FuzzSkip.json` of `Out`.
 fn Policy_Json(Out:&Path) -> serde_json::Value {
 	let Text = std::fs::read_to_string(Out.join("FuzzSkip.json"))
 		.expect("read FuzzSkip.json");
@@ -166,6 +196,7 @@ fn Policy_Json(Out:&Path) -> serde_json::Value {
 	serde_json::from_str(&Text).expect("FuzzSkip.json is valid JSON")
 }
 
+/// `Surface` names of the `FuzzSkip` entries.
 fn FuzzSkip_Surfaces(Value:&serde_json::Value) -> Vec<String> {
 	Value["FuzzSkip"]
 		.as_array()
@@ -176,6 +207,7 @@ fn FuzzSkip_Surfaces(Value:&serde_json::Value) -> Vec<String> {
 		.collect()
 }
 
+/// `Fuzzable` surface names, which are plain strings.
 fn Fuzzable_Surfaces(Value:&serde_json::Value) -> Vec<String> {
 	Value["Fuzzable"]
 		.as_array()
@@ -186,6 +218,7 @@ fn Fuzzable_Surfaces(Value:&serde_json::Value) -> Vec<String> {
 		.collect()
 }
 
+/// `Surface` names of the entries under `Key` (`Mock` or `Sandbox`).
 fn Strategy_Entry_Surfaces(Value:&serde_json::Value, Key:&str) -> Vec<String> {
 	Value[Key]
 		.as_array()
@@ -196,6 +229,7 @@ fn Strategy_Entry_Surfaces(Value:&serde_json::Value, Key:&str) -> Vec<String> {
 		.collect()
 }
 
+/// Asserts a strategy entry carries all five string fields.
 fn Assert_Entry_Fields(Entry:&serde_json::Value) {
 	for Key in ["Surface", "Effect", "Strategy", "Reason", "Channel"] {
 		assert!(
@@ -249,6 +283,7 @@ fn Assert_Js_Parses(Text:&str) {
 	);
 }
 
+/// The `contributes.commands` command names of a generated `package.json`.
 fn Package_Commands(Package:&serde_json::Value) -> BTreeSet<String> {
 	Package["contributes"]["commands"]
 		.as_array()

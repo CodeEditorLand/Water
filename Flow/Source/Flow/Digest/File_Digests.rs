@@ -1,13 +1,20 @@
 //! # Flow::Flow::Digest::File_Digests: per-file digest diagnostics
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Per-file SHA-256 of each present digest input, recorded in `flow.json`
-//! passes so a non-converging input is visible.
+//! - `Fn(WaterDir:&Path) -> Result<Value, String>`: returns a JSON object
+//!   mapping each present `Files::Entries` name to the lower-case hex SHA-256
+//!   of its `Canonical::Fn` bytes, so a non-converging input is visible in
+//!   `flow.json`.
+//! - `MUST` use the same bytes as `Digest_Fn` (mechanism: `Canonical::Fn`).
+//! - Refuses an unreadable input through `Canonical::Fn` (mechanism:
+//!   `Result`/`?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unreadable input: `Err` naming the file and error.
+//! - Omits absent files from the object.
+//! - Does not include `Harness/events.json`; `Files::Entries` lists the five
+//!   digest inputs.
 
 use std::path::Path;
 
@@ -15,6 +22,11 @@ use serde_json::Value;
 
 use super::{Canonical, Files};
 
+/// Computes the per-file digests of `WaterDir`.
+///
+/// # Errors
+///
+/// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	use sha2::Digest as _;
 

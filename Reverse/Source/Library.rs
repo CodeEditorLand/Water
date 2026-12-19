@@ -1,23 +1,22 @@
 //! # Reverse::Library: the reverse pass crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The reverse pass lifted out of the Water Element so it builds on its own:
-//! reads `<WaterDir>/schema.json`, `<WaterDir>/dictionary.json` surfaces, the
-//! drained events (`<WaterDir>/Harness/events.json`, else
-//! `<WaterDir>/events.json`) and `<WaterDir>/maps/Mountain.json`, normalizes
-//! observed `Port` values 1:1 schema-first (schema symbols, then
-//! dictionary-only surfaces), writes `<WaterDir>/reverse.json` and emits
-//! Mountain-side stub artifacts for schema surfaces under
-//! `<WaterDir>/Reverse/Mountain/Generated/`. Dictionary surfaces aliasing a
-//! schema callable method (final `/` segment equal to the method name) are
-//! excluded from the declared union and counted and listed separately as
-//! `aliases`.
+//! - Declares the `Identity` and `Reverse` modules and re-exports
+//!   `Hosted::{Code, File, JSON}`.
+//! - `MUST` build as a standalone crate: the reverse pass reads
+//!   `<WaterDir>/schema.json`, `<WaterDir>/dictionary.json` surfaces, the
+//!   drained events (`<WaterDir>/Harness/events.json`, else
+//!   `<WaterDir>/events.json`) and `<WaterDir>/Map/Mountain.json`, writes
+//!   `<WaterDir>/reverse.json` and emits Mountain-side stubs for schema
+//!   surfaces under `<WaterDir>/Reverse/Mountain/Generated/`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Reverse` owns the
-//!   refusals (missing schema, events or map, malformed JSON, naming gate).
+//! - Nothing at this level: declaration file; `Reverse` owns the refusals
+//!   (missing schema, events or map, malformed JSON, naming gate).
+//! - `Crate root:` this file declares the module tree and retains the existing
+//!   `pub use Hosted::{Code, File, JSON}` re-export.
 
 #![allow(
 	non_snake_case,
@@ -32,6 +31,8 @@
 
 pub use Hosted::{Code, File, JSON};
 
+/// Surface identity delegates over `Core::Surface`.
 pub mod Identity;
 
+/// The reverse pass entry, artifact writer and generators.
 pub mod Reverse;

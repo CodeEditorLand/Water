@@ -1,28 +1,27 @@
 //! # Policy::Graph: resolve module/import/lexical bindings into a call graph
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Takes parsed `Parse::Module::Module`s and `Parse::Protocol::Protocol` and
-//! builds the merged graph model:
+//! - `Build(<Input>) -> Result<Graph, String>`: resolves parsed modules and
+//!   protocol into the merged graph model.
+//! - `Resolve_Import_Path(<From_Module>, <Source>) -> Option<String>`: resolves
+//!   a relative TypeScript import to a module path key.
+//! - `MUST` create one `VSCodeAPI/<ns>/<method>` surface root per API namespace
+//!   method and symbol nodes `<module>#<name>` / `<module>#<Class>.<method>`.
+//! - `MUST` resolve imports, lexical proxy bindings, variable receiver types
+//!   and class field types to declaration nodes; validate host calls against
+//!   `extHost.protocol.ts` shapes; and resolve literal `executeCommand('<id>')`
+//!   calls through the command registration map.
+//! - Refuses to guess missing declarations: unresolved channels, methods,
+//!   imports and command handlers are recorded in `Graph::Unresolved` under the
+//!   calling node (mechanism: `Graph::Unresolved`).
 //!
-//! - every API namespace method becomes a surface root
-//!   (`VSCodeAPI/<ns>/<method>`);
-//! - every helper function, class method and command handler becomes a symbol
-//!   node (`<module>#<name>`, `<module>#<Class>.<method>`);
-//! - imports, lexical proxy bindings (`const proxy`, `this._proxy`,
-//!   `this.#proxy`), variable receiver types (`new Class`,
-//!   `accessor.get(Interface)`, `rpcProtocol.set(_, expr)`, factory returns)
-//!   and class field types are resolved to declaration nodes;
-//! - host channel calls are validated against `extHost.protocol.ts` shapes
-//!   (`ExtHostRPC/<ProxyIdentifier.value>/<method>`) and unknown channels or
-//!   methods become unresolved facts;
-//! - literal `executeCommand('<id>')` calls resolve through the command
-//!   registration map to `Command:<id>` -> handler -> workbench channel.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - Missing/unresolvable declarations are never guessed: they are recorded in
-//!   `Graph::Unresolved` under the calling node.
+//! - Calls to JavaScript globals, parameters and local variables are ignored.
+//! - Resolution depth for classes, functions and variable initializers is
+//!   capped at 8.
+//! - `Build` currently never returns `Err`; the `Result` signature is reserved.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -46,18 +45,25 @@ use crate::{
 /// Inputs to `Build`.
 #[derive(Debug, Clone, Default)]
 pub struct Input {
+	/// Parsed modules keyed by relative path.
 	pub Modules:BTreeMap<String, Module>,
 
+	/// Parsed protocol channels and aliases.
 	pub Protocol:Protocol,
 
+	/// Command registrations found in workbench modules.
 	pub Commands:Vec<Command_Registration>,
 
+	/// Pinned source inputs with their digests.
 	pub Inputs:Vec<Input_Digest>,
 
+	/// Digest over all pinned inputs.
 	pub Source_Digest:String,
 
+	/// Parser/rules version pinned in the output.
 	pub Parser:String,
 
+	/// Editor git commit when available.
 	pub Editor_Commit:Option<String>,
 }
 
@@ -72,6 +78,11 @@ struct Resolved {
 }
 
 /// Builds the merged static graph.
+///
+/// # Errors
+///
+/// Never returns `Err` today; unresolved facts are stored in
+/// `Graph::Unresolved`.
 pub fn Build(Input:Input) -> Result<Graph, String> {
 	let mut Builder = Builder {
 		Modules:Input.Modules,
@@ -110,6 +121,7 @@ pub fn Build(Input:Input) -> Result<Graph, String> {
 	Ok(Builder.Graph)
 }
 
+/// Working state for one `Build` pass.
 struct Builder {
 	Modules:BTreeMap<String, Module>,
 
@@ -129,14 +141,13 @@ struct Builder {
 }
 
 impl Builder {
+	/// Indexes module functions, class methods, API surfaces, host methods and
+	/// aliases.
 	fn Index_Modules(&mut self) {
 		let Paths:Vec<String> = self.Modules.keys().cloned().collect();
 
 		for Path in Paths {
 			let Module = self.Modules[&Path].clone();
-
-			// Host protocol methods.
-			// (populated once from Protocol below)
 
 			// Top-level/helper functions.
 			for (Name, Function) in &Module.Functions {
@@ -245,6 +256,7 @@ impl Builder {
 		self.Graph.Channel_Aliases = self.Protocol.Aliases.clone();
 	}
 
+	/// Indexes command nodes and links each registration to its handler.
 	fn Index_Commands(&mut self) {
 		let Commands = self.Commands.clone();
 
@@ -327,6 +339,8 @@ impl Builder {
 		}
 	}
 
+	/// Resolves every function's calls into edges, unresolved facts and pseudo
+	/// hosts.
 	fn Resolve_All(&mut self) {
 		let Nodes:Vec<String> = self.All_Functions.keys().cloned().collect();
 
@@ -374,6 +388,7 @@ impl Builder {
 		}
 	}
 
+	/// Adds or merges one directed edge with its provenance source.
 	fn Add_Edge(&mut self, From:&str, To:&str, ReturnUsed:bool, Source:&str) {
 		let Edge = self
 			.Graph
@@ -679,8 +694,7 @@ fn Resolve_Call(
 		return Out;
 	}
 
-	// Unknown receiver: skip external/global helpers, record only when it looks
-	// like a local/module-scoped target.
+	// Unknown receiver: skip globals, parameters and known locals.
 	if Is_Builtin(Root)
 		|| Function.Params.iter().any(|Param| Param == Root)
 		|| Function.Var_Types.contains_key(Root)
@@ -842,8 +856,10 @@ fn Proxy_Key(
 
 /// Resolved receiver type.
 enum Resolved_Type {
+	/// A class instance in a module (`Target_Path`, `Target_Class`).
 	Instance(String, String),
 
+	/// A service interface resolved through `Rules::Service_Channel`.
 	Service(String),
 }
 
@@ -914,6 +930,7 @@ fn Resolve_Var_Type(
 	}
 }
 
+/// Returns whether an initializer is an explicit type annotation.
 fn Init_Is_Type(Init:&Var_Init) -> bool { matches!(Init, Var_Init::Type(_)) }
 
 /// Resolves a class/interface name to a class declaration.

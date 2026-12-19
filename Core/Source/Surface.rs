@@ -41,6 +41,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::Value;
 use Schema::Schema::Model;
 
+/// One shared surface identity row.
+pub mod Entry;
+
+/// Reads the shared identity table JSON.
+pub mod Load;
+
+/// Derives shared identity rows from schema and dictionary surfaces.
+pub mod Rows;
+
+/// Generates the shared Rust, TypeScript and JSON identity table.
+pub mod Table;
+
 /// A surface identity name (exact schema symbol or dictionary surface).
 pub type Surface = String;
 

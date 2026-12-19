@@ -1,26 +1,38 @@
 //! # Schema::Fixture: procedural TypeScript fixture generator
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits minimal, parseable TypeScript fixtures from a parsed `Model`:
-//!
-//! - `languageFeatures.ts`: `type LanguageFeatureRegistry<T> = unknown;`, one
-//!   provider type alias per field type argument, and every `Model.Interfaces`
+//! - `Fn(<Model>, <Out>) -> Result<usize, String>`: writes
+//!   `<Out>/languageFeatures.ts` and `<Out>/extHost.api.impl.ts` and returns
+//!   the emitted declaration count (interface fields + interface methods +
+//!   `languages` methods), matching `Schema::Fn`.
+//! - `Texts(<Model>) -> Result<Vec<(&'static str, String)>, String>`: returns
+//!   the same two `(file name, text)` pairs without writing them.
+//! - `Language_Features(<Model>) -> Result<String, String>`: emits
+//!   `type LanguageFeatureRegistry<T> = unknown;`, one provider type alias per
+//!   distinct field type argument in field order, and every `Model.Interfaces`
 //!   declaration with its `readonly` fields and method signatures.
-//! - `extHost.api.impl.ts`: the `vscode` / `extHostLanguageFeatures` /
-//!   `extension` / `checkSelector` declarations plus the `languages` object
-//!   with every `Model.Methods` signature and its `Target` calls.
+//! - `Ext_Host(<Model>) -> Result<String, String>`: emits the `vscode` /
+//!   `extHostLanguageFeatures` / `extension` / `checkSelector` declarations
+//!   plus the `languages` object with every `Model.Methods` signature and its
+//!   `Target` calls.
+//! - `Without_Field(<Model>, <Name>) -> Model`: returns a copy of the model
+//!   with every interface field named `<Name>` removed.
+//! - `MUST` validate generated TypeScript with Rest/OXC before writing anything
+//!   (`Check_Source`).
+//! - Refuses a model with no interface (mechanism: `Result`).
+//! - Refuses a field type that is not `LanguageFeatureRegistry<T>` with a
+//!   non-empty type argument (mechanism: `Result` naming the field).
+//! - Refuses generated TypeScript that does not parse (mechanism: `Result`
+//!   naming the file and diagnostics; nothing is written).
 //!
-//! Variants are produced by filtering the `Model` (`Without_Field`) before
-//! generation; no hand-edited fixture is needed.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - A model with no interface: returned as `Err`.
-//! - A field type that is not `LanguageFeatureRegistry<T>` with a type
-//!   argument: returned as `Err` naming the field.
-//! - Generated TypeScript that does not parse with Rest/OXC: returned as `Err`
-//!   naming the file and diagnostics; nothing is written.
+//! - `Texts`, `Language_Features` and `Ext_Host` do not run the Rest/OXC parse
+//!   check; only `Fn` validates before writing.
+//! - `Without_Field` drops matching fields from every interface and leaves
+//!   methods and `API` untouched.
+//! - Provider aliases are emitted in first-seen field order, not sorted.
 
 use std::path::Path;
 
@@ -38,6 +50,12 @@ use crate::Schema::Model;
 /// Writes `languageFeatures.ts` and `extHost.api.impl.ts`. Returns the number
 /// of emitted declarations (interface fields + interface methods + `languages`
 /// methods), matching `Schema::Fn`.
+///
+/// # Errors
+///
+/// Returns an `Err` when the model has no interface, a field type is not
+/// `LanguageFeatureRegistry<T>` with a type argument, generated TypeScript
+/// does not parse, or the output directory or files cannot be written.
 pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 	let Features = Language_Features(Model)?;
 
@@ -69,6 +87,11 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 
 /// Returns `(file name, text)` pairs for both generated fixtures without
 /// writing them.
+///
+/// # Errors
+///
+/// Returns an `Err` under the same model conditions as `Fn`, except the parse
+/// check and file writes.
 pub fn Texts(Model:&Model) -> Result<Vec<(&'static str, String)>, String> {
 	let Features = Language_Features(Model)?;
 
@@ -92,6 +115,11 @@ pub fn Without_Field(Model:&Model, Name:&str) -> Model {
 }
 
 /// Builds the `languageFeatures.ts` fixture text from `Model.Interfaces`.
+///
+/// # Errors
+///
+/// Returns an `Err` when the model has no interface or a field type is not
+/// `LanguageFeatureRegistry<T>` with a type argument.
 pub fn Language_Features(Model:&Model) -> Result<String, String> {
 	if Model.Interfaces.is_empty() {
 		return Err("schema model has no interface".to_string());
@@ -223,8 +251,10 @@ fn Type_Argument(Type:&str) -> Result<Option<String>, String> {
 
 /// Collects the type argument of a `LanguageFeatureRegistry<T>` reference.
 struct Registry_Collector<'a> {
+	/// Source text the AST spans index into.
 	Text:&'a str,
 
+	/// Extracted first type argument, when found.
 	Out:Option<String>,
 }
 

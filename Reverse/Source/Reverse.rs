@@ -1,61 +1,61 @@
 //! # Reverse::Reverse: observed-to-schema normalization and Mountain stubs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The reverse pass over a Water directory: reads `<WaterDir>/schema.json`,
-//! `<WaterDir>/dictionary.json` surfaces, the drained events
-//! (`<WaterDir>/Harness/events.json`, else `<WaterDir>/events.json`) and
-//! `<WaterDir>/maps/Mountain.json`, normalizes every observed `Port` 1:1
-//! against schema declared names first and dictionary-only surfaces second,
-//! and writes `<WaterDir>/reverse.json` with counts, `observed`, `unmatched`,
-//! `declared_only`, `dictionary_only`, `aliases` and `artifacts`. Dictionary
-//! surfaces whose final `/` segment names a schema callable method (for
-//! example `VSCodeAPI/languages/registerHoverProvider` for
-//! `registerHoverProvider`) are aliases of that method, not separate declared
-//! surfaces: they are excluded from the declared union and reported separately
-//! as `aliases`.
+//! - `Fn(<WaterDir>) -> Result<Value, String>`: reads `<WaterDir>/schema.json`,
+//!   `<WaterDir>/dictionary.json` surfaces, the drained events
+//!   (`<WaterDir>/Harness/events.json`, else `<WaterDir>/events.json`) and
+//!   `<WaterDir>/Map/Mountain.json`; normalizes every observed `Port` 1:1
+//!   against schema declared names first and dictionary-only surfaces second;
+//!   writes `<WaterDir>/reverse.json`; writes one Mountain stub per declared
+//!   schema surface under `<WaterDir>/Reverse/Mountain/Generated/`; returns the
+//!   written JSON value.
+//! - `MUST` normalize exactly: a `Port` equals a declared surface verbatim, or
+//!   its final `/`-separated segment does
+//!   (`VSCodeAPI/languages/registerHoverProvider` normalizes to
+//!   `registerHoverProvider`); no case folding, token overlap or fuzzy
+//!   matching.
+//! - `MUST` exclude dictionary surfaces whose final `/` segment names a schema
+//!   callable method from the declared union and report them separately as
+//!   `aliases`.
+//! - `MUST` write `reverse.json` with exactly the keys `aliases`, `artifacts`,
+//!   `counts`, `declared_only`, `dictionary_only`, `observed` and `unmatched`.
+//! - `MUST` clear `Reverse/Mountain/Generated` before writing so stale stubs
+//!   never survive a rename.
+//! - `MUST` emit each stub with `quote`/`proc-macro2` and format it with
+//!   `prettyplease`: `SURFACE` and `STATUS` consts, a trait named by the exact
+//!   surface name, and its impl for the shared `Surface` marker; plus
+//!   `Module.rs` (module index) and `Matrix.rs` (`(surface, status)` table).
+//! - Refuses a missing or malformed `schema.json` (mechanism: `Result` naming
+//!   the path).
+//! - Refuses a missing, empty or malformed `dictionary.json` (mechanism:
+//!   `Result` with `Dictionary_Missing` or the path).
+//! - Refuses a missing map (`Map_Missing`), a map without a `files` array, or a
+//!   missing events file (`Events_Missing`) (mechanism: `Result` naming the
+//!   path).
+//! - Refuses an event row without a string `Port` or with an empty one, and an
+//!   events file that is not an array of rows (mechanism: `Result` naming the
+//!   event index or path).
+//! - Refuses any emitted identifier absent from the schema symbols or
+//!   dictionary surfaces, or not a valid Rust identifier (mechanism: `Result`
+//!   listing every violation, `Naming gate refused: ...`).
+//! - Refuses generated source that does not parse as Rust (mechanism: `Result`
+//!   from `Render`).
 //!
-//! Per-surface status is one of:
+//! ## Limits
 //!
-//! - `observed`: the surface was observed in events and is a declared surface.
-//! - `emitted`: the surface appears in an exact `maps/Mountain.json` row and is
-//!   declared, but was not observed.
-//! - `declared_only`: declared in the schema, neither observed nor emitted.
-//! - `unmatched`: an observed `Port` that names no declared surface (gap row;
-//!   the raw port is kept verbatim).
-//! - `aliases`: dictionary surfaces that alias a schema callable method (final
-//!   `/` segment equal to the method name); counted and listed separately, not
-//!   part of `declared`/`dictionary_only`.
-//!
-//! Schema artifact statuses are schema-scoped: `observed`, `emitted` and
-//! `declared_only` only count schema-declared surfaces. Dictionary-only
-//! observed surfaces are counted separately (`dictionary_observed`) while
-//! `observed` remains the total normalized union.
-//!
-//! Every declared schema surface gets a Mountain-side stub under
-//! `<WaterDir>/Reverse/Mountain/Generated/<surface>.rs`: a trait and impl keyed
-//! by the exact surface name, emitted with `quote`/`proc-macro2` and formatted
-//! with `prettyplease`, plus `Module.rs` (module index) and `Matrix.rs`
-//! (`(surface, status)` table). The generated directory is cleared before
-//! writing so stale stubs never survive a rename. Dictionary-only surfaces are
-//! declared for normalization but get no stub; they are listed under
-//! `dictionary_only`.
-//!
-//! Normalization is exact: a `Port` equals a declared surface verbatim, or its
-//! final `/`-separated segment does
-//! (`VSCodeAPI/languages/registerHoverProvider` normalizes to
-//! `registerHoverProvider`). No case folding, token overlap or fuzzy matching.
-//!
-//! ## What it refuses
-//!
-//! - A missing or malformed `schema.json`, a missing or malformed
-//!   `dictionary.json` (`Dictionary_Missing`), a missing map (`Map_Missing`), a
-//!   missing events file (`Events_Missing`) or malformed JSON: returned as
-//!   `Err` naming the path.
-//! - An event row without a string `Port`, or with an empty one: `Err`.
-//! - Any emitted identifier absent from the union of schema symbols and
-//!   dictionary surfaces, or not a valid Rust identifier: the naming gate
-//!   returns `Err` listing every violation (`Naming gate refused: ...`).
+//! - Dictionary-only surfaces are declared for normalization but get no stub;
+//!   they are listed under `dictionary_only`.
+//! - Per-surface stub status (`observed`, `emitted`, `declared_only`) is
+//!   schema-scoped and prefers `observed` over `emitted`.
+//! - `counts.observed` and `counts.emitted` count the normalized union;
+//!   `counts.schema_observed`, `counts.dictionary_observed` and
+//!   `counts.declared_only` break it down by scope.
+//! - Fuzzy and `none` map rows are gap rows and are not emitted.
+//! - Unmatched observed ports are kept verbatim under `unmatched` and never
+//!   become artifacts.
+//! - Stub traits and modules are named by the exact surface name, so a surface
+//!   that is not a valid Rust identifier is refused rather than escaped.
 
 use std::{
 	collections::BTreeSet,
@@ -72,6 +72,13 @@ pub const GENERATED:&str = "Reverse/Mountain/Generated";
 
 /// Runs the reverse pass, writes `<WaterDir>/reverse.json` and the Mountain
 /// stubs, and returns the written JSON value.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path when the schema, dictionary, map or events
+/// input is missing or malformed, when an event row lacks a non-empty string
+/// `Port`, when the naming gate refuses an identifier, or when generated
+/// source does not parse as Rust.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Model = Load_Schema(WaterDir)?;
 
@@ -313,7 +320,7 @@ fn Observed_Of(
 	Ok((Observed, Unmatched))
 }
 
-/// Emitted surfaces from exact `maps/Mountain.json` rows (`surface`,
+/// Emitted surfaces from exact `Map/Mountain.json` rows (`surface`,
 /// `candidate`, `tile`). Fuzzy/none rows are gap rows and are not emitted.
 fn Emitted_Of(
 	WaterDir:&Path,
@@ -322,7 +329,7 @@ fn Emitted_Of(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Result<BTreeSet<String>, String> {
-	let Path = WaterDir.join("maps").join("Mountain.json");
+	let Path = WaterDir.join("Map").join("Mountain.json");
 
 	let Text = crate::File::Read(&Path)
 		.map_err(|_| format!("Map_Missing: {}", Path.display()))?;
@@ -454,7 +461,7 @@ fn Surface_Source(Surface:&str, Status:&str) -> Result<String, String> {
 		#[allow(non_camel_case_types)]
 		pub trait #Trait {
 			/// Exact schema surface name.
-			fn surface(&self) -> &'static str {
+			fn Surface(&self) -> &'static str {
 				SURFACE
 			}
 		}

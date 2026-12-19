@@ -1,21 +1,33 @@
 //! # Harness::Harness::Probe: resolve the probe addon path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the addon passed to `Shock::Multi`: an explicit path wins,
-//! then `WATER_PROBE_PATH`, then `<WaterDir>/probe.node`, then
-//! `<WaterDir>/debug/probe.node`, then the default Land build output
-//! `<Land>/Target/debug/probe.node` (where `cargo build -p Addon` leaves it).
+//! - `Path(WaterDir) -> Result<String, String>`: resolves using
+//!   `WATER_PROBE_PATH` as the explicit value and `Home::Probe()` as the
+//!   fallback.
+//! - `Candidates(WaterDir) -> Vec<PathBuf>`: `<WaterDir>/probe.node`,
+//!   `<WaterDir>/debug/probe.node`, then `Home::Probe()`.
+//! - `Resolve(WaterDir, Given) -> Result<String, String>`: pure resolution with
+//!   `Home::Probe()` as the fallback.
+//! - `Resolve_With(WaterDir, Given, Fallback) -> Result<String, String>`: pure
+//!   resolution with an explicit fallback path.
+//! - `MUST` return a non-empty trimmed `Given` verbatim without checking that
+//!   it exists.
+//! - Refuses when no candidate is a file (`Probe_Missing`, mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - No source naming an existing addon: `Probe_Missing`.
+//! - Does not verify that the resolved addon is a loadable native module.
 
 use std::path::{Path, PathBuf};
 
 use super::Home;
 
-/// Resolves from a given path, the environment, or `WaterDir`.
+/// Resolves from `WATER_PROBE_PATH`, or `WaterDir` and the Land default.
+///
+/// # Errors
+///
+/// Returns `Probe_Missing` when no candidate is a file.
 pub fn Path(WaterDir:&Path) -> Result<String, String> {
 	let Given = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
@@ -32,12 +44,20 @@ pub fn Candidates(WaterDir:&Path) -> Vec<PathBuf> {
 }
 
 /// Pure resolution step (`Given` is the explicit path or env value).
+///
+/// # Errors
+///
+/// Returns `Probe_Missing` when no candidate is a file.
 pub fn Resolve(WaterDir:&Path, Given:&str) -> Result<String, String> {
 	Resolve_With(WaterDir, Given, &Home::Probe())
 }
 
 /// Pure resolution step with an explicit fallback path (for tests and callers
 /// that resolve the Land default elsewhere).
+///
+/// # Errors
+///
+/// Returns `Probe_Missing` when `Given` is empty and no candidate is a file.
 pub fn Resolve_With(
 	WaterDir:&Path,
 

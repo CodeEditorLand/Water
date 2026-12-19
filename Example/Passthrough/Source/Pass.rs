@@ -1,14 +1,23 @@
 //! # ExamplePassthrough::Pass: record then pass through
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One call: measure, call the upstream, push an `Event` for the port, return
-//! the upstream result unchanged (passthrough). The upstream can be a real
-//! function or a mock - the recording is identical.
+//! - `Fn(Port:&str, Value:&str, Upstream:&dyn Fn(&str) -> String, Events:&mut
+//!   Vec<Water::Event::Struct>, Flow:&str) -> String`: measures the call,
+//!   invokes `Upstream(Value)`, pushes one event with `ArgsBytes` =
+//!   `Value.len()`, `ResultBytes` = result length, elapsed `DurationMS`,
+//!   `Error: false`, the given `Flow` and an empty `Stack`, and returns the
+//!   upstream result unchanged.
+//! - `MUST NOT` alter the upstream result: a real and a mock upstream are
+//!   recorded identically (mechanism: the result is returned as produced).
+//! - Refuses nothing: no `Result`; an upstream panic propagates (mechanism:
+//!   direct call).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: errors are the upstream's own.
+//! - Records `Error: false` unconditionally and never records the call stack.
+//! - `DurationMS` is truncated by `as_millis() as u64`; sizes are `len()`
+//!   bytes.
 
 /// Records one call and passes the value through `Upstream`.
 pub fn Fn(

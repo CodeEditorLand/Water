@@ -1,14 +1,20 @@
 //! # Schema::Test::Schema: parser contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests the AST parser against both the vendored VS Code files and a small
-//! fixture: exact interface fields, exact `languages.register*Provider`
-//! method names, near-duplicates kept distinct, and the written `schema.json`.
+//! - Tests the AST parser against both the vendored VS Code files and small
+//!   fixtures: exact interface fields, exact `languages.register*Provider`
+//!   method names, near-duplicates kept distinct, the written `schema.json`,
+//!   `vscode.d.ts` API functions and `API_Params`.
+//! - `MUST` fail when a count, name or shape does not match VS Code
+//!   (mechanism: `assert_eq!`/`assert!` panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any count, name or shape that does not match VS Code: the test fails.
+//! - Reads the vendored Editor sources and `Test/Fixtures`; those files must
+//!   exist for the suite to run.
+//! - Pins exact counts (32 fields, 35 methods, 156 API entries, 123 API keys);
+//!   a vendored Editor update requires updating them.
 
 #![allow(
 	non_snake_case,
@@ -25,8 +31,10 @@ use std::path::{Path, PathBuf};
 
 use ::Schema::Schema;
 
+/// Returns the repository root three levels above the crate manifest.
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
+/// Path to the vendored VS Code `languageFeatures.ts`.
 fn Real_Features() -> PathBuf {
 	Repo().join(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/\
@@ -34,6 +42,7 @@ fn Real_Features() -> PathBuf {
 	)
 }
 
+/// Path to the vendored VS Code `extHost.api.impl.ts`.
 fn Real_ExtHost() -> PathBuf {
 	Repo().join(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/\
@@ -41,16 +50,20 @@ fn Real_ExtHost() -> PathBuf {
 	)
 }
 
+/// Path to the vendored VS Code `vscode.d.ts`.
 fn Real_Dts() -> PathBuf {
 	Repo().join(
 		"Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts",
 	)
 }
 
+/// Path to a fixture file under `Test/Fixtures`.
 fn Fixture(Name:&str) -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures").join(Name)
 }
 
+/// Asserts the real files yield 32 fields, one interface method and 35
+/// distinct methods with exact targets.
 #[test]
 fn Parse_Real_VSCode_Files() {
 	let Model = Schema::Parse::Fn(&Real_Features(), &Real_ExtHost())
@@ -203,6 +216,7 @@ fn Parse_Real_VSCode_Files() {
 	assert_eq!(Unique.len(), MethodNames.len());
 }
 
+/// Asserts fixture near-duplicates keep exact names and targets distinct.
 #[test]
 fn Parse_Fixture_Near_Duplicates() {
 	let Model = Schema::Parse::Fn(
@@ -293,6 +307,8 @@ fn Parse_Fixture_Near_Duplicates() {
 	);
 }
 
+/// Asserts `schema.json` carries the expected interfaces, methods and API
+/// entries.
 #[test]
 fn Write_Schema_Json() {
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -392,6 +408,8 @@ fn Write_Schema_Json() {
 	assert_eq!(Execute["params"][1]["optional"], true);
 }
 
+/// Asserts a file without `ILanguageFeaturesService` is refused naming the
+/// interface.
 #[test]
 fn Missing_Interface_Refused() {
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -407,6 +425,7 @@ fn Missing_Interface_Refused() {
 	assert!(Error.contains("ILanguageFeaturesService"), "{Error}");
 }
 
+/// Asserts a file without the `languages` object is refused naming it.
 #[test]
 fn Missing_Languages_Refused() {
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -421,6 +440,8 @@ fn Missing_Languages_Refused() {
 	assert!(Error.contains("languages"), "{Error}");
 }
 
+/// Asserts the real `vscode.d.ts` yields 156 sorted API entries across 16
+/// namespaces.
 #[test]
 fn Parse_Vscode_Dts_API() {
 	let API = Schema::Parse::API(&Real_Dts()).expect("vscode.d.ts parses");
@@ -571,6 +592,8 @@ fn Parse_Vscode_Dts_API() {
 	}));
 }
 
+/// Asserts the fixture `vscode.d.ts` preserves overloads, params and
+/// optionality.
 #[test]
 fn Parse_Vscode_Dts_Fixture() {
 	let API = Schema::Parse::API(&Fixture("vscode.d.ts"))
@@ -660,6 +683,8 @@ fn Parse_Vscode_Dts_Fixture() {
 	assert_eq!(Comment.Params[1].Name, "label");
 }
 
+/// Asserts `API_Params` maps 123 keys and keeps the first overload's
+/// parameters.
 #[test]
 fn API_Params_Map() {
 	let Model = Schema::Parse::Fn_With_API(
@@ -710,6 +735,7 @@ fn API_Params_Map() {
 	assert!(!Map.contains_key("other.method"));
 }
 
+/// Asserts a missing file and a non-vscode module block are refused.
 #[test]
 fn Missing_Vscode_Dts_Refused() {
 	let Dir = tempfile::tempdir().expect("temp dir");

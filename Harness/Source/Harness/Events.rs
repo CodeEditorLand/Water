@@ -1,25 +1,31 @@
 //! # Harness::Harness::Events: the returned events JSON and ledger merge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Turns the `Shock::MultiDrain` pairs into one `serde_json::Value`:
-//! per-target parsed events under `drained`, the flattened event list under
-//! `events`, plus the run context (editor, water dir, port, server root,
-//! installed package count, synthetic extension state, targets).
+//! - `Fn(Context, Target, Drained) -> Value`: turns the `Shock::MultiDrain`
+//!   pairs into one `serde_json::Value` - per-target parsed events under
+//!   `drained` (each with its `count`), the flattened event list under
+//!   `events`, per-target event counts under `counts`, plus the run context
+//!   (editor, water dir, port, server root, installed package count, synthetic
+//!   extension state, targets).
+//! - `Merge(Store, Mark, Target, Drained) -> Result<(), String>`: appends
+//!   drained rows into the durable `Events::Durable::Store` (one session per
+//!   target) without duplicating rows the live socket reader already wrote: it
+//!   reads the store rows added after `Mark` as a multiset and only appends the
+//!   excess occurrences; a target with no drained rows still gets an empty
+//!   session.
+//! - `From_Store(Context, Target, Store) -> Result<Value, String>`: rebuilds
+//!   the same result shape from the store's sessions, grouped by session path.
+//! - Refuses a store export, register or append failure in `Merge` and
+//!   `From_Store`, and a serialisation failure there (`Events_Export_Failed:
+//!   <message>`) (mechanism: `Result`).
 //!
-//! `Merge` appends drained rows into the durable `Events::Durable::Store`
-//! (one session per target) without duplicating rows the live socket reader
-//! already wrote during the run: it reads the store rows added after the
-//! run's baseline mark as a multiset and only appends the excess occurrences.
-//! `From_Store` rebuilds the same result shape from the store's sessions,
-//! grouped by session path.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - A panic on malformed drain text: non-JSON text is kept as a JSON string
-//!   instead of failing the whole result.
-//! - A store export, register, or append failure in `Merge`/`From_Store`:
-//!   returned as `Err`.
+//! - Non-JSON drain text is kept as a JSON string in `Fn` instead of failing
+//!   the whole result.
+//! - `Merge` skips a drain item that is not a JSON array or not an
+//!   `Events::Row::Struct`; it does not report skipped items.
 
 use std::path::Path;
 
@@ -28,16 +34,22 @@ use serde_json::{Value, json};
 
 /// The run facts recorded beside the events.
 pub struct Context<'a> {
+	/// The VS Code checkout the run used.
 	pub Editor:&'a Path,
 
+	/// Number of packages the environment provisioner installed.
 	pub Installed:usize,
 
+	/// The main node inspector port.
 	pub Port:u16,
 
+	/// The resolved VS Code server tree root.
 	pub ServerRoot:&'a Path,
 
+	/// The synthetic extension prepared for this run, when one was built.
 	pub Synthetic:Option<&'a super::Synthetic::Prepared>,
 
+	/// The harness output root.
 	pub WaterDir:&'a Path,
 }
 
@@ -53,17 +65,27 @@ pub fn Fn(
 
 	let mut Flat:Vec<Value> = Vec::new();
 
+	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+
 	for (Target, Text) in Drained {
 		let Parsed = serde_json::from_str::<Value>(Text)
 			.unwrap_or_else(|_| Value::String(Text.clone()));
 
-		if let Some(Items) = Parsed.as_array() {
+		let Count = if let Some(Items) = Parsed.as_array() {
 			Flat.extend(Items.iter().cloned());
+
+			Items.len()
 		} else {
 			Flat.push(Parsed.clone());
-		}
 
-		Rows.push(json!({ "events": Parsed, "target": Target }));
+			1
+		};
+
+		let Entry = Counts.get(Target).copied().unwrap_or(0);
+
+		Counts.insert(Target.clone(), Entry + Count);
+
+		Rows.push(json!({ "count": Count, "events": Parsed, "target": Target }));
 	}
 
 	let Synthetic = match Context.Synthetic {
@@ -79,6 +101,7 @@ pub fn Fn(
 	};
 
 	json!({
+		"counts": Counts,
 		"drained": Rows,
 		"editor": Context.Editor.to_string_lossy().to_string(),
 		"environment": { "installed": Context.Installed, "role": "production" },
@@ -95,6 +118,11 @@ pub fn Fn(
 /// target, skipping rows already present in the store after `Mark` (the live
 /// socket mirror). A target with no drained rows still gets an empty session
 /// so the ledger records every observed target.
+///
+/// # Errors
+///
+/// Returns the store's error when `Export_After`, `Register` or `Append`
+/// fails.
 pub fn Merge(
 	Store:&mut ::Events::Durable::Store,
 
@@ -178,6 +206,11 @@ pub fn Merge(
 
 /// Rebuilds the events JSON shape from the durable store, grouping rows by
 /// session path (`target` when the path names a target).
+///
+/// # Errors
+///
+/// Returns the store's export error and `Events_Export_Failed: <message>`
+/// when a group cannot be serialised to JSON.
 pub fn From_Store(
 	Context:&Context<'_>,
 

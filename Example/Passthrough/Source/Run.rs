@@ -1,15 +1,27 @@
 //! # ExamplePassthrough::Run: real upstream, mock upstream, self-observation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Calls `Pass` with a real upstream (`to_uppercase`) and with a mock upstream,
-//! records a self-observation call on `Example/Passthrough/self`, then runs
-//! `Water::Splash::Run`; returns the `Report` with the produced `Tile::Struct`
-//! rows (`Provider: "Passthrough"`, `Active`).
+//! - `Fn(Root:&std::path::Path) -> Result<(crate::Call::Struct,
+//!   Water::Report::Struct), String>`: declares two `Surface` ports
+//!   (`Example/Passthrough/call`, `Example/Passthrough/self`), records one
+//!   `Pass` call with a real upstream (`to_uppercase`) and one with a mock
+//!   upstream, pushes a self-observation event for the self port, then runs
+//!   `Water::Splash::Run::Fn` and returns the call and the report.
+//! - `MUST` record both upstream calls against the same port (mechanism: one
+//!   `Port` string passed to both `Pass` calls).
+//! - Refuses a refused Water pass by propagating its error (mechanism:
+//!   `Result`/`?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A refused Water pass: propagated as `Err`.
+//! - Tile `Provider` and state come from the promoter rules under `Root`: the
+//!   default `Example/*` rule classifies the ports as `passthrough`, so the
+//!   produced tiles are `Provider: "Passthrough"` and `Active`, but a
+//!   `promoter.json` there can change that.
+//! - The mock upstream returns the fixed string `"mock"`; the self event's
+//!   `ResultBytes` is the real upstream result length and its `DurationMS` is
+//!   `0`.
 
 /// Runs the passthrough example into `Root`.
 pub fn Fn(

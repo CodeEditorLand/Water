@@ -1,16 +1,14 @@
 //! # Map::Library: the Mountain name map crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Map` generator lifted out of the Water Element so it builds on its own:
-//! scans `Element/Mountain/Configuration/Source/**/*.rs`, matches each file
-//! against `dictionary.json` and writes `<water-dir>/maps/Mountain.json`. Water
-//! re-exports it as `Water::Map`; `Core` re-exports it as
-//! `Core::Map`.
+//! - Declares the `Map` generator lifted out of the Water Element: it scans
+//!   `Element/Mountain/Configuration/Source/**/*.rs`, matches each file against
+//!   `dictionary.json` and writes `<water-dir>/Map/Mountain.json`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Map` owns the refusals
+//! - Nothing at this level: declaration file; `Map` owns the refusals
 //!   (`Source_Missing`, `Dictionary_Missing`).
 
 #![allow(

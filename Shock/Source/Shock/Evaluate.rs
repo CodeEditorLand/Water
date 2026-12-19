@@ -1,15 +1,25 @@
 //! # Shock::Evaluate: Runtime.evaluate over the socket
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sends `Runtime.evaluate` (`returnByValue`, no await) with `Id` through
-//! `Shock::Request` and returns the value string.
+//! - `Fn(<Stream>, <Id>, <Expression>) -> Result<String, String>`: sends
+//!   `Runtime.evaluate` with `returnByValue: true`, `awaitPromise: false` and
+//!   the given `Id` through `Request::Fn`, and returns the value string.
+//! - Refuses an inspector error, an evaluation exception, a missing response
+//!   or a timeout (`Inspector_Error`, `Evaluate_Exception`, `No_Response`,
+//!   `Timeout`; mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Inspector_Error`, `Evaluate_Exception`, `No_Response`, `Timeout`.
+//! - Returns `"ok"` when the result carries no string value.
+//! - Evaluation is not awaited; a promise result is not unwrapped.
 
 /// Evaluates `Expression` and returns the string value.
+///
+/// # Errors
+///
+/// Returns an `Err` on an inspector error, an evaluation exception, a missing
+/// response or a timeout.
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 
@@ -37,8 +47,11 @@ pub async fn Fn(
 		.to_string())
 }
 
+/// Checks that evaluation failures are labelled `Evaluate_Exception`.
 #[cfg(test)]
 mod Tests {
+	/// Asserts an evaluation exception is refused with the
+	/// `Evaluate_Exception:` prefix.
 	#[tokio::test]
 	async fn Uses_Evaluate_Exception_Label() {
 		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![

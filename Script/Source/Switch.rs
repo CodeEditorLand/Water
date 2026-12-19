@@ -1,14 +1,19 @@
 //! # Script::Switch: the expression that toggles the probe switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles `Switch/Switch.ts` with Rest at build time; the compiled text is a
-//! function expression called via `Runtime.callFunctionOn` with `"on"` or
-//! `"off"`, calling `__WaterNative.arm(Mode === "on")`.
+//! - `Text:&str`: compiled `Switch/Switch.ts` (Rest, build time); a function
+//!   expression taking `Mode` that calls `__WaterNative.arm(Mode === "on")`
+//!   when the addon exposes `arm` and returns `Mode`, else `'no-probe'`.
+//! - `MUST` be called via `Runtime.callFunctionOn` with `"on"` or `"off"`;
+//!   any other value disarms the probe.
+//! - Refuses a missing or uncompilable source (mechanism: `Compile::Probe!`
+//!   macro fails the build).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or uncompilable source: the macro fails the build.
+//! - Returns `'no-probe'` when no addon is loaded; the caller treats that as
+//!   an outcome string.
 
 /// Tracks the script source so cargo rebuilds when it changes.
 const _Source:&str = include_str!("../Switch/Switch.ts");

@@ -1,42 +1,44 @@
 //! # Harness::Harness::Launch: start the server under the inspector
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Spawns `node --inspect=127.0.0.1:<Port> <Entry>` plus the VS Code server
-//! flags in `ServerRoot` as a background child and returns a `Child::Guard`.
-//! The node binary is `WATER_NODE` when set, otherwise `node` from `PATH`.
-//!
-//! ## Why these flags
-//!
-//! - `--host 127.0.0.1` binds the server to IPv4 so the harness's raw
-//!   connection matches the inspector's loopback address (Node resolves
-//!   `localhost` to `::1` on this host).
-//! - `--extensions-dir <ServerRoot>/extensions` is the server CLI's user
-//!   extension root (`serverEnvironmentService.js`); it scans
-//!   `<ServerRoot>/extensions/water-probe` along with the builtins.
-//! - `--port <ServerPort>` and `--without-connection-token` give the harness a
-//!   known server endpoint for the `ExtHost` connection handshake.
-//! - `--user-data-dir` and `--server-data-dir` keep server state under
-//!   `WaterDir` instead of the user's home directory.
-//! - `--extensionDevelopmentPath` and `--inspect-extensions` are **not** in the
-//!   server's option table (`serverOptions`), so passing them only prints
-//!   "Ignoring option ... not supported for server". The extension host debug
-//!   port is sent by `ExtHost` in the ExtensionHost connection `startParams`,
-//!   which is what `ExtensionHostConnection.start` turns into
+//! - `Fn(ServerRoot, Settings) -> Result<Child::Guard, String>`: spawns `node
+//!   --inspect=127.0.0.1:<Port> <Entry>` plus the VS Code server flags in
+//!   `ServerRoot` as a background child and returns a `Child::Guard`.
+//! - `Settings::New(ServerRoot, WaterDir, Entry, Port, ServerPort) ->
+//!   Settings`: builds the settings for one run.
+//! - `Settings::Arguments(&self) -> Vec<String>`: the argument vector; `MUST`
+//!   keep `--inspect` before the entry (a Node flag) and the VS Code server
+//!   flags after it where `server-main.js` parses them.
+//! - `MUST` use `WATER_NODE` when it is non-blank, otherwise `node` from
+//!   `PATH`.
+//! - `MUST NOT` pass `--extensionDevelopmentPath` or `--inspect-extensions`:
+//!   neither is in the server's option table (`serverOptions`) and passing them
+//!   only prints "Ignoring option ... not supported for server"; the extension
+//!   host debug port is sent by `ExtHost` in the ExtensionHost connection
+//!   `startParams`, which `ExtensionHostConnection.start` turns into
 //!   `--inspect=<port>`.
+//! - `MUST` spawn the child with `process_group(0)` on Unix so the server and
+//!   the extension host it forks share a process group `Child::Guard::Stop` can
+//!   kill as a tree.
+//! - `MUST` redirect the server child's stdout and stderr to `<LogDir>/Server.log`
+//!   (the forked extension host inherits them) so the run leaves logs under
+//!   `WaterDir/Harness/`.
+//! - Refuses a missing node binary (`Node_Missing: <program>`) and any other
+//!   spawn failure (`Node_Spawn_Failed: <message>`) (mechanism: `Result`).
 //!
-//! On Unix the child is spawned with `process_group(0)` so the server and the
-//! extension host it forks share a process group that `Child::Guard::Stop` can
-//! kill as a tree.
+//! ## Limits
 //!
-//! `--inspect` stays before the entry because it is the Node flag that opens
-//! the main CDP endpoint Shock resolves; VS Code server flags sit after the
-//! entry where `server-main.js` parses them.
+//! - Does not wait for the server to listen or check that `Entry` exists;
+//!   readiness is `Ready::Fn`'s contract.
+//! - Captures stdout/stderr only; VS Code's own `remoteexthost.log` is copied
+//!   by `Logs::Capture` after the run.
 //!
-//! ## What it refuses
-//!
-//! - A missing node binary: `Node_Missing`.
-//! - Any other spawn failure: `Node_Spawn_Failed: <reason>`.
+//! Because: `--host 127.0.0.1` binds the server to IPv4 so the harness's raw
+//! connection matches the inspector's loopback address, and `--extensions-dir`,
+//! `--port`, `--without-connection-token`, `--user-data-dir` and
+//! `--server-data-dir` give the harness a known extension root, endpoint and
+//! state directory under `WaterDir`.
 
 use std::{
 	path::{Path, PathBuf},
@@ -59,6 +61,10 @@ pub struct Settings {
 	/// Extra environment variables for the server child and its descendants
 	/// (`WATER_EVENTS_SOCK` points the probe addon at the live socket).
 	pub Environment:Vec<(String, String)>,
+
+	/// Directory where `Server.log` captures the child's stdout/stderr
+	/// (`<WaterDir>/Harness`).
+	pub LogDir:PathBuf,
 
 	/// Main node inspector port (`--inspect=127.0.0.1:<Port>`).
 	pub Port:u16,
@@ -105,6 +111,8 @@ impl Settings {
 				Socket.to_string_lossy().to_string(),
 			)],
 
+			LogDir:WaterDir.join("Harness"),
+
 			Port,
 
 			Remove:vec!["WATER_EVENTS_STORE".to_string()],
@@ -138,6 +146,11 @@ impl Settings {
 }
 
 /// Spawns the server child in `ServerRoot`.
+///
+/// # Errors
+///
+/// Returns `Node_Missing: <program>` when the node binary is not found and
+/// `Node_Spawn_Failed: <message>` for any other spawn failure.
 pub fn Fn(
 	ServerRoot:&Path,
 
@@ -158,12 +171,24 @@ pub fn Fn(
 		Process.env_remove(Name);
 	}
 
+	let LogPath = Settings.LogDir.join("Server.log");
+
+	std::fs::create_dir_all(&Settings.LogDir)
+		.map_err(|Error| format!("Node_Spawn_Failed: {}", Error))?;
+
+	let Stdout = std::fs::File::create(&LogPath)
+		.map_err(|Error| format!("Node_Spawn_Failed: {}", Error))?;
+
+	let Stderr = Stdout
+		.try_clone()
+		.map_err(|Error| format!("Node_Spawn_Failed: {}", Error))?;
+
 	Process
 		.args(Settings.Arguments())
 		.current_dir(ServerRoot)
 		.stdin(Stdio::null())
-		.stdout(Stdio::inherit())
-		.stderr(Stdio::inherit());
+		.stdout(Stdio::from(Stdout))
+		.stderr(Stdio::from(Stderr));
 
 	#[cfg(unix)]
 	{

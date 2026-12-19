@@ -1,20 +1,18 @@
 //! # Node::Library: the patched-Node build crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Water-side owner of the custom Node story: `Build` applies
-//! `Patch/Node.patch` with `Water::Node::Apply` (git2, never shell git), runs
-//! `./configure` / `make` / `make install` through `std::process::Command`,
-//! resets the checkout with `Water::Node::Reset`, removes the patch's untracked
-//! `lib/surveyor.js`, and returns `<Prefix>/bin/node`.
+//! - Declares the Water-side owner of the custom Node story: `Build` applies
+//!   `Patch/Node.patch` with `Water::Node::Apply` (git2, never shell git), runs
+//!   `./configure` / `make` / `make install` through `std::process::Command`,
+//!   resets the checkout with `Water::Node::Reset`, removes the patch's
+//!   untracked `lib/surveyor.js`, and returns `<Prefix>/bin/node`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A checkout without `configure`: `Repo_Invalid`.
-//! - A patch that does not apply: the git2 error from `Water::Node::Apply`.
-//! - A failing configure/make/install: `Configure_Failed` / `Build_Failed` /
-//!   `Install_Failed`.
-//! - A build that produced no binary: `Node_Missing`.
+//! - Nothing at this level: declaration file; `Build` owns the build steps and
+//!   refusals (`Repo_Invalid`, `Configure_Failed`, `Build_Failed`,
+//!   `Install_Failed`, `Node_Missing`).
 
 #![allow(
 	non_snake_case,

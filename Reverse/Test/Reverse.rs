@@ -1,19 +1,24 @@
 //! # Reverse::Test::Reverse: reverse pass contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fixture-based tests over temporary Water directories: exact 1:1 observed
-//! `Port` normalization against the schema ∪ dictionary union (dictionary
-//! aliases of schema callable methods deduplicated and counted as `aliases`),
-//! the drained Harness events shape and the root `events.json` shape,
-//! dictionary-only surfaces, unmatched gap rows, per-surface status,
-//! `reverse.json` shape, deterministic output, Mountain-side stub validity,
-//! stale-artifact cleanup and naming-gate refusal.
+//! - Fixture-based tests over temporary Water directories: exact 1:1 observed
+//!   `Port` normalization against the schema union dictionary (dictionary
+//!   aliases of schema callable methods deduplicated and counted as `aliases`),
+//!   the drained Harness events shape and the root `events.json` shape,
+//!   dictionary-only surfaces, unmatched gap rows, per-surface status,
+//!   `reverse.json` shape, deterministic output, Mountain-side stub validity,
+//!   stale-artifact cleanup and naming-gate refusal.
+//! - `MUST` fail when any count, list, ordering, artifact byte or status drifts
+//!   between runs, or when an emitted identifier is absent from the schema
+//!   (mechanism: `assert_eq!`/`assert!` panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any count, list, ordering, artifact byte or status that drifts between
-//!   runs, and any emitted identifier absent from the schema: the test fails.
+//! - Uses a synthetic five-surface schema model and temporary directories; the
+//!   vendored Editor files are not read.
+//! - `reverse.json` counts and stub bytes are asserted against the fixture
+//!   model; changing the fixture requires updating them.
 
 #![allow(
 	non_snake_case,
@@ -48,6 +53,7 @@ use ::Reverse::{
 };
 use ::Schema::Schema::{Field, Interface, Method, Model};
 
+/// Builds the fixture schema model used by every test.
 fn Model() -> Model {
 	Model {
 		Interfaces:vec![Interface {
@@ -136,7 +142,7 @@ fn Write_Dictionary(Dir:&Path) {
 	.expect("write dictionary.json");
 }
 
-/// Writes `maps/Mountain.json` with exact, fuzzy and none rows.
+/// Writes `Map/Mountain.json` with exact, fuzzy and none rows.
 fn Write_Map(Dir:&Path) {
 	let Map = json!({
 		"files": [
@@ -180,10 +186,10 @@ fn Write_Map(Dir:&Path) {
 		"route": "Mountain"
 	});
 
-	let Path = Dir.join("maps").join("Mountain.json");
+	let Path = Dir.join("Map").join("Mountain.json");
 
-	std::fs::create_dir_all(Path.parent().expect("maps parent"))
-		.expect("create maps dir");
+	std::fs::create_dir_all(Path.parent().expect("Map parent"))
+		.expect("create Map dir");
 
 	JSON::Write(&Path, &Map).expect("write Mountain map");
 }
@@ -232,6 +238,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 	.expect("write Harness events.json");
 }
 
+/// Reads a string array from a JSON pointer.
 fn Strings(Value:&Value, Pointer:&str) -> Vec<String> {
 	Value
 		.pointer(Pointer)
@@ -242,12 +249,14 @@ fn Strings(Value:&Value, Pointer:&str) -> Vec<String> {
 		.collect()
 }
 
+/// Reads a numeric count from `/counts/<Name>`.
 fn Count(Value:&Value, Name:&str) -> Option<u64> {
 	Value.pointer(&format!("/counts/{Name}")).and_then(|Item| Item.as_u64())
 }
 
 /// Sorted snapshot of every file under `<Dir>/Reverse` (relative path, bytes).
 fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
+	/// Walks `Dir` recursively, pushing `(relative path, text)` pairs.
 	fn Visit(Base:&Path, Dir:&Path, Out:&mut Vec<(String, String)>) {
 		let mut Entries:Vec<_> = std::fs::read_dir(Dir)
 			.expect("read generated dir")
@@ -284,6 +293,8 @@ fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
 	Out
 }
 
+/// Asserts counts, surface lists, the exact top-level keys, the written file
+/// and the sorted artifact list for one reverse run.
 #[test]
 fn Normalizes_Observed_And_Writes_Reverse_Json() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -406,6 +417,9 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 	assert_eq!(Artifacts, Sorted);
 }
 
+/// Asserts drained-shape events normalize, unmatched gap rows stay verbatim
+/// and sorted, unmatched ports never become artifacts, and per-surface
+/// `STATUS` is `observed`, `emitted` or `declared_only`.
 #[test]
 fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -500,6 +514,8 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 	);
 }
 
+/// Asserts dictionary-only surfaces normalize and are counted but emit no
+/// stub.
 #[test]
 fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -560,6 +576,8 @@ fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 	}
 }
 
+/// Asserts schema symbols win over dictionary surfaces and full-path aliases
+/// are reported separately.
 #[test]
 fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -665,6 +683,8 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	);
 }
 
+/// Asserts callable-method aliases are excluded from the union while
+/// field-named dictionary paths stay distinct.
 #[test]
 fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -747,6 +767,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 	assert_eq!(Schema.len(), 5);
 }
 
+/// Asserts `Harness/events.json` wins over the root `events.json`.
 #[test]
 fn Prefers_Harness_Events_Over_Root_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -768,6 +789,7 @@ fn Prefers_Harness_Events_Over_Root_Events() {
 	assert_eq!(Strings(&Value, "/observed"), vec!["registerHoverProvider"]);
 }
 
+/// Asserts repeated runs produce identical JSON, bytes and artifact snapshots.
 #[test]
 fn Deterministic_Output_Across_Runs() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -814,6 +836,7 @@ fn Deterministic_Output_Across_Runs() {
 	assert!(!FirstSnapshot.is_empty());
 }
 
+/// Asserts a pre-existing stub in `Generated` is removed by the run.
 #[test]
 fn Clears_Stale_Artifacts() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -844,6 +867,8 @@ fn Clears_Stale_Artifacts() {
 	assert!(!Stale.exists(), "stale stub survived the run");
 }
 
+/// Asserts gate acceptance and refusal messages and exact normalization
+/// without case folding or token overlap.
 #[test]
 fn Naming_Gate_Refuses_Unknown_Identifier() {
 	let Model = Model();
@@ -949,6 +974,8 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 	assert!(Error.contains("Naming gate refused"), "unexpected error: {Error}");
 }
 
+/// Asserts each stub parses as Rust, is keyed by the exact surface name, and
+/// agrees with `Module.rs` and `Matrix.rs`.
 #[test]
 fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -1064,6 +1091,8 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 	}
 }
 
+/// Asserts every missing or malformed input and every bad `Port` returns the
+/// documented `Err`.
 #[test]
 fn Refuses_Missing_Inputs_And_Malformed_Json() {
 	let Root = tempfile::tempdir().expect("temp dir");

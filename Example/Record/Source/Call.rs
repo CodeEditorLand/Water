@@ -1,12 +1,14 @@
-//! # ExampleRecord::Call: the one single struct
+//! # ExampleRecord::Call: the call the example observes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One field, one observed call - the minimum the loop needs to produce a Tile.
+//! - `Struct` holds the single field `Value`, the value carried by the call.
+//! - Refuses nothing: plain data record (mechanism: no `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a plain struct.
+//! - Carries no methods; `Run::Fn` reads only `Value.len()` for the recorded
+//!   byte sizes.
 
 /// The one struct the example observes.
 pub struct Struct {

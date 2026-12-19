@@ -1,26 +1,31 @@
 //! # Flow::Test::Flow: fixpoint and selfcheck contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fixture-based tests over temporary Land-shaped Water directories:
+//! - `Model() -> Model`: the fixture schema - the 14 `ILanguageFeaturesService`
+//!   fields plus the matching `register*Provider` methods.
+//! - `Tree() -> (TempDir, PathBuf, PathBuf)`: builds a temporary Land-shaped
+//!   tree with `Element/Common` ProviderType, a sibling `Element/Mountain`,
+//!   vendored-Editor-shaped schema TypeScript sources from `Schema::Fixture`,
+//!   and a prepared `Element/Water/Target` (schema, dictionary, map, events).
+//! - Proves a stable fixpoint: the second pass repeats the digest and the loop
+//!   stops with `stable: true` and two pass records.
+//! - Proves changing `policy.json` changes the digest and the recorded pass
+//!   digest.
+//! - Proves a cap of one pass stops with `stable: false`, and zero passes is
+//!   refused with `MaxPasses_Must_Be_Positive`.
+//! - Proves offline pass records carry no `live` marker.
+//! - Proves `Flow::Live_Probe` refuses a missing probe with
+//!   `Probe_Missing:<path>` before running any pass or writing `flow.json`.
+//! - Proves `Selfcheck::Fn` reports `ok: true` with every gate in order when
+//!   the gates and `policy.json` hold, and records `ok: false` checks while
+//!   still writing `selfcheck.json` when `policy.json` or all inputs are
+//!   missing.
 //!
-//! - stable fixpoint: the second pass repeats the digest and the loop stops
-//!   with `stable: true` and two pass records;
-//! - changed digest: changing `policy.json` changes the digest and the recorded
-//!   pass digest;
-//! - max passes: a cap of one pass stops with `stable: false`;
-//! - offline shape: pass records carry no `live` marker;
-//! - live probe missing: `Flow::Live_Probe` refuses with `Probe_Missing:<path>`
-//!   before running any pass;
-//! - selfcheck ok: all gates pass, reverse/parity are byte-deterministic and
-//!   `policy.json` plus `receipts/` exist;
-//! - selfcheck fail: a missing `policy.json` or missing inputs record `ok:
-//!   false` checks while still writing `selfcheck.json`.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - Any nondeterministic digest, wrong pass count, missing output key, or
-//!   selfcheck that hides a failing gate: the test fails.
+//! - Fixture tests over temporary directories; they do not run against the real
+//!   Land tree or a live server.
 
 #![allow(
 	non_snake_case,
@@ -136,6 +141,7 @@ fn Model() -> Model {
 	}
 }
 
+/// One readonly `LanguageFeatureRegistry<Type>` field of the fixture model.
 fn Field_Fn(Name:&str, Type:&str) -> Field {
 	Field {
 		Name:Name.into(),
@@ -146,6 +152,8 @@ fn Field_Fn(Name:&str, Type:&str) -> Field {
 	}
 }
 
+/// One `languages` namespace method of the fixture model with its target
+/// symbols.
 fn Method_Fn(Name:&str, Target:&[&str]) -> Method {
 	Method {
 		Name:Name.into(),
@@ -261,9 +269,9 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 	)
 	.expect("write dictionary.json");
 
-	let MapDir = WaterDir.join("maps");
+	let MapDir = WaterDir.join("Map");
 
-	std::fs::create_dir_all(&MapDir).expect("create maps dir");
+	std::fs::create_dir_all(&MapDir).expect("create Map dir");
 
 	JSON::Write(
 		&MapDir.join("Mountain.json"),
@@ -333,6 +341,7 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 	(Root, Editor, WaterDir)
 }
 
+/// The named check record from a selfcheck value.
 fn Check_Of<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 	Value
 		.get("checks")
@@ -345,6 +354,8 @@ fn Check_Of<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 		.unwrap_or_else(|| panic!("missing check {Name}"))
 }
 
+/// Proves a stable fixpoint stops on the second pass with two identical
+/// digests and writes `flow.json` equal to the returned value.
 #[test]
 fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 	let (_Root, Editor, Dir) = Tree();
@@ -422,6 +433,8 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 	assert!(Dir.join("Mountain/Configuration/Generated/Surfaces.rs").is_file());
 }
 
+/// Proves a one-pass cap ends with `stable: false` and zero passes is refused
+/// with `MaxPasses_Must_Be_Positive`.
 #[test]
 fn Max_Passes_Caps_Without_Stable() {
 	let (_Root, Editor, Dir) = Tree();
@@ -443,6 +456,7 @@ fn Max_Passes_Caps_Without_Stable() {
 	assert!(Error.contains("MaxPasses_Must_Be_Positive"), "{Error}");
 }
 
+/// Proves no pass record carries a `live` marker.
 #[test]
 fn Offline_Passes_Carry_No_Live_Marker() {
 	let (_Root, Editor, Dir) = Tree();
@@ -459,6 +473,8 @@ fn Offline_Passes_Carry_No_Live_Marker() {
 	}
 }
 
+/// Proves `Flow::Live_Probe` refuses a missing default or explicit probe with
+/// `Probe_Missing:<path>` and writes no `flow.json`.
 #[test]
 fn Live_Refuses_When_Probe_Is_Missing() {
 	let (_Root, Editor, Dir) = Tree();
@@ -495,6 +511,8 @@ fn Live_Refuses_When_Probe_Is_Missing() {
 	);
 }
 
+/// Proves `policy.json` enters the digest: rewriting it changes the pass digest
+/// and the last pass digest matches the current directory.
 #[test]
 fn Changed_Digest_Tracks_Policy_Changes() {
 	let (_Root, Editor, Dir) = Tree();
@@ -554,6 +572,8 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 	);
 }
 
+/// Proves every selfcheck gate passes in order when the gates and
+/// `policy.json` hold, and `selfcheck.json` matches the returned value.
 #[test]
 fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	let (_Root, _Editor, Dir) = Tree();
@@ -609,6 +629,8 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	assert_eq!(Written, Value);
 }
 
+/// Proves a missing `policy.json` fails only the `policy` check and still
+/// writes `selfcheck.json`.
 #[test]
 fn Selfcheck_Fails_When_Policy_Is_Missing() {
 	let (_Root, _Editor, Dir) = Tree();
@@ -648,6 +670,8 @@ fn Selfcheck_Fails_When_Policy_Is_Missing() {
 	assert!(Dir.join("selfcheck.json").is_file());
 }
 
+/// Proves an empty directory fails every check, returns `ok: false` and still
+/// writes `selfcheck.json`.
 #[test]
 fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 	let Root = tempfile::tempdir().expect("temp dir");

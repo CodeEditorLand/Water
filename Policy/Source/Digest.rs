@@ -1,14 +1,17 @@
 //! # Policy::Digest: deterministic sha256 helpers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One owner for digests: `Hex` renders a sha256 over bytes as lowercase hex,
-//! `Text` hashes UTF-8 text, and `Inputs` hashes the sorted pinned input
-//! list into one document digest.
+//! - `Hex(<Bytes>) -> String`: lowercase hex sha256 over bytes.
+//! - `Text(<Text>) -> String`: lowercase hex sha256 over UTF-8 text.
+//! - `Inputs(<Inputs>) -> String`: sha256 over one `path:digest` line per given
+//!   input.
+//! - `MUST` emit lowercase hex only.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: hashing is infallible.
+//! - `Inputs` neither sorts nor deduplicates its argument; callers pass the
+//!   pinned list sorted.
 
 use sha2::Digest as _;
 
@@ -30,7 +33,7 @@ pub fn Hex(Bytes:&[u8]) -> String {
 /// Lowercase hex sha256 over text.
 pub fn Text(Text:&str) -> String { Hex(Text.as_bytes()) }
 
-/// Digest over the sorted pinned inputs: one `path:digest` line each.
+/// Digest over the given pinned inputs: one `path:digest` line each.
 pub fn Inputs(Inputs:&[Input_Digest]) -> String {
 	let mut Body = String::new();
 

@@ -1,19 +1,23 @@
 //! # Schema::Schema::API::Params: API function parameters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the parameters of an API function, including a trailing rest
-//! parameter marked optional.
+//! - `Fn(<Function>, <Text>) -> Vec<API_Param>`: returns the formal parameters
+//!   in source order with their names, exact type text and `?` optionality,
+//!   then any trailing rest parameter marked `Optional: true`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: returns the extracted parameter list.
+//! - Pure extraction: no errors or refusals.
+//! - A parameter without a type annotation yields an empty `Type` string.
+//! - A rest parameter is always marked optional, regardless of its annotation.
 
 use oxc_ast::ast::Function;
 use oxc_span::GetSpan;
 
 use super::super::API_Param;
 
+/// Reads the parameters of one API function, including a rest parameter.
 pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 	let mut Params:Vec<API_Param> = Vec::new();
 

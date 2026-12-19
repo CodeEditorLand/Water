@@ -1,18 +1,26 @@
 //! # Node::Test::Build: patch content, validation refusals, scratch apply/cleanup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fixture-based tests for the Node build path: the patch declares the
-//! `surveyor` builtin (`WATER_PROBE_PATH`, `process.dlopen`, realm entry);
-//! `Build::Fn` refuses a checkout without `configure` and a missing patch; the
-//! patch applies via git2 to a scratch repository built from the current Node
-//! checkout files; `Reset` leaves the untracked `lib/surveyor.js` behind and
-//! `Clean` removes it; a failing `./configure` still resets and cleans.
+//! - `Sources() -> (String, String)`: reads `lib/internal/bootstrap/realm.js`
+//!   and `lib/internal/process/pre_execution.js` from the local Node checkout
+//!   when `configure` and both files exist, otherwise returns the logged
+//!   `Assets/*.log` fallbacks.
+//! - Proves `Patch/Node.patch` declares the `surveyor` builtin
+//!   (`WATER_PROBE_PATH`, `process.dlopen`, realm entry, `setupSurveyor`, the
+//!   `lib/surveyor.js` file and both hunks).
+//! - Proves `Node::Build::Fn` refuses a checkout without `configure`
+//!   (`Repo_Invalid`) and a missing patch (`Patch_Missing`).
+//! - Proves the patch applies via git2 to a scratch repository, `Reset` leaves
+//!   the untracked `lib/surveyor.js` behind, `Clean` removes it, and a failing
+//!   `./configure` still resets the checkout and cleans the untracked file.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing patch marker, wrong refusal code, dirty checkout after build
-//!   failure, or leftover `lib/surveyor.js`: the test fails.
+//! - The local Node checkout is used only when present; otherwise fixture files
+//!   come from the `Assets/` logs.
+//! - Never runs a successful `make` or `make install`: the build path stops at
+//!   `Configure_Failed`.
 
 #![allow(
 	non_snake_case,
@@ -29,15 +37,18 @@ use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
 
+/// The `Patch/Node.patch` file beside this crate.
 fn Patch() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("Patch/Node.patch")
 }
 
+/// The local Node checkout the fixture sources are read from.
 fn Node() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../../Dependency/Development/Dependency/node")
 }
 
+/// Writes `Text` to `Rel` under `Dir`, creating parent directories.
 fn Write(Dir:&Path, Rel:&str, Text:&str) {
 	let Target = Dir.join(Rel);
 
@@ -48,18 +59,26 @@ fn Write(Dir:&Path, Rel:&str, Text:&str) {
 	std::fs::write(&Target, Text).expect("write fixture file");
 }
 
+/// `Count` filler comment lines, used to position the logged hunks.
 fn Filler(Count:usize) -> String {
 	(0..Count).map(|Index| format!("// filler {}\n", Index)).collect()
 }
 
+/// Logged `lib/internal/bootstrap/realm.js` hunk used when the checkout is
+/// absent.
 const FALLBACK_REALM:&str = include_str!("Assets/Realm.log");
 
+/// Logged start of the `lib/internal/process/pre_execution.js` hunk.
 const FALLBACK_EXECUTION_SETUP:&str = include_str!("Assets/ExecutionSetup.log");
 
+/// Logged tail of the `lib/internal/process/pre_execution.js` hunk.
 const FALLBACK_EXECUTION_TAIL:&str = include_str!("Assets/ExecutionTail.log");
 
+/// A `./configure` stand-in that fails, so the build stops at
+/// `Configure_Failed`.
 const CONFIGURE:&str = include_str!("Assets/Configure.log");
 
+/// The logged realm source placed after 212 filler lines.
 fn Fallback_Realm() -> String {
 	let mut Text = Filler(212);
 
@@ -68,6 +87,8 @@ fn Fallback_Realm() -> String {
 	Text
 }
 
+/// The logged `pre_execution.js` source with its setup and tail around filler
+/// lines.
 fn Fallback_Execution() -> String {
 	let mut Text = Filler(91);
 
@@ -80,6 +101,8 @@ fn Fallback_Execution() -> String {
 	Text
 }
 
+/// The real `realm.js` and `pre_execution.js` from the Node checkout, or the
+/// logged fallbacks when the checkout is absent.
 fn Sources() -> (String, String) {
 	let Checkout = Node();
 
@@ -100,6 +123,7 @@ fn Sources() -> (String, String) {
 	(Fallback_Realm(), Fallback_Execution())
 }
 
+/// Initialises a git repository at `Dir` and commits `Files` as `fixture`.
 fn Commit(Dir:&Path, Files:&[(&str, &str)]) {
 	let Repo = git2::Repository::init(Dir).expect("init repo");
 
@@ -124,6 +148,8 @@ fn Commit(Dir:&Path, Files:&[(&str, &str)]) {
 	}
 }
 
+/// Writes and commits a scratch Node checkout with `Configure` as an
+/// executable `configure`; returns the realm and execution texts.
 fn Fixture(Dir:&Path, Configure:&str) -> (String, String) {
 	let (Realm, Execution) = Sources();
 
@@ -158,6 +184,8 @@ fn Fixture(Dir:&Path, Configure:&str) -> (String, String) {
 	(Realm, Execution)
 }
 
+/// Proves the patch text declares the `surveyor` builtin, the probe load, the
+/// realm policy entry and both file hunks.
 #[test]
 fn Patch_Declares_Surveyor_Realm_And_Probe_Entry() {
 	let Text = std::fs::read_to_string(Patch()).expect("read patch");
@@ -194,6 +222,8 @@ fn Patch_Declares_Surveyor_Realm_And_Probe_Entry() {
 	assert!(Text.contains("setupSurveyor"), "patch lacks setupSurveyor");
 }
 
+/// Proves `Node::Build::Fn` refuses a directory without `configure` as
+/// `Repo_Invalid`.
 #[test]
 fn Build_Refuses_Checkout_Without_Configure() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -205,6 +235,8 @@ fn Build_Refuses_Checkout_Without_Configure() {
 	assert_eq!(Result, Err("Repo_Invalid".to_string()));
 }
 
+/// Proves `Node::Build::Fn` refuses a missing patch as `Patch_Missing` once
+/// `configure` is present.
 #[test]
 fn Build_Refuses_Missing_Patch_On_Configure_Fixture() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -226,6 +258,8 @@ fn Build_Refuses_Missing_Patch_On_Configure_Fixture() {
 	assert_eq!(Result, Err("Patch_Missing".to_string()));
 }
 
+/// Proves the patch applies with git2, `Reset` leaves `lib/surveyor.js`
+/// untracked, and `Clean` removes it.
 #[test]
 fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -290,6 +324,8 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 	assert!(!Surveyor.is_file(), "Clean must remove untracked lib/surveyor.js");
 }
 
+/// Proves a failing `./configure` returns `Configure_Failed` and still resets
+/// the checkout and removes `lib/surveyor.js`.
 #[test]
 fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -324,5 +360,6 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 	);
 }
 
+/// Keeps the `TempDir` import used under every configuration.
 #[allow(dead_code)]
 fn _Unused(_:TempDir) {}

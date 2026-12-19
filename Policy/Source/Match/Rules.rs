@@ -1,16 +1,20 @@
 //! # Policy::Match::Rules: match the ordered rule table to a host method
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! First matching rule wins; an unmatched host method defaults to
-//! `Read`/`Fuzz` with a reason naming the host channel and method.
+//! - `Fn(<Rules>, <Method>) -> (Effect, Strategy, String)`: returns the first
+//!   rule whose `Any` matcher accepts `Method`, else `Read`/`Fuzz` with a
+//!   reason naming the host channel and method.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: pure lookup with a default.
+//! - Rule order is significant; later matching rules are never consulted.
+//! - An unmatched host method is never an error.
 
 use crate::Model::{Effect, Host_Method, Rule, Strategy};
 
+/// Returns the first matching rule's effect, strategy and reason, or the
+/// default.
 pub fn Fn(Rules:&[Rule], Method:&Host_Method) -> (Effect, Strategy, String) {
 	for Rule in Rules {
 		if Rule

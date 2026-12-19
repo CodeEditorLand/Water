@@ -1,14 +1,25 @@
 //! # Parameters::Fn: parameters from the environment
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`
-//! (comma-separated), `WATER_HOOKS` (comma-separated), `WATER_WEAVE`.
+//! - `Fn(ProbePath:&str) -> crate::Parameters::Struct`: reads `WATER_MAX_DEPTH`
+//!   (default `8`), `WATER_MAX_EVENTS` via `MaxEvents::Fn`, `WATER_FLOW`
+//!   (default `flow`), `WATER_SURFACES` and `WATER_HOOKS` (comma-separated),
+//!   and `WATER_WEAVE` (default `R3`); `PID` is `std::process::id()` and
+//!   `ProbePath` is the argument.
+//! - `MUST` default `Hook` to `vscode`, `builtins`, `rpc`, `child_process` when
+//!   `WATER_HOOKS` is unset or yields no item (mechanism: `is_empty`).
+//! - Refuses nothing: an unparsable `WATER_MAX_DEPTH` falls back to `8`
+//!   (mechanism: `Option::and_then`/`unwrap_or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparsable numbers: defaults.
+//! - Does not validate list items beyond trimming and dropping empty ones.
+//! - `MaxEvents` is cast from `usize` to `i32`, so a bound above `i32::MAX`
+//!   truncates.
 
+/// Implementation detail: splits a comma-separated environment variable into
+/// trimmed non-empty items; an unset variable yields an empty list.
 fn List(Name:&str) -> Vec<String> {
 	std::env::var(Name)
 		.map(|Item| {

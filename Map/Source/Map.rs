@@ -1,21 +1,37 @@
 //! # Map::Map: the Mountain name map (manual file ↔ Tile ↔ surface)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Scans `Element/Mountain/Configuration/Source/**/*.rs`, derives the Tile
-//! identity from the relative path (`Mountain/<Relative without .rs>`), fuzzy
-//! matches each file against the generated `dictionary.json` surfaces by
-//! token overlap, and writes `<water-dir>/maps/Mountain.json`.
+//! - `Fn(Mountain, WaterDir) -> Result<usize, String>`: scans
+//!   `<Mountain>/Configuration/Source/**/*.rs`, derives each row's `manual`
+//!   surface from the relative path without `.rs`, fuzzy-matches the file stem
+//!   tokens against the last path segment of each `<WaterDir>/dictionary.json`
+//!   surface, records `match` as `exact`, `fuzzy` or `none`, the `tile` as
+//!   `Mountain/<surface>` when matched (empty otherwise), writes
+//!   `<WaterDir>/Map/Mountain.json` and returns the file count.
+//! - `MUST` require two shared tokens for a multi-token file stem and one for a
+//!   single-token stem, and `MUST` pick the surface with the highest shared
+//!   token count (first wins on ties).
+//! - Refuses a missing `<Mountain>/Configuration/Source` (`Source_Missing`) and
+//!   a missing, unreadable or malformed `<WaterDir>/dictionary.json` or an
+//!   empty `surfaces` list (`Dictionary_Missing`) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing Mountain source root: `Source_Missing`.
-//! - A missing, unreadable or malformed `<WaterDir>/dictionary.json`, or one
-//!   with an empty `surfaces` list: `Dictionary_Missing`.
+//! - Token overlap is a heuristic: a file that shares fewer tokens than the
+//!   threshold gets `match: "none"` and an empty `tile`.
+//! - Does not check that a matched surface exists in the schema or the Reverse
+//!   stubs.
 
 use crate::Token::{Same, Tokens};
 
-/// Builds the Mountain name map into `<WaterDir>/maps/Mountain.json`.
+/// Builds the Mountain name map into `<WaterDir>/Map/Mountain.json`.
+///
+/// # Errors
+///
+/// Returns `Source_Missing` when the Mountain source root is absent,
+/// `Dictionary_Missing` when `dictionary.json` cannot be read, parsed or yields
+/// no surfaces, and the write error when the map cannot be written.
 pub fn Fn(
 	Mountain:&std::path::Path,
 
@@ -104,7 +120,7 @@ pub fn Fn(
 
 	let Map = serde_json::json!({ "files": Rows, "route": "Mountain" });
 
-	let Out = WaterDir.join("maps");
+	let Out = WaterDir.join("Map");
 
 	crate::File::Ensure(&Out)?;
 

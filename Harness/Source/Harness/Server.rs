@@ -1,22 +1,32 @@
 //! # Harness::Harness::Server: build and locate the VS Code server tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Build` reuses an already-built tree (an entry plus
-//! `extensions.manifest.json`) unless `WATER_REBUILD=1`, otherwise it calls
-//! `Rest::Server::Fn` as a library (never the Rest CLI). Rest's
-//! `Layout::Default` paths are relative to `Element/Rest`, so the call runs
-//! under a serialised working-directory guard that restores the previous
-//! directory on every exit path. `Root` resolves Rest's own `Layout` target
-//! into the tree root; `Entry` picks `serve.js` first and falls back to
-//! `out/server-main.js`.
+//! - `Build(RestRoot) -> Result<(), String>`: reuses an already-built tree (an
+//!   entry plus `extensions.manifest.json`) unless `WATER_REBUILD=1`, otherwise
+//!   calls `Rest::Server::Fn` as a library (never the Rest CLI) under a
+//!   serialised working-directory guard that restores the previous directory on
+//!   every exit path.
+//! - `Root(RestRoot) -> Result<PathBuf, String>`: resolves Rest's own
+//!   `Layout::Default` target into the absolute tree root.
+//! - `Entry(ServerRoot) -> Result<String, String>`: picks `serve.js` first and
+//!   falls back to `out/server-main.js`.
+//! - `Target(RestRoot) -> PathBuf`: Rest's `Layout::Default` target,
+//!   unresolved.
+//! - `Reusable(RestRoot) -> bool` and `Reusable_Tree(Tree) -> bool`: whether
+//!   the built tree holds a runnable entry and `extensions.manifest.json`.
+//! - Refuses a missing Rest directory or a `Product` gate that is not `Server`
+//!   (`Rest_Directory_Missing`, `Product_Not_Server`), a failed build
+//!   (`Server_Build_Failed: <reason>`), a current-directory read failure
+//!   (`Cwd_Unavailable`) and a missing tree or entry (`Server_Tree_Missing`,
+//!   `Server_Entry_Missing`) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing Rest directory or a `Product` gate that is not `Server`:
-//!   `Rest_Directory_Missing` / `Product_Not_Server`.
-//! - A failed build: `Server_Build_Failed: <reason>`.
-//! - A missing tree or entry: `Server_Tree_Missing` / `Server_Entry_Missing`.
+//! - Does not interpret `Product` beyond refusing a non-empty value other than
+//!   `Server`.
+//! - The working-directory change is process-wide; concurrent builds in one
+//!   process are serialised, not isolated.
 
 use std::path::{Path, PathBuf};
 
@@ -67,6 +77,13 @@ pub fn Reusable(RestRoot:&Path) -> bool {
 
 /// Compiles the server tree through the Rest library, or reuses the built
 /// tree when `Reusable` holds.
+///
+/// # Errors
+///
+/// Returns `Rest_Directory_Missing` when `RestRoot` is not a directory or
+/// cannot be entered, `Product_Not_Server: <value>` when `Product` is set to
+/// another product, `Cwd_Unavailable` when the current directory cannot be
+/// read, and `Server_Build_Failed: <message>` when `Rest::Server::Fn` fails.
 pub async fn Build(RestRoot:&Path) -> Result<(), String> {
 	if !RestRoot.is_dir() {
 		return Err("Rest_Directory_Missing".into());
@@ -104,6 +121,10 @@ pub async fn Build(RestRoot:&Path) -> Result<(), String> {
 }
 
 /// Resolves Rest's `Layout::Default` target into the absolute tree root.
+///
+/// # Errors
+///
+/// Returns `Server_Tree_Missing` when the resolved target is not a directory.
 pub fn Root(RestRoot:&Path) -> Result<PathBuf, String> {
 	let Paths = Rest::Layout::Default::Fn();
 
@@ -117,6 +138,11 @@ pub fn Root(RestRoot:&Path) -> Result<PathBuf, String> {
 }
 
 /// Picks the server entry relative to `ServerRoot`.
+///
+/// # Errors
+///
+/// Returns `Server_Entry_Missing` when neither `serve.js` nor
+/// `out/server-main.js` is a file.
 pub fn Entry(ServerRoot:&Path) -> Result<String, String> {
 	for Relative in ["serve.js", "out/server-main.js"] {
 		if ServerRoot.join(Relative).is_file() {

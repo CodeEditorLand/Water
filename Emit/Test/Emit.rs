@@ -49,12 +49,12 @@ fn Row(Candidate:&str, Match:&str) -> String {
 	)
 }
 
-/// Writes `<WaterDir>/maps/Mountain.json` with the given row list.
+/// Writes `<WaterDir>/Map/Mountain.json` with the given row list.
 fn Write_Map(WaterDir:&Path, Rows:&[String]) {
 	let Body =
 		format!("{{\"files\":[{}],\"route\":\"Mountain\"}}", Rows.join(","));
 
-	std::fs::write(WaterDir.join("maps/Mountain.json"), Body)
+	std::fs::write(WaterDir.join("Map/Mountain.json"), Body)
 		.expect("write map");
 }
 
@@ -72,7 +72,7 @@ fn Setup(
 	std::fs::create_dir_all(Mountain.join("Configuration/Source"))
 		.expect("create Mountain");
 
-	std::fs::create_dir_all(WaterDir.join("maps")).expect("create maps");
+	std::fs::create_dir_all(WaterDir.join("Map")).expect("create Map");
 
 	Write_Map(&WaterDir, Rows);
 
@@ -155,7 +155,7 @@ fn Fn_Refuses_Non_Schema_Declared_Surface() {
 		Some(&["VSCodeAPI/languages/registerHoverProvider"]),
 	);
 
-	let MapPath = WaterDir.join("maps/Mountain.json");
+	let MapPath = WaterDir.join("Map/Mountain.json");
 
 	let Text = std::fs::read_to_string(&MapPath).expect("read map");
 

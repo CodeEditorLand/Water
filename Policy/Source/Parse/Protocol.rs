@@ -1,22 +1,30 @@
 //! # Policy::Parse::Protocol: `extHost.protocol.ts` channel + signature model
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses `extHost.protocol.ts` with Rest/OXC and derives:
+//! - `Parse(<Text>, <Path>) -> Result<Protocol, String>`: parses
+//!   `extHost.protocol.ts` with Rest/OXC and derives channels, aliases and
+//!   shape method signatures.
+//! - `Signature(<Method>, <Text>) -> Host_Method`: builds parameter and return
+//!   facts from one `TSMethodSignature`.
+//! - `Type_Name(<Name>) -> Option<String>`: reads an identifier or qualified
+//!   type name's last segment.
+//! - `Collect_Type_Names(<Type>, <Out>)`: recursively collects type reference
+//!   names into `Out`.
+//! - `MUST` read proxy identifiers from the `MainContext` object
+//!   (`MainThreadX: createProxyIdentifier<MainThreadXShape>('MainThreadX')`),
+//!   retaining the exact identifier string used at runtime.
+//! - `MUST` record each `MainThread*Shape` method's parameter type names,
+//!   return type names, `optionalThenable` and `void` shape flags.
+//! - Refuses missing `MainContext` entries or a channel whose shape interface
+//!   is missing (mechanism: `Result` naming the channel and shape).
+//! - Refuses unparsable source (mechanism: `Result` naming the file and
+//!   diagnostics).
 //!
-//! - the proxy identifier table from the `MainContext` object (`MainThreadX:
-//!   createProxyIdentifier<MainThreadXShape>('MainThreadX')`), including the
-//!   exact identifier string used by the runtime probe (`MainThreadDialogs`
-//!   maps to the `MainThreadDiaglogs` identifier);
-//! - every `MainThread*Shape` interface method signature: parameter type names,
-//!   return type names, whether the return is an optional `Thenable`/`Promise`
-//!   (`Thenable<T | undefined>`) and whether it is `void`/`Thenable<void>`.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - A missing `MainContext` table or a channel whose shape interface is
-//!   missing: returned as `Err` naming the channel and shape.
-//! - Unparsable source: returned as `Err` naming the file and diagnostics.
+//! - Only interfaces named `MainThread*` and containing `Shape` are collected.
+//! - Non-method interface members and unrecognized property values are skipped.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -63,16 +71,26 @@ pub struct Protocol {
 /// One `MainThread*` channel with its shape methods.
 #[derive(Debug, Clone, Default)]
 pub struct Channel {
+	/// Canonical channel identifier.
 	pub Name:String,
 
+	/// Context key used to obtain the proxy.
 	pub Context_Key:String,
 
+	/// Shape interface name backing the channel.
 	pub Shape:String,
 
+	/// Method name -> parsed host method signature.
 	pub Methods:BTreeMap<String, Host_Method>,
 }
 
 /// Parses `extHost.protocol.ts` into the protocol model.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the file and diagnostics when the source does not
+/// parse, when `MainContext` proxy identifiers are absent, or when a channel's
+/// shape interface is missing.
 pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 	let Allocator = Allocator::default();
 
@@ -162,6 +180,7 @@ struct Protocol_Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Protocol_Collector<'a> {
+	/// Collects `MainThread*Shape` interface method signatures.
 	fn visit_ts_interface_declaration(
 		&mut self,
 
@@ -190,6 +209,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 		self.Interfaces.insert(Name.clone(), Methods);
 	}
 
+	/// Finds the `MainContext` object and collects its proxy identifiers.
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(Id) = &It.id else {
 			walk::walk_variable_declarator(self, It);
@@ -214,6 +234,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 }
 
 impl<'a> Protocol_Collector<'a> {
+	/// Reads `key: createProxyIdentifier<Shape>('Name')` entries.
 	fn Main_Context(
 		Object:&ObjectExpression<'a>,
 
@@ -519,12 +540,14 @@ pub fn Collect_Type_Names(Type:&TSType<'_>, Out:&mut BTreeSet<String>) {
 	}
 }
 
+/// Collects names from every member of a union type.
 fn Collect_Union_Names(Union:&TSUnionType<'_>, Out:&mut BTreeSet<String>) {
 	for Each in &Union.types {
 		Collect_Type_Names(Each, Out);
 	}
 }
 
+/// Collects names from every member of an intersection type.
 fn Collect_Intersection_Names(
 	Intersection:&TSIntersectionType<'_>,
 
@@ -535,6 +558,7 @@ fn Collect_Intersection_Names(
 	}
 }
 
+/// Collects names from all four branches of a conditional type.
 fn Collect_Conditional_Names(
 	Conditional:&TSConditionalType<'_>,
 
@@ -549,6 +573,7 @@ fn Collect_Conditional_Names(
 	Collect_Type_Names(&Conditional.false_type, Out);
 }
 
+/// Collects names from a function type's parameters and return type.
 fn Collect_Function_Names(
 	Function:&TSFunctionType<'_>,
 

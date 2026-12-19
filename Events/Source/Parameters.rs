@@ -1,22 +1,28 @@
 //! # Events::Parameters: derivable probe parameters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The parameters the addon hands to the probe: `MaxDepth`, `MaxEvents`,
-//! `Flow`, `ProbePath`, `PID`, the declared `Surface` dictionary, the active
-//! `Hook` and the `Weave`. `Parameters::Fn` reads them from the environment;
-//! `Parameters::Derive` derives them from a Fabric's surface list (procedurally
-//! generated for maximum coverage/diagnostics).
+//! - `Struct` carries the parameters the addon hands to the probe: `MaxDepth`,
+//!   `MaxEvents`, `Flow`, `ProbePath`, `PID`, the declared `Surface`
+//!   dictionary, the active `Hook` families and the `Weave`.
+//! - `Parameters::Fn::Fn(ProbePath) -> Struct` reads them from the environment;
+//!   `Parameters::Derive::Fn(Port, ProbePath) -> Struct` derives them from a
+//!   declared surface list.
+//! - `MUST` keep both constructors on the same defaults; `Derive` differs only
+//!   in `Surface`, which it sets to the supplied ports.
+//! - Refuses nothing: unparsable numbers fall back to defaults (mechanism:
+//!   `Option`/`unwrap_or`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unparsable numbers: fall back to the defaults.
+//! - Nothing at this level: declaration file; `Fn` and `Derive` own the
+//!   constructors.
 
 pub mod Derive;
 
 pub mod Fn;
 
-/// Probe parameters.
+/// The parameters the addon hands to the probe.
 pub struct Struct {
 	/// Maximum call depth before a clone is recorded.
 	pub MaxDepth:i32,
@@ -27,7 +33,8 @@ pub struct Struct {
 	/// Default flow id.
 	pub Flow:String,
 
-	/// Absolute path of the addon (children preload it).
+	/// Path of the addon; child processes preload it (`NODE_OPTIONS` /
+	/// `--require`).
 	pub ProbePath:String,
 
 	/// Process id.
@@ -39,6 +46,6 @@ pub struct Struct {
 	/// Active hook families (`vscode`, `builtins`, `rpc`, `child_process`).
 	pub Hook:Vec<String>,
 
-	/// Weave id.
+	/// Weave id (default `R3`).
 	pub Weave:String,
 }

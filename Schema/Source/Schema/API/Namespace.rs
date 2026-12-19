@@ -1,17 +1,19 @@
 //! # Schema::Schema::API::Namespace: one namespace declaration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the namespace name and walks its body for exported API functions.
+//! - `Fn(<Namespace>, <Text>, <Out>)`: reads the exact namespace name and
+//!   delegates its body to `Namespace_Body::Fn` with that name.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: pure AST walk.
+//! - Pure AST walk: no errors or refusals.
 
 use oxc_ast::ast::TSNamespaceDeclaration;
 
 use super::Struct;
 
+/// Reads one namespace declaration and walks its body.
 pub fn Fn(
 	Namespace:&TSNamespaceDeclaration<'_>,
 	Text:&str,

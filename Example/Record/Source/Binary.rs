@@ -1,13 +1,18 @@
 //! # ExampleRecord::Binary: run the recording example
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs `ExampleRecord::Run::Fn` into a root (arg 1 or a temp dir), prints
-//! the counts and the `Tile::Struct` rows the loop produced.
+//! - `main()`: takes an optional root path as the first argument (default
+//!   `std::env::temp_dir()/ExampleRecord`), runs `ExampleRecord::Run::Fn`,
+//!   prints the root, the report counts and each produced `Tile::Struct`.
+//! - Refuses a `Run::Fn` error by printing `ExampleRecord refused: <Error>` to
+//!   stderr and exiting `1` (mechanism: `match`/`std::process::exit`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A refused pass: exits non-zero.
+//! - Writes nothing itself; every file comes from `Run::Fn` under the root.
+//! - An absent first argument falls back to the temp default; further arguments
+//!   are ignored and the path is not validated.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

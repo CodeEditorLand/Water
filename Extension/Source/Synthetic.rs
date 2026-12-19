@@ -1,43 +1,49 @@
 //! # Extension::Synthetic: schema-driven synthetic extension generator
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Generates a synthetic VS Code extension from `Schema::Schema::Model`
-//! facts:
+//! - `Languages_Methods(Model:&Model) -> Vec<&Method>`: the exact
+//!   `languages.register*Provider` methods in schema order.
+//! - `Package_Of(Model:&Model) -> Result<serde_json::Value, String>`: the
+//!   generated `package.json`, with `waterProbe.fuzz`, `waterProbe.find`,
+//!   `waterProbe.ui` plus one `waterProbe.call.<Name>` command per language
+//!   method, a `contributes.languages` entry (`water-probe`, `.waterprobe`),
+//!   activation `*` and main `./extension.js`.
+//! - `Text_Of(Model:&Model) -> Result<String, String>`: the generated
+//!   `extension.js` section: the compiled helper and provider fragments, one
+//!   call site per method with type-derived sample arguments, the method list,
+//!   the calls map, the command pushes, the runner and the wrapper.
+//! - `Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
+//!   `With_Policy(Model:&Model, Dictionary:&Path, WaterDir:&Path,
+//!   Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`: write
+//!   `extension.js` (base `Extension::Text` plus the generated section),
+//!   `dictionary.json`, `package.json`, `FuzzSkip.json` and `API.json`, and
+//!   return the number of generated call sites.
+//! - `MUST` keep every JavaScript helper and template in a real `.ts` file
+//!   under `Extension/Synthetic/<Name>/<Name>.ts`, compiled at build time by
+//!   `Compile::Probe!`; Rust only substitutes schema-derived placeholders.
+//! - `MUST` record each synthetic call through `__WaterNative.record` with the
+//!   exact `VSCodeAPI/languages/<method>` surface as `Port`, `synthetic/ok` or
+//!   `synthetic/fail` in `Flow`, and the error flag set (mechanism: the
+//!   `Synthetic/Run/Run.ts` template).
+//! - Refuses a schema with no `languages.register*Provider` method
+//!   (`Schema_Has_No_Languages_Methods`), a signature with no parameter list or
+//!   unbalanced parentheses, a parameter with no type or an empty name (error
+//!   text naming the method), a missing dictionary (`Dictionary_Missing`), a
+//!   missing policy (`Policy_Missing`) and a malformed policy (`Policy_Invalid:
+//!   <reason>`) (mechanism: `Result`).
 //!
-//! - `package.json`: `contributes.commands` gets one `waterProbe.call.<method>`
-//!   command per exact `languages.register*Provider` schema method (plus the
-//!   existing `waterProbe.fuzz` / `waterProbe.find` / `waterProbe.ui`), and
-//!   `contributes.languages` declares the probe language; activation stays `*`.
-//! - `extension.js`: the Rest-compiled `Extension.ts` driver plus generated
-//!   call sites for every schema-derived `languages.register*Provider` surface,
-//!   using type-derived sample arguments (`DocumentSelector` -> `"*"`, provider
-//!   objects with minimal methods resolving values, `Uri`/`Position`/`Range`/
-//!   `Location` samples), each recorded through `__WaterNative.record` with the
-//!   exact `VSCodeAPI/languages/<method>` surface as `Port` and ok/fail in the
-//!   flow field (`synthetic/ok` / `synthetic/fail`) and error flag.
-//! - `FuzzSkip.json`: the per-strategy surface maps generated from
-//!   `<WaterDir>/policy.json` (or an explicit policy path): `FuzzSkip`
-//!   (Skip/External entries), `Fuzzable` (Fuzz surface names), `Mock`
-//!   (Interactive entries) and `Sandbox` (Mutating entries), loaded by
-//!   `Extension.ts` at activation.
-//! - `API.json`: the first-overload parameter map from `schema.json`'s `api`
-//!   section, keyed `Namespace.Name`, loaded by `Extension.ts` to synthesize
-//!   typed arguments for `VSCodeAPI/<ns>/<method>` fuzz surfaces.
+//! ## Limits
 //!
-//! Every JavaScript helper/template fragment lives in a real `.ts` file under
-//! `Extension/Synthetic/<Name>/<Name>.ts` and is compiled at build time by
-//! `Compile::Probe!`; Rust only substitutes schema-derived placeholders.
-//!
-//! ## What it refuses
-//!
-//! - A schema with no `languages.register*Provider` method:
-//!   `Schema_Has_No_Languages_Methods`.
-//! - A method signature that cannot be parsed into parameters: returned as
-//!   `Err` naming the method.
-//! - A missing dictionary: `Dictionary_Missing`.
-//! - A missing policy: `Policy_Missing`.
-//! - A malformed policy: `Policy_Invalid: <reason>`.
+//! - `Sample_Arg` picks samples by substring match on the schema type name
+//!   (`Uri`, `Position`, `Range`, `Location`, `string[]`, `string`, `boolean`,
+//!   `number`, `Provider`, `DocumentSelector`, `Metadata`,
+//!   `SemanticTokensLegend`); any other type becomes `undefined`.
+//! - Parameter names and optionality are parsed but not used, apart from rest
+//!   detection (`...`).
+//! - `Model.API` truncates an argument list only when a first-overload entry
+//!   exists and has fewer parameters than the signature.
+//! - `Json_String` falls back to `""` if encoding fails.
 
 use std::path::Path;
 
@@ -103,6 +109,12 @@ const Command_Text:&str = Compile::Probe!("Synthetic/Command/Command.ts");
 /// `package.json` (schema-derived contributes), `dictionary.json`,
 /// `FuzzSkip.json` and `API.json`. Returns the number of generated schema
 /// method call sites.
+///
+/// # Errors
+///
+/// Returns `Dictionary_Missing`, `Schema_Has_No_Languages_Methods`, a
+/// method-signature parse error, `Policy_Missing`, `Policy_Invalid: <reason>`,
+/// or a write error.
 pub fn Fn(Model:&Model, Dictionary:&Path, Out:&Path) -> Result<usize, String> {
 	let WaterDir = Dictionary.parent().unwrap_or(Path::new("."));
 
@@ -111,6 +123,12 @@ pub fn Fn(Model:&Model, Dictionary:&Path, Out:&Path) -> Result<usize, String> {
 
 /// Writes the synthetic extension package using an explicit policy path when
 /// given, otherwise `<WaterDir>/policy.json`.
+///
+/// # Errors
+///
+/// Returns `Dictionary_Missing`, `Schema_Has_No_Languages_Methods`, a
+/// method-signature parse error, `Policy_Missing`, `Policy_Invalid: <reason>`,
+/// or a write error.
 pub fn With_Policy(
 	Model:&Model,
 
@@ -139,6 +157,8 @@ pub fn With_Policy(
 
 	Core::File::Write(&Out.join("dictionary.json"), &Dictionary_Text)?;
 
+	crate::Build::Copy_Table(WaterDir, Out)?;
+
 	Core::JSON::Write(&Out.join("package.json"), &Package)?;
 
 	crate::Build::Write_Policy_Data(Out, &Surfaces)?;
@@ -163,6 +183,11 @@ pub fn Languages_Methods(Model:&Model) -> Vec<&Method> {
 }
 
 /// Builds the generated `package.json` value from schema facts.
+///
+/// # Errors
+///
+/// Returns `Schema_Has_No_Languages_Methods` when the schema has no
+/// `languages.register*Provider` method.
 pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
 	let Methods = Languages_Methods(Model);
 
@@ -216,6 +241,11 @@ pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
 
 /// Builds the generated `extension.js` text (the Rest-compiled base plus the
 /// schema-derived synthetic section).
+///
+/// # Errors
+///
+/// Returns `Schema_Has_No_Languages_Methods` or the `Params` parse error of a
+/// method signature.
 pub fn Text_Of(Model:&Model) -> Result<String, String> {
 	let Methods = Languages_Methods(Model);
 
@@ -296,14 +326,18 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 /// One parsed parameter of a schema method signature.
 struct Param {
+	/// Parameter name as written in the signature (unused by `Sample_Arg`).
 	#[allow(dead_code)]
 	Name:String,
 
+	/// Schema type text after the colon; drives `Sample_Arg`.
 	Type:String,
 
+	/// Whether the name ended with `?` (unused by `Sample_Arg`).
 	#[allow(dead_code)]
 	Optional:bool,
 
+	/// Whether the parameter was prefixed with `...`.
 	Rest:bool,
 }
 
@@ -365,6 +399,8 @@ fn Params(Method:&Method) -> Result<Vec<Param>, String> {
 }
 
 /// Splits a parameter list on top-level commas.
+///
+/// Tracks `<...>`, `(...)`, `[...]` and `{...}` nesting; never refuses.
 fn Split_Top_Level(Text:&str) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
@@ -412,6 +448,11 @@ fn Split_Top_Level(Text:&str) -> Vec<String> {
 }
 
 /// Parses one parameter (`[name][?]: type`, optionally prefixed with `...`).
+///
+/// # Errors
+///
+/// Returns an error naming `Method` and `Part` when the parameter has no
+/// colon, or an empty name or type.
 fn Parse_Param(Part:&str, Method:&str) -> Result<Param, String> {
 	let (Rest, Body) = match Part.strip_prefix("...") {
 		Some(Stripped) => (true, Stripped.trim()),
@@ -507,7 +548,8 @@ fn Sample_Arg(Param:&Param) -> String {
 	"undefined".to_string()
 }
 
-/// JSON-encodes a string for generated JavaScript.
+/// JSON-encodes a string for generated JavaScript; falls back to `""` when
+/// encoding fails.
 fn Json_String(Text:&str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| r#""""#.to_string())
 }

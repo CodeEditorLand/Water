@@ -1,16 +1,26 @@
 //! # Events::Test::Events: durable ledger, cursor, determinism and fallback
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Offline tests for the `Events` crate: the durable bbtree/journal store
-//! (append batch, rows-since, drain cursor, count, deterministic export,
-//! reopen across handles, torn-tail recovery), the `WATER_EVENTS_STORE` /
-//! default path resolution, the `Live` line codec, and the in-memory ring
-//! fallback (`Push` / `Take`) when no store path is used.
+//! - Covers the durable journal store: `Store::Open`, `Register`, `Append`,
+//!   `Rows_Since`, `Take_Since`, `Drain`, `Cursor`, `Count`, `Count_All`,
+//!   `Sessions` and `Export`, deterministic export across reopen, cursor and
+//!   sequence continuation on reopen, torn-tail recovery, and the
+//!   `Session_Unknown` refusal on `Append`.
+//! - Covers `Durable::Path`: `WATER_EVENTS_STORE` wins, otherwise
+//!   `<WaterDir>/Harness/events.redb`.
+//! - Covers the in-memory ring fallback (`Armed::Set`/`Get`, `Push::Fn`,
+//!   `Take::Fn`, `Serialize::Fn`) and the `Live` line codec round-trip with its
+//!   `not-json` refusal.
+//! - `MUST` fail the test when a rule does not hold (mechanism: `assert!` /
+//!   `assert_eq!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any rule that does not hold: the test fails.
+//! - Does not exercise the live socket path (`Live::Send`) or a real probe
+//!   process.
+//! - The default-path test is skipped when `WATER_EVENTS_STORE` is set in the
+//!   environment.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -37,6 +47,7 @@ use ::Events::{
 	Serialize,
 };
 
+/// Builds a row with fixed sizes and stack for tests.
 fn Row(Port:&str, PID:u32) -> Row::Struct {
 	Row::Struct {
 		ArgsBytes:10,
@@ -50,6 +61,7 @@ fn Row(Port:&str, PID:u32) -> Row::Struct {
 	}
 }
 
+/// Builds probe session metadata with the given source path.
 fn MakeMeta(Path:&str) -> Meta {
 	Meta {
 		Parser:"probe".to_string(),

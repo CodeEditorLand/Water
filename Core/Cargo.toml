@@ -20,6 +20,9 @@ Schema = { workspace = true }
 Surface = { workspace = true }
 serde_json = { workspace = true }
 
+[dev-dependencies]
+tempfile = { workspace = true }
+
 [[test]]
 name = "Surface"
 path = "Test/Surface.rs"

@@ -1,14 +1,15 @@
 //! # Flow::Flow::Digest: fixpoint digest inputs
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares the digest submodules: `Files` (input list), `Canonical` (bytes
-//! projection), `File_Digests` (per-file diagnostics) and `Digest_Fn` (the
-//! fixpoint digest).
+//! - Declares the digest submodules: `Files` (input list), `Canonical` (bytes
+//!   projection), `File_Digests` (per-file diagnostics) and `Digest_Fn` (the
+//!   fixpoint digest).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a declaration file.
+//! - Nothing at this level: declaration file; `Files`, `Canonical`,
+//!   `File_Digests` and `Digest_Fn` own the digest.
 
 #[path = "Digest/Canonical.rs"]
 pub mod Canonical;

@@ -1,14 +1,13 @@
 //! # Policy::Host: protocol host-node helpers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares the host-node children: `Parts` splits a host node id into its
-//! channel and method, and `Method_For` resolves a node to its protocol host
-//! method.
+//! - `Parts` splits a host node id into its channel and method.
+//! - `Method_For` resolves a node to its protocol host method.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
+//! - Schema index: declaration file; `Parts` and `Method_For` own their
 //!   refusals.
 
 /// Resolve a host node to its protocol method.

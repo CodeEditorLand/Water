@@ -1,34 +1,47 @@
 //! # Schema::Schema: the VS Code TypeScript schema parser
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses three vendored VS Code TypeScript files with Rest/OXC and derives a
-//! typed schema whose identifiers are copied 1:1 from the source:
+//! - `Fn(<LanguageFeatures>, <ExtHost>, <Out>) -> Result<usize, String>`:
+//!   derives the `vscode.d.ts` path from `ExtHost`, parses all three files and
+//!   writes `<Out>/schema.json`; returns the extracted language-feature
+//!   declaration count (interface fields + interface methods + `languages`
+//!   methods).
+//! - `Fn_With_API(<LanguageFeatures>, <ExtHost>, <VscodeDts>, <Out>) ->
+//!   Result<usize, String>`: same, with an explicit `vscode.d.ts` path.
+//! - `Parse::Fn(<LanguageFeatures>, <ExtHost>) -> Result<Model, String>`:
+//!   returns the model with an empty `API`.
+//! - `Parse::Fn_With_API(<LanguageFeatures>, <ExtHost>, <VscodeDts>) ->
+//!   Result<Model, String>`: returns the model including `API`.
+//! - `Parse::API(<VscodeDts>) -> Result<Vec<API::Struct>, String>`: returns the
+//!   exported namespace functions sorted by `(Namespace, Name)` with overloads
+//!   in source order.
+//! - `API_Params(<Model>) -> BTreeMap<String, Vec<API_Param>>`: maps
+//!   `<Namespace>.<Name>` to the first source-order overload's parameters.
+//! - `MUST` copy every identifier and type text verbatim from the AST; names
+//!   are never guessed or normalized, so near-duplicates stay distinct.
+//! - Refuses a missing or unparsable source file (mechanism: `Result` naming
+//!   the path and every parse diagnostic).
+//! - Refuses a missing `ILanguageFeaturesService` interface or `languages`
+//!   object, or more than one of either (mechanism: `Result`), never an empty
+//!   schema.
+//! - Refuses a missing `declare module 'vscode'` block (mechanism: `Result`
+//!   naming the path).
 //!
-//! - `languageFeatures.ts`: the `ILanguageFeaturesService` interface, its
-//!   `readonly <field>: LanguageFeatureRegistry<T>` fields, and its methods.
-//! - `extHost.api.impl.ts`: the `languages` namespace object's exact
-//!   `register*Provider` methods, including the `extHostLanguageFeatures`
-//!   method each one calls (`Target`).
-//! - `vscode.d.ts`: every exported namespace function
-//!   (`window.showInformationMessage`, `workspace.openTextDocument`,
-//!   `commands.executeCommand`, ...) with its parameter names/types/optionality
-//!   and return type text (`API`).
+//! ## Limits
 //!
-//! `Parse::Fn` returns the typed `Model` for the two language-feature files;
-//! `Parse::Fn_With_API` additionally parses `vscode.d.ts`; `Parse::API` parses
-//! only the API methods. `Fn` writes `<Out>/schema.json` (deriving the
-//! `vscode.d.ts` path from `extHost.api.impl.ts` when not given explicitly) and
-//! returns the number of extracted language-feature fields and methods.
-//!
-//! ## What it refuses
-//!
-//! - A missing or unparsable source file: returned as `Err` naming the path.
-//! - A missing `ILanguageFeaturesService` interface or `languages` object:
-//!   returned as `Err`, never an empty schema.
-//! - A guessed or normalized identifier: names come from AST nodes verbatim, so
-//!   near-duplicates stay distinct.
-//! - A text scan: no regex, line scan or token matching decides a fact.
+//! - No regex, line scan or token matching decides a fact; every fact comes
+//!   from an OXC AST node.
+//! - Only `readonly <field>: LanguageFeatureRegistry<T>` interface properties
+//!   are recorded as `Field`; other properties are skipped.
+//! - Interface methods are recorded by exact name; `languages` object members
+//!   are recorded only when named `register*Provider`.
+//! - `API_Params` keeps only the first overload per `<Namespace>.<Name>`;
+//!   every overload stays in `Model.API`.
+//! - `Fn` derives `vscode.d.ts` only from the standard `extHost.api.impl.ts`
+//!   layout (`<Editor>/src/vs/workbench/api/common/` ->
+//!   `<Editor>/src/vscode-dts/vscode.d.ts`).
+//! - `Slice` collapses whitespace and clamps out-of-range spans.
 
 use std::{
 	collections::BTreeMap,
@@ -168,6 +181,11 @@ pub mod Parse {
 
 	/// Parse `LanguageFeatures` and `ExtHost` into a `Model` without API
 	/// methods (`API` is empty).
+	///
+	/// # Errors
+	///
+	/// Returns an `Err` naming the path when a file is missing or unparsable,
+	/// or when the interface or `languages` object is missing or duplicated.
 	pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
 		Parse_Pair(LanguageFeatures, ExtHost).map(|(Interfaces, Methods)| {
 			Model { Interfaces, Methods, API:Vec::new() }
@@ -175,6 +193,11 @@ pub mod Parse {
 	}
 
 	/// Parse `LanguageFeatures`, `ExtHost` and `VscodeDts` into a `Model`.
+	///
+	/// # Errors
+	///
+	/// Returns an `Err` under the same conditions as `Fn`, plus a missing,
+	/// unparsable or module-less `VscodeDts`.
 	pub fn Fn_With_API(
 		LanguageFeatures:&Path,
 
@@ -191,6 +214,11 @@ pub mod Parse {
 
 	/// Parse only the exported namespace functions from `vscode.d.ts`,
 	/// sorted by `(Namespace, Name)` with overloads in source order.
+	///
+	/// # Errors
+	///
+	/// Returns an `Err` naming the path when the file is missing or unparsable,
+	/// or when no `declare module 'vscode'` block exists.
 	pub fn API(VscodeDts:&Path) -> Result<Vec<super::API::Struct>, String> {
 		let Text = crate::File::Read(VscodeDts)
 			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
@@ -227,7 +255,13 @@ pub mod Parse {
 /// (`<Editor>/src/vs/workbench/api/common/extHost.api.impl.ts` ->
 /// `<Editor>/src/vscode-dts/vscode.d.ts`). Returns the number of extracted
 /// language-feature declarations (interface fields + interface methods +
-/// `languages` methods); API methods are stored in `Model.API`.
+/// `languages` methods); API functions are stored in `Model.API`.
+///
+/// # Errors
+///
+/// Returns an `Err` when the `vscode.d.ts` path cannot be derived, a source
+/// file is missing or unparsable, a required interface or object is missing or
+/// duplicated, or `<Out>/schema.json` cannot be written.
 pub fn Fn(
 	LanguageFeatures:&Path,
 
@@ -244,8 +278,14 @@ pub fn Fn(
 /// `<Out>/schema.json`.
 ///
 /// Returns the number of extracted language-feature declarations (interface
-/// fields + interface methods + `languages` methods); API methods are stored
+/// fields + interface methods + `languages` methods); API functions are stored
 /// in `Model.API`.
+///
+/// # Errors
+///
+/// Returns an `Err` when a source file is missing or unparsable, a required
+/// interface or object is missing or duplicated, or `<Out>/schema.json` cannot
+/// be written.
 pub fn Fn_With_API(
 	LanguageFeatures:&Path,
 
@@ -349,6 +389,7 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 	}
 }
 
+/// Exported `vscode.d.ts` API function parsing.
 pub mod API;
 
 /// Refuse a parse with diagnostics, naming the file and every diagnostic.
@@ -369,6 +410,10 @@ fn Check_Diagnostics<T:std::fmt::Display>(
 
 /// Parses TypeScript source with Rest/OXC and refuses diagnostics, naming the
 /// file.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the file and every parse diagnostic.
 pub(crate) fn Check_Source(Text:&str, Path:&Path) -> Result<(), String> {
 	let Allocator = Allocator::default();
 
@@ -381,8 +426,10 @@ pub(crate) fn Check_Source(Text:&str, Path:&Path) -> Result<(), String> {
 
 /// Collects the `ILanguageFeaturesService` interface declaration.
 struct Interface_Collector<'a> {
+	/// Source text the AST spans index into.
 	Text:&'a str,
 
+	/// Collected interface declarations, in source order.
 	Out:Vec<Interface>,
 }
 
@@ -484,8 +531,10 @@ fn Method_Signature(
 /// Collects the `languages` namespace object and its `register*Provider`
 /// methods.
 struct Languages_Collector<'a> {
+	/// Source text the AST spans index into.
 	Text:&'a str,
 
+	/// Collected method lists, one per `languages` object found.
 	Out:Vec<Vec<Method>>,
 }
 
@@ -672,6 +721,7 @@ fn Params_Compact(Params:&str) -> String {
 /// Collects `extHostLanguageFeatures.register*Provider` calls in a method
 /// body.
 struct Target_Collector {
+	/// Distinct `register*Provider` method names called, in visit order.
 	Target:Vec<String>,
 }
 

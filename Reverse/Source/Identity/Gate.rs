@@ -1,18 +1,26 @@
 //! # Reverse::Identity::Gate: naming gate
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Delegates to `Core::Surface::Gate_All`: every emitted identifier must
-//! be an exact schema symbol or dictionary surface and a valid Rust identifier.
+//! - `Fn(<Surfaces>, <Model>, <Dictionary>) -> Result<(), String>`: delegates
+//!   to `Core::Surface::Gate_All`; every emitted identifier must be an exact
+//!   schema symbol or dictionary surface and a valid Rust identifier.
+//! - Refuses violations (mechanism: `Result` listing every violation).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Violations: `Err` listing every violation.
+//! - Pure delegate: the identifier rules and violation list are defined by
+//!   `Core::Surface::Gate_All`.
 
 use std::collections::BTreeSet;
 
 use Schema::Schema::Model;
 
+/// Checks emitted identifiers against the naming gate.
+///
+/// # Errors
+///
+/// Returns an `Err` listing every violation from `Core::Surface::Gate_All`.
 pub fn Fn(
 	Surfaces:&BTreeSet<String>,
 

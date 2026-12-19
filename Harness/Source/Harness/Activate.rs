@@ -1,44 +1,52 @@
 //! # Harness::Harness::Activate: minimal workbench handshake for the ext host
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The VS Code server only forks the extension host on an `ExtensionHost`
-//! connection; the extension host itself then waits for the *workbench* side
-//! of that connection to speak the `PersistentProtocol` + `RPCProtocol`
-//! handshake before it loads or activates anything. This module owns the
-//! smallest client that satisfies that handshake:
+//! - `Frame(Type, Id, AckId, Body) -> Vec<u8>`: encodes one
+//!   `PersistentProtocol` frame (13-byte header: type, id, ack, length).
+//! - `Rpc_Request(Req, Proxy, Method, Args) -> Vec<u8>` and
+//!   `Rpc_Reply_Json(Req, Value) -> Vec<u8>`: encode `RPCProtocol` JSON-args
+//!   requests and `ReplyOKJSON` replies.
+//! - `Parse_Request(Body) -> Option<(u32, u8, String)>`: decodes the common
+//!   request header (`type`, request id, proxy id, method) from a JSON-args or
+//!   mixed-args request body.
+//! - `Reply_For(Method) -> Value`: a harmless default for a `MainThread*`
+//!   request the harness does not emulate.
+//! - `Config_Data() -> Value`: the `Configuration` data
+//!   `ExtHostConfiguration.$initializeConfiguration` parses - six empty models,
+//!   no folders and no configuration scopes.
+//! - `Workspace_Args() -> Value`: the arguments for
+//!   `ExtHostWorkspace.$initializeWorkspace` - empty workspace, default
+//!   workbench mode, trusted.
+//! - `File_Uri(Path) -> Value`: one file URI in the shape `URI.revive` accepts.
+//! - `Extension_Description(Path) -> Result<Value, String>`: builds the
+//!   `ExtensionDescription` from the extension's `package.json`.
+//! - `Init_Data(ServerRoot, WaterDir, Prepared) -> Result<Value, String>`:
+//!   builds the `ExtensionHostInitData` JSON sent as the first message;
+//!   `extensions.allExtensions` carries the synthetic `water-probe`
+//!   description, `extensions.activationEvents` maps its id to its activation
+//!   events (default `["*"]`), and `autoStart` is `true`.
+//! - `MUST` satisfy the handshake the extension host waits for: the
+//!   `ExtensionHostInitData` JSON on `Ready` (`[2]`),
+//!   `$initializeConfiguration` to `ExtHostConfiguration` (proxy id 92) on
+//!   `Initialized` (`[1]`), and `$initializeWorkspace` to `ExtHostWorkspace`
+//!   (proxy id 119) once the probe is armed, which opens the workspace barrier
+//!   so eager `*` activation loads `water-probe`; `ExtHost::Session` sends
+//!   these frames.
+//! - Refuses a synthetic extension without a readable `package.json`
+//!   (`Synthetic_Manifest_Missing`) or with an invalid manifest
+//!   (`Synthetic_Manifest_Invalid`) (mechanism: `Result`).
 //!
-//! 1. After the extension host sends its `Ready` marker (`[2]`), send the
-//!    `ExtensionHostInitData` JSON (`extensions.allExtensions` carries the
-//!    synthetic `water-probe` description, `extensions.activationEvents` maps
-//!    its id to `["*"]`, `autoStart` is `true`).
-//! 2. After the extension host answers `Initialized` (`[1]`), send
-//!    `$initializeConfiguration` to `ExtHostConfiguration` (proxy id 92) so
-//!    `_beforeAlmostReadyToRunExtensions` finishes.
-//! 3. When the harness has attached and armed the probe, send
-//!    `$initializeWorkspace` to `ExtHostWorkspace` (proxy id 119). That opens
-//!    the workspace barrier, `_startExtensionHost` runs, and eager `*`
-//!    activation loads and activates `water-probe`.
+//! ## Limits
 //!
-//! Every `MainThread*` RPC request the extension host sends back (storage
-//! initialization, telemetry, command/provider registration, activation
-//! notifications) is answered by `Reply_For` with a harmless default, so
-//! activation awaits nothing that never arrives.
+//! - Encodes and builds payloads only; `ExtHost::Session` owns the connection
+//!   and the order of the frames.
+//! - Does not panic on malformed frames or requests: the caller skips them or
+//!   answers with `null`.
 //!
-//! ## Why this shape
-//!
-//! The real workbench sends the same messages; replicating only the frames it
-//! needs keeps the harness a client of the server rather than a fork of the
-//! workbench. The wire formats are VS Code's `ProtocolMessage` (13-byte
-//! header: type, id, ack, length) and `RPCProtocol` JSON-args requests
-//! (type 1, request id, proxy id, short method, long JSON args string).
-//!
-//! ## What it refuses
-//!
-//! - A synthetic extension without a readable `package.json`:
-//!   `Synthetic_Manifest_Missing` / `Synthetic_Manifest_Invalid`.
-//! - Malformed frames/requests are skipped or answered with `null`; they do not
-//!   panic the connection task.
+//! Because: the real workbench sends the same messages; replicating only the
+//! frames it needs keeps the harness a client of the server rather than a fork
+//! of the workbench.
 
 use std::path::Path;
 
@@ -219,6 +227,12 @@ pub fn File_Uri(Path:&Path) -> Value {
 
 /// Builds the `ExtensionDescription` for the synthetic extension from its
 /// `package.json`.
+///
+/// # Errors
+///
+/// Returns `Synthetic_Manifest_Missing` when `package.json` cannot be read and
+/// `Synthetic_Manifest_Invalid` when it is not a JSON object with string
+/// `publisher` and `name` fields.
 pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
 	let ManifestPath = Path.join("package.json");
 
@@ -267,6 +281,11 @@ pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
 }
 
 /// Builds the `ExtensionHostInitData` JSON sent as the first message.
+///
+/// # Errors
+///
+/// Returns the `Extension_Description` error when the synthetic extension
+/// manifest cannot be read or is invalid.
 pub fn Init_Data(
 	ServerRoot:&Path,
 

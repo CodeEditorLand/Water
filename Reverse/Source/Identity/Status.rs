@@ -1,16 +1,20 @@
 //! # Reverse::Identity::Status: per-surface status
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Observed wins over emitted; a declared surface in neither set is
-//! `declared_only`.
+//! - `Fn(<Surface>, <Observed>, <Emitted>) -> &'static str`: returns
+//!   `observed` when the surface is observed, else `emitted` when emitted, else
+//!   `declared_only`.
+//! - `MUST` prefer observed over emitted when both contain the surface.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: pure predicate.
+//! - Only the three status strings are produced; declared membership is assumed
+//!   by the caller.
 
 use std::collections::BTreeSet;
 
+/// Returns `observed`, `emitted` or `declared_only` for one surface.
 pub fn Fn(
 	Surface:&str,
 

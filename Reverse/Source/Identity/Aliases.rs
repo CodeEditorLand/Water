@@ -1,18 +1,21 @@
 //! # Reverse::Identity::Aliases: dictionary aliases of schema callables
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Delegates to `Core::Surface::Aliases`: dictionary surfaces whose final
-//! `/`-separated segment names a schema callable method.
+//! - `Fn(<Model>, <Dictionary>) -> BTreeSet<String>`: delegates to
+//!   `Core::Surface::Aliases`, returning dictionary surfaces whose final
+//!   `/`-separated segment names a schema callable method.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: pure delegate.
+//! - Pure delegate: membership and ordering are defined by
+//!   `Core::Surface::Aliases`.
 
 use std::collections::BTreeSet;
 
 use Schema::Schema::Model;
 
+/// Returns dictionary aliases of schema callables.
 pub fn Fn(Model:&Model, Dictionary:&BTreeSet<String>) -> BTreeSet<String> {
 	Core::Surface::Aliases(Model, Dictionary)
 }

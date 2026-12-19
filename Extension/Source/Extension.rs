@@ -1,14 +1,19 @@
 //! # Extension::Extension: the compiled extension driver
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles `Extension.ts` with Rest at build time; the compiled text is the
-//! extension's `extension.js` (CJS-compatible: no ESM exports; sets
-//! `exports.activate` / `exports.deactivate`).
+//! - `Text:&str`: the Rest-compiled `Extension.ts`, the extension's
+//!   `extension.js` (CommonJS: sets `exports.activate` / `exports.deactivate`,
+//!   no ESM exports).
+//! - `_Source:&str`: `include_str!("../Extension.ts")`, kept so cargo rebuilds
+//!   when the source changes.
+//! - Refuses a missing or uncompilable `Extension.ts` at build time (mechanism:
+//!   `Compile::Probe!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or uncompilable source: the macro fails the build.
+//! - The text is fixed at compile time; nothing is compiled at runtime.
+//! - `_Source` is never read; only its presence forces a rebuild.
 
 /// Tracks the extension source so cargo rebuilds when it changes.
 const _Source:&str = include_str!("../Extension.ts");

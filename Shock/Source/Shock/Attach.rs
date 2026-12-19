@@ -1,22 +1,28 @@
 //! # Shock::Attach: load the addon in a target
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Evaluates `Script::Attach::Text` (`process.dlopen` / `Module._load` /
-//! `require`) in the target and calls it with the probe path argument: loading
-//! the addon runs its `#[module_exports]` hook, which exposes
-//! `record`/`drain`, sets the parameters and runs the probe bootstrap. Then
-//! resumes the debugger.
+//! - `Fn(<Target>, <WaterDir>, <ProbePath>) -> Result<String, String>`:
+//!   resolves the addon path, connects to `Target`, calls
+//!   `Script::Attach::Text` (`process.dlopen` / `Module._load` / `require`)
+//!   with the path via `Call::Fn` -- loading the addon runs its
+//!   `#[module_exports]` hook, which exposes `record`/`drain` -- and then sends
+//!   `Runtime.runIfWaitingForDebugger` under a 5-second timeout so a debugger
+//!   waiting on `--inspect-brk` resumes.
+//! - `MUST` resolve the probe path from `<ProbePath>`, then `WATER_PROBE_PATH`,
+//!   then `<WaterDir>/probe.node`.
+//! - Refuses a missing probe path (`No_Probe_Path`) when none of the three
+//!   sources resolves (mechanism: `Result`).
+//! - Refuses a connect or call failure (mechanism: `Result`).
 //!
-//! The probe path comes from `ProbePath`, falling back to `WATER_PROBE_PATH`
-//! and then `<WaterDir>/probe.node`.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - `No_Probe_Path` when none of the three sources names the addon.
-//! - Connect, evaluation or resume failures.
+//! - A resume request failure or timeout is ignored; only the attach outcome
+//!   is returned.
+//! - `ResolveProbe` trims the given path and the environment value; it does
+//!   not check that the given addon exists.
 
-/// Resumes a debugger that may be waiting on `--inspect-brk`.
+/// Timeout for the post-attach `Runtime.runIfWaitingForDebugger` request.
 const ResumeTimeout:std::time::Duration = std::time::Duration::from_secs(5);
 
 /// Resolves the addon path from the argument, the environment or `WaterDir`.
@@ -49,6 +55,11 @@ fn ResolveProbe(
 }
 
 /// Attaches to `Target`, loads the addon, returns the outcome.
+///
+/// # Errors
+///
+/// Returns `No_Probe_Path` when no probe path resolves, or a connect or call
+/// failure.
 pub async fn Fn(
 	Target:&str,
 
@@ -79,8 +90,10 @@ pub async fn Fn(
 	Ok(Outcome)
 }
 
+/// Checks probe path resolution and the compiled attach script.
 #[cfg(test)]
 mod Tests {
+	/// Asserts a non-empty given path wins and is trimmed.
 	#[test]
 	fn Uses_Given_Probe_Path() {
 		let Path =
@@ -90,6 +103,8 @@ mod Tests {
 		assert_eq!(Path, "/abs/probe.node");
 	}
 
+	/// Asserts an empty path, unset environment and missing candidate refuse
+	/// with `No_Probe_Path`.
 	#[test]
 	fn Refuses_When_No_Source_Names_Addon() {
 		let FromEnv = std::env::var("WATER_PROBE_PATH")
@@ -108,6 +123,8 @@ mod Tests {
 		);
 	}
 
+	/// Asserts the compiled script takes the probe argument and uses
+	/// `dlopen` or `_load`.
 	#[test]
 	fn Compiled_Script_Takes_Probe_Argument() {
 		assert!(Script::Attach::Text.contains("Probe"));

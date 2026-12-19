@@ -5,7 +5,7 @@
 //! - Declares `Emit`, `Escape` and `Readme` and re-exports `Hosted::{Code,
 //!   File, Walk}`.
 //! - `MUST` build as a standalone crate: `Emit::Fn` reads
-//!   `<WaterDir>/maps/Mountain.json` and writes Mountain's
+//!   `<WaterDir>/Map/Mountain.json` and writes Mountain's
 //!   `Configuration/Generated/` tree (`Surfaces.rs`, `Contract.rs`, per-surface
 //!   defaults and indexes) plus the `Generated/Water` and `Override/Water`
 //!   overlays.

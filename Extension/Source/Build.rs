@@ -1,33 +1,47 @@
 //! # Extension::Build: write the extension package
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Writes a runnable VS Code extension folder: `extension.js` (the compiled
-//! `Extension.ts`), `package.json` (generated: name `water-probe`, main
-//! `extension.js`, activation `*`, commands `waterProbe.fuzz`,
-//! `waterProbe.find` and `waterProbe.ui`, engines vscode), `dictionary.json`
-//! (copied from the Water directory; the extension reads it to fuzz the
-//! declared surfaces), `FuzzSkip.json` (generated from
-//! `<WaterDir>/policy.json`: the per-strategy maps `FuzzSkip` (Skip/External),
-//! `Fuzzable` (Fuzz), `Mock` (Mock/Interactive) and `Sandbox`
-//! (Sandbox/Mutating), loaded by `Extension.ts` at activation) and `API.json`
-//! (synthetic path only: the first-overload parameter map from
-//! `schema.json`'s `api` section, keyed `Namespace.Name`, loaded by
-//! `Extension.ts` to synthesize typed arguments).
+//! - `Fn(WaterDir:&Path, Out:&Path) -> Result<(), String>` and
+//!   `With_Policy(WaterDir:&Path, Policy:&Path, Out:&Path) -> Result<(),
+//!   String>`: write the base package into `Out`: `extension.js` from
+//!   `Extension::Text`, `dictionary.json` copied from `WaterDir`,
+//!   `FuzzSkip.json` from the policy, and `package.json` (name `water-probe`,
+//!   main `./extension.js`, activation `*`, commands `waterProbe.fuzz`,
+//!   `waterProbe.find`, `waterProbe.ui`, engines vscode `^1.80.0`).
+//! - `Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String>`: reads
+//!   the `surfaces` array; `Surface` is required and non-empty, `Effect`,
+//!   `Reason` and `Channel` are optional strings, `Strategy` must be `Fuzz`,
+//!   `Mock`, `Sandbox` or `Skip` (derived from the legacy `Skip` flag when
+//!   absent), and `Skip` is the legacy flag or a `Skip` strategy.
+//! - `Policy_Value(Surfaces:&[Policy_Surface]) -> serde_json::Value`: renders
+//!   `FuzzSkip` (Skip or External full entries), `Fuzzable` (Fuzz surface
+//!   names), `Mock` (Mock entries) and `Sandbox` (Sandbox entries), in policy
+//!   order.
+//! - `API_Value(Model:&Schema::Schema::Model) -> serde_json::Value`: the
+//!   first-overload parameter map from `Schema::Schema::API_Params`, keyed
+//!   `Namespace.Name`; `Write_API_Data` writes it as `API.json`.
+//! - `Synthetic::Fn(Schema:&Path, Dictionary:&Path, Out:&Path)` and
+//!   `Synthetic::With_WaterDir(Schema:&Path, WaterDir:&Path,
+//!   Policy:Option<&Path>, Out:&Path)` read `schema.json` into
+//!   `Schema::Schema::Model` and delegate to `Extension::Synthetic`, returning
+//!   the number of schema method call sites; `Synthetic::From_Model` skips the
+//!   file read.
+//! - `MUST` write `FuzzSkip.json` and `package.json` on every path and
+//!   `API.json` on the synthetic path only (mechanism: `Write_API_Data` is
+//!   called only by `Extension::Synthetic::With_Policy`).
+//! - Refuses a missing dictionary (`Dictionary_Missing`), a missing policy
+//!   (`Policy_Missing`), a malformed policy (`Policy_Invalid: <reason>`), a
+//!   missing schema (`Schema_Missing`) and an invalid schema (`Schema_Invalid:
+//!   <reason>`) (mechanism: `Result`).
 //!
-//! `Build::Synthetic::Fn` additionally reads `schema.json`
-//! (`Schema::Model`) and delegates to `Extension::Synthetic`, generating
-//! contributes and call sites for every exact `languages.register*Provider`
-//! schema method.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - A missing dictionary: `Dictionary_Missing`.
-//! - A missing policy (`<WaterDir>/policy.json` or explicit policy path):
-//!   `Policy_Missing`.
-//! - A malformed policy: `Policy_Invalid: <reason>`.
-//! - A missing or invalid schema (synthetic path): `Schema_Missing` /
-//!   `Schema_Invalid`.
+//! - Does not validate that policy surfaces exist in the dictionary.
+//! - Does not validate `Effect` values; any string is accepted.
+//! - `API_Value` falls back to `{}` when the parameter map cannot serialize.
+//! - `Synthetic::Fn` and `Synthetic::From_Model` take `<WaterDir>` from
+//!   `dictionary.json`'s parent, falling back to `.` when it has none.
 
 use std::path::{Path, PathBuf};
 
@@ -38,13 +52,14 @@ pub struct Policy_Surface {
 	pub Surface:String,
 
 	/// Policy effect classification (`Pure`, `Read`, `Notify`, `Interactive`,
-	/// `Mutating`, `External`).
+	/// `Mutating`, `External`); not validated by `Parse_Policy`.
 	pub Effect:String,
 
 	/// Policy strategy classification (`Fuzz`, `Mock`, `Sandbox`, `Skip`).
 	pub Strategy:String,
 
-	/// Whether the fuzzer must skip this surface.
+	/// Whether the policy marks the surface skip: the legacy `Skip` flag or a
+	/// `Skip` strategy.
 	pub Skip:bool,
 
 	/// Human-readable reason (empty for fuzzable surfaces).
@@ -55,6 +70,13 @@ pub struct Policy_Surface {
 }
 
 /// Parses `policy.json` text into validated surface rows.
+///
+/// # Errors
+///
+/// Returns `Policy_Invalid: <reason>` when the text is not JSON, the
+/// `surfaces` array is missing, an entry is not an object, `Surface` is
+/// missing or empty, a field has the wrong type, or `Strategy` is not one of
+/// `Fuzz`, `Mock`, `Sandbox`, `Skip`.
 pub fn Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String> {
 	let Value:serde_json::Value = serde_json::from_str(Text)
 		.map_err(|Error| format!("Policy_Invalid: {Error}"))?;
@@ -170,6 +192,11 @@ pub fn Policy_Path(WaterDir:&Path, Explicit:Option<&Path>) -> PathBuf {
 
 /// Reads and validates the policy file, refusing a missing file with
 /// `Policy_Missing`.
+///
+/// # Errors
+///
+/// Returns `Policy_Missing` when the file cannot be read, or the
+/// `Policy_Invalid: <reason>` error of `Parse_Policy`.
 pub fn Read_Policy(
 	WaterDir:&Path,
 
@@ -235,6 +262,10 @@ pub fn Policy_Value(Surfaces:&[Policy_Surface]) -> serde_json::Value {
 }
 
 /// Writes the generated `FuzzSkip.json` beside `extension.js`.
+///
+/// # Errors
+///
+/// Returns the write error of `Core::JSON::Write`.
 pub fn Write_Policy_Data(
 	Out:&Path,
 
@@ -253,6 +284,10 @@ pub fn API_Value(Model:&Schema::Schema::Model) -> serde_json::Value {
 
 /// Writes the generated `API.json` beside `extension.js` so the fuzzer can
 /// synthesize typed arguments for `VSCodeAPI/<ns>/<method>` surfaces.
+///
+/// # Errors
+///
+/// Returns the write error of `Core::JSON::Write`.
 pub fn Write_API_Data(
 	Out:&Path,
 
@@ -262,11 +297,21 @@ pub fn Write_API_Data(
 }
 
 /// Writes the base extension package into `Out` from `WaterDir`.
+///
+/// # Errors
+///
+/// Returns `Dictionary_Missing`, `Policy_Missing`, `Policy_Invalid: <reason>`,
+/// or a file/directory write error.
 pub fn Fn(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 	Build_Base(WaterDir, None, Out)
 }
 
 /// Writes the base extension package using an explicit policy path.
+///
+/// # Errors
+///
+/// Returns `Dictionary_Missing`, `Policy_Missing`, `Policy_Invalid: <reason>`,
+/// or a file/directory write error.
 pub fn With_Policy(
 	WaterDir:&Path,
 
@@ -275,6 +320,24 @@ pub fn With_Policy(
 	Out:&Path,
 ) -> Result<(), String> {
 	Build_Base(WaterDir, Some(Policy), Out)
+}
+
+/// Copies the shared `SurfaceTable.json` and `SurfaceTable.ts` beside
+/// `extension.js` when present in `WaterDir`.
+///
+/// # Errors
+///
+/// Returns the copy error of `Core::File::Copy`.
+pub fn Copy_Table(WaterDir:&Path, Out:&Path) -> Result<(), String> {
+	for Name in ["SurfaceTable.json", "SurfaceTable.ts"] {
+		let From = WaterDir.join(Name);
+
+		if From.is_file() {
+			Core::File::Copy(&From, &Out.join(Name))?;
+		}
+	}
+
+	Ok(())
 }
 
 /// Shared base package writer: dictionary copy, Rest-compiled `extension.js`,
@@ -298,6 +361,8 @@ fn Build_Base(
 	Core::File::Write(&Out.join("extension.js"), crate::Extension::Text)?;
 
 	Core::File::Write(&Out.join("dictionary.json"), &Text)?;
+
+	Copy_Table(WaterDir, Out)?;
 
 	Write_Policy_Data(Out, &Surfaces)?;
 
@@ -335,6 +400,13 @@ pub mod Synthetic {
 	/// package into `Out` using `Dictionary` for the fuzzer surface list. The
 	/// policy is read from `Dictionary`'s parent directory
 	/// (`<WaterDir>/policy.json`).
+	///
+	/// # Errors
+	///
+	/// Returns `Schema_Missing`, `Schema_Invalid: <reason>`,
+	/// `Dictionary_Missing`, `Policy_Missing`, `Policy_Invalid: <reason>`,
+	/// `Schema_Has_No_Languages_Methods`, a method-signature parse error, or a
+	/// write error.
 	pub fn Fn(
 		Schema:&Path,
 
@@ -350,6 +422,13 @@ pub mod Synthetic {
 	/// Reads `Schema` (`schema.json`) and writes the synthetic extension
 	/// package from `WaterDir` (`dictionary.json` and `policy.json`), or from
 	/// the explicit `Policy` path when given.
+	///
+	/// # Errors
+	///
+	/// Returns `Schema_Missing`, `Schema_Invalid: <reason>`,
+	/// `Dictionary_Missing`, `Policy_Missing`, `Policy_Invalid: <reason>`,
+	/// `Schema_Has_No_Languages_Methods`, a method-signature parse error, or a
+	/// write error.
 	pub fn With_WaterDir(
 		Schema:&Path,
 
@@ -390,6 +469,12 @@ pub mod Synthetic {
 	}
 
 	/// Writes the synthetic extension package directly from a parsed model.
+	///
+	/// # Errors
+	///
+	/// Returns `Dictionary_Missing`, `Policy_Missing`,
+	/// `Policy_Invalid: <reason>`, `Schema_Has_No_Languages_Methods`, a
+	/// method-signature parse error, or a write error.
 	pub fn From_Model(
 		Model:&Model,
 

@@ -8,7 +8,8 @@
 //!   the inspector, extension-host connection handshake (spawns the ext host
 //!   with `--inspect`), inspector resolution/attach/switch-on for both the main
 //!   and extension-host targets, activation of the synthetic extension through
-//!   the workbench handshake, drain, and child cleanup.
+//!   the workbench handshake, drain, child cleanup, and log capture into
+//!   `<WaterDir>/Harness/`.
 //! - Each stage MUST remain a small module; this file owns only the order and
 //!   the cleanup guarantee.
 //! - MUST NOT leak a server child or extension host: `Child::Guard` kills the
@@ -40,6 +41,8 @@ pub mod Home;
 pub mod Launch;
 
 pub mod Live;
+
+pub mod Logs;
 
 pub mod Probe;
 
@@ -152,12 +155,16 @@ pub async fn Fn(
 
 	drop(Session);
 
-	match (Outcome, Stopped) {
-		(Err(Error), _) => Err(Error),
+	let Captured = Logs::Capture(WaterDir);
 
-		(Ok(_), Err(Error)) => Err(Error),
+	match (Outcome, Stopped, Captured) {
+		(Err(Error), _, _) => Err(Error),
 
-		(Ok(Value), Ok(())) => Ok(Value),
+		(Ok(_), Err(Error), _) => Err(Error),
+
+		(Ok(_), Ok(()), Err(Error)) => Err(Error),
+
+		(Ok(Value), Ok(()), Ok(())) => Ok(Value),
 	}
 }
 

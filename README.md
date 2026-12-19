@@ -80,7 +80,7 @@ between the `VS Code` declaration and the running editor:
 The core model is the `Fabric`: `Port` rows (a `Surface`, `Boundary`, `Host` or
 `Capability`) joined by directed `Wire` rows and selected into a legal `Weave`.
 A `Wafer` is the working row while developing; a `Tile` is the durable row
-written to the repository (`Water.redb` plus `tiles/<Route>/<slug>.json`). A
+written to the repository (`Water.redb` plus `Tile/<Route>/<slug>.json`). A
 `Seep` validates one crossing of a wire, a `Layer` wraps a tile in an onion
 chain, and `Splash` is the process that diffs the gap, promotes tiles and runs
 one full loop pass.
@@ -322,7 +322,7 @@ graph LR
 | VSCode Adapter  | `Configuration/Source/VSCode.rs`              | Parses `vscode.d.ts`, `extHost.protocol.ts`, extension manifests and contrib areas into a `Fabric`.                                                                                                                                 |
 | Token           | `Configuration/Source/Token.rs`               | PascalCase splitting, plural-tolerant token equality, whole-name keys (logic lives in `Lexical`).                                                                                                                                   |
 | Core            | `Core/` (`Core`)                              | Light generation core behind Mountain's build dependency: `Home` plus `Map`, `Surface`, `Emit`, `Token`.                                                                                                                            |
-| Map             | `Map/` (`Map`)                                | Mountain name map (`maps/Mountain.json`).                                                                                                                                                                                           |
+| Map             | `Map/` (`Map`)                                | Mountain name map (`Map/Mountain.json`).                                                                                                                                                                                           |
 | Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                                                                                                                                                       |
 | Emit            | `Emit/` (`Emit`)                              | Mountain's `Configuration/Generated/` tree and `Override/Water` overlay.                                                                                                                                                            |
 | Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                    |
@@ -351,7 +351,7 @@ graph LR
 | ------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `Water`                               | `Element/Water`             | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `Water::*` re-exports.      |
 | `Core`                                | `Element/Water/Core`        | Light generation core behind Mountain's build dependency.                                            |
-| `Map`                                 | `Element/Water/Map`         | Mountain name map (`maps/Mountain.json`).                                                            |
+| `Map`                                 | `Element/Water/Map`         | Mountain name map (`Map/Mountain.json`).                                                            |
 | `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                        |
 | `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree and `Override/Water` overlay.                               |
 | `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                  |
@@ -492,7 +492,7 @@ ledger deterministic so the loop can converge.
 Mountain manual paths (`manual`) are provenance only and are never used as
 schema names. Generated and FeatureSurface artifacts are owned by Mountain
 (`Configuration/Generated/`, overlaid from `Override/Water/`); Water keeps only
-its data map (`maps/Mountain.json`) and `Target/` outputs.
+its data map (`Map/Mountain.json`) and `Target/` outputs.
 
 ### The Rest Rule 📏
 
@@ -561,7 +561,7 @@ cargo run -p Water -- demo
 # parse the vendored VS Code tree into fabric.json + dictionary.json + a tile
 cargo run -p Water -- vscode <Editor repo> <dir>
 
-# name map: Mountain manual files (provenance) -> VS Code surface (maps/Mountain.json)
+# name map: Mountain manual files (provenance) -> VS Code surface (Map/Mountain.json)
 cargo run -p Water -- map <MountainRoot> <water-dir>
 
 # FeatureSurface: ProviderType variant -> VS Code surface

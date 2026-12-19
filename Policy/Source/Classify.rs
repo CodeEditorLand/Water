@@ -1,29 +1,25 @@
 //! # Policy::Classify: deterministic closure + policy classification
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Classifies every API surface from the merged call graph:
+//! - `Fn(<Graph>) -> Result<Classified, String>`: classifies every surface in
+//!   `Graph.Surfaces` and returns sorted rows, counts and a document digest.
+//! - `MUST` compute each surface's transitive callee closure by sorted BFS with
+//!   a visited set, recording the shortest path to every reachable node.
+//! - `MUST` match reachable host nodes against `Graph.Host` using the ordered
+//!   rule table, keep the strongest effect, and mark `Skip` when the strategy
+//!   is `Skip`.
+//! - `MUST` downgrade an `Interactive` surface to `Notify`/`Fuzz` when any edge
+//!   on the witness path has `ReturnUsed == false`.
+//! - `MUST` aggregate unresolved facts over the closure and emit sorted
+//!   evidence, row digest, closure digest and counts.
+//! - Refuses to guess an unresolved host method; it is reported in `Unresolved`
+//!   (mechanism: `Graph::Unresolved`).
 //!
-//! - a sorted BFS worklist computes the transitive callee closure of each
-//!   surface with a visited set (cycle guard) and records the shortest
-//!   lexicographic path to every reachable node;
-//! - host channel nodes (`ExtHostRPC/<Channel>/<Method>` and
-//!   `Workbench/<Channel>/<Method>`) are matched against the protocol signature
-//!   (`Graph::Host`) using the rule table as data;
-//! - the strongest reachable effect wins the `Effect` lattice (`Pure < Read <
-//!   Notify < Interactive < Mutating < External`), the `Strategy` follows
-//!   `Rules::Strategy_For`, and `External`/`Skip` is marked `Skip`;
-//! - an `Interactive` surface whose witness chain does not carry the call
-//!   result back to the API return (any edge on the witness path has
-//!   `ReturnUsed == false`) is downgraded to `Notify`/`Fuzz`;
-//! - unresolved facts of every node in the closure are aggregated, and each
-//!   surface gets a row digest plus a closure digest; counts are aggregated
-//!   over all surfaces.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - Nothing: a surface reaching no host channel is `Pure`/`Fuzz`; an
-//!   unresolved host method is reported in `Unresolved`, never guessed.
+//! - A surface reaching no host channel is `Pure`/`Fuzz` with a fixed reason.
+//! - `Fn` currently never returns `Err`; the `Result` signature is reserved.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -48,14 +44,21 @@ use crate::{
 /// Classification result before the document is assembled.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Classified {
+	/// Per-surface evidence rows, sorted by surface id.
 	pub Surfaces:Vec<Surface_Evidence>,
 
+	/// Aggregate counts over all surfaces.
 	pub Counts:Counts,
 
+	/// Digest over the sorted surfaces and counts.
 	pub Digest:String,
 }
 
 /// Classifies every surface in the graph.
+///
+/// # Errors
+///
+/// Never returns `Err` today; the `Result` signature is reserved.
 pub fn Fn(Graph:&Graph) -> Result<Classified, String> {
 	let Rules = Rules::Default();
 
@@ -336,6 +339,7 @@ fn Witness_Evidence(Graph:&Graph, Path:&[String]) -> Vec<String> {
 	Out
 }
 
+/// Formats one edge label with its provenance sources and return flag.
 fn Edge_Label(From:&str, To:&str, Edge:&Edge) -> String {
 	let Sources:Vec<&str> = Edge.Sources.iter().map(String::as_str).collect();
 

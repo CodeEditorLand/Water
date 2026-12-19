@@ -1,15 +1,20 @@
 //! # Reverse::Identity: surface identity delegates
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares the surface identity children that delegate to
-//! `Core::Surface`: declared, callable and symbol sets, aliases, union,
-//! normalization, status and the naming gate.
+//! - `Aliases` exposes dictionary aliases of schema callables.
+//! - `Callable` exposes schema callable surfaces.
+//! - `Declared` exposes declared surfaces.
+//! - `Gate` checks emitted identifiers against the naming gate.
+//! - `Normalize` and `Preferred` normalize ports to exact surfaces.
+//! - `Status` classifies a surface as observed, emitted or declared-only.
+//! - `Symbols` exposes every exact declared symbol.
+//! - `Union` builds the declared union for normalization.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   refusals.
+//! - Schema index: declaration file; children own their refusals and delegate
+//!   to `Core::Surface`.
 
 /// Dictionary aliases of schema callables.
 pub mod Aliases;

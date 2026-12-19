@@ -1,22 +1,30 @@
 //! # Harness::Harness::Ready: wait for the inspectors and resolve targets
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Polls the main inspector (`127.0.0.1:<Port>`) and, when supplied, the
-//! extension-host inspector (`127.0.0.1:<ExtPort>`) until each answers,
-//! checking the child for an early exit on every tick. Each inspector's
-//! `/json/list` response is filtered to `node` targets with a
-//! `webSocketDebuggerUrl`; the returned list carries the main target first
-//! and the extension-host target second. If the extension-host inspector does
-//! not appear within the deadline, the main target is still returned.
+//! - `Fn(Port, ExtPort, Process) -> Result<Vec<String>, String>`: polls the
+//!   main inspector (`127.0.0.1:<Port>`) and, when supplied, the extension-host
+//!   inspector (`127.0.0.1:<ExtPort>`) until each answers, checking the child
+//!   for an early exit on every tick; returns the filtered debugger URLs with
+//!   the main target first and the extension-host target second.
+//! - `Address(Port) -> String`: the inspector address for `Port`.
+//! - `Filter(Value) -> Vec<String>`: keeps targets whose `type` is absent or
+//!   `node` and whose `webSocketDebuggerUrl` is non-empty, de-duplicated in
+//!   response order.
+//! - `Target(Address) -> Result<Vec<String>, String>`: fetches and filters
+//!   `/json/list` from one inspector.
+//! - Refuses a child that exited before the main inspector opened
+//!   (`Server_Exited: <status>`), a main inspector that never opens within the
+//!   30-second deadline (`Inspector_Timeout`), a child status read failure
+//!   (`Child_Status_Failed`), a failed fetch (`connect:<message>`) and an empty
+//!   target list (`No_Inspector_URL`) (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A child that exited before the main inspector opened: `Server_Exited:
-//!   <status>`.
-//! - A main inspector that never opens within the deadline:
-//!   `Inspector_Timeout`.
-//! - A child status read failure: `Child_Status_Failed`.
+//! - If the extension-host inspector does not appear before the deadline, the
+//!   main target is still returned and a note is printed to stderr.
+//! - A failed `Target` fetch is not retried within a tick; the next poll
+//!   retries it.
 
 use std::{
 	net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream},
@@ -77,6 +85,11 @@ pub fn Filter(Value:&Value) -> Vec<String> {
 }
 
 /// Fetches and filters `/json/list` from one inspector `Address`.
+///
+/// # Errors
+///
+/// Returns `connect:<message>` when the request fails and `No_Inspector_URL`
+/// when the body is not JSON or yields no debugger URL.
 pub async fn Target(Address:&str) -> Result<Vec<String>, String> {
 	let URL = format!("http://{}/json/list", Address);
 
@@ -103,6 +116,13 @@ pub async fn Target(Address:&str) -> Result<Vec<String>, String> {
 
 /// Waits for the main inspector and optionally the extension-host inspector,
 /// returns their `ws://` debugger URLs (main first).
+///
+/// # Errors
+///
+/// Returns `Server_Exited: <status>` when the child exits,
+/// `Child_Status_Failed` when the child status cannot be read, and
+/// `Inspector_Timeout` when the main inspector never answers before the
+/// deadline.
 pub async fn Fn(
 	Port:u16,
 

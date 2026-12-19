@@ -1,15 +1,18 @@
 //! # Policy::Slice: source span text with collapsed whitespace
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Slices a source span and collapses runs of whitespace to single spaces.
+//! - `Fn(<Text>, <Span>) -> String`: slices a source span and collapses runs of
+//!   whitespace to single spaces.
+//! - `MUST` clamp span offsets to the text length.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Empty or out-of-range spans: empty string.
+//! - Empty, reversed or non-UTF-8-boundary ranges return an empty string.
 
 use oxc_span::Span;
 
+/// Slices a span and collapses whitespace runs to single spaces.
 pub fn Fn(Text:&str, Span:Span) -> String {
 	let Start = (Span.start as usize).min(Text.len());
 

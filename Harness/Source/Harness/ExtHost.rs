@@ -1,39 +1,42 @@
 //! # Harness::Harness::ExtHost: start the server's extension host under inspect
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The VS Code server does not spawn an extension host until a client opens an
-//! `ExtensionHost` connection with `startParams.port`; `--inspect-extensions`
-//! is not a server option. This stage opens that connection itself: it waits
-//! for the server port, performs the raw WebSocket upgrade with
-//! `skipWebSocketFrames=true`, sends the `auth` / `sign` / `connectionType`
-//! control messages (`desiredConnectionType: 2`, `args: { language, port }`),
-//! reads back `{ debugPort }`, and keeps the socket alive for the run.
+//! - `Start(ServerPort, ExtPort, Process, InitData) -> Result<Session,
+//!   String>`: waits for the server port, performs the raw WebSocket upgrade
+//!   with `skipWebSocketFrames=true`, sends the `auth` / `sign` /
+//!   `connectionType` control messages (`desiredConnectionType: 2`, `args: {
+//!   language, port }`), reads back `{ debugPort }`, and keeps the socket alive
+//!   for the run.
+//! - `MUST` open the `ExtensionHost` connection itself: the VS Code server does
+//!   not spawn an extension host until a client opens one with
+//!   `startParams.port`, and `--inspect-extensions` is not a server option; the
+//!   server's `ExtensionHostConnection.start` then forks `bootstrap-fork.js`
+//!   with `--inspect=<debugPort>`, so Shock can resolve and attach to the
+//!   extension-host inspector target as well as the main target.
+//! - `Session` MUST own a small `PersistentProtocol` client loop: acknowledge
+//!   incoming frames, answer `MainThread*` RPC requests with harmless defaults,
+//!   send the `ExtensionHostInitData` JSON when the host sends `Ready`, send
+//!   `$initializeConfiguration` when it sends `Initialized`, and expose
+//!   `Activate` to send `$initializeWorkspace` once the harness has attached
+//!   and armed the probe; `Harness::Activate` owns the message shapes.
+//! - Refuses a server that never listens or exits first (`Server_Exited:
+//!   <status>`, `Server_Listen_Timeout`), a failed upgrade, handshake or
+//!   missing debug port (`ExtHost_Connect_Failed`, `ExtHost_Handshake_Failed`,
+//!   `ExtHost_Start_Failed`), an extension host that never completes the
+//!   workbench handshake (`ExtHost_Init_Timeout`, `ExtHost_Init_Failed`,
+//!   `ExtHost_Activate_Failed`), a failed vsda stub rename
+//!   (`ExtHost_Prepare_Failed: <message>`) and an unavailable port
+//!   (`Port_Unavailable`) (mechanism: `Result`).
 //!
-//! The server's `ExtensionHostConnection.start` then forks
-//! `bootstrap-fork.js` with `--inspect=<debugPort>`, so Shock can resolve and
-//! attach to the extension-host inspector target as well as the main target.
+//! ## Limits
 //!
-//! After the connection-type handshake the socket carries the extension host's
-//! `PersistentProtocol` stream. `Session` owns a small client loop for it:
-//! it acknowledges incoming frames, answers `MainThread*` RPC requests with
-//! harmless defaults, sends the `ExtensionHostInitData` JSON when the host
-//! sends `Ready`, sends `$initializeConfiguration` when it sends `Initialized`,
-//! and exposes `Activate` to send `$initializeWorkspace` once the harness has
-//! attached and armed the probe. `Harness::Activate` owns the message shapes.
-//!
-//! ## What it refuses
-//!
-//! - A server that never listens or exits first: `Server_Exited: <status>` /
-//!   `Server_Listen_Timeout`.
-//! - A failed upgrade, handshake, or missing debug port:
-//!   `ExtHost_Connect_Failed` / `ExtHost_Handshake_Failed` /
-//!   `ExtHost_Start_Failed`.
-//! - An extension host that never completes the workbench handshake:
-//!   `ExtHost_Init_Timeout` / `ExtHost_Init_Failed` /
-//!   `ExtHost_Activate_Failed`.
-//! - A leaked port or socket: `Port_Unavailable`; `Session::drop` aborts the
-//!   reader task and closes the socket.
+//! - Does not validate the server's WebSocket accept header; the nonce is fixed
+//!   because the server only hashes it.
+//! - `Session::drop` aborts the reader task, which drops the socket; it sends
+//!   no close frame.
+//! - `Disable_Stub_Vsda` only renames a `vsda` directory whose `index.js` lacks
+//!   `validator` or `signer`; it does not install or repair one.
 
 use std::{
 	net::TcpListener,
@@ -73,6 +76,7 @@ const Key:&str = "dGhlIHNhbXBsZSBub25jZQ==";
 
 /// A request the harness sends over the extension-host connection.
 enum Command {
+	/// An `RPCProtocol` request to `Proxy` calling `Method` with JSON `Args`.
 	Request { Proxy:u8, Method:String, Args:Value },
 }
 
@@ -91,6 +95,12 @@ pub struct Session {
 impl Session {
 	/// Waits for the extension host to finish `Initialized`, then sends
 	/// `$initializeWorkspace` to start extension activation.
+	///
+	/// # Errors
+	///
+	/// Returns `ExtHost_Init_Failed` when the reader task ends before
+	/// `Initialized`, `ExtHost_Init_Timeout` after 30 seconds, and
+	/// `ExtHost_Activate_Failed` when the command channel is closed.
 	pub async fn Activate(&self) -> Result<(), String> {
 		let mut Watch = self.Initialized.clone();
 
@@ -127,6 +137,10 @@ impl Drop for Session {
 }
 
 /// Returns a currently free localhost TCP port.
+///
+/// # Errors
+///
+/// Returns `Port_Unavailable` when no local port can be bound or read.
 pub fn Free_Port() -> Result<u16, String> {
 	let Listener = TcpListener::bind("127.0.0.1:0")
 		.map_err(|_| "Port_Unavailable".to_string())?;
@@ -138,6 +152,11 @@ pub fn Free_Port() -> Result<u16, String> {
 }
 
 /// Returns a free port not present in `Avoid`.
+///
+/// # Errors
+///
+/// Returns `Port_Unavailable` when `Free_Port` fails or sixteen draws all
+/// collide with `Avoid`.
 pub fn Distinct_Port(Avoid:&[u16]) -> Result<u16, String> {
 	for _ in 0..16 {
 		let Port = Free_Port()?;
@@ -159,6 +178,11 @@ pub fn Distinct_Port(Avoid:&[u16]) -> Result<u16, String> {
 /// constructor`. A real module (one whose `index.js` mentions both exports) is
 /// left alone; a stub is renamed to `vsda.disabled` so the server takes its
 /// no-vsda path.
+///
+/// # Errors
+///
+/// Returns `ExtHost_Prepare_Failed: <message>` when the stale `vsda.disabled`
+/// directory cannot be removed or the rename fails.
 pub fn Disable_Stub_Vsda(ServerRoot:&Path) -> Result<(), String> {
 	let Modules = ServerRoot.join("node_modules");
 
@@ -223,6 +247,13 @@ fn Nonce() -> String {
 }
 
 /// Waits for `ServerPort`, performs the handshake, returns the live session.
+///
+/// # Errors
+///
+/// Returns `Server_Exited: <status>` or `Server_Listen_Timeout` while waiting
+/// for the port, `ExtHost_Connect_Failed` for a failed upgrade,
+/// `ExtHost_Handshake_Failed` for a failed auth or control read, and
+/// `ExtHost_Start_Failed: <reason>` when the connection type is refused.
 pub async fn Start(
 	ServerPort:u16,
 

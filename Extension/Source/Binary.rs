@@ -1,19 +1,24 @@
 //! # Extension::Binary: build the extension package
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Extension <water-dir> <out-dir> [schema.json] [--policy <path>]`: reads
-//! `<water-dir>/dictionary.json` and `<water-dir>/policy.json` (or the
-//! explicit `--policy` path) and writes the runnable extension (`extension.js`,
-//! `package.json`, `dictionary.json`, `FuzzSkip.json`) into `<out-dir>`. With
-//! a schema path it generates the schema-driven synthetic extension package
-//! (`Build::Synthetic::With_WaterDir`); without one it keeps the Rest-only
-//! package.
+//! - `main()`: parses `Extension <water-dir> <out-dir> [schema.json] [--policy
+//!   <path> | --policy=<path>]`; with a schema positional it calls
+//!   `Build::Synthetic::With_WaterDir(schema, water, policy, out)`, without one
+//!   it calls `Build::With_Policy` when `--policy` is given and `Build::Fn`
+//!   otherwise.
+//! - `MUST` write into `<out-dir>` only through the selected `Build` entry
+//!   (mechanism: the `Outcome` branch).
+//! - Refuses a missing `<water-dir>`/`<out-dir>`, a `--policy` without a path,
+//!   and any build error by printing the message to stderr and exiting `1`
+//!   (mechanism: `match`/`std::process::exit`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing dictionary, missing/malformed policy, missing schema, or a write
-//!   failure: exits non-zero (`Policy_Missing` for a missing policy).
+//! - Does not verify the written package; it prints the location and, when
+//!   non-zero, the schema method count.
+//! - Positional arguments are taken in order: first `<water-dir>`, second
+//!   `<out-dir>`, third `schema.json`.
 
 #![allow(
 	non_snake_case,

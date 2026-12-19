@@ -1,16 +1,20 @@
 //! # Harness::Harness::Home: the crate's own roots
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compile-time roots of this crate (`env!("CARGO_MANIFEST_DIR")` is
-//! `Element/Water/Harness`), the sibling `Element/Rest` root that owns the
-//! server build, and the Land root that owns `Target/debug/probe.node`.
-//! Dependants ask this module instead of rebuilding paths from their own
-//! manifest directory.
+//! - `Root() -> &'static Path`: `Element/Water/Harness` from
+//!   `CARGO_MANIFEST_DIR`.
+//! - `Rest() -> PathBuf`: the sibling `Element/Rest` root that owns the server
+//!   build.
+//! - `Land() -> PathBuf`: the Land workspace root, two parents above
+//!   `Core::Home::Root()` (`Element/Water`).
+//! - `Probe() -> PathBuf`: `<Land>/Target/debug/probe.node`, where
+//!   `cargo build -p Addon` leaves the default addon.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: compile-time constants and a path derivation only.
+//! - Pure path derivation: does not check that any returned path exists.
+//! - `Rest` and `Land` fall back to `"."` when the expected parent is absent.
 
 use std::path::{Path, PathBuf};
 
