@@ -245,7 +245,7 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 	return Summary;
 }
 
-async function UiDrive(Native: any): Promise<any> {
+async function UIDrive(Native: any): Promise<any> {
 	const Steps: string[] = [];
 	const Record = (Step: string, Ok: boolean, Ms: number): void => {
 		Steps.push(Step + ":" + (Ok ? "ok" : "fail"));
@@ -361,7 +361,7 @@ exports.activate = function (Context: any): void {
 
 	setTimeout(() => {
 		FuzzAll(48, "").catch(() => undefined);
-		UiDrive(globalThis.__WaterNative).catch(() => undefined);
+		UIDrive(globalThis.__WaterNative).catch(() => undefined);
 	}, 1500);
 };
 
