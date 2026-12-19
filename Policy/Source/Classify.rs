@@ -159,11 +159,11 @@ fn Classify_Surface(Graph: &Graph, Rules: &[Rule], Surface: &str) -> Surface_Evi
 	let mut Targets: Vec<Target> = Vec::new();
 
 	for Node in &Closure.Nodes {
-		let Some(Method) = Host_Method_For(Graph, Node) else {
+		let Some(Method) = crate::Host_Method_For::Fn(Graph, Node) else {
 			continue;
 		};
 
-		let (Effect, Strategy, Reason) = Match_Rules(Rules, Method);
+		let (Effect, Strategy, Reason) = crate::Match_Rules::Fn(Rules, Method);
 
 		Targets.push(Target {
 			Node: Node.clone(),
@@ -347,93 +347,6 @@ fn Edge_Label(From: &str, To: &str, Edge: &Edge) -> String {
 		},
 		Edge.ReturnUsed
 	)
-}
-
-/// Resolves a graph node id to its protocol host method, when it is a host
-/// call node.
-fn Host_Method_For<'a>(Graph: &'a Graph, Node: &str) -> Option<&'a Host_Method> {
-	let (Channel, Method) = Host_Parts(Node)?;
-
-	Graph.Host.get(&format!("{}.{}", Channel, Method))
-}
-
-/// Splits `ExtHostRPC/<Channel>/<Method>` or `Workbench/<Channel>/<Method>`.
-fn Host_Parts(Node: &str) -> Option<(&str, &str)> {
-	let Rest = Node
-		.strip_prefix("ExtHostRPC/")
-		.or_else(|| Node.strip_prefix("Workbench/"))?;
-
-	let (Channel, Method) = Rest.split_once('/')?;
-
-	if Channel.is_empty() || Method.is_empty() {
-		return None;
-	}
-
-	Some((Channel, Method))
-}
-
-/// Matches the ordered rule table against a host method signature.
-pub fn Match_Rules(Rules: &[Rule], Method: &Host_Method) -> (Effect, Strategy, String) {
-	for Rule in Rules {
-		if Rule
-			.Any
-			.iter()
-			.any(|Matcher| Match_Matcher(Matcher, Method))
-		{
-			return (Rule.Effect, Rule.Strategy, Rule.Reason.clone());
-		}
-	}
-
-	(
-		Effect::Read,
-		Strategy::Fuzz,
-		format!(
-			"reaches host channel {}.{} with no matching rule",
-			Method.Channel, Method.Method
-		),
-	)
-}
-
-/// Whether one matcher accepts a host method signature.
-pub fn Match_Matcher(Matcher: &Matcher, Method: &Host_Method) -> bool {
-	if let Some(Channel) = &Matcher.Channel {
-		if &Method.Channel != Channel {
-			return false;
-		}
-	}
-
-	if let Some(Name) = &Matcher.Method {
-		if &Method.Method != Name {
-			return false;
-		}
-	}
-
-	if !Matcher.ParamTypes.is_empty() {
-		let Hit = Matcher
-			.ParamTypes
-			.iter()
-			.any(|Type| Method.Param_Types.contains(Type));
-
-		if !Hit {
-			return false;
-		}
-	}
-
-	if let Some(Return) = &Matcher.Return {
-		let Hit = match Return.as_str() {
-			"optionalThenable" => Method.Return_Optional_Thenable,
-
-			"void" => Method.Return_Void,
-
-			_ => false,
-		};
-
-		if !Hit {
-			return false;
-		}
-	}
-
-	true
 }
 
 /// Unresolved facts of every node in the closure, sorted and deduped.

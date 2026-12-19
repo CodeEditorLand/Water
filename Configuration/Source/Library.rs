@@ -95,6 +95,8 @@ pub mod Token;
 
 pub use WaterTypecheck::Typecheck;
 
+pub mod Targets;
+
 pub mod VSCode;
 
 pub mod Weave;

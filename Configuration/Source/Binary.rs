@@ -95,10 +95,6 @@ enum Command {
 	Policy { Editor:PathBuf, Out:PathBuf },
 }
 
-fn Targets(Text:&str) -> Vec<String> {
-	Text.split(',').map(|Item| Item.to_string()).collect()
-}
-
 #[tokio::main]
 async fn main() {
 	let Cli = Cli::parse();
@@ -155,7 +151,7 @@ async fn main() {
 		Command::Shock { Targets: TargetsArg, Dir } => {
 			let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
-			match Water::Shock::Multi::Fn(&Targets(&TargetsArg), &Dir, &Probe)
+			match Water::Shock::Multi::Fn(&crate::Targets::Fn(&TargetsArg), &Dir, &Probe)
 				.await
 			{
 				Ok(Outcomes) => {
@@ -172,7 +168,7 @@ async fn main() {
 		},
 
 		Command::Switch { Targets: TargetsArg, Mode } => {
-			match Water::Shock::Switch::Multi(&Targets(&TargetsArg), &Mode)
+			match Water::Shock::Switch::Multi(&crate::Targets::Fn(&TargetsArg), &Mode)
 				.await
 			{
 				Ok(Outcomes) => {
@@ -189,7 +185,7 @@ async fn main() {
 		},
 
 		Command::Drain { Targets: TargetsArg, Dir } => {
-			Drain(&Targets(&TargetsArg), &Dir).await;
+			Drain(&crate::Targets::Fn(&TargetsArg), &Dir).await;
 		},
 
 		Command::Map { Mountain, Dir } => {

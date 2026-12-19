@@ -49,6 +49,14 @@ pub mod Events;
 
 pub mod Graph;
 
+pub mod Host_Method_For;
+
+pub mod Host_Parts;
+
+pub mod Match_Matcher;
+
+pub mod Match_Rules;
+
 pub mod Model;
 
 pub mod Parse;
