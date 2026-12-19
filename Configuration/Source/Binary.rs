@@ -158,11 +158,94 @@ fn VSCode(Repo:&Path, Root:&Path) {
 	}
 }
 
+fn Events(File:&Path, Root:&Path) {
+	let Ok(Text) = std::fs::read_to_string(File) else {
+		eprintln!("events refused: {}", File.display());
+		std::process::exit(1);
+	};
+
+	let mut Events:Vec<::Water::Event::Struct> = Vec::new();
+	let mut Ports:Vec<::Water::Port::Struct> = Vec::new();
+
+	for Line in Text.lines() {
+		let Line = Line.trim();
+
+		if Line.is_empty() {
+			continue;
+		}
+
+		let Ok(Value) = serde_json::from_str::<serde_json::Value>(Line) else {
+			continue;
+		};
+		let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str()) else {
+			continue;
+		};
+		let Stack:Vec<String> = Value
+			.get("Stack")
+			.and_then(|Item| Item.as_array())
+			.map(|Items| Items.iter().filter_map(|Item| Item.as_str().map(|Text| Text.to_string())).collect())
+			.unwrap_or_default();
+
+		Events.push(::Water::Event::Struct {
+			Port:Port.into(),
+			ArgsBytes:Value.get("ArgsBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
+			ResultBytes:Value.get("ResultBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
+			DurationMS:Value.get("DurationMS").and_then(|Item| Item.as_u64()).unwrap_or(0),
+			Error:Value.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false),
+			Flow:Value.get("Flow").and_then(|Item| Item.as_str()).unwrap_or("flow").into(),
+			Stack,
+		});
+
+		if !Ports.iter().any(|Item| Item.ID == Port) {
+			Ports.push(::Water::Port::Struct {
+				ID:Port.into(),
+				Role: ::Water::Role::Enum::Surface,
+				Transports:vec!["InProcess".into()],
+				Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
+				In:vec![],
+				Out:vec![],
+			});
+		}
+	}
+
+	let Fabric = ::Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
+	let Repository = ::Water::Repository::Struct::New(Root);
+
+	match ::Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
+		Ok(Report) => {
+			println!("Water from probe events at {}", File.display());
+			println!(
+				"tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}",
+				Report.Tiles, Report.Active, Report.Clones, Report.Gap, Report.Profiles, Report.Events, Report.Receipts, Report.Layers
+			);
+			println!("digest={}", Report.Digest);
+
+			let mut Files = Vec::new();
+			Walk(Root, &mut Files);
+			Files.sort();
+
+			for Item in Files {
+				println!("  {}", Item.strip_prefix(Root).unwrap_or(&Item).display());
+			}
+		},
+
+		Err(Error) => {
+			eprintln!("Splash refused: {}", Error);
+			std::process::exit(1);
+		},
+	}
+}
+
 fn main() {
 	let Args:Vec<String> = std::env::args().collect();
 
 	if Args.len() >= 4 && Args[1] == "--vscode" {
 		VSCode(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]));
+		return;
+	}
+
+	if Args.len() >= 4 && Args[1] == "--events" {
+		Events(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]));
 		return;
 	}
 
