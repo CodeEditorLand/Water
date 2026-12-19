@@ -33,6 +33,7 @@ name = "Water"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
+clap = { workspace = true }
 Script = { workspace = true }
 
 redb = { workspace = true }
