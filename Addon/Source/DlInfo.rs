@@ -31,8 +31,11 @@ unsafe extern "C" {
 pub fn Fn(Anchor:*const c_void) -> String {
 	let mut Info = Struct {
 		dli_fname:std::ptr::null(),
+
 		dli_fbase:std::ptr::null_mut(),
+
 		dli_sname:std::ptr::null(),
+
 		dli_saddr:std::ptr::null_mut(),
 	};
 

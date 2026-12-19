@@ -16,40 +16,39 @@ pub fn Fn(Root:&std::path::Path) -> Result<Water::Report::Struct, String> {
 
 	let Port = "Example/Record/call";
 
-	let Ports = vec![Water::Port::Struct {
-		ID:Port.into(),
+	Water::Splash::Run::Fn(
+		&Water::Fabric::Struct {
+			Port:vec![Water::Port::Struct {
+				ID:Port.into(),
 
-		Role:Water::Role::Enum::Surface,
+				Role:Water::Role::Enum::Surface,
 
-		Transports:vec!["InProcess".into()],
+				Transports:vec!["InProcess".into()],
 
-		Techs:vec!["Rust".into()],
+				Techs:vec!["Rust".into()],
 
-		In:vec!["Value".into()],
+				In:vec!["Value".into()],
 
-		Out:vec!["Value".into()],
-	}];
+				Out:vec!["Value".into()],
+			}],
+			Wire:Vec::new(),
+			Weave:Vec::new(),
+		},
+		&Water::Repository::Struct::New(Root),
+		&vec![Water::Event::Struct {
+			Port:Port.into(),
 
-	let Fabric =
-		Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
+			ArgsBytes:Call.Value.len(),
 
-	let Events = vec![Water::Event::Struct {
-		Port:Port.into(),
+			ResultBytes:Call.Value.len(),
 
-		ArgsBytes:Call.Value.len(),
+			DurationMS:0,
 
-		ResultBytes:Call.Value.len(),
+			Error:false,
 
-		DurationMS:0,
+			Flow:"record".into(),
 
-		Error:false,
-
-		Flow:"record".into(),
-
-		Stack:Vec::new(),
-	}];
-
-	let Repository = Water::Repository::Struct::New(Root);
-
-	Water::Splash::Run::Fn(&Fabric, &Repository, &Events)
+			Stack:Vec::new(),
+		}],
+	)
 }

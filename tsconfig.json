@@ -1,0 +1,22 @@
+{
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"strict": true,
+		"noImplicitAny": false,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"lib": ["ES2023"],
+		"types": []
+	},
+	"include": [
+		"Globals.d.ts",
+		"Addon/Probe.ts",
+		"Script/Attach/Attach.ts",
+		"Script/Call/Call.ts",
+		"Script/Drain/Drain.ts",
+		"Script/Switch/Switch.ts",
+		"Extension/Extension.ts"
+	]
+}

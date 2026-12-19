@@ -58,12 +58,6 @@ pub fn Fn(
 		_ => {},
 	}
 
-	let Direction = if Abilities.iter().any(|Item| *Item == "Tee") {
-		"event"
-	} else {
-		"request"
-	};
-
 	let mut Row = crate::Seep::Struct {
 		ID:format!("seep:{}/{}", From, To),
 
@@ -75,7 +69,12 @@ pub fn Fn(
 
 		Abilities:Abilities.iter().map(|Item| Item.to_string()).collect(),
 
-		Direction:Direction.into(),
+		Direction:(if Abilities.iter().any(|Item| *Item == "Tee") {
+			"event"
+		} else {
+			"request"
+		})
+		.into(),
 
 		Lossless:true,
 

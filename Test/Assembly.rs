@@ -51,7 +51,7 @@ use ::Water::{
 };
 
 fn Mini() -> Fabric::Struct {
-	let Ports = vec![
+	let Port = vec![
 		Port::Struct {
 			ID:"A/Surface".into(),
 			Role:Role::Enum::Surface,
@@ -86,7 +86,7 @@ fn Mini() -> Fabric::Struct {
 		},
 	];
 
-	let Wires = vec![
+	let Wire = vec![
 		Wire::Struct {
 			From:"A/Surface".into(),
 
@@ -111,7 +111,7 @@ fn Mini() -> Fabric::Struct {
 		},
 	];
 
-	Fabric::Struct { Ports, Wires, Weaves:Vec::new() }
+	Fabric::Struct { Port, Wire, Weave:Vec::new() }
 }
 
 #[test]
@@ -140,9 +140,7 @@ fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 
 #[test]
 fn Strand_Enumerates_Paths() {
-	let Fabric = Mini();
-
-	let Strands = Fabric::Strand::Fn(&Fabric, "A/Surface", "C/Surface", 8);
+	let Strands = Fabric::Strand::Fn(&Mini(), "A/Surface", "C/Surface", 8);
 
 	assert_eq!(Strands.len(), 1);
 
@@ -167,26 +165,25 @@ fn Seep_Refuses_Surface_To_Capability() {
 		"Transport_Unavailable"
 	);
 
-	let Error = Seep::Check::Fn(
-		&Fabric,
-		"A/Surface",
-		"D/Capability",
-		"RPCProtocol",
-		&["Pass"],
-		"flow-1",
-		0,
-	)
-	.unwrap_err();
-
-	assert_eq!(Error, "Capability_Needs_Host");
+	assert_eq!(
+		Seep::Check::Fn(
+			&Fabric,
+			"A/Surface",
+			"D/Capability",
+			"RPCProtocol",
+			&["Pass"],
+			"flow-1",
+			0,
+		)
+		.unwrap_err(),
+		"Capability_Needs_Host"
+	);
 }
 
 #[test]
 fn Seep_Accepts_Surface_To_Boundary() {
-	let Fabric = Mini();
-
 	let Row = Seep::Check::Fn(
-		&Fabric,
+		&Mini(),
 		"A/Surface",
 		"B/Boundary",
 		"RPCProtocol",
@@ -207,26 +204,35 @@ fn Wafer_Transitions_Follow_State_Machine() {
 
 	assert_eq!(Tile.State, State::Enum::Unbound);
 
-	let Observed = Wafer::Transition::Fn(&Tile, "Observe", "loop").unwrap();
-
-	let Bound = Wafer::Transition::Fn(&Observed, "Bind", "loop").unwrap();
-
-	let Active = Wafer::Transition::Fn(&Bound, "Activate", "loop").unwrap();
+	let Active = Wafer::Transition::Fn(
+		&Wafer::Transition::Fn(
+			&Wafer::Transition::Fn(&Tile, "Observe", "loop").unwrap(),
+			"Bind",
+			"loop",
+		)
+		.unwrap(),
+		"Activate",
+		"loop",
+	)
+	.unwrap();
 
 	assert_eq!(Active.State, State::Enum::Active);
 
 	assert!(Wafer::Transition::Fn(&Active, "Bind", "loop").is_err());
 
-	let Retired = Wafer::Transition::Fn(&Active, "Retire", "loop").unwrap();
-
-	let Archived = Wafer::Transition::Fn(&Retired, "Archive", "loop").unwrap();
+	let Archived = Wafer::Transition::Fn(
+		&Wafer::Transition::Fn(&Active, "Retire", "loop").unwrap(),
+		"Archive",
+		"loop",
+	)
+	.unwrap();
 
 	assert_eq!(Archived.State, State::Enum::Archived);
 }
 
 #[test]
 fn Layer_Chain_Orders_And_Refuses_Collision() {
-	let Layers = vec![
+	let Layer = vec![
 		Layer::Struct {
 			ID:"T#10/Guard".into(),
 
@@ -267,16 +273,15 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 		},
 	];
 
-	let Trace = Layer::Chain::Trace(&Layers).unwrap();
+	let Trace = Layer::Chain::Trace(&Layer).unwrap();
 
 	assert_eq!(Trace.first().unwrap(), "enter:5:Middleware:trace");
 
 	assert_eq!(Trace.last().unwrap(), "exit:5:Middleware:trace");
 
-	let Collision = vec![Layers[0].clone(), Layers[0].clone()];
-
 	assert_eq!(
-		Layer::Chain::Fn(&Collision).unwrap_err(),
+		Layer::Chain::Fn(&vec![Layer[0].clone(), Layer[0].clone()])
+			.unwrap_err(),
 		"Precedence_Collision"
 	);
 }
@@ -305,21 +310,21 @@ fn Example_Runs_Full_Loop() {
 
 	let Report = Example::Fn(&Root).unwrap();
 
-	assert_eq!(Report.Tiles, 4);
+	assert_eq!(Report.Tile, 4);
 
 	assert_eq!(Report.Active, 1);
 
-	assert_eq!(Report.Clones, 1);
+	assert_eq!(Report.Clone, 1);
 
 	assert_eq!(Report.Gap, 3);
 
-	assert_eq!(Report.Profiles, 3);
+	assert_eq!(Report.Profile, 3);
 
 	assert_eq!(Report.Events, 5);
 
-	assert_eq!(Report.Receipts, 1);
+	assert_eq!(Report.Receipt, 1);
 
-	assert_eq!(Report.Layers, 2);
+	assert_eq!(Report.Layer, 2);
 
 	assert_eq!(Report.Digest.len(), 64);
 
@@ -328,7 +333,7 @@ fn Example_Runs_Full_Loop() {
 	let CloneFile = Repository::Path::Clone(
 		&Root,
 		"R3",
-		"VSCodeApi/workspace/openTextDocument",
+		"VSCodeAPI/workspace/openTextDocument",
 		1,
 	);
 
@@ -424,14 +429,14 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 
 	assert_eq!(Report.PlatformDirs, 1);
 
-	assert_eq!(Report.Fabric.Weaves.len(), 1);
+	assert_eq!(Report.Fabric.Weave.len(), 1);
 
 	assert!(
 		Report
 			.Fabric
-			.Ports
+			.Port
 			.iter()
-			.any(|Item| Item.ID == "VSCodeApi/workspace/openTextDocument")
+			.any(|Item| Item.ID == "VSCodeAPI/workspace/openTextDocument")
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -481,7 +486,7 @@ fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 	);
 
 	assert_eq!(
-		Promoter::Classify::Fn(&Rules, "ExtHostRpc/MainThreadCommandsShape")
+		Promoter::Classify::Fn(&Rules, "ExtHostRPC/MainThreadCommandsShape")
 			.Class,
 		"mechanical"
 	);
@@ -489,14 +494,14 @@ fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 	assert_eq!(
 		Promoter::Classify::Fn(
 			&Rules,
-			"VSCodeApi/window/showInformationMessage"
+			"VSCodeAPI/window/showInformationMessage"
 		)
 		.Class,
 		"mechanical"
 	);
 
 	assert_eq!(
-		Promoter::Classify::Fn(&Rules, "VSCodeApi/workspace/openTextDocument")
+		Promoter::Classify::Fn(&Rules, "VSCodeAPI/workspace/openTextDocument")
 			.Class,
 		"semantic"
 	);

@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! The parameters the addon hands to the probe: `MaxDepth`, `MaxEvents`,
-//! `Flow`, `ProbePath`, `Pid`, the declared `Surfaces` dictionary, the active
-//! `Hooks` and the `Weave`. `Parameters::Fn` reads them from the environment;
+//! `Flow`, `ProbePath`, `PID`, the declared `Surface` dictionary, the active
+//! `Hook` and the `Weave`. `Parameters::Fn` reads them from the environment;
 //! `Parameters::Derive` derives them from a Fabric's surface list (procedurally
 //! generated for maximum coverage/diagnostics).
 //!
@@ -31,13 +31,13 @@ pub struct Struct {
 	pub ProbePath:String,
 
 	/// Process id.
-	pub Pid:i32,
+	pub PID:i32,
 
 	/// Declared surfaces (the dictionary the probe covers).
-	pub Surfaces:Vec<String>,
+	pub Surface:Vec<String>,
 
 	/// Active hook families (`vscode`, `builtins`, `rpc`, `child_process`).
-	pub Hooks:Vec<String>,
+	pub Hook:Vec<String>,
 
 	/// Weave id.
 	pub Weave:String,

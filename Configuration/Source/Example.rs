@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Builds a tiny Fabric with a surface
-//! (`VSCodeApi/workspace/openTextDocument`), a boundary
+//! (`VSCodeAPI/workspace/openTextDocument`), a boundary
 //! (`Boundary/RPCProtocol`), a second surface (`ExtHost/MainThreadWorkspace/
 //! $openTextDocument`), a Node surface (`Node/fs/readFileSync`) and a
 //! capability (`Capability/OS.fs`), validates weave `R3`, enumerates strands,
@@ -19,9 +19,9 @@
 
 /// Runs the full demo into `Root`.
 pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
-	let Ports = vec![
+	let Port = vec![
 		crate::Port::Struct {
-			ID:"VSCodeApi/workspace/openTextDocument".into(),
+			ID:"VSCodeAPI/workspace/openTextDocument".into(),
 
 			Role:crate::Role::Enum::Surface,
 
@@ -87,9 +87,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 		},
 	];
 
-	let Wires = vec![
+	let Wire = vec![
 		crate::Wire::Struct {
-			From:"VSCodeApi/workspace/openTextDocument".into(),
+			From:"VSCodeAPI/workspace/openTextDocument".into(),
 
 			To:"Boundary/RPCProtocol".into(),
 
@@ -137,7 +137,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 	let mut Selection = std::collections::BTreeMap::new();
 
 	Selection.insert(
-		"VSCodeApi/workspace/openTextDocument".to_string(),
+		"VSCodeAPI/workspace/openTextDocument".to_string(),
 		"JS".to_string(),
 	);
 
@@ -152,26 +152,24 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	Selection.insert("Capability/OS.fs".to_string(), "OS".to_string());
 
-	let mut Fabric = crate::Fabric::Struct { Ports, Wires, Weaves:Vec::new() };
+	let mut Fabric = crate::Fabric::Struct { Port, Wire, Weave:Vec::new() };
 
-	let Weave = crate::Fabric::Enumerate::Fn(&Fabric, "R3", &Selection)?;
+	Fabric.Weave.push(crate::Fabric::Enumerate::Fn(&Fabric, "R3", &Selection)?);
 
-	Fabric.Weaves.push(Weave);
-
-	let Strands = crate::Fabric::Strand::Fn(
+	if crate::Fabric::Strand::Fn(
 		&Fabric,
-		"VSCodeApi/workspace/openTextDocument",
+		"VSCodeAPI/workspace/openTextDocument",
 		"Capability/OS.fs",
 		8,
-	);
-
-	if Strands.is_empty() {
+	)
+	.is_empty()
+	{
 		return Err("No_Strand".into());
 	}
 
 	let Seep = crate::Seep::Check::Fn(
 		&Fabric,
-		"VSCodeApi/workspace/openTextDocument",
+		"VSCodeAPI/workspace/openTextDocument",
 		"Boundary/RPCProtocol",
 		"RPCProtocol",
 		&["Encode", "Trace", "Tee"],
@@ -181,7 +179,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	if crate::Seep::Check::Fn(
 		&Fabric,
-		"VSCodeApi/workspace/openTextDocument",
+		"VSCodeAPI/workspace/openTextDocument",
 		"Capability/OS.fs",
 		"InProcess",
 		&["Pass"],
@@ -195,90 +193,88 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	let _ = Seep;
 
-	let Events = vec![
-		crate::Event::Struct {
-			Port:"VSCodeApi/workspace/openTextDocument".into(),
+	Ok(crate::Splash::Run::Fn(
+		&Fabric,
+		&crate::Repository::Struct::New(Root),
+		&vec![
+			crate::Event::Struct {
+				Port:"VSCodeAPI/workspace/openTextDocument".into(),
 
-			ArgsBytes:80,
+				ArgsBytes:80,
 
-			ResultBytes:4096,
+				ResultBytes:4096,
 
-			DurationMS:4,
+				DurationMS:4,
 
-			Error:false,
+				Error:false,
 
-			Flow:"flow-1".into(),
+				Flow:"flow-1".into(),
 
-			Stack:vec![],
-		},
-		crate::Event::Struct {
-			Port:"VSCodeApi/workspace/openTextDocument".into(),
+				Stack:vec![],
+			},
+			crate::Event::Struct {
+				Port:"VSCodeAPI/workspace/openTextDocument".into(),
 
-			ArgsBytes:80,
+				ArgsBytes:80,
 
-			ResultBytes:2048,
+				ResultBytes:2048,
 
-			DurationMS:9,
+				DurationMS:9,
 
-			Error:false,
+				Error:false,
 
-			Flow:"flow-1".into(),
+				Flow:"flow-1".into(),
 
-			Stack:vec![],
-		},
-		crate::Event::Struct {
-			Port:"Node/fs/readFileSync".into(),
+				Stack:vec![],
+			},
+			crate::Event::Struct {
+				Port:"Node/fs/readFileSync".into(),
 
-			ArgsBytes:32,
+				ArgsBytes:32,
 
-			ResultBytes:1024,
+				ResultBytes:1024,
 
-			DurationMS:1,
+				DurationMS:1,
 
-			Error:false,
+				Error:false,
 
-			Flow:"flow-1".into(),
+				Flow:"flow-1".into(),
 
-			Stack:vec![],
-		},
-		crate::Event::Struct {
-			Port:"ExtHost/MainThreadWorkspace/$openTextDocument".into(),
+				Stack:vec![],
+			},
+			crate::Event::Struct {
+				Port:"ExtHost/MainThreadWorkspace/$openTextDocument".into(),
 
-			ArgsBytes:80,
+				ArgsBytes:80,
 
-			ResultBytes:4096,
+				ResultBytes:4096,
 
-			DurationMS:6,
+				DurationMS:6,
 
-			Error:false,
+				Error:false,
 
-			Flow:"flow-1".into(),
+				Flow:"flow-1".into(),
 
-			Stack:vec![],
-		},
-		crate::Event::Struct {
-			Port:"VSCodeApi/workspace/openTextDocument".into(),
+				Stack:vec![],
+			},
+			crate::Event::Struct {
+				Port:"VSCodeAPI/workspace/openTextDocument".into(),
 
-			ArgsBytes:64,
+				ArgsBytes:64,
 
-			ResultBytes:512,
+				ResultBytes:512,
 
-			DurationMS:2,
+				DurationMS:2,
 
-			Error:false,
+				Error:false,
 
-			Flow:"flow-1".into(),
+				Flow:"flow-1".into(),
 
-			Stack:vec![
-				"VSCodeApi/workspace/openTextDocument".into(),
-				"Node/fs/readFileSync".into(),
-			],
-		},
-	];
-
-	let Repository = crate::Repository::Struct::New(Root);
-
-	let Report = crate::Splash::Run::Fn(&Fabric, &Repository, &Events)?;
-
-	Ok(Report)
+				Stack:vec![
+					"VSCodeAPI/workspace/openTextDocument".into(),
+					"Node/fs/readFileSync".into(),
+				],
+			},
+		],
+	)?)
 }

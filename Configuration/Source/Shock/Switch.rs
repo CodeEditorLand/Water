@@ -17,7 +17,11 @@ pub fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
 }
 
 /// Switches the probe in every target on or off.
-pub fn Multi(Targets:&[String], Mode:&str) -> Result<Vec<(String, String)>, String> {
+pub fn Multi(
+	Targets:&[String],
+
+	Mode:&str,
+) -> Result<Vec<(String, String)>, String> {
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	for Target in Targets.iter() {
@@ -27,9 +31,7 @@ pub fn Multi(Targets:&[String], Mode:&str) -> Result<Vec<(String, String)>, Stri
 			continue;
 		}
 
-		let Outcome = Fn(Trimmed, Mode)?;
-
-		Out.push((Trimmed.to_string(), Outcome));
+		Out.push((Trimmed.to_string(), Fn(Trimmed, Mode)?));
 	}
 
 	Ok(Out)

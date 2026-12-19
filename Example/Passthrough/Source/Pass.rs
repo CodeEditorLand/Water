@@ -26,13 +26,11 @@ pub fn Fn(
 
 	let Result = Upstream(Value);
 
-	let DurationMS = Start.elapsed().as_millis() as u64;
-
 	Events.push(Water::Event::Struct {
 		Port:Port.into(),
 		ArgsBytes:Value.len(),
 		ResultBytes:Result.len(),
-		DurationMS,
+		DurationMS:Start.elapsed().as_millis() as u64,
 		Error:false,
 		Flow:Flow.into(),
 		Stack:Vec::new(),

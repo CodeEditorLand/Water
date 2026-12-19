@@ -15,11 +15,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 static Armed:AtomicBool = AtomicBool::new(false);
 
 /// Sets the switch.
-pub fn Set(Enabled:bool) {
-	Armed.store(Enabled, Ordering::SeqCst);
-}
+pub fn Set(Enabled:bool) { Armed.store(Enabled, Ordering::SeqCst); }
 
 /// Reads the switch.
-pub fn Get() -> bool {
-	Armed.load(Ordering::SeqCst)
-}
+pub fn Get() -> bool { Armed.load(Ordering::SeqCst) }

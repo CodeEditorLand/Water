@@ -17,4 +17,4 @@ name = "ExampleRecord"
 path = "Source/Binary.rs"
 
 [dependencies]
-Water = { path = "../.." }
+Water = { workspace = true }

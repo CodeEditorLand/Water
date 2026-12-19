@@ -16,27 +16,31 @@ use std::net::TcpStream;
 /// Evaluates `Expression` to a function and calls it with `Argument`.
 pub fn Fn(
 	Stream:&mut TcpStream,
+
 	Expression:&str,
+
 	Argument:&str,
 ) -> Result<String, String> {
-	let EvaluateRequest = serde_json::json!({
-		"id": 1,
-		"method": "Runtime.evaluate",
-		"params": {
-			"expression": Expression,
-			"returnByValue": false,
-			"awaitPromise": false
-		}
-	});
-
-	crate::Shock::SendText::Fn(Stream, &EvaluateRequest.to_string())?;
+	crate::Shock::SendText::Fn(
+		Stream,
+		&serde_json::json!({
+			"id": 1,
+			"method": "Runtime.evaluate",
+			"params": {
+				"expression": Expression,
+				"returnByValue": false,
+				"awaitPromise": false
+			}
+		})
+		.to_string(),
+	)?;
 
 	let mut ObjectId = String::new();
 
 	for _ in 0..128 {
-		let Text = crate::Shock::ReadText::Fn(Stream)?;
-
-		if let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text) {
+		if let Ok(Value) = serde_json::from_str::<serde_json::Value>(
+			&crate::Shock::ReadText::Fn(Stream)?,
+		) {
 			if Value.get("id").and_then(|Item| Item.as_u64()) == Some(1) {
 				if let Some(Error) = Value.get("error") {
 					return Err(format!("Inspector_Error:{}", Error));
@@ -62,24 +66,26 @@ pub fn Fn(
 		return Err("No_Object_Id".into());
 	}
 
-	let CallRequest = serde_json::json!({
-		"id": 2,
-		"method": "Runtime.callFunctionOn",
-		"params": {
-			"objectId": ObjectId,
-			"functionDeclaration": ::Script::Call::Text,
-			"arguments": [ { "value": Argument } ],
-			"returnByValue": true,
-			"awaitPromise": false
-		}
-	});
-
-	crate::Shock::SendText::Fn(Stream, &CallRequest.to_string())?;
+	crate::Shock::SendText::Fn(
+		Stream,
+		&serde_json::json!({
+			"id": 2,
+			"method": "Runtime.callFunctionOn",
+			"params": {
+				"objectId": ObjectId,
+				"functionDeclaration": ::Script::Call::Text,
+				"arguments": [ { "value": Argument } ],
+				"returnByValue": true,
+				"awaitPromise": false
+			}
+		})
+		.to_string(),
+	)?;
 
 	for _ in 0..128 {
-		let Text = crate::Shock::ReadText::Fn(Stream)?;
-
-		if let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text) {
+		if let Ok(Value) = serde_json::from_str::<serde_json::Value>(
+			&crate::Shock::ReadText::Fn(Stream)?,
+		) {
 			if Value.get("id").and_then(|Item| Item.as_u64()) == Some(2) {
 				if let Some(Error) = Value.get("error") {
 					return Err(format!("Inspector_Error:{}", Error));

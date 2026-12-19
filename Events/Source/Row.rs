@@ -34,5 +34,5 @@ pub struct Struct {
 	pub Stack:Vec<String>,
 
 	/// Process id.
-	pub Pid:u32,
+	pub PID:u32,
 }

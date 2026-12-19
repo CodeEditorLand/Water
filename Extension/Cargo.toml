@@ -1,0 +1,21 @@
+[lints]
+workspace = true
+
+[package]
+name = "Extension"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+
+[lib]
+name = "Extension"
+path = "Source/Library.rs"
+
+[[bin]]
+name = "Extension"
+path = "Source/Binary.rs"
+
+[dependencies]
+Compile = { workspace = true }
+serde_json = { workspace = true }

@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Renders the tile to canonical JSON, applies `Repository::Merge` against the
-//! `Tiles` table of `<Root>/Water.redb`, and when changed inserts the row into
+//! `Tile` table of `<Root>/Water.redb`, and when changed inserts the row into
 //! redb (authoritative) and writes the projection file
 //! `tiles/<Route>/<slug>.json`.
 //!
@@ -15,12 +15,6 @@ use redb::{ReadableDatabase, ReadableTable};
 
 /// Renders a tile to canonical JSON text.
 pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
-	let Parent = match &Tile.Parent {
-		Some(Item) => format!("\"{}\"", Item),
-
-		None => "null".into(),
-	};
-
 	format!(
 		"{{\"Id\":\"{}\",\"Route\":\"{}\",\"Surface\":\"{}\",\"Provider\":\"\
 		 {}\",\"Handler\":\"{}\",\"To\":\"{}\",\"Via\":\"{}\",\"State\":\"{}\"\
@@ -34,7 +28,11 @@ pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 		Tile.To,
 		Tile.Via,
 		Tile.State.Str(),
-		Parent,
+		(match &Tile.Parent {
+			Some(Item) => format!("\"{}\"", Item),
+
+			None => "null".into(),
+		}),
 		Tile.Depth,
 		Tile.Flow,
 		Tile.Owner,
@@ -45,6 +43,7 @@ pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 /// Writes a tile row, returning `Written`, `Unchanged` or a refusal.
 pub fn Fn(
 	Repository:&crate::Repository::Struct,
+
 	Tile:&crate::Tile::Struct,
 ) -> Result<String, String> {
 	let File = if Tile.Depth > 0 && Tile.Parent.is_some() {
@@ -66,26 +65,28 @@ pub fn Fn(
 
 	let Db = crate::Repository::Database::Fn(&Repository.Root)?;
 
-	let Existing = {
-		let Read = Db.begin_read().map_err(|Error| Error.to_string())?;
+	if !crate::Repository::Merge::Fn(
+		({
+			match Db
+				.begin_read()
+				.map_err(|Error| Error.to_string())?
+				.open_table(crate::Repository::Table::Tile)
+			{
+				Ok(Table) => {
+					Table
+						.get(Tile.ID.as_str())
+						.map_err(|Error| Error.to_string())?
+						.map(|Item| Item.value().to_string())
+				},
 
-		match Read.open_table(crate::Repository::Table::Tiles) {
-			Ok(Table) => {
-				Table
-					.get(Tile.ID.as_str())
-					.map_err(|Error| Error.to_string())?
-					.map(|Item| Item.value().to_string())
-			},
+				Err(redb::TableError::TableDoesNotExist(_)) => None,
 
-			Err(redb::TableError::TableDoesNotExist(_)) => None,
-
-			Err(Error) => return Err(Error.to_string()),
-		}
-	};
-
-	let Changed = crate::Repository::Merge::Fn(Existing.as_deref(), &Text)?;
-
-	if !Changed {
+				Err(Error) => return Err(Error.to_string()),
+			}
+		})
+		.as_deref(),
+		&Text,
+	)? {
 		return Ok("Unchanged".into());
 	}
 
@@ -94,7 +95,7 @@ pub fn Fn(
 
 		{
 			let mut Table = Write
-				.open_table(crate::Repository::Table::Tiles)
+				.open_table(crate::Repository::Table::Tile)
 				.map_err(|Error| Error.to_string())?;
 
 			Table

@@ -4,7 +4,7 @@
 //!
 //! Sets `globalThis.__WaterNative` (exports: `record`, `drain`),
 //! `globalThis.__WaterParams` (from `Events::Parameters::Fn`: `MaxDepth`,
-//! `MaxEvents`, `Flow`, `ProbePath`, `Pid`, `Surfaces`, `Hooks`, `Weave`),
+//! `MaxEvents`, `Flow`, `ProbePath`, `PID`, `Surface`, `Hook`, `Weave`),
 //! `globalThis.__WATER_PROBE_PATH__`, then runs `Probe::Bootstrap` in the host
 //! context via `process.getBuiltinModule('vm').runInThisContext`.
 //!
@@ -17,9 +17,10 @@ use napi::Env;
 
 /// Installs the native surface and runs the probe bootstrap.
 pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
-	let Armed = std::env::var("WATER_ARMED").map(|Item| Item == "1").unwrap_or(false);
+	Events::Armed::Set(
+		std::env::var("WATER_ARMED").map(|Item| Item == "1").unwrap_or(false),
+	);
 
-	Events::Armed::Set(Armed);
 	let Raw = env.raw();
 
 	let mut Global:napi::sys::napi_value = std::ptr::null_mut();
@@ -69,15 +70,15 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	};
 
 	unsafe {
-		crate::Set::Fn(Raw, Object, "Pid", crate::Int::Fn(Raw, Params.Pid)?)?
+		crate::Set::Fn(Raw, Object, "PID", crate::Int::Fn(Raw, Params.PID)?)?
 	};
 
 	unsafe {
 		crate::Set::Fn(
 			Raw,
 			Object,
-			"Surfaces",
-			crate::Array::Fn(Raw, &Params.Surfaces)?,
+			"Surface",
+			crate::Array::Fn(Raw, &Params.Surface)?,
 		)?
 	};
 
@@ -85,8 +86,8 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 		crate::Set::Fn(
 			Raw,
 			Object,
-			"Hooks",
-			crate::Array::Fn(Raw, &Params.Hooks)?,
+			"Hook",
+			crate::Array::Fn(Raw, &Params.Hook)?,
 		)?
 	};
 

@@ -12,7 +12,7 @@
 //!
 //! ## What it refuses
 //!
-//! - No inspector endpoint or no `webSocketDebuggerUrl`: `No_Inspector_Url`.
+//! - No inspector endpoint or no `webSocketDebuggerUrl`: `No_Inspector_URL`.
 //! - A refused handshake or closed socket: returned as `Err`.
 //! - An inspector `error` or evaluation exception: `Inspector_Error` /
 //!   `Exception`.

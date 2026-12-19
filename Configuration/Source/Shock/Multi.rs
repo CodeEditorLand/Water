@@ -12,7 +12,9 @@
 /// Attaches to every target.
 pub fn Fn(
 	Targets:&[String],
+
 	WaterDir:&std::path::Path,
+
 	ProbePath:&str,
 ) -> Result<Vec<(String, String)>, String> {
 	let mut Out:Vec<(String, String)> = Vec::new();
@@ -24,9 +26,10 @@ pub fn Fn(
 			continue;
 		}
 
-		let Outcome = crate::Shock::Attach::Fn(Trimmed, WaterDir, ProbePath)?;
-
-		Out.push((Trimmed.to_string(), Outcome));
+		Out.push((
+			Trimmed.to_string(),
+			crate::Shock::Attach::Fn(Trimmed, WaterDir, ProbePath)?,
+		));
 	}
 
 	Ok(Out)

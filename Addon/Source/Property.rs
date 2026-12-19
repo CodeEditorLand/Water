@@ -11,7 +11,9 @@
 /// Reads `Name` from `Object`.
 pub unsafe fn Fn(
 	env:napi::sys::napi_env,
+
 	Object:napi::sys::napi_value,
+
 	Name:&str,
 ) -> napi::Result<napi::sys::napi_value> {
 	let CName = std::ffi::CString::new(Name)

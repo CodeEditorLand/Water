@@ -19,9 +19,7 @@ pub fn Fn(Targets:&[String]) -> Result<Vec<(String, String)>, String> {
 			continue;
 		}
 
-		let Text = crate::Shock::Drain::Fn(Trimmed)?;
-
-		Out.push((Trimmed.to_string(), Text));
+		Out.push((Trimmed.to_string(), crate::Shock::Drain::Fn(Trimmed)?));
 	}
 
 	Ok(Out)

@@ -30,9 +30,7 @@ fn main() {
 	// `<profile>/probe.node` to it so `probe.node` exists after the build with
 	// no copy step (Node requires the .node extension to load an addon).
 	if let Ok(Out) = std::env::var("OUT_DIR") {
-		let Out = PathBuf::from(Out);
-
-		if let Some(Profile) = Out.ancestors().find(|Item| {
+		if let Some(Profile) = PathBuf::from(Out).ancestors().find(|Item| {
 			Item.join("build").is_dir()
 				&& Item.file_name().map(|Name| Name != "build").unwrap_or(false)
 		}) {

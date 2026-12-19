@@ -40,6 +40,10 @@ pub mod Wafer;
 
 pub mod Shock;
 
+pub mod Emit;
+
+pub mod Environment;
+
 pub mod Event;
 
 pub mod Example;
@@ -49,6 +53,8 @@ pub mod Fabric;
 pub mod Gap;
 
 pub mod Layer;
+
+pub mod Map;
 
 pub mod LayerKind;
 
@@ -75,6 +81,8 @@ pub mod Splash;
 pub mod State;
 
 pub mod Tile;
+
+pub mod Typecheck;
 
 pub mod VSCode;
 

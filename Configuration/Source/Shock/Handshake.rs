@@ -24,14 +24,17 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<(), String> {
-	let Request = format!(
-		"GET {} HTTP/1.1\r\nHost: {}:{}\r\nUpgrade: websocket\r\nConnection: \
-		 Upgrade\r\nSec-WebSocket-Key: \
-		 dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n",
-		Path, Host, Port
-	);
-
-	Stream.write_all(Request.as_bytes()).map_err(|Error| Error.to_string())?;
+	Stream
+		.write_all(
+			format!(
+				"GET {} HTTP/1.1\r\nHost: {}:{}\r\nUpgrade: \
+				 websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: \
+				 dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n",
+				Path, Host, Port
+			)
+			.as_bytes(),
+		)
+		.map_err(|Error| Error.to_string())?;
 
 	let mut Seen:Vec<u8> = Vec::new();
 

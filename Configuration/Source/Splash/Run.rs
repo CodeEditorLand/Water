@@ -24,12 +24,12 @@ pub fn Fn(
 
 	Events:&[crate::Event::Struct],
 ) -> Result<crate::Report::Struct, String> {
-	let Profiles = crate::Profile::Fold::Fn(Events);
+	let Profile = crate::Profile::Fold::Fn(Events);
 
 	let Rules = crate::Promoter::Load::Fn(&Repository.Root);
 
 	let Declared:Vec<String> = Fabric
-		.Ports
+		.Port
 		.iter()
 		.filter(|Item| Item.Role == crate::Role::Enum::Surface)
 		.map(|Item| Item.ID.clone())
@@ -46,57 +46,55 @@ pub fn Fn(
 		Seen
 	};
 
-	let Gaps = crate::Splash::Diff::Fn(&Declared, &Observed, &[], &[]);
+	let Gap = crate::Splash::Diff::Fn(&Declared, &Observed, &[], &[]);
 
-	let mut Tiles:Vec<crate::Wafer::Struct> = Vec::new();
+	let mut WaferRow:Vec<crate::Wafer::Struct> = Vec::new();
 
-	let mut Receipts:Vec<crate::Receipt::Struct> = Vec::new();
+	let mut ReceiptRow:Vec<crate::Receipt::Struct> = Vec::new();
 
-	let mut Clones = 0usize;
+	let mut Clone = 0usize;
 
 	for Event in Events.iter() {
-		let Reentered = Event.Stack.iter().any(|Item| Item == &Event.Port);
+		if Event.Stack.iter().any(|Item| Item == &Event.Port) {
+			let Child = crate::Wafer::Clone::Fn(
+				&(match WaferRow
+					.iter()
+					.find(|Item| Item.Surface == Event.Port && Item.Depth == 0)
+				{
+					Some(Item) => Item.clone(),
 
-		if Reentered {
-			let Base = match Tiles
-				.iter()
-				.find(|Item| Item.Surface == Event.Port && Item.Depth == 0)
-			{
-				Some(Item) => Item.clone(),
+					None => {
+						let mut Tile =
+							crate::Wafer::Struct::New("R3", &Event.Port);
 
-				None => {
-					let mut Tile = crate::Wafer::Struct::New("R3", &Event.Port);
+						Tile = crate::Wafer::Transition::Fn(
+							&Tile, "Observe", "loop",
+						)?;
 
-					Tile =
-						crate::Wafer::Transition::Fn(&Tile, "Observe", "loop")?;
+						WaferRow.push(Tile.clone());
 
-					Tiles.push(Tile.clone());
-
-					Tile
-				},
-			};
-
-			let Depth =
+						Tile
+					},
+				}),
 				(Event.Stack.iter().filter(|Item| *Item == &Event.Port).count()
 					as u16)
-					.max(1);
+					.max(1),
+				if Event.Flow.is_empty() {
+					"flow"
+				} else {
+					Event.Flow.as_str()
+				},
+				8,
+			)?;
 
-			let Flow = if Event.Flow.is_empty() {
-				"flow"
-			} else {
-				Event.Flow.as_str()
-			};
+			Clone += 1;
 
-			let Child = crate::Wafer::Clone::Fn(&Base, Depth, Flow, 8)?;
-
-			Clones += 1;
-
-			Tiles.push(Child);
+			WaferRow.push(Child);
 
 			continue;
 		}
 
-		if Tiles
+		if WaferRow
 			.iter()
 			.any(|Item| Item.Surface == Event.Port && Item.Depth == 0)
 		{
@@ -123,7 +121,7 @@ pub fn Fn(
 
 			Tile = Next;
 
-			Receipts.push(Receipt);
+			ReceiptRow.push(Receipt);
 		} else if Rule.Class == "passthrough" {
 			Tile.Provider = "Passthrough".into();
 
@@ -138,16 +136,16 @@ pub fn Fn(
 
 			Tile = Next;
 
-			Receipts.push(Receipt);
+			ReceiptRow.push(Receipt);
 		}
 
-		Tiles.push(Tile);
+		WaferRow.push(Tile);
 	}
 
-	let mut Layers:Vec<crate::Layer::Struct> = Vec::new();
+	let mut Layer:Vec<crate::Layer::Struct> = Vec::new();
 
-	if let Some(First) = Tiles.first() {
-		Layers.push(crate::Layer::Struct {
+	if let Some(First) = WaferRow.first() {
+		Layer.push(crate::Layer::Struct {
 			ID:format!("{}#5/Middleware", First.ID),
 			Tile:First.ID.clone(),
 			Kind:crate::LayerKind::Enum::Middleware,
@@ -159,7 +157,7 @@ pub fn Fn(
 			Digest:String::new(),
 		});
 
-		Layers.push(crate::Layer::Struct {
+		Layer.push(crate::Layer::Struct {
 			ID:format!("{}#10/Guard", First.ID),
 			Tile:First.ID.clone(),
 			Kind:crate::LayerKind::Enum::Guard,
@@ -171,17 +169,17 @@ pub fn Fn(
 			Digest:String::new(),
 		});
 
-		crate::Layer::Chain::Fn(&Layers)?;
+		crate::Layer::Chain::Fn(&Layer)?;
 	}
 
 	let Produced:Vec<crate::Tile::Struct> =
-		Tiles.iter().map(|Item| crate::Tile::From::Fn(Item)).collect();
+		WaferRow.iter().map(|Item| crate::Tile::From::Fn(Item)).collect();
 
 	for Tile in Produced.iter() {
 		crate::Repository::Write::Fn(Repository, Tile)?;
 	}
 
-	for Row in Receipts.iter() {
+	for Row in ReceiptRow.iter() {
 		let File = crate::Repository::Path::Receipt(&Repository.Root, &Row.ID);
 
 		if let Some(Parent) = File.parent() {
@@ -193,30 +191,30 @@ pub fn Fn(
 			.map_err(|Error| Error.to_string())?;
 	}
 
-	let Active = Tiles
+	let Active = WaferRow
 		.iter()
 		.filter(|Item| Item.State == crate::State::Enum::Active)
 		.count();
 
 	let Digest = crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}",
-		Tiles.len(),
+		WaferRow.len(),
 		Active,
-		Clones,
-		Gaps.len(),
-		Profiles.len(),
-		Receipts.len()
+		Clone,
+		Gap.len(),
+		Profile.len(),
+		ReceiptRow.len()
 	));
 
 	Ok(crate::Report::Struct {
-		Tiles:Tiles.len(),
+		Tile:WaferRow.len(),
 		Active,
-		Clones,
-		Gap:Gaps.len(),
-		Profiles:Profiles.len(),
+		Clone,
+		Gap:Gap.len(),
+		Profile:Profile.len(),
 		Events:Events.len(),
-		Receipts:Receipts.len(),
-		Layers:Layers.len(),
+		Receipt:ReceiptRow.len(),
+		Layer:Layer.len(),
 		Produced,
 		Digest,
 	})

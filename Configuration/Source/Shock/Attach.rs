@@ -24,9 +24,7 @@ pub fn Fn(
 	let Outcome =
 		crate::Shock::Call::Fn(&mut Stream, ::Script::Attach::Text, ProbePath)?;
 
-	let Resume = serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" });
-
-	let _ = crate::Shock::SendText::Fn(&mut Stream, &Resume.to_string());
+	let _ = crate::Shock::SendText::Fn(&mut Stream, &serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" }).to_string());
 
 	Ok(Outcome)
 }

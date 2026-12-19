@@ -4,22 +4,20 @@
 // Uses process.dlopen directly (no CJS loader) so it works from the inspector
 // evaluation context and does not depend on the file extension.
 
-declare const process: any;
-declare const require: any;
-
 (function (Probe: string): string {
-	if (typeof process.dlopen === 'function') {
+	if (typeof process.dlopen === "function") {
 		process.dlopen({ exports: {} }, Probe);
-		return 'installed';
+
+		return "installed";
 	}
 
-	const Module: any = process.getBuiltinModule('module');
+	const Module: any = process.getBuiltinModule("module");
 
-	if (Module && typeof Module._load === 'function') {
+	if (Module && typeof Module._load === "function") {
 		Module._load(Probe, null, false);
 	} else {
 		require(Probe);
 	}
 
-	return 'installed';
-})
+	return "installed";
+});

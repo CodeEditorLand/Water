@@ -30,9 +30,9 @@ pub fn Fn(Row:crate::Row::Struct) -> Result<(), String> {
 	let Cap = crate::MaxEvents::Fn();
 
 	while Guard.Count > Cap {
-		let Oldest = Guard.Map.scan(.., |Key:&u64, _| ControlFlow::Break(*Key));
-
-		let Some(Key) = Oldest else {
+		let Some(Key) =
+			Guard.Map.scan(.., |Key:&u64, _| ControlFlow::Break(*Key))
+		else {
 			break;
 		};
 

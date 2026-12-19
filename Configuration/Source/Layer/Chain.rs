@@ -12,9 +12,9 @@
 
 /// Orders layers by precedence, refusing collisions.
 pub fn Fn(
-	Layers:&[crate::Layer::Struct],
+	Layer:&[crate::Layer::Struct],
 ) -> Result<Vec<crate::Layer::Struct>, String> {
-	let mut Sorted = Layers.to_vec();
+	let mut Sorted = Layer.to_vec();
 
 	Sorted.sort_by_key(|Item| Item.Precedence);
 
@@ -28,8 +28,8 @@ pub fn Fn(
 }
 
 /// Produces the onion trace for the chain.
-pub fn Trace(Layers:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
-	let Sorted = Fn(Layers)?;
+pub fn Trace(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
+	let Sorted = Fn(Layer)?;
 
 	let mut Out:Vec<String> = Vec::new();
 

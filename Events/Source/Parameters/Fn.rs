@@ -22,7 +22,7 @@ fn List(Name:&str) -> Vec<String> {
 
 /// Builds the parameters from the environment and the addon path.
 pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
-	let Hooks = List("WATER_HOOKS");
+	let Hook = List("WATER_HOOKS");
 
 	crate::Parameters::Struct {
 		MaxDepth:std::env::var("WATER_MAX_DEPTH")
@@ -36,11 +36,11 @@ pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
 
 		ProbePath:ProbePath.to_string(),
 
-		Pid:std::process::id() as i32,
+		PID:std::process::id() as i32,
 
-		Surfaces:List("WATER_SURFACES"),
+		Surface:List("WATER_SURFACES"),
 
-		Hooks:if Hooks.is_empty() {
+		Hook:if Hook.is_empty() {
 			vec![
 				"vscode".into(),
 				"builtins".into(),
@@ -48,7 +48,7 @@ pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
 				"child_process".into(),
 			]
 		} else {
-			Hooks
+			Hook
 		},
 
 		Weave:std::env::var("WATER_WEAVE").unwrap_or_else(|_| "R3".to_string()),

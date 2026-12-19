@@ -7,7 +7,7 @@
 //!
 //! ## What it refuses
 //!
-//! - `No_Inspector_Url` when the endpoint has no debugger URL.
+//! - `No_Inspector_URL` when the endpoint has no debugger URL.
 
 use std::{
 	io::{Read, Write},
@@ -40,14 +40,16 @@ pub fn Fn(Target:&str) -> Result<String, String> {
 
 	let _ = Stream.set_read_timeout(Some(Duration::from_secs(10)));
 
-	let Suffix = format!("{}/json/list", Prefix.trim_end_matches('/'));
-
-	let Request = format!(
-		"GET {} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
-		Suffix, HostPort
-	);
-
-	Stream.write_all(Request.as_bytes()).map_err(|Error| Error.to_string())?;
+	Stream
+		.write_all(
+			format!(
+				"GET {} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
+				format!("{}/json/list", Prefix.trim_end_matches('/')),
+				HostPort
+			)
+			.as_bytes(),
+		)
+		.map_err(|Error| Error.to_string())?;
 
 	let mut Text = String::new();
 
@@ -56,19 +58,17 @@ pub fn Fn(Target:&str) -> Result<String, String> {
 	let Needle = "\"webSocketDebuggerUrl\"";
 
 	let Some(Index) = Text.find(Needle) else {
-		return Err("No_Inspector_Url".into());
+		return Err("No_Inspector_URL".into());
 	};
 
-	let Rest = &Text[Index + Needle.len()..];
-
-	let Some(Start) = Rest.find("ws://") else {
-		return Err("No_Inspector_Url".into());
+	let Some(Start) = (&Text[Index + Needle.len()..]).find("ws://") else {
+		return Err("No_Inspector_URL".into());
 	};
 
 	let Rest = &Rest[Start..];
 
 	let Some(End) = Rest.find('"') else {
-		return Err("No_Inspector_Url".into());
+		return Err("No_Inspector_URL".into());
 	};
 
 	Ok(Rest[..End].to_string())

@@ -14,7 +14,8 @@ use napi_derive::napi;
 /// Takes the in-memory events as a JSON array string.
 #[napi(js_name = "drain")]
 pub fn Fn() -> napi::Result<String> {
-	let Rows = Events::Take::Fn().map_err(napi::Error::from_reason)?;
-
-	Events::Serialize::Fn(&Rows).map_err(napi::Error::from_reason)
+	Events::Serialize::Fn(
+		&Events::Take::Fn().map_err(napi::Error::from_reason)?,
+	)
+	.map_err(napi::Error::from_reason)
 }

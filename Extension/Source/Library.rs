@@ -1,0 +1,23 @@
+//! # Extension: the procedural reverse-probe VS Code extension
+//!
+//! ## What this is
+//!
+//! Builds a runnable VS Code extension from `Extension.ts` (Rest-compiled via
+//! `Compile::Probe!`) and a Water `dictionary.json`: the extension fuzzes the
+//! whole declared surface (fuzzy find over the dictionary, generated argument
+//! samples, timeout-bounded calls) and reports through the probe when present.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
+
+pub mod Build;
+
+pub mod Extension;

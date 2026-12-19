@@ -42,7 +42,6 @@ fn Slug(Surface:&str) -> String { Surface.replace(['/', '.', '$'], "_") }
 
 /// Path for a receipt row.
 pub fn Receipt(Root:&std::path::Path, ID:&str) -> std::path::PathBuf {
-	let Slug = ID.replace(['/', ':', '.'], "_");
-
-	Root.join("receipts").join(format!("{}.json", Slug))
+	Root.join("receipts")
+		.join(format!("{}.json", ID.replace(['/', ':', '.'], "_")))
 }

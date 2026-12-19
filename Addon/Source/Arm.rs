@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Toggles the probe switch (`Events::Armed`): `arm(true)` starts recording,
-//! `arm(false)` returns to silent; `armed()` reads it. Hooks stay installed
+//! `arm(false)` returns to silent; `armed()` reads it. Hook stay installed
 //! either way.
 //!
 //! ## What it refuses
@@ -22,6 +22,4 @@ pub fn Fn(Enabled:bool) -> napi::Result<()> {
 
 /// Reads the probe switch.
 #[napi(js_name = "armed")]
-pub fn Read() -> napi::Result<bool> {
-	Ok(Events::Armed::Get())
-}
+pub fn Read() -> napi::Result<bool> { Ok(Events::Armed::Get()) }

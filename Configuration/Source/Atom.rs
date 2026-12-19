@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! One atom crossing a wire: identifier, shape, bytes, direction (request or
-//! event). Profiles aggregate bytes per atom shape.
+//! event). Profile aggregate bytes per atom shape.
 //!
 //! ## What it refuses
 //!

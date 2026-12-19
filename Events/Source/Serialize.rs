@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! `serde_json` over `Row::Struct` with the wire keys `Port`, `ArgsBytes`,
-//! `ResultBytes`, `DurationMS`, `Error`, `Flow`, `Stack`, `Pid`.
+//! `ResultBytes`, `DurationMS`, `Error`, `Flow`, `Stack`, `PID`.
 //!
 //! ## What it refuses
 //!
@@ -22,7 +22,7 @@ pub fn Fn(Rows:&[crate::Row::Struct]) -> Result<String, String> {
 				"Error": Row.Error,
 				"Flow": Row.Flow,
 				"Stack": Row.Stack,
-				"Pid": Row.Pid
+				"PID": Row.PID
 			})
 		})
 		.collect();

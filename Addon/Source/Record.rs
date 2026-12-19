@@ -15,28 +15,41 @@ use napi_derive::napi;
 #[napi(js_name = "record")]
 pub fn Fn(
 	Port:String,
+
 	ArgsBytes:u32,
+
 	ResultBytes:u32,
+
 	DurationMS:u32,
+
 	Error:bool,
+
 	Flow:String,
+
 	Stack:Vec<String>,
-	Pid:u32,
+
+	PID:u32,
 ) -> napi::Result<()> {
 	if !Events::Armed::Get() {
 		return Ok(());
 	}
 
-	let Row = Events::Row::Struct {
+	Events::Push::Fn(Events::Row::Struct {
 		Port,
-		ArgsBytes,
-		ResultBytes,
-		DurationMS,
-		Error,
-		Flow,
-		Stack,
-		Pid,
-	};
 
-	Events::Push::Fn(Row).map_err(napi::Error::from_reason)
+		ArgsBytes,
+
+		ResultBytes,
+
+		DurationMS,
+
+		Error,
+
+		Flow,
+
+		Stack,
+
+		PID,
+	})
+	.map_err(napi::Error::from_reason)
 }

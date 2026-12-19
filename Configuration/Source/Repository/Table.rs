@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `Tiles` (`<Route>/<Surface>` → canonical JSON) and `Receipts`
+//! `Tile` (`<Route>/<Surface>` → canonical JSON) and `Receipt`
 //! (`receipt:<id>` → receipt JSON).
 //!
 //! ## What it refuses
@@ -12,8 +12,7 @@
 use redb::TableDefinition;
 
 /// Tile rows keyed by tile id.
-pub const Tiles:TableDefinition<&str, &str> = TableDefinition::new("Tiles");
+pub const Tile:TableDefinition<&str, &str> = TableDefinition::new("Tile");
 
 /// Receipt rows keyed by receipt id.
-pub const Receipts:TableDefinition<&str, &str> =
-	TableDefinition::new("Receipts");
+pub const Receipt:TableDefinition<&str, &str> = TableDefinition::new("Receipt");

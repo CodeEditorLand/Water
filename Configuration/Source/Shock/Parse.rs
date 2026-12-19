@@ -6,11 +6,11 @@
 //!
 //! ## What it refuses
 //!
-//! - `Bad_Url` / `Bad_Port`.
+//! - `Bad_URL` / `Bad_Port`.
 
 /// Parses a `ws://` URL.
-pub fn Fn(Url:&str) -> Result<(String, u16, String), String> {
-	let Rest = Url.strip_prefix("ws://").ok_or("Bad_Url")?;
+pub fn Fn(URL:&str) -> Result<(String, u16, String), String> {
+	let Rest = URL.strip_prefix("ws://").ok_or("Bad_URL")?;
 
 	let (HostPort, Path) = match Rest.find('/') {
 		Some(Index) => (&Rest[..Index], &Rest[Index..]),

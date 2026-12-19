@@ -17,13 +17,11 @@ pub fn Fn(
 	Port:&str,
 ) -> crate::Promoter::Rule::Struct {
 	for Rule in Rules.iter() {
-		let Matched = if let Some(Prefix) = Rule.Match.strip_suffix('*') {
+		if if let Some(Prefix) = Rule.Match.strip_suffix('*') {
 			Port.starts_with(Prefix)
 		} else {
 			Port == Rule.Match
-		};
-
-		if Matched {
+		} {
 			return Rule.clone();
 		}
 	}

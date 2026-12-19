@@ -11,14 +11,21 @@
 /// Sets `Name` on `Object` to `Value`.
 pub unsafe fn Fn(
 	env:napi::sys::napi_env,
+
 	Object:napi::sys::napi_value,
+
 	Name:&str,
+
 	Value:napi::sys::napi_value,
 ) -> napi::Result<()> {
-	let CName = std::ffi::CString::new(Name)
-		.map_err(|Error| napi::Error::from_reason(Error.to_string()))?;
-
 	crate::Check::Fn(unsafe {
-		napi::sys::napi_set_named_property(env, Object, CName.as_ptr(), Value)
+		napi::sys::napi_set_named_property(
+			env,
+			Object,
+			std::ffi::CString::new(Name)
+				.map_err(|Error| napi::Error::from_reason(Error.to_string()))?
+				.as_ptr(),
+			Value,
+		)
 	})
 }

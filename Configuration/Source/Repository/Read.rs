@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Reads the row from the `Tiles` table of `<Root>/Water.redb` first, falling
+//! Reads the row from the `Tile` table of `<Root>/Water.redb` first, falling
 //! back to the projection file.
 //!
 //! ## What it refuses
@@ -14,23 +14,27 @@ use redb::{ReadableDatabase, ReadableTable};
 /// Reads a tile row as text, if present.
 pub fn Fn(
 	Repository:&crate::Repository::Struct,
+
 	Route:&str,
+
 	Surface:&str,
 ) -> Option<String> {
-	let Key = format!("{}/{}", Route, Surface);
-
 	if let Ok(Db) = crate::Repository::Database::Fn(&Repository.Root) {
 		if let Ok(Read) = Db.begin_read() {
-			if let Ok(Table) = Read.open_table(crate::Repository::Table::Tiles)
-			{
-				if let Ok(Some(Item)) = Table.get(Key.as_str()) {
+			if let Ok(Table) = Read.open_table(crate::Repository::Table::Tile) {
+				if let Ok(Some(Item)) =
+					Table.get(format!("{}/{}", Route, Surface).as_str())
+				{
 					return Some(Item.value().to_string());
 				}
 			}
 		}
 	}
 
-	let File = crate::Repository::Path::Fn(&Repository.Root, Route, Surface);
-
-	std::fs::read_to_string(File).ok()
+	std::fs::read_to_string(crate::Repository::Path::Fn(
+		&Repository.Root,
+		Route,
+		Surface,
+	))
+	.ok()
 }

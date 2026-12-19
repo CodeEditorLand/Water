@@ -7,38 +7,14 @@
 // child_process, tracks the call stack (AsyncLocalStorage), records re-entry
 // and forwards child events over process.send when an IPC channel exists.
 
-declare const process: any;
-
-declare const Buffer: any;
-
-declare const Proxy: any;
-
-declare const Reflect: any;
-
-declare const WeakMap: any;
-
-declare const Set: any;
-
-declare const JSON: any;
-
-declare const Object: any;
-
-declare const Array: any;
-
-declare const Number: any;
-
-declare const Math: any;
-
-declare const globalThis: any;
-
 (function (): any {
 	if (globalThis.__WaterProbe) return globalThis.__WaterProbe;
 
 	const Module: any = process.getBuiltinModule("node:module");
 
-	const AsyncHooks: any = process.getBuiltinModule("node:async_hooks");
-
-	const Store: any = new AsyncHooks.AsyncLocalStorage();
+	const Store: any = new process.getBuiltinModule(
+		"node:async_hooks",
+	).AsyncLocalStorage();
 
 	const Native: any = globalThis.__WaterNative;
 
@@ -49,8 +25,6 @@ declare const globalThis: any;
 		ProbePath: "",
 		Pid: process.pid,
 	};
-
-	const MaxDepth: number = Params.MaxDepth;
 
 	const PreloadPath: string = Params.ProbePath || "";
 
@@ -76,12 +50,19 @@ declare const globalThis: any;
 
 	const Push = (
 		Port: string,
+
 		ArgsBytes: number,
+
 		ResultBytes: number,
+
 		DurationMS: number,
+
 		Error: boolean,
+
 		Flow: string,
+
 		Stack: string[],
+
 		Pid: number,
 	): void => {
 		if (!Native || typeof Native.record !== "function") return;
@@ -89,12 +70,19 @@ declare const globalThis: any;
 		try {
 			Native.record(
 				Port,
+
 				ArgsBytes,
+
 				ResultBytes,
+
 				DurationMS,
+
 				Error,
+
 				Flow,
+
 				Stack,
+
 				Pid,
 			);
 		} catch (Error) {}
@@ -106,12 +94,19 @@ declare const globalThis: any;
 
 			Push(
 				Row[0],
+
 				Row[1],
+
 				Row[2],
+
 				Row[3],
+
 				Row[4],
+
 				Row[5],
+
 				Row[6],
+
 				Row[7],
 			);
 		}
@@ -119,11 +114,17 @@ declare const globalThis: any;
 
 	const Record = (
 		Port: string,
+
 		Args: any,
+
 		Result: any,
+
 		Ms: number,
+
 		Error: any,
+
 		Stack: string[],
+
 		Flow: string,
 	): void => {
 		const ArgsBytes = SizeOf(Args);
@@ -140,13 +141,20 @@ declare const globalThis: any;
 
 		Push(
 			Port,
+
 			ArgsBytes,
+
 			ResultBytes,
+
 			DurationMS,
+
 			Failed,
+
 			EffectiveFlow,
+
 			EffectiveStack,
-			Params.Pid,
+
+			Params.PID,
 		);
 
 		if (typeof process.send === "function") {
@@ -160,7 +168,7 @@ declare const globalThis: any;
 						Failed,
 						EffectiveFlow,
 						EffectiveStack,
-						Params.Pid,
+						Params.PID,
 					],
 				});
 			} catch (Error) {}
@@ -175,11 +183,12 @@ declare const globalThis: any;
 
 			const Flow: string = Current ? Current.Flow : Params.Flow || "flow";
 
-			const Reentered: boolean = ParentStack.includes(Port);
-
 			const Start: any = process.hrtime.bigint();
 
-			if (Reentered || ParentStack.length >= MaxDepth) {
+			if (
+				ParentStack.includes(Port) ||
+				ParentStack.length >= Params.MaxDepth
+			) {
 				Record(Port, Args, undefined, 0, false, ParentStack, Flow);
 
 				return Store.run({ Stack: ParentStack, Flow: Flow }, () =>
@@ -187,21 +196,29 @@ declare const globalThis: any;
 				);
 			}
 
-			const Next = { Stack: ParentStack.concat([Port]), Flow: Flow };
-
 			try {
-				const Result: any = Store.run(Next, () => Fn.apply(this, Args));
+				const Result: any = Store.run(
+					{ Stack: ParentStack.concat([Port]), Flow: Flow },
+
+					() => Fn.apply(this, Args),
+				);
 
 				if (Result && typeof Result.then === "function") {
 					return Result.then(
 						(Value: any): any => {
 							Record(
 								Port,
+
 								Args,
+
 								Value,
+
 								Number(process.hrtime.bigint() - Start) / 1e6,
+
 								false,
+
 								ParentStack,
+
 								Flow,
 							);
 
@@ -211,11 +228,17 @@ declare const globalThis: any;
 						(Error: any): any => {
 							Record(
 								Port,
+
 								Args,
+
 								undefined,
+
 								Number(process.hrtime.bigint() - Start) / 1e6,
+
 								true,
+
 								ParentStack,
+
 								Flow,
 							);
 
@@ -226,11 +249,17 @@ declare const globalThis: any;
 
 				Record(
 					Port,
+
 					Args,
+
 					Result,
+
 					Number(process.hrtime.bigint() - Start) / 1e6,
+
 					false,
+
 					ParentStack,
+
 					Flow,
 				);
 
@@ -238,11 +267,17 @@ declare const globalThis: any;
 			} catch (Error) {
 				Record(
 					Port,
+
 					Args,
+
 					undefined,
+
 					Number(process.hrtime.bigint() - Start) / 1e6,
+
 					true,
+
 					ParentStack,
+
 					Flow,
 				);
 
@@ -288,13 +323,21 @@ declare const globalThis: any;
 
 	const Builtins = new Set([
 		"fs",
+
 		"os",
+
 		"crypto",
+
 		"child_process",
+
 		"net",
+
 		"http",
+
 		"https",
+
 		"worker_threads",
+
 		"fs/promises",
 	]);
 
@@ -346,27 +389,29 @@ declare const globalThis: any;
 
 		RPCProtocol.prototype._remoteCall = function (
 			this: any,
+
 			Proxy: any,
+
 			Method: any,
+
 			Args: any,
 		): any {
-			const Identifier: any =
-				Proxy &&
-				(Proxy.identifier
-					? Proxy.identifier.value || Proxy.identifier
-					: Proxy);
+			return Wrap(
+				"ExtHostRpc/" +
+					((Proxy &&
+						(Proxy.identifier
+							? Proxy.identifier.value || Proxy.identifier
+							: Proxy)) ||
+						"RPC") +
+					"/" +
+					(typeof Method === "string"
+						? Method
+						: (Method && Method.name) || "call"),
 
-			const Name: string =
-				typeof Method === "string"
-					? Method
-					: (Method && Method.name) || "call";
-
-			const Port: string =
-				"ExtHostRpc/" + (Identifier || "RPC") + "/" + Name;
-
-			return Wrap(Port, function (this: any): any {
-				return Original.apply(this, arguments);
-			}).apply(this, arguments);
+				function (this: any): any {
+					return Original.apply(this, arguments);
+				},
+			).apply(this, arguments);
 		};
 
 		RPCProtocol.prototype.__WaterHooked = true;
@@ -406,20 +451,29 @@ declare const globalThis: any;
 		Env.NODE_OPTIONS = MergeNodeOptions(Env);
 
 		if (!Env.WATER_FLOW && Params.Flow) Env.WATER_FLOW = Params.Flow;
+
 		try {
-			if (Native && typeof Native.armed === 'function' && Native.armed()) Env.WATER_ARMED = '1';
+			if (Native && typeof Native.armed === "function" && Native.armed())
+				Env.WATER_ARMED = "1";
 			else delete Env.WATER_ARMED;
 		} catch (Error) {}
 
 		Next.env = Env;
 
-		const BaseArgv = Array.isArray(Next.execArgv) ? Next.execArgv : (Array.isArray(process.execArgv) ? process.execArgv : []);
-		const Filtered = BaseArgv.filter((Arg: string) => !Arg.startsWith("--inspect"));
+		const Filtered = (
+			Array.isArray(Next.execArgv)
+				? Next.execArgv
+				: Array.isArray(process.execArgv)
+					? process.execArgv
+					: []
+		).filter((Arg: string) => !Arg.startsWith("--inspect"));
 
 		if (PreloadPath && Filtered.indexOf(PreloadPath) === -1) {
 			Next.execArgv = Filtered.concat([
 				"--preserve-symlinks",
+
 				"--require",
+
 				PreloadPath,
 			]);
 		} else {
@@ -475,14 +529,13 @@ declare const globalThis: any;
 					else Args.push(InjectEnv({}));
 				}
 
-				const Wrapped: any = Wrap(
+				const Result: any = Wrap(
 					"Node/child_process/" + Name,
+
 					function (this: any): any {
 						return Original.apply(this, Args);
 					},
-				);
-
-				const Result: any = Wrapped();
+				)();
 
 				if (Result && typeof Result.on === "function") {
 					try {

@@ -4,18 +4,18 @@
 //!
 //! Procedurally generates the probe parameters from a declared surface list
 //! (e.g. `VSCode::Parse` surfaces or a Fabric's `Surface` ports): same defaults
-//! as `Parameters::Fn`, with `Surfaces` set to the supplied ports so coverage
+//! as `Parameters::Fn`, with `Surface` set to the supplied ports so coverage
 //! is measured against the full dictionary.
 //!
 //! ## What it refuses
 //!
 //! - Nothing: an empty port list still yields valid defaults.
 
-/// Derives parameters from `Ports` and the addon path.
-pub fn Fn(Ports:&[String], ProbePath:&str) -> crate::Parameters::Struct {
+/// Derives parameters from `Port` and the addon path.
+pub fn Fn(Port:&[String], ProbePath:&str) -> crate::Parameters::Struct {
 	let mut Params = crate::Parameters::Fn::Fn(ProbePath);
 
-	Params.Surfaces = Ports.to_vec();
+	Params.Surface = Port.to_vec();
 
 	Params
 }

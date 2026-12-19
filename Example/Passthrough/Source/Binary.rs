@@ -47,14 +47,14 @@ fn main() {
 			println!(
 				"tiles={} active={} clones={} gap={} profiles={} events={} \
 				 receipts={} layers={}",
-				Report.Tiles,
+				Report.Tile,
 				Report.Active,
-				Report.Clones,
+				Report.Clone,
 				Report.Gap,
-				Report.Profiles,
+				Report.Profile,
 				Report.Events,
-				Report.Receipts,
-				Report.Layers
+				Report.Receipt,
+				Report.Layer
 			);
 
 			for Tile in Report.Produced.iter() {

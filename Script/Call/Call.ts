@@ -2,6 +2,6 @@
 // evaluated Attach function with its arguments (this(Probe)).
 // Compiled by Rest at build time into Script::Call::Text.
 
-function Call(Probe: string): string {
+function Call(this: any, Probe: string): string {
 	return this(Probe);
 }

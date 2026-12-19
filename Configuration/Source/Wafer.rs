@@ -24,7 +24,7 @@ pub struct Struct {
 	/// Weave id, e.g. `R3`.
 	pub Route:String,
 
-	/// Surface id, e.g. `VSCodeApi/workspace/openTextDocument`.
+	/// Surface id, e.g. `VSCodeAPI/workspace/openTextDocument`.
 	pub Surface:String,
 
 	/// `Native`, `Upstream`, `Discard`, `Relay`, `Emulated`.

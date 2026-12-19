@@ -29,7 +29,7 @@ Splash loop.
 
 - `Probe.ts` is thin: no file operations, no buffers, no JSON. The addon
   supplies parameters (`globalThis.__WaterParams`: `MaxDepth`, `MaxEvents`,
-  `Flow`, `ProbePath`, `PID`, `Surfaces`, `Hooks`, `Weave`) and owns the store
+  `Flow`, `ProbePath`, `PID`, `Surface`, `Hook`, `Weave`) and owns the store
   (`globalThis.__WaterNative.record` / `.drain`). The probe wraps `vscode`
   (Proxy), Node builtins, `RPCProtocol._remoteCall` and `child_process`, tracks
   the stack with `AsyncLocalStorage`, records re-entry and forwards child events
@@ -41,9 +41,9 @@ Splash loop.
   addon in the target (`require(probe.node)` / `createRequire`), resumes the
   debugger, and drains the memory events via `Runtime.evaluate` →
   `Water --drain`.
-- Parameters are derivable: `Events::Parameters::Derive(Ports, ProbePath)`
-  builds them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)`
-  reads `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`,
+- Parameters are derivable: `Events::Parameters::Derive(Port, ProbePath)` builds
+  them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)` reads
+  `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`,
   `WATER_HOOKS`, `WATER_WEAVE`.
 
 ## Commands

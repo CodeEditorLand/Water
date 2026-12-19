@@ -12,29 +12,29 @@
 /// Summary of one Splash loop pass.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-	/// Tiles written.
-	pub Tiles:usize,
+	/// Tile written.
+	pub Tile:usize,
 
-	/// Tiles promoted to `Active`.
+	/// Tile promoted to `Active`.
 	pub Active:usize,
 
 	/// Clone tiles created on re-entry.
-	pub Clones:usize,
+	pub Clone:usize,
 
 	/// Gap rows.
 	pub Gap:usize,
 
 	/// Profile rows.
-	pub Profiles:usize,
+	pub Profile:usize,
 
 	/// Observed events.
 	pub Events:usize,
 
-	/// Receipts written.
-	pub Receipts:usize,
+	/// Receipt written.
+	pub Receipt:usize,
 
-	/// Layers in the chain.
-	pub Layers:usize,
+	/// Layer in the chain.
+	pub Layer:usize,
 
 	/// The Tile structs produced by the pass.
 	pub Produced:Vec<crate::Tile::Struct>,

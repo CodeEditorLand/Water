@@ -21,7 +21,7 @@ pub fn Fn(
 
 	Selection:&BTreeMap<String, String>,
 ) -> Result<crate::Weave::Struct, String> {
-	for Port in Fabric.Ports.iter() {
+	for Port in Fabric.Port.iter() {
 		let Some(Tech) = Selection.get(&Port.ID) else {
 			return Err(format!("Weave_Missing_Port:{}", Port.ID));
 		};
@@ -31,12 +31,10 @@ pub fn Fn(
 		}
 	}
 
-	for Wire in Fabric.Wires.iter() {
-		let Shared = Wire.Transports.iter().any(|Transport| {
+	for Wire in Fabric.Wire.iter() {
+		if !Wire.Transports.iter().any(|Transport| {
 			crate::Fabric::Legal::Fn(Fabric, &Wire.From, &Wire.To, Transport)
-		});
-
-		if !Shared {
+		}) {
 			return Err(format!(
 				"Weave_Illegal_Wire:{}->{}",
 				Wire.From, Wire.To

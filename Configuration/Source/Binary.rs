@@ -6,7 +6,7 @@
 //! - `Water <dir>` - the miniature demo (`Water::Example`).
 //! - `Water --vscode <repo> <dir>` - parse the real VS Code repository
 //!   (`Water::VSCode::Parse`) into `fabric.json` + `dictionary.json`, write a
-//!   real Tile for `VSCodeApi/workspace/openTextDocument`, and print the
+//!   real Tile for `VSCodeAPI/workspace/openTextDocument`, and print the
 //!   report.
 //!
 //! ## What it refuses
@@ -55,9 +55,9 @@ fn VSCode(Repo:&Path, Root:&Path) {
 		Ok(Report) => {
 			let _ = std::fs::create_dir_all(Root);
 
-			let Surfaces:Vec<&str> = Report
+			let SurfaceRow:Vec<&str> = Report
 				.Fabric
-				.Ports
+				.Port
 				.iter()
 				.filter(|Item| Item.Role == ::Water::Role::Enum::Surface)
 				.map(|Item| Item.ID.as_str())
@@ -84,21 +84,21 @@ fn VSCode(Repo:&Path, Root:&Path) {
 					"editor_contribs": Report.EditorContribs,
 					"platform_dirs": Report.PlatformDirs
 				},
-				"weaves": Report.Fabric.Weaves.iter().map(|Item| Item.ID.clone()).collect::<Vec<_>>(),
-				"ports": Report.Fabric.Ports.iter().map(|Item| serde_json::json!({
+				"weaves": Report.Fabric.Weave.iter().map(|Item| Item.ID.clone()).collect::<Vec<_>>(),
+				"ports": Report.Fabric.Port.iter().map(|Item| serde_json::json!({
 					"id": Item.ID,
 					"role": Item.Role.Str(),
 					"transports": Item.Transports,
 					"techs": Item.Techs
 				})).collect::<Vec<_>>(),
-				"wires": Report.Fabric.Wires.iter().map(|Item| serde_json::json!({
+				"wires": Report.Fabric.Wire.iter().map(|Item| serde_json::json!({
 					"from": Item.From,
 					"to": Item.To,
 					"transports": Item.Transports
 				})).collect::<Vec<_>>()
 			});
 
-			let Dictionary = serde_json::json!({ "surfaces": Surfaces });
+			let Dictionary = serde_json::json!({ "surfaces": SurfaceRow });
 
 			std::fs::write(
 				Root.join("fabric.json"),
@@ -143,54 +143,58 @@ fn VSCode(Repo:&Path, Root:&Path) {
 			);
 			println!(
 				"fabric: ports={} wires={} weaves={}",
-				Report.Fabric.Ports.len(),
-				Report.Fabric.Wires.len(),
-				Report.Fabric.Weaves.len()
+				Report.Fabric.Port.len(),
+				Report.Fabric.Wire.len(),
+				Report.Fabric.Weave.len()
 			);
 
-			let Surface = Report
+			let SurfaceID = Report
 				.Fabric
-				.Ports
+				.Port
 				.iter()
-				.find(|Item| Item.ID == "VSCodeApi/workspace/openTextDocument")
+				.find(|Item| Item.ID == "VSCodeAPI/workspace/openTextDocument")
 				.or_else(|| {
 					Report
 						.Fabric
-						.Ports
+						.Port
 						.iter()
 						.find(|Item| Item.Role == ::Water::Role::Enum::Surface)
 				})
 				.map(|Item| Item.ID.clone())
 				.unwrap_or_default();
 
-			if !Surface.is_empty() {
-				let Wafer = ::Water::Wafer::Struct::New("R3", &Surface);
-				let Wafer = ::Water::Wafer::Transition::Fn(
-					&Wafer,
-					"Observe",
-					"vscode-parse",
-				)
-				.unwrap_or(Wafer);
-				let Tile = ::Water::Tile::From::Fn(&Wafer);
-				let Repository = ::Water::Repository::Struct::New(Root);
-				let Outcome =
-					::Water::Repository::Write::Fn(&Repository, &Tile)
-						.unwrap_or_else(|Error| Error);
+			if !SurfaceID.is_empty() {
+				let Wafer = ::Water::Wafer::Struct::New("R3", &SurfaceID);
+				let Tile = ::Water::Tile::From::Fn(
+					&::Water::Wafer::Transition::Fn(
+						&Wafer,
+						"Observe",
+						"vscode-parse",
+					)
+					.unwrap_or(Wafer),
+				);
 
 				println!(
 					"tile {} -> {} digest={}",
-					Tile.ID, Outcome, Tile.Digest
+					Tile.ID,
+					::Water::Repository::Write::Fn(
+						&::Water::Repository::Struct::New(Root),
+						&Tile
+					)
+					.unwrap_or_else(|Error| Error),
+					Tile.Digest
 				);
 			}
 
 			let mut Rules:Vec<serde_json::Value> = vec![
 				serde_json::json!({ "match": "Node/*", "class": "mechanical", "template": "rust-node", "parity": "recorded" }),
-				serde_json::json!({ "match": "ExtHostRpc/*", "class": "mechanical", "template": "relay-row", "parity": "passthrough" }),
+				serde_json::json!({ "match": "ExtHostRPC/*", "class": "mechanical", "template": "relay-row", "parity": "passthrough" }),
 				serde_json::json!({ "match": "Example/*", "class": "passthrough", "template": "passthrough", "parity": "recorded" }),
 			];
 
-			for Surface in Surfaces.iter() {
+			for Surface in SurfaceRow.iter() {
 				let Member = Surface.rsplit('/').next().unwrap_or("");
+
 				let Mechanical = Member.starts_with("show")
 					|| Member.starts_with("set")
 					|| Member.starts_with("log")
@@ -206,23 +210,38 @@ fn VSCode(Repo:&Path, Root:&Path) {
 			}
 
 			let Promoter = serde_json::json!({ "rules": Rules });
+
 			let Parameters = serde_json::json!({
-				"Surfaces": Surfaces,
-				"Hooks": ["vscode", "builtins", "rpc", "child_process"],
+				"Surface": SurfaceRow,
+				"Hook": ["vscode", "builtins", "rpc", "child_process"],
 				"Weave": "R3",
 				"MaxDepth": 8,
 				"MaxEvents": 100000,
 				"Flow": "flow"
 			});
 
-			std::fs::write(Root.join("promoter.json"), serde_json::to_string_pretty(&Promoter).unwrap_or_default()).ok();
-			std::fs::write(Root.join("parameters.json"), serde_json::to_string_pretty(&Parameters).unwrap_or_default()).ok();
+			std::fs::write(
+				Root.join("promoter.json"),
+				serde_json::to_string_pretty(&Promoter).unwrap_or_default(),
+			)
+			.ok();
 
-			println!("wrote {}/fabric.json, dictionary.json, promoter.json, parameters.json", Root.display());
+			std::fs::write(
+				Root.join("parameters.json"),
+				serde_json::to_string_pretty(&Parameters).unwrap_or_default(),
+			)
+			.ok();
+
+			println!(
+				"wrote {}/fabric.json, dictionary.json, promoter.json, \
+				 parameters.json",
+				Root.display()
+			);
 		},
 
 		Err(Error) => {
 			eprintln!("VSCode parse refused: {}", Error);
+
 			std::process::exit(1);
 		},
 	}
@@ -234,21 +253,26 @@ fn Drain(Targets:&[String], Root:&Path) {
 
 		Err(Error) => {
 			eprintln!("Drain refused: {}", Error);
+
 			std::process::exit(1);
 		},
 	};
 
 	let mut Events:Vec<::Water::Event::Struct> = Vec::new();
-	let mut Ports:Vec<::Water::Port::Struct> = Vec::new();
 
-	for (Target, Json) in Pairs.iter() {
-		let Ok(List) = serde_json::from_str::<serde_json::Value>(Json) else {
+	let mut PortRow:Vec<::Water::Port::Struct> = Vec::new();
+
+	for (Target, JSON) in Pairs.iter() {
+		let Ok(List) = serde_json::from_str::<serde_json::Value>(JSON) else {
 			eprintln!("Drain refused: bad JSON from {}", Target);
+
 			std::process::exit(1);
 		};
+
 		let Some(Items) = List.as_array() else {
 			continue;
 		};
+
 		let mut Count = 0usize;
 
 		for Value in Items.iter() {
@@ -256,6 +280,7 @@ fn Drain(Targets:&[String], Root:&Path) {
 			else {
 				continue;
 			};
+
 			let Stack:Vec<String> = Value
 				.get("Stack")
 				.and_then(|Item| Item.as_array())
@@ -295,8 +320,8 @@ fn Drain(Targets:&[String], Root:&Path) {
 				Stack,
 			});
 
-			if !Ports.iter().any(|Item| Item.ID == Port) {
-				Ports.push(::Water::Port::Struct {
+			if !PortRow.iter().any(|Item| Item.ID == Port) {
+				PortRow.push(::Water::Port::Struct {
 					ID:Port.into(),
 					Role: ::Water::Role::Enum::Surface,
 					Transports:vec!["InProcess".into()],
@@ -312,29 +337,39 @@ fn Drain(Targets:&[String], Root:&Path) {
 		println!("drained {} event(s) from {}", Count, Target);
 	}
 
-	let Fabric =
-		::Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
+	let Fabric = ::Water::Fabric::Struct {
+		Port:PortRow,
+
+		Wire:Vec::new(),
+
+		Weave:Vec::new(),
+	};
+
 	let Repository = ::Water::Repository::Struct::New(Root);
 
 	match ::Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
 		Ok(Report) => {
 			println!("Water from in-memory probe events");
+
 			println!(
 				"tiles={} active={} clones={} gap={} profiles={} events={} \
 				 receipts={} layers={}",
-				Report.Tiles,
+				Report.Tile,
 				Report.Active,
-				Report.Clones,
+				Report.Clone,
 				Report.Gap,
-				Report.Profiles,
+				Report.Profile,
 				Report.Events,
-				Report.Receipts,
-				Report.Layers
+				Report.Receipt,
+				Report.Layer
 			);
+
 			println!("digest={}", Report.Digest);
 
 			let mut Files = Vec::new();
+
 			Walk(Root, &mut Files);
+
 			Files.sort();
 
 			for Item in Files {
@@ -347,6 +382,7 @@ fn Drain(Targets:&[String], Root:&Path) {
 
 		Err(Error) => {
 			eprintln!("Splash refused: {}", Error);
+
 			std::process::exit(1);
 		},
 	}
@@ -355,13 +391,94 @@ fn Drain(Targets:&[String], Root:&Path) {
 fn main() {
 	let Args:Vec<String> = std::env::args().collect();
 
+	if Args.len() >= 5 && Args[1] == "--environment" {
+		match ::Water::Environment::Fn(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]), &Args[4]) {
+			Ok(Count) => println!("environment {} -> {} ({} packages)", Args[4], Args[3], Count),
+
+			Err(Error) => {
+				eprintln!("Environment refused: {}", Error);
+				std::process::exit(1);
+			},
+		}
+
+		return;
+	}
+
+	if Args.len() >= 3 && Args[1] == "--typecheck" {
+		match ::Water::Typecheck::Fn(&PathBuf::from(&Args[2])) {
+			Ok(Output) => {
+				println!("typecheck ok: {}", Args[2]);
+
+				if !Output.trim().is_empty() {
+					print!("{}", Output);
+				}
+			},
+
+			Err(Output) => {
+				eprintln!("typecheck refused: {}", Args[2]);
+
+				print!("{}", Output);
+
+				std::process::exit(1);
+			},
+		}
+
+		return;
+	}
+
+	if Args.len() >= 4 && Args[1] == "--emit" {
+		match ::Water::Emit::Fn(
+			&PathBuf::from(&Args[2]),
+			&PathBuf::from(&Args[3]),
+		) {
+			Ok(Count) => {
+				println!(
+					"emitted {} file(s) -> {}/Configuration/Generated",
+					Count, Args[2]
+				)
+			},
+
+			Err(Error) => {
+				eprintln!("Emit refused: {}", Error);
+
+				std::process::exit(1);
+			},
+		}
+
+		return;
+	}
+
+	if Args.len() >= 4 && Args[1] == "--map" {
+		match ::Water::Map::Fn(
+			&PathBuf::from(&Args[2]),
+			&PathBuf::from(&Args[3]),
+		) {
+			Ok(Count) => {
+				println!(
+					"mapped {} file(s) -> {}/maps/Mountain.json",
+					Count, Args[3]
+				)
+			},
+
+			Err(Error) => {
+				eprintln!("Map refused: {}", Error);
+
+				std::process::exit(1);
+			},
+		}
+
+		return;
+	}
+
 	if Args.len() >= 4 && Args[1] == "--vscode" {
 		VSCode(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]));
+
 		return;
 	}
 
 	if Args.len() >= 4 && Args[1] == "--switch" {
-		let Targets:Vec<String> = Args[2].split(',').map(|Item| Item.to_string()).collect();
+		let Targets:Vec<String> =
+			Args[2].split(',').map(|Item| Item.to_string()).collect();
 
 		match ::Water::Shock::Switch::Multi(&Targets, &Args[3]) {
 			Ok(Outcomes) => {
@@ -372,6 +489,7 @@ fn main() {
 
 			Err(Error) => {
 				eprintln!("Switch refused: {}", Error);
+
 				std::process::exit(1);
 			},
 		}
@@ -382,12 +500,15 @@ fn main() {
 	if Args.len() >= 4 && Args[1] == "--drain" {
 		let Targets:Vec<String> =
 			Args[2].split(',').map(|Item| Item.to_string()).collect();
+
 		Drain(&Targets, &PathBuf::from(&Args[3]));
+
 		return;
 	}
 
 	if Args.len() >= 4 && Args[1] == "--shock" {
 		let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
+
 		let Targets:Vec<String> =
 			Args[2].split(',').map(|Item| Item.to_string()).collect();
 
@@ -404,6 +525,7 @@ fn main() {
 
 			Err(Error) => {
 				eprintln!("Shock refused: {}", Error);
+
 				std::process::exit(1);
 			},
 		}
@@ -419,22 +541,26 @@ fn main() {
 	match ::Water::Example::Fn(&Root) {
 		Ok(Report) => {
 			println!("Water demo at {}", Root.display());
+
 			println!(
 				"tiles={} active={} clones={} gap={} profiles={} events={} \
 				 receipts={} layers={}",
-				Report.Tiles,
+				Report.Tile,
 				Report.Active,
-				Report.Clones,
+				Report.Clone,
 				Report.Gap,
-				Report.Profiles,
+				Report.Profile,
 				Report.Events,
-				Report.Receipts,
-				Report.Layers
+				Report.Receipt,
+				Report.Layer
 			);
+
 			println!("digest={}", Report.Digest);
 
 			let mut Files = Vec::new();
+
 			Walk(&Root, &mut Files);
+
 			Files.sort();
 
 			for File in Files {
@@ -447,6 +573,7 @@ fn main() {
 
 		Err(Error) => {
 			eprintln!("Splash refused: {}", Error);
+
 			std::process::exit(1);
 		},
 	}

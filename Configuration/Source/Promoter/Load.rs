@@ -4,8 +4,8 @@
 //!
 //! Loads `promoter.json` from the repository root: `{ "rules": [ { "match",
 //! "class", "template", "parity" } ] }`. When the file is missing or invalid,
-//! the default rules are returned: `Node/*` and `ExtHostRpc/*` mechanical,
-//! `VSCodeApi/window/show*` null-ack mechanical.
+//! the default rules are returned: `Node/*` and `ExtHostRPC/*` mechanical,
+//! `VSCodeAPI/window/show*` null-ack mechanical.
 //!
 //! ## What it refuses
 //!
@@ -26,7 +26,7 @@ pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 			Parity:"recorded".into(),
 		},
 		crate::Promoter::Rule::Struct {
-			Match:"ExtHostRpc/*".into(),
+			Match:"ExtHostRPC/*".into(),
 
 			Class:"mechanical".into(),
 
@@ -44,7 +44,7 @@ pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 			Parity:"recorded".into(),
 		},
 		crate::Promoter::Rule::Struct {
-			Match:"VSCodeApi/window/show*".into(),
+			Match:"VSCodeAPI/window/show*".into(),
 
 			Class:"mechanical".into(),
 
@@ -82,17 +82,19 @@ pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
 			continue;
 		};
 
-		let Template =
-			Item.get("template").and_then(|Value| Value.as_str()).unwrap_or("");
-
-		let Parity =
-			Item.get("parity").and_then(|Value| Value.as_str()).unwrap_or("");
-
 		Out.push(crate::Promoter::Rule::Struct {
 			Match:Match.into(),
 			Class:Class.into(),
-			Template:Template.into(),
-			Parity:Parity.into(),
+			Template:Item
+				.get("template")
+				.and_then(|Value| Value.as_str())
+				.unwrap_or("")
+				.into(),
+			Parity:Item
+				.get("parity")
+				.and_then(|Value| Value.as_str())
+				.unwrap_or("")
+				.into(),
 		});
 	}
 

@@ -39,8 +39,6 @@ pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {
 
 		let P50 = Latency[Latency.len() / 2];
 
-		let P95 = Latency[(Latency.len() * 95 / 100).min(Latency.len() - 1)];
-
 		let mut Row = crate::Profile::Struct {
 			Port:Port.clone(),
 
@@ -54,7 +52,8 @@ pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {
 
 			LatencyP50:P50,
 
-			LatencyP95:P95,
+			LatencyP95:Latency
+				[(Latency.len() * 95 / 100).min(Latency.len() - 1)],
 
 			Errors,
 

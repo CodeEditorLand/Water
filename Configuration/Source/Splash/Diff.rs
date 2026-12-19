@@ -4,7 +4,7 @@
 //!
 //! Computes gap rows: a port is a gap when it is declared, observed or tested
 //! and not implemented. The class is `mechanical` for `Node/*` and
-//! `ExtHostRpc/*`, `semantic` otherwise.
+//! `ExtHostRPC/*`, `semantic` otherwise.
 //!
 //! ## What it refuses
 //!
@@ -20,17 +20,17 @@ pub fn Fn(
 
 	Implemented:&[String],
 ) -> Vec<crate::Gap::Struct> {
-	let mut Ports:std::collections::BTreeSet<String> =
+	let mut Port:std::collections::BTreeSet<String> =
 		std::collections::BTreeSet::new();
 
 	for Item in Declared.iter().chain(Observed).chain(Tested).chain(Implemented)
 	{
-		Ports.insert(Item.clone());
+		Port.insert(Item.clone());
 	}
 
 	let mut Out:Vec<crate::Gap::Struct> = Vec::new();
 
-	for Port in Ports {
+	for Port in Port {
 		let HasDeclared = Declared.iter().any(|Item| Item == &Port);
 
 		let HasObserved = Observed.iter().any(|Item| Item == &Port);
@@ -41,7 +41,7 @@ pub fn Fn(
 
 		if !HasImplemented && (HasDeclared || HasObserved || HasTested) {
 			let Class = if Port.starts_with("Node/")
-				|| Port.starts_with("ExtHostRpc/")
+				|| Port.starts_with("ExtHostRPC/")
 			{
 				"mechanical"
 			} else {

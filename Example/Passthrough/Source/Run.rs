@@ -21,37 +21,40 @@ pub fn Fn(
 
 	let Value = "hello".to_string();
 
-	let Ports = vec![
-		Water::Port::Struct {
-			ID:Port.into(),
+	let Fabric = Water::Fabric::Struct {
+		Port:vec![
+			Water::Port::Struct {
+				ID:Port.into(),
 
-			Role:Water::Role::Enum::Surface,
+				Role:Water::Role::Enum::Surface,
 
-			Transports:vec!["InProcess".into()],
+				Transports:vec!["InProcess".into()],
 
-			Techs:vec!["Rust".into()],
+				Techs:vec!["Rust".into()],
 
-			In:vec!["Value".into()],
+				In:vec!["Value".into()],
 
-			Out:vec!["Value".into()],
-		},
-		Water::Port::Struct {
-			ID:SelfPort.into(),
+				Out:vec!["Value".into()],
+			},
+			Water::Port::Struct {
+				ID:SelfPort.into(),
 
-			Role:Water::Role::Enum::Surface,
+				Role:Water::Role::Enum::Surface,
 
-			Transports:vec!["InProcess".into()],
+				Transports:vec!["InProcess".into()],
 
-			Techs:vec!["Rust".into()],
+				Techs:vec!["Rust".into()],
 
-			In:vec![],
+				In:vec![],
 
-			Out:vec![],
-		},
-	];
+				Out:vec![],
+			},
+		],
 
-	let Fabric =
-		Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
+		Wire:Vec::new(),
+
+		Weave:Vec::new(),
+	};
 
 	let mut Events:Vec<Water::Event::Struct> = Vec::new();
 
@@ -81,12 +84,12 @@ pub fn Fn(
 		Stack:Vec::new(),
 	});
 
-	let Repository = Water::Repository::Struct::New(Root);
-
-	let Report = Water::Splash::Run::Fn(&Fabric, &Repository, &Events)?;
-
 	Ok((
 		crate::Call::Struct { Port:Port.into(), Value, Passed, Mocked },
-		Report,
+		Water::Splash::Run::Fn(
+			&Fabric,
+			&Water::Repository::Struct::New(Root),
+			&Events,
+		)?,
 	))
 }

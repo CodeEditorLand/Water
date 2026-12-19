@@ -49,7 +49,7 @@ fn Walk(
 		return;
 	}
 
-	for Wire in Fabric.Wires.iter().filter(|Item| Item.From.as_str() == Current)
+	for Wire in Fabric.Wire.iter().filter(|Item| Item.From.as_str() == Current)
 	{
 		if Path.iter().any(|Seen| Seen == &Wire.To) {
 			continue;
