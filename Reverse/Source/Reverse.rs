@@ -6,7 +6,7 @@
 //! `<WaterDir>/dictionary.json` surfaces, the drained events
 //! (`<WaterDir>/Harness/events.json`, else `<WaterDir>/events.json`) and
 //! `<WaterDir>/maps/Mountain.json`, normalizes every observed `Port` 1:1
-//! against the union of exact schema declared names and dictionary surfaces,
+//! against schema declared names first and dictionary-only surfaces second,
 //! and writes `<WaterDir>/reverse.json` with counts, `observed`, `unmatched`,
 //! `declared_only`, `dictionary_only` and `artifacts`.
 //!
@@ -18,6 +18,11 @@
 //! - `declared_only`: declared in the schema, neither observed nor emitted.
 //! - `unmatched`: an observed `Port` that names no declared surface (gap row;
 //!   the raw port is kept verbatim).
+//!
+//! Schema artifact statuses are schema-scoped: `observed`, `emitted` and
+//! `declared_only` only count schema-declared surfaces. Dictionary-only observed
+//! surfaces are counted separately (`dictionary_observed`) while `observed`
+//! remains the total normalized union.
 //!
 //! Every declared schema surface gets a Mountain-side stub under
 //! `<WaterDir>/Reverse/Mountain/Generated/<surface>.rs`: a trait and impl keyed
@@ -68,16 +73,38 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Declared = Union_Declared(&Model, &Dictionary);
 
-	let Emitted = Emitted_Of(WaterDir, &Declared)?;
+	let Emitted = Emitted_Of(WaterDir, &Schema_Declared, &Dictionary)?;
 
-	let (Observed, Unmatched) = Observed_Of(WaterDir, &Declared)?;
+	let (Observed, Unmatched) =
+		Observed_Of(WaterDir, &Schema_Declared, &Dictionary)?;
 
-	// Schema statuses stay schema-scoped: every schema-declared surface is
-	// observed, emitted or declared-only. Dictionary-only surfaces are reported
-	// separately and never become artifacts.
+	// Schema statuses stay schema-scoped: schema-first normalization maps
+	// full-path ports onto schema symbols, so every schema-declared surface is
+	// observed, emitted or declared-only. Dictionary-only observed surfaces are
+	// counted separately and never become artifacts.
+	let Schema_Observed:BTreeSet<String> = Observed
+		.iter()
+		.filter(|Item| Schema_Declared.contains(*Item))
+		.cloned()
+		.collect();
+
+	let Dictionary_Observed:BTreeSet<String> = Observed
+		.iter()
+		.filter(|Item| !Schema_Declared.contains(*Item))
+		.cloned()
+		.collect();
+
+	let Schema_Emitted:BTreeSet<String> = Emitted
+		.iter()
+		.filter(|Item| Schema_Declared.contains(*Item))
+		.cloned()
+		.collect();
+
 	let Declared_Only:BTreeSet<String> = Schema_Declared
 		.iter()
-		.filter(|Item| !Observed.contains(*Item) && !Emitted.contains(*Item))
+		.filter(|Item| {
+			!Schema_Observed.contains(*Item) && !Schema_Emitted.contains(*Item)
+		})
 		.cloned()
 		.collect();
 
@@ -91,7 +118,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Gate(&Artifacts, &Model, &Dictionary)?;
 
-	let Paths = Write_Artifacts(WaterDir, &Artifacts, &Observed, &Emitted)?;
+	let Paths =
+		Write_Artifacts(WaterDir, &Artifacts, &Schema_Observed, &Schema_Emitted)?;
 
 	let Value = json!({
 		"counts": {
@@ -99,8 +127,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			"declared": Declared.len(),
 			"declared_only": Declared_Only.len(),
 			"dictionary_only": Dictionary_Only.len(),
+			"dictionary_observed": Dictionary_Observed.len(),
 			"emitted": Emitted.len(),
 			"observed": Observed.len(),
+			"schema_observed": Schema_Observed.len(),
 			"unmatched": Unmatched.len(),
 		},
 		"observed": Observed.iter().collect::<Vec<&String>>(),
@@ -231,6 +261,24 @@ pub fn Normalize(Port:&str, Symbols:&BTreeSet<String>) -> Option<String> {
 	None
 }
 
+/// Normalizes one observed `Port` preferring schema-declared symbols over
+/// dictionary-only surfaces: an exact schema symbol or final `/` segment equal
+/// to a schema symbol wins, then the same match against dictionary surfaces.
+/// Returns `None` otherwise (gap row).
+pub fn Normalize_Preferred(
+	Port:&str,
+
+	Schema:&BTreeSet<String>,
+
+	Dictionary:&BTreeSet<String>,
+) -> Option<String> {
+	if let Some(Name) = Normalize(Port, Schema) {
+		return Some(Name);
+	}
+
+	Normalize(Port, Dictionary)
+}
+
 /// Per-surface status: observed wins over emitted; a declared surface in
 /// neither set is declared-only.
 pub fn Status_Of(
@@ -346,7 +394,9 @@ fn Event_Rows(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
 fn Observed_Of(
 	WaterDir:&Path,
 
-	Declared:&BTreeSet<String>,
+	Schema:&BTreeSet<String>,
+
+	Dictionary:&BTreeSet<String>,
 ) -> Result<(BTreeSet<String>, BTreeSet<String>), String> {
 	let Path = Events_Path(WaterDir)?;
 
@@ -381,7 +431,7 @@ fn Observed_Of(
 			));
 		}
 
-		match Normalize(Port, Declared) {
+		match Normalize_Preferred(Port, Schema, Dictionary) {
 			Some(Name) => {
 				Observed.insert(Name);
 			},
@@ -400,7 +450,9 @@ fn Observed_Of(
 fn Emitted_Of(
 	WaterDir:&Path,
 
-	Declared:&BTreeSet<String>,
+	Schema:&BTreeSet<String>,
+
+	Dictionary:&BTreeSet<String>,
 ) -> Result<BTreeSet<String>, String> {
 	let Path = WaterDir.join("maps").join("Mountain.json");
 
@@ -427,7 +479,9 @@ fn Emitted_Of(
 
 		for Key in ["surface", "candidate", "tile"] {
 			if let Some(Name) = Row.get(Key).and_then(|Item| Item.as_str()) {
-				if let Some(Symbol) = Normalize(Name, Declared) {
+				if let Some(Symbol) =
+					Normalize_Preferred(Name, Schema, Dictionary)
+				{
 					Out.insert(Symbol);
 				}
 			}

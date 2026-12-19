@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Subcommands: `demo`, `vscode`, `shock`, `switch`, `drain`, `map`, `emit`,
-//! `environment`, `typecheck`, `surface`, `coverage`, `reverse`, `node`,
-//! `harness`, `node-build`.
+//! `environment`, `typecheck`, `surface`, `coverage`, `reverse`, `parity`,
+//! `node`, `harness`, `node-build`.
 
 #![allow(
 	non_snake_case,
@@ -65,6 +65,8 @@ enum Command {
 	Coverage { Editor:PathBuf, Dir:PathBuf },
 	/// Reverse observed events into Mountain-side stubs (reverse.json)
 	Reverse { WaterDir:PathBuf },
+	/// Classify replay parity and write parity.json + receipts
+	Parity { WaterDir:PathBuf },
 	/// Apply the Node patch with git2 (and optionally reset the checkout)
 	Node {
 		Repo:PathBuf,
@@ -328,6 +330,38 @@ async fn main() {
 
 				Err(Error) => {
 					eprintln!("Reverse refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Parity { WaterDir } => {
+			match WaterParity::Parity::Fn(&WaterDir) {
+				Ok(Value) => {
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
+
+					let Field = |Name:&str| {
+						Counts
+							.get(Name)
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0)
+					};
+
+					println!(
+						"parity declared={} observed={} unexercised={} \
+						 match={} mismatch={} -> {}/parity.json",
+						Field("declared"),
+						Field("observed"),
+						Field("unexercised"),
+						Field("match"),
+						Field("mismatch"),
+						WaterDir.display()
+					);
+				},
+
+				Err(Error) => {
+					eprintln!("Parity refused: {}", Error);
 					std::process::exit(1);
 				},
 			}

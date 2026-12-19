@@ -1,0 +1,444 @@
+//! # WaterParity::Parity: replay parity classification and receipts
+//!
+//! ## What this is
+//!
+//! Replays the recorded harness events against the declared surface set and
+//! writes `<WaterDir>/parity.json` plus a deterministic receipt under
+//! `<WaterDir>/receipts/Parity.json`.
+//!
+//! Inputs:
+//!
+//! - `<WaterDir>/schema.json` (typed `WaterSchema::Schema::Model`) and
+//!   `<WaterDir>/dictionary.json` (`surfaces`): the declared surface union
+//!   (`WaterReverse::Reverse::Union_Declared`).
+//! - `<WaterDir>/Reverse/Mountain/Generated/*.rs`: the WaterReverse stubs;
+//!   every schema-declared surface must have a stub whose `SURFACE` const
+//!   matches its file stem, and no stub may name an undeclared surface.
+//! - `<WaterDir>/Harness/events.json` (else `<WaterDir>/events.json`): the
+//!   recorded events (`{Port, ArgsBytes, ResultBytes, DurationMS, Error, Flow,
+//!   Stack, PID}`).
+//!
+//! Classification, per declared surface, using exact normalization (verbatim
+//! port or final `/` segment, via `WaterReverse::Reverse::Normalize`):
+//!
+//! - `unexercised`: declared surface with no recorded event.
+//! - `observed`: declared surface with at least one recorded event.
+//! - `match` / `mismatch`: observed surfaces. First-proxy mismatch rules: any
+//!   event with `Error: true` (declared surfaces are expected ok; no
+//!   per-surface error expectation exists yet), or duplicate call records for
+//!   the same surface and `ArgsBytes` that disagree on `ResultBytes`.
+//!
+//! Output `<WaterDir>/parity.json`:
+//! `{counts:{declared,observed,unexercised,match,mismatch}, match:[], mismatch:[],
+//! unexercised:[]}`, every list sorted and unique. Observed ports that
+//! normalize to no declared surface are not declared surfaces and are left to
+//! `WaterReverse`/`WaterCoverage` (`unmatched`).
+//!
+//! Receipt `<WaterDir>/receipts/Parity.json`: `{counts, digests}` where
+//! `digests` maps each present input (schema.json, dictionary.json,
+//! maps/Mountain.json, the events file, reverse.json, coverage.json) to its
+//! lowercase SHA-256 hex digest. No timestamps: two runs are byte-identical.
+//!
+//! ## What it refuses
+//!
+//! - Missing schema (`Schema_Missing`), dictionary (`Dictionary_Missing`),
+//!   events (`Events_Missing`) or reverse artifacts (`Reverse_Missing`).
+//! - Malformed JSON or a stub whose `SURFACE` const is missing, disagrees with
+//!   its file stem, or names an undeclared surface (`Reverse_Stub_Invalid`),
+//!   or a schema-declared surface without a stub (`Reverse_Stub_Missing`).
+//! - An event row without a non-empty string `Port`.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+use WaterSchema::Schema::Model;
+
+/// Reverse artifact directory relative to `WaterDir`.
+pub const GENERATED:&str = "Reverse/Mountain/Generated";
+
+/// Receipt file relative to `WaterDir`.
+pub const RECEIPT:&str = "receipts/Parity.json";
+
+/// One recorded call record reduced to the fields the parity proxy compares.
+struct Record {
+	ArgsBytes:u64,
+	ResultBytes:u64,
+	Error:bool,
+}
+
+/// Runs the parity pass, writes `<WaterDir>/parity.json` and the receipt, and
+/// returns the written parity JSON value.
+pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
+	let Model = Load_Schema(WaterDir)?;
+
+	let Dictionary = Load_Dictionary(WaterDir)?;
+
+	let Declared = WaterReverse::Reverse::Union_Declared(&Model, &Dictionary);
+
+	Load_Stubs(WaterDir, &Model, &Declared)?;
+
+	let EventsPath = Events_Path(WaterDir)?;
+
+	let Events = Load_Events(&EventsPath, &Declared)?;
+
+	let Observed:BTreeSet<String> = Events.keys().cloned().collect();
+
+	let Unexercised:BTreeSet<String> = Declared
+		.iter()
+		.filter(|Item| !Observed.contains(*Item))
+		.cloned()
+		.collect();
+
+	let mut Match:BTreeSet<String> = BTreeSet::new();
+
+	let mut Mismatch:BTreeSet<String> = BTreeSet::new();
+
+	for Surface in Observed.iter() {
+		let Records = Events
+			.get(Surface)
+			.map(|Items| Items.as_slice())
+			.unwrap_or(&[]);
+
+		if Mismatch_Of(Records) {
+			Mismatch.insert(Surface.clone());
+		} else {
+			Match.insert(Surface.clone());
+		}
+	}
+
+	let Counts = json!({
+		"declared": Declared.len(),
+		"observed": Observed.len(),
+		"unexercised": Unexercised.len(),
+		"match": Match.len(),
+		"mismatch": Mismatch.len(),
+	});
+
+	let Value = json!({
+		"counts": Counts.clone(),
+		"match": Match.iter().collect::<Vec<&String>>(),
+		"mismatch": Mismatch.iter().collect::<Vec<&String>>(),
+		"unexercised": Unexercised.iter().collect::<Vec<&String>>(),
+	});
+
+	crate::JSON::Write(&WaterDir.join("parity.json"), &Value)?;
+
+	let Digests = Digests_Of(WaterDir, &EventsPath)?;
+
+	let Receipt = json!({
+		"counts": Counts,
+		"digests": Digests,
+	});
+
+	crate::JSON::Write(&WaterDir.join(RECEIPT), &Receipt)?;
+
+	Ok(Value)
+}
+
+/// First-proxy mismatch rule for one observed surface: any recorded error
+/// (declared surfaces are expected ok) or duplicate call records sharing
+/// `ArgsBytes` but disagreeing on `ResultBytes`.
+fn Mismatch_Of(Records:&[Record]) -> bool {
+	let mut By_Args:BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
+
+	for Record in Records.iter() {
+		if Record.Error {
+			return true;
+		}
+
+		By_Args
+			.entry(Record.ArgsBytes)
+			.or_default()
+			.insert(Record.ResultBytes);
+	}
+
+	By_Args.values().any(|Item| Item.len() > 1)
+}
+
+/// Reads `<WaterDir>/schema.json` into the typed schema model.
+fn Load_Schema(WaterDir:&Path) -> Result<Model, String> {
+	let Path = WaterDir.join("schema.json");
+
+	if !Path.is_file() {
+		return Err(format!("Schema_Missing: {}", Path.display()));
+	}
+
+	let Value = crate::JSON::Read(&Path)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	serde_json::from_value::<Model>(Value)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))
+}
+
+/// Reads `<WaterDir>/dictionary.json` `surfaces` into exact deduplicated names.
+fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
+	let Path = WaterDir.join("dictionary.json");
+
+	let Text = crate::File::Read(&Path)
+		.map_err(|_| format!("Dictionary_Missing: {}", Path.display()))?;
+
+	let Value = crate::JSON::Parse(&Text)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	let Items = Value
+		.get("surfaces")
+		.and_then(|Item| Item.as_array())
+		.ok_or_else(|| format!("{}: missing `surfaces` array", Path.display()))?;
+
+	let mut Out:BTreeSet<String> = BTreeSet::new();
+
+	for Item in Items.iter() {
+		let Name = Item.as_str().ok_or_else(|| {
+			format!("{}: `surfaces` entry is not a string", Path.display())
+		})?;
+
+		if !Name.is_empty() {
+			Out.insert(Name.to_string());
+		}
+	}
+
+	if Out.is_empty() {
+		return Err(format!("Dictionary_Missing: {}", Path.display()));
+	}
+
+	Ok(Out)
+}
+
+/// Reads and validates the WaterReverse stubs: every schema-declared surface
+/// has a stub, each stub's `SURFACE` const matches its file stem and names a
+/// declared surface.
+fn Load_Stubs(
+	WaterDir:&Path,
+
+	Model:&Model,
+
+	Declared:&BTreeSet<String>,
+) -> Result<BTreeSet<String>, String> {
+	let Dir = WaterDir.join(GENERATED);
+
+	if !Dir.is_dir() {
+		return Err(format!("Reverse_Missing: {}", Dir.display()));
+	}
+
+	let mut Out:BTreeSet<String> = BTreeSet::new();
+
+	for File in crate::Walk::Files(&Dir, Some("rs")) {
+		let Name = File.file_name().and_then(|Item| Item.to_str()).unwrap_or("");
+
+		if Name == "Module.rs" || Name == "Matrix.rs" {
+			continue;
+		}
+
+		let Stem = File.file_stem().and_then(|Item| Item.to_str()).unwrap_or("");
+
+		let Text = crate::File::Read(&File)
+			.map_err(|Error| format!("{}: {}", File.display(), Error))?;
+
+		let Surface = crate::Code::Const(&Text, "SURFACE").ok_or_else(|| {
+			format!(
+				"Reverse_Stub_Invalid: {}: missing string const `SURFACE`",
+				File.display()
+			)
+		})?;
+
+		if Surface != Stem {
+			return Err(format!(
+				"Reverse_Stub_Invalid: {}: `SURFACE` `{Surface}` != file stem \
+				 `{Stem}`",
+				File.display()
+			));
+		}
+
+		if !Declared.contains(&Surface) {
+			return Err(format!(
+				"Reverse_Stub_Invalid: {}: surface `{Surface}` is not declared",
+				File.display()
+			));
+		}
+
+		Out.insert(Surface);
+	}
+
+	if Out.is_empty() {
+		return Err(format!("Reverse_Missing: {}", Dir.display()));
+	}
+
+	for Surface in WaterReverse::Reverse::Declared(Model) {
+		if !Out.contains(&Surface) {
+			return Err(format!(
+				"Reverse_Stub_Missing: {Surface} ({}/{Surface}.rs)",
+				Dir.display()
+			));
+		}
+	}
+
+	Ok(Out)
+}
+
+/// Resolves the events file: `<WaterDir>/Harness/events.json` when present,
+/// else `<WaterDir>/events.json`.
+fn Events_Path(WaterDir:&Path) -> Result<PathBuf, String> {
+	let Harness = WaterDir.join("Harness").join("events.json");
+
+	if Harness.is_file() {
+		return Ok(Harness);
+	}
+
+	let Direct = WaterDir.join("events.json");
+
+	if Direct.is_file() {
+		return Ok(Direct);
+	}
+
+	Err(format!(
+		"Events_Missing: {} and {}",
+		Harness.display(),
+		Direct.display()
+	))
+}
+
+/// Extracts event rows from the drained shape (`{events, drained, targets}`),
+/// a plain array, or `drained[].events` when the flat `events` key is absent.
+fn Event_Rows(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
+	match Value {
+		Value::Array(Items) => Ok(Items.clone()),
+
+		Value::Object(Object) => {
+			if let Some(Items) = Object
+				.get("events")
+				.or_else(|| Object.get("Events"))
+				.and_then(|Item| Item.as_array())
+			{
+				return Ok(Items.clone());
+			}
+
+			if let Some(Drained) =
+				Object.get("drained").and_then(|Item| Item.as_array())
+			{
+				let mut Out:Vec<Value> = Vec::new();
+
+				for Entry in Drained.iter() {
+					if let Some(Items) =
+						Entry.get("events").and_then(|Item| Item.as_array())
+					{
+						Out.extend(Items.iter().cloned());
+					}
+				}
+
+				return Ok(Out);
+			}
+
+			Err(format!("{}: expected an array of events", Path.display()))
+		},
+
+		_ => Err(format!("{}: expected an array of events", Path.display())),
+	}
+}
+
+/// Normalizes every event row's `Port` against the declared union and groups
+/// the call records by surface. Rows with an unknown port are not declared
+/// surfaces and are skipped; rows without a non-empty string `Port` refuse.
+fn Load_Events(
+	Path:&Path,
+
+	Declared:&BTreeSet<String>,
+) -> Result<BTreeMap<String, Vec<Record>>, String> {
+	let Text = crate::File::Read(Path)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	let Value = crate::JSON::Parse(&Text)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	let Rows = Event_Rows(Path, &Value)?;
+
+	let mut Out:BTreeMap<String, Vec<Record>> = BTreeMap::new();
+
+	for (Index, Row) in Rows.iter().enumerate() {
+		let Port = Row.get("Port").and_then(|Item| Item.as_str()).ok_or_else(
+			|| {
+				format!(
+					"{}: event {} missing string `Port`",
+					Path.display(),
+					Index
+				)
+			},
+		)?;
+
+		if Port.is_empty() {
+			return Err(format!(
+				"{}: event {} has an empty `Port`",
+				Path.display(),
+				Index
+			));
+		}
+
+		let Some(Surface) = WaterReverse::Reverse::Normalize(Port, Declared)
+		else {
+			continue;
+		};
+
+		let Record = Record {
+			ArgsBytes:Row
+				.get("ArgsBytes")
+				.and_then(|Item| Item.as_u64())
+				.unwrap_or(0),
+
+			ResultBytes:Row
+				.get("ResultBytes")
+				.and_then(|Item| Item.as_u64())
+				.unwrap_or(0),
+
+			Error:Row.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false),
+		};
+
+		Out.entry(Surface).or_default().push(Record);
+	}
+
+	Ok(Out)
+}
+
+/// Digests of the present inputs: schema, dictionary, optional map/reverse/
+/// coverage ledgers, and the resolved events file.
+fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
+	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
+
+	for Name in ["schema.json", "dictionary.json"] {
+		Digests.insert(Name.to_string(), Digest(&WaterDir.join(Name))?);
+	}
+
+	for Name in ["maps/Mountain.json", "reverse.json", "coverage.json"] {
+		let Path = WaterDir.join(Name);
+
+		if Path.is_file() {
+			Digests.insert(Name.to_string(), Digest(&Path)?);
+		}
+	}
+
+	let Relative = Events
+		.strip_prefix(WaterDir)
+		.map(|Item| Item.to_string_lossy().replace('\\', "/"))
+		.unwrap_or_else(|_| Events.to_string_lossy().to_string());
+
+	Digests.insert(Relative, Digest(Events)?);
+
+	serde_json::to_value(Digests).map_err(|Error| Error.to_string())
+}
+
+/// Lowercase SHA-256 hex digest of a file's raw bytes.
+fn Digest(Path:&Path) -> Result<String, String> {
+	let Bytes = crate::File::Bytes(Path)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	use sha2::Digest as _;
+
+	let Hash = sha2::Sha256::digest(&Bytes);
+
+	let mut Out = String::with_capacity(Hash.len() * 2);
+
+	for Byte in Hash.iter() {
+		Out.push_str(&format!("{Byte:02x}"));
+	}
+
+	Ok(Out)
+}

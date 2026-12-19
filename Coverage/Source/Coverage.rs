@@ -19,8 +19,11 @@
 //! - `Observed`: normalized ports from `<WaterDir>/Harness/events.json` when
 //!   present, else `<WaterDir>/events.json` (drained `{events}` or plain array),
 //!   otherwise surfaces from tile receipts under `<WaterDir>/tiles/**/*.json`.
-//!   Normalization is exact against the declared union: verbatim or final
-//!   `/`-separated segment. Unmatched ports are kept verbatim in `unmatched`.
+//!   Normalization is exact and schema-first: an exact schema symbol or final
+//!   `/`-separated segment equal to a schema symbol wins, then the same match
+//!   against dictionary-only surfaces. Unmatched ports are kept verbatim in
+//!   `unmatched`; dictionary-only observed surfaces are counted separately
+//!   (`dictionaryObserved`) while `observed` stays the total union.
 //! - `Gap`: `declared - emitted - observed`, plus sorted over-reporting lists
 //!   (`emitted - declared`, `observed - declared`).
 //!
@@ -55,7 +58,19 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 	let Emitted = Emitted_Of(WaterDir)?;
 
 	let (Observed, Unmatched, Observed_Present) =
-		Observed_Of(WaterDir, &Declared)?;
+		Observed_Of(WaterDir, &Schema_Declared, &Dictionary)?;
+
+	let Schema_Observed:BTreeSet<String> = Observed
+		.iter()
+		.filter(|Item| Schema_Declared.contains(*Item))
+		.cloned()
+		.collect();
+
+	let Dictionary_Observed:BTreeSet<String> = Observed
+		.iter()
+		.filter(|Item| !Schema_Declared.contains(*Item))
+		.cloned()
+		.collect();
 
 	let Gap_Declared:Vec<String> = Declared
 		.iter()
@@ -79,10 +94,12 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		"counts": {
 			"declared": Declared.len(),
 			"dictionaryDeclared": Dictionary.len(),
+			"dictionaryObserved": Dictionary_Observed.len(),
 			"emitted": Emitted.len(),
 			"gap": Gap_Declared.len(),
 			"observed": Observed.len(),
 			"schemaDeclared": Schema_Declared.len(),
+			"schemaObserved": Schema_Observed.len(),
 			"unmatched": Unmatched.len(),
 		},
 		"declared": Declared.iter().collect::<Vec<&String>>(),
@@ -236,6 +253,24 @@ pub fn Normalize(Port:&str, Declared:&BTreeSet<String>) -> Option<String> {
 	None
 }
 
+/// Normalizes one observed `Port` preferring schema-declared symbols over
+/// dictionary-only surfaces: an exact schema symbol or final `/` segment equal
+/// to a schema symbol wins, then the same match against dictionary surfaces.
+/// Returns `None` otherwise (unmatched).
+pub fn Normalize_Preferred(
+	Port:&str,
+
+	Schema:&BTreeSet<String>,
+
+	Dictionary:&BTreeSet<String>,
+) -> Option<String> {
+	if let Some(Name) = Normalize(Port, Schema) {
+		return Some(Name);
+	}
+
+	Normalize(Port, Dictionary)
+}
+
 /// Emitted surfaces from exact map rows and generated Water artifacts.
 fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let mut Out:BTreeSet<String> = BTreeSet::new();
@@ -367,7 +402,9 @@ fn Event_Rows(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
 fn Observed_Of(
 	WaterDir:&Path,
 
-	Declared:&BTreeSet<String>,
+	Schema:&BTreeSet<String>,
+
+	Dictionary:&BTreeSet<String>,
 ) -> Result<(BTreeSet<String>, BTreeSet<String>, bool), String> {
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
@@ -387,7 +424,7 @@ fn Observed_Of(
 				format!("{}: event {} missing string `Port`", EventsPath.display(), Index)
 			})?;
 
-			match Normalize(Port, Declared) {
+			match Normalize_Preferred(Port, Schema, Dictionary) {
 				Some(Name) => {
 					Insert(&mut Out, &Name);
 				},
@@ -418,7 +455,7 @@ fn Observed_Of(
 					format!("{}: tile receipt missing string `Surface`", File.display())
 				})?;
 
-			match Normalize(Surface, Declared) {
+			match Normalize_Preferred(Surface, Schema, Dictionary) {
 				Some(Name) => {
 					Insert(&mut Out, &Name);
 				},
