@@ -13,7 +13,9 @@
 //!   `Workbench/<Channel>/<Method>` are recognized; other node kinds return
 //!   `None`.
 
-use crate::Model::{Graph, Host_Method};
+use Schema::Schema::Protocol::Host_Method;
+
+use crate::Model::Graph;
 
 /// Resolves a host node id to its protocol method, when present.
 pub fn Fn<'a>(Graph:&'a Graph, Node:&str) -> Option<&'a Host_Method> {

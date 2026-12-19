@@ -1,0 +1,64 @@
+//! # Schema::Schema::Unified: one parse of the VS Code schema sources
+//!
+//! ## Contract
+//!
+//! - `Struct` carries the language-feature `Model` and the
+//!   `extHost.protocol.ts` `Protocol` side by side.
+//! - `Parse::Fn(<LanguageFeatures>, <ExtHost>, <VscodeDts>, <Protocol>) ->
+//!   Result<Struct, String>`: parses every VS Code schema source once and
+//!   returns the combined document.
+//! - `MUST` keep the `Model` and `Protocol` types identical to their owning
+//!   modules so Policy and other generators consume the same facts.
+//! - Refuses a missing or unparsable source through the owning module's
+//!   `Result` (mechanism: `?`).
+//!
+//! ## Limits
+//!
+//! - Does not write files; callers decide which projections to persist.
+//! - Protocol parsing is only run when `Protocol` path is supplied.
+
+use serde::{Deserialize, Serialize};
+
+/// Combined schema model and protocol channels.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Language-feature schema model.
+	pub Model:super::Model,
+
+	/// Parsed protocol channels and aliases.
+	#[serde(default, rename = "protocol")]
+	pub Protocol:super::Protocol::Protocol,
+}
+
+/// Parses the schema and protocol sources once.
+pub mod Parse {
+	use super::*;
+
+	/// Parse language features, API methods, `vscode.d.ts` and the protocol
+	/// file into one unified document.
+	///
+	/// # Errors
+	///
+	/// Returns the first source refusal from `Schema::Parse` or
+	/// `Protocol::Parse`.
+	pub fn Fn(
+		LanguageFeatures:&std::path::Path,
+
+		ExtHost:&std::path::Path,
+
+		VscodeDts:&std::path::Path,
+
+		ProtocolPath:&std::path::Path,
+	) -> Result<Struct, String> {
+		let Model =
+			super::Parse::Fn_With_API(LanguageFeatures, ExtHost, VscodeDts)?;
+
+		let Text = crate::File::Read(ProtocolPath)
+			.map_err(|Error| format!("{}: {}", ProtocolPath.display(), Error))?;
+
+		let Protocol = super::Protocol::Parse(&Text, ProtocolPath)?;
+
+		Ok(Struct { Model, Protocol })
+	}
+}

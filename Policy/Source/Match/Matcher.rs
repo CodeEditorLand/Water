@@ -13,7 +13,9 @@
 //! - Parameter types match by name membership, not position or count.
 //! - Only the return shapes `optionalThenable` and `void` are recognized.
 
-use crate::Model::{Host_Method, Matcher};
+use Schema::Schema::Protocol::Host_Method;
+
+use crate::Model::Matcher;
 
 /// Returns whether one rule matcher accepts the host method.
 pub fn Fn(Matcher:&Matcher, Method:&Host_Method) -> bool {

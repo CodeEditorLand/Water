@@ -1,8 +1,22 @@
-// Synthetic call runner and recorder: invokes each schema-derived call site
-// with a bounded timeout and records through the native probe when present.
-// Compiled by Rest at build time (Compile::Probe!) into
-// Extension::Synthetic::Run::Text and appended to extension.js.
+/**
+ * # Water/Extension/Synthetic/Run/Run.ts: synthetic call runner and recorder
+ *
+ * @module Water/Extension/Synthetic/Run
+ *
+ * ## Contract
+ *
+ * - `__WaterSyntheticCall(<Surface>, <Invoke>) -> Promise<any>`: invokes the call site with a 250 ms timeout on returned thenables and returns `{ Surface, Ok, Error, DurationMS }`.
+ * - `__WaterSyntheticRecord(<Surface>, <Ok>, <ErrorText>, <DurationMS>)`: records the result through `globalThis.__WaterNative.record` when present.
+ * - `__WaterSyntheticRun() -> Promise<any>`: runs every method in `__WaterSyntheticMethods` sequentially and returns the summary counts.
+ * - `MUST NOT` throw from a call or record failure; errors are captured in `Result.Error` or swallowed.
+ *
+ * ## Limits
+ *
+ * - Compiled by Rest at build time into `Extension::Synthetic::Run::Text` and appended to extension.js; not a runnable module on its own.
+ * - Does not retry failed calls or run calls in parallel.
+ */
 
+/** Invoke one synthetic call site with a 250 ms timeout and record the result. */
 async function __WaterSyntheticCall(
 	Surface: string,
 
@@ -47,6 +61,7 @@ async function __WaterSyntheticCall(
 	return Result;
 }
 
+/** Forward one synthetic result to the native recorder when it is installed. */
 function __WaterSyntheticRecord(
 	Surface: string,
 
@@ -81,6 +96,7 @@ function __WaterSyntheticRecord(
 	}
 }
 
+/** Run every synthetic method once and return the ok/failed summary. */
 async function __WaterSyntheticRun(): Promise<any> {
 	const Results = [];
 

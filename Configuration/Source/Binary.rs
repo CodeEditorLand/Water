@@ -94,6 +94,8 @@ enum Command {
 	},
 	/// Run the selfcheck gates and write selfcheck.json
 	Selfcheck { WaterDir:PathBuf },
+	/// Generate GOALS.md metrics from flow, coverage and parity receipts
+	Docs { WaterDir:PathBuf, DocsDir:PathBuf },
 	/// Apply the Node patch with git2 (and optionally reset the checkout)
 	Node {
 		Repo:PathBuf,
@@ -498,6 +500,28 @@ async fn main() {
 
 				Err(Error) => {
 					eprintln!("Flow refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Docs { WaterDir, DocsDir } => {
+			match Flow::Flow::Docs::Fn(&WaterDir, &DocsDir) {
+				Ok(Value) => {
+					let Digest = Value
+						.get("digest")
+						.and_then(|Item| Item.as_str())
+						.unwrap_or("");
+
+					println!(
+						"docs digest={} -> {}/GOALS.md",
+						Digest,
+						DocsDir.display()
+					);
+				},
+
+				Err(Error) => {
+					eprintln!("Docs refused: {}", Error);
 					std::process::exit(1);
 				},
 			}

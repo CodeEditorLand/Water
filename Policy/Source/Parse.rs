@@ -31,13 +31,12 @@
 /// Parses one TypeScript module's AST facts.
 pub mod Module;
 
-/// Parses protocol channels and signatures.
-pub mod Protocol;
-
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 };
+
+use Schema::Schema::Protocol;
 
 use crate::{
 	Digest,

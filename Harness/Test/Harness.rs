@@ -57,6 +57,7 @@ use ::Harness::Harness::{
 	Probe,
 	Ready,
 	Server,
+	Supervisor,
 	Synthetic,
 	Validate,
 };
@@ -1244,4 +1245,20 @@ fn Logs_Capture_Copies_ExtHost_And_Server_Logs_Into_Harness() {
 		std::fs::read_to_string(Harness.join("Server.Remote.log")).unwrap(),
 		"agent"
 	);
+}
+
+/// Proves the supervisor opens the durable store under `WaterDir` and reports
+/// the empty last mark on a fresh directory.
+#[test]
+fn Supervisor_Store_Open_Returns_Empty_Mark() {
+	let Dir = tempfile::tempdir().unwrap();
+
+	let (Store, Mark) =
+		Supervisor::Store_Open(Dir.path()).expect("store opens");
+
+	assert!(Mark.is_none());
+
+	assert_eq!(Store.lock().unwrap().Count_All(), 0);
+
+	assert!(Dir.path().join("Harness/events.redb").is_file());
 }

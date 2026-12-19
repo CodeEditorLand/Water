@@ -232,6 +232,32 @@ fn Write_Surfaces(Dir:&Path, Rows:&[(&str, &str)]) {
 	std::fs::write(&Path, Text).expect("write Surfaces.rs");
 }
 
+/// Appends a `NATIVE` handler table to `Surfaces.rs` with the given
+/// `(Surface, Kind, Args, Result)` rows.
+fn Write_Native(Dir:&Path, Rows:&[(&str, &str, &str, &str)]) {
+	let Path = Dir
+		.join("Mountain")
+		.join("Configuration")
+		.join("Generated")
+		.join("Surfaces.rs");
+
+	let mut Text = std::fs::read_to_string(&Path)
+		.unwrap_or_else(|_| "pub const SURFACES: &[Row] = &[];\n".to_string());
+
+	Text.push_str("\npub const NATIVE: &[Handler] = &[\n");
+
+	for (Surface, Kind, Args, Result) in Rows {
+		Text.push_str(&format!(
+			"	Handler {{ Surface: \"{Surface}\", Kind: \"{Kind}\", Args: \
+			 \"{Args}\", Result: \"{Result}\" }},\n"
+		));
+	}
+
+	Text.push_str("];\n");
+
+	std::fs::write(&Path, Text).expect("write Surfaces.rs Native table");
+}
+
 /// Writes `<Dir>/Harness/events.json` in the drained shape
 /// `{events, drained, targets}`.
 fn Write_Events_Harness(Dir:&Path, Items:&[Value]) {
@@ -1253,6 +1279,81 @@ fn Replay_Handles_Native_Miss_And_Ambiguity() {
 			"Err:Native_Ambiguous",
 			"Err:Native_Miss"
 		]
+	);
+}
+
+/// Proves replay consults the generated `NATIVE` handler table: a single table
+/// result wins over conflicting recorded rows, duplicate table results are
+/// ambiguous, missing table entries are misses, and a `Native` surface absent
+/// from the table falls back to the recorded index.
+#[test]
+fn Replay_Consults_Generated_Native_Table() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	Write_Surfaces(&Dir, &[("S", "Native"), ("T", "Native")]);
+
+	Write_Native(
+		&Dir,
+		&[
+			("S", "pure", "a", "r1"),
+			("S", "pure", "b", "r1"),
+			("S", "pure", "b", "r2"),
+		],
+	);
+
+	let Items = vec![
+		Event_Sample("S", false, "a", "r1"),
+		Event_Sample("S", false, "a", "other"),
+		Event_Sample("S", false, "b", "r1"),
+		Event_Sample("S", false, "c", "r"),
+		Event_Sample("T", false, "x", "y"),
+	];
+
+	Write_Events_Harness(&Dir, &Items);
+
+	let Value = Parity::Fn(&Dir).expect("parity");
+
+	let Replay = Value.get("replay").expect("replay object");
+
+	assert_eq!(
+		Replay.pointer("/counts/args").and_then(Value::as_u64),
+		Some(5)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/match").and_then(Value::as_u64),
+		Some(2)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/mismatch").and_then(Value::as_u64),
+		Some(3)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/skipped").and_then(Value::as_u64),
+		Some(0)
+	);
+
+	let Diffs = Replay
+		.get("diffs")
+		.and_then(Value::as_array)
+		.expect("diffs array");
+
+	let Replayed:Vec<&str> = Diffs
+		.iter()
+		.map(|Item| {
+			Item.get("Replayed")
+				.and_then(Value::as_str)
+				.expect("replayed text")
+		})
+		.collect();
+
+	assert_eq!(
+		Replayed,
+		vec!["r1", "Err:Native_Ambiguous", "Err:Native_Miss"]
 	);
 }
 

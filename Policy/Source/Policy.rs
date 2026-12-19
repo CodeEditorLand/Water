@@ -22,7 +22,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::{Classify, Events, Model::Output, Parse, Rules};
+use crate::{Classify, Corroborate, Events, Model::Output, Parse, Rules};
 
 /// Parses, classifies and writes `<Out>/policy.json`; returns the document.
 ///
@@ -46,6 +46,8 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 
 	let Classified = Classify::Fn(&Graph)?;
 
+	let Corroboration = Corroborate::Fn(Editor)?;
+
 	let Document = Output {
 		Rules:Rules::Default(),
 
@@ -64,6 +66,8 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 		SourceDigest:Graph.Source_Digest.clone(),
 
 		EditorCommit:Graph.Editor_Commit.clone(),
+
+		Corroboration,
 	};
 
 	Hosted::File::Ensure(Out).map_err(|Error| {

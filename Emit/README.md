@@ -25,6 +25,24 @@ override row) is gated against the exact VS Code surfaces in
     Map rows default to `Provider: "Passthrough"` and `State: "Generated"`.
     Provider values are `Native`, `Relay`, `Discard` or `Passthrough`.
 
+    `<WaterDir>/shortcuts.json` promotes matching rows to `Provider: "Native"`
+    (authored override rows still win by `Surface`) and contributes the sorted
+    `NATIVE` handler table:
+
+    ```rust
+    pub struct Handler {
+        pub Surface:&'static str,
+        pub Kind:&'static str,
+        pub Args:&'static str,
+        pub Result:&'static str,
+    }
+
+    pub const NATIVE:&[Handler] = &[ ... ];
+    ```
+
+    `NATIVE` records each shortcut's deterministic `(Surface, Args) -> Result`
+    entries sorted by `Surface` then `Args`.
+
 - `Configuration/Generated/Contract.rs` - the single generic runtime:
 
     ```rust
@@ -39,14 +57,16 @@ override row) is gated against the exact VS Code surfaces in
     impl Registry {
         pub const TABLE:&'static [super::Surfaces::Row] = super::Surfaces::SURFACES;
         pub fn Find(Surface:&str) -> Option<&'static super::Surfaces::Row>;
+        pub fn Native(Surface:&str, Args:&str) -> Result<String, String>;
         pub fn Handle(Surface:&str, Args:&str) -> Result<String, String>;
     }
     ```
 
     `Registry::TABLE` is derived from `Surfaces::SURFACES` and
     `Registry::Handle` dispatches from the row's `Provider`/`State`: `Native`
-    returns `Ok(Args)`, `Relay` returns `Err("Relay:<surface>")`, `Discard`
-    returns `Ok("")`, and the default (`Passthrough`) returns
+    replays through `Surfaces::NATIVE` (`Ok(result)`, `Err("Native_Miss")` or
+    `Err("Native_Ambiguous")`), `Relay` returns `Err("Relay:<surface>")`,
+    `Discard` returns `Ok("")`, and the default (`Passthrough`) returns
     `Err("Passthrough:<surface>")`; unknown surfaces return
     `Err("Unknown_Surface:<name>")`.
 

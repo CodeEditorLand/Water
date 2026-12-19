@@ -1,9 +1,21 @@
-// Synthetic provider factory: minimal provider methods and resolved sample
-// values for every exact VS Code provider type appearing in schema signatures.
-// Compiled by Rest at build time (Compile::Probe!) into
-// Extension::Synthetic::Provider::Text and appended to extension.js after the
-// helper section.
+/**
+ * # Water/Extension/Synthetic/Provider/Provider.ts: synthetic provider factory for schema provider types
+ *
+ * @module Water/Extension/Synthetic/Provider
+ *
+ * ## Contract
+ *
+ * - `__WaterSyntheticProviderEntries`: maps each exact `vscode.*Provider` type to its minimal provider methods and resolved sample return values.
+ * - `__WaterSyntheticProvider(<TypeName>) -> any`: returns a provider whose listed methods resolve to the sample values, or a Proxy that resolves `provide*`/`prepare*`/`resolve*` methods to `[]`.
+ * - `MUST` leave `then` undefined on the fallback Proxy so the object is not treated as a thenable.
+ *
+ * ## Limits
+ *
+ * - Compiled by Rest at build time into `Extension::Synthetic::Provider::Text` and appended after the helper section.
+ * - Not a runnable module on its own; methods not listed for a known provider type are absent.
+ */
 
+/** Minimal methods and sample results for each schema provider type. */
 const __WaterSyntheticProviderEntries: {
 	[Key: string]: Array<[string, () => any]>;
 } = {
@@ -136,6 +148,7 @@ const __WaterSyntheticProviderEntries: {
 	"vscode.WorkspaceSymbolProvider": [["provideWorkspaceSymbols", () => []]],
 };
 
+/** Build a minimal provider object for one schema provider type name. */
 function __WaterSyntheticProvider(TypeName: string): any {
 	const Provider: any = {};
 

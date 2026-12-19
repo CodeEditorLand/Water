@@ -25,19 +25,18 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use Schema::Schema::Protocol::{Host_Method, Protocol};
+
 use crate::{
-	Model::{Edge, Graph, Host_Method, Input_Digest, Symbol},
-	Parse::{
-		Module::{
-			Call,
-			Class,
-			Command_Handler,
-			Command_Registration,
-			Function,
-			Module,
-			Var_Init,
-		},
-		Protocol::Protocol,
+	Model::{Edge, Graph, Input_Digest, Symbol},
+	Parse::Module::{
+		Call,
+		Class,
+		Command_Handler,
+		Command_Registration,
+		Function,
+		Module,
+		Var_Init,
 	},
 	Rules,
 };

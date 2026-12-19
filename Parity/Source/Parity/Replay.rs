@@ -10,11 +10,14 @@
 //!   replayed outcome with the recorded `Result`, and returns
 //!   `{counts:{args,match,mismatch,skipped}, diffs:[{Args,Provider,Recorded,
 //!   Replayed,Surface}]}` with diffs sorted and unique.
-//! - `MUST` replay `Native` through the deterministic recorded-result index
-//!   `(Surface, Args) -> Result`: a single recorded result replays to
-//!   `Ok(result)`; an ambiguous index (conflicting results) replays to
-//!   `Err("Native_Ambiguous")`; a missing entry replays to
-//!   `Err("Native_Miss")`. `Discard` replays to `Ok("")`. `Relay` replays to
+//! - `MUST` replay `Native` through the generated `NATIVE` handler table in
+//!   `Surfaces.rs` keyed by `(Surface, Args)`: a single recorded result
+//!   replays to `Ok(result)`; an ambiguous entry (conflicting results)
+//!   replays to `Err("Native_Ambiguous")`; a missing entry replays to
+//!   `Err("Native_Miss")`. When a `Native` surface has no generated table
+//!   entries, replay falls back to the deterministic recorded-result index
+//!   `(Surface, Args) -> Result` with the same single/ambiguous/missing rules.
+//!   `Discard` replays to `Ok("")`. `Relay` replays to
 //!   `Err("Relay:<Surface>")`. `Passthrough` and any other provider replay to
 //!   `Err("Passthrough:<Surface>")`.
 //! - `MUST` count rows without `Args` and recorded error rows as `skipped`, and
@@ -47,7 +50,7 @@ pub fn Fn(
 
 	Events:&BTreeMap<String, Vec<Struct>>,
 ) -> Result<Value, String> {
-	let Providers = Providers_Of(WaterDir)?;
+	let (Providers, Native) = Surfaces_Of(WaterDir)?;
 
 	let mut Index:BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
 
@@ -91,6 +94,7 @@ pub fn Fn(
 				Surface,
 				&Record.Args,
 				&Index,
+				&Native,
 			);
 
 			if Replayed == Ok(Record.Result.clone()) {
@@ -144,9 +148,25 @@ fn Replay_One(
 	Args:&str,
 
 	Index:&BTreeMap<(String, String), BTreeSet<String>>,
+
+	Native:&BTreeMap<String, BTreeMap<String, BTreeSet<String>>>,
 ) -> Result<String, String> {
 	match Provider {
 		"Native" => {
+			if let Some(Entries) = Native.get(Surface) {
+				let Some(Results) = Entries.get(Args) else {
+					return Err("Native_Miss".to_string());
+				};
+
+				if Results.len() != 1 {
+					return Err("Native_Ambiguous".to_string());
+				}
+
+				return Ok(
+					Results.iter().next().cloned().unwrap_or_default(),
+				);
+			}
+
 			let Some(Results) =
 				Index.get(&(Surface.to_string(), Args.to_string()))
 			else {
@@ -168,13 +188,21 @@ fn Replay_One(
 	}
 }
 
-/// Reads the generated `Surfaces.rs` provider column, defaulting to an empty
-/// map when the generated tree is absent.
+/// Reads the generated `Surfaces.rs` provider column and `NATIVE` handler
+/// table, defaulting to empty maps when the generated tree is absent.
 ///
 /// # Errors
 ///
 /// Returns a path-prefixed error when `Surfaces.rs` does not parse.
-fn Providers_Of(WaterDir:&Path) -> Result<BTreeMap<String, String>, String> {
+fn Surfaces_Of(
+	WaterDir:&Path,
+) -> Result<
+	(
+		BTreeMap<String, String>,
+		BTreeMap<String, BTreeMap<String, BTreeSet<String>>>,
+	),
+	String,
+> {
 	let Path = WaterDir
 		.join("Mountain")
 		.join("Configuration")
@@ -182,7 +210,7 @@ fn Providers_Of(WaterDir:&Path) -> Result<BTreeMap<String, String>, String> {
 		.join("Surfaces.rs");
 
 	if !Path.is_file() {
-		return Ok(BTreeMap::new());
+		return Ok((BTreeMap::new(), BTreeMap::new()));
 	}
 
 	let Text = crate::File::Read(&Path)
@@ -191,14 +219,19 @@ fn Providers_Of(WaterDir:&Path) -> Result<BTreeMap<String, String>, String> {
 	let File = syn::parse_file(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+	let mut Providers:BTreeMap<String, String> = BTreeMap::new();
+
+	let mut Native:BTreeMap<String, BTreeMap<String, BTreeSet<String>>> =
+		BTreeMap::new();
 
 	for Item in File.items {
 		let syn::Item::Const(Const) = Item else {
 			continue;
 		};
 
-		if Const.ident != "SURFACES" {
+		let Name = Const.ident.to_string();
+
+		if Name != "SURFACES" && Name != "NATIVE" {
 			continue;
 		}
 
@@ -221,8 +254,12 @@ fn Providers_Of(WaterDir:&Path) -> Result<BTreeMap<String, String>, String> {
 
 			let mut Provider = String::new();
 
+			let mut Args = String::new();
+
+			let mut Result = String::new();
+
 			for Field in Row.fields {
-				let syn::Member::Named(Name) = Field.member else {
+				let syn::Member::Named(FieldName) = Field.member else {
 					continue;
 				};
 
@@ -230,22 +267,37 @@ fn Providers_Of(WaterDir:&Path) -> Result<BTreeMap<String, String>, String> {
 					continue;
 				};
 
-				match Name.to_string().as_str() {
+				match FieldName.to_string().as_str() {
 					"Surface" => Surface = Value,
 
 					"Provider" => Provider = Value,
+
+					"Args" => Args = Value,
+
+					"Result" => Result = Value,
 
 					_ => {},
 				}
 			}
 
-			if !Surface.is_empty() {
-				Out.insert(Surface, Provider);
+			if Surface.is_empty() {
+				continue;
+			}
+
+			if Name == "SURFACES" {
+				Providers.insert(Surface, Provider);
+			} else if Name == "NATIVE" {
+				Native
+					.entry(Surface)
+					.or_default()
+					.entry(Args)
+					.or_default()
+					.insert(Result);
 			}
 		}
 	}
 
-	Ok(Out)
+	Ok((Providers, Native))
 }
 
 /// Extracts a string literal from an expression.

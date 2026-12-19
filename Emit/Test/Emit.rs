@@ -110,6 +110,12 @@ fn Write_Overrides(WaterDir:&Path, Text:&str) {
 	std::fs::write(Root.join("Overrides.rs"), Text).expect("write overrides");
 }
 
+/// Writes `<WaterDir>/shortcuts.json` with the given text.
+fn Write_Shortcuts(WaterDir:&Path, Text:&str) {
+	std::fs::write(WaterDir.join("shortcuts.json"), Text)
+		.expect("write shortcuts");
+}
+
 /// Removes all whitespace from `Text` for structural comparisons.
 fn Squash(Text:&str) -> String {
 	Text.chars().filter(|Each| !Each.is_whitespace()).collect()
@@ -359,7 +365,16 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 	);
 
 	assert!(
-		ContractFlat.contains("(\"Native\",_)=>Ok(Args.to_string())"),
+		ContractFlat.contains(
+			"pubfnNative(Surface:&str,Args:&str)->Result<String,String>"
+		),
+		"{ContractText}"
+	);
+
+	assert!(ContractFlat.contains("super::Surfaces::NATIVE"), "{ContractText}");
+
+	assert!(
+		ContractFlat.contains("(\"Native\",_)=>Self::Native(Surface,Args)"),
 		"{ContractText}"
 	);
 
@@ -882,6 +897,321 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 			 exact\",Provider:\"Native\",State:\"Override\""
 		))),
 		"{SurfacesText}"
+	);
+
+	drop(Root);
+}
+
+/// Checks that `shortcuts.json` promotes matching rows to `Native`, emits the
+/// sorted `NATIVE` handler table, ignores non-matching surfaces and keeps the
+/// generated tree compilable.
+#[test]
+fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
+	let A = "VSCodeAPI/window/showInformationMessage";
+
+	let B = "VSCodeAPI/window/showWarningMessage";
+
+	let C = "VSCodeAPI/window/showErrorMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(A, "exact"), Row(B, "exact")], Some(&[A, B, C]));
+
+	Write_Shortcuts(
+		&WaterDir,
+		&format!(
+			r#"{{
+  "counts": {{ "entries": 2, "proposed": 2 }},
+  "shortcuts": [
+    {{
+      "Entries": [
+        {{ "Args": "[\"z\"]", "Result": "last" }},
+        {{ "Args": "[\"a\"]", "Result": "first" }}
+      ],
+      "Kind": "pure",
+      "Provider": "Native",
+      "Surface": "{B}"
+    }},
+    {{
+      "Entries": [
+        {{ "Args": "[]", "Result": "null" }}
+      ],
+      "Kind": "handler",
+      "Provider": "Native",
+      "Surface": "{C}"
+    }}
+  ]
+}}"#
+		),
+	);
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	assert_eq!(Count, 6, "two surfaces + contract + module + matrix");
+
+	let Out = Generated(&Mountain);
+
+	let SurfacesText =
+		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");
+
+	let SurfacesFlat = Squash(&SurfacesText);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
+			 Provider:\"Passthrough\",State:\"Generated\""
+		))),
+		"{SurfacesText}"
+	);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
+			 Provider:\"Native\",State:\"Generated\""
+		))),
+		"{SurfacesText}"
+	);
+
+	assert!(SurfacesFlat.contains("pubstructHandler"), "{SurfacesText}");
+
+	assert!(
+		SurfacesFlat.contains("pubconstNATIVE:&[Handler]=&["),
+		"{SurfacesText}"
+	);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"a\\\"]\",\
+			 Result:\"first\",}}"
+		))),
+		"{SurfacesText}"
+	);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\",\
+			 Result:\"last\",}}"
+		))),
+		"{SurfacesText}"
+	);
+
+	let FirstAt = SurfacesFlat
+		.find(&Squash(&format!("Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"a\\\"]\"")))
+		.expect("first handler");
+
+	let LastAt = SurfacesFlat
+		.find(&Squash(&format!("Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\"")))
+		.expect("last handler");
+
+	assert!(FirstAt < LastAt, "handler rows must sort by Args");
+
+	assert!(
+		!SurfacesFlat.contains(&Squash(&format!("Row{{Surface:\"{C}\""))),
+		"shortcut surface absent from the map must not add a row: \
+		 {SurfacesText}"
+	);
+
+	assert!(
+		!SurfacesFlat.contains(&Squash(&format!("Handler{{Surface:\"{C}\""))),
+		"shortcut surface absent from the map must not add a handler: \
+		 {SurfacesText}"
+	);
+
+	let Rlib = Root.path().join("libGenerated.rlib");
+
+	let Output = std::process::Command::new("rustc")
+		.args([
+			"--edition",
+			"2024",
+			"--crate-type",
+			"lib",
+			"--crate-name",
+			"Generated",
+		])
+		.arg("-o")
+		.arg(&Rlib)
+		.arg(Out.join("Module.rs"))
+		.output()
+		.expect("run rustc");
+
+	assert!(
+		Output.status.success(),
+		"generated tree with Native handlers must compile:\n{}",
+		String::from_utf8_lossy(&Output.stderr)
+	);
+
+	drop(Root);
+}
+
+/// Checks that authored override rows still win over shortcut promotion,
+/// while an override without a `Provider` inherits the shortcut `Native`.
+#[test]
+fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
+	let A = "VSCodeAPI/window/showInformationMessage";
+
+	let B = "VSCodeAPI/window/showWarningMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(A, "exact"), Row(B, "exact")], Some(&[A, B]));
+
+	Write_Shortcuts(
+		&WaterDir,
+		&format!(
+			r#"{{
+  "counts": {{ "entries": 2, "proposed": 2 }},
+  "shortcuts": [
+    {{
+      "Entries": [{{ "Args": "a", "Result": "r" }}],
+      "Kind": "pure",
+      "Provider": "Native",
+      "Surface": "{A}"
+    }},
+    {{
+      "Entries": [{{ "Args": "b", "Result": "s" }}],
+      "Kind": "pure",
+      "Provider": "Native",
+      "Surface": "{B}"
+    }}
+  ]
+}}"#
+		),
+	);
+
+	Write_Overrides(
+		&WaterDir,
+		&format!(
+			"pub const OVERRIDES:&[Row] = &[\n\
+			 	Row {{ Surface: \"{A}\", Provider: \"Discard\", State: \
+			 \"Override\" }},\n\
+			 	Row {{ Surface: \"{B}\", State: \"Override\" }},\n\
+			 ];\n"
+		),
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	let SurfacesText = std::fs::read_to_string(
+		Generated(&Mountain).join("Surfaces.rs"),
+	)
+	.expect("surfaces");
+
+	let SurfacesFlat = Squash(&SurfacesText);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
+			 Provider:\"Discard\",State:\"Override\""
+		))),
+		"{SurfacesText}"
+	);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
+			 Provider:\"Native\",State:\"Override\""
+		))),
+		"{SurfacesText}"
+	);
+
+	assert!(
+		!SurfacesFlat.contains(&Squash(&format!("Handler{{Surface:\"{A}\""))),
+		"override provider must suppress Native handler rows: {SurfacesText}"
+	);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"b\",Result:\"s\",}}"
+		))),
+		"{SurfacesText}"
+	);
+
+	drop(Root);
+}
+
+/// Checks that removing `shortcuts.json` reverts rows to `Passthrough` and
+/// clears the `NATIVE` table on the next emit.
+#[test]
+fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
+	let A = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(A, "exact")], Some(&[A]));
+
+	Write_Shortcuts(
+		&WaterDir,
+		&format!(
+			r#"{{
+  "counts": {{ "entries": 1, "proposed": 1 }},
+  "shortcuts": [
+    {{
+      "Entries": [{{ "Args": "a", "Result": "r" }}],
+      "Kind": "pure",
+      "Provider": "Native",
+      "Surface": "{A}"
+    }}
+  ]
+}}"#
+		),
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit with shortcut");
+
+	let Out = Generated(&Mountain);
+
+	let Before =
+		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");
+
+	assert!(Squash(&Before).contains(&Squash(&format!(
+		"Handler{{Surface:\"{A}\",Kind:\"pure\",Args:\"a\",Result:\"r\",}}"
+	))));
+
+	std::fs::remove_file(WaterDir.join("shortcuts.json"))
+		.expect("remove shortcuts");
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit without shortcut");
+
+	let After =
+		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");
+
+	let AfterFlat = Squash(&After);
+
+	assert!(
+		AfterFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
+			 Provider:\"Passthrough\",State:\"Generated\""
+		))),
+		"{After}"
+	);
+
+	assert!(
+		!AfterFlat.contains(&Squash(&format!("Handler{{Surface:\"{A}\""))),
+		"removed shortcut must clear Native handler rows: {After}"
+	);
+
+	assert!(
+		AfterFlat.contains("pubconstNATIVE:&[Handler]=&[];"),
+		"{After}"
+	);
+
+	drop(Root);
+}
+
+/// Checks that malformed `shortcuts.json` refuses before any write.
+#[test]
+fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
+	let A = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(A, "exact")], Some(&[A]));
+
+	Write_Shortcuts(&WaterDir, "{ not json");
+
+	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+
+	assert!(!Error.is_empty());
+
+	assert!(
+		!Generated(&Mountain).exists(),
+		"nothing must be written when shortcuts are malformed"
 	);
 
 	drop(Root);

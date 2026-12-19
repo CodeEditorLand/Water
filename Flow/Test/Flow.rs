@@ -701,3 +701,113 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 
 	assert_eq!(Written, Value);
 }
+
+/// Proves the incremental revision record resumes on an unchanged tree and
+/// reports added surfaces when the stored revision is missing one.
+#[test]
+fn Revision_Resumes_And_Diffs_Surfaces() {
+	let (_Root, Editor, Dir) = Tree();
+
+	Flow::Fn(&Editor, &Dir, 3).expect("first flow");
+
+	let Latest = Dir.join("revisions/latest.json");
+
+	assert!(Latest.is_file(), "revision record missing");
+
+	let First = JSON::Read(&Latest).expect("revision parses");
+
+	let First_SHA = First
+		.get("fileSha")
+		.and_then(Value::as_str)
+		.expect("fileSha")
+		.to_string();
+
+	let Second = Flow::Fn(&Editor, &Dir, 3).expect("second flow");
+
+	assert_eq!(
+		Second.pointer("/revision/resumed").and_then(Value::as_bool),
+		Some(true),
+		"unchanged tree must resume from the last revision"
+	);
+
+	assert_eq!(
+		Second.pointer("/revision/fileSha").and_then(Value::as_str),
+		Some(First_SHA.as_str())
+	);
+
+	let Mutated = JSON::Read(&Latest).expect("revision parses");
+
+	let mut Map = Mutated.get("surfaces").cloned().expect("surfaces");
+
+	Map.as_object_mut()
+		.expect("surfaces object")
+		.remove("VSCodeAPI/languages/registerHoverProvider");
+
+	JSON::Write(&Latest, &json!({
+		"fileSha": Mutated.get("fileSha").cloned().unwrap_or_default(),
+		"modelRevision": Mutated.get("modelRevision").cloned().unwrap_or_default(),
+		"parserVersion": Mutated.get("parserVersion").cloned().unwrap_or_default(),
+		"surfaces": Map,
+	}))
+	.expect("write mutated revision");
+
+	let Check = Flow::Revision::Check(&Editor, &Dir).expect("revision check");
+
+	let Added = Check
+		.get("added")
+		.and_then(Value::as_array)
+		.expect("added array");
+
+	assert!(
+		Added
+			.iter()
+			.any(|Item| Item.as_str() == Some("VSCodeAPI/languages/registerHoverProvider")),
+		"removed surface must appear as added: {Check}"
+	);
+
+	assert_eq!(
+		Check.get("resumed").and_then(Value::as_bool),
+		Some(false),
+		"different surface map is not a resume"
+	);
+}
+
+/// Proves generated goals contain flow, coverage and parity numbers without
+/// file pointers.
+#[test]
+fn Docs_Generates_Numbers_Without_Pointers() {
+	let (_Root, Editor, Dir) = Tree();
+
+	Flow::Fn(&Editor, &Dir, 3).expect("flow");
+
+	let DocsDir = Dir.join("docs");
+
+	let Value = Flow::Docs::Fn(&Dir, &DocsDir).expect("docs");
+
+	let Text = Value.get("text").and_then(Value::as_str).expect("text");
+
+	assert!(DocsDir.join("GOALS.md").is_file());
+
+	assert!(Text.contains("declared: 30"), "{Text}");
+
+	assert!(Text.contains("observed: 2"), "{Text}");
+
+	assert!(Text.contains("match: 2"), "{Text}");
+
+	assert!(Text.contains("unexercised: 13"), "{Text}");
+
+	assert!(!Text.contains(".json"), "no file pointers: {Text}");
+
+	assert!(
+		!Text.contains(&Dir.display().to_string()),
+		"no absolute paths: {Text}"
+	);
+
+	assert_eq!(
+		JSON::Read(&DocsDir.join("GOALS.md"))
+			.ok()
+			.and_then(|_| Some(())),
+		None,
+		"GOALS.md is Markdown, not JSON"
+	);
+}

@@ -44,6 +44,9 @@ pub use Hosted::{File, JSON};
 /// Computes surface closures and policy classification.
 pub mod Classify;
 
+/// Corroborates interactive channels from VS Code tests.
+pub mod Corroborate;
+
 /// Hashes bytes, text and pinned inputs.
 pub mod Digest;
 

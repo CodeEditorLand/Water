@@ -32,7 +32,6 @@ use crate::{
 		Edge,
 		Effect,
 		Graph,
-		Host_Method,
 		Matcher,
 		Rule,
 		Strategy,

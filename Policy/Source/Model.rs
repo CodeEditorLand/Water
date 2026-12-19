@@ -167,34 +167,6 @@ pub struct Edge {
 	pub Sources:BTreeSet<String>,
 }
 
-/// A parsed host channel method signature from `extHost.protocol.ts`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Host_Method {
-	/// Canonical host channel identifier.
-	pub Channel:String,
-
-	/// Host method name (`$...`).
-	pub Method:String,
-
-	/// Compact type text per parameter, in declaration order.
-	pub Params:Vec<String>,
-
-	/// All type reference names found in parameter types, sorted/deduped.
-	pub Param_Types:BTreeSet<String>,
-
-	/// Compact return type text.
-	pub Return:String,
-
-	/// All type reference names found in the return type.
-	pub Return_Names:BTreeSet<String>,
-
-	/// Return is `Thenable<T | undefined>` / `Promise<T | undefined>`.
-	pub Return_Optional_Thenable:bool,
-
-	/// Return is `void` / `Thenable<void>` / `Promise<void>`.
-	pub Return_Void:bool,
-}
-
 /// Metadata for one static symbol node (API surface or ext-host function).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Symbol {
@@ -257,7 +229,7 @@ pub struct Graph {
 	pub Adjacency:BTreeMap<String, BTreeMap<String, Edge>>,
 
 	/// Host channel methods by `Channel.$method`.
-	pub Host:BTreeMap<String, Host_Method>,
+	pub Host:BTreeMap<String, Schema::Schema::Protocol::Host_Method>,
 
 	/// Context key / alias -> canonical channel identifier.
 	pub Channel_Aliases:BTreeMap<String, String>,
@@ -378,4 +350,8 @@ pub struct Output {
 	/// Editor git commit when available.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub EditorCommit:Option<String>,
+
+	/// Secondary test corroboration rows with source spans.
+	#[serde(default)]
+	pub Corroboration:Vec<crate::Corroborate::Evidence>,
 }

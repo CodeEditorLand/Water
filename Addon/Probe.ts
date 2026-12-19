@@ -1,12 +1,23 @@
-// Surveyor probe (TypeScript source; compiled by Rest into the addon's Bootstrap).
-//
-// Thin by design: no file operations, no buffers, no JSON. The addon supplies
-// parameters (globalThis.__WaterParams: MaxDepth, MaxEvents, Flow, ProbePath,
-// PID) and owns the event store (globalThis.__WaterNative.record / .drain).
-// This file only wraps `vscode` (Proxy), Node builtins, RPCProtocol and
-// child_process, tracks the call stack (AsyncLocalStorage), records re-entry
-// and forwards child events over process.send when an IPC channel exists.
-
+/**
+ * # Water/Addon/Probe.ts: surveyor probe that wraps VS Code and Node surfaces to record calls
+ *
+ * @module Water/Probe
+ *
+ * ## Contract
+ *
+ * - The IIFE returns `globalThis.__WaterProbe` with `Native`, `Params`, `Record` and `Wrap`.
+ * - `MUST` be idempotent: a second evaluation returns the existing `globalThis.__WaterProbe`.
+ * - Reads `globalThis.__WaterParams` (`MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `PID`) and records events through `globalThis.__WaterNative.record`.
+ * - Wraps `vscode` (Proxy), selected Node builtins, `child_process` methods and `RPCProtocol`; tracks the call stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send` when an IPC channel exists.
+ * - `MUST NOT` throw from a wrapped call or a record failure; recording errors are swallowed.
+ *
+ * ## Limits
+ *
+ * - Does not own the event store; `__WaterNative` owns `record` and `armed`.
+ * - Does not enforce `MaxEvents`; the native store owns event limits.
+ * - Does not write files or persist anything; text samples are truncated to 512 characters.
+ * - Uses `Buffer`/`JSON.stringify` only to size and sample values.
+ */
 (function (): any {
 	if (globalThis.__WaterProbe) return globalThis.__WaterProbe;
 
@@ -28,6 +39,7 @@
 
 	const PreloadPath: string = Params.ProbePath || "";
 
+	/** Byte size estimate of a recorded argument or result. */
 	const SizeOf = (Value: any): number => {
 		try {
 			if (Value === undefined || Value === null) return 0;
@@ -48,6 +60,7 @@
 		}
 	};
 
+	/** Bounded text sample (512 chars) of a recorded argument or result. */
 	const Text = (Value: any): string => {
 		try {
 			if (Value === undefined) return "";
@@ -67,9 +80,11 @@
 		}
 	};
 
+	/** Normalise a surface name to forward slashes without a trailing slash. */
 	const Canonical = (Port: string): string =>
 		Port.replace(/\/+/g, "/").replace(/\/$/, "");
 
+	/** Forward one event row to the native recorder, swallowing failures. */
 	const Push = (
 		Port: string,
 
@@ -118,6 +133,7 @@
 		} catch (Error) {}
 	};
 
+	/** Ingest a `__Water` row received over the process IPC channel. */
 	const Ingest = (Message: any): void => {
 		if (Message && Message.__Water) {
 			const Row: any[] = Message.__Water;
@@ -146,6 +162,7 @@
 		}
 	};
 
+	/** Record one completed call and forward it to the parent process when IPC exists. */
 	const Record = (
 		Port: string,
 
@@ -221,6 +238,7 @@
 		}
 	};
 
+	/** Wrap one function so calls are timed, recorded and guarded against re-entry. */
 	const Wrap = (Port: string, Fn: (...Args: any[]) => any): any => {
 		const Surface = Canonical(Port);
 
@@ -345,6 +363,7 @@
 
 	const Proxies = new WeakMap();
 
+	/** Recursively proxy a VS Code API object so each method is wrapped. */
 	const WrapVSCode = (API: any, Prefix: string): any => {
 		if (!API || (typeof API !== "object" && typeof API !== "function"))
 			return API;
@@ -396,6 +415,7 @@
 
 	const BuiltinCache = new WeakMap();
 
+	/** Proxy one Node builtin module so its functions are wrapped. */
 	const WrapBuiltin = (Key: string, Loaded: any): any => {
 		if (
 			!Loaded ||
@@ -428,6 +448,7 @@
 		return Wrapped;
 	};
 
+	/** Patch `RPCProtocol` proxies and remote calls so extension RPC is recorded. */
 	const HookRpc = (RPCProtocol: any): void => {
 		if (
 			!RPCProtocol ||
@@ -534,6 +555,7 @@
 		RPCProtocol.prototype.__WaterHooked = true;
 	};
 
+	/** Append the preload require flags to `NODE_OPTIONS` once. */
 	const MergeNodeOptions = (Env: any): string => {
 		if (!PreloadPath) return Env.NODE_OPTIONS || "";
 
@@ -548,6 +570,7 @@
 		).trim();
 	};
 
+	/** Clone child-process options with the probe env and preload `execArgv`. */
 	const InjectEnv = (Options: any): any => {
 		const Next: any = {};
 
@@ -600,6 +623,7 @@
 		return Next;
 	};
 
+	/** Wrap `spawn`/`fork`/`execFile`/`exec` to inject the probe into child processes. */
 	const PatchChildProcess = (ChildProcess: any): any => {
 		if (!ChildProcess || ChildProcess.__WaterPatched) return ChildProcess;
 

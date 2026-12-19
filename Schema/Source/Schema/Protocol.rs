@@ -1,4 +1,4 @@
-//! # Policy::Parse::Protocol: `extHost.protocol.ts` channel + signature model
+//! # Schema::Schema::Protocol: `extHost.protocol.ts` channel + signature model
 //!
 //! ## Contract
 //!
@@ -55,21 +55,24 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, Span};
-
-use crate::Model::Host_Method;
+use serde::{Deserialize, Serialize};
 
 /// The parsed proxy identifier table and channel signatures.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Protocol {
 	/// Canonical channel identifier -> channel info.
+	#[serde(default)]
 	pub Channels:BTreeMap<String, Channel>,
 
 	/// Context key / alias -> canonical channel identifier.
+	#[serde(default)]
 	pub Aliases:BTreeMap<String, String>,
 }
 
 /// One `MainThread*` channel with its shape methods.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Channel {
 	/// Canonical channel identifier.
 	pub Name:String,
@@ -81,7 +84,40 @@ pub struct Channel {
 	pub Shape:String,
 
 	/// Method name -> parsed host method signature.
+	#[serde(default)]
 	pub Methods:BTreeMap<String, Host_Method>,
+}
+
+/// A parsed host channel method signature from `extHost.protocol.ts`.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Host_Method {
+	/// Canonical host channel identifier.
+	pub Channel:String,
+
+	/// Host method name (`$...`).
+	pub Method:String,
+
+	/// Compact type text per parameter, in declaration order.
+	#[serde(default)]
+	pub Params:Vec<String>,
+
+	/// All type reference names found in parameter types, sorted/deduped.
+	#[serde(default)]
+	pub Param_Types:BTreeSet<String>,
+
+	/// Compact return type text.
+	pub Return:String,
+
+	/// All type reference names found in the return type.
+	#[serde(default)]
+	pub Return_Names:BTreeSet<String>,
+
+	/// Return is `Thenable<T | undefined>` / `Promise<T | undefined>`.
+	pub Return_Optional_Thenable:bool,
+
+	/// Return is `void` / `Thenable<void>` / `Promise<void>`.
+	pub Return_Void:bool,
 }
 
 /// Parses `extHost.protocol.ts` into the protocol model.
@@ -199,7 +235,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 				continue;
 			};
 
-			let Some(Method_Name) = crate::Key_Name::Fn(&Method.key) else {
+			let Some(Method_Name) = super::Key_Name(&Method.key) else {
 				continue;
 			};
 
@@ -245,7 +281,7 @@ impl<'a> Protocol_Collector<'a> {
 				continue;
 			};
 
-			let Some(Context_Key) = crate::Key_Name::Fn(&Property.key) else {
+			let Some(Context_Key) = super::Key_Name(&Property.key) else {
 				continue;
 			};
 
@@ -307,10 +343,7 @@ pub fn Signature(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 		if let Some(Annotation) = &Rest.type_annotation {
 			Collect_Type_Names(&Annotation.type_annotation, &mut Names);
 
-			Params.push(crate::Slice::Fn(
-				Text,
-				Annotation.type_annotation.span(),
-			));
+			Params.push(super::Slice(Text, Annotation.type_annotation.span()));
 		}
 
 		Param_Types.extend(Names);
@@ -354,7 +387,7 @@ fn Param_Signature(
 		return;
 	};
 
-	Params.push(crate::Slice::Fn(Text, Annotation.type_annotation.span()));
+	Params.push(super::Slice(Text, Annotation.type_annotation.span()));
 
 	Collect_Type_Names(&Annotation.type_annotation, Types);
 }
@@ -375,7 +408,7 @@ fn Return_Signature(
 
 	Collect_Type_Names(Type, &mut Names);
 
-	let Text_Value = crate::Slice::Fn(Text, Type.span());
+	let Text_Value = super::Slice(Text, Type.span());
 
 	let Optional_Thenable =
 		Thenable_Argument(Type).is_some_and(|Argument| Has_Undefined(Argument));

@@ -78,7 +78,7 @@ use oxc_parser::Parser;
 use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
 
-use crate::Parse::Protocol::Type_Name;
+use Schema::Schema::Protocol::Type_Name;
 
 /// One import binding.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

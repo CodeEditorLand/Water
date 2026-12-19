@@ -392,6 +392,12 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 /// Exported `vscode.d.ts` API function parsing.
 pub mod API;
 
+/// `extHost.protocol.ts` channel and signature parsing.
+pub mod Protocol;
+
+/// Unified parse of all VS Code schema sources.
+pub mod Unified;
+
 /// Refuse a parse with diagnostics, naming the file and every diagnostic.
 fn Check_Diagnostics<T:std::fmt::Display>(
 	Diagnostics:&[T],

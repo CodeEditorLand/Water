@@ -52,6 +52,12 @@ use serde_json::{Value, json};
 #[path = "Flow/Digest.rs"]
 pub mod Digest;
 
+#[path = "Flow/Docs.rs"]
+pub mod Docs;
+
+#[path = "Flow/Revision.rs"]
+pub mod Revision;
+
 /// Runs the offline fixpoint passes (`WATER_FLOW_LIVE=1` still opts into the
 /// live harness), writes `<WaterDir>/flow.json`, and returns the written JSON
 /// value.
@@ -162,6 +168,20 @@ fn Run(
 
 	let mut Stable = false;
 
+	let Previous_Revision = Revision::Load(&WaterDir);
+
+	let Resume = WaterDir.join("schema.json").is_file()
+		&& Revision::Check(Editor, &WaterDir)
+			.map(|Value| {
+				Value
+					.get("resumed")
+					.and_then(Value::as_bool)
+					.unwrap_or(false)
+			})
+			.unwrap_or(false);
+
+	let mut Last_Revision = Value::Null;
+
 	for Pass in 1..=MaxPasses {
 		let Live_Record = Pass_Fn(
 			Editor,
@@ -170,7 +190,34 @@ fn Run(
 			&Scratch,
 			Probe.as_deref(),
 			Port,
+			Resume,
 		)?;
+
+		let Current_Revision = Revision::Current(Editor, &WaterDir)?;
+
+		let (Added, Removed, Changed) = match &Previous_Revision {
+			Some(Old) => {
+				Revision::Diff(&Old.Surfaces, &Current_Revision.Surfaces)
+			},
+
+			None => (
+				Current_Revision.Surfaces.keys().cloned().collect(),
+				Vec::new(),
+				Vec::new(),
+			),
+		};
+
+		Revision::Save(&WaterDir, &Current_Revision)?;
+
+		Last_Revision = json!({
+			"added": Added,
+			"changed": Changed,
+			"fileSha": Current_Revision.File_SHA,
+			"modelRevision": Current_Revision.Model_Revision,
+			"parserVersion": Current_Revision.Parser_Version,
+			"removed": Removed,
+			"resumed": Resume,
+		});
 
 		let Digest = Digest::Digest_Fn::Fn(&WaterDir)?;
 
@@ -213,6 +260,7 @@ fn Run(
 	let Value = json!({
 		"maxPasses": MaxPasses,
 		"passes": Passes,
+		"revision": Last_Revision,
 		"stable": Stable,
 	});
 
@@ -236,23 +284,36 @@ fn Pass_Fn(
 	Probe:Option<&Path>,
 
 	Port:Option<u16>,
+
+	Resume:bool,
 ) -> Result<Option<Value>, String> {
 	let (Features, ExtHost) = Editor_Sources(Editor)?;
 
-	Schema::Schema::Fn(&Features, &ExtHost, WaterDir)
-		.map_err(|Error| format!("Flow schema: {Error}"))?;
+	if Resume {
+		let SchemaPath = WaterDir.join("schema.json");
 
-	Core::Surface::Table::Fn(WaterDir)
-		.map_err(|Error| format!("Flow surface-table: {Error}"))?;
+		if !SchemaPath.is_file() {
+			return Err(format!(
+				"Flow schema: Resume_Missing: {}",
+				SchemaPath.display()
+			));
+		}
+	} else {
+		Schema::Schema::Fn(&Features, &ExtHost, WaterDir)
+			.map_err(|Error| format!("Flow schema: {Error}"))?;
 
-	Surface::Surface::Fn(Common, Mountain, WaterDir)
-		.map_err(|Error| format!("Flow surface: {Error}"))?;
+		Core::Surface::Table::Fn(WaterDir)
+			.map_err(|Error| format!("Flow surface-table: {Error}"))?;
 
-	Map::Map::Fn(WaterDir)
-		.map_err(|Error| format!("Flow map: {Error}"))?;
+		Surface::Surface::Fn(Common, Mountain, WaterDir)
+			.map_err(|Error| format!("Flow surface: {Error}"))?;
 
-	Emit::Emit::Fn(Mountain, WaterDir)
-		.map_err(|Error| format!("Flow emit: {Error}"))?;
+		Map::Map::Fn(WaterDir)
+			.map_err(|Error| format!("Flow map: {Error}"))?;
+
+		Emit::Emit::Fn(Mountain, WaterDir)
+			.map_err(|Error| format!("Flow emit: {Error}"))?;
+	}
 
 	Coverage::Coverage::Fn(WaterDir, Editor)
 		.map_err(|Error| format!("Flow coverage: {Error}"))?;

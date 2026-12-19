@@ -7,10 +7,16 @@
 //!   `<Mountain>/Configuration/Generated/` using `quote`/`proc-macro2`, and
 //!   returns the number of files emitted.
 //! - `MUST` emit `Surfaces.rs` (one `Row` and `SURFACES` table sorted by
-//!   `Surface`, defaults `Provider = "Passthrough"` and `State = "Generated"`),
+//!   `Surface`, defaults `Provider = "Passthrough"` and `State = "Generated"`,
+//!   plus the `NATIVE` handler table built from `<WaterDir>/shortcuts.json`),
 //!   `Contract.rs` (`Surface` trait and `Registry` dispatching on
-//!   `Provider`/`State`), one `<Surface>.rs` default module per surface,
-//!   `Module.rs` (`#[path]` index) and `Matrix.rs` (tile table).
+//!   `Provider`/`State` and the `NATIVE` table), one `<Surface>.rs` default
+//!   module per surface, `Module.rs` (`#[path]` index) and `Matrix.rs` (tile
+//!   table).
+//! - `MUST` read `<WaterDir>/shortcuts.json` when present and promote matching
+//!   rows to `Provider = "Native"`; authored override rows still win by
+//!   `Surface`, and the `NATIVE` table records each promoted shortcut's
+//!   `(Surface, Kind, Args, Result)` sorted by `Surface` then `Args`.
 //! - `MUST` overlay `<WaterDir>/Generated/Water/**` into Generated, copy
 //!   `<WaterDir>/Override/Water/**` into `<Mountain>/Configuration/Override/`,
 //!   parse `Override/Water/Overrides.rs` (`pub const OVERRIDES:&[Row] =
@@ -81,6 +87,16 @@ struct OverrideRow {
 
 	/// Optional state.
 	State:Option<String>,
+}
+
+/// One parity-proven shortcut row from `<WaterDir>/shortcuts.json`.
+#[derive(Default)]
+struct ShortcutRow {
+	/// Handler kind (`handler`, `grammar`, `default` or `pure`).
+	Kind:String,
+
+	/// Deterministic `(Args, Result)` pairs sorted by `Args` then `Result`.
+	Entries:BTreeSet<(String, String)>,
 }
 
 /// Renders the manifest JSON (sorted file list) deterministically.
@@ -228,6 +244,75 @@ fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
 	Ok(Rows)
 }
 
+/// Reads `<WaterDir>/shortcuts.json` when present into sorted shortcut rows.
+/// Missing file yields an empty map; malformed JSON refuses before any write.
+fn Shortcuts_Of(
+	WaterDir:&std::path::Path,
+) -> Result<BTreeMap<String, ShortcutRow>, String> {
+	let Path = WaterDir.join("shortcuts.json");
+
+	let Some(Text) = crate::File::Read_Optional(&Path) else {
+		return Ok(BTreeMap::new());
+	};
+
+	let Value = Tabular::JSON::Parse(&Text)?;
+
+	let List = Value
+		.get("shortcuts")
+		.and_then(|Item| Item.as_array())
+		.cloned()
+		.unwrap_or_default();
+
+	let mut Out:BTreeMap<String, ShortcutRow> = BTreeMap::new();
+
+	for Item in List {
+		let Surface =
+			Item.get("Surface").and_then(|Item| Item.as_str()).unwrap_or("");
+
+		let Provider = Item
+			.get("Provider")
+			.and_then(|Item| Item.as_str())
+			.unwrap_or("Native");
+
+		if Surface.is_empty() || Provider != "Native" {
+			continue;
+		}
+
+		let Kind =
+			Item.get("Kind").and_then(|Item| Item.as_str()).unwrap_or("pure");
+
+		let Row = Out.entry(Surface.to_string()).or_insert_with(|| {
+			ShortcutRow { Kind:Kind.to_string(), Entries:BTreeSet::new() }
+		});
+
+		if Row.Kind.is_empty() {
+			Row.Kind = Kind.to_string();
+		}
+
+		let Entries = Item
+			.get("Entries")
+			.and_then(|Item| Item.as_array())
+			.cloned()
+			.unwrap_or_default();
+
+		for Entry in Entries {
+			let Args =
+				Entry.get("Args").and_then(|Item| Item.as_str()).unwrap_or("");
+
+			let Result =
+				Entry.get("Result").and_then(|Item| Item.as_str()).unwrap_or("");
+
+			if Args.is_empty() {
+				continue;
+			}
+
+			Row.Entries.insert((Args.to_string(), Result.to_string()));
+		}
+	}
+
+	Ok(Out)
+}
+
 /// Writes the generated tree and returns the number of files emitted.
 pub fn Fn(
 	Mountain:&std::path::Path,
@@ -323,6 +408,16 @@ pub fn Fn(
 		});
 	}
 
+	let Shortcuts = Shortcuts_Of(WaterDir)?;
+
+	// Parity-proven shortcuts promote matching map rows to Native before
+	// authored overrides merge, so overrides still win by Surface.
+	for (Surface, _Shortcut) in Shortcuts.iter() {
+		if let Some(Row) = Selected.get_mut(Surface) {
+			Row.Provider = "Native".to_string();
+		}
+	}
+
 	let OverrideRoot = WaterDir.join("Override").join("Water");
 
 	// Authored override rows win by Surface over generated rows; validate
@@ -349,11 +444,17 @@ pub fn Fn(
 			}
 
 			let mut Row = Selected.remove(&Surface).unwrap_or_else(|| {
+				let Provider = if Shortcuts.contains_key(&Surface) {
+					"Native".to_string()
+				} else {
+					"Passthrough".to_string()
+				};
+
 				RowData {
 					Surface:Surface.clone(),
 					Tile:format!("Mountain/{}", Surface),
 					Match:"override".into(),
-					Provider:"Passthrough".into(),
+					Provider,
 					State:"Override".into(),
 				}
 			});
@@ -473,6 +574,31 @@ pub fn Fn(
 		Count += 1;
 	}
 
+	let mut NativeRows:Vec<TokenStream> = Vec::new();
+
+	for (Surface, Shortcut) in Shortcuts.iter() {
+		let Some(Row) = Selected.get(Surface) else {
+			continue;
+		};
+
+		if Row.Provider != "Native" {
+			continue;
+		}
+
+		let Kind = &Shortcut.Kind;
+
+		for (Args, Result) in Shortcut.Entries.iter() {
+			NativeRows.push(quote! {
+				Handler {
+					Surface: #Surface,
+					Kind: #Kind,
+					Args: #Args,
+					Result: #Result,
+				}
+			});
+		}
+	}
+
 	let SurfacesFile = crate::Code::Pretty(
 		quote! {
 			/// One generated surface row: dispatch metadata for a surface.
@@ -499,6 +625,30 @@ pub fn Fn(
 			/// The single generated surface table, sorted by `Surface`.
 			pub const SURFACES:&[Row] = &[
 				#(#SurfaceRows),*
+			];
+
+			/// One generated Native handler entry: deterministic
+			/// `(Surface, Args) -> Result` recorded from a parity shortcut.
+			#[allow(non_snake_case)]
+			#[derive(Clone, Copy, Debug)]
+			pub struct Handler {
+				/// Native surface name.
+				pub Surface:&'static str,
+
+				/// Handler kind (`handler`, `grammar`, `default` or `pure`).
+				pub Kind:&'static str,
+
+				/// Recorded call arguments sample.
+				pub Args:&'static str,
+
+				/// Recorded call result sample.
+				pub Result:&'static str,
+			}
+
+			/// The generated Native handler table, sorted by `Surface` then
+			/// `Args`.
+			pub const NATIVE:&[Handler] = &[
+				#(#NativeRows),*
 			];
 		},
 		"// Generated by Water; do not edit.",
@@ -542,6 +692,30 @@ pub fn Fn(
 					Self::TABLE.iter().find(|Row| Row.Surface == Surface)
 				}
 
+				/// Replay a `Native` call through the generated handler
+				/// table keyed by `(Surface, Args)`.
+				pub fn Native(
+					Surface:&str,
+
+					Args:&str,
+				) -> Result<String, String> {
+					let mut Matches = super::Surfaces::NATIVE
+						.iter()
+						.filter(|Item| {
+							Item.Surface == Surface && Item.Args == Args
+						});
+
+					let Some(First) = Matches.next() else {
+						return Err("Native_Miss".to_string());
+					};
+
+					if Matches.next().is_some() {
+						return Err("Native_Ambiguous".to_string());
+					}
+
+					Ok(First.Result.to_string())
+				}
+
 				/// Dispatch to the provider recorded for `Surface` in
 				/// `Surfaces.rs`.
 				pub fn Handle(
@@ -554,7 +728,7 @@ pub fn Fn(
 					};
 
 					match (Row.Provider, Row.State) {
-						("Native", _) => Ok(Args.to_string()),
+						("Native", _) => Self::Native(Surface, Args),
 						("Relay", _) => Err(format!("Relay:{}", Surface)),
 						("Discard", _) => Ok(String::new()),
 						(_, _) => Err(format!("Passthrough:{}", Surface)),

@@ -11,7 +11,9 @@
 //! - Rule order is significant; later matching rules are never consulted.
 //! - An unmatched host method is never an error.
 
-use crate::Model::{Effect, Host_Method, Rule, Strategy};
+use Schema::Schema::Protocol::Host_Method;
+
+use crate::Model::{Effect, Rule, Strategy};
 
 /// Returns the first matching rule's effect, strategy and reason, or the
 /// default.

@@ -1,7 +1,18 @@
-// Synthetic command registration function template. Compiled by Rest at build
-// time (Compile::Probe!) into Extension::Synthetic::Commands_Text; Rust
-// substitutes the WATERCOMMANDS placeholder with generated command pushes.
+/**
+ * # Water/Extension/Synthetic/Commands/Commands.ts: synthetic command registration function template
+ *
+ * @module Water/Extension/Synthetic/Commands
+ *
+ * ## Contract
+ *
+ * - `__WaterSyntheticCommands() -> any[]`: returns the command disposables after Rest's `Compile::Probe!` substitutes `WATERCOMMANDS` with generated command pushes.
+ *
+ * ## Limits
+ *
+ * - Not a runnable module on its own; the placeholder must be substituted first.
+ */
 
+/** Build the list of synthetic command disposables. */
 function __WaterSyntheticCommands() {
 	const Commands = [];
 
