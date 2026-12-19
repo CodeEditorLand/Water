@@ -411,3 +411,259 @@ fn Missing_Languages_Refused() {
 
 	assert!(Error.contains("languages"), "{Error}");
 }
+
+#[test]
+fn Parse_Vscode_Dts_Api() {
+	let Api = Schema::Parse::Api(&Real_Dts()).expect("vscode.d.ts parses");
+
+	assert_eq!(Api.len(), 156);
+
+	for Pair in Api.windows(2) {
+		let Left = (&Pair[0].Namespace, &Pair[0].Name);
+		let Right = (&Pair[1].Namespace, &Pair[1].Name);
+
+		assert!(Left <= Right, "api entries not sorted: {Left:?} > {Right:?}");
+	}
+
+	let Namespaces:Vec<&str> =
+		Api.iter().map(|Entry| Entry.Namespace.as_str()).collect();
+
+	let mut Unique = Namespaces.clone();
+	Unique.sort_unstable();
+	Unique.dedup();
+
+	assert_eq!(Unique.len(), 16);
+
+	for Expected in [
+		"authentication",
+		"chat",
+		"commands",
+		"comments",
+		"debug",
+		"env",
+		"extensions",
+		"l10n",
+		"languages",
+		"lm",
+		"notebooks",
+		"scm",
+		"tasks",
+		"tests",
+		"window",
+		"workspace",
+	] {
+		assert!(Unique.contains(&Expected), "missing namespace {Expected}");
+	}
+
+	let Execute = Api
+		.iter()
+		.find(|Entry| {
+			Entry.Namespace == "commands" && Entry.Name == "executeCommand"
+		})
+		.expect("commands.executeCommand");
+
+	assert_eq!(Execute.Returns, "Thenable<T>");
+	assert_eq!(
+		Execute.Params,
+		vec![
+			Schema::Api_Param {
+				Name:"command".to_string(),
+				Type:"string".to_string(),
+				Optional:false,
+			},
+			Schema::Api_Param {
+				Name:"rest".to_string(),
+				Type:"any[]".to_string(),
+				Optional:true,
+			},
+		]
+	);
+
+	let Open = Api
+		.iter()
+		.find(|Entry| {
+			Entry.Namespace == "workspace" && Entry.Name == "openTextDocument"
+		})
+		.expect("workspace.openTextDocument");
+
+	assert_eq!(Open.Returns, "Thenable<TextDocument>");
+	assert_eq!(Open.Params.len(), 1);
+	assert_eq!(Open.Params[0].Name, "uri");
+	assert_eq!(Open.Params[0].Type, "Uri");
+	assert!(!Open.Params[0].Optional);
+
+	let Info = Api
+		.iter()
+		.find(|Entry| {
+			Entry.Namespace == "window"
+				&& Entry.Name == "showInformationMessage"
+		})
+		.expect("window.showInformationMessage");
+
+	assert_eq!(Info.Returns, "Thenable<T | undefined>");
+	assert_eq!(Info.Params.len(), 2);
+	assert_eq!(Info.Params[0].Name, "message");
+	assert_eq!(Info.Params[0].Type, "string");
+	assert!(!Info.Params[0].Optional);
+	assert_eq!(Info.Params[1].Name, "items");
+	assert_eq!(Info.Params[1].Type, "T[]");
+	assert!(Info.Params[1].Optional);
+
+	let Comment = Api
+		.iter()
+		.find(|Entry| {
+			Entry.Namespace == "comments"
+				&& Entry.Name == "createCommentController"
+		})
+		.expect("comments.createCommentController");
+
+	assert_eq!(Comment.Returns, "CommentController");
+	assert_eq!(Comment.Params.len(), 2);
+	assert_eq!(Comment.Params[0].Name, "id");
+	assert_eq!(Comment.Params[0].Type, "string");
+	assert_eq!(Comment.Params[1].Name, "label");
+	assert_eq!(Comment.Params[1].Type, "string");
+
+	let Param_Count:usize = Api.iter().map(|Entry| Entry.Params.len()).sum();
+
+	println!("api_methods={} api_params={}", Api.len(), Param_Count);
+
+	assert!(Param_Count > Api.len());
+
+	assert!(Api.iter().all(|Entry| !Entry.Returns.is_empty()));
+	assert!(Api.iter().all(|Entry| {
+		Entry.Params.iter().all(|Param| {
+			!Param.Name.is_empty() && !Param.Type.is_empty()
+		})
+	}));
+}
+
+#[test]
+fn Parse_Vscode_Dts_Fixture() {
+	let Api = Schema::Parse::Api(&Fixture("vscode.d.ts"))
+		.expect("fixture vscode.d.ts parses");
+
+	let Keys:Vec<(&str, &str)> = Api
+		.iter()
+		.map(|Entry| (Entry.Namespace.as_str(), Entry.Name.as_str()))
+		.collect();
+
+	assert_eq!(
+		Keys,
+		vec![
+			("commands", "executeCommand"),
+			("comments", "createCommentController"),
+			("window", "showInformationMessage"),
+			("window", "showInformationMessage"),
+			("window", "showTextDocument"),
+			("workspace", "openTextDocument"),
+		]
+	);
+
+	let Execute = &Api[0];
+
+	assert_eq!(Execute.Returns, "Thenable<T>");
+	assert_eq!(Execute.Params.len(), 2);
+	assert_eq!(Execute.Params[0].Name, "command");
+	assert_eq!(Execute.Params[0].Type, "string");
+	assert!(!Execute.Params[0].Optional);
+	assert_eq!(Execute.Params[1].Name, "rest");
+	assert_eq!(Execute.Params[1].Type, "any[]");
+	assert!(Execute.Params[1].Optional);
+
+	let First_Info = &Api[2];
+
+	assert_eq!(First_Info.Returns, "Thenable<T | undefined>");
+	assert_eq!(First_Info.Params.len(), 2);
+	assert_eq!(First_Info.Params[1].Name, "items");
+
+	let Second_Info = &Api[3];
+
+	assert_eq!(Second_Info.Params.len(), 3);
+	assert_eq!(Second_Info.Params[1].Name, "options");
+	assert_eq!(Second_Info.Params[1].Type, "MessageOptions");
+	assert!(!Second_Info.Params[1].Optional);
+	assert_eq!(Second_Info.Params[2].Name, "items");
+	assert!(Second_Info.Params[2].Optional);
+
+	let Show = &Api[4];
+
+	assert_eq!(Show.Returns, "Thenable<TextEditor>");
+	assert_eq!(Show.Params.len(), 2);
+	assert_eq!(Show.Params[0].Name, "document");
+	assert_eq!(Show.Params[0].Type, "TextDocument");
+	assert_eq!(Show.Params[1].Name, "column");
+	assert_eq!(Show.Params[1].Type, "ViewColumn");
+	assert!(Show.Params[1].Optional);
+
+	let Comment = &Api[1];
+
+	assert_eq!(Comment.Returns, "CommentController");
+	assert_eq!(Comment.Params.len(), 2);
+	assert_eq!(Comment.Params[0].Name, "id");
+	assert_eq!(Comment.Params[1].Name, "label");
+}
+
+#[test]
+fn Api_Params_Map() {
+	let Model = Schema::Parse::Fn_With_Api(
+		&Real_Features(),
+		&Real_ExtHost(),
+		&Real_Dts(),
+	)
+	.expect("schema with api parses");
+
+	assert_eq!(Model.Interfaces.len(), 1);
+	assert_eq!(Model.Interfaces[0].Fields.len(), 32);
+	assert_eq!(Model.Interfaces[0].Methods.len(), 1);
+	assert_eq!(Model.Methods.len(), 35);
+	assert_eq!(Model.Api.len(), 156);
+
+	let Map = Schema::Api_Params(&Model);
+
+	assert_eq!(Map.len(), 134);
+
+	let Execute = Map.get("commands.executeCommand").expect("executeCommand");
+
+	assert_eq!(Execute.len(), 2);
+	assert_eq!(Execute[0].Name, "command");
+	assert_eq!(Execute[0].Type, "string");
+	assert!(!Execute[0].Optional);
+	assert_eq!(Execute[1].Name, "rest");
+	assert_eq!(Execute[1].Type, "any[]");
+	assert!(Execute[1].Optional);
+
+	let Info = Map
+		.get("window.showInformationMessage")
+		.expect("showInformationMessage");
+
+	assert_eq!(Info.len(), 2);
+	assert_eq!(Info[0].Name, "message");
+
+	assert!(!Map.contains_key("other.method"));
+}
+
+#[test]
+fn Missing_Vscode_Dts_Refused() {
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Missing = Dir.path().join("missing.d.ts");
+
+	let Error = Schema::Parse::Fn_With_Api(
+		&Real_Features(),
+		&Real_ExtHost(),
+		&Missing,
+	)
+	.expect_err("missing vscode.d.ts refused");
+
+	assert!(Error.contains("missing.d.ts"), "{Error}");
+
+	let Other = Dir.path().join("other.d.ts");
+
+	std::fs::write(&Other, "declare module 'other' {}\n")
+		.expect("write other module fixture");
+
+	let Error = Schema::Parse::Api(&Other).expect_err("missing vscode module refused");
+
+	assert!(Error.contains("vscode"), "{Error}");
+}
