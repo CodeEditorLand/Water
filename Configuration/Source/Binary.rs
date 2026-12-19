@@ -302,7 +302,8 @@ async fn main() {
 		Command::Reverse { WaterDir } => {
 			match WaterReverse::Reverse::Fn(&WaterDir) {
 				Ok(Value) => {
-					let Counts = Value.get("counts").cloned().unwrap_or_default();
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
 
 					let Field = |Name:&str| {
 						Counts
@@ -312,8 +313,9 @@ async fn main() {
 					};
 
 					println!(
-						"reverse declared={} observed={} emitted={} declared_only={} \
-						 unmatched={} artifacts={} -> {}/reverse.json",
+						"reverse declared={} observed={} emitted={} \
+						 declared_only={} unmatched={} artifacts={} -> \
+						 {}/reverse.json",
 						Field("declared"),
 						Field("observed"),
 						Field("emitted"),

@@ -27,3 +27,4 @@
 pub use Hosted::{Code, File, Walk};
 
 pub mod Emit;
+pub mod Readme;

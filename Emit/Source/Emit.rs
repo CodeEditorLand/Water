@@ -346,6 +346,16 @@ pub fn Fn(
 	let OverrideOut = Mountain.join("Configuration").join("Override");
 
 	if OverrideRoot.is_dir() {
+		let Readme = OverrideRoot.join("README.md");
+
+		if !Readme.is_file() {
+			let Example = "VSCodeAPI/languages/registerHoverProvider";
+			let _ = crate::File::Write(
+				&Readme,
+				&crate::Readme::Fn(Example, &format!("Mountain/{}", Example), "exact"),
+			);
+		}
+
 		let Overrides = crate::Walk::Files(&OverrideRoot, None);
 
 		let mut Modules:Vec<TokenStream> = Vec::new();
