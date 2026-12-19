@@ -6,6 +6,8 @@
 //! `Compile::Probe!`) and a Water `dictionary.json`: the extension fuzzes the
 //! whole declared surface (fuzzy find over the dictionary, generated argument
 //! samples, timeout-bounded calls) and reports through the probe when present.
+//! `Synthetic` extends that base with schema-derived `languages.register*Provider`
+//! call sites and contributes generated from `WaterSchema::Model`.
 
 #![allow(
 	non_snake_case,
@@ -21,3 +23,5 @@
 pub mod Build;
 
 pub mod Extension;
+
+pub mod Synthetic;

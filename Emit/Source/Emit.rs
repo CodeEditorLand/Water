@@ -10,12 +10,97 @@
 //! Generated and writes `<WaterDir>/Override/Water/**` into
 //! `<MountainRoot>/Configuration/Override/` with `Module.rs` + `Matrix.rs`.
 //!
+//! Every emitted surface is gated against the exact VS Code surfaces in
+//! `<WaterDir>/dictionary.json` before anything is written. A manifest
+//! (`.Water_Emit.json`) in the Generated output directory records the files
+//! this generator emitted; on the next run, stale files from the previous
+//! manifest that are absent from the new set are removed, while files not in
+//! the manifest (manual fixtures/overrides) are left alone.
+//!
 //! ## What it refuses
 //!
 //! - A missing map: `Map_Missing`.
+//! - A missing or empty dictionary: `Dictionary_Missing`.
+//! - A map row whose candidate/surface is not an exact dictionary surface:
+//!   `Emit refused: Non_Schema_Surface:<name>`.
+
+use std::collections::{BTreeMap, BTreeSet};
 
 use proc_macro2::TokenStream;
 use quote::quote;
+
+/// Manifest file recording the relative paths this generator emitted.
+const MANIFEST:&str = ".Water_Emit.json";
+
+/// Escapes a string for embedding in a JSON string literal.
+fn Escape(Text:&str) -> String {
+	let mut Out = String::with_capacity(Text.len());
+
+	for Each in Text.chars() {
+		match Each {
+			'"' => Out.push_str("\\\""),
+			'\\' => Out.push_str("\\\\"),
+			'\n' => Out.push_str("\\n"),
+			'\r' => Out.push_str("\\r"),
+			'\t' => Out.push_str("\\t"),
+			Each if (Each as u32) < 0x20 => {
+				Out.push_str(&format!("\\u{:04x}", Each as u32));
+			},
+			Each => Out.push(Each),
+		}
+	}
+
+	Out
+}
+
+/// Renders the manifest JSON (sorted file list) deterministically.
+fn Manifest_Text(Files:&BTreeSet<String>) -> String {
+	let mut Out = String::from("{\n  \"files\": [\n");
+
+	let mut First = true;
+
+	for Item in Files.iter() {
+		if !First {
+			Out.push_str(",\n");
+		}
+
+		First = false;
+
+		Out.push_str("    \"");
+		Out.push_str(&Escape(Item));
+		Out.push('"');
+	}
+
+	if !First {
+		Out.push('\n');
+	}
+
+	Out.push_str("  ]\n}\n");
+
+	Out
+}
+
+/// Reads the previous manifest's relative paths; empty when absent/malformed.
+fn Previous_Manifest(Path:&std::path::Path) -> BTreeSet<String> {
+	let Some(Text) = crate::File::Read_Optional(Path) else {
+		return BTreeSet::new();
+	};
+
+	let Ok(Value) = Tabular::JSON::Parse(&Text) else {
+		return BTreeSet::new();
+	};
+
+	Tabular::JSON::Strings(&Value, "files").into_iter().collect()
+}
+
+/// Whether `Relative` is a safe in-tree relative path (no escape or absolute).
+fn Safe_Relative(Relative:&str) -> bool {
+	!Relative.is_empty()
+		&& !Relative.starts_with('/')
+		&& Relative
+			.split('/')
+			.all(|Part| !Part.is_empty() && Part != "." && Part != "..")
+}
 
 /// Writes the generated tree and returns the number of files emitted.
 pub fn Fn(
@@ -33,15 +118,24 @@ pub fn Fn(
 		.cloned()
 		.unwrap_or_default();
 
-	let Out = Mountain.join("Configuration").join("Generated");
+	let DictionaryText = crate::File::Read(&WaterDir.join("dictionary.json"))
+		.map_err(|_| "Dictionary_Missing".to_string())?;
 
-	crate::File::Ensure(&Out)?;
+	let DictionaryValue = Tabular::JSON::Parse(&DictionaryText)
+		.map_err(|_| "Dictionary_Missing".to_string())?;
 
-	let mut Modules:Vec<TokenStream> = Vec::new();
+	let Surfaces:BTreeSet<String> =
+		Tabular::JSON::Strings(&DictionaryValue, "surfaces")
+			.into_iter()
+			.collect();
 
-	let mut Matrix:Vec<TokenStream> = Vec::new();
+	if Surfaces.is_empty() {
+		return Err("Dictionary_Missing".into());
+	}
 
-	let mut Count = 0usize;
+	// Validate every emitted surface/tile/candidate before any write, and
+	// collect the unique surfaces in sorted order for deterministic output.
+	let mut Selected:BTreeMap<String, (String, String)> = BTreeMap::new();
 
 	for Row in Rows.iter() {
 		let Match =
@@ -54,13 +148,47 @@ pub fn Fn(
 			continue;
 		}
 
-		let Surface = Candidate.to_string();
+		if !Surfaces.contains(Candidate) {
+			return Err(format!(
+				"Emit refused: Non_Schema_Surface:{}",
+				Candidate
+			));
+		}
 
-		let Tile = format!("Mountain/{}", Candidate);
+		if let Some(Declared) =
+			Row.get("surface").and_then(|Item| Item.as_str())
+		{
+			if !Declared.is_empty() && !Surfaces.contains(Declared) {
+				return Err(format!(
+					"Emit refused: Non_Schema_Surface:{}",
+					Declared
+				));
+			}
+		}
 
-		let Relative = format!("{}.rs", Surface);
+		let Relative = format!("{}.rs", Candidate);
 
-		let Path = Out.join(&Relative);
+		Selected
+			.entry(Candidate.to_string())
+			.or_insert((Match.to_string(), Relative));
+	}
+
+	let Out = Mountain.join("Configuration").join("Generated");
+
+	crate::File::Ensure(&Out)?;
+
+	let mut Modules:Vec<TokenStream> = Vec::new();
+
+	let mut Matrix:Vec<TokenStream> = Vec::new();
+
+	let mut Emitted:BTreeSet<String> = BTreeSet::new();
+
+	let mut Count = 0usize;
+
+	for (Surface, (Match, Relative)) in Selected.iter() {
+		let Tile = format!("Mountain/{}", Surface);
+
+		let Path = Out.join(Relative);
 
 		let ModuleName = Surface.replace('/', "_");
 
@@ -70,7 +198,7 @@ pub fn Fn(
 				pub const TILE:&str = #Tile;
 
 				/// Matched VS Code surface.
-				pub const SURFACE:&str = #Candidate;
+				pub const SURFACE:&str = #Surface;
 
 				/// Match kind.
 				pub const MATCH:&str = #Match;
@@ -84,6 +212,8 @@ pub fn Fn(
 
 		crate::File::Write(&Path, &Body)?;
 
+		Emitted.insert(Relative.clone());
+
 		let Module = crate::Code::Ident(&ModuleName);
 
 		Modules.push(quote! {
@@ -91,7 +221,7 @@ pub fn Fn(
 			pub mod #Module;
 		});
 
-		Matrix.push(quote! { (#Tile, #Candidate, #Match) });
+		Matrix.push(quote! { (#Tile, #Surface, #Match) });
 
 		Count += 1;
 	}
@@ -102,6 +232,8 @@ pub fn Fn(
 	);
 
 	crate::File::Write(&Out.join("Module.rs"), &ModuleFile)?;
+
+	Emitted.insert("Module.rs".into());
 
 	let MatrixFile = crate::Code::Render(
 		quote! {
@@ -114,6 +246,8 @@ pub fn Fn(
 
 	crate::File::Write(&Out.join("Matrix.rs"), &MatrixFile)?;
 
+	Emitted.insert("Matrix.rs".into());
+
 	let GeneratedRoot = WaterDir.join("Generated").join("Water");
 
 	if GeneratedRoot.is_dir() {
@@ -123,7 +257,11 @@ pub fn Fn(
 			if let Ok(Relative) = Item.strip_prefix(&GeneratedRoot) {
 				let Dest = Out.join(Relative);
 
-				let _ = crate::File::Copy(&Item, &Dest);
+				crate::File::Copy(&Item, &Dest)?;
+
+				let RelativeText = Spatial::Path::Relative_Or(&GeneratedRoot, &Item);
+
+				Emitted.insert(RelativeText);
 
 				Count += 1;
 			}
@@ -213,6 +351,24 @@ pub fn Fn(
 			),
 		);
 	}
+
+	// Remove stale files recorded in the previous manifest that are not in the
+	// new set; never touch files that were not in the manifest.
+	let ManifestPath = Out.join(MANIFEST);
+
+	let Previous = Previous_Manifest(&ManifestPath);
+
+	for Stale in Previous.iter() {
+		if Emitted.contains(Stale) || !Safe_Relative(Stale) {
+			continue;
+		}
+
+		let StalePath = Out.join(Stale);
+
+		let _ = std::fs::remove_file(&StalePath);
+	}
+
+	crate::File::Write(&ManifestPath, &Manifest_Text(&Emitted))?;
 
 	Ok(Count)
 }

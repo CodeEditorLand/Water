@@ -9,9 +9,15 @@
 //! `dictionary.json` (copied from the Water directory; the extension reads it
 //! to fuzz the declared surfaces).
 //!
+//! `Build::Synthetic::Fn` additionally reads `schema.json` (`WaterSchema::Model`)
+//! and delegates to `Extension::Synthetic`, generating contributes and call
+//! sites for every exact `languages.register*Provider` schema method.
+//!
 //! ## What it refuses
 //!
 //! - A missing dictionary: `Dictionary_Missing`.
+//! - A missing or invalid schema (synthetic path): `Schema_Missing` /
+//!   `Schema_Invalid`.
 
 /// Writes the extension package into `Out`.
 pub fn Fn(
@@ -50,4 +56,44 @@ pub fn Fn(
 	)?;
 
 	Ok(())
+}
+
+/// Schema-driven synthetic extension package generation.
+pub mod Synthetic {
+	use std::path::Path;
+
+	use WaterSchema::Schema::Model;
+
+	/// Reads `Schema` (`schema.json`), then writes the synthetic extension
+	/// package into `Out` using `Dictionary` for the fuzzer surface list.
+	pub fn Fn(
+		Schema:&Path,
+
+		Dictionary:&Path,
+
+		Out:&Path,
+	) -> Result<usize, String> {
+		if !Schema.is_file() {
+			return Err("Schema_Missing".to_string());
+		}
+
+		let Value = WaterSchema::JSON::Read(Schema)
+			.map_err(|Error| format!("Schema_Invalid: {Error}"))?;
+
+		let Model:Model = serde_json::from_value(Value)
+			.map_err(|Error| format!("Schema_Invalid: {Error}"))?;
+
+		From_Model(&Model, Dictionary, Out)
+	}
+
+	/// Writes the synthetic extension package directly from a parsed model.
+	pub fn From_Model(
+		Model:&Model,
+
+		Dictionary:&Path,
+
+		Out:&Path,
+	) -> Result<usize, String> {
+		crate::Synthetic::Fn(Model, Dictionary, Out)
+	}
 }

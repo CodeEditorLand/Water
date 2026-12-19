@@ -19,3 +19,10 @@ Lexical = { workspace = true }
 Spatial = { workspace = true }
 Tabular = { workspace = true }
 serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[test]]
+name = "Map"
+path = "Test/Map.rs"

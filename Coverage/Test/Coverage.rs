@@ -1,0 +1,443 @@
+//! # WaterCoverage::Test::Coverage: coverage ledger contract
+//!
+//! ## What this is
+//!
+//! Fixture-based tests over temporary Water directories: declared schema
+//! fields/methods, emitted map rows and generated artifacts, observed events or
+//! tile receipts, sorted gap lists, deterministic output, and Editor parsing
+//! through `WaterSchema` when `schema.json` is absent.
+//!
+//! ## What it refuses
+//!
+//! - Any count, list, ordering or output byte that drifts between runs: the
+//!   test fails.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
+
+use std::path::Path;
+
+use serde_json::json;
+use tempfile::TempDir;
+use WaterCoverage::{Coverage, JSON};
+use WaterSchema::Schema::{Field, Interface, Method, Model};
+
+fn Model() -> Model {
+	Model {
+		Interfaces:vec![Interface {
+			Name:"ILanguageFeaturesService".into(),
+
+			Fields:vec![
+				Field {
+					Name:"hoverProvider".into(),
+					Type:"LanguageFeatureRegistry<HoverProvider>".into(),
+					Readonly:true,
+				},
+				Field {
+					Name:"completionProvider".into(),
+					Type:"LanguageFeatureRegistry<CompletionItemProvider>".into(),
+					Readonly:true,
+				},
+			],
+
+			Methods:vec![Method {
+				Name:"setNotebookTypeResolver".into(),
+				Namespace:"ILanguageFeaturesService".into(),
+				Signature:"setNotebookTypeResolver(resolver: NotebookInfoResolver | \
+				 undefined): void"
+					.into(),
+				Targets:Vec::new(),
+			}],
+		}],
+
+		Methods:vec![Method {
+			Name:"registerHoverProvider".into(),
+			Namespace:"languages".into(),
+			Signature:"registerHoverProvider(selector: DocumentSelector, provider: \
+			 HoverProvider): Disposable"
+				.into(),
+			Targets:vec!["registerHoverProvider".into()],
+		}],
+	}
+}
+
+/// Writes a typed `schema.json` into `Dir`.
+fn Write_Schema(Dir:&Path) {
+	std::fs::create_dir_all(Dir).expect("create water dir");
+
+	JSON::Write(&Dir.join("schema.json"), &Model()).expect("write schema.json");
+}
+
+/// Writes a `maps/Mountain.json` with exact, fuzzy and none rows.
+fn Write_Map(Dir:&Path) {
+	let Map = json!({
+		"route": "Mountain",
+		"files": [
+			{
+				"candidate": "registerHoverProvider",
+				"file": "LanguageFeature/Hover.rs",
+				"manual": "LanguageFeature/Hover",
+				"match": "exact",
+				"score": 1,
+				"surface": "registerHoverProvider",
+				"tile": "Mountain/registerHoverProvider"
+			},
+			{
+				"candidate": "VSCodeAPI/languages/registerCompletionItemProvider",
+				"file": "LanguageFeature/Completion.rs",
+				"manual": "LanguageFeature/Completion",
+				"match": "fuzzy",
+				"score": 2,
+				"surface": "VSCodeAPI/languages/registerCompletionItemProvider",
+				"tile": "Mountain/VSCodeAPI/languages/registerCompletionItemProvider"
+			},
+			{
+				"candidate": "",
+				"file": "LanguageFeature/Other.rs",
+				"manual": "LanguageFeature/Other",
+				"match": "none",
+				"score": 0,
+				"surface": "",
+				"tile": ""
+			}
+		]
+	});
+
+	let Path = Dir.join("maps").join("Mountain.json");
+
+	std::fs::create_dir_all(Path.parent().expect("maps parent")).expect("create maps dir");
+
+	JSON::Write(&Path, &Map).expect("write Mountain map");
+}
+
+/// Writes the generated Water artifact whose keys are schema fields.
+fn Write_Generated(Dir:&Path) {
+	let Path = Dir.join("Generated").join("Water").join("ILanguageFeaturesService.json");
+
+	std::fs::create_dir_all(Path.parent().expect("generated parent"))
+		.expect("create generated dir");
+
+	let Map = json!({
+		"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
+	});
+
+	JSON::Write(&Path, &Map).expect("write generated artifact");
+}
+
+/// Writes a drained events JSON array with `Port` keys.
+fn Write_Events(Dir:&Path, Ports:&[&str]) {
+	let Items:Vec<serde_json::Value> = Ports
+		.iter()
+		.map(|Port| {
+			json!({
+				"Port": Port,
+				"ArgsBytes": 0,
+				"ResultBytes": 0,
+				"DurationMS": 0,
+				"Error": false,
+				"Flow": "flow",
+				"Stack": [Port]
+			})
+		})
+		.collect();
+
+	JSON::Write(&Dir.join("events.json"), &json!(Items)).expect("write events.json");
+}
+
+fn Strings(Value:&serde_json::Value, Pointer:&str) -> Vec<String> {
+	Value
+		.pointer(Pointer)
+		.and_then(|Item| Item.as_array())
+		.expect("array pointer")
+		.iter()
+		.map(|Item| Item.as_str().expect("string item").to_string())
+		.collect()
+}
+
+fn Sorted(Items:&[String]) -> bool {
+	Items.windows(2).all(|Pair| Pair[0] <= Pair[1])
+}
+
+#[test]
+fn Counts_And_Gaps_With_Events() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Generated(&Dir);
+
+	Write_Events(&Dir, &["completionProvider", "VSCodeAPI/languages/registerHoverProvider"]);
+
+	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+
+	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(4));
+
+	assert_eq!(Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()), Some(4));
+
+	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
+
+	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(1));
+
+	assert_eq!(
+		Strings(&Value, "/declared"),
+		vec![
+			"completionProvider",
+			"hoverProvider",
+			"registerHoverProvider",
+			"setNotebookTypeResolver"
+		]
+	);
+
+	// Fuzzy/none map rows and the ungenerated completion surface stay out.
+	assert_eq!(
+		Strings(&Value, "/emitted"),
+		vec![
+			"Mountain/registerHoverProvider",
+			"VSCodeAPI/languages/registerHoverProvider",
+			"hoverProvider",
+			"registerHoverProvider"
+		]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/observed"),
+		vec!["VSCodeAPI/languages/registerHoverProvider", "completionProvider"]
+	);
+
+	assert_eq!(
+		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+		Some(true)
+	);
+
+	// Gap = declared - emitted - observed.
+	assert_eq!(
+		Strings(&Value, "/gap/declared"),
+		vec!["setNotebookTypeResolver"]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/gap/emitted"),
+		vec![
+			"Mountain/registerHoverProvider",
+			"VSCodeAPI/languages/registerHoverProvider"
+		]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/gap/observed"),
+		vec!["VSCodeAPI/languages/registerHoverProvider"]
+	);
+
+	for Pointer in ["/declared", "/emitted", "/observed", "/gap/declared", "/gap/emitted", "/gap/observed"] {
+		assert!(Sorted(&Strings(&Value, Pointer)), "{Pointer} not sorted");
+	}
+
+	let Written = JSON::Read(&Dir.join("coverage.json")).expect("coverage.json parses");
+
+	assert_eq!(Written, Value);
+}
+
+#[test]
+fn Observed_From_Tile_Receipts_When_No_Events() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	let Map = json!({ "route": "Mountain", "files": [] });
+
+	let MapPath = Dir.join("maps").join("Mountain.json");
+
+	std::fs::create_dir_all(MapPath.parent().expect("maps parent")).expect("create maps dir");
+
+	JSON::Write(&MapPath, &Map).expect("write map");
+
+	let TilePath = Dir.join("tiles").join("R3").join("hover.json");
+
+	std::fs::create_dir_all(TilePath.parent().expect("tile parent"))
+		.expect("create tiles dir");
+
+	JSON::Write(
+		&TilePath,
+		&json!({
+			"Id": "R3/hoverProvider",
+			"Route": "R3",
+			"Surface": "hoverProvider",
+			"State": "Observed"
+		}),
+	)
+	.expect("write tile receipt");
+
+	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+
+	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(4));
+
+	assert_eq!(Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()), Some(0));
+
+	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(1));
+
+	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(3));
+
+	assert_eq!(Strings(&Value, "/observed"), vec!["hoverProvider"]);
+
+	assert_eq!(
+		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+		Some(true)
+	);
+
+	assert_eq!(
+		Strings(&Value, "/gap/declared"),
+		vec![
+			"completionProvider",
+			"registerHoverProvider",
+			"setNotebookTypeResolver"
+		]
+	);
+}
+
+#[test]
+fn Deterministic_Output_Across_Runs() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Generated(&Dir);
+
+	Write_Events(&Dir, &["completionProvider"]);
+
+	let First = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("first run");
+
+	let FirstText = std::fs::read_to_string(Dir.join("coverage.json")).expect("first file");
+
+	let Second = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("second run");
+
+	let SecondText = std::fs::read_to_string(Dir.join("coverage.json")).expect("second file");
+
+	assert_eq!(First, Second);
+
+	assert_eq!(FirstText, SecondText);
+
+	assert!(!FirstText.is_empty());
+}
+
+#[test]
+fn Parses_Editor_When_Schema_Json_Is_Absent() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	std::fs::create_dir_all(&Dir).expect("create water dir");
+
+	Write_Map(&Dir);
+
+	let Editor = Root.path().join("Editor");
+
+	let Staging = Root.path().join("Staging");
+
+	WaterSchema::Fixture::Fn(&Model(), &Staging).expect("generate TS fixtures");
+
+	let FeaturesDir = Editor
+		.join("src")
+		.join("vs")
+		.join("editor")
+		.join("common")
+		.join("services");
+
+	let ExtHostDir = Editor
+		.join("src")
+		.join("vs")
+		.join("workbench")
+		.join("api")
+		.join("common");
+
+	std::fs::create_dir_all(&FeaturesDir).expect("create features dir");
+
+	std::fs::create_dir_all(&ExtHostDir).expect("create extHost dir");
+
+	std::fs::copy(
+		Staging.join("languageFeatures.ts"),
+		FeaturesDir.join("languageFeatures.ts"),
+	)
+	.expect("copy languageFeatures.ts");
+
+	std::fs::copy(
+		Staging.join("extHost.api.impl.ts"),
+		ExtHostDir.join("extHost.api.impl.ts"),
+	)
+	.expect("copy extHost.api.impl.ts");
+
+	let Value = Coverage::Fn(&Dir, &Editor).expect("coverage from Editor");
+
+	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(4));
+
+	assert_eq!(
+		Strings(&Value, "/declared"),
+		vec![
+			"completionProvider",
+			"hoverProvider",
+			"registerHoverProvider",
+			"setNotebookTypeResolver"
+		]
+	);
+
+	assert_eq!(
+		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+		Some(false)
+	);
+}
+
+#[test]
+fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	// Map missing.
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect_err("missing map");
+
+	assert!(Error.contains("Map_Missing"), "unexpected error: {Error}");
+
+	Write_Map(&Dir);
+
+	// Events malformed.
+	std::fs::write(Dir.join("events.json"), "{ not json").expect("write bad events");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect_err("bad events");
+
+	assert!(Error.contains("events.json"), "unexpected error: {Error}");
+
+	std::fs::remove_file(Dir.join("events.json")).expect("remove bad events");
+
+	// No schema.json and no Editor sources.
+	let Bare = Root.path().join("Bare");
+
+	std::fs::create_dir_all(&Bare).expect("create bare water dir");
+
+	Write_Map(&Bare);
+
+	let Error = Coverage::Fn(&Bare, &Root.path().join("Missing")).expect_err("bad editor");
+
+	assert!(
+		Error.contains("schema sources not found"),
+		"unexpected error: {Error}"
+	);
+}

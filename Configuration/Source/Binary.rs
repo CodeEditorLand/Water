@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Subcommands: `demo`, `vscode`, `shock`, `switch`, `drain`, `map`, `emit`,
-//! `environment`, `typecheck`, `surface`.
+//! `environment`, `typecheck`, `surface`, `coverage`.
 
 #![allow(
 	non_snake_case,
@@ -57,6 +57,9 @@ enum Command {
 	Typecheck { Dir:PathBuf },
 	/// Generate the FeatureSurface map
 	Surface { Common:PathBuf, Mountain:PathBuf, Dir:PathBuf },
+	/// Compute the coverage ledger (declared/emitted/observed/gap)
+	#[command(name = "coverage")]
+	Coverage { Editor:PathBuf, Dir:PathBuf },
 	/// Apply the Node patch with git2 (and optionally reset the checkout)
 	Node {
 		Repo:PathBuf,
@@ -246,6 +249,41 @@ async fn main() {
 
 				Err(Error) => {
 					eprintln!("Surface refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Coverage { Editor, Dir } => {
+			match WaterCoverage::Coverage::Fn(&Dir, &Editor) {
+				Ok(Value) => {
+					let Counts = Value.get("counts").cloned().unwrap_or_default();
+
+					println!(
+						"coverage declared={} emitted={} observed={} gap={} -> \
+						 {}/coverage.json",
+						Counts
+							.get("declared")
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0),
+						Counts
+							.get("emitted")
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0),
+						Counts
+							.get("observed")
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0),
+						Counts
+							.get("gap")
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0),
+						Dir.display()
+					);
+				},
+
+				Err(Error) => {
+					eprintln!("Coverage refused: {}", Error);
 					std::process::exit(1);
 				},
 			}

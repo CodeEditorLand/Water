@@ -10,7 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; `Map` owns the refusals.
+//! - Nothing at this level: it is a declaration file; `Map` owns the refusals
+//!   (`Source_Missing`, `Dictionary_Missing`).
 
 #![allow(
 	non_snake_case,

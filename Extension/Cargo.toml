@@ -19,4 +19,15 @@ path = "Source/Binary.rs"
 [dependencies]
 Compile = { workspace = true }
 WaterCore = { workspace = true }
+WaterSchema = { workspace = true }
 serde_json = { workspace = true }
+
+[dev-dependencies]
+oxc_allocator = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_span = { workspace = true }
+tempfile = { workspace = true }
+
+[[test]]
+name = "Synthetic"
+path = "Test/Synthetic.rs"

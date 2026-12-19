@@ -10,7 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; `Emit` owns the refusals.
+//! - Nothing at this level: it is a declaration file; `Emit` owns the refusals
+//!   (`Map_Missing`, `Dictionary_Missing`, `Non_Schema_Surface`).
 
 #![allow(
 	non_snake_case,

@@ -10,6 +10,8 @@
 //! ## What it refuses
 //!
 //! - A missing Mountain source root: `Source_Missing`.
+//! - A missing, unreadable or malformed `<WaterDir>/dictionary.json`, or one
+//!   with an empty `surfaces` list: `Dictionary_Missing`.
 
 use crate::Token::{Same, Tokens};
 
@@ -25,10 +27,17 @@ pub fn Fn(
 		return Err("Source_Missing".into());
 	}
 
-	let Dictionary:Vec<String> =
-		crate::JSON::Read_Optional(&WaterDir.join("dictionary.json"))
-			.map(|Value| Tabular::JSON::Strings(&Value, "surfaces"))
-			.unwrap_or_default();
+	let DictionaryText = crate::File::Read(&WaterDir.join("dictionary.json"))
+		.map_err(|_| "Dictionary_Missing".to_string())?;
+
+	let DictionaryValue = Tabular::JSON::Parse(&DictionaryText)
+		.map_err(|_| "Dictionary_Missing".to_string())?;
+
+	let Dictionary:Vec<String> = Tabular::JSON::Strings(&DictionaryValue, "surfaces");
+
+	if Dictionary.is_empty() {
+		return Err("Dictionary_Missing".into());
+	}
 
 	let Files = crate::Walk::Files(&Source, Some("rs"));
 

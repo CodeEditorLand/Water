@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Fixture-based tests for the schema-driven ProviderType -> VS Code surface
-//! derivation: exact field keys, exact `VSCodeAPI/languages/<register method>`
-//! values, schema-derived artifact/function names, explicit omission of
-//! variants without a schema field, and the naming gate refusing invented
-//! identifiers.
+//! Schema-driven tests for the ProviderType -> VS Code surface derivation:
+//! exact field keys, exact `VSCodeAPI/languages/<register method>` values,
+//! schema-derived artifact/function names, explicit omission of variants
+//! without a schema field, and the naming gate refusing invented identifiers.
+//! The TypeScript schema fixtures are generated at test time by
+//! `WaterSchema::Fixture` from the parsed VS Code schema; no hand-written TS
+//! fixture is checked in.
 //!
 //! ## What it refuses
 //!
@@ -30,15 +32,38 @@ use std::{
 };
 
 use tempfile::TempDir;
+use WaterSchema::{
+	Fixture,
+	Schema::{self, Model},
+};
 use WaterSurface::{JSON, Surface};
 
-fn Fixture(Name:&str) -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures").join(Name)
+fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
+
+fn ProviderType_Fixture() -> PathBuf {
+	Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures/ProviderType.rs")
+}
+
+fn Real_Model() -> Model {
+	let Repo = Repo();
+
+	let Features = Repo.join(concat!(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/",
+		"common/services/languageFeatures.ts"
+	));
+
+	let ExtHost = Repo.join(concat!(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/",
+		"api/common/extHost.api.impl.ts"
+	));
+
+	Schema::Parse::Fn(&Features, &ExtHost).expect("real schema parses")
 }
 
 /// Builds a temporary Land-shaped tree: `Element/Common` with the fixture
-/// ProviderType and the vendored-Editor-shaped schema fixture paths.
-fn Tree(Features:&str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
+/// ProviderType and the vendored-Editor-shaped schema paths populated with
+/// TypeScript fixtures generated from `Model` by `WaterSchema::Fixture`.
+fn Tree(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Common = Root.path().join("Element/Common");
@@ -51,7 +76,7 @@ fn Tree(Features:&str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 	std::fs::create_dir_all(&Dto).expect("create DTO dir");
 
-	std::fs::copy(Fixture("ProviderType.rs"), Dto.join("ProviderType.rs"))
+	std::fs::copy(ProviderType_Fixture(), Dto.join("ProviderType.rs"))
 		.expect("copy ProviderType fixture");
 
 	let Editor = Root
@@ -67,19 +92,26 @@ fn Tree(Features:&str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 	std::fs::create_dir_all(&FeaturesDir).expect("create features dir");
 
-	std::fs::copy(Fixture(Features), FeaturesDir.join("languageFeatures.ts"))
-		.expect("copy languageFeatures fixture");
-
 	let ExtHostDir =
 		Editor.join("vs").join("workbench").join("api").join("common");
 
 	std::fs::create_dir_all(&ExtHostDir).expect("create extHost dir");
 
+	let Staging = Root.path().join("GeneratedSchema");
+
+	Fixture::Fn(Model, &Staging).expect("schema fixture generated");
+
 	std::fs::copy(
-		Fixture("extHost.api.impl.ts"),
+		Staging.join("languageFeatures.ts"),
+		FeaturesDir.join("languageFeatures.ts"),
+	)
+	.expect("copy generated languageFeatures fixture");
+
+	std::fs::copy(
+		Staging.join("extHost.api.impl.ts"),
 		ExtHostDir.join("extHost.api.impl.ts"),
 	)
-	.expect("copy extHost fixture");
+	.expect("copy generated extHost fixture");
 
 	let Mountain = Root.path().join("Element/Mountain");
 
@@ -92,7 +124,9 @@ fn Tree(Features:&str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 #[test]
 fn Fn_Derives_Exact_Names() {
-	let (_Root, Common, Mountain, WaterDir) = Tree("languageFeatures.ts");
+	let Model = Real_Model();
+
+	let (_Root, Common, Mountain, WaterDir) = Tree(&Model);
 
 	let Count =
 		Surface::Fn(&Common, &Mountain, &WaterDir).expect("surface generated");
@@ -215,11 +249,19 @@ fn Fn_Derives_Exact_Names() {
 
 #[test]
 fn Gate_Refuses_Invented_Name() {
-	let Model = WaterSchema::Schema::Parse::Fn(
-		&Fixture("languageFeatures.ts"),
-		&Fixture("extHost.api.impl.ts"),
+	let Model = Real_Model();
+
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	Fixture::Fn(&Model, Dir.path()).expect("schema fixture generated");
+
+	let Generated = Schema::Parse::Fn(
+		&Dir.path().join("languageFeatures.ts"),
+		&Dir.path().join("extHost.api.impl.ts"),
 	)
-	.expect("fixture schema parses");
+	.expect("generated fixture schema parses");
+
+	assert_eq!(Generated, Model);
 
 	let mut Map = BTreeMap::new();
 
@@ -228,7 +270,7 @@ fn Gate_Refuses_Invented_Name() {
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 	);
 
-	Surface::Gate(&Map, &Model, "ILanguageFeaturesService")
+	Surface::Gate(&Map, &Generated, "ILanguageFeaturesService")
 		.expect("valid schema names pass");
 
 	let mut Bad = Map.clone();
@@ -238,7 +280,7 @@ fn Gate_Refuses_Invented_Name() {
 		"VSCodeAPI/languages/registerInventedProvider".to_string(),
 	);
 
-	let Error = Surface::Gate(&Bad, &Model, "ILanguageFeaturesService")
+	let Error = Surface::Gate(&Bad, &Generated, "ILanguageFeaturesService")
 		.expect_err("invented names must be refused");
 
 	assert!(Error.contains("Naming gate refused"), "{Error}");
@@ -247,7 +289,7 @@ fn Gate_Refuses_Invented_Name() {
 
 	assert!(Error.contains("registerInventedProvider"), "{Error}");
 
-	let Error = Surface::Gate(&Map, &Model, "FeatureSurface")
+	let Error = Surface::Gate(&Map, &Generated, "FeatureSurface")
 		.expect_err("invented artifact name must be refused");
 
 	assert!(Error.contains("FeatureSurface"), "{Error}");
@@ -255,8 +297,9 @@ fn Gate_Refuses_Invented_Name() {
 
 #[test]
 fn Fn_Refuses_Missing_Schema_Field() {
-	let (_Root, Common, Mountain, WaterDir) =
-		Tree("languageFeatures_missing_hover.ts");
+	let Model = Fixture::Without_Field(&Real_Model(), "hoverProvider");
+
+	let (_Root, Common, Mountain, WaterDir) = Tree(&Model);
 
 	let Error = Surface::Fn(&Common, &Mountain, &WaterDir)
 		.expect_err("mapped variant without a schema field must be refused");

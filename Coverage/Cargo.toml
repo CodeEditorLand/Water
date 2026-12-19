@@ -1,0 +1,26 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterCoverage"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterCoverage - the declared/emitted/observed/gap coverage ledger (coverage.json)"
+
+[lib]
+name = "WaterCoverage"
+path = "Source/Library.rs"
+
+[dependencies]
+Hosted = { workspace = true }
+WaterSchema = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[test]]
+name = "Coverage"
+path = "Test/Coverage.rs"

@@ -515,11 +515,29 @@ fn Signature_Text(
 	let Params =
 		if Params.starts_with('(') { Params } else { format!("({Params})") };
 
+	let Params = Params_Compact(&Params);
+
 	let Return = ReturnType
 		.map(|Annotation| Slice(Text, Annotation.span))
 		.unwrap_or_default();
 
 	format!("{Name}{Params}{Return}")
+}
+
+/// Removes whitespace a multiline parameter list leaves just inside its
+/// parentheses after `Slice` collapses whitespace.
+fn Params_Compact(Params:&str) -> String {
+	let mut Out = Params.to_string();
+
+	if let Some(Rest) = Out.strip_prefix("( ") {
+		Out = format!("({Rest}");
+	}
+
+	if let Some(Rest) = Out.strip_suffix(" )") {
+		Out = format!("{Rest})");
+	}
+
+	Out
 }
 
 /// Collects `extHostLanguageFeatures.register*Provider` calls in a method
