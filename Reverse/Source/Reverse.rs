@@ -8,7 +8,12 @@
 //! `<WaterDir>/maps/Mountain.json`, normalizes every observed `Port` 1:1
 //! against schema declared names first and dictionary-only surfaces second,
 //! and writes `<WaterDir>/reverse.json` with counts, `observed`, `unmatched`,
-//! `declared_only`, `dictionary_only` and `artifacts`.
+//! `declared_only`, `dictionary_only`, `aliases` and `artifacts`. Dictionary
+//! surfaces whose final `/` segment names a schema callable method (for
+//! example `VSCodeAPI/languages/registerHoverProvider` for
+//! `registerHoverProvider`) are aliases of that method, not separate declared
+//! surfaces: they are excluded from the declared union and reported separately
+//! as `aliases`.
 //!
 //! Per-surface status is one of:
 //!
@@ -18,6 +23,9 @@
 //! - `declared_only`: declared in the schema, neither observed nor emitted.
 //! - `unmatched`: an observed `Port` that names no declared surface (gap row;
 //!   the raw port is kept verbatim).
+//! - `aliases`: dictionary surfaces that alias a schema callable method (final
+//!   `/` segment equal to the method name); counted and listed separately, not
+//!   part of `declared`/`dictionary_only`.
 //!
 //! Schema artifact statuses are schema-scoped: `observed`, `emitted` and
 //! `declared_only` only count schema-declared surfaces. Dictionary-only observed
@@ -71,12 +79,20 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Schema_Declared = Declared(&Model);
 
+	let Aliases = Aliases_Of(&Model, &Dictionary);
+
+	let Dictionary_Distinct:BTreeSet<String> = Dictionary
+		.iter()
+		.filter(|Item| !Aliases.contains(*Item))
+		.cloned()
+		.collect();
+
 	let Declared = Union_Declared(&Model, &Dictionary);
 
-	let Emitted = Emitted_Of(WaterDir, &Schema_Declared, &Dictionary)?;
+	let Emitted = Emitted_Of(WaterDir, &Schema_Declared, &Dictionary_Distinct)?;
 
 	let (Observed, Unmatched) =
-		Observed_Of(WaterDir, &Schema_Declared, &Dictionary)?;
+		Observed_Of(WaterDir, &Schema_Declared, &Dictionary_Distinct)?;
 
 	// Schema statuses stay schema-scoped: schema-first normalization maps
 	// full-path ports onto schema symbols, so every schema-declared surface is
@@ -123,6 +139,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Value = json!({
 		"counts": {
+			"aliases": Aliases.len(),
 			"artifacts": Paths.len(),
 			"declared": Declared.len(),
 			"declared_only": Declared_Only.len(),
@@ -133,6 +150,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			"schema_observed": Schema_Observed.len(),
 			"unmatched": Unmatched.len(),
 		},
+		"aliases": Aliases.iter().collect::<Vec<&String>>(),
 		"observed": Observed.iter().collect::<Vec<&String>>(),
 		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
 		"declared_only": Declared_Only.iter().collect::<Vec<&String>>(),
@@ -210,12 +228,56 @@ pub fn Declared(Model:&Model) -> BTreeSet<String> {
 	Out
 }
 
+/// Schema callable method names: interface methods and namespace methods
+/// (interface fields are registry slots, not callable surfaces).
+pub fn Callable(Model:&Model) -> BTreeSet<String> {
+	let mut Out:BTreeSet<String> = BTreeSet::new();
+
+	for Interface in Model.Interfaces.iter() {
+		for Method in Interface.Methods.iter() {
+			Insert(&mut Out, &Method.Name);
+		}
+	}
+
+	for Method in Model.Methods.iter() {
+		Insert(&mut Out, &Method.Name);
+	}
+
+	Out
+}
+
+/// Dictionary surfaces that alias a schema callable method: a dictionary
+/// surface with a `/` whose final `/`-separated segment names a schema callable
+/// method is the same surface as that method, not a separate declaration.
+pub fn Aliases_Of(Model:&Model, Dictionary:&BTreeSet<String>) -> BTreeSet<String> {
+	let Schema = Callable(Model);
+
+	Dictionary
+		.iter()
+		.filter(|Name| match Name.rsplit_once('/') {
+			Some((_, Last)) => Schema.contains(Last),
+
+			None => false,
+		})
+		.cloned()
+		.collect()
+}
+
 /// Declared surfaces for normalization: exact schema declared names union the
-/// exact `dictionary.json` surfaces, deduplicated and sorted.
+/// exact `dictionary.json` surfaces, deduplicated and sorted. Dictionary
+/// surfaces aliasing a schema callable method are excluded (they normalize to
+/// the schema method anyway).
 pub fn Union_Declared(Model:&Model, Dictionary:&BTreeSet<String>) -> BTreeSet<String> {
+	let Aliases = Aliases_Of(Model, Dictionary);
+
 	let mut Out = Declared(Model);
 
-	Out.extend(Dictionary.iter().cloned());
+	Out.extend(
+		Dictionary
+			.iter()
+			.filter(|Name| !Aliases.contains(*Name))
+			.cloned(),
+	);
 
 	Out
 }

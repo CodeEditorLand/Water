@@ -3,11 +3,12 @@
 //! ## What this is
 //!
 //! Fixture-based tests over temporary Water directories: exact 1:1 observed
-//! `Port` normalization against the schema ∪ dictionary union, the drained
-//! Harness events shape and the root `events.json` shape, dictionary-only
-//! surfaces, unmatched gap rows, per-surface status, `reverse.json` shape,
-//! deterministic output, Mountain-side stub validity, stale-artifact cleanup
-//! and naming-gate refusal.
+//! `Port` normalization against the schema ∪ dictionary union (dictionary
+//! aliases of schema callable methods deduplicated and counted as `aliases`),
+//! the drained Harness events shape and the root `events.json` shape,
+//! dictionary-only surfaces, unmatched gap rows, per-surface status,
+//! `reverse.json` shape, deterministic output, Mountain-side stub validity,
+//! stale-artifact cleanup and naming-gate refusal.
 //!
 //! ## What it refuses
 //!
@@ -275,6 +276,8 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 
 	let Value = Reverse::Fn(&Dir).expect("reverse");
 
+	assert_eq!(Count(&Value, "aliases"), Some(0));
+
 	assert_eq!(Count(&Value, "declared"), Some(7));
 
 	assert_eq!(Count(&Value, "observed"), Some(2));
@@ -292,6 +295,8 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 	assert_eq!(Count(&Value, "unmatched"), Some(0));
 
 	assert_eq!(Count(&Value, "artifacts"), Some(7));
+
+	assert!(Strings(&Value, "/aliases").is_empty());
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
@@ -320,7 +325,7 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 			.any(|Name| Name.contains("CompletionItem"))
 	);
 
-	// Top-level shape is exactly the six documented keys.
+	// Top-level shape is exactly the seven documented keys.
 	let Object = Value.as_object().expect("object");
 
 	let Keys:BTreeSet<&str> = Object.keys().map(|Key| Key.as_str()).collect();
@@ -329,6 +334,7 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 		Keys,
 		BTreeSet::from([
 			"counts",
+			"aliases",
 			"observed",
 			"unmatched",
 			"declared_only",
@@ -561,7 +567,12 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	let Value = Reverse::Fn(&Dir).expect("reverse");
 
-	assert_eq!(Count(&Value, "declared"), Some(8));
+	// The dictionary's `VSCodeAPI/languages/registerHoverProvider` aliases the
+	// schema callable method registerHoverProvider and is excluded from
+	// declared (schema 5 + dictionary distinct 2 = 7), reported as an alias.
+	assert_eq!(Count(&Value, "aliases"), Some(1));
+
+	assert_eq!(Count(&Value, "declared"), Some(7));
 
 	assert_eq!(Count(&Value, "observed"), Some(2));
 
@@ -570,6 +581,11 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	assert_eq!(Count(&Value, "dictionary_observed"), Some(1));
 
 	assert_eq!(Count(&Value, "unmatched"), Some(1));
+
+	assert_eq!(
+		Strings(&Value, "/aliases"),
+		vec!["VSCodeAPI/languages/registerHoverProvider"]
+	);
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
@@ -625,6 +641,89 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 		Reverse::Normalize_Preferred("Other/fetchTasks", &Schema, &Dictionary),
 		Some("fetchTasks".to_string())
 	);
+}
+
+#[test]
+fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	JSON::Write(
+		&Dir.join("dictionary.json"),
+		&json!({
+			"surfaces": [
+				// Alias of schema callable method registerHoverProvider.
+				"VSCodeAPI/languages/registerHoverProvider",
+				// Final segment names an interface field, not a callable
+				// method: a distinct dictionary surface, not an alias.
+				"VSCodeAPI/languages/hoverProvider",
+				"VSCodeAPI/tasks/fetchTasks",
+				"VSCodeAPI/tasks/fetchTasks"
+			]
+		}),
+	)
+	.expect("write dictionary.json");
+
+	Write_Map(&Dir);
+
+	Write_Events_Root(&Dir, &["VSCodeAPI/languages/registerHoverProvider"]);
+
+	let Value = Reverse::Fn(&Dir).expect("reverse");
+
+	// Schema declared (5 incl. fields) + distinct dictionary surfaces (2:
+	// hoverProvider path, fetchTasks) = 7; the alias is reported separately.
+	assert_eq!(Count(&Value, "aliases"), Some(1));
+
+	assert_eq!(Count(&Value, "declared"), Some(7));
+
+	assert_eq!(Count(&Value, "dictionary_only"), Some(2));
+
+	assert_eq!(Count(&Value, "dictionary_observed"), Some(0));
+
+	assert_eq!(Count(&Value, "schema_observed"), Some(1));
+
+	assert_eq!(Count(&Value, "observed"), Some(1));
+
+	assert_eq!(
+		Strings(&Value, "/aliases"),
+		vec!["VSCodeAPI/languages/registerHoverProvider"]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/dictionary_only"),
+		vec![
+			"VSCodeAPI/languages/hoverProvider",
+			"VSCodeAPI/tasks/fetchTasks"
+		]
+	);
+
+	assert_eq!(Strings(&Value, "/observed"), vec!["registerHoverProvider"]);
+
+	let Schema = Reverse::Declared(&Model());
+
+	let Dictionary:BTreeSet<String> = BTreeSet::from([
+		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+		"VSCodeAPI/languages/hoverProvider".to_string(),
+		"VSCodeAPI/tasks/fetchTasks".to_string(),
+	]);
+
+	assert_eq!(
+		Reverse::Aliases_Of(&Model(), &Dictionary),
+		BTreeSet::from(["VSCodeAPI/languages/registerHoverProvider".to_string()])
+	);
+
+	let Union = Reverse::Union_Declared(&Model(), &Dictionary);
+
+	assert_eq!(Union.len(), 7);
+
+	assert!(!Union.contains("VSCodeAPI/languages/registerHoverProvider"));
+
+	assert!(Union.contains("VSCodeAPI/languages/hoverProvider"));
+
+	assert_eq!(Schema.len(), 5);
 }
 
 #[test]

@@ -292,18 +292,26 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 	let Value = Parity::Fn(&Dir).expect("parity");
 
 	// Declared = 2 schema methods (setNotebookTypeResolver,
-	// registerHoverProvider) + 3 dictionary surfaces; the 2 interface fields
+	// registerHoverProvider) + 2 distinct dictionary surfaces; the dictionary's
+	// full-path `VSCodeAPI/languages/registerHoverProvider` aliases the schema
+	// method and is counted as `aliases`, and the 2 interface fields
 	// (hoverProvider, completionProvider) are excluded and counted as
-	// `fields`. Observed = 3: registerHoverProvider wins over the dictionary's
-	// full-path port (schema-first), plus fetchTasks and registerTaskProvider;
-	// the field ports and Node port are unmatched and not declared.
-	assert_eq!(Count(&Value, "declared"), Some(5));
+	// `fields`. Observed = 3: registerHoverProvider wins over the alias
+	// (schema-first), plus fetchTasks and registerTaskProvider; the field
+	// ports and Node port are unmatched and not declared.
+	assert_eq!(Count(&Value, "declared"), Some(4));
+	assert_eq!(Count(&Value, "aliases"), Some(1));
 	assert_eq!(Count(&Value, "fields"), Some(2));
 	assert_eq!(Count(&Value, "observed"), Some(3));
-	assert_eq!(Count(&Value, "unexercised"), Some(2));
+	assert_eq!(Count(&Value, "unexercised"), Some(1));
 	assert_eq!(Count(&Value, "match"), Some(1));
 	assert_eq!(Count(&Value, "expected"), Some(0));
 	assert_eq!(Count(&Value, "mismatch"), Some(2));
+
+	assert_eq!(
+		Strings(&Value, "/aliases"),
+		vec!["VSCodeAPI/languages/registerHoverProvider"]
+	);
 
 	assert_eq!(Strings(&Value, "/match"), vec!["registerHoverProvider"]);
 
@@ -317,13 +325,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		]
 	);
 
-	assert_eq!(
-		Strings(&Value, "/unexercised"),
-		vec![
-			"VSCodeAPI/languages/registerHoverProvider",
-			"setNotebookTypeResolver"
-		]
-	);
+	assert_eq!(Strings(&Value, "/unexercised"), vec!["setNotebookTypeResolver"]);
 
 	let Top:BTreeSet<&str> = Value
 		.as_object()
@@ -334,7 +336,14 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 
 	assert_eq!(
 		Top,
-		BTreeSet::from(["counts", "expected", "match", "mismatch", "unexercised"])
+		BTreeSet::from([
+			"aliases",
+			"counts",
+			"expected",
+			"match",
+			"mismatch",
+			"unexercised"
+		])
 	);
 
 	let CountKeys:BTreeSet<&str> = Value
@@ -348,6 +357,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 	assert_eq!(
 		CountKeys,
 		BTreeSet::from([
+			"aliases",
 			"declared",
 			"expected",
 			"fields",
@@ -379,14 +389,21 @@ fn Interface_Fields_Are_Not_Declared_Surfaces() {
 	let Value = Parity::Fn(&Dir).expect("parity");
 
 	// Only the two field-named ports are recorded; both are excluded from
-	// declared and observed, so nothing is classified.
-	assert_eq!(Count(&Value, "declared"), Some(5));
+	// declared and observed, so nothing is classified. The dictionary alias is
+	// also excluded from declared and counted as `aliases`.
+	assert_eq!(Count(&Value, "declared"), Some(4));
+	assert_eq!(Count(&Value, "aliases"), Some(1));
 	assert_eq!(Count(&Value, "fields"), Some(2));
 	assert_eq!(Count(&Value, "observed"), Some(0));
-	assert_eq!(Count(&Value, "unexercised"), Some(5));
+	assert_eq!(Count(&Value, "unexercised"), Some(4));
 	assert_eq!(Count(&Value, "match"), Some(0));
 	assert_eq!(Count(&Value, "expected"), Some(0));
 	assert_eq!(Count(&Value, "mismatch"), Some(0));
+
+	assert_eq!(
+		Strings(&Value, "/aliases"),
+		vec!["VSCodeAPI/languages/registerHoverProvider"]
+	);
 
 	assert!(Strings(&Value, "/match").is_empty());
 	assert!(Strings(&Value, "/expected").is_empty());
@@ -395,13 +412,68 @@ fn Interface_Fields_Are_Not_Declared_Surfaces() {
 	assert_eq!(
 		Strings(&Value, "/unexercised"),
 		vec![
-			"VSCodeAPI/languages/registerHoverProvider",
 			"VSCodeAPI/tasks/fetchTasks",
 			"VSCodeAPI/tasks/registerTaskProvider",
 			"registerHoverProvider",
 			"setNotebookTypeResolver"
 		]
 	);
+}
+
+#[test]
+fn Dictionary_Aliases_Are_Excluded_From_Declared() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	JSON::Write(
+		&Dir.join("dictionary.json"),
+		&json!({
+			"surfaces": [
+				// Alias of the schema callable method registerHoverProvider.
+				"VSCodeAPI/languages/registerHoverProvider",
+				// Final segment names an interface field, not a callable
+				// method: a distinct dictionary surface, not an alias.
+				"VSCodeAPI/languages/hoverProvider",
+				"VSCodeAPI/tasks/fetchTasks",
+				"VSCodeAPI/tasks/fetchTasks",
+				// Bare duplicate of a schema method is deduplicated, not an
+				// alias (aliases have a `/` path prefix).
+				"registerHoverProvider"
+			]
+		}),
+	)
+	.expect("write dictionary.json");
+
+	Write_Events_Harness(
+		&Dir,
+		&[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
+	);
+
+	let Value = Parity::Fn(&Dir).expect("parity");
+
+	assert_eq!(Count(&Value, "declared"), Some(4));
+	assert_eq!(Count(&Value, "aliases"), Some(1));
+	assert_eq!(Count(&Value, "fields"), Some(2));
+	assert_eq!(Count(&Value, "observed"), Some(1));
+	assert_eq!(Count(&Value, "unexercised"), Some(3));
+	assert_eq!(Count(&Value, "match"), Some(1));
+
+	assert_eq!(
+		Strings(&Value, "/aliases"),
+		vec!["VSCodeAPI/languages/registerHoverProvider"]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/unexercised"),
+		vec![
+			"VSCodeAPI/languages/hoverProvider",
+			"VSCodeAPI/tasks/fetchTasks",
+			"setNotebookTypeResolver"
+		]
+	);
+
+	assert_eq!(Strings(&Value, "/match"), vec!["registerHoverProvider"]);
 }
 
 #[test]
