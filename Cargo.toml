@@ -33,13 +33,13 @@ name = "Water"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
-git2 = { workspace = true }
 Script = { workspace = true }
 
 clap = { workspace = true }
 redb = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
+git2 = { workspace = true }
 
 tsrs_core = { workspace = true }
 tsrs_execute = { workspace = true }
