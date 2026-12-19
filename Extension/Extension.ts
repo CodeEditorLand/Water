@@ -245,6 +245,65 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 	return Summary;
 }
 
+
+async function UiDrive(Native: any): Promise<any> {
+	const Steps: string[] = [];
+	const Record = (Step: string, Ok: boolean, Ms: number): void => {
+		Steps.push(Step + ":" + (Ok ? "ok" : "fail"));
+		if (Native && typeof Native.record === "function") {
+			try {
+				Native.record("Extension/UI/" + (Ok ? "ok" : "fail"), Step.length, 0, Ms, !Ok, "ui", [Step], process.pid);
+			} catch (Error) {}
+		}
+	};
+	const Run = async (Step: string, Fn: () => Promise<any>): Promise<void> => {
+		const Start: number = Date.now();
+		try {
+			await Promise.race([Fn(), new Promise((Resolve) => setTimeout(Resolve, 400))]);
+			Record(Step, true, Date.now() - Start);
+		} catch (Error) {
+			Record(Step, false, Date.now() - Start);
+		}
+	};
+	const Scratch: any = VSCode.Uri.parse("untitled:water-ui-drive.ts");
+
+	await Run("open", async () => {
+		const Doc: any = await VSCode.workspace.openTextDocument(Scratch);
+		await VSCode.window.showTextDocument(Doc);
+	});
+	await Run("type", async () => {
+		const Editor: any = VSCode.window.activeTextEditor;
+		if (Editor) await Editor.edit((Builder: any) => Builder.insert(new VSCode.Position(0, 0), "// water ui drive\n"));
+	});
+	await Run("save", async () => {
+		await VSCode.commands.executeCommand("workbench.action.files.save");
+	});
+	await Run("symbols", async () => {
+		await VSCode.commands.executeCommand("vscode.executeDocumentSymbolProvider", Scratch);
+	});
+	await Run("definition", async () => {
+		await VSCode.commands.executeCommand("vscode.executeDefinitionProvider", Scratch, new VSCode.Position(0, 0));
+	});
+	await Run("references", async () => {
+		await VSCode.commands.executeCommand("vscode.executeReferenceProvider", Scratch, new VSCode.Position(0, 0));
+	});
+	await Run("commands", async () => {
+		await VSCode.commands.executeCommand("workbench.action.showCommands");
+	});
+	await Run("terminal", async () => {
+		await VSCode.commands.executeCommand("workbench.action.terminal.new");
+	});
+	await Run("split", async () => {
+		await VSCode.commands.executeCommand("workbench.action.splitEditor");
+	});
+	await Run("close", async () => {
+		await VSCode.commands.executeCommand("workbench.action.closeActiveEditor");
+	});
+
+	console.log("[WaterUI]", JSON.stringify({ steps: Steps.length, failed: Steps.filter((Item) => Item.endsWith(":fail")).length }));
+	return Steps;
+}
+
 exports.activate = function (Context: any): void {
 	if (Context && Context.subscriptions) {
 		Context.subscriptions.push(
@@ -266,6 +325,7 @@ exports.activate = function (Context: any): void {
 
 	setTimeout(() => {
 		FuzzAll(48, "").catch(() => undefined);
+		UiDrive(globalThis.__WaterNative).catch(() => undefined);
 	}, 1500);
 };
 
