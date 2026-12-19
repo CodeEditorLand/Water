@@ -144,10 +144,10 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 				Target
 					.iter()
 					.enumerate()
-					.map(|(Index, Target)| {
+					.map(|(Index, Each)| {
 						TS::Call(
 							"extHostLanguageFeatures",
-							Target,
+							Each,
 							"",
 							Index + 1 == Target.len(),
 						)
