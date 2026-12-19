@@ -49,7 +49,9 @@ No C++ builtin list edit is needed in this Node tree: `configure.py` scans
   3. runs `./configure --prefix=<Prefix> --without-npm`, `make -j<N>` and
      `make install` in `Repo` via `std::process::Command` (external build
      tools only);
-  4. always resets `Repo` with `Water::Node::Reset` (even on build failure);
+  4. always resets `Repo` with `Water::Node::Reset` (even on build failure)
+     and removes the patch's untracked `lib/surveyor.js` (git checkout leaves
+     untracked files behind);
   5. returns `<Prefix>/bin/node` (`Node_Missing` if absent).
   The output binary lives in the Water environment
   (`Environment/<role>/node/bin/node`) and is used to serve VS Code

@@ -10,7 +10,8 @@
 //!    `make install` in `Repo` through `std::process::Command` (external build
 //!    tools only);
 //! 4. resets `Repo` to HEAD with `Water::Node::Reset` (git2 `checkout_head`),
-//!    even when the build fails;
+//!    even when the build fails, and removes the patch's untracked
+//!    `lib/surveyor.js` (git checkout does not delete untracked files);
 //! 5. returns the installed binary path `<Prefix>/bin/node`.
 //!
 //! ## What it refuses
@@ -47,11 +48,13 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 
 	let Reset = crate::Node::Reset(Repo);
 
+	Clean(Repo);
+
 	Built?;
 
 	Reset?;
 
-	let Binary = Prefix.join("bin").join("node");
+	let Binary = crate::File::Canonical(Prefix).join("bin").join("node");
 
 	if !Binary.is_file() {
 		return Err("Node_Missing".into());
@@ -60,8 +63,16 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 	Ok(Binary)
 }
 
+/// Removes the untracked file added by `Patch/Node.patch`; `checkout_head`
+/// restores tracked files but leaves new untracked files behind.
+fn Clean(Repo:&Path) {
+	let _ = std::fs::remove_file(Repo.join("lib").join("surveyor.js"));
+}
+
 fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 	crate::File::Ensure(Prefix)?;
+
+	let Prefix = crate::File::Canonical(Prefix);
 
 	let Configure = Command::new("./configure")
 		.arg(format!("--prefix={}", Prefix.display()))
