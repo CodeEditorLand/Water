@@ -5,7 +5,8 @@
 //! The parser that reads VS Code's `languageFeatures.ts` and
 //! `extHost.api.impl.ts` with Rest/OXC and derives the Water surface schema:
 //! the `ILanguageFeaturesService` interface fields and methods plus the exact
-//! `languages.register*Provider` methods.
+//! `languages.register*Provider` methods. `Fixture` emits parseable TypeScript
+//! fixtures back from the parsed model.
 //!
 //! ## What it refuses
 //!
@@ -24,5 +25,7 @@
 )]
 
 pub use Hosted::{File, JSON};
+
+pub mod Fixture;
 
 pub mod Schema;

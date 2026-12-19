@@ -50,7 +50,6 @@ use Water::{
 	Weave,
 	Wire,
 };
-
 use Spatial::Path as SharedPath;
 
 fn Mini() -> Fabric::Struct {
@@ -516,24 +515,56 @@ fn Shared_Path_Normalises_Relates_And_Slugs() {
 
 	let File = Root.join("Configuration").join("Source").join("Map.rs");
 
-	assert_eq!(SharedPath::Relative(Root, &File).as_deref(), Some("Configuration/Source/Map.rs"));
+	assert_eq!(
+		SharedPath::Relative(Root, &File).as_deref(),
+		Some("Configuration/Source/Map.rs")
+	);
+
 	assert_eq!(SharedPath::Relative(SharedPath_Root(), &File), None);
-	assert_eq!(SharedPath::Relative_Or(Root, &File), "Configuration/Source/Map.rs");
+
+	assert_eq!(
+		SharedPath::Relative_Or(Root, &File),
+		"Configuration/Source/Map.rs"
+	);
+
 	assert_eq!(SharedPath::Slash("a\\b.rs"), "a/b.rs");
+
 	assert_eq!(SharedPath::Strip_Suffix("a/b.rs", ".rs"), "a/b");
-	assert_eq!(SharedPath::Slug("VSCodeAPI/workspace/openTextDocument", &['/', '.', '$']), "VSCodeAPI_workspace_openTextDocument");
+
+	assert_eq!(
+		SharedPath::Slug(
+			"VSCodeAPI/workspace/openTextDocument",
+			&['/', '.', '$']
+		),
+		"VSCodeAPI_workspace_openTextDocument"
+	);
 }
 
-fn SharedPath_Root() -> &'static std::path::Path { std::path::Path::new("/elsewhere") }
+fn SharedPath_Root() -> &'static std::path::Path {
+	std::path::Path::new("/elsewhere")
+}
 
 #[test]
 fn Token_Splits_Matches_Plural_And_Keys() {
-	assert_eq!(Token::Tokens("openTextDocument"), vec!["open", "text", "document"]);
-	assert_eq!(Token::Tokens("VSCodeAPI"), vec!["v", "s", "code", "a", "p", "i"]);
+	assert_eq!(
+		Token::Tokens("openTextDocument"),
+		vec!["open", "text", "document"]
+	);
+
+	assert_eq!(
+		Token::Tokens("VSCodeAPI"),
+		vec!["v", "s", "code", "a", "p", "i"]
+	);
+
 	assert!(Token::Same("lens", "lens"));
+
 	assert!(Token::Same("lens", "lenses"));
+
 	assert!(Token::Same("ranges", "range"));
+
 	assert!(!Token::Same("lens", "range"));
+
 	assert_eq!(Token::Key("ProvideDefinition"), "definition");
+
 	assert_eq!(Token::Key("PrepareCallHierarchy"), "callhierarchy");
 }

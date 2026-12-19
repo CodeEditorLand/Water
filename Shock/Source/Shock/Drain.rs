@@ -21,6 +21,7 @@ mod Tests {
 	#[test]
 	fn Compiled_Script_Calls_Drain() {
 		assert!(Script::Drain::Text.contains("__WaterNative"));
+
 		assert!(Script::Drain::Text.contains("drain"));
 	}
 }

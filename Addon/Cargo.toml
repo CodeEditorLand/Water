@@ -17,7 +17,9 @@ crate-type = ["cdylib"]
 Compile = { workspace = true }
 Events = { workspace = true }
 napi = { workspace = true, features = ["compat-mode"] }
-napi-derive = { workspace = true, default-features = false, features = ["compat-mode"] }
+napi-derive = { workspace = true, default-features = false, features = [
+	"compat-mode"
+] }
 
 [build-dependencies]
 napi-build = { workspace = true }

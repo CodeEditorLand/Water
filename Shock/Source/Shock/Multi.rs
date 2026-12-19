@@ -27,7 +27,11 @@ pub async fn Fn(
 			continue;
 		}
 
-		let Outcome = match crate::Shock::Attach::Fn(Trimmed, WaterDir, ProbePath).await {
+		let Outcome = match crate::Shock::Attach::Fn(
+			Trimmed, WaterDir, ProbePath,
+		)
+		.await
+		{
 			Ok(Value) => Value,
 
 			Err(Error) => crate::Shock::Failure::Text(&Error),
@@ -46,15 +50,30 @@ mod Tests {
 		let Targets:Vec<String> =
 			vec!["127.0.0.1:1".into(), "127.0.0.1:2".into()];
 
-		let Out = crate::Shock::Multi::Fn(&Targets, std::path::Path::new("."), "probe.node")
-			.await
-			.unwrap();
+		let Out = crate::Shock::Multi::Fn(
+			&Targets,
+			std::path::Path::new("."),
+			"probe.node",
+		)
+		.await
+		.unwrap();
 
 		assert_eq!(Out.len(), 2);
 
 		assert_eq!(Out[0].0, "127.0.0.1:1");
+
 		assert_eq!(Out[1].0, "127.0.0.1:2");
-		assert!(Out[0].1.starts_with("Error:"), "unexpected outcome: {}", Out[0].1);
-		assert!(Out[1].1.starts_with("Error:"), "unexpected outcome: {}", Out[1].1);
+
+		assert!(
+			Out[0].1.starts_with("Error:"),
+			"unexpected outcome: {}",
+			Out[0].1
+		);
+
+		assert!(
+			Out[1].1.starts_with("Error:"),
+			"unexpected outcome: {}",
+			Out[1].1
+		);
 	}
 }

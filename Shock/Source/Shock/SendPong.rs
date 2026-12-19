@@ -12,7 +12,10 @@ use futures_util::SinkExt;
 use tokio_tungstenite::tungstenite::Message;
 
 /// Writes one pong frame.
-pub async fn Fn(Stream:&mut crate::Shock::Connect::Stream, Payload:&[u8]) -> Result<(), String> {
+pub async fn Fn(
+	Stream:&mut crate::Shock::Connect::Stream,
+	Payload:&[u8],
+) -> Result<(), String> {
 	Stream
 		.send(Message::Pong(Payload.to_vec().into()))
 		.await

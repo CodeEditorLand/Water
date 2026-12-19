@@ -249,166 +249,230 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 
 async function UIDrive(Native: any): Promise<any> {
 	const Steps: string[] = [];
+
 	const Store = (): any => {
 		const Current: any = Native || (globalThis as any).__WaterNative;
+
 		return Current && typeof Current.record === "function"
 			? Current
 			: undefined;
 	};
+
 	const Record = (
 		Step: string,
+
 		Ok: boolean,
+
 		Ms: number,
+
 		ErrorText: string,
 	): void => {
 		Steps.push(Step + ":" + (Ok ? "ok" : "fail"));
+
 		const Current: any = Store();
+
 		if (Current) {
 			try {
 				Current.record(
 					"Extension/UI/" + (Ok ? "ok" : "fail"),
+
 					Step.length,
+
 					ErrorText.length,
+
 					Ms,
+
 					!Ok,
+
 					"ui",
+
 					[Step],
+
 					process.pid,
 				);
 			} catch (Error) {}
 		}
 	};
+
 	const Run = async (Step: string, Fn: () => Promise<any>): Promise<void> => {
 		const Start: number = Date.now();
+
 		const Outcome: any = await Promise.race([
 			Promise.resolve()
 				.then(Fn)
 				.then(
 					() => ({ Error: "", Ok: true }),
+
 					(Error: any) => ({ Error: Describe(Error), Ok: false }),
 				),
+
 			new Promise((Resolve) =>
 				setTimeout(
 					() => Resolve({ Error: "timeout", Ok: false }),
+
 					500,
 				),
 			),
 		]);
+
 		Record(Step, Outcome.Ok, Date.now() - Start, Outcome.Error);
 	};
+
 	const Scratch: any = VSCode.Uri.parse("untitled:water-ui-drive.ts");
+
 	const Second: any = VSCode.Uri.parse("untitled:water-ui-drive-2.ts");
 
 	await Run("open", async () => {
 		const Doc: any = await VSCode.workspace.openTextDocument(Scratch);
+
 		await VSCode.window.showTextDocument(Doc);
 	});
+
 	await Run("open_second", async () => {
 		const Doc: any = await VSCode.workspace.openTextDocument(Second);
+
 		await VSCode.window.showTextDocument(Doc);
 	});
+
 	await Run("type", async () => {
 		const Editor: any = VSCode.window.activeTextEditor;
+
 		if (Editor)
 			await Editor.edit((Builder: any) =>
 				Builder.insert(
 					new VSCode.Position(0, 0),
+
 					"// water ui drive\n",
 				),
 			);
 	});
+
 	await Run("save", async () => {
 		await VSCode.commands.executeCommand("workbench.action.files.save");
 	});
+
 	await Run("quickopen", async () => {
-		await VSCode.commands.executeCommand("workbench.action.quickOpen", "water");
+		await VSCode.commands.executeCommand(
+			"workbench.action.quickOpen",
+			"water",
+		);
 	});
+
 	await Run("quickclose", async () => {
 		await VSCode.commands.executeCommand("workbench.action.closeQuickOpen");
 	});
+
 	await Run("commands", async () => {
 		await VSCode.commands.executeCommand("workbench.action.showCommands");
 	});
+
 	await Run("commandclose", async () => {
 		await VSCode.commands.executeCommand("workbench.action.closeQuickOpen");
 	});
+
 	await Run("panel_show", async () => {
 		await VSCode.commands.executeCommand("workbench.action.togglePanel");
 	});
+
 	await Run("panel_hide", async () => {
 		await VSCode.commands.executeCommand("workbench.action.togglePanel");
 	});
+
 	await Run("sidebar_hide", async () => {
 		await VSCode.commands.executeCommand(
 			"workbench.action.toggleSidebarVisibility",
 		);
 	});
+
 	await Run("sidebar_show", async () => {
 		await VSCode.commands.executeCommand(
 			"workbench.action.toggleSidebarVisibility",
 		);
 	});
+
 	await Run("terminal_show", async () => {
 		await VSCode.commands.executeCommand("workbench.action.terminal.new");
 	});
+
 	await Run("terminal_hide", async () => {
 		await VSCode.commands.executeCommand(
 			"workbench.action.terminal.toggleTerminal",
 		);
 	});
+
 	await Run("split", async () => {
 		await VSCode.commands.executeCommand("workbench.action.splitEditor");
 	});
+
 	await Run("symbols", async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeDocumentSymbolProvider",
+
 			Scratch,
 		);
 	});
+
 	await Run("definition", async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeDefinitionProvider",
+
 			Scratch,
+
 			new VSCode.Position(0, 0),
 		);
 	});
+
 	await Run("references", async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeReferenceProvider",
+
 			Scratch,
+
 			new VSCode.Position(0, 0),
 		);
 	});
+
 	await Run("hover", async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeHoverProvider",
+
 			Scratch,
+
 			new VSCode.Position(0, 0),
 		);
 	});
+
 	await Run("completion", async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeCompletionItemProvider",
+
 			Scratch,
+
 			new VSCode.Position(0, 0),
 		);
 	});
+
 	await Run("close", async () => {
 		await VSCode.commands.executeCommand(
 			"workbench.action.closeActiveEditor",
 		);
 	});
+
 	await Run("close_all", async () => {
-		await VSCode.commands.executeCommand("workbench.action.closeAllEditors");
+		await VSCode.commands.executeCommand(
+			"workbench.action.closeAllEditors",
+		);
 	});
 
 	console.log(
 		"[WaterUI]",
+
 		JSON.stringify({
-			steps: Steps.length,
 			failed: Steps.filter((Item) => Item.endsWith(":fail")).length,
+			steps: Steps.length,
 		}),
 	);
+
 	return Steps;
 }
 
@@ -437,6 +501,7 @@ exports.activate = function (Context: any): void {
 
 	setTimeout(() => {
 		FuzzAll(48, "").catch(() => undefined);
+
 		UIDrive((globalThis as any).__WaterNative).catch(() => undefined);
 	}, 1500);
 };

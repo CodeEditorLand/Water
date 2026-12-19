@@ -29,3 +29,7 @@ tempfile = { workspace = true }
 [[test]]
 name = "Schema"
 path = "Test/Schema.rs"
+
+[[test]]
+name = "Fixture"
+path = "Test/Fixture.rs"

@@ -46,9 +46,7 @@ pub use Hosted::{Code, File, JSON, Walk};
 pub mod Wafer;
 
 pub use WaterShock::Shock;
-
 pub use WaterEmit::Emit;
-
 pub use WaterEnvironment::Environment;
 
 pub mod Event;

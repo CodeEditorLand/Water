@@ -9,9 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - `Inspector_Error`, `Evaluate_Exception` (first step),
-//!   `Call_Exception` (second step), `No_Object_Id`, `No_Response`,
-//!   `Timeout`.
+//! - `Inspector_Error`, `Evaluate_Exception` (first step), `Call_Exception`
+//!   (second step), `No_Object_Id`, `No_Response`, `Timeout`.
 
 /// Evaluates `Expression` to a function and calls it with `Argument`.
 pub async fn Fn(
@@ -78,15 +77,15 @@ mod Tests {
 
 		let mut Stream = crate::Shock::Connect::Fn(&URL).await.unwrap();
 
-		let Error = crate::Shock::Call::Fn(&mut Stream, "function(Probe){}", "/tmp/probe.node")
-			.await
-			.unwrap_err();
+		let Error = crate::Shock::Call::Fn(
+			&mut Stream,
+			"function(Probe){}",
+			"/tmp/probe.node",
+		)
+		.await
+		.unwrap_err();
 
-		assert!(
-			Error.starts_with("Call_Exception:"),
-			"unexpected: {}",
-			Error
-		);
+		assert!(Error.starts_with("Call_Exception:"), "unexpected: {}", Error);
 
 		let Seen = Server.await.unwrap();
 

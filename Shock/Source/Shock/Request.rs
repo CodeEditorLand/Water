@@ -47,7 +47,9 @@ pub async fn Fn(
 						return Err(format!("Inspector_Error:{}", Error));
 					}
 
-					if let Some(Details) = Value.pointer("/result/exceptionDetails") {
+					if let Some(Details) =
+						Value.pointer("/result/exceptionDetails")
+					{
 						return Err(format!("{}:{}", Exception, Details));
 					}
 
@@ -72,7 +74,8 @@ pub mod TestSupport {
 	pub async fn Serve(
 		Replies:Vec<String>,
 	) -> (String, tokio::task::JoinHandle<Vec<String>>) {
-		let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+		let Listener =
+			tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
 		let Addr = Listener.local_addr().unwrap();
 
@@ -153,11 +156,7 @@ mod Tests {
 		.await
 		.unwrap_err();
 
-		assert!(
-			Error.starts_with("Inspector_Error:"),
-			"unexpected: {}",
-			Error
-		);
+		assert!(Error.starts_with("Inspector_Error:"), "unexpected: {}", Error);
 
 		Server.await.unwrap();
 	}

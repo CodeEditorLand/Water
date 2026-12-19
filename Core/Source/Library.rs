@@ -20,13 +20,10 @@
 )]
 
 pub use Hosted::{Code, File, JSON, Walk};
-
 pub use Lexical::Token;
 
 pub mod Home;
 
 pub use WaterMap::Map;
-
 pub use WaterSurface::Surface;
-
 pub use WaterEmit::Emit;

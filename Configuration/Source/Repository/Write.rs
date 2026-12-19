@@ -17,17 +17,29 @@ use serde::Serialize;
 #[derive(Serialize)]
 struct Row<'a> {
 	Id:&'a str,
+
 	Route:&'a str,
+
 	Surface:&'a str,
+
 	Provider:&'a str,
+
 	Handler:&'a str,
+
 	To:&'a str,
+
 	Via:&'a str,
+
 	State:&'a str,
+
 	Parent:Option<&'a str>,
+
 	Depth:u16,
+
 	Flow:&'a str,
+
 	Owner:&'a str,
+
 	Digest:&'a str,
 }
 
@@ -35,17 +47,29 @@ struct Row<'a> {
 pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 	let Row = Row {
 		Id:&Tile.ID,
+
 		Route:&Tile.Route,
+
 		Surface:&Tile.Surface,
+
 		Provider:&Tile.Provider,
+
 		Handler:&Tile.Handler,
+
 		To:&Tile.To,
+
 		Via:&Tile.Via,
+
 		State:Tile.State.Str(),
+
 		Parent:Tile.Parent.as_deref(),
+
 		Depth:Tile.Depth,
+
 		Flow:&Tile.Flow,
+
 		Owner:&Tile.Owner,
+
 		Digest:&Tile.Digest,
 	};
 

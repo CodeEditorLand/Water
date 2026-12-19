@@ -17,14 +17,14 @@ Splash loop.
 - `Element/Water/Core` (`WaterCore`, rlib) - the light generation core behind
   Mountain's build dependency: `Home` plus re-exports of `Map`, `Surface`,
   `Emit` and `Token` from the crates below (no `#[path]` re-includes).
-- `Element/Water/Map` (`WaterMap`, rlib) - `Map`: the Mountain name map
-  (manual file ↔ Tile ↔ surface, written to `<water-dir>/maps/Mountain.json`).
+- `Element/Water/Map` (`WaterMap`, rlib) - `Map`: the Mountain name map (manual
+  file ↔ Tile ↔ surface, written to `<water-dir>/maps/Mountain.json`).
 - `Element/Water/Surface` (`WaterSurface`, rlib) - `Surface`: the generated
   FeatureSurface map (ProviderType -> VS Code surface, written to
   `<water-dir>/Generated/Water/LanguageFeatures.{rs,json}`).
 - `Element/Water/Emit` (`WaterEmit`, rlib) - `Emit`: writes Mountain's
-  `Configuration/Generated/` tree (`<Surface>.rs`, `Module.rs`, `Matrix.rs`)
-  and the `Generated/Water` / `Override/Water` overlays.
+  `Configuration/Generated/` tree (`<Surface>.rs`, `Module.rs`, `Matrix.rs`) and
+  the `Generated/Water` / `Override/Water` overlays.
 - `Element/Water/Shock` (`WaterShock`, rlib) - Shock (one file per concept:
   `Resolve`, `Parse`, `Connect`, `SendText`, `SendPong`, `ReadText`, `Request`,
   `Evaluate`, `Call`, `Attach`, `Drain`, `Multi`, `MultiDrain`, `Switch`).
@@ -60,8 +60,7 @@ Splash loop.
   `serde_json`.
 - Shock (outside) attaches to one or more inspector/CDP endpoints, loads the
   addon in the target (`require(probe.node)` / `createRequire`), resumes the
-  debugger, and drains the memory events via `Runtime.evaluate` →
-  `Water drain`. 
+  debugger, and drains the memory events via `Runtime.evaluate` → `Water drain`.
 - Parameters are derivable: `Events::Parameters::Derive(Port, ProbePath)` builds
   them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)` reads
   `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`,
@@ -125,4 +124,10 @@ Water demo [dir]
 
 ## Naming authority
 
-VS Code is the only naming authority: `surface` = `VSCodeAPI/<namespace>/<method>` or `ExtHostRPC/<Shape>/$method`, `tile` = `Mountain/<surface>`, generated file = `Configuration/Generated/<surface>.rs`. Mountain manual paths (`manual`) are provenance only and are never used as schema names. Generated + FeatureSurface artifacts are owned by Mountain (`Configuration/Generated/`, overlaid from `Override/Water/`); Water keeps only its data map (`maps/Mountain.json`) and `Target/` outputs.
+VS Code is the only naming authority: `surface` =
+`VSCodeAPI/<namespace>/<method>` or `ExtHostRPC/<Shape>/$method`, `tile` =
+`Mountain/<surface>`, generated file = `Configuration/Generated/<surface>.rs`.
+Mountain manual paths (`manual`) are provenance only and are never used as
+schema names. Generated + FeatureSurface artifacts are owned by Mountain
+(`Configuration/Generated/`, overlaid from `Override/Water/`); Water keeps only
+its data map (`maps/Mountain.json`) and `Target/` outputs.

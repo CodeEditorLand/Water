@@ -17,4 +17,6 @@
 pub fn Text(Error:&str) -> String { format!("Error:{}", Error) }
 
 /// Encodes a per-target failure as a JSON object string.
-pub fn JSON(Error:&str) -> String { serde_json::json!({ "error": Error }).to_string() }
+pub fn JSON(Error:&str) -> String {
+	serde_json::json!({ "error": Error }).to_string()
+}

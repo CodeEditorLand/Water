@@ -24,17 +24,16 @@
 	clippy::single_match
 )]
 
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
 
 use tempfile::TempDir;
-
 use WaterSurface::{JSON, Surface};
 
 fn Fixture(Name:&str) -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join("Test/Fixtures")
-		.join(Name)
+	Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures").join(Name)
 }
 
 /// Builds a temporary Land-shaped tree: `Element/Common` with the fixture
@@ -63,14 +62,16 @@ fn Tree(Features:&str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 		.join("Editor")
 		.join("src");
 
-	let FeaturesDir = Editor.join("vs").join("editor").join("common").join("services");
+	let FeaturesDir =
+		Editor.join("vs").join("editor").join("common").join("services");
 
 	std::fs::create_dir_all(&FeaturesDir).expect("create features dir");
 
 	std::fs::copy(Fixture(Features), FeaturesDir.join("languageFeatures.ts"))
 		.expect("copy languageFeatures fixture");
 
-	let ExtHostDir = Editor.join("vs").join("workbench").join("api").join("common");
+	let ExtHostDir =
+		Editor.join("vs").join("workbench").join("api").join("common");
 
 	std::fs::create_dir_all(&ExtHostDir).expect("create extHost dir");
 
@@ -93,7 +94,8 @@ fn Tree(Features:&str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 fn Fn_Derives_Exact_Names() {
 	let (_Root, Common, Mountain, WaterDir) = Tree("languageFeatures.ts");
 
-	let Count = Surface::Fn(&Common, &Mountain, &WaterDir).expect("surface generated");
+	let Count =
+		Surface::Fn(&Common, &Mountain, &WaterDir).expect("surface generated");
 
 	assert_eq!(Count, 14);
 
@@ -128,10 +130,7 @@ fn Fn_Derives_Exact_Names() {
 			"implementationProvider",
 			"VSCodeAPI/languages/registerImplementationProvider",
 		),
-		(
-			"referenceProvider",
-			"VSCodeAPI/languages/registerReferenceProvider",
-		),
+		("referenceProvider", "VSCodeAPI/languages/registerReferenceProvider"),
 		(
 			"codeActionProvider",
 			"VSCodeAPI/languages/registerCodeActionsProvider",
@@ -140,10 +139,7 @@ fn Fn_Derives_Exact_Names() {
 			"documentFormattingEditProvider",
 			"VSCodeAPI/languages/registerDocumentFormattingEditProvider",
 		),
-		(
-			"linkProvider",
-			"VSCodeAPI/languages/registerDocumentLinkProvider",
-		),
+		("linkProvider", "VSCodeAPI/languages/registerDocumentLinkProvider"),
 		(
 			"inlayHintsProvider",
 			"VSCodeAPI/languages/registerInlayHintsProvider",
@@ -232,7 +228,8 @@ fn Gate_Refuses_Invented_Name() {
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 	);
 
-	Surface::Gate(&Map, &Model, "ILanguageFeaturesService").expect("valid schema names pass");
+	Surface::Gate(&Map, &Model, "ILanguageFeaturesService")
+		.expect("valid schema names pass");
 
 	let mut Bad = Map.clone();
 
@@ -258,7 +255,8 @@ fn Gate_Refuses_Invented_Name() {
 
 #[test]
 fn Fn_Refuses_Missing_Schema_Field() {
-	let (_Root, Common, Mountain, WaterDir) = Tree("languageFeatures_missing_hover.ts");
+	let (_Root, Common, Mountain, WaterDir) =
+		Tree("languageFeatures_missing_hover.ts");
 
 	let Error = Surface::Fn(&Common, &Mountain, &WaterDir)
 		.expect_err("mapped variant without a schema field must be refused");
@@ -271,25 +269,30 @@ fn Real_Repo_Derives_All_Mapped_Variants() {
 	let Repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
 
 	let Features = Repo.join(
-		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",
+		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/\
+		 languageFeatures.ts",
 	);
 
 	let ExtHost = Repo.join(
-		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.api.impl.ts",
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/\
+		 extHost.api.impl.ts",
 	);
 
-	let Model = WaterSchema::Schema::Parse::Fn(&Features, &ExtHost).expect("real schema parses");
+	let Model = WaterSchema::Schema::Parse::Fn(&Features, &ExtHost)
+		.expect("real schema parses");
 
 	let Variants:Vec<String> = Surface::Variant_Fields()
 		.iter()
 		.map(|(Variant, _)| (*Variant).to_string())
 		.collect();
 
-	let Map = Surface::Map_Of(&Model, &Variants).expect("all mapped variants resolve");
+	let Map = Surface::Map_Of(&Model, &Variants)
+		.expect("all mapped variants resolve");
 
 	assert_eq!(Map.len(), 29);
 
-	Surface::Gate(&Map, &Model, "ILanguageFeaturesService").expect("gate passes on real schema");
+	Surface::Gate(&Map, &Model, "ILanguageFeaturesService")
+		.expect("gate passes on real schema");
 
 	let Dir = tempfile::tempdir().expect("temp dir");
 

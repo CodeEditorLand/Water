@@ -81,14 +81,26 @@ mod Tests {
 		assert_eq!(Out.len(), 2);
 
 		assert_eq!(Out[0].0, "127.0.0.1:1");
+
 		assert_eq!(Out[1].0, "127.0.0.1:2");
-		assert!(Out[0].1.starts_with("Error:"), "unexpected outcome: {}", Out[0].1);
-		assert!(Out[1].1.starts_with("Error:"), "unexpected outcome: {}", Out[1].1);
+
+		assert!(
+			Out[0].1.starts_with("Error:"),
+			"unexpected outcome: {}",
+			Out[0].1
+		);
+
+		assert!(
+			Out[1].1.starts_with("Error:"),
+			"unexpected outcome: {}",
+			Out[1].1
+		);
 	}
 
 	#[test]
 	fn Compiled_Script_Calls_Arm() {
 		assert!(Script::Switch::Text.contains("__WaterNative"));
+
 		assert!(Script::Switch::Text.contains("arm"));
 	}
 }

@@ -46,6 +46,7 @@ mod Tests {
 		assert_eq!(Out.len(), 2);
 
 		assert_eq!(Out[0].0, "127.0.0.1:1");
+
 		assert_eq!(Out[1].0, "127.0.0.1:2");
 
 		for (Target, JSONText) in Out.iter() {

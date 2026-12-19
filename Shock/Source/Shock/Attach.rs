@@ -20,7 +20,10 @@
 const ResumeTimeout:std::time::Duration = std::time::Duration::from_secs(5);
 
 /// Resolves the addon path from the argument, the environment or `WaterDir`.
-fn ResolveProbe(WaterDir:&std::path::Path, Given:&str) -> Result<String, String> {
+fn ResolveProbe(
+	WaterDir:&std::path::Path,
+	Given:&str,
+) -> Result<String, String> {
 	let Given = Given.trim();
 
 	if !Given.is_empty() {
@@ -57,12 +60,15 @@ pub async fn Fn(
 	let mut Stream = crate::Shock::Connect::Fn(Target).await?;
 
 	let Outcome =
-		crate::Shock::Call::Fn(&mut Stream, Script::Attach::Text, &Probe).await?;
+		crate::Shock::Call::Fn(&mut Stream, Script::Attach::Text, &Probe)
+			.await?;
 
 	let _ = tokio::time::timeout(
 		ResumeTimeout,
+
 		crate::Shock::SendText::Fn(
 			&mut Stream,
+
 			&serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" })
 				.to_string(),
 		),
@@ -76,8 +82,9 @@ pub async fn Fn(
 mod Tests {
 	#[test]
 	fn Uses_Given_Probe_Path() {
-		let Path = super::ResolveProbe(std::path::Path::new("."), " /abs/probe.node ")
-			.unwrap();
+		let Path =
+			super::ResolveProbe(std::path::Path::new("."), " /abs/probe.node ")
+				.unwrap();
 
 		assert_eq!(Path, "/abs/probe.node");
 	}
@@ -103,6 +110,7 @@ mod Tests {
 	#[test]
 	fn Compiled_Script_Takes_Probe_Argument() {
 		assert!(Script::Attach::Text.contains("Probe"));
+
 		assert!(
 			Script::Attach::Text.contains("dlopen")
 				|| Script::Attach::Text.contains("_load")

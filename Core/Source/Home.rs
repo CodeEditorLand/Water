@@ -18,7 +18,6 @@ pub fn Root() -> &'static Path {
 	Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap_or(Path::new("."))
 }
 
-/// The `Element/Water/Target` directory holding shipped maps and generated outputs.
-pub fn Target() -> PathBuf {
-	Root().join("Target")
-}
+/// The `Element/Water/Target` directory holding shipped maps and generated
+/// outputs.
+pub fn Target() -> PathBuf { Root().join("Target") }

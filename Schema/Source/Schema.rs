@@ -19,8 +19,8 @@
 //! - A missing or unparsable source file: returned as `Err` naming the path.
 //! - A missing `ILanguageFeaturesService` interface or `languages` object:
 //!   returned as `Err`, never an empty schema.
-//! - A guessed or normalized identifier: names come from AST nodes verbatim,
-//!   so near-duplicates stay distinct.
+//! - A guessed or normalized identifier: names come from AST nodes verbatim, so
+//!   near-duplicates stay distinct.
 //! - A text scan: no regex, line scan or token matching decides a fact.
 
 use std::path::Path;
@@ -56,7 +56,8 @@ pub struct Model {
 	/// Interfaces parsed from `languageFeatures.ts`.
 	pub Interfaces:Vec<Interface>,
 
-	/// `languages.register*Provider` methods parsed from `extHost.api.impl.ts`.
+	/// `languages.register*Provider` methods parsed from
+	/// `extHost.api.impl.ts`.
 	pub Methods:Vec<Method>,
 }
 
@@ -111,13 +112,11 @@ pub mod Parse {
 	use super::*;
 
 	/// Parse `LanguageFeatures` and `ExtHost` into a `Model`.
-	pub fn Fn(
-		LanguageFeatures:&Path,
-
-		ExtHost:&Path,
-	) -> Result<Model, String> {
-		let FeaturesText = crate::File::Read(LanguageFeatures)
-			.map_err(|Error| format!("{}: {}", LanguageFeatures.display(), Error))?;
+	pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
+		let FeaturesText =
+			crate::File::Read(LanguageFeatures).map_err(|Error| {
+				format!("{}: {}", LanguageFeatures.display(), Error)
+			})?;
 
 		let Features = Parse_Features(&FeaturesText, LanguageFeatures)?;
 
@@ -174,16 +173,21 @@ fn Parse_Features(Text:&str, Path:&Path) -> Result<Interface, String> {
 	match Collector.Out.len() {
 		1 => Ok(Collector.Out.remove(0)),
 
-		0 => Err(format!(
-			"interface ILanguageFeaturesService not found in {}",
-			Path.display()
-		)),
+		0 => {
+			Err(format!(
+				"interface ILanguageFeaturesService not found in {}",
+				Path.display()
+			))
+		},
 
-		Count => Err(format!(
-			"expected one interface ILanguageFeaturesService in {}, found {}",
-			Path.display(),
-			Count
-		)),
+		Count => {
+			Err(format!(
+				"expected one interface ILanguageFeaturesService in {}, found \
+				 {}",
+				Path.display(),
+				Count
+			))
+		},
 	}
 }
 
@@ -204,16 +208,20 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 	match Collector.Out.len() {
 		1 => Ok(Collector.Out.remove(0)),
 
-		0 => Err(format!(
-			"languages namespace object not found in {}",
-			Path.display()
-		)),
+		0 => {
+			Err(format!(
+				"languages namespace object not found in {}",
+				Path.display()
+			))
+		},
 
-		Count => Err(format!(
-			"expected one languages namespace object in {}, found {}",
-			Path.display(),
-			Count
-		)),
+		Count => {
+			Err(format!(
+				"expected one languages namespace object in {}, found {}",
+				Path.display(),
+				Count
+			))
+		},
 	}
 }
 
@@ -227,13 +235,22 @@ fn Check_Diagnostics<T:std::fmt::Display>(
 		return Ok(());
 	}
 
-	let Errors:Vec<String> = Diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors:Vec<String> =
+		Diagnostics.iter().map(|Each| Each.to_string()).collect();
 
-	Err(format!(
-		"{}: parse errors: {}",
-		Path.display(),
-		Errors.join("; ")
-	))
+	Err(format!("{}: parse errors: {}", Path.display(), Errors.join("; ")))
+}
+
+/// Parses TypeScript source with Rest/OXC and refuses diagnostics, naming the
+/// file.
+pub(crate) fn Check_Source(Text:&str, Path:&Path) -> Result<(), String> {
+	let Allocator = Allocator::default();
+
+	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
+
+	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+
+	Check_Diagnostics(&Parsed.diagnostics, Path)
 }
 
 /// Collects the `ILanguageFeaturesService` interface declaration.
@@ -244,7 +261,10 @@ struct Interface_Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Interface_Collector<'a> {
-	fn visit_ts_interface_declaration(&mut self, It:&TSInterfaceDeclaration<'a>) {
+	fn visit_ts_interface_declaration(
+		&mut self,
+		It:&TSInterfaceDeclaration<'a>,
+	) {
 		if It.id.name.as_str() != "ILanguageFeaturesService" {
 			return;
 		}
@@ -418,7 +438,8 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 					Expression::ArrowFunctionExpression(Arrow) => {
 						let Signature = Arrow_Signature(&Name, Arrow, Text);
 
-						let mut Collector = Target_Collector { Targets:Vec::new() };
+						let mut Collector =
+							Target_Collector { Targets:Vec::new() };
 
 						Collector.visit_arrow_function_expression(Arrow);
 
@@ -441,7 +462,8 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 							Text,
 						);
 
-						let mut Collector = Target_Collector { Targets:Vec::new() };
+						let mut Collector =
+							Target_Collector { Targets:Vec::new() };
 
 						if let Some(Body) = &Function.body {
 							Collector.visit_function_body(Body);
@@ -470,13 +492,12 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 }
 
 /// Builds an arrow-function method signature from its AST spans.
-fn Arrow_Signature(Name:&str, Arrow:&ArrowFunctionExpression<'_>, Text:&str) -> String {
-	Signature_Text(
-		Name,
-		Arrow.params.span,
-		Arrow.return_type.as_deref(),
-		Text,
-	)
+fn Arrow_Signature(
+	Name:&str,
+	Arrow:&ArrowFunctionExpression<'_>,
+	Text:&str,
+) -> String {
+	Signature_Text(Name, Arrow.params.span, Arrow.return_type.as_deref(), Text)
 }
 
 /// Builds `<name><params><return>` with whitespace collapsed.
@@ -491,11 +512,8 @@ fn Signature_Text(
 ) -> String {
 	let Params = Slice(Text, ParamsSpan);
 
-	let Params = if Params.starts_with('(') {
-		Params
-	} else {
-		format!("({Params})")
-	};
+	let Params =
+		if Params.starts_with('(') { Params } else { format!("({Params})") };
 
 	let Return = ReturnType
 		.map(|Annotation| Slice(Text, Annotation.span))

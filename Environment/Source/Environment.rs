@@ -56,8 +56,11 @@ fn Development_Tsconfig(EditorAbs:&Path, Types:&[String]) -> serde_json::Value {
 /// The `Manifest.json` written for a provisioned environment.
 fn Manifest(
 	EditorAbs:&Path,
+
 	Role:&str,
+
 	Installed:usize,
+
 	Roots:&BTreeMap<String, String>,
 ) -> serde_json::Value {
 	serde_json::json!({

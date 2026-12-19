@@ -18,9 +18,10 @@ pub fn Fn(
 
 	Surface:&str,
 ) -> std::path::PathBuf {
-	Root.join("tiles")
-		.join(Route)
-		.join(format!("{}.json", Spatial::Path::Slug(Surface, &['/', '.', '$'])))
+	Root.join("tiles").join(Route).join(format!(
+		"{}.json",
+		Spatial::Path::Slug(Surface, &['/', '.', '$'])
+	))
 }
 
 /// Path for a clone tile row (`<base>@<depth>`).

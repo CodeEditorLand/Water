@@ -1,4 +1,5 @@
 type LanguageFeatureRegistry<T> = unknown;
+
 type CompletionItemProvider = unknown;
 
 export interface ILanguageFeaturesService {

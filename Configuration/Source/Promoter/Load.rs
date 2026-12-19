@@ -57,7 +57,8 @@ pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 
 /// Loads `promoter.json` from `Root`, or returns the defaults.
 pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
-	let Some(Value) = crate::JSON::Read_Optional(&Root.join("promoter.json")) else {
+	let Some(Value) = crate::JSON::Read_Optional(&Root.join("promoter.json"))
+	else {
 		return Defaults();
 	};
 

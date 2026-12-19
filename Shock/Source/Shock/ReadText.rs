@@ -14,7 +14,9 @@ use futures_util::StreamExt;
 use tokio_tungstenite::tungstenite::Message;
 
 /// Reads the next text frame payload.
-pub async fn Fn(Stream:&mut crate::Shock::Connect::Stream) -> Result<String, String> {
+pub async fn Fn(
+	Stream:&mut crate::Shock::Connect::Stream,
+) -> Result<String, String> {
 	loop {
 		match Stream.next().await {
 			None => return Err("Closed".into()),

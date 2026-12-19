@@ -1,18 +1,33 @@
 type LanguageFeatureRegistry<T> = unknown;
+
 type CompletionItemProvider = unknown;
+
 type HoverProvider = unknown;
+
 type DefinitionProvider = unknown;
+
 type TypeDefinitionProvider = unknown;
+
 type ImplementationProvider = unknown;
+
 type ReferenceProvider = unknown;
+
 type CodeActionProvider = unknown;
+
 type DocumentFormattingEditProvider = unknown;
+
 type LinkProvider = unknown;
+
 type InlayHintsProvider = unknown;
+
 type DocumentSemanticTokensProvider = unknown;
+
 type DocumentColorProvider = unknown;
+
 type DocumentDropEditProvider = unknown;
+
 type InlineCompletionsProvider = unknown;
+
 type NotebookInfoResolver = unknown;
 
 export interface ILanguageFeaturesService {

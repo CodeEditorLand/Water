@@ -45,7 +45,9 @@ type Sink = Box<dyn Fn(P<Diagnostic>) + Send + Sync>;
 /// diagnostics through `diagnostic_sink` as structured JSON records.
 struct Capturing {
 	Inner:sys::OsSys,
+
 	Collected:Arc<Mutex<Vec<serde_json::Value>>>,
+
 	Sink:Sink,
 }
 
@@ -84,8 +86,11 @@ impl System for Capturing {
 
 	fn spawn(
 		&self,
+
 		Command:&[String],
+
 		Dir:&str,
+
 		Stderr:Option<Box<dyn Write + Send>>,
 	) -> Result<ReadWriteCloser, String> {
 		self.Inner.spawn(Command, Dir, Stderr)
@@ -114,17 +119,18 @@ fn Record(Diagnostic:&Diagnostic) -> serde_json::Value {
 
 			(Line + 1, Col + 1)
 		},
+
 		_ => (0, 0),
 	};
 
 	serde_json::json!({
+		"category": Diagnostic.category().name(),
+		"code": Diagnostic.code(),
+		"col": Col,
 		"file": File.as_ref().map(|File| File.file_name().to_string()),
 		"line": Line,
-		"col": Col,
-		"code": Diagnostic.code(),
-		"category": Diagnostic.category().name(),
-		"source": Diagnostic.source(),
-		"message": Diagnostic.localize()
+		"message": Diagnostic.localize(),
+		"source": Diagnostic.source()
 	})
 }
 
@@ -158,12 +164,12 @@ pub fn Check(Dir:&Path) -> Result<serde_json::Value, String> {
 	let Diagnostics = System.Collected.lock().unwrap().clone();
 
 	let Report = serde_json::json!({
-		"dir": Dir.to_string_lossy(),
-		"tsconfig": Config.to_string_lossy(),
-		"status": format!("{:?}", Result.status),
-		"ok": Succeeded,
 		"count": Diagnostics.len(),
-		"diagnostics": Diagnostics
+		"diagnostics": Diagnostics,
+		"dir": Dir.to_string_lossy(),
+		"ok": Succeeded,
+		"status": format!("{:?}", Result.status),
+		"tsconfig": Config.to_string_lossy()
 	});
 
 	JSON::Write(&Dir.join("diagnostics.json"), &Report)?;

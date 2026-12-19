@@ -9,7 +9,8 @@
 //!
 //! - `No_Inspector_URL` when the endpoint has no debugger URL.
 
-/// HTTP timeout for `/json/list`, so a black-holed inspector cannot stall a batch.
+/// HTTP timeout for `/json/list`, so a black-holed inspector cannot stall a
+/// batch.
 const Timeout:std::time::Duration = std::time::Duration::from_secs(5);
 
 /// Resolves a target (`host:port`, `http://...`, or `ws://...`) to a ws URL.
@@ -24,7 +25,8 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 		format!("http://{}", Target)
 	};
 
-	let Parsed = url::Url::parse(&Base).map_err(|_| "No_Inspector_URL".to_string())?;
+	let Parsed =
+		url::Url::parse(&Base).map_err(|_| "No_Inspector_URL".to_string())?;
 
 	let Prefix = Parsed.path().trim_end_matches('/').to_string();
 
@@ -53,7 +55,8 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 		}
 	})?;
 
-	let Value = Tabular::JSON::Parse(&Text).map_err(|_| "No_Inspector_URL".to_string())?;
+	let Value = Tabular::JSON::Parse(&Text)
+		.map_err(|_| "No_Inspector_URL".to_string())?;
 
 	let Items = Value.as_array().cloned().unwrap_or_default();
 
@@ -87,7 +90,8 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Resolves_WebSocket_Debugger_Url_From_Json_List() {
-		let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+		let Listener =
+			tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
 		let Addr = Listener.local_addr().unwrap();
 
@@ -103,7 +107,9 @@ mod Tests {
 			let Body = r#"[{"id":"1","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/1"}]"#;
 
 			let Response = format!(
-				"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+				"HTTP/1.1 200 OK\r\nContent-Type: \
+				 application/json\r\nContent-Length: {}\r\nConnection: \
+				 close\r\n\r\n{}",
 				Body.len(),
 				Body
 			);
@@ -132,7 +138,8 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Refuses_Json_List_Without_Debugger_Url() {
-		let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+		let Listener =
+			tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
 		let Addr = Listener.local_addr().unwrap();
 
@@ -146,7 +153,9 @@ mod Tests {
 			let Body = "[]";
 
 			let Response = format!(
-				"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+				"HTTP/1.1 200 OK\r\nContent-Type: \
+				 application/json\r\nContent-Length: {}\r\nConnection: \
+				 close\r\n\r\n{}",
 				Body.len(),
 				Body
 			);

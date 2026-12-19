@@ -25,26 +25,24 @@ use std::path::{Path, PathBuf};
 
 use WaterSchema::Schema;
 
-fn Repo() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
-}
+fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
 fn Real_Features() -> PathBuf {
 	Repo().join(
-		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",
+		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/\
+		 languageFeatures.ts",
 	)
 }
 
 fn Real_ExtHost() -> PathBuf {
 	Repo().join(
-		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.api.impl.ts",
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/\
+		 extHost.api.impl.ts",
 	)
 }
 
 fn Fixture(Name:&str) -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join("Test/Fixtures")
-		.join(Name)
+	Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures").join(Name)
 }
 
 #[test]
@@ -66,7 +64,8 @@ fn Parse_Real_VSCode_Files() {
 
 	assert_eq!(
 		Interface.Methods[0].Signature,
-		"setNotebookTypeResolver(resolver: NotebookInfoResolver | undefined): void"
+		"setNotebookTypeResolver(resolver: NotebookInfoResolver | undefined): \
+		 void"
 	);
 
 	let Hover = Interface
@@ -79,19 +78,12 @@ fn Parse_Real_VSCode_Files() {
 
 	assert!(Hover.Readonly);
 
-	assert!(
-		Interface
-			.Fields
-			.iter()
-			.all(|Field| Field.Readonly
-				&& Field.Type.starts_with("LanguageFeatureRegistry<"))
-	);
+	assert!(Interface.Fields.iter().all(|Field| {
+		Field.Readonly && Field.Type.starts_with("LanguageFeatureRegistry<")
+	}));
 
-	let FieldNames:Vec<&str> = Interface
-		.Fields
-		.iter()
-		.map(|Field| Field.Name.as_str())
-		.collect();
+	let FieldNames:Vec<&str> =
+		Interface.Fields.iter().map(|Field| Field.Name.as_str()).collect();
 
 	for Expected in [
 		"referenceProvider",
@@ -137,20 +129,21 @@ fn Parse_Real_VSCode_Files() {
 
 	assert_eq!(Model.Methods.len(), 35);
 
-	let MethodNames:Vec<&str> = Model
-		.Methods
-		.iter()
-		.map(|Method| Method.Name.as_str())
-		.collect();
+	let MethodNames:Vec<&str> =
+		Model.Methods.iter().map(|Method| Method.Name.as_str()).collect();
 
 	assert!(MethodNames.contains(&"registerCodeActionsProvider"));
+
 	assert!(MethodNames.contains(&"registerInlineCompletionItemProvider"));
+
 	assert!(MethodNames.contains(&"registerDocumentDropEditProvider"));
 
 	// The singular/plural pairs stay distinct: the public `languages` method
 	// and the `extHostLanguageFeatures` target are both recorded verbatim.
 	assert!(!MethodNames.contains(&"registerCodeActionProvider"));
+
 	assert!(!MethodNames.contains(&"registerInlineCompletionsProvider"));
+
 	assert!(!MethodNames.contains(&"registerDocumentOnDropEditProvider"));
 
 	let CodeActions = Model
@@ -224,11 +217,7 @@ fn Parse_Fixture_Near_Duplicates() {
 			.iter()
 			.map(|Field| Field.Name.as_str())
 			.collect::<Vec<_>>(),
-		vec![
-			"hoverProvider",
-			"codeActionProvider",
-			"documentDropEditProvider"
-		]
+		vec!["hoverProvider", "codeActionProvider", "documentDropEditProvider"]
 	);
 
 	assert_eq!(Interface.Methods.len(), 1);
@@ -237,11 +226,8 @@ fn Parse_Fixture_Near_Duplicates() {
 
 	assert_eq!(Model.Methods.len(), 4);
 
-	let MethodNames:Vec<&str> = Model
-		.Methods
-		.iter()
-		.map(|Method| Method.Name.as_str())
-		.collect();
+	let MethodNames:Vec<&str> =
+		Model.Methods.iter().map(|Method| Method.Name.as_str()).collect();
 
 	assert_eq!(
 		MethodNames,
@@ -259,11 +245,9 @@ fn Parse_Fixture_Near_Duplicates() {
 		.find(|Method| Method.Name == "registerDocumentPasteEditProvider")
 		.expect("arrow-function property parsed as method");
 
-	assert!(
-		Paste
-			.Signature
-			.starts_with("registerDocumentPasteEditProvider(selector: vscode.DocumentSelector")
-	);
+	assert!(Paste.Signature.starts_with(
+		"registerDocumentPasteEditProvider(selector: vscode.DocumentSelector"
+	));
 
 	assert_eq!(
 		Paste.Targets,
@@ -284,7 +268,9 @@ fn Parse_Fixture_Near_Duplicates() {
 		Model
 			.Methods
 			.iter()
-			.find(|Method| Method.Name == "registerInlineCompletionItemProvider")
+			.find(|Method| {
+				Method.Name == "registerInlineCompletionItemProvider"
+			})
 			.expect("method")
 			.Targets,
 		vec!["registerInlineCompletionsProvider".to_string()]
@@ -314,7 +300,8 @@ fn Write_Schema_Json() {
 
 	assert!(Written.is_file());
 
-	let Value = WaterSchema::JSON::Read(&Written).expect("schema.json is valid JSON");
+	let Value =
+		WaterSchema::JSON::Read(&Written).expect("schema.json is valid JSON");
 
 	let Interfaces = Value
 		.get("interfaces")
@@ -333,7 +320,9 @@ fn Write_Schema_Json() {
 	assert_eq!(Fields.len(), 32);
 
 	assert_eq!(Fields[0]["name"], "referenceProvider");
+
 	assert_eq!(Fields[0]["type"], "LanguageFeatureRegistry<ReferenceProvider>");
+
 	assert_eq!(Fields[0]["readonly"], true);
 
 	let Methods = Value
@@ -344,7 +333,9 @@ fn Write_Schema_Json() {
 	assert_eq!(Methods.len(), 35);
 
 	assert_eq!(Methods[0]["name"], "registerCodeActionsProvider");
+
 	assert_eq!(Methods[0]["namespace"], "languages");
+
 	assert_eq!(Methods[0]["targets"][0], "registerCodeActionProvider");
 
 	let InterfaceMethods = Interfaces[0]
@@ -363,7 +354,8 @@ fn Missing_Interface_Refused() {
 
 	let Empty = Dir.path().join("empty.ts");
 
-	std::fs::write(&Empty, "export interface Other {}\n").expect("write empty fixture");
+	std::fs::write(&Empty, "export interface Other {}\n")
+		.expect("write empty fixture");
 
 	let Error = Schema::Parse::Fn(&Empty, &Real_ExtHost())
 		.expect_err("missing ILanguageFeaturesService refused");

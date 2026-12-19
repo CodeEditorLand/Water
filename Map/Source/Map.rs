@@ -37,7 +37,8 @@ pub fn Fn(
 	for File in Files.iter() {
 		let RelativeText = Spatial::Path::Relative_Or(&Source, File);
 
-		let Surface = Spatial::Path::Strip_Suffix(&RelativeText, ".rs").to_string();
+		let Surface =
+			Spatial::Path::Strip_Suffix(&RelativeText, ".rs").to_string();
 
 		let Stem = File
 			.file_stem()
@@ -77,6 +78,7 @@ pub fn Fn(
 		Rows.push(serde_json::json!({
 			"candidate": Best,
 			"file": RelativeText,
+			"manual": Surface,
 			"match": (if BestScore == 0 {
 			"none"
 		} else if FileTokens.iter().all(|Token| Tokens(&Best).iter().any(|Item| Same(Token, Item))) {
@@ -85,7 +87,6 @@ pub fn Fn(
 			"fuzzy"
 		}),
 			"score": BestScore,
-			"manual": Surface,
 			"surface": if BestScore == 0 { String::new() } else { Best.clone() },
 			"tile": if BestScore == 0 { String::new() } else { format!("Mountain/{}", Best) }
 		}));

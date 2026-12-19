@@ -192,7 +192,9 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	let mut ActivationEvents = 0usize;
 
 	for Entry in crate::Walk::Entries(&Repo.join("extensions")) {
-		let Some(Value) = crate::JSON::Read_Optional(&Entry.join("package.json")) else {
+		let Some(Value) =
+			crate::JSON::Read_Optional(&Entry.join("package.json"))
+		else {
 			continue;
 		};
 
@@ -211,9 +213,8 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 				Commands += List.len();
 			}
 
-			if let Some(List) = Contributes
-				.get("languages")
-				.and_then(|Item| Item.as_array())
+			if let Some(List) =
+				Contributes.get("languages").and_then(|Item| Item.as_array())
 			{
 				Languages += List.len();
 			}
