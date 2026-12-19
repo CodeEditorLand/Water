@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "Map - the Mountain name map (manual file <-> Tile <-> surface)"
+description = "Map - the schema surface name map (surface <-> Tile)"
 
 [lib]
 name = "Map"

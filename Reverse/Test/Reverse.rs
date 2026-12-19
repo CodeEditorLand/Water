@@ -148,8 +148,6 @@ fn Write_Map(Dir:&Path) {
 		"files": [
 			{
 				"candidate": "registerHoverProvider",
-				"file": "LanguageFeature/Hover.rs",
-				"manual": "LanguageFeature/Hover",
 				"match": "exact",
 				"score": 1,
 				"surface": "registerHoverProvider",
@@ -157,8 +155,6 @@ fn Write_Map(Dir:&Path) {
 			},
 			{
 				"candidate": "VSCodeAPI/languages/registerDefinitionProvider",
-				"file": "LanguageFeature/Definition.rs",
-				"manual": "LanguageFeature/Definition",
 				"match": "exact",
 				"score": 1,
 				"surface": "VSCodeAPI/languages/registerDefinitionProvider",
@@ -166,8 +162,6 @@ fn Write_Map(Dir:&Path) {
 			},
 			{
 				"candidate": "VSCodeAPI/languages/registerCompletionItemProvider",
-				"file": "LanguageFeature/Completion.rs",
-				"manual": "LanguageFeature/Completion",
 				"match": "fuzzy",
 				"score": 2,
 				"surface": "VSCodeAPI/languages/registerCompletionItemProvider",
@@ -175,8 +169,6 @@ fn Write_Map(Dir:&Path) {
 			},
 			{
 				"candidate": "",
-				"file": "LanguageFeature/Other.rs",
-				"manual": "LanguageFeature/Other",
 				"match": "none",
 				"score": 0,
 				"surface": "",

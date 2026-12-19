@@ -279,8 +279,6 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 			"files": [
 				{
 					"candidate": "VSCodeAPI/languages/registerHoverProvider",
-					"file": "LanguageFeature/Hover.rs",
-					"manual": "LanguageFeature/Hover",
 					"match": "exact",
 					"score": 1,
 					"surface": "VSCodeAPI/languages/registerHoverProvider",
@@ -288,8 +286,6 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 				},
 				{
 					"candidate": "VSCodeAPI/tasks/fetchTasks",
-					"file": "Tasks.rs",
-					"manual": "Tasks",
 					"match": "exact",
 					"score": 1,
 					"surface": "VSCodeAPI/tasks/fetchTasks",

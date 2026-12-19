@@ -1,15 +1,15 @@
-//! # Map::Library: the Mountain name map crate root
+//! # Map::Library: the schema surface name map crate root
 //!
 //! ## Contract
 //!
-//! - Declares the `Map` generator lifted out of the Water Element: it scans
-//!   `Element/Mountain/Configuration/Source/**/*.rs`, matches each file against
-//!   `dictionary.json` and writes `<water-dir>/Map/Mountain.json`.
+//! - Declares the `Map` generator lifted out of the Water Element: it derives
+//!   one exact row per surface in `dictionary.json` and writes
+//!   `<water-dir>/Map/Mountain.json`.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Map` owns the refusals
-//!   (`Source_Missing`, `Dictionary_Missing`).
+//! - Nothing at this level: declaration file; `Map` owns the refusal
+//!   (`Dictionary_Missing`).
 
 #![allow(
 	non_snake_case,

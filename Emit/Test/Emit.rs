@@ -39,8 +39,6 @@ fn Row(Candidate:&str, Match:&str) -> String {
 	format!(
 		r#"{{
 		"candidate": "{Candidate}",
-		"file": "{Candidate}.rs",
-		"manual": "{Candidate}",
 		"match": "{Match}",
 		"score": 1,
 		"surface": "{Candidate}",

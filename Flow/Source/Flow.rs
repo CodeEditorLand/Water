@@ -9,8 +9,9 @@
 //!   MaxPasses, Given)` forces it with an explicit probe path.
 //! - `MUST` run one forward pass in order: schema (`Schema::Schema::Fn`) ->
 //!   shared surface table (`Core::Surface::Table::Fn`) -> surface
-//!   (`Surface::Surface::Fn`) -> emit (`Emit::Emit::Fn`) -> coverage ->
-//!   reverse -> parity, then, when live, the harness, a re-read of
+//!   (`Surface::Surface::Fn`) -> map (`Map::Map::Fn`) -> emit
+//!   (`Emit::Emit::Fn`) -> coverage -> reverse -> parity, then, when live,
+//!   the harness, a re-read of
 //!   `<WaterDir>/Harness/events.json` and coverage -> reverse -> parity again
 //!   (mechanism: `Pass_Fn`).
 //! - `MUST` digest each pass over the present `Files::Entries` files
@@ -246,6 +247,9 @@ fn Pass_Fn(
 
 	Surface::Surface::Fn(Common, Mountain, WaterDir)
 		.map_err(|Error| format!("Flow surface: {Error}"))?;
+
+	Map::Map::Fn(WaterDir)
+		.map_err(|Error| format!("Flow map: {Error}"))?;
 
 	Emit::Emit::Fn(Mountain, WaterDir)
 		.map_err(|Error| format!("Flow emit: {Error}"))?;

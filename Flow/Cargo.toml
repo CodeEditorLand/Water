@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "Flow - two-way fixpoint flow (schema -> surface -> emit -> coverage -> reverse -> parity -> digest) and selfcheck"
+description = "Flow - two-way fixpoint flow (schema -> surface -> map -> emit -> coverage -> reverse -> parity -> digest) and selfcheck"
 
 [lib]
 name = "Flow"
@@ -19,6 +19,7 @@ Core = { workspace = true }
 Coverage = { workspace = true }
 Emit = { workspace = true }
 Harness = { workspace = true }
+Map = { workspace = true }
 Parity = { workspace = true }
 Reverse = { workspace = true }
 Schema = { workspace = true }

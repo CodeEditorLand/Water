@@ -59,8 +59,12 @@ enum Command {
 	Switch { Target:String, Mode:String },
 	/// Drain in-memory events and run Splash
 	Drain { Target:String, Dir:PathBuf },
-	/// Build the Mountain name map
-	Map { Mountain:PathBuf, Dir:PathBuf },
+	/// Build the schema surface name map (legacy Mountain arg accepted)
+	Map {
+		Mountain:PathBuf,
+		#[arg(default_value = "")]
+		Dir:PathBuf,
+	},
 	/// Emit the generated tree (+ Override overlay)
 	Emit { Mountain:PathBuf, Dir:PathBuf },
 	/// Provision an ephemeral pnpm environment
@@ -207,12 +211,15 @@ async fn main() {
 		},
 
 		Command::Map { Mountain, Dir } => {
-			match Water::Map::Fn(&Mountain, &Dir) {
+			let WaterDir =
+				if Dir.as_os_str().is_empty() { Mountain } else { Dir };
+
+			match Water::Map::Fn(&WaterDir) {
 				Ok(Count) => {
 					println!(
-						"mapped {} file(s) -> {}/Map/Mountain.json",
+						"mapped {} surface(s) -> {}/Map/Mountain.json",
 						Count,
-						Dir.display()
+						WaterDir.display()
 					)
 				},
 
