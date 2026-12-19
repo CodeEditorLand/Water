@@ -16,4 +16,10 @@ Hosted = { workspace = true }
 Lexical = { workspace = true }
 WaterEmit = { workspace = true }
 WaterMap = { workspace = true }
+WaterSchema = { workspace = true }
 WaterSurface = { workspace = true }
+serde_json = { workspace = true }
+
+[[test]]
+name = "Surface"
+path = "Test/Surface.rs"
