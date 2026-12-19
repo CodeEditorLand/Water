@@ -1,0 +1,39 @@
+[lints]
+workspace = true
+
+[package]
+authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Water 💧 - the Splash repository: fabric, tiles, layers, seeps, profiles, and the Splash loop"
+edition = "2024"
+license = "CC0-1.0"
+name = "Water"
+publish = false
+version = "0.1.0"
+
+[package.metadata.docs.rs]
+all-features = true
+default-target = "x86_64-apple-darwin"
+targets = [
+	"x86_64-unknown-linux-gnu",
+	"x86_64-apple-darwin",
+	"aarch64-apple-darwin",
+]
+
+[lib]
+name = "Water"
+path = "Configuration/Source/Library.rs"
+
+[[bin]]
+name = "Water"
+path = "Configuration/Source/Binary.rs"
+
+[dependencies]
+sha2 = { workspace = true }
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"

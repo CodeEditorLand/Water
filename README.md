@@ -18,5 +18,3 @@ Run the demo:
 cargo run -p Water -- /tmp/WaterDemo
 cargo test -p Water
 ```
-
-Specification: `.hermes/plan/Splash-Water/Splash-Water.md`.

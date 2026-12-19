@@ -1,0 +1,222 @@
+//! # Water::Test::Assembly: Element assembly tests
+//!
+//! ## What this is
+//!
+//! Tests for the Water Element: weave legality, strand enumeration, seep hop
+//! rules, tile state transitions, layer chain ordering, the repository merge
+//! rule, and the full Example loop pass.
+//!
+//! ## What it refuses
+//!
+//! - Any rule that does not hold: the test fails.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use ::Water::{Example, Fabric, Layer, LayerKind, Port, Repository, Role, Seep, Splash, State, Tile, Weave, Wire};
+
+fn Mini() -> Fabric::Struct {
+	let Ports = vec![
+		Port::Struct {
+			ID:"A/Surface".into(),
+			Role:Role::Enum::Surface,
+			Transports:vec!["RPCProtocol".into()],
+			Techs:vec!["JS".into()],
+			In:vec![],
+			Out:vec![],
+		},
+		Port::Struct {
+			ID:"B/Boundary".into(),
+			Role:Role::Enum::Boundary,
+			Transports:vec!["RPCProtocol".into()],
+			Techs:vec!["Node".into()],
+			In:vec![],
+			Out:vec![],
+		},
+		Port::Struct {
+			ID:"C/Surface".into(),
+			Role:Role::Enum::Surface,
+			Transports:vec!["RPCProtocol".into()],
+			Techs:vec!["Node".into()],
+			In:vec![],
+			Out:vec![],
+		},
+		Port::Struct {
+			ID:"D/Capability".into(),
+			Role:Role::Enum::Capability,
+			Transports:vec!["RPCProtocol".into(), "InProcess".into()],
+			Techs:vec!["OS".into()],
+			In:vec![],
+			Out:vec![],
+		},
+	];
+
+	let Wires = vec![
+		Wire::Struct {
+			From:"A/Surface".into(),
+			To:"B/Boundary".into(),
+			Transports:vec!["RPCProtocol".into()],
+			Atoms:vec![],
+			Cost:1,
+		},
+		Wire::Struct {
+			From:"B/Boundary".into(),
+			To:"C/Surface".into(),
+			Transports:vec!["RPCProtocol".into()],
+			Atoms:vec![],
+			Cost:1,
+		},
+	];
+
+	Fabric::Struct { Ports, Wires, Weaves:Vec::new() }
+}
+
+#[test]
+fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
+	let Fabric = Mini();
+	let mut Selection = BTreeMap::new();
+	Selection.insert("A/Surface".into(), "JS".into());
+	Selection.insert("B/Boundary".into(), "Node".into());
+	Selection.insert("C/Surface".into(), "Node".into());
+	Selection.insert("D/Capability".into(), "OS".into());
+
+	assert!(Fabric::Enumerate::Fn(&Fabric, "R3", &Selection).is_ok());
+
+	Selection.insert("A/Surface".into(), "Rust".into());
+
+	assert_eq!(Fabric::Enumerate::Fn(&Fabric, "R3", &Selection).unwrap_err(), "Weave_Unknown_Tech:A/Surface:Rust");
+}
+
+#[test]
+fn Strand_Enumerates_Paths() {
+	let Fabric = Mini();
+	let Strands = Fabric::Strand::Fn(&Fabric, "A/Surface", "C/Surface", 8);
+
+	assert_eq!(Strands.len(), 1);
+	assert_eq!(Strands[0], vec!["A/Surface", "B/Boundary", "C/Surface"]);
+}
+
+#[test]
+fn Seep_Refuses_Surface_To_Capability() {
+	let Fabric = Mini();
+
+	assert_eq!(
+		Seep::Check::Fn(&Fabric, "A/Surface", "D/Capability", "InProcess", &["Pass"], "flow-1", 0).unwrap_err(),
+		"Transport_Unavailable"
+	);
+
+	let Error = Seep::Check::Fn(&Fabric, "A/Surface", "D/Capability", "RPCProtocol", &["Pass"], "flow-1", 0).unwrap_err();
+
+	assert_eq!(Error, "Capability_Needs_Host");
+}
+
+#[test]
+fn Seep_Accepts_Surface_To_Boundary() {
+	let Fabric = Mini();
+	let Row = Seep::Check::Fn(&Fabric, "A/Surface", "B/Boundary", "RPCProtocol", &["Encode", "Trace"], "flow-1", 0).unwrap();
+
+	assert_eq!(Row.Direction, "request");
+	assert_eq!(Row.Digest.len(), 64);
+}
+
+#[test]
+fn Tile_Transitions_Follow_State_Machine() {
+	let Tile = Tile::Struct::New("R3", "A/Surface");
+
+	assert_eq!(Tile.State, State::Enum::Unbound);
+
+	let Observed = Tile::Transition::Fn(&Tile, "Observe", "loop").unwrap();
+	let Bound = Tile::Transition::Fn(&Observed, "Bind", "loop").unwrap();
+	let Active = Tile::Transition::Fn(&Bound, "Activate", "loop").unwrap();
+
+	assert_eq!(Active.State, State::Enum::Active);
+	assert!(Tile::Transition::Fn(&Active, "Bind", "loop").is_err());
+
+	let Retired = Tile::Transition::Fn(&Active, "Retire", "loop").unwrap();
+	let Archived = Tile::Transition::Fn(&Retired, "Archive", "loop").unwrap();
+
+	assert_eq!(Archived.State, State::Enum::Archived);
+}
+
+#[test]
+fn Layer_Chain_Orders_And_Refuses_Collision() {
+	let Layers = vec![
+		Layer::Struct {
+			ID:"T#10/Guard".into(),
+			Tile:"T".into(),
+			Kind:LayerKind::Enum::Guard,
+			Handler:"guard".into(),
+			Precedence:10,
+			When:"args.force != true".into(),
+			State:"Active".into(),
+			Why:"test".into(),
+			Digest:String::new(),
+		},
+		Layer::Struct {
+			ID:"T#5/Middleware".into(),
+			Tile:"T".into(),
+			Kind:LayerKind::Enum::Middleware,
+			Handler:"trace".into(),
+			Precedence:5,
+			When:String::new(),
+			State:"Active".into(),
+			Why:"test".into(),
+			Digest:String::new(),
+		},
+	];
+
+	let Trace = Layer::Chain::Trace(&Layers).unwrap();
+
+	assert_eq!(Trace.first().unwrap(), "enter:5:Middleware:trace");
+	assert_eq!(Trace.last().unwrap(), "exit:5:Middleware:trace");
+
+	let Collision = vec![Layers[0].clone(), Layers[0].clone()];
+
+	assert_eq!(Layer::Chain::Fn(&Collision).unwrap_err(), "Precedence_Collision");
+}
+
+#[test]
+fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
+	let First = Repository::Merge::Fn(None, "row-a").unwrap();
+	let Same = Repository::Merge::Fn(Some("row-a"), "row-a").unwrap();
+	let Conflict = Repository::Merge::Fn(Some("row-a"), "row-b");
+
+	assert!(First);
+	assert!(!Same);
+	assert_eq!(Conflict.unwrap_err(), "Digest_Conflict");
+}
+
+#[test]
+fn Example_Runs_Full_Loop() {
+	let Root = std::env::temp_dir().join(format!("WaterTest-{}", std::process::id()));
+	let _ = std::fs::remove_dir_all(&Root);
+
+	let Report = Example::Fn(&Root).unwrap();
+
+	assert_eq!(Report.Tiles, 3);
+	assert_eq!(Report.Active, 1);
+	assert_eq!(Report.Gap, 3);
+	assert_eq!(Report.Profiles, 3);
+	assert_eq!(Report.Events, 4);
+	assert_eq!(Report.Receipts, 1);
+	assert_eq!(Report.Layers, 2);
+	assert_eq!(Report.Digest.len(), 64);
+
+	let TileFile = Repository::Path::Fn(&Root, "R3", "Node/fs/readFileSync");
+
+	assert!(TileFile.exists());
+	assert!(Repository::Read::Fn(&Repository::Struct::New(&Root), "R3", "Node/fs/readFileSync").is_some());
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
