@@ -4,8 +4,9 @@
 //!
 //! Fixture-based tests over temporary Water directories: declared surfaces
 //! from schema union dictionary, observed normalization against reverse
-//! artifacts, `match` / `mismatch` / `unexercised` classification (error
-//! events and duplicate conflicting `ResultBytes`), `parity.json` shape,
+//! artifacts, `match` / `expected` / `mismatch` / `unexercised`
+//! classification (expected probe failure flows, real errors, duplicate
+//! conflicting `ResultBytes`), `parity.json` shape,
 //! deterministic output across runs, receipt digests of present inputs with
 //! counts, events fallback from Harness to root, and refusal of missing or
 //! malformed inputs and invalid reverse stubs.
@@ -130,13 +131,18 @@ fn Write_Stubs(Dir:&Path) {
 	.expect("write Matrix.rs");
 }
 
-/// One recorded event row.
+/// One recorded event row with the default `flow` Flow.
 fn Event(Port:&str, ArgsBytes:u64, ResultBytes:u64, Error:bool) -> Value {
+	Event_Flow(Port, ArgsBytes, ResultBytes, Error, "flow")
+}
+
+/// One recorded event row with an explicit `Flow`.
+fn Event_Flow(Port:&str, ArgsBytes:u64, ResultBytes:u64, Error:bool, Flow:&str) -> Value {
 	json!({
 		"ArgsBytes": ArgsBytes,
 		"DurationMS": 0,
 		"Error": Error,
-		"Flow": "flow",
+		"Flow": Flow,
 		"PID": 1,
 		"Port": Port,
 		"ResultBytes": ResultBytes,
@@ -290,12 +296,15 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 	assert_eq!(Count(&Value, "observed"), Some(5));
 	assert_eq!(Count(&Value, "unexercised"), Some(1));
 	assert_eq!(Count(&Value, "match"), Some(3));
+	assert_eq!(Count(&Value, "expected"), Some(0));
 	assert_eq!(Count(&Value, "mismatch"), Some(2));
 
 	assert_eq!(
 		Strings(&Value, "/match"),
 		vec!["completionProvider", "hoverProvider", "registerHoverProvider"]
 	);
+
+	assert!(Strings(&Value, "/expected").is_empty());
 
 	assert_eq!(
 		Strings(&Value, "/mismatch"),
@@ -316,7 +325,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 
 	assert_eq!(
 		Top,
-		BTreeSet::from(["counts", "match", "mismatch", "unexercised"])
+		BTreeSet::from(["counts", "expected", "match", "mismatch", "unexercised"])
 	);
 
 	let CountKeys:BTreeSet<&str> = Value
@@ -329,12 +338,81 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 
 	assert_eq!(
 		CountKeys,
-		BTreeSet::from(["declared", "match", "mismatch", "observed", "unexercised"])
+		BTreeSet::from([
+			"declared",
+			"expected",
+			"match",
+			"mismatch",
+			"observed",
+			"unexercised"
+		])
 	);
 
 	let Written = JSON::Read(&Dir.join("parity.json")).expect("parity.json parses");
 
 	assert_eq!(Written, Value);
+}
+
+#[test]
+fn Expected_Failures_Are_Classified_Separately() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Items = vec![
+		// Expected probe failures: fuzz/ui/synthetic fail flows.
+		Event_Flow("completionProvider", 4, 0, true, "fuzz/fail"),
+		Event_Flow("hoverProvider", 2, 0, true, "ui/fail"),
+		Event_Flow("VSCodeAPI/tasks/fetchTasks", 3, 0, true, "synthetic/fail"),
+		// Expected failure alongside a successful call still counts expected.
+		Event_Flow("VSCodeAPI/tasks/registerTaskProvider", 1, 0, true, "fuzz/fail"),
+		Event_Flow("VSCodeAPI/tasks/registerTaskProvider", 1, 0, false, "fuzz/ok"),
+	];
+
+	Write_Events_Harness(&Dir, &Items);
+
+	let Value = Parity::Fn(&Dir).expect("expected parity");
+
+	assert_eq!(Count(&Value, "match"), Some(0));
+	assert_eq!(Count(&Value, "expected"), Some(4));
+	assert_eq!(Count(&Value, "mismatch"), Some(0));
+
+	assert_eq!(
+		Strings(&Value, "/expected"),
+		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+			"completionProvider",
+			"hoverProvider"
+		]
+	);
+
+	assert!(Strings(&Value, "/mismatch").is_empty());
+
+	// Real error with an ok flow is a mismatch; duplicate conflicting
+	// ResultBytes is a mismatch even with an ok flow.
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Items = vec![
+		Event_Flow("completionProvider", 4, 0, true, "flow"),
+		Event_Flow("hoverProvider", 2, 4, false, "flow"),
+		Event_Flow("hoverProvider", 2, 8, false, "flow"),
+	];
+
+	Write_Events_Harness(&Dir, &Items);
+
+	let Value = Parity::Fn(&Dir).expect("real mismatch parity");
+
+	assert_eq!(Count(&Value, "match"), Some(0));
+	assert_eq!(Count(&Value, "expected"), Some(0));
+	assert_eq!(Count(&Value, "mismatch"), Some(2));
+
+	assert_eq!(
+		Strings(&Value, "/mismatch"),
+		vec!["completionProvider", "hoverProvider"]
+	);
 }
 
 #[test]

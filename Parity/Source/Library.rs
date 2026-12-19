@@ -7,7 +7,8 @@
 //! the WaterReverse stubs under `<WaterDir>/Reverse/Mountain/Generated/` and
 //! the recorded events (`<WaterDir>/Harness/events.json`, else
 //! `<WaterDir>/events.json`), classifies every declared surface as `match`,
-//! `mismatch` or `unexercised`, writes `<WaterDir>/parity.json` and emits a
+//! `expected` (expected probe failure), `mismatch` or `unexercised`, writes
+//! `<WaterDir>/parity.json` and emits a
 //! deterministic receipt with input digests and counts under
 //! `<WaterDir>/receipts/Parity.json`.
 //!

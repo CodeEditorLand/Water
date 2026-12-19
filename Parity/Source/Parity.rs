@@ -23,14 +23,18 @@
 //!
 //! - `unexercised`: declared surface with no recorded event.
 //! - `observed`: declared surface with at least one recorded event.
-//! - `match` / `mismatch`: observed surfaces. First-proxy mismatch rules: any
-//!   event with `Error: true` (declared surfaces are expected ok; no
-//!   per-surface error expectation exists yet), or duplicate call records for
-//!   the same surface and `ArgsBytes` that disagree on `ResultBytes`.
+//! - `match` / `expected` / `mismatch`: observed surfaces. A real mismatch is
+//!   any event with `Error: true` whose `Flow` is not an expected failure
+//!   (`fuzz/fail`, `ui/fail`, `synthetic/fail`, or any `Flow` containing
+//!   `/fail`), or duplicate call records for the same surface and `ArgsBytes`
+//!   that disagree on `ResultBytes`. A surface with no real mismatch but at
+//!   least one expected failure is `expected` (counted separately, not a
+//!   mismatch); otherwise it is `match`.
 //!
 //! Output `<WaterDir>/parity.json`:
-//! `{counts:{declared,observed,unexercised,match,mismatch}, match:[], mismatch:[],
-//! unexercised:[]}`, every list sorted and unique. Observed ports that
+//! `{counts:{declared,observed,unexercised,match,expected,mismatch}, match:[],
+//! expected:[], mismatch:[], unexercised:[]}`, every list sorted and unique.
+//! Observed ports that
 //! normalize to no declared surface are not declared surfaces and are left to
 //! `WaterReverse`/`WaterCoverage` (`unmatched`).
 //!
@@ -65,6 +69,14 @@ struct Record {
 	ArgsBytes:u64,
 	ResultBytes:u64,
 	Error:bool,
+	Flow:String,
+}
+
+/// Outcome of classifying one observed surface.
+enum Classification {
+	Match,
+	Expected,
+	Mismatch,
 }
 
 /// Runs the parity pass, writes `<WaterDir>/parity.json` and the receipt, and
@@ -92,6 +104,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let mut Match:BTreeSet<String> = BTreeSet::new();
 
+	let mut Expected:BTreeSet<String> = BTreeSet::new();
+
 	let mut Mismatch:BTreeSet<String> = BTreeSet::new();
 
 	for Surface in Observed.iter() {
@@ -100,10 +114,18 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			.map(|Items| Items.as_slice())
 			.unwrap_or(&[]);
 
-		if Mismatch_Of(Records) {
-			Mismatch.insert(Surface.clone());
-		} else {
-			Match.insert(Surface.clone());
+		match Classify(Records) {
+			Classification::Match => {
+				Match.insert(Surface.clone());
+			},
+
+			Classification::Expected => {
+				Expected.insert(Surface.clone());
+			},
+
+			Classification::Mismatch => {
+				Mismatch.insert(Surface.clone());
+			},
 		}
 	}
 
@@ -112,12 +134,14 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"observed": Observed.len(),
 		"unexercised": Unexercised.len(),
 		"match": Match.len(),
+		"expected": Expected.len(),
 		"mismatch": Mismatch.len(),
 	});
 
 	let Value = json!({
 		"counts": Counts.clone(),
 		"match": Match.iter().collect::<Vec<&String>>(),
+		"expected": Expected.iter().collect::<Vec<&String>>(),
 		"mismatch": Mismatch.iter().collect::<Vec<&String>>(),
 		"unexercised": Unexercised.iter().collect::<Vec<&String>>(),
 	});
@@ -136,15 +160,23 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	Ok(Value)
 }
 
-/// First-proxy mismatch rule for one observed surface: any recorded error
-/// (declared surfaces are expected ok) or duplicate call records sharing
-/// `ArgsBytes` but disagreeing on `ResultBytes`.
-fn Mismatch_Of(Records:&[Record]) -> bool {
+/// Classification rule for one observed surface. A real mismatch is any
+/// recorded error whose `Flow` is not an expected probe failure, or duplicate
+/// call records sharing `ArgsBytes` but disagreeing on `ResultBytes`. A
+/// surface with no real mismatch but at least one expected failure is
+/// `expected`; otherwise it is `match`.
+fn Classify(Records:&[Record]) -> Classification {
 	let mut By_Args:BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
+
+	let mut Has_Expected = false;
 
 	for Record in Records.iter() {
 		if Record.Error {
-			return true;
+			if Expected_Flow(&Record.Flow) {
+				Has_Expected = true;
+			} else {
+				return Classification::Mismatch;
+			}
 		}
 
 		By_Args
@@ -153,7 +185,24 @@ fn Mismatch_Of(Records:&[Record]) -> bool {
 			.insert(Record.ResultBytes);
 	}
 
-	By_Args.values().any(|Item| Item.len() > 1)
+	if By_Args.values().any(|Item| Item.len() > 1) {
+		return Classification::Mismatch;
+	}
+
+	if Has_Expected {
+		Classification::Expected
+	} else {
+		Classification::Match
+	}
+}
+
+/// Whether a `Flow` names an expected probe failure: `fuzz/fail`, `ui/fail`,
+/// `synthetic/fail`, or any flow containing `/fail`.
+fn Expected_Flow(Flow:&str) -> bool {
+	Flow.contains("fuzz/fail")
+		|| Flow.contains("ui/fail")
+		|| Flow.contains("synthetic/fail")
+		|| Flow.contains("/fail")
 }
 
 /// Reads `<WaterDir>/schema.json` into the typed schema model.
@@ -390,6 +439,12 @@ fn Load_Events(
 				.unwrap_or(0),
 
 			Error:Row.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false),
+
+			Flow:Row
+				.get("Flow")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("")
+				.to_string(),
 		};
 
 		Out.entry(Surface).or_default().push(Record);

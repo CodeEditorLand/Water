@@ -4,29 +4,42 @@
 //!
 //! Reads `<WaterDir>/maps/Mountain.json` and writes into
 //! `<MountainRoot>/Configuration/Generated/` using `quote`/`proc-macro2`
-//! (never manual `format!` Rust source): one `<Surface>.rs` per matched file
-//! (`TILE`, `SURFACE`, `MATCH` consts plus a thin `Default` impl of the
-//! generic `Contract::Surface` trait), `Contract.rs` (the generic `Surface`
-//! trait and the `Registry` of generated impls), `Module.rs` (`#[path]`
-//! index), and `Matrix.rs` (tile table). Also overlays
-//! `<WaterDir>/Generated/Water/**` onto Generated and writes
-//! `<WaterDir>/Override/Water/**` into `<MountainRoot>/Configuration/Override/`
-//! with `Module.rs` + `Matrix.rs`; authored overrides implement the same
-//! `Surface` trait (documented in `Override/Water/README.md`).
+//! (never manual `format!` Rust source):
 //!
-//! Every emitted surface is gated against the exact VS Code surfaces in
-//! `<WaterDir>/dictionary.json` before anything is written. A manifest
-//! (`.Water_Emit.json`) in the Generated output directory records the files
-//! this generator emitted; on the next run, stale files from the previous
-//! manifest that are absent from the new set are removed, while files not in
-//! the manifest (manual fixtures/overrides) are left alone.
+//! - `Surfaces.rs`: the single generated row table (`Row` + `SURFACES`) sorted
+//!   by `Surface`; each row records `Surface`, `Tile`, `Match`, `Provider`
+//!   (default `"Passthrough"`) and `State` (default `"Generated"`).
+//! - `Contract.rs`: the single generic runtime (`Surface` trait and
+//!   `Registry`), whose `TABLE` is `Surfaces::SURFACES` and whose `Handle`
+//!   dispatches from the row's `Provider`/`State`.
+//! - `<Surface>.rs`: thin generated default impls (`TILE`/`SURFACE`/`MATCH`
+//!   consts plus `impl Surface for Default`) kept as valid compiled modules.
+//! - `Module.rs` (`#[path]` index, including `Contract` and `Surfaces`) and
+//!   `Matrix.rs` (tile table).
+//!
+//! Also overlays `<WaterDir>/Generated/Water/**` onto Generated and writes
+//! `<WaterDir>/Override/Water/**` into
+//! `<MountainRoot>/Configuration/Override/`. Authored override rows in
+//! `<WaterDir>/Override/Water/Overrides.rs` (`pub const OVERRIDES:&[Row] =
+//! &[...]`) are parsed with `syn` and merged into `SURFACES`, winning by
+//! `Surface`; authored override `.rs` impl files are still copied and indexed
+//! when present. The override README documents both mechanisms.
+//!
+//! Every emitted surface (map row and override row) is gated against the exact
+//! VS Code surfaces in `<WaterDir>/dictionary.json` before anything is written.
+//! A manifest (`.Water_Emit.json`) in the Generated output directory records
+//! the files this generator emitted (`Surfaces.rs`, `Contract.rs`, indexes,
+//! per-surface files and overlays); on the next run, stale files from the
+//! previous manifest that are absent from the new set are removed, while files
+//! not in the manifest (manual fixtures/overrides) are left alone.
 //!
 //! ## What it refuses
 //!
 //! - A missing map: `Map_Missing`.
 //! - A missing or empty dictionary: `Dictionary_Missing`.
-//! - A map row whose candidate/surface is not an exact dictionary surface:
-//!   `Emit refused: Non_Schema_Surface:<name>`.
+//! - A map or override row whose candidate/surface is not an exact dictionary
+//!   surface: `Emit refused: Non_Schema_Surface:<name>`.
+//! - A malformed authored `Overrides.rs`: `Override_Invalid:<reason>`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -35,6 +48,26 @@ use quote::quote;
 
 /// Manifest file recording the relative paths this generator emitted.
 const MANIFEST:&str = ".Water_Emit.json";
+
+/// One resolved surface row: map defaults with override rows applied.
+#[derive(Clone)]
+struct RowData {
+	Surface:String,
+	Tile:String,
+	Match:String,
+	Provider:String,
+	State:String,
+}
+
+/// A row authored in `Override/Water/Overrides.rs`; absent fields inherit.
+#[derive(Default)]
+struct OverrideRow {
+	Surface:Option<String>,
+	Tile:Option<String>,
+	Match:Option<String>,
+	Provider:Option<String>,
+	State:Option<String>,
+}
 
 /// Escapes a string for embedding in a JSON string literal.
 fn Escape(Text:&str) -> String {
@@ -106,6 +139,92 @@ fn Safe_Relative(Relative:&str) -> bool {
 			.all(|Part| !Part.is_empty() && Part != "." && Part != "..")
 }
 
+/// Extracts a string literal from an override row field expression.
+fn Expr_String(Expr:&syn::Expr) -> Option<String> {
+	match Expr {
+		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
+			Some(Value.value())
+		},
+		syn::Expr::Group(Group) => Expr_String(&Group.expr),
+		_ => None,
+	}
+}
+
+/// Parses `pub const OVERRIDES:&[Row] = &[Row { .. }, ..];` from authored
+/// `Overrides.rs` with `syn`.
+fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
+	let File = syn::parse_file(Text)
+		.map_err(|Error| format!("Override_Invalid:{}", Error))?;
+
+	let mut Rows = Vec::new();
+
+	let mut Found = false;
+
+	for Item in File.items {
+		let syn::Item::Const(Const) = Item else {
+			continue;
+		};
+
+		if Const.ident != "OVERRIDES" {
+			continue;
+		}
+
+		Found = true;
+
+		let Expr = match *Const.expr {
+			syn::Expr::Reference(Reference) => *Reference.expr,
+			Other => Other,
+		};
+
+		let syn::Expr::Array(Array) = Expr else {
+			return Err("Override_Invalid:OVERRIDES_not_array".into());
+		};
+
+		for Elem in Array.elems {
+			let syn::Expr::Struct(Struct) = Elem else {
+				return Err("Override_Invalid:OVERRIDES_row_not_struct".into());
+			};
+
+			let mut Row = OverrideRow::default();
+
+			for Field in Struct.fields {
+				let syn::Member::Named(Name) = Field.member else {
+					return Err(
+						"Override_Invalid:OVERRIDES_field_unnamed".into()
+					);
+				};
+
+				let Key = Name.to_string();
+
+				let Value = Expr_String(&Field.expr)
+					.ok_or_else(|| format!("Override_Invalid:{}", Key))?;
+
+				match Key.as_str() {
+					"Surface" => Row.Surface = Some(Value),
+					"Tile" => Row.Tile = Some(Value),
+					"Match" => Row.Match = Some(Value),
+					"Provider" => Row.Provider = Some(Value),
+					"State" => Row.State = Some(Value),
+					_ => {
+						return Err(format!(
+							"Override_Invalid:Unknown_Field:{}",
+							Key
+						));
+					},
+				}
+			}
+
+			Rows.push(Row);
+		}
+	}
+
+	if !Found {
+		return Err("Override_Invalid:OVERRIDES_missing".into());
+	}
+
+	Ok(Rows)
+}
+
 /// Writes the generated tree and returns the number of files emitted.
 pub fn Fn(
 	Mountain:&std::path::Path,
@@ -139,7 +258,7 @@ pub fn Fn(
 
 	// Validate every emitted surface/tile/candidate before any write, and
 	// collect the unique surfaces in sorted order for deterministic output.
-	let mut Selected:BTreeMap<String, (String, String)> = BTreeMap::new();
+	let mut Selected:BTreeMap<String, RowData> = BTreeMap::new();
 
 	for Row in Rows.iter() {
 		let Match =
@@ -170,42 +289,130 @@ pub fn Fn(
 			}
 		}
 
-		let Relative = format!("{}.rs", Candidate);
+		let Tile = Row
+			.get("tile")
+			.and_then(|Item| Item.as_str())
+			.filter(|Item| !Item.is_empty())
+			.map(|Item| Item.to_string())
+			.unwrap_or_else(|| format!("Mountain/{}", Candidate));
 
-		Selected
-			.entry(Candidate.to_string())
-			.or_insert((Match.to_string(), Relative));
+		let Provider = Row
+			.get("provider")
+			.and_then(|Item| Item.as_str())
+			.filter(|Item| !Item.is_empty())
+			.unwrap_or("Passthrough")
+			.to_string();
+
+		let State = Row
+			.get("state")
+			.and_then(|Item| Item.as_str())
+			.filter(|Item| !Item.is_empty())
+			.unwrap_or("Generated")
+			.to_string();
+
+		Selected.entry(Candidate.to_string()).or_insert(RowData {
+			Surface:Candidate.to_string(),
+			Tile,
+			Match:Match.to_string(),
+			Provider,
+			State,
+		});
+	}
+
+	let OverrideRoot = WaterDir.join("Override").join("Water");
+
+	// Authored override rows win by Surface over generated rows; validate
+	// them against the same dictionary before anything is written.
+	let OverrideRowsPath = OverrideRoot.join("Overrides.rs");
+
+	if OverrideRowsPath.is_file() {
+		let OverrideText = crate::File::Read(&OverrideRowsPath)?;
+
+		for Override in Parse_Overrides(&OverrideText)? {
+			let Surface = Override
+				.Surface
+				.clone()
+				.filter(|Item| !Item.is_empty())
+				.ok_or_else(|| {
+					"Override_Invalid:Missing_Surface".to_string()
+				})?;
+
+			if !Surfaces.contains(&Surface) {
+				return Err(format!(
+					"Emit refused: Non_Schema_Surface:{}",
+					Surface
+				));
+			}
+
+			let mut Row = Selected.remove(&Surface).unwrap_or_else(|| {
+				RowData {
+					Surface:Surface.clone(),
+					Tile:format!("Mountain/{}", Surface),
+					Match:"override".into(),
+					Provider:"Passthrough".into(),
+					State:"Override".into(),
+				}
+			});
+
+			if let Some(Value) = Override.Tile {
+				Row.Tile = Value;
+			}
+
+			if let Some(Value) = Override.Match {
+				Row.Match = Value;
+			}
+
+			if let Some(Value) = Override.Provider {
+				Row.Provider = Value;
+			}
+
+			Row.State = Override.State.unwrap_or_else(|| "Override".into());
+
+			Selected.insert(Surface, Row);
+		}
 	}
 
 	let Out = Mountain.join("Configuration").join("Generated");
 
 	crate::File::Ensure(&Out)?;
 
-	let mut Modules:Vec<TokenStream> = vec![quote! {
-		#[path = "Contract.rs"]
-		pub mod Contract;
-	}];
+	let mut Modules:Vec<TokenStream> = vec![
+		quote! {
+			#[path = "Contract.rs"]
+			pub mod Contract;
+		},
+		quote! {
+			#[path = "Surfaces.rs"]
+			pub mod Surfaces;
+		},
+	];
 
 	let mut Matrix:Vec<TokenStream> = Vec::new();
 
-	let mut RegistryArms:Vec<TokenStream> = Vec::new();
-
-	let mut RegistryRows:Vec<TokenStream> = Vec::new();
+	let mut SurfaceRows:Vec<TokenStream> = Vec::new();
 
 	let mut Emitted:BTreeSet<String> = BTreeSet::new();
 
 	let mut Count = 0usize;
 
-	for (Surface, (Match, Relative)) in Selected.iter() {
-		let Tile = format!("Mountain/{}", Surface);
+	for (Surface, Row) in Selected.iter() {
+		let Tile = &Row.Tile;
 
-		let Path = Out.join(Relative);
+		let Match = &Row.Match;
+
+		let Provider = &Row.Provider;
+
+		let State = &Row.State;
+
+		let Relative = format!("{}.rs", Surface);
+
+		let Path = Out.join(&Relative);
 
 		let ModuleName = Surface.replace('/', "_");
 
 		let Module = crate::Code::Ident(&ModuleName);
 
-		let Body = crate::Code::Render(
+		let Body = crate::Code::Pretty(
 			quote! {
 				use super::Contract::Surface;
 
@@ -249,18 +456,61 @@ pub fn Fn(
 
 		Matrix.push(quote! { (#Tile, #Surface, #Match) });
 
-		RegistryRows.push(quote! { (#Tile, #Surface, #Match) });
-
-		RegistryArms
-			.push(quote! { #Surface => super::#Module::Default.Handle(Args), });
+		SurfaceRows.push(quote! {
+			Row {
+				Surface: #Surface,
+				Tile: #Tile,
+				Match: #Match,
+				Provider: #Provider,
+				State: #State,
+			}
+		});
 
 		Count += 1;
 	}
 
-	let ContractFile = crate::Code::Render(
+	let SurfacesFile = crate::Code::Pretty(
+		quote! {
+			/// One generated surface row: dispatch metadata for a surface.
+			#[allow(non_snake_case)]
+			#[derive(Clone, Copy, Debug)]
+			pub struct Row {
+				/// Matched VS Code surface.
+				pub Surface:&'static str,
+
+				/// Tile id.
+				pub Tile:&'static str,
+
+				/// Match kind.
+				pub Match:&'static str,
+
+				/// Dispatch provider (`Native`, `Relay`, `Discard`, or
+				/// `Passthrough`).
+				pub Provider:&'static str,
+
+				/// Row state (`Generated` or `Override`).
+				pub State:&'static str,
+			}
+
+			/// The single generated surface table, sorted by `Surface`.
+			pub const SURFACES:&[Row] = &[
+				#(#SurfaceRows),*
+			];
+		},
+		"// Generated by Water; do not edit.",
+	);
+
+	crate::File::Write(&Out.join("Surfaces.rs"), &SurfacesFile)?;
+
+	Emitted.insert("Surfaces.rs".into());
+
+	Count += 1;
+
+	let ContractFile = crate::Code::Pretty(
 		quote! {
 			/// Generic surface contract implemented by every generated tile
 			/// and authored override.
+			#[allow(non_snake_case)]
 			pub trait Surface {
 				/// Tile id.
 				const TILE:&'static str;
@@ -272,20 +522,37 @@ pub fn Fn(
 				fn Handle(&self, Args:&str) -> Result<String, String>;
 			}
 
-			/// Registry of generated surface implementations.
+			/// Registry backed by the generated row table.
 			pub struct Registry;
 
+			#[allow(non_snake_case)]
 			impl Registry {
-				/// Table of generated impls: `(tile, surface, match)`.
-				pub const TABLE:&'static [(&'static str, &'static str, &'static str)] = &[
-					#(#RegistryRows),*
-				];
+				/// Row table derived from `Surfaces::SURFACES`.
+				pub const TABLE:&'static [super::Surfaces::Row] =
+					super::Surfaces::SURFACES;
 
-				/// Dispatch to the generated default impl for `Surface`.
-				pub fn Handle(Surface:&str, Args:&str) -> Result<String, String> {
-					match Surface {
-						#(#RegistryArms)*
-						Other => Err(format!("Unknown_Surface:{}", Other)),
+				/// Find the row for `Surface`.
+				pub fn Find(
+					Surface:&str,
+				) -> Option<&'static super::Surfaces::Row> {
+					Self::TABLE.iter().find(|Row| Row.Surface == Surface)
+				}
+
+				/// Dispatch to the provider recorded for `Surface` in
+				/// `Surfaces.rs`.
+				pub fn Handle(
+					Surface:&str,
+					Args:&str,
+				) -> Result<String, String> {
+					let Some(Row) = Self::Find(Surface) else {
+						return Err(format!("Unknown_Surface:{}", Surface));
+					};
+
+					match (Row.Provider, Row.State) {
+						("Native", _) => Ok(Args.to_string()),
+						("Relay", _) => Err(format!("Relay:{}", Surface)),
+						("Discard", _) => Ok(String::new()),
+						(_, _) => Err(format!("Passthrough:{}", Surface)),
 					}
 				}
 			}
@@ -299,7 +566,7 @@ pub fn Fn(
 
 	Count += 1;
 
-	let ModuleFile = crate::Code::Render(
+	let ModuleFile = crate::Code::Pretty(
 		quote! { #(#Modules)* },
 		"// Generated by Water; do not edit.",
 	);
@@ -308,7 +575,9 @@ pub fn Fn(
 
 	Emitted.insert("Module.rs".into());
 
-	let MatrixFile = crate::Code::Render(
+	Count += 1;
+
+	let MatrixFile = crate::Code::Pretty(
 		quote! {
 			pub const TILE:&[(&str, &str, &str)] = &[
 				#(#Matrix),*
@@ -321,6 +590,8 @@ pub fn Fn(
 
 	Emitted.insert("Matrix.rs".into());
 
+	Count += 1;
+
 	let GeneratedRoot = WaterDir.join("Generated").join("Water");
 
 	if GeneratedRoot.is_dir() {
@@ -332,7 +603,8 @@ pub fn Fn(
 
 				crate::File::Copy(&Item, &Dest)?;
 
-				let RelativeText = Spatial::Path::Relative_Or(&GeneratedRoot, &Item);
+				let RelativeText =
+					Spatial::Path::Relative_Or(&GeneratedRoot, &Item);
 
 				Emitted.insert(RelativeText);
 
@@ -340,8 +612,6 @@ pub fn Fn(
 			}
 		}
 	}
-
-	let OverrideRoot = WaterDir.join("Override").join("Water");
 
 	let OverrideOut = Mountain.join("Configuration").join("Override");
 
@@ -352,15 +622,21 @@ pub fn Fn(
 			let Example = "VSCodeAPI/languages/registerHoverProvider";
 			let _ = crate::File::Write(
 				&Readme,
-				&crate::Readme::Fn(Example, &format!("Mountain/{}", Example), "exact"),
+				&crate::Readme::Fn(
+					Example,
+					&format!("Mountain/{}", Example),
+					"exact",
+				),
 			);
 		}
 
 		let Overrides = crate::Walk::Files(&OverrideRoot, None);
 
-		let mut Modules:Vec<TokenStream> = Vec::new();
+		let mut OverrideModules:Vec<TokenStream> = Vec::new();
 
-		let mut Rows:Vec<TokenStream> = Vec::new();
+		let mut OverrideRows:Vec<TokenStream> = Vec::new();
+
+		let mut Authored = 0usize;
 
 		for Item in Overrides.iter() {
 			let Ok(Relative) = Item.strip_prefix(&OverrideRoot) else {
@@ -372,6 +648,7 @@ pub fn Fn(
 			if !RelativeText.ends_with(".rs")
 				|| RelativeText == "Module.rs"
 				|| RelativeText == "Matrix.rs"
+				|| RelativeText == "Overrides.rs"
 				|| RelativeText.ends_with(".json")
 			{
 				continue;
@@ -379,14 +656,14 @@ pub fn Fn(
 
 			let Dest = OverrideOut.join(Relative);
 
-			let _ = crate::File::Copy(Item, &Dest);
+			crate::File::Copy(Item, &Dest)?;
 
 			let Flat = Spatial::Path::Strip_Suffix(&RelativeText, ".rs")
 				.replace('/', "_");
 
 			let Module = crate::Code::Ident(&Flat);
 
-			Modules.push(quote! {
+			OverrideModules.push(quote! {
 				#[path = #RelativeText]
 				pub mod #Module;
 			});
@@ -406,33 +683,38 @@ pub fn Fn(
 			let Match = crate::Code::Const(&Text, "MATCH")
 				.unwrap_or_else(|| "override".into());
 
-			Rows.push(quote! { (#Tile, #Surface, #Match) });
+			OverrideRows.push(quote! { (#Tile, #Surface, #Match) });
+
+			Authored += 1;
 
 			Count += 1;
 		}
 
-		let _ = crate::File::Ensure(&OverrideOut);
+		if Authored > 0 {
+			crate::File::Ensure(&OverrideOut)?;
 
-		let _ = crate::File::Write(
-			&OverrideOut.join("Module.rs"),
-			&crate::Code::Render(
-				quote! { #(#Modules)* },
-				"// Generated by Water; authored overrides of generated tiles.",
-			),
-		);
+			let _ = crate::File::Write(
+				&OverrideOut.join("Module.rs"),
+				&crate::Code::Pretty(
+					quote! { #(#OverrideModules)* },
+					"// Generated by Water; authored overrides of generated \
+					 tiles.",
+				),
+			);
 
-		let _ = crate::File::Write(
-			&OverrideOut.join("Matrix.rs"),
-			&crate::Code::Render(
-				quote! {
-					pub const TILE:&[(&str, &str, &str)] = &[
-						#(#Rows),*
-					];
-				},
-				"// Generated by Water; override tile table (tile, surface, \
-				 match).",
-			),
-		);
+			let _ = crate::File::Write(
+				&OverrideOut.join("Matrix.rs"),
+				&crate::Code::Pretty(
+					quote! {
+						pub const TILE:&[(&str, &str, &str)] = &[
+							#(#OverrideRows),*
+						];
+					},
+					"// Generated by Water; override tile table (tile, \
+					 surface, match).",
+				),
+			);
+		}
 	}
 
 	// Remove stale files recorded in the previous manifest that are not in the

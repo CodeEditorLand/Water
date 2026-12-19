@@ -4,9 +4,10 @@
 //!
 //! The `Emit` generator lifted out of the Water Element so it builds on its
 //! own: reads `<WaterDir>/maps/Mountain.json` and writes Mountain's
-//! `Configuration/Generated/` tree plus the `Generated/Water` and
-//! `Override/Water` overlays. Water re-exports it as `Water::Emit`; `WaterCore`
-//! re-exports it as `WaterCore::Emit`.
+//! `Configuration/Generated/` tree (the `Surfaces.rs` row table, generic
+//! `Contract.rs` runtime, per-surface defaults and indexes) plus the
+//! `Generated/Water` and `Override/Water` overlays. Water re-exports it as
+//! `Water::Emit`; `WaterCore` re-exports it as `WaterCore::Emit`.
 //!
 //! ## What it refuses
 //!
