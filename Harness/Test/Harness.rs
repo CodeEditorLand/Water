@@ -38,6 +38,7 @@ use std::{
 
 use WaterHarness::Harness::{
 	self,
+	Activate,
 	Child,
 	Environment,
 	Events,
@@ -612,6 +613,158 @@ async fn Ready_Targets_Fetches_And_Filters_Json_List() {
 	Server.await.unwrap();
 }
 
+#[test]
+fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
+	let Frame = Activate::Frame(Activate::Regular, 7, 3, b"hi");
+
+	assert_eq!(Frame.len(), 13 + 2);
+
+	assert_eq!(Frame[0], Activate::Regular);
+
+	assert_eq!(u32::from_be_bytes([Frame[1], Frame[2], Frame[3], Frame[4]]), 7);
+
+	assert_eq!(u32::from_be_bytes([Frame[5], Frame[6], Frame[7], Frame[8]]), 3);
+
+	assert_eq!(u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]), 2);
+
+	assert_eq!(&Frame[13..], b"hi");
+
+	let Body = Activate::Rpc_Request(
+		4,
+		Activate::ExtHostWorkspace,
+		"$initializeWorkspace",
+		&Activate::Workspace_Args(),
+	);
+
+	assert_eq!(Body[0], Activate::Request);
+
+	assert_eq!(u32::from_be_bytes([Body[1], Body[2], Body[3], Body[4]]), 4);
+
+	let (Req, Proxy, Method) = Activate::Parse_Request(&Body).unwrap();
+
+	assert_eq!(Req, 4);
+
+	assert_eq!(Proxy, Activate::ExtHostWorkspace);
+
+	assert_eq!(Method, "$initializeWorkspace");
+
+	let Reply = Activate::Rpc_Reply_Json(4, &serde_json::json!(null));
+
+	assert_eq!(Reply[0], Activate::Reply);
+
+	assert_eq!(u32::from_be_bytes([Reply[1], Reply[2], Reply[3], Reply[4]]), 4);
+
+	assert_eq!(&Reply[9..], b"null");
+
+	assert_eq!(Activate::Reply_For("$initializeExtensionStorage"), serde_json::json!(null));
+
+	assert_eq!(Activate::Reply_For("$checkExists"), serde_json::json!(false));
+
+	assert_eq!(Activate::Reply_For("$getKeys"), serde_json::json!([]));
+
+	assert_eq!(Activate::Reply_For("$anythingElse"), serde_json::json!(null));
+}
+
+#[test]
+fn Activate_Config_Data_Has_Empty_Models_And_Scopes() {
+	let Config = Activate::Config_Data();
+
+	for Key in ["defaults", "policy", "application", "userLocal", "userRemote", "workspace"] {
+		assert_eq!(Config[Key]["contents"], serde_json::json!({}));
+
+		assert_eq!(Config[Key]["keys"], serde_json::json!([]));
+
+		assert_eq!(Config[Key]["overrides"], serde_json::json!([]));
+	}
+
+	assert_eq!(Config["folders"], serde_json::json!([]));
+
+	assert_eq!(Config["configurationScopes"], serde_json::json!([]));
+}
+
+#[test]
+fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Extension = Root.path().join("extensions/water-probe");
+
+	std::fs::create_dir_all(&Extension).unwrap();
+
+	std::fs::write(
+		Extension.join("package.json"),
+		r#"{"name":"water-probe","publisher":"water","main":"./extension.js","activationEvents":["*"],"version":"0.1.0"}"#,
+	)
+	.unwrap();
+
+	let Water = Root.path().join("water");
+
+	let Server = Root.path().join("server");
+
+	let Prepared = Synthetic::Prepared { Methods:35, Path:Extension.clone() };
+
+	let Data = Activate::Init_Data(&Server, &Water, Some(&Prepared)).unwrap();
+
+	assert_eq!(Data["autoStart"], true);
+
+	assert_eq!(Data["extensions"]["versionId"], 0);
+
+	let All = Data["extensions"]["allExtensions"].as_array().unwrap();
+
+	assert_eq!(All.len(), 1);
+
+	assert_eq!(All[0]["id"], "water.water-probe");
+
+	assert_eq!(All[0]["identifier"]["value"], "water.water-probe");
+
+	assert_eq!(All[0]["identifier"]["_lower"], "water.water-probe");
+
+	assert_eq!(All[0]["extensionLocation"]["scheme"], "file");
+
+	assert_eq!(All[0]["extensionLocation"]["$mid"], 1);
+
+	assert_eq!(All[0]["isBuiltin"], false);
+
+	assert_eq!(Data["extensions"]["myExtensions"], serde_json::json!(["water.water-probe"]));
+
+	assert_eq!(Data["extensions"]["activationEvents"]["water.water-probe"], serde_json::json!(["*"]));
+
+	assert_eq!(Data["environment"]["appLanguage"], "en");
+
+	assert_eq!(Data["remote"]["isRemote"], true);
+
+	assert_eq!(Data["environment"]["appRoot"]["scheme"], "file");
+}
+
+#[test]
+fn Activate_Init_Data_Is_Empty_Without_Synthetic_Extension() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Data = Activate::Init_Data(Root.path(), Root.path(), None).unwrap();
+
+	assert_eq!(Data["extensions"]["allExtensions"], serde_json::json!([]));
+
+	assert_eq!(Data["extensions"]["myExtensions"], serde_json::json!([]));
+
+	assert_eq!(Data["extensions"]["activationEvents"], serde_json::json!({}));
+}
+
+#[test]
+fn Activate_Extension_Description_Refuses_Missing_Manifest() {
+	let Root = tempfile::tempdir().unwrap();
+
+	assert_eq!(
+		Activate::Extension_Description(Root.path()).unwrap_err(),
+		"Synthetic_Manifest_Missing"
+	);
+
+	std::fs::write(Root.path().join("package.json"), "not-json").unwrap();
+
+	assert_eq!(
+		Activate::Extension_Description(Root.path()).unwrap_err(),
+		"Synthetic_Manifest_Invalid"
+	);
+}
+
 #[cfg(unix)]
 #[test]
 fn Child_Stop_Kills_And_Reaps_Process() {
@@ -649,4 +802,72 @@ fn Child_Stop_Kills_And_Reaps_Process() {
 	);
 
 	assert!(Guard.Stop().is_ok());
+}
+
+#[cfg(unix)]
+#[test]
+fn Child_Stop_Kills_Descendants_In_Process_Group() {
+	use std::os::unix::process::CommandExt;
+
+	let Root = tempfile::tempdir().unwrap();
+
+	let PidFile = Root.path().join("child.pid");
+
+	let Script = format!("sleep 30 & echo $! > {}; wait", PidFile.display());
+
+	let Ok(Spawned) = Command::new("sh")
+		.arg("-c")
+		.arg(&Script)
+		.stdin(Stdio::null())
+		.stdout(Stdio::null())
+		.stderr(Stdio::null())
+		.process_group(0)
+		.spawn()
+	else {
+		return;
+	};
+
+	let mut Guard = Child::Guard::New(Spawned);
+
+	let Deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+
+	let Descendant = loop {
+		if let Ok(Text) = std::fs::read_to_string(&PidFile) {
+			if let Ok(Pid) = Text.trim().parse::<i32>() {
+				break Pid;
+			}
+		}
+
+		if std::time::Instant::now() >= Deadline {
+			panic!("descendant pid file was never written");
+		}
+
+		std::thread::sleep(std::time::Duration::from_millis(25));
+	};
+
+	assert!(
+		Command::new("kill")
+			.args(["-0", &Descendant.to_string()])
+			.stderr(Stdio::null())
+			.status()
+			.map(|Status| Status.success())
+			.unwrap_or(false),
+		"descendant {} was not alive before Stop",
+		Descendant
+	);
+
+	Guard.Stop().unwrap();
+
+	std::thread::sleep(std::time::Duration::from_millis(100));
+
+	assert!(
+		!Command::new("kill")
+			.args(["-0", &Descendant.to_string()])
+			.stderr(Stdio::null())
+			.status()
+			.map(|Status| Status.success())
+			.unwrap_or(false),
+		"descendant {} survived Stop",
+		Descendant
+	);
 }

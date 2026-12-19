@@ -7,7 +7,8 @@
 //! reuse), optional synthetic extension materialisation, node launch under the
 //! inspector, extension-host connection handshake (spawns the ext host with
 //! `--inspect`), inspector resolution/attach/switch-on for both the main and
-//! extension-host targets, drain, and child cleanup. Each stage is a small
+//! extension-host targets, activation of the synthetic extension through the
+//! workbench handshake, drain, and child cleanup. Each stage is a small
 //! module; this file owns only the order and the cleanup guarantee.
 //!
 //! ## Why it exists
@@ -19,11 +20,14 @@
 //!
 //! ## What it refuses
 //!
-//! - A leaked server child: `Child::Guard` kills and reaps on `Stop` and in
-//!   `Drop`, and `Fn` always reaches `Stop` after a successful launch.
+//! - A leaked server child or extension host: `Child::Guard` kills the whole
+//!   process group and reaps on `Stop` and in `Drop`, and `Fn` always reaches
+//!   `Stop` after a successful launch.
 //! - A per-target Shock outcome that is an `Error:` string: `Attach_Failed` /
 //!   `Switch_Failed`.
 //! - A silent stage: every failure carries a labelled error string.
+
+pub mod Activate;
 
 pub mod Child;
 
@@ -47,9 +51,12 @@ pub mod Synthetic;
 
 pub mod Validate;
 
-use std::path::Path;
+use std::{
+	path::Path,
+	time::{Duration, Instant},
+};
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 /// Runs the full live harness and returns the drained events JSON.
 ///
@@ -86,6 +93,14 @@ pub async fn Fn(
 
 	let Prepared = Synthetic::Prepare(WaterDir, &ServerRoot)?;
 
+	let User = WaterDir.join("Harness").join("Server").join("User");
+
+	for Sub in ["globalStorage", "logs", "workspaceStorage"] {
+		let _ = std::fs::create_dir_all(User.join(Sub));
+	}
+
+	let InitData = Activate::Init_Data(&ServerRoot, WaterDir, Prepared.as_ref())?;
+
 	let ServerPort = ExtHost::Free_Port()?;
 
 	let ExtPort = ExtHost::Distinct_Port(&[Port, ServerPort])?;
@@ -95,10 +110,12 @@ pub async fn Fn(
 
 	let mut Process = Launch::Fn(&ServerRoot, &Settings)?;
 
-	let Session = ExtHost::Start(ServerPort, ExtPort, &mut Process).await?;
+	let Session =
+		ExtHost::Start(ServerPort, ExtPort, &mut Process, InitData).await?;
 
 	let Outcome = Run(
 		&mut Process,
+		&Session,
 		Editor,
 		WaterDir,
 		Port,
@@ -122,9 +139,11 @@ pub async fn Fn(
 	}
 }
 
-/// The post-launch stages: resolve, attach, switch on, drain.
+/// The post-launch stages: resolve, attach, switch on, activate, drain.
 async fn Run(
 	Process:&mut Child::Guard,
+
+	Session:&ExtHost::Session,
 
 	Editor:&Path,
 
@@ -153,7 +172,9 @@ async fn Run(
 
 	Check_Outcomes("Switch_Failed", &Switched)?;
 
-	let Drained = WaterShock::Shock::MultiDrain::Fn(&Targets).await?;
+	Session.Activate().await?;
+
+	let Drained = Drain_Until(&Targets).await?;
 
 	let Context = Events::Context {
 		Editor,
@@ -170,6 +191,90 @@ async fn Run(
 	};
 
 	Ok(Events::Fn(&Context, &Targets, &Drained))
+}
+
+/// How long the drain keeps waiting after the last new event arrives.
+const Quiet:Duration = Duration::from_secs(2);
+
+/// Upper bound on waiting for activated extensions to produce events.
+const DrainTimeout:Duration = Duration::from_secs(25);
+
+/// Delay between drain polls.
+const DrainPoll:Duration = Duration::from_millis(500);
+
+/// Drains every target until events arrive and then go quiet, accumulating
+/// each batch because `WaterShock::Shock::Drain` clears the store.
+async fn Drain_Until(
+	Targets:&[String],
+) -> Result<Vec<(String, String)>, String> {
+	let Deadline = Instant::now() + DrainTimeout;
+
+	let mut Accum:Vec<(String, Vec<Value>)> =
+		Targets.iter().map(|Target| (Target.clone(), Vec::new())).collect();
+
+	let mut LastRaw:Vec<Option<String>> = vec![None; Targets.len()];
+
+	let mut LastNew = Instant::now();
+
+	loop {
+		let Pairs = WaterShock::Shock::MultiDrain::Fn(Targets).await?;
+
+		let mut Added = 0usize;
+
+		for (Target, Text) in Pairs {
+			let Some(Index) =
+				Accum.iter().position(|(Known, _)| Known == &Target)
+			else {
+				continue;
+			};
+
+			match serde_json::from_str::<Value>(&Text) {
+				Ok(Value::Array(Items)) => {
+					Added += Items.len();
+
+					Accum[Index].1.extend(Items);
+				},
+
+				_ => {
+					if Accum[Index].1.is_empty() {
+						LastRaw[Index] = Some(Text);
+					}
+				},
+			}
+		}
+
+		if Added > 0 {
+			LastNew = Instant::now();
+		}
+
+		let Total:usize = Accum.iter().map(|(_, Items)| Items.len()).sum();
+
+		if Total > 0 && LastNew.elapsed() >= Quiet {
+			break;
+		}
+
+		if Instant::now() >= Deadline {
+			break;
+		}
+
+		tokio::time::sleep(DrainPoll).await;
+	}
+
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	for (Index, (Target, Items)) in Accum.into_iter().enumerate() {
+		let Text = if Items.is_empty() {
+			LastRaw[Index]
+				.take()
+				.unwrap_or_else(|| serde_json::to_string(&json!([])).unwrap())
+		} else {
+			serde_json::to_string(&Items).unwrap_or_else(|_| "[]".to_string())
+		};
+
+		Out.push((Target, Text));
+	}
+
+	Ok(Out)
 }
 
 /// Refuses a batch where any target reported `Error:<message>`.

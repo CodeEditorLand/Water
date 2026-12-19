@@ -35,7 +35,9 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
    `--user-data-dir <WaterDir>/Harness/Server/User` and `--server-data-dir
    <WaterDir>/Harness/Server/Data`. `WATER_NODE` overrides the node binary.
    `--extensionDevelopmentPath` and `--inspect-extensions` are **not** in the
-   server's option table, so the harness does not pass them.
+   server's option table, so the harness does not pass them. On Unix the child
+   is spawned with `process_group(0)` so the server and the extension host it
+   forks form one process group.
 6. **Extension host** (`Harness::ExtHost`): the VS Code server only forks an
    extension host when a client opens an `ExtensionHost` connection. This stage
    waits for the server port, performs the raw WebSocket upgrade with
@@ -47,6 +49,11 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
    `node_modules/vsda` module without `validator`/`signer` exports is renamed
    to `vsda.disabled`, because the server crashes every WebSocket upgrade when
    that directory exists as a stub.
+   After the handshake the socket carries the extension host's
+   `PersistentProtocol` stream; `ExtHost::Session` acknowledges frames, answers
+   `MainThread*` RPC requests with harmless defaults, sends the
+   `ExtensionHostInitData` JSON on `Ready`, sends `$initializeConfiguration`
+   on `Initialized`, and exposes `Activate()` to send `$initializeWorkspace`.
 7. **Ready / resolve** (`Harness::Ready`): polls `127.0.0.1:<Port>` and the
    extension-host inspector port (checking the child for early exit), fetches
    `/json/list` from each, filters to `node` targets with a
@@ -59,13 +66,23 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
    `WaterShock::Shock::Multi::Fn` to every resolved target, switches on via
    `WaterShock::Shock::Switch::Multi` (`"on"`), and refuses any per-target
    `Error:` outcome.
-9. **Drain** (`Harness::Events`): `WaterShock::Shock::MultiDrain::Fn` pairs are
-   assembled into JSON (`events` flattened, `drained` per target, plus
-   `environment`, `synthetic`, `targets`, `port`, `editor`, `waterDir`,
-   `serverRoot`).
-10. **Cleanup** (`Harness::Child` + `ExtHost::Session`): `Stop` kills and reaps
-    the server child on success and on every error path; `Session::drop` closes
-    the extension-host connection; `Child::Guard::drop` is the safety net.
+9. **Activate** (`Harness::Activate`): after attach/switch, sends
+   `$initializeWorkspace` to `ExtHostWorkspace` so `_startExtensionHost` runs
+   eager `*` activation and `water-probe` activates against the armed probe.
+   The init data carries the synthetic extension's `package.json` as its
+   `ExtensionDescription` (`identifier` with `_lower`, file
+   `extensionLocation`) and maps its id to `["*"]` in
+   `extensions.activationEvents`.
+10. **Drain** (`Harness::Events`): polls `WaterShock::Shock::MultiDrain::Fn`
+    every 500 ms (the probe store clears on drain) and accumulates batches
+    until events arrive and then stay quiet for 2 s (25 s cap), then assembles
+    JSON (`events` flattened, `drained` per target, plus `environment`,
+    `synthetic`, `targets`, `port`, `editor`, `waterDir`, `serverRoot`).
+11. **Cleanup** (`Harness::Child` + `ExtHost::Session`): `Stop` kills the whole
+    process group with `SIGTERM` then `SIGKILL` and reaps the server child on
+    success and on every error path, so the forked extension host
+    (`bootstrap-fork`) does not outlive the harness; `Session::drop` closes the
+    extension-host connection; `Child::Guard::drop` is the safety net.
 
 ## Commands
 
@@ -96,10 +113,11 @@ editor checkout, a built `probe.node`, and a working node inspector. Call
 those in place.
 
 The extension-host connection starts the ext host process and exposes its
-inspector target; activation of the synthetic extension's contributions is
-driven by the workbench RPC on that connection, which a minimal harness client
-does not send. The harness attaches the probe to both the main and extension
-host targets so events produced in either process are drained.
+inspector target; `Harness::Activate` sends the minimal workbench handshake on
+that connection (init data, configuration init, workspace init) so the server
+activates the synthetic extension's `*` activation event. The harness attaches
+the probe to both the main and extension host targets so events produced in
+either process are drained.
 
 ## Error labels
 
@@ -113,7 +131,9 @@ host targets so events produced in either process are drained.
 `Attach_Failed: ...`, `Switch_Failed: ...`, `Child_Stop_Failed`,
 `Port_Unavailable`, `Server_Listen_Timeout`, `ExtHost_Prepare_Failed: ...`,
 `ExtHost_Connect_Failed: ...`, `ExtHost_Handshake_Failed: ...`,
-`ExtHost_Start_Failed: ...`.
+`ExtHost_Start_Failed: ...`, `ExtHost_Init_Timeout`, `ExtHost_Init_Failed`,
+`ExtHost_Activate_Failed`, `Synthetic_Manifest_Missing`,
+`Synthetic_Manifest_Invalid`.
 
 ## Rule
 

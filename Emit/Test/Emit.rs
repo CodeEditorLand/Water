@@ -180,7 +180,7 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	let Count = Emit::Fn(&Mountain, &WaterDir).expect("first emit");
 
-	assert_eq!(Count, 2, "surface + overlay");
+	assert_eq!(Count, 3, "surface + contract + overlay");
 
 	let Out = Generated(&Mountain);
 
@@ -199,7 +199,7 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	let Count = Emit::Fn(&Mountain, &WaterDir).expect("second emit");
 
-	assert_eq!(Count, 1, "surface");
+	assert_eq!(Count, 2, "surface + contract");
 
 	assert!(
 		!Out.join(format!("{First}.rs")).exists(),
@@ -240,15 +240,15 @@ fn Fn_Output_Is_Deterministic() {
 	let (RootTwo, MountainTwo, WaterTwo) =
 		Setup(&[Row(A, "exact"), Row(B, "exact")], Some(&[A, B]));
 
-	assert_eq!(Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 2);
+	assert_eq!(Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 3);
 
-	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 2);
+	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 3);
 
 	let OutOne = Generated(&MountainOne);
 
 	let OutTwo = Generated(&MountainTwo);
 
-	for Name in ["Module.rs", "Matrix.rs", "A.rs", "B.rs"] {
+	for Name in ["Contract.rs", "Module.rs", "Matrix.rs", "A.rs", "B.rs"] {
 		let Name = if Name == "A.rs" {
 			format!("{A}.rs")
 		} else if Name == "B.rs" {
@@ -296,4 +296,131 @@ fn Fn_Output_Is_Deterministic() {
 	drop(RootOne);
 
 	drop(RootTwo);
+}
+
+#[test]
+fn Fn_Emits_Contract_Registry_And_Default_Impls() {
+	let Surface = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	assert_eq!(Count, 2, "surface + contract");
+
+	let Out = Generated(&Mountain);
+
+	let Contract =
+		std::fs::read_to_string(Out.join("Contract.rs")).expect("contract");
+
+	assert!(Contract.contains("pub trait Surface"), "{Contract}");
+
+	assert!(Contract.contains("const TILE:&'static str"), "{Contract}");
+
+	assert!(Contract.contains("const SURFACE:&'static str"), "{Contract}");
+
+	assert!(Contract.contains("fn Handle(&self, Args:&str)"), "{Contract}");
+
+	assert!(Contract.contains("pub struct Registry;"), "{Contract}");
+
+	assert!(
+		Contract.contains("pub const TABLE:&'static [(&'static str,"),
+		"{Contract}"
+	);
+
+	assert!(
+		Contract.contains(&format!(
+			"\"{Surface}\" => super::VSCodeAPI_window_showInformationMessage::\
+			 Default.Handle(Args)"
+		)),
+		"{Contract}"
+	);
+
+	let Default =
+		std::fs::read_to_string(Out.join(format!("{Surface}.rs")))
+			.expect("default");
+
+	assert!(Default.contains("pub struct Default;"), "{Default}");
+
+	assert!(Default.contains("impl Surface for Default"), "{Default}");
+
+	assert!(
+		Default.contains("Err(format!(\"Passthrough:{}\", self::SURFACE))"),
+		"{Default}"
+	);
+
+	assert!(Default.contains("use super::Contract::Surface;"), "{Default}");
+
+	assert!(Default.contains("pub const TILE:&str"), "{Default}");
+
+	assert!(Default.contains("pub const SURFACE:&str"), "{Default}");
+
+	assert!(Default.contains("pub const MATCH:&str"), "{Default}");
+
+	let Module =
+		std::fs::read_to_string(Out.join("Module.rs")).expect("module");
+
+	assert!(Module.contains("#[path = \"Contract.rs\"]"), "{Module}");
+
+	assert!(Module.contains("pub mod Contract;"), "{Module}");
+
+	for Name in ["Contract.rs", "Module.rs", "Matrix.rs", &format!("{Surface}.rs")]
+	{
+		let Text = std::fs::read_to_string(Out.join(Name)).expect("read");
+
+		syn::parse_file(&Text).unwrap_or_else(|Error| {
+			panic!("emitted {Name} does not parse: {Error}")
+		});
+	}
+
+	drop(Root);
+}
+
+#[test]
+fn Fn_Emits_Override_Readme_Example() {
+	let Surface = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let OverrideRoot = WaterDir.join("Override").join("Water");
+
+	std::fs::create_dir_all(&OverrideRoot).expect("create override root");
+
+	std::fs::write(
+		OverrideRoot.join(format!("{Surface}.rs")),
+		format!(
+			"pub const TILE:&str = \"Mountain/{Surface}\";\n\
+			 pub const SURFACE:&str = \"{Surface}\";\n\
+			 pub const MATCH:&str = \"exact\";\n"
+		),
+	)
+	.expect("write override");
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	let Readme = OverrideRoot.join("README.md");
+
+	assert!(Readme.is_file(), "override README must be emitted");
+
+	let Text = std::fs::read_to_string(&Readme).expect("read readme");
+
+	assert!(Text.contains("impl Surface for Override"), "{Text}");
+
+	assert!(Text.contains("use crate::Generated::Contract::Surface;"), "{Text}");
+
+	let OverrideOut = Mountain.join("Configuration").join("Override");
+
+	assert!(
+		OverrideOut.join(format!("{Surface}.rs")).is_file(),
+		"override file must be copied"
+	);
+
+	assert!(
+		!OverrideOut.join("README.md").exists(),
+		"README is docs, not a copied override"
+	);
+
+	drop(Root);
 }

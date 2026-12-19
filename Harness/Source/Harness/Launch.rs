@@ -24,6 +24,10 @@
 //!   port is sent by `ExtHost` in the ExtensionHost connection `startParams`,
 //!   which is what `ExtensionHostConnection.start` turns into `--inspect=<port>`.
 //!
+//! On Unix the child is spawned with `process_group(0)` so the server and the
+//! extension host it forks share a process group that `Child::Guard::Stop` can
+//! kill as a tree.
+//!
 //! `--inspect` stays before the entry because it is the Node flag that opens
 //! the main CDP endpoint Shock resolves; VS Code server flags sit after the
 //! entry where `server-main.js` parses them.
@@ -124,14 +128,23 @@ pub fn Fn(
 		.filter(|Value| !Value.trim().is_empty())
 		.unwrap_or_else(|| "node".to_string());
 
-	let Child = Command::new(&Program)
+	let mut Process = Command::new(&Program);
+
+	Process
 		.args(Settings.Arguments())
 		.current_dir(ServerRoot)
 		.stdin(Stdio::null())
 		.stdout(Stdio::inherit())
-		.stderr(Stdio::inherit())
-		.spawn()
-		.map_err(|Error| {
+		.stderr(Stdio::inherit());
+
+	#[cfg(unix)]
+	{
+		use std::os::unix::process::CommandExt;
+
+		Process.process_group(0);
+	}
+
+	let Child = Process.spawn().map_err(|Error| {
 			match Error.kind() {
 				std::io::ErrorKind::NotFound => {
 					format!("Node_Missing: {}", Program)

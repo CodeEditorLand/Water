@@ -10,9 +10,12 @@
 //! server's ExtensionHost connection so the extension host forks under
 //! `--inspect`, resolves both inspector targets from `/json/list`
 //! (`WaterShock`/`Harness::Ready`), loads the probe addon
-//! (`WaterShock::Multi`), switches it on (`WaterShock::Switch::Multi`), drains
-//! the in-memory events (`WaterShock::MultiDrain`) and returns them as JSON.
-//! The server child is killed and reaped on success and on every error path.
+//! (`WaterShock::Multi`), switches it on (`WaterShock::Switch::Multi`), sends
+//! the minimal workbench handshake (`Harness::Activate`) so the synthetic
+//! extension is activated, drains the in-memory events until they go quiet
+//! (`WaterShock::MultiDrain`) and returns them as JSON. The server process
+//! group (including the forked extension host) is killed and reaped on success
+//! and on every error path.
 //!
 //! ## What it refuses
 //!
@@ -24,6 +27,8 @@
 //!   `Server_Entry_Missing`, `Probe_Missing`.
 //! - A server that exits, never opens its inspector, or refuses the ext-host
 //!   handshake: `Server_Exited`, `Inspector_Timeout`, `ExtHost_*`.
+//! - A synthetic extension whose manifest cannot be read:
+//!   `Synthetic_Manifest_Missing`, `Synthetic_Manifest_Invalid`.
 //! - A per-target Shock failure: `Attach_Failed`, `Switch_Failed`.
 //! - Nothing at this level: it is a declaration file; `Harness` owns the
 //!   refusals.

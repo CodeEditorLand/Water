@@ -14,6 +14,14 @@
 //! `bootstrap-fork.js` with `--inspect=<debugPort>`, so Shock can resolve and
 //! attach to the extension-host inspector target as well as the main target.
 //!
+//! After the connection-type handshake the socket carries the extension host's
+//! `PersistentProtocol` stream. `Session` owns a small client loop for it:
+//! it acknowledges incoming frames, answers `MainThread*` RPC requests with
+//! harmless defaults, sends the `ExtensionHostInitData` JSON when the host
+//! sends `Ready`, sends `$initializeConfiguration` when it sends `Initialized`,
+//! and exposes `Activate` to send `$initializeWorkspace` once the harness has
+//! attached and armed the probe. `Harness::Activate` owns the message shapes.
+//!
 //! ## What it refuses
 //!
 //! - A server that never listens or exits first: `Server_Exited: <status>` /
@@ -21,6 +29,8 @@
 //! - A failed upgrade, handshake, or missing debug port:
 //!   `ExtHost_Connect_Failed` / `ExtHost_Handshake_Failed` /
 //!   `ExtHost_Start_Failed`.
+//! - An extension host that never completes the workbench handshake:
+//!   `ExtHost_Init_Timeout` / `ExtHost_Init_Failed` / `ExtHost_Activate_Failed`.
 //! - A leaked port or socket: `Port_Unavailable`; `Session::drop` aborts the
 //!   reader task and closes the socket.
 
@@ -34,6 +44,7 @@ use serde_json::{Value, json};
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	net::TcpStream,
+	sync::{mpsc, watch},
 };
 
 use super::Child;
@@ -59,12 +70,59 @@ const StepTimeout:Duration = Duration::from_secs(10);
 /// Fixed WebSocket nonce (the server only hashes it; it is not validated).
 const Key:&str = "dGhlIHNhbXBsZSBub25jZQ==";
 
+/// A request the harness sends over the extension-host connection.
+enum Command {
+	Request {
+		Proxy:u8,
+		Method:String,
+		Args:Value,
+	},
+}
+
 /// The live extension-host connection; keeps the socket open until dropped.
 pub struct Session {
 	/// The actual extension-host inspector port reported by the server.
 	pub DebugPort:u16,
 
+	Commands:mpsc::UnboundedSender<Command>,
+
+	Initialized:watch::Receiver<bool>,
+
 	Task:tokio::task::JoinHandle<()>,
+}
+
+impl Session {
+	/// Waits for the extension host to finish `Initialized`, then sends
+	/// `$initializeWorkspace` to start extension activation.
+	pub async fn Activate(&self) -> Result<(), String> {
+		let mut Watch = self.Initialized.clone();
+
+		let Deadline = tokio::time::Instant::now() + Duration::from_secs(30);
+
+		loop {
+			if *Watch.borrow() {
+				break;
+			}
+
+			match tokio::time::timeout_at(Deadline, Watch.changed()).await {
+				Ok(Ok(())) => {},
+
+				Ok(Err(_)) => return Err("ExtHost_Init_Failed".into()),
+
+				Err(_) => return Err("ExtHost_Init_Timeout".into()),
+			}
+		}
+
+		self.Commands
+			.send(Command::Request {
+				Proxy:super::Activate::ExtHostWorkspace,
+
+				Method:"$initializeWorkspace".to_string(),
+
+				Args:super::Activate::Workspace_Args(),
+			})
+			.map_err(|_| "ExtHost_Activate_Failed".to_string())
+	}
 }
 
 impl Drop for Session {
@@ -174,6 +232,8 @@ pub async fn Start(
 	ExtPort:u16,
 
 	Process:&mut Child::Guard,
+
+	InitData:Value,
 ) -> Result<Session, String> {
 	let Stream = Connect(ServerPort, Process).await?;
 
@@ -235,19 +295,217 @@ pub async fn Start(
 		}
 	};
 
-	let Task = tokio::spawn(async move {
-		let mut Buffer = [0u8; 4096];
+	let (Commands, Receiver) = mpsc::unbounded_channel();
 
-		loop {
-			match Stream.read(&mut Buffer).await {
-				Ok(0) | Err(_) => break,
+	let (InitWatch, InitReceiver) = watch::channel(false);
 
-				Ok(_) => {},
-			}
+	let Task = tokio::spawn(Session_Loop(Stream, InitData, Receiver, InitWatch));
+
+	Ok(Session { Commands, DebugPort, Initialized:InitReceiver, Task })
+}
+
+/// The extension-host connection loop: reads `PersistentProtocol` frames,
+/// acknowledges them, answers `MainThread*` RPC requests and sends the
+/// handshake requests.
+async fn Session_Loop(
+	mut Stream:TcpStream,
+
+	InitData:Value,
+
+	mut Commands:mpsc::UnboundedReceiver<Command>,
+
+	InitWatch:watch::Sender<bool>,
+) {
+	let InitBytes = serde_json::to_vec(&InitData).unwrap_or_else(|_| b"{}".to_vec());
+
+	let mut Buffer:Vec<u8> = Vec::new();
+
+	let mut Chunk = [0u8; 4096];
+
+	let mut NextFrame:u32 = 1;
+
+	let mut NextReq:u32 = 1;
+
+	let mut LastIncoming:u32 = 0;
+
+	let mut InitSent = false;
+
+	let mut ConfigSent = false;
+
+	loop {
+		tokio::select! {
+			Read = Stream.read(&mut Chunk) => {
+				match Read {
+					Ok(0) | Err(_) => break,
+
+					Ok(Count) => {
+						Buffer.extend_from_slice(&Chunk[..Count]);
+
+						let Frames = match Take_Frames(&mut Buffer) {
+							Ok(Frames) => Frames,
+
+							Err(()) => break,
+						};
+
+						for (Type, Id, Body) in Frames {
+							if Type != super::Activate::Regular {
+								continue;
+							}
+
+							if Id > LastIncoming {
+								LastIncoming = Id;
+							}
+
+							let AckFrame = super::Activate::Frame(
+								super::Activate::Ack,
+								0,
+								LastIncoming,
+								&[],
+							);
+
+							if Stream.write_all(&AckFrame).await.is_err() {
+								return;
+							}
+
+							if Body.len() == 1 && Body[0] == 2 && !InitSent {
+								InitSent = true;
+
+								let Out = super::Activate::Frame(
+									super::Activate::Regular,
+									NextFrame,
+									LastIncoming,
+									&InitBytes,
+								);
+
+								NextFrame += 1;
+
+								if Stream.write_all(&Out).await.is_err() {
+									return;
+								}
+
+								continue;
+							}
+
+							if Body.len() == 1 && Body[0] == 1 && !ConfigSent {
+								ConfigSent = true;
+
+								let Request = super::Activate::Rpc_Request(
+									NextReq,
+									super::Activate::ExtHostConfiguration,
+									"$initializeConfiguration",
+									&json!([super::Activate::Config_Data()]),
+								);
+
+								NextReq += 1;
+
+								let Out = super::Activate::Frame(
+									super::Activate::Regular,
+									NextFrame,
+									LastIncoming,
+									&Request,
+								);
+
+								NextFrame += 1;
+
+								if Stream.write_all(&Out).await.is_err() {
+									return;
+								}
+
+								let _ = InitWatch.send(true);
+
+								continue;
+							}
+
+							if let Some((Req, _Proxy, Method)) =
+								super::Activate::Parse_Request(&Body)
+							{
+								let Reply = super::Activate::Reply_For(&Method);
+
+								let BodyOut =
+									super::Activate::Rpc_Reply_Json(Req, &Reply);
+
+								let Out = super::Activate::Frame(
+									super::Activate::Regular,
+									NextFrame,
+									LastIncoming,
+									&BodyOut,
+								);
+
+								NextFrame += 1;
+
+								if Stream.write_all(&Out).await.is_err() {
+									return;
+								}
+							}
+						}
+					},
+				}
+			},
+
+			Command = Commands.recv() => {
+				let Some(Command::Request { Proxy, Method, Args }) = Command
+				else {
+					break;
+				};
+
+				let Request =
+					super::Activate::Rpc_Request(NextReq, Proxy, &Method, &Args);
+
+				NextReq += 1;
+
+				let Out = super::Activate::Frame(
+					super::Activate::Regular,
+					NextFrame,
+					LastIncoming,
+					&Request,
+				);
+
+				NextFrame += 1;
+
+				if Stream.write_all(&Out).await.is_err() {
+					break;
+				}
+			},
 		}
-	});
+	}
+}
 
-	Ok(Session { DebugPort, Task })
+/// Extracts every complete `PersistentProtocol` frame from `Buffer`.
+fn Take_Frames(Buffer:&mut Vec<u8>) -> Result<Vec<(u8, u32, Vec<u8>)>, ()> {
+	let mut Out = Vec::new();
+
+	loop {
+		if Buffer.len() < HeaderLength {
+			break;
+		}
+
+		let Type = Buffer[0];
+
+		let Id = u32::from_be_bytes([Buffer[1], Buffer[2], Buffer[3], Buffer[4]]);
+
+		let Length = u32::from_be_bytes([
+			Buffer[9],
+			Buffer[10],
+			Buffer[11],
+			Buffer[12],
+		]) as usize;
+
+		if Length > 16 * 1024 * 1024 {
+			return Err(());
+		}
+
+		if Buffer.len() < HeaderLength + Length {
+			break;
+		}
+
+		let Body = Buffer[HeaderLength..HeaderLength + Length].to_vec();
+
+		Buffer.drain(..HeaderLength + Length);
+
+		Out.push((Type, Id, Body));
+	}
+
+	Ok(Out)
 }
 
 /// Waits until the server accepts TCP connections on `ServerPort`.

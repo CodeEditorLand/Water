@@ -1,0 +1,30 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterReverse"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterReverse - observed-to-schema normalization, reverse.json, and Mountain-side stub artifacts"
+
+[lib]
+name = "WaterReverse"
+path = "Source/Library.rs"
+
+[dependencies]
+Hosted = { workspace = true }
+WaterSchema = { workspace = true }
+prettyplease = { workspace = true }
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+serde_json = { workspace = true }
+syn = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[test]]
+name = "Reverse"
+path = "Test/Reverse.rs"
