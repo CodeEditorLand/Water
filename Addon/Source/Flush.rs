@@ -1,14 +1,16 @@
 //! # Addon::Flush: the `flush` napi export
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Syncs the durable Events journal when a store is open. Every `record`
-//! already commits and syncs its append, so `flush` is a no-op on the ring
-//! fallback and a durability barrier on the store.
+//! - `Fn() -> napi::Result<()>`: calls `Ledger::Flush`, syncing the durable
+//!   journal when a store is open and doing nothing on the ring fallback.
+//! - Refuses a sync failure with `Events_Flush_Failed: <Error>` (mechanism:
+//!   `napi::Result` via `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A sync failure: returned as a typed napi error (`Events_Flush_Failed`).
+//! - Does not append rows or open a store; `Record` already commits and syncs
+//!   each append.
 
 use napi_derive::napi;
 

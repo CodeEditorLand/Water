@@ -1,4 +1,4 @@
-//! # WaterReverse::Status_Of: per-surface status
+//! # Reverse::Identity::Status: per-surface status
 //!
 //! ## What this is
 //!

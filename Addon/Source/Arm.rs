@@ -1,14 +1,15 @@
 //! # Addon::Arm: the `arm` / `armed` napi exports
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Toggles the probe switch (`Events::Armed`): `arm(true)` starts recording,
-//! `arm(false)` returns to silent; `armed()` reads it. Hook stay installed
-//! either way.
+//! - `Fn(Enabled:bool) -> napi::Result<()>`: sets `Events::Armed` to `Enabled`.
+//! - `Read() -> napi::Result<bool>`: returns the current `Events::Armed` value.
+//! - `MUST` return `Ok` unconditionally; neither export can fail.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a plain flag.
+//! - Toggles only the `Events::Armed` flag; it does not install or remove
+//!   hooks.
 
 use napi_derive::napi;
 

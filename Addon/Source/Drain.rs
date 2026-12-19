@@ -1,16 +1,20 @@
 //! # Addon::Drain: the `drain` napi export
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! When a durable store is open, returns rows since the session's persisted
-//! cursor and advances the cursor (clearing the ring so it stays bounded);
-//! otherwise takes every row from the in-memory ring. Returns a JSON array
-//! string (serialized in Rust).
+//! - `Fn() -> napi::Result<String>`: drains rows as a serialized JSON array
+//!   string; when a durable store is open it returns rows since the session
+//!   cursor and clears the in-memory ring, otherwise it takes the whole ring.
+//! - Refuses a poisoned store or failed durable drain with
+//!   `Events_Drain_Failed: <Error>` (mechanism: `napi::Result` via `map_err`).
+//! - Refuses a ring take or serialization failure as a typed napi error
+//!   (mechanism: `napi::Result` via `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A poisoned store, a failed durable drain, or a serialization failure:
-//!   returned as a typed napi error.
+//! - Ignores the ring-clear error on the durable path (`let _ =
+//!   Events::Take::Fn()`).
+//! - Does not retry or repair a failed store.
 
 use napi_derive::napi;
 

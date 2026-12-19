@@ -1,4 +1,4 @@
-//! # WaterPolicy::Parse::Protocol: `extHost.protocol.ts` channel + signature model
+//! # Policy::Parse::Protocol: `extHost.protocol.ts` channel + signature model
 //!
 //! ## What this is
 //!
@@ -180,7 +180,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 				continue;
 			};
 
-			let Some(Method_Name) = Key_Name(&Method.key) else {
+			let Some(Method_Name) = crate::Key_Name::Fn(&Method.key) else {
 				continue;
 			};
 
@@ -224,7 +224,7 @@ impl<'a> Protocol_Collector<'a> {
 				continue;
 			};
 
-			let Some(Context_Key) = Key_Name(&Property.key) else {
+			let Some(Context_Key) = crate::Key_Name::Fn(&Property.key) else {
 				continue;
 			};
 
@@ -286,7 +286,10 @@ pub fn Signature(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 		if let Some(Annotation) = &Rest.type_annotation {
 			Collect_Type_Names(&Annotation.type_annotation, &mut Names);
 
-			Params.push(Slice(Text, Annotation.type_annotation.span()));
+			Params.push(crate::Slice::Fn(
+				Text,
+				Annotation.type_annotation.span(),
+			));
 		}
 
 		Param_Types.extend(Names);
@@ -330,7 +333,7 @@ fn Param_Signature(
 		return;
 	};
 
-	Params.push(Slice(Text, Annotation.type_annotation.span()));
+	Params.push(crate::Slice::Fn(Text, Annotation.type_annotation.span()));
 
 	Collect_Type_Names(&Annotation.type_annotation, Types);
 }
@@ -351,7 +354,7 @@ fn Return_Signature(
 
 	Collect_Type_Names(Type, &mut Names);
 
-	let Text_Value = Slice(Text, Type.span());
+	let Text_Value = crate::Slice::Fn(Text, Type.span());
 
 	let Optional_Thenable =
 		Thenable_Argument(Type).is_some_and(|Argument| Has_Undefined(Argument));
@@ -558,34 +561,4 @@ fn Collect_Function_Names(
 	}
 
 	Collect_Type_Names(&Function.return_type.type_annotation, Out);
-}
-
-/// Reads an exact property key name from the AST.
-pub fn Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
-	match Key {
-		PropertyKey::StaticIdentifier(Ident) => Some(Ident.name.to_string()),
-
-		PropertyKey::StaticStringLiteral(Literal) => {
-			Literal.value.as_str().map(|Each| Each.to_string())
-		},
-
-		_ => None,
-	}
-}
-
-/// Slices a source span with whitespace collapsed.
-pub fn Slice(Text:&str, Span:Span) -> String {
-	let Start = (Span.start as usize).min(Text.len());
-
-	let End = (Span.end as usize).min(Text.len());
-
-	if Start >= End {
-		return String::new();
-	}
-
-	Text.get(Start..End)
-		.unwrap_or("")
-		.split_whitespace()
-		.collect::<Vec<_>>()
-		.join(" ")
 }

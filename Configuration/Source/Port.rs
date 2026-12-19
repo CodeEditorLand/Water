@@ -1,15 +1,19 @@
 //! # Water::Port: in/out point of the Fabric
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A port is anything with an identity that can receive or emit information:
-//! a surface, a boundary, a host or a capability. It carries the transports it
-//! speaks and the technologies that can sit there.
+//! - `Struct`: one identifiable in/out point (surface, boundary, host or
+//!   capability) with `ID`, `Role`, `Transports`, `Techs`, `In` (accepted atom
+//!   shapes) and `Out` (emitted atom shapes).
+//! - Refuses nothing at this level: plain data struct (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A port with no transports or no technologies: such a port can never be
-//!   part of a legal weave (`Fabric::Enumerate` refuses it).
+//! - Does not validate that `ID` is unique, that `Transports` or `Techs` are
+//!   non-empty, or that `In`/`Out` name known atom shapes.
+//! - `Fabric::Enumerate` checks only that a selected technology is listed in
+//!   `Techs` and that wire transports are legal; it does not reject an empty
+//!   `Transports` list on its own.
 
 /// In/out point of the Fabric.
 #[derive(Debug, Clone, PartialEq, Eq)]

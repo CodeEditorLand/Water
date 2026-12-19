@@ -1,16 +1,19 @@
-//! # Water::Tile: the preserved unit (what lands)
+//! # Water::Tile: the preserved port row (what lands)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Tile::Struct` is the durable row saved to the repository (`Water.redb` +
-//! `tiles/<Route>/<slug>.json`) and preserved for Land: key
-//! `<Route>/<Surface>`, provider, handler, relay target/transport, state, clone
-//! frame, owner and sealed digest. `Tile::From` converts the development
-//! `Wafer` into this row.
+//! - `Struct` is the durable row: `ID` (`<Route>/<Surface>`), `Route`,
+//!   `Surface`, `Provider`, `Handler`, `To`, `Via`, `State`, `Parent`, `Depth`,
+//!   `Flow`, `Owner`, `Evidence` and `Digest`.
+//! - `From::Fn(Wafer:&Wafer::Struct) -> Tile::Struct`: converts a development
+//!   `Wafer` into this preserved row.
+//! - `MUST` carry the source `Wafer` fields unchanged, with `Digest` computed
+//!   from that `Wafer`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a Tile is the sealed output of a Wafer.
+//! - Nothing at this level: a Tile is the sealed output of a Wafer; this file
+//!   does not persist the row to `Water.redb` or `tiles/`.
 
 pub mod From;
 

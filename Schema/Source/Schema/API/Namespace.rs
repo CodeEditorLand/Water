@@ -1,4 +1,4 @@
-//! # WaterSchema::Schema::Namespace_API: one namespace declaration
+//! # Schema::Schema::API::Namespace: one namespace declaration
 //!
 //! ## What this is
 //!
@@ -10,9 +10,13 @@
 
 use oxc_ast::ast::TSNamespaceDeclaration;
 
-use super::API;
+use super::Struct;
 
-pub fn Fn(Namespace:&TSNamespaceDeclaration<'_>, Text:&str, Out:&mut Vec<API>) {
+pub fn Fn(
+	Namespace:&TSNamespaceDeclaration<'_>,
+	Text:&str,
+	Out:&mut Vec<Struct>,
+) {
 	let Name = Namespace.id.name.to_string();
 
 	super::Namespace_Body::Fn(&Name, &Namespace.body, Text, Out);

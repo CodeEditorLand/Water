@@ -1,17 +1,18 @@
-//! # WaterEnvironment::Library: the ephemeral environment crate root
+//! # Environment::Library: the ephemeral environment crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Environment` provisioner lifted out of the Water Element so it builds
-//! on its own: wipes an out directory, writes a minimal `package.json`,
-//! installs with pnpm and records `Manifest.json` (roles, roots, installed
-//! count) plus `tsconfig.json` + `Stubs.d.ts` for `development`. Water
-//! re-exports it as `Water::Environment`.
+//! - Declares `Environment` and re-exports `Hosted::{File, JSON, Walk}`.
+//! - `MUST` build as a standalone crate: `Environment::Fn` clears an out
+//!   directory, writes a minimal `package.json`, installs with pnpm, and
+//!   records `Manifest.json` (roles, roots, installed count) plus
+//!   `tsconfig.json` and `Stubs.d.ts` for `development`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Environment` owns the
-//!   refusals.
+//! - Nothing at this level: declaration file; `Environment` owns the refusals
+//!   (`Role_Unknown`, `Package_Missing`, `Install_Failed`).
+//! - Water's Configuration crate root re-exports `Environment::Environment`.
 
 #![allow(
 	non_snake_case,

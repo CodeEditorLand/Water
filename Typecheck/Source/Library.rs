@@ -1,4 +1,4 @@
-//! # WaterTypecheck::Library: the tsrs type-check crate root
+//! # Typecheck::Library: the tsrs type-check crate root
 //!
 //! ## What this is
 //!

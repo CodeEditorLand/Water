@@ -1,10 +1,18 @@
 //! # Water::Binary: the Water CLI (clap)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Subcommands: `demo`, `vscode`, `shock`, `switch`, `drain`, `map`, `emit`,
-//! `environment`, `typecheck`, `surface`, `coverage`, `reverse`, `parity`,
-//! `flow`, `selfcheck`, `node`, `harness`, `node-build`.
+//! - `Cli` MUST parse the Water subcommands with clap: `demo`, `vscode`,
+//!   `shock`, `switch`, `drain`, `map`, `emit`, `environment`, `typecheck`,
+//!   `surface`, `coverage`, `reverse`, `parity`, `flow`, `selfcheck`, `node`,
+//!   `harness` and `node-build`.
+//! - An unknown or malformed subcommand MUST be refused by clap before any
+//!   subcommand body runs.
+//!
+//! ## Limits
+//!
+//! - Argument parsing and dispatch only; each subcommand body is owned by its
+//!   own module.
 
 #![allow(
 	non_snake_case,
@@ -287,7 +295,7 @@ async fn main() {
 		},
 
 		Command::Coverage { Editor, Dir } => {
-			match WaterCoverage::Coverage::Fn(&Dir, &Editor) {
+			match Coverage::Coverage::Fn(&Dir, &Editor) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -323,7 +331,7 @@ async fn main() {
 		},
 
 		Command::Reverse { WaterDir } => {
-			match WaterReverse::Reverse::Fn(&WaterDir) {
+			match Reverse::Reverse::Fn(&WaterDir) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -357,7 +365,7 @@ async fn main() {
 		},
 
 		Command::Parity { WaterDir } => {
-			match WaterParity::Parity::Fn(&WaterDir) {
+			match Parity::Parity::Fn(&WaterDir) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -391,9 +399,9 @@ async fn main() {
 
 		Command::Flow { Editor, WaterDir, MaxPasses, Live } => {
 			let Outcome = if Live {
-				WaterFlow::Flow::Live(&Editor, &WaterDir, MaxPasses)
+				Flow::Flow::Live(&Editor, &WaterDir, MaxPasses)
 			} else {
-				WaterFlow::Flow::Fn(&Editor, &WaterDir, MaxPasses)
+				Flow::Flow::Fn(&Editor, &WaterDir, MaxPasses)
 			};
 
 			match Outcome {
@@ -489,7 +497,7 @@ async fn main() {
 		},
 
 		Command::Selfcheck { WaterDir } => {
-			match WaterFlow::Selfcheck::Fn(&WaterDir) {
+			match Flow::Selfcheck::Fn(&WaterDir) {
 				Ok(Value) => {
 					let Ok_Flag = Value
 						.get("ok")
@@ -561,7 +569,7 @@ async fn main() {
 				.join("common")
 				.join("extHost.api.impl.ts");
 
-			match WaterSchema::Schema::Fn(&LanguageFeatures, &ExtHost, &Dir) {
+			match Schema::Schema::Fn(&LanguageFeatures, &ExtHost, &Dir) {
 				Ok(Count) => {
 					println!(
 						"schema {} declaration(s) -> {}/schema.json",
@@ -607,7 +615,7 @@ async fn main() {
 		},
 
 		Command::Harness { Editor, WaterDir, Port } => {
-			match WaterHarness::Harness::Fn(&Editor, &WaterDir, Port).await {
+			match Harness::Harness::Fn(&Editor, &WaterDir, Port).await {
 				Ok(Value) => {
 					let Count = Value
 						.get("events")
@@ -659,7 +667,7 @@ async fn main() {
 		},
 
 		Command::Policy { Editor, Out } => {
-			match WaterPolicy::Policy::Fn(&Editor, &Out) {
+			match Policy::Policy::Fn(&Editor, &Out) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -694,7 +702,7 @@ async fn main() {
 
 		Command::NodeBuild { Repo, Patch, Prefix } => {
 			let Outcome = tokio::task::spawn_blocking(move || {
-				WaterNode::Build::Fn(&Repo, &Patch, &Prefix)
+				Node::Build::Fn(&Repo, &Patch, &Prefix)
 			})
 			.await;
 

@@ -1,15 +1,24 @@
 //! # Fabric::Enumerate: validate a technology selection into a weave
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A weave is legal iff it selects exactly one technology per port, every
-//! selected technology is in that port's `Techs`, and every wire has at least
-//! one transport shared by both endpoints. This is the backtracking SAT check
-//! of the spec, reduced to one candidate selection per call.
+//! - `Fn(Fabric:&crate::Fabric::Struct, ID:&str, Selection:&BTreeMap<String,
+//!   String>) -> Result<crate::Weave::Struct, String>`: validates that every
+//!   port has a selection entry whose technology is in that port's `Techs`, and
+//!   that every wire has at least one transport legal for both endpoints, then
+//!   returns a `Weave` with `ID` and the cloned selection.
+//! - Refuses a port missing from `Selection` as `Weave_Missing_Port:<Port>`
+//!   (mechanism: `Result`).
+//! - Refuses a technology not in a port's `Techs` as
+//!   `Weave_Unknown_Tech:<Port>:<Tech>` (mechanism: `Result`).
+//! - Refuses a wire with no legal transport as
+//!   `Weave_Illegal_Wire:<From>-><To>` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Weave_Missing_Port`, `Weave_Unknown_Tech`, `Weave_Illegal_Wire`.
+//! - Checks one candidate selection rather than searching for a satisfying one.
+//! - Does not reject extra `Selection` entries that name no port.
+//! - Does not reject duplicate port ids or validate wire atoms.
 
 use std::collections::BTreeMap;
 

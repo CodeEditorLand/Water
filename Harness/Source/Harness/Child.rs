@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Child: kill-and-reap ownership of the server child
+//! # Harness::Harness::Child: kill-and-reap ownership of the server child
 //!
 //! ## What this is
 //!

@@ -1,21 +1,24 @@
 //! # Water::Example: a miniature VS Code-like fabric and one loop pass
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds a tiny Fabric with a surface
-//! (`VSCodeAPI/workspace/openTextDocument`), a boundary
-//! (`Boundary/RPCProtocol`), a second surface (`ExtHost/MainThreadWorkspace/
-//! $openTextDocument`), a Node surface (`Node/fs/readFileSync`) and a
-//! capability (`Capability/OS.fs`), validates weave `R3`, enumerates strands,
-//! checks a legal seep and a refused seep, folds events into profiles and runs
-//! one Splash pass into the repository - including one re-entrant call
-//! (`openTextDocument` on its own stack) that clones its tile (`<base>@1`,
-//! `Parent`, `Depth`, `Flow`).
+//! - `Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String>`:
+//!   builds a fixed five-port Fabric, validates weave `R3`, requires a
+//!   non-empty strand from `VSCodeAPI/workspace/openTextDocument` to
+//!   `Capability/OS.fs`, checks one legal and one refused seep, and runs one
+//!   `Splash::Run::Fn` pass into `Root` with five events.
+//! - Refuses an illegal weave or failed loop pass by propagating the `Err`
+//!   (mechanism: `Result` and `?`).
+//! - Refuses an empty strand with `Err("No_Strand")` (mechanism: `Result`).
+//! - Refuses a surface→capability seep that succeeds when it must fail with
+//!   `Err("Capability_Needs_Host not enforced")` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An illegal weave, an empty strand, a legal surface→capability hop, or a
-//!   failed loop pass: returned as `Err`.
+//! - Exercises only the hard-coded demo topology and five events; it does not
+//!   validate arbitrary fabrics.
+//! - Does not clean or prepare `Root`; `Splash::Run::Fn` owns repository
+//!   effects.
 
 /// Runs the full demo into `Root`.
 pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {

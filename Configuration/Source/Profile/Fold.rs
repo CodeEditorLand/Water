@@ -1,13 +1,24 @@
-//! # Profile::Fold: aggregate events into profile rows
+//! # Water::Profile::Fold: aggregate events into profile rows
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Folds events by port: in/out calls and bytes, latency p50/p95 from the
-//! sorted durations, error count and a digest over the row.
+//! - `Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct>`:
+//!   groups events by `Port` in a `BTreeMap` (rows sorted by port id); per port
+//!   `InCalls` and `OutCalls` are the event count, `InBytes` sums `ArgsBytes`,
+//!   `OutBytes` sums `ResultBytes`, `Errors` counts `Error` events, and
+//!   `LatencyP50` / `LatencyP95` index the sorted `DurationMS` values at `len /
+//!   2` and `(len * 95 / 100).min(len - 1)`.
+//! - `Digest` is the sha256 seal of
+//!   `Port|InCalls|InBytes|OutCalls|OutBytes|LatencyP50|LatencyP95|Errors`.
+//! - Refuses nothing: empty input folds to an empty row list (mechanism: total
+//!   `Vec` return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: an empty event list folds to an empty row list.
+//! - Percentiles are nearest-index selections over observed durations, not
+//!   interpolated; `P50` is the upper middle element for even counts.
+//! - `OutCalls` equals `InCalls`; each event counts once in both directions.
+//! - Does not preserve event order and does not validate port ids.
 
 /// Folds events into one profile row per port.
 pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {

@@ -1,12 +1,14 @@
 //! # Addon::Check: napi status to Result
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Converts a `napi_status` into `Ok(())` or a napi error.
+//! - `Fn(Status:napi_status) -> napi::Result<()>`: returns `Ok(())` for
+//!   `napi_ok` and `Err` with reason `napi status <Status>` otherwise.
+//! - Refuses any status other than `napi_ok` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any non-`napi_ok` status.
+//! - Only translates the status; it does not inspect or release napi resources.
 
 /// Converts a napi status into a result.
 pub fn Fn(Status:napi::sys::napi_status) -> napi::Result<()> {

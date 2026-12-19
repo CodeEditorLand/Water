@@ -31,7 +31,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Events::{
+use ::Events::{
 	Durable::{Meta, Path, Store},
 	Row,
 	Serialize,
@@ -293,7 +293,7 @@ fn Append_Unknown_Session_Is_Refused() {
 fn Default_Path_Is_Harness_Events_Redb_Without_Env() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	if Events::Durable::Env().is_none() {
+	if ::Events::Durable::Env().is_none() {
 		assert_eq!(
 			Path(Dir.path()),
 			Dir.path().join("Harness").join("events.redb")
@@ -303,19 +303,19 @@ fn Default_Path_Is_Harness_Events_Redb_Without_Env() {
 
 #[test]
 fn In_Memory_Ring_Is_The_Fallback_Without_Store() {
-	Events::Armed::Set(true);
+	::Events::Armed::Set(true);
 
-	assert!(Events::Armed::Get());
+	assert!(::Events::Armed::Get());
 
 	let Row_A = Row("Fallback/A", 3);
 
 	let Row_B = Row("Fallback/B", 3);
 
-	Events::Push::Fn(Row_A.clone()).unwrap();
+	::Events::Push::Fn(Row_A.clone()).unwrap();
 
-	Events::Push::Fn(Row_B.clone()).unwrap();
+	::Events::Push::Fn(Row_B.clone()).unwrap();
 
-	let Rows = Events::Take::Fn().unwrap();
+	let Rows = ::Events::Take::Fn().unwrap();
 
 	assert_eq!(Rows.len(), 2);
 
@@ -331,19 +331,19 @@ fn In_Memory_Ring_Is_The_Fallback_Without_Store() {
 
 	assert_eq!(Parsed[0]["ArgsBytes"], 10);
 
-	assert!(Events::Take::Fn().unwrap().is_empty());
+	assert!(::Events::Take::Fn().unwrap().is_empty());
 }
 
 #[test]
 fn Live_Line_Roundtrips_Pid_Meta_And_Row() {
 	let Meta = MakeMeta("pid:42");
 
-	let Encoded = Events::Live::Encode(42, &Meta, &Row("Live/A", 42));
+	let Encoded = ::Events::Live::Encode(42, &Meta, &Row("Live/A", 42));
 
 	assert!(Encoded.ends_with('\n'));
 
 	let (PID, Decoded_Meta, Decoded_Row) =
-		Events::Live::Decode(Encoded.trim()).unwrap();
+		::Events::Live::Decode(Encoded.trim()).unwrap();
 
 	assert_eq!(PID, 42);
 
@@ -353,5 +353,5 @@ fn Live_Line_Roundtrips_Pid_Meta_And_Row() {
 
 	assert_eq!(Decoded_Row.Stack, vec!["A", "B"]);
 
-	assert!(Events::Live::Decode("not-json").is_err());
+	assert!(::Events::Live::Decode("not-json").is_err());
 }

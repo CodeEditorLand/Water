@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Activate: minimal workbench handshake for the ext host
+//! # Harness::Harness::Activate: minimal workbench handshake for the ext host
 //!
 //! ## What this is
 //!

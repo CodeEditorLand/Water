@@ -1,4 +1,4 @@
-//! # WaterPolicy::Model: policy types, graph model and evidence output
+//! # Policy::Model: policy types, graph model and evidence output
 //!
 //! ## What this is
 //!

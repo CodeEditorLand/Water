@@ -1,36 +1,57 @@
 //! # Addon::Ledger: the process's durable store handle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Owns the optional `Events::Durable::Store` for this Node process and its
-//! session id. `Open` opens the journal named by `WATER_EVENTS_STORE` (or an
-//! explicit path from the `open` export) and registers a `probe` session;
-//! when no path is set the runtime stays `None` and the addon uses the
-//! in-memory ring only. `Record` appends one row to the store when present;
-//! `Drain` reads rows since the persisted cursor and advances it; `Flush`
-//! syncs the journal.
+//! - `Open_From_Env() -> Result<(), String>`: opens the store named by
+//!   `Events::Durable::Env()` when set, otherwise leaves the runtime unopened.
+//! - `Open(Path:&str) -> Result<(), String>`: trims `Path`; an empty path
+//!   returns `Ok` without opening, the same path is a no-op, and any other path
+//!   opens the store and registers a `probe` session (`Path` `pid:<pid>`,
+//!   `Revision` `"1"`), replacing any prior store.
+//! - `Record(Row:Events::Row::Struct) -> Result<(), String>`: appends one row
+//!   to the open store; no-op when no store is open.
+//! - `Drain() -> Result<Option<Vec<Events::Row::Struct>>, String>`: drains rows
+//!   since the session cursor when a store is open, otherwise returns
+//!   `Ok(None)`.
+//! - `Flush() -> Result<(), String>`: syncs the open journal; no-op when no
+//!   store is open.
+//! - `MUST` serialize access through one process-wide `Mutex` initialized once
+//!   by `OnceLock`.
+//! - Refuses a poisoned mutex as `Err("Ledger_Poisoned")` (mechanism: `Result`
+//!   from `Mutex::lock`).
+//! - Refuses store open, register, append, drain, or sync failures by
+//!   propagating the `Events::Durable` error string (mechanism: `Result` and
+//!   `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A store path that cannot be opened or a session that cannot be registered:
-//!   returned as `Err` (the napi export wraps it with
-//!   `Events_Store_Open_Failed`).
-//! - An append or drain failure on an open store: returned as `Err`.
+//! - Does not create a store when `WATER_EVENTS_STORE` is unset or empty;
+//!   callers then fall back to the in-memory ring.
+//! - Does not close or remove the previous store when `Open` switches to a
+//!   different path.
+//! - Does not validate `Row` contents or recover from a poisoned mutex.
 
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use Events::Durable::{Meta, Store};
 
+/// Process-wide durable store state.
 struct Runtime {
+	/// Open store, when one is configured.
 	Store:Option<Store>,
 
+	/// Registered session id for this process.
 	Session:u64,
 
+	/// Path of the open store.
 	Path:String,
 }
 
+/// Process-wide runtime, initialized on first use.
 static Runtime:OnceLock<Mutex<Runtime>> = OnceLock::new();
 
+/// Locks the process-wide runtime, returning `Ledger_Poisoned` if the mutex is
+/// poisoned.
 fn Lock() -> Result<MutexGuard<'static, Runtime>, String> {
 	Runtime
 		.get_or_init(|| {
@@ -49,7 +70,8 @@ pub fn Open_From_Env() -> Result<(), String> {
 	}
 }
 
-/// Opens the durable store at `Path` and registers this process's session.
+/// Opens the durable store at `Path` and registers this process's session; an
+/// empty path or the already-open path is a no-op.
 pub fn Open(Path:&str) -> Result<(), String> {
 	let Path = Path.trim();
 

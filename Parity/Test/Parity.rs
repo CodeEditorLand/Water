@@ -1,4 +1,4 @@
-//! # WaterParity::Test::Parity: replay parity and receipts contract
+//! # Parity::Test::Parity: replay parity and receipts contract
 //!
 //! ## What this is
 //!
@@ -33,8 +33,8 @@ use std::{collections::BTreeSet, path::Path};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use WaterParity::{JSON, Parity};
-use WaterSchema::Schema::{Field, Interface, Method, Model};
+use ::Parity::{JSON, Parity};
+use ::Schema::Schema::{Field, Interface, Method, Model};
 
 /// Exact schema-declared surface names used by the fixture model.
 const SCHEMA_NAMES:[&str; 4] = [
@@ -122,7 +122,7 @@ fn Write_Dictionary(Dir:&Path) {
 	.expect("write dictionary.json");
 }
 
-/// Writes one WaterReverse stub per schema-declared surface plus the module
+/// Writes one Reverse stub per schema-declared surface plus the module
 /// and matrix index files.
 fn Write_Stubs(Dir:&Path) {
 	let Out = Dir.join("Reverse").join("Mountain").join("Generated");

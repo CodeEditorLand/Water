@@ -1,4 +1,4 @@
-//! # WaterSchema::Schema::Parse_API: parse `vscode.d.ts` API functions
+//! # Schema::Schema::API::Parse: parse `vscode.d.ts` API functions
 //!
 //! ## What this is
 //!
@@ -15,20 +15,20 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Declaration, Statement};
 use oxc_parser::Parser;
 
-use super::API;
+use super::Struct;
 
-pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<API>, String> {
+pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
-	super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
+	super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
 
 	let mut Found = false;
 
-	let mut Out:Vec<API> = Vec::new();
+	let mut Out:Vec<Struct> = Vec::new();
 
 	for Statement in &Parsed.program.body {
 		if let Statement::TSExternalModuleDeclaration(Module) = Statement {
@@ -39,7 +39,7 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<API>, String> {
 			Found = true;
 
 			if let Some(Body) = &Module.body {
-				super::Module_API::Fn(Body, Text, &mut Out);
+				super::Module::Fn(Body, Text, &mut Out);
 			}
 		}
 	}

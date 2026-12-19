@@ -1,4 +1,4 @@
-//! # WaterSchema::Schema::Pattern_Name: binding pattern name
+//! # Schema::Schema::API::Pattern_Name: binding pattern name
 //!
 //! ## What this is
 //!
@@ -18,6 +18,6 @@ pub fn Fn(Pattern:&BindingPattern<'_>, Text:&str) -> String {
 			Identifier.name.to_string()
 		},
 
-		_ => super::Slice(Text, Pattern.span()),
+		_ => super::super::Slice(Text, Pattern.span()),
 	}
 }

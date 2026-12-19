@@ -1,19 +1,22 @@
 //! # Water::Splash: the repository-agnostic process
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Splash is the process that splashes onto a Tile: `Splash::Diff` computes
-//! the gap (declared - observed - tested - implemented), `Splash::Promote`
-//! moves a tile to `Active` with a receipt, and `Splash::Run` is one full
-//! loop pass (fold profiles, observe tiles, promote mechanical, validate
-//! layers, write the repository, report).
+//! - Declares the Splash children: `Diff` computes gap rows, `Promote` moves a
+//!   tile to `Active` with a receipt, and `Run` executes one full loop pass.
+//! - Refuses nothing at this level: declaration file; children own their
+//!   contracts (mechanism: module boundary).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A promotion that cannot reach `Active`: refused by `Splash::Promote`.
+//! - Nothing at this level: declaration file; `Splash::Diff`,
+//!   `Splash::Promote`, and `Splash::Run` own their contracts.
 
+/// Computes the gap rows.
 pub mod Diff;
 
+/// Moves a tile to `Active` with a receipt.
 pub mod Promote;
 
+/// Runs one full loop pass.
 pub mod Run;

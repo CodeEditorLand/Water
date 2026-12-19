@@ -1,4 +1,4 @@
-//! # WaterPolicy::Events: observed stack evidence from `Harness/events.json`
+//! # Policy::Events: observed stack evidence from `Harness/events.json`
 //!
 //! ## What this is
 //!

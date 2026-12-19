@@ -2,21 +2,21 @@
 workspace = true
 
 [package]
-name = "WaterReverse"
+name = "Reverse"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterReverse - observed-to-schema normalization, reverse.json, and Mountain-side stub artifacts"
+description = "Reverse - observed-to-schema normalization, reverse.json, and Mountain-side stub artifacts"
 
 [lib]
-name = "WaterReverse"
+name = "Reverse"
 path = "Source/Library.rs"
 
 [dependencies]
 Hosted = { workspace = true }
-WaterCore = { workspace = true }
-WaterSchema = { workspace = true }
+Core = { workspace = true }
+Schema = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }

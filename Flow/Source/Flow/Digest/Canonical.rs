@@ -1,4 +1,4 @@
-//! # WaterFlow::Flow::Digest::Canonical: canonical bytes for a digest input
+//! # Flow::Flow::Digest::Canonical: canonical bytes for a digest input
 //!
 //! ## What this is
 //!

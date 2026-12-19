@@ -1,17 +1,20 @@
 //! # Water::Seal: sha256 digest helper
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One deterministic seal for rows: sha256 over a canonical string, hex
-//! encoded. Every row (Tile, Layer, Seep, Profile, Receipt, Gap) carries one.
+//! - `Fn(Text:&str) -> String`: returns the lowercase hex sha256 digest (64
+//!   characters) of the UTF-8 bytes of `Text`.
+//! - Refuses nothing: sha256 is total over byte slices (mechanism: pure
+//!   function).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: sha256 is total; the canonical string is the caller's contract.
+//! - Does not canonicalize input; the caller's string layout is the contract.
+//! - Unkeyed and not constant-time; does not verify or compare digests.
 
 use sha2::{Digest, Sha256};
 
-/// Sha256 hex digest of `Text`.
+/// Returns the lowercase hex sha256 digest of `Text`.
 pub fn Fn(Text:&str) -> String {
 	let mut Hasher = Sha256::new();
 

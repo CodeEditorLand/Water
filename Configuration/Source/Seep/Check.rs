@@ -1,18 +1,34 @@
-//! # Seep::Check: validate a hop against the hop matrix
+//! # Water::Seep::Check: validate a hop against the hop matrix
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Decides whether a seep may cross `From → To` with `Transport` and
-//! `Abilities`, applying the hop matrix: S→C refused (`Capability_Needs_Host`),
-//! C→C not modelled, S→H only as compile-time collapse, and the transport must
-//! be legal on the wire (`Transport_Unavailable`).
+//! - `Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, Transport:&str,
+//!   Abilities:&[&str], Flow:&str, Depth:u16) -> Result<crate::Seep::Struct,
+//!   String>`: resolves `From` and `To` in `Fabric`, checks `Fabric::Legal` for
+//!   `Transport`, applies the role matrix (`Capability`→`Capability` refused,
+//!   `Surface`→`Capability` refused, `Surface`→`Host` refused), and returns a
+//!   `Seep` row with `ID` `seep:<From>/<To>`, `Direction` `event` when an
+//!   ability is `Tee` else `request`, `Bounded`/`Guarded`/`Lossless` true,
+//!   `Idempotent`/`SkipHost` false, and sha256 `Digest` over
+//!   `ID|From|To|Transport|Flow|Depth`.
+//! - Refuses an unknown endpoint with `Unknown_Port`, an illegal transport with
+//!   `Transport_Unavailable`, `Capability`→`Capability` with `Not_Modelled`,
+//!   `Surface`→`Capability` with `Capability_Needs_Host`, and `Surface`→`Host`
+//!   with `Collapse_Only` (mechanism: `Result` early returns).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Unknown_Port`, `Transport_Unavailable`, `Capability_Needs_Host`,
-//!   `Not_Modelled`, `Collapse_Only`.
+//! - Does not check for a `Wire` between the endpoints, validate ability names,
+//!   or enforce a depth bound.
+//! - `Digest` excludes `Abilities`; the invariant flags are hardcoded and not
+//!   derived from the inputs.
 
 /// Validates and builds a Seep row.
+///
+/// # Errors
+///
+/// Returns `Unknown_Port`, `Transport_Unavailable`, `Not_Modelled`,
+/// `Capability_Needs_Host`, or `Collapse_Only`.
 pub fn Fn(
 	Fabric:&crate::Fabric::Struct,
 

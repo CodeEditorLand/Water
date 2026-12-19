@@ -2,21 +2,21 @@
 workspace = true
 
 [package]
-name = "WaterCoverage"
+name = "Coverage"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterCoverage - the declared/emitted/observed/gap coverage ledger (coverage.json)"
+description = "Coverage - the declared/emitted/observed/gap coverage ledger (coverage.json)"
 
 [lib]
-name = "WaterCoverage"
+name = "Coverage"
 path = "Source/Library.rs"
 
 [dependencies]
 Hosted = { workspace = true }
-WaterCore = { workspace = true }
-WaterSchema = { workspace = true }
+Core = { workspace = true }
+Schema = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

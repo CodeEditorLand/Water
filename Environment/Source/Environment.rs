@@ -1,24 +1,34 @@
-//! # WaterEnvironment::Environment: ephemeral, role-scoped pnpm environments
+//! # Environment::Environment: ephemeral, role-scoped pnpm environments
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Provisions a throwaway environment for one role from `<Editor>/package.json`
-//! (and `src/tsconfig.json` for `development`): the out directory is wiped and
-//! recreated on every call, a minimal `package.json` is written, **pnpm**
-//! installs it (`pnpm install --ignore-scripts --lockfile=false
-//! --prefer-offline`), and `Manifest.json` (+ `tsconfig.json` and `Stubs.d.ts`
-//! for `development`) is written. Nothing survives the run unless the caller
-//! keeps the directory; the Editor tree is never modified.
+//! - `Roles: [&str; 3]` lists the supported roles: `production`, `development`
+//!   and `extension`.
+//! - `Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String>`: clears
+//!   `Out`, writes a minimal `package.json`, installs with `pnpm install
+//!   --ignore-scripts --lockfile=false --prefer-offline` when there are roots,
+//!   writes `Manifest.json`, and for `development` also writes `Stubs.d.ts` and
+//!   `tsconfig.json`; returns the installed package count.
+//! - `MUST` derive roots from `<Editor>/package.json`: `production` takes
+//!   `dependencies` and `optionalDependencies`; `development` takes `electron`,
+//!   `@types/minimist`, `minimist` and the `types` entries from
+//!   `src/tsconfig.json` (prefixed `@types/` unless they contain `/`) plus
+//!   `@types/node`; `extension` has no roots.
+//! - `MUST` write roots under `devDependencies` for `development`, else under
+//!   `dependencies`.
+//! - `MUST` record in `Manifest.json`: `editor`, `ephemeral`, `installed`,
+//!   `names`, `role`, `roles`, `rootCount` and `roots`.
+//! - `MUST NOT` modify the Editor tree.
+//! - Refuses an unknown role (`Role_Unknown`), a missing
+//!   `<Editor>/package.json` (`Package_Missing`), and a failing pnpm install
+//!   (`Install_Failed`) (mechanism: `Result`).
 //!
-//! `Manifest.json` records the provisioned role, every supported role
-//! (`roles`), the resolved dependency roots (`roots`, name -> version), the
-//! installed package count, and whether the environment is ephemeral.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - A missing `package.json`: `Package_Missing`.
-//! - An unknown role: `Role_Unknown`.
-//! - A failing `pnpm install`: `Install_Failed`.
+//! - Nothing survives the run unless the caller keeps `Out`; `Out` is cleared
+//!   first on every call.
+//! - A pnpm spawn failure or a JSON/file error is returned as its error text,
+//!   not wrapped in a code.
 
 use std::{collections::BTreeMap, path::Path, process::Command};
 
@@ -223,11 +233,13 @@ mod Tests {
 
 	use super::*;
 
+	/// Unique suffix for scratch directories within this test binary.
 	static Counter:AtomicUsize = AtomicUsize::new(0);
 
+	/// Creates a fresh scratch directory under the system temp directory.
 	fn Scratch(Name:&str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir().join(format!(
-			"WaterEnvironment-{}-{}-{}",
+			"Environment-{}-{}-{}",
 			std::process::id(),
 			Name,
 			Counter.fetch_add(1, Ordering::SeqCst)
@@ -240,6 +252,7 @@ mod Tests {
 		Dir
 	}
 
+	/// Checks that an unsupported role returns `Role_Unknown`.
 	#[test]
 	fn Role_Unknown() {
 		let Root = Scratch("role");
@@ -252,6 +265,7 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 
+	/// Checks that a missing `package.json` returns `Package_Missing`.
 	#[test]
 	fn Package_Missing() {
 		let Root = Scratch("package");
@@ -264,6 +278,7 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 
+	/// Checks the `extension` manifest fields and absence of `tsconfig.json`.
 	#[test]
 	fn Extension_Manifest_Records_Roles_And_Roots() {
 		let Root = Scratch("extension");
@@ -305,6 +320,7 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 
+	/// Checks the generated `development` tsconfig and `Stubs.d.ts` contents.
 	#[test]
 	fn Development_Tsconfig_Contract() {
 		let Root = Scratch("tsconfig");

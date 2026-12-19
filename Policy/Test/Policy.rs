@@ -30,7 +30,7 @@ fn Count(Map:&Value, Key:&str) -> u64 {
 fn CountsMatchPolicy() {
 	let Out = tempfile::tempdir().expect("temp out");
 
-	let Value = WaterPolicy::Policy::Fn(&Editor(), Out.path()).expect("policy");
+	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
 
 	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");
 
@@ -71,7 +71,7 @@ fn CountsMatchPolicy() {
 fn ExactClassifications() {
 	let Out = tempfile::tempdir().expect("temp out");
 
-	let Value = WaterPolicy::Policy::Fn(&Editor(), Out.path()).expect("policy");
+	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
 
 	struct Expected {
 		Surface:&'static str,
@@ -218,9 +218,9 @@ fn DeterminismByteIdentical() {
 
 	let Second = tempfile::tempdir().expect("second out");
 
-	WaterPolicy::Policy::Fn(&Editor(), First.path()).expect("first policy");
+	::Policy::Policy::Fn(&Editor(), First.path()).expect("first policy");
 
-	WaterPolicy::Policy::Fn(&Editor(), Second.path()).expect("second policy");
+	::Policy::Policy::Fn(&Editor(), Second.path()).expect("second policy");
 
 	let First_Bytes = std::fs::read(First.path().join("policy.json"))
 		.expect("first policy.json");
@@ -237,7 +237,7 @@ fn RefusesMissingEditor() {
 
 	let Missing = Out.path().join("NoSuchEditor");
 
-	let Error = WaterPolicy::Policy::Fn(&Missing, Out.path())
+	let Error = ::Policy::Policy::Fn(&Missing, Out.path())
 		.expect_err("missing Editor must refuse");
 
 	assert!(Error.contains("Editor_Missing"), "unexpected refusal: {}", Error);
@@ -258,7 +258,7 @@ fn RefusesMissingSource() {
 
 	let Out = Root.path().join("Out");
 
-	let Error = WaterPolicy::Policy::Fn(&Editor, &Out)
+	let Error = ::Policy::Policy::Fn(&Editor, &Out)
 		.expect_err("missing protocol source must refuse");
 
 	assert!(

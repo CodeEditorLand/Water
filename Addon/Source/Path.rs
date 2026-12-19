@@ -1,15 +1,23 @@
 //! # Addon::Path: the addon's own path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `DlInfo` anchored on `Install`, i.e. `.../probe.node`.
+//! - `Fn() -> String`: anchors `DlInfo::Fn` on `Install::Fn`, returns the path
+//!   when it already ends in `.node`, otherwise returns the sibling
+//!   `probe.node` path when that file exists, and falls back to the resolved
+//!   path.
+//! - Refuses nothing at this level: an unresolved `dladdr` path is returned as
+//!   the empty string (mechanism: fallback `String`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: an unresolved path is the empty string.
+//! - Does not guarantee the returned path exists or is the loaded addon; when
+//!   `DlInfo` yields a non-`.node` path without an existing sibling
+//!   `probe.node`, it returns that raw path.
+//! - Does not create or copy `probe.node`.
 
-/// Returns this addon's absolute path, as `probe.node` when the cdylib was
-/// loaded directly (so children can `--require` it).
+/// Returns this addon's resolved path, preferring a `.node` path or an
+/// existing sibling `probe.node` (so children can `--require` it).
 pub fn Fn() -> String {
 	let Path = crate::DlInfo::Fn(
 		crate::Install::Fn as *const () as *const std::os::raw::c_void,

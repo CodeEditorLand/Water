@@ -1,4 +1,4 @@
-//! # WaterReverse::Reverse: observed-to-schema normalization and Mountain stubs
+//! # Reverse::Reverse: observed-to-schema normalization and Mountain stubs
 //!
 //! ## What this is
 //!
@@ -65,7 +65,7 @@ use std::{
 use proc_macro2::TokenStream;
 use quote::quote;
 use serde_json::{Value, json};
-use WaterSchema::Schema::Model;
+use Schema::Schema::Model;
 
 /// Generated artifact directory relative to `WaterDir`.
 pub const GENERATED:&str = "Reverse/Mountain/Generated";
@@ -77,9 +77,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Dictionary = Load_Dictionary(WaterDir)?;
 
-	let Schema_Declared = crate::Declared::Fn(&Model);
+	let Schema_Declared = crate::Identity::Declared::Fn(&Model);
 
-	let Aliases = crate::Aliases_Of::Fn(&Model, &Dictionary);
+	let Aliases = crate::Identity::Aliases::Fn(&Model, &Dictionary);
 
 	let Dictionary_Distinct:BTreeSet<String> = Dictionary
 		.iter()
@@ -87,7 +87,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Declared = crate::Union_Declared::Fn(&Model, &Dictionary);
+	let Declared = crate::Identity::Union::Fn(&Model, &Dictionary);
 
 	let Emitted = Emitted_Of(WaterDir, &Schema_Declared, &Dictionary_Distinct)?;
 
@@ -132,7 +132,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Artifacts:BTreeSet<String> = Schema_Declared.clone();
 
-	crate::Gate::Fn(&Artifacts, &Model, &Dictionary)?;
+	crate::Identity::Gate::Fn(&Artifacts, &Model, &Dictionary)?;
 
 	let Paths = Write_Artifacts(
 		WaterDir,
@@ -188,7 +188,7 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Out = WaterCore::Surface::Dictionary_Checked(&Value)
+	let Out = Core::Surface::Dictionary_Checked(&Value)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	if Out.is_empty() {
@@ -299,7 +299,7 @@ fn Observed_Of(
 			));
 		}
 
-		match crate::Normalize_Preferred::Fn(Port, Schema, Dictionary) {
+		match crate::Identity::Preferred::Fn(Port, Schema, Dictionary) {
 			Some(Name) => {
 				Observed.insert(Name);
 			},
@@ -348,7 +348,7 @@ fn Emitted_Of(
 		for Key in ["surface", "candidate", "tile"] {
 			if let Some(Name) = Row.get(Key).and_then(|Item| Item.as_str()) {
 				if let Some(Symbol) =
-					crate::Normalize_Preferred::Fn(Name, Schema, Dictionary)
+					crate::Identity::Preferred::Fn(Name, Schema, Dictionary)
 				{
 					Out.insert(Symbol);
 				}
@@ -383,7 +383,7 @@ fn Write_Artifacts(
 	let mut Rows:Vec<TokenStream> = Vec::new();
 
 	for Surface in Artifacts.iter() {
-		let Status = crate::Status_Of::Fn(Surface, Observed, Emitted);
+		let Status = crate::Identity::Status::Fn(Surface, Observed, Emitted);
 
 		let Body = Surface_Source(Surface, Status)?;
 
@@ -484,7 +484,7 @@ fn Render(Tokens:TokenStream, Header:&str) -> Result<String, String> {
 }
 
 /// Whether `Name` can be passed to `proc_macro2::Ident::new` without a panic.
-fn Ident_Valid(Name:&str) -> bool { WaterCore::Surface::Ident_Valid(Name) }
+fn Ident_Valid(Name:&str) -> bool { Core::Surface::Ident_Valid(Name) }
 
 /// Inserts a non-empty exact name verbatim.
 fn Insert(Set:&mut BTreeSet<String>, Name:&str) {

@@ -1,24 +1,27 @@
 //! # Water::Library: Water Element crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The Water Element: the Splash repository and process. Declares the model
-//! (`Atom`, `Port`, `Role`, `Wire`, `Weave`, `Fabric`), the unit (`Tile`,
-//! `State`, `Layer`, `LayerKind`, `Seep`), the repository (`Repository`), the
-//! process (`Splash`), the profile (`Event`, `Profile`), and the demo
-//! (`Example`).
+//! - Declares the Water modules: model (`Atom`, `Port`, `Role`, `Wire`,
+//!   `Weave`, `Fabric`), unit (`Tile`, `State`, `Layer`, `LayerKind`, `Seep`),
+//!   repository (`Repository`), process (`Splash`), profile (`Event`,
+//!   `Profile`) and demo (`Example`).
+//! - Re-exports the generator and probe crates under their `Water::*` names:
+//!   `Map::Map`, `Surface::Surface`, `Emit::Emit`, `Shock::Shock`,
+//!   `Environment::Environment`, `Typecheck::Typecheck`, and `Hosted::{Code,
+//!   File, JSON, Walk}`.
+//! - `Version:&str`: `CARGO_PKG_VERSION` of the Water crate.
+//! - Refuses nothing at this level: declaration file; each module owns its
+//!   contract (mechanism: module boundary).
 //!
-//! The generators and probes live in their own crates and are re-exported here
-//! under their historical `Water::*` names: `WaterMap::Map`,
-//! `WaterSurface::Surface`, `WaterEmit::Emit`, `WaterShock::Shock`,
-//! `WaterEnvironment::Environment`, `WaterTypecheck::Typecheck`.
+//! ## Limits
 //!
-//! ## What it refuses
+//! - Nothing at this level: declaration file; `Splash::Run` owns the loop pass
+//!   and each child module owns its contract.
+//! - Does not define behaviour beyond the module declarations, re-exports and
+//!   the version constant.
 //!
-//! - Nothing at this level: it is a declaration file; consumers keep working
-//!   with the individual modules.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! Schema index: this file declares its children and the `Version` constant.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -39,69 +42,95 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+/// The unit of information.
 pub mod Atom;
 
 pub use Hosted::{Code, File, JSON, Walk};
 
+/// Development mechanism unit (working row).
 pub mod Wafer;
 
-pub use WaterShock::Shock;
-pub use WaterEmit::Emit;
-pub use WaterEnvironment::Environment;
+pub use Shock::Shock;
+pub use Emit::Emit;
+pub use Environment::Environment;
 
+/// One observed call.
 pub mod Event;
 
+/// Miniature VS Code-like fabric and one loop pass.
 pub mod Example;
 
+/// Parsed, technology-agnostic graph.
 pub mod Fabric;
 
+/// One gap row.
 pub mod Gap;
 
+/// Middleware row over a tile.
 pub mod Layer;
 
-pub use WaterMap::Map;
+pub use Map::Map;
 
+/// Middleware kinds.
 pub mod LayerKind;
 
+/// In/out point of the Fabric.
 pub mod Port;
 
+/// Applies the Node patch with git2.
 pub mod Node;
 
+/// Rules-as-data for mechanical promotion.
 pub mod Promoter;
 
+/// Measured in/out per port.
 pub mod Profile;
 
+/// Evidence row of a transition.
 pub mod Receipt;
 
+/// One loop pass summary.
 pub mod Report;
 
+/// Files and redb repository.
 pub mod Repository;
 
+/// Port roles.
 pub mod Role;
 
+/// Sha256 digest helper.
 pub mod Seal;
 
+/// One traversal of a wire.
 pub mod Seep;
 
+/// The repository-agnostic process.
 pub mod Splash;
 
+/// Tile state machine states.
 pub mod State;
 
+/// The preserved unit (what lands).
 pub mod Tile;
 
-pub use WaterSurface::Surface;
+pub use Surface::Surface;
 
+/// Tokenising and plural-tolerant token comparison.
 pub mod Token;
 
-pub use WaterTypecheck::Typecheck;
+pub use Typecheck::Typecheck;
 
+/// Splits a comma-separated target list.
 pub mod Target;
 
+/// VS Code repository adapter.
 pub mod VSCode;
 
+/// One technology assignment per port.
 pub mod Weave;
 
+/// Directed edge between ports.
 pub mod Wire;
 
-/// Water Element version information.
+/// Water Element version from `CARGO_PKG_VERSION`.
 pub const Version:&str = env!("CARGO_PKG_VERSION");

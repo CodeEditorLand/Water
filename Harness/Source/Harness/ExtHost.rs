@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::ExtHost: start the server's extension host under inspect
+//! # Harness::Harness::ExtHost: start the server's extension host under inspect
 //!
 //! ## What this is
 //!

@@ -1,33 +1,45 @@
-//! # WaterCore::Surface: the single surface identity owner
+//! # Core::Surface: the single surface identity owner
 //!
-//! ## What this is
-//!
-//! Owns every surface identity decision shared by the Water passes:
+//! ## Contract
 //!
 //! - `Declared(Model)`, `Callable(Model)`, `Fields(Model)` and `Symbols(Model)`
-//!   derive exact schema surfaces (interface fields are non-callable registry
-//!   slots; interface methods and `Model.Methods` are callable surfaces).
+//!   derive exact schema surfaces: `Declared` is interface fields, interface
+//!   methods and `Model.Methods`; `Callable` is interface and namespace
+//!   methods; `Fields` is interface fields; `Symbols` adds interface names and
+//!   method targets.
+//! - `API(Model)` returns exported `Model.API` functions keyed
+//!   `Namespace.Name`; `Declared_All(Model)` is `Declared` union `API`.
 //! - `Dictionary(Value)` / `Dictionary_Checked(Value)` extract exact
-//!   `dictionary.json` surfaces (deduplicated, sorted, non-empty).
+//!   `dictionary.json` surfaces (`surfaces` array), deduplicated, sorted,
+//!   non-empty.
 //! - `Aliases(Model, Dictionary)` reports dictionary paths whose final `/`
-//!   segment names a schema callable method.
+//!   segment names a schema callable method; `Union_Declared` excludes those
+//!   aliases while `Union_Declared_All` includes them.
 //! - `Normalize(Name, Declared)` and `Normalize_Preferred(Name, Schema,
 //!   Dictionary)` map one observed name 1:1 to an exact declared surface.
-//! - `Gate(Name, Model, Dictionary)` / `Gate_All(Surfaces, Model, Dictionary)`
-//!   refuse unknown or non-identifier emitted names.
-//! - `LeftJoin(Declared, Observed)` produces deterministic sorted rows: every
-//!   declared row is kept and every unmatched observed row is kept.
+//! - `Ident_Valid(Name)` accepts only an ASCII alphabetic or `_` first char
+//!   followed by ASCII alphanumerics or `_`; `Gate(Name, Model, Dictionary)`
+//!   and `Gate_All(Surfaces, Model, Dictionary)` refuse unknown or
+//!   non-identifier emitted names.
+//! - `Metadata(Model)` maps schema-declared surfaces to `Meta` (interface
+//!   fields as `Kind::Field`; methods fill `Kind::Callable` with the method
+//!   namespace or interface name).
+//! - `Union(Left, Right)` unions two surface sets.
+//! - Refuses malformed dictionary JSON in `Dictionary_Checked` (missing
+//!   `surfaces` array or a non-string entry; mechanism: `Result`).
+//! - Refuses any unknown or non-Rust-identifier surface in `Gate` / `Gate_All`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Malformed dictionary JSON in `Dictionary_Checked` (missing `surfaces`
-//!   array or a non-string entry).
-//! - Any unknown or non-Rust-identifier surface in `Gate` / `Gate_All`.
+//! - Normalization matches exact names or final `/` segments only; it does no
+//!   fuzzy or case-insensitive matching.
+//! - `Dictionary` discards validation errors and returns an empty set.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
-use WaterSchema::Schema::Model;
+use Schema::Schema::Model;
 
 /// A surface identity name (exact schema symbol or dictionary surface).
 pub type Surface = String;

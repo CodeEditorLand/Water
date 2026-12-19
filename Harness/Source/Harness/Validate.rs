@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Validate: argument gates before any side effect
+//! # Harness::Harness::Validate: argument gates before any side effect
 //!
 //! ## What this is
 //!

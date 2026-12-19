@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Synthetic: optionally materialise the synthetic extension
+//! # Harness::Harness::Synthetic: optionally materialise the synthetic extension
 //!
 //! ## What this is
 //!

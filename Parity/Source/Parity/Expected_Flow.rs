@@ -1,4 +1,4 @@
-//! # WaterParity::Parity::Expected_Flow: expected probe failure flow
+//! # Parity::Parity::Expected_Flow: expected probe failure flow
 //!
 //! ## What this is
 //!

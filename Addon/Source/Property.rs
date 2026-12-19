@@ -1,14 +1,25 @@
 //! # Addon::Property: read a named property
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `napi_get_named_property` with a Rust string name.
+//! - `Fn(env:napi_env, Object:napi_value, Name:&str) ->
+//!   napi::Result<napi_value>`: reads the named property `Name` from `Object`
+//!   with `napi_get_named_property`.
+//! - Refuses a `Name` containing an interior NUL byte (mechanism:
+//!   `CString::new` `Err` mapped to `napi::Error`).
+//! - Refuses a napi failure from `napi_get_named_property` when the status is
+//!   not `napi_ok` (mechanism: `napi::Result` via `Check::Fn` and `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A napi failure: returned as `Err`.
+//! - Does not inspect or validate the returned JS value.
 
 /// Reads `Name` from `Object`.
+///
+/// # Safety
+///
+/// `env` MUST be a live napi environment and `Object` MUST be a valid handle
+/// in it.
 pub unsafe fn Fn(
 	env:napi::sys::napi_env,
 

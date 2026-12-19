@@ -1,10 +1,10 @@
-//! # WaterSurface::Surface: generated FeatureSurface map (ProviderType -> VS Code surface)
+//! # Surface::Surface: generated FeatureSurface map (ProviderType -> VS Code surface)
 //!
 //! ## What this is
 //!
 //! Parses `ProviderType::Enum` variants from
 //! `Element/Common/.../DTO/ProviderType.rs` and derives the language-feature
-//! table 1:1 from the VS Code schema parsed by `WaterSchema`:
+//! table 1:1 from the VS Code schema parsed by `Schema`:
 //!
 //! - `vs/editor/common/services/languageFeatures.ts` supplies the exact
 //!   `ILanguageFeaturesService` field names (`hoverProvider`, ...).
@@ -32,7 +32,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use WaterSchema::Schema::{Field, Method, Model};
+use Schema::Schema::{Field, Method, Model};
 
 /// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/`.
 pub fn Fn(
@@ -81,7 +81,7 @@ pub fn Fn(
 		.join("common")
 		.join("extHost.api.impl.ts");
 
-	let Model = WaterSchema::Schema::Parse::Fn(&Features, &ExtHost)?;
+	let Model = Schema::Schema::Parse::Fn(&Features, &ExtHost)?;
 
 	let Interface =
 		Model.Interfaces.first().ok_or("schema has no interface")?;

@@ -1,21 +1,33 @@
 //! # Addon::Install: expose the native side and run the probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sets `globalThis.__WaterNative` (exports: `record`, `drain`),
-//! `globalThis.__WaterParams` (from `Events::Parameters::Fn`: `MaxDepth`,
-//! `MaxEvents`, `Flow`, `ProbePath`, `PID`, `Surface`, `Hook`, `Weave`),
-//! `globalThis.__WATER_PROBE_PATH__`, then runs `Probe::Bootstrap` in the host
-//! context via `process.getBuiltinModule('vm').runInThisContext`.
+//! - `Fn(env:&Env, ExportsRaw:napi_value) -> napi::Result<()>`: sets
+//!   `Events::Armed` from `WATER_ARMED` (`"1"` true, otherwise false), opens
+//!   the durable store from env via `Ledger::Open_From_Env`, exposes
+//!   `__WaterParams` (`MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `PID`,
+//!   `Surface`, `Hook`, `Weave`), `__WaterNative` (the exports handle), and
+//!   `__WATER_PROBE_PATH__` on the JS global, then runs `Probe::Bootstrap`
+//!   through `process.getBuiltinModule('vm').runInThisContext`.
+//! - Refuses a store open failure with `Events_Store_Open_Failed: <Error>`
+//!   (mechanism: `napi::Result` via `map_err`).
+//! - Refuses a napi failure while reading globals or properties, creating
+//!   values, setting globals, or calling the vm function when a step returns
+//!   non-`napi_ok` (mechanism: `napi::Result` via `Check::Fn` and `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A host without `process.getBuiltinModule` or `vm.runInThisContext`: a napi
-//!   error is returned.
+//! - Does not verify that `process.getBuiltinModule` or `vm.runInThisContext`
+//!   are functions before calling; a missing property surfaces only when the
+//!   napi call fails.
+//! - Does not roll back already-set globals or the opened store when a later
+//!   step fails.
+//! - Does not interpret `WATER_ARMED` beyond equality to `"1"`.
 
 use napi::Env;
 
-/// Installs the native surface and runs the probe bootstrap.
+/// Installs the native surface, opens the durable store, and runs the probe
+/// bootstrap.
 pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	Events::Armed::Set(
 		std::env::var("WATER_ARMED").map(|Item| Item == "1").unwrap_or(false),

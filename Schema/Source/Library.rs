@@ -1,4 +1,4 @@
-//! # WaterSchema::Library: the VS Code schema parser crate root
+//! # Schema::Library: the VS Code schema parser crate root
 //!
 //! ## What this is
 //!

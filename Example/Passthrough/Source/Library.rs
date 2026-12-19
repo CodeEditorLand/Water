@@ -1,11 +1,17 @@
 //! # ExamplePassthrough: record then pass through (and mock)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Two probes over one struct (`Call::Struct`): a real upstream and a mock
-//! upstream. Each call records an `Event` and passes the value through; Water
-//! promotes `Example/*` with the `passthrough` rule and produces `Tile` rows
-//! with `Provider: "Passthrough"`. The example observes itself too.
+//! - Declares two probes over one struct (`Call::Struct`): a real upstream and
+//!   a mock upstream.
+//! - Each call MUST record an `Event` and pass the value through.
+//! - Water promotes `Example/*` with the `passthrough` rule and produces `Tile`
+//!   rows with `Provider: "Passthrough"`; the example observes itself.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; `Call`, `Pass` and `Run` own the
+//!   implementation.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

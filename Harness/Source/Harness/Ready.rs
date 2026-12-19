@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Ready: wait for the inspectors and resolve targets
+//! # Harness::Harness::Ready: wait for the inspectors and resolve targets
 //!
 //! ## What this is
 //!

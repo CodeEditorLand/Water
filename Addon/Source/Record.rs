@@ -1,20 +1,28 @@
 //! # Addon::Record: the `record` napi export
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pushes one row into the in-memory `Events` ring, forwards it to the live
-//! socket when `WATER_EVENTS_SOCK` is set (best-effort), and appends it to
-//! the durable `Events::Durable::Store` when one is open; the probe calls it
-//! on every observed call.
+//! - `Fn(Port:String, ArgsBytes:u32, ResultBytes:u32, DurationMS:u32,
+//!   Error:bool, Flow:String, Stack:Vec<String>, PID:u32) -> napi::Result<()>`:
+//!   when `Events::Armed` is true, pushes a `Events::Row::Struct` into the
+//!   in-memory ring, forwards it to the live socket best-effort, and appends it
+//!   to the open durable store.
+//! - `MUST` return `Ok(())` without recording when `Events::Armed` is false.
+//! - Refuses a failed ring push as a napi error (mechanism: `napi::Result` via
+//!   `map_err`).
+//! - Refuses a failed durable append with `Events_Append_Failed: <Error>`
+//!   (mechanism: `napi::Result` via `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A poisoned ring or a failed durable append: returned as a typed napi error
-//!   (`Events_Append_Failed`). A socket write never fails the call.
+//! - A socket send never fails the call (`Events::Live::Send` has no result).
+//! - A durable append failure is reported after the row was already pushed to
+//!   the ring and sent live; the call does not roll those back.
 
 use napi_derive::napi;
 
-/// Records one observed call in memory.
+/// Records one observed call into the ring, live socket, and open durable
+/// store when armed.
 #[napi(js_name = "record")]
 pub fn Fn(
 	Port:String,

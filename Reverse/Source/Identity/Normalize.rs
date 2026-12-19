@@ -1,8 +1,8 @@
-//! # WaterReverse::Normalize: exact 1:1 port normalization
+//! # Reverse::Identity::Normalize: exact 1:1 port normalization
 //!
 //! ## What this is
 //!
-//! Delegates to `WaterCore::Surface::Normalize`: the whole port when declared,
+//! Delegates to `Core::Surface::Normalize`: the whole port when declared,
 //! otherwise its final `/`-separated segment when declared.
 //!
 //! ## What it refuses
@@ -12,5 +12,5 @@
 use std::collections::BTreeSet;
 
 pub fn Fn(Port:&str, Symbols:&BTreeSet<String>) -> Option<String> {
-	WaterCore::Surface::Normalize(Port, Symbols)
+	Core::Surface::Normalize(Port, Symbols)
 }

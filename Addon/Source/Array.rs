@@ -1,14 +1,25 @@
 //! # Addon::Array: a JS array of strings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `napi_create_array_with_length` + `napi_set_element` with `Text` values.
+//! - `Fn(env:napi_env, Items:&[String]) -> napi::Result<napi_value>`: creates a
+//!   JS array of `Items.len()` elements and fills each with a JS string from
+//!   `Items`.
+//! - Refuses a napi failure from array creation, string creation, or element
+//!   assignment when the status is not `napi_ok` (mechanism: `napi::Result` via
+//!   `Check::Fn` and `?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A napi failure: returned as `Err`.
+//! - Does not roll back a partially filled array when a later element fails.
+//! - Does not validate `env` or the lifetime of the returned handle.
 
 /// Creates a JS array of strings.
+///
+/// # Safety
+///
+/// `env` MUST be a live napi environment; the returned `napi_value` is valid
+/// only within that environment.
 pub unsafe fn Fn(
 	env:napi::sys::napi_env,
 

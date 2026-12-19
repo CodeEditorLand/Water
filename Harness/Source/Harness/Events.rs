@@ -1,8 +1,8 @@
-//! # WaterHarness::Harness::Events: the returned events JSON and ledger merge
+//! # Harness::Harness::Events: the returned events JSON and ledger merge
 //!
 //! ## What this is
 //!
-//! Turns the `WaterShock::MultiDrain` pairs into one `serde_json::Value`:
+//! Turns the `Shock::MultiDrain` pairs into one `serde_json::Value`:
 //! per-target parsed events under `drained`, the flattened event list under
 //! `events`, plus the run context (editor, water dir, port, server root,
 //! installed package count, synthetic extension state, targets).

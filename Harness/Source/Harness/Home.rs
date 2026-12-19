@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Home: the crate's own roots
+//! # Harness::Harness::Home: the crate's own roots
 //!
 //! ## What this is
 //!
@@ -26,10 +26,10 @@ pub fn Rest() -> PathBuf {
 	Element.join("Rest")
 }
 
-/// The Land workspace root: `WaterCore::Home::Root()` is `Element/Water`, so
+/// The Land workspace root: `Core::Home::Root()` is `Element/Water`, so
 /// two parents up is the Land root that owns `Target/`.
 pub fn Land() -> PathBuf {
-	WaterCore::Home::Root()
+	Core::Home::Root()
 		.parent()
 		.and_then(Path::parent)
 		.unwrap_or(Path::new("."))

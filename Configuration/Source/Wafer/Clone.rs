@@ -1,17 +1,20 @@
 //! # Wafer::Clone: child chip on re-entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! When a port is already on the call stack (re-entry, A → B → A), the loop
-//! does not recurse infinitely: it creates a child chip `<base>@<depth>` with
-//! `Parent`, `Depth` and `Flow` set, and re-seals the digest. Depth is bounded
-//! by `MaxDepth`; `0` or over the bound is refused.
+//! - `Fn(Base:&Wafer::Struct, Depth:u16, Flow:&str, MaxDepth:u16) ->
+//!   Result<Wafer::Struct, String>`: creates a child chip `<Base.ID>@<Depth>`
+//!   with `Parent = Some(Base.ID)`, `Depth` and `Flow`, appends
+//!   `Clone:<Base.ID>:<Flow>` to `Evidence`, and re-seals `Digest`.
+//! - `MUST` refuse `Depth == 0` or `Depth > MaxDepth` with
+//!   `Err("Depth_Exceeded")` (mechanism: `Result` guard).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - `Depth_Exceeded` when `Depth == 0` or `Depth > MaxDepth`.
+//! - Copies every other field from `Base` unchanged; it does not transition the
+//!   state or check that the port is already on the call stack.
 
-/// Creates a clone tile for `Base` at `Depth`.
+/// Creates a child Wafer for `Base` at `Depth`.
 pub fn Fn(
 	Base:&crate::Wafer::Struct,
 

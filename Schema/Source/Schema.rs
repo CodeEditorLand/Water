@@ -1,4 +1,4 @@
-//! # WaterSchema::Schema: the VS Code TypeScript schema parser
+//! # Schema::Schema: the VS Code TypeScript schema parser
 //!
 //! ## What this is
 //!
@@ -78,25 +78,7 @@ pub struct Model {
 	/// Exported namespace functions from `vscode.d.ts`, sorted by
 	/// `(Namespace, Name)` with source order preserved within overloads.
 	#[serde(default, rename = "api")]
-	pub API:Vec<API>,
-}
-
-/// One exported VS Code API function from `vscode.d.ts`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct API {
-	/// Exact namespace name (`window`, `workspace`, `commands`, ...).
-	pub Namespace:String,
-
-	/// Exact function name (`showInformationMessage`, `openTextDocument`,
-	/// ...).
-	pub Name:String,
-
-	/// Parameters in source order, including a trailing rest parameter.
-	pub Params:Vec<API_Param>,
-
-	/// Exact return type text from the AST (`Thenable<T | undefined>`).
-	pub Returns:String,
+	pub API:Vec<API::Struct>,
 }
 
 /// One parameter of an exported VS Code API function.
@@ -209,11 +191,11 @@ pub mod Parse {
 
 	/// Parse only the exported namespace functions from `vscode.d.ts`,
 	/// sorted by `(Namespace, Name)` with overloads in source order.
-	pub fn API(VscodeDts:&Path) -> Result<Vec<API>, String> {
+	pub fn API(VscodeDts:&Path) -> Result<Vec<super::API::Struct>, String> {
 		let Text = crate::File::Read(VscodeDts)
 			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
 
-		Parse_API::Fn(&Text, VscodeDts)
+		super::API::Parse::Fn(&Text, VscodeDts)
 	}
 
 	/// Shared two-file parse for `languageFeatures.ts` and
@@ -367,26 +349,7 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 	}
 }
 
-#[path = "Schema/Add_API.rs"]
-pub mod Add_API;
-
-#[path = "Schema/Module_API.rs"]
-pub mod Module_API;
-
-#[path = "Schema/Namespace_API.rs"]
-pub mod Namespace_API;
-
-#[path = "Schema/Namespace_Body.rs"]
-pub mod Namespace_Body;
-
-#[path = "Schema/Params_API.rs"]
-pub mod Params_API;
-
-#[path = "Schema/Parse_API.rs"]
-pub mod Parse_API;
-
-#[path = "Schema/Pattern_Name.rs"]
-pub mod Pattern_Name;
+pub mod API;
 
 /// Refuse a parse with diagnostics, naming the file and every diagnostic.
 fn Check_Diagnostics<T:std::fmt::Display>(

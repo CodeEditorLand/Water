@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Launch: start the server under the inspector
+//! # Harness::Harness::Launch: start the server under the inspector
 //!
 //! ## What this is
 //!

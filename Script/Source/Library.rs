@@ -1,11 +1,17 @@
 //! # Script: the injected scripts, separate .ts files compiled by Rest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Every JavaScript expression Water injects into a target lives in its own
-//! `.ts` file under `Script/<Name>/<Name>.ts`, compiled by Rest at build time
-//! through `Compile::Probe!` (Rest as a library) into `Attach::Text` and
-//! `Drain::Text`. Shock only supplies the JSON parameters.
+//! - Every JavaScript expression Water injects into a target MUST live in its
+//!   own `.ts` file under `Script/<Name>/<Name>.ts`.
+//! - Rest compiles each file at build time through `Compile::Probe!` into
+//!   `Attach::Text` and `Drain::Text`.
+//! - Shock supplies the JSON parameters only.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; `Attach`, `Call`, `Drain` and
+//!   `Switch` own the implementation.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

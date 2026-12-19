@@ -1,4 +1,4 @@
-//! # WaterNode::Test::Build: patch content, validation refusals, scratch apply/cleanup
+//! # Node::Test::Build: patch content, validation refusals, scratch apply/cleanup
 //!
 //! ## What this is
 //!
@@ -200,7 +200,7 @@ fn Build_Refuses_Checkout_Without_Configure() {
 
 	let Prefix = Root.path().join("prefix");
 
-	let Result = WaterNode::Build::Fn(Root.path(), &Patch(), &Prefix);
+	let Result = Node::Build::Fn(Root.path(), &Patch(), &Prefix);
 
 	assert_eq!(Result, Err("Repo_Invalid".to_string()));
 }
@@ -221,7 +221,7 @@ fn Build_Refuses_Missing_Patch_On_Configure_Fixture() {
 
 	let Prefix = Root.path().join("prefix");
 
-	let Result = WaterNode::Build::Fn(&Repo, &Missing, &Prefix);
+	let Result = Node::Build::Fn(&Repo, &Missing, &Prefix);
 
 	assert_eq!(Result, Err("Patch_Missing".to_string()));
 }
@@ -285,7 +285,7 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 		Execution
 	);
 
-	WaterNode::Build::Clean(&Repo);
+	Node::Build::Clean(&Repo);
 
 	assert!(!Surveyor.is_file(), "Clean must remove untracked lib/surveyor.js");
 }
@@ -300,7 +300,7 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 
 	let Prefix = Root.path().join("prefix");
 
-	let Result = WaterNode::Build::Fn(&Repo, &Patch(), &Prefix);
+	let Result = Node::Build::Fn(&Repo, &Patch(), &Prefix);
 
 	assert_eq!(Result, Err("Configure_Failed".to_string()));
 

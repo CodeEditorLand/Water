@@ -1,8 +1,8 @@
-//! # WaterReverse::Union_Declared: declared union for normalization
+//! # Reverse::Identity::Union: declared union for normalization
 //!
 //! ## What this is
 //!
-//! Delegates to `WaterCore::Surface::Union_Declared`: exact schema declared
+//! Delegates to `Core::Surface::Union_Declared`: exact schema declared
 //! names union exact dictionary surfaces, excluding aliases.
 //!
 //! ## What it refuses
@@ -11,8 +11,8 @@
 
 use std::collections::BTreeSet;
 
-use WaterSchema::Schema::Model;
+use Schema::Schema::Model;
 
 pub fn Fn(Model:&Model, Dictionary:&BTreeSet<String>) -> BTreeSet<String> {
-	WaterCore::Surface::Union_Declared(Model, Dictionary)
+	Core::Surface::Union_Declared(Model, Dictionary)
 }

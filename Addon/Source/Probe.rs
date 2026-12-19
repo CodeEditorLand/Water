@@ -1,15 +1,19 @@
 //! # Addon::Probe: the compiled probe bootstrap
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Probe.ts` is the surveyor probe source. `Compile::Probe!` compiles it with
-//! Rest at compile time (Rest is a library dependency of the proc macro) and
-//! expands to the emitted JavaScript as `Bootstrap`, which the addon runs in
-//! the host context on load.
+//! - `Bootstrap:&str`: JavaScript bootstrap compiled from `Probe.ts` at compile
+//!   time by `Compile::Probe!`.
+//! - `_Source:&str`: includes `../Probe.ts` so cargo rebuilds when the source
+//!   changes.
+//! - Refuses a missing or uncompilable probe source at build time (mechanism:
+//!   proc-macro compile error).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing or uncompilable probe source: the macro fails the build.
+//! - Compilation happens at build time; it does not read or compile `Probe.ts`
+//!   at runtime.
+//! - `Bootstrap` is emitted JavaScript text, not a validated runtime result.
 
 /// Tracks the probe source so cargo rebuilds when it changes.
 const _Source:&str = include_str!("../Probe.ts");

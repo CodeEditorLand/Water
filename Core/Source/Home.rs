@@ -1,15 +1,16 @@
-//! # WaterCore::Home: the Water crate's own location
+//! # Core::Home: the Water crate's own location
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compile-time roots of the Water package (`env!("CARGO_MANIFEST_DIR")` is
-//! `Element/Water/Core`; `Root` is `Element/Water`, `Target` is the shipped
-//! maps/outputs directory `Element/Water/Target`). Dependants ask WaterCore
-//! instead of rebuilding paths from their own manifest directory.
+//! - `Root() -> &'static Path`: returns `Element/Water`, the parent of
+//!   `env!("CARGO_MANIFEST_DIR")` (`Element/Water/Core`).
+//! - `Target() -> PathBuf`: returns `<Root>/Target`, the shipped maps and
+//!   outputs directory.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: compile-time constants only.
+//! - Nothing is checked for existence; if `CARGO_MANIFEST_DIR` has no parent,
+//!   `Root` falls back to `.`.
 
 use std::path::{Path, PathBuf};
 

@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterPolicy"
+name = "Policy"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterPolicy - deterministic AST call-fact classification of VS Code API surfaces (effect + strategy policy)"
+description = "Policy - deterministic AST call-fact classification of VS Code API surfaces (effect + strategy policy)"
 
 [lib]
-name = "WaterPolicy"
+name = "Policy"
 path = "Source/Library.rs"
 
 [dependencies]

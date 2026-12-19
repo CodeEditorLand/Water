@@ -1,4 +1,4 @@
-//! # WaterSchema::Test::Schema: parser contract
+//! # Schema::Test::Schema: parser contract
 //!
 //! ## What this is
 //!
@@ -23,7 +23,7 @@
 
 use std::path::{Path, PathBuf};
 
-use WaterSchema::Schema;
+use ::Schema::Schema;
 
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
@@ -307,7 +307,7 @@ fn Write_Schema_Json() {
 	assert!(Written.is_file());
 
 	let Value =
-		WaterSchema::JSON::Read(&Written).expect("schema.json is valid JSON");
+		::Schema::JSON::Read(&Written).expect("schema.json is valid JSON");
 
 	let Interfaces = Value
 		.get("interfaces")

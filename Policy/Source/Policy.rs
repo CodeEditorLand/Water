@@ -1,4 +1,4 @@
-//! # WaterPolicy::Policy: the one-call entry point
+//! # Policy::Policy: the one-call entry point
 //!
 //! ## What this is
 //!

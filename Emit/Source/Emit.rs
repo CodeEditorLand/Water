@@ -1,45 +1,41 @@
-//! # WaterEmit::Emit: write Mountain's Generated tree from the name map
+//! # Emit::Emit: write Mountain's Generated tree from the name map
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `<WaterDir>/maps/Mountain.json` and writes into
-//! `<MountainRoot>/Configuration/Generated/` using `quote`/`proc-macro2`
-//! (never manual `format!` Rust source):
+//! - `Fn(Mountain:&Path, WaterDir:&Path) -> Result<usize, String>`: reads
+//!   `<WaterDir>/maps/Mountain.json`, writes
+//!   `<Mountain>/Configuration/Generated/` using `quote`/`proc-macro2`, and
+//!   returns the number of files emitted.
+//! - `MUST` emit `Surfaces.rs` (one `Row` and `SURFACES` table sorted by
+//!   `Surface`, defaults `Provider = "Passthrough"` and `State = "Generated"`),
+//!   `Contract.rs` (`Surface` trait and `Registry` dispatching on
+//!   `Provider`/`State`), one `<Surface>.rs` default module per surface,
+//!   `Module.rs` (`#[path]` index) and `Matrix.rs` (tile table).
+//! - `MUST` overlay `<WaterDir>/Generated/Water/**` into Generated, copy
+//!   `<WaterDir>/Override/Water/**` into `<Mountain>/Configuration/Override/`,
+//!   parse `Override/Water/Overrides.rs` (`pub const OVERRIDES:&[Row] =
+//!   &[...]`) with `syn`, and merge those rows into `SURFACES` winning by
+//!   `Surface`.
+//! - `MUST` copy authored override `.rs` files (excluding `Module.rs`,
+//!   `Matrix.rs`, `Overrides.rs` and `.json`) and index them in the override
+//!   `Module.rs`/`Matrix.rs` when any exist.
+//! - `MUST` write the sorted manifest `.Water_Emit.json` and delete stale files
+//!   recorded in the previous manifest that are absent from the new set, while
+//!   leaving non-manifest files alone.
+//! - Refuses a missing map (`Map_Missing`) or missing/empty dictionary
+//!   (`Dictionary_Missing`) (mechanism: `Result`).
+//! - Refuses a map or override row whose candidate/surface is not in the
+//!   dictionary (`Emit refused: Non_Schema_Surface:<name>`) before writing
+//!   (mechanism: `Result`).
+//! - Refuses a malformed authored `Overrides.rs` (`Override_Invalid:<reason>`)
+//!   (mechanism: `Result`).
 //!
-//! - `Surfaces.rs`: the single generated row table (`Row` + `SURFACES`) sorted
-//!   by `Surface`; each row records `Surface`, `Tile`, `Match`, `Provider`
-//!   (default `"Passthrough"`) and `State` (default `"Generated"`).
-//! - `Contract.rs`: the single generic runtime (`Surface` trait and
-//!   `Registry`), whose `TABLE` is `Surfaces::SURFACES` and whose `Handle`
-//!   dispatches from the row's `Provider`/`State`.
-//! - `<Surface>.rs`: thin generated default impls (`TILE`/`SURFACE`/`MATCH`
-//!   consts plus `impl Surface for Default`) kept as valid compiled modules.
-//! - `Module.rs` (`#[path]` index, including `Contract` and `Surfaces`) and
-//!   `Matrix.rs` (tile table).
+//! ## Limits
 //!
-//! Also overlays `<WaterDir>/Generated/Water/**` onto Generated and writes
-//! `<WaterDir>/Override/Water/**` into
-//! `<MountainRoot>/Configuration/Override/`. Authored override rows in
-//! `<WaterDir>/Override/Water/Overrides.rs` (`pub const OVERRIDES:&[Row] =
-//! &[...]`) are parsed with `syn` and merged into `SURFACES`, winning by
-//! `Surface`; authored override `.rs` impl files are still copied and indexed
-//! when present. The override README documents both mechanisms.
-//!
-//! Every emitted surface (map row and override row) is gated against the exact
-//! VS Code surfaces in `<WaterDir>/dictionary.json` before anything is written.
-//! A manifest (`.Water_Emit.json`) in the Generated output directory records
-//! the files this generator emitted (`Surfaces.rs`, `Contract.rs`, indexes,
-//! per-surface files and overlays); on the next run, stale files from the
-//! previous manifest that are absent from the new set are removed, while files
-//! not in the manifest (manual fixtures/overrides) are left alone.
-//!
-//! ## What it refuses
-//!
-//! - A missing map: `Map_Missing`.
-//! - A missing or empty dictionary: `Dictionary_Missing`.
-//! - A map or override row whose candidate/surface is not an exact dictionary
-//!   surface: `Emit refused: Non_Schema_Surface:<name>`.
-//! - A malformed authored `Overrides.rs`: `Override_Invalid:<reason>`.
+//! - Validation covers `candidate`, non-empty `surface` and override `Surface`;
+//!   map rows with `match == "none"` or an empty candidate are skipped, not
+//!   refused.
+//! - Manifest cleanup never removes files not recorded in a previous manifest.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -52,56 +48,39 @@ const MANIFEST:&str = ".Water_Emit.json";
 /// One resolved surface row: map defaults with override rows applied.
 #[derive(Clone)]
 struct RowData {
+	/// Matched surface name.
 	Surface:String,
 
+	/// Tile id.
 	Tile:String,
 
+	/// Match kind.
 	Match:String,
 
+	/// Dispatch provider.
 	Provider:String,
 
+	/// Row state.
 	State:String,
 }
 
 /// A row authored in `Override/Water/Overrides.rs`; absent fields inherit.
 #[derive(Default)]
 struct OverrideRow {
+	/// Override surface (required).
 	Surface:Option<String>,
 
+	/// Optional tile id.
 	Tile:Option<String>,
 
+	/// Optional match kind.
 	Match:Option<String>,
 
+	/// Optional provider.
 	Provider:Option<String>,
 
+	/// Optional state.
 	State:Option<String>,
-}
-
-/// Escapes a string for embedding in a JSON string literal.
-fn Escape(Text:&str) -> String {
-	let mut Out = String::with_capacity(Text.len());
-
-	for Each in Text.chars() {
-		match Each {
-			'"' => Out.push_str("\\\""),
-
-			'\\' => Out.push_str("\\\\"),
-
-			'\n' => Out.push_str("\\n"),
-
-			'\r' => Out.push_str("\\r"),
-
-			'\t' => Out.push_str("\\t"),
-
-			Each if (Each as u32) < 0x20 => {
-				Out.push_str(&format!("\\u{:04x}", Each as u32));
-			},
-
-			Each => Out.push(Each),
-		}
-	}
-
-	Out
 }
 
 /// Renders the manifest JSON (sorted file list) deterministically.
@@ -119,7 +98,7 @@ fn Manifest_Text(Files:&BTreeSet<String>) -> String {
 
 		Out.push_str("    \"");
 
-		Out.push_str(&Escape(Item));
+		Out.push_str(&crate::Escape::Fn(Item));
 
 		Out.push('"');
 	}

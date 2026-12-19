@@ -1,16 +1,16 @@
-//! # WaterFlow::Selfcheck: gate sweep over a Water directory
+//! # Flow::Selfcheck: gate sweep over a Water directory
 //!
 //! ## What this is
 //!
 //! `Fn(WaterDir)` runs the gates and writes `<WaterDir>/selfcheck.json`:
 //!
-//! - `coverage`: runs `WaterCoverage::Coverage::Fn(WaterDir, WaterDir)`
+//! - `coverage`: runs `Coverage::Coverage::Fn(WaterDir, WaterDir)`
 //!   (`schema.json` is present in a prepared directory, so the Editor fallback
 //!   is never used).
-//! - `reverse` and `reverse_determinism`: runs `WaterReverse::Reverse::Fn`
-//!   twice and compares the raw bytes of `reverse.json`.
-//! - `parity` and `parity_determinism`: runs `WaterParity::Parity::Fn` twice
-//!   and compares the raw bytes of `parity.json`.
+//! - `reverse` and `reverse_determinism`: runs `Reverse::Reverse::Fn` twice and
+//!   compares the raw bytes of `reverse.json`.
+//! - `parity` and `parity_determinism`: runs `Parity::Parity::Fn` twice and
+//!   compares the raw bytes of `parity.json`.
 //! - `policy`: checks `<WaterDir>/policy.json` exists.
 //! - `receipts`: checks `<WaterDir>/receipts/` exists and holds at least one
 //!   file.
@@ -34,14 +34,14 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let mut Checks:Vec<Value> = Vec::new();
 
 	// Coverage gate.
-	match WaterCoverage::Coverage::Fn(WaterDir, WaterDir) {
+	match Coverage::Coverage::Fn(WaterDir, WaterDir) {
 		Ok(_) => Check(&mut Checks, "coverage", true, "coverage.json"),
 
 		Err(Error) => Check(&mut Checks, "coverage", false, &Error),
 	}
 
 	// Reverse gate plus byte determinism across two runs.
-	let Reverse = WaterReverse::Reverse::Fn(WaterDir);
+	let Reverse = Reverse::Reverse::Fn(WaterDir);
 
 	match Reverse {
 		Ok(_) => {
@@ -53,7 +53,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 						&mut Checks,
 						"reverse_determinism",
 						&First,
-						WaterReverse::Reverse::Fn(WaterDir),
+						Reverse::Reverse::Fn(WaterDir),
 						&WaterDir.join("reverse.json"),
 					);
 				},
@@ -79,7 +79,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	}
 
 	// Parity gate plus byte determinism across two runs.
-	let Parity = WaterParity::Parity::Fn(WaterDir);
+	let Parity = Parity::Parity::Fn(WaterDir);
 
 	match Parity {
 		Ok(_) => {
@@ -91,7 +91,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 						&mut Checks,
 						"parity_determinism",
 						&First,
-						WaterParity::Parity::Fn(WaterDir),
+						Parity::Parity::Fn(WaterDir),
 						&WaterDir.join("parity.json"),
 					);
 				},

@@ -1,20 +1,19 @@
 //! # Addon: the probe as a napi-rs addon (`probe.node`)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One file per concept: `DlInfo`/`Path` (addon path), `Check`, `Property`,
-//! `Set`, `Call`, `Text`, `Int`, `NewObject`, `Array` (napi helpers), `Install`
-//! (sets `__WaterNative`, `__WaterParams`, `__WATER_PROBE_PATH__`, opens the
-//! durable store from `WATER_EVENTS_STORE`, runs `Probe::Bootstrap`),
-//! `Ledger` (the process's durable `Events::Durable::Store` handle),
-//! `Record` and `Drain` (napi exports over the `Events` store), `Open` and
-//! `Flush` (napi exports for the durable store), `Exports`
-//! (`#[module_exports]`), `Probe` (`Compile::Probe!("Probe.ts")`).
+//! - `MUST` expose the child modules `Arm`, `Array`, `Call`, `Check`, `DlInfo`,
+//!   `Drain`, `Exports`, `Flush`, `Install`, `Int`, `Ledger`, `NewObject`,
+//!   `Open`, `Path`, `Probe`, `Property`, `Record`, `Set`, and `Text`.
+//! - `MUST` compile as a `cdylib` napi-rs addon whose module exports hook is
+//!   `Exports::Fn`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A host without `process.getBuiltinModule` or `vm.runInThisContext`: the
-//!   install returns a napi error and the addon refuses to load.
+//! - Nothing at this level: module root; each child owns its napi helper,
+//!   export, or durable-store operation.
+//! - `Install` owns the refusal of a host lacking `process.getBuiltinModule` or
+//!   `vm.runInThisContext`; this file does not enforce it.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -35,40 +34,59 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+/// Arms or reads the probe switch.
 pub mod Arm;
 
+/// Builds a JS array of strings.
 pub mod Array;
 
+/// Calls a JS function.
 pub mod Call;
 
+/// Translates a napi status into a result.
 pub mod Check;
 
+/// Resolves a symbol's loaded image path with `dladdr`.
 pub mod DlInfo;
 
+/// Drains recorded events as JSON.
 pub mod Drain;
 
+/// Module exports hook.
 pub mod Exports;
 
+/// Syncs the durable event store.
 pub mod Flush;
 
+/// Installs the native surface and probe bootstrap.
 pub mod Install;
 
+/// Creates a JS integer value.
 pub mod Int;
 
+/// Process-wide durable store handle.
 pub mod Ledger;
 
+/// Creates a JS object value.
 pub mod NewObject;
 
+/// Opens the durable event store.
 pub mod Open;
 
+/// Resolves the addon's own path.
 pub mod Path;
 
+/// Compiled probe bootstrap.
 pub mod Probe;
 
+/// Reads a named JS property.
 pub mod Property;
 
+/// Records an observed call.
 pub mod Record;
 
+/// Writes a named JS property.
 pub mod Set;
 
+/// Creates a JS string value.
 pub mod Text;

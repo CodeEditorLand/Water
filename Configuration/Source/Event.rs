@@ -1,14 +1,18 @@
 //! # Water::Event: one observed call
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The raw observation a surveyor records: port, argument bytes, result
-//! bytes, duration and error flag. `Profile::Fold` aggregates events per port.
+//! - `Struct`: one observed call carrying `Port`, `ArgsBytes`, `ResultBytes`,
+//!   `DurationMS`, `Error`, `Flow`, and `Stack`.
+//! - Refuses nothing at this level: port matching against the Fabric happens in
+//!   the diff step, where an unknown port becomes `Unclaimed` (mechanism:
+//!   consumer `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: the port id is matched against the Fabric by the
-//!   diff step; an unknown port becomes `Unclaimed` in the gap.
+//! - Does not validate `Port` against the Fabric or enforce that `Stack` is
+//!   outermost-first; it only stores the observation.
+//! - Does not interpret `Flow` or `Error`.
 
 /// One observed call.
 #[derive(Debug, Clone, PartialEq, Eq)]

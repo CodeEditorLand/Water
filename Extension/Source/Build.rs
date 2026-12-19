@@ -16,7 +16,7 @@
 //! `Extension.ts` to synthesize typed arguments).
 //!
 //! `Build::Synthetic::Fn` additionally reads `schema.json`
-//! (`WaterSchema::Model`) and delegates to `Extension::Synthetic`, generating
+//! (`Schema::Model`) and delegates to `Extension::Synthetic`, generating
 //! contributes and call sites for every exact `languages.register*Provider`
 //! schema method.
 //!
@@ -177,8 +177,8 @@ pub fn Read_Policy(
 ) -> Result<Vec<Policy_Surface>, String> {
 	let Path = Policy_Path(WaterDir, Explicit);
 
-	let Text = WaterCore::File::Read(&Path)
-		.map_err(|_| "Policy_Missing".to_string())?;
+	let Text =
+		Core::File::Read(&Path).map_err(|_| "Policy_Missing".to_string())?;
 
 	Parse_Policy(&Text)
 }
@@ -240,13 +240,13 @@ pub fn Write_Policy_Data(
 
 	Surfaces:&[Policy_Surface],
 ) -> Result<(), String> {
-	WaterCore::JSON::Write(&Out.join("FuzzSkip.json"), &Policy_Value(Surfaces))
+	Core::JSON::Write(&Out.join("FuzzSkip.json"), &Policy_Value(Surfaces))
 }
 
 /// Renders the generated `API.json` value: the first-overload parameter map
 /// from `schema.json`'s `api` section, keyed `Namespace.Name`.
-pub fn API_Value(Model:&WaterSchema::Schema::Model) -> serde_json::Value {
-	let Map = WaterSchema::Schema::API_Params(Model);
+pub fn API_Value(Model:&Schema::Schema::Model) -> serde_json::Value {
+	let Map = Schema::Schema::API_Params(Model);
 
 	serde_json::to_value(Map).unwrap_or_else(|_| serde_json::json!({}))
 }
@@ -256,9 +256,9 @@ pub fn API_Value(Model:&WaterSchema::Schema::Model) -> serde_json::Value {
 pub fn Write_API_Data(
 	Out:&Path,
 
-	Model:&WaterSchema::Schema::Model,
+	Model:&Schema::Schema::Model,
 ) -> Result<(), String> {
-	WaterCore::JSON::Write(&Out.join("API.json"), &API_Value(Model))
+	Core::JSON::Write(&Out.join("API.json"), &API_Value(Model))
 }
 
 /// Writes the base extension package into `Out` from `WaterDir`.
@@ -288,20 +288,20 @@ fn Build_Base(
 ) -> Result<(), String> {
 	let Dictionary = WaterDir.join("dictionary.json");
 
-	let Text = WaterCore::File::Read(&Dictionary)
+	let Text = Core::File::Read(&Dictionary)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	let Surfaces = Read_Policy(WaterDir, Policy)?;
 
-	WaterCore::File::Ensure(Out)?;
+	Core::File::Ensure(Out)?;
 
-	WaterCore::File::Write(&Out.join("extension.js"), crate::Extension::Text)?;
+	Core::File::Write(&Out.join("extension.js"), crate::Extension::Text)?;
 
-	WaterCore::File::Write(&Out.join("dictionary.json"), &Text)?;
+	Core::File::Write(&Out.join("dictionary.json"), &Text)?;
 
 	Write_Policy_Data(Out, &Surfaces)?;
 
-	WaterCore::JSON::Write(
+	Core::JSON::Write(
 		&Out.join("package.json"),
 		&serde_json::json!({
 			"activationEvents": ["*"],
@@ -329,7 +329,7 @@ fn Build_Base(
 pub mod Synthetic {
 	use std::path::Path;
 
-	use WaterSchema::Schema::Model;
+	use Schema::Schema::Model;
 
 	/// Reads `Schema` (`schema.json`), then writes the synthetic extension
 	/// package into `Out` using `Dictionary` for the fuzzer surface list. The
@@ -380,7 +380,7 @@ pub mod Synthetic {
 			return Err("Schema_Missing".to_string());
 		}
 
-		let Value = WaterSchema::JSON::Read(Schema)
+		let Value = Schema::JSON::Read(Schema)
 			.map_err(|Error| format!("Schema_Invalid: {Error}"))?;
 
 		let Model:Model = serde_json::from_value(Value)

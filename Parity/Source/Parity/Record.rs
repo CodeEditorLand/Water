@@ -1,4 +1,4 @@
-//! # WaterParity::Parity::Record: one recorded call reduced for parity
+//! # Parity::Parity::Record: one recorded call reduced for parity
 //!
 //! ## What this is
 //!

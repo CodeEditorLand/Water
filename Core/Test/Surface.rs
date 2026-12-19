@@ -1,16 +1,20 @@
-//! # WaterCore::Test::Surface: surface identity owner contract
+//! # Core::Test::Surface: surface identity owner contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests the single surface identity owner: declared/callable/field/API sets,
-//! dictionary extraction and validation, aliases, exact schema-first
-//! normalization, naming gate refusals, deterministic declared-left-join rows
-//! (declared rows kept, observed unmatched kept) and metadata kind mapping.
+//! - Fixture `Model()` feeds tests for `Declared`/`Callable`/`Fields`/`API`/
+//!   `Declared_All`/`Symbols`, dictionary extraction and validation, aliases
+//!   and unions, exact schema-first normalization, `Gate`/`Gate_All` refusals,
+//!   deterministic declared-left-join rows (`Join::Plain`, `Join::Model`) and
+//!   metadata kind mapping.
+//! - `MUST` fail when ordering is non-deterministic, a declared row or
+//!   unmatched observed row is dropped, or an alias/gate classification is
+//!   wrong (mechanism: `assert_eq!`/`assert!` panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any non-deterministic ordering, dropped declared row, dropped observed
-//!   unmatched row, or wrong alias/gate classification: the test fails.
+//! - Tests the in-memory `Core::Surface` functions only; no file I/O or build
+//!   is exercised.
 
 #![allow(
 	non_snake_case,
@@ -26,13 +30,13 @@
 use std::collections::BTreeSet;
 
 use serde_json::json;
-use WaterCore::{
-	LeftJoin,
-	LeftJoin_Of,
+use ::Core::{
+	Join,
 	Surface::{self, Kind},
 };
-use WaterSchema::Schema::{API, Field, Interface, Method, Model};
+use ::Schema::Schema::{API, Field, Interface, Method, Model};
 
+/// Builds the fixture schema model used by every test.
 fn Model() -> Model {
 	Model {
 		Interfaces:vec![Interface {
@@ -81,7 +85,7 @@ fn Model() -> Model {
 			Target:vec!["registerHoverProvider".into()],
 		}],
 
-		API:vec![API {
+		API:vec![API::Struct {
 			Namespace:"window".into(),
 
 			Name:"showInformationMessage".into(),
@@ -93,6 +97,7 @@ fn Model() -> Model {
 	}
 }
 
+/// Checks the exact declared, callable, field, API and symbol sets.
 #[test]
 fn Declared_Callable_Fields_And_Api_Are_Exact() {
 	let Model = Model();
@@ -139,6 +144,7 @@ fn Declared_Callable_Fields_And_Api_Are_Exact() {
 	);
 }
 
+/// Checks dictionary deduplication, empty-name skipping and refusal texts.
 #[test]
 fn Dictionary_Extracts_Deduplicates_And_Validates() {
 	let Value = json!({
@@ -169,6 +175,8 @@ fn Dictionary_Extracts_Deduplicates_And_Validates() {
 	assert!(Non_String.contains("not a string"), "{Non_String}");
 }
 
+/// Checks that aliases exclude callable paths and keep fields, and that the
+/// union variants differ on aliases.
 #[test]
 fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
 	let Model = Model();
@@ -204,6 +212,7 @@ fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
 	assert_eq!(All.len(), 7);
 }
 
+/// Checks exact normalization, schema-first preference and unmatched `None`.
 #[test]
 fn Normalize_Is_Exact_And_Schema_First() {
 	let Schema:BTreeSet<String> =
@@ -255,6 +264,7 @@ fn Normalize_Is_Exact_And_Schema_First() {
 	);
 }
 
+/// Checks `Gate`/`Gate_All` acceptance and refusal messages.
 #[test]
 fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 	let Model = Model();
@@ -297,6 +307,7 @@ fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 	assert!(Error.contains("hover-provider"), "{Error}");
 }
 
+/// Checks deterministic sorted left-join rows and metadata kind mapping.
 #[test]
 fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 	let Declared:BTreeSet<String> = BTreeSet::from([
@@ -309,7 +320,7 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
-	let Rows = LeftJoin::Fn(&Declared, &Observed);
+	let Rows = Join::Plain::Fn(&Declared, &Observed);
 
 	assert_eq!(
 		Rows.iter().map(|Row| Row.Surface.as_str()).collect::<Vec<_>>(),
@@ -323,7 +334,7 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 
 	assert_eq!(
 		Rows,
-		LeftJoin::Fn(&Declared, &Observed),
+		Join::Plain::Fn(&Declared, &Observed),
 		"repeated joins must be byte-identical"
 	);
 
@@ -355,7 +366,7 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 
 	let Model = Model();
 
-	let Of = LeftJoin_Of::Fn(&Model, &Declared, &Observed);
+	let Of = Join::Model::Fn(&Model, &Declared, &Observed);
 
 	let Hover = Of
 		.iter()

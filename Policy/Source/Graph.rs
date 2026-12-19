@@ -1,4 +1,4 @@
-//! # WaterPolicy::Graph: resolve module/import/lexical bindings into a call graph
+//! # Policy::Graph: resolve module/import/lexical bindings into a call graph
 //!
 //! ## What this is
 //!

@@ -1,8 +1,8 @@
-//! # WaterReverse::Gate: naming gate
+//! # Reverse::Identity::Gate: naming gate
 //!
 //! ## What this is
 //!
-//! Delegates to `WaterCore::Surface::Gate_All`: every emitted identifier must
+//! Delegates to `Core::Surface::Gate_All`: every emitted identifier must
 //! be an exact schema symbol or dictionary surface and a valid Rust identifier.
 //!
 //! ## What it refuses
@@ -11,7 +11,7 @@
 
 use std::collections::BTreeSet;
 
-use WaterSchema::Schema::Model;
+use Schema::Schema::Model;
 
 pub fn Fn(
 	Surfaces:&BTreeSet<String>,
@@ -20,5 +20,5 @@ pub fn Fn(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Result<(), String> {
-	WaterCore::Surface::Gate_All(Surfaces, Model, Dictionary)
+	Core::Surface::Gate_All(Surfaces, Model, Dictionary)
 }

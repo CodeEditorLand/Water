@@ -1,43 +1,41 @@
-//! # WaterCoverage::Coverage: declared/emitted/observed/gap ledger
+//! # Coverage::Coverage: declared/emitted/observed/gap ledger
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Computes the coverage ledger for a Water directory and writes
-//! `<WaterDir>/coverage.json`:
+//! - `Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String>`: computes the
+//!   coverage ledger, writes `<WaterDir>/coverage.json` and returns the written
+//!   JSON value.
+//! - `MUST` define `declared` as `Core::Surface::Union_Declared_All` (schema
+//!   declared surfaces union every dictionary surface), `emitted` as exact
+//!   `maps/Mountain.json` row fields (`candidate`/`surface`/`tile`) plus JSON
+//!   keys, string values and `.rs` stems under `<WaterDir>/Generated/Water/**`,
+//!   and `observed` as normalized ports from `Harness/events.json` else
+//!   `events.json`, otherwise tile receipt `Surface` values under `tiles/`.
+//! - `MUST` normalize observed ports schema-first: an exact schema symbol or
+//!   final `/` segment equal to one, then the same against dictionary surfaces;
+//!   unmatched ports stay verbatim in `unmatched`.
+//! - `MUST` sort every set (`BTreeSet`) and write deterministic JSON with
+//!   `counts`, `declared`, `emitted`, `observed`, `unmatched`,
+//!   `observedPresent` and `gap` (`declared - emitted - observed`, plus
+//!   `emitted - declared` and `observed - declared`).
+//! - `Normalize(Port:&str, Declared:&BTreeSet<String>) -> Option<String>`:
+//!   delegates to `Core::Surface::Normalize`.
+//! - `Normalize_Preferred(Port, Schema, Dictionary) -> Option<String>`:
+//!   delegates to `Core::Surface::Normalize_Preferred`.
+//! - Refuses a missing, unreadable or malformed `schema.json`, a missing or
+//!   empty `dictionary.json` (`Dictionary_Missing`), or an Editor missing the
+//!   two schema TypeScript sources (mechanism: `Result`).
+//! - Refuses a missing `maps/Mountain.json` (`Map_Missing`) or a map without a
+//!   `files` array (mechanism: `Result`).
+//! - Refuses malformed generated JSON, events (missing `Port`) or tile receipts
+//!   (missing `Surface`) with the file path (mechanism: `Result`).
 //!
-//! - `Declared`: schema interface fields, interface methods and `languages`
-//!   `register*Provider` methods (from `<WaterDir>/schema.json`, or parsed from
-//!   the Editor's vendored TypeScript sources through `WaterSchema`) union the
-//!   exact `<WaterDir>/dictionary.json` `surfaces` (deduplicated, sorted).
-//!   Counts report `declared` (the union), `schemaDeclared` and
-//!   `dictionaryDeclared`.
-//! - `Emitted`: surfaces from exact `maps/Mountain.json` rows
-//!   (`candidate`/`surface`/`tile`; `fuzzy`/`none` rows are gap rows and are
-//!   not emitted) plus identifiers from generated files under
-//!   `<WaterDir>/Generated/Water/**` (JSON keys and string values, `.rs` file
-//!   stems).
-//! - `Observed`: normalized ports from `<WaterDir>/Harness/events.json` when
-//!   present, else `<WaterDir>/events.json` (drained `{events}` or plain
-//!   array), otherwise surfaces from tile receipts under
-//!   `<WaterDir>/tiles/**/*.json`. Normalization is exact and schema-first: an
-//!   exact schema symbol or final `/`-separated segment equal to a schema
-//!   symbol wins, then the same match against dictionary-only surfaces.
-//!   Unmatched ports are kept verbatim in `unmatched`; dictionary-only observed
-//!   surfaces are counted separately (`dictionaryObserved`) while `observed`
-//!   stays the total union.
-//! - `Gap`: `declared - emitted - observed`, plus sorted over-reporting lists
-//!   (`emitted - declared`, `observed - declared`).
+//! ## Limits
 //!
-//! Every set is a `BTreeSet`, so lists are sorted and output is deterministic.
-//!
-//! ## What it refuses
-//!
-//! - A `schema.json` that is unreadable or malformed, a missing or malformed
-//!   `dictionary.json` (`Dictionary_Missing`), or an Editor without the two
-//!   schema TypeScript sources: returned as `Err` naming the path.
-//! - A missing `maps/Mountain.json`: `Map_Missing`.
-//! - A malformed map, generated JSON, events file or tile receipt: returned as
-//!   `Err` naming the file.
+//! - Normalization is exact-name or final-segment only; no fuzzy or
+//!   case-insensitive matching.
+//! - `schemaDeclared` is the schema declared set while `dictionaryDeclared`
+//!   counts every dictionary surface; `declared` is their union.
 
 use std::{
 	collections::BTreeSet,
@@ -45,18 +43,18 @@ use std::{
 };
 
 use serde_json::{Value, json};
-use WaterSchema::Schema::Model;
+use Schema::Schema::Model;
 
 /// Computes the coverage ledger, writes `<WaterDir>/coverage.json`, and
 /// returns the written JSON value.
 pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 	let Model = Load_Schema(WaterDir, Editor)?;
 
-	let Schema_Declared = WaterCore::Surface::Declared(&Model);
+	let Schema_Declared = Core::Surface::Declared(&Model);
 
 	let Dictionary = Load_Dictionary(WaterDir)?;
 
-	let Declared = WaterCore::Surface::Union_Declared_All(&Model, &Dictionary);
+	let Declared = Core::Surface::Union_Declared_All(&Model, &Dictionary);
 
 	let Emitted = Emitted_Of(WaterDir)?;
 
@@ -123,7 +121,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 }
 
 /// Reads `<WaterDir>/schema.json` when present, otherwise parses the Editor's
-/// vendored `languageFeatures.ts` and `extHost.api.impl.ts` via `WaterSchema`.
+/// vendored `languageFeatures.ts` and `extHost.api.impl.ts` via `Schema`.
 fn Load_Schema(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
 	let SchemaPath = WaterDir.join("schema.json");
 
@@ -137,7 +135,7 @@ fn Load_Schema(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
 
 	let (Features, ExtHost) = Editor_Paths(Editor)?;
 
-	WaterSchema::Schema::Parse::Fn(&Features, &ExtHost)
+	Schema::Schema::Parse::Fn(&Features, &ExtHost)
 }
 
 /// Resolves the two schema TypeScript sources under an Editor root (repo root
@@ -183,7 +181,7 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Out = WaterCore::Surface::Dictionary_Checked(&Value)
+	let Out = Core::Surface::Dictionary_Checked(&Value)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	if Out.is_empty() {
@@ -197,7 +195,7 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (unmatched).
 pub fn Normalize(Port:&str, Declared:&BTreeSet<String>) -> Option<String> {
-	WaterCore::Surface::Normalize(Port, Declared)
+	Core::Surface::Normalize(Port, Declared)
 }
 
 /// Normalizes one observed `Port` preferring schema-declared symbols over
@@ -211,7 +209,7 @@ pub fn Normalize_Preferred(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Option<String> {
-	WaterCore::Surface::Normalize_Preferred(Port, Schema, Dictionary)
+	Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 }
 
 /// Emitted surfaces from exact map rows and generated Water artifacts.

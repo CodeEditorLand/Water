@@ -1,19 +1,36 @@
 //! # Wafer::Transition: the chip state machine
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Transitions on a Wafer: `gap→Proposed`, `Proposed→Bound|Rejected|Blocked`,
-//! `Bound→Canary→Active`, `Observed→Bound→Active`, `Active→Stale→Observed`,
-//! `Active→Quarantined→Rollback|Active`, `Active→Pinned`, `Retired→Archived`,
-//! `Partial→Active`, `Retired→Rollback→Active`. Every transition appends the
-//! event to `Evidence` and re-seals the digest.
+//! - `Digest_Of(Wafer:&Wafer::Struct) -> String`: seals `ID`, `Route`,
+//!   `Surface`, `Provider`, `Handler`, `To`, `Via`, `State`, `Owner` and
+//!   `Depth` through `Seal::Fn`.
+//! - `Fn(Wafer:&Wafer::Struct, Event:&str, Why:&str) -> Result<Wafer::Struct,
+//!   String>`: applies one legal transition, appends `<Event>:<Why>` to
+//!   `Evidence` and re-seals `Digest`.
+//! - `MUST` allow only these `(state, event) -> next` pairs: `Unbound` +
+//!   `Admit`/`Observe`/`Propose` -> `Bound`/`Observed`/`Proposed`; `Observed` +
+//!   `Bind`/`Reject` -> `Bound`/`Rejected`; `Proposed` +
+//!   `Admit`/`Reject`/`Block` -> `Bound`/`Rejected`/`Blocked`; `Blocked` +
+//!   `Admit` -> `Bound`; `Bound` + `Activate`/`Canary`/`Partial` ->
+//!   `Active`/`Canary`/`Partial`; `Canary` + `Activate`/`Rollback` ->
+//!   `Active`/`Rollback`; `Partial` + `Activate` -> `Active`; `Active` +
+//!   `Retire`/`Rollback`/`Stale`/`Quarantine`/`Pin`/`Shadow` ->
+//!   `Retired`/`Rollback`/`Stale`/`Quarantined`/`Pinned`/`Shadow`; `Stale` +
+//!   `Observe` -> `Observed`; `Quarantined` + `Rollback`/`Activate` ->
+//!   `Rollback`/`Active`; `Retired` + `Rollback`/`Archive` ->
+//!   `Rollback`/`Archived`; `Rollback` + `Activate` -> `Active`; `Pinned` +
+//!   `Retire` -> `Retired`.
+//! - Refuses an illegal `(state, event)` pair with `Err("Refused: <state>
+//!   --<event>-->")` (mechanism: `match` with `_` arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An event that is not legal in the current state: `Refused: <state>
-//!   --<event>-->`.
+//! - `Why` is recorded verbatim in `Evidence` without validation.
+//! - `Digest_Of` covers the listed fields only; `Evidence`, `Parent` and `Flow`
+//!   are not part of the seal.
 
-/// Seals a tile row.
+/// Seals a Wafer row over its identity, routing, state, owner and depth.
 pub fn Digest_Of(Wafer:&crate::Wafer::Struct) -> String {
 	crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
@@ -30,7 +47,7 @@ pub fn Digest_Of(Wafer:&crate::Wafer::Struct) -> String {
 	))
 }
 
-/// Applies `Event` to `Wafer`, returning the next chip.
+/// Applies `Event` to `Wafer`, returning the next Wafer.
 pub fn Fn(
 	Wafer:&crate::Wafer::Struct,
 

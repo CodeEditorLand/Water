@@ -1,4 +1,4 @@
-//! # WaterNode::Library: the patched-Node build crate root
+//! # Node::Library: the patched-Node build crate root
 //!
 //! ## What this is
 //!

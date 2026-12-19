@@ -1,48 +1,71 @@
 //! # Water::State: tile state machine states
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The states of a Tile: Unbound, Observed, Bound, Active, Retired, Rollback,
-//! Proposed, Rejected, Blocked, Canary, Partial, Shadow, Stale, Quarantined,
-//! Pinned, Archived. `Wafer::Transition` owns the transitions.
+//! - `Enum`: closed set of sixteen tile states: `Unbound`, `Observed`, `Bound`,
+//!   `Active`, `Retired`, `Rollback`, `Proposed`, `Rejected`, `Blocked`,
+//!   `Canary`, `Partial`, `Shadow`, `Stale`, `Quarantined`, `Pinned`,
+//!   `Archived`.
+//! - `Str(&self) -> &'static str`: returns the variant's PascalCase name.
+//! - `From(Text:&str) -> Option<Enum>`: parses an exact state name, returning
+//!   `None` for any other string.
+//! - Refuses an unknown state string with `None` (mechanism: `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unknown state string: `From` returns `None`.
+//! - Does not define or validate transitions; `Wafer::Transition` owns the
+//!   state machine.
+//! - Parsing is exact and case-sensitive; no serde implementation lives here.
 
 /// Tile state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+	/// Initial state of a new Wafer; not yet observed or bound.
 	Unbound,
 
+	/// Port observed by the loop.
 	Observed,
 
+	/// Bound to a provider after admission.
 	Bound,
 
+	/// Promoted and live.
 	Active,
 
+	/// Retired from active service.
 	Retired,
 
+	/// Rolled back; can be activated again.
 	Rollback,
 
+	/// Proposed for admission.
 	Proposed,
 
+	/// Rejected during admission.
 	Rejected,
 
+	/// Blocked during admission; can still be admitted.
 	Blocked,
 
+	/// Canary stage before activation.
 	Canary,
 
+	/// Partially implemented; can be activated.
 	Partial,
 
+	/// Shadow state of an active tile.
 	Shadow,
 
+	/// Stale active tile; can be re-observed.
 	Stale,
 
+	/// Quarantined active tile; can be rolled back or reactivated.
 	Quarantined,
 
+	/// Pinned active tile; can be retired.
 	Pinned,
 
+	/// Archived after retirement.
 	Archived,
 }
 
@@ -84,7 +107,7 @@ impl Enum {
 		}
 	}
 
-	/// Parses a state string.
+	/// Parses a state string, returning `None` for an unknown name.
 	pub fn From(Text:&str) -> Option<Enum> {
 		match Text {
 			"Unbound" => Some(Enum::Unbound),

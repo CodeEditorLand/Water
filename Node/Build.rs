@@ -25,11 +25,11 @@
 //! ## Wiring
 //!
 //! This file lives beside the patch so `Node/**` owns the whole Node story.
-//! The `WaterNode` crate includes it from `Source/Library.rs` as
+//! The `Node` crate includes it from `Source/Library.rs` as
 //! `#[path = "../Build.rs"] pub mod Build;`. The git2 apply/reset helpers are
-//! local so `WaterNode` does not depend on `Water` (which depends on
-//! `WaterNode` for the `Water node-build` verb); the `Water` crate stays a
-//! dev-dependency for the tests. The CLI calls `WaterNode::Build::Fn`.
+//! local so `Node` does not depend on `Water` (which depends on
+//! `Node` for the `Water node-build` verb); the `Water` crate stays a
+//! dev-dependency for the tests. The CLI calls `Node::Build::Fn`.
 
 use std::{
 	path::{Path, PathBuf},

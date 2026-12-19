@@ -1,20 +1,22 @@
-//! # WaterEmit::Test::Emit: schema naming gate, row table, overrides, cleanup
+//! # Emit::Test::Emit: schema naming gate, row table, overrides, cleanup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fixture-based tests for the Emit generator: the naming gate refuses map and
-//! override rows whose candidate/surface is absent from `dictionary.json`
-//! before writing; the emitted tree has one `Surfaces.rs` row table, one
-//! generic `Contract.rs` runtime, thin per-surface default modules and
-//! `Module.rs`/`Matrix.rs` indexes; authored `Overrides.rs` rows merge by
-//! `Surface`; manifest-based cleanup removes stale generated files while
-//! preserving non-manifest files; output is deterministic across runs/orders.
+//! - Fixture-based tests for the Emit generator: the naming gate refuses map
+//!   and override rows whose candidate/surface is absent from `dictionary.json`
+//!   before writing; the emitted tree has one `Surfaces.rs` row table, one
+//!   generic `Contract.rs` runtime, thin per-surface default modules and
+//!   `Module.rs`/`Matrix.rs` indexes; authored `Overrides.rs` rows merge by
+//!   `Surface`; manifest-based cleanup removes stale generated files while
+//!   preserving non-manifest files; output is deterministic across runs/orders.
+//! - `MUST` fail on any emitted non-schema surface, missing table/per-surface
+//!   artifact, stale file left behind, deleted manual file, or nondeterministic
+//!   output (mechanism: `assert!`/`assert_eq!` panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any emitted non-schema surface, missing table/per-surface artifact, stale
-//!   file left behind, deleted manual file, or nondeterministic output: the
-//!   test fails.
+//! - Runs against synthetic temporary fixtures and compiles the generated tree
+//!   with the local `rustc`; it does not read a real Mountain tree.
 
 #![allow(
 	non_snake_case,
@@ -30,8 +32,9 @@
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use WaterEmit::Emit;
+use ::Emit::Emit;
 
+/// Builds one map row JSON string for `Candidate` with match `Match`.
 fn Row(Candidate:&str, Match:&str) -> String {
 	format!(
 		r#"{{
@@ -46,6 +49,7 @@ fn Row(Candidate:&str, Match:&str) -> String {
 	)
 }
 
+/// Writes `<WaterDir>/maps/Mountain.json` with the given row list.
 fn Write_Map(WaterDir:&Path, Rows:&[String]) {
 	let Body =
 		format!("{{\"files\":[{}],\"route\":\"Mountain\"}}", Rows.join(","));
@@ -54,6 +58,7 @@ fn Write_Map(WaterDir:&Path, Rows:&[String]) {
 		.expect("write map");
 }
 
+/// Creates the temporary Mountain/Water layout and optional dictionary.
 fn Setup(
 	Rows:&[String],
 	Dictionary:Option<&[&str]>,
@@ -88,14 +93,17 @@ fn Setup(
 	(Root, Mountain, WaterDir)
 }
 
+/// The generated output directory under a temporary `Mountain` root.
 fn Generated(Mountain:&Path) -> PathBuf {
 	Mountain.join("Configuration").join("Generated")
 }
 
+/// The authored override root under a temporary `Water` directory.
 fn Override_Root(WaterDir:&Path) -> PathBuf {
 	WaterDir.join("Override").join("Water")
 }
 
+/// Writes `Override/Water/Overrides.rs` with the given text.
 fn Write_Overrides(WaterDir:&Path, Text:&str) {
 	let Root = Override_Root(WaterDir);
 
@@ -104,16 +112,19 @@ fn Write_Overrides(WaterDir:&Path, Text:&str) {
 	std::fs::write(Root.join("Overrides.rs"), Text).expect("write overrides");
 }
 
+/// Removes all whitespace from `Text` for structural comparisons.
 fn Squash(Text:&str) -> String {
 	Text.chars().filter(|Each| !Each.is_whitespace()).collect()
 }
 
+/// Parses an emitted Rust file and panics with its name when it is invalid.
 fn Parse(Name:&str, Text:&str) {
 	syn::parse_file(Text).unwrap_or_else(|Error| {
 		panic!("emitted {Name} does not parse: {Error}")
 	});
 }
 
+/// Checks that a non-schema candidate is refused before any write.
 #[test]
 fn Fn_Refuses_Non_Schema_Surface_Before_Writing() {
 	let (Root, Mountain, WaterDir) = Setup(
@@ -136,6 +147,7 @@ fn Fn_Refuses_Non_Schema_Surface_Before_Writing() {
 	drop(Root);
 }
 
+/// Checks that a non-schema map `surface` field is refused before writing.
 #[test]
 fn Fn_Refuses_Non_Schema_Declared_Surface() {
 	let (Root, Mountain, WaterDir) = Setup(
@@ -166,6 +178,7 @@ fn Fn_Refuses_Non_Schema_Declared_Surface() {
 	drop(Root);
 }
 
+/// Checks that a non-schema override row is refused before writing.
 #[test]
 fn Fn_Refuses_Non_Schema_Override_Row() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
@@ -193,6 +206,7 @@ fn Fn_Refuses_Non_Schema_Override_Row() {
 	drop(Root);
 }
 
+/// Checks that a non-string override field is refused as `Override_Invalid`.
 #[test]
 fn Fn_Refuses_Malformed_Overrides_Row() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
@@ -214,6 +228,7 @@ fn Fn_Refuses_Malformed_Overrides_Row() {
 	drop(Root);
 }
 
+/// Checks `Dictionary_Missing` when no dictionary file exists.
 #[test]
 fn Fn_Refuses_Missing_Dictionary() {
 	let (Root, Mountain, WaterDir) =
@@ -228,6 +243,7 @@ fn Fn_Refuses_Missing_Dictionary() {
 	drop(Root);
 }
 
+/// Checks `Dictionary_Missing` when the dictionary has no surfaces.
 #[test]
 fn Fn_Refuses_Empty_Dictionary() {
 	let (Root, Mountain, WaterDir) = Setup(
@@ -244,6 +260,7 @@ fn Fn_Refuses_Empty_Dictionary() {
 	drop(Root);
 }
 
+/// Checks the emitted files, row table, contract runtime and default module.
 #[test]
 fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
@@ -442,6 +459,7 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 	drop(Root);
 }
 
+/// Checks override row merging by `Surface`, sorting and override output rules.
 #[test]
 fn Fn_Merges_Override_Rows_Into_Surfaces() {
 	let First = "VSCodeAPI/window/showInformationMessage";
@@ -527,6 +545,7 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 	drop(Root);
 }
 
+/// Checks manifest-driven stale cleanup and preservation of manual files.
 #[test]
 fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 	let First = "VSCodeAPI/window/showInformationMessage";
@@ -611,6 +630,7 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 	drop(Root);
 }
 
+/// Checks byte-identical output across independent and reordered runs.
 #[test]
 fn Fn_Output_Is_Deterministic() {
 	let A = "VSCodeAPI/window/showInformationMessage";
@@ -705,6 +725,7 @@ fn Fn_Output_Is_Deterministic() {
 	drop(RootTwo);
 }
 
+/// Checks that the emitted tree compiles with `rustc --edition 2024`.
 #[test]
 fn Fn_Generated_Tree_Compiles() {
 	let A = "VSCodeAPI/window/showInformationMessage";
@@ -756,6 +777,7 @@ fn Fn_Generated_Tree_Compiles() {
 	drop(Root);
 }
 
+/// Checks the override README example, copied override module and row merge.
 #[test]
 fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";

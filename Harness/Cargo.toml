@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterHarness"
+name = "Harness"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterHarness - end-to-end live VS Code server harness (env, Rest server, node --inspect, Shock, cleanup)"
+description = "Harness - end-to-end live VS Code server harness (env, Rest server, node --inspect, Shock, cleanup)"
 
 [lib]
-name = "WaterHarness"
+name = "Harness"
 path = "Source/Library.rs"
 
 [dependencies]
@@ -18,9 +18,9 @@ Events = { workspace = true }
 Extension = { path = "../Extension" }
 Hosted = { workspace = true }
 Rest = { workspace = true }
-WaterCore = { workspace = true }
-WaterEnvironment = { workspace = true }
-WaterShock = { workspace = true }
+Core = { workspace = true }
+Environment = { workspace = true }
+Shock = { workspace = true }
 
 bbtree = { workspace = true }
 reqwest = { workspace = true }

@@ -1,4 +1,4 @@
-//! # WaterFlow::Library: the fixpoint flow and selfcheck crate root
+//! # Flow::Library: the fixpoint flow and selfcheck crate root
 //!
 //! ## What this is
 //!

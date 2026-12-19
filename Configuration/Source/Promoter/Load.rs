@@ -1,19 +1,30 @@
-//! # Promoter::Load: read promoter.json or fall back to defaults
+//! # Water::Promoter::Load: read promoter.json or fall back to defaults
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Loads `promoter.json` from the repository root: `{ "rules": [ { "match",
-//! "class", "template", "parity" } ] }`. When the file is missing or invalid,
-//! the default rules are returned: `Node/*` and `ExtHostRPC/*` mechanical,
-//! `VSCodeAPI/window/show*` null-ack mechanical.
+//! - `Defaults() -> Vec<crate::Promoter::Rule::Struct>`: returns four rules:
+//!   `Node/*` mechanical `rust-node` recorded, `ExtHostRPC/*` mechanical
+//!   `relay-row` passthrough, `Example/*` passthrough `passthrough` recorded,
+//!   and `VSCodeAPI/window/show*` mechanical `discard-noop` nullack.
+//! - `Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct>`: reads
+//!   `<Root>/promoter.json` via `crate::JSON::Read_Optional`, takes the `rules`
+//!   array, and parses each object with string `match` and `class` fields
+//!   (optional `template` and `parity` default to empty); returns `Defaults()`
+//!   when the file or `rules` array is missing, or when no valid rule parsed.
+//! - Refuses nothing: never returns an error; malformed entries are skipped
+//!   with `continue` and an empty result falls back to `Defaults()` (mechanism:
+//!   `Option`/`match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A malformed file: defaults are used instead of failing the loop.
+//! - Does not report parse errors or skipped entries.
+//! - Does not validate `class`, `template`, or `parity` values.
+//! - Reads only the top-level lowercase `rules`, `match`, `class`, `template`
+//!   and `parity` keys.
 
 use std::path::Path;
 
-/// Default promoter rules.
+/// Returns the built-in promoter rules.
 pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 	vec![
 		crate::Promoter::Rule::Struct {

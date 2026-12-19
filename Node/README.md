@@ -8,9 +8,9 @@ compile time; the built Node is provisioned into the Water environment.
 
 ```
 Element/Water/Node/
-  Cargo.toml            # crate WaterNode (workspace member)
+  Cargo.toml            # crate Node (workspace member)
   Build.rs              # apply/build/provision helper (std::process for configure/make)
-  Source/Library.rs     # crate root, exposes WaterNode::Build
+  Source/Library.rs     # crate root, exposes Node::Build
   Test/Build.rs         # patch content, refusal, scratch apply/reset/clean tests
   Patch/Node.patch      # unified diff against the Node source (single source of truth)
   README.md
@@ -45,8 +45,8 @@ embeds `lib/surveyor.js` as builtin id `surveyor` on the next configure.
   and applies with `Repository::apply`; `Water::Node::Reset` restores the
   workdir with `checkout_head(force)`. Never `git apply` or a shell command. The
   `Water node <repo> <patch> [--reset]` verb is already wired to these.
-- **Build/provision** (`Node/Build.rs`, crate `WaterNode`):
-  `WaterNode::Build::Fn(Repo, Patch, Prefix)`:
+- **Build/provision** (`Node/Build.rs`, crate `Node`):
+  `Node::Build::Fn(Repo, Patch, Prefix)`:
     1. checks `Repo/configure` exists (`Repo_Invalid` otherwise);
     2. applies `Patch` with `Water::Node::Apply`;
     3. runs `./configure --prefix=<Prefix> --without-npm`, `make -j<N>` and
@@ -54,19 +54,19 @@ embeds `lib/surveyor.js` as builtin id `surveyor` on the next configure.
        tools only);
     4. always resets `Repo` with `Water::Node::Reset` (even on build failure)
        and removes the patch's untracked `lib/surveyor.js` via
-       `WaterNode::Build::Clean` (git checkout leaves untracked files behind);
+       `Node::Build::Clean` (git checkout leaves untracked files behind);
     5. returns `<Prefix>/bin/node` (`Node_Missing` if absent). Pass
        `Prefix=<Environment>/<role>/node` to provision the binary as
        `Environment/<role>/node/bin/node`, used to serve VS Code
        (`node serve.js` / `out/server-main.js`) with the probe built in.
-- **Crate wiring**: `Element/Water/Node` is the workspace crate `WaterNode`
+- **Crate wiring**: `Element/Water/Node` is the workspace crate `Node`
   (`Element/Water/Node/Cargo.toml`, member in root `Cargo.toml`).
   `Source/Library.rs` includes `Build.rs` as
   `#[path = "../Build.rs"] pub mod Build;`. `Build.rs` keeps its own local git2
   `Apply`/`Reset` and `Ensure`/`Canonical` helpers (no `Water` runtime
-  dependency; `Water` is a dev-dependency only) so `Water → WaterNode` is
-  acyclic. The CLI verb is `Water node-build <Repo> <Patch> <Prefix>`
-  (`tokio::task::spawn_blocking` around `WaterNode::Build::Fn`).
+  dependency; `Water` is a dev-dependency only) so `Water → Node` is acyclic.
+  The CLI verb is `Water node-build <Repo> <Patch> <Prefix>`
+  (`tokio::task::spawn_blocking` around `Node::Build::Fn`).
 - **Runtime vs compile-time**: the addon path (`probe.node` + `Script/Attach`)
   works without a custom Node; the custom Node adds `node:surveyor` (no
   `NODE_OPTIONS`, no `--require`), and later deep libuv/symbol hooks. Water
@@ -76,11 +76,11 @@ embeds `lib/surveyor.js` as builtin id `surveyor` on the next configure.
 ## Commands
 
 ```sh
-# build the WaterNode crate
-cargo build -p WaterNode
+# build the Node crate
+cargo build -p Node
 
 # run patch content, refusal, scratch apply/reset/clean tests
-cargo test -p WaterNode
+cargo test -p Node
 
 # apply the patch with git2 to the real checkout (and optionally reset it)
 cargo run -p Water -- node \
@@ -94,14 +94,14 @@ git -C Dependency/Development/Dependency/node apply --check \
 ```
 
 Full Node build/provision (not a CLI verb yet): call
-`WaterNode::Build::Fn(&Repo, &Patch, &Prefix)` with `Repo` the Node checkout and
+`Node::Build::Fn(&Repo, &Patch, &Prefix)` with `Repo` the Node checkout and
 `Prefix` the target directory (e.g. `Environment/<role>/node`). The call runs
 `./configure --prefix=<Prefix> --without-npm`, `make -j<N>`, `make install`,
 then resets and cleans the checkout.
 
 ## Verification status
 
-Verified (`cargo test -p WaterNode`, 5 tests; `cargo build -p WaterNode`):
+Verified (`cargo test -p Node`, 5 tests; `cargo build -p Node`):
 
 - `Patch/Node.patch` applies cleanly to the current checkout
   (`2da0bba91d3442e13d74d85f67fcaf62cc6cff22`) via `git apply --check` and via

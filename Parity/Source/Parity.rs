@@ -1,4 +1,4 @@
-//! # WaterParity::Parity: replay parity classification and receipts
+//! # Parity::Parity: replay parity classification and receipts
 //!
 //! ## What this is
 //!
@@ -8,7 +8,7 @@
 //!
 //! Inputs:
 //!
-//! - `<WaterDir>/schema.json` (typed `WaterSchema::Schema::Model`) and
+//! - `<WaterDir>/schema.json` (typed `Schema::Schema::Model`) and
 //!   `<WaterDir>/dictionary.json` (`surfaces`): the declared surface union is
 //!   schema callable methods (interface methods and namespace methods) union
 //!   distinct dictionary surfaces. A dictionary surface whose final `/` segment
@@ -19,16 +19,16 @@
 //!   `aliases`. Interface fields are registry slots, not callable surfaces:
 //!   they are excluded from declared/observed/unexercised and counted
 //!   separately as `fields`.
-//! - `<WaterDir>/Reverse/Mountain/Generated/*.rs`: the WaterReverse stubs;
-//!   every schema-declared surface must have a stub whose `SURFACE` const
-//!   matches its file stem, and no stub may name an undeclared surface.
+//! - `<WaterDir>/Reverse/Mountain/Generated/*.rs`: the Reverse stubs; every
+//!   schema-declared surface must have a stub whose `SURFACE` const matches its
+//!   file stem, and no stub may name an undeclared surface.
 //! - `<WaterDir>/Harness/events.json` (else `<WaterDir>/events.json`): the
 //!   recorded events (`{Port, ArgsBytes, ResultBytes, DurationMS, Error, Flow,
 //!   Stack, PID}`).
 //!
 //! Classification, per declared surface, using exact schema-first
 //! normalization (verbatim port or final `/` segment, schema symbols before
-//! dictionary surfaces, via `WaterCore::Surface::Normalize_Preferred`):
+//! dictionary surfaces, via `Core::Surface::Normalize_Preferred`):
 //!
 //! - `unexercised`: declared surface with no recorded event.
 //! - `observed`: declared surface with at least one recorded event.
@@ -45,7 +45,7 @@
 //! mismatch}, aliases:[], match:[], expected:[], mismatch:[], unexercised:[]}`,
 //! every list sorted and unique. Observed ports that normalize to no declared
 //! surface (including interface-field names) are not declared surfaces and are
-//! left to `WaterReverse`/`WaterCoverage` (`unmatched`).
+//! left to `Reverse`/`Coverage` (`unmatched`).
 //!
 //! Receipt `<WaterDir>/receipts/Parity.json`: `{counts, digests}` where
 //! `digests` maps each present input (schema.json, dictionary.json,
@@ -67,7 +67,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
-use WaterSchema::Schema::Model;
+use Schema::Schema::Model;
 
 #[path = "Parity/Classification.rs"]
 pub mod Classification;
@@ -99,9 +99,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	// schema callable method are aliases of that method, not separate declared
 	// surfaces. Interface fields are registry slots, excluded from declared
 	// and counted separately.
-	let Schema = WaterCore::Surface::Callable(&Model);
+	let Schema = Core::Surface::Callable(&Model);
 
-	let Aliases = WaterCore::Surface::Aliases(&Model, &Dictionary);
+	let Aliases = Core::Surface::Aliases(&Model, &Dictionary);
 
 	let Dictionary_Distinct:BTreeSet<String> = Dictionary
 		.iter()
@@ -109,14 +109,12 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Declared = WaterCore::Surface::Union(&Schema, &Dictionary_Distinct);
+	let Declared = Core::Surface::Union(&Schema, &Dictionary_Distinct);
 
-	let Fields:BTreeSet<String> = WaterCore::Surface::Fields(&Model)
-		.difference(&Declared)
-		.cloned()
-		.collect();
+	let Fields:BTreeSet<String> =
+		Core::Surface::Fields(&Model).difference(&Declared).cloned().collect();
 
-	let Allowed = WaterCore::Surface::Union_Declared(&Model, &Dictionary);
+	let Allowed = Core::Surface::Union_Declared(&Model, &Dictionary);
 
 	Load_Stubs(WaterDir, &Model, &Allowed)?;
 
@@ -216,7 +214,7 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Out = WaterCore::Surface::Dictionary_Checked(&Value)
+	let Out = Core::Surface::Dictionary_Checked(&Value)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	if Out.is_empty() {
@@ -226,7 +224,7 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	Ok(Out)
 }
 
-/// Reads and validates the WaterReverse stubs: every schema-declared surface
+/// Reads and validates the Reverse stubs: every schema-declared surface
 /// (including interface fields, which still get stubs) has a stub, each stub's
 /// `SURFACE` const matches its file stem and names a schema or dictionary
 /// surface.
@@ -289,7 +287,7 @@ fn Load_Stubs(
 		return Err(format!("Reverse_Missing: {}", Dir.display()));
 	}
 
-	for Surface in WaterCore::Surface::Declared(Model) {
+	for Surface in Core::Surface::Declared(Model) {
 		if !Out.contains(&Surface) {
 			return Err(format!(
 				"Reverse_Stub_Missing: {Surface} ({}/{Surface}.rs)",
@@ -402,7 +400,7 @@ fn Load_Events(
 		}
 
 		let Some(Surface) =
-			WaterCore::Surface::Normalize_Preferred(Port, Schema, Dictionary)
+			Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 		else {
 			continue;
 		};

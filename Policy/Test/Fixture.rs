@@ -76,7 +76,7 @@ fn WrapperChainAtoBtoHostIsInteractiveMock() {
 
 	let Out = Root.path().join("Out");
 
-	let Value = WaterPolicy::Policy::Fn(&Editor, &Out).expect("policy");
+	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
 	let Row = Surface(&Value, "VSCodeAPI/workspace/pick");
 
@@ -114,7 +114,7 @@ fn CommandHandlerToPickerChannelIsInteractiveMock() {
 
 	let Out = Root.path().join("Out");
 
-	let Value = WaterPolicy::Policy::Fn(&Editor, &Out).expect("policy");
+	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
 	for (Surface_Name, Command_Id) in [
 		("VSCodeAPI/workspace/pickFolder", "_workbench.pickFixtureFolder"),
@@ -208,7 +208,7 @@ fn PureSurfaceWithoutObservedEvidence() {
 
 	let Out = Root.path().join("Out");
 
-	let Value = WaterPolicy::Policy::Fn(&Editor, &Out).expect("policy");
+	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
 	let Row = Surface(&Value, "VSCodeAPI/workspace/observed");
 
@@ -234,7 +234,7 @@ fn ObservedStackEdgeChangesClassification() {
 		r#"{"events":[{"Port":"ExtHostRPC/MainThreadBulkEdits/$tryApplyWorkspaceEdit","Stack":["VSCodeAPI/workspace/observed","ExtHostRPC/MainThreadBulkEdits/$tryApplyWorkspaceEdit"]}]}"#,
 	);
 
-	let Value = WaterPolicy::Policy::Fn(&Editor, &Out).expect("policy");
+	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
 	let Row = Surface(&Value, "VSCodeAPI/workspace/observed");
 
@@ -282,10 +282,10 @@ fn ObservedPermutationInvariance() {
 	);
 
 	let First_Value =
-		WaterPolicy::Policy::Fn(&Editor, &First).expect("first policy");
+		::Policy::Policy::Fn(&Editor, &First).expect("first policy");
 
 	let Second_Value =
-		WaterPolicy::Policy::Fn(&Editor, &Second).expect("second policy");
+		::Policy::Policy::Fn(&Editor, &Second).expect("second policy");
 
 	assert_eq!(
 		First_Value["surfaces"], Second_Value["surfaces"],
@@ -316,7 +316,7 @@ fn RefusesMalformedEvents() {
 
 	Write_Events(&Invalid_JSON, "{ not json");
 
-	let Error = WaterPolicy::Policy::Fn(&Editor, &Invalid_JSON)
+	let Error = ::Policy::Policy::Fn(&Editor, &Invalid_JSON)
 		.expect_err("invalid JSON must refuse");
 
 	assert!(Error.contains("Events_Invalid"), "unexpected refusal: {}", Error);
@@ -325,7 +325,7 @@ fn RefusesMalformedEvents() {
 
 	Write_Events(&Invalid_Row, r#"{"events":[1]}"#);
 
-	let Error = WaterPolicy::Policy::Fn(&Editor, &Invalid_Row)
+	let Error = ::Policy::Policy::Fn(&Editor, &Invalid_Row)
 		.expect_err("non-object event row must refuse");
 
 	assert!(
@@ -341,7 +341,7 @@ fn RefusesMalformedEvents() {
 		r#"{"events":[{"Port":"VSCodeAPI/workspace/pick","Stack":"bad"}]}"#,
 	);
 
-	let Error = WaterPolicy::Policy::Fn(&Editor, &Invalid_Stack)
+	let Error = ::Policy::Policy::Fn(&Editor, &Invalid_Stack)
 		.expect_err("non-array Stack must refuse");
 
 	assert!(

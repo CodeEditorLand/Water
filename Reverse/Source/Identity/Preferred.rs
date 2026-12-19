@@ -1,8 +1,8 @@
-//! # WaterReverse::Normalize_Preferred: schema-first normalization
+//! # Reverse::Identity::Preferred: schema-first normalization
 //!
 //! ## What this is
 //!
-//! Delegates to `WaterCore::Surface::Normalize_Preferred`: schema symbols win
+//! Delegates to `Core::Surface::Normalize_Preferred`: schema symbols win
 //! over dictionary-only surfaces.
 //!
 //! ## What it refuses
@@ -18,5 +18,5 @@ pub fn Fn(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Option<String> {
-	WaterCore::Surface::Normalize_Preferred(Port, Schema, Dictionary)
+	Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 }

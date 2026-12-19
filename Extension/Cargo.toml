@@ -18,8 +18,8 @@ path = "Source/Binary.rs"
 
 [dependencies]
 Compile = { workspace = true }
-WaterCore = { workspace = true }
-WaterSchema = { workspace = true }
+Core = { workspace = true }
+Schema = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

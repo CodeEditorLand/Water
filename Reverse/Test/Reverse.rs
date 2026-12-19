@@ -1,4 +1,4 @@
-//! # WaterReverse::Test::Reverse: reverse pass contract
+//! # Reverse::Test::Reverse: reverse pass contract
 //!
 //! ## What this is
 //!
@@ -30,21 +30,23 @@ use std::{collections::BTreeSet, path::Path};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use WaterReverse::{
-	Aliases_Of,
-	Callable,
+use ::Reverse::{
 	Code,
-	Declared,
-	Gate,
+	Identity::{
+		Aliases,
+		Callable,
+		Declared,
+		Gate,
+		Normalize,
+		Preferred,
+		Status,
+		Symbols,
+		Union,
+	},
 	JSON,
-	Normalize,
-	Normalize_Preferred,
 	Reverse,
-	Status_Of,
-	Symbols,
-	Union_Declared,
 };
-use WaterSchema::Schema::{Field, Interface, Method, Model};
+use ::Schema::Schema::{Field, Interface, Method, Model};
 
 fn Model() -> Model {
 	Model {
@@ -644,7 +646,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	]);
 
 	assert_eq!(
-		Normalize_Preferred::Fn(
+		Preferred::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
 			&Schema,
 			&Dictionary
@@ -653,16 +655,12 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	);
 
 	assert_eq!(
-		Normalize_Preferred::Fn(
-			"VSCodeAPI/tasks/fetchTasks",
-			&Schema,
-			&Dictionary
-		),
+		Preferred::Fn("VSCodeAPI/tasks/fetchTasks", &Schema, &Dictionary),
 		Some("VSCodeAPI/tasks/fetchTasks".to_string())
 	);
 
 	assert_eq!(
-		Normalize_Preferred::Fn("Other/fetchTasks", &Schema, &Dictionary),
+		Preferred::Fn("Other/fetchTasks", &Schema, &Dictionary),
 		Some("fetchTasks".to_string())
 	);
 }
@@ -732,13 +730,13 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 	]);
 
 	assert_eq!(
-		Aliases_Of::Fn(&Model(), &Dictionary),
+		Aliases::Fn(&Model(), &Dictionary),
 		BTreeSet::from([
 			"VSCodeAPI/languages/registerHoverProvider".to_string()
 		])
 	);
 
-	let Union = Union_Declared::Fn(&Model(), &Dictionary);
+	let Union = Union::Fn(&Model(), &Dictionary);
 
 	assert_eq!(Union.len(), 7);
 
@@ -896,7 +894,7 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 		Some("registerHoverProvider".to_string())
 	);
 
-	let Union = Union_Declared::Fn(&Model, &Dictionary);
+	let Union = Union::Fn(&Model, &Dictionary);
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/tasks/fetchTasks", &Union),

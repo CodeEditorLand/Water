@@ -1,16 +1,25 @@
-//! # Repository::Path: row key to file path
+//! # Water::Repository::Path: row key to file path
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Maps a tile to `tiles/<Route>/<slug(Surface)>.json` and a receipt to
-//! `receipts/<slug(ID)>.json`; the path is the identity, so the slug is
-//! deterministic and collision-free for the rows the loop writes.
+//! - `Fn(Root:&std::path::Path, Route:&str, Surface:&str) ->
+//!   std::path::PathBuf`: returns `Root/tiles/<Route>/<slug(Surface)>.json`,
+//!   slugging `/`, `.` and `$` through `Spatial::Path::Slug`.
+//! - `Clone(Root:&std::path::Path, Route:&str, Surface:&str, Depth:u16) ->
+//!   std::path::PathBuf`: returns
+//!   `Root/tiles/<Route>/<slug(Surface)>@<Depth>.json`.
+//! - `Receipt(Root:&std::path::Path, ID:&str) -> std::path::PathBuf`: returns
+//!   `Root/receipts/<slug(ID)>.json`, slugging `/`, `:` and `.`.
+//! - Refuses nothing: total path construction (mechanism: pure functions).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: `Fn` is total.
+//! - Does not create directories, check path length, or detect slug collisions
+//!   between different surfaces or ids.
+//! - Joins `Route` verbatim as a path segment without validation or traversal
+//!   checks.
 
-/// Path for a tile row.
+/// Returns the projection path for a base tile row.
 pub fn Fn(
 	Root:&std::path::Path,
 

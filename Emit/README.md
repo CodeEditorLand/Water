@@ -1,6 +1,6 @@
-# WaterEmit
+# Emit
 
-`WaterEmit::Emit` reads `<WaterDir>/maps/Mountain.json` and emits Mountain's
+`Emit::Emit` reads `<WaterDir>/maps/Mountain.json` and emits Mountain's
 `Configuration/Generated/` tree. Every emitted surface (map row and authored
 override row) is gated against the exact VS Code surfaces in
 `<WaterDir>/dictionary.json` before anything is written.

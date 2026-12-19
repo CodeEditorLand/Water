@@ -1,4 +1,4 @@
-//! # WaterFlow::Flow: two-way fixpoint over a Water directory
+//! # Flow::Flow: two-way fixpoint over a Water directory
 //!
 //! ## What this is
 //!
@@ -14,13 +14,13 @@
 //! 5. reverse: `<WaterDir>/reverse.json` and Mountain-side stubs.
 //! 6. parity: `<WaterDir>/parity.json` and `receipts/Parity.json`.
 //! 7. optional live harness when requested (`--live`, `Flow::Live`, or
-//!    `WATER_FLOW_LIVE=1`): runs `WaterHarness::Harness::Fn(Editor, WaterDir,
-//!    port)` (which reuses an already-built server tree unless
-//!    `WATER_REBUILD=1`), writes `<WaterDir>/Harness/events.json` (port from
-//!    `WATER_FLOW_PORT`, default 9231), re-reads the events, and re-runs
-//!    coverage -> reverse -> parity so the pass reflects the new events. The
-//!    probe path is `WATER_PROBE_PATH` when set, otherwise
-//!    `<WaterDir>/debug/probe.node`, and must exist before the pass loop.
+//!    `WATER_FLOW_LIVE=1`): runs `Harness::Harness::Fn(Editor, WaterDir, port)`
+//!    (which reuses an already-built server tree unless `WATER_REBUILD=1`),
+//!    writes `<WaterDir>/Harness/events.json` (port from `WATER_FLOW_PORT`,
+//!    default 9231), re-reads the events, and re-runs coverage -> reverse ->
+//!    parity so the pass reflects the new events. The probe path is
+//!    `WATER_PROBE_PATH` when set, otherwise `<WaterDir>/debug/probe.node`, and
+//!    must exist before the pass loop.
 //!
 //! After each pass the digest is computed over the ordered present files
 //! `schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
@@ -224,22 +224,22 @@ fn Pass_Fn(
 ) -> Result<Option<Value>, String> {
 	let (Features, ExtHost) = Editor_Sources(Editor)?;
 
-	WaterSchema::Schema::Fn(&Features, &ExtHost, WaterDir)
+	Schema::Schema::Fn(&Features, &ExtHost, WaterDir)
 		.map_err(|Error| format!("Flow schema: {Error}"))?;
 
-	WaterSurface::Surface::Fn(Common, Mountain, WaterDir)
+	Surface::Surface::Fn(Common, Mountain, WaterDir)
 		.map_err(|Error| format!("Flow surface: {Error}"))?;
 
-	WaterEmit::Emit::Fn(Mountain, WaterDir)
+	Emit::Emit::Fn(Mountain, WaterDir)
 		.map_err(|Error| format!("Flow emit: {Error}"))?;
 
-	WaterCoverage::Coverage::Fn(WaterDir, Editor)
+	Coverage::Coverage::Fn(WaterDir, Editor)
 		.map_err(|Error| format!("Flow coverage: {Error}"))?;
 
-	WaterReverse::Reverse::Fn(WaterDir)
+	Reverse::Reverse::Fn(WaterDir)
 		.map_err(|Error| format!("Flow reverse: {Error}"))?;
 
-	WaterParity::Parity::Fn(WaterDir)
+	Parity::Parity::Fn(WaterDir)
 		.map_err(|Error| format!("Flow parity: {Error}"))?;
 
 	let (Some(_Probe), Some(Port)) = (Probe, Port) else {
@@ -264,13 +264,13 @@ fn Pass_Fn(
 
 	let Count = Events_Count(&Events);
 
-	WaterCoverage::Coverage::Fn(WaterDir, Editor)
+	Coverage::Coverage::Fn(WaterDir, Editor)
 		.map_err(|Error| format!("Flow coverage: {Error}"))?;
 
-	WaterReverse::Reverse::Fn(WaterDir)
+	Reverse::Reverse::Fn(WaterDir)
 		.map_err(|Error| format!("Flow reverse: {Error}"))?;
 
-	WaterParity::Parity::Fn(WaterDir)
+	Parity::Parity::Fn(WaterDir)
 		.map_err(|Error| format!("Flow parity: {Error}"))?;
 
 	Ok(Some(json!({
@@ -340,7 +340,7 @@ fn Harness_Fn(Editor:&Path, WaterDir:&Path, Port:u16) -> Result<Value, String> {
 			.build()
 			.map_err(|Error| format!("Flow refused: Runtime: {Error}"))?;
 
-		Runtime.block_on(WaterHarness::Harness::Fn(&Editor, &WaterDir, Port))
+		Runtime.block_on(Harness::Harness::Fn(&Editor, &WaterDir, Port))
 	})
 	.join()
 	.map_err(|_| "Flow refused: Harness_Panicked".to_string())?;

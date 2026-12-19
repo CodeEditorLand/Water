@@ -1,14 +1,20 @@
-//! # Splash::Diff: the gap
+//! # Water::Splash::Diff: the gap
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Computes gap rows: a port is a gap when it is declared, observed or tested
-//! and not implemented. The class is `mechanical` for `Node/*` and
-//! `ExtHostRPC/*`, `semantic` otherwise.
+//! - `Fn(Declared:&[String], Observed:&[String], Tested:&[String],
+//!   Implemented:&[String]) -> Vec<crate::Gap::Struct>`: unions all four inputs
+//!   into a sorted set of port ids and emits one `Gap` row for each port that
+//!   is absent from `Implemented` and present in at least one of `Declared`,
+//!   `Observed`, or `Tested`; each row records the four membership flags and
+//!   `Class` `mechanical` for `Node/*` or `ExtHostRPC/*`, otherwise `semantic`.
+//! - Refuses nothing: total, reports rows only (mechanism: `Vec` return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: the diff is total; it only reports rows.
+//! - Classifies by hardcoded prefixes, not by `Promoter` rules.
+//! - Returns rows sorted lexicographically by port id and does not emit rows
+//!   for ports present only in `Implemented`.
 
 /// Computes the gap rows.
 pub fn Fn(

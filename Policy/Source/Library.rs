@@ -1,4 +1,4 @@
-//! # WaterPolicy: deterministic AST call-fact classification of VS Code API surfaces
+//! # Policy: deterministic AST call-fact classification of VS Code API surfaces
 //!
 //! ## What this is
 //!
@@ -49,13 +49,11 @@ pub mod Events;
 
 pub mod Graph;
 
-pub mod Host_Method_For;
+pub mod Host;
 
-pub mod Host_Parts;
+pub mod Key_Name;
 
-pub mod Match_Matcher;
-
-pub mod Match_Rules;
+pub mod Match;
 
 pub mod Model;
 
@@ -64,3 +62,5 @@ pub mod Parse;
 pub mod Policy;
 
 pub mod Rules;
+
+pub mod Slice;

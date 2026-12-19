@@ -1,16 +1,20 @@
 //! # Water::Seep: one traversal of a wire
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A Seep is one crossing of a wire: source port, target port, transport,
-//! declared abilities, direction, invariants (lossless, idempotent, bounded,
-//! guarded, skip-host), flow id, depth and digest. `Seep::Check` validates the
-//! hop matrix and builds the row.
+//! - `Struct`: one crossing of a wire with `ID`, `From`, `To`, `Transport`,
+//!   `Abilities`, `Direction`, the `Lossless`/`Idempotent`/`Bounded`/`Guarded`/
+//!   `SkipHost` flags, `Flow`, `Depth` and sha256 `Digest`.
+//! - `Seep::Check::Fn` validates the hop matrix and builds the row.
+//! - Refuses nothing at this level: plain data struct (mechanism: type);
+//!   `Seep::Check` owns hop validation.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A hop that is not legal (see `Seep::Check`): refused with a typed error.
+//! - Does not validate field values, enforce the recorded flags, or compute
+//!   `Digest`.
 
+/// Validates a hop against the hop matrix.
 pub mod Check;
 
 /// One traversal of a wire.

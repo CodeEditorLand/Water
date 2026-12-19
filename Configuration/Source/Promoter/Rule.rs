@@ -1,14 +1,17 @@
-//! # Promoter::Rule: one promoter rule row
+//! # Water::Promoter::Rule: one promoter rule row
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `{Match, Class, Template, Parity}`: a surface pattern (`Node/*` or exact),
-//! the class (`mechanical` or `semantic`), the factory template name and the
-//! parity check (`recorded`, `passthrough`, `nullack`).
+//! - `Struct`: one rule with `Match` (exact port id or prefix ending in `*`),
+//!   `Class` (`mechanical`, `semantic` or `passthrough`), `Template` (factory
+//!   template name) and `Parity` (`recorded`, `passthrough`, `nullack`).
+//! - Refuses nothing at this level: plain data row (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a rule is a plain row.
+//! - Does not validate `Class`, `Template`, or `Parity` values or pattern
+//!   syntax; `Promoter::Classify` owns matching and `Promoter::Load` owns
+//!   defaults.
 
 /// One promoter rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,7 +19,7 @@ pub struct Struct {
 	/// Pattern: exact port id or prefix ending in `*`.
 	pub Match:String,
 
-	/// `mechanical` or `semantic`.
+	/// `mechanical`, `semantic`, or `passthrough`.
 	pub Class:String,
 
 	/// Factory template name.

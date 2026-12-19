@@ -1,4 +1,4 @@
-//! # WaterPolicy::Parse: file discovery, parsing and pinned input digests
+//! # Policy::Parse: file discovery, parsing and pinned input digests
 //!
 //! ## What this is
 //!
@@ -32,7 +32,7 @@ use crate::{
 };
 
 /// Parser/rules version pinned in `policy.json`.
-pub const Parser_Version:&str = "WaterPolicy/0.1.0/oxc-0.163";
+pub const Parser_Version:&str = "Policy/0.1.0/oxc-0.163";
 
 /// Parses the Editor and builds the static call graph (no observed events).
 pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> {

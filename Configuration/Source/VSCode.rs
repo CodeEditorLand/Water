@@ -1,19 +1,25 @@
 //! # Water::VSCode: VS Code repository adapter (class D)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Parses the vendored VS Code tree into Water's Fabric: surfaces from
-//! `src/vscode-dts/vscode.d.ts`, RPC shapes and `$` methods from
-//! `src/vs/workbench/api/common/extHost.protocol.ts`, manifests and
-//! contributions from `extensions/*/package.json`, feature areas from
-//! `src/vs/{workbench,editor}/contrib` and `src/vs/platform`. Produces a
-//! `VSCode::Report::Struct` carrying counts and the built `Fabric::Struct`.
+//! - `Parse::Fn(Repo:&Path) -> Result<Report::Struct, String>`: parses
+//!   `src/vscode-dts/vscode.d.ts`,
+//!   `src/vs/workbench/api/common/extHost.protocol.ts`,
+//!   `extensions/*/package.json` and the feature directories into a `Fabric`
+//!   plus a `Report::Struct` of counts.
+//! - `MUST` include the `vscode.d.ts` surfaces, the `*Shape` interfaces, the
+//!   `Boundary/RPCProtocol` → `Host/ExtHost` → `Capability/OS` chain and the
+//!   builtin `Node/<builtin>` surfaces in the Fabric.
+//! - Refuses a missing `vscode.d.ts` or `extHost.protocol.ts` with the file
+//!   label (mechanism: `Result` from `File::Read` mapped to `String`).
+//! - Refuses a weave that fails legality (mechanism: `Result` from
+//!   `Fabric::Enumerate`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing source file (`vscode.d.ts`, `extHost.protocol.ts`): refused with
-//!   the file path.
-//! - A weave that fails legality: refused by `Fabric::Enumerate`.
+//! - Counts are syntactic line matches, not a full TypeScript parse.
+//! - Nothing at this level: declaration file; `Parse` and `Report` own the
+//!   behaviour.
 
 pub mod Parse;
 

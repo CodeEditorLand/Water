@@ -1,18 +1,20 @@
-//! # WaterEmit::Library: the generated-tree emitter crate root
+//! # Emit::Library: the generated-tree emitter crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Emit` generator lifted out of the Water Element so it builds on its
-//! own: reads `<WaterDir>/maps/Mountain.json` and writes Mountain's
-//! `Configuration/Generated/` tree (the `Surfaces.rs` row table, generic
-//! `Contract.rs` runtime, per-surface defaults and indexes) plus the
-//! `Generated/Water` and `Override/Water` overlays. Water re-exports it as
-//! `Water::Emit`; `WaterCore` re-exports it as `WaterCore::Emit`.
+//! - Declares `Emit`, `Escape` and `Readme` and re-exports `Hosted::{Code,
+//!   File, Walk}`.
+//! - `MUST` build as a standalone crate: `Emit::Fn` reads
+//!   `<WaterDir>/maps/Mountain.json` and writes Mountain's
+//!   `Configuration/Generated/` tree (`Surfaces.rs`, `Contract.rs`, per-surface
+//!   defaults and indexes) plus the `Generated/Water` and `Override/Water`
+//!   overlays.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Emit` owns the refusals
+//! - Nothing at this level: declaration file; `Emit` owns the refusals
 //!   (`Map_Missing`, `Dictionary_Missing`, `Non_Schema_Surface`).
+//! - Water's Configuration and Core crate roots re-export `Emit::Emit`.
 
 #![allow(
 	non_snake_case,
@@ -28,4 +30,5 @@
 pub use Hosted::{Code, File, Walk};
 
 pub mod Emit;
+pub mod Escape;
 pub mod Readme;

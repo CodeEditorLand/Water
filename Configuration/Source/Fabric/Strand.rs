@@ -1,15 +1,22 @@
 //! # Fabric::Strand: every legal path between two ports
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Depth-first enumeration of every simple path `From → ... → To` over the
-//! Fabric's wires, bounded by `MaxDepth` and ranked by path length (cost is an
-//! annotation, never a deletion).
+//! - `Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, MaxDepth:usize) ->
+//!   Vec<Vec<String>>`: depth-first enumerates simple paths from `From` to `To`
+//!   over `Fabric.Wire`, bounded by `MaxDepth`, and sorts them shortest first
+//!   by path length.
+//! - `MUST NOT` revisit a port already on the current path; cycles are skipped
+//!   (mechanism: `Path` membership check in `Walk`).
+//! - `MUST NOT` extend a branch past `MaxDepth` (mechanism: `Remaining == 0`
+//!   early return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Cycles: a port already on the path is skipped; no infinite recursion.
-//! - Depth over `MaxDepth`: the branch stops.
+//! - Treats wire cost only as annotation and ignores it when enumerating or
+//!   ranking.
+//! - Does not deduplicate paths or validate that `From` and `To` exist; returns
+//!   no zero-length path when `From == To`.
 
 /// Enumerates legal paths from `From` to `To`, shortest first.
 pub fn Fn(
@@ -32,6 +39,8 @@ pub fn Fn(
 	Out
 }
 
+/// Appends simple paths from `Current` to `To`, consuming one hop of
+/// `Remaining`.
 fn Walk(
 	Fabric:&crate::Fabric::Struct,
 

@@ -1,4 +1,4 @@
-//! # WaterFlow::Flow::Digest::File_Digests: per-file digest diagnostics
+//! # Flow::Flow::Digest::File_Digests: per-file digest diagnostics
 //!
 //! ## What this is
 //!

@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterEnvironment"
+name = "Environment"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterEnvironment - ephemeral, role-scoped pnpm environments"
+description = "Environment - ephemeral, role-scoped pnpm environments"
 
 [lib]
-name = "WaterEnvironment"
+name = "Environment"
 path = "Source/Library.rs"
 
 [dependencies]

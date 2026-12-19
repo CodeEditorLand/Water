@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterShock"
+name = "Shock"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterShock - the probe from the outside (inspector attach, call, drain)"
+description = "Shock - the probe from the outside (inspector attach, call, drain)"
 
 [lib]
-name = "WaterShock"
+name = "Shock"
 path = "Source/Library.rs"
 
 [dependencies]

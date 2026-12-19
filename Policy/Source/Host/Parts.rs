@@ -1,4 +1,4 @@
-//! # WaterPolicy::Host_Parts: split a host node id
+//! # Policy::Host::Parts: split a host node id
 //!
 //! ## What this is
 //!

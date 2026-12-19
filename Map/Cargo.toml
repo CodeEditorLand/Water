@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterMap"
+name = "Map"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterMap - the Mountain name map (manual file <-> Tile <-> surface)"
+description = "Map - the Mountain name map (manual file <-> Tile <-> surface)"
 
 [lib]
-name = "WaterMap"
+name = "Map"
 path = "Source/Library.rs"
 
 [dependencies]

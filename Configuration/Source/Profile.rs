@@ -1,14 +1,20 @@
 //! # Water::Profile: measured in/out per port
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The profiler row: in/out calls and bytes, latency p50/p95, error count and
-//! digest. `Profile::Fold` aggregates events into rows.
+//! - `Struct`: measured behaviour for one port: `Port`, `InCalls`, `InBytes`,
+//!   `OutCalls`, `OutBytes`, `LatencyP50`, `LatencyP95`, `Errors` and sha256
+//!   `Digest`.
+//! - `Profile::Fold::Fn` aggregates events into one row per observed port.
+//! - Refuses nothing at this level: plain data struct (mechanism: type); a port
+//!   with no events has no row.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a port with no events has no row.
+//! - Does not validate fields, compute percentiles, or verify `Digest`;
+//!   `Profile::Fold` owns aggregation.
 
+/// Aggregates events into profile rows.
 pub mod Fold;
 
 /// Measured behaviour per port.

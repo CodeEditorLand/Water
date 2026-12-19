@@ -1,9 +1,9 @@
-//! # WaterHarness::Harness::Environment: the ephemeral production environment
+//! # Harness::Harness::Environment: the ephemeral production environment
 //!
 //! ## What this is
 //!
 //! Resolves the harness environment directory under `WaterDir` and delegates
-//! provisioning to `WaterEnvironment::Environment::Fn(..., "production")`.
+//! provisioning to `Environment::Environment::Fn(..., "production")`.
 //!
 //! ## What it refuses
 //!
@@ -21,6 +21,6 @@ pub fn Directory(WaterDir:&Path) -> PathBuf {
 pub fn Provision(Editor:&Path, WaterDir:&Path) -> Result<usize, String> {
 	let Out = Directory(WaterDir);
 
-	WaterEnvironment::Environment::Fn(Editor, &Out, "production")
+	Environment::Environment::Fn(Editor, &Out, "production")
 		.map_err(|Error| format!("Environment_Failed: {}", Error))
 }

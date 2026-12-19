@@ -1,4 +1,4 @@
-//! # WaterSchema::Fixture: procedural TypeScript fixture generator
+//! # Schema::Fixture: procedural TypeScript fixture generator
 //!
 //! ## What this is
 //!

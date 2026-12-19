@@ -1,8 +1,8 @@
-//! # WaterHarness::Harness::Probe: resolve the probe addon path
+//! # Harness::Harness::Probe: resolve the probe addon path
 //!
 //! ## What this is
 //!
-//! Resolves the addon passed to `WaterShock::Multi`: an explicit path wins,
+//! Resolves the addon passed to `Shock::Multi`: an explicit path wins,
 //! then `WATER_PROBE_PATH`, then `<WaterDir>/probe.node`, then
 //! `<WaterDir>/debug/probe.node`, then the default Land build output
 //! `<Land>/Target/debug/probe.node` (where `cargo build -p Addon` leaves it).

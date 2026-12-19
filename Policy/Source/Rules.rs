@@ -1,4 +1,4 @@
-//! # WaterPolicy::Rules: channel classification rules as data
+//! # Policy::Rules: channel classification rules as data
 //!
 //! ## What this is
 //!

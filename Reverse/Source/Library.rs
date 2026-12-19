@@ -1,4 +1,4 @@
-//! # WaterReverse::Library: the reverse pass crate root
+//! # Reverse::Library: the reverse pass crate root
 //!
 //! ## What this is
 //!
@@ -32,22 +32,6 @@
 
 pub use Hosted::{Code, File, JSON};
 
-pub mod Aliases_Of;
-
-pub mod Callable;
-
-pub mod Declared;
-
-pub mod Gate;
-
-pub mod Normalize;
-
-pub mod Normalize_Preferred;
+pub mod Identity;
 
 pub mod Reverse;
-
-pub mod Status_Of;
-
-pub mod Symbols;
-
-pub mod Union_Declared;

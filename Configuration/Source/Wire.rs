@@ -1,15 +1,15 @@
 //! # Water::Wire: directed edge between ports
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A directed edge `From → To` carrying the transports it may use, the atom
-//! shapes it carries and a cost annotation (used to rank strands, never to
-//! delete them).
+//! - `Struct` is a directed edge `From` → `To` with the `Transports` it may
+//!   use, the `Atoms` it carries and a `Cost` annotation (higher = more
+//!   expensive).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: legality is decided by `Fabric::Legal` (transport
-//!   must exist on both endpoints).
+//! - This file validates nothing: `Fabric::Legal` decides whether a transport
+//!   exists on both endpoints.
 
 /// Directed edge between two ports.
 #[derive(Debug, Clone, PartialEq, Eq)]

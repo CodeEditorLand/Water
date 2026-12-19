@@ -2,22 +2,22 @@
 workspace = true
 
 [package]
-name = "WaterParity"
+name = "Parity"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterParity - replay parity classification (parity.json) and receipts"
+description = "Parity - replay parity classification (parity.json) and receipts"
 
 [lib]
-name = "WaterParity"
+name = "Parity"
 path = "Source/Library.rs"
 
 [dependencies]
 Hosted = { workspace = true }
-WaterCore = { workspace = true }
-WaterReverse = { workspace = true }
-WaterSchema = { workspace = true }
+Core = { workspace = true }
+Reverse = { workspace = true }
+Schema = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 

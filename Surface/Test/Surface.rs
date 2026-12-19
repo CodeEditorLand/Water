@@ -1,4 +1,4 @@
-//! # WaterSurface::Test::Surface: schema-driven surface contract
+//! # Surface::Test::Surface: schema-driven surface contract
 //!
 //! ## What this is
 //!
@@ -7,7 +7,7 @@
 //! schema-derived artifact/function names, explicit omission of variants
 //! without a schema field, and the naming gate refusing invented identifiers.
 //! The TypeScript schema fixtures are generated at test time by
-//! `WaterSchema::Fixture` from the parsed VS Code schema; no hand-written TS
+//! `Schema::Fixture` from the parsed VS Code schema; no hand-written TS
 //! fixture is checked in.
 //!
 //! ## What it refuses
@@ -32,11 +32,11 @@ use std::{
 };
 
 use tempfile::TempDir;
-use WaterSchema::{
+use ::Schema::{
 	Fixture,
 	Schema::{self, Model},
 };
-use WaterSurface::{JSON, Surface};
+use ::Surface::{JSON, Surface};
 
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
@@ -62,7 +62,7 @@ fn Real_Model() -> Model {
 
 /// Builds a temporary Land-shaped tree: `Element/Common` with the fixture
 /// ProviderType and the vendored-Editor-shaped schema paths populated with
-/// TypeScript fixtures generated from `Model` by `WaterSchema::Fixture`.
+/// TypeScript fixtures generated from `Model` by `Schema::Fixture`.
 fn Tree(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 	let Root = tempfile::tempdir().expect("temp dir");
 
@@ -321,7 +321,7 @@ fn Real_Repo_Derives_All_Mapped_Variants() {
 		 extHost.api.impl.ts",
 	);
 
-	let Model = WaterSchema::Schema::Parse::Fn(&Features, &ExtHost)
+	let Model = ::Schema::Schema::Parse::Fn(&Features, &ExtHost)
 		.expect("real schema parses");
 
 	let Variants:Vec<String> = Surface::Variant_Fields()

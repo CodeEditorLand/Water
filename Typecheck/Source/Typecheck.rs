@@ -1,4 +1,4 @@
-//! # WaterTypecheck::Typecheck: enhanced type-checking with tsrs (library, not a CLI)
+//! # Typecheck::Typecheck: enhanced type-checking with tsrs (library, not a CLI)
 //!
 //! ## What this is
 //!
@@ -210,7 +210,7 @@ mod Tests {
 
 	fn Scratch(Name:&str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir().join(format!(
-			"WaterTypecheck-{}-{}-{}",
+			"Typecheck-{}-{}-{}",
 			std::process::id(),
 			Name,
 			Counter.fetch_add(1, Ordering::SeqCst)

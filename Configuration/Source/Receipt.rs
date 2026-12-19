@@ -1,13 +1,16 @@
-//! # Water::Receipt: append-only evidence of a transition
+//! # Water::Receipt: evidence row of a transition
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One receipt row per promotion/retirement/rollback: before state, after
-//! state, by whom, why, evidence and digest.
+//! - `Struct`: one transition receipt carrying `ID`, `Tile`, `Event`, `By`,
+//!   `Why`, `Before`, `After`, `Evidence` and sha256 `Digest`.
+//! - Refuses nothing at this level: plain data row (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: receipts are append-only; the caller never overwrites one.
+//! - Does not enforce append-only storage or uniqueness of `ID`; persistence is
+//!   the caller's responsibility.
+//! - Does not validate `Event` or `By` values or compute/verify `Digest`.
 
 /// One transition receipt.
 #[derive(Debug, Clone, PartialEq, Eq)]

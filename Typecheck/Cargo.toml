@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterTypecheck"
+name = "Typecheck"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterTypecheck - enhanced type-checking with tsrs as a library"
+description = "Typecheck - enhanced type-checking with tsrs as a library"
 
 [lib]
-name = "WaterTypecheck"
+name = "Typecheck"
 path = "Source/Library.rs"
 
 [dependencies]

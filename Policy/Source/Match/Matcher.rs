@@ -1,4 +1,4 @@
-//! # WaterPolicy::Match_Matcher: does a rule matcher accept a host method
+//! # Policy::Match::Matcher: does a rule matcher accept a host method
 //!
 //! ## What this is
 //!

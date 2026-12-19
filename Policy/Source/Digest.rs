@@ -1,4 +1,4 @@
-//! # WaterPolicy::Digest: deterministic sha256 helpers
+//! # Policy::Digest: deterministic sha256 helpers
 //!
 //! ## What this is
 //!

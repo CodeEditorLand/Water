@@ -1,4 +1,4 @@
-//! # WaterSchema::Test::Fixture: procedural fixture contract
+//! # Schema::Test::Fixture: procedural fixture contract
 //!
 //! ## What this is
 //!
@@ -24,7 +24,7 @@
 
 use std::path::{Path, PathBuf};
 
-use WaterSchema::{
+use ::Schema::{
 	Fixture,
 	Schema::{self, Field, Interface, Method, Model},
 };

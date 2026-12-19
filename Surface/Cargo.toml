@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterSurface"
+name = "Surface"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterSurface - the generated FeatureSurface map (ProviderType -> VS Code surface)"
+description = "Surface - the generated FeatureSurface map (ProviderType -> VS Code surface)"
 
 [lib]
-name = "WaterSurface"
+name = "Surface"
 path = "Source/Library.rs"
 
 [dependencies]
@@ -19,7 +19,7 @@ Lexical = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
 syn = { workspace = true }
-WaterSchema = { workspace = true }
+Schema = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }

@@ -1,13 +1,16 @@
 //! # Water::Gap: one gap row
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One row of `gap.json`: port plus declared / observed / tested /
-//! implemented flags and the class (`mechanical` or `semantic`).
+//! - `Struct`: one `gap.json` row carrying `Port`, `Declared`, `Observed`,
+//!   `Tested`, `Implemented`, and `Class` (`mechanical` or `semantic`).
+//! - Refuses nothing at this level: the diff decides which rows exist
+//!   (mechanism: declaration only).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: the diff decides which rows exist.
+//! - Does not validate `Class` values or enforce consistency among the four
+//!   flags.
 
 /// One gap row.
 #[derive(Debug, Clone, PartialEq, Eq)]

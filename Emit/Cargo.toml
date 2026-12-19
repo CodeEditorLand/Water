@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterEmit"
+name = "Emit"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterEmit - write Mountain's Generated tree from the name map"
+description = "Emit - write Mountain's Generated tree from the name map"
 
 [lib]
-name = "WaterEmit"
+name = "Emit"
 path = "Source/Library.rs"
 
 [dependencies]

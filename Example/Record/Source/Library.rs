@@ -1,10 +1,16 @@
 //! # ExampleRecord: a recording probe with one single struct
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The smallest example that observes itself: one struct (`Call::Struct`), one
-//! observed call, one Water pass. Prints the `Tile::Struct` produced by the
-//! loop so the shape of a Tile is visible end to end.
+//! - Declares the smallest self-observing example: one struct (`Call::Struct`),
+//!   one observed call, one Water pass.
+//! - Prints the `Tile::Struct` produced by the loop so the shape of a Tile is
+//!   visible end to end.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; `Call` and `Run` own the
+//!   implementation.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

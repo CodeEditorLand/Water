@@ -1,14 +1,26 @@
 //! # Addon::Set: write a named property
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `napi_set_named_property` with a Rust string name.
+//! - `Fn(env:napi_env, Object:napi_value, Name:&str, Value:napi_value) ->
+//!   napi::Result<()>`: sets `Name` on `Object` to `Value` with
+//!   `napi_set_named_property`.
+//! - Refuses a `Name` containing an interior NUL byte (mechanism:
+//!   `CString::new` `Err` mapped to `napi::Error`).
+//! - Refuses a napi failure from `napi_set_named_property` when the status is
+//!   not `napi_ok` (mechanism: `napi::Result` via `Check::Fn`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A napi failure: returned as `Err`.
+//! - Does not validate `Object` or `Value`, or whether the write is visible to
+//!   other handles.
 
 /// Sets `Name` on `Object` to `Value`.
+///
+/// # Safety
+///
+/// `env` MUST be a live napi environment and `Object` and `Value` MUST be
+/// valid handles in it.
 pub unsafe fn Fn(
 	env:napi::sys::napi_env,
 

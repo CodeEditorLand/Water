@@ -1,16 +1,24 @@
-//! # Repository::Database: the redb database of Water
+//! # Water::Repository::Database: the redb database of Water
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Opens (or creates) `<Root>/Water.redb` once per process and returns the
-//! shared `Arc<Database>`: the authoritative row store (tables in
-//! `Repository::Table`), with the JSON files under `tiles/` and `receipts/`
-//! kept as git-reviewable projections. Reusing one handle avoids reopening
-//! (and re-locking) the database for every row write.
+//! - `Fn(Root:&Path) -> Result<Arc<Database>, String>`: ensures `Root` exists,
+//!   opens or creates `<Root>/Water.redb` with `redb::Database::create`, and
+//!   returns a shared `Arc<Database>`; one `(PathBuf, Arc<Database>)` entry is
+//!   cached per process and reused when `Root` matches.
+//! - `MUST NOT` reopen the database for a repeated call with the same `Root`
+//!   (mechanism: `Cache` check under the mutex).
+//! - Refuses a poisoned cache mutex with `Database_Cache_Poisoned` (mechanism:
+//!   `Result` from `lock`).
+//! - Refuses a directory or database creation failure with the underlying error
+//!   string (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A database that cannot be created or opened: returned as `Err`.
+//! - Caches only one root per process: opening a different root replaces the
+//!   cached entry, while previously returned `Arc` handles stay valid.
+//! - Does not create tables, validate schema, or close the database explicitly;
+//!   receipts are not stored in this database by the crate.
 
 use std::{
 	path::{Path, PathBuf},
@@ -19,10 +27,17 @@ use std::{
 
 use redb::Database;
 
+/// Process-wide cache of the last opened root and shared database handle.
 static Cache:OnceLock<Mutex<Option<(PathBuf, Arc<Database>)>>> =
 	OnceLock::new();
 
-/// Opens or creates the Water redb database, shared per process.
+/// Opens or creates `<Root>/Water.redb`, reusing the cached handle for `Root`.
+///
+/// # Errors
+///
+/// Returns `Database_Cache_Poisoned` if the cache mutex is poisoned, or the
+/// underlying error string if `Root` cannot be created or the database cannot
+/// be opened.
 pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
 	let mut Guard = Cache
 		.get_or_init(|| Mutex::new(None))

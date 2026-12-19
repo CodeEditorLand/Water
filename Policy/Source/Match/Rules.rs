@@ -1,4 +1,4 @@
-//! # WaterPolicy::Match_Rules: match the ordered rule table to a host method
+//! # Policy::Match::Rules: match the ordered rule table to a host method
 //!
 //! ## What this is
 //!
@@ -16,7 +16,7 @@ pub fn Fn(Rules:&[Rule], Method:&Host_Method) -> (Effect, Strategy, String) {
 		if Rule
 			.Any
 			.iter()
-			.any(|Matcher| crate::Match_Matcher::Fn(Matcher, Method))
+			.any(|Matcher| crate::Match::Matcher::Fn(Matcher, Method))
 		{
 			return (Rule.Effect, Rule.Strategy, Rule.Reason.clone());
 		}

@@ -1,17 +1,19 @@
-//! # WaterCoverage::Test::Coverage: coverage ledger contract
+//! # Coverage::Test::Coverage: coverage ledger contract
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fixture-based tests over temporary Water directories: declared schema
-//! fields/methods union dictionary surfaces, emitted map rows and generated
-//! artifacts, observed normalized events (Harness/root) or tile receipts,
-//! sorted gap lists, deterministic output, and Editor parsing through
-//! `WaterSchema` when `schema.json` is absent.
+//! - Fixture-based tests over temporary Water directories: declared schema
+//!   fields/methods union dictionary surfaces, emitted map rows and generated
+//!   artifacts, observed normalized events (`Harness`/root) or tile receipts,
+//!   sorted gap lists, deterministic output, and Editor parsing through
+//!   `Schema` when `schema.json` is absent.
+//! - `MUST` fail when a count, list, ordering or output byte drifts between
+//!   runs (mechanism: `assert_eq!`/`assert!` panics).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any count, list, ordering or output byte that drifts between runs: the
-//!   test fails.
+//! - Runs against synthetic temporary fixtures only; it does not read a real
+//!   vendored Editor tree or run pnpm.
 
 #![allow(
 	non_snake_case,
@@ -28,9 +30,10 @@ use std::{collections::BTreeSet, path::Path};
 
 use serde_json::json;
 use tempfile::TempDir;
-use WaterCoverage::{Coverage, JSON};
-use WaterSchema::Schema::{Field, Interface, Method, Model};
+use ::Coverage::{Coverage, JSON};
+use ::Schema::Schema::{Field, Interface, Method, Model};
 
+/// Builds the fixture schema model used by coverage tests.
 fn Model() -> Model {
 	Model {
 		Interfaces:vec![Interface {
@@ -164,7 +167,7 @@ fn Write_Generated(Dir:&Path) {
 	JSON::Write(&Path, &Map).expect("write generated artifact");
 }
 
-/// Writes a drained events JSON array with `Port` keys.
+/// Writes a plain events JSON array with `Port` keys.
 fn Write_Events(Dir:&Path, Ports:&[&str]) {
 	let Items:Vec<serde_json::Value> = Ports
 		.iter()
@@ -220,6 +223,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 	.expect("write Harness events.json");
 }
 
+/// Reads a JSON pointer array into a vector of strings.
 fn Strings(Value:&serde_json::Value, Pointer:&str) -> Vec<String> {
 	Value
 		.pointer(Pointer)
@@ -230,10 +234,12 @@ fn Strings(Value:&serde_json::Value, Pointer:&str) -> Vec<String> {
 		.collect()
 }
 
+/// Whether `Items` is in non-decreasing order.
 fn Sorted(Items:&[String]) -> bool {
 	Items.windows(2).all(|Pair| Pair[0] <= Pair[1])
 }
 
+/// Checks counts, gap lists, sorted output and the written `coverage.json`.
 #[test]
 fn Counts_And_Gaps_With_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -378,6 +384,8 @@ fn Counts_And_Gaps_With_Events() {
 	assert_eq!(Written, Value);
 }
 
+/// Checks that `Harness/events.json` wins over root `events.json` and that
+/// unmatched ports are kept.
 #[test]
 fn Harness_Drained_Events_Preferred_And_Normalized() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -451,6 +459,8 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 	);
 }
 
+/// Checks schema-first normalization and the separate schema/dictionary
+/// observed counts.
 #[test]
 fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -576,6 +586,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	);
 }
 
+/// Checks observation from `tiles/**/*.json` when no events file exists.
 #[test]
 fn Observed_From_Tile_Receipts_When_No_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -653,6 +664,7 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 	);
 }
 
+/// Checks that repeated runs produce identical values and output bytes.
 #[test]
 fn Deterministic_Output_Across_Runs() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -688,6 +700,8 @@ fn Deterministic_Output_Across_Runs() {
 	assert!(!FirstText.is_empty());
 }
 
+/// Checks that a missing `schema.json` falls back to parsing the Editor via
+/// `Schema`.
 #[test]
 fn Parses_Editor_When_Schema_Json_Is_Absent() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -704,7 +718,7 @@ fn Parses_Editor_When_Schema_Json_Is_Absent() {
 
 	let Staging = Root.path().join("Staging");
 
-	WaterSchema::Fixture::Fn(&Model(), &Staging).expect("generate TS fixtures");
+	::Schema::Fixture::Fn(&Model(), &Staging).expect("generate TS fixtures");
 
 	let FeaturesDir = Editor
 		.join("src")
@@ -773,6 +787,8 @@ fn Parses_Editor_When_Schema_Json_Is_Absent() {
 	);
 }
 
+/// Checks refusals for a missing dictionary or map, malformed events and an
+/// Editor without schema sources.
 #[test]
 fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");

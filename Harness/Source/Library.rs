@@ -1,19 +1,19 @@
-//! # WaterHarness: the end-to-end live VS Code server harness
+//! # Harness: the end-to-end live VS Code server harness
 //!
 //! ## What this is
 //!
 //! One call, `Harness::Fn(Editor, WaterDir, Port)`, that runs the whole live
-//! loop: provisions a `production` pnpm environment (`WaterEnvironment`),
+//! loop: provisions a `production` pnpm environment (`Environment`),
 //! builds or reuses the VS Code server tree with `Rest::Server::Fn` as a
 //! library, launches `serve.js` (or `out/server-main.js`) under
 //! `node --inspect=127.0.0.1:<port>` with `--extensions-dir`, opens the
 //! server's ExtensionHost connection so the extension host forks under
 //! `--inspect`, resolves both inspector targets from `/json/list`
-//! (`WaterShock`/`Harness::Ready`), loads the probe addon
-//! (`WaterShock::Multi`), switches it on (`WaterShock::Switch::Multi`), sends
+//! (`Shock`/`Harness::Ready`), loads the probe addon
+//! (`Shock::Multi`), switches it on (`Shock::Switch::Multi`), sends
 //! the minimal workbench handshake (`Harness::Activate`) so the synthetic
 //! extension is activated, drains the in-memory events until they go quiet
-//! (`WaterShock::MultiDrain`) and returns them as JSON. The server process
+//! (`Shock::MultiDrain`) and returns them as JSON. The server process
 //! group (including the forked extension host) is killed and reaped on success
 //! and on every error path.
 //!

@@ -1,12 +1,12 @@
-//! # WaterMap::Library: the Mountain name map crate root
+//! # Map::Library: the Mountain name map crate root
 //!
 //! ## What this is
 //!
 //! The `Map` generator lifted out of the Water Element so it builds on its own:
 //! scans `Element/Mountain/Configuration/Source/**/*.rs`, matches each file
 //! against `dictionary.json` and writes `<water-dir>/maps/Mountain.json`. Water
-//! re-exports it as `Water::Map`; `WaterCore` re-exports it as
-//! `WaterCore::Map`.
+//! re-exports it as `Water::Map`; `Core` re-exports it as
+//! `Core::Map`.
 //!
 //! ## What it refuses
 //!

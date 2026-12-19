@@ -1,15 +1,17 @@
 //! # Fabric::Legal: may a transport cross a wire?
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! An edge `u → v` is legal for a transport iff both endpoints list that
-//! transport. Legality is per transport, so a wire may be legal for one
-//! transport and illegal for another.
+//! - `Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, Transport:&str) ->
+//!   bool`: returns true iff both `From` and `To` are ports in `Fabric` and
+//!   both list `Transport` in `Transports`.
+//! - Refuses a missing endpoint or a transport not listed by both endpoints
+//!   with `false` (mechanism: `bool` early return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An edge whose endpoints do not both speak the transport, or an endpoint
-//!   that is not in the Fabric: `false`.
+//! - Does not require a `Wire` between the endpoints or check atoms, direction,
+//!   or weave membership.
 
 /// Returns whether `Transport` may cross `From → To`.
 pub fn Fn(

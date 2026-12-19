@@ -1,17 +1,19 @@
 //! # Events::Armed: the probe switch (silent until switched on)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One process-wide `AtomicBool`, `false` by default: the probe is attached and
-//! hooks are installed, but `record` ignores calls until a switch event sets it
-//! `true`. `off` returns it to silent.
+//! - `Armed: AtomicBool` is `false` by default: hooks may be installed, but the
+//!   probe record path ignores calls until `Set(true)`.
+//! - `Set(Enabled:bool)`: stores `Enabled` with `SeqCst` ordering.
+//! - `Get() -> bool`: loads the flag with `SeqCst` ordering.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a plain atomic flag.
+//! - A plain atomic flag; it installs or removes no hooks and never fails.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
+/// Process-wide probe switch; `false` until `Set(true)`.
 static Armed:AtomicBool = AtomicBool::new(false);
 
 /// Sets the switch.

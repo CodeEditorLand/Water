@@ -1,4 +1,4 @@
-//! # WaterParity::Parity::Classification: per-surface parity outcome
+//! # Parity::Parity::Classification: per-surface parity outcome
 //!
 //! ## What this is
 //!

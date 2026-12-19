@@ -1,4 +1,4 @@
-//! # WaterSchema::Schema::Add_API: add one exported function
+//! # Schema::Schema::API::Add: add one exported function
 //!
 //! ## What this is
 //!
@@ -12,7 +12,7 @@
 use oxc_ast::ast::Function;
 use oxc_span::GetSpan;
 
-use super::API;
+use super::Struct;
 
 pub fn Fn(
 	Namespace:&str,
@@ -21,21 +21,23 @@ pub fn Fn(
 
 	Text:&str,
 
-	Out:&mut Vec<API>,
+	Out:&mut Vec<Struct>,
 ) {
 	let Some(Name) = &Function.id else {
 		return;
 	};
 
-	let Params = super::Params_API::Fn(Function, Text);
+	let Params = super::Params::Fn(Function, Text);
 
 	let Returns = Function
 		.return_type
 		.as_deref()
-		.map(|Annotation| super::Slice(Text, Annotation.type_annotation.span()))
+		.map(|Annotation| {
+			super::super::Slice(Text, Annotation.type_annotation.span())
+		})
 		.unwrap_or_default();
 
-	Out.push(API {
+	Out.push(Struct {
 		Namespace:Namespace.to_string(),
 
 		Name:Name.name.to_string(),

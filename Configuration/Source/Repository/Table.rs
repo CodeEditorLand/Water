@@ -1,13 +1,19 @@
-//! # Repository::Table: the redb table definitions
+//! # Water::Repository::Table: the redb table definitions
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Tile` (`<Route>/<Surface>` → canonical JSON) and `Receipt`
-//! (`receipt:<id>` → receipt JSON).
+//! - `Tile:TableDefinition<&str, &str>`: table `"Tile"`, keyed by
+//!   `<Route>/<Surface>`, value canonical tile JSON.
+//! - `Receipt:TableDefinition<&str, &str>`: table `"Receipt"`, keyed by
+//!   `receipt:<id>`, value receipt JSON.
+//! - Refuses nothing: table definitions only (mechanism: constants).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: constants.
+//! - Defines names and key/value types only; does not create tables or enforce
+//!   key format.
+//! - `Receipt` is declared but no code in this crate opens it; receipts are
+//!   written as digest files by `Splash::Run`.
 
 use redb::TableDefinition;
 

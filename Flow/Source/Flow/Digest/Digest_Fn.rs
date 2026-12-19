@@ -1,4 +1,4 @@
-//! # WaterFlow::Flow::Digest::Digest_Fn: fixpoint digest
+//! # Flow::Flow::Digest::Digest_Fn: fixpoint digest
 //!
 //! ## What this is
 //!

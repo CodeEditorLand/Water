@@ -1,4 +1,4 @@
-//! # WaterSchema::Schema::Params_API: API function parameters
+//! # Schema::Schema::API::Params: API function parameters
 //!
 //! ## What this is
 //!
@@ -12,7 +12,7 @@
 use oxc_ast::ast::Function;
 use oxc_span::GetSpan;
 
-use super::API_Param;
+use super::super::API_Param;
 
 pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 	let mut Params:Vec<API_Param> = Vec::new();
@@ -25,7 +25,7 @@ pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 				.type_annotation
 				.as_deref()
 				.map(|Annotation| {
-					super::Slice(Text, Annotation.type_annotation.span())
+					super::super::Slice(Text, Annotation.type_annotation.span())
 				})
 				.unwrap_or_default(),
 
@@ -41,7 +41,7 @@ pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 				.type_annotation
 				.as_deref()
 				.map(|Annotation| {
-					super::Slice(Text, Annotation.type_annotation.span())
+					super::super::Slice(Text, Annotation.type_annotation.span())
 				})
 				.unwrap_or_default(),
 

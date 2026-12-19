@@ -1,13 +1,19 @@
 //! # VSCode::Report: counts and Fabric produced from the repository
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The struct produced by `VSCode::Parse::Fn`: counts parsed from the VS Code
-//! tree plus the built `Fabric::Struct` (ports, wires, weave).
+//! - `Struct` holds the counts parsed by `VSCode::Parse::Fn` from `vscode.d.ts`
+//!   (`Namespaces`, `Declarations`, `Members`), `extHost.protocol.ts`
+//!   (`Shapes`, `DollarMethods`, `ProxyIdentifiers`, `RegisterMethods`),
+//!   extension manifests (`Manifests`, `Commands`, `Languages`, `Grammars`,
+//!   `Menus`, `Views`, `Configurations`, `ActivationEvents`) and feature
+//!   directories (`WorkbenchContribs`, `EditorContribs`, `PlatformDirs`), plus
+//!   the built `Fabric`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a report is the result of a successful parse.
+//! - Nothing at this level: a report is the result of a successful parse; it
+//!   performs no validation of its own.
 
 /// Result of parsing the VS Code repository.
 #[derive(Debug, Clone)]

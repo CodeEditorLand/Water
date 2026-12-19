@@ -1,4 +1,4 @@
-//! # WaterSchema::Schema::Module_API: walk a module block for namespaces
+//! # Schema::Schema::API::Module: walk a module block for namespaces
 //!
 //! ## What this is
 //!
@@ -11,15 +11,15 @@
 
 use oxc_ast::ast::{Declaration, Statement, TSModuleBlock};
 
-use super::API;
+use super::Struct;
 
-pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<API>) {
+pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {
 				match &Export.declaration {
 					Declaration::TSNamespaceDeclaration(Namespace) => {
-						super::Namespace_API::Fn(Namespace, Text, Out);
+						super::Namespace::Fn(Namespace, Text, Out);
 					},
 
 					_ => {},
@@ -27,7 +27,7 @@ pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<API>) {
 			},
 
 			Statement::TSNamespaceDeclaration(Namespace) => {
-				super::Namespace_API::Fn(Namespace, Text, Out);
+				super::Namespace::Fn(Namespace, Text, Out);
 			},
 
 			_ => {},

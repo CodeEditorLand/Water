@@ -1,4 +1,4 @@
-//! # WaterPolicy::Host_Method_For: resolve a host node to its protocol method
+//! # Policy::Host::Method_For: resolve a host node to its protocol method
 //!
 //! ## What this is
 //!
@@ -12,7 +12,7 @@
 use crate::Model::{Graph, Host_Method};
 
 pub fn Fn<'a>(Graph:&'a Graph, Node:&str) -> Option<&'a Host_Method> {
-	let (Channel, Method) = crate::Host_Parts::Fn(Node)?;
+	let (Channel, Method) = crate::Host::Parts::Fn(Node)?;
 
 	Graph.Host.get(&format!("{}.{}", Channel, Method))
 }

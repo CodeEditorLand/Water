@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Live: the live socket reader feeding the ledger
+//! # Harness::Harness::Live: the live socket reader feeding the ledger
 //!
 //! ## What this is
 //!

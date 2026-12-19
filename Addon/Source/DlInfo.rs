@@ -1,29 +1,40 @@
 //! # Addon::DlInfo: dladdr wrapper
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Resolves the file path of a symbol inside this addon (`dladdr`), so children
-//! can `--require probe.node` and parameters carry `ProbePath`.
+//! - `Fn(Anchor:*const c_void) -> String`: resolves `Anchor` with `dladdr` and
+//!   returns the loaded image's file path, or an empty string.
+//! - Refuses a symbol outside a loaded image or a null `dli_fname` when
+//!   `dladdr` returns zero or no name (mechanism: fallback `String::new()`
+//!   after the `if` check).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A symbol not in a loaded image: empty string.
+//! - Converts the path lossily from C string bytes; it does not guarantee the
+//!   returned path exists or is UTF-8.
 
 use std::os::raw::{c_char, c_void};
 
+/// C `Dl_info` layout filled by `dladdr`.
 #[repr(C)]
 struct Struct {
+	/// Pathname of the shared object containing the address.
 	dli_fname:*const c_char,
 
+	/// Base address of the shared object.
 	dli_fbase:*mut c_void,
 
+	/// Name of the symbol nearest the address.
 	dli_sname:*const c_char,
 
+	/// Address of the nearest symbol.
 	dli_saddr:*mut c_void,
 }
 
 unsafe extern "C" {
 
+	/// Resolves `addr` into loaded-image information in `info`, returning
+	/// non-zero on success.
 	fn dladdr(addr:*const c_void, info:*mut Struct) -> i32;
 }
 

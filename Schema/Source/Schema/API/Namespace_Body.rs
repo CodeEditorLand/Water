@@ -1,4 +1,4 @@
-//! # WaterSchema::Schema::Namespace_Body: namespace body walk
+//! # Schema::Schema::API::Namespace_Body: namespace body walk
 //!
 //! ## What this is
 //!
@@ -11,7 +11,7 @@
 
 use oxc_ast::ast::{Declaration, Statement, TSNamespaceDeclarationBody};
 
-use super::API;
+use super::Struct;
 
 pub fn Fn(
 	Namespace:&str,
@@ -20,7 +20,7 @@ pub fn Fn(
 
 	Text:&str,
 
-	Out:&mut Vec<API>,
+	Out:&mut Vec<Struct>,
 ) {
 	match Body {
 		TSNamespaceDeclarationBody::TSModuleBlock(Block) => {
@@ -29,7 +29,7 @@ pub fn Fn(
 					if let Declaration::FunctionDeclaration(Function) =
 						&Export.declaration
 					{
-						super::Add_API::Fn(Namespace, Function, Text, Out);
+						super::Add::Fn(Namespace, Function, Text, Out);
 					}
 				}
 			}

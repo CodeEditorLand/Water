@@ -1,16 +1,18 @@
 //! # Addon::Open: the `open` napi export
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Opens the durable Events store at the given path in this Node process and
-//! registers a `probe` session. `install` already does this when
-//! `WATER_EVENTS_STORE` is set; the export lets a caller open a store after
-//! load.
+//! - `Fn(Path:String) -> napi::Result<()>`: opens the durable Events store at
+//!   `Path` through `Ledger::Open` and registers a `probe` session.
+//! - Refuses a store that cannot be opened or registered with
+//!   `Events_Store_Open_Failed: <Error>` (mechanism: `napi::Result` via
+//!   `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A store that cannot be opened or registered: returned as a typed napi
-//!   error (`Events_Store_Open_Failed: ...`).
+//! - An empty or whitespace-only path is accepted as a no-op by `Ledger::Open`;
+//!   this export does not reject it.
+//! - Does not close a previously open store when switching paths.
 
 use napi_derive::napi;
 

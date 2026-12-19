@@ -1,18 +1,22 @@
 //! # Compile: Water's own proc macro
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Probe!("Addon/Probe.ts")` compiles a TypeScript file with **Rest as a
-//! library** at compile time and expands to the emitted JavaScript as a string
-//! literal, so `pub const Bootstrap:&str = Compile::Probe!("Addon/Probe.ts");`
-//! needs no build script, no separate step and no Rest binary: the proc macro
-//! depends on the `Rest` crate and calls `Rest::Compiler::Run::Fn` directly
-//! (driven by a small tokio runtime inside the expansion).
+//! - `Probe(Input:TokenStream) -> TokenStream`: parses one string literal,
+//!   resolves it against `CARGO_MANIFEST_DIR`, compiles that TypeScript file
+//!   with Rest through a local tokio runtime, reads the emitted `<stem>.js`,
+//!   and expands to the JavaScript as a string literal.
+//! - Refuses input that is not a string literal, a missing
+//!   `CARGO_MANIFEST_DIR`, a missing source file, a tokio runtime build
+//!   failure, a Rest compile failure, or a missing emitted `.js` with a
+//!   `syn::Error` compile error (mechanism: `syn::Error::to_compile_error`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing source file: the error names the file.
-//! - A Rest compile failure or a missing emitted `.js`: the error names it.
+//! - Hard-codes `esmodule` module format and excludes `node_modules` and
+//!   `.d.ts`; it does not expose compile options.
+//! - Does not guarantee cleanup of the temporary `WaterCompile-<pid>-<stem>`
+//!   directory when compilation fails.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

@@ -1,15 +1,20 @@
 //! # Water::Wafer: the development mechanism unit (working row)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The unit Water works with while developing: a working row keyed
-//! `<Route>/<Surface>`, carrying provider, handler, relay target/transport,
-//! parity, state, clone frame, owner, evidence and digest. `Wafer::Transition`
-//! owns the state machine; `Tile::New` starts at `Unbound`.
+//! - `Struct` is the working row keyed `<Route>/<Surface>`, carrying
+//!   `Provider`, `Handler`, `To`, `Via`, `State`, `Parent`, `Depth`, `Flow`,
+//!   `Owner`, `Evidence` and `Digest`.
+//! - `Struct::New(Route:&str, Surface:&str) -> Struct`: creates a row at
+//!   `Unbound` with `Provider = "Upstream"`, `Via = "InProcess"`, zero `Depth`
+//!   and empty `Parent`, `Flow`, `Handler`, `Owner` and `Evidence`, then seals
+//!   `Digest` via `Wafer::Transition::Digest_Of`.
+//! - `MUST` compute `ID` as `<Route>/<Surface>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unknown transition: refused by `Wafer::Transition` with a typed error.
+//! - This file owns no transition legality; `Wafer::Transition` owns the state
+//!   machine and refuses an unknown transition with a typed error.
 
 pub mod Clone;
 
@@ -63,7 +68,7 @@ pub struct Struct {
 }
 
 impl Struct {
-	/// Creates a new chip at `Unbound`.
+	/// Creates a new Wafer at `Unbound` with `Upstream`/`InProcess` defaults.
 	pub fn New(Route:&str, Surface:&str) -> Struct {
 		let mut Wafer = Struct {
 			Depth:0,

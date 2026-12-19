@@ -1,31 +1,29 @@
-//! # WaterHarness::Harness: live VS Code server orchestration
+//! # Harness::Harness: live VS Code server orchestration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `Fn(Editor, WaterDir, Port)` composes the stages in order: argument
-//! validation, ephemeral `production` environment, Rest server build (or
-//! reuse), optional synthetic extension materialisation, node launch under the
-//! inspector, extension-host connection handshake (spawns the ext host with
-//! `--inspect`), inspector resolution/attach/switch-on for both the main and
-//! extension-host targets, activation of the synthetic extension through the
-//! workbench handshake, drain, and child cleanup. Each stage is a small
-//! module; this file owns only the order and the cleanup guarantee.
+//! - `Fn(Editor, WaterDir, Port)` MUST compose the stages in order: argument
+//!   validation, ephemeral `production` environment, Rest server build (or
+//!   reuse), optional synthetic extension materialisation, node launch under
+//!   the inspector, extension-host connection handshake (spawns the ext host
+//!   with `--inspect`), inspector resolution/attach/switch-on for both the main
+//!   and extension-host targets, activation of the synthetic extension through
+//!   the workbench handshake, drain, and child cleanup.
+//! - Each stage MUST remain a small module; this file owns only the order and
+//!   the cleanup guarantee.
+//! - MUST NOT leak a server child or extension host: `Child::Guard` kills the
+//!   whole process group and reaps on `Stop` and in `Drop`, and `Fn` always
+//!   reaches `Stop` after a successful launch.
+//! - MUST refuse a per-target Shock outcome that is an `Error:` string as
+//!   `Attach_Failed` / `Switch_Failed`.
+//! - MUST NOT let a stage fail silently: every failure carries a labelled error
+//!   string.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The live run used to be a hand-typed sequence of shell commands that
-//! depended on a process staying alive between steps. Keeping the order in one
-//! function lets the child guard wrap every fallible stage, so an error at any
-//! point still kills the server it started.
-//!
-//! ## What it refuses
-//!
-//! - A leaked server child or extension host: `Child::Guard` kills the whole
-//!   process group and reaps on `Stop` and in `Drop`, and `Fn` always reaches
-//!   `Stop` after a successful launch.
-//! - A per-target Shock outcome that is an `Error:` string: `Attach_Failed` /
-//!   `Switch_Failed`.
-//! - A silent stage: every failure carries a labelled error string.
+//! - Order and cleanup only; `Activate`, `Child`, `Environment`, `Events`,
+//!   `ExtHost`, `Home`, `Launch`, `Live`, `Probe`, `Ready`, `Server`,
+//!   `Synthetic` and `Validate` own their stages.
 
 pub mod Activate;
 
@@ -192,11 +190,11 @@ async fn Run(
 	let ProbePath = Probe::Path(WaterDir)?;
 
 	let Attached =
-		WaterShock::Shock::Multi::Fn(&Target, WaterDir, &ProbePath).await?;
+		Shock::Shock::Multi::Fn(&Target, WaterDir, &ProbePath).await?;
 
 	Check_Outcomes("Attach_Failed", &Attached)?;
 
-	let Switched = WaterShock::Shock::Switch::Multi(&Target, "on").await?;
+	let Switched = Shock::Shock::Switch::Multi(&Target, "on").await?;
 
 	Check_Outcomes("Switch_Failed", &Switched)?;
 
@@ -238,7 +236,7 @@ const DrainTimeout:Duration = Duration::from_secs(25);
 const DrainPoll:Duration = Duration::from_millis(500);
 
 /// Drains every target until events arrive and then go quiet, accumulating
-/// each batch because `WaterShock::Shock::Drain` clears the store.
+/// each batch because `Shock::Shock::Drain` clears the store.
 async fn Drain_Until(
 	Target:&[String],
 ) -> Result<Vec<(String, String)>, String> {
@@ -252,7 +250,7 @@ async fn Drain_Until(
 	let mut LastNew = Instant::now();
 
 	loop {
-		let Pairs = WaterShock::Shock::MultiDrain::Fn(Target).await?;
+		let Pairs = Shock::Shock::MultiDrain::Fn(Target).await?;
 
 		let mut Added = 0usize;
 

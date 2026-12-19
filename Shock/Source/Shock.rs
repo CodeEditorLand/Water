@@ -1,4 +1,4 @@
-//! # WaterShock::Shock: the probe from the outside (reverse)
+//! # Shock::Shock: the probe from the outside (reverse)
 //!
 //! ## What this is
 //!

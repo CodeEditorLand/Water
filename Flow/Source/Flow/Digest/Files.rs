@@ -1,4 +1,4 @@
-//! # WaterFlow::Flow::Digest::Files: digest input list
+//! # Flow::Flow::Digest::Files: digest input list
 //!
 //! ## What this is
 //!

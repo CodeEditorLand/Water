@@ -1,16 +1,20 @@
-//! # WaterCore::Row_Of: build one join row
+//! # Core::Join::Row: build one join row
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds one join row, deriving `Namespace` and leaf `Name` from the surface
-//! when no metadata is present.
+//! - `Fn(Surface:&str, Declared:bool, Observed:bool, Meta:Option<&Meta>) ->
+//!   Row`: builds one row, using `Meta` when present and otherwise deriving
+//!   `Namespace` and leaf `Name` from the surface with `Kind::Callable`.
+//! - `MUST` set `Tile` to `None`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: pure constructor.
+//! - Without metadata, a surface with no `/` yields an empty `Namespace` and
+//!   the whole surface as `Name`.
 
 use crate::Surface::{Kind, Meta, Row};
 
+/// Builds one join row, deriving `Namespace` and `Name` when `Meta` is absent.
 pub fn Fn(
 	Surface:&str,
 

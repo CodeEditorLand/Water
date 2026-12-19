@@ -1,33 +1,41 @@
 //! # Events::Durable: the durable event ledger (bbtree tables + journal)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The durable side of the Events crate. Three bbtree tables hold the ledger
-//! in memory: `Events` keyed by `(Session, Seq)`, `Sessions` keyed by session
-//! id (metadata: revision, parser, path), and `Cursors` keyed by session id
-//! (the next sequence to drain). Every mutation appends one or more JSON lines
-//! to an append-only journal at `<WaterDir>/Harness/events.redb` (or
-//! `WATER_EVENTS_STORE` when set) and syncs it before the in-memory tables
-//! change; opening replays the journal into the tables, ignoring a truncated
-//! tail line. The file is a journal, not a redb database.
-//!
-//! ## What it refuses
-//!
-//! - A session id that was never registered: `Session_Unknown`.
-//! - A journal write, sync, or replay failure: returned as `Err`.
-//! - A row that is not valid JSON bytes in the ledger: `Row_Decode_Failed`.
-//!
-//! ## API
-//!
-//! - `Path(WaterDir)` resolves `WATER_EVENTS_STORE` or
+//! - `Meta` holds session metadata (`Revision`, `Parser`, `Path`) with
+//!   `To_Value`/`From_Value` wire conversion; `Event` holds one row with its
+//!   `Session`, `Seq` and `Row`.
+//! - `Env() -> Option<PathBuf>` returns `WATER_EVENTS_STORE` when set and
+//!   non-empty; `Path(WaterDir) -> PathBuf` returns `Env()` or
 //!   `<WaterDir>/Harness/events.redb`.
-//! - `Store::Open(Path)` creates or replays the journal.
-//! - `Store::Register(Meta)` allocates and records a session id.
-//! - `Store::Append(Session, Rows)` commits a batch in one journal write.
-//! - `Store::Rows_Since` / `Store::Take_Since` / `Store::Drain` read from a
-//!   cursor.
-//! - `Store::Count` / `Store::Export` / `Store::Export_After` report
-//!   deterministically.
+//! - `Store::Open(Path) -> Result<Self, String>` creates parent directories,
+//!   opens the append-only journal and replays existing lines into the `Events`
+//!   (`(Session, Seq)` -> row bytes), `Sessions` (`u64` -> `Meta`), `Cursors`
+//!   (`u64` -> next sequence) and `NextSeq` tables, ignoring malformed or
+//!   truncated lines.
+//! - `Store::Register(&Meta) -> Result<u64, String>` allocates a 1-based
+//!   increasing session id and appends one `session` journal line.
+//! - `Store::Append(Session, Rows) -> Result<Vec<u64>, String>` commits a batch
+//!   in one journal write and returns the assigned sequence numbers;
+//!   `Rows_Since`, `Take_Since`, `Cursor`, `Set_Cursor`, `Drain`, `Count`,
+//!   `Count_All`, `Sessions`, `Export`, `Export_After`, `Last_Seq`, `Last`,
+//!   `Location` and `Sync` read or persist ledger state.
+//! - `MUST` sync the journal before mutating the in-memory tables; a failed
+//!   write truncates the journal back to its previous length.
+//! - `MUST` keep replay tolerant of a crash-torn tail line.
+//! - Refuses `Append` for an unregistered session (`Session_Unknown`) and a row
+//!   that does not decode (`Row_Decode_Failed`) (mechanism: `Result`).
+//! - Refuses journal directory, read, open, metadata, write or sync failures
+//!   with `Events_*` error text (mechanism: `Result`).
+//! - Refuses `Meta::From_Value` when `revision` or `parser` is missing
+//!   (`Session_Revision_Missing`, `Session_Parser_Missing`) (mechanism:
+//!   `Result`).
+//!
+//! ## Limits
+//!
+//! - The `.redb` file is a JSON-lines journal, not a redb database.
+//! - `Replay` silently ignores malformed lines and does not report them.
+//! - `Set_Cursor` and `Drain` do not validate that the session was registered.
 
 use std::{
 	fs::{self, OpenOptions},
@@ -446,7 +454,9 @@ impl Store {
 	/// Persists the cursor for `Session` in the journal.
 	pub fn Set_Cursor(
 		&mut self,
+
 		Session:u64,
+
 		Cursor:u64,
 	) -> Result<(), String> {
 		let Line = serde_json::json!({
@@ -507,6 +517,7 @@ impl Store {
 	/// Events strictly after `Mark` in deterministic `(session, seq)` order.
 	pub fn Export_After(
 		&self,
+
 		Mark:Option<(u64, u64)>,
 	) -> Result<Vec<Event>, String> {
 		let mut Out:Vec<Event> = Vec::new();

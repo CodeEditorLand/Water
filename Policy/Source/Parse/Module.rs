@@ -1,4 +1,4 @@
-//! # WaterPolicy::Parse::Module: one TypeScript module's AST facts
+//! # Policy::Parse::Module: one TypeScript module's AST facts
 //!
 //! ## What this is
 //!
@@ -61,7 +61,7 @@ use oxc_parser::Parser;
 use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
 
-use crate::Parse::Protocol::{Key_Name, Slice, Type_Name};
+use crate::Parse::Protocol::Type_Name;
 
 /// One import binding.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -451,7 +451,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 			return;
 		};
 
-		let Some(Method_Name) = Key_Name(&It.key) else {
+		let Some(Method_Name) = crate::Key_Name::Fn(&It.key) else {
 			walk::walk_method_definition(self, It);
 
 			return;
@@ -509,7 +509,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		It:&oxc_ast::ast::PropertyDefinition<'a>,
 	) {
 		if let Some(Class_Name) = self.Class_Stack.last().cloned() {
-			if let Some(Field_Name) = Key_Name(&It.key) {
+			if let Some(Field_Name) = crate::Key_Name::Fn(&It.key) {
 				if let Some(Annotation) = &It.type_annotation {
 					if let Some(Type) =
 						Simple_Type_Name(&Annotation.type_annotation)
@@ -601,7 +601,7 @@ fn Collect_Namespace_Object(
 	for Property in &Object.properties {
 		match Property {
 			ObjectPropertyKind::ObjectProperty(Property) => {
-				let Some(Name) = Key_Name(&Property.key) else {
+				let Some(Name) = crate::Key_Name::Fn(&Property.key) else {
 					continue;
 				};
 
@@ -654,7 +654,7 @@ fn Collect_Namespace_Object(
 					continue;
 				}
 
-				let Some(Name) = Key_Name(&Method.key) else {
+				let Some(Name) = crate::Key_Name::Fn(&Method.key) else {
 					continue;
 				};
 
@@ -1525,7 +1525,7 @@ impl<'a> Command_Collector<'a> {
 				continue;
 			};
 
-			let Some(Key) = Key_Name(&Property.key) else {
+			let Some(Key) = crate::Key_Name::Fn(&Property.key) else {
 				continue;
 			};
 

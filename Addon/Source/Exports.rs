@@ -1,13 +1,16 @@
 //! # Addon::Exports: the `#[module_exports]` hook
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Runs when the addon loads (after `#[napi]` exports are registered): passes
-//! the exports object and the env to `Install`.
+//! - `Fn(exports:JsObject, env:Env) -> napi::Result<()>`: takes the raw exports
+//!   handle and passes `env` and the handle to `Install::Fn`.
+//! - Refuses any `Install::Fn` failure when it returns `Err` (mechanism:
+//!   returned `napi::Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any `Install` failure: propagated as a napi error.
+//! - Does not register individual exports; `#[napi]` exports are registered
+//!   before this hook runs.
 
 use napi::NapiRaw;
 use napi_derive::module_exports;

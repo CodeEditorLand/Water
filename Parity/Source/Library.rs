@@ -1,10 +1,10 @@
-//! # WaterParity::Library: the replay parity crate root
+//! # Parity::Library: the replay parity crate root
 //!
 //! ## What this is
 //!
 //! The replay parity pass lifted out of the Water Element so it builds on its
 //! own: reads `<WaterDir>/schema.json`, `<WaterDir>/dictionary.json` surfaces,
-//! the WaterReverse stubs under `<WaterDir>/Reverse/Mountain/Generated/` and
+//! the Reverse stubs under `<WaterDir>/Reverse/Mountain/Generated/` and
 //! the recorded events (`<WaterDir>/Harness/events.json`, else
 //! `<WaterDir>/events.json`), classifies every declared surface (schema
 //! callable methods union distinct dictionary surfaces; dictionary surfaces

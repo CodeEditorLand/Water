@@ -36,8 +36,8 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use Extension::{Build, Extension as Compiled, Synthetic};
-use WaterSchema::Schema::Model;
+use ::Extension::{Build, Extension as Compiled, Synthetic};
+use ::Schema::Schema::Model;
 
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
@@ -68,16 +68,16 @@ fn Real_Or_Fixture_Model() -> Model {
 	let ExtHost = Real_ExtHost();
 
 	if Features.is_file() && ExtHost.is_file() {
-		return WaterSchema::Schema::Parse::Fn(&Features, &ExtHost)
+		return ::Schema::Schema::Parse::Fn(&Features, &ExtHost)
 			.expect("real VS Code schema parses");
 	}
 
-	WaterSchema::Schema::Parse::Fn(&Fixture_Features(), &Fixture_ExtHost())
+	::Schema::Schema::Parse::Fn(&Fixture_Features(), &Fixture_ExtHost())
 		.expect("fixture schema parses")
 }
 
 fn Fixture_Model() -> Model {
-	WaterSchema::Schema::Parse::Fn(&Fixture_Features(), &Fixture_ExtHost())
+	::Schema::Schema::Parse::Fn(&Fixture_Features(), &Fixture_ExtHost())
 		.expect("fixture schema parses")
 }
 
@@ -119,7 +119,7 @@ fn Fixture_Typed_Args_Harness() -> PathBuf {
 }
 
 fn Fixture_Schema_Model() -> Model {
-	let Value = WaterSchema::JSON::Read(&Fixture_Schema())
+	let Value = ::Schema::JSON::Read(&Fixture_Schema())
 		.expect("read fixture schema.json");
 
 	serde_json::from_value(Value).expect("fixture schema model")
@@ -509,7 +509,7 @@ fn Build_Synthetic_Reads_Schema_Json() {
 
 	let Schema = Dir.path().join("schema.json");
 
-	WaterSchema::JSON::Write(&Schema, &Model).expect("write schema.json");
+	::Schema::JSON::Write(&Schema, &Model).expect("write schema.json");
 
 	let Dictionary = Write_Dictionary(Dir.path());
 
@@ -728,7 +728,7 @@ fn Build_Refuses_Missing_Policy() {
 
 	let Schema = Dir.path().join("schema.json");
 
-	WaterSchema::JSON::Write(&Schema, &Model).expect("write schema.json");
+	::Schema::JSON::Write(&Schema, &Model).expect("write schema.json");
 
 	assert_eq!(
 		Build::Synthetic::With_WaterDir(&Schema, &Water, None, &Out),
@@ -1158,9 +1158,8 @@ fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
 
 	// The emitted map is exactly the schema's first-overload parameter map
 	// derived from fixture facts (no hardcoded API list).
-	let Expected =
-		serde_json::to_value(WaterSchema::Schema::API_Params(&Model))
-			.expect("API_Params serializes");
+	let Expected = serde_json::to_value(::Schema::Schema::API_Params(&Model))
+		.expect("API_Params serializes");
 
 	assert_eq!(Api, Expected);
 

@@ -1,17 +1,21 @@
 //! # Water::Layer: middleware row over a tile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A Layer is a data row over a Tile: kind, handler, precedence (tens: 10, 20,
-//! 30), optional `When` condition, state and digest. `Layer::Chain` orders the
-//! chain and refuses precedence collisions; the chain runs as an onion around
-//! the provider.
+//! - `Struct`: one layer row over a tile carrying `ID`, `Tile`, `Kind`,
+//!   `Handler`, `Precedence` (ascending, tens), optional `When`, `State`,
+//!   `Why`, and `Digest`.
+//! - Refuses nothing at this level: `Layer::Chain` owns ordering and refuses
+//!   duplicate precedence as `Precedence_Collision` (mechanism: child module
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A duplicate precedence: refused by `Layer::Chain`
-//!   (`Precedence_Collision`).
+//! - Nothing at this level: declaration file; `Layer::Chain` owns chain
+//!   ordering and precedence validation.
+//! - Does not validate `Kind`, `State`, `Why`, or `Digest` values.
 
+/// Orders layers and refuses precedence collisions.
 pub mod Chain;
 
 /// Middleware row over a tile.

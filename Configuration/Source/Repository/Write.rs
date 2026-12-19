@@ -1,19 +1,35 @@
-//! # Repository::Write: write a tile row (redb + projection)
+//! # Water::Repository::Write: write a tile row (redb + projection)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Renders the tile to canonical JSON, applies `Repository::Merge` against the
-//! `Tile` table of `<Root>/Water.redb`, and when changed inserts the row into
-//! redb (authoritative) and writes the projection file
-//! `tiles/<Route>/<slug>.json`.
+//! - `Canonical(Tile:&crate::Tile::Struct) -> String`: renders the tile through
+//!   the private `Row` view with `serde_json` and appends `\n`; a serialization
+//!   error falls back to an empty body (`unwrap_or_default`).
+//! - `Fn(Repository:&crate::Repository::Struct, Tile:&crate::Tile::Struct) ->
+//!   Result<String, String>`: chooses the clone path when `Depth > 0 &&
+//!   Parent.is_some()` and the base path otherwise, reads the current `Tile`
+//!   table value at `Tile.ID` (missing table treated as `None`), applies
+//!   `Repository::Merge`, returns `Ok("Unchanged")` on a digest match,
+//!   otherwise inserts the row into redb in one write transaction, commits,
+//!   writes the projection file via `File::Write`, and returns `Ok("Written")`.
+//! - Refuses a conflicting row with `Digest_Conflict` propagated from
+//!   `Repository::Merge` (mechanism: `Result`/`?`).
+//! - Refuses database, table, or file errors with their error strings
+//!   (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A conflicting row: refused by `Repository::Merge`.
+//! - Does not make the redb commit and projection file write atomic: a file
+//!   write failure after commit leaves the store and projection divergent.
+//! - Writes only the `Tile` table, not `Receipt`, and does not validate tile
+//!   fields or verify `Tile.Digest`.
+//! - `Canonical` relies on `Row` field order for JSON key order and does not
+//!   sort keys.
 
 use redb::{ReadableDatabase, ReadableTable};
 use serde::Serialize;
 
+/// Serialization view of a `Tile` row; field order defines JSON key order.
 #[derive(Serialize)]
 struct Row<'a> {
 	Id:&'a str,
@@ -43,7 +59,7 @@ struct Row<'a> {
 	Digest:&'a str,
 }
 
-/// Renders a tile to canonical JSON text.
+/// Renders a tile to canonical JSON text with a trailing newline.
 pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 	let Row = Row {
 		Id:&Tile.ID,
@@ -77,6 +93,11 @@ pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 }
 
 /// Writes a tile row, returning `Written`, `Unchanged` or a refusal.
+///
+/// # Errors
+///
+/// Returns `Digest_Conflict` when the stored row has a different digest, or
+/// the underlying database, table, or file error string.
 pub fn Fn(
 	Repository:&crate::Repository::Struct,
 

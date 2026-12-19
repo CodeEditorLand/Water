@@ -1,15 +1,20 @@
 //! # Tile::From: Wafer to Tile
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Copies the durable fields of a development `Wafer` into a preserved
-//! `Tile` and re-seals the digest.
+//! - `Fn(Wafer:&Wafer::Struct) -> Tile::Struct`: copies the durable fields of
+//!   `Wafer` into a `Tile::Struct` and sets `Digest` to
+//!   `Wafer::Transition::Digest_Of(Wafer)`.
+//! - `MUST` keep `ID`, `Route`, `Surface`, `Provider`, `Handler`, `To`, `Via`,
+//!   `State`, `Parent`, `Depth`, `Flow`, `Owner` and `Evidence` equal to the
+//!   source `Wafer`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: the conversion is total.
+//! - Does not validate or transition the row; the conversion is total.
 
-/// Converts a Wafer into the preserved Tile row.
+/// Converts a Wafer into the preserved Tile row, sealing `Digest` from the
+/// source Wafer.
 pub fn Fn(Wafer:&crate::Wafer::Struct) -> crate::Tile::Struct {
 	crate::Tile::Struct {
 		Depth:Wafer.Depth,

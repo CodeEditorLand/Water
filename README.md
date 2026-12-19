@@ -321,21 +321,21 @@ graph LR
 | Profile / Event | `Configuration/Source/Profile.rs`, `Event.rs` | In/out calls, bytes, latency percentiles, error count and digest.                                                                                                                                                                   |
 | VSCode Adapter  | `Configuration/Source/VSCode.rs`              | Parses `vscode.d.ts`, `extHost.protocol.ts`, extension manifests and contrib areas into a `Fabric`.                                                                                                                                 |
 | Token           | `Configuration/Source/Token.rs`               | PascalCase splitting, plural-tolerant token equality, whole-name keys (logic lives in `Lexical`).                                                                                                                                   |
-| Core            | `Core/` (`WaterCore`)                         | Light generation core behind Mountain's build dependency: `Home` plus `Map`, `Surface`, `Emit`, `Token`.                                                                                                                            |
-| Map             | `Map/` (`WaterMap`)                           | Mountain name map (`maps/Mountain.json`).                                                                                                                                                                                           |
-| Surface         | `Surface/` (`WaterSurface`)                   | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                                                                                                                                                       |
-| Emit            | `Emit/` (`WaterEmit`)                         | Mountain's `Configuration/Generated/` tree and `Override/Water` overlay.                                                                                                                                                            |
-| Shock           | `Shock/` (`WaterShock`)                       | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                    |
-| Environment     | `Environment/` (`WaterEnvironment`)           | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                           |
-| Typecheck       | `Typecheck/` (`WaterTypecheck`)               | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                        |
-| Harness         | `Harness/` (`WaterHarness`)                   | Live `VS Code` server orchestration and child cleanup.                                                                                                                                                                              |
-| Node            | `Node/` (`WaterNode`)                         | Node patch apply (`git2`), build and provision.                                                                                                                                                                                     |
-| Schema          | `Schema/` (`WaterSchema`)                     | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                                                                                                                                                 |
-| Coverage        | `Coverage/` (`WaterCoverage`)                 | Declared/emitted/observed/gap ledger (`coverage.json`).                                                                                                                                                                             |
-| Reverse         | `Reverse/` (`WaterReverse`)                   | Observed-to-schema normalization, `reverse.json`, Mountain stubs.                                                                                                                                                                   |
-| Parity          | `Parity/` (`WaterParity`)                     | Replay parity classification (`parity.json`) and receipts.                                                                                                                                                                          |
-| Policy          | `Policy/` (`WaterPolicy`)                     | Deterministic AST call-fact classification (`policy.json`).                                                                                                                                                                         |
-| Flow            | `Flow/` (`WaterFlow`)                         | Two-way fixpoint (`flow.json`) and selfcheck gates (`selfcheck.json`).                                                                                                                                                              |
+| Core            | `Core/` (`Core`)                              | Light generation core behind Mountain's build dependency: `Home` plus `Map`, `Surface`, `Emit`, `Token`.                                                                                                                            |
+| Map             | `Map/` (`Map`)                                | Mountain name map (`maps/Mountain.json`).                                                                                                                                                                                           |
+| Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                                                                                                                                                       |
+| Emit            | `Emit/` (`Emit`)                              | Mountain's `Configuration/Generated/` tree and `Override/Water` overlay.                                                                                                                                                            |
+| Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                    |
+| Environment     | `Environment/` (`Environment`)                | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                           |
+| Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                        |
+| Harness         | `Harness/` (`Harness`)                        | Live `VS Code` server orchestration and child cleanup.                                                                                                                                                                              |
+| Node            | `Node/` (`Node`)                              | Node patch apply (`git2`), build and provision.                                                                                                                                                                                     |
+| Schema          | `Schema/` (`Schema`)                          | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                                                                                                                                                 |
+| Coverage        | `Coverage/` (`Coverage`)                      | Declared/emitted/observed/gap ledger (`coverage.json`).                                                                                                                                                                             |
+| Reverse         | `Reverse/` (`Reverse`)                        | Observed-to-schema normalization, `reverse.json`, Mountain stubs.                                                                                                                                                                   |
+| Parity          | `Parity/` (`Parity`)                          | Replay parity classification (`parity.json`) and receipts.                                                                                                                                                                          |
+| Policy          | `Policy/` (`Policy`)                          | Deterministic AST call-fact classification (`policy.json`).                                                                                                                                                                         |
+| Flow            | `Flow/` (`Flow`)                              | Two-way fixpoint (`flow.json`) and selfcheck gates (`selfcheck.json`).                                                                                                                                                              |
 | Events          | `Events/` (`Events`)                          | Probe memory: `Row`, ring `Store`, durable ledger, live socket protocol, `Parameters`, `Serialize`.                                                                                                                                 |
 | Addon           | `Addon/` (`probe.node`)                       | napi-rs shell over `Events`: install, record, drain, open, flush, `Compile::Probe!("Probe.ts")`.                                                                                                                                    |
 | Compile         | `Compile/` (proc macro)                       | `Compile::Probe!`: compile `.ts` with Rest as a library at build time.                                                                                                                                                              |
@@ -350,21 +350,21 @@ graph LR
 | Crate                                 | Path                        | Role                                                                                                 |
 | ------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `Water`                               | `Element/Water`             | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `Water::*` re-exports.      |
-| `WaterCore`                           | `Element/Water/Core`        | Light generation core behind Mountain's build dependency.                                            |
-| `WaterMap`                            | `Element/Water/Map`         | Mountain name map (`maps/Mountain.json`).                                                            |
-| `WaterSurface`                        | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                        |
-| `WaterEmit`                           | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree and `Override/Water` overlay.                               |
-| `WaterShock`                          | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                  |
-| `WaterEnvironment`                    | `Element/Water/Environment` | Ephemeral, role-scoped pnpm environments.                                                            |
-| `WaterTypecheck`                      | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                     |
-| `WaterHarness`                        | `Element/Water/Harness`     | End-to-end live `VS Code` server run; returns the drained events JSON.                               |
-| `WaterNode`                           | `Element/Water/Node`        | Apply the Node patch with `git2`, build, reset and provision `<Prefix>/bin/node`.                    |
-| `WaterSchema`                         | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                  |
-| `WaterCoverage`                       | `Element/Water/Coverage`    | Declared/emitted/observed/gap coverage ledger (`coverage.json`).                                     |
-| `WaterReverse`                        | `Element/Water/Reverse`     | Observed-to-schema normalization, `reverse.json` and Mountain-side stubs.                            |
-| `WaterParity`                         | `Element/Water/Parity`      | Replay parity classification (`parity.json`) and receipts.                                           |
-| `WaterPolicy`                         | `Element/Water/Policy`      | Deterministic AST call-fact classification of `VS Code` API surfaces (`policy.json`).                |
-| `WaterFlow`                           | `Element/Water/Flow`        | Two-way fixpoint (`flow.json`) and selfcheck gates (`selfcheck.json`).                               |
+| `Core`                                | `Element/Water/Core`        | Light generation core behind Mountain's build dependency.                                            |
+| `Map`                                 | `Element/Water/Map`         | Mountain name map (`maps/Mountain.json`).                                                            |
+| `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`).                                        |
+| `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree and `Override/Water` overlay.                               |
+| `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                  |
+| `Environment`                         | `Element/Water/Environment` | Ephemeral, role-scoped pnpm environments.                                                            |
+| `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                     |
+| `Harness`                             | `Element/Water/Harness`     | End-to-end live `VS Code` server run; returns the drained events JSON.                               |
+| `Node`                                | `Element/Water/Node`        | Apply the Node patch with `git2`, build, reset and provision `<Prefix>/bin/node`.                    |
+| `Schema`                              | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                  |
+| `Coverage`                            | `Element/Water/Coverage`    | Declared/emitted/observed/gap coverage ledger (`coverage.json`).                                     |
+| `Reverse`                             | `Element/Water/Reverse`     | Observed-to-schema normalization, `reverse.json` and Mountain-side stubs.                            |
+| `Parity`                              | `Element/Water/Parity`      | Replay parity classification (`parity.json`) and receipts.                                           |
+| `Policy`                              | `Element/Water/Policy`      | Deterministic AST call-fact classification of `VS Code` API surfaces (`policy.json`).                |
+| `Flow`                                | `Element/Water/Flow`        | Two-way fixpoint (`flow.json`) and selfcheck gates (`selfcheck.json`).                               |
 | `Events`                              | `Element/Water/Events`      | Probe memory and parameters: `Row`, `Store`, `Push`, `Take`, `MaxEvents`, `Parameters`, `Serialize`. |
 | `Addon`                               | `Element/Water/Addon`       | napi-rs `cdylib` (`probe.node`): one file per concept plus `Probe.ts` and `build.rs`.                |
 | `Compile`                             | `Element/Water/Compile`     | Proc macro `Compile::Probe!`: compile a `.ts` file with Rest as a library.                           |
@@ -423,21 +423,21 @@ Water/
 │       ├── Receipt.rs / Report.rs / Seal.rs / Gap.rs / Event.rs
 │       ├── VSCode.rs           # VS Code repository adapter
 │       └── Token.rs            # Token helpers (logic in Lexical)
-├── Core/                       # WaterCore - generation core for Mountain build
-├── Map/                        # WaterMap - Mountain name map
-├── Surface/                    # WaterSurface - FeatureSurface map
-├── Emit/                       # WaterEmit - Generated/Override tree
-├── Schema/                     # WaterSchema - VS Code TypeScript schema parser
-├── Policy/                     # WaterPolicy - AST call-fact classification
-├── Coverage/                   # WaterCoverage - coverage ledger
-├── Reverse/                    # WaterReverse - normalization and stubs
-├── Parity/                     # WaterParity - replay parity and receipts
-├── Flow/                       # WaterFlow - fixpoint flow and selfcheck gates
-├── Shock/                      # WaterShock - inspector attach/call/drain
-├── Harness/                    # WaterHarness - live server orchestration
-├── Environment/                # WaterEnvironment - ephemeral pnpm envs
-├── Typecheck/                  # WaterTypecheck - tsrs in-process typecheck
-├── Node/                       # WaterNode - patch, build, provision Node
+├── Core/                       # Core - generation core for Mountain build
+├── Map/                        # Map - Mountain name map
+├── Surface/                    # Surface - FeatureSurface map
+├── Emit/                       # Emit - Generated/Override tree
+├── Schema/                     # Schema - VS Code TypeScript schema parser
+├── Policy/                     # Policy - AST call-fact classification
+├── Coverage/                   # Coverage - coverage ledger
+├── Reverse/                    # Reverse - normalization and stubs
+├── Parity/                     # Parity - replay parity and receipts
+├── Flow/                       # Flow - fixpoint flow and selfcheck gates
+├── Shock/                      # Shock - inspector attach/call/drain
+├── Harness/                    # Harness - live server orchestration
+├── Environment/                # Environment - ephemeral pnpm envs
+├── Typecheck/                  # Typecheck - tsrs in-process typecheck
+├── Node/                       # Node - patch, build, provision Node
 │   ├── Build.rs
 │   └── Patch/Node.patch
 ├── Events/                     # Events - probe memory and parameters
@@ -471,15 +471,15 @@ ledger deterministic so the loop can converge.
 
 ### Integration 🔗
 
-| Consumer        | How Water is Used                                                                                                                |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Depends on `WaterCore` as a build-dependency; compiles the emitted `Configuration/Generated/` tree and `Override/Water` overlay. |
-| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                      |
-| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                       |
-| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                               |
-| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                            |
-| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `WaterNode` returns `<Prefix>/bin/node`.                                   |
-| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                             |
+| Consumer        | How Water is Used                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️ | Depends on `Core` as a build-dependency; compiles the emitted `Configuration/Generated/` tree and `Override/Water` overlay. |
+| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                 |
+| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                  |
+| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                          |
+| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                       |
+| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                   |
+| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                        |
 
 ### Naming Authority 🧭
 
@@ -515,7 +515,7 @@ TypeScript.
 - **Node.js** and **pnpm** for `Environment`, `Harness` and the addon build
 - A `VS Code` checkout at `Dependency/Microsoft/Dependency/Editor` for the
   schema, surface, policy and live paths
-- A Node checkout for `WaterNode` patch/build (patch lives in
+- A Node checkout for `Node` patch/build (patch lives in
   `Node/Patch/Node.patch`)
 
 ### Build 📦
@@ -533,17 +533,17 @@ cargo build -p Addon   # produces Target/debug/probe.node (symlink, no cp)
 cargo test -p Water
 
 # Run the crate suites
-cargo test -p WaterCoverage
-cargo test -p WaterFlow
-cargo test -p WaterPolicy
-cargo test -p WaterReverse
-cargo test -p WaterParity
-cargo test -p WaterEmit
-cargo test -p WaterMap
-cargo test -p WaterSurface
-cargo test -p WaterSchema
-cargo test -p WaterHarness
-cargo test -p WaterNode
+cargo test -p Coverage
+cargo test -p Flow
+cargo test -p Policy
+cargo test -p Reverse
+cargo test -p Parity
+cargo test -p Emit
+cargo test -p Map
+cargo test -p Surface
+cargo test -p Schema
+cargo test -p Harness
+cargo test -p Node
 cargo test -p Events
 cargo test -p Extension
 cargo test -p Script
@@ -669,26 +669,26 @@ println!("promoted={} receipts={}", Report.Active, Report.Receipt);
 
 Water is designed to be compatible with:
 
-| Target          | Integration                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Consumes `WaterCore` as a build-dependency and compiles the generated tree and `Override/Water` rows. |
-| **Rest** 🌊     | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.          |
-| **Common** 🧩   | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                     |
-| **Cocoon** 🦋   | Extension host under test; hosts the synthetic `water-probe` extension.                               |
-| **Sky** 🌌      | Workbench whose `vscode` API is wrapped by the probe.                                                 |
-| **SideCar** 🚃  | Receives the patched Node binary from `WaterNode`.                                                    |
-| **Air** 🪁      | Shares workspace crate conventions and substrate dependencies.                                        |
+| Target          | Integration                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| **Mountain** ⛰️ | Consumes `Core` as a build-dependency and compiles the generated tree and `Override/Water` rows. |
+| **Rest** 🌊     | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.     |
+| **Common** 🧩   | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                |
+| **Cocoon** 🦋   | Extension host under test; hosts the synthetic `water-probe` extension.                          |
+| **Sky** 🌌      | Workbench whose `vscode` API is wrapped by the probe.                                            |
+| **SideCar** 🚃  | Receives the patched Node binary from `Node`.                                                    |
+| **Air** 🪁      | Shares workspace crate conventions and substrate dependencies.                                   |
 
 ---
 
 ## API Reference 📖
 
 - **[Rust API Documentation](https://rust.documentation.water.editor.land/)** 📖
-- [WaterEmit](https://github.com/CodeEditorLand/Water/tree/Current/Emit/README.md) -
+- [Emit](https://github.com/CodeEditorLand/Water/tree/Current/Emit/README.md) -
   generated contract, row table and override overlay
-- [WaterHarness](https://github.com/CodeEditorLand/Water/tree/Current/Harness/README.md) -
+- [Harness](https://github.com/CodeEditorLand/Water/tree/Current/Harness/README.md) -
   live server pipeline and cleanup guarantee
-- [WaterNode](https://github.com/CodeEditorLand/Water/tree/Current/Node/README.md) -
+- [Node](https://github.com/CodeEditorLand/Water/tree/Current/Node/README.md) -
   the Node patch, build and provision story
 
 ---

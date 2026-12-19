@@ -1,21 +1,25 @@
 //! # Water::Report: one loop pass summary
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The summary returned by `Splash::Run`: counts of tiles, active tiles, gap
-//! rows, profiles, events, receipts and layers plus a digest of the pass.
+//! - `Struct`: summary of one `Splash::Run` pass: `Tile` (wafer rows),
+//!   `Active`, `Clone`, `Gap`, `Profile`, `Events`, `Receipt`, `Layer`,
+//!   `Produced` tiles and sha256 `Digest`.
+//! - Refuses nothing at this level: plain data struct (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: a pass always reports its counts.
+//! - Does not validate counts; `Splash::Run` owns them.
+//! - `Digest` covers only `Tile|Active|Clone|Gap|Profile|Receipt` as formatted
+//!   by `Splash::Run`; it does not cover `Events`, `Layer`, or `Produced`.
 
 /// Summary of one Splash loop pass.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-	/// Tile written.
+	/// Number of tiles in the pass.
 	pub Tile:usize,
 
-	/// Tile promoted to `Active`.
+	/// Tiles whose state is `Active`.
 	pub Active:usize,
 
 	/// Clone tiles created on re-entry.
@@ -30,10 +34,10 @@ pub struct Struct {
 	/// Observed events.
 	pub Events:usize,
 
-	/// Receipt written.
+	/// Receipts produced.
 	pub Receipt:usize,
 
-	/// Layer in the chain.
+	/// Layers added to the chain.
 	pub Layer:usize,
 
 	/// The Tile structs produced by the pass.

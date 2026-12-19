@@ -1,10 +1,10 @@
 # Water · Harness: live VS Code server orchestration
 
-`WaterHarness` is the end-to-end live-run harness for the Water probe. One call
-runs the whole chain and returns the drained events as JSON:
+`Harness` is the end-to-end live-run harness for the Water probe. One call runs
+the whole chain and returns the drained events as JSON:
 
 ```rust
-WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, String>
+Harness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, String>
 ```
 
 - `Editor`: the VS Code checkout (`Dependency/Microsoft/Dependency/Editor`).
@@ -16,7 +16,7 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
 1. **Validate** (`Harness::Validate`): non-zero port, editor checkout with
    `package.json` and `src/`, usable `WaterDir`.
 2. **Environment** (`Harness::Environment`): provisions `production` via
-   `WaterEnvironment::Environment::Fn` into
+   `Environment::Environment::Fn` into
    `<WaterDir>/Harness/Environment/production`.
 3. **Server build / reuse** (`Harness::Server`): when Rest's `Layout::Default`
    target already has `serve.js` (or `out/server-main.js`) and
@@ -62,17 +62,17 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
 8. **Attach / switch** (`Harness::Fn`): resolves the probe path (explicit
    `WATER_PROBE_PATH`, `<WaterDir>/probe.node`, `<WaterDir>/debug/probe.node`,
    then `<Land>/Target/debug/probe.node`), attaches via
-   `WaterShock::Shock::Multi::Fn` to every resolved target, switches on via
-   `WaterShock::Shock::Switch::Multi` (`"on"`), and refuses any per-target
-   `Error:` outcome.
+   `Shock::Shock::Multi::Fn` to every resolved target, switches on via
+   `Shock::Shock::Switch::Multi` (`"on"`), and refuses any per-target `Error:`
+   outcome.
 9. **Activate** (`Harness::Activate`): after attach/switch, sends
    `$initializeWorkspace` to `ExtHostWorkspace` so `_startExtensionHost` runs
    eager `*` activation and `water-probe` activates against the armed probe. The
    init data carries the synthetic extension's `package.json` as its
    `ExtensionDescription` (`identifier` with `_lower`, file `extensionLocation`)
    and maps its id to `["*"]` in `extensions.activationEvents`.
-10. **Drain** (`Harness::Events`): polls `WaterShock::Shock::MultiDrain::Fn`
-    every 500 ms (the probe store clears on drain) and accumulates batches until
+10. **Drain** (`Harness::Events`): polls `Shock::Shock::MultiDrain::Fn` every
+    500 ms (the probe store clears on drain) and accumulates batches until
     events arrive and then stay quiet for 2 s (25 s cap), then assembles JSON
     (`events` flattened, `drained` per target, plus `environment`, `synthetic`,
     `targets`, `port`, `editor`, `waterDir`, `serverRoot`).
@@ -86,10 +86,10 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
 
 ```sh
 # offline tests (no live VS Code required)
-cargo test -p WaterHarness
+cargo test -p Harness
 
 # build the crate
-cargo build -p WaterHarness
+cargo build -p Harness
 ```
 
 ## Live run prerequisites (not exercised by the tests above)

@@ -1,24 +1,40 @@
 //! # VSCode::Parse: parse the VS Code repository into a Fabric
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `src/vscode-dts/vscode.d.ts` (namespaces, declarations, members),
-//! `src/vs/workbench/api/common/extHost.protocol.ts` (`*Shape` interfaces, `$`
-//! methods, `$register*`, `createProxyIdentifier`), `extensions/*/package.json`
-//! (manifests, contributions, activation events) and the feature directories,
-//! then builds `Port`/`Wire`/`Weave` rows: surfaces → `Boundary/RPCProtocol` →
-//! `Host/ExtHost` → `Capability/OS`, plus `Node/<builtin>` surfaces.
+//! - `Fn(Repo:&Path) -> Result<Report::Struct, String>`: reads `vscode.d.ts`
+//!   (namespaces, declarations, members), `extHost.protocol.ts` (`*Shape`
+//!   interfaces, `$` methods, `$register*`, `createProxyIdentifier`),
+//!   `extensions/*/package.json` (manifests, contributions, activation events)
+//!   and counts feature directories under `src/vs/{workbench,editor}/contrib`
+//!   and `src/vs/platform`.
+//! - `MUST` build `Port`/`Wire` rows for each `VSCodeAPI/<Namespace>/<Name>`
+//!   surface and each `ExtHostRPC/<Shape>` surface, wired to
+//!   `Boundary/RPCProtocol` → `Host/ExtHost` → `Capability/OS`, plus
+//!   `Node/<builtin>` surfaces for the fixed builtin list.
+//! - `MUST` produce one weave `R3` via `Fabric::Enumerate::Fn` with one
+//!   technology selected per port (`JS`, else `Node`, else `Rust`, else `OS`).
+//! - Refuses a missing `vscode.d.ts` or `extHost.protocol.ts` with the file
+//!   label (mechanism: `Result` from `File::Read` mapped to `String`).
+//! - Refuses an illegal weave (mechanism: `Result` from `Fabric::Enumerate`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing `vscode.d.ts` or `extHost.protocol.ts`: refused with the path.
-//! - Illegal weave: refused by `Fabric::Enumerate`.
+//! - Parsing is line/indent based and does not evaluate TypeScript; names and
+//!   counts reflect the literal source layout.
+//! - Feature directories are only counted, not inspected.
 
 use std::{collections::BTreeMap, path::Path};
 
+/// Counts the directories directly under `Path` via `Walk::Directories`.
 fn CountDirs(Path:&Path) -> usize { crate::Walk::Directories(Path) }
 
 /// Parses the repository at `Repo` into a report + Fabric.
+///
+/// # Errors
+///
+/// Returns `Err` when `vscode.d.ts` or `extHost.protocol.ts` cannot be read,
+/// or when `Fabric::Enumerate` rejects the generated weave.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	let Dts = crate::File::Read(&Repo.join("src/vscode-dts/vscode.d.ts"))
 		.map_err(|Error| format!("vscode.d.ts: {}", Error))?;

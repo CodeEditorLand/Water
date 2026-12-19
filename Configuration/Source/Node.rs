@@ -1,21 +1,35 @@
 //! # Water::Node: apply the Node patch with git2 (no shell commands)
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Opens the Node checkout with `git2::Repository::open`, builds a `git2::Diff`
-//! from the unified patch text (`Element/Water/Node/Patch/Node.patch`) with
-//! `Diff::from_buffer`, and applies it with `Repository::apply` - the same
-//! library Maintain uses, never `git apply` or any shell command. `Reset`
-//! restores the workdir to HEAD (`checkout_head` with force) after building.
+//! - `Apply(Repo:&Path, Patch:&Path) -> Result<(), String>`: opens `Repo` with
+//!   `git2::Repository::open`, reads `Patch` bytes, builds a `git2::Diff` with
+//!   `Diff::from_buffer` and applies it to the workdir with `Repository::apply`
+//!   (`ApplyLocation::WorkDir`).
+//! - `Reset(Repo:&Path) -> Result<(), String>`: restores the workdir of `Repo`
+//!   to HEAD with `checkout_head` and a forced checkout builder.
+//! - `MUST NOT` invoke `git` or any shell command (mechanism: git2 library
+//!   calls only).
+//! - Refuses a missing or unreadable `Patch` with `Patch_Missing` (mechanism:
+//!   `Result` from `File::Bytes` mapped with `map_err`).
+//! - Refuses an unopenable repository or a patch that fails to parse or apply
+//!   with the git2 error string (mechanism: `Result`/`map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing repo or patch: `Repo_Missing` / `Patch_Missing`.
-//! - A patch that does not apply: the git2 error is returned.
+//! - Does not create or initialise a repository.
+//! - Does not verify patch provenance or target paths; forced checkout in
+//!   `Reset` discards workdir modifications.
 
 use std::path::Path;
 
 /// Applies `Patch` to the repository at `Repo`.
+///
+/// # Errors
+///
+/// Returns `Patch_Missing` when `Patch` cannot be read, or the git2 error
+/// string when the repository cannot be opened, the diff cannot be parsed, or
+/// the patch cannot be applied.
 pub fn Apply(Repo:&Path, Patch:&Path) -> Result<(), String> {
 	let mut Repo =
 		git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;
@@ -34,7 +48,12 @@ pub fn Apply(Repo:&Path, Patch:&Path) -> Result<(), String> {
 	.map_err(|Error| Error.to_string())
 }
 
-/// Resets the workdir of `Repo` to HEAD.
+/// Resets the workdir of `Repo` to HEAD, discarding workdir changes.
+///
+/// # Errors
+///
+/// Returns the git2 error string when the repository cannot be opened or the
+/// checkout fails.
 pub fn Reset(Repo:&Path) -> Result<(), String> {
 	let mut Repo =
 		git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;

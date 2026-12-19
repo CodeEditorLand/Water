@@ -1,16 +1,28 @@
-//! # Layer::Chain: order the chain and trace the onion
+//! # Water::Layer::Chain: order the chain and trace the onion
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Orders layers by ascending `Precedence` (refusing equal precedence) and
-//! produces the onion trace: `enter` for each layer outermost-first, then
-//! `provider`, then `exit` in reverse.
+//! - `Fn(Layer:&[crate::Layer::Struct]) -> Result<Vec<crate::Layer::Struct>,
+//!   String>`: returns the layers sorted ascending by `Precedence` (stable
+//!   sort).
+//! - `Trace(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String>`:
+//!   returns `enter:<Precedence>:<Kind>:<Handler>` for each layer in ascending
+//!   precedence, then `provider`, then `exit:<Precedence>:<Kind>:<Handler>` in
+//!   descending precedence.
+//! - Refuses duplicate `Precedence` with `Precedence_Collision` (mechanism:
+//!   `Result` after the sorted adjacent-pair scan).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Two layers with the same precedence: `Precedence_Collision`.
+//! - Does not validate `Kind`, `State`, `Handler`, or `Digest` values.
+//! - Does not deduplicate layers or renumber precedence.
+//! - `Trace` propagates `Fn`'s collision refusal unchanged.
 
-/// Orders layers by precedence, refusing collisions.
+/// Orders layers by ascending precedence, refusing equal precedence.
+///
+/// # Errors
+///
+/// Returns `Precedence_Collision` when two layers share a `Precedence`.
 pub fn Fn(
 	Layer:&[crate::Layer::Struct],
 ) -> Result<Vec<crate::Layer::Struct>, String> {
@@ -28,6 +40,10 @@ pub fn Fn(
 }
 
 /// Produces the onion trace for the chain.
+///
+/// # Errors
+///
+/// Returns `Precedence_Collision` when `Fn` refuses the layer chain.
 pub fn Trace(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
 	let Sorted = Fn(Layer)?;
 

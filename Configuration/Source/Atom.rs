@@ -1,14 +1,17 @@
 //! # Water::Atom: the unit of information
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One atom crossing a wire: identifier, shape, bytes, direction (request or
-//! event). Profile aggregate bytes per atom shape.
+//! - `Struct`: one atom crossing a wire with `ID`, `Shape`, `Bytes`, and
+//!   `Direction` (`request` or `event`).
+//! - Refuses an atom without a `Shape` field at construction (mechanism:
+//!   required non-optional `String` field type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An atom without a shape: shape is required so a wire can be matched
-//!   against the target port's `In` list.
+//! - Does not validate that `ID` or `Shape` is non-empty, or that `Direction`
+//!   is `request` or `event`; those are caller conventions.
+//! - Does not compute or verify `Bytes`; `Profile` aggregates it.
 
 /// A unit of information carried by a wire.
 #[derive(Debug, Clone, PartialEq, Eq)]

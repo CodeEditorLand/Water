@@ -1,22 +1,42 @@
-//! # Splash::Run: one full loop pass
+//! # Water::Splash::Run: one full loop pass
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One pass of the loop: fold events into profiles, load promoter rules
-//! (`promoter.json` or defaults), diff declared surfaces against observed
-//! ports, create a tile per observed port, promote mechanical tiles to
-//! `Active` with a receipt, clone tiles on re-entry (a port present in its own
-//! call stack → `<base>@<depth>` with `Parent`/`Depth`/`Flow`), validate the
-//! layer chain on the first tile, write tiles and receipts into the repository
-//! and report counts.
+//! - `Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct,
+//!   Events:&[crate::Event::Struct]) -> Result<crate::Report::Struct, String>`:
+//!   folds events into profiles, loads promoter rules, diffs declared `Surface`
+//!   ports against observed event ports, and walks events: a re-entry (port
+//!   present in its own `Stack`) creates a `Wafer::Clone` child at the stack
+//!   count with max depth 8; otherwise a new `R3` wafer is observed and
+//!   promoted to `Active` with a receipt when its rule class is `mechanical` or
+//!   `passthrough`. When at least one wafer exists, adds a fixed `Middleware`
+//!   layer at precedence 5 and `Guard` layer at precedence 10 to the first
+//!   wafer and validates the chain, converts wafers to `Tile` rows, writes each
+//!   tile through `Repository::Write`, writes each receipt digest to
+//!   `Repository::Path::Receipt`, and returns the `Report` counts with a sha256
+//!   digest over `Tile|Active|Clone|Gap|Profile|Receipt`.
+//! - Refuses a layer precedence collision via `Layer::Chain::Fn`
+//!   (`Precedence_Collision`), a conflicting tile write via
+//!   `Repository::Write::Fn` (`Digest_Conflict`), a clone depth over 8 via
+//!   `Wafer::Clone::Fn` (`Depth_Exceeded`), and transition refusals from
+//!   `Wafer::Transition::Fn` (mechanism: `Result`/`?`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A layer chain with a precedence collision: refused by `Layer::Chain`.
-//! - A conflicting write: refused by `Repository::Write`.
-//! - A clone over `MaxDepth`: refused by `Tile::Clone` (`Depth_Exceeded`).
+//! - Writes receipt files containing only the receipt digest, not receipt JSON,
+//!   and never writes the redb `Receipt` table.
+//! - Only `mechanical` and `passthrough` classes are promoted; other classes
+//!   stay `Observed`.
+//! - The layer chain is fixed to the two hardcoded layers on the first wafer;
+//!   gaps pass empty `Tested` and `Implemented` lists.
+//! - Partial failure does not roll back tiles or receipts already written.
 
 /// Runs one Splash loop pass.
+///
+/// # Errors
+///
+/// Returns `Precedence_Collision`, `Digest_Conflict`, `Depth_Exceeded`, a
+/// transition refusal, or an underlying database/file error string.
 pub fn Fn(
 	Fabric:&crate::Fabric::Struct,
 

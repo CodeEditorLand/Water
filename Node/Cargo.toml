@@ -2,15 +2,15 @@
 workspace = true
 
 [package]
-name = "WaterNode"
+name = "Node"
 version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "WaterNode - apply, build and provision the patched Node"
+description = "Node - apply, build and provision the patched Node"
 
 [lib]
-name = "WaterNode"
+name = "Node"
 path = "Source/Library.rs"
 
 [dependencies]

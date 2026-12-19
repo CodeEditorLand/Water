@@ -1,4 +1,4 @@
-//! # WaterHarness::Harness::Server: build and locate the VS Code server tree
+//! # Harness::Harness::Server: build and locate the VS Code server tree
 //!
 //! ## What this is
 //!

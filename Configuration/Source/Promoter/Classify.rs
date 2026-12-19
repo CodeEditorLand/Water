@@ -1,14 +1,21 @@
-//! # Promoter::Classify: match a port against the rules
+//! # Water::Promoter::Classify: match a port against the rules
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! First matching rule wins: a pattern ending in `*` is a prefix match, any
-//! other pattern is an exact match. No match → `semantic` (queued, not
-//! guessed).
+//! - `Fn(Rules:&[crate::Promoter::Rule::Struct], Port:&str) ->
+//!   crate::Promoter::Rule::Struct`: scans `Rules` in order and returns a clone
+//!   of the first match; a pattern ending in `*` matches by `starts_with` on
+//!   the prefix before `*`, any other pattern matches by exact equality.
+//! - Refuses nothing: classification is total; no match returns `{ Match: "*",
+//!   Class: "semantic", Template: "", Parity: "" }` (mechanism: fallback
+//!   struct).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: classification is total; unmatched ports are `semantic`.
+//! - Supports only a trailing `*` prefix wildcard, not globs, regex or
+//!   escaping; the bare pattern `*` matches every port because its prefix is
+//!   empty.
+//! - Rule order decides ties: later matching rules are never consulted.
 
 /// Classifies `Port` against `Rules`.
 pub fn Fn(

@@ -1,4 +1,4 @@
-//! # WaterPolicy::Classify: deterministic closure + policy classification
+//! # Policy::Classify: deterministic closure + policy classification
 //!
 //! ## What this is
 //!
@@ -153,7 +153,9 @@ struct Target {
 /// Classifies one API surface.
 fn Classify_Surface(
 	Graph:&Graph,
+
 	Rules:&[Rule],
+
 	Surface:&str,
 ) -> Surface_Evidence {
 	let Closure = Compute_Closure(Graph, Surface);
@@ -161,11 +163,11 @@ fn Classify_Surface(
 	let mut Target:Vec<Target> = Vec::new();
 
 	for Node in &Closure.Nodes {
-		let Some(Method) = crate::Host_Method_For::Fn(Graph, Node) else {
+		let Some(Method) = crate::Host::Method_For::Fn(Graph, Node) else {
 			continue;
 		};
 
-		let (Effect, Strategy, Reason) = crate::Match_Rules::Fn(Rules, Method);
+		let (Effect, Strategy, Reason) = crate::Match::Rules::Fn(Rules, Method);
 
 		Target.push(Target {
 			Node:Node.clone(),

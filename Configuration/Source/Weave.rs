@@ -1,16 +1,17 @@
 //! # Water::Weave: one technology assignment per port
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A weave selects exactly one technology per port (a route such as `R3` or
-//! `R5` is a weave). `Fabric::Enumerate` decides whether a selection is legal:
-//! every port has a technology and every wire has a transport shared by both
-//! endpoints.
+//! - `Struct` holds a weave `ID` (e.g. `R3`) and `Selection`, the map from port
+//!   id to chosen technology.
+//! - `MUST` contain one technology per port when produced by
+//!   `Fabric::Enumerate`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A selection with a technology outside the port's `Techs` or a wire with no
-//!   shared transport: refused by `Fabric::Enumerate`.
+//! - This file validates nothing: `Fabric::Enumerate` decides legality and
+//!   refuses a selection with a technology outside the port's `Techs` or a wire
+//!   with no transport shared by both endpoints.
 
 use std::collections::BTreeMap;
 

@@ -1,4 +1,4 @@
-//! # WaterHarness::Test::Harness: offline harness tests
+//! # Harness::Test::Harness: offline harness tests
 //!
 //! ## What this is
 //!
@@ -36,7 +36,7 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use WaterHarness::Harness::{
+use ::Harness::Harness::{
 	self,
 	Activate,
 	Child,

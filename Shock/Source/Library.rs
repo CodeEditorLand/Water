@@ -1,4 +1,4 @@
-//! # WaterShock::Library: the Shock probe crate root
+//! # Shock::Library: the Shock probe crate root
 //!
 //! ## What this is
 //!

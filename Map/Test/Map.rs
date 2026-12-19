@@ -1,4 +1,4 @@
-//! # WaterMap::Test::Map: dictionary refusal and map generation contract
+//! # Map::Test::Map: dictionary refusal and map generation contract
 //!
 //! ## What this is
 //!
@@ -25,7 +25,7 @@
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use WaterMap::{JSON, Map};
+use ::Map::{JSON, Map};
 
 fn Setup(
 	Files:&[&str],

@@ -1,21 +1,21 @@
-//! # WaterCoverage::Library: the coverage ledger crate root
+//! # Coverage::Library: the coverage ledger crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The coverage ledger lifted out of the Water Element so it builds on its own:
-//! reads the parsed VS Code schema (`schema.json`, or parses the Editor via
-//! `WaterSchema`) union `dictionary.json` surfaces, the emitted Mountain map
-//! rows (`maps/Mountain.json`) and the generated artifacts
-//! (`Generated/Water/**`), plus optional observed events (`Harness/events.json`
-//! else `events.json`) or tile receipts (`tiles/**/*.json`) normalized
-//! schema-first, then writes `<WaterDir>/coverage.json` with counts and sorted
-//! gap lists. Water re-exports it through its own dependency as
-//! `WaterCoverage::Coverage`.
+//! - Declares the `Coverage` module and re-exports `Hosted::{File, JSON,
+//!   Walk}`.
+//! - `MUST` build as a standalone crate: `Coverage::Fn` reads `schema.json` (or
+//!   parses the Editor via `Schema`) union `dictionary.json`,
+//!   `maps/Mountain.json`, `Generated/Water/**`, optional observed events
+//!   (`Harness/events.json` else `events.json`) or tile receipts
+//!   (`tiles/**/*.json`), and writes `<WaterDir>/coverage.json`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; `Coverage` owns the
-//!   refusals (missing schema source, missing map, malformed JSON).
+//! - Nothing at this level: declaration file; `Coverage` owns the refusals
+//!   (missing schema source, missing dictionary/map, malformed JSON).
+//! - It is a standalone crate dependency; Water's Configuration binary calls it
+//!   as `Coverage::Coverage::Fn`.
 
 #![allow(
 	non_snake_case,

@@ -1,16 +1,22 @@
 //! # Extension: the procedural reverse-probe VS Code extension
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds a runnable VS Code extension from `Extension.ts` (Rest-compiled via
-//! `Compile::Probe!`), a Water `dictionary.json`, and `policy.json`: the
-//! extension fuzzes the whole declared surface (fuzzy find over the dictionary,
-//! generated argument samples, timeout-bounded calls) with per-strategy maps
-//! (`FuzzSkip`, `Fuzzable`, `Mock`, `Sandbox`) generated from `policy.json`
-//! into `FuzzSkip.json` and reports through the probe when present.
-//! `Synthetic` extends that base with schema-derived
-//! `languages.register*Provider` call sites and contributes generated from
-//! `WaterSchema::Model`.
+//! - Builds a runnable VS Code extension from `Extension.ts` (Rest-compiled via
+//!   `Compile::Probe!`), a Water `dictionary.json` and `policy.json`.
+//! - The extension fuzzes the whole declared surface (fuzzy find over the
+//!   dictionary, generated argument samples, timeout-bounded calls) with
+//!   per-strategy maps (`FuzzSkip`, `Fuzzable`, `Mock`, `Sandbox`) generated
+//!   from `policy.json` into `FuzzSkip.json`, and reports through the probe
+//!   when present.
+//! - `Synthetic` extends that base with schema-derived
+//!   `languages.register*Provider` call sites and contributions generated from
+//!   `Schema::Model`.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; `Build`, `Extension` and
+//!   `Synthetic` own the implementation.
 
 #![allow(
 	non_snake_case,
