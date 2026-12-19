@@ -120,11 +120,7 @@ pub fn Language_Features(Model:&Model) -> Result<String, String> {
 		Interfaces.push(TS::Interface(&Interface.Name, &Members));
 	}
 
-	Ok(format!(
-		"{}\n\n{}\n",
-		Header.join("\n"),
-		Interfaces.join("\n\n")
-	))
+	Ok(format!("{}\n\n{}\n", Header.join("\n"), Interfaces.join("\n\n")))
 }
 
 /// Builds the `extHost.api.impl.ts` fixture text from `Model.Methods`.
@@ -143,18 +139,20 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 		let Statements:Vec<String> = match Method.Targets.as_slice() {
 			[] => vec![TS::Return("undefined")],
 
-			Targets => Targets
-				.iter()
-				.enumerate()
-				.map(|(Index, Target)| {
-					TS::Call(
-						"extHostLanguageFeatures",
-						Target,
-						"",
-						Index + 1 == Targets.len(),
-					)
-				})
-				.collect(),
+			Targets => {
+				Targets
+					.iter()
+					.enumerate()
+					.map(|(Index, Target)| {
+						TS::Call(
+							"extHostLanguageFeatures",
+							Target,
+							"",
+							Index + 1 == Targets.len(),
+						)
+					})
+					.collect()
+			},
 		};
 
 		let Body = TS::Block(&Statements);

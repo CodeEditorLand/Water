@@ -99,7 +99,8 @@ pub async fn Fn(
 		let _ = std::fs::create_dir_all(User.join(Sub));
 	}
 
-	let InitData = Activate::Init_Data(&ServerRoot, WaterDir, Prepared.as_ref())?;
+	let InitData =
+		Activate::Init_Data(&ServerRoot, WaterDir, Prepared.as_ref())?;
 
 	let ServerPort = ExtHost::Free_Port()?;
 

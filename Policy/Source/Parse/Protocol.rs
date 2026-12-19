@@ -4,14 +4,13 @@
 //!
 //! Parses `extHost.protocol.ts` with Rest/OXC and derives:
 //!
-//! - the proxy identifier table from the `MainContext` object
-//!   (`MainThreadX: createProxyIdentifier<MainThreadXShape>('MainThreadX')`),
-//!   including the exact identifier string used by the runtime probe
-//!   (`MainThreadDialogs` maps to the `MainThreadDiaglogs` identifier);
-//! - every `MainThread*Shape` interface method signature: parameter type
-//!   names, return type names, whether the return is an optional
-//!   `Thenable`/`Promise` (`Thenable<T | undefined>`) and whether it is
-//!   `void`/`Thenable<void>`.
+//! - the proxy identifier table from the `MainContext` object (`MainThreadX:
+//!   createProxyIdentifier<MainThreadXShape>('MainThreadX')`), including the
+//!   exact identifier string used by the runtime probe (`MainThreadDialogs`
+//!   maps to the `MainThreadDiaglogs` identifier);
+//! - every `MainThread*Shape` interface method signature: parameter type names,
+//!   return type names, whether the return is an optional `Thenable`/`Promise`
+//!   (`Thenable<T | undefined>`) and whether it is `void`/`Thenable<void>`.
 //!
 //! ## What it refuses
 //!
@@ -23,11 +22,27 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-	Argument, BindingPattern, CallExpression, Expression, FormalParameter,
-	ObjectExpression, ObjectPropertyKind, PropertyKey, TSConditionalType,
-	TSFunctionType, TSInterfaceDeclaration, TSIntersectionType, TSMethodSignature,
-	TSSignature, TSTupleElement, TSType, TSTypeAnnotation, TSTypeName,
-	TSTypeReference, TSUnionType, VariableDeclarator,
+	Argument,
+	BindingPattern,
+	CallExpression,
+	Expression,
+	FormalParameter,
+	ObjectExpression,
+	ObjectPropertyKind,
+	PropertyKey,
+	TSConditionalType,
+	TSFunctionType,
+	TSInterfaceDeclaration,
+	TSIntersectionType,
+	TSMethodSignature,
+	TSSignature,
+	TSTupleElement,
+	TSType,
+	TSTypeAnnotation,
+	TSTypeName,
+	TSTypeReference,
+	TSUnionType,
+	VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -39,26 +54,26 @@ use crate::Model::Host_Method;
 #[derive(Debug, Clone, Default)]
 pub struct Protocol {
 	/// Canonical channel identifier -> channel info.
-	pub Channels: BTreeMap<String, Channel>,
+	pub Channels:BTreeMap<String, Channel>,
 
 	/// Context key / alias -> canonical channel identifier.
-	pub Aliases: BTreeMap<String, String>,
+	pub Aliases:BTreeMap<String, String>,
 }
 
 /// One `MainThread*` channel with its shape methods.
 #[derive(Debug, Clone, Default)]
 pub struct Channel {
-	pub Name: String,
+	pub Name:String,
 
-	pub Context_Key: String,
+	pub Context_Key:String,
 
-	pub Shape: String,
+	pub Shape:String,
 
-	pub Methods: BTreeMap<String, Host_Method>,
+	pub Methods:BTreeMap<String, Host_Method>,
 }
 
 /// Parses `extHost.protocol.ts` into the protocol model.
-pub fn Parse(Text: &str, Path: &std::path::Path) -> Result<Protocol, String> {
+pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
@@ -66,7 +81,7 @@ pub fn Parse(Text: &str, Path: &std::path::Path) -> Result<Protocol, String> {
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
 	if !Parsed.diagnostics.is_empty() {
-		let Errors: Vec<String> =
+		let Errors:Vec<String> =
 			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
 		return Err(format!(
@@ -79,9 +94,9 @@ pub fn Parse(Text: &str, Path: &std::path::Path) -> Result<Protocol, String> {
 	let mut Collector = Protocol_Collector {
 		Text,
 
-		Interfaces: BTreeMap::new(),
+		Interfaces:BTreeMap::new(),
 
-		Entries: Vec::new(),
+		Entries:Vec::new(),
 	};
 
 	Collector.visit_program(&Parsed.program);
@@ -96,14 +111,15 @@ pub fn Parse(Text: &str, Path: &std::path::Path) -> Result<Protocol, String> {
 	let mut Protocol = Protocol::default();
 
 	for (Context_Key, Shape, Name) in Collector.Entries {
-		let Methods = Collector.Interfaces.get(&Shape).cloned().ok_or_else(|| {
-			format!(
-				"{}: shape interface {} for channel {} not found",
-				Path.display(),
-				Shape,
-				Name
-			)
-		})?;
+		let Methods =
+			Collector.Interfaces.get(&Shape).cloned().ok_or_else(|| {
+				format!(
+					"{}: shape interface {} for channel {} not found",
+					Path.display(),
+					Shape,
+					Name
+				)
+			})?;
 
 		let mut Channel_Methods = BTreeMap::new();
 
@@ -118,13 +134,13 @@ pub fn Parse(Text: &str, Path: &std::path::Path) -> Result<Protocol, String> {
 		Protocol.Channels.insert(
 			Name.clone(),
 			Channel {
-				Name: Name.clone(),
+				Name:Name.clone(),
 
-				Context_Key: Context_Key.clone(),
+				Context_Key:Context_Key.clone(),
 
 				Shape,
 
-				Methods: Channel_Methods,
+				Methods:Channel_Methods,
 			},
 		);
 
@@ -138,22 +154,25 @@ pub fn Parse(Text: &str, Path: &std::path::Path) -> Result<Protocol, String> {
 
 /// Collects shape interfaces and `MainContext` entries.
 struct Protocol_Collector<'a> {
-	Text: &'a str,
+	Text:&'a str,
 
-	Interfaces: BTreeMap<String, BTreeMap<String, Host_Method>>,
+	Interfaces:BTreeMap<String, BTreeMap<String, Host_Method>>,
 
-	Entries: Vec<(String, String, String)>,
+	Entries:Vec<(String, String, String)>,
 }
 
 impl<'a> Visit<'a> for Protocol_Collector<'a> {
-	fn visit_ts_interface_declaration(&mut self, It: &TSInterfaceDeclaration<'a>) {
+	fn visit_ts_interface_declaration(
+		&mut self,
+		It:&TSInterfaceDeclaration<'a>,
+	) {
 		let Name = It.id.name.to_string();
 
 		if !Name.starts_with("MainThread") || !Name.ends_with("Shape") {
 			return;
 		}
 
-		let mut Methods: BTreeMap<String, Host_Method> = BTreeMap::new();
+		let mut Methods:BTreeMap<String, Host_Method> = BTreeMap::new();
 
 		for Member in &It.body.body {
 			let TSSignature::TSMethodSignature(Method) = Member else {
@@ -170,7 +189,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 		self.Interfaces.insert(Name, Methods);
 	}
 
-	fn visit_variable_declarator(&mut self, It: &VariableDeclarator<'a>) {
+	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(Id) = &It.id else {
 			walk::walk_variable_declarator(self, It);
 
@@ -195,9 +214,9 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 
 impl<'a> Protocol_Collector<'a> {
 	fn Main_Context(
-		Object: &ObjectExpression<'a>,
+		Object:&ObjectExpression<'a>,
 
-		Out: &mut Vec<(String, String, String)>,
+		Out:&mut Vec<(String, String, String)>,
 	) {
 		for Property in &Object.properties {
 			let ObjectPropertyKind::ObjectProperty(Property) = Property else {
@@ -226,7 +245,7 @@ impl<'a> Protocol_Collector<'a> {
 }
 
 /// Reads the shape type argument from `createProxyIdentifier<Shape>('Name')`.
-fn Shape_Argument(Call: &CallExpression<'_>) -> Option<String> {
+fn Shape_Argument(Call:&CallExpression<'_>) -> Option<String> {
 	let Arguments = Call.type_arguments.as_ref()?;
 
 	let First = Arguments.params.first()?;
@@ -238,8 +257,9 @@ fn Shape_Argument(Call: &CallExpression<'_>) -> Option<String> {
 	Type_Name(&Reference.type_name)
 }
 
-/// Reads the first string literal argument from `createProxyIdentifier('Name')`.
-fn String_Argument(Call: &CallExpression<'_>) -> Option<String> {
+/// Reads the first string literal argument from
+/// `createProxyIdentifier('Name')`.
+fn String_Argument(Call:&CallExpression<'_>) -> Option<String> {
 	let First = Call.arguments.first()?;
 
 	let Argument::StringLiteral(Literal) = First else {
@@ -250,10 +270,10 @@ fn String_Argument(Call: &CallExpression<'_>) -> Option<String> {
 }
 
 /// Builds a host method signature from a `TSMethodSignature`.
-pub fn Signature(Method: &TSMethodSignature<'_>, Text: &str) -> Host_Method {
-	let mut Params: Vec<String> = Vec::new();
+pub fn Signature(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
+	let mut Params:Vec<String> = Vec::new();
 
-	let mut Param_Types: BTreeSet<String> = BTreeSet::new();
+	let mut Param_Types:BTreeSet<String> = BTreeSet::new();
 
 	for Param in &Method.params.items {
 		Param_Signature(Param, Text, &mut Params, &mut Param_Types);
@@ -275,9 +295,9 @@ pub fn Signature(Method: &TSMethodSignature<'_>, Text: &str) -> Host_Method {
 		Return_Signature(Method.return_type.as_deref(), Text);
 
 	Host_Method {
-		Channel: String::new(),
+		Channel:String::new(),
 
-		Method: String::new(),
+		Method:String::new(),
 
 		Params,
 
@@ -295,13 +315,13 @@ pub fn Signature(Method: &TSMethodSignature<'_>, Text: &str) -> Host_Method {
 
 /// Adds one parameter's compact type text and type reference names.
 fn Param_Signature(
-	Param: &FormalParameter<'_>,
+	Param:&FormalParameter<'_>,
 
-	Text: &str,
+	Text:&str,
 
-	Params: &mut Vec<String>,
+	Params:&mut Vec<String>,
 
-	Types: &mut BTreeSet<String>,
+	Types:&mut BTreeSet<String>,
 ) {
 	let Some(Annotation) = Param.type_annotation.as_deref() else {
 		Params.push(String::new());
@@ -316,9 +336,9 @@ fn Param_Signature(
 
 /// Builds return type facts from the return annotation.
 fn Return_Signature(
-	Annotation: Option<&TSTypeAnnotation<'_>>,
+	Annotation:Option<&TSTypeAnnotation<'_>>,
 
-	Text: &str,
+	Text:&str,
 ) -> (String, BTreeSet<String>, bool, bool) {
 	let Some(Annotation) = Annotation else {
 		return (String::new(), BTreeSet::new(), false, false);
@@ -332,17 +352,17 @@ fn Return_Signature(
 
 	let Text_Value = Slice(Text, Type.span());
 
-	let Optional_Thenable = Thenable_Argument(Type)
-		.is_some_and(|Argument| Has_Undefined(Argument));
+	let Optional_Thenable =
+		Thenable_Argument(Type).is_some_and(|Argument| Has_Undefined(Argument));
 
-	let Void = Void_Like(Type)
-		|| Thenable_Argument(Type).is_some_and(Void_Like);
+	let Void =
+		Void_Like(Type) || Thenable_Argument(Type).is_some_and(Void_Like);
 
 	(Text_Value, Names, Optional_Thenable, Void)
 }
 
 /// Returns the first type argument of `Thenable<T>` / `Promise<T>`.
-fn Thenable_Argument<'a>(Type: &'a TSType<'a>) -> Option<&'a TSType<'a>> {
+fn Thenable_Argument<'a>(Type:&'a TSType<'a>) -> Option<&'a TSType<'a>> {
 	let TSType::TSTypeReference(Reference) = Type else {
 		return None;
 	};
@@ -357,20 +377,22 @@ fn Thenable_Argument<'a>(Type: &'a TSType<'a>) -> Option<&'a TSType<'a>> {
 }
 
 /// Whether a type is `undefined` or a union containing `undefined`.
-fn Has_Undefined(Type: &TSType<'_>) -> bool {
+fn Has_Undefined(Type:&TSType<'_>) -> bool {
 	match Type {
 		TSType::TSUndefinedKeyword(_) => true,
 
 		TSType::TSUnionType(Union) => Union.types.iter().any(Has_Undefined),
 
-		TSType::TSParenthesizedType(Paren) => Has_Undefined(&Paren.type_annotation),
+		TSType::TSParenthesizedType(Paren) => {
+			Has_Undefined(&Paren.type_annotation)
+		},
 
 		_ => false,
 	}
 }
 
 /// Whether a type is `void`, or a union of only `void`/`undefined`.
-fn Void_Like(Type: &TSType<'_>) -> bool {
+fn Void_Like(Type:&TSType<'_>) -> bool {
 	match Type {
 		TSType::TSVoidKeyword(_) => true,
 
@@ -385,7 +407,7 @@ fn Void_Like(Type: &TSType<'_>) -> bool {
 }
 
 /// Reads a type name from an identifier or qualified name (last segment).
-pub fn Type_Name(Name: &TSTypeName<'_>) -> Option<String> {
+pub fn Type_Name(Name:&TSTypeName<'_>) -> Option<String> {
 	match Name {
 		TSTypeName::IdentifierReference(Id) => Some(Id.name.to_string()),
 
@@ -398,7 +420,7 @@ pub fn Type_Name(Name: &TSTypeName<'_>) -> Option<String> {
 }
 
 /// Collects type reference names recursively from a type node.
-pub fn Collect_Type_Names(Type: &TSType<'_>, Out: &mut BTreeSet<String>) {
+pub fn Collect_Type_Names(Type:&TSType<'_>, Out:&mut BTreeSet<String>) {
 	match Type {
 		TSType::TSTypeReference(Reference) => {
 			if let Some(Name) = Type_Name(&Reference.type_name) {
@@ -437,7 +459,10 @@ pub fn Collect_Type_Names(Type: &TSType<'_>, Out: &mut BTreeSet<String>) {
 				match Member {
 					TSSignature::TSPropertySignature(Property) => {
 						if let Some(Annotation) = &Property.type_annotation {
-							Collect_Type_Names(&Annotation.type_annotation, Out);
+							Collect_Type_Names(
+								&Annotation.type_annotation,
+								Out,
+							);
 						}
 					},
 
@@ -452,7 +477,10 @@ pub fn Collect_Type_Names(Type: &TSType<'_>, Out: &mut BTreeSet<String>) {
 						}
 
 						if let Some(Annotation) = &Method.return_type {
-							Collect_Type_Names(&Annotation.type_annotation, Out);
+							Collect_Type_Names(
+								&Annotation.type_annotation,
+								Out,
+							);
 						}
 					},
 
@@ -487,16 +515,16 @@ pub fn Collect_Type_Names(Type: &TSType<'_>, Out: &mut BTreeSet<String>) {
 	}
 }
 
-fn Collect_Union_Names(Union: &TSUnionType<'_>, Out: &mut BTreeSet<String>) {
+fn Collect_Union_Names(Union:&TSUnionType<'_>, Out:&mut BTreeSet<String>) {
 	for Each in &Union.types {
 		Collect_Type_Names(Each, Out);
 	}
 }
 
 fn Collect_Intersection_Names(
-	Intersection: &TSIntersectionType<'_>,
+	Intersection:&TSIntersectionType<'_>,
 
-	Out: &mut BTreeSet<String>,
+	Out:&mut BTreeSet<String>,
 ) {
 	for Each in &Intersection.types {
 		Collect_Type_Names(Each, Out);
@@ -504,9 +532,9 @@ fn Collect_Intersection_Names(
 }
 
 fn Collect_Conditional_Names(
-	Conditional: &TSConditionalType<'_>,
+	Conditional:&TSConditionalType<'_>,
 
-	Out: &mut BTreeSet<String>,
+	Out:&mut BTreeSet<String>,
 ) {
 	Collect_Type_Names(&Conditional.check_type, Out);
 
@@ -517,7 +545,10 @@ fn Collect_Conditional_Names(
 	Collect_Type_Names(&Conditional.false_type, Out);
 }
 
-fn Collect_Function_Names(Function: &TSFunctionType<'_>, Out: &mut BTreeSet<String>) {
+fn Collect_Function_Names(
+	Function:&TSFunctionType<'_>,
+	Out:&mut BTreeSet<String>,
+) {
 	for Param in &Function.params.items {
 		if let Some(Annotation) = &Param.type_annotation {
 			Collect_Type_Names(&Annotation.type_annotation, Out);
@@ -530,7 +561,7 @@ fn Collect_Function_Names(Function: &TSFunctionType<'_>, Out: &mut BTreeSet<Stri
 }
 
 /// Reads an exact property key name from the AST.
-pub fn Key_Name(Key: &PropertyKey<'_>) -> Option<String> {
+pub fn Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
 	match Key {
 		PropertyKey::StaticIdentifier(Ident) => Some(Ident.name.to_string()),
 
@@ -543,7 +574,7 @@ pub fn Key_Name(Key: &PropertyKey<'_>) -> Option<String> {
 }
 
 /// Slices a source span with whitespace collapsed.
-pub fn Slice(Text: &str, Span: Span) -> String {
+pub fn Slice(Text:&str, Span:Span) -> String {
 	let Start = (Span.start as usize).min(Text.len());
 
 	let End = (Span.end as usize).min(Text.len());

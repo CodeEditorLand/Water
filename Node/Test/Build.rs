@@ -87,7 +87,10 @@ fn Sources() -> (String, String) {
 
 	let Execution = Checkout.join("lib/internal/process/pre_execution.js");
 
-	if Checkout.join("configure").is_file() && Realm.is_file() && Execution.is_file() {
+	if Checkout.join("configure").is_file()
+		&& Realm.is_file()
+		&& Execution.is_file()
+	{
 		return (
 			std::fs::read_to_string(&Realm).expect("read realm"),
 			std::fs::read_to_string(&Execution).expect("read pre_execution"),
@@ -113,7 +116,8 @@ fn Commit(Dir:&Path, Files:&[(&str, &str)]) {
 
 		let Tree = Repo.find_tree(TreeId).expect("find tree");
 
-		let Sig = git2::Signature::now("Water", "water@editor.land").expect("sig");
+		let Sig =
+			git2::Signature::now("Water", "water@editor.land").expect("sig");
 
 		Repo.commit(Some("HEAD"), &Sig, &Sig, "fixture", &Tree, &[])
 			.expect("commit");
@@ -133,9 +137,8 @@ fn Fixture(Dir:&Path, Configure:&str) -> (String, String) {
 
 		let ConfigurePath = Dir.join("configure");
 
-		let mut Permissions = std::fs::metadata(&ConfigurePath)
-			.expect("metadata")
-			.permissions();
+		let mut Permissions =
+			std::fs::metadata(&ConfigurePath).expect("metadata").permissions();
 
 		Permissions.set_mode(0o755);
 
@@ -160,27 +163,34 @@ fn Patch_Declares_Surveyor_Realm_And_Probe_Entry() {
 	let Text = std::fs::read_to_string(Patch()).expect("read patch");
 
 	assert!(Text.contains("surveyor"), "patch lacks surveyor builtin");
+
 	assert!(
 		Text.contains("WATER_PROBE_PATH"),
 		"patch lacks WATER_PROBE_PATH gate"
 	);
+
 	assert!(
 		Text.contains("process.dlopen"),
 		"patch lacks process.dlopen probe load"
 	);
+
 	assert!(
 		Text.contains("['surveyor', true, null]"),
 		"patch lacks realm policy entry"
 	);
+
 	assert!(
 		Text.contains("lib/internal/bootstrap/realm.js"),
 		"patch lacks realm.js hunk"
 	);
+
 	assert!(
 		Text.contains("lib/internal/process/pre_execution.js"),
 		"patch lacks pre_execution.js hunk"
 	);
+
 	assert!(Text.contains("lib/surveyor.js"), "patch lacks surveyor.js");
+
 	assert!(Text.contains("setupSurveyor"), "patch lacks setupSurveyor");
 }
 
@@ -268,17 +278,16 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 	);
 
 	assert_eq!(
-		std::fs::read_to_string(Repo.join("lib/internal/process/pre_execution.js"))
-			.expect("read reset pre_execution"),
+		std::fs::read_to_string(
+			Repo.join("lib/internal/process/pre_execution.js")
+		)
+		.expect("read reset pre_execution"),
 		Execution
 	);
 
 	WaterNode::Build::Clean(&Repo);
 
-	assert!(
-		!Surveyor.is_file(),
-		"Clean must remove untracked lib/surveyor.js"
-	);
+	assert!(!Surveyor.is_file(), "Clean must remove untracked lib/surveyor.js");
 }
 
 #[test]
@@ -307,8 +316,10 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 	);
 
 	assert_eq!(
-		std::fs::read_to_string(Repo.join("lib/internal/process/pre_execution.js"))
-			.expect("read pre_execution"),
+		std::fs::read_to_string(
+			Repo.join("lib/internal/process/pre_execution.js")
+		)
+		.expect("read pre_execution"),
 		Execution
 	);
 }

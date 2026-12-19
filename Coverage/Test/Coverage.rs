@@ -44,27 +44,34 @@ fn Model() -> Model {
 				},
 				Field {
 					Name:"completionProvider".into(),
-					Type:"LanguageFeatureRegistry<CompletionItemProvider>".into(),
+					Type:"LanguageFeatureRegistry<CompletionItemProvider>"
+						.into(),
 					Readonly:true,
 				},
 			],
 
 			Methods:vec![Method {
 				Name:"setNotebookTypeResolver".into(),
+
 				Namespace:"ILanguageFeaturesService".into(),
-				Signature:"setNotebookTypeResolver(resolver: NotebookInfoResolver | \
-				 undefined): void"
+
+				Signature:"setNotebookTypeResolver(resolver: \
+				           NotebookInfoResolver | undefined): void"
 					.into(),
+
 				Targets:Vec::new(),
 			}],
 		}],
 
 		Methods:vec![Method {
 			Name:"registerHoverProvider".into(),
+
 			Namespace:"languages".into(),
-			Signature:"registerHoverProvider(selector: DocumentSelector, provider: \
-			 HoverProvider): Disposable"
+
+			Signature:"registerHoverProvider(selector: DocumentSelector, \
+			           provider: HoverProvider): Disposable"
 				.into(),
+
 			Targets:vec!["registerHoverProvider".into()],
 		}],
 
@@ -100,7 +107,6 @@ fn Write_Dictionary(Dir:&Path) {
 /// Writes a `maps/Mountain.json` with exact, fuzzy and none rows.
 fn Write_Map(Dir:&Path) {
 	let Map = json!({
-		"route": "Mountain",
 		"files": [
 			{
 				"candidate": "registerHoverProvider",
@@ -129,19 +135,24 @@ fn Write_Map(Dir:&Path) {
 				"surface": "",
 				"tile": ""
 			}
-		]
+		],
+		"route": "Mountain"
 	});
 
 	let Path = Dir.join("maps").join("Mountain.json");
 
-	std::fs::create_dir_all(Path.parent().expect("maps parent")).expect("create maps dir");
+	std::fs::create_dir_all(Path.parent().expect("maps parent"))
+		.expect("create maps dir");
 
 	JSON::Write(&Path, &Map).expect("write Mountain map");
 }
 
 /// Writes the generated Water artifact whose keys are schema fields.
 fn Write_Generated(Dir:&Path) {
-	let Path = Dir.join("Generated").join("Water").join("ILanguageFeaturesService.json");
+	let Path = Dir
+		.join("Generated")
+		.join("Water")
+		.join("ILanguageFeaturesService.json");
 
 	std::fs::create_dir_all(Path.parent().expect("generated parent"))
 		.expect("create generated dir");
@@ -159,18 +170,19 @@ fn Write_Events(Dir:&Path, Ports:&[&str]) {
 		.iter()
 		.map(|Port| {
 			json!({
-				"Port": Port,
 				"ArgsBytes": 0,
-				"ResultBytes": 0,
 				"DurationMS": 0,
 				"Error": false,
 				"Flow": "flow",
+				"Port": Port,
+				"ResultBytes": 0,
 				"Stack": [Port]
 			})
 		})
 		.collect();
 
-	JSON::Write(&Dir.join("events.json"), &json!(Items)).expect("write events.json");
+	JSON::Write(&Dir.join("events.json"), &json!(Items))
+		.expect("write events.json");
 }
 
 /// Writes `<Dir>/Harness/events.json` in the drained shape
@@ -180,12 +192,12 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 		.iter()
 		.map(|Port| {
 			json!({
-				"Port": Port,
 				"ArgsBytes": 0,
-				"ResultBytes": 0,
 				"DurationMS": 0,
 				"Error": false,
 				"Flow": "flow",
+				"Port": Port,
+				"ResultBytes": 0,
 				"Stack": [Port]
 			})
 		})
@@ -198,6 +210,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 
 	JSON::Write(
 		&Path,
+
 		&json!({
 			"drained": [{ "events": Items.clone(), "target": "ws://127.0.0.1:9231/test" }],
 			"events": Items,
@@ -235,27 +248,62 @@ fn Counts_And_Gaps_With_Events() {
 
 	Write_Generated(&Dir);
 
-	Write_Events(&Dir, &["completionProvider", "VSCodeAPI/languages/registerHoverProvider"]);
+	Write_Events(
+		&Dir,
+		&["completionProvider", "VSCodeAPI/languages/registerHoverProvider"],
+	);
 
-	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+	let Value =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
 
-	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+	assert_eq!(
+		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+		Some(6)
+	);
 
-	assert_eq!(Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()), Some(4));
+	assert_eq!(
+		Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()),
+		Some(4)
+	);
 
-	assert_eq!(Value.pointer("/counts/dictionaryDeclared").and_then(|Item| Item.as_u64()), Some(2));
+	assert_eq!(
+		Value
+			.pointer("/counts/dictionaryDeclared")
+			.and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
 
-	assert_eq!(Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()), Some(4));
+	assert_eq!(
+		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
+		Some(4)
+	);
 
-	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
+	assert_eq!(
+		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
 
-	assert_eq!(Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()), Some(2));
+	assert_eq!(
+		Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
 
-	assert_eq!(Value.pointer("/counts/dictionaryObserved").and_then(|Item| Item.as_u64()), Some(0));
+	assert_eq!(
+		Value
+			.pointer("/counts/dictionaryObserved")
+			.and_then(|Item| Item.as_u64()),
+		Some(0)
+	);
 
-	assert_eq!(Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()), Some(0));
+	assert_eq!(
+		Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()),
+		Some(0)
+	);
 
-	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(3));
+	assert_eq!(
+		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
+		Some(3)
+	);
 
 	assert_eq!(
 		Strings(&Value, "/declared"),
@@ -313,11 +361,19 @@ fn Counts_And_Gaps_With_Events() {
 
 	assert!(Strings(&Value, "/gap/observed").is_empty());
 
-	for Pointer in ["/declared", "/emitted", "/observed", "/gap/declared", "/gap/emitted", "/gap/observed"] {
+	for Pointer in [
+		"/declared",
+		"/emitted",
+		"/observed",
+		"/gap/declared",
+		"/gap/emitted",
+		"/gap/observed",
+	] {
 		assert!(Sorted(&Strings(&Value, Pointer)), "{Pointer} not sorted");
 	}
 
-	let Written = JSON::Read(&Dir.join("coverage.json")).expect("coverage.json parses");
+	let Written =
+		JSON::Read(&Dir.join("coverage.json")).expect("coverage.json parses");
 
 	assert_eq!(Written, Value);
 }
@@ -332,11 +388,12 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 
 	Write_Dictionary(&Dir);
 
-	let Map = json!({ "route": "Mountain", "files": [] });
+	let Map = json!({ "files": [], "route": "Mountain" });
 
 	let MapPath = Dir.join("maps").join("Mountain.json");
 
-	std::fs::create_dir_all(MapPath.parent().expect("maps parent")).expect("create maps dir");
+	std::fs::create_dir_all(MapPath.parent().expect("maps parent"))
+		.expect("create maps dir");
 
 	JSON::Write(&MapPath, &Map).expect("write map");
 
@@ -351,17 +408,35 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 		],
 	);
 
-	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+	let Value =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
 
-	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+	assert_eq!(
+		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+		Some(6)
+	);
 
-	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
+	assert_eq!(
+		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
 
-	assert_eq!(Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()), Some(1));
+	assert_eq!(
+		Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
 
-	assert_eq!(Value.pointer("/counts/dictionaryObserved").and_then(|Item| Item.as_u64()), Some(1));
+	assert_eq!(
+		Value
+			.pointer("/counts/dictionaryObserved")
+			.and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
 
-	assert_eq!(Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()), Some(1));
+	assert_eq!(
+		Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
@@ -406,25 +481,57 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 		],
 	);
 
-	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+	let Value =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
 
-	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+	assert_eq!(
+		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+		Some(6)
+	);
 
-	assert_eq!(Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()), Some(4));
+	assert_eq!(
+		Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()),
+		Some(4)
+	);
 
-	assert_eq!(Value.pointer("/counts/dictionaryDeclared").and_then(|Item| Item.as_u64()), Some(2));
+	assert_eq!(
+		Value
+			.pointer("/counts/dictionaryDeclared")
+			.and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
 
-	assert_eq!(Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()), Some(2));
+	assert_eq!(
+		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
 
-	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
+	assert_eq!(
+		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
 
-	assert_eq!(Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()), Some(1));
+	assert_eq!(
+		Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
 
-	assert_eq!(Value.pointer("/counts/dictionaryObserved").and_then(|Item| Item.as_u64()), Some(1));
+	assert_eq!(
+		Value
+			.pointer("/counts/dictionaryObserved")
+			.and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
 
-	assert_eq!(Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()), Some(1));
+	assert_eq!(
+		Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
 
-	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(4));
+	assert_eq!(
+		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
+		Some(4)
+	);
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
@@ -479,11 +586,12 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 
 	Write_Dictionary(&Dir);
 
-	let Map = json!({ "route": "Mountain", "files": [] });
+	let Map = json!({ "files": [], "route": "Mountain" });
 
 	let MapPath = Dir.join("maps").join("Mountain.json");
 
-	std::fs::create_dir_all(MapPath.parent().expect("maps parent")).expect("create maps dir");
+	std::fs::create_dir_all(MapPath.parent().expect("maps parent"))
+		.expect("create maps dir");
 
 	JSON::Write(&MapPath, &Map).expect("write map");
 
@@ -497,21 +605,34 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 		&json!({
 			"Id": "R3/hoverProvider",
 			"Route": "R3",
-			"Surface": "hoverProvider",
-			"State": "Observed"
+			"State": "Observed",
+			"Surface": "hoverProvider"
 		}),
 	)
 	.expect("write tile receipt");
 
-	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+	let Value =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
 
-	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+	assert_eq!(
+		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+		Some(6)
+	);
 
-	assert_eq!(Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()), Some(0));
+	assert_eq!(
+		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
+		Some(0)
+	);
 
-	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(1));
+	assert_eq!(
+		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
 
-	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(5));
+	assert_eq!(
+		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
+		Some(5)
+	);
 
 	assert_eq!(Strings(&Value, "/observed"), vec!["hoverProvider"]);
 
@@ -548,13 +669,17 @@ fn Deterministic_Output_Across_Runs() {
 
 	Write_Events(&Dir, &["completionProvider"]);
 
-	let First = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("first run");
+	let First =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("first run");
 
-	let FirstText = std::fs::read_to_string(Dir.join("coverage.json")).expect("first file");
+	let FirstText =
+		std::fs::read_to_string(Dir.join("coverage.json")).expect("first file");
 
-	let Second = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("second run");
+	let Second =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("second run");
 
-	let SecondText = std::fs::read_to_string(Dir.join("coverage.json")).expect("second file");
+	let SecondText = std::fs::read_to_string(Dir.join("coverage.json"))
+		.expect("second file");
 
 	assert_eq!(First, Second);
 
@@ -613,11 +738,22 @@ fn Parses_Editor_When_Schema_Json_Is_Absent() {
 
 	let Value = Coverage::Fn(&Dir, &Editor).expect("coverage from Editor");
 
-	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+	assert_eq!(
+		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+		Some(6)
+	);
 
-	assert_eq!(Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()), Some(4));
+	assert_eq!(
+		Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()),
+		Some(4)
+	);
 
-	assert_eq!(Value.pointer("/counts/dictionaryDeclared").and_then(|Item| Item.as_u64()), Some(2));
+	assert_eq!(
+		Value
+			.pointer("/counts/dictionaryDeclared")
+			.and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
 
 	assert_eq!(
 		Strings(&Value, "/declared"),
@@ -646,23 +782,27 @@ fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
 	Write_Schema(&Dir);
 
 	// Dictionary missing.
-	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect_err("missing dictionary");
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("missing dictionary");
 
 	assert!(Error.contains("Dictionary_Missing"), "unexpected error: {Error}");
 
 	Write_Dictionary(&Dir);
 
 	// Map missing.
-	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect_err("missing map");
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("missing map");
 
 	assert!(Error.contains("Map_Missing"), "unexpected error: {Error}");
 
 	Write_Map(&Dir);
 
 	// Events malformed.
-	std::fs::write(Dir.join("events.json"), "{ not json").expect("write bad events");
+	std::fs::write(Dir.join("events.json"), "{ not json")
+		.expect("write bad events");
 
-	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect_err("bad events");
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("bad events");
 
 	assert!(Error.contains("events.json"), "unexpected error: {Error}");
 
@@ -675,7 +815,8 @@ fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
 
 	Write_Map(&Bare);
 
-	let Error = Coverage::Fn(&Bare, &Root.path().join("Missing")).expect_err("bad editor");
+	let Error = Coverage::Fn(&Bare, &Root.path().join("Missing"))
+		.expect_err("bad editor");
 
 	assert!(
 		Error.contains("schema sources not found"),

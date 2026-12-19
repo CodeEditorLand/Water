@@ -28,9 +28,9 @@
 //!   part of `declared`/`dictionary_only`.
 //!
 //! Schema artifact statuses are schema-scoped: `observed`, `emitted` and
-//! `declared_only` only count schema-declared surfaces. Dictionary-only observed
-//! surfaces are counted separately (`dictionary_observed`) while `observed`
-//! remains the total normalized union.
+//! `declared_only` only count schema-declared surfaces. Dictionary-only
+//! observed surfaces are counted separately (`dictionary_observed`) while
+//! `observed` remains the total normalized union.
 //!
 //! Every declared schema surface gets a Mountain-side stub under
 //! `<WaterDir>/Reverse/Mountain/Generated/<surface>.rs`: a trait and impl keyed
@@ -134,28 +134,32 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Gate(&Artifacts, &Model, &Dictionary)?;
 
-	let Paths =
-		Write_Artifacts(WaterDir, &Artifacts, &Schema_Observed, &Schema_Emitted)?;
+	let Paths = Write_Artifacts(
+		WaterDir,
+		&Artifacts,
+		&Schema_Observed,
+		&Schema_Emitted,
+	)?;
 
 	let Value = json!({
+		"aliases": Aliases.iter().collect::<Vec<&String>>(),
+		"artifacts": Paths,
 		"counts": {
 			"aliases": Aliases.len(),
 			"artifacts": Paths.len(),
 			"declared": Declared.len(),
 			"declared_only": Declared_Only.len(),
-			"dictionary_only": Dictionary_Only.len(),
 			"dictionary_observed": Dictionary_Observed.len(),
+			"dictionary_only": Dictionary_Only.len(),
 			"emitted": Emitted.len(),
 			"observed": Observed.len(),
 			"schema_observed": Schema_Observed.len(),
 			"unmatched": Unmatched.len(),
 		},
-		"aliases": Aliases.iter().collect::<Vec<&String>>(),
-		"observed": Observed.iter().collect::<Vec<&String>>(),
-		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
 		"declared_only": Declared_Only.iter().collect::<Vec<&String>>(),
 		"dictionary_only": Dictionary_Only.iter().collect::<Vec<&String>>(),
-		"artifacts": Paths,
+		"observed": Observed.iter().collect::<Vec<&String>>(),
+		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
 	});
 
 	crate::JSON::Write(&WaterDir.join("reverse.json"), &Value)?;
@@ -184,10 +188,10 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Items = Value
-		.get("surfaces")
-		.and_then(|Item| Item.as_array())
-		.ok_or_else(|| format!("{}: missing `surfaces` array", Path.display()))?;
+	let Items =
+		Value.get("surfaces").and_then(|Item| Item.as_array()).ok_or_else(
+			|| format!("{}: missing `surfaces` array", Path.display()),
+		)?;
 
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
@@ -249,15 +253,20 @@ pub fn Callable(Model:&Model) -> BTreeSet<String> {
 /// Dictionary surfaces that alias a schema callable method: a dictionary
 /// surface with a `/` whose final `/`-separated segment names a schema callable
 /// method is the same surface as that method, not a separate declaration.
-pub fn Aliases_Of(Model:&Model, Dictionary:&BTreeSet<String>) -> BTreeSet<String> {
+pub fn Aliases_Of(
+	Model:&Model,
+	Dictionary:&BTreeSet<String>,
+) -> BTreeSet<String> {
 	let Schema = Callable(Model);
 
 	Dictionary
 		.iter()
-		.filter(|Name| match Name.rsplit_once('/') {
-			Some((_, Last)) => Schema.contains(Last),
+		.filter(|Name| {
+			match Name.rsplit_once('/') {
+				Some((_, Last)) => Schema.contains(Last),
 
-			None => false,
+				None => false,
+			}
 		})
 		.cloned()
 		.collect()
@@ -267,16 +276,16 @@ pub fn Aliases_Of(Model:&Model, Dictionary:&BTreeSet<String>) -> BTreeSet<String
 /// exact `dictionary.json` surfaces, deduplicated and sorted. Dictionary
 /// surfaces aliasing a schema callable method are excluded (they normalize to
 /// the schema method anyway).
-pub fn Union_Declared(Model:&Model, Dictionary:&BTreeSet<String>) -> BTreeSet<String> {
+pub fn Union_Declared(
+	Model:&Model,
+	Dictionary:&BTreeSet<String>,
+) -> BTreeSet<String> {
 	let Aliases = Aliases_Of(Model, Dictionary);
 
 	let mut Out = Declared(Model);
 
 	Out.extend(
-		Dictionary
-			.iter()
-			.filter(|Name| !Aliases.contains(*Name))
-			.cloned(),
+		Dictionary.iter().filter(|Name| !Aliases.contains(*Name)).cloned(),
 	);
 
 	Out

@@ -41,11 +41,11 @@
 //!   mismatch); otherwise it is `match`.
 //!
 //! Output `<WaterDir>/parity.json`:
-//! `{counts:{declared,aliases,fields,observed,unexercised,match,expected,mismatch},
-//! aliases:[], match:[], expected:[], mismatch:[], unexercised:[]}`, every list
-//! sorted and unique. Observed ports that normalize to no declared surface (including
-//! interface-field names) are not declared surfaces and are left to
-//! `WaterReverse`/`WaterCoverage` (`unmatched`).
+//! `{counts:{declared,aliases,fields,observed,unexercised,match,expected,
+//! mismatch}, aliases:[], match:[], expected:[], mismatch:[], unexercised:[]}`,
+//! every list sorted and unique. Observed ports that normalize to no declared
+//! surface (including interface-field names) are not declared surfaces and are
+//! left to `WaterReverse`/`WaterCoverage` (`unmatched`).
 //!
 //! Receipt `<WaterDir>/receipts/Parity.json`: `{counts, digests}` where
 //! `digests` maps each present input (schema.json, dictionary.json,
@@ -57,12 +57,14 @@
 //! - Missing schema (`Schema_Missing`), dictionary (`Dictionary_Missing`),
 //!   events (`Events_Missing`) or reverse artifacts (`Reverse_Missing`).
 //! - Malformed JSON or a stub whose `SURFACE` const is missing, disagrees with
-//!   its file stem, or names an undeclared surface (`Reverse_Stub_Invalid`),
-//!   or a schema-declared surface without a stub (`Reverse_Stub_Missing`).
+//!   its file stem, or names an undeclared surface (`Reverse_Stub_Invalid`), or
+//!   a schema-declared surface without a stub (`Reverse_Stub_Missing`).
 //! - An event row without a non-empty string `Port`.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
 
 use serde_json::{Value, json};
 use WaterSchema::Schema::Model;
@@ -76,15 +78,20 @@ pub const RECEIPT:&str = "receipts/Parity.json";
 /// One recorded call record reduced to the fields the parity proxy compares.
 struct Record {
 	ArgsBytes:u64,
+
 	ResultBytes:u64,
+
 	Error:bool,
+
 	Flow:String,
 }
 
 /// Outcome of classifying one observed surface.
 enum Classification {
 	Match,
+
 	Expected,
+
 	Mismatch,
 }
 
@@ -102,7 +109,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	// and counted separately.
 	let Schema = Schema_Methods(&Model);
 
-	let Aliases: BTreeSet<String> = Dictionary
+	let Aliases:BTreeSet<String> = Dictionary
 		.iter()
 		.filter(|Name| Is_Alias(Name, &Schema))
 		.cloned()
@@ -114,16 +121,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Declared: BTreeSet<String> = Schema
-		.iter()
-		.chain(Dictionary_Distinct.iter())
-		.cloned()
-		.collect();
+	let Declared:BTreeSet<String> =
+		Schema.iter().chain(Dictionary_Distinct.iter()).cloned().collect();
 
-	let Fields: BTreeSet<String> = Schema_Fields(&Model)
-		.difference(&Declared)
-		.cloned()
-		.collect();
+	let Fields:BTreeSet<String> =
+		Schema_Fields(&Model).difference(&Declared).cloned().collect();
 
 	let Allowed = WaterReverse::Reverse::Union_Declared(&Model, &Dictionary);
 
@@ -148,10 +150,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let mut Mismatch:BTreeSet<String> = BTreeSet::new();
 
 	for Surface in Observed.iter() {
-		let Records = Events
-			.get(Surface)
-			.map(|Items| Items.as_slice())
-			.unwrap_or(&[]);
+		let Records =
+			Events.get(Surface).map(|Items| Items.as_slice()).unwrap_or(&[]);
 
 		match Classify(Records) {
 			Classification::Match => {
@@ -169,21 +169,21 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	}
 
 	let Counts = json!({
-		"declared": Declared.len(),
 		"aliases": Aliases.len(),
+		"declared": Declared.len(),
+		"expected": Expected.len(),
 		"fields": Fields.len(),
+		"match": Match.len(),
+		"mismatch": Mismatch.len(),
 		"observed": Observed.len(),
 		"unexercised": Unexercised.len(),
-		"match": Match.len(),
-		"expected": Expected.len(),
-		"mismatch": Mismatch.len(),
 	});
 
 	let Value = json!({
-		"counts": Counts.clone(),
 		"aliases": Aliases.iter().collect::<Vec<&String>>(),
-		"match": Match.iter().collect::<Vec<&String>>(),
+		"counts": Counts.clone(),
 		"expected": Expected.iter().collect::<Vec<&String>>(),
+		"match": Match.iter().collect::<Vec<&String>>(),
 		"mismatch": Mismatch.iter().collect::<Vec<&String>>(),
 		"unexercised": Unexercised.iter().collect::<Vec<&String>>(),
 	});
@@ -221,21 +221,14 @@ fn Classify(Records:&[Record]) -> Classification {
 			}
 		}
 
-		By_Args
-			.entry(Record.ArgsBytes)
-			.or_default()
-			.insert(Record.ResultBytes);
+		By_Args.entry(Record.ArgsBytes).or_default().insert(Record.ResultBytes);
 	}
 
 	if By_Args.values().any(|Item| Item.len() > 1) {
 		return Classification::Mismatch;
 	}
 
-	if Has_Expected {
-		Classification::Expected
-	} else {
-		Classification::Match
-	}
+	if Has_Expected { Classification::Expected } else { Classification::Match }
 }
 
 /// Whether a `Flow` names an expected probe failure: `fuzz/fail`, `ui/fail`,
@@ -321,10 +314,10 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Items = Value
-		.get("surfaces")
-		.and_then(|Item| Item.as_array())
-		.ok_or_else(|| format!("{}: missing `surfaces` array", Path.display()))?;
+	let Items =
+		Value.get("surfaces").and_then(|Item| Item.as_array()).ok_or_else(
+			|| format!("{}: missing `surfaces` array", Path.display()),
+		)?;
 
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
@@ -365,23 +358,26 @@ fn Load_Stubs(
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
 	for File in crate::Walk::Files(&Dir, Some("rs")) {
-		let Name = File.file_name().and_then(|Item| Item.to_str()).unwrap_or("");
+		let Name =
+			File.file_name().and_then(|Item| Item.to_str()).unwrap_or("");
 
 		if Name == "Module.rs" || Name == "Matrix.rs" {
 			continue;
 		}
 
-		let Stem = File.file_stem().and_then(|Item| Item.to_str()).unwrap_or("");
+		let Stem =
+			File.file_stem().and_then(|Item| Item.to_str()).unwrap_or("");
 
 		let Text = crate::File::Read(&File)
 			.map_err(|Error| format!("{}: {}", File.display(), Error))?;
 
-		let Surface = crate::Code::Const(&Text, "SURFACE").ok_or_else(|| {
-			format!(
-				"Reverse_Stub_Invalid: {}: missing string const `SURFACE`",
-				File.display()
-			)
-		})?;
+		let Surface =
+			crate::Code::Const(&Text, "SURFACE").ok_or_else(|| {
+				format!(
+					"Reverse_Stub_Invalid: {}: missing string const `SURFACE`",
+					File.display()
+				)
+			})?;
 
 		if Surface != Stem {
 			return Err(format!(
@@ -517,9 +513,9 @@ fn Load_Events(
 			));
 		}
 
-		let Some(Surface) =
-			WaterReverse::Reverse::Normalize_Preferred(Port, Schema, Dictionary)
-		else {
+		let Some(Surface) = WaterReverse::Reverse::Normalize_Preferred(
+			Port, Schema, Dictionary,
+		) else {
 			continue;
 		};
 
@@ -534,7 +530,10 @@ fn Load_Events(
 				.and_then(|Item| Item.as_u64())
 				.unwrap_or(0),
 
-			Error:Row.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false),
+			Error:Row
+				.get("Error")
+				.and_then(|Item| Item.as_bool())
+				.unwrap_or(false),
 
 			Flow:Row
 				.get("Flow")

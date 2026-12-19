@@ -27,7 +27,10 @@ use std::path::{Path, PathBuf};
 use tempfile::TempDir;
 use WaterMap::{JSON, Map};
 
-fn Setup(Files:&[&str], Dictionary:Option<&str>) -> (TempDir, PathBuf, PathBuf) {
+fn Setup(
+	Files:&[&str],
+	Dictionary:Option<&str>,
+) -> (TempDir, PathBuf, PathBuf) {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Mountain = Root.path().join("Element/Mountain");
@@ -58,7 +61,9 @@ fn Setup(Files:&[&str], Dictionary:Option<&str>) -> (TempDir, PathBuf, PathBuf) 
 	(Root, Mountain, WaterDir)
 }
 
-fn Map_Path(WaterDir:&Path) -> PathBuf { WaterDir.join("maps").join("Mountain.json") }
+fn Map_Path(WaterDir:&Path) -> PathBuf {
+	WaterDir.join("maps").join("Mountain.json")
+}
 
 #[test]
 fn Fn_Refuses_Missing_Dictionary() {

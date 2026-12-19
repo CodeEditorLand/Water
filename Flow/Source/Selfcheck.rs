@@ -157,16 +157,20 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 /// Appends one check record.
 fn Check(Checks:&mut Vec<Value>, Name:&str, Passed:bool, Detail:&str) {
-	Checks.push(json!({ "name": Name, "ok": Passed, "detail": Detail }));
+	Checks.push(json!({ "detail": Detail, "name": Name, "ok": Passed }));
 }
 
 /// Compares a second run's output file bytes with the first run's bytes and
 /// records the determinism check.
 fn Determinism(
 	Checks:&mut Vec<Value>,
+
 	Name:&str,
+
 	First:&[u8],
+
 	Second:Result<Value, String>,
+
 	Path:&Path,
 ) {
 	match Second {

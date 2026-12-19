@@ -54,10 +54,13 @@ fn Model() -> Model {
 
 			Methods:vec![Method {
 				Name:"setNotebookTypeResolver".into(),
+
 				Namespace:"ILanguageFeaturesService".into(),
+
 				Signature:"setNotebookTypeResolver(resolver: \
 				           NotebookInfoResolver | undefined): void"
 					.into(),
+
 				Targets:Vec::new(),
 			}],
 		}],
@@ -65,20 +68,26 @@ fn Model() -> Model {
 		Methods:vec![
 			Method {
 				Name:"registerHoverProvider".into(),
+
 				Namespace:"languages".into(),
+
 				Signature:"registerHoverProvider(selector: \
 				           vscode.DocumentSelector, provider: \
 				           vscode.HoverProvider): vscode.Disposable"
 					.into(),
+
 				Targets:vec!["registerHoverProvider".into()],
 			},
 			Method {
 				Name:"registerDefinitionProvider".into(),
+
 				Namespace:"languages".into(),
+
 				Signature:"registerDefinitionProvider(selector: \
 				           vscode.DocumentSelector, provider: \
 				           vscode.DefinitionProvider): vscode.Disposable"
 					.into(),
+
 				Targets:vec!["registerDefinitionProvider".into()],
 			},
 		],
@@ -115,7 +124,6 @@ fn Write_Dictionary(Dir:&Path) {
 /// Writes `maps/Mountain.json` with exact, fuzzy and none rows.
 fn Write_Map(Dir:&Path) {
 	let Map = json!({
-		"route": "Mountain",
 		"files": [
 			{
 				"candidate": "registerHoverProvider",
@@ -153,7 +161,8 @@ fn Write_Map(Dir:&Path) {
 				"surface": "",
 				"tile": ""
 			}
-		]
+		],
+		"route": "Mountain"
 	});
 
 	let Path = Dir.join("maps").join("Mountain.json");
@@ -198,6 +207,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 
 	JSON::Write(
 		&Path,
+
 		&json!({
 			"drained": [{ "events": Items.clone(), "target": "ws://127.0.0.1:9231/test" }],
 			"events": Items,
@@ -523,10 +533,9 @@ fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 	assert_eq!(Strings(&Value, "/unmatched"), vec!["Node/fs/readFileSync"]);
 
 	// Dictionary-only surfaces normalize but never become stubs.
-	for Name in [
-		"VSCodeAPI/tasks/fetchTasks",
-		"VSCodeAPI/tasks/registerTaskProvider",
-	] {
+	for Name in
+		["VSCodeAPI/tasks/fetchTasks", "VSCodeAPI/tasks/registerTaskProvider"]
+	{
 		assert!(
 			!Dir.join("Reverse/Mountain/Generated")
 				.join(format!("{Name}.rs"))
@@ -696,10 +705,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	assert_eq!(
 		Strings(&Value, "/dictionary_only"),
-		vec![
-			"VSCodeAPI/languages/hoverProvider",
-			"VSCodeAPI/tasks/fetchTasks"
-		]
+		vec!["VSCodeAPI/languages/hoverProvider", "VSCodeAPI/tasks/fetchTasks"]
 	);
 
 	assert_eq!(Strings(&Value, "/observed"), vec!["registerHoverProvider"]);
@@ -714,7 +720,9 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	assert_eq!(
 		Reverse::Aliases_Of(&Model(), &Dictionary),
-		BTreeSet::from(["VSCodeAPI/languages/registerHoverProvider".to_string()])
+		BTreeSet::from([
+			"VSCodeAPI/languages/registerHoverProvider".to_string()
+		])
 	);
 
 	let Union = Reverse::Union_Declared(&Model(), &Dictionary);
@@ -846,7 +854,8 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 		.expect("schema identifiers pass the gate");
 
 	// The naming gate accepts dictionary surfaces as known names too.
-	let Mut_Dictionary:BTreeSet<String> = BTreeSet::from(["fetchTasks".to_string()]);
+	let Mut_Dictionary:BTreeSet<String> =
+		BTreeSet::from(["fetchTasks".to_string()]);
 
 	Reverse::Gate(&Mut_Dictionary, &Model, &Dictionary)
 		.expect("dictionary identifiers pass the gate");

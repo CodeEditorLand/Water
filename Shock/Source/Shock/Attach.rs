@@ -22,6 +22,7 @@ const ResumeTimeout:std::time::Duration = std::time::Duration::from_secs(5);
 /// Resolves the addon path from the argument, the environment or `WaterDir`.
 fn ResolveProbe(
 	WaterDir:&std::path::Path,
+
 	Given:&str,
 ) -> Result<String, String> {
 	let Given = Given.trim();

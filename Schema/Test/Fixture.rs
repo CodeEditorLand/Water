@@ -134,6 +134,7 @@ fn Round_Trip_Real_Model() {
 		.expect("registerCodeActionsProvider method");
 
 	assert_eq!(CodeActions.Namespace, "languages");
+
 	assert_eq!(
 		CodeActions.Targets,
 		vec!["registerCodeActionProvider".to_string()]
@@ -192,7 +193,9 @@ fn Golden_Output_Deterministic() {
 	let Texts = Fixture::Texts(&Model).expect("fixture texts");
 
 	assert_eq!(Texts.len(), 2);
+
 	assert_eq!(Texts[0].0, "languageFeatures.ts");
+
 	assert_eq!(Texts[1].0, "extHost.api.impl.ts");
 
 	assert_eq!(
@@ -334,7 +337,9 @@ fn Filtered_Variant_Drops_Field() {
 		.expect("filtered fixture parses");
 
 	assert_eq!(Reparsed.Interfaces.len(), 1);
+
 	assert_eq!(Reparsed.Interfaces[0].Name, "ILanguageFeaturesService");
+
 	assert_eq!(Reparsed.Interfaces[0].Fields.len(), 31);
 
 	assert!(
@@ -354,7 +359,9 @@ fn Filtered_Variant_Drops_Field() {
 		.collect();
 
 	assert_eq!(Reparsed.Interfaces[0].Fields, Expected);
+
 	assert_eq!(Reparsed.Interfaces[0].Methods, Model.Interfaces[0].Methods);
+
 	assert_eq!(Reparsed.Methods, Model.Methods);
 }
 
@@ -370,6 +377,7 @@ fn Refuses_Malformed_Model() {
 		.expect_err("non-registry field must be refused");
 
 	assert!(Error.contains(&Field_Name), "{Error}");
+
 	assert!(Error.contains("LanguageFeatureRegistry"), "{Error}");
 
 	let Empty = Model {

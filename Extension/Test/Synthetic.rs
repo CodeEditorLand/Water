@@ -36,9 +36,7 @@ use std::{
 use Extension::{Build, Extension as Compiled, Synthetic};
 use WaterSchema::Schema::Model;
 
-fn Repo() -> PathBuf {
-	Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
-}
+fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 
 fn Real_Features() -> PathBuf {
 	Repo().join(
@@ -114,8 +112,8 @@ fn Write_Policy(Dir:&Path) -> PathBuf {
 }
 
 fn Policy_Json(Out:&Path) -> serde_json::Value {
-	let Text =
-		std::fs::read_to_string(Out.join("FuzzSkip.json")).expect("read FuzzSkip.json");
+	let Text = std::fs::read_to_string(Out.join("FuzzSkip.json"))
+		.expect("read FuzzSkip.json");
 
 	serde_json::from_str(&Text).expect("FuzzSkip.json is valid JSON")
 }
@@ -150,7 +148,8 @@ fn Register_Provider_Tokens(Text:&str) -> BTreeSet<String> {
 		if Character.is_ascii_alphanumeric() || Character == '_' {
 			Current.push(Character);
 		} else {
-			if Current.starts_with("register") && Current.ends_with("Provider") {
+			if Current.starts_with("register") && Current.ends_with("Provider")
+			{
 				Out.insert(Current.clone());
 			}
 
@@ -214,18 +213,18 @@ fn Generates_Exact_Method_Names_From_Schema() {
 
 	assert_eq!(Count, Expected.len());
 
-	let Extension_Text =
-		std::fs::read_to_string(Out.join("extension.js")).expect("read extension.js");
+	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
+		.expect("read extension.js");
 
 	Assert_Js_Parses(&Extension_Text);
 
 	assert!(Out.join("FuzzSkip.json").is_file());
 
-	let Package_Text =
-		std::fs::read_to_string(Out.join("package.json")).expect("read package.json");
+	let Package_Text = std::fs::read_to_string(Out.join("package.json"))
+		.expect("read package.json");
 
-	let Package:serde_json::Value =
-		serde_json::from_str(&Package_Text).expect("package.json is valid JSON");
+	let Package:serde_json::Value = serde_json::from_str(&Package_Text)
+		.expect("package.json is valid JSON");
 
 	// Base driver preserved.
 	assert!(Extension_Text.contains("waterProbe.fuzz"));
@@ -238,9 +237,9 @@ fn Generates_Exact_Method_Names_From_Schema() {
 	assert!(Extension_Text.contains(
 		"globalThis.__WaterNative.record(\n				Surface,\n				Surface.length,"
 	));
-	assert!(Extension_Text.contains(
-		"\"synthetic/\" + (Ok ? \"ok\" : \"fail\")"
-	));
+	assert!(
+		Extension_Text.contains("\"synthetic/\" + (Ok ? \"ok\" : \"fail\")")
+	);
 
 	assert_eq!(Package["activationEvents"], serde_json::json!(["*"]));
 
@@ -272,7 +271,8 @@ fn Generates_Exact_Method_Names_From_Schema() {
 
 		assert!(
 			Extension_Text.contains(&format!("\"VSCodeAPI/languages/{Name}\"")),
-			"extension.js missing exact schema surface VSCodeAPI/languages/{Name}"
+			"extension.js missing exact schema surface \
+			 VSCodeAPI/languages/{Name}"
 		);
 
 		assert!(
@@ -348,8 +348,8 @@ fn Fixture_Schema_Drives_Generated_Output() {
 
 	assert_eq!(Count, 4);
 
-	let Extension_Text =
-		std::fs::read_to_string(Out.join("extension.js")).expect("read extension.js");
+	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
+		.expect("read extension.js");
 
 	Assert_Js_Parses(&Extension_Text);
 
@@ -376,8 +376,8 @@ fn Fixture_Schema_Drives_Generated_Output() {
 		]
 	);
 
-	let Package_Text =
-		std::fs::read_to_string(Out.join("package.json")).expect("read package.json");
+	let Package_Text = std::fs::read_to_string(Out.join("package.json"))
+		.expect("read package.json");
 
 	assert!(Extension_Text.contains(
 		"VSCode.languages.registerCodeActionsProvider(\"*\", \
@@ -417,8 +417,8 @@ fn Fixture_Schema_Drives_Generated_Output() {
 		);
 	}
 
-	let Package:serde_json::Value =
-		serde_json::from_str(&Package_Text).expect("package.json is valid JSON");
+	let Package:serde_json::Value = serde_json::from_str(&Package_Text)
+		.expect("package.json is valid JSON");
 
 	let Commands = Package_Commands(&Package);
 
@@ -449,8 +449,11 @@ fn Build_Synthetic_Reads_Schema_Json() {
 	assert_eq!(Count, 4);
 
 	assert!(Out.join("extension.js").is_file());
+
 	assert!(Out.join("package.json").is_file());
+
 	assert!(Out.join("dictionary.json").is_file());
+
 	assert!(Out.join("FuzzSkip.json").is_file());
 
 	let Missing = Dir.path().join("missing.json");
@@ -484,22 +487,29 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 		serde_json::json!("opens an external application")
 	);
 
-	let Extension_Text =
-		std::fs::read_to_string(Out.join("extension.js")).expect("read extension.js");
+	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
+		.expect("read extension.js");
 
 	assert_eq!(Extension_Text, Compiled::Text);
 
 	assert!(!Compiled::Text.is_empty());
 
 	assert!(Compiled::Text.contains("waterProbe.fuzz"));
+
 	assert!(Compiled::Text.contains("waterProbe.ui"));
 
 	// Fuzzer and UI record the exact VS Code surface as Port; ok/fail lives in
 	// the flow field and error flag, with step/error detail in the stack.
 	assert!(!Compiled::Text.contains("Extension/Fuzz/"));
+
 	assert!(!Compiled::Text.contains("Extension/UI/"));
-	assert!(Compiled::Text.contains("\"fuzz/\" + (Result.Ok ? \"ok\" : \"fail\")"));
+
+	assert!(
+		Compiled::Text.contains("\"fuzz/\" + (Result.Ok ? \"ok\" : \"fail\")")
+	);
+
 	assert!(Compiled::Text.contains("\"ui/\" + (Ok ? \"ok\" : \"fail\")"));
+
 	for Surface in [
 		"VSCodeAPI/commands/executeCommand",
 		"VSCodeAPI/workspace/openTextDocument",
@@ -512,20 +522,21 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 		);
 	}
 
-	let Package:serde_json::Value =
-		serde_json::from_str(&std::fs::read_to_string(Out.join("package.json")).unwrap())
-			.expect("package.json is valid JSON");
+	let Package:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Out.join("package.json")).unwrap(),
+	)
+	.expect("package.json is valid JSON");
 
 	let Commands = Package_Commands(&Package);
 
 	assert!(Commands.contains("waterProbe.fuzz"));
+
 	assert!(Commands.contains("waterProbe.find"));
+
 	assert!(Commands.contains("waterProbe.ui"));
 
 	assert!(
-		Commands
-			.iter()
-			.all(|Each| !Each.starts_with("waterProbe.call.")),
+		Commands.iter().all(|Each| !Each.starts_with("waterProbe.call.")),
 		"base build has no schema-derived commands"
 	);
 
@@ -541,15 +552,22 @@ fn FuzzAll_Runs_All_Surfaces_Bounded_And_Deterministic() {
 
 	// Activation selects every safe dictionary surface, not a fixed 48 subset.
 	assert!(!Text.contains("FuzzAll(48"));
+
 	assert!(Text.contains("FuzzAll(0, \"\")"));
 
 	// Bounded execution: parallel workers, per-surface timeout, total cap.
 	assert!(Text.contains("const FuzzConcurrency = 12;"));
+
 	assert!(Text.contains("const FuzzTimeoutMS = 250;"));
+
 	assert!(Text.contains("const FuzzTotalCapMS = 2e4;"));
+
 	assert!(Text.contains("setTimeout(Resolve, FuzzTimeoutMS)"));
+
 	assert!(Text.contains("Date.now() >= Deadline"));
+
 	assert!(Text.contains("deferred: Summary.deferred"));
+
 	assert!(Text.contains("skipped: Summary.skipped"));
 
 	// Skip surfaces are loaded from generated FuzzSkip.json, not hardcoded.
@@ -571,20 +589,28 @@ fn FuzzAll_Runs_All_Surfaces_Bounded_And_Deterministic() {
 	assert!(!Text.contains("const FuzzSkip: string[] = ["));
 
 	assert!(Text.contains("FuzzSkip.json"));
+
 	assert!(Text.contains("__WaterFuzzSkip"));
+
 	assert!(Text.contains("FuzzSkipReasons"));
+
 	assert!(Text.contains("function FuzzSkipReason("));
 
 	// executeCommand is kept but guarded to a safe probe command.
 	assert!(Text.contains("Surface === \"VSCodeAPI/commands/executeCommand\""));
+
 	assert!(Text.contains("Args.push(\"waterProbe.find\")"));
 
 	// Deterministic selection: dedupe, skip filter, stable score tie-break,
 	// and Limit <= 0 meaning all safe surfaces.
 	assert!(Text.contains("function IsFuzzSkipped("));
+
 	assert!(Text.contains("function UniqueSurfaces("));
+
 	assert!(Text.contains("function SelectSurfaces("));
+
 	assert!(Text.contains("B.Score - A.Score || A.Index - B.Index"));
+
 	assert!(Text.contains("Limit > 0 ? Safe.slice(0, Limit) : Safe"));
 }
 
@@ -601,12 +627,10 @@ fn Build_Refuses_Missing_Policy() {
 	let Out = Dir.path().join("out");
 
 	// `<WaterDir>/policy.json` missing: refuse, write nothing.
-	assert_eq!(
-		Build::Fn(&Water, &Out),
-		Err("Policy_Missing".to_string())
-	);
+	assert_eq!(Build::Fn(&Water, &Out), Err("Policy_Missing".to_string()));
 
 	assert!(!Out.join("extension.js").exists());
+
 	assert!(!Out.join("FuzzSkip.json").exists());
 
 	// Explicit `--policy` path missing: same refusal.
@@ -629,7 +653,8 @@ fn Build_Refuses_Missing_Policy() {
 		Err("Policy_Missing".to_string())
 	);
 
-	// Legacy Synthetic path derives `<WaterDir>` from `dictionary.json`'s parent.
+	// Legacy Synthetic path derives `<WaterDir>` from `dictionary.json`'s
+	// parent.
 	assert_eq!(
 		Build::Synthetic::Fn(&Schema, &Water.join("dictionary.json"), &Out),
 		Err("Policy_Missing".to_string())
@@ -690,18 +715,18 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 		serde_json::json!({
 			"surfaces": [
 				{
-					"Surface": "VSCodeAPI/custom/skip",
+					"Channel": "custom",
 					"Effect": "custom",
-					"Skip": true,
 					"Reason": "custom skip reason",
-					"Channel": "custom"
+					"Skip": true,
+					"Surface": "VSCodeAPI/custom/skip"
 				},
 				{
-					"Surface": "VSCodeAPI/custom/run",
+					"Channel": "custom",
 					"Effect": "custom",
-					"Skip": false,
 					"Reason": "",
-					"Channel": "custom"
+					"Skip": false,
+					"Surface": "VSCodeAPI/custom/run"
 				}
 			]
 		})
@@ -711,29 +736,24 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	let Custom_Out = Dir.path().join("custom-out");
 
-	Build::With_Policy(&Water, &Custom, &Custom_Out).expect("build with custom policy");
+	Build::With_Policy(&Water, &Custom, &Custom_Out)
+		.expect("build with custom policy");
 
 	let Custom_Value = Policy_Json(&Custom_Out);
 
-	assert_eq!(
-		FuzzSkip_Surfaces(&Custom_Value),
-		vec!["VSCodeAPI/custom/skip"]
-	);
+	assert_eq!(FuzzSkip_Surfaces(&Custom_Value), vec!["VSCodeAPI/custom/skip"]);
 
 	assert_eq!(
 		Custom_Value["FuzzSkip"][0]["Reason"],
 		serde_json::json!("custom skip reason")
 	);
 
-	assert_eq!(
-		Fuzzable_Surfaces(&Custom_Value),
-		vec!["VSCodeAPI/custom/run"]
-	);
+	assert_eq!(Fuzzable_Surfaces(&Custom_Value), vec!["VSCodeAPI/custom/run"]);
 
 	// The fixture's skip surfaces do not leak into a custom-policy build.
-	assert!(!Custom_Value
-		.to_string()
-		.contains("VSCodeAPI/window/showInputBox"));
+	assert!(
+		!Custom_Value.to_string().contains("VSCodeAPI/window/showInputBox")
+	);
 }
 
 #[test]
@@ -743,21 +763,30 @@ fn Policy_Parse_Rejects_Malformed_Input() {
 		Vec::new()
 	);
 
-	assert!(Build::Parse_Policy("not json")
-		.expect_err("malformed JSON refused")
-		.starts_with("Policy_Invalid:"));
+	assert!(
+		Build::Parse_Policy("not json")
+			.expect_err("malformed JSON refused")
+			.starts_with("Policy_Invalid:")
+	);
 
-	assert!(Build::Parse_Policy("{}")
-		.expect_err("missing surfaces refused")
-		.starts_with("Policy_Invalid:"));
+	assert!(
+		Build::Parse_Policy("{}")
+			.expect_err("missing surfaces refused")
+			.starts_with("Policy_Invalid:")
+	);
 
-	assert!(Build::Parse_Policy(
-		"{\"surfaces\":[{\"Surface\":\"VSCodeAPI/custom/run\",\"Skip\":\"yes\"}]}"
-	)
-	.expect_err("non-boolean Skip refused")
-	.starts_with("Policy_Invalid:"));
+	assert!(
+		Build::Parse_Policy(
+			"{\"surfaces\":[{\"Surface\":\"VSCodeAPI/custom/run\",\"Skip\":\"\
+			 yes\"}]}"
+		)
+		.expect_err("non-boolean Skip refused")
+		.starts_with("Policy_Invalid:")
+	);
 
-	assert!(Build::Parse_Policy("{\"surfaces\":[{\"Skip\":true}]}")
-		.expect_err("missing Surface refused")
-		.starts_with("Policy_Invalid:"));
+	assert!(
+		Build::Parse_Policy("{\"surfaces\":[{\"Skip\":true}]}")
+			.expect_err("missing Surface refused")
+			.starts_with("Policy_Invalid:")
+	);
 }

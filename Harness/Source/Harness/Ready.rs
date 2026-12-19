@@ -14,7 +14,8 @@
 //!
 //! - A child that exited before the main inspector opened: `Server_Exited:
 //!   <status>`.
-//! - A main inspector that never opens within the deadline: `Inspector_Timeout`.
+//! - A main inspector that never opens within the deadline:
+//!   `Inspector_Timeout`.
 //! - A child status read failure: `Child_Status_Failed`.
 
 use std::{
@@ -59,7 +60,8 @@ pub fn Filter(Value:&Value) -> Vec<String> {
 			}
 		}
 
-		let Some(URL) = Item.get("webSocketDebuggerUrl").and_then(Value::as_str)
+		let Some(URL) =
+			Item.get("webSocketDebuggerUrl").and_then(Value::as_str)
 		else {
 			continue;
 		};

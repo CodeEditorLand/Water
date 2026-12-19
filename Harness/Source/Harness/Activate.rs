@@ -35,10 +35,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A synthetic extension without a readable `package.json`: `Synthetic_Manifest_Missing`
-//!   / `Synthetic_Manifest_Invalid`.
-//! - Malformed frames/requests are skipped or answered with `null`; they do
-//!   not panic the connection task.
+//! - A synthetic extension without a readable `package.json`:
+//!   `Synthetic_Manifest_Missing` / `Synthetic_Manifest_Invalid`.
+//! - Malformed frames/requests are skipped or answered with `null`; they do not
+//!   panic the connection task.
 
 use std::path::Path;
 
@@ -81,11 +81,14 @@ pub fn Frame(Type:u8, Id:u32, AckId:u32, Body:&[u8]) -> Vec<u8> {
 
 /// Encodes one `RPCProtocol` JSON-args request body.
 pub fn Rpc_Request(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
-	let ArgsText = serde_json::to_string(Args).unwrap_or_else(|_| "[]".to_string());
+	let ArgsText =
+		serde_json::to_string(Args).unwrap_or_else(|_| "[]".to_string());
 
 	let MethodBytes = Method.as_bytes();
 
-	let mut Out = Vec::with_capacity(1 + 4 + 1 + 1 + MethodBytes.len() + 4 + ArgsText.len());
+	let mut Out = Vec::with_capacity(
+		1 + 4 + 1 + 1 + MethodBytes.len() + 4 + ArgsText.len(),
+	);
 
 	Out.push(Request);
 
@@ -106,7 +109,8 @@ pub fn Rpc_Request(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
 
 /// Encodes one `RPCProtocol` `ReplyOKJSON` body.
 pub fn Rpc_Reply_Json(Req:u32, Value:&Value) -> Vec<u8> {
-	let Text = serde_json::to_string(Value).unwrap_or_else(|_| "null".to_string());
+	let Text =
+		serde_json::to_string(Value).unwrap_or_else(|_| "null".to_string());
 
 	let mut Out = Vec::with_capacity(1 + 4 + 4 + Text.len());
 
@@ -152,12 +156,22 @@ pub fn Parse_Request(Body:&[u8]) -> Option<(u32, u8, String)> {
 /// Harmless reply for a `MainThread*` request the harness does not emulate.
 pub fn Reply_For(Method:&str) -> Value {
 	match Method {
-		"$initializeExtensionStorage" | "$getPassword" | "$getExtension" => Value::Null,
+		"$initializeExtensionStorage" | "$getPassword" | "$getExtension" => {
+			Value::Null
+		},
 
-		"$setValue" | "$setPassword" | "$deletePassword" | "$registerCommand"
-		| "$unregisterCommand" | "$fireCommandActivationEvent"
-		| "$onWillActivateExtension" | "$onDidActivateExtension"
-		| "$publicLog2" | "$setPerformanceMarks" | "$log" | "$flush" => Value::Null,
+		"$setValue"
+		| "$setPassword"
+		| "$deletePassword"
+		| "$registerCommand"
+		| "$unregisterCommand"
+		| "$fireCommandActivationEvent"
+		| "$onWillActivateExtension"
+		| "$onDidActivateExtension"
+		| "$publicLog2"
+		| "$setPerformanceMarks"
+		| "$log"
+		| "$flush" => Value::Null,
 
 		"$checkExists" => json!(false),
 
@@ -236,7 +250,7 @@ pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
 
 	Description.insert(
 		"identifier".to_string(),
-		json!({ "value": Id, "_lower": Id.to_lowercase() }),
+		json!({ "_lower": Id.to_lowercase(), "value": Id }),
 	);
 
 	Description.insert("isBuiltin".to_string(), json!(false));

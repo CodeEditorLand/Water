@@ -68,7 +68,9 @@ function FuzzyFind(Surfaces: string[], Query: string, Limit: number): string[] {
 // Bounded fuzz execution: parallel workers, per-surface timeout and a total
 // wall-clock cap so activation finishes before the harness drain deadline.
 const FuzzConcurrency: number = 12;
+
 const FuzzTimeoutMS: number = 250;
+
 const FuzzTotalCapMS: number = 20000;
 
 // Known modal, blocking or irreversible surfaces skipped by the fuzzer. The
@@ -120,12 +122,17 @@ function FuzzSkipReason(Surface: string): string {
 // Deduplicates exact surface names, preserving dictionary order.
 function UniqueSurfaces(Surfaces: string[]): string[] {
 	const Seen: { [Key: string]: boolean } = {};
+
 	const Out: string[] = [];
+
 	for (const Surface of Surfaces) {
 		if (!Surface || Seen[Surface]) continue;
+
 		Seen[Surface] = true;
+
 		Out.push(Surface);
 	}
+
 	return Out;
 }
 
@@ -133,13 +140,17 @@ function UniqueSurfaces(Surfaces: string[]): string[] {
 // Query or take the first Limit (Limit <= 0 means every safe surface).
 function SelectSurfaces(
 	Surfaces: string[],
+
 	Query: string,
+
 	Limit: number,
 ): string[] {
 	const Safe: string[] = UniqueSurfaces(Surfaces).filter(
 		(Surface) => !IsFuzzSkipped(Surface),
 	);
+
 	if (Query) return FuzzyFind(Safe, Query, Limit > 0 ? Limit : Safe.length);
+
 	return Limit > 0 ? Safe.slice(0, Limit) : Safe;
 }
 
@@ -265,7 +276,9 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 						() => undefined,
 					),
 
-					new Promise((Resolve) => setTimeout(Resolve, FuzzTimeoutMS)),
+					new Promise((Resolve) =>
+						setTimeout(Resolve, FuzzTimeoutMS),
+					),
 				]);
 			}
 
@@ -337,11 +350,11 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 
 	const Parallel: number = Math.max(
 		1,
+
 		Math.min(FuzzConcurrency, Selected.length),
 	);
 
-	for (let Index = 0; Index < Parallel; Index += 1)
-		Workers.push(Worker());
+	for (let Index = 0; Index < Parallel; Index += 1) Workers.push(Worker());
 
 	await Promise.all(Workers);
 
@@ -471,10 +484,13 @@ async function UIDrive(Native: any): Promise<any> {
 
 	await Run(
 		"open",
+
 		[
 			"VSCodeAPI/workspace/openTextDocument",
+
 			"VSCodeAPI/window/showTextDocument",
 		],
+
 		async () => {
 			const Doc: any = await VSCode.workspace.openTextDocument(Scratch);
 
@@ -484,10 +500,13 @@ async function UIDrive(Native: any): Promise<any> {
 
 	await Run(
 		"open_second",
+
 		[
 			"VSCodeAPI/workspace/openTextDocument",
+
 			"VSCodeAPI/window/showTextDocument",
 		],
+
 		async () => {
 			const Doc: any = await VSCode.workspace.openTextDocument(Second);
 
@@ -515,6 +534,7 @@ async function UIDrive(Native: any): Promise<any> {
 	await Run("quickopen", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"workbench.action.quickOpen",
+
 			"water",
 		);
 	});
@@ -529,7 +549,9 @@ async function UIDrive(Native: any): Promise<any> {
 
 	await Run(
 		"commandclose",
+
 		["VSCodeAPI/commands/executeCommand"],
+
 		async () => {
 			await VSCode.commands.executeCommand(
 				"workbench.action.closeQuickOpen",
@@ -547,7 +569,9 @@ async function UIDrive(Native: any): Promise<any> {
 
 	await Run(
 		"sidebar_hide",
+
 		["VSCodeAPI/commands/executeCommand"],
+
 		async () => {
 			await VSCode.commands.executeCommand(
 				"workbench.action.toggleSidebarVisibility",
@@ -557,7 +581,9 @@ async function UIDrive(Native: any): Promise<any> {
 
 	await Run(
 		"sidebar_show",
+
 		["VSCodeAPI/commands/executeCommand"],
+
 		async () => {
 			await VSCode.commands.executeCommand(
 				"workbench.action.toggleSidebarVisibility",
@@ -567,7 +593,9 @@ async function UIDrive(Native: any): Promise<any> {
 
 	await Run(
 		"terminal_show",
+
 		["VSCodeAPI/commands/executeCommand"],
+
 		async () => {
 			await VSCode.commands.executeCommand(
 				"workbench.action.terminal.new",
@@ -577,7 +605,9 @@ async function UIDrive(Native: any): Promise<any> {
 
 	await Run(
 		"terminal_hide",
+
 		["VSCodeAPI/commands/executeCommand"],
+
 		async () => {
 			await VSCode.commands.executeCommand(
 				"workbench.action.terminal.toggleTerminal",

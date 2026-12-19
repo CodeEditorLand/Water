@@ -38,6 +38,7 @@ pub fn Fn(Surface:&str, Tile:&str, Match:&str) -> String {
 
 			impl Surface for Override {
 				const TILE:&'static str = #Tile;
+
 				const SURFACE:&'static str = #Surface;
 
 				fn Handle(&self, Args:&str) -> Result<String, String> {

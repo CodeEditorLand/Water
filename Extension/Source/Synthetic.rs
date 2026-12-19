@@ -133,9 +133,9 @@ pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
 			"commands": Commands,
 			"languages": [
 				{
-					"id": "water-probe",
 					"aliases": ["Water Probe"],
-					"extensions": [".waterprobe"]
+					"extensions": [".waterprobe"],
+					"id": "water-probe"
 				}
 			]
 		},
@@ -165,7 +165,8 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 	);
 
 	Out.push_str(
-		"// Schema-derived call sites: exact VS Code languages.register*Provider names.\n\n",
+		"// Schema-derived call sites: exact VS Code \
+		 languages.register*Provider names.\n\n",
 	);
 
 	Out.push_str(HELPERS);
@@ -178,11 +179,8 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 		let Args:Vec<String> =
 			Params.iter().map(Sample_Arg).collect::<Vec<String>>();
 
-		let Call = format!(
-			"VSCode.languages.{}({})",
-			Method.Name,
-			Args.join(", ")
-		);
+		let Call =
+			format!("VSCode.languages.{}({})", Method.Name, Args.join(", "));
 
 		Out.push_str(&format!(
 			"function __WaterSynthetic_{}() {{\n	return {};\n}}\n\n",
@@ -215,8 +213,9 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 	for Method in &Methods {
 		Out.push_str(&format!(
-			"\tCommands.push(VSCode.commands.registerCommand(\"waterProbe.call.{}\", \
-			 () => __WaterSyntheticCall(\"VSCodeAPI/languages/{}\", \
+			"\tCommands.push(VSCode.commands.registerCommand(\"waterProbe.\
+			 call.{}\", () => \
+			 __WaterSyntheticCall(\"VSCodeAPI/languages/{}\", \
 			 __WaterSyntheticCalls.{})));\n",
 			Method.Name, Method.Name, Method.Name
 		));
@@ -406,10 +405,7 @@ fn Sample_Arg(Param:&Param) -> String {
 	}
 
 	if Type.contains("Provider") {
-		return format!(
-			"__WaterSyntheticProvider({})",
-			Json_String(Type)
-		);
+		return format!("__WaterSyntheticProvider({})", Json_String(Type));
 	}
 
 	if Type.contains("string[]") {
@@ -472,9 +468,7 @@ fn Provider_Factory() -> String {
 		Out.push_str(&format!("\t\tcase \"vscode.{Provider}\":\n"));
 
 		for (Method, Value) in *Methods {
-			Out.push_str(&format!(
-				"\t\t\tDefine(\"{Method}\", {Value});\n"
-			));
+			Out.push_str(&format!("\t\t\tDefine(\"{Method}\", {Value});\n"));
 		}
 
 		Out.push_str("\t\t\tbreak;\n");
@@ -516,81 +510,49 @@ fn Provider_Factory() -> String {
 /// provider type appearing in schema signatures.
 const PROVIDER_METHODS:&[(&str, &[(&str, &str)])] = &[
 	("CodeActionProvider", &[("provideCodeActions", "[]")]),
-
 	("DocumentPasteEditProvider", &[("provideDocumentPasteEdits", "[]")]),
-
 	("CodeLensProvider", &[("provideCodeLenses", "[]")]),
-
 	("DefinitionProvider", &[("provideDefinition", "[]")]),
-
 	("DeclarationProvider", &[("provideDeclaration", "[]")]),
-
 	("ImplementationProvider", &[("provideImplementation", "[]")]),
-
 	("TypeDefinitionProvider", &[("provideTypeDefinition", "[]")]),
-
 	("HoverProvider", &[("provideHover", "{ contents: [] }")]),
-
 	(
 		"EvaluatableExpressionProvider",
 		&[("provideEvaluatableExpression", "undefined")],
 	),
-
 	("InlineValuesProvider", &[("provideInlineValues", "[]")]),
-
 	("DocumentHighlightProvider", &[("provideDocumentHighlights", "[]")]),
-
 	(
 		"MultiDocumentHighlightProvider",
 		&[("provideMultiDocumentHighlights", "new Map()")],
 	),
-
 	(
 		"LinkedEditingRangeProvider",
 		&[("provideLinkedEditingRanges", "{ ranges: [] }")],
 	),
-
 	("ReferenceProvider", &[("provideReferences", "[]")]),
-
 	(
 		"RenameProvider",
 		&[("provideRenameEdits", "__WaterSyntheticWorkspaceEdit()")],
 	),
-
 	("NewSymbolNamesProvider", &[("provideNewSymbolNames", "[]")]),
-
 	("DocumentSymbolProvider", &[("provideDocumentSymbols", "[]")]),
-
 	("StructuralDiffProvider", &[("provideStructuralDiff", "[]")]),
-
-	(
-		"WorkspaceSymbolProvider",
-		&[("provideWorkspaceSymbols", "[]")],
-	),
-
+	("WorkspaceSymbolProvider", &[("provideWorkspaceSymbols", "[]")]),
 	(
 		"DocumentFormattingEditProvider",
 		&[("provideDocumentFormattingEdits", "[]")],
 	),
-
 	(
 		"DocumentRangeFormattingEditProvider",
 		&[("provideDocumentRangeFormattingEdits", "[]")],
 	),
-
-	(
-		"OnTypeFormattingEditProvider",
-		&[("provideOnTypeFormattingEdits", "[]")],
-	),
-
+	("OnTypeFormattingEditProvider", &[("provideOnTypeFormattingEdits", "[]")]),
 	(
 		"DocumentSemanticTokensProvider",
-		&[(
-			"provideDocumentSemanticTokens",
-			"{ data: new Uint32Array(0) }",
-		)],
+		&[("provideDocumentSemanticTokens", "{ data: new Uint32Array(0) }")],
 	),
-
 	(
 		"DocumentRangeSemanticTokensProvider",
 		&[(
@@ -598,7 +560,6 @@ const PROVIDER_METHODS:&[(&str, &[(&str, &str)])] = &[
 			"{ data: new Uint32Array(0) }",
 		)],
 	),
-
 	(
 		"SignatureHelpProvider",
 		&[(
@@ -606,34 +567,21 @@ const PROVIDER_METHODS:&[(&str, &[(&str, &str)])] = &[
 			"{ signatures: [], activeSignature: 0, activeParameter: 0 }",
 		)],
 	),
-
 	(
 		"CompletionItemProvider",
-		&[(
-			"provideCompletionItems",
-			"{ items: [], isIncomplete: false }",
-		)],
+		&[("provideCompletionItems", "{ items: [], isIncomplete: false }")],
 	),
-
 	(
 		"InlineCompletionItemProvider",
 		&[("provideInlineCompletionItems", "{ items: [] }")],
 	),
-
 	("DocumentLinkProvider", &[("provideDocumentLinks", "[]")]),
-
 	(
 		"DocumentColorProvider",
-		&[
-			("provideDocumentColors", "[]"),
-			("provideColorPresentations", "[]"),
-		],
+		&[("provideDocumentColors", "[]"), ("provideColorPresentations", "[]")],
 	),
-
 	("FoldingRangeProvider", &[("provideFoldingRanges", "[]")]),
-
 	("SelectionRangeProvider", &[("provideSelectionRanges", "[]")]),
-
 	(
 		"CallHierarchyProvider",
 		&[
@@ -642,7 +590,6 @@ const PROVIDER_METHODS:&[(&str, &[(&str, &str)])] = &[
 			("provideCallHierarchyOutgoingCalls", "[]"),
 		],
 	),
-
 	(
 		"TypeHierarchyProvider",
 		&[
@@ -651,9 +598,7 @@ const PROVIDER_METHODS:&[(&str, &[(&str, &str)])] = &[
 			("provideTypeHierarchySupertypes", "[]"),
 		],
 	),
-
 	("InlayHintsProvider", &[("provideInlayHints", "[]")]),
-
 	("DocumentDropEditProvider", &[("provideDocumentDropEdits", "[]")]),
 ];
 

@@ -7,8 +7,9 @@
 //! extension fuzzes the whole declared surface (fuzzy find over the dictionary,
 //! generated argument samples, timeout-bounded calls) with skip/fuzzable lists
 //! generated into `FuzzSkip.json` and reports through the probe when present.
-//! `Synthetic` extends that base with schema-derived `languages.register*Provider`
-//! call sites and contributes generated from `WaterSchema::Model`.
+//! `Synthetic` extends that base with schema-derived
+//! `languages.register*Provider` call sites and contributes generated from
+//! `WaterSchema::Model`.
 
 #![allow(
 	non_snake_case,

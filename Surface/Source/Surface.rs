@@ -37,7 +37,9 @@ use WaterSchema::Schema::{Field, Method, Model};
 /// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/`.
 pub fn Fn(
 	Common:&Path,
+
 	Mountain:&Path,
+
 	WaterDir:&Path,
 ) -> Result<usize, String> {
 	let ProviderType = Common
@@ -196,6 +198,7 @@ pub fn Variant_Fields() -> &'static [(&'static str, &'static str)] {
 /// parsed schema for the ProviderType variants present.
 pub fn Map_Of(
 	Model:&Model,
+
 	Variants:&[String],
 ) -> Result<BTreeMap<String, String>, String> {
 	Map_With(Model, Variants, Variant_Fields())
@@ -247,7 +250,9 @@ pub fn Map_With(
 /// surface method names) must be present in the parsed schema.
 pub fn Gate(
 	Map:&BTreeMap<String, String>,
+
 	Model:&Model,
+
 	Artifact:&str,
 ) -> Result<(), String> {
 	let Interfaces:BTreeSet<&str> = Model
@@ -318,6 +323,7 @@ pub fn Gate(
 ///    `registerDocumentLinkProvider`).
 fn Resolve_Method<'a>(
 	Field:&Field,
+
 	Methods:&'a [Method],
 ) -> Result<&'a Method, String> {
 	let Exact = Register_Name(&Field.Name);

@@ -18,9 +18,9 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
 2. **Environment** (`Harness::Environment`): provisions `production` via
    `WaterEnvironment::Environment::Fn` into
    `<WaterDir>/Harness/Environment/production`.
-3. **Server build / reuse** (`Harness::Server`): when Rest's
-   `Layout::Default` target already has `serve.js` (or `out/server-main.js`)
-   and `extensions.manifest.json`, the build is skipped and `server reused` is
+3. **Server build / reuse** (`Harness::Server`): when Rest's `Layout::Default`
+   target already has `serve.js` (or `out/server-main.js`) and
+   `extensions.manifest.json`, the build is skipped and `server reused` is
    printed; set `WATER_REBUILD=1` to force `Rest::Server::Fn` (prints
    `server built`). A build runs as a library (no Rest CLI) from `Element/Rest`
    under a serialised working-directory guard.
@@ -28,16 +28,16 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
    builds `Extension::Build::Synthetic::Fn` into
    `<server-root>/extensions/water-probe` before launch; otherwise a no-op.
 5. **Launch** (`Harness::Launch`): spawns
-   `node --inspect=127.0.0.1:<Port> <entry>` in the server root with the VS
-   Code server flags `--host 127.0.0.1`, `--extensions-dir
-   <server-root>/extensions` (so the server scans `extensions/water-probe` as
-   a user extension), `--port <ServerPort>`, `--without-connection-token`,
-   `--user-data-dir <WaterDir>/Harness/Server/User` and `--server-data-dir
-   <WaterDir>/Harness/Server/Data`. `WATER_NODE` overrides the node binary.
-   `--extensionDevelopmentPath` and `--inspect-extensions` are **not** in the
-   server's option table, so the harness does not pass them. On Unix the child
-   is spawned with `process_group(0)` so the server and the extension host it
-   forks form one process group.
+   `node --inspect=127.0.0.1:<Port> <entry>` in the server root with the VS Code
+   server flags `--host 127.0.0.1`, `--extensions-dir <server-root>/extensions`
+   (so the server scans `extensions/water-probe` as a user extension),
+   `--port <ServerPort>`, `--without-connection-token`,
+   `--user-data-dir <WaterDir>/Harness/Server/User` and
+   `--server-data-dir <WaterDir>/Harness/Server/Data`. `WATER_NODE` overrides
+   the node binary. `--extensionDevelopmentPath` and `--inspect-extensions` are
+   **not** in the server's option table, so the harness does not pass them. On
+   Unix the child is spawned with `process_group(0)` so the server and the
+   extension host it forks form one process group.
 6. **Extension host** (`Harness::ExtHost`): the VS Code server only forks an
    extension host when a client opens an `ExtensionHost` connection. This stage
    waits for the server port, performs the raw WebSocket upgrade with
@@ -46,20 +46,19 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
    reads the server's `{ debugPort }`, and keeps the socket alive for the run.
    The server's `ExtensionHostConnection.start` then forks the extension host
    with `--inspect=<debugPort>`. Before launch, a placeholder
-   `node_modules/vsda` module without `validator`/`signer` exports is renamed
-   to `vsda.disabled`, because the server crashes every WebSocket upgrade when
-   that directory exists as a stub.
-   After the handshake the socket carries the extension host's
-   `PersistentProtocol` stream; `ExtHost::Session` acknowledges frames, answers
-   `MainThread*` RPC requests with harmless defaults, sends the
-   `ExtensionHostInitData` JSON on `Ready`, sends `$initializeConfiguration`
-   on `Initialized`, and exposes `Activate()` to send `$initializeWorkspace`.
+   `node_modules/vsda` module without `validator`/`signer` exports is renamed to
+   `vsda.disabled`, because the server crashes every WebSocket upgrade when that
+   directory exists as a stub. After the handshake the socket carries the
+   extension host's `PersistentProtocol` stream; `ExtHost::Session` acknowledges
+   frames, answers `MainThread*` RPC requests with harmless defaults, sends the
+   `ExtensionHostInitData` JSON on `Ready`, sends `$initializeConfiguration` on
+   `Initialized`, and exposes `Activate()` to send `$initializeWorkspace`.
 7. **Ready / resolve** (`Harness::Ready`): polls `127.0.0.1:<Port>` and the
    extension-host inspector port (checking the child for early exit), fetches
    `/json/list` from each, filters to `node` targets with a
    `webSocketDebuggerUrl`, and returns the main target followed by the
-   extension-host target. If the extension-host inspector does not appear
-   before the deadline, the main target is still returned.
+   extension-host target. If the extension-host inspector does not appear before
+   the deadline, the main target is still returned.
 8. **Attach / switch** (`Harness::Fn`): resolves the probe path (explicit
    `WATER_PROBE_PATH`, `<WaterDir>/probe.node`, `<WaterDir>/debug/probe.node`,
    then `<Land>/Target/debug/probe.node`), attaches via
@@ -68,16 +67,15 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
    `Error:` outcome.
 9. **Activate** (`Harness::Activate`): after attach/switch, sends
    `$initializeWorkspace` to `ExtHostWorkspace` so `_startExtensionHost` runs
-   eager `*` activation and `water-probe` activates against the armed probe.
-   The init data carries the synthetic extension's `package.json` as its
-   `ExtensionDescription` (`identifier` with `_lower`, file
-   `extensionLocation`) and maps its id to `["*"]` in
-   `extensions.activationEvents`.
+   eager `*` activation and `water-probe` activates against the armed probe. The
+   init data carries the synthetic extension's `package.json` as its
+   `ExtensionDescription` (`identifier` with `_lower`, file `extensionLocation`)
+   and maps its id to `["*"]` in `extensions.activationEvents`.
 10. **Drain** (`Harness::Events`): polls `WaterShock::Shock::MultiDrain::Fn`
-    every 500 ms (the probe store clears on drain) and accumulates batches
-    until events arrive and then stay quiet for 2 s (25 s cap), then assembles
-    JSON (`events` flattened, `drained` per target, plus `environment`,
-    `synthetic`, `targets`, `port`, `editor`, `waterDir`, `serverRoot`).
+    every 500 ms (the probe store clears on drain) and accumulates batches until
+    events arrive and then stay quiet for 2 s (25 s cap), then assembles JSON
+    (`events` flattened, `drained` per target, plus `environment`, `synthetic`,
+    `targets`, `port`, `editor`, `waterDir`, `serverRoot`).
 11. **Cleanup** (`Harness::Child` + `ExtHost::Session`): `Stop` kills the whole
     process group with `SIGTERM` then `SIGKILL` and reaps the server child on
     success and on every error path, so the forked extension host

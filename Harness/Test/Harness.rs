@@ -200,8 +200,13 @@ fn Launch_Arguments_Carry_Inspector_Extensions_And_Server_Flags() {
 
 #[test]
 fn Launch_Settings_Derive_Extensions_And_Data_Under_Server_And_Water_Dir() {
-	let Settings =
-		Launch::Settings::New(Path::new("/server"), Path::new("/water"), "serve.js", 9333, 8001);
+	let Settings = Launch::Settings::New(
+		Path::new("/server"),
+		Path::new("/water"),
+		"serve.js",
+		9333,
+		8001,
+	);
 
 	assert_eq!(Settings.ExtensionsDir, PathBuf::from("/server/extensions"));
 
@@ -267,7 +272,8 @@ fn Server_Reusable_Tree_Requires_Entry_And_Manifest() {
 
 	std::fs::write(OutOnly.path().join("out/server-main.js"), "//").unwrap();
 
-	std::fs::write(OutOnly.path().join("extensions.manifest.json"), "{}").unwrap();
+	std::fs::write(OutOnly.path().join("extensions.manifest.json"), "{}")
+		.unwrap();
 
 	assert!(Server::Reusable_Tree(OutOnly.path()));
 }
@@ -316,7 +322,8 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 	);
 
 	assert_eq!(
-		Probe::Resolve_With(Root.path(), " /abs/probe.node ", &Missing).unwrap(),
+		Probe::Resolve_With(Root.path(), " /abs/probe.node ", &Missing)
+			.unwrap(),
 		"/abs/probe.node"
 	);
 
@@ -358,15 +365,9 @@ fn Probe_Candidates_Include_Land_Target_Debug_Probe() {
 
 	let Candidates = Probe::Candidates(Root.path());
 
-	assert_eq!(
-		Candidates[0],
-		Root.path().join("probe.node")
-	);
+	assert_eq!(Candidates[0], Root.path().join("probe.node"));
 
-	assert_eq!(
-		Candidates[1],
-		Root.path().join("debug/probe.node")
-	);
+	assert_eq!(Candidates[1], Root.path().join("debug/probe.node"));
 
 	assert!(Candidates[2].ends_with("Target/debug/probe.node"));
 }
@@ -508,7 +509,11 @@ fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
 
 	std::fs::create_dir_all(&RealVsda).unwrap();
 
-	std::fs::write(RealVsda.join("index.js"), "exports.validator = class {}; exports.signer = class {};").unwrap();
+	std::fs::write(
+		RealVsda.join("index.js"),
+		"exports.validator = class {}; exports.signer = class {};",
+	)
+	.unwrap();
 
 	ExtHost::Disable_Stub_Vsda(Real.path()).unwrap();
 
@@ -525,7 +530,10 @@ fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 
 	assert_eq!(&Frame[1..9], &[0u8; 8]);
 
-	assert_eq!(u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]), 2);
+	assert_eq!(
+		u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]),
+		2
+	);
 
 	assert_eq!(&Frame[13..], b"hi");
 
@@ -545,23 +553,27 @@ fn Ready_Filter_Keeps_Node_Targets_With_Debugger_Urls() {
 			"type":"node",
 			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/1"
 		},
+
 		{
 			"id":"2",
 			"title":"page",
 			"type":"page",
 			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/2"
 		},
+
 		{
 			"id":"3",
 			"title":"node no url",
 			"type":"node"
 		},
+
 		{
 			"id":"4",
 			"title":"duplicate",
 			"type":"node",
 			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/1"
 		},
+
 		{
 			"id":"5",
 			"title":"ext host",
@@ -596,7 +608,9 @@ async fn Ready_Targets_Fetches_And_Filters_Json_List() {
 		let Body = r#"[{"id":"1","type":"node","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/1"},{"id":"2","type":"page","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/2"}]"#;
 
 		let Response = format!(
-			"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+			"HTTP/1.1 200 OK\r\nContent-Type: \
+			 application/json\r\nContent-Length: {}\r\nConnection: \
+			 close\r\n\r\n{}",
 			Body.len(),
 			Body
 		);
@@ -625,7 +639,10 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 
 	assert_eq!(u32::from_be_bytes([Frame[5], Frame[6], Frame[7], Frame[8]]), 3);
 
-	assert_eq!(u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]), 2);
+	assert_eq!(
+		u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]),
+		2
+	);
 
 	assert_eq!(&Frame[13..], b"hi");
 
@@ -656,7 +673,10 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 
 	assert_eq!(&Reply[9..], b"null");
 
-	assert_eq!(Activate::Reply_For("$initializeExtensionStorage"), serde_json::json!(null));
+	assert_eq!(
+		Activate::Reply_For("$initializeExtensionStorage"),
+		serde_json::json!(null)
+	);
 
 	assert_eq!(Activate::Reply_For("$checkExists"), serde_json::json!(false));
 
@@ -669,7 +689,14 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 fn Activate_Config_Data_Has_Empty_Models_And_Scopes() {
 	let Config = Activate::Config_Data();
 
-	for Key in ["defaults", "policy", "application", "userLocal", "userRemote", "workspace"] {
+	for Key in [
+		"defaults",
+		"policy",
+		"application",
+		"userLocal",
+		"userRemote",
+		"workspace",
+	] {
 		assert_eq!(Config[Key]["contents"], serde_json::json!({}));
 
 		assert_eq!(Config[Key]["keys"], serde_json::json!([]));
@@ -692,6 +719,7 @@ fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
 
 	std::fs::write(
 		Extension.join("package.json"),
+
 		r#"{"name":"water-probe","publisher":"water","main":"./extension.js","activationEvents":["*"],"version":"0.1.0"}"#,
 	)
 	.unwrap();
@@ -724,9 +752,15 @@ fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
 
 	assert_eq!(All[0]["isBuiltin"], false);
 
-	assert_eq!(Data["extensions"]["myExtensions"], serde_json::json!(["water.water-probe"]));
+	assert_eq!(
+		Data["extensions"]["myExtensions"],
+		serde_json::json!(["water.water-probe"])
+	);
 
-	assert_eq!(Data["extensions"]["activationEvents"]["water.water-probe"], serde_json::json!(["*"]));
+	assert_eq!(
+		Data["extensions"]["activationEvents"]["water.water-probe"],
+		serde_json::json!(["*"])
+	);
 
 	assert_eq!(Data["environment"]["appLanguage"], "en");
 
@@ -829,7 +863,8 @@ fn Child_Stop_Kills_Descendants_In_Process_Group() {
 
 	let mut Guard = Child::Guard::New(Spawned);
 
-	let Deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+	let Deadline =
+		std::time::Instant::now() + std::time::Duration::from_secs(5);
 
 	let Descendant = loop {
 		if let Ok(Text) = std::fs::read_to_string(&PIDFile) {

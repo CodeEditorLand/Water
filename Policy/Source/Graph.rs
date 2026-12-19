@@ -5,7 +5,8 @@
 //! Takes parsed `Parse::Module::Module`s and `Parse::Protocol::Protocol` and
 //! builds the merged graph model:
 //!
-//! - every API namespace method becomes a surface root (`VSCodeAPI/<ns>/<method>`);
+//! - every API namespace method becomes a surface root
+//!   (`VSCodeAPI/<ns>/<method>`);
 //! - every helper function, class method and command handler becomes a symbol
 //!   node (`<module>#<name>`, `<module>#<Class>.<method>`);
 //! - imports, lexical proxy bindings (`const proxy`, `this._proxy`,
@@ -20,71 +21,81 @@
 //!
 //! ## What it refuses
 //!
-//! - Missing/unresolvable declarations are never guessed: they are recorded
-//!   in `Graph::Unresolved` under the calling node.
+//! - Missing/unresolvable declarations are never guessed: they are recorded in
+//!   `Graph::Unresolved` under the calling node.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::Model::{Edge, Graph, Host_Method, Input_Digest, Symbol};
-use crate::Parse::Module::{
-	Call, Class, Command_Handler, Command_Registration, Function, Module, Var_Init,
+use crate::{
+	Model::{Edge, Graph, Host_Method, Input_Digest, Symbol},
+	Parse::{
+		Module::{
+			Call,
+			Class,
+			Command_Handler,
+			Command_Registration,
+			Function,
+			Module,
+			Var_Init,
+		},
+		Protocol::Protocol,
+	},
+	Rules,
 };
-use crate::Parse::Protocol::Protocol;
-use crate::Rules;
 
 /// Inputs to `Build`.
 #[derive(Debug, Clone, Default)]
 pub struct Input {
-	pub Modules: BTreeMap<String, Module>,
+	pub Modules:BTreeMap<String, Module>,
 
-	pub Protocol: Protocol,
+	pub Protocol:Protocol,
 
-	pub Commands: Vec<Command_Registration>,
+	pub Commands:Vec<Command_Registration>,
 
-	pub Inputs: Vec<Input_Digest>,
+	pub Inputs:Vec<Input_Digest>,
 
-	pub Source_Digest: String,
+	pub Source_Digest:String,
 
-	pub Parser: String,
+	pub Parser:String,
 
-	pub Editor_Commit: Option<String>,
+	pub Editor_Commit:Option<String>,
 }
 
 /// Resolved call edge produced by one call fact.
 #[derive(Debug, Clone, Default)]
 struct Resolved {
-	Edges: Vec<(String, bool)>,
+	Edges:Vec<(String, bool)>,
 
-	Unresolved: Vec<String>,
+	Unresolved:Vec<String>,
 
-	Pseudo_Host: Option<Host_Method>,
+	Pseudo_Host:Option<Host_Method>,
 }
 
 /// Builds the merged static graph.
-pub fn Build(Input: Input) -> Result<Graph, String> {
+pub fn Build(Input:Input) -> Result<Graph, String> {
 	let mut Builder = Builder {
-		Modules: Input.Modules,
+		Modules:Input.Modules,
 
-		Protocol: Input.Protocol,
+		Protocol:Input.Protocol,
 
-		Commands: Input.Commands,
+		Commands:Input.Commands,
 
-		All_Functions: BTreeMap::new(),
+		All_Functions:BTreeMap::new(),
 
-		Node_Module: BTreeMap::new(),
+		Node_Module:BTreeMap::new(),
 
-		Node_Class: BTreeMap::new(),
+		Node_Class:BTreeMap::new(),
 
-		Namespaces: BTreeMap::new(),
+		Namespaces:BTreeMap::new(),
 
-		Graph: Graph {
-			Inputs: Input.Inputs,
+		Graph:Graph {
+			Inputs:Input.Inputs,
 
-			Source_Digest: Input.Source_Digest,
+			Source_Digest:Input.Source_Digest,
 
-			Parser: Input.Parser,
+			Parser:Input.Parser,
 
-			Editor_Commit: Input.Editor_Commit,
+			Editor_Commit:Input.Editor_Commit,
 
 			..Graph::default()
 		},
@@ -100,26 +111,26 @@ pub fn Build(Input: Input) -> Result<Graph, String> {
 }
 
 struct Builder {
-	Modules: BTreeMap<String, Module>,
+	Modules:BTreeMap<String, Module>,
 
-	Protocol: Protocol,
+	Protocol:Protocol,
 
-	Commands: Vec<Command_Registration>,
+	Commands:Vec<Command_Registration>,
 
-	All_Functions: BTreeMap<String, Function>,
+	All_Functions:BTreeMap<String, Function>,
 
-	Node_Module: BTreeMap<String, String>,
+	Node_Module:BTreeMap<String, String>,
 
-	Node_Class: BTreeMap<String, Option<String>>,
+	Node_Class:BTreeMap<String, Option<String>>,
 
-	Namespaces: BTreeMap<String, BTreeSet<String>>,
+	Namespaces:BTreeMap<String, BTreeSet<String>>,
 
-	Graph: Graph,
+	Graph:Graph,
 }
 
 impl Builder {
 	fn Index_Modules(&mut self) {
-		let Paths: Vec<String> = self.Modules.keys().cloned().collect();
+		let Paths:Vec<String> = self.Modules.keys().cloned().collect();
 
 		for Path in Paths {
 			let Module = self.Modules[&Path].clone();
@@ -141,9 +152,9 @@ impl Builder {
 					Id.clone(),
 					Symbol {
 						Id,
-						Module: Path.clone(),
-						Name: Name.clone(),
-						Class: None,
+						Module:Path.clone(),
+						Name:Name.clone(),
+						Class:None,
 					},
 				);
 			}
@@ -164,9 +175,9 @@ impl Builder {
 						Id.clone(),
 						Symbol {
 							Id,
-							Module: Path.clone(),
-							Name: Method_Name.clone(),
-							Class: Some(Class_Name.clone()),
+							Module:Path.clone(),
+							Name:Method_Name.clone(),
+							Class:Some(Class_Name.clone()),
 						},
 					);
 				}
@@ -175,7 +186,8 @@ impl Builder {
 			// API namespace surfaces.
 			for (Namespace, Methods) in &Module.Namespaces {
 				for (Method_Name, Function) in Methods {
-					let Surface = format!("VSCodeAPI/{}/{}", Namespace, Method_Name);
+					let Surface =
+						format!("VSCodeAPI/{}/{}", Namespace, Method_Name);
 
 					self.Namespaces
 						.entry(Namespace.clone())
@@ -198,10 +210,10 @@ impl Builder {
 					self.Graph.Symbols.insert(
 						Surface.clone(),
 						Symbol {
-							Id: Surface.clone(),
-							Module: Path.clone(),
-							Name: Method_Name.clone(),
-							Class: Some(Namespace.clone()),
+							Id:Surface.clone(),
+							Module:Path.clone(),
+							Name:Method_Name.clone(),
+							Class:Some(Namespace.clone()),
 						},
 					);
 
@@ -242,10 +254,10 @@ impl Builder {
 			self.Graph.Symbols.insert(
 				Command_Node.clone(),
 				Symbol {
-					Id: Command_Node.clone(),
-					Module: Registration.Module.clone(),
-					Name: format!("Command:{}", Registration.Id),
-					Class: None,
+					Id:Command_Node.clone(),
+					Module:Registration.Module.clone(),
+					Name:format!("Command:{}", Registration.Id),
+					Class:None,
 				},
 			);
 
@@ -275,10 +287,10 @@ impl Builder {
 					self.Graph.Symbols.insert(
 						Id.clone(),
 						Symbol {
-							Id: Id.clone(),
-							Module: Registration.Module.clone(),
-							Name: format!("Command:{}", Registration.Id),
-							Class: None,
+							Id:Id.clone(),
+							Module:Registration.Module.clone(),
+							Name:format!("Command:{}", Registration.Id),
+							Class:None,
 						},
 					);
 
@@ -316,7 +328,7 @@ impl Builder {
 	}
 
 	fn Resolve_All(&mut self) {
-		let Nodes: Vec<String> = self.All_Functions.keys().cloned().collect();
+		let Nodes:Vec<String> = self.All_Functions.keys().cloned().collect();
 
 		for Node in Nodes {
 			let Some(Function) = self.All_Functions.get(&Node).cloned() else {
@@ -362,7 +374,7 @@ impl Builder {
 		}
 	}
 
-	fn Add_Edge(&mut self, From: &str, To: &str, ReturnUsed: bool, Source: &str) {
+	fn Add_Edge(&mut self, From:&str, To:&str, ReturnUsed:bool, Source:&str) {
 		let Edge = self
 			.Graph
 			.Adjacency
@@ -379,20 +391,27 @@ impl Builder {
 
 /// Resolves one call fact in the context of its function and module.
 fn Resolve_Call(
-	Module_Path: &str,
-	Class_Name: Option<&str>,
-	Function: &Function,
-	Call: &Call,
-	Modules: &BTreeMap<String, Module>,
-	Protocol: &Protocol,
-	Command_Handlers: &BTreeMap<String, String>,
-	Namespaces: &BTreeMap<String, BTreeSet<String>>,
+	Module_Path:&str,
+
+	Class_Name:Option<&str>,
+
+	Function:&Function,
+
+	Call:&Call,
+
+	Modules:&BTreeMap<String, Module>,
+
+	Protocol:&Protocol,
+
+	Command_Handlers:&BTreeMap<String, String>,
+
+	Namespaces:&BTreeMap<String, BTreeSet<String>>,
 ) -> Resolved {
 	let mut Out = Resolved::default();
 
 	let Target = Call.Target.as_str();
 
-	let Segments: Vec<&str> = Target.split('.').collect();
+	let Segments:Vec<&str> = Target.split('.').collect();
 
 	if Segments.is_empty() {
 		return Out;
@@ -405,8 +424,7 @@ fn Resolve_Call(
 				Out.Edges
 					.push((format!("Command:{}", Command_Id), Call.ReturnUsed));
 			} else {
-				Out.Unresolved
-					.push(format!("Command_Missing: {}", Command_Id));
+				Out.Unresolved.push(format!("Command_Missing: {}", Command_Id));
 			}
 		}
 	}
@@ -425,20 +443,10 @@ fn Resolve_Call(
 
 			let Method = Segments[2];
 
-			if let Some(Key) = Proxy_Key(
-				Module_Path,
-				Class_Name,
-				Function,
-				Module,
-				&Field_Key,
-			) {
-				Resolve_Host(
-					Key,
-					Method,
-					Protocol,
-					Call.ReturnUsed,
-					&mut Out,
-				);
+			if let Some(Key) =
+				Proxy_Key(Module_Path, Class_Name, Function, Module, &Field_Key)
+			{
+				Resolve_Host(Key, Method, Protocol, Call.ReturnUsed, &mut Out);
 
 				return Out;
 			}
@@ -446,7 +454,8 @@ fn Resolve_Call(
 			let Field_Name = Field.trim_start_matches('#');
 
 			let Field_Type = Class_Name.and_then(|Class_Name| {
-				Module.Classes
+				Module
+					.Classes
 					.get(Class_Name)
 					.and_then(|Class| Class.Field_Types.get(Field_Name))
 					.cloned()
@@ -506,9 +515,13 @@ fn Resolve_Call(
 		}
 
 		if let Some(Import) = Module.Imports.get(Name) {
-			if let Some(Target_Path) = Resolve_Import_Path(Module_Path, &Import.Source) {
+			if let Some(Target_Path) =
+				Resolve_Import_Path(Module_Path, &Import.Source)
+			{
 				if let Some(Target) = Modules.get(&Target_Path) {
-					if !Import.Namespace && Target.Functions.contains_key(&Import.Imported) {
+					if !Import.Namespace
+						&& Target.Functions.contains_key(&Import.Imported)
+					{
 						Out.Edges.push((
 							format!("{}#{}", Target_Path, Import.Imported),
 							Call.ReturnUsed,
@@ -546,8 +559,10 @@ fn Resolve_Call(
 	if Segments.len() == 2 {
 		if let Some(Methods) = Namespaces.get(Root) {
 			if Methods.contains(Method) {
-				Out.Edges
-					.push((format!("VSCodeAPI/{}/{}", Root, Method), Call.ReturnUsed));
+				Out.Edges.push((
+					format!("VSCodeAPI/{}/{}", Root, Method),
+					Call.ReturnUsed,
+				));
 
 				return Out;
 			}
@@ -560,17 +575,17 @@ fn Resolve_Call(
 	}
 
 	// Lexical proxy binding on the root identifier (`proxy.$show(...)`).
-	if let Some(Key) = Proxy_Key(Module_Path, Class_Name, Function, Module, Root) {
+	if let Some(Key) =
+		Proxy_Key(Module_Path, Class_Name, Function, Module, Root)
+	{
 		Resolve_Host(Key, Method, Protocol, Call.ReturnUsed, &mut Out);
 
 		return Out;
 	}
 
 	// Receiver variable resolved to a class instance or service interface.
-	let Var_Init = Function
-		.Var_Types
-		.get(Root)
-		.or_else(|| Module.Vars.get(Root));
+	let Var_Init =
+		Function.Var_Types.get(Root).or_else(|| Module.Vars.get(Root));
 
 	if let Some(Var_Init) = Var_Init {
 		match Resolve_Var_Type(Module_Path, Var_Init, Modules, 0) {
@@ -594,9 +609,9 @@ fn Resolve_Call(
 					Out.Edges.push((Node, Call.ReturnUsed));
 
 					Out.Pseudo_Host = Some(Host_Method {
-						Channel: Channel.to_string(),
+						Channel:Channel.to_string(),
 
-						Method: Method.to_string(),
+						Method:Method.to_string(),
 
 						..Host_Method::default()
 					});
@@ -611,7 +626,9 @@ fn Resolve_Call(
 
 	// Named import used as a class/namespace member.
 	if let Some(Import) = Module.Imports.get(Root) {
-		if let Some(Target_Path) = Resolve_Import_Path(Module_Path, &Import.Source) {
+		if let Some(Target_Path) =
+			Resolve_Import_Path(Module_Path, &Import.Source)
+		{
 			if let Some(Target) = Modules.get(&Target_Path) {
 				if Import.Namespace {
 					if Target.Functions.contains_key(Method) {
@@ -657,11 +674,15 @@ fn Resolve_Call(
 
 /// Adds a host edge, validating channel + method against the protocol.
 fn Resolve_Host(
-	Context_Key: String,
-	Method: &str,
-	Protocol: &Protocol,
-	ReturnUsed: bool,
-	Out: &mut Resolved,
+	Context_Key:String,
+
+	Method:&str,
+
+	Protocol:&Protocol,
+
+	ReturnUsed:bool,
+
+	Out:&mut Resolved,
 ) {
 	let Canonical = Protocol
 		.Aliases
@@ -670,8 +691,7 @@ fn Resolve_Host(
 		.unwrap_or_else(|| Context_Key.clone());
 
 	let Some(Channel) = Protocol.Channels.get(&Canonical) else {
-		Out.Unresolved
-			.push(format!("Host_Channel_Missing: {}", Context_Key));
+		Out.Unresolved.push(format!("Host_Channel_Missing: {}", Context_Key));
 
 		return;
 	};
@@ -683,20 +703,23 @@ fn Resolve_Host(
 		return;
 	}
 
-	Out.Edges.push((
-		format!("ExtHostRPC/{}/{}", Canonical, Method),
-		ReturnUsed,
-	));
+	Out.Edges
+		.push((format!("ExtHostRPC/{}/{}", Canonical, Method), ReturnUsed));
 }
 
 /// Resolves a member call on a class instance.
 fn Resolve_Class_Member(
-	Module_Path: &str,
-	Class_Name: &str,
-	Method: &str,
-	Modules: &BTreeMap<String, Module>,
-	ReturnUsed: bool,
-	Out: &mut Resolved,
+	Module_Path:&str,
+
+	Class_Name:&str,
+
+	Method:&str,
+
+	Modules:&BTreeMap<String, Module>,
+
+	ReturnUsed:bool,
+
+	Out:&mut Resolved,
 ) {
 	let Some(Module) = Modules.get(Module_Path) else {
 		return;
@@ -719,12 +742,17 @@ fn Resolve_Class_Member(
 
 /// Resolves a member call on a type name (class or service interface).
 fn Resolve_Type_Member(
-	Module_Path: &str,
-	Type_Name: &str,
-	Method: &str,
-	Modules: &BTreeMap<String, Module>,
-	ReturnUsed: bool,
-	Out: &mut Resolved,
+	Module_Path:&str,
+
+	Type_Name:&str,
+
+	Method:&str,
+
+	Modules:&BTreeMap<String, Module>,
+
+	ReturnUsed:bool,
+
+	Out:&mut Resolved,
 ) {
 	if let Some((Target_Path, Target_Class)) =
 		Resolve_Class(Module_Path, Type_Name, Modules, 0)
@@ -742,9 +770,9 @@ fn Resolve_Type_Member(
 			.push((format!("Workbench/{}/{}", Channel, Method), ReturnUsed));
 
 		Out.Pseudo_Host = Some(Host_Method {
-			Channel: Channel.to_string(),
+			Channel:Channel.to_string(),
 
-			Method: Method.to_string(),
+			Method:Method.to_string(),
 
 			..Host_Method::default()
 		});
@@ -753,11 +781,15 @@ fn Resolve_Type_Member(
 
 /// Finds a lexical proxy context key for a receiver name/field.
 fn Proxy_Key(
-	Module_Path: &str,
-	Class_Name: Option<&str>,
-	Function: &Function,
-	Module: &Module,
-	Receiver: &str,
+	Module_Path:&str,
+
+	Class_Name:Option<&str>,
+
+	Function:&Function,
+
+	Module:&Module,
+
+	Receiver:&str,
 ) -> Option<String> {
 	if let Some(Key) = Function.Proxy_Bindings.get(Receiver) {
 		return Some(Key.clone());
@@ -797,10 +829,13 @@ enum Resolved_Type {
 
 /// Resolves a variable initializer to a class instance or service interface.
 fn Resolve_Var_Type(
-	Module_Path: &str,
-	Init: &Var_Init,
-	Modules: &BTreeMap<String, Module>,
-	Depth: usize,
+	Module_Path:&str,
+
+	Init:&Var_Init,
+
+	Modules:&BTreeMap<String, Module>,
+
+	Depth:usize,
 ) -> Option<Resolved_Type> {
 	if Depth > 8 {
 		return None;
@@ -829,7 +864,9 @@ fn Resolve_Var_Type(
 			}
 		},
 
-		Var_Init::Set(Inner) => Resolve_Var_Type(Module_Path, Inner, Modules, Depth + 1),
+		Var_Init::Set(Inner) => {
+			Resolve_Var_Type(Module_Path, Inner, Modules, Depth + 1)
+		},
 
 		Var_Init::Call(Function_Name) => {
 			if let Some((Target_Path, Target_Name)) =
@@ -857,16 +894,17 @@ fn Resolve_Var_Type(
 	}
 }
 
-fn Init_Is_Type(Init: &Var_Init) -> bool {
-	matches!(Init, Var_Init::Type(_))
-}
+fn Init_Is_Type(Init:&Var_Init) -> bool { matches!(Init, Var_Init::Type(_)) }
 
 /// Resolves a class/interface name to a class declaration.
 fn Resolve_Class(
-	Module_Path: &str,
-	Name: &str,
-	Modules: &BTreeMap<String, Module>,
-	Depth: usize,
+	Module_Path:&str,
+
+	Name:&str,
+
+	Modules:&BTreeMap<String, Module>,
+
+	Depth:usize,
 ) -> Option<(String, String)> {
 	if Depth > 8 {
 		return None;
@@ -880,7 +918,8 @@ fn Resolve_Class(
 
 	if let Some(Extends) = Module.Interfaces.get(Name) {
 		for Parent in Extends {
-			if let Some(Found) = Resolve_Class(Module_Path, Parent, Modules, Depth + 1)
+			if let Some(Found) =
+				Resolve_Class(Module_Path, Parent, Modules, Depth + 1)
 			{
 				return Some(Found);
 			}
@@ -889,7 +928,9 @@ fn Resolve_Class(
 
 	if let Some(Import) = Module.Imports.get(Name) {
 		if !Import.Namespace {
-			if let Some(Target_Path) = Resolve_Import_Path(Module_Path, &Import.Source) {
+			if let Some(Target_Path) =
+				Resolve_Import_Path(Module_Path, &Import.Source)
+			{
 				if Modules.contains_key(&Target_Path) {
 					if let Some(Found) = Resolve_Class(
 						&Target_Path,
@@ -909,10 +950,13 @@ fn Resolve_Class(
 
 /// Resolves a function name to a top-level function declaration.
 fn Resolve_Function(
-	Module_Path: &str,
-	Name: &str,
-	Modules: &BTreeMap<String, Module>,
-	Depth: usize,
+	Module_Path:&str,
+
+	Name:&str,
+
+	Modules:&BTreeMap<String, Module>,
+
+	Depth:usize,
 ) -> Option<(String, String)> {
 	if Depth > 8 {
 		return None;
@@ -926,7 +970,9 @@ fn Resolve_Function(
 
 	if let Some(Import) = Module.Imports.get(Name) {
 		if !Import.Namespace {
-			if let Some(Target_Path) = Resolve_Import_Path(Module_Path, &Import.Source) {
+			if let Some(Target_Path) =
+				Resolve_Import_Path(Module_Path, &Import.Source)
+			{
 				if let Some(Target) = Modules.get(&Target_Path) {
 					if Target.Functions.contains_key(&Import.Imported) {
 						return Some((Target_Path, Import.Imported.clone()));
@@ -940,7 +986,7 @@ fn Resolve_Function(
 }
 
 /// Resolves a relative import to a module path key.
-pub fn Resolve_Import_Path(From_Module: &str, Source: &str) -> Option<String> {
+pub fn Resolve_Import_Path(From_Module:&str, Source:&str) -> Option<String> {
 	if !Source.starts_with('.') {
 		return None;
 	}
@@ -950,10 +996,8 @@ pub fn Resolve_Import_Path(From_Module: &str, Source: &str) -> Option<String> {
 		.map(|(Directory, _)| Directory)
 		.unwrap_or("");
 
-	let mut Parts: Vec<&str> = Directory
-		.split('/')
-		.filter(|Segment| !Segment.is_empty())
-		.collect();
+	let mut Parts:Vec<&str> =
+		Directory.split('/').filter(|Segment| !Segment.is_empty()).collect();
 
 	for Segment in Source.split('/') {
 		match Segment {
@@ -981,7 +1025,7 @@ pub fn Resolve_Import_Path(From_Module: &str, Source: &str) -> Option<String> {
 }
 
 /// Known JavaScript/TypeScript globals and runtime helpers.
-fn Is_Builtin(Name: &str) -> bool {
+fn Is_Builtin(Name:&str) -> bool {
 	matches!(
 		Name,
 		"Promise"

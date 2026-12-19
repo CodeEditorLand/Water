@@ -22,7 +22,8 @@
 //!   server's option table (`serverOptions`), so passing them only prints
 //!   "Ignoring option ... not supported for server". The extension host debug
 //!   port is sent by `ExtHost` in the ExtensionHost connection `startParams`,
-//!   which is what `ExtensionHostConnection.start` turns into `--inspect=<port>`.
+//!   which is what `ExtensionHostConnection.start` turns into
+//!   `--inspect=<port>`.
 //!
 //! On Unix the child is spawned with `process_group(0)` so the server and the
 //! extension host it forks share a process group that `Child::Guard::Stop` can
@@ -48,7 +49,8 @@ pub const Host:&str = "127.0.0.1";
 /// The server launch settings.
 #[derive(Debug, Clone)]
 pub struct Settings {
-	/// Entry file relative to `ServerRoot` (`serve.js` or `out/server-main.js`).
+	/// Entry file relative to `ServerRoot` (`serve.js` or
+	/// `out/server-main.js`).
 	pub Entry:String,
 
 	/// User extension root passed as `--extensions-dir`.
@@ -145,14 +147,14 @@ pub fn Fn(
 	}
 
 	let Child = Process.spawn().map_err(|Error| {
-			match Error.kind() {
-				std::io::ErrorKind::NotFound => {
-					format!("Node_Missing: {}", Program)
-				},
+		match Error.kind() {
+			std::io::ErrorKind::NotFound => {
+				format!("Node_Missing: {}", Program)
+			},
 
-				_ => format!("Node_Spawn_Failed: {}", Error),
-			}
-		})?;
+			_ => format!("Node_Spawn_Failed: {}", Error),
+		}
+	})?;
 
 	Ok(super::Child::Guard::New(Child))
 }

@@ -6,12 +6,13 @@
 //! reads `<WaterDir>/schema.json`, `<WaterDir>/dictionary.json` surfaces, the
 //! drained events (`<WaterDir>/Harness/events.json`, else
 //! `<WaterDir>/events.json`) and `<WaterDir>/maps/Mountain.json`, normalizes
-//! observed `Port` values 1:1 schema-first (schema symbols, then dictionary-only
-//! surfaces), writes `<WaterDir>/reverse.json` and emits Mountain-side stub
-//! artifacts for schema surfaces under `<WaterDir>/Reverse/Mountain/Generated/`.
-//! Dictionary surfaces aliasing a schema callable method (final `/` segment
-//! equal to the method name) are excluded from the declared union and counted
-//! and listed separately as `aliases`.
+//! observed `Port` values 1:1 schema-first (schema symbols, then
+//! dictionary-only surfaces), writes `<WaterDir>/reverse.json` and emits
+//! Mountain-side stub artifacts for schema surfaces under
+//! `<WaterDir>/Reverse/Mountain/Generated/`. Dictionary surfaces aliasing a
+//! schema callable method (final `/` segment equal to the method name) are
+//! excluded from the declared union and counted and listed separately as
+//! `aliases`.
 //!
 //! ## What it refuses
 //!

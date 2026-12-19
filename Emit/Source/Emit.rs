@@ -53,9 +53,13 @@ const MANIFEST:&str = ".Water_Emit.json";
 #[derive(Clone)]
 struct RowData {
 	Surface:String,
+
 	Tile:String,
+
 	Match:String,
+
 	Provider:String,
+
 	State:String,
 }
 
@@ -63,9 +67,13 @@ struct RowData {
 #[derive(Default)]
 struct OverrideRow {
 	Surface:Option<String>,
+
 	Tile:Option<String>,
+
 	Match:Option<String>,
+
 	Provider:Option<String>,
+
 	State:Option<String>,
 }
 
@@ -76,13 +84,19 @@ fn Escape(Text:&str) -> String {
 	for Each in Text.chars() {
 		match Each {
 			'"' => Out.push_str("\\\""),
+
 			'\\' => Out.push_str("\\\\"),
+
 			'\n' => Out.push_str("\\n"),
+
 			'\r' => Out.push_str("\\r"),
+
 			'\t' => Out.push_str("\\t"),
+
 			Each if (Each as u32) < 0x20 => {
 				Out.push_str(&format!("\\u{:04x}", Each as u32));
 			},
+
 			Each => Out.push(Each),
 		}
 	}
@@ -104,7 +118,9 @@ fn Manifest_Text(Files:&BTreeSet<String>) -> String {
 		First = false;
 
 		Out.push_str("    \"");
+
 		Out.push_str(&Escape(Item));
+
 		Out.push('"');
 	}
 
@@ -145,7 +161,9 @@ fn Expr_String(Expr:&syn::Expr) -> Option<String> {
 		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
 			Some(Value.value())
 		},
+
 		syn::Expr::Group(Group) => Expr_String(&Group.expr),
+
 		_ => None,
 	}
 }
@@ -173,6 +191,7 @@ fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
 
 		let Expr = match *Const.expr {
 			syn::Expr::Reference(Reference) => *Reference.expr,
+
 			Other => Other,
 		};
 
@@ -201,10 +220,15 @@ fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
 
 				match Key.as_str() {
 					"Surface" => Row.Surface = Some(Value),
+
 					"Tile" => Row.Tile = Some(Value),
+
 					"Match" => Row.Match = Some(Value),
+
 					"Provider" => Row.Provider = Some(Value),
+
 					"State" => Row.State = Some(Value),
+
 					_ => {
 						return Err(format!(
 							"Override_Invalid:Unknown_Field:{}",
@@ -228,6 +252,7 @@ fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
 /// Writes the generated tree and returns the number of files emitted.
 pub fn Fn(
 	Mountain:&std::path::Path,
+
 	WaterDir:&std::path::Path,
 ) -> Result<usize, String> {
 	let Text = crate::File::Read(&WaterDir.join("maps").join("Mountain.json"))
@@ -542,6 +567,7 @@ pub fn Fn(
 				/// `Surfaces.rs`.
 				pub fn Handle(
 					Surface:&str,
+
 					Args:&str,
 				) -> Result<String, String> {
 					let Some(Row) = Self::Find(Surface) else {
@@ -620,6 +646,7 @@ pub fn Fn(
 
 		if !Readme.is_file() {
 			let Example = "VSCodeAPI/languages/registerHoverProvider";
+
 			let _ = crate::File::Write(
 				&Readme,
 				&crate::Readme::Fn(

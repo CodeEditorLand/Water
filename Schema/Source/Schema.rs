@@ -10,9 +10,10 @@
 //! - `extHost.api.impl.ts`: the `languages` namespace object's exact
 //!   `register*Provider` methods, including the `extHostLanguageFeatures`
 //!   method each one calls (`Targets`).
-//! - `vscode.d.ts`: every exported namespace function (`window.showInformationMessage`,
-//!   `workspace.openTextDocument`, `commands.executeCommand`, ...) with its
-//!   parameter names/types/optionality and return type text (`API`).
+//! - `vscode.d.ts`: every exported namespace function
+//!   (`window.showInformationMessage`, `workspace.openTextDocument`,
+//!   `commands.executeCommand`, ...) with its parameter names/types/optionality
+//!   and return type text (`API`).
 //!
 //! `Parse::Fn` returns the typed `Model` for the two language-feature files;
 //! `Parse::Fn_With_API` additionally parses `vscode.d.ts`; `Parse::API` parses
@@ -87,7 +88,8 @@ pub struct API {
 	/// Exact namespace name (`window`, `workspace`, `commands`, ...).
 	pub Namespace:String,
 
-	/// Exact function name (`showInformationMessage`, `openTextDocument`, ...).
+	/// Exact function name (`showInformationMessage`, `openTextDocument`,
+	/// ...).
 	pub Name:String,
 
 	/// Parameters in source order, including a trailing rest parameter.
@@ -181,12 +183,8 @@ pub mod Parse {
 	/// Parse `LanguageFeatures` and `ExtHost` into a `Model` without API
 	/// methods (`API` is empty).
 	pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
-		Parse_Pair(LanguageFeatures, ExtHost).map(|(Interfaces, Methods)| Model {
-			Interfaces,
-
-			Methods,
-
-			API:Vec::new(),
+		Parse_Pair(LanguageFeatures, ExtHost).map(|(Interfaces, Methods)| {
+			Model { Interfaces, Methods, API:Vec::new() }
 		})
 	}
 
@@ -289,10 +287,9 @@ pub fn Fn_With_API(
 
 /// Derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path.
 fn Vscode_Dts(ExtHost:&Path) -> Result<PathBuf, String> {
-	let Source = ExtHost
-		.ancestors()
-		.nth(5)
-		.ok_or_else(|| format!("cannot derive vscode.d.ts from {}", ExtHost.display()))?;
+	let Source = ExtHost.ancestors().nth(5).ok_or_else(|| {
+		format!("cannot derive vscode.d.ts from {}", ExtHost.display())
+	})?;
 
 	Ok(Source.join("vscode-dts").join("vscode.d.ts"))
 }
@@ -522,7 +519,9 @@ fn Params_API(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 			Type:Param
 				.type_annotation
 				.as_deref()
-				.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
+				.map(|Annotation| {
+					Slice(Text, Annotation.type_annotation.span())
+				})
 				.unwrap_or_default(),
 
 			Optional:Param.optional,
@@ -536,7 +535,9 @@ fn Params_API(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
 			Type:Rest
 				.type_annotation
 				.as_deref()
-				.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
+				.map(|Annotation| {
+					Slice(Text, Annotation.type_annotation.span())
+				})
 				.unwrap_or_default(),
 
 			// A rest parameter accepts zero or more arguments, so callers may
@@ -598,6 +599,7 @@ struct Interface_Collector<'a> {
 impl<'a> Visit<'a> for Interface_Collector<'a> {
 	fn visit_ts_interface_declaration(
 		&mut self,
+
 		It:&TSInterfaceDeclaration<'a>,
 	) {
 		if It.id.name.as_str() != "ILanguageFeaturesService" {
@@ -829,7 +831,9 @@ fn Languages_Methods(Object:&ObjectExpression<'_>, Text:&str) -> Vec<Method> {
 /// Builds an arrow-function method signature from its AST spans.
 fn Arrow_Signature(
 	Name:&str,
+
 	Arrow:&ArrowFunctionExpression<'_>,
+
 	Text:&str,
 ) -> String {
 	Signature_Text(Name, Arrow.params.span, Arrow.return_type.as_deref(), Text)

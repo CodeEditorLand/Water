@@ -15,8 +15,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Any count, list, ordering, digest or output byte that drifts between
-//!   runs, and any missing input that is silently accepted: the test fails.
+//! - Any count, list, ordering, digest or output byte that drifts between runs,
+//!   and any missing input that is silently accepted: the test fails.
 
 #![allow(
 	non_snake_case,
@@ -37,7 +37,7 @@ use WaterParity::{JSON, Parity};
 use WaterSchema::Schema::{Field, Interface, Method, Model};
 
 /// Exact schema-declared surface names used by the fixture model.
-const SCHEMA_NAMES: [&str; 4] = [
+const SCHEMA_NAMES:[&str; 4] = [
 	"hoverProvider",
 	"completionProvider",
 	"setNotebookTypeResolver",
@@ -52,32 +52,43 @@ fn Model() -> Model {
 			Fields:vec![
 				Field {
 					Name:"hoverProvider".into(),
+
 					Type:"LanguageFeatureRegistry<HoverProvider>".into(),
+
 					Readonly:true,
 				},
 				Field {
 					Name:"completionProvider".into(),
-					Type:"LanguageFeatureRegistry<CompletionItemProvider>".into(),
+
+					Type:"LanguageFeatureRegistry<CompletionItemProvider>"
+						.into(),
+
 					Readonly:true,
 				},
 			],
 
 			Methods:vec![Method {
 				Name:"setNotebookTypeResolver".into(),
+
 				Namespace:"ILanguageFeaturesService".into(),
-				Signature:"setNotebookTypeResolver(resolver: NotebookInfoResolver | \
-				 undefined): void"
+
+				Signature:"setNotebookTypeResolver(resolver: \
+				           NotebookInfoResolver | undefined): void"
 					.into(),
+
 				Targets:Vec::new(),
 			}],
 		}],
 
 		Methods:vec![Method {
 			Name:"registerHoverProvider".into(),
+
 			Namespace:"languages".into(),
-			Signature:"registerHoverProvider(selector: DocumentSelector, provider: \
-			 HoverProvider): Disposable"
+
+			Signature:"registerHoverProvider(selector: DocumentSelector, \
+			           provider: HoverProvider): Disposable"
 				.into(),
+
 			Targets:vec!["registerHoverProvider".into()],
 		}],
 
@@ -142,7 +153,13 @@ fn Event(Port:&str, ArgsBytes:u64, ResultBytes:u64, Error:bool) -> Value {
 }
 
 /// One recorded event row with an explicit `Flow`.
-fn Event_Flow(Port:&str, ArgsBytes:u64, ResultBytes:u64, Error:bool, Flow:&str) -> Value {
+fn Event_Flow(
+	Port:&str,
+	ArgsBytes:u64,
+	ResultBytes:u64,
+	Error:bool,
+	Flow:&str,
+) -> Value {
 	json!({
 		"ArgsBytes": ArgsBytes,
 		"DurationMS": 0,
@@ -181,7 +198,7 @@ fn Write_Optional(Dir:&Path) {
 	std::fs::create_dir_all(Map.parent().expect("maps parent"))
 		.expect("create maps dir");
 
-	JSON::Write(&Map, &json!({ "route": "Mountain", "files": [] }))
+	JSON::Write(&Map, &json!({ "files": [], "route": "Mountain" }))
 		.expect("write map");
 
 	JSON::Write(&Dir.join("reverse.json"), &json!({ "counts": {} }))
@@ -302,12 +319,19 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 	// (schema-first), plus fetchTasks and registerTaskProvider; the field
 	// ports and Node port are unmatched and not declared.
 	assert_eq!(Count(&Value, "declared"), Some(4));
+
 	assert_eq!(Count(&Value, "aliases"), Some(1));
+
 	assert_eq!(Count(&Value, "fields"), Some(2));
+
 	assert_eq!(Count(&Value, "observed"), Some(3));
+
 	assert_eq!(Count(&Value, "unexercised"), Some(1));
+
 	assert_eq!(Count(&Value, "match"), Some(1));
+
 	assert_eq!(Count(&Value, "expected"), Some(0));
+
 	assert_eq!(Count(&Value, "mismatch"), Some(2));
 
 	assert_eq!(
@@ -327,7 +351,10 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		]
 	);
 
-	assert_eq!(Strings(&Value, "/unexercised"), vec!["setNotebookTypeResolver"]);
+	assert_eq!(
+		Strings(&Value, "/unexercised"),
+		vec!["setNotebookTypeResolver"]
+	);
 
 	let Top:BTreeSet<&str> = Value
 		.as_object()
@@ -370,7 +397,8 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		])
 	);
 
-	let Written = JSON::Read(&Dir.join("parity.json")).expect("parity.json parses");
+	let Written =
+		JSON::Read(&Dir.join("parity.json")).expect("parity.json parses");
 
 	assert_eq!(Written, Value);
 }
@@ -394,12 +422,19 @@ fn Interface_Fields_Are_Not_Declared_Surfaces() {
 	// declared and observed, so nothing is classified. The dictionary alias is
 	// also excluded from declared and counted as `aliases`.
 	assert_eq!(Count(&Value, "declared"), Some(4));
+
 	assert_eq!(Count(&Value, "aliases"), Some(1));
+
 	assert_eq!(Count(&Value, "fields"), Some(2));
+
 	assert_eq!(Count(&Value, "observed"), Some(0));
+
 	assert_eq!(Count(&Value, "unexercised"), Some(4));
+
 	assert_eq!(Count(&Value, "match"), Some(0));
+
 	assert_eq!(Count(&Value, "expected"), Some(0));
+
 	assert_eq!(Count(&Value, "mismatch"), Some(0));
 
 	assert_eq!(
@@ -408,7 +443,9 @@ fn Interface_Fields_Are_Not_Declared_Surfaces() {
 	);
 
 	assert!(Strings(&Value, "/match").is_empty());
+
 	assert!(Strings(&Value, "/expected").is_empty());
+
 	assert!(Strings(&Value, "/mismatch").is_empty());
 
 	assert_eq!(
@@ -455,10 +492,15 @@ fn Dictionary_Aliases_Are_Excluded_From_Declared() {
 	let Value = Parity::Fn(&Dir).expect("parity");
 
 	assert_eq!(Count(&Value, "declared"), Some(4));
+
 	assert_eq!(Count(&Value, "aliases"), Some(1));
+
 	assert_eq!(Count(&Value, "fields"), Some(2));
+
 	assert_eq!(Count(&Value, "observed"), Some(1));
+
 	assert_eq!(Count(&Value, "unexercised"), Some(3));
+
 	assert_eq!(Count(&Value, "match"), Some(1));
 
 	assert_eq!(
@@ -486,12 +528,30 @@ fn Expected_Failures_Are_Classified_Separately() {
 
 	let Items = vec![
 		// Expected probe failures: fuzz/ui/synthetic fail flows.
-		Event_Flow("VSCodeAPI/languages/registerHoverProvider", 4, 0, true, "fuzz/fail"),
+		Event_Flow(
+			"VSCodeAPI/languages/registerHoverProvider",
+			4,
+			0,
+			true,
+			"fuzz/fail",
+		),
 		Event_Flow("setNotebookTypeResolver", 2, 0, true, "ui/fail"),
 		Event_Flow("VSCodeAPI/tasks/fetchTasks", 3, 0, true, "synthetic/fail"),
 		// Expected failure alongside a successful call still counts expected.
-		Event_Flow("VSCodeAPI/tasks/registerTaskProvider", 1, 0, true, "fuzz/fail"),
-		Event_Flow("VSCodeAPI/tasks/registerTaskProvider", 1, 0, false, "fuzz/ok"),
+		Event_Flow(
+			"VSCodeAPI/tasks/registerTaskProvider",
+			1,
+			0,
+			true,
+			"fuzz/fail",
+		),
+		Event_Flow(
+			"VSCodeAPI/tasks/registerTaskProvider",
+			1,
+			0,
+			false,
+			"fuzz/ok",
+		),
 	];
 
 	Write_Events_Harness(&Dir, &Items);
@@ -499,7 +559,9 @@ fn Expected_Failures_Are_Classified_Separately() {
 	let Value = Parity::Fn(&Dir).expect("expected parity");
 
 	assert_eq!(Count(&Value, "match"), Some(0));
+
 	assert_eq!(Count(&Value, "expected"), Some(4));
+
 	assert_eq!(Count(&Value, "mismatch"), Some(0));
 
 	assert_eq!(
@@ -521,7 +583,13 @@ fn Expected_Failures_Are_Classified_Separately() {
 	let Dir = Root.path().join("Water");
 
 	let Items = vec![
-		Event_Flow("VSCodeAPI/languages/registerHoverProvider", 4, 0, true, "flow"),
+		Event_Flow(
+			"VSCodeAPI/languages/registerHoverProvider",
+			4,
+			0,
+			true,
+			"flow",
+		),
 		Event_Flow("setNotebookTypeResolver", 2, 4, false, "flow"),
 		Event_Flow("setNotebookTypeResolver", 2, 8, false, "flow"),
 	];
@@ -531,7 +599,9 @@ fn Expected_Failures_Are_Classified_Separately() {
 	let Value = Parity::Fn(&Dir).expect("real mismatch parity");
 
 	assert_eq!(Count(&Value, "match"), Some(0));
+
 	assert_eq!(Count(&Value, "expected"), Some(0));
+
 	assert_eq!(Count(&Value, "mismatch"), Some(2));
 
 	assert_eq!(
@@ -560,29 +630,36 @@ fn Deterministic_Output_Across_Runs() {
 
 	let First = Parity::Fn(&Dir).expect("first run");
 
-	let FirstText =
-		std::fs::read_to_string(Dir.join("parity.json")).expect("first parity file");
+	let FirstText = std::fs::read_to_string(Dir.join("parity.json"))
+		.expect("first parity file");
 
 	let FirstReceipt =
-		std::fs::read_to_string(Dir.join("receipts/Parity.json")).expect("first receipt");
+		std::fs::read_to_string(Dir.join("receipts/Parity.json"))
+			.expect("first receipt");
 
 	let FirstSnapshot = Receipts(&Dir);
 
 	let Second = Parity::Fn(&Dir).expect("second run");
 
-	let SecondText =
-		std::fs::read_to_string(Dir.join("parity.json")).expect("second parity file");
+	let SecondText = std::fs::read_to_string(Dir.join("parity.json"))
+		.expect("second parity file");
 
 	let SecondReceipt =
-		std::fs::read_to_string(Dir.join("receipts/Parity.json")).expect("second receipt");
+		std::fs::read_to_string(Dir.join("receipts/Parity.json"))
+			.expect("second receipt");
 
 	let SecondSnapshot = Receipts(&Dir);
 
 	assert_eq!(First, Second);
+
 	assert_eq!(FirstText, SecondText);
+
 	assert_eq!(FirstReceipt, SecondReceipt);
+
 	assert_eq!(FirstSnapshot, SecondSnapshot);
+
 	assert!(!FirstText.is_empty());
+
 	assert!(!FirstReceipt.is_empty());
 }
 
@@ -594,7 +671,10 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 
 	Write_Optional(&Dir);
 
-	Write_Events_Harness(&Dir, &[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)]);
+	Write_Events_Harness(
+		&Dir,
+		&[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
+	);
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
@@ -634,9 +714,9 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 		assert_eq!(Actual.len(), 64);
 
 		assert!(
-			Actual
-				.chars()
-				.all(|Char| Char.is_ascii_hexdigit() && !Char.is_ascii_uppercase()),
+			Actual.chars().all(|Char| {
+				Char.is_ascii_hexdigit() && !Char.is_ascii_uppercase()
+			}),
 			"digest not lowercase hex for {Name}: {Actual}"
 		);
 	}
@@ -648,7 +728,10 @@ fn Receipts_Only_Include_Present_Files() {
 
 	let Dir = Root.path().join("Water");
 
-	Write_Events_Harness(&Dir, &[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)]);
+	Write_Events_Harness(
+		&Dir,
+		&[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
+	);
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
@@ -664,7 +747,11 @@ fn Receipts_Only_Include_Present_Files() {
 
 	assert_eq!(
 		Keys,
-		BTreeSet::from(["Harness/events.json", "dictionary.json", "schema.json"])
+		BTreeSet::from([
+			"Harness/events.json",
+			"dictionary.json",
+			"schema.json"
+		])
 	);
 }
 
@@ -674,7 +761,10 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 
 	let Dir = Root.path().join("Water");
 
-	Write_Events_Harness(&Dir, &[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)]);
+	Write_Events_Harness(
+		&Dir,
+		&[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
+	);
 
 	JSON::Write(
 		&Dir.join("events.json"),
@@ -730,14 +820,12 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 
 	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
 
-	std::fs::remove_file(Dir.join("dictionary.json")).expect("remove dictionary");
+	std::fs::remove_file(Dir.join("dictionary.json"))
+		.expect("remove dictionary");
 
 	let Error = Parity::Fn(&Dir).expect_err("missing dictionary");
 
-	assert!(
-		Error.contains("Dictionary_Missing"),
-		"unexpected error: {Error}"
-	);
+	assert!(Error.contains("Dictionary_Missing"), "unexpected error: {Error}");
 
 	// Missing events.
 	let Root = Fixture();
@@ -837,8 +925,10 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 
 	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
 
-	std::fs::remove_file(Dir.join("Reverse/Mountain/Generated/hoverProvider.rs"))
-		.expect("remove stub");
+	std::fs::remove_file(
+		Dir.join("Reverse/Mountain/Generated/hoverProvider.rs"),
+	)
+	.expect("remove stub");
 
 	let Error = Parity::Fn(&Dir).expect_err("missing stub");
 

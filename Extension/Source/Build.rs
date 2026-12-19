@@ -11,9 +11,10 @@
 //! `<WaterDir>/policy.json`: the skip entries with reasons and the fuzzable
 //! surface list loaded by `Extension.ts` at activation).
 //!
-//! `Build::Synthetic::Fn` additionally reads `schema.json` (`WaterSchema::Model`)
-//! and delegates to `Extension::Synthetic`, generating contributes and call
-//! sites for every exact `languages.register*Provider` schema method.
+//! `Build::Synthetic::Fn` additionally reads `schema.json`
+//! (`WaterSchema::Model`) and delegates to `Extension::Synthetic`, generating
+//! contributes and call sites for every exact `languages.register*Provider`
+//! schema method.
 //!
 //! ## What it refuses
 //!
@@ -74,9 +75,14 @@ pub fn Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String> {
 		let Effect = Optional_String(Object, "Effect", Index)?;
 
 		let Skip = match Object.get("Skip") {
-			Some(Value) => Value.as_bool().ok_or_else(|| {
-				format!("Policy_Invalid: surfaces[{Index}].Skip is not a boolean")
-			})?,
+			Some(Value) => {
+				Value.as_bool().ok_or_else(|| {
+					format!(
+						"Policy_Invalid: surfaces[{Index}].Skip is not a \
+						 boolean"
+					)
+				})?
+			},
 
 			None => false,
 		};
@@ -85,13 +91,7 @@ pub fn Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String> {
 
 		let Channel = Optional_String(Object, "Channel", Index)?;
 
-		Out.push(Policy_Surface {
-			Surface,
-			Effect,
-			Skip,
-			Reason,
-			Channel,
-		});
+		Out.push(Policy_Surface { Surface, Effect, Skip, Reason, Channel });
 	}
 
 	Ok(Out)
@@ -100,13 +100,19 @@ pub fn Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String> {
 /// Reads an optional string field from a policy entry, rejecting non-strings.
 fn Optional_String(
 	Object:&serde_json::Map<String, serde_json::Value>,
+
 	Key:&str,
+
 	Index:usize,
 ) -> Result<String, String> {
 	match Object.get(Key) {
-		Some(Value) => Value.as_str().map(str::to_string).ok_or_else(|| {
-			format!("Policy_Invalid: surfaces[{Index}].{Key} is not a string")
-		}),
+		Some(Value) => {
+			Value.as_str().map(str::to_string).ok_or_else(|| {
+				format!(
+					"Policy_Invalid: surfaces[{Index}].{Key} is not a string"
+				)
+			})
+		},
 
 		None => Ok(String::new()),
 	}
@@ -131,7 +137,8 @@ pub fn Read_Policy(
 ) -> Result<Vec<Policy_Surface>, String> {
 	let Path = Policy_Path(WaterDir, Explicit);
 
-	let Text = WaterCore::File::Read(&Path).map_err(|_| "Policy_Missing".to_string())?;
+	let Text = WaterCore::File::Read(&Path)
+		.map_err(|_| "Policy_Missing".to_string())?;
 
 	Parse_Policy(&Text)
 }
@@ -144,10 +151,10 @@ pub fn Policy_Value(Surfaces:&[Policy_Surface]) -> serde_json::Value {
 		.filter(|Each| Each.Skip)
 		.map(|Each| {
 			serde_json::json!({
-				"Surface": Each.Surface,
+				"Channel": Each.Channel,
 				"Effect": Each.Effect,
 				"Reason": Each.Reason,
-				"Channel": Each.Channel,
+				"Surface": Each.Surface,
 			})
 		})
 		.collect();
@@ -179,7 +186,11 @@ pub fn Fn(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 }
 
 /// Writes the base extension package using an explicit policy path.
-pub fn With_Policy(WaterDir:&Path, Policy:&Path, Out:&Path) -> Result<(), String> {
+pub fn With_Policy(
+	WaterDir:&Path,
+	Policy:&Path,
+	Out:&Path,
+) -> Result<(), String> {
 	Build_Base(WaterDir, Some(Policy), Out)
 }
 
@@ -239,7 +250,8 @@ pub mod Synthetic {
 
 	/// Reads `Schema` (`schema.json`), then writes the synthetic extension
 	/// package into `Out` using `Dictionary` for the fuzzer surface list. The
-	/// policy is read from `Dictionary`'s parent directory (`<WaterDir>/policy.json`).
+	/// policy is read from `Dictionary`'s parent directory
+	/// (`<WaterDir>/policy.json`).
 	pub fn Fn(
 		Schema:&Path,
 

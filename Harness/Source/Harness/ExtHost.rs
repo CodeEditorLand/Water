@@ -30,7 +30,8 @@
 //!   `ExtHost_Connect_Failed` / `ExtHost_Handshake_Failed` /
 //!   `ExtHost_Start_Failed`.
 //! - An extension host that never completes the workbench handshake:
-//!   `ExtHost_Init_Timeout` / `ExtHost_Init_Failed` / `ExtHost_Activate_Failed`.
+//!   `ExtHost_Init_Timeout` / `ExtHost_Init_Failed` /
+//!   `ExtHost_Activate_Failed`.
 //! - A leaked port or socket: `Port_Unavailable`; `Session::drop` aborts the
 //!   reader task and closes the socket.
 
@@ -72,11 +73,7 @@ const Key:&str = "dGhlIHNhbXBsZSBub25jZQ==";
 
 /// A request the harness sends over the extension-host connection.
 enum Command {
-	Request {
-		Proxy:u8,
-		Method:String,
-		Args:Value,
-	},
+	Request { Proxy:u8, Method:String, Args:Value },
 }
 
 /// The live extension-host connection; keeps the socket open until dropped.
@@ -242,9 +239,9 @@ pub async fn Start(
 	Send_Control(
 		&mut Stream,
 		&json!({
-			"type":"auth",
 			"auth":"00000000000000000000",
-			"data":Nonce()
+			"data":Nonce(),
+			"type":"auth"
 		}),
 	)
 	.await?;
@@ -267,13 +264,13 @@ pub async fn Start(
 	Send_Control(
 		&mut Stream,
 		&json!({
-			"type":"connectionType",
-			"signedData":Signed,
-			"desiredConnectionType":ExtensionHost,
 			"args":{
 				"language":"en",
 				"port":ExtPort
-			}
+			},
+			"desiredConnectionType":ExtensionHost,
+			"signedData":Signed,
+			"type":"connectionType"
 		}),
 	)
 	.await?;
@@ -299,7 +296,8 @@ pub async fn Start(
 
 	let (InitWatch, InitReceiver) = watch::channel(false);
 
-	let Task = tokio::spawn(Session_Loop(Stream, InitData, Receiver, InitWatch));
+	let Task =
+		tokio::spawn(Session_Loop(Stream, InitData, Receiver, InitWatch));
 
 	Ok(Session { Commands, DebugPort, Initialized:InitReceiver, Task })
 }
@@ -316,7 +314,8 @@ async fn Session_Loop(
 
 	InitWatch:watch::Sender<bool>,
 ) {
-	let InitBytes = serde_json::to_vec(&InitData).unwrap_or_else(|_| b"{}".to_vec());
+	let InitBytes =
+		serde_json::to_vec(&InitData).unwrap_or_else(|_| b"{}".to_vec());
 
 	let mut Buffer:Vec<u8> = Vec::new();
 
@@ -358,8 +357,11 @@ async fn Session_Loop(
 
 							let AckFrame = super::Activate::Frame(
 								super::Activate::Ack,
+
 								0,
+
 								LastIncoming,
+
 								&[],
 							);
 
@@ -372,8 +374,11 @@ async fn Session_Loop(
 
 								let Out = super::Activate::Frame(
 									super::Activate::Regular,
+
 									NextFrame,
+
 									LastIncoming,
+
 									&InitBytes,
 								);
 
@@ -391,8 +396,11 @@ async fn Session_Loop(
 
 								let Request = super::Activate::Rpc_Request(
 									NextReq,
+
 									super::Activate::ExtHostConfiguration,
+
 									"$initializeConfiguration",
+
 									&json!([super::Activate::Config_Data()]),
 								);
 
@@ -400,8 +408,11 @@ async fn Session_Loop(
 
 								let Out = super::Activate::Frame(
 									super::Activate::Regular,
+
 									NextFrame,
+
 									LastIncoming,
+
 									&Request,
 								);
 
@@ -418,6 +429,7 @@ async fn Session_Loop(
 
 							if let Some((Req, _Proxy, Method)) =
 								super::Activate::Parse_Request(&Body)
+
 							{
 								let Reply = super::Activate::Reply_For(&Method);
 
@@ -426,8 +438,11 @@ async fn Session_Loop(
 
 								let Out = super::Activate::Frame(
 									super::Activate::Regular,
+
 									NextFrame,
+
 									LastIncoming,
+
 									&BodyOut,
 								);
 
@@ -455,8 +470,11 @@ async fn Session_Loop(
 
 				let Out = super::Activate::Frame(
 					super::Activate::Regular,
+
 					NextFrame,
+
 					LastIncoming,
+
 					&Request,
 				);
 
@@ -481,14 +499,12 @@ fn Take_Frames(Buffer:&mut Vec<u8>) -> Result<Vec<(u8, u32, Vec<u8>)>, ()> {
 
 		let Type = Buffer[0];
 
-		let Id = u32::from_be_bytes([Buffer[1], Buffer[2], Buffer[3], Buffer[4]]);
+		let Id =
+			u32::from_be_bytes([Buffer[1], Buffer[2], Buffer[3], Buffer[4]]);
 
-		let Length = u32::from_be_bytes([
-			Buffer[9],
-			Buffer[10],
-			Buffer[11],
-			Buffer[12],
-		]) as usize;
+		let Length =
+			u32::from_be_bytes([Buffer[9], Buffer[10], Buffer[11], Buffer[12]])
+				as usize;
 
 		if Length > 16 * 1024 * 1024 {
 			return Err(());
@@ -544,9 +560,9 @@ async fn Upgrade(
 	ServerPort:u16,
 ) -> Result<TcpStream, String> {
 	let Request = format!(
-		"GET /?skipWebSocketFrames=true HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\
-		 Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {}\r\n\
-		 Sec-WebSocket-Version: 13\r\n\r\n",
+		"GET /?skipWebSocketFrames=true HTTP/1.1\r\nHost: \
+		 127.0.0.1:{}\r\nUpgrade: websocket\r\nConnection: \
+		 Upgrade\r\nSec-WebSocket-Key: {}\r\nSec-WebSocket-Version: 13\r\n\r\n",
 		ServerPort, Key
 	);
 
@@ -576,7 +592,9 @@ async fn Upgrade(
 		}
 
 		if Buffer.len() > 8192 {
-			return Err("ExtHost_Connect_Failed: upgrade response too large".into());
+			return Err(
+				"ExtHost_Connect_Failed: upgrade response too large".into()
+			);
 		}
 	}
 
@@ -592,7 +610,10 @@ async fn Upgrade(
 	Ok(Stream)
 }
 
-async fn Send_Control(Stream:&mut TcpStream, Value:&Value) -> Result<(), String> {
+async fn Send_Control(
+	Stream:&mut TcpStream,
+	Value:&Value,
+) -> Result<(), String> {
 	let Frame = Control_Frame(&Value.to_string());
 
 	tokio::time::timeout(StepTimeout, Stream.write_all(&Frame))
@@ -609,9 +630,7 @@ async fn Read_Control(Stream:&mut TcpStream) -> Result<Value, String> {
 		tokio::time::timeout(StepTimeout, Stream.read_exact(&mut Header))
 			.await
 			.map_err(|_| "ExtHost_Handshake_Failed: read timeout".to_string())?
-			.map_err(|Error| {
-				format!("ExtHost_Handshake_Failed: {}", Error)
-			})?;
+			.map_err(|Error| format!("ExtHost_Handshake_Failed: {}", Error))?;
 
 		let Type = Header[0];
 
@@ -640,8 +659,9 @@ async fn Read_Control(Stream:&mut TcpStream) -> Result<Value, String> {
 			continue;
 		}
 
-		let Value = serde_json::from_slice::<Value>(&Body)
-			.map_err(|_| "ExtHost_Handshake_Failed: bad control JSON".to_string())?;
+		let Value = serde_json::from_slice::<Value>(&Body).map_err(|_| {
+			"ExtHost_Handshake_Failed: bad control JSON".to_string()
+		})?;
 
 		return Ok(Value);
 	}

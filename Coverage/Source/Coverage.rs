@@ -14,16 +14,17 @@
 //! - `Emitted`: surfaces from exact `maps/Mountain.json` rows
 //!   (`candidate`/`surface`/`tile`; `fuzzy`/`none` rows are gap rows and are
 //!   not emitted) plus identifiers from generated files under
-//!   `<WaterDir>/Generated/Water/**` (JSON keys and string values, `.rs`
-//!   file stems).
+//!   `<WaterDir>/Generated/Water/**` (JSON keys and string values, `.rs` file
+//!   stems).
 //! - `Observed`: normalized ports from `<WaterDir>/Harness/events.json` when
-//!   present, else `<WaterDir>/events.json` (drained `{events}` or plain array),
-//!   otherwise surfaces from tile receipts under `<WaterDir>/tiles/**/*.json`.
-//!   Normalization is exact and schema-first: an exact schema symbol or final
-//!   `/`-separated segment equal to a schema symbol wins, then the same match
-//!   against dictionary-only surfaces. Unmatched ports are kept verbatim in
-//!   `unmatched`; dictionary-only observed surfaces are counted separately
-//!   (`dictionaryObserved`) while `observed` stays the total union.
+//!   present, else `<WaterDir>/events.json` (drained `{events}` or plain
+//!   array), otherwise surfaces from tile receipts under
+//!   `<WaterDir>/tiles/**/*.json`. Normalization is exact and schema-first: an
+//!   exact schema symbol or final `/`-separated segment equal to a schema
+//!   symbol wins, then the same match against dictionary-only surfaces.
+//!   Unmatched ports are kept verbatim in `unmatched`; dictionary-only observed
+//!   surfaces are counted separately (`dictionaryObserved`) while `observed`
+//!   stays the total union.
 //! - `Gap`: `declared - emitted - observed`, plus sorted over-reporting lists
 //!   (`emitted - declared`, `observed - declared`).
 //!
@@ -38,8 +39,10 @@
 //! - A malformed map, generated JSON, events file or tile receipt: returned as
 //!   `Err` naming the file.
 
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeSet,
+	path::{Path, PathBuf},
+};
 
 use serde_json::{Value, json};
 use WaterSchema::Schema::Model;
@@ -104,14 +107,14 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		},
 		"declared": Declared.iter().collect::<Vec<&String>>(),
 		"emitted": Emitted.iter().collect::<Vec<&String>>(),
-		"observed": Observed.iter().collect::<Vec<&String>>(),
-		"observedPresent": Observed_Present,
-		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
 		"gap": {
 			"declared": Gap_Declared,
 			"emitted": Gap_Emitted,
 			"observed": Gap_Observed,
 		},
+		"observed": Observed.iter().collect::<Vec<&String>>(),
+		"observedPresent": Observed_Present,
+		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
 	});
 
 	crate::JSON::Write(&WaterDir.join("coverage.json"), &Value)?;
@@ -163,8 +166,9 @@ fn Editor_Paths(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 	}
 
 	Err(format!(
-		"schema sources not found under {} (expected src/vs/editor/common/services/\
-		 languageFeatures.ts and src/vs/workbench/api/common/extHost.api.impl.ts)",
+		"schema sources not found under {} (expected \
+		 src/vs/editor/common/services/languageFeatures.ts and \
+		 src/vs/workbench/api/common/extHost.api.impl.ts)",
 		Editor.display()
 	))
 }
@@ -200,10 +204,10 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Items = Value
-		.get("surfaces")
-		.and_then(|Item| Item.as_array())
-		.ok_or_else(|| format!("{}: missing `surfaces` array", Path.display()))?;
+	let Items =
+		Value.get("surfaces").and_then(|Item| Item.as_array()).ok_or_else(
+			|| format!("{}: missing `surfaces` array", Path.display()),
+		)?;
 
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
@@ -283,13 +287,14 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Map = crate::JSON::Parse(&MapText)
 		.map_err(|Error| format!("{}: {}", MapPath.display(), Error))?;
 
-	let Rows = Map
-		.get("files")
-		.and_then(|Item| Item.as_array())
-		.ok_or_else(|| format!("{}: missing `files` array", MapPath.display()))?;
+	let Rows =
+		Map.get("files").and_then(|Item| Item.as_array()).ok_or_else(|| {
+			format!("{}: missing `files` array", MapPath.display())
+		})?;
 
 	for Row in Rows.iter() {
-		let Kind = Row.get("match").and_then(|Item| Item.as_str()).unwrap_or("none");
+		let Kind =
+			Row.get("match").and_then(|Item| Item.as_str()).unwrap_or("none");
 
 		// Fuzzy and none rows are gap rows, not emitted surfaces.
 		if Kind != "exact" {
@@ -309,8 +314,9 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 		for File in crate::Walk::Files(&Generated, None) {
 			match File.extension().and_then(|Item| Item.to_str()) {
 				Some("json") => {
-					let Value = crate::JSON::Read(&File)
-						.map_err(|Error| format!("{}: {}", File.display(), Error))?;
+					let Value = crate::JSON::Read(&File).map_err(|Error| {
+						format!("{}: {}", File.display(), Error)
+					})?;
 
 					let Object = Value.as_object().ok_or_else(|| {
 						format!("{}: expected a JSON object", File.display())
@@ -326,7 +332,9 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 				},
 
 				Some("rs") => {
-					if let Some(Stem) = File.file_stem().and_then(|Item| Item.to_str()) {
+					if let Some(Stem) =
+						File.file_stem().and_then(|Item| Item.to_str())
+					{
 						Insert(&mut Out, Stem);
 					}
 				},
@@ -420,9 +428,16 @@ fn Observed_Of(
 		let Rows = Event_Rows(&EventsPath, &Value)?;
 
 		for (Index, Item) in Rows.iter().enumerate() {
-			let Port = Item.get("Port").and_then(|Item| Item.as_str()).ok_or_else(|| {
-				format!("{}: event {} missing string `Port`", EventsPath.display(), Index)
-			})?;
+			let Port = Item
+				.get("Port")
+				.and_then(|Item| Item.as_str())
+				.ok_or_else(|| {
+					format!(
+						"{}: event {} missing string `Port`",
+						EventsPath.display(),
+						Index
+					)
+				})?;
 
 			match Normalize_Preferred(Port, Schema, Dictionary) {
 				Some(Name) => {
@@ -452,7 +467,10 @@ fn Observed_Of(
 				.or_else(|| Value.get("surface"))
 				.and_then(|Item| Item.as_str())
 				.ok_or_else(|| {
-					format!("{}: tile receipt missing string `Surface`", File.display())
+					format!(
+						"{}: tile receipt missing string `Surface`",
+						File.display()
+					)
 				})?;
 
 			match Normalize_Preferred(Surface, Schema, Dictionary) {

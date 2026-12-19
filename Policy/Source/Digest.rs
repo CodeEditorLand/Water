@@ -15,7 +15,7 @@ use sha2::Digest as _;
 use crate::Model::Input_Digest;
 
 /// Lowercase hex sha256 over bytes.
-pub fn Hex(Bytes: &[u8]) -> String {
+pub fn Hex(Bytes:&[u8]) -> String {
 	let Hash = sha2::Sha256::digest(Bytes);
 
 	let mut Out = String::with_capacity(Hash.len() * 2);
@@ -28,16 +28,19 @@ pub fn Hex(Bytes: &[u8]) -> String {
 }
 
 /// Lowercase hex sha256 over text.
-pub fn Text(Text: &str) -> String { Hex(Text.as_bytes()) }
+pub fn Text(Text:&str) -> String { Hex(Text.as_bytes()) }
 
 /// Digest over the sorted pinned inputs: one `path:digest` line each.
-pub fn Inputs(Inputs: &[Input_Digest]) -> String {
+pub fn Inputs(Inputs:&[Input_Digest]) -> String {
 	let mut Body = String::new();
 
 	for Input in Inputs {
 		Body.push_str(&Input.Path);
+
 		Body.push(':');
+
 		Body.push_str(&Input.Digest);
+
 		Body.push('\n');
 	}
 

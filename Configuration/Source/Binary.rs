@@ -67,7 +67,8 @@ enum Command {
 	Reverse { WaterDir:PathBuf },
 	/// Classify replay parity and write parity.json + receipts
 	Parity { WaterDir:PathBuf },
-	/// Run the fixpoint flow (schema->surface->emit->coverage->reverse->parity) until digest-stable
+	/// Run the fixpoint flow (schema->surface->emit->coverage->reverse->parity)
+	/// until digest-stable
 	Flow {
 		Editor:PathBuf,
 		WaterDir:PathBuf,
@@ -278,11 +279,12 @@ async fn main() {
 		Command::Coverage { Editor, Dir } => {
 			match WaterCoverage::Coverage::Fn(&Dir, &Editor) {
 				Ok(Value) => {
-					let Counts = Value.get("counts").cloned().unwrap_or_default();
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
 
 					println!(
-						"coverage declared={} emitted={} observed={} gap={} -> \
-						 {}/coverage.json",
+						"coverage declared={} emitted={} observed={} gap={} \
+						 -> {}/coverage.json",
 						Counts
 							.get("declared")
 							.and_then(|Item| Item.as_u64())
@@ -418,15 +420,11 @@ async fn main() {
 							.and_then(|Item| Item.as_str())
 							.unwrap_or("");
 
-						let Coverage = Item
-							.get("coverage")
-							.cloned()
-							.unwrap_or_default();
+						let Coverage =
+							Item.get("coverage").cloned().unwrap_or_default();
 
-						let Parity = Item
-							.get("parity")
-							.cloned()
-							.unwrap_or_default();
+						let Parity =
+							Item.get("parity").cloned().unwrap_or_default();
 
 						let Field = |Value:&serde_json::Value, Name:&str| {
 							Value
@@ -517,11 +515,29 @@ async fn main() {
 		},
 
 		Command::Schema { Editor, Dir } => {
-			let LanguageFeatures = Editor.join("src").join("vs").join("editor").join("common").join("services").join("languageFeatures.ts");
-			let ExtHost = Editor.join("src").join("vs").join("workbench").join("api").join("common").join("extHost.api.impl.ts");
+			let LanguageFeatures = Editor
+				.join("src")
+				.join("vs")
+				.join("editor")
+				.join("common")
+				.join("services")
+				.join("languageFeatures.ts");
+			let ExtHost = Editor
+				.join("src")
+				.join("vs")
+				.join("workbench")
+				.join("api")
+				.join("common")
+				.join("extHost.api.impl.ts");
 
 			match WaterSchema::Schema::Fn(&LanguageFeatures, &ExtHost, &Dir) {
-				Ok(Count) => println!("schema {} declaration(s) -> {}/schema.json", Count, Dir.display()),
+				Ok(Count) => {
+					println!(
+						"schema {} declaration(s) -> {}/schema.json",
+						Count,
+						Dir.display()
+					)
+				},
 
 				Err(Error) => {
 					eprintln!("Schema refused: {}", Error);
@@ -810,7 +826,9 @@ async fn Drain(Targets:&[String], Root:&Path) {
 
 	let Fabric = Water::Fabric::Struct {
 		Port:PortRow,
+
 		Wire:Vec::new(),
+
 		Weave:Vec::new(),
 	};
 

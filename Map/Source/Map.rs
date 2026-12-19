@@ -33,7 +33,8 @@ pub fn Fn(
 	let DictionaryValue = Tabular::JSON::Parse(&DictionaryText)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
-	let Dictionary:Vec<String> = Tabular::JSON::Strings(&DictionaryValue, "surfaces");
+	let Dictionary:Vec<String> =
+		Tabular::JSON::Strings(&DictionaryValue, "surfaces");
 
 	if Dictionary.is_empty() {
 		return Err("Dictionary_Missing".into());

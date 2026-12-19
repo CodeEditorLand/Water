@@ -3,10 +3,10 @@
 //! ## What this is
 //!
 //! Reads `<WaterDir>/Harness/events.json` when present, normalizes observed
-//! ports (`VSCodeAPI/<ns>/<method>`, `ExtHostRPC/<ProxyIdentifier.value>/<method>`,
-//! `Workbench/<channel>/<method>`) through the protocol aliases, and merges
-//! each event's outermost-first `Stack` chain as `ObservedStack` edges into
-//! the graph.
+//! ports (`VSCodeAPI/<ns>/<method>`,
+//! `ExtHostRPC/<ProxyIdentifier.value>/<method>`, `Workbench/<channel>/
+//! <method>`) through the protocol aliases, and merges each event's
+//! outermost-first `Stack` chain as `ObservedStack` edges into the graph.
 //!
 //! ## What it refuses
 //!
@@ -14,16 +14,20 @@
 //!   present: returned as `Err` naming the path.
 //! - A missing file is not an error: observed evidence is simply absent.
 
-use std::collections::BTreeSet;
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use serde_json::Value;
 
-use crate::Digest;
-use crate::Model::{Graph, Observed_Row, Observed_Summary};
+use crate::{
+	Digest,
+	Model::{Graph, Observed_Row, Observed_Summary},
+};
 
 /// Applies observed events from `<WaterDir>/Harness/events.json` to `Graph`.
-pub fn Apply(Graph: &mut Graph, WaterDir: &Path) -> Result<Observed_Summary, String> {
+pub fn Apply(
+	Graph:&mut Graph,
+	WaterDir:&Path,
+) -> Result<Observed_Summary, String> {
 	let Path = WaterDir.join("Harness").join("events.json");
 
 	Apply_Path(Graph, &Path, Some("Harness/events.json"))
@@ -31,9 +35,11 @@ pub fn Apply(Graph: &mut Graph, WaterDir: &Path) -> Result<Observed_Summary, Str
 
 /// Applies observed events from an explicit path.
 pub fn Apply_Path(
-	Graph: &mut Graph,
-	Path: &Path,
-	Display_Path: Option<&str>,
+	Graph:&mut Graph,
+
+	Path:&Path,
+
+	Display_Path:Option<&str>,
 ) -> Result<Observed_Summary, String> {
 	if !Path.is_file() {
 		Graph.Observed = Observed_Summary::default();
@@ -41,20 +47,22 @@ pub fn Apply_Path(
 		return Ok(Graph.Observed.clone());
 	}
 
-	let Bytes = std::fs::read(Path)
-		.map_err(|Error| format!("Events_Unreadable: {}: {}", Path.display(), Error))?;
+	let Bytes = std::fs::read(Path).map_err(|Error| {
+		format!("Events_Unreadable: {}: {}", Path.display(), Error)
+	})?;
 
 	let Digest_Hex = Digest::Hex(&Bytes);
 
-	let Text = String::from_utf8(Bytes)
-		.map_err(|Error| format!("Events_Not_UTF8: {}: {}", Path.display(), Error))?;
+	let Text = String::from_utf8(Bytes).map_err(|Error| {
+		format!("Events_Not_UTF8: {}: {}", Path.display(), Error)
+	})?;
 
 	let Rows = Parse_Rows(&Text, Path)?;
 
-	let mut Observed_Edges: BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Observed_Edges:BTreeSet<(String, String)> = BTreeSet::new();
 
 	for Row in &Rows {
-		let mut Chain: Vec<String> = Vec::new();
+		let mut Chain:Vec<String> = Vec::new();
 
 		for Frame in &Row.Stack {
 			if let Some(Node) = Normalize_Port(Graph, Frame) {
@@ -79,12 +87,8 @@ pub fn Apply_Path(
 				continue;
 			}
 
-			let Edge = Graph
-				.Adjacency
-				.entry(From)
-				.or_default()
-				.entry(To)
-				.or_default();
+			let Edge =
+				Graph.Adjacency.entry(From).or_default().entry(To).or_default();
 
 			Edge.ReturnUsed = true;
 
@@ -95,19 +99,19 @@ pub fn Apply_Path(
 	}
 
 	let Summary = Observed_Summary {
-		Present: true,
+		Present:true,
 
-		Events: Rows.len(),
+		Events:Rows.len(),
 
-		Edges: Observed_Edges.len(),
+		Edges:Observed_Edges.len(),
 
-		Path: Some(
+		Path:Some(
 			Display_Path
 				.map(str::to_string)
 				.unwrap_or_else(|| Path.to_string_lossy().to_string()),
 		),
 
-		Digest: Some(Digest_Hex),
+		Digest:Some(Digest_Hex),
 	};
 
 	Graph.Observed = Summary.clone();
@@ -116,17 +120,19 @@ pub fn Apply_Path(
 }
 
 /// Reads and parses event rows from a file.
-pub fn Read(Path: &Path) -> Result<Vec<Observed_Row>, String> {
-	let Text = std::fs::read_to_string(Path)
-		.map_err(|Error| format!("Events_Unreadable: {}: {}", Path.display(), Error))?;
+pub fn Read(Path:&Path) -> Result<Vec<Observed_Row>, String> {
+	let Text = std::fs::read_to_string(Path).map_err(|Error| {
+		format!("Events_Unreadable: {}: {}", Path.display(), Error)
+	})?;
 
 	Parse_Rows(&Text, Path)
 }
 
 /// Parses `events.json` text into normalized event rows.
-pub fn Parse_Rows(Text: &str, Path: &Path) -> Result<Vec<Observed_Row>, String> {
-	let Value: Value = serde_json::from_str(Text)
-		.map_err(|Error| format!("Events_Invalid: {}: {}", Path.display(), Error))?;
+pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
+	let Value:Value = serde_json::from_str(Text).map_err(|Error| {
+		format!("Events_Invalid: {}: {}", Path.display(), Error)
+	})?;
 
 	let mut Rows = Vec::new();
 
@@ -140,7 +146,8 @@ pub fn Parse_Rows(Text: &str, Path: &Path) -> Result<Vec<Observed_Row>, String> 
 
 	if let Some(Drained) = Value.get("drained").and_then(Value::as_array) {
 		for Entry in Drained {
-			if let Some(Events) = Entry.get("events").and_then(Value::as_array) {
+			if let Some(Events) = Entry.get("events").and_then(Value::as_array)
+			{
 				for Event in Events {
 					Rows.push(Event_Row(Event, Path)?);
 				}
@@ -166,7 +173,7 @@ pub fn Parse_Rows(Text: &str, Path: &Path) -> Result<Vec<Observed_Row>, String> 
 	))
 }
 
-fn Event_Row(Event: &Value, Path: &Path) -> Result<Observed_Row, String> {
+fn Event_Row(Event:&Value, Path:&Path) -> Result<Observed_Row, String> {
 	let Object = Event.as_object().ok_or_else(|| {
 		format!(
 			"Events_Invalid: {}: event row is not an object",
@@ -215,7 +222,7 @@ fn Event_Row(Event: &Value, Path: &Path) -> Result<Observed_Row, String> {
 
 /// Normalizes an observed port/frame into a graph node id, or `None` when it
 /// is not a recognizable port.
-pub fn Normalize_Port(Graph: &Graph, Port: &str) -> Option<String> {
+pub fn Normalize_Port(Graph:&Graph, Port:&str) -> Option<String> {
 	if Port.starts_with("VSCodeAPI/") {
 		if Graph.Surfaces.iter().any(|Surface| Surface == Port) {
 			return Some(Port.to_string());
@@ -242,9 +249,7 @@ pub fn Normalize_Port(Graph: &Graph, Port: &str) -> Option<String> {
 			.contains_key(&format!("{}.{}", Canonical, Method))
 		{
 			Method.to_string()
-		} else if Graph
-			.Host
-			.contains_key(&format!("{}.${}", Canonical, Method))
+		} else if Graph.Host.contains_key(&format!("{}.${}", Canonical, Method))
 		{
 			format!("${}", Method)
 		} else {

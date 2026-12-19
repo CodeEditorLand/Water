@@ -265,7 +265,6 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 	JSON::Write(
 		&MapDir.join("Mountain.json"),
 		&json!({
-			"route": "Mountain",
 			"files": [
 				{
 					"candidate": "VSCodeAPI/languages/registerHoverProvider",
@@ -285,7 +284,8 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 					"surface": "VSCodeAPI/tasks/fetchTasks",
 					"tile": "Mountain/VSCodeAPI/tasks/fetchTasks"
 				}
-			]
+			],
+			"route": "Mountain"
 		}),
 	)
 	.expect("write map");

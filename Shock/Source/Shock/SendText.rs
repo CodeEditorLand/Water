@@ -15,6 +15,7 @@ use tokio_tungstenite::tungstenite::Message;
 /// Writes one text frame.
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
+
 	Text:&str,
 ) -> Result<(), String> {
 	Stream

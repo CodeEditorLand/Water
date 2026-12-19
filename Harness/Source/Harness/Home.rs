@@ -38,4 +38,6 @@ pub fn Land() -> PathBuf {
 
 /// The default probe addon built by `cargo build -p Addon` at the Land root:
 /// `<Land>/Target/debug/probe.node`.
-pub fn Probe() -> PathBuf { Land().join("Target").join("debug").join("probe.node") }
+pub fn Probe() -> PathBuf {
+	Land().join("Target").join("debug").join("probe.node")
+}

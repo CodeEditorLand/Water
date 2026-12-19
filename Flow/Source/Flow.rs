@@ -55,7 +55,9 @@ const DIGEST_FILES:[&str; 6] = [
 /// written JSON value.
 pub fn Fn(
 	Editor:&Path,
+
 	WaterDir:&Path,
+
 	MaxPasses:u32,
 ) -> Result<Value, String> {
 	if MaxPasses == 0 {
@@ -88,19 +90,19 @@ pub fn Fn(
 		let Parity = Counts_Of(&WaterDir.join("parity.json"))?;
 
 		let Record = json!({
-			"pass": Pass,
-			"digest": Digest,
 			"coverage": {
 				"declared": Field(&Coverage, "declared"),
-				"observed": Field(&Coverage, "observed"),
 				"gap": Field(&Coverage, "gap"),
+				"observed": Field(&Coverage, "observed"),
 			},
+			"digest": Digest,
 			"parity": {
+				"expected": Field(&Parity, "expected"),
 				"match": Field(&Parity, "match"),
 				"mismatch": Field(&Parity, "mismatch"),
-				"expected": Field(&Parity, "expected"),
 				"unexercised": Field(&Parity, "unexercised"),
 			},
+			"pass": Pass,
 		});
 
 		Passes.push(Record);
@@ -115,9 +117,9 @@ pub fn Fn(
 	}
 
 	let Value = json!({
+		"maxPasses": MaxPasses,
 		"passes": Passes,
 		"stable": Stable,
-		"maxPasses": MaxPasses,
 	});
 
 	Hosted::JSON::Write(&WaterDir.join("flow.json"), &Value)?;
@@ -167,8 +169,11 @@ pub fn Digest_Fn(WaterDir:&Path) -> Result<String, String> {
 /// parity -> optional live harness.
 fn Pass_Fn(
 	Editor:&Path,
+
 	WaterDir:&Path,
+
 	Common:&Path,
+
 	Mountain:&Path,
 ) -> Result<(), String> {
 	let (Features, ExtHost) = Editor_Sources(Editor)?;

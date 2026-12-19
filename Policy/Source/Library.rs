@@ -11,10 +11,10 @@
 //!   resolving local helpers, imports, proxy bindings and `getProxy(...)`
 //!   receivers into a call graph, plus optional observed stack edges from
 //!   `<WaterDir>/Harness/events.json`.
-//! - `Classify`: computes the transitive callee closure per API surface with
-//!   a deterministic worklist/fixpoint, classifies reachable host channels
-//!   from their protocol signatures using rules as data, applies the
-//!   fire-and-forget Interactive→Notify downgrade, and writes `policy.json`.
+//! - `Classify`: computes the transitive callee closure per API surface with a
+//!   deterministic worklist/fixpoint, classifies reachable host channels from
+//!   their protocol signatures using rules as data, applies the fire-and-forget
+//!   Interactive→Notify downgrade, and writes `policy.json`.
 //! - `Policy::Fn(Editor, Out)`: the one-call entry point; returns the output
 //!   JSON and writes `<Out>/policy.json`.
 //!

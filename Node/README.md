@@ -62,8 +62,8 @@ embeds `lib/surveyor.js` as builtin id `surveyor` on the next configure.
 - **Crate wiring**: `Element/Water/Node` is the workspace crate `WaterNode`
   (`Element/Water/Node/Cargo.toml`, member in root `Cargo.toml`).
   `Source/Library.rs` includes `Build.rs` as
-  `#[path = "../Build.rs"] pub mod Build;`. `Build.rs` keeps its own local
-  git2 `Apply`/`Reset` and `Ensure`/`Canonical` helpers (no `Water` runtime
+  `#[path = "../Build.rs"] pub mod Build;`. `Build.rs` keeps its own local git2
+  `Apply`/`Reset` and `Ensure`/`Canonical` helpers (no `Water` runtime
   dependency; `Water` is a dev-dependency only) so `Water → WaterNode` is
   acyclic. The CLI verb is `Water node-build <Repo> <Patch> <Prefix>`
   (`tokio::task::spawn_blocking` around `WaterNode::Build::Fn`).
@@ -94,9 +94,9 @@ git -C Dependency/Development/Dependency/node apply --check \
 ```
 
 Full Node build/provision (not a CLI verb yet): call
-`WaterNode::Build::Fn(&Repo, &Patch, &Prefix)` with `Repo` the Node checkout
-and `Prefix` the target directory (e.g. `Environment/<role>/node`). The call
-runs `./configure --prefix=<Prefix> --without-npm`, `make -j<N>`, `make install`,
+`WaterNode::Build::Fn(&Repo, &Patch, &Prefix)` with `Repo` the Node checkout and
+`Prefix` the target directory (e.g. `Environment/<role>/node`). The call runs
+`./configure --prefix=<Prefix> --without-npm`, `make -j<N>`, `make install`,
 then resets and cleans the checkout.
 
 ## Verification status

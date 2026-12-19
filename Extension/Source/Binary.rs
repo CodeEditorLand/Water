@@ -12,8 +12,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing dictionary, missing/malformed policy, missing schema, or a
-//!   write failure: exits non-zero (`Policy_Missing` for a missing policy).
+//! - A missing dictionary, missing/malformed policy, missing schema, or a write
+//!   failure: exits non-zero (`Policy_Missing` for a missing policy).
 
 #![allow(
 	non_snake_case,
@@ -61,7 +61,8 @@ fn main() {
 
 	if Positional.len() < 2 {
 		eprintln!(
-			"usage: Extension <water-dir> <out-dir> [schema.json] [--policy <path>]"
+			"usage: Extension <water-dir> <out-dir> [schema.json] [--policy \
+			 <path>]"
 		);
 
 		std::process::exit(1);
@@ -79,7 +80,9 @@ fn main() {
 		)
 	} else {
 		match Policy.as_deref() {
-			Some(Policy) => Extension::Build::With_Policy(&Water, Policy, &Out).map(|()| 0),
+			Some(Policy) => {
+				Extension::Build::With_Policy(&Water, Policy, &Out).map(|()| 0)
+			},
 
 			None => Extension::Build::Fn(&Water, &Out).map(|()| 0),
 		}
