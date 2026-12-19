@@ -22,7 +22,7 @@ pub fn Fn(Mountain:&std::path::Path, WaterDir:&std::path::Path) -> Result<usize,
 	let Text = crate::File::Read(&WaterDir.join("maps").join("Mountain.json"))
 		.map_err(|_| "Map_Missing".to_string())?;
 
-	let Value = Tabular::Json::Parse(&Text)?;
+	let Value = Tabular::JSON::Parse(&Text)?;
 
 	let Rows = Value.get("files").and_then(|Item| Item.as_array()).cloned().unwrap_or_default();
 

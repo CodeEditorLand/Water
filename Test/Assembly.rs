@@ -32,8 +32,11 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use Water::{
+	Code,
 	Example,
 	Fabric,
+	File,
+	JSON,
 	Layer,
 	LayerKind,
 	Port,
@@ -44,11 +47,15 @@ use Water::{
 	Splash,
 	State,
 	Tile,
+	Token,
 	VSCode,
 	Wafer,
+	Walk,
 	Weave,
 	Wire,
 };
+
+use Spatial::Path as SharedPath;
 
 fn Mini() -> Fabric::Struct {
 	let Port = vec![
@@ -505,4 +512,105 @@ fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 			.Class,
 		"semantic"
 	);
+}
+
+#[test]
+fn Walk_Lists_Files_Entries_And_Directories() {
+	let Root = std::env::temp_dir().join(format!("WaterWalk-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join("A")).unwrap();
+	std::fs::create_dir_all(Root.join("B")).unwrap();
+	std::fs::write(Root.join("A").join("One.rs"), "fn A() {}\n").unwrap();
+	std::fs::write(Root.join("A").join("Two.txt"), "text").unwrap();
+	std::fs::write(Root.join("B").join("Three.rs"), "fn B() {}\n").unwrap();
+
+	let Rust = Walk::Files(&Root, Some("rs"));
+
+	assert_eq!(Rust.len(), 2);
+	assert!(Rust.iter().all(|Item| Item.extension().and_then(|Each| Each.to_str()) == Some("rs")));
+	assert_eq!(Rust, Walk::Files(&Root, Some("rs")));
+
+	let All = Walk::Files(&Root, None);
+
+	assert_eq!(All.len(), 3);
+
+	assert_eq!(Walk::Entries(&Root).len(), 2);
+	assert_eq!(Walk::Directories(&Root), 2);
+	assert!(Walk::Entries(&Root.join("missing")).is_empty());
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn JSON_Reads_Writes_And_Parses() {
+	let Root = std::env::temp_dir().join(format!("WaterJson-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	let File = Root.join("nested").join("value.json");
+
+	JSON::Write(&File, &serde_json::json!({ "a": [1, 2], "name": "water" })).unwrap();
+
+	let Value = JSON::Read(&File).unwrap();
+
+	assert_eq!(Value.get("name").and_then(|Item| Item.as_str()), Some("water"));
+	assert!(File::Read(&File).unwrap().contains('\n'));
+	assert!(JSON::Read_Optional(&Root.join("missing.json")).is_none());
+	assert_eq!(JSON::Parse("{\"a\":1}").unwrap().get("a").and_then(|Item| Item.as_u64()), Some(1));
+	assert!(JSON::Parse("not json").is_err());
+
+	let TextFile = Root.join("compact.json");
+
+	JSON::Write_Text(&TextFile, &serde_json::json!({ "a": 1 })).unwrap();
+
+	assert_eq!(File::Read(&TextFile).unwrap(), "{\"a\":1}");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Shared_Path_Normalises_Relates_And_Slugs() {
+	let Root = std::path::Path::new("/tmp/water-root");
+
+	let File = Root.join("Configuration").join("Source").join("Map.rs");
+
+	assert_eq!(SharedPath::Relative(Root, &File).as_deref(), Some("Configuration/Source/Map.rs"));
+	assert_eq!(SharedPath::Relative(SharedPath_Root(), &File), None);
+	assert_eq!(SharedPath::Relative_Or(Root, &File), "Configuration/Source/Map.rs");
+	assert_eq!(SharedPath::Slash("a\\b.rs"), "a/b.rs");
+	assert_eq!(SharedPath::Strip_Suffix("a/b.rs", ".rs"), "a/b");
+	assert_eq!(SharedPath::Slug("VSCodeAPI/workspace/openTextDocument", &['/', '.', '$']), "VSCodeAPI_workspace_openTextDocument");
+}
+
+fn SharedPath_Root() -> &'static std::path::Path { std::path::Path::new("/elsewhere") }
+
+#[test]
+fn Token_Splits_Matches_Plural_And_Keys() {
+	assert_eq!(Token::Tokens("openTextDocument"), vec!["open", "text", "document"]);
+	assert_eq!(Token::Tokens("VSCodeAPI"), vec!["v", "s", "code", "a", "p", "i"]);
+	assert!(Token::Same("lens", "lens"));
+	assert!(Token::Same("lens", "lenses"));
+	assert!(Token::Same("ranges", "range"));
+	assert!(!Token::Same("lens", "range"));
+	assert_eq!(Token::Key("ProvideDefinition"), "definition");
+	assert_eq!(Token::Key("PrepareCallHierarchy"), "callhierarchy");
+}
+
+#[test]
+fn Code_Renders_Ident_And_Reads_Const() {
+	let Ident = Code::Ident("Mountain_Node");
+
+	assert_eq!(Ident.to_string(), "Mountain_Node");
+
+	let Rendered = Code::Render(quote::quote! { pub const A:&str = "a"; }, "// header");
+
+	assert_eq!(Rendered, "// header\npub const A : & str = \"a\" ;\n");
+
+	assert_eq!(
+		Code::Const("pub const TILE:&str = \"Mountain/A\";\n", "TILE").as_deref(),
+		Some("Mountain/A")
+	);
+	assert_eq!(Code::Const("pub const N:usize = 1;\n", "N"), None);
 }

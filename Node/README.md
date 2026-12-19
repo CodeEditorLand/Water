@@ -38,7 +38,8 @@ Element/Water/Node/
    (`Environment/<role>/node/bin/node`) and is used to serve VS Code
    (`node serve.js` / `out/server-main.js`) with the probe built in.
    After the build, `Water::Node::Reset` restores the checkout
-   (`checkout_head(force)`). The `Water node` verb is not wired yet; the
+   (`checkout_head(force)`). The `Water node <repo> <patch> [--reset]` verb
+   applies the patch via git2 (and resets when `--reset` is given); the
    `Water::Node` module (`Configuration/Source/Node.rs`) is in place.
 4. **Runtime vs compile-time**: the addon path (`probe.node` + `Script/Attach`)
    works without a custom Node; the custom Node adds `node:surveyor` (no env
@@ -50,5 +51,5 @@ Element/Water/Node/
 - Water never edits `Dependency/.../node` permanently: the patch is stored in
   `Element/Water/Node/Patch/` and applied by Water's own build script; a dirty
   checkout is reset with `git checkout -- .` after building.
-- No Land build hook: the Node build is a Water command (`Water node <out>`, to be wired),
+- No Land build hook: the Node build is a Water command (`Water node <repo> <patch> [--reset]`),
   run separately; the environment is ephemeral.

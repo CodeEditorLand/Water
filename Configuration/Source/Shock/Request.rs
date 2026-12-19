@@ -37,7 +37,7 @@ pub async fn Fn(
 	for _ in 0..128 {
 		let Text = crate::Shock::ReadText::Fn(Stream).await?;
 
-		if let Ok(Value) = Tabular::Json::Parse(&Text) {
+		if let Ok(Value) = Tabular::JSON::Parse(&Text) {
 			if Value.get("id").and_then(|Item| Item.as_u64()) == Some(Id) {
 				if let Some(Error) = Value.get("error") {
 					return Err(format!("Inspector_Error:{}", Error));

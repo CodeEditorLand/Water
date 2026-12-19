@@ -27,7 +27,7 @@ pub fn Fn(
 
 	let Dictionary:Vec<String> =
 		crate::JSON::Read_Optional(&WaterDir.join("dictionary.json"))
-			.map(|Value| Tabular::Json::Strings(&Value, "surfaces"))
+			.map(|Value| Tabular::JSON::Strings(&Value, "surfaces"))
 			.unwrap_or_default();
 
 	let Files = crate::Walk::Files(&Source, Some("rs"));

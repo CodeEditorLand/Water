@@ -35,12 +35,12 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 
 	let Text = Response.text().await.map_err(|Error| Error.to_string())?;
 
-	let Value = Tabular::Json::Parse(&Text).map_err(|_| "No_Inspector_URL".to_string())?;
+	let Value = Tabular::JSON::Parse(&Text).map_err(|_| "No_Inspector_URL".to_string())?;
 
 	let Items = Value.as_array().cloned().unwrap_or_default();
 
 	for Item in Items.iter() {
-		if let Some(URL) = Tabular::Json::Str(Item, "webSocketDebuggerUrl") {
+		if let Some(URL) = Tabular::JSON::Str(Item, "webSocketDebuggerUrl") {
 			return Ok(URL.to_string());
 		}
 	}

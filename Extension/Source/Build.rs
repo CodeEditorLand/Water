@@ -18,38 +18,34 @@ pub fn Fn(
 
 	Out:&std::path::Path,
 ) -> Result<(), String> {
-	let Text = std::fs::read_to_string(Dictionary)
+	let Text = WaterCore::File::Read(Dictionary)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
-	std::fs::create_dir_all(Out).map_err(|Error| Error.to_string())?;
+	WaterCore::File::Ensure(Out)?;
 
-	std::fs::write(Out.join("extension.js"), crate::Extension::Text)
-		.map_err(|Error| Error.to_string())?;
+	WaterCore::File::Write(&Out.join("extension.js"), crate::Extension::Text)?;
 
-	std::fs::write(Out.join("dictionary.json"), Text)
-		.map_err(|Error| Error.to_string())?;
+	WaterCore::File::Write(&Out.join("dictionary.json"), &Text)?;
 
-	std::fs::write(
-		Out.join("package.json"),
-
-		serde_json::to_string_pretty(&serde_json::json!({
-		"activationEvents": ["*"],
-		"contributes": {
-			"commands": [
-				{ "command": "waterProbe.fuzz", "title": "Water Probe: Fuzz surfaces" },
-				{ "command": "waterProbe.find", "title": "Water Probe: Fuzzy find surfaces" }
-			]
-		},
-		"description": "Procedural reverse probe: fuzzes the declared VS Code surface",
-		"displayName": "Water Probe",
-		"engines": { "vscode": "^1.80.0" },
-		"main": "./extension.js",
-		"name": "water-probe",
-		"publisher": "water",
-		"version": "0.1.0"
-	})).unwrap_or_default(),
-	)
-	.map_err(|Error| Error.to_string())?;
+	WaterCore::JSON::Write(
+		&Out.join("package.json"),
+		&serde_json::json!({
+			"activationEvents": ["*"],
+			"contributes": {
+				"commands": [
+					{ "command": "waterProbe.fuzz", "title": "Water Probe: Fuzz surfaces" },
+					{ "command": "waterProbe.find", "title": "Water Probe: Fuzzy find surfaces" }
+				]
+			},
+			"description": "Procedural reverse probe: fuzzes the declared VS Code surface",
+			"displayName": "Water Probe",
+			"engines": { "vscode": "^1.80.0" },
+			"main": "./extension.js",
+			"name": "water-probe",
+			"publisher": "water",
+			"version": "0.1.0"
+		}),
+	)?;
 
 	Ok(())
 }

@@ -1,19 +1,23 @@
-//! # Water::Surface: generated FeatureSurface map (ProviderType -> FeatureMethods file)
+//! # Water::Surface: generated FeatureSurface map (ProviderType -> VS Code surface)
 //!
 //! ## What this is
 //!
 //! Reads `ProviderType::Enum` variants from `Element/Common/.../DTO/ProviderType.rs`
-//! and the `FeatureMethods/*.rs` stems, matches each variant to a method file
-//! by token overlap (`Provide*`/`Prepare*` prefix, plural `s` stripped), and
-//! writes `<water-dir>/Override/Mountain/FeatureSurface.json` plus a ready Rust snippet
-//! `<water-dir>/Override/Mountain/FeatureSurface.rs` (`pub fn FeatureSurface(feature_type:ProviderType::Enum) -> Option<&'static str>`).
-//! No hand typing of the per-variant match.
+//! and the language-feature method file stems under Mountain, matches each
+//! variant to a method file by token overlap (`Provide*`/`Prepare*` prefix,
+//! plural `s` stripped), translates the match through the Mountain name map
+//! to a VS Code surface (`VSCodeAPI/...` or `ExtHostRPC/...`), and writes
+//! `<water-dir>/Generated/Water/FeatureSurface.json` plus a ready Rust snippet
+//! `<water-dir>/Generated/Water/FeatureSurface.rs`
+//! (`pub fn FeatureSurface(feature_type:ProviderType::Enum) -> Option<&'static str>`).
+//! No hand typing of the per-variant match and no non-VS-Code surface names in
+//! the output.
 //!
 //! ## What it refuses
 //!
-//! - A missing ProviderType file or FeatureMethods dir: `Source_Missing`.
+//! - A missing ProviderType file or method-file dir: `Source_Missing`.
 
-use crate::Token::{Same, Tokens};
+use crate::Token::{Key, Same, Tokens};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -21,30 +25,18 @@ use std::path::Path;
 pub fn Fn(Common:&std::path::Path, Mountain:&std::path::Path, WaterDir:&std::path::Path) -> Result<usize, String> {
 	let ProviderType = Common.join("Configuration").join("Source").join("LanguageFeature").join("DTO").join("ProviderType.rs");
 	let Methods = Mountain.join("Configuration").join("Source").join("Environment").join("LanguageFeatureProvider").join("FeatureMethods");
-	let Text = std::fs::read_to_string(&ProviderType).map_err(|_| "Source_Missing".to_string())?;
-	let mut Variants:Vec<String> = Vec::new();
+	let Text = crate::File::Read(&ProviderType).map_err(|_| "Source_Missing".to_string())?;
+	let Variants = Variants_Of(&Text);
 
-	for Line in Text.lines() {
-		let Trim = Line.trim();
-
-		if let Some((Name, Rest)) = Trim.split_once('=') {
-			if Rest.trim().trim_end_matches(',').parse::<i64>().is_ok() && Name.chars().next().is_some_and(|Char| Char.is_uppercase()) {
-				Variants.push(Name.trim().to_string());
-			}
-		}
-	}
-
-	let mut Files:Vec<String> = Vec::new();
-
-	if let Ok(Items) = std::fs::read_dir(&Methods) {
-		for Item in Items.flatten() {
-			if Item.path().extension().and_then(|Item| Item.to_str()) == Some("rs") {
-				if let Some(Stem) = Item.path().file_stem().and_then(|Item| Item.to_str()) {
-					Files.push(Stem.to_string());
-				}
-			}
-		}
-	}
+	let mut Files:Vec<String> = crate::Walk::Entries(&Methods)
+		.iter()
+		.filter(|Item| Item.extension().and_then(|Each| Each.to_str()) == Some("rs"))
+		.filter_map(|Item| {
+			Item.file_stem()
+				.and_then(|Each| Each.to_str())
+				.map(|Each| Each.to_string())
+		})
+		.collect();
 
 	Files.sort();
 
@@ -56,27 +48,11 @@ pub fn Fn(Common:&std::path::Path, Mountain:&std::path::Path, WaterDir:&std::pat
 
 	// Seed from the manual FeatureSurface arms when present (authoritative
 	// aliases such as TypeDefinition/Implementation -> ProvideDefinition).
-	if let Ok(Lookup) = std::fs::read_to_string(Mountain.join("Configuration").join("Source").join("Environment").join("LanguageFeatureProvider").join("ProviderLookup.rs")) {
-		let mut Pending:Vec<String> = Vec::new();
+	let Lookup = Mountain.join("Configuration").join("Source").join("Environment").join("LanguageFeatureProvider").join("ProviderLookup.rs");
 
-		for Line in Lookup.lines() {
-			let Trim = Line.trim();
-
-			if let Some((_, Rest)) = Trim.split_once("ProviderType::Enum::") {
-				let Name = Rest.split(|Char:char| !Char.is_alphanumeric() && Char != '_').next().unwrap_or("").to_string();
-
-				if !Name.is_empty() {
-					Pending.push(Name);
-				}
-			}
-
-			if Trim.starts_with('"') && Trim.contains("Environment/LanguageFeatureProvider/FeatureMethods/") {
-				let Surface = Trim.trim_matches(|Char| Char == '"' || Char == ',').to_string();
-
-				for Name in Pending.drain(..) {
-					Map.insert(Name, Surface.clone());
-				}
-			}
+	if let Some(Lookup) = crate::File::Read_Optional(&Lookup) {
+		for (Name, Surface) in Lookup_Map(&Lookup) {
+			Map.insert(Name, Surface);
 		}
 	}
 
@@ -111,38 +87,38 @@ pub fn Fn(Common:&std::path::Path, Mountain:&std::path::Path, WaterDir:&std::pat
 		}
 
 		if !Best.is_empty() {
-			Map.insert(Variant.clone(), format!("Environment/LanguageFeatureProvider/FeatureMethods/{}", Best));
+			Map.insert(Variant.clone(), Best.clone());
 		}
 	}
 
 	// Translate manual paths to VS Code surface names via the name map.
-	if let Ok(MapText) = std::fs::read_to_string(WaterDir.join("maps").join("Mountain.json")) {
-		if let Ok(MapValue) = serde_json::from_str::<serde_json::Value>(&MapText) {
-			if let Some(Rows) = MapValue.get("files").and_then(|Item| Item.as_array()) {
-				let mut ByManual:BTreeMap<String, String> = BTreeMap::new();
+	if let Some(MapValue) = crate::JSON::Read_Optional(&WaterDir.join("maps").join("Mountain.json")) {
+		if let Some(Rows) = MapValue.get("files").and_then(|Item| Item.as_array()) {
+			let mut ByManual:BTreeMap<String, String> = BTreeMap::new();
 
-				for Row in Rows {
-					let Manual = Row.get("manual").and_then(|Item| Item.as_str()).unwrap_or("");
-					let Candidate = Row.get("candidate").and_then(|Item| Item.as_str()).unwrap_or("");
+			for Row in Rows {
+				let Manual = Row.get("manual").and_then(|Item| Item.as_str()).unwrap_or("");
+				let Candidate = Row.get("candidate").and_then(|Item| Item.as_str()).unwrap_or("");
 
-					if !Manual.is_empty() && !Candidate.is_empty() {
-						ByManual.insert(Manual.to_string(), Candidate.to_string());
-					}
+				if !Manual.is_empty() && !Candidate.is_empty() {
+					ByManual.insert(Manual.rsplit('/').next().unwrap_or(Manual).to_string(), Candidate.to_string());
 				}
+			}
 
-				for (_, Surface) in Map.iter_mut() {
-					if let Some(Candidate) = ByManual.get(Surface) {
-						*Surface = Candidate.clone();
-					}
+			for (_, Surface) in Map.iter_mut() {
+				if let Some(Candidate) = ByManual.get(Surface) {
+					*Surface = Candidate.clone();
 				}
 			}
 		}
 	}
 
+	Map.retain(|_, Surface| Surface.starts_with("VSCodeAPI/") || Surface.starts_with("ExtHostRPC/"));
+
 	let mut Arms:Vec<proc_macro2::TokenStream> = Vec::new();
 
 	for (Variant, Surface) in Map.iter() {
-		let VariantIdent = proc_macro2::Ident::new(Variant, proc_macro2::Span::call_site());
+		let VariantIdent = crate::Code::Ident(Variant);
 
 		Arms.push(quote::quote! {
 			ProviderType::Enum::#VariantIdent => Some(#Surface)
@@ -151,7 +127,7 @@ pub fn Fn(Common:&std::path::Path, Mountain:&std::path::Path, WaterDir:&std::pat
 
 	let Body = quote::quote! {
 		#[cfg(feature = "Water_Generated")]
-		pub fn FeatureSurface(feature_type:ProviderType::Enum) -> Option<&'static str> {
+		pub fn LanguageFeature(feature_type:ProviderType::Enum) -> Option<&'static str> {
 			match feature_type {
 				#(#Arms),*
 				_ => None,
@@ -159,26 +135,130 @@ pub fn Fn(Common:&std::path::Path, Mountain:&std::path::Path, WaterDir:&std::pat
 		}
 	};
 
-	let Snippet = format!("/// Generated by Water (Surface::Fn); do not edit.\n{}\n", Body);
+	let Snippet = crate::Code::Render(Body, "/// Generated by Water (Surface::Fn); do not edit.");
 
 	let Generated = WaterDir.join("Generated").join("Water");
 
-	std::fs::create_dir_all(&Generated).map_err(|Error| Error.to_string())?;
-	std::fs::write(Generated.join("FeatureSurface.rs"), Snippet).map_err(|Error| Error.to_string())?;
-	std::fs::write(Generated.join("FeatureSurface.json"), serde_json::to_string_pretty(&Map).unwrap_or_default()).map_err(|Error| Error.to_string())?;
+	crate::File::Ensure(&Generated)?;
+	crate::File::Write(&Generated.join("LanguageFeatures.rs"), &Snippet)?;
+	crate::JSON::Write(&Generated.join("LanguageFeatures.json"), &Map)?;
 
 	Ok(Map.len())
 }
 
+/// The `ProviderType::Enum` variant names with explicit discriminants, parsed
+/// from Rust source with `syn`.
+fn Variants_Of(Text:&str) -> Vec<String> {
+	let Ok(File) = syn::parse_file(Text) else {
+		return Vec::new();
+	};
 
+	let mut Out:Vec<String> = Vec::new();
 
-/// The whole-name key: lowercase alphanumeric, `provide`/`prepare` prefix removed.
-fn Key(Name:&str) -> String {
-	let Lower = Name.to_lowercase();
+	for Item in File.items {
+		let syn::Item::Enum(Item) = Item else {
+			continue;
+		};
 
-	let Stem = Lower.strip_prefix("provide").or_else(|| Lower.strip_prefix("prepare")).unwrap_or(&Lower);
+		if Item.ident != "Enum" {
+			continue;
+		}
 
-	Stem.chars().filter(|Char| Char.is_alphanumeric()).collect()
+		for Variant in Item.variants {
+			if Variant.discriminant.is_some() {
+				Out.push(Variant.ident.to_string());
+			}
+		}
+	}
+
+	Out
+}
+
+/// The manual `ProviderType::Enum::<Name> => <VS Code surface>` arms in
+/// `ProviderLookup.rs`, parsed with `syn`.
+fn Lookup_Map(Text:&str) -> BTreeMap<String, String> {
+	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+
+	let Ok(File) = syn::parse_file(Text) else {
+		return Out;
+	};
+
+	struct Visitor<'a> {
+		Out:&'a mut BTreeMap<String, String>,
+	}
+
+	impl<'ast> syn::visit::Visit<'ast> for Visitor<'_> {
+		fn visit_arm(&mut self, Arm:&'ast syn::Arm) {
+			if let Some(Surface) = Surface_Literal(&Arm.body) {
+				for Name in Pattern_Names(&Arm.pat) {
+					self.Out.insert(Name, Surface.clone());
+				}
+			}
+
+			syn::visit::visit_arm(self, Arm);
+		}
+	}
+
+	let mut Visitor = Visitor { Out:&mut Out };
+
+	syn::visit::Visit::visit_file(&mut Visitor, &File);
+
+	Out
+}
+
+/// The VS Code surface literal in an arm body, if any (`VSCodeAPI/...` or
+/// `ExtHostRPC/...`).
+fn Surface_Literal(Expr:&syn::Expr) -> Option<String> {
+	match Expr {
+		syn::Expr::Lit(syn::ExprLit { lit:syn::Lit::Str(Value), .. }) => {
+			let Text = Value.value();
+
+			if Text.starts_with("VSCodeAPI/") || Text.starts_with("ExtHostRPC/") {
+				Some(Text)
+			} else {
+				None
+			}
+		},
+
+		syn::Expr::Paren(Item) => Surface_Literal(&Item.expr),
+
+		syn::Expr::Group(Item) => Surface_Literal(&Item.expr),
+
+		syn::Expr::Reference(Item) => Surface_Literal(&Item.expr),
+
+		_ => None,
+	}
+}
+
+/// The `ProviderType::Enum::<Name>` identifiers bound by a pattern.
+fn Pattern_Names(Pat:&syn::Pat) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	match Pat {
+		syn::Pat::Path(Path) => {
+			let Segments:Vec<String> = Path.path.segments.iter().map(|Item| Item.ident.to_string()).collect();
+
+			if Segments.iter().any(|Item| Item == "ProviderType") && Segments.iter().any(|Item| Item == "Enum") {
+				if let Some(Last) = Segments.last() {
+					Out.push(Last.clone());
+				}
+			}
+		},
+
+		syn::Pat::Or(Item) => {
+			for Case in Item.cases.iter() {
+				Out.extend(Pattern_Names(Case));
+			}
+		},
+
+		syn::Pat::Paren(Item) => Out.extend(Pattern_Names(&Item.pat)),
+
+		syn::Pat::Reference(Item) => Out.extend(Pattern_Names(&Item.pat)),
+
+		_ => {},
+	}
+
+	Out
 }
 
 /// Variants the hand-written map folds into `ProvideDefinition`.
