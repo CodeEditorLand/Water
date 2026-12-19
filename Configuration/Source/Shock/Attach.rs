@@ -22,7 +22,7 @@ pub fn Fn(
 	let Probe =
 		serde_json::to_string(ProbePath).map_err(|Error| Error.to_string())?;
 	let Expression = format!(
-		"(typeof require === 'function' ? require({0}) : process.getBuiltinModule('module').createRequire(process.cwd() + '/__water__.js')({0})); 'installed'",
+		"(typeof require === 'function' ? require({0}) : process.getBuiltinModule('module').createRequire(process.cwd() + '/__Water__.js')({0})); 'installed'",
 		Probe
 	);
 

@@ -11,7 +11,7 @@ The Splash repository: fabric, tiles, layers, seeps, profiles, receipts, and the
 
 ## How the probe works
 
-- `Probe.ts` is thin: no file operations, no buffers, no JSON. The addon supplies parameters (`globalThis.__waterParams`: `MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `Pid`, `Surfaces`, `Hooks`, `Weave`) and owns the store (`globalThis.__waterNative.record` / `.drain`). The probe wraps `vscode` (Proxy), Node builtins, `RPCProtocol._remoteCall` and `child_process`, tracks the stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send`.
+- `Probe.ts` is thin: no file operations, no buffers, no JSON. The addon supplies parameters (`globalThis.__WaterParams`: `MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `Pid`, `Surfaces`, `Hooks`, `Weave`) and owns the store (`globalThis.__WaterNative.record` / `.drain`). The probe wraps `vscode` (Proxy), Node builtins, `RPCProtocol._remoteCall` and `child_process`, tracks the stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send`.
 - Events live in Rust memory (`Events::Store`, ring-bounded by `WATER_MAX_EVENTS`); children forward to the parent; `drain` serializes with `serde_json`.
 - Shock (outside) attaches to one or more inspector/CDP endpoints, loads the addon in the target (`require(probe.node)` / `createRequire`), resumes the debugger, and drains the memory events via `Runtime.evaluate` → `Water --drain`.
 - Parameters are derivable: `Events::Parameters::Derive(Ports, ProbePath)` builds them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)` reads `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`, `WATER_HOOKS`, `WATER_WEAVE`.

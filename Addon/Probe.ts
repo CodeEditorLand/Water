@@ -1,8 +1,8 @@
 // Surveyor probe (TypeScript source; compiled by Rest into the addon's Bootstrap).
 //
 // Thin by design: no file operations, no buffers, no JSON. The addon supplies
-// parameters (globalThis.__waterParams: MaxDepth, MaxEvents, Flow, ProbePath,
-// Pid) and owns the event store (globalThis.__waterNative.record / .drain).
+// parameters (globalThis.__WaterParams: MaxDepth, MaxEvents, Flow, ProbePath,
+// Pid) and owns the event store (globalThis.__WaterNative.record / .drain).
 // This file only wraps `vscode` (Proxy), Node builtins, RPCProtocol and
 // child_process, tracks the call stack (AsyncLocalStorage), records re-entry
 // and forwards child events over process.send when an IPC channel exists.
@@ -21,13 +21,13 @@ declare const Math: any;
 declare const globalThis: any;
 
 (function (): any {
-	if (globalThis.__waterProbe) return globalThis.__waterProbe;
+	if (globalThis.__WaterProbe) return globalThis.__WaterProbe;
 
 	const Module: any = process.getBuiltinModule('node:module');
 	const AsyncHooks: any = process.getBuiltinModule('node:async_hooks');
 	const Store: any = new AsyncHooks.AsyncLocalStorage();
-	const Native: any = globalThis.__waterNative;
-	const Params: any = globalThis.__waterParams || {
+	const Native: any = globalThis.__WaterNative;
+	const Params: any = globalThis.__WaterParams || {
 		MaxDepth: 8,
 		MaxEvents: 100000,
 		Flow: 'flow',
@@ -69,7 +69,7 @@ declare const globalThis: any;
 
 		if (typeof process.send === 'function') {
 			try {
-				process.send({ __water: [Port, ArgsBytes, ResultBytes, DurationMS, Failed, EffectiveFlow, EffectiveStack] });
+				process.send({ __Water: [Port, ArgsBytes, ResultBytes, DurationMS, Failed, EffectiveFlow, EffectiveStack] });
 			} catch (Error) {}
 		}
 	};
@@ -109,7 +109,7 @@ declare const globalThis: any;
 				throw Error;
 			}
 		};
-		Object.defineProperty(Wrapped, 'name', { value: 'water:' + Port });
+		Object.defineProperty(Wrapped, 'name', { value: 'Water:' + Port });
 		return Wrapped;
 	};
 
@@ -151,7 +151,7 @@ declare const globalThis: any;
 	};
 
 	const HookRpc = (RPCProtocol: any): void => {
-		if (!RPCProtocol || !RPCProtocol.prototype || RPCProtocol.prototype.__waterHooked) return;
+		if (!RPCProtocol || !RPCProtocol.prototype || RPCProtocol.prototype.__WaterHooked) return;
 		const Original: any = RPCProtocol.prototype._remoteCall;
 		if (typeof Original !== 'function') return;
 		RPCProtocol.prototype._remoteCall = function (this: any, Proxy: any, Method: any, Args: any): any {
@@ -160,7 +160,7 @@ declare const globalThis: any;
 			const Port: string = 'ExtHostRpc/' + (Identifier || 'RPC') + '/' + Name;
 			return Wrap(Port, function (this: any): any { return Original.apply(this, arguments); }).apply(this, arguments);
 		};
-		RPCProtocol.prototype.__waterHooked = true;
+		RPCProtocol.prototype.__WaterHooked = true;
 	};
 
 	const MergeNodeOptions = (Env: any): string => {
@@ -187,7 +187,7 @@ declare const globalThis: any;
 	};
 
 	const PatchChildProcess = (ChildProcess: any): any => {
-		if (!ChildProcess || ChildProcess.__waterPatched) return ChildProcess;
+		if (!ChildProcess || ChildProcess.__WaterPatched) return ChildProcess;
 		const Patch = (Name: string): void => {
 			const Original: any = ChildProcess[Name];
 			if (typeof Original !== 'function') return;
@@ -223,12 +223,12 @@ declare const globalThis: any;
 		Patch('fork');
 		Patch('execFile');
 		Patch('exec');
-		ChildProcess.__waterPatched = true;
+		ChildProcess.__WaterPatched = true;
 		return ChildProcess;
 	};
 
-	const OriginalLoad: any = globalThis.__waterOriginalLoad || Module._load;
-	globalThis.__waterOriginalLoad = OriginalLoad;
+	const OriginalLoad: any = globalThis.__WaterOriginalLoad || Module._load;
+	globalThis.__WaterOriginalLoad = OriginalLoad;
 	Module._load = function (Request: any, Parent: any, IsMain: any): any {
 		const Loaded: any = OriginalLoad.apply(this, arguments);
 		if (Request === 'vscode') return WrapVSCode(Loaded, '');
@@ -243,8 +243,8 @@ declare const globalThis: any;
 
 	if (typeof process.on === 'function') {
 		process.on('message', (Message: any): void => {
-			if (Message && Message.__water) {
-				const Row: any[] = Message.__water;
+			if (Message && Message.__Water) {
+				const Row: any[] = Message.__Water;
 				Push(Row[0], Row[1], Row[2], Row[3], Row[4], Row[5], Row[6]);
 			}
 		});
@@ -254,6 +254,6 @@ declare const globalThis: any;
 		process.execArgv.push('--require', PreloadPath);
 	}
 
-	globalThis.__waterProbe = { Params: Params, Native: Native, Wrap: Wrap, Record: Record };
-	return globalThis.__waterProbe;
+	globalThis.__WaterProbe = { Params: Params, Native: Native, Wrap: Wrap, Record: Record };
+	return globalThis.__WaterProbe;
 })()

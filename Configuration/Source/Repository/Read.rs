@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Reads the row from the `Tiles` table of `<Root>/water.redb` first, falling
+//! Reads the row from the `Tiles` table of `<Root>/Water.redb` first, falling
 //! back to the projection file.
 //!
 //! ## What it refuses

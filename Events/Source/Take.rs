@@ -9,7 +9,7 @@
 //!
 //! - A poisoned lock: `Store_Poisoned`.
 
-use bbtree::unsync::BBTreeMap;
+use bbtree::BBTreeMap;
 use std::ops::ControlFlow;
 
 /// Takes all rows from the store in sequence order.
@@ -19,7 +19,7 @@ pub fn Fn() -> Result<Vec<crate::Row::Struct>, String> {
 
 	Guard.Map.scan(.., |_, Row:&crate::Row::Struct| {
 		Out.push(Row.clone());
-		ControlFlow::Continue(())
+		ControlFlow::<(), ()>::Continue(())
 	});
 
 	Guard.Map = BBTreeMap::new();

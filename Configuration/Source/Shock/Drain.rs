@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Evaluates `globalThis.__waterNative.drain()` in the target: the addon
+//! Evaluates `globalThis.__WaterNative.drain()` in the target: the addon
 //! returns its event store as a JSON array string.
 //!
 //! ## What it refuses
@@ -12,7 +12,7 @@
 /// Drains the in-memory events from `Target`, returns JSON.
 pub fn Fn(Target:&str) -> Result<String, String> {
 	let mut Stream = crate::Shock::Connect::Fn(Target)?;
-	let Expression = "(globalThis.__waterNative && globalThis.__waterNative.drain) ? globalThis.__waterNative.drain() : '[]'";
+	let Expression = "(globalThis.__WaterNative && globalThis.__WaterNative.drain) ? globalThis.__WaterNative.drain() : '[]'";
 
 	crate::Shock::Evaluate::Fn(&mut Stream, 1, Expression)
 }

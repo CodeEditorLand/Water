@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Sets `globalThis.__waterNative` (exports: `record`, `drain`),
-//! `globalThis.__waterParams` (from `Events::Parameters::Fn`: `MaxDepth`,
+//! Sets `globalThis.__WaterNative` (exports: `record`, `drain`),
+//! `globalThis.__WaterParams` (from `Events::Parameters::Fn`: `MaxDepth`,
 //! `MaxEvents`, `Flow`, `ProbePath`, `Pid`, `Surfaces`, `Hooks`, `Weave`),
 //! `globalThis.__WATER_PROBE_PATH__`, then runs `Probe::Bootstrap` in the host
 //! context via `process.getBuiltinModule('vm').runInThisContext`.
@@ -34,8 +34,8 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe { crate::Set::Fn(Raw, Object, "Surfaces", crate::Array::Fn(Raw, &Params.Surfaces)?)? };
 	unsafe { crate::Set::Fn(Raw, Object, "Hooks", crate::Array::Fn(Raw, &Params.Hooks)?)? };
 	unsafe { crate::Set::Fn(Raw, Object, "Weave", crate::Text::Fn(Raw, &Params.Weave)?)? };
-	unsafe { crate::Set::Fn(Raw, Global, "__waterParams", Object)? };
-	unsafe { crate::Set::Fn(Raw, Global, "__waterNative", ExportsRaw)? };
+	unsafe { crate::Set::Fn(Raw, Global, "__WaterParams", Object)? };
+	unsafe { crate::Set::Fn(Raw, Global, "__WaterNative", ExportsRaw)? };
 	unsafe { crate::Set::Fn(Raw, Global, "__WATER_PROBE_PATH__", crate::Text::Fn(Raw, &PathText)?)? };
 
 	let Process = unsafe { crate::Property::Fn(Raw, Global, "process")? };

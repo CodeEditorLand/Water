@@ -12,7 +12,10 @@ fn main() {
 	if let Ok(Out) = std::env::var("OUT_DIR") {
 		let Out = PathBuf::from(Out);
 
-		if let Some(Profile) = Out.ancestors().nth(3) {
+		if let Some(Profile) = Out.ancestors().find(|Item| {
+			Item.join("build").is_dir()
+				&& Item.file_name().map(|Name| Name != "build").unwrap_or(false)
+		}) {
 			let Target = if cfg!(target_os = "macos") {
 				"libAddon.dylib"
 			} else if cfg!(target_os = "windows") {

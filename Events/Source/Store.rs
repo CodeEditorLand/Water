@@ -10,7 +10,7 @@
 //!
 //! - Nothing: a poisoned lock returns an error at the call site.
 
-use bbtree::unsync::BBTreeMap;
+use bbtree::BBTreeMap;
 use std::sync::{Mutex, OnceLock};
 
 /// The store state: ordered rows, next sequence, current count.

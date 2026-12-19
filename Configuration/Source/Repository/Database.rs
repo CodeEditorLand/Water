@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! Opens (or creates) `<Root>/water.redb`: the authoritative row store
+//! Opens (or creates) `<Root>/Water.redb`: the authoritative row store
 //! (tables in `Repository::Table`), with the JSON files under `tiles/` and
 //! `receipts/` kept as git-reviewable projections.
 //!
@@ -17,5 +17,5 @@ use std::path::Path;
 pub fn Fn(Root:&Path) -> Result<Database, String> {
 	std::fs::create_dir_all(Root).map_err(|Error| Error.to_string())?;
 
-	Database::create(Root.join("water.redb")).map_err(|Error| Error.to_string())
+	Database::create(Root.join("Water.redb")).map_err(|Error| Error.to_string())
 }

@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Renders the tile to canonical JSON, applies `Repository::Merge` against the
-//! `Tiles` table of `<Root>/water.redb`, and when changed inserts the row into
+//! `Tiles` table of `<Root>/Water.redb`, and when changed inserts the row into
 //! redb (authoritative) and writes the projection file `tiles/<Route>/<slug>.json`.
 //!
 //! ## What it refuses

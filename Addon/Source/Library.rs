@@ -4,7 +4,7 @@
 //!
 //! One file per concept: `DlInfo`/`Path` (addon path), `Check`, `Property`,
 //! `Set`, `Call`, `Text`, `Int`, `NewObject`, `Array` (napi helpers), `Install`
-//! (sets `__waterNative`, `__waterParams`, `__WATER_PROBE_PATH__`, runs
+//! (sets `__WaterNative`, `__WaterParams`, `__WATER_PROBE_PATH__`, runs
 //! `Probe::Bootstrap`), `Record` and `Drain` (napi exports over the `Events`
 //! crate's in-memory store), `Exports` (`#[module_exports]`), `Probe`
 //! (`Compile::Probe!("Probe.ts")`).
