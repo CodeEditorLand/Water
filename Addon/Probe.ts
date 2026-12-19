@@ -234,7 +234,7 @@ declare const globalThis: any;
 		return Loaded;
 	};
 
-	if (PreloadPath && process.execArgv.indexOf(PreloadPath) === -1) {
+	if (PreloadPath && Array.isArray(process.execArgv) && process.execArgv.indexOf(PreloadPath) === -1) {
 		process.execArgv.push('--require', PreloadPath);
 	}
 

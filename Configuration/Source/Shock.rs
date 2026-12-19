@@ -60,6 +60,9 @@ pub fn Fn(Target:&str, WaterDir:&std::path::Path, ProbePath:&str) -> Result<Stri
 
 				let Outcome = Value.pointer("/result/result/value").and_then(|Item| Item.as_str()).unwrap_or("ok").to_string();
 
+				let Resume = serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" });
+				let _ = SendText(&mut Stream, &Resume.to_string());
+
 				return Ok(Outcome);
 			}
 		}
