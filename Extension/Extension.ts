@@ -3,6 +3,9 @@
 // No hand-written per-API logic: surfaces come from dictionary.json, arguments
 // are fuzzy samples derived from the surface name and arity, and every call is
 // made through the vscode API (so an attached probe records it automatically).
+// Explicit `__WaterNative.record` calls pass the exact surface being invoked
+// (`VSCodeAPI/<ns>/<member>`) as Port; ok/fail lives in the flow field and
+// error flag, with step/error detail in the stack.
 
 const VSCode: any = require("vscode");
 
@@ -187,7 +190,7 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 	if (Native && typeof Native.record === "function") {
 		try {
 			Native.record(
-				"Extension/Fuzz/" + (Result.Ok ? "ok" : "fail"),
+				Surface,
 
 				Surface.length,
 
@@ -197,9 +200,9 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 
 				!Result.Ok,
 
-				"fuzz",
+				"fuzz/" + (Result.Ok ? "ok" : "fail"),
 
-				[Surface],
+				Result.Error ? [Surface, Result.Error] : [Surface],
 
 				process.pid,
 			);
@@ -261,6 +264,8 @@ async function UIDrive(Native: any): Promise<any> {
 	const Record = (
 		Step: string,
 
+		Surfaces: string[],
+
 		Ok: boolean,
 
 		Ms: number,
@@ -272,29 +277,39 @@ async function UIDrive(Native: any): Promise<any> {
 		const Current: any = Store();
 
 		if (Current) {
-			try {
-				Current.record(
-					"Extension/UI/" + (Ok ? "ok" : "fail"),
+			const Detail: string[] = ErrorText ? [Step, ErrorText] : [Step];
 
-					Step.length,
+			for (const Surface of Surfaces) {
+				try {
+					Current.record(
+						Surface,
 
-					ErrorText.length,
+						Step.length,
 
-					Ms,
+						ErrorText.length,
 
-					!Ok,
+						Ms,
 
-					"ui",
+						!Ok,
 
-					[Step],
+						"ui/" + (Ok ? "ok" : "fail"),
 
-					process.pid,
-				);
-			} catch (Error) {}
+						Detail,
+
+						process.pid,
+					);
+				} catch (Error) {}
+			}
 		}
 	};
 
-	const Run = async (Step: string, Fn: () => Promise<any>): Promise<void> => {
+	const Run = async (
+		Step: string,
+
+		Surfaces: string[],
+
+		Fn: () => Promise<any>,
+	): Promise<void> => {
 		const Start: number = Date.now();
 
 		const Outcome: any = await Promise.race([
@@ -315,26 +330,40 @@ async function UIDrive(Native: any): Promise<any> {
 			),
 		]);
 
-		Record(Step, Outcome.Ok, Date.now() - Start, Outcome.Error);
+		Record(Step, Surfaces, Outcome.Ok, Date.now() - Start, Outcome.Error);
 	};
 
 	const Scratch: any = VSCode.Uri.parse("untitled:water-ui-drive.ts");
 
 	const Second: any = VSCode.Uri.parse("untitled:water-ui-drive-2.ts");
 
-	await Run("open", async () => {
-		const Doc: any = await VSCode.workspace.openTextDocument(Scratch);
+	await Run(
+		"open",
+		[
+			"VSCodeAPI/workspace/openTextDocument",
+			"VSCodeAPI/window/showTextDocument",
+		],
+		async () => {
+			const Doc: any = await VSCode.workspace.openTextDocument(Scratch);
 
-		await VSCode.window.showTextDocument(Doc);
-	});
+			await VSCode.window.showTextDocument(Doc);
+		},
+	);
 
-	await Run("open_second", async () => {
-		const Doc: any = await VSCode.workspace.openTextDocument(Second);
+	await Run(
+		"open_second",
+		[
+			"VSCodeAPI/workspace/openTextDocument",
+			"VSCodeAPI/window/showTextDocument",
+		],
+		async () => {
+			const Doc: any = await VSCode.workspace.openTextDocument(Second);
 
-		await VSCode.window.showTextDocument(Doc);
-	});
+			await VSCode.window.showTextDocument(Doc);
+		},
+	);
 
-	await Run("type", async () => {
+	await Run("type", ["VSCodeAPI/window/activeTextEditor"], async () => {
 		const Editor: any = VSCode.window.activeTextEditor;
 
 		if (Editor)
@@ -347,64 +376,88 @@ async function UIDrive(Native: any): Promise<any> {
 			);
 	});
 
-	await Run("save", async () => {
+	await Run("save", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand("workbench.action.files.save");
 	});
 
-	await Run("quickopen", async () => {
+	await Run("quickopen", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"workbench.action.quickOpen",
 			"water",
 		);
 	});
 
-	await Run("quickclose", async () => {
+	await Run("quickclose", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand("workbench.action.closeQuickOpen");
 	});
 
-	await Run("commands", async () => {
+	await Run("commands", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand("workbench.action.showCommands");
 	});
 
-	await Run("commandclose", async () => {
-		await VSCode.commands.executeCommand("workbench.action.closeQuickOpen");
-	});
+	await Run(
+		"commandclose",
+		["VSCodeAPI/commands/executeCommand"],
+		async () => {
+			await VSCode.commands.executeCommand(
+				"workbench.action.closeQuickOpen",
+			);
+		},
+	);
 
-	await Run("panel_show", async () => {
+	await Run("panel_show", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand("workbench.action.togglePanel");
 	});
 
-	await Run("panel_hide", async () => {
+	await Run("panel_hide", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand("workbench.action.togglePanel");
 	});
 
-	await Run("sidebar_hide", async () => {
-		await VSCode.commands.executeCommand(
-			"workbench.action.toggleSidebarVisibility",
-		);
-	});
+	await Run(
+		"sidebar_hide",
+		["VSCodeAPI/commands/executeCommand"],
+		async () => {
+			await VSCode.commands.executeCommand(
+				"workbench.action.toggleSidebarVisibility",
+			);
+		},
+	);
 
-	await Run("sidebar_show", async () => {
-		await VSCode.commands.executeCommand(
-			"workbench.action.toggleSidebarVisibility",
-		);
-	});
+	await Run(
+		"sidebar_show",
+		["VSCodeAPI/commands/executeCommand"],
+		async () => {
+			await VSCode.commands.executeCommand(
+				"workbench.action.toggleSidebarVisibility",
+			);
+		},
+	);
 
-	await Run("terminal_show", async () => {
-		await VSCode.commands.executeCommand("workbench.action.terminal.new");
-	});
+	await Run(
+		"terminal_show",
+		["VSCodeAPI/commands/executeCommand"],
+		async () => {
+			await VSCode.commands.executeCommand(
+				"workbench.action.terminal.new",
+			);
+		},
+	);
 
-	await Run("terminal_hide", async () => {
-		await VSCode.commands.executeCommand(
-			"workbench.action.terminal.toggleTerminal",
-		);
-	});
+	await Run(
+		"terminal_hide",
+		["VSCodeAPI/commands/executeCommand"],
+		async () => {
+			await VSCode.commands.executeCommand(
+				"workbench.action.terminal.toggleTerminal",
+			);
+		},
+	);
 
-	await Run("split", async () => {
+	await Run("split", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand("workbench.action.splitEditor");
 	});
 
-	await Run("symbols", async () => {
+	await Run("symbols", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeDocumentSymbolProvider",
 
@@ -412,7 +465,7 @@ async function UIDrive(Native: any): Promise<any> {
 		);
 	});
 
-	await Run("definition", async () => {
+	await Run("definition", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeDefinitionProvider",
 
@@ -422,7 +475,7 @@ async function UIDrive(Native: any): Promise<any> {
 		);
 	});
 
-	await Run("references", async () => {
+	await Run("references", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeReferenceProvider",
 
@@ -432,7 +485,7 @@ async function UIDrive(Native: any): Promise<any> {
 		);
 	});
 
-	await Run("hover", async () => {
+	await Run("hover", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeHoverProvider",
 
@@ -442,7 +495,7 @@ async function UIDrive(Native: any): Promise<any> {
 		);
 	});
 
-	await Run("completion", async () => {
+	await Run("completion", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"vscode.executeCompletionItemProvider",
 
@@ -452,13 +505,13 @@ async function UIDrive(Native: any): Promise<any> {
 		);
 	});
 
-	await Run("close", async () => {
+	await Run("close", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"workbench.action.closeActiveEditor",
 		);
 	});
 
-	await Run("close_all", async () => {
+	await Run("close_all", ["VSCodeAPI/commands/executeCommand"], async () => {
 		await VSCode.commands.executeCommand(
 			"workbench.action.closeAllEditors",
 		);

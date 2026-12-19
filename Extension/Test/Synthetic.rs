@@ -185,6 +185,16 @@ fn Generates_Exact_Method_Names_From_Schema() {
 	assert!(Extension_Text.contains("waterProbe.ui"));
 	assert!(Extension_Text.contains("__WaterNative.record"));
 
+	// The recorded Port is the exact schema surface, not a synthetic label;
+	// ok/fail is carried in the flow field (and error flag).
+	assert!(!Extension_Text.contains("Extension/Synthetic/"));
+	assert!(Extension_Text.contains(
+		"globalThis.__WaterNative.record(\n				Surface,\n				Surface.length,"
+	));
+	assert!(Extension_Text.contains(
+		"\"synthetic/\" + (Ok ? \"ok\" : \"fail\")"
+	));
+
 	assert_eq!(Package["activationEvents"], serde_json::json!(["*"]));
 
 	assert!(
@@ -211,6 +221,11 @@ fn Generates_Exact_Method_Names_From_Schema() {
 		assert!(
 			Extension_Text.contains(&format!("VSCode.languages.{Name}(")),
 			"extension.js missing exact schema call {Name}"
+		);
+
+		assert!(
+			Extension_Text.contains(&format!("\"VSCodeAPI/languages/{Name}\"")),
+			"extension.js missing exact schema surface VSCodeAPI/languages/{Name}"
 		);
 
 		assert!(
@@ -390,6 +405,24 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 
 	assert!(Compiled::Text.contains("waterProbe.fuzz"));
 	assert!(Compiled::Text.contains("waterProbe.ui"));
+
+	// Fuzzer and UI record the exact VS Code surface as Port; ok/fail lives in
+	// the flow field and error flag, with step/error detail in the stack.
+	assert!(!Compiled::Text.contains("Extension/Fuzz/"));
+	assert!(!Compiled::Text.contains("Extension/UI/"));
+	assert!(Compiled::Text.contains("\"fuzz/\" + (Result.Ok ? \"ok\" : \"fail\")"));
+	assert!(Compiled::Text.contains("\"ui/\" + (Ok ? \"ok\" : \"fail\")"));
+	for Surface in [
+		"VSCodeAPI/commands/executeCommand",
+		"VSCodeAPI/workspace/openTextDocument",
+		"VSCodeAPI/window/showTextDocument",
+		"VSCodeAPI/window/activeTextEditor",
+	] {
+		assert!(
+			Compiled::Text.contains(&format!("\"{Surface}\"")),
+			"compiled extension missing exact surface {Surface}"
+		);
+	}
 
 	let Package:serde_json::Value =
 		serde_json::from_str(&std::fs::read_to_string(Out.join("package.json")).unwrap())

@@ -13,7 +13,9 @@
 //!   call sites for every schema-derived `languages.register*Provider` surface,
 //!   using type-derived sample arguments (`DocumentSelector` -> `"*"`, provider
 //!   objects with minimal methods resolving values, `Uri`/`Position`/`Range`/
-//!   `Location` samples), each recorded through `__WaterNative.record`.
+//!   `Location` samples), each recorded through `__WaterNative.record` with the
+//!   exact `VSCodeAPI/languages/<method>` surface as `Port` and ok/fail in the
+//!   flow field (`synthetic/ok` / `synthetic/fail`) and error flag.
 //!
 //! ## What it refuses
 //!
@@ -684,13 +686,13 @@ function __WaterSyntheticRecord(Surface, Ok, ErrorText, DurationMS) {
 	if (Native && typeof Native.record === "function") {
 		try {
 			globalThis.__WaterNative.record(
-				"Extension/Synthetic/" + (Ok ? "ok" : "fail"),
+				Surface,
 				Surface.length,
 				ErrorText.length,
 				DurationMS,
 				!Ok,
-				"synthetic",
-				[Surface],
+				"synthetic/" + (Ok ? "ok" : "fail"),
+				ErrorText ? [Surface, ErrorText] : [Surface],
 				process.pid,
 			);
 		} catch (Error) {}
