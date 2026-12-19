@@ -1,0 +1,20 @@
+[lints]
+workspace = true
+
+[package]
+name = "ExamplePassthrough"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+
+[lib]
+name = "ExamplePassthrough"
+path = "Source/Library.rs"
+
+[[bin]]
+name = "ExamplePassthrough"
+path = "Source/Binary.rs"
+
+[dependencies]
+Water = { path = "../.." }

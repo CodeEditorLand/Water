@@ -29,6 +29,12 @@ pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 			Parity:"passthrough".into(),
 		},
 		crate::Promoter::Rule::Struct {
+			Match:"Example/*".into(),
+			Class:"passthrough".into(),
+			Template:"passthrough".into(),
+			Parity:"recorded".into(),
+		},
+		crate::Promoter::Rule::Struct {
 			Match:"VSCodeApi/window/show*".into(),
 			Class:"mechanical".into(),
 			Template:"discard-noop".into(),

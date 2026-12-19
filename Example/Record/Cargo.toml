@@ -1,0 +1,20 @@
+[lints]
+workspace = true
+
+[package]
+name = "ExampleRecord"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+
+[lib]
+name = "ExampleRecord"
+path = "Source/Library.rs"
+
+[[bin]]
+name = "ExampleRecord"
+path = "Source/Binary.rs"
+
+[dependencies]
+Water = { path = "../.." }
