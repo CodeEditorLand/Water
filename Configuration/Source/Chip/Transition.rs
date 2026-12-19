@@ -30,9 +30,9 @@ pub fn Digest_Of(Chip:&crate::Chip::Struct) -> String {
 	))
 }
 
-/// Applies `Event` to `Tile`, returning the next tile.
+/// Applies `Event` to `Chip`, returning the next chip.
 pub fn Fn(
-	Tile:&crate::Chip::Struct,
+	Chip:&crate::Chip::Struct,
 	Event:&str,
 	Why:&str,
 ) -> Result<crate::Chip::Struct, String> {
@@ -75,7 +75,7 @@ pub fn Fn(
 	let mut NextChip = Chip.clone();
 	NextChip.State = Next;
 	NextChip.Evidence.push(format!("{}:{}", Event, Why));
-	NextChip.Digest = Digest_Of(&NextTile);
+	NextChip.Digest = Digest_Of(&NextChip);
 
 	Ok(NextChip)
 }
