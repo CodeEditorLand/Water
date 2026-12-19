@@ -45,6 +45,7 @@ WaterMap = { workspace = true }
 WaterNode = { workspace = true }
 WaterShock = { workspace = true }
 WaterSurface = { workspace = true }
+WaterSchema = { workspace = true }
 WaterTypecheck = { workspace = true }
 
 clap = { workspace = true }

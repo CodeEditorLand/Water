@@ -12,9 +12,9 @@
 
 	const Module: any = process.getBuiltinModule("node:module");
 
-	const Store: any = new process.getBuiltinModule(
-		"node:async_hooks",
-	).AsyncLocalStorage();
+	const AsyncHooks: any = process.getBuiltinModule("node:async_hooks");
+
+	const Store: any = new AsyncHooks.AsyncLocalStorage();
 
 	const Native: any = globalThis.__WaterNative;
 

@@ -58,6 +58,8 @@ enum Command {
 	Typecheck { Dir:PathBuf },
 	/// Generate the FeatureSurface map
 	Surface { Common:PathBuf, Mountain:PathBuf, Dir:PathBuf },
+	/// Write schema.json from the Editor's VS Code schema files
+	Schema { Editor:PathBuf, Dir:PathBuf },
 	/// Compute the coverage ledger (declared/emitted/observed/gap)
 	#[command(name = "coverage")]
 	Coverage { Editor:PathBuf, Dir:PathBuf },
@@ -290,6 +292,20 @@ async fn main() {
 
 				Err(Error) => {
 					eprintln!("Coverage refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Schema { Editor, Dir } => {
+			let LanguageFeatures = Editor.join("src").join("vs").join("editor").join("common").join("services").join("languageFeatures.ts");
+			let ExtHost = Editor.join("src").join("vs").join("workbench").join("api").join("common").join("extHost.api.impl.ts");
+
+			match WaterSchema::Schema::Fn(&LanguageFeatures, &ExtHost, &Dir) {
+				Ok(Count) => println!("schema {} declaration(s) -> {}/schema.json", Count, Dir.display()),
+
+				Err(Error) => {
+					eprintln!("Schema refused: {}", Error);
 					std::process::exit(1);
 				},
 			}
