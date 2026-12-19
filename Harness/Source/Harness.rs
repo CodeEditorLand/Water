@@ -82,6 +82,8 @@ pub async fn Fn(
 
 	let Entry = Server::Entry(&ServerRoot)?;
 
+	ExtHost::Disable_Stub_Vsda(&ServerRoot)?;
+
 	let Prepared = Synthetic::Prepare(WaterDir, &ServerRoot)?;
 
 	let ServerPort = ExtHost::Free_Port()?;

@@ -43,7 +43,10 @@ WaterHarness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Va
    control messages (`desiredConnectionType: 2`, `args: { language, port }`),
    reads the server's `{ debugPort }`, and keeps the socket alive for the run.
    The server's `ExtensionHostConnection.start` then forks the extension host
-   with `--inspect=<debugPort>`.
+   with `--inspect=<debugPort>`. Before launch, a placeholder
+   `node_modules/vsda` module without `validator`/`signer` exports is renamed
+   to `vsda.disabled`, because the server crashes every WebSocket upgrade when
+   that directory exists as a stub.
 7. **Ready / resolve** (`Harness::Ready`): polls `127.0.0.1:<Port>` and the
    extension-host inspector port (checking the child for early exit), fetches
    `/json/list` from each, filters to `node` targets with a
@@ -108,8 +111,9 @@ host targets so events produced in either process are drained.
 `Node_Missing: ...`, `Node_Spawn_Failed: ...`, `Server_Exited: ...`,
 `Inspector_Timeout`, `Child_Status_Failed`, `Probe_Missing`,
 `Attach_Failed: ...`, `Switch_Failed: ...`, `Child_Stop_Failed`,
-`Port_Unavailable`, `Server_Listen_Timeout`, `ExtHost_Connect_Failed: ...`,
-`ExtHost_Handshake_Failed: ...`, `ExtHost_Start_Failed: ...`.
+`Port_Unavailable`, `Server_Listen_Timeout`, `ExtHost_Prepare_Failed: ...`,
+`ExtHost_Connect_Failed: ...`, `ExtHost_Handshake_Failed: ...`,
+`ExtHost_Start_Failed: ...`.
 
 ## Rule
 

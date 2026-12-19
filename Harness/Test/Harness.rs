@@ -486,6 +486,35 @@ fn Events_Record_Prepared_Synthetic() {
 }
 
 #[test]
+fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Vsda = Root.path().join("node_modules/vsda");
+
+	std::fs::create_dir_all(&Vsda).unwrap();
+
+	std::fs::write(Vsda.join("index.js"), "console.log('hello')\n").unwrap();
+
+	ExtHost::Disable_Stub_Vsda(Root.path()).unwrap();
+
+	assert!(!Vsda.exists());
+
+	assert!(Root.path().join("node_modules/vsda.disabled").is_dir());
+
+	let Real = tempfile::tempdir().unwrap();
+
+	let RealVsda = Real.path().join("node_modules/vsda");
+
+	std::fs::create_dir_all(&RealVsda).unwrap();
+
+	std::fs::write(RealVsda.join("index.js"), "exports.validator = class {}; exports.signer = class {};").unwrap();
+
+	ExtHost::Disable_Stub_Vsda(Real.path()).unwrap();
+
+	assert!(RealVsda.is_dir());
+}
+
+#[test]
 fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 	let Frame = ExtHost::Frame(2, b"hi");
 
