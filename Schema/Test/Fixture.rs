@@ -45,32 +45,9 @@ const CODE_ACTIONS_SIGNATURE:&str = concat!(
 	"metadata?: vscode.CodeActionProviderMetadata): vscode.Disposable"
 );
 
-const MINIMAL_FEATURES:&str = concat!(
-	"type LanguageFeatureRegistry<T> = unknown;\n",
-	"type HoverProvider = unknown;\n",
-	"\n",
-	"interface ILanguageFeaturesService {\n",
-	"\treadonly hoverProvider: ",
-	"LanguageFeatureRegistry<HoverProvider>;\n",
-	"\tsetNotebookTypeResolver(resolver: ",
-	"NotebookInfoResolver | undefined): void;\n",
-	"}\n",
-);
+const MINIMAL_FEATURES:&str = include_str!("Assets/MinimalFeatures.ts");
 
-const MINIMAL_EXTHOST:&str = concat!(
-	"declare const vscode:any;\n",
-	"declare const extHostLanguageFeatures:any;\n",
-	"declare const extension:any;\n",
-	"declare function checkSelector(selector: any):any;\n",
-	"\n",
-	"const languages: typeof vscode.languages = {\n",
-	"\tregisterHoverProvider(selector: ",
-	"vscode.DocumentSelector, provider: ",
-	"vscode.HoverProvider): vscode.Disposable {\n",
-	"\t\treturn extHostLanguageFeatures.registerHoverProvider();\n",
-	"\t},\n",
-	"};\n",
-);
+const MINIMAL_EXTHOST:&str = include_str!("Assets/MinimalExtHost.ts");
 
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
 

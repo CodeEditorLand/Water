@@ -4,9 +4,10 @@
 //!
 //! The coverage ledger lifted out of the Water Element so it builds on its own:
 //! reads the parsed VS Code schema (`schema.json`, or parses the Editor via
-//! `WaterSchema`), the emitted Mountain map rows (`maps/Mountain.json`) and the
-//! generated artifacts (`Generated/Water/**`), plus optional observed events
-//! (`events.json`) or tile receipts (`tiles/**/*.json`), then writes
+//! `WaterSchema`) union `dictionary.json` surfaces, the emitted Mountain map
+//! rows (`maps/Mountain.json`) and the generated artifacts
+//! (`Generated/Water/**`), plus optional observed events (`Harness/events.json`
+//! else `events.json`) or tile receipts (`tiles/**/*.json`), then writes
 //! `<WaterDir>/coverage.json` with counts and sorted gap lists. Water re-exports
 //! it through its own dependency as `WaterCoverage::Coverage`.
 //!

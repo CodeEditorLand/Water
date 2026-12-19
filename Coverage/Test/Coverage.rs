@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! Fixture-based tests over temporary Water directories: declared schema
-//! fields/methods, emitted map rows and generated artifacts, observed events or
-//! tile receipts, sorted gap lists, deterministic output, and Editor parsing
-//! through `WaterSchema` when `schema.json` is absent.
+//! fields/methods union dictionary surfaces, emitted map rows and generated
+//! artifacts, observed normalized events (Harness/root) or tile receipts,
+//! sorted gap lists, deterministic output, and Editor parsing through
+//! `WaterSchema` when `schema.json` is absent.
 //!
 //! ## What it refuses
 //!
@@ -74,6 +75,24 @@ fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write(&Dir.join("schema.json"), &Model()).expect("write schema.json");
+}
+
+/// Writes `<Dir>/dictionary.json` with exact surfaces (one duplicate to prove
+/// deduplication).
+fn Write_Dictionary(Dir:&Path) {
+	std::fs::create_dir_all(Dir).expect("create water dir");
+
+	JSON::Write(
+		&Dir.join("dictionary.json"),
+		&json!({
+			"surfaces": [
+				"VSCodeAPI/tasks/registerTaskProvider",
+				"VSCodeAPI/tasks/fetchTasks",
+				"VSCodeAPI/tasks/fetchTasks"
+			]
+		}),
+	)
+	.expect("write dictionary.json");
 }
 
 /// Writes a `maps/Mountain.json` with exact, fuzzy and none rows.
@@ -152,6 +171,40 @@ fn Write_Events(Dir:&Path, Ports:&[&str]) {
 	JSON::Write(&Dir.join("events.json"), &json!(Items)).expect("write events.json");
 }
 
+/// Writes `<Dir>/Harness/events.json` in the drained shape
+/// `{events, drained, targets}`.
+fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
+	let Items:Vec<serde_json::Value> = Ports
+		.iter()
+		.map(|Port| {
+			json!({
+				"Port": Port,
+				"ArgsBytes": 0,
+				"ResultBytes": 0,
+				"DurationMS": 0,
+				"Error": false,
+				"Flow": "flow",
+				"Stack": [Port]
+			})
+		})
+		.collect();
+
+	let Path = Dir.join("Harness").join("events.json");
+
+	std::fs::create_dir_all(Path.parent().expect("harness parent"))
+		.expect("create harness dir");
+
+	JSON::Write(
+		&Path,
+		&json!({
+			"drained": [{ "events": Items.clone(), "target": "ws://127.0.0.1:9231/test" }],
+			"events": Items,
+			"targets": ["ws://127.0.0.1:9231/test"]
+		}),
+	)
+	.expect("write Harness events.json");
+}
+
 fn Strings(Value:&serde_json::Value, Pointer:&str) -> Vec<String> {
 	Value
 		.pointer(Pointer)
@@ -174,6 +227,8 @@ fn Counts_And_Gaps_With_Events() {
 
 	Write_Schema(&Dir);
 
+	Write_Dictionary(&Dir);
+
 	Write_Map(&Dir);
 
 	Write_Generated(&Dir);
@@ -182,17 +237,25 @@ fn Counts_And_Gaps_With_Events() {
 
 	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
 
-	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(4));
+	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+
+	assert_eq!(Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()), Some(4));
+
+	assert_eq!(Value.pointer("/counts/dictionaryDeclared").and_then(|Item| Item.as_u64()), Some(2));
 
 	assert_eq!(Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()), Some(4));
 
 	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
 
-	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(1));
+	assert_eq!(Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()), Some(0));
+
+	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(3));
 
 	assert_eq!(
 		Strings(&Value, "/declared"),
 		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
 			"completionProvider",
 			"hoverProvider",
 			"registerHoverProvider",
@@ -211,9 +274,10 @@ fn Counts_And_Gaps_With_Events() {
 		]
 	);
 
+	// Observed ports normalize to the declared union (final segment match).
 	assert_eq!(
 		Strings(&Value, "/observed"),
-		vec!["VSCodeAPI/languages/registerHoverProvider", "completionProvider"]
+		vec!["completionProvider", "registerHoverProvider"]
 	);
 
 	assert_eq!(
@@ -221,10 +285,16 @@ fn Counts_And_Gaps_With_Events() {
 		Some(true)
 	);
 
+	assert!(Strings(&Value, "/unmatched").is_empty());
+
 	// Gap = declared - emitted - observed.
 	assert_eq!(
 		Strings(&Value, "/gap/declared"),
-		vec!["setNotebookTypeResolver"]
+		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+			"setNotebookTypeResolver"
+		]
 	);
 
 	assert_eq!(
@@ -235,10 +305,7 @@ fn Counts_And_Gaps_With_Events() {
 		]
 	);
 
-	assert_eq!(
-		Strings(&Value, "/gap/observed"),
-		vec!["VSCodeAPI/languages/registerHoverProvider"]
-	);
+	assert!(Strings(&Value, "/gap/observed").is_empty());
 
 	for Pointer in ["/declared", "/emitted", "/observed", "/gap/declared", "/gap/emitted", "/gap/observed"] {
 		assert!(Sorted(&Strings(&Value, Pointer)), "{Pointer} not sorted");
@@ -250,12 +317,64 @@ fn Counts_And_Gaps_With_Events() {
 }
 
 #[test]
+fn Harness_Drained_Events_Preferred_And_Normalized() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
+
+	let Map = json!({ "route": "Mountain", "files": [] });
+
+	let MapPath = Dir.join("maps").join("Mountain.json");
+
+	std::fs::create_dir_all(MapPath.parent().expect("maps parent")).expect("create maps dir");
+
+	JSON::Write(&MapPath, &Map).expect("write map");
+
+	Write_Events(&Dir, &["completionProvider"]);
+
+	Write_Events_Harness(
+		&Dir,
+		&[
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/languages/registerHoverProvider",
+			"Node/fs/readFileSync",
+		],
+	);
+
+	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+
+	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+
+	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(2));
+
+	assert_eq!(Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()), Some(1));
+
+	assert_eq!(
+		Strings(&Value, "/observed"),
+		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
+	);
+
+	assert_eq!(Strings(&Value, "/unmatched"), vec!["Node/fs/readFileSync"]);
+
+	assert_eq!(
+		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+		Some(true)
+	);
+}
+
+#[test]
 fn Observed_From_Tile_Receipts_When_No_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
 
 	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
 
 	let Map = json!({ "route": "Mountain", "files": [] });
 
@@ -283,13 +402,13 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 
 	let Value = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
 
-	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(4));
+	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
 
 	assert_eq!(Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()), Some(0));
 
 	assert_eq!(Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()), Some(1));
 
-	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(3));
+	assert_eq!(Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()), Some(5));
 
 	assert_eq!(Strings(&Value, "/observed"), vec!["hoverProvider"]);
 
@@ -301,6 +420,8 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 	assert_eq!(
 		Strings(&Value, "/gap/declared"),
 		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
 			"completionProvider",
 			"registerHoverProvider",
 			"setNotebookTypeResolver"
@@ -315,6 +436,8 @@ fn Deterministic_Output_Across_Runs() {
 	let Dir = Root.path().join("Water");
 
 	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
 
 	Write_Map(&Dir);
 
@@ -344,6 +467,8 @@ fn Parses_Editor_When_Schema_Json_Is_Absent() {
 	let Dir = Root.path().join("Water");
 
 	std::fs::create_dir_all(&Dir).expect("create water dir");
+
+	Write_Dictionary(&Dir);
 
 	Write_Map(&Dir);
 
@@ -385,11 +510,17 @@ fn Parses_Editor_When_Schema_Json_Is_Absent() {
 
 	let Value = Coverage::Fn(&Dir, &Editor).expect("coverage from Editor");
 
-	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(4));
+	assert_eq!(Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()), Some(6));
+
+	assert_eq!(Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()), Some(4));
+
+	assert_eq!(Value.pointer("/counts/dictionaryDeclared").and_then(|Item| Item.as_u64()), Some(2));
 
 	assert_eq!(
 		Strings(&Value, "/declared"),
 		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
 			"completionProvider",
 			"hoverProvider",
 			"registerHoverProvider",
@@ -410,6 +541,13 @@ fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
 	let Dir = Root.path().join("Water");
 
 	Write_Schema(&Dir);
+
+	// Dictionary missing.
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect_err("missing dictionary");
+
+	assert!(Error.contains("Dictionary_Missing"), "unexpected error: {Error}");
+
+	Write_Dictionary(&Dir);
 
 	// Map missing.
 	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing")).expect_err("missing map");

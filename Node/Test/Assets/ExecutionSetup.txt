@@ -1,0 +1,6 @@
+  setupNavigator();
+  setupWarningHandler();
+  setupOptionGatedBuiltins();
+  setupWebStorage();
+  removeWebWorkersIfDisabled();
+  setupEventsource();

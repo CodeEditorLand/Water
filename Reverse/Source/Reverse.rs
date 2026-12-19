@@ -3,41 +3,45 @@
 //! ## What this is
 //!
 //! The reverse pass over a Water directory: reads `<WaterDir>/schema.json`,
-//! the drained events (`<WaterDir>/Harness/events.json`, else
-//! `<WaterDir>/events.json`) and `<WaterDir>/maps/Mountain.json`, normalizes
-//! every observed `Port` 1:1 against exact schema symbol names, and writes
-//! `<WaterDir>/reverse.json` with counts, `observed`, `unmatched`,
-//! `declared_only` and `artifacts`.
+//! `<WaterDir>/dictionary.json` surfaces, the drained events
+//! (`<WaterDir>/Harness/events.json`, else `<WaterDir>/events.json`) and
+//! `<WaterDir>/maps/Mountain.json`, normalizes every observed `Port` 1:1
+//! against the union of exact schema declared names and dictionary surfaces,
+//! and writes `<WaterDir>/reverse.json` with counts, `observed`, `unmatched`,
+//! `declared_only`, `dictionary_only` and `artifacts`.
 //!
 //! Per-surface status is one of:
 //!
-//! - `observed`: the surface was observed in events and is a declared schema
-//!   symbol.
+//! - `observed`: the surface was observed in events and is a declared surface.
 //! - `emitted`: the surface appears in an exact `maps/Mountain.json` row and is
 //!   declared, but was not observed.
 //! - `declared_only`: declared in the schema, neither observed nor emitted.
-//! - `unmatched`: an observed `Port` that names no declared schema symbol (gap
-//!   row; the raw port is kept verbatim).
+//! - `unmatched`: an observed `Port` that names no declared surface (gap row;
+//!   the raw port is kept verbatim).
 //!
 //! Every declared schema surface gets a Mountain-side stub under
 //! `<WaterDir>/Reverse/Mountain/Generated/<surface>.rs`: a trait and impl keyed
 //! by the exact surface name, emitted with `quote`/`proc-macro2` and formatted
 //! with `prettyplease`, plus `Module.rs` (module index) and `Matrix.rs`
 //! (`(surface, status)` table). The generated directory is cleared before
-//! writing so stale stubs never survive a rename.
+//! writing so stale stubs never survive a rename. Dictionary-only surfaces are
+//! declared for normalization but get no stub; they are listed under
+//! `dictionary_only`.
 //!
-//! Normalization is exact: a `Port` equals a schema symbol verbatim, or its
+//! Normalization is exact: a `Port` equals a declared surface verbatim, or its
 //! final `/`-separated segment does
 //! (`VSCodeAPI/languages/registerHoverProvider` normalizes to
 //! `registerHoverProvider`). No case folding, token overlap or fuzzy matching.
 //!
 //! ## What it refuses
 //!
-//! - A missing or malformed `schema.json`, a missing map (`Map_Missing`), a
+//! - A missing or malformed `schema.json`, a missing or malformed
+//!   `dictionary.json` (`Dictionary_Missing`), a missing map (`Map_Missing`), a
 //!   missing events file (`Events_Missing`) or malformed JSON: returned as
 //!   `Err` naming the path.
 //! - An event row without a string `Port`, or with an empty one: `Err`.
-//! - Any emitted identifier absent from the schema symbols: the naming gate
+//! - Any emitted identifier absent from the union of schema symbols and
+//!   dictionary surfaces, or not a valid Rust identifier: the naming gate
 //!   returns `Err` listing every violation (`Naming gate refused: ...`).
 
 use std::{
@@ -58,25 +62,34 @@ pub const GENERATED:&str = "Reverse/Mountain/Generated";
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Model = Load_Schema(WaterDir)?;
 
-	let Symbols = Symbols(&Model);
+	let Dictionary = Load_Dictionary(WaterDir)?;
 
-	let Declared = Declared(&Model);
+	let Schema_Declared = Declared(&Model);
 
-	let Emitted = Emitted_Of(WaterDir, &Declared, &Symbols)?;
+	let Declared = Union_Declared(&Model, &Dictionary);
 
-	let (Observed, Unmatched) = Observed_Of(WaterDir, &Declared, &Symbols)?;
+	let Emitted = Emitted_Of(WaterDir, &Declared)?;
 
-	let Declared_Only:BTreeSet<String> = Declared
+	let (Observed, Unmatched) = Observed_Of(WaterDir, &Declared)?;
+
+	// Schema statuses stay schema-scoped: every schema-declared surface is
+	// observed, emitted or declared-only. Dictionary-only surfaces are reported
+	// separately and never become artifacts.
+	let Declared_Only:BTreeSet<String> = Schema_Declared
 		.iter()
 		.filter(|Item| !Observed.contains(*Item) && !Emitted.contains(*Item))
 		.cloned()
 		.collect();
 
-	// Every declared surface is observed, emitted or declared-only; unmatched
-	// ports are gap rows and never become artifacts.
-	let Artifacts:BTreeSet<String> = Declared.clone();
+	let Dictionary_Only:BTreeSet<String> = Declared
+		.iter()
+		.filter(|Item| !Schema_Declared.contains(*Item))
+		.cloned()
+		.collect();
 
-	Gate(&Artifacts, &Model)?;
+	let Artifacts:BTreeSet<String> = Schema_Declared.clone();
+
+	Gate(&Artifacts, &Model, &Dictionary)?;
 
 	let Paths = Write_Artifacts(WaterDir, &Artifacts, &Observed, &Emitted)?;
 
@@ -85,6 +98,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			"artifacts": Paths.len(),
 			"declared": Declared.len(),
 			"declared_only": Declared_Only.len(),
+			"dictionary_only": Dictionary_Only.len(),
 			"emitted": Emitted.len(),
 			"observed": Observed.len(),
 			"unmatched": Unmatched.len(),
@@ -92,6 +106,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"observed": Observed.iter().collect::<Vec<&String>>(),
 		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
 		"declared_only": Declared_Only.iter().collect::<Vec<&String>>(),
+		"dictionary_only": Dictionary_Only.iter().collect::<Vec<&String>>(),
 		"artifacts": Paths,
 	});
 
@@ -109,6 +124,38 @@ fn Load_Schema(WaterDir:&Path) -> Result<Model, String> {
 
 	serde_json::from_value::<Model>(Value)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))
+}
+
+/// Reads `<WaterDir>/dictionary.json` `surfaces` into exact deduplicated names.
+fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
+	let Path = WaterDir.join("dictionary.json");
+
+	let Text = crate::File::Read(&Path)
+		.map_err(|_| format!("Dictionary_Missing: {}", Path.display()))?;
+
+	let Value = crate::JSON::Parse(&Text)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	let Items = Value
+		.get("surfaces")
+		.and_then(|Item| Item.as_array())
+		.ok_or_else(|| format!("{}: missing `surfaces` array", Path.display()))?;
+
+	let mut Out:BTreeSet<String> = BTreeSet::new();
+
+	for Item in Items.iter() {
+		let Name = Item.as_str().ok_or_else(|| {
+			format!("{}: `surfaces` entry is not a string", Path.display())
+		})?;
+
+		Insert(&mut Out, Name);
+	}
+
+	if Out.is_empty() {
+		return Err(format!("Dictionary_Missing: {}", Path.display()));
+	}
+
+	Ok(Out)
 }
 
 /// Declared surfaces: exact interface field names, interface method names and
@@ -129,6 +176,16 @@ pub fn Declared(Model:&Model) -> BTreeSet<String> {
 	for Method in Model.Methods.iter() {
 		Insert(&mut Out, &Method.Name);
 	}
+
+	Out
+}
+
+/// Declared surfaces for normalization: exact schema declared names union the
+/// exact `dictionary.json` surfaces, deduplicated and sorted.
+pub fn Union_Declared(Model:&Model, Dictionary:&BTreeSet<String>) -> BTreeSet<String> {
+	let mut Out = Declared(Model);
+
+	Out.extend(Dictionary.iter().cloned());
 
 	Out
 }
@@ -157,9 +214,9 @@ pub fn Symbols(Model:&Model) -> BTreeSet<String> {
 	Out
 }
 
-/// Normalizes one observed `Port` 1:1 to an exact schema symbol: the whole port
-/// when it is a symbol, otherwise its final `/`-separated segment when that is
-/// a symbol. Returns `None` otherwise (gap row).
+/// Normalizes one observed `Port` 1:1 to an exact declared surface: the whole
+/// port when it is declared, otherwise its final `/`-separated segment when
+/// that is declared. Returns `None` otherwise (gap row).
 pub fn Normalize(Port:&str, Symbols:&BTreeSet<String>) -> Option<String> {
 	if Symbols.contains(Port) {
 		return Some(Port.to_string());
@@ -192,17 +249,25 @@ pub fn Status_Of(
 	}
 }
 
-/// Naming gate: every emitted identifier must be an exact schema symbol and a
-/// valid Rust identifier. Returns `Err` listing every violation.
-pub fn Gate(Surfaces:&BTreeSet<String>, Model:&Model) -> Result<(), String> {
+/// Naming gate: every emitted identifier must be an exact schema symbol or
+/// dictionary surface and a valid Rust identifier. Returns `Err` listing every
+/// violation.
+pub fn Gate(
+	Surfaces:&BTreeSet<String>,
+
+	Model:&Model,
+
+	Dictionary:&BTreeSet<String>,
+) -> Result<(), String> {
 	let Symbols = Symbols(Model);
 
 	let mut Violations:Vec<String> = Vec::new();
 
 	for Surface in Surfaces.iter() {
-		if !Symbols.contains(Surface) {
-			Violations
-				.push(format!("identifier `{Surface}` is not a schema symbol"));
+		if !Symbols.contains(Surface) && !Dictionary.contains(Surface) {
+			Violations.push(format!(
+				"identifier `{Surface}` is not a declared surface"
+			));
 		} else if !Ident_Valid(Surface) {
 			Violations.push(format!(
 				"identifier `{Surface}` is not a valid Rust identifier"
@@ -282,8 +347,6 @@ fn Observed_Of(
 	WaterDir:&Path,
 
 	Declared:&BTreeSet<String>,
-
-	Symbols:&BTreeSet<String>,
 ) -> Result<(BTreeSet<String>, BTreeSet<String>), String> {
 	let Path = Events_Path(WaterDir)?;
 
@@ -318,12 +381,12 @@ fn Observed_Of(
 			));
 		}
 
-		match Normalize(Port, Symbols) {
-			Some(Name) if Declared.contains(&Name) => {
+		match Normalize(Port, Declared) {
+			Some(Name) => {
 				Observed.insert(Name);
 			},
 
-			_ => {
+			None => {
 				Unmatched.insert(Port.to_string());
 			},
 		}
@@ -338,8 +401,6 @@ fn Emitted_Of(
 	WaterDir:&Path,
 
 	Declared:&BTreeSet<String>,
-
-	Symbols:&BTreeSet<String>,
 ) -> Result<BTreeSet<String>, String> {
 	let Path = WaterDir.join("maps").join("Mountain.json");
 
@@ -366,10 +427,8 @@ fn Emitted_Of(
 
 		for Key in ["surface", "candidate", "tile"] {
 			if let Some(Name) = Row.get(Key).and_then(|Item| Item.as_str()) {
-				if let Some(Symbol) = Normalize(Name, Symbols) {
-					if Declared.contains(&Symbol) {
-						Out.insert(Symbol);
-					}
+				if let Some(Symbol) = Normalize(Name, Declared) {
+					Out.insert(Symbol);
 				}
 			}
 		}

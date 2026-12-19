@@ -52,16 +52,18 @@ fn Filler(Count:usize) -> String {
 	(0..Count).map(|Index| format!("// filler {}\n", Index)).collect()
 }
 
+const FALLBACK_REALM:&str = include_str!("Assets/Realm.txt");
+
+const FALLBACK_EXECUTION_SETUP:&str = include_str!("Assets/ExecutionSetup.txt");
+
+const FALLBACK_EXECUTION_TAIL:&str = include_str!("Assets/ExecutionTail.txt");
+
+const CONFIGURE:&str = include_str!("Assets/Configure.txt");
+
 fn Fallback_Realm() -> String {
 	let mut Text = Filler(212);
 
-	Text.push_str("  ['sqlite', true, null],\n");
-	Text.push_str("  ['quic', true, '--experimental-quic'],\n");
-	Text.push_str("  ['stream/iter', false, '--experimental-stream-iter'],\n");
-	Text.push_str("  ['test', true, null],\n");
-	Text.push_str("  ['test/reporters', true, null],\n");
-	Text.push_str("  ['vfs', true, '--experimental-vfs'],\n");
-	Text.push_str("];\n");
+	Text.push_str(FALLBACK_REALM);
 
 	Text
 }
@@ -69,21 +71,11 @@ fn Fallback_Realm() -> String {
 fn Fallback_Execution() -> String {
 	let mut Text = Filler(91);
 
-	Text.push_str("  setupNavigator();\n");
-	Text.push_str("  setupWarningHandler();\n");
-	Text.push_str("  setupOptionGatedBuiltins();\n");
-	Text.push_str("  setupWebStorage();\n");
-	Text.push_str("  removeWebWorkersIfDisabled();\n");
-	Text.push_str("  setupEventsource();\n");
+	Text.push_str(FALLBACK_EXECUTION_SETUP);
 
 	Text.push_str(&Filler(396));
 
-	Text.push_str("  BuiltinModule.allowOptionGatedBuiltins(getOptionValue);\n");
-	Text.push_str("}\n");
-	Text.push_str("\n");
-	Text.push_str("function setupWebStorage() {\n");
-	Text.push_str("  if (getEmbedderOptions().noBrowserGlobals ||\n");
-	Text.push_str("      !getOptionValue('--experimental-webstorage')) {\n");
+	Text.push_str(FALLBACK_EXECUTION_TAIL);
 
 	Text
 }
@@ -211,9 +203,9 @@ fn Build_Refuses_Missing_Patch_On_Configure_Fixture() {
 
 	std::fs::create_dir_all(&Repo).expect("create repo");
 
-	Write(&Repo, "configure", "#!/bin/sh\nexit 1\n");
+	Write(&Repo, "configure", CONFIGURE);
 
-	Commit(&Repo, &[("configure", "#!/bin/sh\nexit 1\n")]);
+	Commit(&Repo, &[("configure", CONFIGURE)]);
 
 	let Missing = Root.path().join("missing.patch");
 
@@ -230,7 +222,7 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 
 	let Repo = Root.path().join("node");
 
-	let (Realm, Execution) = Fixture(&Repo, "#!/bin/sh\nexit 1\n");
+	let (Realm, Execution) = Fixture(&Repo, CONFIGURE);
 
 	Water::Node::Apply(&Repo, &Patch()).expect("apply patch");
 
@@ -295,7 +287,7 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 
 	let Repo = Root.path().join("node");
 
-	let (Realm, Execution) = Fixture(&Repo, "#!/bin/sh\nexit 1\n");
+	let (Realm, Execution) = Fixture(&Repo, CONFIGURE);
 
 	let Prefix = Root.path().join("prefix");
 

@@ -3,10 +3,11 @@
 //! ## What this is
 //!
 //! Fixture-based tests over temporary Water directories: exact 1:1 observed
-//! `Port` normalization against schema symbols, the drained Harness events
-//! shape and the root `events.json` shape, unmatched gap rows, per-surface
-//! status, `reverse.json` shape, deterministic output, Mountain-side stub
-//! validity, stale-artifact cleanup and naming-gate refusal.
+//! `Port` normalization against the schema ∪ dictionary union, the drained
+//! Harness events shape and the root `events.json` shape, dictionary-only
+//! surfaces, unmatched gap rows, per-surface status, `reverse.json` shape,
+//! deterministic output, Mountain-side stub validity, stale-artifact cleanup
+//! and naming-gate refusal.
 //!
 //! ## What it refuses
 //!
@@ -88,6 +89,24 @@ fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write(&Dir.join("schema.json"), &Model()).expect("write schema.json");
+}
+
+/// Writes `<Dir>/dictionary.json` with exact surfaces (one duplicate to prove
+/// deduplication).
+fn Write_Dictionary(Dir:&Path) {
+	std::fs::create_dir_all(Dir).expect("create water dir");
+
+	JSON::Write(
+		&Dir.join("dictionary.json"),
+		&json!({
+			"surfaces": [
+				"VSCodeAPI/tasks/registerTaskProvider",
+				"VSCodeAPI/tasks/fetchTasks",
+				"VSCodeAPI/tasks/fetchTasks"
+			]
+		}),
+	)
+	.expect("write dictionary.json");
 }
 
 /// Writes `maps/Mountain.json` with exact, fuzzy and none rows.
@@ -245,6 +264,8 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 
 	Write_Schema(&Dir);
 
+	Write_Dictionary(&Dir);
+
 	Write_Map(&Dir);
 
 	Write_Events_Root(
@@ -254,13 +275,15 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 
 	let Value = Reverse::Fn(&Dir).expect("reverse");
 
-	assert_eq!(Count(&Value, "declared"), Some(5));
+	assert_eq!(Count(&Value, "declared"), Some(7));
 
 	assert_eq!(Count(&Value, "observed"), Some(2));
 
 	assert_eq!(Count(&Value, "emitted"), Some(2));
 
 	assert_eq!(Count(&Value, "declared_only"), Some(2));
+
+	assert_eq!(Count(&Value, "dictionary_only"), Some(2));
 
 	assert_eq!(Count(&Value, "unmatched"), Some(0));
 
@@ -276,6 +299,14 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 		vec!["hoverProvider", "setNotebookTypeResolver"]
 	);
 
+	assert_eq!(
+		Strings(&Value, "/dictionary_only"),
+		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider"
+		]
+	);
+
 	assert!(Strings(&Value, "/unmatched").is_empty());
 
 	// Exact rows only; fuzzy/none rows are gap rows and are not emitted.
@@ -285,7 +316,7 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 			.any(|Name| Name.contains("CompletionItem"))
 	);
 
-	// Top-level shape is exactly the five documented keys.
+	// Top-level shape is exactly the six documented keys.
 	let Object = Value.as_object().expect("object");
 
 	let Keys:BTreeSet<&str> = Object.keys().map(|Key| Key.as_str()).collect();
@@ -297,6 +328,7 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 			"observed",
 			"unmatched",
 			"declared_only",
+			"dictionary_only",
 			"artifacts"
 		])
 	);
@@ -344,6 +376,8 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 	let Dir = Root.path().join("Water");
 
 	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
 
 	Write_Map(&Dir);
 
@@ -430,12 +464,71 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 }
 
 #[test]
+fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Events_Harness(
+		&Dir,
+		&[
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+			"VSCodeAPI/languages/registerHoverProvider",
+			"Node/fs/readFileSync",
+		],
+	);
+
+	let Value = Reverse::Fn(&Dir).expect("reverse");
+
+	assert_eq!(Count(&Value, "declared"), Some(7));
+
+	assert_eq!(Count(&Value, "observed"), Some(3));
+
+	assert_eq!(Count(&Value, "dictionary_only"), Some(2));
+
+	assert_eq!(Count(&Value, "unmatched"), Some(1));
+
+	assert_eq!(
+		Strings(&Value, "/observed"),
+		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+			"registerHoverProvider"
+		]
+	);
+
+	assert_eq!(Strings(&Value, "/unmatched"), vec!["Node/fs/readFileSync"]);
+
+	// Dictionary-only surfaces normalize but never become stubs.
+	for Name in [
+		"VSCodeAPI/tasks/fetchTasks",
+		"VSCodeAPI/tasks/registerTaskProvider",
+	] {
+		assert!(
+			!Dir.join("Reverse/Mountain/Generated")
+				.join(format!("{Name}.rs"))
+				.is_file(),
+			"dictionary-only surface emitted an artifact: {Name}"
+		);
+	}
+}
+
+#[test]
 fn Prefers_Harness_Events_Over_Root_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
 
 	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
 
 	Write_Map(&Dir);
 
@@ -455,6 +548,8 @@ fn Deterministic_Output_Across_Runs() {
 	let Dir = Root.path().join("Water");
 
 	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
 
 	Write_Map(&Dir);
 
@@ -500,6 +595,8 @@ fn Clears_Stale_Artifacts() {
 
 	Write_Schema(&Dir);
 
+	Write_Dictionary(&Dir);
+
 	Write_Map(&Dir);
 
 	Write_Events_Root(&Dir, &["hoverProvider"]);
@@ -526,13 +623,42 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	let Symbols = Reverse::Symbols(&Model);
 
+	let Dictionary:BTreeSet<String> = BTreeSet::from([
+		"VSCodeAPI/tasks/fetchTasks".to_string(),
+		"fetchTasks".to_string(),
+	]);
+
 	let mut Surfaces:BTreeSet<String> = BTreeSet::new();
 
 	Surfaces.insert("hoverProvider".into());
 
 	Surfaces.insert("registerHoverProvider".into());
 
-	Reverse::Gate(&Surfaces, &Model).expect("schema identifiers pass the gate");
+	Reverse::Gate(&Surfaces, &Model, &Dictionary)
+		.expect("schema identifiers pass the gate");
+
+	// The naming gate accepts dictionary surfaces as known names too.
+	let Mut_Dictionary:BTreeSet<String> = BTreeSet::from(["fetchTasks".to_string()]);
+
+	Reverse::Gate(&Mut_Dictionary, &Model, &Dictionary)
+		.expect("dictionary identifiers pass the gate");
+
+	// A dictionary path is known but not a valid Rust identifier.
+	let Path_Surface:BTreeSet<String> =
+		BTreeSet::from(["VSCodeAPI/tasks/fetchTasks".to_string()]);
+
+	let Error = Reverse::Gate(&Path_Surface, &Model, &Dictionary)
+		.expect_err("path is not a Rust identifier");
+
+	assert!(
+		Error.contains("not a valid Rust identifier"),
+		"unexpected error: {Error}"
+	);
+
+	assert!(
+		!Error.contains("not a declared surface"),
+		"unexpected error: {Error}"
+	);
 
 	// Normalization is exact: no case folding, no token overlap.
 	assert_eq!(
@@ -540,6 +666,18 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 			"VSCodeAPI/languages/registerHoverProvider",
 			&Symbols
 		),
+		Some("registerHoverProvider".to_string())
+	);
+
+	let Union = Reverse::Union_Declared(&Model, &Dictionary);
+
+	assert_eq!(
+		Reverse::Normalize("VSCodeAPI/tasks/fetchTasks", &Union),
+		Some("VSCodeAPI/tasks/fetchTasks".to_string())
+	);
+
+	assert_eq!(
+		Reverse::Normalize("VSCodeAPI/languages/registerHoverProvider", &Union),
 		Some("registerHoverProvider".to_string())
 	);
 
@@ -571,19 +709,20 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	Surfaces.insert("notInSchema".into());
 
-	let Error = Reverse::Gate(&Surfaces, &Model).expect_err("gate must refuse");
+	let Error = Reverse::Gate(&Surfaces, &Model, &Dictionary)
+		.expect_err("gate must refuse");
 
 	assert!(Error.contains("Naming gate refused"), "unexpected error: {Error}");
 
 	assert!(Error.contains("notInSchema"), "unexpected error: {Error}");
 
-	// A schema symbol that is not a valid Rust identifier is refused too.
+	// An unknown identifier that is not a valid Rust identifier is refused too.
 	let mut Invalid:BTreeSet<String> = BTreeSet::new();
 
 	Invalid.insert("hover-provider".into());
 
-	let Error =
-		Reverse::Gate(&Invalid, &Model).expect_err("invalid ident refused");
+	let Error = Reverse::Gate(&Invalid, &Model, &Dictionary)
+		.expect_err("invalid ident refused");
 
 	assert!(Error.contains("Naming gate refused"), "unexpected error: {Error}");
 }
@@ -595,6 +734,8 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 	let Dir = Root.path().join("Water");
 
 	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
 
 	Write_Map(&Dir);
 
@@ -708,6 +849,13 @@ fn Refuses_Missing_Inputs_And_Malformed_Json() {
 	let Dir = Root.path().join("Water");
 
 	Write_Schema(&Dir);
+
+	// Dictionary missing.
+	let Error = Reverse::Fn(&Dir).expect_err("missing dictionary");
+
+	assert!(Error.contains("Dictionary_Missing"), "unexpected error: {Error}");
+
+	Write_Dictionary(&Dir);
 
 	// Map missing.
 	let Error = Reverse::Fn(&Dir).expect_err("missing map");

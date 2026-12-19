@@ -24,6 +24,7 @@
 
 use std::path::Path;
 
+use Hosted::TS;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{TSTypeName, TSTypeReference};
 use oxc_ast_visit::{Visit, walk};
@@ -96,85 +97,78 @@ pub fn Language_Features(Model:&Model) -> Result<String, String> {
 		return Err("schema model has no interface".to_string());
 	}
 
-	let mut Out = String::new();
-
-	Out.push_str("type LanguageFeatureRegistry<T> = unknown;\n");
+	let mut Header:Vec<String> =
+		vec![TS::TypeAlias("LanguageFeatureRegistry<T>", "unknown")];
 
 	for Provider in Provider_Types(Model)? {
-		Out.push_str(&format!("type {Provider} = unknown;\n"));
+		Header.push(TS::TypeAlias(&Provider, "unknown"));
 	}
 
-	Out.push('\n');
+	let mut Interfaces:Vec<String> = Vec::new();
 
-	for (Index, Interface) in Model.Interfaces.iter().enumerate() {
-		if Index > 0 {
-			Out.push('\n');
-		}
-
-		Out.push_str(&format!("interface {} {{\n", Interface.Name));
+	for Interface in &Model.Interfaces {
+		let mut Members:Vec<String> = Vec::new();
 
 		for Field in &Interface.Fields {
-			let Prefix = if Field.Readonly { "readonly " } else { "" };
-
-			Out.push_str(&format!(
-				"\t{Prefix}{}: {};\n",
-				Field.Name, Field.Type
-			));
+			Members.push(TS::Field(&Field.Name, &Field.Type, Field.Readonly));
 		}
 
 		for Method in &Interface.Methods {
-			Out.push_str(&format!("\t{};\n", Method.Signature));
+			Members.push(TS::Method(&Method.Signature, None));
 		}
 
-		Out.push_str("}\n");
+		Interfaces.push(TS::Interface(&Interface.Name, &Members));
 	}
 
-	Ok(Out)
+	Ok(format!(
+		"{}\n\n{}\n",
+		Header.join("\n"),
+		Interfaces.join("\n\n")
+	))
 }
 
 /// Builds the `extHost.api.impl.ts` fixture text from `Model.Methods`.
 pub fn Ext_Host(Model:&Model) -> Result<String, String> {
-	let mut Out = String::new();
+	let Declares = [
+		TS::Declare("const", "vscode:any"),
+		TS::Declare("const", "extHostLanguageFeatures:any"),
+		TS::Declare("const", "extension:any"),
+		TS::Declare("function", "checkSelector(selector: any):any"),
+	]
+	.join("\n");
 
-	Out.push_str("declare const vscode:any;\n");
-
-	Out.push_str("declare const extHostLanguageFeatures:any;\n");
-
-	Out.push_str("declare const extension:any;\n");
-
-	Out.push_str("declare function checkSelector(selector: any):any;\n\n");
-
-	Out.push_str("const languages: typeof vscode.languages = {\n");
+	let mut Members:Vec<String> = Vec::new();
 
 	for Method in &Model.Methods {
-		Out.push_str(&format!("\t{} {{\n", Method.Signature));
+		let Statements:Vec<String> = match Method.Targets.as_slice() {
+			[] => vec![TS::Return("undefined")],
 
-		match Method.Targets.as_slice() {
-			[] => {
-				Out.push_str("\t\treturn undefined;\n");
-			},
+			Targets => Targets
+				.iter()
+				.enumerate()
+				.map(|(Index, Target)| {
+					TS::Call(
+						"extHostLanguageFeatures",
+						Target,
+						"",
+						Index + 1 == Targets.len(),
+					)
+				})
+				.collect(),
+		};
 
-			Targets => {
-				for (Index, Target) in Targets.iter().enumerate() {
-					if Index + 1 == Targets.len() {
-						Out.push_str(&format!(
-							"\t\treturn extHostLanguageFeatures.{Target}();\n"
-						));
-					} else {
-						Out.push_str(&format!(
-							"\t\textHostLanguageFeatures.{Target}();\n"
-						));
-					}
-				}
-			},
-		}
+		let Body = TS::Block(&Statements);
 
-		Out.push_str("\t},\n");
+		Members.push(TS::Method(&Method.Signature, Some(&Body)));
 	}
 
-	Out.push_str("};\n");
+	let Languages = TS::Const(
+		"languages",
+		Some("typeof vscode.languages"),
+		&TS::Object(&Members),
+	);
 
-	Ok(Out)
+	Ok(format!("{Declares}\n\n{Languages}\n"))
 }
 
 /// Derives the unique provider type aliases from the field type arguments, in
@@ -210,7 +204,7 @@ fn Provider_Types(Model:&Model) -> Result<Vec<String>, String> {
 /// Extracts `T` from `LanguageFeatureRegistry<T>` by parsing the type with
 /// OXC and slicing the type argument AST span.
 fn Type_Argument(Type:&str) -> Result<Option<String>, String> {
-	let Text = format!("type _ = {Type};");
+	let Text = TS::TypeAlias("_", Type);
 
 	let Allocator = Allocator::default();
 

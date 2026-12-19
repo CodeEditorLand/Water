@@ -1,0 +1,6 @@
+  BuiltinModule.allowOptionGatedBuiltins(getOptionValue);
+}
+
+function setupWebStorage() {
+  if (getEmbedderOptions().noBrowserGlobals ||
+      !getOptionValue('--experimental-webstorage')) {
