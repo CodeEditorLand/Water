@@ -65,9 +65,21 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 }
 
 /// Removes the untracked file added by `Patch/Node.patch`; `checkout_head`
-/// restores tracked files but leaves new untracked files behind.
+/// restores tracked files but leaves new untracked files behind. Keeps the
+/// file when the current HEAD already tracks it (patch committed).
 pub fn Clean(Repo:&Path) {
-	let _ = std::fs::remove_file(Repo.join("lib").join("surveyor.js"));
+	let Tracked = git2::Repository::open(Repo)
+		.ok()
+		.and_then(|Repo| Repo.head().ok())
+		.and_then(|Head| Head.peel_to_tree().ok())
+		.and_then(|Tree| {
+			Tree.get_path(Path::new("lib/surveyor.js")).ok().map(|_| ())
+		})
+		.is_some();
+
+	if !Tracked {
+		let _ = std::fs::remove_file(Repo.join("lib").join("surveyor.js"));
+	}
 }
 
 /// Applies `Patch` to the repository at `Repo` with git2 (never shell git).
