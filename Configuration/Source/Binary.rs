@@ -3,7 +3,8 @@
 //! ## What this is
 //!
 //! Subcommands: `demo`, `vscode`, `shock`, `switch`, `drain`, `map`, `emit`,
-//! `environment`, `typecheck`, `surface`, `coverage`.
+//! `environment`, `typecheck`, `surface`, `coverage`, `node`, `harness`,
+//! `node-build`.
 
 #![allow(
 	non_snake_case,
@@ -67,6 +68,11 @@ enum Command {
 		#[arg(long)]
 		Reset:bool,
 	},
+	/// Run the live VS Code server harness and write the drained events JSON
+	Harness { Editor:PathBuf, WaterDir:PathBuf, Port:u16 },
+	/// Apply the Node patch, build Node into Prefix, reset Repo, print node
+	#[command(name = "node-build")]
+	NodeBuild { Repo:PathBuf, Patch:PathBuf, Prefix:PathBuf },
 }
 
 fn Targets(Text:&str) -> Vec<String> {
@@ -313,6 +319,81 @@ async fn main() {
 
 				Err(Error) => {
 					eprintln!("Node refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::Harness { Editor, WaterDir, Port } => {
+			match WaterHarness::Harness::Fn(&Editor, &WaterDir, Port).await {
+				Ok(Value) => {
+					let Count = Value
+						.get("events")
+						.and_then(|Item| Item.as_array())
+						.map(|Items| Items.len())
+						.unwrap_or(0);
+
+					let Targets = Value
+						.get("targets")
+						.and_then(|Item| Item.as_array())
+						.map(|Items| Items.len())
+						.unwrap_or(0);
+
+					let ServerRoot = Value
+						.get("serverRoot")
+						.and_then(|Item| Item.as_str())
+						.unwrap_or("");
+
+					let Path = WaterDir.join("Harness").join("events.json");
+
+					match Water::JSON::Write(&Path, &Value) {
+						Ok(()) => {
+							let Summary = serde_json::json!({
+								"events": Count,
+								"eventsPath": Path.to_string_lossy(),
+								"port": Port,
+								"serverRoot": ServerRoot,
+								"targets": Targets,
+							});
+
+							println!("{}", Summary);
+						},
+
+						Err(Error) => {
+							eprintln!(
+								"Harness refused: Events_Write_Failed: {}",
+								Error
+							);
+							std::process::exit(1);
+						},
+					}
+				},
+
+				Err(Error) => {
+					eprintln!("Harness refused: {}", Error);
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Command::NodeBuild { Repo, Patch, Prefix } => {
+			let Outcome = tokio::task::spawn_blocking(move || {
+				WaterNode::Build::Fn(&Repo, &Patch, &Prefix)
+			})
+			.await;
+
+			match Outcome {
+				Ok(Ok(Binary)) => {
+					println!("node built: {}", Binary.display());
+				},
+
+				Ok(Err(Error)) => {
+					eprintln!("Node build refused: {}", Error);
+					std::process::exit(1);
+				},
+
+				Err(Error) => {
+					eprintln!("Node build refused: Task_Failed: {}", Error);
 					std::process::exit(1);
 				},
 			}

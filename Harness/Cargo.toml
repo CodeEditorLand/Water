@@ -1,0 +1,30 @@
+[lints]
+workspace = true
+
+[package]
+name = "WaterHarness"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "WaterHarness - end-to-end live VS Code server harness (env, Rest server, node --inspect, Shock, cleanup)"
+
+[lib]
+name = "WaterHarness"
+path = "Source/Library.rs"
+
+[dependencies]
+Extension = { path = "../Extension" }
+Hosted = { workspace = true }
+Rest = { workspace = true }
+WaterEnvironment = { workspace = true }
+WaterShock = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[test]]
+name = "Harness"
+path = "Test/Harness.rs"

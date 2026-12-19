@@ -14,10 +14,10 @@ name = "WaterNode"
 path = "Source/Library.rs"
 
 [dependencies]
-Water = { workspace = true }
 git2 = { workspace = true }
 
 [dev-dependencies]
+Water = { workspace = true }
 tempfile = { workspace = true }
 
 [[test]]

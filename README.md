@@ -32,6 +32,13 @@ Splash loop.
   ephemeral, role-scoped pnpm environments.
 - `Element/Water/Typecheck` (`WaterTypecheck`, rlib) - `Typecheck`: tsrs
   in-process type-checking.
+- `Element/Water/Harness` (`WaterHarness`, rlib) - `Harness`: the end-to-end
+  live VS Code server run (ephemeral production environment, Rest server build,
+  `node --inspect`, Shock attach/switch/drain, child cleanup); returns the
+  drained events JSON.
+- `Element/Water/Node` (`WaterNode`, rlib) - `Build`: applies the Node patch
+  with git2, runs `./configure` / `make` / `make install`, resets and cleans the
+  checkout, returns `<Prefix>/bin/node`.
 - `Element/Water/Schema` (`WaterSchema`, rlib) - placeholder for the VS Code
   TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`);
   `Schema::Fn` returns `Not_Implemented` until the parser lands.
@@ -117,6 +124,16 @@ Water environment <Editor> <out-dir> development|production|extension
 
 # tsrs type-checking as a library (no CLI process) over <dir>/tsconfig.json
 Water typecheck <dir>
+
+# live VS Code server harness: env + Rest server + inspector + probe + drain;
+# writes <water-dir>/Harness/events.json and prints a summary JSON
+Water harness <Editor> <water-dir> <port>
+
+# apply the Node patch, build Node into <prefix>, reset the checkout, print node path
+Water node-build <Repo> <Patch> <Prefix>
+
+# apply the Node patch with git2 (optionally reset the checkout)
+Water node <Repo> <Patch> [--reset]
 
 # miniature demo (default dir: Element/Water/Target/WaterDemo)
 Water demo [dir]
