@@ -81,6 +81,10 @@ fn Generated(Mountain:&Path) -> PathBuf {
 	Mountain.join("Configuration").join("Generated")
 }
 
+fn Squash(Text:&str) -> String {
+	Text.chars().filter(|Each| !Each.is_whitespace()).collect()
+}
+
 #[test]
 fn Fn_Refuses_Non_Schema_Surface_Before_Writing() {
 	let (Root, Mountain, WaterDir) = Setup(
@@ -314,26 +318,36 @@ fn Fn_Emits_Contract_Registry_And_Default_Impls() {
 	let Contract =
 		std::fs::read_to_string(Out.join("Contract.rs")).expect("contract");
 
-	assert!(Contract.contains("pub trait Surface"), "{Contract}");
+	let ContractFlat = Squash(&Contract);
 
-	assert!(Contract.contains("const TILE:&'static str"), "{Contract}");
+	assert!(ContractFlat.contains("pubtraitSurface"), "{Contract}");
 
-	assert!(Contract.contains("const SURFACE:&'static str"), "{Contract}");
-
-	assert!(Contract.contains("fn Handle(&self, Args:&str)"), "{Contract}");
-
-	assert!(Contract.contains("pub struct Registry;"), "{Contract}");
+	assert!(ContractFlat.contains("constTILE:&'staticstr"), "{Contract}");
 
 	assert!(
-		Contract.contains("pub const TABLE:&'static [(&'static str,"),
+		ContractFlat.contains("constSURFACE:&'staticstr"),
 		"{Contract}"
 	);
 
 	assert!(
-		Contract.contains(&format!(
+		ContractFlat.contains("fnHandle(&self,Args:&str)->Result<String,String>"),
+		"{Contract}"
+	);
+
+	assert!(ContractFlat.contains("pubstructRegistry;"), "{Contract}");
+
+	assert!(
+		ContractFlat.contains(
+			"pubconstTABLE:&'static[(&'staticstr,&'staticstr,&'staticstr)]"
+		),
+		"{Contract}"
+	);
+
+	assert!(
+		ContractFlat.contains(&Squash(&format!(
 			"\"{Surface}\" => super::VSCodeAPI_window_showInformationMessage::\
 			 Default.Handle(Args)"
-		)),
+		))),
 		"{Contract}"
 	);
 
@@ -341,31 +355,45 @@ fn Fn_Emits_Contract_Registry_And_Default_Impls() {
 		std::fs::read_to_string(Out.join(format!("{Surface}.rs")))
 			.expect("default");
 
-	assert!(Default.contains("pub struct Default;"), "{Default}");
+	let DefaultFlat = Squash(&Default);
 
-	assert!(Default.contains("impl Surface for Default"), "{Default}");
+	assert!(DefaultFlat.contains("pubstructDefault;"), "{Default}");
+
+	assert!(DefaultFlat.contains("implSurfaceforDefault"), "{Default}");
 
 	assert!(
-		Default.contains("Err(format!(\"Passthrough:{}\", self::SURFACE))"),
+		DefaultFlat.contains(&Squash(
+			"Err(format!(\"Passthrough:{}\", self::SURFACE))"
+		)),
 		"{Default}"
 	);
 
-	assert!(Default.contains("use super::Contract::Surface;"), "{Default}");
+	assert!(
+		DefaultFlat.contains("usesuper::Contract::Surface;"),
+		"{Default}"
+	);
 
-	assert!(Default.contains("pub const TILE:&str"), "{Default}");
+	assert!(DefaultFlat.contains("pubconstTILE:&str"), "{Default}");
 
-	assert!(Default.contains("pub const SURFACE:&str"), "{Default}");
+	assert!(DefaultFlat.contains("pubconstSURFACE:&str"), "{Default}");
 
-	assert!(Default.contains("pub const MATCH:&str"), "{Default}");
+	assert!(DefaultFlat.contains("pubconstMATCH:&str"), "{Default}");
 
 	let Module =
 		std::fs::read_to_string(Out.join("Module.rs")).expect("module");
 
-	assert!(Module.contains("#[path = \"Contract.rs\"]"), "{Module}");
+	let ModuleFlat = Squash(&Module);
 
-	assert!(Module.contains("pub mod Contract;"), "{Module}");
+	assert!(
+		ModuleFlat.contains(&Squash("#[path = \"Contract.rs\"]")),
+		"{Module}"
+	);
 
-	for Name in ["Contract.rs", "Module.rs", "Matrix.rs", &format!("{Surface}.rs")]
+	assert!(ModuleFlat.contains("pubmodContract;"), "{Module}");
+
+	let SurfaceFile = format!("{Surface}.rs");
+
+	for Name in ["Contract.rs", "Module.rs", "Matrix.rs", SurfaceFile.as_str()]
 	{
 		let Text = std::fs::read_to_string(Out.join(Name)).expect("read");
 
@@ -388,8 +416,14 @@ fn Fn_Emits_Override_Readme_Example() {
 
 	std::fs::create_dir_all(&OverrideRoot).expect("create override root");
 
+	let OverrideFile = OverrideRoot.join(format!("{Surface}.rs"));
+
+	if let Some(Parent) = OverrideFile.parent() {
+		std::fs::create_dir_all(Parent).expect("create override parent");
+	}
+
 	std::fs::write(
-		OverrideRoot.join(format!("{Surface}.rs")),
+		&OverrideFile,
 		format!(
 			"pub const TILE:&str = \"Mountain/{Surface}\";\n\
 			 pub const SURFACE:&str = \"{Surface}\";\n\

@@ -1,0 +1,774 @@
+//! # WaterReverse::Test::Reverse: reverse pass contract
+//!
+//! ## What this is
+//!
+//! Fixture-based tests over temporary Water directories: exact 1:1 observed
+//! `Port` normalization against schema symbols, the drained Harness events
+//! shape and the root `events.json` shape, unmatched gap rows, per-surface
+//! status, `reverse.json` shape, deterministic output, Mountain-side stub
+//! validity, stale-artifact cleanup and naming-gate refusal.
+//!
+//! ## What it refuses
+//!
+//! - Any count, list, ordering, artifact byte or status that drifts between
+//!   runs, and any emitted identifier absent from the schema: the test fails.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
+
+use std::{collections::BTreeSet, path::Path};
+
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use WaterReverse::{Code, JSON, Reverse};
+use WaterSchema::Schema::{Field, Interface, Method, Model};
+
+fn Model() -> Model {
+	Model {
+		Interfaces:vec![Interface {
+			Name:"ILanguageFeaturesService".into(),
+
+			Fields:vec![
+				Field {
+					Name:"hoverProvider".into(),
+					Type:"LanguageFeatureRegistry<HoverProvider>".into(),
+					Readonly:true,
+				},
+				Field {
+					Name:"completionProvider".into(),
+					Type:"LanguageFeatureRegistry<CompletionItemProvider>"
+						.into(),
+					Readonly:true,
+				},
+			],
+
+			Methods:vec![Method {
+				Name:"setNotebookTypeResolver".into(),
+				Namespace:"ILanguageFeaturesService".into(),
+				Signature:"setNotebookTypeResolver(resolver: \
+				           NotebookInfoResolver | undefined): void"
+					.into(),
+				Targets:Vec::new(),
+			}],
+		}],
+
+		Methods:vec![
+			Method {
+				Name:"registerHoverProvider".into(),
+				Namespace:"languages".into(),
+				Signature:"registerHoverProvider(selector: \
+				           vscode.DocumentSelector, provider: \
+				           vscode.HoverProvider): vscode.Disposable"
+					.into(),
+				Targets:vec!["registerHoverProvider".into()],
+			},
+			Method {
+				Name:"registerDefinitionProvider".into(),
+				Namespace:"languages".into(),
+				Signature:"registerDefinitionProvider(selector: \
+				           vscode.DocumentSelector, provider: \
+				           vscode.DefinitionProvider): vscode.Disposable"
+					.into(),
+				Targets:vec!["registerDefinitionProvider".into()],
+			},
+		],
+	}
+}
+
+/// Writes a typed `schema.json` into `Dir`.
+fn Write_Schema(Dir:&Path) {
+	std::fs::create_dir_all(Dir).expect("create water dir");
+
+	JSON::Write(&Dir.join("schema.json"), &Model()).expect("write schema.json");
+}
+
+/// Writes `maps/Mountain.json` with exact, fuzzy and none rows.
+fn Write_Map(Dir:&Path) {
+	let Map = json!({
+		"route": "Mountain",
+		"files": [
+			{
+				"candidate": "registerHoverProvider",
+				"file": "LanguageFeature/Hover.rs",
+				"manual": "LanguageFeature/Hover",
+				"match": "exact",
+				"score": 1,
+				"surface": "registerHoverProvider",
+				"tile": "Mountain/registerHoverProvider"
+			},
+			{
+				"candidate": "VSCodeAPI/languages/registerDefinitionProvider",
+				"file": "LanguageFeature/Definition.rs",
+				"manual": "LanguageFeature/Definition",
+				"match": "exact",
+				"score": 1,
+				"surface": "VSCodeAPI/languages/registerDefinitionProvider",
+				"tile": "Mountain/VSCodeAPI/languages/registerDefinitionProvider"
+			},
+			{
+				"candidate": "VSCodeAPI/languages/registerCompletionItemProvider",
+				"file": "LanguageFeature/Completion.rs",
+				"manual": "LanguageFeature/Completion",
+				"match": "fuzzy",
+				"score": 2,
+				"surface": "VSCodeAPI/languages/registerCompletionItemProvider",
+				"tile": "Mountain/VSCodeAPI/languages/registerCompletionItemProvider"
+			},
+			{
+				"candidate": "",
+				"file": "LanguageFeature/Other.rs",
+				"manual": "LanguageFeature/Other",
+				"match": "none",
+				"score": 0,
+				"surface": "",
+				"tile": ""
+			}
+		]
+	});
+
+	let Path = Dir.join("maps").join("Mountain.json");
+
+	std::fs::create_dir_all(Path.parent().expect("maps parent"))
+		.expect("create maps dir");
+
+	JSON::Write(&Path, &Map).expect("write Mountain map");
+}
+
+/// One drained event row.
+fn Row(Port:&str) -> Value {
+	json!({
+		"ArgsBytes": 0,
+		"DurationMS": 0,
+		"Error": false,
+		"Flow": "flow",
+		"PID": 1,
+		"Port": Port,
+		"ResultBytes": 0,
+		"Stack": [Port]
+	})
+}
+
+/// Writes `<Dir>/events.json` as a plain event array.
+fn Write_Events_Root(Dir:&Path, Ports:&[&str]) {
+	let Items:Vec<Value> = Ports.iter().map(|Port| Row(Port)).collect();
+
+	JSON::Write(&Dir.join("events.json"), &json!(Items))
+		.expect("write events.json");
+}
+
+/// Writes `<Dir>/Harness/events.json` in the drained shape
+/// `{events, drained, targets}`.
+fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
+	let Items:Vec<Value> = Ports.iter().map(|Port| Row(Port)).collect();
+
+	let Path = Dir.join("Harness").join("events.json");
+
+	std::fs::create_dir_all(Path.parent().expect("harness parent"))
+		.expect("create harness dir");
+
+	JSON::Write(
+		&Path,
+		&json!({
+			"drained": [{ "events": Items.clone(), "target": "ws://127.0.0.1:9231/test" }],
+			"events": Items,
+			"targets": ["ws://127.0.0.1:9231/test"]
+		}),
+	)
+	.expect("write Harness events.json");
+}
+
+fn Strings(Value:&Value, Pointer:&str) -> Vec<String> {
+	Value
+		.pointer(Pointer)
+		.and_then(|Item| Item.as_array())
+		.expect("array pointer")
+		.iter()
+		.map(|Item| Item.as_str().expect("string item").to_string())
+		.collect()
+}
+
+fn Count(Value:&Value, Name:&str) -> Option<u64> {
+	Value.pointer(&format!("/counts/{Name}")).and_then(|Item| Item.as_u64())
+}
+
+/// Sorted snapshot of every file under `<Dir>/Reverse` (relative path, bytes).
+fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
+	fn Visit(Base:&Path, Dir:&Path, Out:&mut Vec<(String, String)>) {
+		let mut Entries:Vec<_> = std::fs::read_dir(Dir)
+			.expect("read generated dir")
+			.flatten()
+			.map(|Entry| Entry.path())
+			.collect();
+
+		Entries.sort();
+
+		for Path in Entries {
+			if Path.is_dir() {
+				Visit(Base, &Path, Out);
+			} else {
+				let Relative = Path
+					.strip_prefix(Base)
+					.expect("strip base")
+					.to_string_lossy()
+					.to_string();
+
+				Out.push((
+					Relative,
+					std::fs::read_to_string(&Path).expect("read artifact"),
+				));
+			}
+		}
+	}
+
+	let Root = Dir.join("Reverse");
+
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	Visit(&Root, &Root, &mut Out);
+
+	Out
+}
+
+#[test]
+fn Normalizes_Observed_And_Writes_Reverse_Json() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Events_Root(
+		&Dir,
+		&["VSCodeAPI/languages/registerHoverProvider", "completionProvider"],
+	);
+
+	let Value = Reverse::Fn(&Dir).expect("reverse");
+
+	assert_eq!(Count(&Value, "declared"), Some(5));
+
+	assert_eq!(Count(&Value, "observed"), Some(2));
+
+	assert_eq!(Count(&Value, "emitted"), Some(2));
+
+	assert_eq!(Count(&Value, "declared_only"), Some(2));
+
+	assert_eq!(Count(&Value, "unmatched"), Some(0));
+
+	assert_eq!(Count(&Value, "artifacts"), Some(7));
+
+	assert_eq!(
+		Strings(&Value, "/observed"),
+		vec!["completionProvider", "registerHoverProvider"]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/declared_only"),
+		vec!["hoverProvider", "setNotebookTypeResolver"]
+	);
+
+	assert!(Strings(&Value, "/unmatched").is_empty());
+
+	// Exact rows only; fuzzy/none rows are gap rows and are not emitted.
+	assert!(
+		!Strings(&Value, "/observed")
+			.iter()
+			.any(|Name| Name.contains("CompletionItem"))
+	);
+
+	// Top-level shape is exactly the five documented keys.
+	let Object = Value.as_object().expect("object");
+
+	let Keys:BTreeSet<&str> = Object.keys().map(|Key| Key.as_str()).collect();
+
+	assert_eq!(
+		Keys,
+		BTreeSet::from([
+			"counts",
+			"observed",
+			"unmatched",
+			"declared_only",
+			"artifacts"
+		])
+	);
+
+	let Written =
+		JSON::Read(&Dir.join("reverse.json")).expect("reverse.json parses");
+
+	assert_eq!(Written, Value);
+
+	// Every declared surface plus Module.rs and Matrix.rs is on disk.
+	for Surface in [
+		"completionProvider",
+		"hoverProvider",
+		"registerDefinitionProvider",
+		"registerHoverProvider",
+		"setNotebookTypeResolver",
+	] {
+		assert!(
+			Dir.join("Reverse/Mountain/Generated")
+				.join(format!("{Surface}.rs"))
+				.is_file(),
+			"missing stub for {Surface}"
+		);
+	}
+
+	assert!(Dir.join("Reverse/Mountain/Generated/Module.rs").is_file());
+
+	assert!(Dir.join("Reverse/Mountain/Generated/Matrix.rs").is_file());
+
+	let Artifacts = Strings(&Value, "/artifacts");
+
+	assert_eq!(Artifacts.len(), 7);
+
+	let mut Sorted = Artifacts.clone();
+
+	Sorted.sort();
+
+	assert_eq!(Artifacts, Sorted);
+}
+
+#[test]
+fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Events_Harness(
+		&Dir,
+		&[
+			"VSCodeAPI/languages/registerHoverProvider",
+			"completionProvider",
+			"VSCodeAPI/languages/registerTotallyUnknownProvider",
+			"hoverProviderExtra",
+			"notASurface",
+		],
+	);
+
+	let Value = Reverse::Fn(&Dir).expect("reverse");
+
+	assert_eq!(Count(&Value, "observed"), Some(2));
+
+	assert_eq!(Count(&Value, "unmatched"), Some(3));
+
+	assert_eq!(
+		Strings(&Value, "/observed"),
+		vec!["completionProvider", "registerHoverProvider"]
+	);
+
+	// Exact matching only: unknown names and non-symbols are gap rows kept
+	// verbatim and sorted.
+	assert_eq!(
+		Strings(&Value, "/unmatched"),
+		vec![
+			"VSCodeAPI/languages/registerTotallyUnknownProvider",
+			"hoverProviderExtra",
+			"notASurface"
+		]
+	);
+
+	// Unmatched ports never become artifacts.
+	for Name in Strings(&Value, "/unmatched") {
+		assert!(
+			!Dir.join("Reverse/Mountain/Generated")
+				.join(format!("{Name}.rs"))
+				.is_file(),
+			"unmatched port emitted an artifact: {Name}"
+		);
+	}
+
+	// Per-surface status: observed wins over emitted, emitted is map-only,
+	// declared_only is neither.
+	assert_eq!(
+		Code::Const(
+			&std::fs::read_to_string(
+				Dir.join("Reverse/Mountain/Generated/registerHoverProvider.rs")
+			)
+			.expect("hover stub"),
+			"STATUS"
+		)
+		.as_deref(),
+		Some("observed")
+	);
+
+	assert_eq!(
+		Code::Const(
+			&std::fs::read_to_string(Dir.join(
+				"Reverse/Mountain/Generated/registerDefinitionProvider.rs"
+			))
+			.expect("definition stub"),
+			"STATUS"
+		)
+		.as_deref(),
+		Some("emitted")
+	);
+
+	assert_eq!(
+		Code::Const(
+			&std::fs::read_to_string(
+				Dir.join("Reverse/Mountain/Generated/hoverProvider.rs")
+			)
+			.expect("field stub"),
+			"STATUS"
+		)
+		.as_deref(),
+		Some("declared_only")
+	);
+}
+
+#[test]
+fn Prefers_Harness_Events_Over_Root_Events() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Events_Harness(&Dir, &["VSCodeAPI/languages/registerHoverProvider"]);
+
+	Write_Events_Root(&Dir, &["completionProvider"]);
+
+	let Value = Reverse::Fn(&Dir).expect("reverse");
+
+	assert_eq!(Strings(&Value, "/observed"), vec!["registerHoverProvider"]);
+}
+
+#[test]
+fn Deterministic_Output_Across_Runs() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Events_Harness(
+		&Dir,
+		&[
+			"VSCodeAPI/languages/registerHoverProvider",
+			"completionProvider",
+			"VSCodeAPI/languages/registerTotallyUnknownProvider",
+		],
+	);
+
+	let First = Reverse::Fn(&Dir).expect("first run");
+
+	let FirstText =
+		std::fs::read_to_string(Dir.join("reverse.json")).expect("first file");
+
+	let FirstSnapshot = Snapshot(&Dir);
+
+	let Second = Reverse::Fn(&Dir).expect("second run");
+
+	let SecondText =
+		std::fs::read_to_string(Dir.join("reverse.json")).expect("second file");
+
+	let SecondSnapshot = Snapshot(&Dir);
+
+	assert_eq!(First, Second);
+
+	assert_eq!(FirstText, SecondText);
+
+	assert_eq!(FirstSnapshot, SecondSnapshot);
+
+	assert!(!FirstText.is_empty());
+
+	assert!(!FirstSnapshot.is_empty());
+}
+
+#[test]
+fn Clears_Stale_Artifacts() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Events_Root(&Dir, &["hoverProvider"]);
+
+	let Stale = Dir
+		.join("Reverse")
+		.join("Mountain")
+		.join("Generated")
+		.join("RemovedSurface.rs");
+
+	std::fs::create_dir_all(Stale.parent().expect("generated parent"))
+		.expect("create generated dir");
+
+	std::fs::write(&Stale, "// stale\n").expect("write stale stub");
+
+	let _ = Reverse::Fn(&Dir).expect("reverse");
+
+	assert!(!Stale.exists(), "stale stub survived the run");
+}
+
+#[test]
+fn Naming_Gate_Refuses_Unknown_Identifier() {
+	let Model = Model();
+
+	let Symbols = Reverse::Symbols(&Model);
+
+	let mut Surfaces:BTreeSet<String> = BTreeSet::new();
+
+	Surfaces.insert("hoverProvider".into());
+
+	Surfaces.insert("registerHoverProvider".into());
+
+	Reverse::Gate(&Surfaces, &Model).expect("schema identifiers pass the gate");
+
+	// Normalization is exact: no case folding, no token overlap.
+	assert_eq!(
+		Reverse::Normalize(
+			"VSCodeAPI/languages/registerHoverProvider",
+			&Symbols
+		),
+		Some("registerHoverProvider".to_string())
+	);
+
+	assert_eq!(
+		Reverse::Normalize("hoverProvider", &Symbols),
+		Some("hoverProvider".into())
+	);
+
+	assert_eq!(
+		Reverse::Normalize(
+			"VSCodeAPI/languages/registerHoverProviderExtra",
+			&Symbols
+		),
+		None
+	);
+
+	assert_eq!(
+		Reverse::Normalize(
+			"VSCodeAPI/languages/registerhoverprovider",
+			&Symbols
+		),
+		None
+	);
+
+	assert_eq!(
+		Reverse::Normalize("VSCodeAPI/window/registerHoverProvider", &Symbols),
+		Some("registerHoverProvider".to_string())
+	);
+
+	Surfaces.insert("notInSchema".into());
+
+	let Error = Reverse::Gate(&Surfaces, &Model).expect_err("gate must refuse");
+
+	assert!(Error.contains("Naming gate refused"), "unexpected error: {Error}");
+
+	assert!(Error.contains("notInSchema"), "unexpected error: {Error}");
+
+	// A schema symbol that is not a valid Rust identifier is refused too.
+	let mut Invalid:BTreeSet<String> = BTreeSet::new();
+
+	Invalid.insert("hover-provider".into());
+
+	let Error =
+		Reverse::Gate(&Invalid, &Model).expect_err("invalid ident refused");
+
+	assert!(Error.contains("Naming gate refused"), "unexpected error: {Error}");
+}
+
+#[test]
+fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Map(&Dir);
+
+	Write_Events_Root(&Dir, &["VSCodeAPI/languages/registerHoverProvider"]);
+
+	let _ = Reverse::Fn(&Dir).expect("reverse");
+
+	let Generated = Dir.join("Reverse").join("Mountain").join("Generated");
+
+	let Surfaces = [
+		"completionProvider",
+		"hoverProvider",
+		"registerDefinitionProvider",
+		"registerHoverProvider",
+		"setNotebookTypeResolver",
+	];
+
+	for Surface in Surfaces {
+		let Text =
+			std::fs::read_to_string(Generated.join(format!("{Surface}.rs")))
+				.expect("read stub");
+
+		assert_eq!(
+			Code::Const(&Text, "SURFACE").as_deref(),
+			Some(Surface),
+			"SURFACE const drifted for {Surface}"
+		);
+
+		let File = syn::parse_file(&Text).expect("stub parses as Rust");
+
+		let Trait = File.items.iter().find_map(|Item| {
+			match Item {
+				syn::Item::Trait(Trait) => Some(Trait.ident.to_string()),
+
+				_ => None,
+			}
+		});
+
+		assert_eq!(
+			Trait.as_deref(),
+			Some(Surface),
+			"trait not keyed by exact surface name for {Surface}"
+		);
+
+		let Impl = File.items.iter().find_map(|Item| {
+			match Item {
+				syn::Item::Impl(Impl) => {
+					Impl.trait_.as_ref().map(|(Path, _)| {
+						Path.segments.last().expect("segment").ident.to_string()
+					})
+				},
+
+				_ => None,
+			}
+		});
+
+		assert_eq!(
+			Impl.as_deref(),
+			Some(Surface),
+			"impl not keyed by exact surface name for {Surface}"
+		);
+	}
+
+	let Module_Text = std::fs::read_to_string(Generated.join("Module.rs"))
+		.expect("Module.rs");
+
+	let Module_File =
+		syn::parse_file(&Module_Text).expect("Module.rs parses as Rust");
+
+	let Modules:BTreeSet<String> = Module_File
+		.items
+		.iter()
+		.filter_map(|Item| {
+			match Item {
+				syn::Item::Mod(Module) => Some(Module.ident.to_string()),
+
+				_ => None,
+			}
+		})
+		.collect();
+
+	assert_eq!(
+		Modules,
+		Surfaces
+			.iter()
+			.map(|Name| Name.to_string())
+			.collect::<BTreeSet<String>>()
+	);
+
+	for Surface in Surfaces {
+		assert!(
+			Module_Text.contains(&format!("#[path = \"{Surface}.rs\"]")),
+			"Module.rs missing #[path] for {Surface}"
+		);
+	}
+
+	let Matrix_Text = std::fs::read_to_string(Generated.join("Matrix.rs"))
+		.expect("Matrix.rs");
+
+	syn::parse_file(&Matrix_Text).expect("Matrix.rs parses as Rust");
+
+	for Surface in Surfaces {
+		assert!(Matrix_Text.contains(Surface), "Matrix.rs missing {Surface}");
+	}
+}
+
+#[test]
+fn Refuses_Missing_Inputs_And_Malformed_Json() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	// Map missing.
+	let Error = Reverse::Fn(&Dir).expect_err("missing map");
+
+	assert!(Error.contains("Map_Missing"), "unexpected error: {Error}");
+
+	Write_Map(&Dir);
+
+	// Events missing (neither Harness/events.json nor events.json).
+	let Error = Reverse::Fn(&Dir).expect_err("missing events");
+
+	assert!(Error.contains("Events_Missing"), "unexpected error: {Error}");
+
+	// Events malformed.
+	std::fs::write(Dir.join("events.json"), "{ not json")
+		.expect("write bad events");
+
+	let Error = Reverse::Fn(&Dir).expect_err("bad events");
+
+	assert!(Error.contains("events.json"), "unexpected error: {Error}");
+
+	std::fs::remove_file(Dir.join("events.json")).expect("remove bad events");
+
+	// Event row without a string Port.
+	Write_Events_Root(&Dir, &["hoverProvider"]);
+
+	JSON::Write(&Dir.join("events.json"), &json!([{ "Flow": "flow" }]))
+		.expect("write portless event");
+
+	let Error = Reverse::Fn(&Dir).expect_err("portless event");
+
+	assert!(
+		Error.contains("missing string `Port`"),
+		"unexpected error: {Error}"
+	);
+
+	// Empty Port.
+	Write_Events_Root(&Dir, &[""]);
+
+	let Error = Reverse::Fn(&Dir).expect_err("empty port");
+
+	assert!(Error.contains("empty `Port`"), "unexpected error: {Error}");
+
+	// Missing schema.json.
+	let Bare = Root.path().join("Bare");
+
+	std::fs::create_dir_all(&Bare).expect("create bare dir");
+
+	Write_Map(&Bare);
+
+	Write_Events_Root(&Bare, &["hoverProvider"]);
+
+	let Error = Reverse::Fn(&Bare).expect_err("missing schema");
+
+	assert!(Error.contains("schema.json"), "unexpected error: {Error}");
+
+	// Malformed schema.json.
+	std::fs::write(Bare.join("schema.json"), "{ not json")
+		.expect("write bad schema");
+
+	let Error = Reverse::Fn(&Bare).expect_err("bad schema");
+
+	assert!(Error.contains("schema.json"), "unexpected error: {Error}");
+}

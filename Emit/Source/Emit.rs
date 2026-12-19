@@ -36,46 +36,6 @@ use quote::quote;
 /// Manifest file recording the relative paths this generator emitted.
 const MANIFEST:&str = ".Water_Emit.json";
 
-/// Docs/example written beside authored overrides: every override implements
-/// the same generic `Surface` contract as the generated defaults.
-const OVERRIDE_README:&str = "\
-# Water overrides
-
-Authored override files live here and are copied by `Water emit` into
-`Configuration/Override/`, winning over `Configuration/Generated/` for the same
-surface. Each override implements the generic `Surface` contract emitted in
-`Configuration/Generated/Contract.rs`:
-
-```rust
-use crate::Generated::Contract::Surface;
-
-/// Tile id.
-pub const TILE:&str = \"Mountain/VSCodeAPI/languages/registerHoverProvider\";
-
-/// Matched VS Code surface.
-pub const SURFACE:&str = \"VSCodeAPI/languages/registerHoverProvider\";
-
-/// Match kind.
-pub const MATCH:&str = \"exact\";
-
-/// Authored override implementation.
-pub struct Override;
-
-impl Surface for Override {
-    const TILE:&'static str = self::TILE;
-    const SURFACE:&'static str = self::SURFACE;
-
-    fn Handle(&self, Args:&str) -> Result<String, String> {
-        Ok(Args.to_string())
-    }
-}
-```
-
-The generated per-surface files are thin defaults (`pub struct Default`) whose
-`Handle` returns `Err(\"Passthrough:<surface>\")`; `Registry::Handle(surface,
-args)` in `Contract.rs` dispatches to those generated defaults.
-";
-
 /// Escapes a string for embedding in a JSON string literal.
 fn Escape(Text:&str) -> String {
 	let mut Out = String::with_capacity(Text.len());
@@ -386,14 +346,6 @@ pub fn Fn(
 	let OverrideOut = Mountain.join("Configuration").join("Override");
 
 	if OverrideRoot.is_dir() {
-		// Emit docs/example for authored overrides (never overwrite an
-		// authored README that already exists).
-		let Readme = OverrideRoot.join("README.md");
-
-		if !Readme.is_file() {
-			let _ = crate::File::Write(&Readme, OVERRIDE_README);
-		}
-
 		let Overrides = crate::Walk::Files(&OverrideRoot, None);
 
 		let mut Modules:Vec<TokenStream> = Vec::new();
