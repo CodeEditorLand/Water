@@ -43,7 +43,9 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 		return Err("Repo_Invalid".into());
 	}
 
-	Apply(Repo, Patch)?;
+	if !Tracked(Repo) {
+		Apply(Repo, Patch)?;
+	}
 
 	let Built = Build(Repo, Prefix);
 
@@ -64,20 +66,30 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 	Ok(Binary)
 }
 
+/// Whether the current HEAD already tracks `lib/surveyor.js` (patch committed).
+fn Tracked(Repo:&Path) -> bool {
+	git2::Repository::open(Repo)
+		.ok()
+		.map(|Repository| {
+			Repository
+				.head()
+				.ok()
+				.and_then(|Head| Head.peel_to_tree().ok())
+				.and_then(|Tree| {
+					Tree.get_path(Path::new("lib/surveyor.js"))
+						.ok()
+						.map(|_| ())
+				})
+				.is_some()
+		})
+		.unwrap_or(false)
+}
+
 /// Removes the untracked file added by `Patch/Node.patch`; `checkout_head`
 /// restores tracked files but leaves new untracked files behind. Keeps the
 /// file when the current HEAD already tracks it (patch committed).
 pub fn Clean(Repo:&Path) {
-	let Tracked = git2::Repository::open(Repo)
-		.ok()
-		.and_then(|Repo| Repo.head().ok())
-		.and_then(|Head| Head.peel_to_tree().ok())
-		.and_then(|Tree| {
-			Tree.get_path(Path::new("lib/surveyor.js")).ok().map(|_| ())
-		})
-		.is_some();
-
-	if !Tracked {
+	if !Tracked(Repo) {
 		let _ = std::fs::remove_file(Repo.join("lib").join("surveyor.js"));
 	}
 }
@@ -118,17 +130,57 @@ fn Canonical(Path:&Path) -> PathBuf {
 	std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf())
 }
 
+fn Ccache_Available() -> bool {
+	Command::new("ccache")
+		.arg("--version")
+		.output()
+		.map(|Out| Out.status.success())
+		.unwrap_or(false)
+}
+
+fn Compiler(Name:&str, Default:&str) -> String {
+	let Base = std::env::var(Name).unwrap_or_else(|_| Default.to_string());
+
+	if Ccache_Available() && !Base.contains("ccache") {
+		format!("ccache {Base}")
+	} else {
+		Base
+	}
+}
+
+fn Ninja_Available() -> bool {
+	Command::new("ninja")
+		.arg("--version")
+		.output()
+		.map(|Out| Out.status.success())
+		.unwrap_or(false)
+}
+
 fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 	Ensure(Prefix)?;
 
 	let Prefix = Canonical(Prefix);
 
-	let Configure = Command::new("./configure")
+	let C = Compiler("CC", "cc");
+
+	let CXX = Compiler("CXX", "c++");
+
+	let Ninja = Ninja_Available();
+
+	let mut Configure = Command::new("./configure");
+
+	Configure
 		.arg(format!("--prefix={}", Prefix.display()))
 		.arg("--without-npm")
-		.current_dir(Repo)
-		.status()
-		.map_err(|Error| Error.to_string())?;
+		.env("CC", &C)
+		.env("CXX", &CXX)
+		.current_dir(Repo);
+
+	if Ninja {
+		Configure.arg("--ninja");
+	}
+
+	let Configure = Configure.status().map_err(|Error| Error.to_string())?;
 
 	if !Configure.success() {
 		return Err("Configure_Failed".into());
@@ -138,24 +190,57 @@ fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 		.map(|Count| Count.get())
 		.unwrap_or(1);
 
-	let Compile = Command::new("make")
-		.arg(format!("-j{}", Jobs))
-		.current_dir(Repo)
-		.status()
-		.map_err(|Error| Error.to_string())?;
+	let Compile = match Ninja {
+		true => {
+			let mut Build = Command::new("ninja");
+
+			Build
+				.arg("-C")
+				.arg("out/Release")
+				.arg("node")
+				.env("CC", &C)
+				.env("CXX", &CXX)
+				.current_dir(Repo);
+
+			Build.status().map_err(|Error| Error.to_string())?
+		},
+
+		false => {
+			let mut Build = Command::new("make");
+
+			Build
+				.arg("-C")
+				.arg("out")
+				.arg("node")
+				.arg(format!("-j{}", Jobs))
+				.env("CC", &C)
+				.env("CXX", &CXX)
+				.current_dir(Repo);
+
+			Build.status().map_err(|Error| Error.to_string())?
+		},
+	};
 
 	if !Compile.success() {
 		return Err("Build_Failed".into());
 	}
 
-	let Install = Command::new("make")
-		.arg("install")
-		.current_dir(Repo)
-		.status()
-		.map_err(|Error| Error.to_string())?;
+	let Built = Repo.join("out").join("Release").join("node");
 
-	if !Install.success() {
-		return Err("Install_Failed".into());
+	let Target = Prefix.join("bin").join("node");
+
+	Ensure(&Prefix.join("bin"))?;
+
+	std::fs::copy(&Built, &Target).map_err(|Error| Error.to_string())?;
+
+	#[cfg(unix)]
+	{
+		use std::os::unix::fs::PermissionsExt;
+
+		let _ = std::fs::set_permissions(
+			&Target,
+			std::fs::Permissions::from_mode(0o755),
+		);
 	}
 
 	Ok(())
