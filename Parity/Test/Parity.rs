@@ -12,7 +12,13 @@
 //!   counts and `match`/`expected`/`mismatch`/`unexercised` classification.
 //! - `Deterministic_Output_Across_Runs`, `Receipts_*` and
 //!   `Prefers_Harness_Events_And_Falls_Back_To_Root_Events` prove deterministic
-//!   `parity.json` and receipts, present-file digests and events fallback.
+//!   `parity.json` and receipts, present-file digests (including `policy.json`
+//!   when present) and events fallback.
+//! - `Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts`,
+//!   `Replay_Handles_Native_Miss_And_Ambiguity` and
+//!   `Shortcuts_Propose_Pure_Deterministic_Surfaces` prove bounded
+//!   `Args`/`Result` loading, replay counts/diffs and `shortcuts.json`
+//!   proposals.
 //! - `Refuses_Missing_Inputs_And_Invalid_Artifacts` proves missing schema,
 //!   dictionary, events or reverse artifacts and malformed inputs/stubs return
 //!   `Err`.
@@ -183,6 +189,47 @@ fn Event_Flow(
 		"ResultBytes": ResultBytes,
 		"Stack": [Port]
 	})
+}
+
+/// One recorded event row with bounded `Args`/`Result` text samples.
+fn Event_Sample(Port:&str, Error:bool, Args:&str, Result:&str) -> Value {
+	json!({
+		"Args": Args,
+		"ArgsBytes": Args.len(),
+		"DurationMS": 0,
+		"Error": Error,
+		"Flow": "flow",
+		"PID": 1,
+		"Port": Port,
+		"Result": Result,
+		"ResultBytes": Result.len(),
+		"Stack": [Port]
+	})
+}
+
+/// Writes `<Dir>/Mountain/Configuration/Generated/Surfaces.rs` with the given
+/// `(Surface, Provider)` rows.
+fn Write_Surfaces(Dir:&Path, Rows:&[(&str, &str)]) {
+	let Path = Dir
+		.join("Mountain")
+		.join("Configuration")
+		.join("Generated")
+		.join("Surfaces.rs");
+
+	std::fs::create_dir_all(Path.parent().expect("surfaces parent"))
+		.expect("create generated dir");
+
+	let mut Text = String::from("pub const SURFACES: &[Row] = &[\n");
+
+	for (Surface, Provider) in Rows {
+		Text.push_str(&format!(
+			"\tRow {{ Surface: \"{Surface}\", Provider: \"{Provider}\" }},\n"
+		));
+	}
+
+	Text.push_str("];\n");
+
+	std::fs::write(&Path, Text).expect("write Surfaces.rs");
 }
 
 /// Writes `<Dir>/Harness/events.json` in the drained shape
@@ -389,6 +436,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 			"expected",
 			"match",
 			"mismatch",
+			"replay",
 			"unexercised"
 		])
 	);
@@ -971,5 +1019,378 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 	assert!(
 		Error.contains("Reverse_Stub_Missing"),
 		"unexpected error: {Error}"
+	);
+
+	// Malformed Surfaces.rs.
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
+
+	let Surfaces = Dir
+		.join("Mountain")
+		.join("Configuration")
+		.join("Generated")
+		.join("Surfaces.rs");
+
+	std::fs::create_dir_all(Surfaces.parent().expect("surfaces parent"))
+		.expect("create generated dir");
+
+	std::fs::write(&Surfaces, "pub const SURFACES: &[Row] = &[")
+		.expect("write bad Surfaces.rs");
+
+	let Error = Parity::Fn(&Dir).expect_err("bad surfaces");
+
+	assert!(Error.contains("Surfaces.rs"), "unexpected error: {Error}");
+}
+
+/// Proves bounded `Args`/`Result` samples load into replay and every provider
+/// outcome is counted and diffed, while `shortcuts.json` is written.
+#[test]
+fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	Write_Surfaces(
+		&Dir,
+		&[
+			("registerHoverProvider", "Native"),
+			("setNotebookTypeResolver", "Discard"),
+			("VSCodeAPI/tasks/fetchTasks", "Relay"),
+			("VSCodeAPI/tasks/registerTaskProvider", "Passthrough"),
+		],
+	);
+
+	let Items = vec![
+		Event_Sample(
+			"VSCodeAPI/languages/registerHoverProvider",
+			false,
+			"{\"a\":1}",
+			"{\"ok\":true}",
+		),
+		Event_Sample(
+			"VSCodeAPI/languages/registerHoverProvider",
+			false,
+			"{\"b\":2}",
+			"{\"ok\":false}",
+		),
+		Event_Sample("VSCodeAPI/languages/registerHoverProvider", false, "", ""),
+		Event_Sample("setNotebookTypeResolver", false, "[]", ""),
+		Event_Sample("setNotebookTypeResolver", false, "[1]", "x"),
+		Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "{}", "r"),
+		Event_Sample("VSCodeAPI/tasks/registerTaskProvider", false, "q", "r"),
+		Event_Sample("VSCodeAPI/tasks/registerTaskProvider", true, "err", "boom"),
+	];
+
+	Write_Events_Harness(&Dir, &Items);
+
+	let Value = Parity::Fn(&Dir).expect("parity");
+
+	let Replay = Value.get("replay").expect("replay object");
+
+	assert_eq!(
+		Replay.pointer("/counts/args").and_then(Value::as_u64),
+		Some(6)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/match").and_then(Value::as_u64),
+		Some(3)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/mismatch").and_then(Value::as_u64),
+		Some(3)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/skipped").and_then(Value::as_u64),
+		Some(2)
+	);
+
+	let Diffs = Replay
+		.get("diffs")
+		.and_then(Value::as_array)
+		.expect("diffs array");
+
+	assert_eq!(Diffs.len(), 3);
+
+	let Surfaces:Vec<&str> = Diffs
+		.iter()
+		.map(|Item| {
+			Item.get("Surface")
+				.and_then(Value::as_str)
+				.expect("diff surface")
+		})
+		.collect();
+
+	assert_eq!(
+		Surfaces,
+		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+			"setNotebookTypeResolver"
+		]
+	);
+
+	assert_eq!(
+		Diffs[0].get("Replayed").and_then(Value::as_str),
+		Some("Err:Relay:VSCodeAPI/tasks/fetchTasks")
+	);
+
+	assert_eq!(
+		Diffs[1].get("Replayed").and_then(Value::as_str),
+		Some("Err:Passthrough:VSCodeAPI/tasks/registerTaskProvider")
+	);
+
+	assert_eq!(
+		Diffs[2].get("Replayed").and_then(Value::as_str),
+		Some("")
+	);
+
+	let Receipt =
+		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+
+	assert_eq!(Receipt.get("replay"), Some(Replay));
+
+	let Shortcuts =
+		JSON::Read(&Dir.join("shortcuts.json")).expect("shortcuts parses");
+
+	assert_eq!(
+		Shortcuts.pointer("/counts/proposed").and_then(Value::as_u64),
+		Some(0)
+	);
+}
+
+/// Proves `Native` replays to `Native_Ambiguous` on conflicting recorded
+/// results for one `Args` and `Native_Miss` when no non-error result exists.
+#[test]
+fn Replay_Handles_Native_Miss_And_Ambiguity() {
+	use std::collections::BTreeMap;
+
+	use ::Parity::Parity::{Record, Replay};
+
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	Write_Surfaces(&Dir, &[("S", "Native")]);
+
+	let mut Events:BTreeMap<String, Vec<Record::Struct>> = BTreeMap::new();
+
+	Events.insert(
+		"S".to_string(),
+		vec![
+			Record::Struct {
+				ArgsBytes:1,
+				ResultBytes:2,
+				Error:false,
+				Flow:String::new(),
+				Args:"a".to_string(),
+				Result:"r1".to_string(),
+			},
+			Record::Struct {
+				ArgsBytes:1,
+				ResultBytes:2,
+				Error:false,
+				Flow:String::new(),
+				Args:"a".to_string(),
+				Result:"r2".to_string(),
+			},
+			Record::Struct {
+				ArgsBytes:1,
+				ResultBytes:0,
+				Error:false,
+				Flow:String::new(),
+				Args:"c".to_string(),
+				Result:String::new(),
+			},
+		],
+	);
+
+	let Value = Replay::Fn(&Dir, &Events).expect("replay");
+
+	assert_eq!(
+		Value.pointer("/counts/args").and_then(Value::as_u64),
+		Some(3)
+	);
+
+	assert_eq!(
+		Value.pointer("/counts/match").and_then(Value::as_u64),
+		Some(0)
+	);
+
+	assert_eq!(
+		Value.pointer("/counts/mismatch").and_then(Value::as_u64),
+		Some(3)
+	);
+
+	assert_eq!(
+		Value.pointer("/counts/skipped").and_then(Value::as_u64),
+		Some(0)
+	);
+
+	let Diffs = Value
+		.get("diffs")
+		.and_then(Value::as_array)
+		.expect("diffs array");
+
+	let Replayed:Vec<&str> = Diffs
+		.iter()
+		.map(|Item| {
+			Item.get("Replayed")
+				.and_then(Value::as_str)
+				.expect("replayed text")
+		})
+		.collect();
+
+	assert_eq!(
+		Replayed,
+		vec![
+			"Err:Native_Ambiguous",
+			"Err:Native_Ambiguous",
+			"Err:Native_Miss"
+		]
+	);
+}
+
+/// Proves `shortcuts.json` proposes only `Pure` surfaces with deterministic
+/// sampled calls, assigns namespace kinds and digests `policy.json`.
+#[test]
+fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	JSON::Write(
+		&Dir.join("dictionary.json"),
+		&json!({
+			"surfaces": [
+				"VSCodeAPI/commands/customCommand",
+				"VSCodeAPI/languages/customGrammar",
+				"VSCodeAPI/configuration/customDefault",
+				"VSCodeAPI/tasks/fetchTasks",
+				"VSCodeAPI/tasks/conflict",
+				"VSCodeAPI/tasks/failing"
+			]
+		}),
+	)
+	.expect("write dictionary.json");
+
+	JSON::Write(
+		&Dir.join("policy.json"),
+		&json!({
+			"surfaces": [
+				{ "Surface": "VSCodeAPI/commands/customCommand", "Effect": "Pure" },
+				{ "Surface": "VSCodeAPI/languages/customGrammar", "Effect": "Pure" },
+				{ "Surface": "VSCodeAPI/configuration/customDefault", "Effect": "Pure" },
+				{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Effect": "Pure" },
+				{ "Surface": "VSCodeAPI/tasks/conflict", "Effect": "Pure" },
+				{ "Surface": "VSCodeAPI/tasks/failing", "Effect": "Pure" },
+				{ "Surface": "VSCodeAPI/tasks/registerTaskProvider", "Effect": "Read" }
+			]
+		}),
+	)
+	.expect("write policy.json");
+
+	let Items = vec![
+		Event_Sample(
+			"VSCodeAPI/commands/customCommand",
+			false,
+			"{\"x\":1}",
+			"{\"y\":2}",
+		),
+		Event_Sample(
+			"VSCodeAPI/commands/customCommand",
+			false,
+			"{\"x\":1}",
+			"{\"y\":2}",
+		),
+		Event_Sample("VSCodeAPI/languages/customGrammar", false, "g", "ok"),
+		Event_Sample("VSCodeAPI/configuration/customDefault", false, "d", "ok"),
+		Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "f", "ok"),
+		Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "", ""),
+		Event_Sample("VSCodeAPI/tasks/conflict", false, "c", "1"),
+		Event_Sample("VSCodeAPI/tasks/conflict", false, "c", "2"),
+		Event_Sample("VSCodeAPI/tasks/failing", false, "e", "ok"),
+		Event_Sample("VSCodeAPI/tasks/failing", true, "e", ""),
+		Event_Sample("VSCodeAPI/tasks/registerTaskProvider", false, "r", "ok"),
+	];
+
+	Write_Events_Harness(&Dir, &Items);
+
+	let _ = Parity::Fn(&Dir).expect("parity");
+
+	let Shortcuts =
+		JSON::Read(&Dir.join("shortcuts.json")).expect("shortcuts parses");
+
+	assert_eq!(
+		Shortcuts.pointer("/counts/proposed").and_then(Value::as_u64),
+		Some(4)
+	);
+
+	assert_eq!(
+		Shortcuts.pointer("/counts/entries").and_then(Value::as_u64),
+		Some(4)
+	);
+
+	let List = Shortcuts
+		.get("shortcuts")
+		.and_then(Value::as_array)
+		.expect("shortcuts array");
+
+	let Pairs:Vec<(&str, &str)> = List
+		.iter()
+		.map(|Item| {
+			(
+				Item.get("Surface")
+					.and_then(Value::as_str)
+					.expect("surface"),
+				Item.get("Kind").and_then(Value::as_str).expect("kind"),
+			)
+		})
+		.collect();
+
+	assert_eq!(
+		Pairs,
+		vec![
+			("VSCodeAPI/commands/customCommand", "handler"),
+			("VSCodeAPI/configuration/customDefault", "default"),
+			("VSCodeAPI/languages/customGrammar", "grammar"),
+			("VSCodeAPI/tasks/fetchTasks", "pure")
+		]
+	);
+
+	let Fetch = &List[3];
+
+	assert_eq!(
+		Fetch.get("Provider").and_then(Value::as_str),
+		Some("Native")
+	);
+
+	let Entries = Fetch
+		.get("Entries")
+		.and_then(Value::as_array)
+		.expect("entries array");
+
+	assert_eq!(Entries.len(), 1);
+
+	assert_eq!(Entries[0].get("Args").and_then(Value::as_str), Some("f"));
+
+	assert_eq!(Entries[0].get("Result").and_then(Value::as_str), Some("ok"));
+
+	let Receipt =
+		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+
+	let PolicyDigest = Receipt
+		.pointer("/digests/policy.json")
+		.and_then(Value::as_str)
+		.expect("policy.json digest");
+
+	assert_eq!(
+		PolicyDigest,
+		Digest_File(&Dir.join("policy.json")).as_str()
 	);
 }

@@ -32,18 +32,25 @@
 //! - `MUST` emit `<WaterDir>/parity.json` as
 //!   `{counts:{declared,aliases,fields,observed,unexercised,match,expected,
 //!   mismatch}, aliases:[], match:[], expected:[], mismatch:[],
-//!   unexercised:[]}` with every list sorted and unique, and the receipt as
-//!   `{counts, digests}` where `digests` maps each present input (schema.json,
-//!   dictionary.json, Map/Mountain.json, the events file, reverse.json,
+//!   unexercised:[], replay:{counts,diffs}}` with every list sorted and
+//!   unique, and the receipt as `{counts, digests, replay}` where `digests`
+//!   maps each present input (schema.json, dictionary.json, Map/Mountain.json
+//!   or maps/Mountain.json, the events file, policy.json, reverse.json,
 //!   coverage.json) to its lowercase SHA-256 hex digest; no timestamps, so two
 //!   runs are byte-identical.
+//! - `MUST` call `Replay::Fn` to replay the bounded `Args` samples against the
+//!   generated contract handlers and include its `{counts, diffs}` value as
+//!   `replay` in both `parity.json` and the receipt, and call `Shortcuts::Fn`
+//!   to write `<WaterDir>/shortcuts.json` with the parity-proven `Native`
+//!   proposals.
 //! - `MUST` read the events from `<WaterDir>/Harness/events.json` when present,
 //!   else `<WaterDir>/events.json`, accepting the drained shape (`{events,
 //!   drained, targets}`), a plain array, or `drained[].events`.
-//! - `MUST` read each event row's `Port`, `ArgsBytes`, `ResultBytes`, `Error`
-//!   and `Flow`; a missing numeric or boolean field defaults to 0 / false and a
-//!   missing `Flow` to the empty string; a row whose `Port` normalizes to no
-//!   schema callable method or dictionary surface is skipped.
+//! - `MUST` read each event row's `Port`, `ArgsBytes`, `ResultBytes`, `Error`,
+//!   `Flow` and bounded `Args`/`Result` text samples; a missing numeric or
+//!   boolean field defaults to 0 / false and a missing `Flow`/`Args`/`Result`
+//!   to the empty string; a row whose `Port` normalizes to no schema callable
+//!   method or dictionary surface is skipped.
 //! - Refuses a missing schema (`Schema_Missing`), dictionary
 //!   (`Dictionary_Missing`), events (`Events_Missing`) or reverse artifacts
 //!   (`Reverse_Missing`), malformed JSON, a stub whose `SURFACE` const is
@@ -55,7 +62,7 @@
 //! ## Limits
 //!
 //! - The Reverse stub scan skips `Module.rs` and `Matrix.rs`.
-//! - Only the five event fields named above are read; other recorded fields
+//! - Only the seven event fields named above are read; other recorded fields
 //!   (`DurationMS`, `Stack`, `PID`) are ignored.
 //! - A row that normalizes to no declared surface is not reported as
 //!   `unmatched`; it is left to `Reverse` and `Coverage`.
@@ -79,6 +86,12 @@ pub mod Expected_Flow;
 
 #[path = "Parity/Record.rs"]
 pub mod Record;
+
+#[path = "Parity/Replay.rs"]
+pub mod Replay;
+
+#[path = "Parity/Shortcuts.rs"]
+pub mod Shortcuts;
 
 /// Reverse artifact directory relative to `WaterDir`.
 pub const GENERATED:&str = "Reverse/Mountain/Generated";
@@ -162,6 +175,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		}
 	}
 
+	let Replay = Replay::Fn(WaterDir, &Events)?;
+
+	Shortcuts::Fn(WaterDir, &Events)?;
+
 	let Counts = json!({
 		"aliases": Aliases.len(),
 		"declared": Declared.len(),
@@ -179,6 +196,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"expected": Expected.iter().collect::<Vec<&String>>(),
 		"match": Match.iter().collect::<Vec<&String>>(),
 		"mismatch": Mismatch.iter().collect::<Vec<&String>>(),
+		"replay": Replay.clone(),
 		"unexercised": Unexercised.iter().collect::<Vec<&String>>(),
 	});
 
@@ -189,6 +207,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Receipt = json!({
 		"counts": Counts,
 		"digests": Digests,
+		"replay": Replay,
 	});
 
 	crate::JSON::Write(&WaterDir.join(RECEIPT), &Receipt)?;
@@ -433,6 +452,18 @@ fn Load_Events(
 				.and_then(|Item| Item.as_str())
 				.unwrap_or("")
 				.to_string(),
+
+			Args:Row
+				.get("Args")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("")
+				.to_string(),
+
+			Result:Row
+				.get("Result")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("")
+				.to_string(),
 		};
 
 		Out.entry(Surface).or_default().push(Record);
@@ -450,7 +481,13 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 		Digests.insert(Name.to_string(), Digest(&WaterDir.join(Name))?);
 	}
 
-	for Name in ["Map/Mountain.json", "reverse.json", "coverage.json"] {
+	for Name in [
+		"Map/Mountain.json",
+		"maps/Mountain.json",
+		"policy.json",
+		"reverse.json",
+		"coverage.json",
+	] {
 		let Path = WaterDir.join(Name);
 
 		if Path.is_file() {

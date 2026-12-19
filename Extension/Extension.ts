@@ -562,6 +562,96 @@ function Describe(Error: any): string {
 		: String(Error).slice(0, 160);
 }
 
+// Bounded JSON text sample (<= 512 chars) of an argument or result value.
+function BoundedSample(Value: any): string {
+	try {
+		let Raw: string = "";
+
+		if (Value === undefined) Raw = "null";
+		else if (typeof Value === "string") Raw = Value;
+		else if (
+			typeof Buffer !== "undefined" &&
+			Buffer &&
+			((typeof Buffer.isBuffer === "function" && Buffer.isBuffer(Value)) ||
+				Value instanceof Uint8Array)
+		) {
+			Raw = "<bytes:" + Value.byteLength + ">";
+		} else {
+			const Text: any = JSON.stringify(Value);
+
+			Raw = Text === undefined ? "null" : Text;
+		}
+
+		return Raw.length > 512 ? Raw.slice(0, 512) : Raw;
+	} catch (Error) {
+		return "";
+	}
+}
+
+// Forwards a row to the native recorder with optional bounded samples,
+// falling back to the legacy argument shape when the native rejects them.
+function RecordNative(
+	Native: any,
+	Port: string,
+	ArgsBytes: number,
+	ResultBytes: number,
+	DurationMS: number,
+	Error: boolean,
+	Flow: string,
+	Stack: string[],
+	PID: number,
+	ArgsText: string,
+	ResultText: string,
+): void {
+	if (!Native || typeof Native.record !== "function") return;
+
+	try {
+		Native.record(
+			Port,
+
+			ArgsBytes,
+
+			ResultBytes,
+
+			DurationMS,
+
+			Error,
+
+			Flow,
+
+			Stack,
+
+			PID,
+
+			ArgsText,
+
+			ResultText,
+		);
+
+		return;
+	} catch (First) {}
+
+	try {
+		Native.record(
+			Port,
+
+			ArgsBytes,
+
+			ResultBytes,
+
+			DurationMS,
+
+			Error,
+
+			Flow,
+
+			Stack,
+
+			PID,
+		);
+	} catch (Second) {}
+}
+
 async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 	const Parts: string[] = Surface.split("/");
 
@@ -581,11 +671,13 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 		Surface: Surface,
 	};
 
+	let Args: any[] = [];
+
+	let Returned: any = undefined;
+
 	if (typeof Fn !== "function") {
 		Result.Error = "not-callable";
 	} else {
-		let Args: any[] = [];
-
 		if (Surface === "VSCodeAPI/commands/executeCommand") {
 			// Guard: only invoke our own no-side-effect probe command instead
 			// of an arbitrary fuzzed command identifier.
@@ -617,7 +709,9 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 			if (Value && typeof Value.then === "function") {
 				await Promise.race([
 					Value.then(
-						() => undefined,
+						(Resolved: any) => {
+							Returned = Resolved;
+						},
 
 						() => undefined,
 					),
@@ -626,6 +720,8 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 						setTimeout(Resolve, FuzzTimeoutMS),
 					),
 				]);
+			} else {
+				Returned = Value;
 			}
 
 			Result.Ok = true;
@@ -636,27 +732,29 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 		Result.DurationMS = Date.now() - Start;
 	}
 
-	if (Native && typeof Native.record === "function") {
-		try {
-			Native.record(
-				Surface,
+	RecordNative(
+		Native,
 
-				Surface.length,
+		Surface,
 
-				Result.Error.length,
+		Surface.length,
 
-				Result.DurationMS,
+		Result.Error.length,
 
-				!Result.Ok,
+		Result.DurationMS,
 
-				"fuzz/" + (Result.Ok ? "ok" : "fail"),
+		!Result.Ok,
 
-				Result.Error ? [Surface, Result.Error] : [Surface],
+		"fuzz/" + (Result.Ok ? "ok" : "fail"),
 
-				process.pid,
-			);
-		} catch (Error) {}
-	}
+		Result.Error ? [Surface, Result.Error] : [Surface],
+
+		process.pid,
+
+		BoundedSample(Args),
+
+		BoundedSample(Result.Error ? Result.Error : Returned),
+	);
 
 	return Result;
 }
@@ -714,12 +812,16 @@ async function MockSurface(Surface: string, Native: any): Promise<any> {
 		Surface: Surface,
 	};
 
+	let Args: any[] = [];
+
+	let Returned: any = undefined;
+
 	if (!IsSafelyMockable(Member)) return null;
 
 	if (typeof Fn !== "function") {
 		Result.Error = "not-callable";
 	} else {
-		const Args: any[] = MinimalArgs(Member, Fn, Surface);
+		Args = MinimalArgs(Member, Fn, Surface);
 
 		const Start: number = Date.now();
 
@@ -729,7 +831,11 @@ async function MockSurface(Surface: string, Native: any): Promise<any> {
 			if (Value && typeof Value.then === "function") {
 				const Outcome: string = await Promise.race([
 					Value.then(
-						() => "settled",
+						(Resolved: any) => {
+							Returned = Resolved;
+
+							return "settled";
+						},
 
 						() => "settled",
 					),
@@ -767,6 +873,8 @@ async function MockSurface(Surface: string, Native: any): Promise<any> {
 						}
 					} catch (Error) {}
 				}
+			} else {
+				Returned = Value;
 			}
 
 			Result.Ok = true;
@@ -777,27 +885,29 @@ async function MockSurface(Surface: string, Native: any): Promise<any> {
 		Result.DurationMS = Date.now() - Start;
 	}
 
-	if (Native && typeof Native.record === "function") {
-		try {
-			Native.record(
-				Surface,
+	RecordNative(
+		Native,
 
-				Surface.length,
+		Surface,
 
-				Result.Error.length,
+		Surface.length,
 
-				Result.DurationMS,
+		Result.Error.length,
 
-				!Result.Ok,
+		Result.DurationMS,
 
-				"mock/" + (Result.Ok ? "ok" : "fail"),
+		!Result.Ok,
 
-				Result.Error ? [Surface, Result.Error] : [Surface],
+		"mock/" + (Result.Ok ? "ok" : "fail"),
 
-				process.pid,
-			);
-		} catch (Error) {}
-	}
+		Result.Error ? [Surface, Result.Error] : [Surface],
+
+		process.pid,
+
+		BoundedSample(Args),
+
+		BoundedSample(Result.Error ? Result.Error : Returned),
+	);
 
 	return Result;
 }
@@ -871,6 +981,10 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 		Surface: Surface,
 	};
 
+	let Args: any[] = [];
+
+	let Returned: any = undefined;
+
 	const ScratchUri: any = VSCode.Uri.parse(
 		"untitled:water-sandbox-" +
 			Date.now() +
@@ -889,8 +1003,6 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 		} else {
 			const Arity: number = Math.min(Math.max(Fn.length || 0, 1), 3);
 
-			const Args: any[] = [];
-
 			for (let Index = 0; Index < Arity; Index += 1)
 				Args.push(SandboxArg(Member, Index, ScratchUri, Doc));
 
@@ -902,7 +1014,9 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 				if (Value && typeof Value.then === "function") {
 					await Promise.race([
 						Value.then(
-							() => undefined,
+							(Resolved: any) => {
+								Returned = Resolved;
+							},
 
 							() => undefined,
 						),
@@ -911,6 +1025,8 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 							setTimeout(Resolve, SandboxTimeoutMS),
 						),
 					]);
+				} else {
+					Returned = Value;
 				}
 
 				Result.Ok = true;
@@ -924,27 +1040,29 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 		Result.Error = Describe(Error);
 	}
 
-	if (Native && typeof Native.record === "function") {
-		try {
-			Native.record(
-				Surface,
+	RecordNative(
+		Native,
 
-				Surface.length,
+		Surface,
 
-				Result.Error.length,
+		Surface.length,
 
-				Result.DurationMS,
+		Result.Error.length,
 
-				!Result.Ok,
+		Result.DurationMS,
 
-				"sandbox/" + (Result.Ok ? "ok" : "fail"),
+		!Result.Ok,
 
-				Result.Error ? [Surface, Result.Error] : [Surface],
+		"sandbox/" + (Result.Ok ? "ok" : "fail"),
 
-				process.pid,
-			);
-		} catch (Error) {}
-	}
+		Result.Error ? [Surface, Result.Error] : [Surface],
+
+		process.pid,
+
+		BoundedSample(Args),
+
+		BoundedSample(Result.Error ? Result.Error : Returned),
+	);
 
 	return Result;
 }
@@ -1073,25 +1191,29 @@ async function UIDrive(Native: any): Promise<any> {
 			const Detail: string[] = ErrorText ? [Step, ErrorText] : [Step];
 
 			for (const Surface of Surfaces) {
-				try {
-					Current.record(
-						Surface,
+				RecordNative(
+					Current,
 
-						Step.length,
+					Surface,
 
-						ErrorText.length,
+					Step.length,
 
-						Ms,
+					ErrorText.length,
 
-						!Ok,
+					Ms,
 
-						"ui/" + (Ok ? "ok" : "fail"),
+					!Ok,
 
-						Detail,
+					"ui/" + (Ok ? "ok" : "fail"),
 
-						process.pid,
-					);
-				} catch (Error) {}
+					Detail,
+
+					process.pid,
+
+					BoundedSample(Step),
+
+					BoundedSample(Ok ? "ok" : ErrorText || "fail"),
+				);
 			}
 		}
 	};
