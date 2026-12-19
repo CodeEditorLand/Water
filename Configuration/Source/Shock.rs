@@ -46,7 +46,7 @@ pub fn Fn(
 		 {}; 'installed'",
 		Probe,
 		Dir,
-		crate::Addon::Bootstrap
+		crate::Probe::Bootstrap
 	);
 	let Request = serde_json::json!({
 		"id": 1,

@@ -313,10 +313,13 @@ fn main() {
 
 	if Args.len() >= 4 && Args[1] == "--shock" {
 		let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
+		let Targets:Vec<String> = Args[2].split(',').map(|Item| Item.to_string()).collect();
 
-		match ::Water::Shock::Fn(&Args[2], &PathBuf::from(&Args[3]), &Probe) {
-			Ok(Outcome) => {
-				println!("Shock attached to {} -> {}", Args[2], Outcome)
+		match ::Water::Shock::Multi(&Targets, &PathBuf::from(&Args[3]), &Probe) {
+			Ok(Outcomes) => {
+				for (Target, Outcome) in Outcomes {
+					println!("Shock attached to {} -> {}", Target, Outcome);
+				}
 			},
 
 			Err(Error) => {
