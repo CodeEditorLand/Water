@@ -26,8 +26,6 @@
 	clippy::single_match
 )]
 
-pub mod Probe;
-
 pub mod Atom;
 
 pub mod Shock;

@@ -33,8 +33,6 @@ name = "Water"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
-Compile = { workspace = true }
-
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 

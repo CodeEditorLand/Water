@@ -75,24 +75,22 @@ fn Evaluate(Stream:&mut TcpStream, Id:u64, Expression:&str) -> Result<String, St
 	Err("No_Response".into())
 }
 
-/// Attaches to `Target`, injects the probe, returns the evaluation outcome.
+/// Attaches to `Target`, loads the addon (which installs the probe), returns
+/// the evaluation outcome.
 pub fn Fn(
 	Target:&str,
-	WaterDir:&std::path::Path,
+	_WaterDir:&std::path::Path,
 	ProbePath:&str,
 ) -> Result<String, String> {
 	let mut Stream = Connect(Target)?;
 
-	let Dir = serde_json::to_string(&WaterDir.to_string_lossy().to_string())
-		.map_err(|Error| Error.to_string())?;
 	let Probe =
 		serde_json::to_string(ProbePath).map_err(|Error| Error.to_string())?;
+	// Loading the addon runs its `#[module_exports]` hook: it exposes
+	// `record`/`drain`, sets the parameters and runs the probe bootstrap.
 	let Expression = format!(
-		"globalThis.__WATER_PROBE_PATH__ = {}; process.env.WATER_DIR = {}; \
-		 {}; 'installed'",
-		Probe,
-		Dir,
-		crate::Probe::Bootstrap
+		"(typeof require === 'function' ? require({0}) : process.getBuiltinModule('module').createRequire(process.cwd() + '/__water__.js')({0})); 'installed'",
+		Probe
 	);
 
 	let Outcome = Evaluate(&mut Stream, 1, &Expression)?;
@@ -103,10 +101,10 @@ pub fn Fn(
 	Ok(Outcome)
 }
 
-/// Drains the in-memory events from `Target`, returns the JSON array text.
+/// Drains the in-memory events from `Target` (addon `drain()`), returns JSON.
 pub fn Drain(Target:&str) -> Result<String, String> {
 	let mut Stream = Connect(Target)?;
-	let Expression = "(globalThis.__waterProbe && globalThis.__waterProbe.DrainText) ? globalThis.__waterProbe.DrainText() : '[]'";
+	let Expression = "(globalThis.__waterNative && globalThis.__waterNative.drain) ? globalThis.__waterNative.drain() : '[]'";
 
 	Evaluate(&mut Stream, 1, Expression)
 }

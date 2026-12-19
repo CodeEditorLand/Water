@@ -14,9 +14,10 @@ path = "Source/Library.rs"
 crate-type = ["cdylib"]
 
 [dependencies]
-napi = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/napi" }
+Compile = { workspace = true }
+napi = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/napi", features = ["compat-mode"] }
 napi-derive = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/macro", default-features = false }
-Water = { path = ".." }
+serde_json = { workspace = true }
 
 [build-dependencies]
 napi-build = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/build" }
