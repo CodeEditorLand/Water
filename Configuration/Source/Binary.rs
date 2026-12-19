@@ -350,12 +350,13 @@ async fn main() {
 
 					println!(
 						"parity declared={} observed={} unexercised={} \
-						 match={} mismatch={} -> {}/parity.json",
+						 match={} mismatch={} expected={} -> {}/parity.json",
 						Field("declared"),
 						Field("observed"),
 						Field("unexercised"),
 						Field("match"),
 						Field("mismatch"),
+						Field("expected"),
 						WaterDir.display()
 					);
 				},

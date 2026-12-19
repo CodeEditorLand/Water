@@ -9,8 +9,16 @@
 //! Inputs:
 //!
 //! - `<WaterDir>/schema.json` (typed `WaterSchema::Schema::Model`) and
-//!   `<WaterDir>/dictionary.json` (`surfaces`): the declared surface union
-//!   (`WaterReverse::Reverse::Union_Declared`).
+//!   `<WaterDir>/dictionary.json` (`surfaces`): the declared surface union is
+//!   schema callable methods (interface methods and namespace methods) union
+//!   distinct dictionary surfaces. A dictionary surface whose final `/` segment
+//!   names a schema callable method (for example
+//!   `VSCodeAPI/languages/registerHoverProvider` for `registerHoverProvider`)
+//!   is an alias of that method, not a separate declared surface: aliases are
+//!   excluded from declared/observed/unexercised and reported separately as
+//!   `aliases`. Interface fields are registry slots, not callable surfaces:
+//!   they are excluded from declared/observed/unexercised and counted
+//!   separately as `fields`.
 //! - `<WaterDir>/Reverse/Mountain/Generated/*.rs`: the WaterReverse stubs;
 //!   every schema-declared surface must have a stub whose `SURFACE` const
 //!   matches its file stem, and no stub may name an undeclared surface.
@@ -18,8 +26,9 @@
 //!   recorded events (`{Port, ArgsBytes, ResultBytes, DurationMS, Error, Flow,
 //!   Stack, PID}`).
 //!
-//! Classification, per declared surface, using exact normalization (verbatim
-//! port or final `/` segment, via `WaterReverse::Reverse::Normalize`):
+//! Classification, per declared surface, using exact schema-first
+//! normalization (verbatim port or final `/` segment, schema symbols before
+//! dictionary surfaces, via `WaterReverse::Reverse::Normalize_Preferred`):
 //!
 //! - `unexercised`: declared surface with no recorded event.
 //! - `observed`: declared surface with at least one recorded event.
@@ -32,10 +41,10 @@
 //!   mismatch); otherwise it is `match`.
 //!
 //! Output `<WaterDir>/parity.json`:
-//! `{counts:{declared,observed,unexercised,match,expected,mismatch}, match:[],
-//! expected:[], mismatch:[], unexercised:[]}`, every list sorted and unique.
-//! Observed ports that
-//! normalize to no declared surface are not declared surfaces and are left to
+//! `{counts:{declared,aliases,fields,observed,unexercised,match,expected,mismatch},
+//! aliases:[], match:[], expected:[], mismatch:[], unexercised:[]}`, every list
+//! sorted and unique. Observed ports that normalize to no declared surface (including
+//! interface-field names) are not declared surfaces and are left to
 //! `WaterReverse`/`WaterCoverage` (`unmatched`).
 //!
 //! Receipt `<WaterDir>/receipts/Parity.json`: `{counts, digests}` where
@@ -86,13 +95,43 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Dictionary = Load_Dictionary(WaterDir)?;
 
-	let Declared = WaterReverse::Reverse::Union_Declared(&Model, &Dictionary);
+	// Schema callable methods union distinct dictionary surfaces are declared
+	// parity surfaces. Dictionary surfaces whose final `/` segment names a
+	// schema callable method are aliases of that method, not separate declared
+	// surfaces. Interface fields are registry slots, excluded from declared
+	// and counted separately.
+	let Schema = Schema_Methods(&Model);
 
-	Load_Stubs(WaterDir, &Model, &Declared)?;
+	let Aliases: BTreeSet<String> = Dictionary
+		.iter()
+		.filter(|Name| Is_Alias(Name, &Schema))
+		.cloned()
+		.collect();
+
+	let Dictionary_Distinct:BTreeSet<String> = Dictionary
+		.iter()
+		.filter(|Name| !Aliases.contains(*Name))
+		.cloned()
+		.collect();
+
+	let Declared: BTreeSet<String> = Schema
+		.iter()
+		.chain(Dictionary_Distinct.iter())
+		.cloned()
+		.collect();
+
+	let Fields: BTreeSet<String> = Schema_Fields(&Model)
+		.difference(&Declared)
+		.cloned()
+		.collect();
+
+	let Allowed = WaterReverse::Reverse::Union_Declared(&Model, &Dictionary);
+
+	Load_Stubs(WaterDir, &Model, &Allowed)?;
 
 	let EventsPath = Events_Path(WaterDir)?;
 
-	let Events = Load_Events(&EventsPath, &Declared)?;
+	let Events = Load_Events(&EventsPath, &Schema, &Dictionary)?;
 
 	let Observed:BTreeSet<String> = Events.keys().cloned().collect();
 
@@ -131,6 +170,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Counts = json!({
 		"declared": Declared.len(),
+		"aliases": Aliases.len(),
+		"fields": Fields.len(),
 		"observed": Observed.len(),
 		"unexercised": Unexercised.len(),
 		"match": Match.len(),
@@ -140,6 +181,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Value = json!({
 		"counts": Counts.clone(),
+		"aliases": Aliases.iter().collect::<Vec<&String>>(),
 		"match": Match.iter().collect::<Vec<&String>>(),
 		"expected": Expected.iter().collect::<Vec<&String>>(),
 		"mismatch": Mismatch.iter().collect::<Vec<&String>>(),
@@ -205,6 +247,55 @@ fn Expected_Flow(Flow:&str) -> bool {
 		|| Flow.contains("/fail")
 }
 
+/// Schema callable surfaces: interface method names and namespace method
+/// names. Interface fields are registry slots, not callable surfaces.
+fn Schema_Methods(Model:&Model) -> BTreeSet<String> {
+	let mut Out:BTreeSet<String> = BTreeSet::new();
+
+	for Interface in Model.Interfaces.iter() {
+		for Method in Interface.Methods.iter() {
+			Insert(&mut Out, &Method.Name);
+		}
+	}
+
+	for Method in Model.Methods.iter() {
+		Insert(&mut Out, &Method.Name);
+	}
+
+	Out
+}
+
+/// Whether a dictionary surface is an alias of a schema callable method: it
+/// has a `/` and its final `/`-separated segment names a schema callable
+/// method.
+fn Is_Alias(Name:&str, Schema:&BTreeSet<String>) -> bool {
+	match Name.rsplit_once('/') {
+		Some((_, Last)) => Schema.contains(Last),
+
+		None => false,
+	}
+}
+
+/// Schema interface field names (registry slots excluded from declared).
+fn Schema_Fields(Model:&Model) -> BTreeSet<String> {
+	let mut Out:BTreeSet<String> = BTreeSet::new();
+
+	for Interface in Model.Interfaces.iter() {
+		for Field in Interface.Fields.iter() {
+			Insert(&mut Out, &Field.Name);
+		}
+	}
+
+	Out
+}
+
+/// Inserts a non-empty exact name verbatim.
+fn Insert(Set:&mut BTreeSet<String>, Name:&str) {
+	if !Name.is_empty() {
+		Set.insert(Name.to_string());
+	}
+}
+
 /// Reads `<WaterDir>/schema.json` into the typed schema model.
 fn Load_Schema(WaterDir:&Path) -> Result<Model, String> {
 	let Path = WaterDir.join("schema.json");
@@ -255,14 +346,15 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 }
 
 /// Reads and validates the WaterReverse stubs: every schema-declared surface
-/// has a stub, each stub's `SURFACE` const matches its file stem and names a
-/// declared surface.
+/// (including interface fields, which still get stubs) has a stub, each stub's
+/// `SURFACE` const matches its file stem and names a schema or dictionary
+/// surface.
 fn Load_Stubs(
 	WaterDir:&Path,
 
 	Model:&Model,
 
-	Declared:&BTreeSet<String>,
+	Allowed:&BTreeSet<String>,
 ) -> Result<BTreeSet<String>, String> {
 	let Dir = WaterDir.join(GENERATED);
 
@@ -299,7 +391,7 @@ fn Load_Stubs(
 			));
 		}
 
-		if !Declared.contains(&Surface) {
+		if !Allowed.contains(&Surface) {
 			return Err(format!(
 				"Reverse_Stub_Invalid: {}: surface `{Surface}` is not declared",
 				File.display()
@@ -385,13 +477,16 @@ fn Event_Rows(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
 	}
 }
 
-/// Normalizes every event row's `Port` against the declared union and groups
-/// the call records by surface. Rows with an unknown port are not declared
+/// Normalizes every event row's `Port` schema-first against schema methods and
+/// dictionary surfaces and groups the call records by surface. Rows with an
+/// unknown port (including excluded interface fields) are not declared
 /// surfaces and are skipped; rows without a non-empty string `Port` refuse.
 fn Load_Events(
 	Path:&Path,
 
-	Declared:&BTreeSet<String>,
+	Schema:&BTreeSet<String>,
+
+	Dictionary:&BTreeSet<String>,
 ) -> Result<BTreeMap<String, Vec<Record>>, String> {
 	let Text = crate::File::Read(Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
@@ -422,7 +517,8 @@ fn Load_Events(
 			));
 		}
 
-		let Some(Surface) = WaterReverse::Reverse::Normalize(Port, Declared)
+		let Some(Surface) =
+			WaterReverse::Reverse::Normalize_Preferred(Port, Schema, Dictionary)
 		else {
 			continue;
 		};

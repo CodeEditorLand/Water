@@ -3,8 +3,10 @@
 //! ## What this is
 //!
 //! Fixture-based tests over temporary Water directories: declared surfaces
-//! from schema union dictionary, observed normalization against reverse
-//! artifacts, `match` / `expected` / `mismatch` / `unexercised`
+//! from schema callable methods union dictionary (dictionary aliases of schema
+//! methods deduplicated and counted as `aliases`; interface fields excluded
+//! and counted as `fields`), schema-first observed normalization against
+//! reverse artifacts, `match` / `expected` / `mismatch` / `unexercised`
 //! classification (expected probe failure flows, real errors, duplicate
 //! conflicting `ResultBytes`), `parity.json` shape,
 //! deterministic output across runs, receipt digests of present inputs with
@@ -97,6 +99,7 @@ fn Write_Dictionary(Dir:&Path) {
 		&Dir.join("dictionary.json"),
 		&json!({
 			"surfaces": [
+				"VSCodeAPI/languages/registerHoverProvider",
 				"VSCodeAPI/tasks/registerTaskProvider",
 				"VSCodeAPI/tasks/fetchTasks",
 				"VSCodeAPI/tasks/fetchTasks"
@@ -288,21 +291,21 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
-	// Declared = 4 schema names + 2 dictionary surfaces. Observed = 5
-	// (completionProvider, hoverProvider, registerHoverProvider,
-	// fetchTasks, registerTaskProvider); setNotebookTypeResolver is
-	// unexercised; the Node port is unmatched and not declared.
-	assert_eq!(Count(&Value, "declared"), Some(6));
-	assert_eq!(Count(&Value, "observed"), Some(5));
-	assert_eq!(Count(&Value, "unexercised"), Some(1));
-	assert_eq!(Count(&Value, "match"), Some(3));
+	// Declared = 2 schema methods (setNotebookTypeResolver,
+	// registerHoverProvider) + 3 dictionary surfaces; the 2 interface fields
+	// (hoverProvider, completionProvider) are excluded and counted as
+	// `fields`. Observed = 3: registerHoverProvider wins over the dictionary's
+	// full-path port (schema-first), plus fetchTasks and registerTaskProvider;
+	// the field ports and Node port are unmatched and not declared.
+	assert_eq!(Count(&Value, "declared"), Some(5));
+	assert_eq!(Count(&Value, "fields"), Some(2));
+	assert_eq!(Count(&Value, "observed"), Some(3));
+	assert_eq!(Count(&Value, "unexercised"), Some(2));
+	assert_eq!(Count(&Value, "match"), Some(1));
 	assert_eq!(Count(&Value, "expected"), Some(0));
 	assert_eq!(Count(&Value, "mismatch"), Some(2));
 
-	assert_eq!(
-		Strings(&Value, "/match"),
-		vec!["completionProvider", "hoverProvider", "registerHoverProvider"]
-	);
+	assert_eq!(Strings(&Value, "/match"), vec!["registerHoverProvider"]);
 
 	assert!(Strings(&Value, "/expected").is_empty());
 
@@ -314,7 +317,13 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		]
 	);
 
-	assert_eq!(Strings(&Value, "/unexercised"), vec!["setNotebookTypeResolver"]);
+	assert_eq!(
+		Strings(&Value, "/unexercised"),
+		vec![
+			"VSCodeAPI/languages/registerHoverProvider",
+			"setNotebookTypeResolver"
+		]
+	);
 
 	let Top:BTreeSet<&str> = Value
 		.as_object()
@@ -341,6 +350,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		BTreeSet::from([
 			"declared",
 			"expected",
+			"fields",
 			"match",
 			"mismatch",
 			"observed",
@@ -354,6 +364,47 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 }
 
 #[test]
+fn Interface_Fields_Are_Not_Declared_Surfaces() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Items = vec![
+		Event("completionProvider", 4, 8, false),
+		Event("hoverProvider", 2, 4, false),
+	];
+
+	Write_Events_Harness(&Dir, &Items);
+
+	let Value = Parity::Fn(&Dir).expect("parity");
+
+	// Only the two field-named ports are recorded; both are excluded from
+	// declared and observed, so nothing is classified.
+	assert_eq!(Count(&Value, "declared"), Some(5));
+	assert_eq!(Count(&Value, "fields"), Some(2));
+	assert_eq!(Count(&Value, "observed"), Some(0));
+	assert_eq!(Count(&Value, "unexercised"), Some(5));
+	assert_eq!(Count(&Value, "match"), Some(0));
+	assert_eq!(Count(&Value, "expected"), Some(0));
+	assert_eq!(Count(&Value, "mismatch"), Some(0));
+
+	assert!(Strings(&Value, "/match").is_empty());
+	assert!(Strings(&Value, "/expected").is_empty());
+	assert!(Strings(&Value, "/mismatch").is_empty());
+
+	assert_eq!(
+		Strings(&Value, "/unexercised"),
+		vec![
+			"VSCodeAPI/languages/registerHoverProvider",
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+			"registerHoverProvider",
+			"setNotebookTypeResolver"
+		]
+	);
+}
+
+#[test]
 fn Expected_Failures_Are_Classified_Separately() {
 	let Root = Fixture();
 
@@ -361,8 +412,8 @@ fn Expected_Failures_Are_Classified_Separately() {
 
 	let Items = vec![
 		// Expected probe failures: fuzz/ui/synthetic fail flows.
-		Event_Flow("completionProvider", 4, 0, true, "fuzz/fail"),
-		Event_Flow("hoverProvider", 2, 0, true, "ui/fail"),
+		Event_Flow("VSCodeAPI/languages/registerHoverProvider", 4, 0, true, "fuzz/fail"),
+		Event_Flow("setNotebookTypeResolver", 2, 0, true, "ui/fail"),
 		Event_Flow("VSCodeAPI/tasks/fetchTasks", 3, 0, true, "synthetic/fail"),
 		// Expected failure alongside a successful call still counts expected.
 		Event_Flow("VSCodeAPI/tasks/registerTaskProvider", 1, 0, true, "fuzz/fail"),
@@ -382,8 +433,8 @@ fn Expected_Failures_Are_Classified_Separately() {
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
 			"VSCodeAPI/tasks/registerTaskProvider",
-			"completionProvider",
-			"hoverProvider"
+			"registerHoverProvider",
+			"setNotebookTypeResolver"
 		]
 	);
 
@@ -396,9 +447,9 @@ fn Expected_Failures_Are_Classified_Separately() {
 	let Dir = Root.path().join("Water");
 
 	let Items = vec![
-		Event_Flow("completionProvider", 4, 0, true, "flow"),
-		Event_Flow("hoverProvider", 2, 4, false, "flow"),
-		Event_Flow("hoverProvider", 2, 8, false, "flow"),
+		Event_Flow("VSCodeAPI/languages/registerHoverProvider", 4, 0, true, "flow"),
+		Event_Flow("setNotebookTypeResolver", 2, 4, false, "flow"),
+		Event_Flow("setNotebookTypeResolver", 2, 8, false, "flow"),
 	];
 
 	Write_Events_Harness(&Dir, &Items);
@@ -411,7 +462,7 @@ fn Expected_Failures_Are_Classified_Separately() {
 
 	assert_eq!(
 		Strings(&Value, "/mismatch"),
-		vec!["completionProvider", "hoverProvider"]
+		vec!["registerHoverProvider", "setNotebookTypeResolver"]
 	);
 }
 
@@ -426,8 +477,8 @@ fn Deterministic_Output_Across_Runs() {
 	Write_Events_Harness(
 		&Dir,
 		&[
-			Event("completionProvider", 4, 8, false),
-			Event("hoverProvider", 2, 4, true),
+			Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false),
+			Event("setNotebookTypeResolver", 2, 4, true),
 			Event("VSCodeAPI/tasks/fetchTasks", 3, 1, false),
 			Event("VSCodeAPI/tasks/fetchTasks", 3, 2, false),
 		],
@@ -469,7 +520,7 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 
 	Write_Optional(&Dir);
 
-	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
+	Write_Events_Harness(&Dir, &[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)]);
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
@@ -523,7 +574,7 @@ fn Receipts_Only_Include_Present_Files() {
 
 	let Dir = Root.path().join("Water");
 
-	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
+	Write_Events_Harness(&Dir, &[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)]);
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
@@ -549,17 +600,17 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 
 	let Dir = Root.path().join("Water");
 
-	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
+	Write_Events_Harness(&Dir, &[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)]);
 
 	JSON::Write(
 		&Dir.join("events.json"),
-		&json!([Event("hoverProvider", 2, 4, false)]),
+		&json!([Event("setNotebookTypeResolver", 2, 4, false)]),
 	)
 	.expect("write root events");
 
 	let Value = Parity::Fn(&Dir).expect("harness run");
 
-	assert_eq!(Strings(&Value, "/match"), vec!["completionProvider"]);
+	assert_eq!(Strings(&Value, "/match"), vec!["registerHoverProvider"]);
 
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
@@ -573,7 +624,7 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 
 	let Value = Parity::Fn(&Dir).expect("root run");
 
-	assert_eq!(Strings(&Value, "/match"), vec!["hoverProvider"]);
+	assert_eq!(Strings(&Value, "/match"), vec!["setNotebookTypeResolver"]);
 
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");

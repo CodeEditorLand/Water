@@ -6,7 +6,10 @@
 //! `languages.register*Provider` method names present in the parsed schema (no
 //! invented or near-duplicate names) into both `package.json` contributes and
 //! `extension.js` call sites, while preserving the existing `waterProbe.fuzz` /
-//! `waterProbe.ui` driver and the Rest-compiled build path.
+//! `waterProbe.ui` driver and the Rest-compiled build path. It also pins the
+//! fuzzer's activation contract: all safe dictionary surfaces, bounded
+//! concurrency/timeout/total cap, exact skip list, guarded `executeCommand`,
+//! deterministic selection, and exact `Port`/`Flow`/error recording.
 //!
 //! ## What it refuses
 //!
@@ -445,4 +448,50 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 		std::fs::read_to_string(Out.join("dictionary.json")).unwrap(),
 		"{\"surfaces\":[]}\n"
 	);
+}
+
+#[test]
+fn FuzzAll_Runs_All_Surfaces_Bounded_And_Deterministic() {
+	let Text = Compiled::Text;
+
+	// Activation selects every safe dictionary surface, not a fixed 48 subset.
+	assert!(!Text.contains("FuzzAll(48"));
+	assert!(Text.contains("FuzzAll(0, \"\")"));
+
+	// Bounded execution: parallel workers, per-surface timeout, total cap.
+	assert!(Text.contains("const FuzzConcurrency = 12;"));
+	assert!(Text.contains("const FuzzTimeoutMS = 250;"));
+	assert!(Text.contains("const FuzzTotalCapMS = 2e4;"));
+	assert!(Text.contains("setTimeout(Resolve, FuzzTimeoutMS)"));
+	assert!(Text.contains("Date.now() >= Deadline"));
+	assert!(Text.contains("deferred: Summary.deferred"));
+	assert!(Text.contains("skipped: Summary.skipped"));
+
+	// Exact modal/blocking/irreversible surfaces in the skip list.
+	for Surface in [
+		"VSCodeAPI/env/openExternal",
+		"VSCodeAPI/window/showInputBox",
+		"VSCodeAPI/window/showOpenDialog",
+		"VSCodeAPI/window/showQuickPick",
+		"VSCodeAPI/window/showSaveDialog",
+		"VSCodeAPI/window/showWorkspaceFolderPick",
+		"VSCodeAPI/workspace/applyEdit",
+	] {
+		assert!(
+			Text.contains(&format!("\"{Surface}\"")),
+			"skip list missing exact surface {Surface}"
+		);
+	}
+
+	// executeCommand is kept but guarded to a safe probe command.
+	assert!(Text.contains("Surface === \"VSCodeAPI/commands/executeCommand\""));
+	assert!(Text.contains("Args.push(\"waterProbe.find\")"));
+
+	// Deterministic selection: dedupe, skip filter, stable score tie-break,
+	// and Limit <= 0 meaning all safe surfaces.
+	assert!(Text.contains("function IsFuzzSkipped("));
+	assert!(Text.contains("function UniqueSurfaces("));
+	assert!(Text.contains("function SelectSurfaces("));
+	assert!(Text.contains("B.Score - A.Score || A.Index - B.Index"));
+	assert!(Text.contains("Limit > 0 ? Safe.slice(0, Limit) : Safe"));
 }

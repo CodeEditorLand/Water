@@ -6,6 +6,9 @@
 // Explicit `__WaterNative.record` calls pass the exact surface being invoked
 // (`VSCodeAPI/<ns>/<member>`) as Port; ok/fail lives in the flow field and
 // error flag, with step/error detail in the stack.
+// Activation fuzzes every safe dictionary surface with bounded concurrency,
+// a per-surface timeout and a total wall-clock cap; modal/blocking surfaces
+// are skipped via `FuzzSkip` and `commands.executeCommand` is guarded.
 
 const VSCode: any = require("vscode");
 
@@ -49,14 +52,63 @@ function FuzzyScore(Query: string, Text: string): number {
 }
 
 function FuzzyFind(Surfaces: string[], Query: string, Limit: number): string[] {
-	return Surfaces.map((Surface) => ({
+	return Surfaces.map((Surface, Index) => ({
+		Index: Index,
 		Score: FuzzyScore(Query, Surface),
 		Surface: Surface,
 	}))
 		.filter((Item) => Item.Score > 0)
-		.sort((A, B) => B.Score - A.Score)
+		.sort((A, B) => B.Score - A.Score || A.Index - B.Index)
 		.slice(0, Limit)
 		.map((Item) => Item.Surface);
+}
+
+// Bounded fuzz execution: parallel workers, per-surface timeout and a total
+// wall-clock cap so activation finishes before the harness drain deadline.
+const FuzzConcurrency: number = 12;
+const FuzzTimeoutMS: number = 250;
+const FuzzTotalCapMS: number = 20000;
+
+// Known modal, blocking or irreversible surfaces skipped by the fuzzer. Each
+// entry is an exact dictionary surface (Port) name.
+const FuzzSkip: string[] = [
+	"VSCodeAPI/env/openExternal",
+	"VSCodeAPI/window/showInputBox",
+	"VSCodeAPI/window/showOpenDialog",
+	"VSCodeAPI/window/showQuickPick",
+	"VSCodeAPI/window/showSaveDialog",
+	"VSCodeAPI/window/showWorkspaceFolderPick",
+	"VSCodeAPI/workspace/applyEdit",
+];
+
+function IsFuzzSkipped(Surface: string): boolean {
+	return FuzzSkip.indexOf(Surface) >= 0;
+}
+
+// Deduplicates exact surface names, preserving dictionary order.
+function UniqueSurfaces(Surfaces: string[]): string[] {
+	const Seen: { [Key: string]: boolean } = {};
+	const Out: string[] = [];
+	for (const Surface of Surfaces) {
+		if (!Surface || Seen[Surface]) continue;
+		Seen[Surface] = true;
+		Out.push(Surface);
+	}
+	return Out;
+}
+
+// Deterministic selection: dedupe, drop the skip list, then fuzzy-find on
+// Query or take the first Limit (Limit <= 0 means every safe surface).
+function SelectSurfaces(
+	Surfaces: string[],
+	Query: string,
+	Limit: number,
+): string[] {
+	const Safe: string[] = UniqueSurfaces(Surfaces).filter(
+		(Surface) => !IsFuzzSkipped(Surface),
+	);
+	if (Query) return FuzzyFind(Safe, Query, Limit > 0 ? Limit : Safe.length);
+	return Limit > 0 ? Safe.slice(0, Limit) : Safe;
 }
 
 function SampleFor(Name: string, Index: number): any {
@@ -159,8 +211,14 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 
 		const Arity: number = Math.min(Math.max(Fn.length || 0, 1), 3);
 
-		for (let Index = 0; Index < Arity; Index += 1)
-			Args.push(SampleFor(Member, Index));
+		if (Surface === "VSCodeAPI/commands/executeCommand") {
+			// Guard: only invoke our own no-side-effect probe command instead
+			// of an arbitrary fuzzed command identifier.
+			Args.push("waterProbe.find");
+		} else {
+			for (let Index = 0; Index < Arity; Index += 1)
+				Args.push(SampleFor(Member, Index));
+		}
 
 		const Start: number = Date.now();
 
@@ -175,7 +233,7 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 						() => undefined,
 					),
 
-					new Promise((Resolve) => setTimeout(Resolve, 250)),
+					new Promise((Resolve) => setTimeout(Resolve, FuzzTimeoutMS)),
 				]);
 			}
 
@@ -215,16 +273,53 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 async function FuzzAll(Limit: number, Query: string): Promise<any> {
 	const Surfaces: string[] = LoadSurfaces();
 
-	const Selected: string[] = Query
-		? FuzzyFind(Surfaces, Query, Limit)
-		: Surfaces.slice(0, Limit);
+	const Selected: string[] = SelectSurfaces(Surfaces, Query, Limit);
+
+	const Skipped: number = UniqueSurfaces(Surfaces).filter((Surface) =>
+		IsFuzzSkipped(Surface),
+	).length;
+
+	const Native: any = globalThis.__WaterNative;
+
+	const Start: number = Date.now();
+
+	const Deadline: number = Start + FuzzTotalCapMS;
 
 	const Results: any[] = [];
 
-	for (const Surface of Selected)
-		Results.push(await FuzzSurface(Surface, globalThis.__WaterNative));
+	let Cursor: number = 0;
+
+	const Worker = async (): Promise<void> => {
+		while (Cursor < Selected.length) {
+			if (Date.now() >= Deadline) return;
+
+			const Index: number = Cursor;
+
+			Cursor += 1;
+
+			Results.push(await FuzzSurface(Selected[Index], Native));
+		}
+	};
+
+	const Workers: Promise<void>[] = [];
+
+	const Parallel: number = Math.max(
+		1,
+		Math.min(FuzzConcurrency, Selected.length),
+	);
+
+	for (let Index = 0; Index < Parallel; Index += 1)
+		Workers.push(Worker());
+
+	await Promise.all(Workers);
+
+	const Deferred: number = Math.max(0, Selected.length - Results.length);
 
 	const Summary: any = {
+		deferred: Deferred,
+
+		elapsed: Date.now() - Start,
+
 		failed: Results.filter((Item) => !Item.Ok).length,
 
 		ok: Results.filter((Item) => Item.Ok).length,
@@ -233,6 +328,8 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 
 		selected: Selected.length,
 
+		skipped: Skipped,
+
 		total: Surfaces.length,
 	};
 
@@ -240,9 +337,12 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 		"[WaterFuzz]",
 
 		JSON.stringify({
+			deferred: Summary.deferred,
+			elapsed: Summary.elapsed,
 			failed: Summary.failed,
 			ok: Summary.ok,
 			selected: Summary.selected,
+			skipped: Summary.skipped,
 			total: Summary.total,
 		}),
 	);
@@ -553,7 +653,10 @@ exports.activate = function (Context: any): void {
 	}
 
 	setTimeout(() => {
-		FuzzAll(48, "").catch(() => undefined);
+		// Limit 0 selects every safe dictionary surface (deduplicated, skip
+		// list excluded), bounded by FuzzConcurrency / FuzzTimeoutMS /
+		// FuzzTotalCapMS.
+		FuzzAll(0, "").catch(() => undefined);
 
 		UIDrive((globalThis as any).__WaterNative).catch(() => undefined);
 	}, 1500);
