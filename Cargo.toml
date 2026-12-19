@@ -33,6 +33,7 @@ name = "Water"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
+git2 = { workspace = true }
 Script = { workspace = true }
 
 clap = { workspace = true }
