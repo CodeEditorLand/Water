@@ -26,6 +26,13 @@ fn Editor(Root: &Path) -> PathBuf {
 		.expect("helper");
 	fs::write(Common.join("extHost.api.impl.ts"), Fixture("extHost.api.impl.ts"))
 		.expect("api impl");
+	let Actions = Editor.join("src/vs/workbench/browser/actions");
+	fs::create_dir_all(&Actions).expect("workbench actions");
+	fs::write(
+		Actions.join("workspaceCommands.ts"),
+		Fixture("workspaceCommands.ts"),
+	)
+	.expect("workbench commands");
 	Editor
 }
 
