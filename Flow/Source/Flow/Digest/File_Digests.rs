@@ -18,7 +18,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{Canonical, Files};
+use super::{Canonical, Files, Hex};
 
 /// Computes the per-file digests of `WaterDir`.
 ///
@@ -41,13 +41,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let Hash = sha2::Sha256::digest(&Bytes);
 
-		let mut Text = String::with_capacity(Hash.len() * 2);
-
-		for Byte in Hash.iter() {
-			Text.push_str(&format!("{Byte:02x}"));
-		}
-
-		Out.insert(Name.to_string(), Value::String(Text));
+		Out.insert(Name.to_string(), Value::String(Hex::Fn(&Hash)));
 	}
 
 	Ok(Value::Object(Out))

@@ -116,7 +116,7 @@ pub fn Current(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
 	let Schema_Bytes = Hosted::File::Bytes(&SchemaPath)
 		.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
 
-	let Model_Revision = Hex(&Schema_Bytes);
+	let Model_Revision = crate::Flow::Digest::Hex::Fn(&Schema_Bytes);
 
 	let Text = String::from_utf8(Schema_Bytes)
 		.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
@@ -278,33 +278,13 @@ fn Latest(WaterDir:&Path) -> PathBuf {
 
 /// Resolves the two schema source paths (`Editor` root or its `src/`).
 fn Sources(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
-	let Features = Path::new("vs")
-		.join("editor")
-		.join("common")
-		.join("services")
-		.join("languageFeatures.ts");
-
-	let ExtHost = Path::new("vs")
-		.join("workbench")
-		.join("api")
-		.join("common")
-		.join("extHost.api.impl.ts");
-
-	for Base in [Editor.join("src"), Editor.to_path_buf()] {
-		let FeaturesPath = Base.join(&Features);
-
-		let ExtHostPath = Base.join(&ExtHost);
-
-		if FeaturesPath.is_file() && ExtHostPath.is_file() {
-			return Ok((FeaturesPath, ExtHostPath));
-		}
-	}
-
-	Err(format!(
-		"Revision_Source_Missing: {} (expected languageFeatures.ts and \
-		 extHost.api.impl.ts)",
-		Editor.display()
-	))
+	Coverage::Coverage::Editor_Paths(Editor).map_err(|_| {
+		format!(
+			"Revision_Source_Missing: {} (expected languageFeatures.ts and \
+			 extHost.api.impl.ts)",
+			Editor.display()
+		)
+	})
 }
 
 /// Derives the vendored `vscode.d.ts` path from an Editor root.
@@ -342,16 +322,5 @@ fn File_SHA(Paths:&[PathBuf]) -> Result<String, String> {
 
 	let Hash = Hasher.finalize();
 
-	Ok(Hex(&Hash))
-}
-
-/// Lower-case hex encoding of bytes.
-fn Hex(Bytes:&[u8]) -> String {
-	let mut Out = String::with_capacity(Bytes.len() * 2);
-
-	for Byte in Bytes {
-		Out.push_str(&format!("{Byte:02x}"));
-	}
-
-	Out
+	Ok(crate::Flow::Digest::Hex::Fn(&Hash))
 }

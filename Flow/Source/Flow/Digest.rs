@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the digest submodules: `Files` (input list), `Canonical` (bytes
-//!   projection), `File_Digests` (per-file diagnostics) and `Digest_Fn` (the
-//!   fixpoint digest).
+//!   projection), `File_Digests` (per-file diagnostics), `Digest_Fn` (the
+//!   fixpoint digest) and `Hex` (lowercase hex encoding).
 //!
 //! ## Limits
 //!
@@ -19,6 +19,9 @@ pub mod Digest_Fn;
 
 #[path = "Digest/File_Digests.rs"]
 pub mod File_Digests;
+
+#[path = "Digest/Hex.rs"]
+pub mod Hex;
 
 #[path = "Digest/Files.rs"]
 pub mod Files;

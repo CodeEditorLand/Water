@@ -52,7 +52,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 
 	let Schema_Declared = Core::Surface::Declared(&Model);
 
-	let Dictionary = Load_Dictionary(WaterDir)?;
+	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
 
 	let Declared = Core::Surface::Union_Declared_All(&Model, &Dictionary);
 
@@ -126,11 +126,7 @@ fn Load_Schema(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
 	let SchemaPath = WaterDir.join("schema.json");
 
 	if SchemaPath.is_file() {
-		let Value = crate::JSON::Read(&SchemaPath)
-			.map_err(|Error| format!("{}: {}", SchemaPath.display(), Error))?;
-
-		return serde_json::from_value::<Model>(Value)
-			.map_err(|Error| format!("{}: {}", SchemaPath.display(), Error));
+		return Core::Input::Schema::Fn(WaterDir);
 	}
 
 	let (Features, ExtHost) = Editor_Paths(Editor)?;
@@ -140,7 +136,7 @@ fn Load_Schema(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
 
 /// Resolves the two schema TypeScript sources under an Editor root (repo root
 /// with `src/`, or the `src/` directory itself).
-fn Editor_Paths(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
+pub fn Editor_Paths(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 	let Features = Path::new("vs")
 		.join("editor")
 		.join("common")
@@ -169,26 +165,6 @@ fn Editor_Paths(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 		 src/vs/workbench/api/common/extHost.api.impl.ts)",
 		Editor.display()
 	))
-}
-
-/// Reads `<WaterDir>/dictionary.json` `surfaces` into exact deduplicated names.
-fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
-	let Path = WaterDir.join("dictionary.json");
-
-	let Text = crate::File::Read(&Path)
-		.map_err(|_| format!("Dictionary_Missing: {}", Path.display()))?;
-
-	let Value = crate::JSON::Parse(&Text)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	let Out = Core::Surface::Dictionary_Checked(&Value)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	if Out.is_empty() {
-		return Err(format!("Dictionary_Missing: {}", Path.display()));
-	}
-
-	Ok(Out)
 }
 
 /// Normalizes one observed `Port` 1:1 to an exact declared surface: the whole
@@ -284,62 +260,6 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	Ok(Out)
 }
 
-/// Resolves the events file: `<WaterDir>/Harness/events.json` when present,
-/// else `<WaterDir>/events.json`.
-fn Events_Path(WaterDir:&Path) -> Option<PathBuf> {
-	let Harness = WaterDir.join("Harness").join("events.json");
-
-	if Harness.is_file() {
-		return Some(Harness);
-	}
-
-	let Direct = WaterDir.join("events.json");
-
-	if Direct.is_file() {
-		return Some(Direct);
-	}
-
-	None
-}
-
-/// Extracts event rows from the drained shape (`{events, drained, targets}`),
-/// a plain array, or `drained[].events` when the flat `events` key is absent.
-fn Event_Rows(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
-	match Value {
-		Value::Array(Items) => Ok(Items.clone()),
-
-		Value::Object(Object) => {
-			if let Some(Items) = Object
-				.get("events")
-				.or_else(|| Object.get("Events"))
-				.and_then(|Item| Item.as_array())
-			{
-				return Ok(Items.clone());
-			}
-
-			if let Some(Drained) =
-				Object.get("drained").and_then(|Item| Item.as_array())
-			{
-				let mut Out:Vec<Value> = Vec::new();
-
-				for Entry in Drained.iter() {
-					if let Some(Items) =
-						Entry.get("events").and_then(|Item| Item.as_array())
-					{
-						Out.extend(Items.iter().cloned());
-					}
-				}
-
-				return Ok(Out);
-			}
-
-			Err(format!("{}: expected an array of events", Path.display()))
-		},
-
-		_ => Err(format!("{}: expected an array of events", Path.display())),
-	}
-}
-
 /// Observed normalized surfaces from `Harness/events.json` or `events.json`
 /// when present, otherwise tile receipt surfaces under `Tile/`. Unmatched
 /// ports are kept verbatim. The flag reports whether an observation source was
@@ -355,14 +275,14 @@ fn Observed_Of(
 
 	let mut Unmatched:BTreeSet<String> = BTreeSet::new();
 
-	if let Some(EventsPath) = Events_Path(WaterDir) {
+	if let Some(EventsPath) = Core::Input::Events::Fn(WaterDir).ok() {
 		let Text = crate::File::Read(&EventsPath)
 			.map_err(|Error| format!("{}: {}", EventsPath.display(), Error))?;
 
 		let Value = crate::JSON::Parse(&Text)
 			.map_err(|Error| format!("{}: {}", EventsPath.display(), Error))?;
 
-		let Rows = Event_Rows(&EventsPath, &Value)?;
+		let Rows = Core::Input::Rows::Fn(&EventsPath, &Value)?;
 
 		for (Index, Item) in Rows.iter().enumerate() {
 			let Port = Item

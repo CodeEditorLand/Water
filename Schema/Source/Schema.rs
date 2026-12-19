@@ -775,7 +775,7 @@ fn Is_Register_Provider(Name:&str) -> bool {
 }
 
 /// Reads an exact property key name from the AST.
-fn Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
+pub fn Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
 	match Key {
 		PropertyKey::StaticIdentifier(Ident) => Some(Ident.name.to_string()),
 
@@ -788,7 +788,7 @@ fn Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
 }
 
 /// Slices a source span with whitespace collapsed.
-fn Slice(Text:&str, Span:oxc_span::Span) -> String {
+pub fn Slice(Text:&str, Span:oxc_span::Span) -> String {
 	let Start = (Span.start as usize).min(Text.len());
 
 	let End = (Span.end as usize).min(Text.len());

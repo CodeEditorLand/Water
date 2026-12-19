@@ -57,15 +57,11 @@
 //! - Stub traits and modules are named by the exact surface name, so a surface
 //!   that is not a valid Rust identifier is refused rather than escaped.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::{collections::BTreeSet, path::Path};
 
 use proc_macro2::TokenStream;
 use quote::quote;
 use serde_json::{Value, json};
-use Schema::Schema::Model;
 
 /// Generated artifact directory relative to `WaterDir`.
 pub const GENERATED:&str = "Reverse/Mountain/Generated";
@@ -80,9 +76,9 @@ pub const GENERATED:&str = "Reverse/Mountain/Generated";
 /// `Port`, when the naming gate refuses an identifier, or when generated
 /// source does not parse as Rust.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-	let Model = Load_Schema(WaterDir)?;
+	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
-	let Dictionary = Load_Dictionary(WaterDir)?;
+	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
 
 	let Schema_Declared = crate::Identity::Declared::Fn(&Model);
 
@@ -174,97 +170,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	Ok(Value)
 }
 
-/// Reads `<WaterDir>/schema.json` into the typed schema model.
-fn Load_Schema(WaterDir:&Path) -> Result<Model, String> {
-	let Path = WaterDir.join("schema.json");
-
-	let Value = crate::JSON::Read(&Path)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	serde_json::from_value::<Model>(Value)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))
-}
-
-/// Reads `<WaterDir>/dictionary.json` `surfaces` into exact deduplicated names.
-fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
-	let Path = WaterDir.join("dictionary.json");
-
-	let Text = crate::File::Read(&Path)
-		.map_err(|_| format!("Dictionary_Missing: {}", Path.display()))?;
-
-	let Value = crate::JSON::Parse(&Text)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	let Out = Core::Surface::Dictionary_Checked(&Value)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	if Out.is_empty() {
-		return Err(format!("Dictionary_Missing: {}", Path.display()));
-	}
-
-	Ok(Out)
-}
-
-/// Resolves the events file: `<WaterDir>/Harness/events.json` when present,
-/// else `<WaterDir>/events.json`.
-fn Events_Path(WaterDir:&Path) -> Result<PathBuf, String> {
-	let Harness = WaterDir.join("Harness").join("events.json");
-
-	if Harness.is_file() {
-		return Ok(Harness);
-	}
-
-	let Direct = WaterDir.join("events.json");
-
-	if Direct.is_file() {
-		return Ok(Direct);
-	}
-
-	Err(format!(
-		"Events_Missing: {} and {}",
-		Harness.display(),
-		Direct.display()
-	))
-}
-
-/// Extracts event rows from the drained shape (`{events, drained, targets}`),
-/// a plain array, or `drained[].events` when the flat `events` key is absent.
-fn Event_Rows(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
-	match Value {
-		Value::Array(Items) => Ok(Items.clone()),
-
-		Value::Object(Object) => {
-			if let Some(Items) = Object
-				.get("events")
-				.or_else(|| Object.get("Events"))
-				.and_then(|Item| Item.as_array())
-			{
-				return Ok(Items.clone());
-			}
-
-			if let Some(Drained) =
-				Object.get("drained").and_then(|Item| Item.as_array())
-			{
-				let mut Out:Vec<Value> = Vec::new();
-
-				for Entry in Drained.iter() {
-					if let Some(Items) =
-						Entry.get("events").and_then(|Item| Item.as_array())
-					{
-						Out.extend(Items.iter().cloned());
-					}
-				}
-
-				return Ok(Out);
-			}
-
-			Err(format!("{}: expected an array of events", Path.display()))
-		},
-
-		_ => Err(format!("{}: expected an array of events", Path.display())),
-	}
-}
-
 /// Observed normalized surfaces and raw unmatched ports from the events file.
 fn Observed_Of(
 	WaterDir:&Path,
@@ -273,7 +178,7 @@ fn Observed_Of(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Result<(BTreeSet<String>, BTreeSet<String>), String> {
-	let Path = Events_Path(WaterDir)?;
+	let Path = Core::Input::Events::Fn(WaterDir)?;
 
 	let Text = crate::File::Read(&Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
@@ -281,7 +186,7 @@ fn Observed_Of(
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Rows = Event_Rows(&Path, &Value)?;
+	let Rows = Core::Input::Rows::Fn(&Path, &Value)?;
 
 	let mut Observed:BTreeSet<String> = BTreeSet::new();
 

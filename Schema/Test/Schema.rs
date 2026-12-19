@@ -768,7 +768,7 @@ fn Missing_Vscode_Dts_Refused() {
 	assert!(Error.contains("vscode"), "{Error}");
 }
 
-/// Asserts the real `extHost.protocol.ts` yields 89 MainThread channels, 564
+/// Asserts the real `extHost.protocol.ts` yields 89 MainThread channels, 565
 /// shape methods, exact runtime identifiers, aliases and return flags.
 #[test]
 fn Parse_Real_Protocol_Channels() {
@@ -783,7 +783,7 @@ fn Parse_Real_Protocol_Channels() {
 	let Methods:usize =
 		Protocol.Channels.values().map(|Channel| Channel.Methods.len()).sum();
 
-	assert_eq!(Methods, 564);
+	assert_eq!(Methods, 565);
 
 	// Runtime identifier strings are kept verbatim even when they differ from
 	// the `MainContext` key or the shape interface name.
@@ -893,7 +893,7 @@ fn Parse_Protocol_Fixture_Flags_And_Aliases() {
 
 	assert!(!Protocol.Channels.contains_key("ExtHostIgnored"));
 
-	assert_eq!(Protocol.Aliases.len(), 4);
+	assert_eq!(Protocol.Aliases.len(), 3);
 
 	assert_eq!(
 		Protocol.Aliases.get("MainThreadAlias").map(String::as_str),
@@ -1017,7 +1017,7 @@ fn Unified_Parse_Real_Sources() {
 		.map(|Channel| Channel.Methods.len())
 		.sum();
 
-	assert_eq!(Methods, 564);
+	assert_eq!(Methods, 565);
 
 	let Dir = tempfile::tempdir().expect("temp dir");
 

@@ -29,6 +29,7 @@ pub use Hosted::{Code, File, JSON, Walk};
 pub use Lexical::Token;
 
 pub mod Home;
+pub mod Input;
 pub mod Join;
 pub mod Surface;
 

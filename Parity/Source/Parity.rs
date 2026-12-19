@@ -69,7 +69,7 @@
 
 use std::{
 	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
+	path::Path,
 };
 
 use serde_json::{Value, json};
@@ -110,9 +110,15 @@ pub const RECEIPT:&str = "receipts/Parity.json";
 /// for an event row without a non-empty string `Port`, and the write error
 /// when either output cannot be written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-	let Model = Load_Schema(WaterDir)?;
+	let SchemaPath = WaterDir.join("schema.json");
 
-	let Dictionary = Load_Dictionary(WaterDir)?;
+	if !SchemaPath.is_file() {
+		return Err(format!("Schema_Missing: {}", SchemaPath.display()));
+	}
+
+	let Model = Core::Input::Schema::Fn(WaterDir)?;
+
+	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
 
 	// Schema callable methods union distinct dictionary surfaces are declared
 	// parity surfaces. Dictionary surfaces whose final `/` segment names a
@@ -138,7 +144,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Load_Stubs(WaterDir, &Model, &Allowed)?;
 
-	let EventsPath = Events_Path(WaterDir)?;
+	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
 	let Events = Load_Events(&EventsPath, &Schema, &Dictionary)?;
 
@@ -213,41 +219,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	crate::JSON::Write(&WaterDir.join(RECEIPT), &Receipt)?;
 
 	Ok(Value)
-}
-
-/// Reads `<WaterDir>/schema.json` into the typed schema model.
-fn Load_Schema(WaterDir:&Path) -> Result<Model, String> {
-	let Path = WaterDir.join("schema.json");
-
-	if !Path.is_file() {
-		return Err(format!("Schema_Missing: {}", Path.display()));
-	}
-
-	let Value = crate::JSON::Read(&Path)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	serde_json::from_value::<Model>(Value)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))
-}
-
-/// Reads `<WaterDir>/dictionary.json` `surfaces` into exact deduplicated names.
-fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
-	let Path = WaterDir.join("dictionary.json");
-
-	let Text = crate::File::Read(&Path)
-		.map_err(|_| format!("Dictionary_Missing: {}", Path.display()))?;
-
-	let Value = crate::JSON::Parse(&Text)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	let Out = Core::Surface::Dictionary_Checked(&Value)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	if Out.is_empty() {
-		return Err(format!("Dictionary_Missing: {}", Path.display()));
-	}
-
-	Ok(Out)
 }
 
 /// Reads and validates the Reverse stubs: every schema-declared surface
@@ -325,66 +296,6 @@ fn Load_Stubs(
 	Ok(Out)
 }
 
-/// Resolves the events file: `<WaterDir>/Harness/events.json` when present,
-/// else `<WaterDir>/events.json`.
-fn Events_Path(WaterDir:&Path) -> Result<PathBuf, String> {
-	let Harness = WaterDir.join("Harness").join("events.json");
-
-	if Harness.is_file() {
-		return Ok(Harness);
-	}
-
-	let Direct = WaterDir.join("events.json");
-
-	if Direct.is_file() {
-		return Ok(Direct);
-	}
-
-	Err(format!(
-		"Events_Missing: {} and {}",
-		Harness.display(),
-		Direct.display()
-	))
-}
-
-/// Extracts event rows from the drained shape (`{events, drained, targets}`),
-/// a plain array, or `drained[].events` when the flat `events` key is absent.
-fn Event_Rows(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
-	match Value {
-		Value::Array(Items) => Ok(Items.clone()),
-
-		Value::Object(Object) => {
-			if let Some(Items) = Object
-				.get("events")
-				.or_else(|| Object.get("Events"))
-				.and_then(|Item| Item.as_array())
-			{
-				return Ok(Items.clone());
-			}
-
-			if let Some(Drained) =
-				Object.get("drained").and_then(|Item| Item.as_array())
-			{
-				let mut Out:Vec<Value> = Vec::new();
-
-				for Entry in Drained.iter() {
-					if let Some(Items) =
-						Entry.get("events").and_then(|Item| Item.as_array())
-					{
-						Out.extend(Items.iter().cloned());
-					}
-				}
-
-				return Ok(Out);
-			}
-
-			Err(format!("{}: expected an array of events", Path.display()))
-		},
-
-		_ => Err(format!("{}: expected an array of events", Path.display())),
-	}
-}
-
 /// Normalizes every event row's `Port` schema-first against schema methods and
 /// dictionary surfaces and groups the call records by surface. Rows with an
 /// unknown port (including excluded interface fields) are not declared
@@ -402,7 +313,7 @@ fn Load_Events(
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Rows = Event_Rows(Path, &Value)?;
+	let Rows = Core::Input::Rows::Fn(Path, &Value)?;
 
 	let mut Out:BTreeMap<String, Vec<Record::Struct>> = BTreeMap::new();
 

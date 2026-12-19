@@ -92,9 +92,10 @@ fn Real_Model() -> Model {
 }
 
 /// Compares two TS sources by parsing both with the same OXC compiler the
-/// schema uses (comments/whitespace irrelevant, no hand-rolled stripping).
+/// schema uses and normalizing through `oxc_codegen` (comments and
+/// whitespace irrelevant, no hand-rolled stripping).
 fn Same_Program(Left:&str, Right:&str) -> bool {
-	fn Parse(Text:&str) -> String {
+	fn Normalize(Text:&str) -> String {
 		let Allocator = oxc_allocator::Allocator::default();
 
 		let Parsed = oxc_parser::Parser::new(
@@ -104,10 +105,13 @@ fn Same_Program(Left:&str, Right:&str) -> bool {
 		)
 		.parse();
 
-		format!("{:?}", Parsed.program)
+		oxc_codegen::Codegen::new()
+			.with_options(oxc_codegen::CodegenOptions::minify())
+			.build(&Parsed.program)
+			.code
 	}
 
-	Parse(Left) == Parse(Right)
+	Normalize(Left) == Normalize(Right)
 }
 
 #[test]
@@ -325,11 +329,6 @@ fn Golden_Output_Deterministic() {
 
 	let Generated =
 		Fixture::Language_Features(&Minimal).expect("minimal features");
-
-	eprintln!(
-		"=== GENERATED ===\n{}=== ASSET ===\n{}=== END ===",
-		Generated, MINIMAL_FEATURES
-	);
 
 	assert!(
 		Same_Program(&Generated, MINIMAL_FEATURES),

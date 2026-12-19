@@ -19,7 +19,7 @@
 
 use std::path::Path;
 
-use super::{Canonical, Files};
+use super::{Canonical, Files, Hex};
 
 /// Computes the fixpoint digest of `WaterDir`.
 ///
@@ -51,11 +51,5 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 	let Hash = Hasher.finalize();
 
-	let mut Out = String::with_capacity(Hash.len() * 2);
-
-	for Byte in Hash.iter() {
-		Out.push_str(&format!("{Byte:02x}"));
-	}
-
-	Ok(Out)
+	Ok(Hex::Fn(&Hash))
 }

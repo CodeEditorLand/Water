@@ -183,14 +183,10 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 
 	let Digest = sha2::Sha256::digest(Body.as_bytes());
 
-	let mut Hex = String::with_capacity(Digest.len() * 2);
-
-	for Byte in Digest.iter() {
-		Hex.push_str(&format!("{Byte:02x}"));
-	}
+	let Digest_Hex = crate::Flow::Digest::Hex::Fn(&Digest);
 
 	Ok(
-		json!({ "digest": Hex, "path": Path.display().to_string(), "text": Body }),
+		json!({ "digest": Digest_Hex, "path": Path.display().to_string(), "text": Body }),
 	)
 }
 
