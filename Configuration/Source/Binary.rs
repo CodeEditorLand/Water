@@ -13,6 +13,7 @@
 //!
 //! - A failing loop pass or parse: exits non-zero with the refusal.
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -21,7 +22,14 @@
 	unused_imports,
 	unused_variables,
 	unused_assignments,
-	clippy::single_match
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
 )]
 
 use std::path::{Path, PathBuf};
@@ -314,6 +322,25 @@ fn main() {
 
 	if Args.len() >= 4 && Args[1] == "--vscode" {
 		VSCode(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]));
+		return;
+	}
+
+	if Args.len() >= 4 && Args[1] == "--switch" {
+		let Targets:Vec<String> = Args[2].split(',').map(|Item| Item.to_string()).collect();
+
+		match ::Water::Shock::Switch::Multi(&Targets, &Args[3]) {
+			Ok(Outcomes) => {
+				for (Target, Outcome) in Outcomes {
+					println!("Switched {} -> {}", Target, Outcome);
+				}
+			},
+
+			Err(Error) => {
+				eprintln!("Switch refused: {}", Error);
+				std::process::exit(1);
+			},
+		}
+
 		return;
 	}
 

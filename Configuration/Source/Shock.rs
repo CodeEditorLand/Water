@@ -55,3 +55,5 @@ pub mod SendFrame;
 pub mod SendPong;
 
 pub mod SendText;
+
+pub mod Switch;
