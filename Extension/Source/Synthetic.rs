@@ -152,9 +152,9 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 	let mut Out = Hosted::Text::Builder::New();
 
-	Out.Line(&TS::Comment(Generated_Note.trim()));
+	Out.Line(&TS::Comment(Hosted::Markdown::Fence_Body(Generated_Note).trim()));
 
-	Out.Line(&TS::Comment(CallSites_Note.trim()));
+	Out.Line(&TS::Comment(Hosted::Markdown::Fence_Body(CallSites_Note).trim()));
 
 	Out.Line("");
 
