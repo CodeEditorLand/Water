@@ -715,8 +715,10 @@ pub fn Fn(
 
 	Count += 1;
 
-	let ModuleFile =
-		crate::Code::Pretty(quote! { #(#Modules)* }, include_str!("Module.md"));
+	let ModuleFile = crate::Code::Pretty(
+		quote! { #(#Modules)* },
+		&Hosted::Markdown::Fence_Body(include_str!("Module.md")),
+	);
 
 	crate::File::Write(&Out.join("Module.rs"), &ModuleFile)?;
 
