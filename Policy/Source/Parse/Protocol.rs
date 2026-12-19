@@ -171,7 +171,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 	}
 
 	fn visit_variable_declarator(&mut self, It: &VariableDeclarator<'a>) {
-		let Some(BindingPattern::BindingIdentifier(Id)) = Some(&It.id) else {
+		let BindingPattern::BindingIdentifier(Id) = &It.id else {
 			walk::walk_variable_declarator(self, It);
 
 			return;

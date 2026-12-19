@@ -275,7 +275,7 @@ fn Golden_Output_Deterministic() {
 			Targets:vec!["registerHoverProvider".to_string()],
 		}],
 
-		Api:Vec::new(),
+		API:Vec::new(),
 	};
 
 	assert_eq!(
@@ -377,7 +377,7 @@ fn Refuses_Malformed_Model() {
 
 		Methods:Model.Methods.clone(),
 
-		Api:Vec::new(),
+		API:Vec::new(),
 	};
 
 	let Error = Fixture::Language_Features(&Empty)

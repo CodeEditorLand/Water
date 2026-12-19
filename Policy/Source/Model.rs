@@ -223,6 +223,15 @@ pub struct Graph {
 
 	/// Observed events summary.
 	pub Observed: Observed_Summary,
+
+	/// Command id -> handler node id (for `executeCommand('<id>')` edges).
+	pub Command_Handlers: BTreeMap<String, String>,
+
+	/// Parser/rules version pinned in the output.
+	pub Parser: String,
+
+	/// Editor git commit when available.
+	pub Editor_Commit: Option<String>,
 }
 
 /// Evidence for one API surface in `policy.json`.
@@ -285,4 +294,14 @@ pub struct Output {
 	pub Inputs: Vec<Input_Digest>,
 
 	pub Observed: Observed_Summary,
+
+	/// Parser/rules version pinned in the output.
+	pub Parser: String,
+
+	/// Digest over the pinned source inputs.
+	pub SourceDigest: String,
+
+	/// Editor git commit when available.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub EditorCommit: Option<String>,
 }

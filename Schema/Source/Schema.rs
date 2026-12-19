@@ -12,10 +12,10 @@
 //!   method each one calls (`Targets`).
 //! - `vscode.d.ts`: every exported namespace function (`window.showInformationMessage`,
 //!   `workspace.openTextDocument`, `commands.executeCommand`, ...) with its
-//!   parameter names/types/optionality and return type text (`Api`).
+//!   parameter names/types/optionality and return type text (`API`).
 //!
 //! `Parse::Fn` returns the typed `Model` for the two language-feature files;
-//! `Parse::Fn_With_Api` additionally parses `vscode.d.ts`; `Parse::Api` parses
+//! `Parse::Fn_With_API` additionally parses `vscode.d.ts`; `Parse::API` parses
 //! only the API methods. `Fn` writes `<Out>/schema.json` (deriving the
 //! `vscode.d.ts` path from `extHost.api.impl.ts` when not given explicitly) and
 //! returns the number of extracted language-feature fields and methods.
@@ -74,16 +74,16 @@ pub struct Model {
 	/// `extHost.api.impl.ts`.
 	pub Methods:Vec<Method>,
 
-	/// Exported namespace functions parsed from `vscode.d.ts`, sorted by
+	/// Exported namespace functions from `vscode.d.ts`, sorted by
 	/// `(Namespace, Name)` with source order preserved within overloads.
-	#[serde(default)]
-	pub Api:Vec<Api>,
+	#[serde(default, rename = "api")]
+	pub API:Vec<API>,
 }
 
 /// One exported VS Code API function from `vscode.d.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Api {
+pub struct API {
 	/// Exact namespace name (`window`, `workspace`, `commands`, ...).
 	pub Namespace:String,
 
@@ -91,7 +91,7 @@ pub struct Api {
 	pub Name:String,
 
 	/// Parameters in source order, including a trailing rest parameter.
-	pub Params:Vec<Api_Param>,
+	pub Params:Vec<API_Param>,
 
 	/// Exact return type text from the AST (`Thenable<T | undefined>`).
 	pub Returns:String,
@@ -100,7 +100,7 @@ pub struct Api {
 /// One parameter of an exported VS Code API function.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Api_Param {
+pub struct API_Param {
 	/// Exact parameter identifier (or pattern text for a destructured
 	/// parameter).
 	pub Name:String,
@@ -116,13 +116,13 @@ pub struct Api_Param {
 /// Maps `"<Namespace>.<Name>"` to its parameter list for every API method.
 ///
 /// Overloaded functions keep the first source-order overload here; every
-/// overload remains in `Model.Api`.
-pub fn Api_Params(Model:&Model) -> BTreeMap<String, Vec<Api_Param>> {
-	let mut Map:BTreeMap<String, Vec<Api_Param>> = BTreeMap::new();
+/// overload remains in `Model.API`.
+pub fn API_Params(Model:&Model) -> BTreeMap<String, Vec<API_Param>> {
+	let mut Map:BTreeMap<String, Vec<API_Param>> = BTreeMap::new();
 
-	for Api in &Model.Api {
-		Map.entry(format!("{}.{}", Api.Namespace, Api.Name))
-			.or_insert_with(|| Api.Params.clone());
+	for API in &Model.API {
+		Map.entry(format!("{}.{}", API.Namespace, API.Name))
+			.or_insert_with(|| API.Params.clone());
 	}
 
 	Map
@@ -179,19 +179,19 @@ pub mod Parse {
 	use super::*;
 
 	/// Parse `LanguageFeatures` and `ExtHost` into a `Model` without API
-	/// methods (`Api` is empty).
+	/// methods (`API` is empty).
 	pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
 		Parse_Pair(LanguageFeatures, ExtHost).map(|(Interfaces, Methods)| Model {
 			Interfaces,
 
 			Methods,
 
-			Api:Vec::new(),
+			API:Vec::new(),
 		})
 	}
 
 	/// Parse `LanguageFeatures`, `ExtHost` and `VscodeDts` into a `Model`.
-	pub fn Fn_With_Api(
+	pub fn Fn_With_API(
 		LanguageFeatures:&Path,
 
 		ExtHost:&Path,
@@ -200,18 +200,18 @@ pub mod Parse {
 	) -> Result<Model, String> {
 		let (Interfaces, Methods) = Parse_Pair(LanguageFeatures, ExtHost)?;
 
-		let Api = Api(VscodeDts)?;
+		let API = API(VscodeDts)?;
 
-		Ok(Model { Interfaces, Methods, Api })
+		Ok(Model { Interfaces, Methods, API })
 	}
 
 	/// Parse only the exported namespace functions from `vscode.d.ts`,
 	/// sorted by `(Namespace, Name)` with overloads in source order.
-	pub fn Api(VscodeDts:&Path) -> Result<Vec<Api>, String> {
+	pub fn API(VscodeDts:&Path) -> Result<Vec<API>, String> {
 		let Text = crate::File::Read(VscodeDts)
 			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
 
-		Parse_Api(&Text, VscodeDts)
+		Parse_API(&Text, VscodeDts)
 	}
 
 	/// Shared two-file parse for `languageFeatures.ts` and
@@ -243,7 +243,7 @@ pub mod Parse {
 /// (`<Editor>/src/vs/workbench/api/common/extHost.api.impl.ts` ->
 /// `<Editor>/src/vscode-dts/vscode.d.ts`). Returns the number of extracted
 /// language-feature declarations (interface fields + interface methods +
-/// `languages` methods); API methods are stored in `Model.Api`.
+/// `languages` methods); API methods are stored in `Model.API`.
 pub fn Fn(
 	LanguageFeatures:&Path,
 
@@ -253,7 +253,7 @@ pub fn Fn(
 ) -> Result<usize, String> {
 	let VscodeDts = Vscode_Dts(ExtHost)?;
 
-	Fn_With_Api(LanguageFeatures, ExtHost, &VscodeDts, Out)
+	Fn_With_API(LanguageFeatures, ExtHost, &VscodeDts, Out)
 }
 
 /// Parses the VS Code schema with an explicit `vscode.d.ts` path and writes
@@ -261,8 +261,8 @@ pub fn Fn(
 ///
 /// Returns the number of extracted language-feature declarations (interface
 /// fields + interface methods + `languages` methods); API methods are stored
-/// in `Model.Api`.
-pub fn Fn_With_Api(
+/// in `Model.API`.
+pub fn Fn_With_API(
 	LanguageFeatures:&Path,
 
 	ExtHost:&Path,
@@ -271,7 +271,7 @@ pub fn Fn_With_Api(
 
 	Out:&Path,
 ) -> Result<usize, String> {
-	let Model = Parse::Fn_With_Api(LanguageFeatures, ExtHost, VscodeDts)?;
+	let Model = Parse::Fn_With_API(LanguageFeatures, ExtHost, VscodeDts)?;
 
 	crate::File::Ensure(Out)?;
 
@@ -367,7 +367,7 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 }
 
 /// Parse the exported namespace functions from `vscode.d.ts`.
-fn Parse_Api(Text:&str, Path:&Path) -> Result<Vec<Api>, String> {
+fn Parse_API(Text:&str, Path:&Path) -> Result<Vec<API>, String> {
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
@@ -378,7 +378,7 @@ fn Parse_Api(Text:&str, Path:&Path) -> Result<Vec<Api>, String> {
 
 	let mut Found = false;
 
-	let mut Out:Vec<Api> = Vec::new();
+	let mut Out:Vec<API> = Vec::new();
 
 	for Statement in &Parsed.program.body {
 		if let Statement::TSExternalModuleDeclaration(Module) = Statement {
@@ -389,7 +389,7 @@ fn Parse_Api(Text:&str, Path:&Path) -> Result<Vec<Api>, String> {
 			Found = true;
 
 			if let Some(Body) = &Module.body {
-				Module_Api(Body, Text, &mut Out);
+				Module_API(Body, Text, &mut Out);
 			}
 		}
 	}
@@ -411,13 +411,13 @@ fn Parse_Api(Text:&str, Path:&Path) -> Result<Vec<Api>, String> {
 }
 
 /// Collects API functions from the `declare module 'vscode'` block.
-fn Module_Api(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Api>) {
+fn Module_API(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<API>) {
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {
 				match &Export.declaration {
 					Declaration::TSNamespaceDeclaration(Namespace) => {
-						Namespace_Api(Namespace, Text, Out);
+						Namespace_API(Namespace, Text, Out);
 					},
 
 					_ => {},
@@ -425,7 +425,7 @@ fn Module_Api(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Api>) {
 			},
 
 			Statement::TSNamespaceDeclaration(Namespace) => {
-				Namespace_Api(Namespace, Text, Out);
+				Namespace_API(Namespace, Text, Out);
 			},
 
 			_ => {},
@@ -434,12 +434,12 @@ fn Module_Api(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Api>) {
 }
 
 /// Collects exported functions from a namespace declaration body.
-fn Namespace_Api(
+fn Namespace_API(
 	Namespace:&TSNamespaceDeclaration<'_>,
 
 	Text:&str,
 
-	Out:&mut Vec<Api>,
+	Out:&mut Vec<API>,
 ) {
 	let Name = Namespace.id.name.to_string();
 
@@ -454,7 +454,7 @@ fn Namespace_Body(
 
 	Text:&str,
 
-	Out:&mut Vec<Api>,
+	Out:&mut Vec<API>,
 ) {
 	match Body {
 		TSNamespaceDeclarationBody::TSModuleBlock(Block) => {
@@ -463,7 +463,7 @@ fn Namespace_Body(
 					if let Declaration::FunctionDeclaration(Function) =
 						&Export.declaration
 					{
-						Add_Api(Namespace, Function, Text, Out);
+						Add_API(Namespace, Function, Text, Out);
 					}
 				}
 			}
@@ -478,20 +478,20 @@ fn Namespace_Body(
 }
 
 /// Adds one exported function as an API method.
-fn Add_Api(
+fn Add_API(
 	Namespace:&str,
 
 	Function:&Function<'_>,
 
 	Text:&str,
 
-	Out:&mut Vec<Api>,
+	Out:&mut Vec<API>,
 ) {
 	let Some(Name) = &Function.id else {
 		return;
 	};
 
-	let Params = Params_Api(Function, Text);
+	let Params = Params_API(Function, Text);
 
 	let Returns = Function
 		.return_type
@@ -499,7 +499,7 @@ fn Add_Api(
 		.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
 		.unwrap_or_default();
 
-	Out.push(Api {
+	Out.push(API {
 		Namespace:Namespace.to_string(),
 
 		Name:Name.name.to_string(),
@@ -512,11 +512,11 @@ fn Add_Api(
 
 /// Reads the parameters of an API function, including a trailing rest
 /// parameter.
-fn Params_Api(Function:&Function<'_>, Text:&str) -> Vec<Api_Param> {
-	let mut Params:Vec<Api_Param> = Vec::new();
+fn Params_API(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
+	let mut Params:Vec<API_Param> = Vec::new();
 
 	for Param in &Function.params.items {
-		Params.push(Api_Param {
+		Params.push(API_Param {
 			Name:Pattern_Name(&Param.pattern, Text),
 
 			Type:Param
@@ -530,7 +530,7 @@ fn Params_Api(Function:&Function<'_>, Text:&str) -> Vec<Api_Param> {
 	}
 
 	if let Some(Rest) = &Function.params.rest {
-		Params.push(Api_Param {
+		Params.push(API_Param {
 			Name:Pattern_Name(&Rest.rest.argument, Text),
 
 			Type:Rest

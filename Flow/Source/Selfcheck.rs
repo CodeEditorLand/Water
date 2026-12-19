@@ -44,29 +44,31 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Reverse = WaterReverse::Reverse::Fn(WaterDir);
 
 	match Reverse {
-		Ok(_) => match Hosted::File::Bytes(&WaterDir.join("reverse.json")) {
-			Ok(First) => {
-				Check(&mut Checks, "reverse", true, "reverse.json");
+		Ok(_) => {
+			match Hosted::File::Bytes(&WaterDir.join("reverse.json")) {
+				Ok(First) => {
+					Check(&mut Checks, "reverse", true, "reverse.json");
 
-				Determinism(
-					&mut Checks,
-					"reverse_determinism",
-					&First,
-					WaterReverse::Reverse::Fn(WaterDir),
-					&WaterDir.join("reverse.json"),
-				);
-			},
+					Determinism(
+						&mut Checks,
+						"reverse_determinism",
+						&First,
+						WaterReverse::Reverse::Fn(WaterDir),
+						&WaterDir.join("reverse.json"),
+					);
+				},
 
-			Err(Error) => {
-				Check(&mut Checks, "reverse", false, &Error);
+				Err(Error) => {
+					Check(&mut Checks, "reverse", false, &Error);
 
-				Check(
-					&mut Checks,
-					"reverse_determinism",
-					false,
-					"reverse.json unreadable",
-				);
-			},
+					Check(
+						&mut Checks,
+						"reverse_determinism",
+						false,
+						"reverse.json unreadable",
+					);
+				},
+			}
 		},
 
 		Err(Error) => {
@@ -80,29 +82,31 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Parity = WaterParity::Parity::Fn(WaterDir);
 
 	match Parity {
-		Ok(_) => match Hosted::File::Bytes(&WaterDir.join("parity.json")) {
-			Ok(First) => {
-				Check(&mut Checks, "parity", true, "parity.json");
+		Ok(_) => {
+			match Hosted::File::Bytes(&WaterDir.join("parity.json")) {
+				Ok(First) => {
+					Check(&mut Checks, "parity", true, "parity.json");
 
-				Determinism(
-					&mut Checks,
-					"parity_determinism",
-					&First,
-					WaterParity::Parity::Fn(WaterDir),
-					&WaterDir.join("parity.json"),
-				);
-			},
+					Determinism(
+						&mut Checks,
+						"parity_determinism",
+						&First,
+						WaterParity::Parity::Fn(WaterDir),
+						&WaterDir.join("parity.json"),
+					);
+				},
 
-			Err(Error) => {
-				Check(&mut Checks, "parity", false, &Error);
+				Err(Error) => {
+					Check(&mut Checks, "parity", false, &Error);
 
-				Check(
-					&mut Checks,
-					"parity_determinism",
-					false,
-					"parity.json unreadable",
-				);
-			},
+					Check(
+						&mut Checks,
+						"parity_determinism",
+						false,
+						"parity.json unreadable",
+					);
+				},
+			}
 		},
 
 		Err(Error) => {
@@ -126,19 +130,16 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Count = if Receipts.is_dir() {
 		std::fs::read_dir(&Receipts)
-			.map(|Entries| Entries.flatten().filter(|Item| Item.path().is_file()).count())
+			.map(|Entries| {
+				Entries.flatten().filter(|Item| Item.path().is_file()).count()
+			})
 			.unwrap_or(0)
 	} else {
 		0
 	};
 
 	if Count > 0 {
-		Check(
-			&mut Checks,
-			"receipts",
-			true,
-			&format!("{Count} receipt(s)"),
-		);
+		Check(&mut Checks, "receipts", true, &format!("{Count} receipt(s)"));
 	} else {
 		Check(&mut Checks, "receipts", false, "receipts/ missing");
 	}
@@ -169,18 +170,20 @@ fn Determinism(
 	Path:&Path,
 ) {
 	match Second {
-		Ok(_) => match Hosted::File::Bytes(Path) {
-			Ok(Bytes) if Bytes == First => {
-				Check(Checks, Name, true, "byte-identical across two runs");
-			},
+		Ok(_) => {
+			match Hosted::File::Bytes(Path) {
+				Ok(Bytes) if Bytes == First => {
+					Check(Checks, Name, true, "byte-identical across two runs");
+				},
 
-			Ok(_) => {
-				Check(Checks, Name, false, "output changed between runs");
-			},
+				Ok(_) => {
+					Check(Checks, Name, false, "output changed between runs");
+				},
 
-			Err(Error) => {
-				Check(Checks, Name, false, &Error);
-			},
+				Err(Error) => {
+					Check(Checks, Name, false, &Error);
+				},
+			}
 		},
 
 		Err(Error) => {

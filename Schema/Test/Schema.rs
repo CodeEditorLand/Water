@@ -351,21 +351,21 @@ fn Write_Schema_Json() {
 
 	assert_eq!(InterfaceMethods[0]["name"], "setNotebookTypeResolver");
 
-	let Api = Value
+	let API = Value
 		.get("api")
 		.and_then(|Each| Each.as_array())
 		.expect("api array");
 
-	assert_eq!(Api.len(), 156);
+	assert_eq!(API.len(), 156);
 
-	for Entry in Api {
+	for Entry in API {
 		assert!(Entry.get("namespace").and_then(|Each| Each.as_str()).is_some());
 		assert!(Entry.get("name").and_then(|Each| Each.as_str()).is_some());
 		assert!(Entry.get("params").and_then(|Each| Each.as_array()).is_some());
 		assert!(Entry.get("returns").and_then(|Each| Each.as_str()).is_some());
 	}
 
-	let Execute = Api
+	let Execute = API
 		.iter()
 		.find(|Each| {
 			Each["namespace"] == "commands" && Each["name"] == "executeCommand"
@@ -413,12 +413,12 @@ fn Missing_Languages_Refused() {
 }
 
 #[test]
-fn Parse_Vscode_Dts_Api() {
-	let Api = Schema::Parse::Api(&Real_Dts()).expect("vscode.d.ts parses");
+fn Parse_Vscode_Dts_API() {
+	let API = Schema::Parse::API(&Real_Dts()).expect("vscode.d.ts parses");
 
-	assert_eq!(Api.len(), 156);
+	assert_eq!(API.len(), 156);
 
-	for Pair in Api.windows(2) {
+	for Pair in API.windows(2) {
 		let Left = (&Pair[0].Namespace, &Pair[0].Name);
 		let Right = (&Pair[1].Namespace, &Pair[1].Name);
 
@@ -426,7 +426,7 @@ fn Parse_Vscode_Dts_Api() {
 	}
 
 	let Namespaces:Vec<&str> =
-		Api.iter().map(|Entry| Entry.Namespace.as_str()).collect();
+		API.iter().map(|Entry| Entry.Namespace.as_str()).collect();
 
 	let mut Unique = Namespaces.clone();
 	Unique.sort_unstable();
@@ -455,7 +455,7 @@ fn Parse_Vscode_Dts_Api() {
 		assert!(Unique.contains(&Expected), "missing namespace {Expected}");
 	}
 
-	let Execute = Api
+	let Execute = API
 		.iter()
 		.find(|Entry| {
 			Entry.Namespace == "commands" && Entry.Name == "executeCommand"
@@ -466,12 +466,12 @@ fn Parse_Vscode_Dts_Api() {
 	assert_eq!(
 		Execute.Params,
 		vec![
-			Schema::Api_Param {
+			Schema::API_Param {
 				Name:"command".to_string(),
 				Type:"string".to_string(),
 				Optional:false,
 			},
-			Schema::Api_Param {
+			Schema::API_Param {
 				Name:"rest".to_string(),
 				Type:"any[]".to_string(),
 				Optional:true,
@@ -479,7 +479,7 @@ fn Parse_Vscode_Dts_Api() {
 		]
 	);
 
-	let Open = Api
+	let Open = API
 		.iter()
 		.find(|Entry| {
 			Entry.Namespace == "workspace" && Entry.Name == "openTextDocument"
@@ -492,7 +492,7 @@ fn Parse_Vscode_Dts_Api() {
 	assert_eq!(Open.Params[0].Type, "Uri");
 	assert!(!Open.Params[0].Optional);
 
-	let Info = Api
+	let Info = API
 		.iter()
 		.find(|Entry| {
 			Entry.Namespace == "window"
@@ -509,7 +509,7 @@ fn Parse_Vscode_Dts_Api() {
 	assert_eq!(Info.Params[1].Type, "T[]");
 	assert!(Info.Params[1].Optional);
 
-	let Comment = Api
+	let Comment = API
 		.iter()
 		.find(|Entry| {
 			Entry.Namespace == "comments"
@@ -524,14 +524,14 @@ fn Parse_Vscode_Dts_Api() {
 	assert_eq!(Comment.Params[1].Name, "label");
 	assert_eq!(Comment.Params[1].Type, "string");
 
-	let Param_Count:usize = Api.iter().map(|Entry| Entry.Params.len()).sum();
+	let Param_Count:usize = API.iter().map(|Entry| Entry.Params.len()).sum();
 
-	println!("api_methods={} api_params={}", Api.len(), Param_Count);
+	println!("api_methods={} api_params={}", API.len(), Param_Count);
 
-	assert!(Param_Count > Api.len());
+	assert!(Param_Count > API.len());
 
-	assert!(Api.iter().all(|Entry| !Entry.Returns.is_empty()));
-	assert!(Api.iter().all(|Entry| {
+	assert!(API.iter().all(|Entry| !Entry.Returns.is_empty()));
+	assert!(API.iter().all(|Entry| {
 		Entry.Params.iter().all(|Param| {
 			!Param.Name.is_empty() && !Param.Type.is_empty()
 		})
@@ -540,10 +540,10 @@ fn Parse_Vscode_Dts_Api() {
 
 #[test]
 fn Parse_Vscode_Dts_Fixture() {
-	let Api = Schema::Parse::Api(&Fixture("vscode.d.ts"))
+	let API = Schema::Parse::API(&Fixture("vscode.d.ts"))
 		.expect("fixture vscode.d.ts parses");
 
-	let Keys:Vec<(&str, &str)> = Api
+	let Keys:Vec<(&str, &str)> = API
 		.iter()
 		.map(|Entry| (Entry.Namespace.as_str(), Entry.Name.as_str()))
 		.collect();
@@ -560,7 +560,7 @@ fn Parse_Vscode_Dts_Fixture() {
 		]
 	);
 
-	let Execute = &Api[0];
+	let Execute = &API[0];
 
 	assert_eq!(Execute.Returns, "Thenable<T>");
 	assert_eq!(Execute.Params.len(), 2);
@@ -571,13 +571,13 @@ fn Parse_Vscode_Dts_Fixture() {
 	assert_eq!(Execute.Params[1].Type, "any[]");
 	assert!(Execute.Params[1].Optional);
 
-	let First_Info = &Api[2];
+	let First_Info = &API[2];
 
 	assert_eq!(First_Info.Returns, "Thenable<T | undefined>");
 	assert_eq!(First_Info.Params.len(), 2);
 	assert_eq!(First_Info.Params[1].Name, "items");
 
-	let Second_Info = &Api[3];
+	let Second_Info = &API[3];
 
 	assert_eq!(Second_Info.Params.len(), 3);
 	assert_eq!(Second_Info.Params[1].Name, "options");
@@ -586,7 +586,7 @@ fn Parse_Vscode_Dts_Fixture() {
 	assert_eq!(Second_Info.Params[2].Name, "items");
 	assert!(Second_Info.Params[2].Optional);
 
-	let Show = &Api[4];
+	let Show = &API[4];
 
 	assert_eq!(Show.Returns, "Thenable<TextEditor>");
 	assert_eq!(Show.Params.len(), 2);
@@ -596,7 +596,7 @@ fn Parse_Vscode_Dts_Fixture() {
 	assert_eq!(Show.Params[1].Type, "ViewColumn");
 	assert!(Show.Params[1].Optional);
 
-	let Comment = &Api[1];
+	let Comment = &API[1];
 
 	assert_eq!(Comment.Returns, "CommentController");
 	assert_eq!(Comment.Params.len(), 2);
@@ -605,8 +605,8 @@ fn Parse_Vscode_Dts_Fixture() {
 }
 
 #[test]
-fn Api_Params_Map() {
-	let Model = Schema::Parse::Fn_With_Api(
+fn API_Params_Map() {
+	let Model = Schema::Parse::Fn_With_API(
 		&Real_Features(),
 		&Real_ExtHost(),
 		&Real_Dts(),
@@ -617,9 +617,9 @@ fn Api_Params_Map() {
 	assert_eq!(Model.Interfaces[0].Fields.len(), 32);
 	assert_eq!(Model.Interfaces[0].Methods.len(), 1);
 	assert_eq!(Model.Methods.len(), 35);
-	assert_eq!(Model.Api.len(), 156);
+	assert_eq!(Model.API.len(), 156);
 
-	let Map = Schema::Api_Params(&Model);
+	let Map = Schema::API_Params(&Model);
 
 	assert_eq!(Map.len(), 134);
 
@@ -649,7 +649,7 @@ fn Missing_Vscode_Dts_Refused() {
 
 	let Missing = Dir.path().join("missing.d.ts");
 
-	let Error = Schema::Parse::Fn_With_Api(
+	let Error = Schema::Parse::Fn_With_API(
 		&Real_Features(),
 		&Real_ExtHost(),
 		&Missing,
@@ -663,7 +663,7 @@ fn Missing_Vscode_Dts_Refused() {
 	std::fs::write(&Other, "declare module 'other' {}\n")
 		.expect("write other module fixture");
 
-	let Error = Schema::Parse::Api(&Other).expect_err("missing vscode module refused");
+	let Error = Schema::Parse::API(&Other).expect_err("missing vscode module refused");
 
 	assert!(Error.contains("vscode"), "{Error}");
 }

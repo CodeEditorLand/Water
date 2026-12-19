@@ -4,12 +4,12 @@
 //!
 //! Two owners lifted out of the Water CLI:
 //!
-//! - `Flow`: the two-way fixpoint over a Water directory. Each pass runs
-//!   schema -> surface -> emit -> coverage -> reverse -> parity -> optional
-//!   live harness, then digests `schema.json`, optional `policy.json`,
-//!   `coverage.json`, `reverse.json`, `parity.json` and
-//!   `Harness/events.json`; the loop stops when the digest repeats (stable)
-//!   or the pass cap is reached, and writes `<WaterDir>/flow.json`.
+//! - `Flow`: the two-way fixpoint over a Water directory. Each pass runs schema
+//!   -> surface -> emit -> coverage -> reverse -> parity -> optional live
+//!   harness, then digests `schema.json`, optional `policy.json`,
+//!   `coverage.json`, `reverse.json`, `parity.json` and `Harness/events.json`;
+//!   the loop stops when the digest repeats (stable) or the pass cap is
+//!   reached, and writes `<WaterDir>/flow.json`.
 //! - `Selfcheck`: runs coverage/reverse/parity, proves reverse and parity are
 //!   byte-deterministic across two runs, checks `policy.json` and `receipts/`
 //!   exist, and writes `<WaterDir>/selfcheck.json`.

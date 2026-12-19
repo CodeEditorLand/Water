@@ -6,13 +6,13 @@
 //!
 //! - stable fixpoint: the second pass repeats the digest and the loop stops
 //!   with `stable: true` and two pass records;
-//! - changed digest: changing `policy.json` changes the digest and the
-//!   recorded pass digest;
+//! - changed digest: changing `policy.json` changes the digest and the recorded
+//!   pass digest;
 //! - max passes: a cap of one pass stops with `stable: false`;
 //! - selfcheck ok: all gates pass, reverse/parity are byte-deterministic and
 //!   `policy.json` plus `receipts/` exist;
-//! - selfcheck fail: a missing `policy.json` or missing inputs record
-//!   `ok: false` checks while still writing `selfcheck.json`.
+//! - selfcheck fail: a missing `policy.json` or missing inputs record `ok:
+//!   false` checks while still writing `selfcheck.json`.
 //!
 //! ## What it refuses
 //!
@@ -63,7 +63,10 @@ fn Model() -> Model {
 					"DocumentSemanticTokensProvider",
 				),
 				Field_Fn("colorProvider", "ColorProvider"),
-				Field_Fn("documentDropEditProvider", "DocumentDropEditProvider"),
+				Field_Fn(
+					"documentDropEditProvider",
+					"DocumentDropEditProvider",
+				),
 				Field_Fn(
 					"inlineCompletionsProvider",
 					"InlineCompletionItemProvider",
@@ -73,28 +76,55 @@ fn Model() -> Model {
 			Methods:Vec::new(),
 		}],
 
-		Api:Vec::new(),
+		API:Vec::new(),
 
 		Methods:vec![
-			Method_Fn("registerCompletionItemProvider", &["registerCompletionItemProvider"]),
+			Method_Fn(
+				"registerCompletionItemProvider",
+				&["registerCompletionItemProvider"],
+			),
 			Method_Fn("registerHoverProvider", &["registerHoverProvider"]),
-			Method_Fn("registerDefinitionProvider", &["registerDefinitionProvider"]),
-			Method_Fn("registerTypeDefinitionProvider", &["registerTypeDefinitionProvider"]),
-			Method_Fn("registerImplementationProvider", &["registerImplementationProvider"]),
-			Method_Fn("registerReferenceProvider", &["registerReferenceProvider"]),
-			Method_Fn("registerCodeActionsProvider", &["registerCodeActionProvider"]),
+			Method_Fn(
+				"registerDefinitionProvider",
+				&["registerDefinitionProvider"],
+			),
+			Method_Fn(
+				"registerTypeDefinitionProvider",
+				&["registerTypeDefinitionProvider"],
+			),
+			Method_Fn(
+				"registerImplementationProvider",
+				&["registerImplementationProvider"],
+			),
+			Method_Fn(
+				"registerReferenceProvider",
+				&["registerReferenceProvider"],
+			),
+			Method_Fn(
+				"registerCodeActionsProvider",
+				&["registerCodeActionProvider"],
+			),
 			Method_Fn(
 				"registerDocumentFormattingEditProvider",
 				&["registerDocumentFormattingEditProvider"],
 			),
-			Method_Fn("registerDocumentLinkProvider", &["registerDocumentLinkProvider"]),
-			Method_Fn("registerInlayHintsProvider", &["registerInlayHintsProvider"]),
+			Method_Fn(
+				"registerDocumentLinkProvider",
+				&["registerDocumentLinkProvider"],
+			),
+			Method_Fn(
+				"registerInlayHintsProvider",
+				&["registerInlayHintsProvider"],
+			),
 			Method_Fn(
 				"registerDocumentSemanticTokensProvider",
 				&["registerDocumentSemanticTokensProvider"],
 			),
 			Method_Fn("registerColorProvider", &["registerColorProvider"]),
-			Method_Fn("registerDocumentDropEditProvider", &["registerDocumentDropEditProvider"]),
+			Method_Fn(
+				"registerDocumentDropEditProvider",
+				&["registerDocumentDropEditProvider"],
+			),
 			Method_Fn(
 				"registerInlineCompletionsProvider",
 				&["registerInlineCompletionsProvider"],
@@ -120,7 +150,8 @@ fn Method_Fn(Name:&str, Targets:&[&str]) -> Method {
 		Namespace:"languages".into(),
 
 		Signature:format!(
-			"{Name}(selector: DocumentSelector, provider: Provider): Disposable"
+			"{Name}(selector: DocumentSelector, provider: Provider): \
+			 Disposable"
 		),
 
 		Targets:Targets.iter().map(|Item| (*Item).to_string()).collect(),
@@ -136,7 +167,7 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 
 	let Base = Root.path();
 
-	let CommonDto = Base
+	let CommonDTO = Base
 		.join("Element")
 		.join("Common")
 		.join("Configuration")
@@ -144,14 +175,14 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 		.join("LanguageFeature")
 		.join("DTO");
 
-	std::fs::create_dir_all(&CommonDto).expect("create DTO dir");
+	std::fs::create_dir_all(&CommonDTO).expect("create DTO dir");
 
 	std::fs::copy(
 		Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("Test")
 			.join("Fixtures")
 			.join("ProviderType.rs"),
-		CommonDto.join("ProviderType.rs"),
+		CommonDTO.join("ProviderType.rs"),
 	)
 	.expect("copy ProviderType fixture");
 
@@ -188,7 +219,8 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 
 	let Staging = Base.join("GeneratedSchema");
 
-	WaterSchema::Fixture::Fn(&Model(), &Staging).expect("schema fixture generated");
+	WaterSchema::Fixture::Fn(&Model(), &Staging)
+		.expect("schema fixture generated");
 
 	std::fs::copy(
 		Staging.join("languageFeatures.ts"),
@@ -202,12 +234,12 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 	)
 	.expect("copy extHost fixture");
 
-	let DtsDir = Editor.join("src").join("vscode-dts");
+	let DTSDir = Editor.join("src").join("vscode-dts");
 
-	std::fs::create_dir_all(&DtsDir).expect("create vscode-dts dir");
+	std::fs::create_dir_all(&DTSDir).expect("create vscode-dts dir");
 
 	std::fs::write(
-		DtsDir.join("vscode.d.ts"),
+		DTSDir.join("vscode.d.ts"),
 		"declare module 'vscode' {\n}\n",
 	)
 	.expect("write vscode.d.ts fixture");
@@ -304,7 +336,9 @@ fn Check_Of<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 		.and_then(|Item| Item.as_array())
 		.expect("checks array")
 		.iter()
-		.find(|Item| Item.get("name").and_then(|Each| Each.as_str()) == Some(Name))
+		.find(|Item| {
+			Item.get("name").and_then(|Each| Each.as_str()) == Some(Name)
+		})
 		.unwrap_or_else(|| panic!("missing check {Name}"))
 }
 
@@ -318,10 +352,8 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 
 	assert_eq!(Value.get("maxPasses").and_then(Value::as_u64), Some(5));
 
-	let Passes = Value
-		.get("passes")
-		.and_then(Value::as_array)
-		.expect("passes array");
+	let Passes =
+		Value.get("passes").and_then(Value::as_array).expect("passes array");
 
 	assert_eq!(Passes.len(), 2, "stable fixpoint must stop on the second pass");
 
@@ -329,9 +361,11 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 
 	assert_eq!(Passes[1].get("pass").and_then(Value::as_u64), Some(2));
 
-	let First = Passes[0].get("digest").and_then(Value::as_str).expect("digest 1");
+	let First =
+		Passes[0].get("digest").and_then(Value::as_str).expect("digest 1");
 
-	let Second = Passes[1].get("digest").and_then(Value::as_str).expect("digest 2");
+	let Second =
+		Passes[1].get("digest").and_then(Value::as_str).expect("digest 2");
 
 	assert_eq!(First, Second);
 
@@ -400,7 +434,8 @@ fn Max_Passes_Caps_Without_Stable() {
 		Some(1)
 	);
 
-	let Error = Flow::Fn(&Editor, &Dir, 0).expect_err("zero passes must refuse");
+	let Error =
+		Flow::Fn(&Editor, &Dir, 0).expect_err("zero passes must refuse");
 
 	assert!(Error.contains("MaxPasses_Must_Be_Positive"), "{Error}");
 }
@@ -428,7 +463,10 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 		.expect("second digest")
 		.to_string();
 
-	assert_ne!(First_Digest, Second_Digest, "policy.json must enter the digest");
+	assert_ne!(
+		First_Digest, Second_Digest,
+		"policy.json must enter the digest"
+	);
 
 	assert_eq!(
 		Second.get("stable").and_then(Value::as_bool),
@@ -449,7 +487,10 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 		.and_then(Value::as_str)
 		.expect("third digest");
 
-	assert_ne!(Second_Digest, Third_Digest, "changed policy must change digest");
+	assert_ne!(
+		Second_Digest, Third_Digest,
+		"changed policy must change digest"
+	);
 
 	assert_eq!(
 		Third_Digest,
@@ -507,7 +548,8 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 
 	assert!(Dir.join("receipts/Parity.json").is_file());
 
-	let Written = JSON::Read(&Dir.join("selfcheck.json")).expect("selfcheck.json parses");
+	let Written =
+		JSON::Read(&Dir.join("selfcheck.json")).expect("selfcheck.json parses");
 
 	assert_eq!(Written, Value);
 }
@@ -533,7 +575,14 @@ fn Selfcheck_Fails_When_Policy_Is_Missing() {
 		"policy detail must name policy.json: {Policy}"
 	);
 
-	for Name in ["coverage", "reverse", "reverse_determinism", "parity", "parity_determinism", "receipts"] {
+	for Name in [
+		"coverage",
+		"reverse",
+		"reverse_determinism",
+		"parity",
+		"parity_determinism",
+		"receipts",
+	] {
 		assert_eq!(
 			Check_Of(&Value, Name).get("ok").and_then(Value::as_bool),
 			Some(true),
@@ -556,7 +605,15 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 
 	assert_eq!(Value.get("ok").and_then(Value::as_bool), Some(false));
 
-	for Name in ["coverage", "reverse", "reverse_determinism", "parity", "parity_determinism", "policy", "receipts"] {
+	for Name in [
+		"coverage",
+		"reverse",
+		"reverse_determinism",
+		"parity",
+		"parity_determinism",
+		"policy",
+		"receipts",
+	] {
 		assert_eq!(
 			Check_Of(&Value, Name).get("ok").and_then(Value::as_bool),
 			Some(false),
@@ -564,7 +621,8 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 		);
 	}
 
-	let Written = JSON::Read(&Dir.join("selfcheck.json")).expect("selfcheck.json parses");
+	let Written =
+		JSON::Read(&Dir.join("selfcheck.json")).expect("selfcheck.json parses");
 
 	assert_eq!(Written, Value);
 }

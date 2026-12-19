@@ -67,10 +67,10 @@ impl Guard {
 
 		#[cfg(unix)]
 		{
-			let Pid = Child.id() as i32;
+			let PID = Child.id() as i32;
 
 			unsafe {
-				libc::killpg(Pid, libc::SIGTERM);
+				libc::killpg(PID, libc::SIGTERM);
 			}
 
 			let Deadline = Instant::now() + Grace;
@@ -100,7 +100,7 @@ impl Guard {
 			// Kill any descendant that outlived the leader (or ignored
 			// SIGTERM), then make sure the direct child is dead too.
 			unsafe {
-				libc::killpg(Pid, libc::SIGKILL);
+				libc::killpg(PID, libc::SIGKILL);
 			}
 
 			let _ = Child.kill();

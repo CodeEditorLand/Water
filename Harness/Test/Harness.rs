@@ -778,11 +778,11 @@ fn Child_Stop_Kills_And_Reaps_Process() {
 		return;
 	};
 
-	let Pid = Spawned.id();
+	let PID = Spawned.id();
 
 	let mut Guard = Child::Guard::New(Spawned);
 
-	assert_eq!(Guard.Id(), Some(Pid));
+	assert_eq!(Guard.Id(), Some(PID));
 
 	assert!(Guard.Try_Wait().unwrap().is_none());
 
@@ -792,13 +792,13 @@ fn Child_Stop_Kills_And_Reaps_Process() {
 
 	assert!(
 		!Command::new("kill")
-			.args(["-0", &Pid.to_string()])
+			.args(["-0", &PID.to_string()])
 			.stderr(Stdio::null())
 			.status()
 			.map(|Status| Status.success())
 			.unwrap_or(false),
 		"process {} survived Stop",
-		Pid
+		PID
 	);
 
 	assert!(Guard.Stop().is_ok());
@@ -811,9 +811,9 @@ fn Child_Stop_Kills_Descendants_In_Process_Group() {
 
 	let Root = tempfile::tempdir().unwrap();
 
-	let PidFile = Root.path().join("child.pid");
+	let PIDFile = Root.path().join("child.pid");
 
-	let Script = format!("sleep 30 & echo $! > {}; wait", PidFile.display());
+	let Script = format!("sleep 30 & echo $! > {}; wait", PIDFile.display());
 
 	let Ok(Spawned) = Command::new("sh")
 		.arg("-c")
@@ -832,9 +832,9 @@ fn Child_Stop_Kills_Descendants_In_Process_Group() {
 	let Deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
 
 	let Descendant = loop {
-		if let Ok(Text) = std::fs::read_to_string(&PidFile) {
-			if let Ok(Pid) = Text.trim().parse::<i32>() {
-				break Pid;
+		if let Ok(Text) = std::fs::read_to_string(&PIDFile) {
+			if let Ok(PID) = Text.trim().parse::<i32>() {
+				break PID;
 			}
 		}
 

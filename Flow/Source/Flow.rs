@@ -42,7 +42,7 @@ use serde_json::{Value, json};
 
 /// Digest inputs, in fixed order; `policy.json` and `Harness/events.json` are
 /// included only when present.
-const DIGEST_FILES: [&str; 6] = [
+const DIGEST_FILES:[&str; 6] = [
 	"schema.json",
 	"policy.json",
 	"coverage.json",
@@ -53,13 +53,18 @@ const DIGEST_FILES: [&str; 6] = [
 
 /// Runs the fixpoint passes, writes `<WaterDir>/flow.json`, and returns the
 /// written JSON value.
-pub fn Fn(Editor:&Path, WaterDir:&Path, MaxPasses:u32) -> Result<Value, String> {
+pub fn Fn(
+	Editor:&Path,
+	WaterDir:&Path,
+	MaxPasses:u32,
+) -> Result<Value, String> {
 	if MaxPasses == 0 {
 		return Err("Flow refused: MaxPasses_Must_Be_Positive".into());
 	}
 
-	Hosted::File::Ensure(WaterDir)
-		.map_err(|Error| format!("Flow refused: WaterDir_Unwritable: {Error}"))?;
+	Hosted::File::Ensure(WaterDir).map_err(|Error| {
+		format!("Flow refused: WaterDir_Unwritable: {Error}")
+	})?;
 
 	let WaterDir = Hosted::File::Canonical(WaterDir);
 
@@ -208,9 +213,10 @@ fn Live() -> bool {
 /// The live harness inspector port from `WATER_FLOW_PORT` (default 9231).
 fn Live_Port() -> Result<u16, String> {
 	match std::env::var("WATER_FLOW_PORT") {
-		Ok(Text) if !Text.is_empty() => Text
-			.parse::<u16>()
-			.map_err(|_| format!("Flow refused: Port_Invalid: {Text}")),
+		Ok(Text) if !Text.is_empty() => {
+			Text.parse::<u16>()
+				.map_err(|_| format!("Flow refused: Port_Invalid: {Text}"))
+		},
 
 		_ => Ok(9231),
 	}
@@ -264,8 +270,9 @@ fn Editor_Sources(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 	}
 
 	Err(format!(
-		"Schema_Source_Missing: {} (expected src/vs/editor/common/services/\
-		 languageFeatures.ts and src/vs/workbench/api/common/extHost.api.impl.ts)",
+		"Schema_Source_Missing: {} (expected \
+		 src/vs/editor/common/services/languageFeatures.ts and \
+		 src/vs/workbench/api/common/extHost.api.impl.ts)",
 		Editor.display()
 	))
 }
@@ -288,8 +295,9 @@ fn Common_Of(WaterDir:&Path) -> Result<PathBuf, String> {
 	}
 
 	Err(format!(
-		"Common_Source_Missing: no Element/Common/Configuration/Source/\
-		 LanguageFeature/DTO/ProviderType.rs above {}",
+		"Common_Source_Missing: no \
+		 Element/Common/Configuration/Source/LanguageFeature/DTO/ProviderType.\
+		 rs above {}",
 		WaterDir.display()
 	))
 }

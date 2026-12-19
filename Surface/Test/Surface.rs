@@ -133,14 +133,14 @@ fn Fn_Derives_Exact_Names() {
 
 	assert_eq!(Count, 14);
 
-	let Json = WaterDir
+	let JSON = WaterDir
 		.join("Generated")
 		.join("Water")
 		.join("ILanguageFeaturesService.json");
 
-	assert!(Json.is_file(), "schema-derived artifact JSON missing");
+	assert!(JSON.is_file(), "schema-derived artifact JSON missing");
 
-	let Value = JSON::Read(&Json).expect("generated JSON parses");
+	let Value = JSON::Read(&JSON).expect("generated JSON parses");
 
 	let Object = Value.as_object().expect("generated map is an object");
 

@@ -82,6 +82,8 @@ fn Model() -> Model {
 				Targets:vec!["registerDefinitionProvider".into()],
 			},
 		],
+
+		API:Vec::new(),
 	}
 }
 

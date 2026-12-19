@@ -57,7 +57,26 @@ pub const INTERACTIVE_CHANNELS: &[&str] = &[
 	"MainThreadDialogs",
 	"MainThreadDiaglogs",
 	"MainThreadDialogService",
+	"WorkbenchQuickInput",
+	"WorkbenchDialogService",
 ];
+
+/// Main-thread service interfaces that map to a workbench capability channel
+/// when a resolved command handler calls them.
+pub const SERVICE_CHANNELS: &[(&str, &str)] = &[
+	("IQuickInputService", "WorkbenchQuickInput"),
+	("IFileDialogService", "WorkbenchDialogService"),
+	("ICommandService", "WorkbenchCommandService"),
+	("IWorkspaceEditingService", "WorkbenchWorkspaceEditing"),
+];
+
+/// Returns the workbench capability channel for a service interface.
+pub fn Service_Channel(Interface: &str) -> Option<&'static str> {
+	SERVICE_CHANNELS
+		.iter()
+		.find(|(Name, _)| *Name == Interface)
+		.map(|(_, Channel)| *Channel)
+}
 
 /// Channels whose methods notify the user without picking.
 pub const NOTIFY_CHANNELS: &[&str] = &[
@@ -78,6 +97,8 @@ pub fn Default() -> Vec<Rule> {
 				Channel_Matcher("MainThreadDialogs"),
 				Channel_Matcher("MainThreadDiaglogs"),
 				Channel_Matcher("MainThreadDialogService"),
+				Channel_Matcher("WorkbenchQuickInput"),
+				Channel_Matcher("WorkbenchDialogService"),
 				Method_Matcher("$showInputBox"),
 				Method_Matcher("$showQuickPick"),
 				Method_Matcher("$showOpenDialog"),

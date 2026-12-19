@@ -80,6 +80,8 @@ fn Model() -> Model {
 				.into(),
 			Targets:vec!["registerHoverProvider".into()],
 		}],
+
+		API:Vec::new(),
 	}
 }
 
