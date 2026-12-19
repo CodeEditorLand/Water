@@ -21,6 +21,9 @@ use std::path::{Path, PathBuf};
 
 use clap::{Parser, Subcommand};
 
+#[path = "Targets.rs"]
+mod Targets;
+
 #[derive(Parser)]
 #[command(
 	name = "Water",

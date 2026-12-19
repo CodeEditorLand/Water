@@ -209,7 +209,7 @@ pub mod Parse {
 		let Text = crate::File::Read(VscodeDts)
 			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
 
-		Parse_API(&Text, VscodeDts)
+		Parse_API::Fn(&Text, VscodeDts)
 	}
 
 	/// Shared two-file parse for `languageFeatures.ts` and
@@ -363,203 +363,26 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 	}
 }
 
-/// Parse the exported namespace functions from `vscode.d.ts`.
-fn Parse_API(Text:&str, Path:&Path) -> Result<Vec<API>, String> {
-	let Allocator = Allocator::default();
+#[path = "Schema/Add_API.rs"]
+pub mod Add_API;
 
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
+#[path = "Schema/Module_API.rs"]
+pub mod Module_API;
 
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+#[path = "Schema/Namespace_API.rs"]
+pub mod Namespace_API;
 
-	Check_Diagnostics(&Parsed.diagnostics, Path)?;
+#[path = "Schema/Namespace_Body.rs"]
+pub mod Namespace_Body;
 
-	let mut Found = false;
+#[path = "Schema/Params_API.rs"]
+pub mod Params_API;
 
-	let mut Out:Vec<API> = Vec::new();
+#[path = "Schema/Parse_API.rs"]
+pub mod Parse_API;
 
-	for Statement in &Parsed.program.body {
-		if let Statement::TSExternalModuleDeclaration(Module) = Statement {
-			if Module.id.value.as_str() != Some("vscode") {
-				continue;
-			}
-
-			Found = true;
-
-			if let Some(Body) = &Module.body {
-				Module_API(Body, Text, &mut Out);
-			}
-		}
-	}
-
-	if !Found {
-		return Err(format!(
-			"declare module 'vscode' not found in {}",
-			Path.display()
-		));
-	}
-
-	Out.sort_by(|Left, Right| {
-		Left.Namespace
-			.cmp(&Right.Namespace)
-			.then_with(|| Left.Name.cmp(&Right.Name))
-	});
-
-	Ok(Out)
-}
-
-/// Collects API functions from the `declare module 'vscode'` block.
-fn Module_API(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<API>) {
-	for Statement in &Body.body {
-		match Statement {
-			Statement::ExportDeclaration(Export) => {
-				match &Export.declaration {
-					Declaration::TSNamespaceDeclaration(Namespace) => {
-						Namespace_API(Namespace, Text, Out);
-					},
-
-					_ => {},
-				}
-			},
-
-			Statement::TSNamespaceDeclaration(Namespace) => {
-				Namespace_API(Namespace, Text, Out);
-			},
-
-			_ => {},
-		}
-	}
-}
-
-/// Collects exported functions from a namespace declaration body.
-fn Namespace_API(
-	Namespace:&TSNamespaceDeclaration<'_>,
-
-	Text:&str,
-
-	Out:&mut Vec<API>,
-) {
-	let Name = Namespace.id.name.to_string();
-
-	Namespace_Body(&Name, &Namespace.body, Text, Out);
-}
-
-/// Walks a namespace body, descending nested namespaces with dotted names.
-fn Namespace_Body(
-	Namespace:&str,
-
-	Body:&TSNamespaceDeclarationBody<'_>,
-
-	Text:&str,
-
-	Out:&mut Vec<API>,
-) {
-	match Body {
-		TSNamespaceDeclarationBody::TSModuleBlock(Block) => {
-			for Statement in &Block.body {
-				if let Statement::ExportDeclaration(Export) = Statement {
-					if let Declaration::FunctionDeclaration(Function) =
-						&Export.declaration
-					{
-						Add_API(Namespace, Function, Text, Out);
-					}
-				}
-			}
-		},
-
-		TSNamespaceDeclarationBody::TSNamespaceDeclaration(Nested) => {
-			let Dotted = format!("{Namespace}.{}", Nested.id.name);
-
-			Namespace_Body(&Dotted, &Nested.body, Text, Out);
-		},
-	}
-}
-
-/// Adds one exported function as an API method.
-fn Add_API(
-	Namespace:&str,
-
-	Function:&Function<'_>,
-
-	Text:&str,
-
-	Out:&mut Vec<API>,
-) {
-	let Some(Name) = &Function.id else {
-		return;
-	};
-
-	let Params = Params_API(Function, Text);
-
-	let Returns = Function
-		.return_type
-		.as_deref()
-		.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
-		.unwrap_or_default();
-
-	Out.push(API {
-		Namespace:Namespace.to_string(),
-
-		Name:Name.name.to_string(),
-
-		Params,
-
-		Returns,
-	});
-}
-
-/// Reads the parameters of an API function, including a trailing rest
-/// parameter.
-fn Params_API(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
-	let mut Params:Vec<API_Param> = Vec::new();
-
-	for Param in &Function.params.items {
-		Params.push(API_Param {
-			Name:Pattern_Name(&Param.pattern, Text),
-
-			Type:Param
-				.type_annotation
-				.as_deref()
-				.map(|Annotation| {
-					Slice(Text, Annotation.type_annotation.span())
-				})
-				.unwrap_or_default(),
-
-			Optional:Param.optional,
-		});
-	}
-
-	if let Some(Rest) = &Function.params.rest {
-		Params.push(API_Param {
-			Name:Pattern_Name(&Rest.rest.argument, Text),
-
-			Type:Rest
-				.type_annotation
-				.as_deref()
-				.map(|Annotation| {
-					Slice(Text, Annotation.type_annotation.span())
-				})
-				.unwrap_or_default(),
-
-			// A rest parameter accepts zero or more arguments, so callers may
-			// omit it.
-			Optional:true,
-		});
-	}
-
-	Params
-}
-
-/// Reads an exact binding name, or the pattern text for a destructured
-/// parameter.
-fn Pattern_Name(Pattern:&BindingPattern<'_>, Text:&str) -> String {
-	match Pattern {
-		BindingPattern::BindingIdentifier(Identifier) => {
-			Identifier.name.to_string()
-		},
-
-		_ => Slice(Text, Pattern.span()),
-	}
-}
+#[path = "Schema/Pattern_Name.rs"]
+pub mod Pattern_Name;
 
 /// Refuse a parse with diagnostics, naming the file and every diagnostic.
 fn Check_Diagnostics<T:std::fmt::Display>(
