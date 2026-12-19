@@ -4,9 +4,10 @@
 //!
 //! Writes a runnable VS Code extension folder: `extension.js` (the compiled
 //! `Extension.ts`), `package.json` (generated: name `water-probe`, main
-//! `extension.js`, activation `*`, commands `waterProbe.fuzz` and
-//! `waterProbe.find`, engines vscode) and `dictionary.json` (copied from the
-//! Water directory; the extension reads it to fuzz the declared surfaces).
+//! `extension.js`, activation `*`, commands `waterProbe.fuzz`,
+//! `waterProbe.find` and `waterProbe.ui`, engines vscode) and
+//! `dictionary.json` (copied from the Water directory; the extension reads it
+//! to fuzz the declared surfaces).
 //!
 //! ## What it refuses
 //!
@@ -34,7 +35,8 @@ pub fn Fn(
 			"contributes": {
 				"commands": [
 					{ "command": "waterProbe.fuzz", "title": "Water Probe: Fuzz surfaces" },
-					{ "command": "waterProbe.find", "title": "Water Probe: Fuzzy find surfaces" }
+					{ "command": "waterProbe.find", "title": "Water Probe: Fuzzy find surfaces" },
+					{ "command": "waterProbe.ui", "title": "Water Probe: Drive UI surfaces" }
 				]
 			},
 			"description": "Procedural reverse probe: fuzzes the declared VS Code surface",
