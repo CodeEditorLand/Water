@@ -183,7 +183,42 @@ fn VSCode(Repo:&Path, Root:&Path) {
 				);
 			}
 
-			println!("wrote {}/fabric.json, dictionary.json", Root.display());
+			let mut Rules:Vec<serde_json::Value> = vec![
+				serde_json::json!({ "match": "Node/*", "class": "mechanical", "template": "rust-node", "parity": "recorded" }),
+				serde_json::json!({ "match": "ExtHostRpc/*", "class": "mechanical", "template": "relay-row", "parity": "passthrough" }),
+				serde_json::json!({ "match": "Example/*", "class": "passthrough", "template": "passthrough", "parity": "recorded" }),
+			];
+
+			for Surface in Surfaces.iter() {
+				let Member = Surface.rsplit('/').next().unwrap_or("");
+				let Mechanical = Member.starts_with("show")
+					|| Member.starts_with("set")
+					|| Member.starts_with("log")
+					|| Member.starts_with("warn")
+					|| Member.starts_with("error");
+
+				Rules.push(serde_json::json!({
+					"match": Surface,
+					"class": if Mechanical { "mechanical" } else { "semantic" },
+					"template": if Mechanical { "discard-noop" } else { "" },
+					"parity": if Mechanical { "nullack" } else { "" }
+				}));
+			}
+
+			let Promoter = serde_json::json!({ "rules": Rules });
+			let Parameters = serde_json::json!({
+				"Surfaces": Surfaces,
+				"Hooks": ["vscode", "builtins", "rpc", "child_process"],
+				"Weave": "R3",
+				"MaxDepth": 8,
+				"MaxEvents": 100000,
+				"Flow": "flow"
+			});
+
+			std::fs::write(Root.join("promoter.json"), serde_json::to_string_pretty(&Promoter).unwrap_or_default()).ok();
+			std::fs::write(Root.join("parameters.json"), serde_json::to_string_pretty(&Parameters).unwrap_or_default()).ok();
+
+			println!("wrote {}/fabric.json, dictionary.json, promoter.json, parameters.json", Root.display());
 		},
 
 		Err(Error) => {

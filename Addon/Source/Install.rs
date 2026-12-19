@@ -17,6 +17,9 @@ use napi::Env;
 
 /// Installs the native surface and runs the probe bootstrap.
 pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
+	let Armed = std::env::var("WATER_ARMED").map(|Item| Item == "1").unwrap_or(false);
+
+	Events::Armed::Set(Armed);
 	let Raw = env.raw();
 
 	let mut Global:napi::sys::napi_value = std::ptr::null_mut();

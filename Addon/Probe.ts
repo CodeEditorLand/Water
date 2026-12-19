@@ -406,19 +406,24 @@ declare const globalThis: any;
 		Env.NODE_OPTIONS = MergeNodeOptions(Env);
 
 		if (!Env.WATER_FLOW && Params.Flow) Env.WATER_FLOW = Params.Flow;
+		try {
+			if (Native && typeof Native.armed === 'function' && Native.armed()) Env.WATER_ARMED = '1';
+			else delete Env.WATER_ARMED;
+		} catch (Error) {}
 
 		Next.env = Env;
 
-		if (
-			PreloadPath &&
-			Array.isArray(Next.execArgv) &&
-			Next.execArgv.indexOf(PreloadPath) === -1
-		) {
-			Next.execArgv = Next.execArgv.concat([
+		const BaseArgv = Array.isArray(Next.execArgv) ? Next.execArgv : (Array.isArray(process.execArgv) ? process.execArgv : []);
+		const Filtered = BaseArgv.filter((Arg: string) => !Arg.startsWith("--inspect"));
+
+		if (PreloadPath && Filtered.indexOf(PreloadPath) === -1) {
+			Next.execArgv = Filtered.concat([
 				"--preserve-symlinks",
 				"--require",
 				PreloadPath,
 			]);
+		} else {
+			Next.execArgv = Filtered;
 		}
 
 		return Next;
