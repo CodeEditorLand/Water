@@ -7,10 +7,13 @@
 //! `extension.js`, activation `*`, commands `waterProbe.fuzz`,
 //! `waterProbe.find` and `waterProbe.ui`, engines vscode), `dictionary.json`
 //! (copied from the Water directory; the extension reads it to fuzz the
-//! declared surfaces) and `FuzzSkip.json` (generated from
+//! declared surfaces), `FuzzSkip.json` (generated from
 //! `<WaterDir>/policy.json`: the per-strategy maps `FuzzSkip` (Skip/External),
 //! `Fuzzable` (Fuzz), `Mock` (Mock/Interactive) and `Sandbox`
-//! (Sandbox/Mutating), loaded by `Extension.ts` at activation).
+//! (Sandbox/Mutating), loaded by `Extension.ts` at activation) and `API.json`
+//! (synthetic path only: the first-overload parameter map from
+//! `schema.json`'s `api` section, keyed `Namespace.Name`, loaded by
+//! `Extension.ts` to synthesize typed arguments).
 //!
 //! `Build::Synthetic::Fn` additionally reads `schema.json`
 //! (`WaterSchema::Model`) and delegates to `Extension::Synthetic`, generating
@@ -236,6 +239,24 @@ pub fn Write_Policy_Data(
 	Surfaces:&[Policy_Surface],
 ) -> Result<(), String> {
 	WaterCore::JSON::Write(&Out.join("FuzzSkip.json"), &Policy_Value(Surfaces))
+}
+
+/// Renders the generated `API.json` value: the first-overload parameter map
+/// from `schema.json`'s `api` section, keyed `Namespace.Name`.
+pub fn API_Value(Model:&WaterSchema::Schema::Model) -> serde_json::Value {
+	let Map = WaterSchema::Schema::API_Params(Model);
+
+	serde_json::to_value(Map).unwrap_or_else(|_| serde_json::json!({}))
+}
+
+/// Writes the generated `API.json` beside `extension.js` so the fuzzer can
+/// synthesize typed arguments for `VSCodeAPI/<ns>/<method>` surfaces.
+pub fn Write_API_Data(
+	Out:&Path,
+
+	Model:&WaterSchema::Schema::Model,
+) -> Result<(), String> {
+	WaterCore::JSON::Write(&Out.join("API.json"), &API_Value(Model))
 }
 
 /// Writes the base extension package into `Out` from `WaterDir`.

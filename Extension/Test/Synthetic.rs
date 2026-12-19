@@ -106,6 +106,51 @@ fn Fixture_Policy() -> PathBuf {
 	Repo().join("Element/Water/Extension/Test/Fixtures/policy.json")
 }
 
+fn Fixture_Schema() -> PathBuf {
+	Repo().join("Element/Water/Extension/Test/Fixtures/schema.json")
+}
+
+fn Fixture_Vscode_Stub() -> PathBuf {
+	Repo().join("Element/Water/Extension/Test/Fixtures/vscode-stub.js")
+}
+
+fn Fixture_Typed_Args_Harness() -> PathBuf {
+	Repo().join("Element/Water/Extension/Test/Fixtures/typed-args.cjs")
+}
+
+fn Fixture_Schema_Model() -> Model {
+	let Value = WaterSchema::JSON::Read(&Fixture_Schema())
+		.expect("read fixture schema.json");
+
+	serde_json::from_value(Value).expect("fixture schema model")
+}
+
+fn Run_Typed_Args(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
+	let Stub = Out.join("node_modules").join("vscode");
+
+	std::fs::create_dir_all(&Stub).expect("create vscode stub dir");
+
+	std::fs::copy(Fixture_Vscode_Stub(), Stub.join("index.js"))
+		.expect("copy vscode stub");
+
+	let Output = std::process::Command::new("node")
+		.arg(Fixture_Typed_Args_Harness())
+		.arg(Out.join("extension.js"))
+		.args(Surfaces)
+		.output()
+		.expect("run typed-args node harness");
+
+	assert!(
+		Output.status.success(),
+		"node typed-args harness failed: {}",
+		String::from_utf8_lossy(&Output.stderr)
+	);
+
+	let Text = String::from_utf8_lossy(&Output.stdout);
+
+	serde_json::from_str(Text.trim()).expect("typed args JSON")
+}
+
 fn Write_Policy(Dir:&Path) -> PathBuf {
 	let Path = Dir.join("policy.json");
 
@@ -256,9 +301,8 @@ fn Generates_Exact_Method_Names_From_Schema() {
 	// The recorded Port is the exact schema surface, not a synthetic label;
 	// ok/fail is carried in the flow field (and error flag).
 	assert!(!Extension_Text.contains("Extension/Synthetic/"));
-	assert!(Extension_Text.contains(
-		"globalThis.__WaterNative.record(\n				Surface,\n				Surface.length,"
-	));
+	assert!(Extension_Text.contains("globalThis.__WaterNative.record("));
+	assert!(Extension_Text.contains("Surface.length,"));
 	assert!(
 		Extension_Text.contains("\"synthetic/\" + (Ok ? \"ok\" : \"fail\")")
 	);
@@ -1093,4 +1137,171 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 			"hardcoded non-Fuzz surface {Surface} remains in compiled extension"
 		);
 	}
+}
+
+#[test]
+fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
+	let Model = Fixture_Schema_Model();
+
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Dictionary = Write_Dictionary(Dir.path());
+
+	Write_Policy(Dir.path());
+
+	let Out = Dir.path().join("out");
+
+	let Count = Build::Synthetic::Fn(&Fixture_Schema(), &Dictionary, &Out)
+		.expect("synthetic build from fixture schema");
+
+	assert_eq!(Count, 1);
+
+	assert!(Out.join("API.json").is_file());
+	assert!(Out.join("FuzzSkip.json").is_file());
+
+	let Api_Text =
+		std::fs::read_to_string(Out.join("API.json")).expect("read API.json");
+
+	let Api: serde_json::Value =
+		serde_json::from_str(&Api_Text).expect("API.json is valid JSON");
+
+	// The emitted map is exactly the schema's first-overload parameter map
+	// derived from fixture facts (no hardcoded API list).
+	let Expected = serde_json::to_value(WaterSchema::Schema::API_Params(&Model))
+		.expect("API_Params serializes");
+
+	assert_eq!(Api, Expected);
+
+	let Show = Api["window.showInformationMessage"]
+		.as_array()
+		.expect("showInformationMessage params");
+
+	// First overload wins: message: string, items: any[] (optional).
+	assert_eq!(Show.len(), 2);
+	assert_eq!(Show[0]["name"], serde_json::json!("message"));
+	assert_eq!(Show[0]["type"], serde_json::json!("string"));
+	assert_eq!(Show[0]["optional"], serde_json::json!(false));
+	assert_eq!(Show[1]["name"], serde_json::json!("items"));
+	assert_eq!(Show[1]["type"], serde_json::json!("any[]"));
+	assert_eq!(Show[1]["optional"], serde_json::json!(true));
+
+	let Open = Api["workspace.openTextDocument"]
+		.as_array()
+		.expect("openTextDocument params");
+
+	assert_eq!(Open.len(), 2);
+	assert_eq!(Open[0]["type"], serde_json::json!("Uri"));
+	assert_eq!(Open[1]["optional"], serde_json::json!(true));
+
+	let Register = Api["languages.registerHoverProvider"]
+		.as_array()
+		.expect("registerHoverProvider params");
+
+	assert_eq!(Register.len(), 2);
+	assert_eq!(Register[0]["type"], serde_json::json!("DocumentSelector"));
+	assert_eq!(Register[1]["type"], serde_json::json!("HoverProvider"));
+
+	// The synthetic extension loads the generated map and synthesizes typed
+	// arguments with a fuzzy fallback; no per-API method list is embedded.
+	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
+		.expect("read extension.js");
+
+	Assert_Js_Parses(&Extension_Text);
+
+	for Needle in [
+		"\"API.json\"",
+		"function LoadAPIParams(",
+		"function BuildTypedArgs(",
+		"function TypedSample(",
+		"function SurfaceMethodKey(",
+		"VSCode.Uri.file(\"/tmp/water-probe\")",
+		"new VSCode.Position(0, 0)",
+		"new VSCode.Range(0, 0, 0, 0)",
+		"CancellationTokenSource",
+		"Typed !== null",
+		"SampleFor(Member, Index)",
+	] {
+		assert!(
+			Extension_Text.contains(Needle),
+			"generated extension missing typed-args logic: {Needle}"
+		);
+	}
+
+	assert!(
+		!Extension_Text.contains("\"window.showInformationMessage\""),
+		"API method list must not be hardcoded in extension.js"
+	);
+}
+
+#[test]
+fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Dictionary = Write_Dictionary(Dir.path());
+
+	Write_Policy(Dir.path());
+
+	let Out = Dir.path().join("out");
+
+	Build::Synthetic::Fn(&Fixture_Schema(), &Dictionary, &Out)
+		.expect("synthetic build from fixture schema");
+
+	let Results = Run_Typed_Args(
+		&Out,
+		&[
+			"VSCodeAPI/window/showInformationMessage",
+			"VSCodeAPI/workspace/openTextDocument",
+			"VSCodeAPI/languages/registerHoverProvider",
+			"VSCodeAPI/window/showTextDocument",
+			"VSCodeAPI/window/showQuickPick",
+			"VSCodeAPI/window/notInFixture",
+		],
+	);
+
+	// string -> "water"; trailing optional ...items omitted.
+	assert_eq!(
+		Results["VSCodeAPI/window/showInformationMessage"],
+		serde_json::json!(["water"])
+	);
+
+	// Uri -> vscode.Uri.file("/tmp/water-probe"); optional options omitted.
+	assert_eq!(
+		Results["VSCodeAPI/workspace/openTextDocument"],
+		serde_json::json!([{
+			"fsPath": "/tmp/water-probe",
+			"path": "/tmp/water-probe",
+			"scheme": "file"
+		}])
+	);
+
+	// DocumentSelector -> "*"; provider object -> {}.
+	assert_eq!(
+		Results["VSCodeAPI/languages/registerHoverProvider"],
+		serde_json::json!(["*", {}])
+	);
+
+	// TextDocument -> opened untitled probe document; optional column omitted.
+	assert_eq!(
+		Results["VSCodeAPI/window/showTextDocument"],
+		serde_json::json!([{
+			"kind": "TextDocument",
+			"uri": {
+				"path": "untitled:water-probe.ts",
+				"scheme": "untitled"
+			}
+		}])
+	);
+
+	// string[] -> []; optional options omitted.
+	assert_eq!(
+		Results["VSCodeAPI/window/showQuickPick"],
+		serde_json::json!([[]])
+	);
+
+	// Method absent from the generated API map -> null so FuzzSurface falls
+	// back to fuzzy samples.
+	assert_eq!(
+		Results["VSCodeAPI/window/notInFixture"],
+		serde_json::Value::Null
+	);
 }

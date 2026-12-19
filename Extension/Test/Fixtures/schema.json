@@ -1,0 +1,67 @@
+{
+	"interfaces": [],
+	"methods": [
+		{
+			"name": "registerHoverProvider",
+			"namespace": "languages",
+			"signature": "registerHoverProvider(selector: DocumentSelector, provider: HoverProvider): Disposable"
+		}
+	],
+	"api": [
+		{
+			"namespace": "window",
+			"name": "showInformationMessage",
+			"params": [
+				{ "name": "message", "type": "string", "optional": false },
+				{ "name": "items", "type": "any[]", "optional": true }
+			],
+			"returns": "Thenable<string | undefined>"
+		},
+		{
+			"namespace": "window",
+			"name": "showInformationMessage",
+			"params": [
+				{ "name": "message", "type": "string", "optional": false },
+				{ "name": "options", "type": "MessageOptions", "optional": false },
+				{ "name": "items", "type": "any[]", "optional": true }
+			],
+			"returns": "Thenable<string | undefined>"
+		},
+		{
+			"namespace": "workspace",
+			"name": "openTextDocument",
+			"params": [
+				{ "name": "uri", "type": "Uri", "optional": false },
+				{ "name": "options", "type": "TextDocumentContentOptions", "optional": true }
+			],
+			"returns": "Thenable<TextDocument>"
+		},
+		{
+			"namespace": "languages",
+			"name": "registerHoverProvider",
+			"params": [
+				{ "name": "selector", "type": "DocumentSelector", "optional": false },
+				{ "name": "provider", "type": "HoverProvider", "optional": false }
+			],
+			"returns": "Disposable"
+		},
+		{
+			"namespace": "window",
+			"name": "showTextDocument",
+			"params": [
+				{ "name": "document", "type": "TextDocument", "optional": false },
+				{ "name": "column", "type": "ViewColumn", "optional": true }
+			],
+			"returns": "Thenable<TextEditor>"
+		},
+		{
+			"namespace": "window",
+			"name": "showQuickPick",
+			"params": [
+				{ "name": "items", "type": "string[]", "optional": false },
+				{ "name": "options", "type": "QuickPickOptions", "optional": true }
+			],
+			"returns": "Thenable<string | undefined>"
+		}
+	]
+}

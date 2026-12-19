@@ -21,6 +21,13 @@
 //!   (Skip/External entries), `Fuzzable` (Fuzz surface names), `Mock`
 //!   (Interactive entries) and `Sandbox` (Mutating entries), loaded by
 //!   `Extension.ts` at activation.
+//! - `API.json`: the first-overload parameter map from `schema.json`'s `api`
+//!   section, keyed `Namespace.Name`, loaded by `Extension.ts` to synthesize
+//!   typed arguments for `VSCodeAPI/<ns>/<method>` fuzz surfaces.
+//!
+//! Every JavaScript helper/template fragment lives in a real `.ts` file under
+//! `Extension/Synthetic/<Name>/<Name>.ts` and is compiled at build time by
+//! `Compile::Probe!`; Rust only substitutes schema-derived placeholders.
 //!
 //! ## What it refuses
 //!
@@ -36,12 +43,66 @@ use std::path::Path;
 
 use WaterSchema::Schema::{Method, Model};
 
+/// Tracks the helper source so cargo rebuilds when it changes.
+const _Helpers_Source:&str = include_str!("../Synthetic/Helpers/Helpers.ts");
+
+/// Compiled `Synthetic/Helpers/Helpers.ts` (Rest, build time).
+const Helpers_Text:&str = Compile::Probe!("Synthetic/Helpers/Helpers.ts");
+
+/// Tracks the provider source so cargo rebuilds when it changes.
+const _Provider_Source:&str = include_str!("../Synthetic/Provider/Provider.ts");
+
+/// Compiled `Synthetic/Provider/Provider.ts` (Rest, build time).
+const Provider_Text:&str = Compile::Probe!("Synthetic/Provider/Provider.ts");
+
+/// Tracks the runner source so cargo rebuilds when it changes.
+const _Run_Source:&str = include_str!("../Synthetic/Run/Run.ts");
+
+/// Compiled `Synthetic/Run/Run.ts` (Rest, build time).
+const Run_Text:&str = Compile::Probe!("Synthetic/Run/Run.ts");
+
+/// Tracks the wrapper source so cargo rebuilds when it changes.
+const _Wrapper_Source:&str = include_str!("../Synthetic/Wrapper/Wrapper.ts");
+
+/// Compiled `Synthetic/Wrapper/Wrapper.ts` (Rest, build time).
+const Wrapper_Text:&str = Compile::Probe!("Synthetic/Wrapper/Wrapper.ts");
+
+/// Tracks the per-method call-site template so cargo rebuilds when it changes.
+const _Method_Source:&str = include_str!("../Synthetic/Method/Method.ts");
+
+/// Compiled `Synthetic/Method/Method.ts` (Rest, build time).
+const Method_Text:&str = Compile::Probe!("Synthetic/Method/Method.ts");
+
+/// Tracks the method-list template so cargo rebuilds when it changes.
+const _Methods_Source:&str = include_str!("../Synthetic/Methods/Methods.ts");
+
+/// Compiled `Synthetic/Methods/Methods.ts` (Rest, build time).
+const Methods_Text:&str = Compile::Probe!("Synthetic/Methods/Methods.ts");
+
+/// Tracks the calls-map template so cargo rebuilds when it changes.
+const _Calls_Source:&str = include_str!("../Synthetic/Calls/Calls.ts");
+
+/// Compiled `Synthetic/Calls/Calls.ts` (Rest, build time).
+const Calls_Text:&str = Compile::Probe!("Synthetic/Calls/Calls.ts");
+
+/// Tracks the commands template so cargo rebuilds when it changes.
+const _Commands_Source:&str = include_str!("../Synthetic/Commands/Commands.ts");
+
+/// Compiled `Synthetic/Commands/Commands.ts` (Rest, build time).
+const Commands_Text:&str = Compile::Probe!("Synthetic/Commands/Commands.ts");
+
+/// Tracks the command-push template so cargo rebuilds when it changes.
+const _Command_Source:&str = include_str!("../Synthetic/Command/Command.ts");
+
+/// Compiled `Synthetic/Command/Command.ts` (Rest, build time).
+const Command_Text:&str = Compile::Probe!("Synthetic/Command/Command.ts");
+
 /// Writes the synthetic extension package into `Out`.
 ///
 /// Writes `extension.js` (Rest-compiled base + schema-derived calls),
-/// `package.json` (schema-derived contributes), `dictionary.json`, and the
-/// generated `FuzzSkip.json`. Returns the number of generated schema method
-/// call sites.
+/// `package.json` (schema-derived contributes), `dictionary.json`,
+/// `FuzzSkip.json` and `API.json`. Returns the number of generated schema
+/// method call sites.
 pub fn Fn(Model:&Model, Dictionary:&Path, Out:&Path) -> Result<usize, String> {
 	let WaterDir = Dictionary.parent().unwrap_or(Path::new("."));
 
@@ -81,6 +142,8 @@ pub fn With_Policy(
 	WaterCore::JSON::Write(&Out.join("package.json"), &Package)?;
 
 	crate::Build::Write_Policy_Data(Out, &Surfaces)?;
+
+	crate::Build::Write_API_Data(Out, Model)?;
 
 	Ok(Languages_Methods(Model).len())
 }
@@ -171,63 +234,77 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 		 languages.register*Provider names.\n\n",
 	);
 
-	Out.push_str(HELPERS);
+	Out.push_str(Helpers_Text);
 
-	Out.push_str(&Provider_Factory());
+	Out.push_str(Provider_Text);
 
 	for Method in &Methods {
-		let Params = Params(Method)?;
+		let mut Params = Params(Method)?;
+
+		if let Some(API) = Model
+			.API
+			.iter()
+			.find(|Entry| {
+				Entry.Namespace == Method.Namespace && Entry.Name == Method.Name
+			})
+		{
+			if Params.len() > API.Params.len() {
+				Params.truncate(API.Params.len());
+			}
+		}
 
 		let Args:Vec<String> =
 			Params.iter().map(Sample_Arg).collect::<Vec<String>>();
 
-		let Call =
-			format!("VSCode.languages.{}({})", Method.Name, Args.join(", "));
+		let Call = Method_Text
+			.replace("WATERMETHOD", &Method.Name)
+			.replace("WATERARGS", &Args.join(", "));
 
-		Out.push_str(&format!(
-			"function __WaterSynthetic_{}() {{\n	return {};\n}}\n\n",
-			Method.Name, Call
-		));
+		Out.push_str(&Call);
 	}
 
-	Out.push_str("const __WaterSyntheticMethods = [\n");
+	let Method_Names:Vec<String> =
+		Methods.iter().map(|Each| Json_String(&Each.Name)).collect();
 
-	for Method in &Methods {
-		Out.push_str(&format!("	\"{}\",\n", Method.Name));
-	}
+	let Methods_Section = Methods_Text.replace(
+		"WATERMETHODS",
+		&Method_Names.join(", "),
+	);
 
-	Out.push_str("];\n\n");
+	Out.push_str(&Methods_Section);
 
-	Out.push_str("const __WaterSyntheticCalls = {\n");
+	let Call_Entries:Vec<String> = Methods
+		.iter()
+		.map(|Each| {
+			format!(
+				"{}: __WaterSynthetic_{}",
+				Each.Name, Each.Name
+			)
+		})
+		.collect();
 
-	for Method in &Methods {
-		Out.push_str(&format!(
-			"	{}: __WaterSynthetic_{},\n",
-			Method.Name, Method.Name
-		));
-	}
+	let Calls_Section = Calls_Text.replace(
+		"WATERCALLS",
+		&Call_Entries.join(", "),
+	);
 
-	Out.push_str("};\n\n");
+	Out.push_str(&Calls_Section);
 
-	Out.push_str("function __WaterSyntheticCommands() {\n");
+	let Command_Pushes:Vec<String> = Methods
+		.iter()
+		.map(|Each| Command_Text.replace("WATERMETHOD", &Each.Name))
+		.collect();
 
-	Out.push_str("	const Commands = [];\n");
+	let Commands_Section = Commands_Text.replace(
+		"WATERCOMMANDS",
+		&Command_Pushes.join("\n"),
+	);
 
-	for Method in &Methods {
-		Out.push_str(&format!(
-			"\tCommands.push(VSCode.commands.registerCommand(\"waterProbe.\
-			 call.{}\", () => \
-			 __WaterSyntheticCall(\"VSCodeAPI/languages/{}\", \
-			 __WaterSyntheticCalls.{})));\n",
-			Method.Name, Method.Name, Method.Name
-		));
-	}
+	Out.push_str(&Commands_Section);
 
-	Out.push_str("\treturn Commands;\n}\n\n");
+	Out.push_str(Run_Text);
 
-	Out.push_str(RUN);
-
-	Out.push_str(WRAPPER);
+	Out.push_str(Wrapper_Text);
 
 	Ok(Out)
 }
@@ -395,7 +472,7 @@ fn Sample_Arg(Param:&Param) -> String {
 	}
 
 	if Type.contains("DocumentSelector") {
-		return "\"*\"".to_string();
+		return r#""*""#.to_string();
 	}
 
 	if Type.contains("Metadata") {
@@ -411,11 +488,11 @@ fn Sample_Arg(Param:&Param) -> String {
 	}
 
 	if Type.contains("string[]") {
-		return "[\".\"]".to_string();
+		return r#"["."]"#.to_string();
 	}
 
 	if Type.contains("string") {
-		return "\".\"".to_string();
+		return r#""""#.to_string();
 	}
 
 	if Type.contains("Uri") {
@@ -447,262 +524,5 @@ fn Sample_Arg(Param:&Param) -> String {
 
 /// JSON-encodes a string for generated JavaScript.
 fn Json_String(Text:&str) -> String {
-	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
+	serde_json::to_string(Text).unwrap_or_else(|_| r#""""#.to_string())
 }
-
-/// Emits the provider factory from the provider type table.
-fn Provider_Factory() -> String {
-	let mut Out = String::new();
-
-	Out.push_str(
-		r#"function __WaterSyntheticProvider(TypeName) {
-	const Provider = {};
-	const Define = (Name, Value) => {
-		Provider[Name] = function () {
-			return Promise.resolve(Value);
-		};
-	};
-	switch (TypeName) {
-"#,
-	);
-
-	for (Provider, Methods) in PROVIDER_METHODS {
-		Out.push_str(&format!("\t\tcase \"vscode.{Provider}\":\n"));
-
-		for (Method, Value) in *Methods {
-			Out.push_str(&format!("\t\t\tDefine(\"{Method}\", {Value});\n"));
-		}
-
-		Out.push_str("\t\t\tbreak;\n");
-	}
-
-	Out.push_str(
-		r#"
-		default:
-			break;
-	}
-	if (Object.keys(Provider).length === 0) {
-		return new Proxy(Provider, {
-			get(Base, Key) {
-				if (typeof Key !== "string") return Base[Key];
-				if (Key === "then") return undefined;
-				if (
-					Key.indexOf("provide") === 0 ||
-					Key.indexOf("prepare") === 0 ||
-					Key.indexOf("resolve") === 0
-				) {
-					return function () {
-						return Promise.resolve([]);
-					};
-				}
-				return Base[Key];
-			},
-		});
-	}
-	return Provider;
-}
-
-"#,
-	);
-
-	Out
-}
-
-/// Minimal provider methods and resolved sample values for each exact VS Code
-/// provider type appearing in schema signatures.
-const PROVIDER_METHODS:&[(&str, &[(&str, &str)])] = &[
-	("CodeActionProvider", &[("provideCodeActions", "[]")]),
-	("DocumentPasteEditProvider", &[("provideDocumentPasteEdits", "[]")]),
-	("CodeLensProvider", &[("provideCodeLenses", "[]")]),
-	("DefinitionProvider", &[("provideDefinition", "[]")]),
-	("DeclarationProvider", &[("provideDeclaration", "[]")]),
-	("ImplementationProvider", &[("provideImplementation", "[]")]),
-	("TypeDefinitionProvider", &[("provideTypeDefinition", "[]")]),
-	("HoverProvider", &[("provideHover", "{ contents: [] }")]),
-	(
-		"EvaluatableExpressionProvider",
-		&[("provideEvaluatableExpression", "undefined")],
-	),
-	("InlineValuesProvider", &[("provideInlineValues", "[]")]),
-	("DocumentHighlightProvider", &[("provideDocumentHighlights", "[]")]),
-	(
-		"MultiDocumentHighlightProvider",
-		&[("provideMultiDocumentHighlights", "new Map()")],
-	),
-	(
-		"LinkedEditingRangeProvider",
-		&[("provideLinkedEditingRanges", "{ ranges: [] }")],
-	),
-	("ReferenceProvider", &[("provideReferences", "[]")]),
-	(
-		"RenameProvider",
-		&[("provideRenameEdits", "__WaterSyntheticWorkspaceEdit()")],
-	),
-	("NewSymbolNamesProvider", &[("provideNewSymbolNames", "[]")]),
-	("DocumentSymbolProvider", &[("provideDocumentSymbols", "[]")]),
-	("StructuralDiffProvider", &[("provideStructuralDiff", "[]")]),
-	("WorkspaceSymbolProvider", &[("provideWorkspaceSymbols", "[]")]),
-	(
-		"DocumentFormattingEditProvider",
-		&[("provideDocumentFormattingEdits", "[]")],
-	),
-	(
-		"DocumentRangeFormattingEditProvider",
-		&[("provideDocumentRangeFormattingEdits", "[]")],
-	),
-	("OnTypeFormattingEditProvider", &[("provideOnTypeFormattingEdits", "[]")]),
-	(
-		"DocumentSemanticTokensProvider",
-		&[("provideDocumentSemanticTokens", "{ data: new Uint32Array(0) }")],
-	),
-	(
-		"DocumentRangeSemanticTokensProvider",
-		&[(
-			"provideDocumentRangeSemanticTokens",
-			"{ data: new Uint32Array(0) }",
-		)],
-	),
-	(
-		"SignatureHelpProvider",
-		&[(
-			"provideSignatureHelp",
-			"{ signatures: [], activeSignature: 0, activeParameter: 0 }",
-		)],
-	),
-	(
-		"CompletionItemProvider",
-		&[("provideCompletionItems", "{ items: [], isIncomplete: false }")],
-	),
-	(
-		"InlineCompletionItemProvider",
-		&[("provideInlineCompletionItems", "{ items: [] }")],
-	),
-	("DocumentLinkProvider", &[("provideDocumentLinks", "[]")]),
-	(
-		"DocumentColorProvider",
-		&[("provideDocumentColors", "[]"), ("provideColorPresentations", "[]")],
-	),
-	("FoldingRangeProvider", &[("provideFoldingRanges", "[]")]),
-	("SelectionRangeProvider", &[("provideSelectionRanges", "[]")]),
-	(
-		"CallHierarchyProvider",
-		&[
-			("prepareCallHierarchy", "undefined"),
-			("provideCallHierarchyIncomingCalls", "[]"),
-			("provideCallHierarchyOutgoingCalls", "[]"),
-		],
-	),
-	(
-		"TypeHierarchyProvider",
-		&[
-			("prepareTypeHierarchy", "undefined"),
-			("provideTypeHierarchySubtypes", "[]"),
-			("provideTypeHierarchySupertypes", "[]"),
-		],
-	),
-	("InlayHintsProvider", &[("provideInlayHints", "[]")]),
-	("DocumentDropEditProvider", &[("provideDocumentDropEdits", "[]")]),
-];
-
-/// Shared generated helper functions (samples, recording, call runner).
-const HELPERS:&str = r#"function __WaterSyntheticDescribe(Error) {
-	if (!Error) return "";
-	return Error && Error.message ? String(Error.message).slice(0, 160) : String(Error).slice(0, 160);
-}
-
-function __WaterSyntheticUri() {
-	return VSCode.Uri.parse("file:///water/synthetic.ts");
-}
-
-function __WaterSyntheticPosition() {
-	return new VSCode.Position(0, 0);
-}
-
-function __WaterSyntheticRange() {
-	return new VSCode.Range(0, 0, 0, 0);
-}
-
-function __WaterSyntheticLocation() {
-	return new VSCode.Location(__WaterSyntheticUri(), __WaterSyntheticPosition());
-}
-
-function __WaterSyntheticWorkspaceEdit() {
-	if (typeof VSCode.WorkspaceEdit === "function") {
-		return new VSCode.WorkspaceEdit();
-	}
-	return { changes: {} };
-}
-
-"#;
-
-/// Generated call runner and recorder.
-const RUN:&str = r#"async function __WaterSyntheticCall(Surface, Invoke) {
-	const Result = { DurationMS: 0, Error: "", Ok: false, Surface: Surface };
-	const Start = Date.now();
-	try {
-		const Value = Invoke();
-		if (Value && typeof Value.then === "function") {
-			await Promise.race([
-				Value.then(() => undefined, () => undefined),
-				new Promise((Resolve) => setTimeout(Resolve, 250)),
-			]);
-		}
-		Result.Ok = true;
-	} catch (Error) {
-		Result.Error = __WaterSyntheticDescribe(Error);
-	}
-	Result.DurationMS = Date.now() - Start;
-	__WaterSyntheticRecord(Result.Surface, Result.Ok, Result.Error, Result.DurationMS);
-	return Result;
-}
-
-function __WaterSyntheticRecord(Surface, Ok, ErrorText, DurationMS) {
-	const Native = globalThis.__WaterNative;
-	if (Native && typeof Native.record === "function") {
-		try {
-			globalThis.__WaterNative.record(
-				Surface,
-				Surface.length,
-				ErrorText.length,
-				DurationMS,
-				!Ok,
-				"synthetic/" + (Ok ? "ok" : "fail"),
-				ErrorText ? [Surface, ErrorText] : [Surface],
-				process.pid,
-			);
-		} catch (Error) {}
-	}
-}
-
-async function __WaterSyntheticRun() {
-	const Results = [];
-	for (const Method of __WaterSyntheticMethods) {
-		const Caller = __WaterSyntheticCalls[Method];
-		Results.push(await __WaterSyntheticCall("VSCodeAPI/languages/" + Method, Caller));
-	}
-	const Summary = {
-		failed: Results.filter((Item) => !Item.Ok).length,
-		ok: Results.filter((Item) => Item.Ok).length,
-		results: Results,
-		total: Results.length,
-	};
-	console.log("[WaterSynthetic]", JSON.stringify({ failed: Summary.failed, ok: Summary.ok, total: Summary.total }));
-	return Summary;
-}
-
-"#;
-
-/// Generated activation wrapper preserving the Rest-compiled base activate.
-const WRAPPER:&str = r#"const __WaterSyntheticBaseActivate = exports.activate;
-exports.activate = function (Context) {
-	if (typeof __WaterSyntheticBaseActivate === "function") {
-		__WaterSyntheticBaseActivate(Context);
-	}
-	if (Context && Context.subscriptions) {
-		Context.subscriptions.push(...__WaterSyntheticCommands());
-	}
-	setTimeout(() => {
-		__WaterSyntheticRun().catch(() => undefined);
-	}, 3000);
-};
-"#;

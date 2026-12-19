@@ -39,16 +39,16 @@ fn CountsMatchPolicy() {
 
 	let Effects = &Counts["effects"];
 	assert_eq!(Count(Effects, "pure"), 220);
-	assert_eq!(Count(Effects, "read"), 137);
-	assert_eq!(Count(Effects, "mutating"), 4);
+	assert_eq!(Count(Effects, "read"), 138);
+	assert_eq!(Count(Effects, "mutating"), 2);
 	assert_eq!(Count(Effects, "notify"), 4);
-	assert_eq!(Count(Effects, "interactive"), 4);
+	assert_eq!(Count(Effects, "interactive"), 5);
 	assert_eq!(Count(Effects, "external"), 1);
 
 	let Strategies = &Counts["strategies"];
-	assert_eq!(Count(Strategies, "fuzz"), 361);
-	assert_eq!(Count(Strategies, "sandbox"), 4);
-	assert_eq!(Count(Strategies, "mock"), 4);
+	assert_eq!(Count(Strategies, "fuzz"), 362);
+	assert_eq!(Count(Strategies, "sandbox"), 2);
+	assert_eq!(Count(Strategies, "mock"), 5);
 	assert_eq!(Count(Strategies, "skip"), 1);
 }
 
@@ -115,13 +115,14 @@ fn ExactClassifications() {
 			Channel: "MainThreadWindow",
 			Skip: true,
 		},
-		// Known gap: the workspace-folder-pick command edge is unresolved to the
-		// picker handler, so it currently resolves through MainThreadCommands.
+		// The `_workbench.pickWorkspaceFolder` command resolves to its
+		// workbench handler, which calls `IQuickInputService.pick`, so the
+		// closure reaches the WorkbenchQuickInput picker channel.
 		Expected {
 			Surface: "VSCodeAPI/window/showWorkspaceFolderPick",
-			Effect: "Mutating",
-			Strategy: "Sandbox",
-			Channel: "MainThreadCommands",
+			Effect: "Interactive",
+			Strategy: "Mock",
+			Channel: "WorkbenchQuickInput",
 			Skip: false,
 		},
 	];
