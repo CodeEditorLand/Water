@@ -2,15 +2,19 @@
 
 The Splash repository: fabric, tiles, layers, seeps, profiles, receipts, and the Splash loop.
 
-## What is here
+## Crates
 
-- `Configuration/Source/` - the Water crate (rlib): `Fabric` (`Legal`, `Enumerate`, `Strand`), `Port`, `Wire`, `Weave`, `Atom`, `Role`, `Seep` (`Check`), `Tile` (`Transition`, `Clone`), `State`, `Layer` (`Chain`), `LayerKind`, `Event`, `Profile` (`Fold`), `Promoter` (`Rule`, `Load`, `Classify`), `Repository` (`Path`, `Read`, `Merge`, `Write`), `Gap`, `Receipt`, `Report`, `Seal`, `Splash` (`Diff`, `Promote`, `Run`), `VSCode` (`Parse`, `Report`), `Probe`, `Shock`, `Example`, `Binary`.
-- `Probe.rs` - `Bootstrap`: `Addon/Probe.ts` compiled by Rest at compile time through `Compile::Probe!` (Rest is a library dependency of the proc macro; no build script, no `.cjs`, no Rest binary).
-- `Addon/` - the probe as a napi-rs addon crate (`Addon`): `Source/Library.rs` (`#[module_exports]` auto-install on load, runs `Water::Probe::Bootstrap` in the host context via `process.getBuiltinModule('vm').runInThisContext`, resolves its own path with `dladdr`, exports `drain()`), `build.rs` (`napi_build::setup()` plus a `probe.node` symlink in the profile dir), `Probe.ts` (the probe source; keeps events in memory, no file).
-- `Compile/` - proc macro crate (`Compile::Probe!`).
-- `Shock.rs` - the reverse probe: attaches to one or more Node/V8 inspector or Chromium CDP endpoints (`/json/list` → WebSocket handshake → `Runtime.evaluate` with the same `Bootstrap` → `Runtime.runIfWaitingForDebugger`), and drains the in-memory events back over the inspector (`Drain`, `MultiDrain`).
+- `Element/Water` (rlib + bin) - Water itself: `Fabric` (`Legal`, `Enumerate`, `Strand`), `Port`, `Wire`, `Weave`, `Atom`, `Role`, `Seep` (`Check`), `Tile` (`Transition`, `Clone`), `State`, `Layer` (`Chain`), `LayerKind`, `Event`, `Profile` (`Fold`), `Promoter` (`Rule`, `Load`, `Classify`), `Repository` (`Path`, `Read`, `Merge`, `Write`), `Gap`, `Receipt`, `Report`, `Seal`, `Splash` (`Diff`, `Promote`, `Run`), `VSCode` (`Parse`, `Report`), `Shock` (one file per concept: `Resolve`, `Parse`, `Handshake`, `Connect`, `SendFrame`, `SendText`, `SendPong`, `ReadText`, `Evaluate`, `Attach`, `Drain`, `Multi`, `MultiDrain`), `Example`, `Binary`. No Rest, no napi.
+- `Element/Water/Events` (rlib) - the probe's memory and parameters: `Row`, `Store`, `Push`, `Take`, `MaxEvents`, `Parameters` (`Struct`, `Fn` from env, `Derive` from a Fabric's surfaces), `Serialize`.
+- `Element/Water/Addon` (cdylib, napi-rs `probe.node`) - one file per concept: `DlInfo`, `Path`, `Check`, `Property`, `Set`, `Call`, `Text`, `Int`, `NewObject`, `Array`, `Install`, `Record`, `Drain`, `Exports`, `Probe` (`Compile::Probe!("Probe.ts")`), plus `Probe.ts` and `build.rs` (`napi_build::setup()` + `probe.node` symlink, no `cp`).
+- `Element/Water/Compile` (proc macro) - `Compile::Probe!`: compiles a `.ts` file with Rest as a library at compile time and expands to the JS text.
 
-Events never touch disk: the probe keeps them in memory (`__waterProbe.Events`, ring-bounded by `WATER_MAX_EVENTS`), children forward them to the parent over `process.send` when an IPC channel exists, and Shock drains them as JSON via `Runtime.evaluate` → `Water --drain`.
+## How the probe works
+
+- `Probe.ts` is thin: no file operations, no buffers, no JSON. The addon supplies parameters (`globalThis.__waterParams`: `MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `Pid`, `Surfaces`, `Hooks`, `Weave`) and owns the store (`globalThis.__waterNative.record` / `.drain`). The probe wraps `vscode` (Proxy), Node builtins, `RPCProtocol._remoteCall` and `child_process`, tracks the stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send`.
+- Events live in Rust memory (`Events::Store`, ring-bounded by `WATER_MAX_EVENTS`); children forward to the parent; `drain` serializes with `serde_json`.
+- Shock (outside) attaches to one or more inspector/CDP endpoints, loads the addon in the target (`require(probe.node)` / `createRequire`), resumes the debugger, and drains the memory events via `Runtime.evaluate` → `Water --drain`.
+- Parameters are derivable: `Events::Parameters::Derive(Ports, ProbePath)` builds them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)` reads `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`, `WATER_HOOKS`, `WATER_WEAVE`.
 
 ## Commands
 
@@ -23,18 +27,13 @@ cargo run -p Water -- <dir>
 # parse the vendored VS Code tree into fabric.json + dictionary.json + a tile
 cargo run -p Water -- --vscode <Editor repo> <dir>
 
-# reverse probe: inject into one or more points (comma-separated targets)
+# reverse probe: load probe.node into one or more points (comma-separated)
 WATER_PROBE_PATH=<abs>/probe.node cargo run -p Water -- --shock 127.0.0.1:9231,127.0.0.1:9232 <dir>
 
 # drain the in-memory events from those points and run Splash
 cargo run -p Water -- --drain 127.0.0.1:9231,127.0.0.1:9232 <dir>
 
-# inside probe: build the addon, then preload probe.node
+# inside a Node process: build the addon, then preload probe.node
 cargo build -p Addon            # produces Target/debug/probe.node (symlink, no cp)
 node -r <abs>/probe.node app.js # events in memory; require('probe.node').drain() returns JSON
 ```
-
-`napi-rs` compiles the addon as `libAddon.dylib` (cdylib); Node requires the `.node`
-extension to load an addon, so `Addon/build.rs` links `probe.node` to the cdylib in
-the profile directory - `probe.node` is ready after `cargo build -p Addon` with no
-copy step.

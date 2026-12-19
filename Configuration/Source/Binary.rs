@@ -185,7 +185,7 @@ fn VSCode(Repo:&Path, Root:&Path) {
 }
 
 fn Drain(Targets:&[String], Root:&Path) {
-	let Pairs = match ::Water::Shock::MultiDrain(Targets) {
+	let Pairs = match ::Water::Shock::MultiDrain::Fn(Targets) {
 		Ok(Items) => Items,
 
 		Err(Error) => {
@@ -295,7 +295,7 @@ fn main() {
 		let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 		let Targets:Vec<String> = Args[2].split(',').map(|Item| Item.to_string()).collect();
 
-		match ::Water::Shock::Multi(&Targets, &PathBuf::from(&Args[3]), &Probe) {
+		match ::Water::Shock::Multi::Fn(&Targets, &PathBuf::from(&Args[3]), &Probe) {
 			Ok(Outcomes) => {
 				for (Target, Outcome) in Outcomes {
 					println!("Shock attached to {} -> {}", Target, Outcome);
