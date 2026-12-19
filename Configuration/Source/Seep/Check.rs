@@ -13,7 +13,15 @@
 //!   `Not_Modelled`, `Collapse_Only`.
 
 /// Validates and builds a Seep row.
-pub fn Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, Transport:&str, Abilities:&[&str], Flow:&str, Depth:u16) -> Result<crate::Seep::Struct,String> {
+pub fn Fn(
+	Fabric:&crate::Fabric::Struct,
+	From:&str,
+	To:&str,
+	Transport:&str,
+	Abilities:&[&str],
+	Flow:&str,
+	Depth:u16,
+) -> Result<crate::Seep::Struct, String> {
 	let Some(A) = Fabric.Find(From) else {
 		return Err("Unknown_Port".into());
 	};
@@ -43,7 +51,11 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, Transport:&str, Abi
 		_ => {},
 	}
 
-	let Direction = if Abilities.iter().any(|Item| *Item == "Tee") { "event" } else { "request" };
+	let Direction = if Abilities.iter().any(|Item| *Item == "Tee") {
+		"event"
+	} else {
+		"request"
+	};
 	let mut Row = crate::Seep::Struct {
 		ID:format!("seep:{}/{}", From, To),
 		From:From.into(),
@@ -61,7 +73,10 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, Transport:&str, Abi
 		Digest:String::new(),
 	};
 
-	Row.Digest = crate::Seal::Fn(&format!("{}|{}|{}|{}|{}|{}", Row.ID, Row.From, Row.To, Row.Transport, Row.Flow, Row.Depth));
+	Row.Digest = crate::Seal::Fn(&format!(
+		"{}|{}|{}|{}|{}|{}",
+		Row.ID, Row.From, Row.To, Row.Transport, Row.Flow, Row.Depth
+	));
 
 	Ok(Row)
 }

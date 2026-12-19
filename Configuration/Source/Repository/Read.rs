@@ -10,7 +10,11 @@
 //! - Nothing: an unreadable file is treated as absent; the caller re-writes it.
 
 /// Reads a tile row as text, if present.
-pub fn Fn(Repository:&crate::Repository::Struct, Route:&str, Surface:&str) -> Option<String> {
+pub fn Fn(
+	Repository:&crate::Repository::Struct,
+	Route:&str,
+	Surface:&str,
+) -> Option<String> {
 	let File = crate::Repository::Path::Fn(&Repository.Root, Route, Surface);
 
 	std::fs::read_to_string(File).ok()

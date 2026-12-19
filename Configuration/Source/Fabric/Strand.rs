@@ -12,7 +12,12 @@
 //! - Depth over `MaxDepth`: the branch stops.
 
 /// Enumerates legal paths from `From` to `To`, shortest first.
-pub fn Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, MaxDepth:usize) -> Vec<Vec<String>> {
+pub fn Fn(
+	Fabric:&crate::Fabric::Struct,
+	From:&str,
+	To:&str,
+	MaxDepth:usize,
+) -> Vec<Vec<String>> {
 	let mut Out:Vec<Vec<String>> = Vec::new();
 	let mut Path = vec![From.to_string()];
 
@@ -23,12 +28,20 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, MaxDepth:usize) -> 
 	Out
 }
 
-fn Walk(Fabric:&crate::Fabric::Struct, Current:&str, To:&str, Remaining:usize, Path:&mut Vec<String>, Out:&mut Vec<Vec<String>>) {
+fn Walk(
+	Fabric:&crate::Fabric::Struct,
+	Current:&str,
+	To:&str,
+	Remaining:usize,
+	Path:&mut Vec<String>,
+	Out:&mut Vec<Vec<String>>,
+) {
 	if Remaining == 0 {
 		return;
 	}
 
-	for Wire in Fabric.Wires.iter().filter(|Item| Item.From.as_str() == Current) {
+	for Wire in Fabric.Wires.iter().filter(|Item| Item.From.as_str() == Current)
+	{
 		if Path.iter().any(|Seen| Seen == &Wire.To) {
 			continue;
 		}

@@ -2,14 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Builds a tiny Fabric with a surface (`VSCodeApi/workspace/openTextDocument`),
-//! a boundary (`Boundary/RPCProtocol`), a second surface
-//! (`ExtHost/MainThreadWorkspace/$openTextDocument`), a Node surface
-//! (`Node/fs/readFileSync`) and a capability (`Capability/OS.fs`), validates
-//! weave `R3`, enumerates strands, checks a legal seep and a refused seep,
-//! folds events into profiles and runs one Splash pass into the repository -
-//! including one re-entrant call (`openTextDocument` on its own stack) that
-//! clones its tile (`<base>@1`, `Parent`, `Depth`, `Flow`).
+//! Builds a tiny Fabric with a surface
+//! (`VSCodeApi/workspace/openTextDocument`), a boundary
+//! (`Boundary/RPCProtocol`), a second surface (`ExtHost/MainThreadWorkspace/
+//! $openTextDocument`), a Node surface (`Node/fs/readFileSync`) and a
+//! capability (`Capability/OS.fs`), validates weave `R3`, enumerates strands,
+//! checks a legal seep and a refused seep, folds events into profiles and runs
+//! one Splash pass into the repository - including one re-entrant call
+//! (`openTextDocument` on its own stack) that clones its tile (`<base>@1`,
+//! `Parent`, `Depth`, `Flow`).
 //!
 //! ## What it refuses
 //!
@@ -17,7 +18,7 @@
 //!   failed loop pass: returned as `Err`.
 
 /// Runs the full demo into `Root`.
-pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct,String> {
+pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 	let Ports = vec![
 		crate::Port::Struct {
 			ID:"VSCodeApi/workspace/openTextDocument".into(),
@@ -93,9 +94,15 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct,String> {
 	];
 
 	let mut Selection = std::collections::BTreeMap::new();
-	Selection.insert("VSCodeApi/workspace/openTextDocument".to_string(), "JS".to_string());
+	Selection.insert(
+		"VSCodeApi/workspace/openTextDocument".to_string(),
+		"JS".to_string(),
+	);
 	Selection.insert("Boundary/RPCProtocol".to_string(), "Node".to_string());
-	Selection.insert("ExtHost/MainThreadWorkspace/$openTextDocument".to_string(), "Node".to_string());
+	Selection.insert(
+		"ExtHost/MainThreadWorkspace/$openTextDocument".to_string(),
+		"Node".to_string(),
+	);
 	Selection.insert("Node/fs/readFileSync".to_string(), "Rust".to_string());
 	Selection.insert("Capability/OS.fs".to_string(), "OS".to_string());
 
@@ -103,15 +110,38 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct,String> {
 	let Weave = crate::Fabric::Enumerate::Fn(&Fabric, "R3", &Selection)?;
 	Fabric.Weaves.push(Weave);
 
-	let Strands = crate::Fabric::Strand::Fn(&Fabric, "VSCodeApi/workspace/openTextDocument", "Capability/OS.fs", 8);
+	let Strands = crate::Fabric::Strand::Fn(
+		&Fabric,
+		"VSCodeApi/workspace/openTextDocument",
+		"Capability/OS.fs",
+		8,
+	);
 
 	if Strands.is_empty() {
 		return Err("No_Strand".into());
 	}
 
-	let Seep = crate::Seep::Check::Fn(&Fabric, "VSCodeApi/workspace/openTextDocument", "Boundary/RPCProtocol", "RPCProtocol", &["Encode", "Trace", "Tee"], "flow-1", 0)?;
+	let Seep = crate::Seep::Check::Fn(
+		&Fabric,
+		"VSCodeApi/workspace/openTextDocument",
+		"Boundary/RPCProtocol",
+		"RPCProtocol",
+		&["Encode", "Trace", "Tee"],
+		"flow-1",
+		0,
+	)?;
 
-	if crate::Seep::Check::Fn(&Fabric, "VSCodeApi/workspace/openTextDocument", "Capability/OS.fs", "InProcess", &["Pass"], "flow-2", 0).is_ok() {
+	if crate::Seep::Check::Fn(
+		&Fabric,
+		"VSCodeApi/workspace/openTextDocument",
+		"Capability/OS.fs",
+		"InProcess",
+		&["Pass"],
+		"flow-2",
+		0,
+	)
+	.is_ok()
+	{
 		return Err("Capability_Needs_Host not enforced".into());
 	}
 

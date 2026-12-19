@@ -11,18 +11,29 @@
 //! - Nothing: `Fn` is total.
 
 /// Path for a tile row.
-pub fn Fn(Root:&std::path::Path, Route:&str, Surface:&str) -> std::path::PathBuf {
+pub fn Fn(
+	Root:&std::path::Path,
+	Route:&str,
+	Surface:&str,
+) -> std::path::PathBuf {
 	Root.join("tiles").join(Route).join(format!("{}.json", Slug(Surface)))
 }
 
 /// Path for a clone tile row (`<base>@<depth>`).
-pub fn Clone(Root:&std::path::Path, Route:&str, Surface:&str, Depth:u16) -> std::path::PathBuf {
-	Root.join("tiles").join(Route).join(format!("{}@{}.json", Slug(Surface), Depth))
+pub fn Clone(
+	Root:&std::path::Path,
+	Route:&str,
+	Surface:&str,
+	Depth:u16,
+) -> std::path::PathBuf {
+	Root.join("tiles").join(Route).join(format!(
+		"{}@{}.json",
+		Slug(Surface),
+		Depth
+	))
 }
 
-fn Slug(Surface:&str) -> String {
-	Surface.replace(['/', '.', '$'], "_")
-}
+fn Slug(Surface:&str) -> String { Surface.replace(['/', '.', '$'], "_") }
 
 /// Path for a receipt row.
 pub fn Receipt(Root:&std::path::Path, ID:&str) -> std::path::PathBuf {

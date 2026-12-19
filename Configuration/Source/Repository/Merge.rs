@@ -11,7 +11,7 @@
 //! - `Digest_Conflict` when the current and next values differ.
 
 /// Returns whether `Next` must be written, or refuses on conflict.
-pub fn Fn(Current:Option<&str>, Next:&str) -> Result<bool,String> {
+pub fn Fn(Current:Option<&str>, Next:&str) -> Result<bool, String> {
 	let NextDigest = crate::Seal::Fn(Next);
 
 	let Some(Existing) = Current else {

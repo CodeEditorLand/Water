@@ -11,7 +11,12 @@
 //!   `Promote_Refused`.
 
 /// Promotes a tile to `Active`, returning the tile and its receipt.
-pub fn Fn(Tile:&crate::Tile::Struct, Evidence:&[String], By:&str, Why:&str) -> Result<(crate::Tile::Struct, crate::Receipt::Struct),String> {
+pub fn Fn(
+	Tile:&crate::Tile::Struct,
+	Evidence:&[String],
+	By:&str,
+	Why:&str,
+) -> Result<(crate::Tile::Struct, crate::Receipt::Struct), String> {
 	let Before = Tile.State;
 	let mut Next = Tile.clone();
 
@@ -45,7 +50,10 @@ pub fn Fn(Tile:&crate::Tile::Struct, Evidence:&[String], By:&str, Why:&str) -> R
 		Digest:String::new(),
 	};
 
-	Row.Digest = crate::Seal::Fn(&format!("{}|{}|{}|{}|{}|{}", Row.ID, Row.Tile, Row.Event, Row.Before, Row.After, Row.Why));
+	Row.Digest = crate::Seal::Fn(&format!(
+		"{}|{}|{}|{}|{}|{}",
+		Row.ID, Row.Tile, Row.Event, Row.Before, Row.After, Row.Why
+	));
 
 	Ok((Next, Row))
 }

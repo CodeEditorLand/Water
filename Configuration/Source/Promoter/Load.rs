@@ -51,14 +51,18 @@ pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
 	let mut Out:Vec<crate::Promoter::Rule::Struct> = Vec::new();
 
 	for Item in List {
-		let Some(Match) = Item.get("match").and_then(|Value| Value.as_str()) else {
+		let Some(Match) = Item.get("match").and_then(|Value| Value.as_str())
+		else {
 			continue;
 		};
-		let Some(Class) = Item.get("class").and_then(|Value| Value.as_str()) else {
+		let Some(Class) = Item.get("class").and_then(|Value| Value.as_str())
+		else {
 			continue;
 		};
-		let Template = Item.get("template").and_then(|Value| Value.as_str()).unwrap_or("");
-		let Parity = Item.get("parity").and_then(|Value| Value.as_str()).unwrap_or("");
+		let Template =
+			Item.get("template").and_then(|Value| Value.as_str()).unwrap_or("");
+		let Parity =
+			Item.get("parity").and_then(|Value| Value.as_str()).unwrap_or("");
 
 		Out.push(crate::Promoter::Rule::Struct {
 			Match:Match.into(),

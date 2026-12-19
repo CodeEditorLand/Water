@@ -14,17 +14,21 @@
 //! - Missing `vscode.d.ts` or `extHost.protocol.ts`: refused with the path.
 //! - Illegal weave: refused by `Fabric::Enumerate`.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 
 fn CountDirs(Path:&Path) -> usize {
-	std::fs::read_dir(Path).map(|Items| Items.flatten().filter(|Item| Item.path().is_dir()).count()).unwrap_or(0)
+	std::fs::read_dir(Path)
+		.map(|Items| {
+			Items.flatten().filter(|Item| Item.path().is_dir()).count()
+		})
+		.unwrap_or(0)
 }
 
 /// Parses the repository at `Repo` into a report + Fabric.
-pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct,String> {
+pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	let DtsPath = Repo.join("src/vscode-dts/vscode.d.ts");
-	let Dts = std::fs::read_to_string(&DtsPath).map_err(|Error| format!("vscode.d.ts: {}", Error))?;
+	let Dts = std::fs::read_to_string(&DtsPath)
+		.map_err(|Error| format!("vscode.d.ts: {}", Error))?;
 
 	let mut Namespaces = 0usize;
 	let mut Declarations = 0usize;
@@ -39,7 +43,11 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct,String> {
 
 		if Indent == 1 && Body.starts_with("export namespace ") {
 			let Rest = &Body["export namespace ".len()..];
-			let Name = Rest.split(|C:char| C == ' ' || C == '{').next().unwrap_or("").to_string();
+			let Name = Rest
+				.split(|C:char| C == ' ' || C == '{')
+				.next()
+				.unwrap_or("")
+				.to_string();
 
 			if !Name.is_empty() {
 				Namespaces += 1;
@@ -58,14 +66,37 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct,String> {
 			if let Some(Rest) = Body.strip_prefix("export ") {
 				let Kind = Rest.split_whitespace().next().unwrap_or("");
 
-				if matches!(Kind, "function" | "const" | "let" | "var" | "class" | "interface" | "enum" | "type" | "namespace") {
-					let Name = Rest[Kind.len()..].trim_start().split(|C:char| C == '(' || C == '<' || C == ' ' || C == ':' || C == '{' || C == '=').next().unwrap_or("");
+				if matches!(
+					Kind,
+					"function"
+						| "const"
+						| "let"
+						| "var"
+						| "class"
+						| "interface"
+						| "enum"
+						| "type"
+						| "namespace"
+				) {
+					let Name = Rest[Kind.len()..]
+						.trim_start()
+						.split(|C:char| {
+							C == '('
+								|| C == '<'
+								|| C == ' '
+								|| C == ':'
+								|| C == '{'
+								|| C == '='
+						})
+						.next()
+						.unwrap_or("");
 
 					if !Name.is_empty() {
 						Members += 1;
 
 						if let Some(Namespace) = &CurrentNamespace {
-							Surfaces.push((Namespace.clone(), Name.to_string()));
+							Surfaces
+								.push((Namespace.clone(), Name.to_string()));
 						}
 					}
 				}
@@ -74,15 +105,25 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct,String> {
 			if let Some(Rest) = Body.strip_prefix("export ") {
 				let Kind = Rest.split_whitespace().next().unwrap_or("");
 
-				if matches!(Kind, "interface" | "class" | "enum" | "type" | "const" | "function") {
+				if matches!(
+					Kind,
+					"interface"
+						| "class"
+						| "enum"
+						| "type"
+						| "const"
+						| "function"
+				) {
 					Declarations += 1;
 				}
 			}
 		}
 	}
 
-	let ProtocolPath = Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
-	let Protocol = std::fs::read_to_string(&ProtocolPath).map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
+	let ProtocolPath =
+		Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
+	let Protocol = std::fs::read_to_string(&ProtocolPath)
+		.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
 
 	let mut Shapes = 0usize;
 	let mut DollarMethods = 0usize;
@@ -96,7 +137,10 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct,String> {
 
 		if Line.starts_with("export interface ") {
 			let Rest = &Line["export interface ".len()..];
-			let Name = Rest.split(|C:char| C == ' ' || C == '{' || C == '<').next().unwrap_or("");
+			let Name = Rest
+				.split(|C:char| C == ' ' || C == '{' || C == '<')
+				.next()
+				.unwrap_or("");
 
 			if Name.ends_with("Shape") {
 				Shapes += 1;
@@ -141,30 +185,42 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct,String> {
 			let Ok(Text) = std::fs::read_to_string(&Manifest) else {
 				continue;
 			};
-			let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text) else {
+			let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text)
+			else {
 				continue;
 			};
 
 			Manifests += 1;
 
-			if let Some(List) = Value.get("activationEvents").and_then(|Item| Item.as_array()) {
+			if let Some(List) =
+				Value.get("activationEvents").and_then(|Item| Item.as_array())
+			{
 				ActivationEvents += List.len();
 			}
 
 			if let Some(Contributes) = Value.get("contributes") {
-				if let Some(List) = Contributes.get("commands").and_then(|Item| Item.as_array()) {
+				if let Some(List) =
+					Contributes.get("commands").and_then(|Item| Item.as_array())
+				{
 					Commands += List.len();
 				}
 
-				if let Some(List) = Contributes.get("languages").and_then(|Item| Item.as_array()) {
+				if let Some(List) = Contributes
+					.get("languages")
+					.and_then(|Item| Item.as_array())
+				{
 					Languages += List.len();
 				}
 
-				if let Some(List) = Contributes.get("grammars").and_then(|Item| Item.as_array()) {
+				if let Some(List) =
+					Contributes.get("grammars").and_then(|Item| Item.as_array())
+				{
 					Grammars += List.len();
 				}
 
-				if let Some(Map) = Contributes.get("menus").and_then(|Item| Item.as_object()) {
+				if let Some(Map) =
+					Contributes.get("menus").and_then(|Item| Item.as_object())
+				{
 					for Item in Map.values() {
 						if let Some(List) = Item.as_array() {
 							Menus += List.len();
@@ -172,7 +228,9 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct,String> {
 					}
 				}
 
-				if let Some(Map) = Contributes.get("views").and_then(|Item| Item.as_object()) {
+				if let Some(Map) =
+					Contributes.get("views").and_then(|Item| Item.as_object())
+				{
 					for Item in Map.values() {
 						if let Some(List) = Item.as_array() {
 							Views += List.len();
@@ -277,7 +335,9 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct,String> {
 		Out:vec![],
 	});
 
-	for Builtin in ["fs", "os", "crypto", "child_process", "net", "http", "worker_threads"] {
+	for Builtin in
+		["fs", "os", "crypto", "child_process", "net", "http", "worker_threads"]
+	{
 		let ID = format!("Node/{}", Builtin);
 
 		Ports.push(crate::Port::Struct {

@@ -31,7 +31,11 @@ pub fn Digest_Of(Tile:&crate::Tile::Struct) -> String {
 }
 
 /// Applies `Event` to `Tile`, returning the next tile.
-pub fn Fn(Tile:&crate::Tile::Struct, Event:&str, Why:&str) -> Result<crate::Tile::Struct,String> {
+pub fn Fn(
+	Tile:&crate::Tile::Struct,
+	Event:&str,
+	Why:&str,
+) -> Result<crate::Tile::Struct, String> {
 	use crate::State::Enum as S;
 
 	let Next = match (Tile.State, Event) {
@@ -63,7 +67,9 @@ pub fn Fn(Tile:&crate::Tile::Struct, Event:&str, Why:&str) -> Result<crate::Tile
 		(S::Retired, "Archive") => S::Archived,
 		(S::Rollback, "Activate") => S::Active,
 		(S::Pinned, "Retire") => S::Retired,
-		_ => return Err(format!("Refused: {} --{}-->", Tile.State.Str(), Event)),
+		_ => {
+			return Err(format!("Refused: {} --{}-->", Tile.State.Str(), Event));
+		},
 	};
 
 	let mut NextTile = Tile.clone();

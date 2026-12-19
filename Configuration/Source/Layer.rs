@@ -9,7 +9,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A duplicate precedence: refused by `Layer::Chain` (`Precedence_Collision`).
+//! - A duplicate precedence: refused by `Layer::Chain`
+//!   (`Precedence_Collision`).
 
 pub mod Chain;
 

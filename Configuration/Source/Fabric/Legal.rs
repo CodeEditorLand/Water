@@ -12,7 +12,12 @@
 //!   that is not in the Fabric: `false`.
 
 /// Returns whether `Transport` may cross `From → To`.
-pub fn Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, Transport:&str) -> bool {
+pub fn Fn(
+	Fabric:&crate::Fabric::Struct,
+	From:&str,
+	To:&str,
+	Transport:&str,
+) -> bool {
 	let Some(A) = Fabric.Find(From) else {
 		return false;
 	};
@@ -20,5 +25,6 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, From:&str, To:&str, Transport:&str) -> 
 		return false;
 	};
 
-	A.Transports.iter().any(|Item| Item == Transport) && B.Transports.iter().any(|Item| Item == Transport)
+	A.Transports.iter().any(|Item| Item == Transport)
+		&& B.Transports.iter().any(|Item| Item == Transport)
 }

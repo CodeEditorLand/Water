@@ -11,10 +11,17 @@
 //! - Nothing: the diff is total; it only reports rows.
 
 /// Computes the gap rows.
-pub fn Fn(Declared:&[String], Observed:&[String], Tested:&[String], Implemented:&[String]) -> Vec<crate::Gap::Struct> {
-	let mut Ports:std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+pub fn Fn(
+	Declared:&[String],
+	Observed:&[String],
+	Tested:&[String],
+	Implemented:&[String],
+) -> Vec<crate::Gap::Struct> {
+	let mut Ports:std::collections::BTreeSet<String> =
+		std::collections::BTreeSet::new();
 
-	for Item in Declared.iter().chain(Observed).chain(Tested).chain(Implemented) {
+	for Item in Declared.iter().chain(Observed).chain(Tested).chain(Implemented)
+	{
 		Ports.insert(Item.clone());
 	}
 
@@ -27,7 +34,13 @@ pub fn Fn(Declared:&[String], Observed:&[String], Tested:&[String], Implemented:
 		let HasImplemented = Implemented.iter().any(|Item| Item == &Port);
 
 		if !HasImplemented && (HasDeclared || HasObserved || HasTested) {
-			let Class = if Port.starts_with("Node/") || Port.starts_with("ExtHostRpc/") { "mechanical" } else { "semantic" };
+			let Class = if Port.starts_with("Node/")
+				|| Port.starts_with("ExtHostRpc/")
+			{
+				"mechanical"
+			} else {
+				"semantic"
+			};
 
 			Out.push(crate::Gap::Struct {
 				Port,

@@ -92,12 +92,21 @@ fn VSCode(Repo:&Path, Root:&Path) {
 
 			let Dictionary = serde_json::json!({ "surfaces": Surfaces });
 
-			std::fs::write(Root.join("fabric.json"), serde_json::to_string_pretty(&Fabric).unwrap_or_default()).ok();
-			std::fs::write(Root.join("dictionary.json"), serde_json::to_string_pretty(&Dictionary).unwrap_or_default()).ok();
+			std::fs::write(
+				Root.join("fabric.json"),
+				serde_json::to_string_pretty(&Fabric).unwrap_or_default(),
+			)
+			.ok();
+			std::fs::write(
+				Root.join("dictionary.json"),
+				serde_json::to_string_pretty(&Dictionary).unwrap_or_default(),
+			)
+			.ok();
 
 			println!("VS Code parsed at {}", Repo.display());
 			println!(
-				"namespaces={} declarations={} members={} shapes={} $={} proxy={} $register={}",
+				"namespaces={} declarations={} members={} shapes={} $={} \
+				 proxy={} $register={}",
 				Report.Namespaces,
 				Report.Declarations,
 				Report.Members,
@@ -107,7 +116,8 @@ fn VSCode(Repo:&Path, Root:&Path) {
 				Report.RegisterMethods
 			);
 			println!(
-				"manifests={} commands={} languages={} grammars={} menus={} views={} configs={} activation={}",
+				"manifests={} commands={} languages={} grammars={} menus={} \
+				 views={} configs={} activation={}",
 				Report.Manifests,
 				Report.Commands,
 				Report.Languages,
@@ -135,17 +145,33 @@ fn VSCode(Repo:&Path, Root:&Path) {
 				.Ports
 				.iter()
 				.find(|Item| Item.ID == "VSCodeApi/workspace/openTextDocument")
-				.or_else(|| Report.Fabric.Ports.iter().find(|Item| Item.Role == ::Water::Role::Enum::Surface))
+				.or_else(|| {
+					Report
+						.Fabric
+						.Ports
+						.iter()
+						.find(|Item| Item.Role == ::Water::Role::Enum::Surface)
+				})
 				.map(|Item| Item.ID.clone())
 				.unwrap_or_default();
 
 			if !Surface.is_empty() {
 				let Tile = ::Water::Tile::Struct::New("R3", &Surface);
-				let Tile = ::Water::Tile::Transition::Fn(&Tile, "Observe", "vscode-parse").unwrap_or(Tile);
+				let Tile = ::Water::Tile::Transition::Fn(
+					&Tile,
+					"Observe",
+					"vscode-parse",
+				)
+				.unwrap_or(Tile);
 				let Repository = ::Water::Repository::Struct::New(Root);
-				let Outcome = ::Water::Repository::Write::Fn(&Repository, &Tile).unwrap_or_else(|Error| Error);
+				let Outcome =
+					::Water::Repository::Write::Fn(&Repository, &Tile)
+						.unwrap_or_else(|Error| Error);
 
-				println!("tile {} -> {} digest={}", Tile.ID, Outcome, Tile.Digest);
+				println!(
+					"tile {} -> {} digest={}",
+					Tile.ID, Outcome, Tile.Digest
+				);
 			}
 
 			println!("wrote {}/fabric.json, dictionary.json", Root.display());
@@ -177,29 +203,53 @@ fn Events(File:&Path, Root:&Path) {
 		let Ok(Value) = serde_json::from_str::<serde_json::Value>(Line) else {
 			continue;
 		};
-		let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str()) else {
+		let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str())
+		else {
 			continue;
 		};
 		let Stack:Vec<String> = Value
 			.get("Stack")
 			.and_then(|Item| Item.as_array())
-			.map(|Items| Items.iter().filter_map(|Item| Item.as_str().map(|Text| Text.to_string())).collect())
+			.map(|Items| {
+				Items
+					.iter()
+					.filter_map(|Item| {
+						Item.as_str().map(|Text| Text.to_string())
+					})
+					.collect()
+			})
 			.unwrap_or_default();
 
 		Events.push(::Water::Event::Struct {
 			Port:Port.into(),
-			ArgsBytes:Value.get("ArgsBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
-			ResultBytes:Value.get("ResultBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
-			DurationMS:Value.get("DurationMS").and_then(|Item| Item.as_u64()).unwrap_or(0),
-			Error:Value.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false),
-			Flow:Value.get("Flow").and_then(|Item| Item.as_str()).unwrap_or("flow").into(),
+			ArgsBytes:Value
+				.get("ArgsBytes")
+				.and_then(|Item| Item.as_u64())
+				.unwrap_or(0) as usize,
+			ResultBytes:Value
+				.get("ResultBytes")
+				.and_then(|Item| Item.as_u64())
+				.unwrap_or(0) as usize,
+			DurationMS:Value
+				.get("DurationMS")
+				.and_then(|Item| Item.as_u64())
+				.unwrap_or(0),
+			Error:Value
+				.get("Error")
+				.and_then(|Item| Item.as_bool())
+				.unwrap_or(false),
+			Flow:Value
+				.get("Flow")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("flow")
+				.into(),
 			Stack,
 		});
 
 		if !Ports.iter().any(|Item| Item.ID == Port) {
 			Ports.push(::Water::Port::Struct {
 				ID:Port.into(),
-				Role: ::Water::Role::Enum::Surface,
+				Role:::Water::Role::Enum::Surface,
 				Transports:vec!["InProcess".into()],
 				Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
 				In:vec![],
@@ -208,15 +258,24 @@ fn Events(File:&Path, Root:&Path) {
 		}
 	}
 
-	let Fabric = ::Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
+	let Fabric =
+		::Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
 	let Repository = ::Water::Repository::Struct::New(Root);
 
 	match ::Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
 		Ok(Report) => {
 			println!("Water from probe events at {}", File.display());
 			println!(
-				"tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}",
-				Report.Tiles, Report.Active, Report.Clones, Report.Gap, Report.Profiles, Report.Events, Report.Receipts, Report.Layers
+				"tiles={} active={} clones={} gap={} profiles={} events={} \
+				 receipts={} layers={}",
+				Report.Tiles,
+				Report.Active,
+				Report.Clones,
+				Report.Gap,
+				Report.Profiles,
+				Report.Events,
+				Report.Receipts,
+				Report.Layers
 			);
 			println!("digest={}", Report.Digest);
 
@@ -225,7 +284,10 @@ fn Events(File:&Path, Root:&Path) {
 			Files.sort();
 
 			for Item in Files {
-				println!("  {}", Item.strip_prefix(Root).unwrap_or(&Item).display());
+				println!(
+					"  {}",
+					Item.strip_prefix(Root).unwrap_or(&Item).display()
+				);
 			}
 		},
 
@@ -253,7 +315,9 @@ fn main() {
 		let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
 		match ::Water::Shock::Fn(&Args[2], &PathBuf::from(&Args[3]), &Probe) {
-			Ok(Outcome) => println!("Shock attached to {} -> {}", Args[2], Outcome),
+			Ok(Outcome) => {
+				println!("Shock attached to {} -> {}", Args[2], Outcome)
+			},
 
 			Err(Error) => {
 				eprintln!("Shock refused: {}", Error);
@@ -264,14 +328,25 @@ fn main() {
 		return;
 	}
 
-	let Root = Args.get(1).map(PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("WaterDemo"));
+	let Root = Args
+		.get(1)
+		.map(PathBuf::from)
+		.unwrap_or_else(|| std::env::temp_dir().join("WaterDemo"));
 
 	match ::Water::Example::Fn(&Root) {
 		Ok(Report) => {
 			println!("Water demo at {}", Root.display());
 			println!(
-				"tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}",
-				Report.Tiles, Report.Active, Report.Clones, Report.Gap, Report.Profiles, Report.Events, Report.Receipts, Report.Layers
+				"tiles={} active={} clones={} gap={} profiles={} events={} \
+				 receipts={} layers={}",
+				Report.Tiles,
+				Report.Active,
+				Report.Clones,
+				Report.Gap,
+				Report.Profiles,
+				Report.Events,
+				Report.Receipts,
+				Report.Layers
 			);
 			println!("digest={}", Report.Digest);
 
@@ -280,7 +355,10 @@ fn main() {
 			Files.sort();
 
 			for File in Files {
-				println!("  {}", File.strip_prefix(&Root).unwrap_or(&File).display());
+				println!(
+					"  {}",
+					File.strip_prefix(&Root).unwrap_or(&File).display()
+				);
 			}
 		},
 

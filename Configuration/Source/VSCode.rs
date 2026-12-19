@@ -11,8 +11,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A missing source file (`vscode.d.ts`, `extHost.protocol.ts`): refused
-//!   with the file path.
+//! - A missing source file (`vscode.d.ts`, `extHost.protocol.ts`): refused with
+//!   the file path.
 //! - A weave that fails legality: refused by `Fabric::Enumerate`.
 
 pub mod Parse;

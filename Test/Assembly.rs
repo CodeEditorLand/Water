@@ -21,10 +21,25 @@
 	clippy::single_match
 )]
 
-use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 
-use ::Water::{Example, Fabric, Layer, LayerKind, Port, Promoter, Repository, Role, Seep, Splash, State, Tile, VSCode, Weave, Wire};
+use ::Water::{
+	Example,
+	Fabric,
+	Layer,
+	LayerKind,
+	Port,
+	Promoter,
+	Repository,
+	Role,
+	Seep,
+	Splash,
+	State,
+	Tile,
+	VSCode,
+	Weave,
+	Wire,
+};
 
 fn Mini() -> Fabric::Struct {
 	let Ports = vec![
@@ -95,7 +110,10 @@ fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 
 	Selection.insert("A/Surface".into(), "Rust".into());
 
-	assert_eq!(Fabric::Enumerate::Fn(&Fabric, "R3", &Selection).unwrap_err(), "Weave_Unknown_Tech:A/Surface:Rust");
+	assert_eq!(
+		Fabric::Enumerate::Fn(&Fabric, "R3", &Selection).unwrap_err(),
+		"Weave_Unknown_Tech:A/Surface:Rust"
+	);
 }
 
 #[test]
@@ -112,11 +130,29 @@ fn Seep_Refuses_Surface_To_Capability() {
 	let Fabric = Mini();
 
 	assert_eq!(
-		Seep::Check::Fn(&Fabric, "A/Surface", "D/Capability", "InProcess", &["Pass"], "flow-1", 0).unwrap_err(),
+		Seep::Check::Fn(
+			&Fabric,
+			"A/Surface",
+			"D/Capability",
+			"InProcess",
+			&["Pass"],
+			"flow-1",
+			0
+		)
+		.unwrap_err(),
 		"Transport_Unavailable"
 	);
 
-	let Error = Seep::Check::Fn(&Fabric, "A/Surface", "D/Capability", "RPCProtocol", &["Pass"], "flow-1", 0).unwrap_err();
+	let Error = Seep::Check::Fn(
+		&Fabric,
+		"A/Surface",
+		"D/Capability",
+		"RPCProtocol",
+		&["Pass"],
+		"flow-1",
+		0,
+	)
+	.unwrap_err();
 
 	assert_eq!(Error, "Capability_Needs_Host");
 }
@@ -124,7 +160,16 @@ fn Seep_Refuses_Surface_To_Capability() {
 #[test]
 fn Seep_Accepts_Surface_To_Boundary() {
 	let Fabric = Mini();
-	let Row = Seep::Check::Fn(&Fabric, "A/Surface", "B/Boundary", "RPCProtocol", &["Encode", "Trace"], "flow-1", 0).unwrap();
+	let Row = Seep::Check::Fn(
+		&Fabric,
+		"A/Surface",
+		"B/Boundary",
+		"RPCProtocol",
+		&["Encode", "Trace"],
+		"flow-1",
+		0,
+	)
+	.unwrap();
 
 	assert_eq!(Row.Direction, "request");
 	assert_eq!(Row.Digest.len(), 64);
@@ -183,7 +228,10 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 
 	let Collision = vec![Layers[0].clone(), Layers[0].clone()];
 
-	assert_eq!(Layer::Chain::Fn(&Collision).unwrap_err(), "Precedence_Collision");
+	assert_eq!(
+		Layer::Chain::Fn(&Collision).unwrap_err(),
+		"Precedence_Collision"
+	);
 }
 
 #[test]
@@ -199,7 +247,8 @@ fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
 
 #[test]
 fn Example_Runs_Full_Loop() {
-	let Root = std::env::temp_dir().join(format!("WaterTest-{}", std::process::id()));
+	let Root =
+		std::env::temp_dir().join(format!("WaterTest-{}", std::process::id()));
 	let _ = std::fs::remove_dir_all(&Root);
 
 	let Report = Example::Fn(&Root).unwrap();
@@ -215,18 +264,31 @@ fn Example_Runs_Full_Loop() {
 	assert_eq!(Report.Digest.len(), 64);
 
 	let TileFile = Repository::Path::Fn(&Root, "R3", "Node/fs/readFileSync");
-	let CloneFile = Repository::Path::Clone(&Root, "R3", "VSCodeApi/workspace/openTextDocument", 1);
+	let CloneFile = Repository::Path::Clone(
+		&Root,
+		"R3",
+		"VSCodeApi/workspace/openTextDocument",
+		1,
+	);
 
 	assert!(TileFile.exists());
 	assert!(CloneFile.exists());
-	assert!(Repository::Read::Fn(&Repository::Struct::New(&Root), "R3", "Node/fs/readFileSync").is_some());
+	assert!(
+		Repository::Read::Fn(
+			&Repository::Struct::New(&Root),
+			"R3",
+			"Node/fs/readFileSync"
+		)
+		.is_some()
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
 #[test]
 fn VSCode_Parse_Builds_Fabric_From_Fixture() {
-	let Root = std::env::temp_dir().join(format!("WaterFixture-{}", std::process::id()));
+	let Root = std::env::temp_dir()
+		.join(format!("WaterFixture-{}", std::process::id()));
 	let _ = std::fs::remove_dir_all(&Root);
 
 	std::fs::create_dir_all(Root.join("src/vscode-dts")).unwrap();
@@ -238,17 +300,26 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 
 	std::fs::write(
 		Root.join("src/vscode-dts/vscode.d.ts"),
-		"declare module 'vscode' {\n	export namespace workspace {\n		export function openTextDocument(uri: Uri): Thenable<TextDocument>;\n	}\n}\n",
+		"declare module 'vscode' {\n	export namespace workspace {\n		export \
+		 function openTextDocument(uri: Uri): Thenable<TextDocument>;\n	}\n}\n",
 	)
 	.unwrap();
 	std::fs::write(
 		Root.join("src/vs/workbench/api/common/extHost.protocol.ts"),
-		"export interface MainThreadCommandsShape extends IDisposable {\n	$registerCommand(id: string): void;\n	$executeCommand(id: string): Promise<void>;\n}\nexport const MainContext = {\n	MainThreadCommands: createProxyIdentifier<MainThreadCommandsShape>('MainThreadCommands'),\n};\n",
+		"export interface MainThreadCommandsShape extends IDisposable {\n	\
+		 $registerCommand(id: string): void;\n	$executeCommand(id: string): \
+		 Promise<void>;\n}\nexport const MainContext = {\n	\
+		 MainThreadCommands: \
+		 createProxyIdentifier<MainThreadCommandsShape>('MainThreadCommands'),\
+		 \n};\n",
 	)
 	.unwrap();
 	std::fs::write(
 		Root.join("extensions/a/package.json"),
-		"{\"activationEvents\":[\"onCommand:x\"],\"contributes\":{\"commands\":[{\"command\":\"x\",\"title\":\"X\"}],\"languages\":[{\"id\":\"a\"}],\"grammars\":[{\"language\":\"a\",\"scopeName\":\"source.a\",\"path\":\"a.json\"}]}}\n",
+		"{\"activationEvents\":[\"onCommand:x\"],\"contributes\":{\"commands\"\
+		 :[{\"command\":\"x\",\"title\":\"X\"}],\"languages\":[{\"id\":\"a\"\
+		 }],\"grammars\":[{\"language\":\"a\",\"scopeName\":\"source.a\",\"\
+		 path\":\"a.json\"}]}}\n",
 	)
 	.unwrap();
 
@@ -269,14 +340,25 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 	assert_eq!(Report.EditorContribs, 1);
 	assert_eq!(Report.PlatformDirs, 1);
 	assert_eq!(Report.Fabric.Weaves.len(), 1);
-	assert!(Report.Fabric.Ports.iter().any(|Item| Item.ID == "VSCodeApi/workspace/openTextDocument"));
+	assert!(
+		Report
+			.Fabric
+			.Ports
+			.iter()
+			.any(|Item| Item.ID == "VSCodeApi/workspace/openTextDocument")
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
 #[test]
 fn Clone_On_Reentry_Creates_Child_Tile_And_Refuses_Over_Depth() {
-	let Base = Tile::Transition::Fn(&Tile::Struct::New("R3", "Node/fs/readFileSync"), "Observe", "loop").unwrap();
+	let Base = Tile::Transition::Fn(
+		&Tile::Struct::New("R3", "Node/fs/readFileSync"),
+		"Observe",
+		"loop",
+	)
+	.unwrap();
 	let Child = Tile::Clone::Fn(&Base, 1, "flow-1", 8).unwrap();
 
 	assert_eq!(Child.ID, "R3/Node/fs/readFileSync@1");
@@ -285,16 +367,40 @@ fn Clone_On_Reentry_Creates_Child_Tile_And_Refuses_Over_Depth() {
 	assert_eq!(Child.Flow, "flow-1");
 	assert_eq!(Child.State, State::Enum::Observed);
 	assert_eq!(Child.Digest.len(), 64);
-	assert_eq!(Tile::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(), "Depth_Exceeded");
-	assert_eq!(Tile::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(), "Depth_Exceeded");
+	assert_eq!(
+		Tile::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(),
+		"Depth_Exceeded"
+	);
+	assert_eq!(
+		Tile::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(),
+		"Depth_Exceeded"
+	);
 }
 
 #[test]
 fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 	let Rules = Promoter::Load::Defaults();
 
-	assert_eq!(Promoter::Classify::Fn(&Rules, "Node/fs/readFileSync").Class, "mechanical");
-	assert_eq!(Promoter::Classify::Fn(&Rules, "ExtHostRpc/MainThreadCommandsShape").Class, "mechanical");
-	assert_eq!(Promoter::Classify::Fn(&Rules, "VSCodeApi/window/showInformationMessage").Class, "mechanical");
-	assert_eq!(Promoter::Classify::Fn(&Rules, "VSCodeApi/workspace/openTextDocument").Class, "semantic");
+	assert_eq!(
+		Promoter::Classify::Fn(&Rules, "Node/fs/readFileSync").Class,
+		"mechanical"
+	);
+	assert_eq!(
+		Promoter::Classify::Fn(&Rules, "ExtHostRpc/MainThreadCommandsShape")
+			.Class,
+		"mechanical"
+	);
+	assert_eq!(
+		Promoter::Classify::Fn(
+			&Rules,
+			"VSCodeApi/window/showInformationMessage"
+		)
+		.Class,
+		"mechanical"
+	);
+	assert_eq!(
+		Promoter::Classify::Fn(&Rules, "VSCodeApi/workspace/openTextDocument")
+			.Class,
+		"semantic"
+	);
 }

@@ -17,12 +17,22 @@
 //! - A clone over `MaxDepth`: refused by `Tile::Clone` (`Depth_Exceeded`).
 
 /// Runs one Splash loop pass.
-pub fn Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct, Events:&[crate::Event::Struct]) -> Result<crate::Report::Struct,String> {
+pub fn Fn(
+	Fabric:&crate::Fabric::Struct,
+	Repository:&crate::Repository::Struct,
+	Events:&[crate::Event::Struct],
+) -> Result<crate::Report::Struct, String> {
 	let Profiles = crate::Profile::Fold::Fn(Events);
 	let Rules = crate::Promoter::Load::Fn(&Repository.Root);
-	let Declared:Vec<String> = Fabric.Ports.iter().filter(|Item| Item.Role == crate::Role::Enum::Surface).map(|Item| Item.ID.clone()).collect();
+	let Declared:Vec<String> = Fabric
+		.Ports
+		.iter()
+		.filter(|Item| Item.Role == crate::Role::Enum::Surface)
+		.map(|Item| Item.ID.clone())
+		.collect();
 	let Observed:Vec<String> = {
-		let mut Seen:Vec<String> = Events.iter().map(|Item| Item.Port.clone()).collect();
+		let mut Seen:Vec<String> =
+			Events.iter().map(|Item| Item.Port.clone()).collect();
 		Seen.sort();
 		Seen.dedup();
 		Seen
@@ -36,18 +46,29 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct, 
 		let Reentered = Event.Stack.iter().any(|Item| Item == &Event.Port);
 
 		if Reentered {
-			let Base = match Tiles.iter().find(|Item| Item.Surface == Event.Port && Item.Depth == 0) {
+			let Base = match Tiles
+				.iter()
+				.find(|Item| Item.Surface == Event.Port && Item.Depth == 0)
+			{
 				Some(Item) => Item.clone(),
 
 				None => {
 					let mut Tile = crate::Tile::Struct::New("R3", &Event.Port);
-					Tile = crate::Tile::Transition::Fn(&Tile, "Observe", "loop")?;
+					Tile =
+						crate::Tile::Transition::Fn(&Tile, "Observe", "loop")?;
 					Tiles.push(Tile.clone());
 					Tile
 				},
 			};
-			let Depth = (Event.Stack.iter().filter(|Item| *Item == &Event.Port).count() as u16).max(1);
-			let Flow = if Event.Flow.is_empty() { "flow" } else { Event.Flow.as_str() };
+			let Depth =
+				(Event.Stack.iter().filter(|Item| *Item == &Event.Port).count()
+					as u16)
+					.max(1);
+			let Flow = if Event.Flow.is_empty() {
+				"flow"
+			} else {
+				Event.Flow.as_str()
+			};
 			let Child = crate::Tile::Clone::Fn(&Base, Depth, Flow, 8)?;
 
 			Clones += 1;
@@ -55,7 +76,10 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct, 
 			continue;
 		}
 
-		if Tiles.iter().any(|Item| Item.Surface == Event.Port && Item.Depth == 0) {
+		if Tiles
+			.iter()
+			.any(|Item| Item.Surface == Event.Port && Item.Depth == 0)
+		{
 			continue;
 		}
 
@@ -67,7 +91,12 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct, 
 		if Rule.Class == "mechanical" {
 			Tile.Provider = "Native".into();
 			Tile.Handler = format!("handler:{}", Event.Port);
-			let (Next, Receipt) = crate::Splash::Promote::Fn(&Tile, &[format!("profile:{}", Event.Port)], "ci", "mechanical")?;
+			let (Next, Receipt) = crate::Splash::Promote::Fn(
+				&Tile,
+				&[format!("profile:{}", Event.Port)],
+				"ci",
+				"mechanical",
+			)?;
 			Tile = Next;
 			Receipts.push(Receipt);
 		}
@@ -111,14 +140,27 @@ pub fn Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct, 
 		let File = crate::Repository::Path::Receipt(&Repository.Root, &Row.ID);
 
 		if let Some(Parent) = File.parent() {
-			std::fs::create_dir_all(Parent).map_err(|Error| Error.to_string())?;
+			std::fs::create_dir_all(Parent)
+				.map_err(|Error| Error.to_string())?;
 		}
 
-		std::fs::write(&File, format!("{}\n", Row.Digest)).map_err(|Error| Error.to_string())?;
+		std::fs::write(&File, format!("{}\n", Row.Digest))
+			.map_err(|Error| Error.to_string())?;
 	}
 
-	let Active = Tiles.iter().filter(|Item| Item.State == crate::State::Enum::Active).count();
-	let Digest = crate::Seal::Fn(&format!("{}|{}|{}|{}|{}|{}", Tiles.len(), Active, Clones, Gaps.len(), Profiles.len(), Receipts.len()));
+	let Active = Tiles
+		.iter()
+		.filter(|Item| Item.State == crate::State::Enum::Active)
+		.count();
+	let Digest = crate::Seal::Fn(&format!(
+		"{}|{}|{}|{}|{}|{}",
+		Tiles.len(),
+		Active,
+		Clones,
+		Gaps.len(),
+		Profiles.len(),
+		Receipts.len()
+	));
 
 	Ok(crate::Report::Struct {
 		Tiles:Tiles.len(),

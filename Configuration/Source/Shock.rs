@@ -17,22 +17,37 @@
 //! - An inspector `error` or evaluation exception: `Inspector_Error` /
 //!   `Exception`.
 
-use std::io::{Read, Write};
-use std::net::TcpStream;
-use std::time::Duration;
+use std::{
+	io::{Read, Write},
+	net::TcpStream,
+	time::Duration,
+};
 
 /// Attaches to `Target`, injects the probe, returns the evaluation outcome.
-pub fn Fn(Target:&str, WaterDir:&std::path::Path, ProbePath:&str) -> Result<String,String> {
+pub fn Fn(
+	Target:&str,
+	WaterDir:&std::path::Path,
+	ProbePath:&str,
+) -> Result<String, String> {
 	let Url = Resolve(Target)?;
 	let (Host, Port, Path) = Parse(&Url)?;
-	let mut Stream = TcpStream::connect((Host.as_str(), Port)).map_err(|Error| format!("connect:{}", Error))?;
+	let mut Stream = TcpStream::connect((Host.as_str(), Port))
+		.map_err(|Error| format!("connect:{}", Error))?;
 	let _ = Stream.set_read_timeout(Some(Duration::from_secs(10)));
 	let _ = Stream.set_write_timeout(Some(Duration::from_secs(10)));
 	Handshake(&mut Stream, &Host, Port, &Path)?;
 
-	let Dir = serde_json::to_string(&WaterDir.to_string_lossy().to_string()).map_err(|Error| Error.to_string())?;
-	let Probe = serde_json::to_string(ProbePath).map_err(|Error| Error.to_string())?;
-	let Expression = format!("globalThis.__WATER_PROBE_PATH__ = {}; process.env.WATER_DIR = {}; {}; 'installed'", Probe, Dir, crate::Addon::Bootstrap);
+	let Dir = serde_json::to_string(&WaterDir.to_string_lossy().to_string())
+		.map_err(|Error| Error.to_string())?;
+	let Probe =
+		serde_json::to_string(ProbePath).map_err(|Error| Error.to_string())?;
+	let Expression = format!(
+		"globalThis.__WATER_PROBE_PATH__ = {}; process.env.WATER_DIR = {}; \
+		 {}; 'installed'",
+		Probe,
+		Dir,
+		crate::Addon::Bootstrap
+	);
 	let Request = serde_json::json!({
 		"id": 1,
 		"method": "Runtime.evaluate",
@@ -54,11 +69,16 @@ pub fn Fn(Target:&str, WaterDir:&std::path::Path, ProbePath:&str) -> Result<Stri
 					return Err(format!("Inspector_Error:{}", Error));
 				}
 
-				if let Some(Details) = Value.pointer("/result/exceptionDetails") {
+				if let Some(Details) = Value.pointer("/result/exceptionDetails")
+				{
 					return Err(format!("Exception:{}", Details));
 				}
 
-				let Outcome = Value.pointer("/result/result/value").and_then(|Item| Item.as_str()).unwrap_or("ok").to_string();
+				let Outcome = Value
+					.pointer("/result/result/value")
+					.and_then(|Item| Item.as_str())
+					.unwrap_or("ok")
+					.to_string();
 
 				let Resume = serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" });
 				let _ = SendText(&mut Stream, &Resume.to_string());
@@ -71,21 +91,29 @@ pub fn Fn(Target:&str, WaterDir:&std::path::Path, ProbePath:&str) -> Result<Stri
 	Err("No_Response".into())
 }
 
-fn Resolve(Target:&str) -> Result<String,String> {
+fn Resolve(Target:&str) -> Result<String, String> {
 	if Target.starts_with("ws://") {
 		return Ok(Target.to_string());
 	}
 
-	let Base = if Target.starts_with("http://") { Target.to_string() } else { format!("http://{}", Target) };
+	let Base = if Target.starts_with("http://") {
+		Target.to_string()
+	} else {
+		format!("http://{}", Target)
+	};
 	let Rest = Base.trim_start_matches("http://");
 	let (HostPort, Prefix) = match Rest.find('/') {
 		Some(Index) => (&Rest[..Index], &Rest[Index..]),
 		None => (Rest, ""),
 	};
-	let mut Stream = TcpStream::connect(HostPort).map_err(|Error| format!("connect:{}", Error))?;
+	let mut Stream = TcpStream::connect(HostPort)
+		.map_err(|Error| format!("connect:{}", Error))?;
 	let _ = Stream.set_read_timeout(Some(Duration::from_secs(10)));
 	let Suffix = format!("{}/json/list", Prefix.trim_end_matches('/'));
-	let Request = format!("GET {} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n", Suffix, HostPort);
+	let Request = format!(
+		"GET {} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
+		Suffix, HostPort
+	);
 
 	Stream.write_all(Request.as_bytes()).map_err(|Error| Error.to_string())?;
 
@@ -108,23 +136,32 @@ fn Resolve(Target:&str) -> Result<String,String> {
 	Ok(Rest[..End].to_string())
 }
 
-fn Parse(Url:&str) -> Result<(String, u16, String),String> {
+fn Parse(Url:&str) -> Result<(String, u16, String), String> {
 	let Rest = Url.strip_prefix("ws://").ok_or("Bad_Url")?;
 	let (HostPort, Path) = match Rest.find('/') {
 		Some(Index) => (&Rest[..Index], &Rest[Index..]),
 		None => (Rest, "/"),
 	};
 	let (Host, Port) = match HostPort.rsplit_once(':') {
-		Some((Host, Port)) => (Host.to_string(), Port.parse::<u16>().map_err(|_| "Bad_Port")?),
+		Some((Host, Port)) => {
+			(Host.to_string(), Port.parse::<u16>().map_err(|_| "Bad_Port")?)
+		},
 		None => (HostPort.to_string(), 80u16),
 	};
 
 	Ok((Host, Port, Path.to_string()))
 }
 
-fn Handshake(Stream:&mut TcpStream, Host:&str, Port:u16, Path:&str) -> Result<(),String> {
+fn Handshake(
+	Stream:&mut TcpStream,
+	Host:&str,
+	Port:u16,
+	Path:&str,
+) -> Result<(), String> {
 	let Request = format!(
-		"GET {} HTTP/1.1\r\nHost: {}:{}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n",
+		"GET {} HTTP/1.1\r\nHost: {}:{}\r\nUpgrade: websocket\r\nConnection: \
+		 Upgrade\r\nSec-WebSocket-Key: \
+		 dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n",
 		Path, Host, Port
 	);
 
@@ -148,21 +185,28 @@ fn Handshake(Stream:&mut TcpStream, Host:&str, Port:u16, Path:&str) -> Result<()
 	let Text = String::from_utf8_lossy(&Seen);
 
 	if !Text.starts_with("HTTP/1.1 101") && !Text.starts_with("HTTP/1.0 101") {
-		return Err(format!("Handshake_Refused:{}", Text.lines().next().unwrap_or("")));
+		return Err(format!(
+			"Handshake_Refused:{}",
+			Text.lines().next().unwrap_or("")
+		));
 	}
 
 	Ok(())
 }
 
-fn SendText(Stream:&mut TcpStream, Text:&str) -> Result<(),String> {
+fn SendText(Stream:&mut TcpStream, Text:&str) -> Result<(), String> {
 	SendFrame(Stream, 0x81, Text.as_bytes())
 }
 
-fn SendPong(Stream:&mut TcpStream, Payload:&[u8]) -> Result<(),String> {
-	SendFrame(Stream, 0x8a, Payload)
+fn SendPong(Stream:&mut TcpStream, Payload:&[u8]) -> Result<(), String> {
+	SendFrame(Stream, 0x8A, Payload)
 }
 
-fn SendFrame(Stream:&mut TcpStream, First:u8, Payload:&[u8]) -> Result<(),String> {
+fn SendFrame(
+	Stream:&mut TcpStream,
+	First:u8,
+	Payload:&[u8],
+) -> Result<(), String> {
 	let Mask = [0x12u8, 0x34, 0x56, 0x78];
 	let mut Frame:Vec<u8> = Vec::new();
 	Frame.push(First);
@@ -186,14 +230,14 @@ fn SendFrame(Stream:&mut TcpStream, First:u8, Payload:&[u8]) -> Result<(),String
 	Stream.write_all(&Frame).map_err(|Error| Error.to_string())
 }
 
-fn ReadText(Stream:&mut TcpStream) -> Result<String,String> {
+fn ReadText(Stream:&mut TcpStream) -> Result<String, String> {
 	loop {
 		let mut Head = [0u8; 2];
 		Stream.read_exact(&mut Head).map_err(|Error| Error.to_string())?;
 
-		let Opcode = Head[0] & 0x0f;
+		let Opcode = Head[0] & 0x0F;
 		let Masked = Head[1] & 0x80 != 0;
-		let mut Length = (Head[1] & 0x7f) as usize;
+		let mut Length = (Head[1] & 0x7F) as usize;
 
 		if Length == 126 {
 			let mut Bytes = [0u8; 2];

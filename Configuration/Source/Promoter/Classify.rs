@@ -11,7 +11,10 @@
 //! - Nothing: classification is total; unmatched ports are `semantic`.
 
 /// Classifies `Port` against `Rules`.
-pub fn Fn(Rules:&[crate::Promoter::Rule::Struct], Port:&str) -> crate::Promoter::Rule::Struct {
+pub fn Fn(
+	Rules:&[crate::Promoter::Rule::Struct],
+	Port:&str,
+) -> crate::Promoter::Rule::Struct {
 	for Rule in Rules.iter() {
 		let Matched = if let Some(Prefix) = Rule.Match.strip_suffix('*') {
 			Port.starts_with(Prefix)

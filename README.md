@@ -6,7 +6,8 @@ Repository (files + git) and the Splash loop (diff → promote → run).
 
 - `Configuration/Source/Library.rs` - crate root.
 - `Configuration/Source/Fabric/` - legality, weave enumeration, strand DFS.
-- `Configuration/Source/Tile/`, `Layer/`, `Seep/` - unit, middleware chain, hop rules.
+- `Configuration/Source/Tile/`, `Layer/`, `Seep/` - unit, middleware chain, hop
+  rules.
 - `Configuration/Source/Repository/` - path, read, write, CRDT merge rule.
 - `Configuration/Source/Splash/` - diff, promote, run loop.
 - `Configuration/Source/Example.rs` - a miniature VS Code-like fabric and one

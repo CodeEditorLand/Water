@@ -11,7 +11,9 @@
 //! - Two layers with the same precedence: `Precedence_Collision`.
 
 /// Orders layers by precedence, refusing collisions.
-pub fn Fn(Layers:&[crate::Layer::Struct]) -> Result<Vec<crate::Layer::Struct>,String> {
+pub fn Fn(
+	Layers:&[crate::Layer::Struct],
+) -> Result<Vec<crate::Layer::Struct>, String> {
 	let mut Sorted = Layers.to_vec();
 	Sorted.sort_by_key(|Item| Item.Precedence);
 
@@ -25,18 +27,28 @@ pub fn Fn(Layers:&[crate::Layer::Struct]) -> Result<Vec<crate::Layer::Struct>,St
 }
 
 /// Produces the onion trace for the chain.
-pub fn Trace(Layers:&[crate::Layer::Struct]) -> Result<Vec<String>,String> {
+pub fn Trace(Layers:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
 	let Sorted = Fn(Layers)?;
 	let mut Out:Vec<String> = Vec::new();
 
 	for Item in Sorted.iter() {
-		Out.push(format!("enter:{}:{}:{}", Item.Precedence, Item.Kind.Str(), Item.Handler));
+		Out.push(format!(
+			"enter:{}:{}:{}",
+			Item.Precedence,
+			Item.Kind.Str(),
+			Item.Handler
+		));
 	}
 
 	Out.push("provider".into());
 
 	for Item in Sorted.iter().rev() {
-		Out.push(format!("exit:{}:{}:{}", Item.Precedence, Item.Kind.Str(), Item.Handler));
+		Out.push(format!(
+			"exit:{}:{}:{}",
+			Item.Precedence,
+			Item.Kind.Str(),
+			Item.Handler
+		));
 	}
 
 	Ok(Out)
