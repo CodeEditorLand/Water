@@ -21,6 +21,10 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 		std::env::var("WATER_ARMED").map(|Item| Item == "1").unwrap_or(false),
 	);
 
+	crate::Ledger::Open_From_Env().map_err(|Error| {
+		napi::Error::from_reason(format!("Events_Store_Open_Failed: {}", Error))
+	})?;
+
 	let Raw = env.raw();
 
 	let mut Global:napi::sys::napi_value = std::ptr::null_mut();

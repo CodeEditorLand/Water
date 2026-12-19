@@ -2,12 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Pushes one row into the `Events` store (memory); the probe calls it on
-//! every observed call.
+//! Pushes one row into the in-memory `Events` ring, forwards it to the live
+//! socket when `WATER_EVENTS_SOCK` is set (best-effort), and appends it to
+//! the durable `Events::Durable::Store` when one is open; the probe calls it
+//! on every observed call.
 //!
 //! ## What it refuses
 //!
-//! - A poisoned store: returned as a napi error.
+//! - A poisoned ring or a failed durable append: returned as a typed napi
+//!   error (`Events_Append_Failed`). A socket write never fails the call.
 
 use napi_derive::napi;
 
@@ -34,7 +37,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	Events::Push::Fn(Events::Row::Struct {
+	let Row = Events::Row::Struct {
 		ArgsBytes,
 
 		DurationMS,
@@ -50,6 +53,13 @@ pub fn Fn(
 		ResultBytes,
 
 		Stack,
+	};
+
+	Events::Push::Fn(Row.clone()).map_err(napi::Error::from_reason)?;
+
+	Events::Live::Send(&Row);
+
+	crate::Ledger::Record(Row).map_err(|Error| {
+		napi::Error::from_reason(format!("Events_Append_Failed: {}", Error))
 	})
-	.map_err(napi::Error::from_reason)
 }

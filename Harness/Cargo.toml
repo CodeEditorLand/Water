@@ -14,6 +14,7 @@ name = "WaterHarness"
 path = "Source/Library.rs"
 
 [dependencies]
+Events = { workspace = true }
 Extension = { path = "../Extension" }
 Hosted = { workspace = true }
 Rest = { workspace = true }
@@ -21,6 +22,7 @@ WaterCore = { workspace = true }
 WaterEnvironment = { workspace = true }
 WaterShock = { workspace = true }
 
+bbtree = { workspace = true }
 reqwest = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }

@@ -163,7 +163,11 @@ fn Launch_Arguments_Carry_Inspector_Extensions_And_Server_Flags() {
 
 		ExtensionsDir:PathBuf::from("/server/extensions"),
 
+		Environment:Vec::new(),
+
 		Port:9333,
+
+		Remove:Vec::new(),
 
 		ServerDataDir:PathBuf::from("/water/Harness/Server/Data"),
 

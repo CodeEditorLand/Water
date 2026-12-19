@@ -4,10 +4,12 @@
 //!
 //! One file per concept: `DlInfo`/`Path` (addon path), `Check`, `Property`,
 //! `Set`, `Call`, `Text`, `Int`, `NewObject`, `Array` (napi helpers), `Install`
-//! (sets `__WaterNative`, `__WaterParams`, `__WATER_PROBE_PATH__`, runs
-//! `Probe::Bootstrap`), `Record` and `Drain` (napi exports over the `Events`
-//! crate's in-memory store), `Exports` (`#[module_exports]`), `Probe`
-//! (`Compile::Probe!("Probe.ts")`).
+//! (sets `__WaterNative`, `__WaterParams`, `__WATER_PROBE_PATH__`, opens the
+//! durable store from `WATER_EVENTS_STORE`, runs `Probe::Bootstrap`),
+//! `Ledger` (the process's durable `Events::Durable::Store` handle),
+//! `Record` and `Drain` (napi exports over the `Events` store), `Open` and
+//! `Flush` (napi exports for the durable store), `Exports` (`#[module_exports]`),
+//! `Probe` (`Compile::Probe!("Probe.ts")`).
 //!
 //! ## What it refuses
 //!
@@ -47,11 +49,17 @@ pub mod Drain;
 
 pub mod Exports;
 
+pub mod Flush;
+
 pub mod Install;
 
 pub mod Int;
 
+pub mod Ledger;
+
 pub mod NewObject;
+
+pub mod Open;
 
 pub mod Path;
 

@@ -8,7 +8,8 @@
 //! `VSCodeAPI/languages/<register method>`), gates every emitted identifier
 //! against the schema and writes
 //! `Generated/Water/<ILanguageFeaturesService>.{rs,json}`. Water re-exports it
-//! as `Water::Surface`; `WaterCore` re-exports it as `WaterCore::Surface`.
+//! as `Water::Surface`; `WaterCore` re-exports it as
+//! `WaterCore::FeatureSurface` (`WaterCore::Surface` is the identity owner).
 //!
 //! ## What it refuses
 //!

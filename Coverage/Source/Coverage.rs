@@ -52,11 +52,12 @@ use WaterSchema::Schema::Model;
 pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 	let Model = Load_Schema(WaterDir, Editor)?;
 
-	let Schema_Declared = Declared_Of(&Model);
+	let Schema_Declared = WaterCore::Surface::Declared(&Model);
 
 	let Dictionary = Load_Dictionary(WaterDir)?;
 
-	let Declared = Union_Declared(&Schema_Declared, &Dictionary);
+	let Declared =
+		WaterCore::Surface::Union_Declared_All(&Model, &Dictionary);
 
 	let Emitted = Emitted_Of(WaterDir)?;
 
@@ -173,27 +174,6 @@ fn Editor_Paths(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 	))
 }
 
-/// Exact schema fields and methods, deduplicated and sorted.
-fn Declared_Of(Model:&Model) -> BTreeSet<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Interface in Model.Interfaces.iter() {
-		for Field in Interface.Fields.iter() {
-			Insert(&mut Out, &Field.Name);
-		}
-
-		for Method in Interface.Methods.iter() {
-			Insert(&mut Out, &Method.Name);
-		}
-	}
-
-	for Method in Model.Methods.iter() {
-		Insert(&mut Out, &Method.Name);
-	}
-
-	Out
-}
-
 /// Reads `<WaterDir>/dictionary.json` `surfaces` into exact deduplicated names.
 fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Path = WaterDir.join("dictionary.json");
@@ -204,20 +184,8 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Items =
-		Value.get("surfaces").and_then(|Item| Item.as_array()).ok_or_else(
-			|| format!("{}: missing `surfaces` array", Path.display()),
-		)?;
-
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Item in Items.iter() {
-		let Name = Item.as_str().ok_or_else(|| {
-			format!("{}: `surfaces` entry is not a string", Path.display())
-		})?;
-
-		Insert(&mut Out, Name);
-	}
+	let Out = WaterCore::Surface::Dictionary_Checked(&Value)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	if Out.is_empty() {
 		return Err(format!("Dictionary_Missing: {}", Path.display()));
@@ -226,35 +194,11 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	Ok(Out)
 }
 
-/// Declared surfaces for the ledger: exact schema names union dictionary
-/// surfaces, deduplicated and sorted.
-fn Union_Declared(
-	Schema_Declared:&BTreeSet<String>,
-
-	Dictionary:&BTreeSet<String>,
-) -> BTreeSet<String> {
-	let mut Out = Schema_Declared.clone();
-
-	Out.extend(Dictionary.iter().cloned());
-
-	Out
-}
-
 /// Normalizes one observed `Port` 1:1 to an exact declared surface: the whole
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (unmatched).
 pub fn Normalize(Port:&str, Declared:&BTreeSet<String>) -> Option<String> {
-	if Declared.contains(Port) {
-		return Some(Port.to_string());
-	}
-
-	let Last = Port.rsplit('/').next()?;
-
-	if Last != Port && Declared.contains(Last) {
-		return Some(Last.to_string());
-	}
-
-	None
+	WaterCore::Surface::Normalize(Port, Declared)
 }
 
 /// Normalizes one observed `Port` preferring schema-declared symbols over
@@ -268,11 +212,7 @@ pub fn Normalize_Preferred(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Option<String> {
-	if let Some(Name) = Normalize(Port, Schema) {
-		return Some(Name);
-	}
-
-	Normalize(Port, Dictionary)
+	WaterCore::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 }
 
 /// Emitted surfaces from exact map rows and generated Water artifacts.

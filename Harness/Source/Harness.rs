@@ -41,6 +41,8 @@ pub mod Home;
 
 pub mod Launch;
 
+pub mod Live;
+
 pub mod Probe;
 
 pub mod Ready;
@@ -53,6 +55,7 @@ pub mod Validate;
 
 use std::{
 	path::Path,
+	sync::{Arc, Mutex},
 	time::{Duration, Instant},
 };
 
@@ -78,6 +81,23 @@ pub async fn Fn(
 
 	Hosted::File::Ensure(WaterDir)
 		.map_err(|Error| format!("WaterDir_Unwritable: {}", Error))?;
+
+	let StorePath = ::Events::Durable::Path(WaterDir);
+
+	let Store = Arc::new(Mutex::new(
+		::Events::Durable::Store::Open(&StorePath)
+			.map_err(|Error| format!("Events_Store_Failed: {}", Error))?,
+	));
+
+	let Mark = {
+		let Ledger = Store
+			.lock()
+			.map_err(|_| "Events_Store_Poisoned".to_string())?;
+
+		Ledger.Last()
+	};
+
+	let mut Live = Live::Start(WaterDir, Store.clone())?;
 
 	let Installed = Environment::Provision(Editor, WaterDir)?;
 
@@ -124,10 +144,14 @@ pub async fn Fn(
 		&ServerRoot,
 		Installed,
 		Prepared.as_ref(),
+		&Store,
+		Mark,
 	)
 	.await;
 
 	let Stopped = Process.Stop();
+
+	Live.Stop();
 
 	drop(Session);
 
@@ -140,7 +164,7 @@ pub async fn Fn(
 	}
 }
 
-/// The post-launch stages: resolve, attach, switch on, activate, drain.
+/// The post-launch stages: resolve, attach, switch on, activate, drain, merge.
 async fn Run(
 	Process:&mut Child::Guard,
 
@@ -159,6 +183,10 @@ async fn Run(
 	Installed:usize,
 
 	Prepared:Option<&Synthetic::Prepared>,
+
+	Store:&Arc<Mutex<::Events::Durable::Store>>,
+
+	Mark:Option<(u64, u64)>,
 ) -> Result<Value, String> {
 	let Targets = Ready::Fn(Port, ExtPort, Process).await?;
 
@@ -176,6 +204,14 @@ async fn Run(
 	Session.Activate().await?;
 
 	let Drained = Drain_Until(&Targets).await?;
+
+	{
+		let mut Ledger = Store
+			.lock()
+			.map_err(|_| "Events_Store_Poisoned".to_string())?;
+
+		Events::Merge(&mut Ledger, Mark, &Targets, &Drained)?;
+	}
 
 	let Context = Events::Context {
 		Editor,

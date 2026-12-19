@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! Pure Rust (no napi): the `Row` record, the ring-bounded in-memory `Store`
-//! (`Push`, `Take`, `MaxEvents`), the `Parameters` derived from the
-//! environment, and `Serialize` (JSON array text). The napi addon is a thin
-//! shell over this crate.
+//! (`Push`, `Take`, `MaxEvents`), the durable `Durable::Store` ledger
+//! (bbtree tables over an append-only journal), the `Live` socket line
+//! protocol, the `Parameters` derived from the environment, and `Serialize`
+//! (JSON array text). The napi addon is a thin shell over this crate.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -27,6 +28,10 @@
 )]
 
 pub mod Armed;
+
+pub mod Durable;
+
+pub mod Live;
 
 pub mod MaxEvents;
 

@@ -250,8 +250,10 @@ fn Normalize_Is_Exact_And_Schema_First() {
 fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 	let Model = Model();
 
-	let Dictionary:BTreeSet<String> =
-		BTreeSet::from(["fetchTasks".to_string()]);
+	let Dictionary:BTreeSet<String> = BTreeSet::from([
+		"fetchTasks".to_string(),
+		"VSCodeAPI/tasks/fetchTasks".to_string(),
+	]);
 
 	Surface::Gate("registerHoverProvider", &Model, &Dictionary)
 		.expect("schema identifier passes");

@@ -188,20 +188,8 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Items =
-		Value.get("surfaces").and_then(|Item| Item.as_array()).ok_or_else(
-			|| format!("{}: missing `surfaces` array", Path.display()),
-		)?;
-
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Item in Items.iter() {
-		let Name = Item.as_str().ok_or_else(|| {
-			format!("{}: `surfaces` entry is not a string", Path.display())
-		})?;
-
-		Insert(&mut Out, Name);
-	}
+	let Out = WaterCore::Surface::Dictionary_Checked(&Value)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	if Out.is_empty() {
 		return Err(format!("Dictionary_Missing: {}", Path.display()));
@@ -213,41 +201,13 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 /// Declared surfaces: exact interface field names, interface method names and
 /// namespace method names (the same set `WaterCoverage` calls `declared`).
 pub fn Declared(Model:&Model) -> BTreeSet<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Interface in Model.Interfaces.iter() {
-		for Field in Interface.Fields.iter() {
-			Insert(&mut Out, &Field.Name);
-		}
-
-		for Method in Interface.Methods.iter() {
-			Insert(&mut Out, &Method.Name);
-		}
-	}
-
-	for Method in Model.Methods.iter() {
-		Insert(&mut Out, &Method.Name);
-	}
-
-	Out
+	WaterCore::Surface::Declared(Model)
 }
 
 /// Schema callable method names: interface methods and namespace methods
 /// (interface fields are registry slots, not callable surfaces).
 pub fn Callable(Model:&Model) -> BTreeSet<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Interface in Model.Interfaces.iter() {
-		for Method in Interface.Methods.iter() {
-			Insert(&mut Out, &Method.Name);
-		}
-	}
-
-	for Method in Model.Methods.iter() {
-		Insert(&mut Out, &Method.Name);
-	}
-
-	Out
+	WaterCore::Surface::Callable(Model)
 }
 
 /// Dictionary surfaces that alias a schema callable method: a dictionary
@@ -257,19 +217,7 @@ pub fn Aliases_Of(
 	Model:&Model,
 	Dictionary:&BTreeSet<String>,
 ) -> BTreeSet<String> {
-	let Schema = Callable(Model);
-
-	Dictionary
-		.iter()
-		.filter(|Name| {
-			match Name.rsplit_once('/') {
-				Some((_, Last)) => Schema.contains(Last),
-
-				None => false,
-			}
-		})
-		.cloned()
-		.collect()
+	WaterCore::Surface::Aliases(Model, Dictionary)
 }
 
 /// Declared surfaces for normalization: exact schema declared names union the
@@ -280,56 +228,20 @@ pub fn Union_Declared(
 	Model:&Model,
 	Dictionary:&BTreeSet<String>,
 ) -> BTreeSet<String> {
-	let Aliases = Aliases_Of(Model, Dictionary);
-
-	let mut Out = Declared(Model);
-
-	Out.extend(
-		Dictionary.iter().filter(|Name| !Aliases.contains(*Name)).cloned(),
-	);
-
-	Out
+	WaterCore::Surface::Union_Declared(Model, Dictionary)
 }
 
 /// Every exact name declared in the schema: the declared surfaces plus
 /// interface names and method targets.
 pub fn Symbols(Model:&Model) -> BTreeSet<String> {
-	let mut Out = Declared(Model);
-
-	for Interface in Model.Interfaces.iter() {
-		Insert(&mut Out, &Interface.Name);
-
-		for Method in Interface.Methods.iter() {
-			for Target in Method.Targets.iter() {
-				Insert(&mut Out, Target);
-			}
-		}
-	}
-
-	for Method in Model.Methods.iter() {
-		for Target in Method.Targets.iter() {
-			Insert(&mut Out, Target);
-		}
-	}
-
-	Out
+	WaterCore::Surface::Symbols(Model)
 }
 
 /// Normalizes one observed `Port` 1:1 to an exact declared surface: the whole
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (gap row).
 pub fn Normalize(Port:&str, Symbols:&BTreeSet<String>) -> Option<String> {
-	if Symbols.contains(Port) {
-		return Some(Port.to_string());
-	}
-
-	let Last = Port.rsplit('/').next()?;
-
-	if Last != Port && Symbols.contains(Last) {
-		return Some(Last.to_string());
-	}
-
-	None
+	WaterCore::Surface::Normalize(Port, Symbols)
 }
 
 /// Normalizes one observed `Port` preferring schema-declared symbols over
@@ -343,11 +255,7 @@ pub fn Normalize_Preferred(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Option<String> {
-	if let Some(Name) = Normalize(Port, Schema) {
-		return Some(Name);
-	}
-
-	Normalize(Port, Dictionary)
+	WaterCore::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 }
 
 /// Per-surface status: observed wins over emitted; a declared surface in
@@ -378,27 +286,7 @@ pub fn Gate(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Result<(), String> {
-	let Symbols = Symbols(Model);
-
-	let mut Violations:Vec<String> = Vec::new();
-
-	for Surface in Surfaces.iter() {
-		if !Symbols.contains(Surface) && !Dictionary.contains(Surface) {
-			Violations.push(format!(
-				"identifier `{Surface}` is not a declared surface"
-			));
-		} else if !Ident_Valid(Surface) {
-			Violations.push(format!(
-				"identifier `{Surface}` is not a valid Rust identifier"
-			));
-		}
-	}
-
-	if Violations.is_empty() {
-		Ok(())
-	} else {
-		Err(format!("Naming gate refused: {}", Violations.join("; ")))
-	}
+	WaterCore::Surface::Gate_All(Surfaces, Model, Dictionary)
 }
 
 /// Resolves the events file: `<WaterDir>/Harness/events.json` when present,
@@ -688,16 +576,7 @@ fn Render(Tokens:TokenStream, Header:&str) -> Result<String, String> {
 
 /// Whether `Name` can be passed to `proc_macro2::Ident::new` without a panic.
 fn Ident_Valid(Name:&str) -> bool {
-	let mut Chars = Name.chars();
-
-	match Chars.next() {
-		Some(First) => {
-			(First.is_ascii_alphabetic() || First == '_')
-				&& Chars.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
-		},
-
-		None => false,
-	}
+	WaterCore::Surface::Ident_Valid(Name)
 }
 
 /// Inserts a non-empty exact name verbatim.

@@ -28,7 +28,7 @@
 //!
 //! Classification, per declared surface, using exact schema-first
 //! normalization (verbatim port or final `/` segment, schema symbols before
-//! dictionary surfaces, via `WaterReverse::Reverse::Normalize_Preferred`):
+//! dictionary surfaces, via `WaterCore::Surface::Normalize_Preferred`):
 //!
 //! - `unexercised`: declared surface with no recorded event.
 //! - `observed`: declared surface with at least one recorded event.
@@ -107,13 +107,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	// schema callable method are aliases of that method, not separate declared
 	// surfaces. Interface fields are registry slots, excluded from declared
 	// and counted separately.
-	let Schema = Schema_Methods(&Model);
+	let Schema = WaterCore::Surface::Callable(&Model);
 
-	let Aliases:BTreeSet<String> = Dictionary
-		.iter()
-		.filter(|Name| Is_Alias(Name, &Schema))
-		.cloned()
-		.collect();
+	let Aliases = WaterCore::Surface::Aliases(&Model, &Dictionary);
 
 	let Dictionary_Distinct:BTreeSet<String> = Dictionary
 		.iter()
@@ -121,13 +117,15 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Declared:BTreeSet<String> =
-		Schema.iter().chain(Dictionary_Distinct.iter()).cloned().collect();
+	let Declared =
+		WaterCore::Surface::Union(&Schema, &Dictionary_Distinct);
 
-	let Fields:BTreeSet<String> =
-		Schema_Fields(&Model).difference(&Declared).cloned().collect();
+	let Fields:BTreeSet<String> = WaterCore::Surface::Fields(&Model)
+		.difference(&Declared)
+		.cloned()
+		.collect();
 
-	let Allowed = WaterReverse::Reverse::Union_Declared(&Model, &Dictionary);
+	let Allowed = WaterCore::Surface::Union_Declared(&Model, &Dictionary);
 
 	Load_Stubs(WaterDir, &Model, &Allowed)?;
 
@@ -240,55 +238,6 @@ fn Expected_Flow(Flow:&str) -> bool {
 		|| Flow.contains("/fail")
 }
 
-/// Schema callable surfaces: interface method names and namespace method
-/// names. Interface fields are registry slots, not callable surfaces.
-fn Schema_Methods(Model:&Model) -> BTreeSet<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Interface in Model.Interfaces.iter() {
-		for Method in Interface.Methods.iter() {
-			Insert(&mut Out, &Method.Name);
-		}
-	}
-
-	for Method in Model.Methods.iter() {
-		Insert(&mut Out, &Method.Name);
-	}
-
-	Out
-}
-
-/// Whether a dictionary surface is an alias of a schema callable method: it
-/// has a `/` and its final `/`-separated segment names a schema callable
-/// method.
-fn Is_Alias(Name:&str, Schema:&BTreeSet<String>) -> bool {
-	match Name.rsplit_once('/') {
-		Some((_, Last)) => Schema.contains(Last),
-
-		None => false,
-	}
-}
-
-/// Schema interface field names (registry slots excluded from declared).
-fn Schema_Fields(Model:&Model) -> BTreeSet<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Interface in Model.Interfaces.iter() {
-		for Field in Interface.Fields.iter() {
-			Insert(&mut Out, &Field.Name);
-		}
-	}
-
-	Out
-}
-
-/// Inserts a non-empty exact name verbatim.
-fn Insert(Set:&mut BTreeSet<String>, Name:&str) {
-	if !Name.is_empty() {
-		Set.insert(Name.to_string());
-	}
-}
-
 /// Reads `<WaterDir>/schema.json` into the typed schema model.
 fn Load_Schema(WaterDir:&Path) -> Result<Model, String> {
 	let Path = WaterDir.join("schema.json");
@@ -314,22 +263,8 @@ fn Load_Dictionary(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Value = crate::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Items =
-		Value.get("surfaces").and_then(|Item| Item.as_array()).ok_or_else(
-			|| format!("{}: missing `surfaces` array", Path.display()),
-		)?;
-
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	for Item in Items.iter() {
-		let Name = Item.as_str().ok_or_else(|| {
-			format!("{}: `surfaces` entry is not a string", Path.display())
-		})?;
-
-		if !Name.is_empty() {
-			Out.insert(Name.to_string());
-		}
-	}
+	let Out = WaterCore::Surface::Dictionary_Checked(&Value)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	if Out.is_empty() {
 		return Err(format!("Dictionary_Missing: {}", Path.display()));
@@ -401,7 +336,7 @@ fn Load_Stubs(
 		return Err(format!("Reverse_Missing: {}", Dir.display()));
 	}
 
-	for Surface in WaterReverse::Reverse::Declared(Model) {
+	for Surface in WaterCore::Surface::Declared(Model) {
 		if !Out.contains(&Surface) {
 			return Err(format!(
 				"Reverse_Stub_Missing: {Surface} ({}/{Surface}.rs)",
@@ -513,7 +448,7 @@ fn Load_Events(
 			));
 		}
 
-		let Some(Surface) = WaterReverse::Reverse::Normalize_Preferred(
+		let Some(Surface) = WaterCore::Surface::Normalize_Preferred(
 			Port, Schema, Dictionary,
 		) else {
 			continue;
