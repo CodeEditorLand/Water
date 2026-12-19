@@ -19,17 +19,7 @@
 	clippy::single_match
 )]
 
-#[path = "../../Configuration/Source/Code.rs"]
-pub mod Code;
-
-#[path = "../../Configuration/Source/File.rs"]
-pub mod File;
-
-#[path = "../../Configuration/Source/JSON.rs"]
-pub mod JSON;
-
-#[path = "../../Configuration/Source/Walk.rs"]
-pub mod Walk;
+pub use Hosted::{Code, File, JSON, Walk};
 
 #[path = "../../Configuration/Source/Token.rs"]
 pub mod Token;

@@ -36,13 +36,7 @@
 
 pub mod Atom;
 
-pub mod Code;
-
-pub mod File;
-
-pub mod JSON;
-
-pub mod Walk;
+pub use Hosted::{Code, File, JSON, Walk};
 
 pub mod Wafer;
 

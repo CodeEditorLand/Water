@@ -33,6 +33,7 @@ name = "Water"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
+Hosted = { workspace = true }
 Script = { workspace = true }
 Lexical = { workspace = true }
 Spatial = { workspace = true }

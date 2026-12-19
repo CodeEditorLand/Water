@@ -12,6 +12,7 @@ name = "WaterCore"
 path = "Source/Library.rs"
 
 [dependencies]
+Hosted = { workspace = true }
 Lexical = { workspace = true }
 Spatial = { workspace = true }
 Tabular = { workspace = true }
