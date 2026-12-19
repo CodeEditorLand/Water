@@ -76,9 +76,7 @@ fn Tracked(Repo:&Path) -> bool {
 				.ok()
 				.and_then(|Head| Head.peel_to_tree().ok())
 				.and_then(|Tree| {
-					Tree.get_path(Path::new("lib/surveyor.js"))
-						.ok()
-						.map(|_| ())
+					Tree.get_path(Path::new("lib/surveyor.js")).ok().map(|_| ())
 				})
 				.is_some()
 		})
