@@ -16,9 +16,7 @@
 //! - An unknown role: `Role_Unknown`.
 //! - A failing `pnpm install`: `Install_Failed`.
 
-use std::collections::BTreeMap;
-use std::path::Path;
-use std::process::Command;
+use std::{collections::BTreeMap, path::Path, process::Command};
 
 /// Wipes `Out`, provisions `Role` there with pnpm, returns installed count.
 pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
@@ -26,22 +24,37 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 		return Err("Role_Unknown".into());
 	}
 
-	let Package:serde_json::Value = std::fs::read_to_string(Editor.join("package.json"))
-		.map_err(|_| "Package_Missing".to_string())
-		.and_then(|Text| serde_json::from_str(&Text).map_err(|Error| Error.to_string()))?;
+	let Package:serde_json::Value =
+		std::fs::read_to_string(Editor.join("package.json"))
+			.map_err(|_| "Package_Missing".to_string())
+			.and_then(|Text| {
+				serde_json::from_str(&Text).map_err(|Error| Error.to_string())
+			})?;
 
 	let Object = |Key:&str| -> BTreeMap<String, String> {
 		Package
 			.get(Key)
 			.and_then(|Item| Item.as_object())
-			.map(|Map| Map.iter().filter_map(|(Name, Value)| Value.as_str().map(|Text| (Name.clone(), Text.to_string()))).collect())
+			.map(|Map| {
+				Map.iter()
+					.filter_map(|(Name, Value)| {
+						Value
+							.as_str()
+							.map(|Text| (Name.clone(), Text.to_string()))
+					})
+					.collect()
+			})
 			.unwrap_or_default()
 	};
 
 	let Dependencies = Object("dependencies");
+
 	let Dev = Object("devDependencies");
+
 	let Optional = Object("optionalDependencies");
+
 	let mut Roots:BTreeMap<String, String> = BTreeMap::new();
+
 	let mut Types:Vec<String> = Vec::new();
 
 	if Role == "production" {
@@ -49,19 +62,51 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			Roots.insert(Name.clone(), Version.clone());
 		}
 	} else if Role == "development" {
-		Types = std::fs::read_to_string(Editor.join("src").join("tsconfig.json"))
-			.ok()
-			.and_then(|Text| serde_json::from_str::<serde_json::Value>(&Text).ok())
-			.and_then(|Value| Value.pointer("/compilerOptions/types").and_then(|Item| Item.as_array()).cloned())
-			.map(|Items| Items.iter().filter_map(|Item| Item.as_str().map(|Text| Text.to_string())).collect())
-			.unwrap_or_default();
+		Types =
+			std::fs::read_to_string(Editor.join("src").join("tsconfig.json"))
+				.ok()
+				.and_then(|Text| {
+					serde_json::from_str::<serde_json::Value>(&Text).ok()
+				})
+				.and_then(|Value| {
+					Value
+						.pointer("/compilerOptions/types")
+						.and_then(|Item| Item.as_array())
+						.cloned()
+				})
+				.map(|Items| {
+					Items
+						.iter()
+						.filter_map(|Item| {
+							Item.as_str().map(|Text| Text.to_string())
+						})
+						.collect()
+				})
+				.unwrap_or_default();
 
-		let mut Want:Vec<String> = Types.iter().map(|Name| if Name.contains('/') { Name.clone() } else { format!("@types/{}", Name) }).collect();
+		let mut Want:Vec<String> = Types
+			.iter()
+			.map(|Name| {
+				if Name.contains('/') {
+					Name.clone()
+				} else {
+					format!("@types/{}", Name)
+				}
+			})
+			.collect();
 
 		Want.push("@types/node".into());
 
+		if let Some(Version) = Dev.get("electron").cloned() {
+			Roots.insert("electron".into(), Version);
+		}
+
 		for Name in Want {
-			let Version = Dev.get(&Name).cloned().or_else(|| Dependencies.get(&Name).cloned()).unwrap_or_else(|| "latest".to_string());
+			let Version = Dev
+				.get(&Name)
+				.cloned()
+				.or_else(|| Dependencies.get(&Name).cloned())
+				.unwrap_or_else(|| "latest".to_string());
 
 			Roots.insert(Name, Version);
 		}
@@ -69,6 +114,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 	// Ephemeral: always start from an empty directory.
 	let _ = std::fs::remove_dir_all(Out);
+
 	std::fs::create_dir_all(Out).map_err(|Error| Error.to_string())?;
 
 	let OutPackage = serde_json::json!({
@@ -79,7 +125,11 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 		"devDependencies": if Role == "development" { serde_json::to_value(&Roots).unwrap_or_default() } else { serde_json::json!({}) }
 	});
 
-	std::fs::write(Out.join("package.json"), serde_json::to_string_pretty(&OutPackage).unwrap_or_default()).map_err(|Error| Error.to_string())?;
+	std::fs::write(
+		Out.join("package.json"),
+		serde_json::to_string_pretty(&OutPackage).unwrap_or_default(),
+	)
+	.map_err(|Error| Error.to_string())?;
 
 	let mut Installed = 0usize;
 
@@ -117,10 +167,12 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 	}
 
 	if Role == "development" {
-		let EditorAbs = std::fs::canonicalize(Editor).unwrap_or_else(|_| Editor.to_path_buf());
+		let EditorAbs = std::fs::canonicalize(Editor)
+			.unwrap_or_else(|_| Editor.to_path_buf());
 
 		let Tsconfig = serde_json::json!({
 			"extends": EditorAbs.join("src").join("tsconfig.json").to_string_lossy(),
+			"exclude": ["**/test/**", "**/*.test.ts"],
 			"compilerOptions": {
 				"types": Types,
 				"typeRoots": ["./node_modules/@types", "./node_modules"],
@@ -129,12 +181,20 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			}
 		});
 
-		std::fs::write(Out.join("tsconfig.json"), serde_json::to_string_pretty(&Tsconfig).unwrap_or_default()).map_err(|Error| Error.to_string())?;
+		std::fs::write(
+			Out.join("tsconfig.json"),
+			serde_json::to_string_pretty(&Tsconfig).unwrap_or_default(),
+		)
+		.map_err(|Error| Error.to_string())?;
 	}
 
 	let Manifest = serde_json::json!({ "role": Role, "editor": Editor.to_string_lossy(), "roots": Roots.len(), "installed": Installed, "ephemeral": true, "names": Roots.keys().collect::<Vec<_>>() });
 
-	std::fs::write(Out.join("Manifest.json"), serde_json::to_string_pretty(&Manifest).unwrap_or_default()).map_err(|Error| Error.to_string())?;
+	std::fs::write(
+		Out.join("Manifest.json"),
+		serde_json::to_string_pretty(&Manifest).unwrap_or_default(),
+	)
+	.map_err(|Error| Error.to_string())?;
 
 	Ok(Installed)
 }

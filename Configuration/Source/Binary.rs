@@ -392,11 +392,21 @@ fn main() {
 	let Args:Vec<String> = std::env::args().collect();
 
 	if Args.len() >= 5 && Args[1] == "--environment" {
-		match ::Water::Environment::Fn(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]), &Args[4]) {
-			Ok(Count) => println!("environment {} -> {} ({} packages)", Args[4], Args[3], Count),
+		match ::Water::Environment::Fn(
+			&PathBuf::from(&Args[2]),
+			&PathBuf::from(&Args[3]),
+			&Args[4],
+		) {
+			Ok(Count) => {
+				println!(
+					"environment {} -> {} ({} packages)",
+					Args[4], Args[3], Count
+				)
+			},
 
 			Err(Error) => {
 				eprintln!("Environment refused: {}", Error);
+
 				std::process::exit(1);
 			},
 		}
