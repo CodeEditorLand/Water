@@ -1,16 +1,20 @@
-//! # WaterHarness::Harness::Ready: wait for the inspector and resolve it
+//! # WaterHarness::Harness::Ready: wait for the inspectors and resolve targets
 //!
 //! ## What this is
 //!
-//! Polls `127.0.0.1:<Port>` until the node inspector answers, checking the
-//! child for an early exit on every tick, then resolves the target with
-//! `WaterShock::Resolve::Fn` and returns the `ws://` debugger URL.
+//! Polls the main inspector (`127.0.0.1:<Port>`) and, when supplied, the
+//! extension-host inspector (`127.0.0.1:<ExtPort>`) until each answers,
+//! checking the child for an early exit on every tick. Each inspector's
+//! `/json/list` response is filtered to `node` targets with a
+//! `webSocketDebuggerUrl`; the returned list carries the main target first
+//! and the extension-host target second. If the extension-host inspector does
+//! not appear within the deadline, the main target is still returned.
 //!
 //! ## What it refuses
 //!
-//! - A child that exited before the inspector opened: `Server_Exited:
+//! - A child that exited before the main inspector opened: `Server_Exited:
 //!   <status>`.
-//! - An inspector that never opens within the deadline: `Inspector_Timeout`.
+//! - A main inspector that never opens within the deadline: `Inspector_Timeout`.
 //! - A child status read failure: `Child_Status_Failed`.
 
 use std::{
@@ -18,9 +22,11 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use serde_json::Value;
+
 use super::Child;
 
-/// How long the inspector has to open after the spawn.
+/// How long the inspectors have to open after the spawn.
 const Timeout:Duration = Duration::from_secs(30);
 
 /// Delay between readiness polls.
@@ -29,34 +35,142 @@ const Poll:Duration = Duration::from_millis(250);
 /// TCP connect probe budget per poll.
 const Connect:Duration = Duration::from_millis(250);
 
+/// HTTP timeout for one `/json/list` request.
+const ListTimeout:Duration = Duration::from_secs(5);
+
 /// The inspector address for `Port`.
 pub fn Address(Port:u16) -> String {
 	format!("{}:{}", super::Launch::Host, Port)
 }
 
-/// Waits for the inspector, returns its `ws://` debugger URL.
-pub async fn Fn(Port:u16, Process:&mut Child::Guard) -> Result<String, String> {
-	let Address = Address(Port);
+/// Keeps only `node` targets with a non-empty `webSocketDebuggerUrl`,
+/// de-duplicated in response order.
+pub fn Filter(Value:&Value) -> Vec<String> {
+	let Some(Items) = Value.as_array() else {
+		return Vec::new();
+	};
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Item in Items {
+		if let Some(Type) = Item.get("type").and_then(Value::as_str) {
+			if !Type.is_empty() && Type != "node" {
+				continue;
+			}
+		}
+
+		let Some(URL) = Item.get("webSocketDebuggerUrl").and_then(Value::as_str)
+		else {
+			continue;
+		};
+
+		if URL.is_empty() || Out.iter().any(|Existing| Existing == URL) {
+			continue;
+		}
+
+		Out.push(URL.to_string());
+	}
+
+	Out
+}
+
+/// Fetches and filters `/json/list` from one inspector `Address`.
+pub async fn Targets(Address:&str) -> Result<Vec<String>, String> {
+	let URL = format!("http://{}/json/list", Address);
+
+	let Response = reqwest::Client::new()
+		.get(&URL)
+		.timeout(ListTimeout)
+		.send()
+		.await
+		.map_err(|Error| format!("connect:{}", Error))?;
+
+	let Value = Response
+		.json::<Value>()
+		.await
+		.map_err(|_| "No_Inspector_URL".to_string())?;
+
+	let Out = Filter(&Value);
+
+	if Out.is_empty() {
+		return Err("No_Inspector_URL".into());
+	}
+
+	Ok(Out)
+}
+
+/// Waits for the main inspector and optionally the extension-host inspector,
+/// returns their `ws://` debugger URLs (main first).
+pub async fn Fn(
+	Port:u16,
+
+	ExtPort:Option<u16>,
+
+	Process:&mut Child::Guard,
+) -> Result<Vec<String>, String> {
+	let MainAddress = Address(Port);
+
+	let ExtAddress = ExtPort.map(Address);
 
 	let Socket = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), Port);
 
 	let Deadline = Instant::now() + Timeout;
+
+	let mut Main:Option<Vec<String>> = None;
+
+	let mut Ext:Option<Vec<String>> = None;
 
 	loop {
 		if let Some(Status) = Process.Try_Wait()? {
 			return Err(format!("Server_Exited: {}", Status));
 		}
 
-		if Instant::now() >= Deadline {
-			return Err("Inspector_Timeout".into());
+		if Main.is_none()
+			&& TcpStream::connect_timeout(&Socket, Connect).is_ok()
+		{
+			if let Ok(URLs) = Targets(&MainAddress).await {
+				if !URLs.is_empty() {
+					Main = Some(URLs);
+				}
+			}
 		}
 
-		if TcpStream::connect_timeout(&Socket, Connect).is_ok() {
-			if let Ok(URL) = WaterShock::Shock::Resolve::Fn(&Address).await {
-				return Ok(URL);
+		if let (Some(Address), None) = (&ExtAddress, &Ext) {
+			if let Ok(URLs) = Targets(Address).await {
+				if !URLs.is_empty() {
+					Ext = Some(URLs);
+				}
 			}
+		}
+
+		let Ready = Main.is_some() && (ExtAddress.is_none() || Ext.is_some());
+
+		if Ready {
+			break;
+		}
+
+		if Instant::now() >= Deadline {
+			if Main.is_none() {
+				return Err("Inspector_Timeout".into());
+			}
+
+			eprintln!("ext host target not found before deadline");
+
+			break;
 		}
 
 		tokio::time::sleep(Poll).await;
 	}
+
+	let mut Out = Main.unwrap_or_default();
+
+	if let Some(URLs) = Ext {
+		for URL in URLs {
+			if !Out.contains(&URL) {
+				Out.push(URL);
+			}
+		}
+	}
+
+	Ok(Out)
 }

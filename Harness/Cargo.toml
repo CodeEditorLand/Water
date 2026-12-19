@@ -17,8 +17,10 @@ path = "Source/Library.rs"
 Extension = { path = "../Extension" }
 Hosted = { workspace = true }
 Rest = { workspace = true }
+WaterCore = { workspace = true }
 WaterEnvironment = { workspace = true }
 WaterShock = { workspace = true }
+reqwest = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
 

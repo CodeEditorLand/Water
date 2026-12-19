@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! Compile-time roots of this crate (`env!("CARGO_MANIFEST_DIR")` is
-//! `Element/Water/Harness`) and the sibling `Element/Rest` root that owns the
-//! server build. Dependants ask this module instead of rebuilding paths from
-//! their own manifest directory.
+//! `Element/Water/Harness`), the sibling `Element/Rest` root that owns the
+//! server build, and the Land root that owns `Target/debug/probe.node`.
+//! Dependants ask this module instead of rebuilding paths from their own
+//! manifest directory.
 //!
 //! ## What it refuses
 //!
@@ -24,3 +25,17 @@ pub fn Rest() -> PathBuf {
 
 	Element.join("Rest")
 }
+
+/// The Land workspace root: `WaterCore::Home::Root()` is `Element/Water`, so
+/// two parents up is the Land root that owns `Target/`.
+pub fn Land() -> PathBuf {
+	WaterCore::Home::Root()
+		.parent()
+		.and_then(Path::parent)
+		.unwrap_or(Path::new("."))
+		.to_path_buf()
+}
+
+/// The default probe addon built by `cargo build -p Addon` at the Land root:
+/// `<Land>/Target/debug/probe.node`.
+pub fn Probe() -> PathBuf { Land().join("Target").join("debug").join("probe.node") }

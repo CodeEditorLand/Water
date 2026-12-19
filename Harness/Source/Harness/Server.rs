@@ -2,7 +2,9 @@
 //!
 //! ## What this is
 //!
-//! `Build` calls `Rest::Server::Fn` as a library (never the Rest CLI). Rest's
+//! `Build` reuses an already-built tree (an entry plus
+//! `extensions.manifest.json`) unless `WATER_REBUILD=1`, otherwise it calls
+//! `Rest::Server::Fn` as a library (never the Rest CLI). Rest's
 //! `Layout::Default` paths are relative to `Element/Rest`, so the call runs
 //! under a serialised working-directory guard that restores the previous
 //! directory on every exit path. `Root` resolves Rest's own `Layout` target
@@ -33,7 +35,38 @@ impl Drop for CwdGuard {
 	fn drop(&mut self) { let _ = std::env::set_current_dir(&self.Previous); }
 }
 
-/// Compiles the server tree through the Rest library.
+/// Rest's `Layout::Default` target tree for `RestRoot` (unresolved).
+pub fn Target(RestRoot:&Path) -> PathBuf {
+	RestRoot.join(Rest::Layout::Default::Fn().Target)
+}
+
+/// True when `Tree` already holds a runnable server tree: `serve.js` or
+/// `out/server-main.js` plus `extensions.manifest.json`.
+pub fn Reusable_Tree(Tree:&Path) -> bool {
+	let Entry = Tree.join("serve.js").is_file()
+		|| Tree.join("out").join("server-main.js").is_file();
+
+	let Manifest = Tree.join("extensions.manifest.json").is_file();
+
+	Entry && Manifest
+}
+
+/// True when the built server tree can be reused (`WATER_REBUILD=1` forces a
+/// rebuild).
+pub fn Reusable(RestRoot:&Path) -> bool {
+	let Force = std::env::var("WATER_REBUILD")
+		.map(|Value| Value == "1")
+		.unwrap_or(false);
+
+	if Force {
+		return false;
+	}
+
+	Reusable_Tree(&Hosted::File::Canonical(&Target(RestRoot)))
+}
+
+/// Compiles the server tree through the Rest library, or reuses the built
+/// tree when `Reusable` holds.
 pub async fn Build(RestRoot:&Path) -> Result<(), String> {
 	if !RestRoot.is_dir() {
 		return Err("Rest_Directory_Missing".into());
@@ -43,6 +76,12 @@ pub async fn Build(RestRoot:&Path) -> Result<(), String> {
 		if !Product.is_empty() && Product != "Server" {
 			return Err(format!("Product_Not_Server: {}", Product));
 		}
+	}
+
+	if Reusable(RestRoot) {
+		println!("server reused");
+
+		return Ok(());
 	}
 
 	let _Lock = Cwd.lock().await;
@@ -57,7 +96,11 @@ pub async fn Build(RestRoot:&Path) -> Result<(), String> {
 
 	Rest::Server::Fn()
 		.await
-		.map_err(|Error| format!("Server_Build_Failed: {}", Error))
+		.map_err(|Error| format!("Server_Build_Failed: {}", Error))?;
+
+	println!("server built");
+
+	Ok(())
 }
 
 /// Resolves Rest's `Layout::Default` target into the absolute tree root.
