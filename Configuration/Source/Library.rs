@@ -28,6 +28,8 @@
 
 pub mod Atom;
 
+pub mod Chip;
+
 pub mod Shock;
 
 pub mod Event;

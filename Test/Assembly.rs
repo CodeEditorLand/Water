@@ -176,20 +176,20 @@ fn Seep_Accepts_Surface_To_Boundary() {
 }
 
 #[test]
-fn Tile_Transitions_Follow_State_Machine() {
-	let Tile = Tile::Struct::New("R3", "A/Surface");
+fn Chip_Transitions_Follow_State_Machine() {
+	let Tile = Chip::Struct::New("R3", "A/Surface");
 
 	assert_eq!(Tile.State, State::Enum::Unbound);
 
-	let Observed = Tile::Transition::Fn(&Tile, "Observe", "loop").unwrap();
-	let Bound = Tile::Transition::Fn(&Observed, "Bind", "loop").unwrap();
-	let Active = Tile::Transition::Fn(&Bound, "Activate", "loop").unwrap();
+	let Observed = Chip::Transition::Fn(&Tile, "Observe", "loop").unwrap();
+	let Bound = Chip::Transition::Fn(&Observed, "Bind", "loop").unwrap();
+	let Active = Chip::Transition::Fn(&Bound, "Activate", "loop").unwrap();
 
 	assert_eq!(Active.State, State::Enum::Active);
-	assert!(Tile::Transition::Fn(&Active, "Bind", "loop").is_err());
+	assert!(Chip::Transition::Fn(&Active, "Bind", "loop").is_err());
 
-	let Retired = Tile::Transition::Fn(&Active, "Retire", "loop").unwrap();
-	let Archived = Tile::Transition::Fn(&Retired, "Archive", "loop").unwrap();
+	let Retired = Chip::Transition::Fn(&Active, "Retire", "loop").unwrap();
+	let Archived = Chip::Transition::Fn(&Retired, "Archive", "loop").unwrap();
 
 	assert_eq!(Archived.State, State::Enum::Archived);
 }
@@ -352,14 +352,14 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 }
 
 #[test]
-fn Clone_On_Reentry_Creates_Child_Tile_And_Refuses_Over_Depth() {
-	let Base = Tile::Transition::Fn(
-		&Tile::Struct::New("R3", "Node/fs/readFileSync"),
+fn Clone_On_Reentry_Creates_Child_Chip_And_Refuses_Over_Depth() {
+	let Base = Chip::Transition::Fn(
+		&Chip::Struct::New("R3", "Node/fs/readFileSync"),
 		"Observe",
 		"loop",
 	)
 	.unwrap();
-	let Child = Tile::Clone::Fn(&Base, 1, "flow-1", 8).unwrap();
+	let Child = Chip::Clone::Fn(&Base, 1, "flow-1", 8).unwrap();
 
 	assert_eq!(Child.ID, "R3/Node/fs/readFileSync@1");
 	assert_eq!(Child.Parent.as_deref(), Some("R3/Node/fs/readFileSync"));
@@ -368,11 +368,11 @@ fn Clone_On_Reentry_Creates_Child_Tile_And_Refuses_Over_Depth() {
 	assert_eq!(Child.State, State::Enum::Observed);
 	assert_eq!(Child.Digest.len(), 64);
 	assert_eq!(
-		Tile::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(),
+		Chip::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(),
 		"Depth_Exceeded"
 	);
 	assert_eq!(
-		Tile::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(),
+		Chip::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(),
 		"Depth_Exceeded"
 	);
 }

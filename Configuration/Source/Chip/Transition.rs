@@ -1,8 +1,8 @@
-//! # Tile::Transition: the tile state machine
+//! # Chip::Transition: the chip state machine
 //!
 //! ## What this is
 //!
-//! Transitions on a Tile: `gap→Proposed`, `Proposed→Bound|Rejected|Blocked`,
+//! Transitions on a Chip: `gap→Proposed`, `Proposed→Bound|Rejected|Blocked`,
 //! `Bound→Canary→Active`, `Observed→Bound→Active`, `Active→Stale→Observed`,
 //! `Active→Quarantined→Rollback|Active`, `Active→Pinned`, `Retired→Archived`,
 //! `Partial→Active`, `Retired→Rollback→Active`. Every transition appends the
@@ -14,31 +14,31 @@
 //!   --<event>-->`.
 
 /// Seals a tile row.
-pub fn Digest_Of(Tile:&crate::Tile::Struct) -> String {
+pub fn Digest_Of(Chip:&crate::Chip::Struct) -> String {
 	crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
-		Tile.ID,
-		Tile.Route,
-		Tile.Surface,
-		Tile.Provider,
-		Tile.Handler,
-		Tile.To,
-		Tile.Via,
-		Tile.State.Str(),
-		Tile.Owner,
-		Tile.Depth
+		Chip.ID,
+		Chip.Route,
+		Chip.Surface,
+		Chip.Provider,
+		Chip.Handler,
+		Chip.To,
+		Chip.Via,
+		Chip.State.Str(),
+		Chip.Owner,
+		Chip.Depth
 	))
 }
 
 /// Applies `Event` to `Tile`, returning the next tile.
 pub fn Fn(
-	Tile:&crate::Tile::Struct,
+	Tile:&crate::Chip::Struct,
 	Event:&str,
 	Why:&str,
-) -> Result<crate::Tile::Struct, String> {
+) -> Result<crate::Chip::Struct, String> {
 	use crate::State::Enum as S;
 
-	let Next = match (Tile.State, Event) {
+	let Next = match (Chip.State, Event) {
 		(S::Unbound, "Admit") => S::Bound,
 		(S::Unbound, "Observe") => S::Observed,
 		(S::Unbound, "Propose") => S::Proposed,
@@ -68,14 +68,14 @@ pub fn Fn(
 		(S::Rollback, "Activate") => S::Active,
 		(S::Pinned, "Retire") => S::Retired,
 		_ => {
-			return Err(format!("Refused: {} --{}-->", Tile.State.Str(), Event));
+			return Err(format!("Refused: {} --{}-->", Chip.State.Str(), Event));
 		},
 	};
 
-	let mut NextTile = Tile.clone();
-	NextTile.State = Next;
-	NextTile.Evidence.push(format!("{}:{}", Event, Why));
-	NextTile.Digest = Digest_Of(&NextTile);
+	let mut NextChip = Chip.clone();
+	NextChip.State = Next;
+	NextChip.Evidence.push(format!("{}:{}", Event, Why));
+	NextChip.Digest = Digest_Of(&NextTile);
 
-	Ok(NextTile)
+	Ok(NextChip)
 }

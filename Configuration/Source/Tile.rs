@@ -1,24 +1,22 @@
-//! # Water::Tile: a port resolved for one weave
+//! # Water::Tile: the preserved unit (what lands)
 //!
 //! ## What this is
 //!
-//! The single unit of measurement: a sealed JSON row keyed
-//! `<Route>/<Surface>`, carrying provider, handler, relay target/transport,
-//! parity, state, clone frame, owner, evidence and digest. `Tile::Transition`
-//! owns the state machine; `Tile::New` starts at `Unbound`.
+//! `Tile::Struct` is the durable row saved to the repository (`Water.redb` +
+//! `tiles/<Route>/<slug>.json`) and preserved for Land: key `<Route>/<Surface>`,
+//! provider, handler, relay target/transport, state, clone frame, owner and
+//! sealed digest. `Tile::From` converts the development `Chip` into this row.
 //!
 //! ## What it refuses
 //!
-//! - An unknown transition: refused by `Tile::Transition` with a typed error.
+//! - Nothing: a Tile is the sealed output of a Chip.
 
-pub mod Clone;
+pub mod From;
 
-pub mod Transition;
-
-/// A port resolved for one weave.
+/// A preserved port row (what lands).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-	/// Key: `<Route>/<Surface>`.
+	/// Key: `<Route>/<Surface>` (clone: `<base>@<depth>`).
 	pub ID:String,
 
 	/// Weave id, e.g. `R3`.
@@ -27,20 +25,19 @@ pub struct Struct {
 	/// Surface id, e.g. `VSCodeApi/workspace/openTextDocument`.
 	pub Surface:String,
 
-	/// `Native`, `Upstream`, `Discard`, `Relay`, `Emulated`.
+	/// `Native`, `Upstream`, `Discard`, `Relay`, `Passthrough`, `Emulated`.
 	pub Provider:String,
 
-	/// Handler symbol when Native.
+	/// Handler symbol.
 	pub Handler:String,
 
-	/// Relay target when Relay.
+	/// Relay target.
 	pub To:String,
 
-	/// Transport: `InProcess`, `RPCProtocol`, `ShellIPC`, `WebSocket`,
-	/// `HTTP`, `Pipe`, `Socket`, `MessagePort`, `stdio`, `Upstream`.
+	/// Transport: `InProcess`, `RPCProtocol`, `ShellIPC`, ...
 	pub Via:String,
 
-	/// Current state.
+	/// State.
 	pub State:crate::State::Enum,
 
 	/// Clone parent on re-entry.
@@ -60,30 +57,4 @@ pub struct Struct {
 
 	/// sha256 seal of the row.
 	pub Digest:String,
-}
-
-impl Struct {
-	/// Creates a new tile at `Unbound`.
-	pub fn New(Route:&str, Surface:&str) -> Struct {
-		let mut Tile = Struct {
-			ID:format!("{}/{}", Route, Surface),
-			Route:Route.into(),
-			Surface:Surface.into(),
-			Provider:"Upstream".into(),
-			Handler:String::new(),
-			To:String::new(),
-			Via:"InProcess".into(),
-			State:crate::State::Enum::Unbound,
-			Parent:None,
-			Depth:0,
-			Flow:String::new(),
-			Owner:String::new(),
-			Evidence:Vec::new(),
-			Digest:String::new(),
-		};
-
-		Tile.Digest = crate::Tile::Transition::Digest_Of(&Tile);
-
-		Tile
-	}
 }

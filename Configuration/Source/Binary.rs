@@ -156,13 +156,9 @@ fn VSCode(Repo:&Path, Root:&Path) {
 				.unwrap_or_default();
 
 			if !Surface.is_empty() {
-				let Tile = ::Water::Tile::Struct::New("R3", &Surface);
-				let Tile = ::Water::Tile::Transition::Fn(
-					&Tile,
-					"Observe",
-					"vscode-parse",
-				)
-				.unwrap_or(Tile);
+				let Chip = ::Water::Chip::Struct::New("R3", &Surface);
+				let Chip = ::Water::Chip::Transition::Fn(&Chip, "Observe", "vscode-parse").unwrap_or(Chip);
+				let Tile = ::Water::Tile::From::Fn(&Chip);
 				let Repository = ::Water::Repository::Struct::New(Root);
 				let Outcome =
 					::Water::Repository::Write::Fn(&Repository, &Tile)
