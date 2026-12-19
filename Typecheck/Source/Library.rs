@@ -3,8 +3,11 @@
 //! ## What this is
 //!
 //! The `Typecheck` library lifted out of the Water Element so it builds on its
-//! own: runs tsrs in-process against a directory's `tsconfig.json`. Water
-//! re-exports it as `Water::Typecheck`.
+//! own: runs tsrs in-process against a directory's `tsconfig.json`, collects
+//! diagnostics through the system's `diagnostic_sink`, and writes structured
+//! diagnostics to `<dir>/diagnostics.json` (`Check` returns the report; `Fn`
+//! keeps the original CLI signature). Water re-exports it as
+//! `Water::Typecheck`.
 //!
 //! ## What it refuses
 //!
