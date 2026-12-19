@@ -15,7 +15,7 @@
 //!   install returns a napi error and the addon refuses to load.
 
 use napi::{Env, JsObject, Result};
-use napi_derive::module_exports;
+use napi_derive::{module_exports, napi};
 use std::os::raw::{c_char, c_void};
 
 #[repr(C)]
@@ -96,6 +96,37 @@ fn Install(env:&Env) -> Result<()> {
 	let _Probe = unsafe { Call(Raw, Vm, Run, &[Source])? };
 
 	Ok(())
+}
+
+fn ReadText(env:napi::sys::napi_env, Value:napi::sys::napi_value) -> Result<String> {
+	let mut Length:usize = 0;
+
+	Check(unsafe { napi::sys::napi_get_value_string_utf8(env, Value, std::ptr::null_mut(), 0, &mut Length) })?;
+
+	let mut Buffer:Vec<u8> = vec![0u8; Length + 1];
+	let mut Written:usize = 0;
+
+	Check(unsafe {
+		napi::sys::napi_get_value_string_utf8(env, Value, Buffer.as_mut_ptr() as *mut c_char, Buffer.len(), &mut Written)
+	})?;
+	Buffer.truncate(Written);
+
+	Ok(String::from_utf8_lossy(&Buffer).to_string())
+}
+
+/// Drains the in-memory probe events as a JSON array string.
+#[napi(js_name = "drain")]
+pub fn Drain_Events(env:Env) -> Result<String> {
+	let Raw = env.raw();
+	let mut Global:napi::sys::napi_value = std::ptr::null_mut();
+
+	Check(unsafe { napi::sys::napi_get_global(Raw, &mut Global) })?;
+
+	let Probe = unsafe { Property(Raw, Global, "__waterProbe")? };
+	let DrainText = unsafe { Property(Raw, Probe, "DrainText")? };
+	let Value = unsafe { Call(Raw, Probe, DrainText, &[]) }?;
+
+	ReadText(Raw, Value)
 }
 
 /// Module registration hook: installs the probe when the addon loads.

@@ -23,12 +23,7 @@ use std::{
 	time::Duration,
 };
 
-/// Attaches to `Target`, injects the probe, returns the evaluation outcome.
-pub fn Fn(
-	Target:&str,
-	WaterDir:&std::path::Path,
-	ProbePath:&str,
-) -> Result<String, String> {
+fn Connect(Target:&str) -> Result<TcpStream, String> {
 	let Url = Resolve(Target)?;
 	let (Host, Port, Path) = Parse(&Url)?;
 	let mut Stream = TcpStream::connect((Host.as_str(), Port))
@@ -36,6 +31,57 @@ pub fn Fn(
 	let _ = Stream.set_read_timeout(Some(Duration::from_secs(10)));
 	let _ = Stream.set_write_timeout(Some(Duration::from_secs(10)));
 	Handshake(&mut Stream, &Host, Port, &Path)?;
+
+	Ok(Stream)
+}
+
+fn Evaluate(Stream:&mut TcpStream, Id:u64, Expression:&str) -> Result<String, String> {
+	let Request = serde_json::json!({
+		"id": Id,
+		"method": "Runtime.evaluate",
+		"params": {
+			"expression": Expression,
+			"returnByValue": true,
+			"awaitPromise": false
+		}
+	});
+
+	SendText(Stream, &Request.to_string())?;
+
+	for _ in 0..128 {
+		let Text = ReadText(Stream)?;
+
+		if let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text) {
+			if Value.get("id").and_then(|Item| Item.as_u64()) == Some(Id) {
+				if let Some(Error) = Value.get("error") {
+					return Err(format!("Inspector_Error:{}", Error));
+				}
+
+				if let Some(Details) = Value.pointer("/result/exceptionDetails") {
+					return Err(format!("Exception:{}", Details));
+				}
+
+				let Outcome = Value
+					.pointer("/result/result/value")
+					.and_then(|Item| Item.as_str())
+					.unwrap_or("ok")
+					.to_string();
+
+				return Ok(Outcome);
+			}
+		}
+	}
+
+	Err("No_Response".into())
+}
+
+/// Attaches to `Target`, injects the probe, returns the evaluation outcome.
+pub fn Fn(
+	Target:&str,
+	WaterDir:&std::path::Path,
+	ProbePath:&str,
+) -> Result<String, String> {
+	let mut Stream = Connect(Target)?;
 
 	let Dir = serde_json::to_string(&WaterDir.to_string_lossy().to_string())
 		.map_err(|Error| Error.to_string())?;
@@ -48,47 +94,40 @@ pub fn Fn(
 		Dir,
 		crate::Probe::Bootstrap
 	);
-	let Request = serde_json::json!({
-		"id": 1,
-		"method": "Runtime.evaluate",
-		"params": {
-			"expression": Expression,
-			"returnByValue": true,
-			"awaitPromise": false
+
+	let Outcome = Evaluate(&mut Stream, 1, &Expression)?;
+
+	let Resume = serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" });
+	let _ = SendText(&mut Stream, &Resume.to_string());
+
+	Ok(Outcome)
+}
+
+/// Drains the in-memory events from `Target`, returns the JSON array text.
+pub fn Drain(Target:&str) -> Result<String, String> {
+	let mut Stream = Connect(Target)?;
+	let Expression = "(globalThis.__waterProbe && globalThis.__waterProbe.DrainText) ? globalThis.__waterProbe.DrainText() : '[]'";
+
+	Evaluate(&mut Stream, 1, Expression)
+}
+
+/// Drains the in-memory events from `Targets`, returns `(target, json)` pairs.
+pub fn MultiDrain(Targets:&[String]) -> Result<Vec<(String, String)>, String> {
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	for Target in Targets.iter() {
+		let Trimmed = Target.trim();
+
+		if Trimmed.is_empty() {
+			continue;
 		}
-	});
 
-	SendText(&mut Stream, &Request.to_string())?;
+		let Text = Drain(Trimmed)?;
 
-	for _ in 0..128 {
-		let Text = ReadText(&mut Stream)?;
-
-		if let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text) {
-			if Value.get("id").and_then(|Item| Item.as_u64()) == Some(1) {
-				if let Some(Error) = Value.get("error") {
-					return Err(format!("Inspector_Error:{}", Error));
-				}
-
-				if let Some(Details) = Value.pointer("/result/exceptionDetails")
-				{
-					return Err(format!("Exception:{}", Details));
-				}
-
-				let Outcome = Value
-					.pointer("/result/result/value")
-					.and_then(|Item| Item.as_str())
-					.unwrap_or("ok")
-					.to_string();
-
-				let Resume = serde_json::json!({ "id": 2, "method": "Runtime.runIfWaitingForDebugger" });
-				let _ = SendText(&mut Stream, &Resume.to_string());
-
-				return Ok(Outcome);
-			}
-		}
+		Out.push((Trimmed.to_string(), Text));
 	}
 
-	Err("No_Response".into())
+	Ok(Out)
 }
 
 /// Attaches to `Targets` (one or more inspector/CDP endpoints), injects the

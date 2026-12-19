@@ -184,98 +184,80 @@ fn VSCode(Repo:&Path, Root:&Path) {
 	}
 }
 
-fn Events(File:&Path, Root:&Path) {
-	let Ok(Text) = std::fs::read_to_string(File) else {
-		eprintln!("events refused: {}", File.display());
-		std::process::exit(1);
+fn Drain(Targets:&[String], Root:&Path) {
+	let Pairs = match ::Water::Shock::MultiDrain(Targets) {
+		Ok(Items) => Items,
+
+		Err(Error) => {
+			eprintln!("Drain refused: {}", Error);
+			std::process::exit(1);
+		},
 	};
 
 	let mut Events:Vec<::Water::Event::Struct> = Vec::new();
 	let mut Ports:Vec<::Water::Port::Struct> = Vec::new();
 
-	for Line in Text.lines() {
-		let Line = Line.trim();
-
-		if Line.is_empty() {
-			continue;
-		}
-
-		let Ok(Value) = serde_json::from_str::<serde_json::Value>(Line) else {
+	for (Target, Json) in Pairs.iter() {
+		let Ok(List) = serde_json::from_str::<serde_json::Value>(Json) else {
+			eprintln!("Drain refused: bad JSON from {}", Target);
+			std::process::exit(1);
+		};
+		let Some(Items) = List.as_array() else {
 			continue;
 		};
-		let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str())
-		else {
-			continue;
-		};
-		let Stack:Vec<String> = Value
-			.get("Stack")
-			.and_then(|Item| Item.as_array())
-			.map(|Items| {
-				Items
-					.iter()
-					.filter_map(|Item| {
-						Item.as_str().map(|Text| Text.to_string())
-					})
-					.collect()
-			})
-			.unwrap_or_default();
+		let mut Count = 0usize;
 
-		Events.push(::Water::Event::Struct {
-			Port:Port.into(),
-			ArgsBytes:Value
-				.get("ArgsBytes")
-				.and_then(|Item| Item.as_u64())
-				.unwrap_or(0) as usize,
-			ResultBytes:Value
-				.get("ResultBytes")
-				.and_then(|Item| Item.as_u64())
-				.unwrap_or(0) as usize,
-			DurationMS:Value
-				.get("DurationMS")
-				.and_then(|Item| Item.as_u64())
-				.unwrap_or(0),
-			Error:Value
-				.get("Error")
-				.and_then(|Item| Item.as_bool())
-				.unwrap_or(false),
-			Flow:Value
-				.get("Flow")
-				.and_then(|Item| Item.as_str())
-				.unwrap_or("flow")
-				.into(),
-			Stack,
-		});
+		for Value in Items.iter() {
+			let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str()) else {
+				continue;
+			};
+			let Stack:Vec<String> = Value
+				.get("Stack")
+				.and_then(|Item| Item.as_array())
+				.map(|Items| {
+					Items
+						.iter()
+						.filter_map(|Item| Item.as_str().map(|Text| Text.to_string()))
+						.collect()
+				})
+				.unwrap_or_default();
 
-		if !Ports.iter().any(|Item| Item.ID == Port) {
-			Ports.push(::Water::Port::Struct {
-				ID:Port.into(),
-				Role:::Water::Role::Enum::Surface,
-				Transports:vec!["InProcess".into()],
-				Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
-				In:vec![],
-				Out:vec![],
+			Events.push(::Water::Event::Struct {
+				Port:Port.into(),
+				ArgsBytes:Value.get("ArgsBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
+				ResultBytes:Value.get("ResultBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
+				DurationMS:Value.get("DurationMS").and_then(|Item| Item.as_u64()).unwrap_or(0),
+				Error:Value.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false),
+				Flow:Value.get("Flow").and_then(|Item| Item.as_str()).unwrap_or("flow").into(),
+				Stack,
 			});
+
+			if !Ports.iter().any(|Item| Item.ID == Port) {
+				Ports.push(::Water::Port::Struct {
+					ID:Port.into(),
+					Role:::Water::Role::Enum::Surface,
+					Transports:vec!["InProcess".into()],
+					Techs:vec!["JS".into(), "Node".into(), "Rust".into()],
+					In:vec![],
+					Out:vec![],
+				});
+			}
+
+			Count += 1;
 		}
+
+		println!("drained {} event(s) from {}", Count, Target);
 	}
 
-	let Fabric =
-		::Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
+	let Fabric = ::Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
 	let Repository = ::Water::Repository::Struct::New(Root);
 
 	match ::Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
 		Ok(Report) => {
-			println!("Water from probe events at {}", File.display());
+			println!("Water from in-memory probe events");
 			println!(
-				"tiles={} active={} clones={} gap={} profiles={} events={} \
-				 receipts={} layers={}",
-				Report.Tiles,
-				Report.Active,
-				Report.Clones,
-				Report.Gap,
-				Report.Profiles,
-				Report.Events,
-				Report.Receipts,
-				Report.Layers
+				"tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}",
+				Report.Tiles, Report.Active, Report.Clones, Report.Gap, Report.Profiles, Report.Events, Report.Receipts, Report.Layers
 			);
 			println!("digest={}", Report.Digest);
 
@@ -284,10 +266,7 @@ fn Events(File:&Path, Root:&Path) {
 			Files.sort();
 
 			for Item in Files {
-				println!(
-					"  {}",
-					Item.strip_prefix(Root).unwrap_or(&Item).display()
-				);
+				println!("  {}", Item.strip_prefix(Root).unwrap_or(&Item).display());
 			}
 		},
 
@@ -306,8 +285,9 @@ fn main() {
 		return;
 	}
 
-	if Args.len() >= 4 && Args[1] == "--events" {
-		Events(&PathBuf::from(&Args[2]), &PathBuf::from(&Args[3]));
+	if Args.len() >= 4 && Args[1] == "--drain" {
+		let Targets:Vec<String> = Args[2].split(',').map(|Item| Item.to_string()).collect();
+		Drain(&Targets, &PathBuf::from(&Args[3]));
 		return;
 	}
 
