@@ -180,7 +180,7 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	std::fs::create_dir_all(&Overlay).expect("create overlay dir");
 
-	std::fs::write(Overlay.join("Overlay.txt"), "overlay").expect("write overlay");
+	std::fs::write(Overlay.join("Overlay.md"), "overlay").expect("write overlay");
 
 	let Count = Emit::Fn(&Mountain, &WaterDir).expect("first emit");
 
@@ -190,14 +190,14 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	assert!(Out.join(format!("{First}.rs")).is_file());
 
-	assert!(Out.join("Overlay.txt").is_file());
+	assert!(Out.join("Overlay.md").is_file());
 
 	assert!(Out.join(".Water_Emit.json").is_file());
 
 	std::fs::write(Out.join("Manual.rs"), "// manual fixture")
 		.expect("write manual file");
 
-	std::fs::remove_file(Overlay.join("Overlay.txt")).expect("remove overlay");
+	std::fs::remove_file(Overlay.join("Overlay.md")).expect("remove overlay");
 
 	Write_Map(&WaterDir, &[Row(Second, "exact")]);
 
@@ -211,7 +211,7 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 	);
 
 	assert!(
-		!Out.join("Overlay.txt").exists(),
+		!Out.join("Overlay.md").exists(),
 		"stale copied overlay must be deleted"
 	);
 

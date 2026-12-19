@@ -15,16 +15,16 @@ use Hosted::Markdown;
 use quote::quote;
 
 /// Heading prose fragment, kept in its own file.
-const HEADING:&str = include_str!("../Assets/Override/Heading.txt");
+const HEADING:&str = include_str!("../Assets/Override/Heading.md");
 
 /// Introduction paragraph fragment.
-const INTRO:&str = include_str!("../Assets/Override/Intro.txt");
+const INTRO:&str = include_str!("../Assets/Override/Intro.md");
 
 /// Generated-defaults paragraph fragment.
-const DEFAULTS:&str = include_str!("../Assets/Override/Defaults.txt");
+const DEFAULTS:&str = include_str!("../Assets/Override/Defaults.md");
 
 /// Precedence paragraph fragment.
-const PRECEDENCE:&str = include_str!("../Assets/Override/Precedence.txt");
+const PRECEDENCE:&str = include_str!("../Assets/Override/Precedence.md");
 
 /// Builds the override README for an example surface and tile.
 pub fn Fn(Surface:&str, Tile:&str, Match:&str) -> String {

@@ -52,13 +52,13 @@ fn Filler(Count:usize) -> String {
 	(0..Count).map(|Index| format!("// filler {}\n", Index)).collect()
 }
 
-const FALLBACK_REALM:&str = include_str!("Assets/Realm.txt");
+const FALLBACK_REALM:&str = include_str!("Assets/Realm.log");
 
-const FALLBACK_EXECUTION_SETUP:&str = include_str!("Assets/ExecutionSetup.txt");
+const FALLBACK_EXECUTION_SETUP:&str = include_str!("Assets/ExecutionSetup.log");
 
-const FALLBACK_EXECUTION_TAIL:&str = include_str!("Assets/ExecutionTail.txt");
+const FALLBACK_EXECUTION_TAIL:&str = include_str!("Assets/ExecutionTail.log");
 
-const CONFIGURE:&str = include_str!("Assets/Configure.txt");
+const CONFIGURE:&str = include_str!("Assets/Configure.log");
 
 fn Fallback_Realm() -> String {
 	let mut Text = Filler(212);
