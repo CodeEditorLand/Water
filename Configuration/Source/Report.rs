@@ -36,6 +36,9 @@ pub struct Struct {
 	/// Layers in the chain.
 	pub Layers:usize,
 
+	/// The Tile structs produced by the pass.
+	pub Produced:Vec<crate::Tile::Struct>,
+
 	/// sha256 seal of the pass.
 	pub Digest:String,
 }

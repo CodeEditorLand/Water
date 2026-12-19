@@ -99,6 +99,17 @@ pub fn Fn(
 			)?;
 			Tile = Next;
 			Receipts.push(Receipt);
+		} else if Rule.Class == "passthrough" {
+			Tile.Provider = "Passthrough".into();
+			Tile.Handler = format!("passthrough:{}", Event.Port);
+			let (Next, Receipt) = crate::Splash::Promote::Fn(
+				&Tile,
+				&[format!("profile:{}", Event.Port)],
+				"ci",
+				"passthrough",
+			)?;
+			Tile = Next;
+			Receipts.push(Receipt);
 		}
 
 		Tiles.push(Tile);
@@ -171,6 +182,7 @@ pub fn Fn(
 		Events:Events.len(),
 		Receipts:Receipts.len(),
 		Layers:Layers.len(),
+		Produced:Tiles,
 		Digest,
 	})
 }
