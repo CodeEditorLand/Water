@@ -32,7 +32,8 @@ fn main() {
 		Ok(Report) => {
 			println!("ExampleRecord at {}", Root.display());
 			println!(
-				"tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}",
+				"tiles={} active={} clones={} gap={} profiles={} events={} \
+				 receipts={} layers={}",
 				Report.Tiles,
 				Report.Active,
 				Report.Clones,

@@ -67,18 +67,31 @@ impl Struct {
 	pub fn New(Route:&str, Surface:&str) -> Struct {
 		let mut Wafer = Struct {
 			ID:format!("{}/{}", Route, Surface),
+
 			Route:Route.into(),
+
 			Surface:Surface.into(),
+
 			Provider:"Upstream".into(),
+
 			Handler:String::new(),
+
 			To:String::new(),
+
 			Via:"InProcess".into(),
+
 			State:crate::State::Enum::Unbound,
+
 			Parent:None,
+
 			Depth:0,
+
 			Flow:String::new(),
+
 			Owner:String::new(),
+
 			Evidence:Vec::new(),
+
 			Digest:String::new(),
 		};
 

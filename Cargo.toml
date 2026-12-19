@@ -33,6 +33,8 @@ name = "Water"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
+Script = { path = "Script" }
+
 redb = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

@@ -3,9 +3,10 @@
 //! ## What this is
 //!
 //! `Tile::Struct` is the durable row saved to the repository (`Water.redb` +
-//! `tiles/<Route>/<slug>.json`) and preserved for Land: key `<Route>/<Surface>`,
-//! provider, handler, relay target/transport, state, clone frame, owner and
-//! sealed digest. `Tile::From` converts the development `Wafer` into this row.
+//! `tiles/<Route>/<slug>.json`) and preserved for Land: key
+//! `<Route>/<Surface>`, provider, handler, relay target/transport, state, clone
+//! frame, owner and sealed digest. `Tile::From` converts the development
+//! `Wafer` into this row.
 //!
 //! ## What it refuses
 //!

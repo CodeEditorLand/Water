@@ -4,6 +4,7 @@ fn main() {
 	napi_build::setup();
 
 	println!("cargo:rerun-if-changed=Probe.ts");
+
 	println!("cargo:rerun-if-changed=Source/Library.rs");
 
 	// cargo emits libAddon.dylib / libAddon.so / Addon.dll; link
@@ -25,6 +26,7 @@ fn main() {
 			};
 
 			let Link = Profile.join("probe.node");
+
 			let _ = std::fs::remove_file(&Link);
 
 			#[cfg(unix)]

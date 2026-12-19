@@ -13,13 +13,19 @@
 /// Records one call and passes the value through `Upstream`.
 pub fn Fn(
 	Port:&str,
+
 	Value:&str,
+
 	Upstream:&dyn Fn(&str) -> String,
+
 	Events:&mut Vec<Water::Event::Struct>,
+
 	Flow:&str,
 ) -> String {
 	let Start = std::time::Instant::now();
+
 	let Result = Upstream(Value);
+
 	let DurationMS = Start.elapsed().as_millis() as u64;
 
 	Events.push(Water::Event::Struct {

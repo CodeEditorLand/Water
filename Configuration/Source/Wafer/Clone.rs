@@ -14,8 +14,11 @@
 /// Creates a clone tile for `Base` at `Depth`.
 pub fn Fn(
 	Base:&crate::Wafer::Struct,
+
 	Depth:u16,
+
 	Flow:&str,
+
 	MaxDepth:u16,
 ) -> Result<crate::Wafer::Struct, String> {
 	if Depth == 0 || Depth > MaxDepth {
@@ -23,11 +26,17 @@ pub fn Fn(
 	}
 
 	let mut Child = Base.clone();
+
 	Child.ID = format!("{}@{}", Base.ID, Depth);
+
 	Child.Parent = Some(Base.ID.clone());
+
 	Child.Depth = Depth;
+
 	Child.Flow = Flow.into();
+
 	Child.Evidence.push(format!("Clone:{}:{}", Base.ID, Flow));
+
 	Child.Digest = crate::Wafer::Transition::Digest_Of(&Child);
 
 	Ok(Child)

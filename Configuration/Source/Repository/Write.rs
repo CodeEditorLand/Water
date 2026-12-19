@@ -4,7 +4,8 @@
 //!
 //! Renders the tile to canonical JSON, applies `Repository::Merge` against the
 //! `Tiles` table of `<Root>/Water.redb`, and when changed inserts the row into
-//! redb (authoritative) and writes the projection file `tiles/<Route>/<slug>.json`.
+//! redb (authoritative) and writes the projection file
+//! `tiles/<Route>/<slug>.json`.
 //!
 //! ## What it refuses
 //!
@@ -16,11 +17,15 @@ use redb::{ReadableDatabase, ReadableTable};
 pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 	let Parent = match &Tile.Parent {
 		Some(Item) => format!("\"{}\"", Item),
+
 		None => "null".into(),
 	};
 
 	format!(
-		"{{\"Id\":\"{}\",\"Route\":\"{}\",\"Surface\":\"{}\",\"Provider\":\"{}\",\"Handler\":\"{}\",\"To\":\"{}\",\"Via\":\"{}\",\"State\":\"{}\",\"Parent\":{},\"Depth\":{},\"Flow\":\"{}\",\"Owner\":\"{}\",\"Digest\":\"{}\"}}\n",
+		"{{\"Id\":\"{}\",\"Route\":\"{}\",\"Surface\":\"{}\",\"Provider\":\"\
+		 {}\",\"Handler\":\"{}\",\"To\":\"{}\",\"Via\":\"{}\",\"State\":\"{}\"\
+		 ,\"Parent\":{},\"Depth\":{},\"Flow\":\"{}\",\"Owner\":\"{}\",\"\
+		 Digest\":\"{}\"}}\n",
 		Tile.ID,
 		Tile.Route,
 		Tile.Surface,
@@ -38,23 +43,39 @@ pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 }
 
 /// Writes a tile row, returning `Written`, `Unchanged` or a refusal.
-pub fn Fn(Repository:&crate::Repository::Struct, Tile:&crate::Tile::Struct) -> Result<String,String> {
+pub fn Fn(
+	Repository:&crate::Repository::Struct,
+	Tile:&crate::Tile::Struct,
+) -> Result<String, String> {
 	let File = if Tile.Depth > 0 && Tile.Parent.is_some() {
-		crate::Repository::Path::Clone(&Repository.Root, &Tile.Route, &Tile.Surface, Tile.Depth)
+		crate::Repository::Path::Clone(
+			&Repository.Root,
+			&Tile.Route,
+			&Tile.Surface,
+			Tile.Depth,
+		)
 	} else {
-		crate::Repository::Path::Fn(&Repository.Root, &Tile.Route, &Tile.Surface)
+		crate::Repository::Path::Fn(
+			&Repository.Root,
+			&Tile.Route,
+			&Tile.Surface,
+		)
 	};
+
 	let Text = Canonical(Tile);
+
 	let Db = crate::Repository::Database::Fn(&Repository.Root)?;
 
 	let Existing = {
 		let Read = Db.begin_read().map_err(|Error| Error.to_string())?;
 
 		match Read.open_table(crate::Repository::Table::Tiles) {
-			Ok(Table) => Table
-				.get(Tile.ID.as_str())
-				.map_err(|Error| Error.to_string())?
-				.map(|Item| Item.value().to_string()),
+			Ok(Table) => {
+				Table
+					.get(Tile.ID.as_str())
+					.map_err(|Error| Error.to_string())?
+					.map(|Item| Item.value().to_string())
+			},
 
 			Err(redb::TableError::TableDoesNotExist(_)) => None,
 

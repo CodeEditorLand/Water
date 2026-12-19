@@ -157,7 +157,12 @@ fn VSCode(Repo:&Path, Root:&Path) {
 
 			if !Surface.is_empty() {
 				let Wafer = ::Water::Wafer::Struct::New("R3", &Surface);
-				let Wafer = ::Water::Wafer::Transition::Fn(&Wafer, "Observe", "vscode-parse").unwrap_or(Wafer);
+				let Wafer = ::Water::Wafer::Transition::Fn(
+					&Wafer,
+					"Observe",
+					"vscode-parse",
+				)
+				.unwrap_or(Wafer);
 				let Tile = ::Water::Tile::From::Fn(&Wafer);
 				let Repository = ::Water::Repository::Struct::New(Root);
 				let Outcome =
@@ -204,7 +209,8 @@ fn Drain(Targets:&[String], Root:&Path) {
 		let mut Count = 0usize;
 
 		for Value in Items.iter() {
-			let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str()) else {
+			let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str())
+			else {
 				continue;
 			};
 			let Stack:Vec<String> = Value
@@ -213,18 +219,36 @@ fn Drain(Targets:&[String], Root:&Path) {
 				.map(|Items| {
 					Items
 						.iter()
-						.filter_map(|Item| Item.as_str().map(|Text| Text.to_string()))
+						.filter_map(|Item| {
+							Item.as_str().map(|Text| Text.to_string())
+						})
 						.collect()
 				})
 				.unwrap_or_default();
 
 			Events.push(::Water::Event::Struct {
 				Port:Port.into(),
-				ArgsBytes:Value.get("ArgsBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
-				ResultBytes:Value.get("ResultBytes").and_then(|Item| Item.as_u64()).unwrap_or(0) as usize,
-				DurationMS:Value.get("DurationMS").and_then(|Item| Item.as_u64()).unwrap_or(0),
-				Error:Value.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false),
-				Flow:Value.get("Flow").and_then(|Item| Item.as_str()).unwrap_or("flow").into(),
+				ArgsBytes:Value
+					.get("ArgsBytes")
+					.and_then(|Item| Item.as_u64())
+					.unwrap_or(0) as usize,
+				ResultBytes:Value
+					.get("ResultBytes")
+					.and_then(|Item| Item.as_u64())
+					.unwrap_or(0) as usize,
+				DurationMS:Value
+					.get("DurationMS")
+					.and_then(|Item| Item.as_u64())
+					.unwrap_or(0),
+				Error:Value
+					.get("Error")
+					.and_then(|Item| Item.as_bool())
+					.unwrap_or(false),
+				Flow:Value
+					.get("Flow")
+					.and_then(|Item| Item.as_str())
+					.unwrap_or("flow")
+					.into(),
 				Stack,
 			});
 
@@ -245,15 +269,24 @@ fn Drain(Targets:&[String], Root:&Path) {
 		println!("drained {} event(s) from {}", Count, Target);
 	}
 
-	let Fabric = ::Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
+	let Fabric =
+		::Water::Fabric::Struct { Ports, Wires:Vec::new(), Weaves:Vec::new() };
 	let Repository = ::Water::Repository::Struct::New(Root);
 
 	match ::Water::Splash::Run::Fn(&Fabric, &Repository, &Events) {
 		Ok(Report) => {
 			println!("Water from in-memory probe events");
 			println!(
-				"tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}",
-				Report.Tiles, Report.Active, Report.Clones, Report.Gap, Report.Profiles, Report.Events, Report.Receipts, Report.Layers
+				"tiles={} active={} clones={} gap={} profiles={} events={} \
+				 receipts={} layers={}",
+				Report.Tiles,
+				Report.Active,
+				Report.Clones,
+				Report.Gap,
+				Report.Profiles,
+				Report.Events,
+				Report.Receipts,
+				Report.Layers
 			);
 			println!("digest={}", Report.Digest);
 
@@ -262,7 +295,10 @@ fn Drain(Targets:&[String], Root:&Path) {
 			Files.sort();
 
 			for Item in Files {
-				println!("  {}", Item.strip_prefix(Root).unwrap_or(&Item).display());
+				println!(
+					"  {}",
+					Item.strip_prefix(Root).unwrap_or(&Item).display()
+				);
 			}
 		},
 
@@ -282,16 +318,22 @@ fn main() {
 	}
 
 	if Args.len() >= 4 && Args[1] == "--drain" {
-		let Targets:Vec<String> = Args[2].split(',').map(|Item| Item.to_string()).collect();
+		let Targets:Vec<String> =
+			Args[2].split(',').map(|Item| Item.to_string()).collect();
 		Drain(&Targets, &PathBuf::from(&Args[3]));
 		return;
 	}
 
 	if Args.len() >= 4 && Args[1] == "--shock" {
 		let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
-		let Targets:Vec<String> = Args[2].split(',').map(|Item| Item.to_string()).collect();
+		let Targets:Vec<String> =
+			Args[2].split(',').map(|Item| Item.to_string()).collect();
 
-		match ::Water::Shock::Multi::Fn(&Targets, &PathBuf::from(&Args[3]), &Probe) {
+		match ::Water::Shock::Multi::Fn(
+			&Targets,
+			&PathBuf::from(&Args[3]),
+			&Probe,
+		) {
 			Ok(Outcomes) => {
 				for (Target, Outcome) in Outcomes {
 					println!("Shock attached to {} -> {}", Target, Outcome);

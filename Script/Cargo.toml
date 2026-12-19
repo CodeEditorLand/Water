@@ -1,0 +1,16 @@
+[lints]
+workspace = true
+
+[package]
+name = "Script"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+
+[lib]
+name = "Script"
+path = "Source/Library.rs"
+
+[dependencies]
+Compile = { workspace = true }

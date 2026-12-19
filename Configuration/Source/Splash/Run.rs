@@ -19,27 +19,39 @@
 /// Runs one Splash loop pass.
 pub fn Fn(
 	Fabric:&crate::Fabric::Struct,
+
 	Repository:&crate::Repository::Struct,
+
 	Events:&[crate::Event::Struct],
 ) -> Result<crate::Report::Struct, String> {
 	let Profiles = crate::Profile::Fold::Fn(Events);
+
 	let Rules = crate::Promoter::Load::Fn(&Repository.Root);
+
 	let Declared:Vec<String> = Fabric
 		.Ports
 		.iter()
 		.filter(|Item| Item.Role == crate::Role::Enum::Surface)
 		.map(|Item| Item.ID.clone())
 		.collect();
+
 	let Observed:Vec<String> = {
 		let mut Seen:Vec<String> =
 			Events.iter().map(|Item| Item.Port.clone()).collect();
+
 		Seen.sort();
+
 		Seen.dedup();
+
 		Seen
 	};
+
 	let Gaps = crate::Splash::Diff::Fn(&Declared, &Observed, &[], &[]);
+
 	let mut Tiles:Vec<crate::Wafer::Struct> = Vec::new();
+
 	let mut Receipts:Vec<crate::Receipt::Struct> = Vec::new();
+
 	let mut Clones = 0usize;
 
 	for Event in Events.iter() {
@@ -54,25 +66,33 @@ pub fn Fn(
 
 				None => {
 					let mut Tile = crate::Wafer::Struct::New("R3", &Event.Port);
+
 					Tile =
 						crate::Wafer::Transition::Fn(&Tile, "Observe", "loop")?;
+
 					Tiles.push(Tile.clone());
+
 					Tile
 				},
 			};
+
 			let Depth =
 				(Event.Stack.iter().filter(|Item| *Item == &Event.Port).count()
 					as u16)
 					.max(1);
+
 			let Flow = if Event.Flow.is_empty() {
 				"flow"
 			} else {
 				Event.Flow.as_str()
 			};
+
 			let Child = crate::Wafer::Clone::Fn(&Base, Depth, Flow, 8)?;
 
 			Clones += 1;
+
 			Tiles.push(Child);
+
 			continue;
 		}
 
@@ -84,31 +104,40 @@ pub fn Fn(
 		}
 
 		let mut Tile = crate::Wafer::Struct::New("R3", &Event.Port);
+
 		Tile = crate::Wafer::Transition::Fn(&Tile, "Observe", "loop")?;
 
 		let Rule = crate::Promoter::Classify::Fn(&Rules, &Event.Port);
 
 		if Rule.Class == "mechanical" {
 			Tile.Provider = "Native".into();
+
 			Tile.Handler = format!("handler:{}", Event.Port);
+
 			let (Next, Receipt) = crate::Splash::Promote::Fn(
 				&Tile,
 				&[format!("profile:{}", Event.Port)],
 				"ci",
 				"mechanical",
 			)?;
+
 			Tile = Next;
+
 			Receipts.push(Receipt);
 		} else if Rule.Class == "passthrough" {
 			Tile.Provider = "Passthrough".into();
+
 			Tile.Handler = format!("passthrough:{}", Event.Port);
+
 			let (Next, Receipt) = crate::Splash::Promote::Fn(
 				&Tile,
 				&[format!("profile:{}", Event.Port)],
 				"ci",
 				"passthrough",
 			)?;
+
 			Tile = Next;
+
 			Receipts.push(Receipt);
 		}
 
@@ -129,6 +158,7 @@ pub fn Fn(
 			Why:"loop".into(),
 			Digest:String::new(),
 		});
+
 		Layers.push(crate::Layer::Struct {
 			ID:format!("{}#10/Guard", First.ID),
 			Tile:First.ID.clone(),
@@ -140,10 +170,12 @@ pub fn Fn(
 			Why:"loop".into(),
 			Digest:String::new(),
 		});
+
 		crate::Layer::Chain::Fn(&Layers)?;
 	}
 
-	let Produced:Vec<crate::Tile::Struct> = Tiles.iter().map(|Item| crate::Tile::From::Fn(Item)).collect();
+	let Produced:Vec<crate::Tile::Struct> =
+		Tiles.iter().map(|Item| crate::Tile::From::Fn(Item)).collect();
 
 	for Tile in Produced.iter() {
 		crate::Repository::Write::Fn(Repository, Tile)?;
@@ -165,6 +197,7 @@ pub fn Fn(
 		.iter()
 		.filter(|Item| Item.State == crate::State::Enum::Active)
 		.count();
+
 	let Digest = crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}",
 		Tiles.len(),

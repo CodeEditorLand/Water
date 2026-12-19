@@ -9,14 +9,19 @@
 //!
 //! - `Handshake_Closed`, `Handshake_Too_Large`, `Handshake_Refused`.
 
-use std::io::{Read, Write};
-use std::net::TcpStream;
+use std::{
+	io::{Read, Write},
+	net::TcpStream,
+};
 
 /// Performs the WebSocket handshake on `Stream`.
 pub fn Fn(
 	Stream:&mut TcpStream,
+
 	Host:&str,
+
 	Port:u16,
+
 	Path:&str,
 ) -> Result<(), String> {
 	let Request = format!(
@@ -29,12 +34,15 @@ pub fn Fn(
 	Stream.write_all(Request.as_bytes()).map_err(|Error| Error.to_string())?;
 
 	let mut Seen:Vec<u8> = Vec::new();
+
 	let mut Byte = [0u8; 1];
 
 	while !Seen.ends_with(b"\r\n\r\n") {
 		match Stream.read(&mut Byte) {
 			Ok(0) => return Err("Handshake_Closed".into()),
+
 			Ok(_) => Seen.push(Byte[0]),
+
 			Err(Error) => return Err(format!("Handshake:{}", Error)),
 		}
 

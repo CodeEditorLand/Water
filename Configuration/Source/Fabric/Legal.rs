@@ -14,13 +14,17 @@
 /// Returns whether `Transport` may cross `From → To`.
 pub fn Fn(
 	Fabric:&crate::Fabric::Struct,
+
 	From:&str,
+
 	To:&str,
+
 	Transport:&str,
 ) -> bool {
 	let Some(A) = Fabric.Find(From) else {
 		return false;
 	};
+
 	let Some(B) = Fabric.Find(To) else {
 		return false;
 	};

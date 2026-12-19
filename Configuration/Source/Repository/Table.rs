@@ -15,4 +15,5 @@ use redb::TableDefinition;
 pub const Tiles:TableDefinition<&str, &str> = TableDefinition::new("Tiles");
 
 /// Receipt rows keyed by receipt id.
-pub const Receipts:TableDefinition<&str, &str> = TableDefinition::new("Receipts");
+pub const Receipts:TableDefinition<&str, &str> =
+	TableDefinition::new("Receipts");

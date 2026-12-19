@@ -24,7 +24,6 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use ::Water::{
-	Wafer,
 	Example,
 	Fabric,
 	Layer,
@@ -38,6 +37,7 @@ use ::Water::{
 	State,
 	Tile,
 	VSCode,
+	Wafer,
 	Weave,
 	Wire,
 };
@@ -81,16 +81,24 @@ fn Mini() -> Fabric::Struct {
 	let Wires = vec![
 		Wire::Struct {
 			From:"A/Surface".into(),
+
 			To:"B/Boundary".into(),
+
 			Transports:vec!["RPCProtocol".into()],
+
 			Atoms:vec![],
+
 			Cost:1,
 		},
 		Wire::Struct {
 			From:"B/Boundary".into(),
+
 			To:"C/Surface".into(),
+
 			Transports:vec!["RPCProtocol".into()],
+
 			Atoms:vec![],
+
 			Cost:1,
 		},
 	];
@@ -101,10 +109,15 @@ fn Mini() -> Fabric::Struct {
 #[test]
 fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 	let Fabric = Mini();
+
 	let mut Selection = BTreeMap::new();
+
 	Selection.insert("A/Surface".into(), "JS".into());
+
 	Selection.insert("B/Boundary".into(), "Node".into());
+
 	Selection.insert("C/Surface".into(), "Node".into());
+
 	Selection.insert("D/Capability".into(), "OS".into());
 
 	assert!(Fabric::Enumerate::Fn(&Fabric, "R3", &Selection).is_ok());
@@ -120,9 +133,11 @@ fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 #[test]
 fn Strand_Enumerates_Paths() {
 	let Fabric = Mini();
+
 	let Strands = Fabric::Strand::Fn(&Fabric, "A/Surface", "C/Surface", 8);
 
 	assert_eq!(Strands.len(), 1);
+
 	assert_eq!(Strands[0], vec!["A/Surface", "B/Boundary", "C/Surface"]);
 }
 
@@ -161,6 +176,7 @@ fn Seep_Refuses_Surface_To_Capability() {
 #[test]
 fn Seep_Accepts_Surface_To_Boundary() {
 	let Fabric = Mini();
+
 	let Row = Seep::Check::Fn(
 		&Fabric,
 		"A/Surface",
@@ -173,6 +189,7 @@ fn Seep_Accepts_Surface_To_Boundary() {
 	.unwrap();
 
 	assert_eq!(Row.Direction, "request");
+
 	assert_eq!(Row.Digest.len(), 64);
 }
 
@@ -183,13 +200,17 @@ fn Wafer_Transitions_Follow_State_Machine() {
 	assert_eq!(Tile.State, State::Enum::Unbound);
 
 	let Observed = Wafer::Transition::Fn(&Tile, "Observe", "loop").unwrap();
+
 	let Bound = Wafer::Transition::Fn(&Observed, "Bind", "loop").unwrap();
+
 	let Active = Wafer::Transition::Fn(&Bound, "Activate", "loop").unwrap();
 
 	assert_eq!(Active.State, State::Enum::Active);
+
 	assert!(Wafer::Transition::Fn(&Active, "Bind", "loop").is_err());
 
 	let Retired = Wafer::Transition::Fn(&Active, "Retire", "loop").unwrap();
+
 	let Archived = Wafer::Transition::Fn(&Retired, "Archive", "loop").unwrap();
 
 	assert_eq!(Archived.State, State::Enum::Archived);
@@ -200,24 +221,40 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 	let Layers = vec![
 		Layer::Struct {
 			ID:"T#10/Guard".into(),
+
 			Tile:"T".into(),
+
 			Kind:LayerKind::Enum::Guard,
+
 			Handler:"guard".into(),
+
 			Precedence:10,
+
 			When:"args.force != true".into(),
+
 			State:"Active".into(),
+
 			Why:"test".into(),
+
 			Digest:String::new(),
 		},
 		Layer::Struct {
 			ID:"T#5/Middleware".into(),
+
 			Tile:"T".into(),
+
 			Kind:LayerKind::Enum::Middleware,
+
 			Handler:"trace".into(),
+
 			Precedence:5,
+
 			When:String::new(),
+
 			State:"Active".into(),
+
 			Why:"test".into(),
+
 			Digest:String::new(),
 		},
 	];
@@ -225,6 +262,7 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 	let Trace = Layer::Chain::Trace(&Layers).unwrap();
 
 	assert_eq!(Trace.first().unwrap(), "enter:5:Middleware:trace");
+
 	assert_eq!(Trace.last().unwrap(), "exit:5:Middleware:trace");
 
 	let Collision = vec![Layers[0].clone(), Layers[0].clone()];
@@ -238,11 +276,15 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 #[test]
 fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
 	let First = Repository::Merge::Fn(None, "row-a").unwrap();
+
 	let Same = Repository::Merge::Fn(Some("row-a"), "row-a").unwrap();
+
 	let Conflict = Repository::Merge::Fn(Some("row-a"), "row-b");
 
 	assert!(First);
+
 	assert!(!Same);
+
 	assert_eq!(Conflict.unwrap_err(), "Digest_Conflict");
 }
 
@@ -250,21 +292,31 @@ fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
 fn Example_Runs_Full_Loop() {
 	let Root =
 		std::env::temp_dir().join(format!("WaterTest-{}", std::process::id()));
+
 	let _ = std::fs::remove_dir_all(&Root);
 
 	let Report = Example::Fn(&Root).unwrap();
 
 	assert_eq!(Report.Tiles, 4);
+
 	assert_eq!(Report.Active, 1);
+
 	assert_eq!(Report.Clones, 1);
+
 	assert_eq!(Report.Gap, 3);
+
 	assert_eq!(Report.Profiles, 3);
+
 	assert_eq!(Report.Events, 5);
+
 	assert_eq!(Report.Receipts, 1);
+
 	assert_eq!(Report.Layers, 2);
+
 	assert_eq!(Report.Digest.len(), 64);
 
 	let TileFile = Repository::Path::Fn(&Root, "R3", "Node/fs/readFileSync");
+
 	let CloneFile = Repository::Path::Clone(
 		&Root,
 		"R3",
@@ -273,7 +325,9 @@ fn Example_Runs_Full_Loop() {
 	);
 
 	assert!(TileFile.exists());
+
 	assert!(CloneFile.exists());
+
 	assert!(
 		Repository::Read::Fn(
 			&Repository::Struct::New(&Root),
@@ -290,13 +344,19 @@ fn Example_Runs_Full_Loop() {
 fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 	let Root = std::env::temp_dir()
 		.join(format!("WaterFixture-{}", std::process::id()));
+
 	let _ = std::fs::remove_dir_all(&Root);
 
 	std::fs::create_dir_all(Root.join("src/vscode-dts")).unwrap();
+
 	std::fs::create_dir_all(Root.join("src/vs/workbench/api/common")).unwrap();
+
 	std::fs::create_dir_all(Root.join("extensions/a")).unwrap();
+
 	std::fs::create_dir_all(Root.join("src/vs/workbench/contrib/foo")).unwrap();
+
 	std::fs::create_dir_all(Root.join("src/vs/editor/contrib/bar")).unwrap();
+
 	std::fs::create_dir_all(Root.join("src/vs/platform/baz")).unwrap();
 
 	std::fs::write(
@@ -305,6 +365,7 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 		 function openTextDocument(uri: Uri): Thenable<TextDocument>;\n	}\n}\n",
 	)
 	.unwrap();
+
 	std::fs::write(
 		Root.join("src/vs/workbench/api/common/extHost.protocol.ts"),
 		"export interface MainThreadCommandsShape extends IDisposable {\n	\
@@ -315,6 +376,7 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 		 \n};\n",
 	)
 	.unwrap();
+
 	std::fs::write(
 		Root.join("extensions/a/package.json"),
 		"{\"activationEvents\":[\"onCommand:x\"],\"contributes\":{\"commands\"\
@@ -327,20 +389,35 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 	let Report = VSCode::Parse::Fn(&Root).unwrap();
 
 	assert_eq!(Report.Namespaces, 1);
+
 	assert_eq!(Report.Members, 1);
+
 	assert_eq!(Report.Shapes, 1);
+
 	assert_eq!(Report.DollarMethods, 2);
+
 	assert_eq!(Report.RegisterMethods, 1);
+
 	assert_eq!(Report.ProxyIdentifiers, 1);
+
 	assert_eq!(Report.Manifests, 1);
+
 	assert_eq!(Report.Commands, 1);
+
 	assert_eq!(Report.Languages, 1);
+
 	assert_eq!(Report.Grammars, 1);
+
 	assert_eq!(Report.ActivationEvents, 1);
+
 	assert_eq!(Report.WorkbenchContribs, 1);
+
 	assert_eq!(Report.EditorContribs, 1);
+
 	assert_eq!(Report.PlatformDirs, 1);
+
 	assert_eq!(Report.Fabric.Weaves.len(), 1);
+
 	assert!(
 		Report
 			.Fabric
@@ -360,18 +437,26 @@ fn Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth() {
 		"loop",
 	)
 	.unwrap();
+
 	let Child = Wafer::Clone::Fn(&Base, 1, "flow-1", 8).unwrap();
 
 	assert_eq!(Child.ID, "R3/Node/fs/readFileSync@1");
+
 	assert_eq!(Child.Parent.as_deref(), Some("R3/Node/fs/readFileSync"));
+
 	assert_eq!(Child.Depth, 1);
+
 	assert_eq!(Child.Flow, "flow-1");
+
 	assert_eq!(Child.State, State::Enum::Observed);
+
 	assert_eq!(Child.Digest.len(), 64);
+
 	assert_eq!(
 		Wafer::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(),
 		"Depth_Exceeded"
 	);
+
 	assert_eq!(
 		Wafer::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(),
 		"Depth_Exceeded"
@@ -386,11 +471,13 @@ fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 		Promoter::Classify::Fn(&Rules, "Node/fs/readFileSync").Class,
 		"mechanical"
 	);
+
 	assert_eq!(
 		Promoter::Classify::Fn(&Rules, "ExtHostRpc/MainThreadCommandsShape")
 			.Class,
 		"mechanical"
 	);
+
 	assert_eq!(
 		Promoter::Classify::Fn(
 			&Rules,
@@ -399,6 +486,7 @@ fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 		.Class,
 		"mechanical"
 	);
+
 	assert_eq!(
 		Promoter::Classify::Fn(&Rules, "VSCodeApi/workspace/openTextDocument")
 			.Class,

@@ -15,16 +15,23 @@
 /// Validates and builds a Seep row.
 pub fn Fn(
 	Fabric:&crate::Fabric::Struct,
+
 	From:&str,
+
 	To:&str,
+
 	Transport:&str,
+
 	Abilities:&[&str],
+
 	Flow:&str,
+
 	Depth:u16,
 ) -> Result<crate::Seep::Struct, String> {
 	let Some(A) = Fabric.Find(From) else {
 		return Err("Unknown_Port".into());
 	};
+
 	let Some(B) = Fabric.Find(To) else {
 		return Err("Unknown_Port".into());
 	};
@@ -56,20 +63,34 @@ pub fn Fn(
 	} else {
 		"request"
 	};
+
 	let mut Row = crate::Seep::Struct {
 		ID:format!("seep:{}/{}", From, To),
+
 		From:From.into(),
+
 		To:To.into(),
+
 		Transport:Transport.into(),
+
 		Abilities:Abilities.iter().map(|Item| Item.to_string()).collect(),
+
 		Direction:Direction.into(),
+
 		Lossless:true,
+
 		Idempotent:false,
+
 		Bounded:true,
+
 		Guarded:true,
+
 		SkipHost:false,
+
 		Flow:Flow.into(),
+
 		Depth,
+
 		Digest:String::new(),
 	};
 

@@ -12,7 +12,6 @@
 /// Drains the in-memory events from `Target`, returns JSON.
 pub fn Fn(Target:&str) -> Result<String, String> {
 	let mut Stream = crate::Shock::Connect::Fn(Target)?;
-	let Expression = "(globalThis.__WaterNative && globalThis.__WaterNative.drain) ? globalThis.__WaterNative.drain() : '[]'";
 
-	crate::Shock::Evaluate::Fn(&mut Stream, 1, Expression)
+	crate::Shock::Evaluate::Fn(&mut Stream, 1, ::Script::Drain::Text)
 }

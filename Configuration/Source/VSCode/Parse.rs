@@ -27,22 +27,30 @@ fn CountDirs(Path:&Path) -> usize {
 /// Parses the repository at `Repo` into a report + Fabric.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	let DtsPath = Repo.join("src/vscode-dts/vscode.d.ts");
+
 	let Dts = std::fs::read_to_string(&DtsPath)
 		.map_err(|Error| format!("vscode.d.ts: {}", Error))?;
 
 	let mut Namespaces = 0usize;
+
 	let mut Declarations = 0usize;
+
 	let mut Members = 0usize;
+
 	let mut CurrentNamespace:Option<String> = None;
+
 	let mut Surfaces:Vec<(String, String)> = Vec::new();
 
 	for Line in Dts.lines() {
 		let Trim = Line.trim_start_matches('\t');
+
 		let Indent = Line.len() - Trim.len();
+
 		let Body = Trim.trim_end();
 
 		if Indent == 1 && Body.starts_with("export namespace ") {
 			let Rest = &Body["export namespace ".len()..];
+
 			let Name = Rest
 				.split(|C:char| C == ' ' || C == '{')
 				.next()
@@ -51,6 +59,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 			if !Name.is_empty() {
 				Namespaces += 1;
+
 				CurrentNamespace = Some(Name);
 			}
 
@@ -59,6 +68,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 		if Indent <= 1 && Body == "}" {
 			CurrentNamespace = None;
+
 			continue;
 		}
 
@@ -122,14 +132,20 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 	let ProtocolPath =
 		Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
+
 	let Protocol = std::fs::read_to_string(&ProtocolPath)
 		.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
 
 	let mut Shapes = 0usize;
+
 	let mut DollarMethods = 0usize;
+
 	let mut RegisterMethods = 0usize;
+
 	let mut ProxyIdentifiers = 0usize;
+
 	let mut InShape = false;
+
 	let mut ShapeNames:Vec<String> = Vec::new();
 
 	for Line in Protocol.lines() {
@@ -137,6 +153,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 		if Line.starts_with("export interface ") {
 			let Rest = &Line["export interface ".len()..];
+
 			let Name = Rest
 				.split(|C:char| C == ' ' || C == '{' || C == '<')
 				.next()
@@ -144,8 +161,11 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 			if Name.ends_with("Shape") {
 				Shapes += 1;
+
 				ShapeNames.push(Name.to_string());
+
 				InShape = true;
+
 				continue;
 			}
 		}
@@ -153,6 +173,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		if InShape {
 			if Trim == "}" && !Line.starts_with('\t') {
 				InShape = false;
+
 				continue;
 			}
 
@@ -171,20 +192,29 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	}
 
 	let mut Manifests = 0usize;
+
 	let mut Commands = 0usize;
+
 	let mut Languages = 0usize;
+
 	let mut Grammars = 0usize;
+
 	let mut Menus = 0usize;
+
 	let mut Views = 0usize;
+
 	let mut Configurations = 0usize;
+
 	let mut ActivationEvents = 0usize;
 
 	if let Ok(Entries) = std::fs::read_dir(Repo.join("extensions")) {
 		for Entry in Entries.flatten() {
 			let Manifest = Entry.path().join("package.json");
+
 			let Ok(Text) = std::fs::read_to_string(&Manifest) else {
 				continue;
 			};
+
 			let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text)
 			else {
 				continue;
@@ -250,10 +280,13 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	}
 
 	let WorkbenchContribs = CountDirs(&Repo.join("src/vs/workbench/contrib"));
+
 	let EditorContribs = CountDirs(&Repo.join("src/vs/editor/contrib"));
+
 	let PlatformDirs = CountDirs(&Repo.join("src/vs/platform"));
 
 	let mut Ports:Vec<crate::Port::Struct> = Vec::new();
+
 	let mut Wires:Vec<crate::Wire::Struct> = Vec::new();
 
 	for (Namespace, Name) in Surfaces.iter() {
@@ -267,6 +300,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 			In:vec![],
 			Out:vec![],
 		});
+
 		Wires.push(crate::Wire::Struct {
 			From:ID,
 			To:"Boundary/RPCProtocol".into(),
@@ -287,6 +321,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 			In:vec![],
 			Out:vec![],
 		});
+
 		Wires.push(crate::Wire::Struct {
 			From:ID,
 			To:"Boundary/RPCProtocol".into(),
@@ -304,6 +339,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		In:vec![],
 		Out:vec![],
 	});
+
 	Wires.push(crate::Wire::Struct {
 		From:"Boundary/RPCProtocol".into(),
 		To:"Host/ExtHost".into(),
@@ -311,6 +347,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		Atoms:vec![],
 		Cost:1,
 	});
+
 	Ports.push(crate::Port::Struct {
 		ID:"Host/ExtHost".into(),
 		Role:crate::Role::Enum::Host,
@@ -319,6 +356,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		In:vec![],
 		Out:vec![],
 	});
+
 	Wires.push(crate::Wire::Struct {
 		From:"Host/ExtHost".into(),
 		To:"Capability/OS".into(),
@@ -326,6 +364,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		Atoms:vec![],
 		Cost:1,
 	});
+
 	Ports.push(crate::Port::Struct {
 		ID:"Capability/OS".into(),
 		Role:crate::Role::Enum::Capability,
@@ -348,6 +387,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 			In:vec![],
 			Out:vec![],
 		});
+
 		Wires.push(crate::Wire::Struct {
 			From:ID,
 			To:"Capability/OS".into(),
@@ -374,7 +414,9 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	}
 
 	let mut Fabric = crate::Fabric::Struct { Ports, Wires, Weaves:Vec::new() };
+
 	let Weave = crate::Fabric::Enumerate::Fn(&Fabric, "R3", &Selection)?;
+
 	Fabric.Weaves.push(Weave);
 
 	Ok(crate::VSCode::Report::Struct {

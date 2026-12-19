@@ -32,9 +32,13 @@ fn main() {
 	match ::ExamplePassthrough::Run::Fn(&Root) {
 		Ok((Call, Report)) => {
 			println!("ExamplePassthrough at {}", Root.display());
-			println!("value={} passed={} mocked={}", Call.Value, Call.Passed, Call.Mocked);
 			println!(
-				"tiles={} active={} clones={} gap={} profiles={} events={} receipts={} layers={}",
+				"value={} passed={} mocked={}",
+				Call.Value, Call.Passed, Call.Mocked
+			);
+			println!(
+				"tiles={} active={} clones={} gap={} profiles={} events={} \
+				 receipts={} layers={}",
 				Report.Tiles,
 				Report.Active,
 				Report.Clones,

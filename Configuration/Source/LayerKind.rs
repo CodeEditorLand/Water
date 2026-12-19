@@ -15,10 +15,15 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
 	Middleware,
+
 	Guard,
+
 	Override,
+
 	Retire,
+
 	Rollback,
+
 	Relay,
 }
 
@@ -27,10 +32,15 @@ impl Enum {
 	pub fn Str(&self) -> &'static str {
 		match self {
 			Enum::Middleware => "Middleware",
+
 			Enum::Guard => "Guard",
+
 			Enum::Override => "Override",
+
 			Enum::Retire => "Retire",
+
 			Enum::Rollback => "Rollback",
+
 			Enum::Relay => "Relay",
 		}
 	}

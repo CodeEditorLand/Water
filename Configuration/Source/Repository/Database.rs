@@ -10,8 +10,9 @@
 //!
 //! - A database that cannot be created or opened: returned as `Err`.
 
-use redb::Database;
 use std::path::Path;
+
+use redb::Database;
 
 /// Opens or creates the Water redb database.
 pub fn Fn(Root:&Path) -> Result<Database, String> {

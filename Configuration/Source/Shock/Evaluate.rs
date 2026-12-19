@@ -12,7 +12,11 @@
 use std::net::TcpStream;
 
 /// Evaluates `Expression` and returns the string value.
-pub fn Fn(Stream:&mut TcpStream, Id:u64, Expression:&str) -> Result<String, String> {
+pub fn Fn(
+	Stream:&mut TcpStream,
+	Id:u64,
+	Expression:&str,
+) -> Result<String, String> {
 	let Request = serde_json::json!({
 		"id": Id,
 		"method": "Runtime.evaluate",
@@ -34,7 +38,8 @@ pub fn Fn(Stream:&mut TcpStream, Id:u64, Expression:&str) -> Result<String, Stri
 					return Err(format!("Inspector_Error:{}", Error));
 				}
 
-				if let Some(Details) = Value.pointer("/result/exceptionDetails") {
+				if let Some(Details) = Value.pointer("/result/exceptionDetails")
+				{
 					return Err(format!("Exception:{}", Details));
 				}
 

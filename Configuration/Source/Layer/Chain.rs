@@ -15,6 +15,7 @@ pub fn Fn(
 	Layers:&[crate::Layer::Struct],
 ) -> Result<Vec<crate::Layer::Struct>, String> {
 	let mut Sorted = Layers.to_vec();
+
 	Sorted.sort_by_key(|Item| Item.Precedence);
 
 	for Pair in Sorted.windows(2) {
@@ -29,6 +30,7 @@ pub fn Fn(
 /// Produces the onion trace for the chain.
 pub fn Trace(Layers:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
 	let Sorted = Fn(Layers)?;
+
 	let mut Out:Vec<String> = Vec::new();
 
 	for Item in Sorted.iter() {

@@ -10,7 +10,11 @@
 //! - The first attach failure.
 
 /// Attaches to every target.
-pub fn Fn(Targets:&[String], WaterDir:&std::path::Path, ProbePath:&str) -> Result<Vec<(String, String)>,String> {
+pub fn Fn(
+	Targets:&[String],
+	WaterDir:&std::path::Path,
+	ProbePath:&str,
+) -> Result<Vec<(String, String)>, String> {
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	for Target in Targets.iter() {

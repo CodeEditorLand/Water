@@ -10,8 +10,9 @@
 //!
 //! - Nothing: a poisoned lock returns an error at the call site.
 
-use bbtree::BBTreeMap;
 use std::sync::{Mutex, OnceLock};
+
+use bbtree::BBTreeMap;
 
 /// The store state: ordered rows, next sequence, current count.
 pub struct State {
@@ -29,5 +30,7 @@ static Store:OnceLock<Mutex<State>> = OnceLock::new();
 
 /// Returns the process-wide event store.
 pub fn Fn() -> &'static Mutex<State> {
-	Store.get_or_init(|| Mutex::new(State { Map:BBTreeMap::new(), Next:0, Count:0 }))
+	Store.get_or_init(|| {
+		Mutex::new(State { Map:BBTreeMap::new(), Next:0, Count:0 })
+	})
 }

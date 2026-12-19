@@ -13,6 +13,7 @@
 /// Classifies `Port` against `Rules`.
 pub fn Fn(
 	Rules:&[crate::Promoter::Rule::Struct],
+
 	Port:&str,
 ) -> crate::Promoter::Rule::Struct {
 	for Rule in Rules.iter() {
@@ -29,8 +30,11 @@ pub fn Fn(
 
 	crate::Promoter::Rule::Struct {
 		Match:"*".into(),
+
 		Class:"semantic".into(),
+
 		Template:String::new(),
+
 		Parity:String::new(),
 	}
 }

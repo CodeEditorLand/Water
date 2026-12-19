@@ -13,8 +13,11 @@
 /// Computes the gap rows.
 pub fn Fn(
 	Declared:&[String],
+
 	Observed:&[String],
+
 	Tested:&[String],
+
 	Implemented:&[String],
 ) -> Vec<crate::Gap::Struct> {
 	let mut Ports:std::collections::BTreeSet<String> =
@@ -29,8 +32,11 @@ pub fn Fn(
 
 	for Port in Ports {
 		let HasDeclared = Declared.iter().any(|Item| Item == &Port);
+
 		let HasObserved = Observed.iter().any(|Item| Item == &Port);
+
 		let HasTested = Tested.iter().any(|Item| Item == &Port);
+
 		let HasImplemented = Implemented.iter().any(|Item| Item == &Port);
 
 		if !HasImplemented && (HasDeclared || HasObserved || HasTested) {

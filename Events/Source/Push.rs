@@ -13,11 +13,18 @@ use std::ops::ControlFlow;
 
 /// Appends one row to the store, bounded by `MaxEvents`.
 pub fn Fn(Row:crate::Row::Struct) -> Result<(), String> {
-	let mut Guard = crate::Store::Fn().lock().map_err(|_| "Store_Poisoned".to_string())?;
+	let mut Guard =
+		crate::Store::Fn().lock().map_err(|_| "Store_Poisoned".to_string())?;
 
 	let Seq = Guard.Next;
+
 	Guard.Next += 1;
-	Guard.Map.insert(Seq, Row).map_err(|_| "Store_Insert_Failed".to_string())?;
+
+	Guard
+		.Map
+		.insert(Seq, Row)
+		.map_err(|_| "Store_Insert_Failed".to_string())?;
+
 	Guard.Count += 1;
 
 	let Cap = crate::MaxEvents::Fn();
@@ -30,6 +37,7 @@ pub fn Fn(Row:crate::Row::Struct) -> Result<(), String> {
 		};
 
 		Guard.Map.remove(&Key);
+
 		Guard.Count -= 1;
 	}
 

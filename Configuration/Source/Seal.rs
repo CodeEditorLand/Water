@@ -14,11 +14,16 @@ use sha2::{Digest, Sha256};
 /// Sha256 hex digest of `Text`.
 pub fn Fn(Text:&str) -> String {
 	let mut Hasher = Sha256::new();
+
 	Hasher.update(Text.as_bytes());
+
 	let Bytes = Hasher.finalize();
+
 	let mut Out = String::with_capacity(64);
+
 	for Byte in Bytes.iter() {
 		Out.push_str(&format!("{:02x}", Byte));
 	}
+
 	Out
 }

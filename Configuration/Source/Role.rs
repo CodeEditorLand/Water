@@ -14,8 +14,11 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Enum {
 	Surface,
+
 	Boundary,
+
 	Host,
+
 	Capability,
 }
 
@@ -24,8 +27,11 @@ impl Enum {
 	pub fn Str(&self) -> &'static str {
 		match self {
 			Enum::Surface => "Surface",
+
 			Enum::Boundary => "Boundary",
+
 			Enum::Host => "Host",
+
 			Enum::Capability => "Capability",
 		}
 	}

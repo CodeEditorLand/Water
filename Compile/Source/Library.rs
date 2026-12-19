@@ -76,9 +76,9 @@ pub fn Probe(Input:TokenStream) -> TokenStream {
 
 	let mut Config = Rest::Configuration::Compiler::Struct::default();
 
-	Config.Module = "commonjs".to_string();
+	Config.Module = "esmodule".to_string();
 	Config.ModuleFormat =
-		Rest::Configuration::ModuleFormat::Enum::Parse("commonjs");
+		Rest::Configuration::ModuleFormat::Enum::Parse("esmodule");
 
 	let Options = Rest::Configuration::Compile::Struct {
 		Entry:vec![vec![Dir.to_string_lossy().to_string()]],

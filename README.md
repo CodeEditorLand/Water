@@ -1,20 +1,50 @@
 # Water
 
-The Splash repository: fabric, tiles, layers, seeps, profiles, receipts, and the Splash loop.
+The Splash repository: fabric, tiles, layers, seeps, profiles, receipts, and the
+Splash loop.
 
 ## Crates
 
-- `Element/Water` (rlib + bin) - Water itself: `Fabric` (`Legal`, `Enumerate`, `Strand`), `Port`, `Wire`, `Weave`, `Atom`, `Role`, `Seep` (`Check`), `Tile` (`Transition`, `Clone`), `State`, `Layer` (`Chain`), `LayerKind`, `Event`, `Profile` (`Fold`), `Promoter` (`Rule`, `Load`, `Classify`), `Repository` (`Path`, `Read`, `Merge`, `Write`), `Gap`, `Receipt`, `Report`, `Seal`, `Splash` (`Diff`, `Promote`, `Run`), `VSCode` (`Parse`, `Report`), `Shock` (one file per concept: `Resolve`, `Parse`, `Handshake`, `Connect`, `SendFrame`, `SendText`, `SendPong`, `ReadText`, `Evaluate`, `Attach`, `Drain`, `Multi`, `MultiDrain`), `Example`, `Binary`. No Rest, no napi.
-- `Element/Water/Events` (rlib) - the probe's memory and parameters: `Row`, `Store`, `Push`, `Take`, `MaxEvents`, `Parameters` (`Struct`, `Fn` from env, `Derive` from a Fabric's surfaces), `Serialize`.
-- `Element/Water/Addon` (cdylib, napi-rs `probe.node`) - one file per concept: `DlInfo`, `Path`, `Check`, `Property`, `Set`, `Call`, `Text`, `Int`, `NewObject`, `Array`, `Install`, `Record`, `Drain`, `Exports`, `Probe` (`Compile::Probe!("Probe.ts")`), plus `Probe.ts` and `build.rs` (`napi_build::setup()` + `probe.node` symlink, no `cp`).
-- `Element/Water/Compile` (proc macro) - `Compile::Probe!`: compiles a `.ts` file with Rest as a library at compile time and expands to the JS text.
+- `Element/Water` (rlib + bin) - Water itself: `Fabric` (`Legal`, `Enumerate`,
+  `Strand`), `Port`, `Wire`, `Weave`, `Atom`, `Role`, `Seep` (`Check`), `Tile`
+  (`Transition`, `Clone`), `State`, `Layer` (`Chain`), `LayerKind`, `Event`,
+  `Profile` (`Fold`), `Promoter` (`Rule`, `Load`, `Classify`), `Repository`
+  (`Path`, `Read`, `Merge`, `Write`), `Gap`, `Receipt`, `Report`, `Seal`,
+  `Splash` (`Diff`, `Promote`, `Run`), `VSCode` (`Parse`, `Report`), `Shock`
+  (one file per concept: `Resolve`, `Parse`, `Handshake`, `Connect`,
+  `SendFrame`, `SendText`, `SendPong`, `ReadText`, `Evaluate`, `Attach`,
+  `Drain`, `Multi`, `MultiDrain`), `Example`, `Binary`. No Rest, no napi.
+- `Element/Water/Events` (rlib) - the probe's memory and parameters: `Row`,
+  `Store`, `Push`, `Take`, `MaxEvents`, `Parameters` (`Struct`, `Fn` from env,
+  `Derive` from a Fabric's surfaces), `Serialize`.
+- `Element/Water/Addon` (cdylib, napi-rs `probe.node`) - one file per concept:
+  `DlInfo`, `Path`, `Check`, `Property`, `Set`, `Call`, `Text`, `Int`,
+  `NewObject`, `Array`, `Install`, `Record`, `Drain`, `Exports`, `Probe`
+  (`Compile::Probe!("Probe.ts")`), plus `Probe.ts` and `build.rs`
+  (`napi_build::setup()` + `probe.node` symlink, no `cp`).
+- `Element/Water/Compile` (proc macro) - `Compile::Probe!`: compiles a `.ts`
+  file with Rest as a library at compile time and expands to the JS text.
 
 ## How the probe works
 
-- `Probe.ts` is thin: no file operations, no buffers, no JSON. The addon supplies parameters (`globalThis.__WaterParams`: `MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `Pid`, `Surfaces`, `Hooks`, `Weave`) and owns the store (`globalThis.__WaterNative.record` / `.drain`). The probe wraps `vscode` (Proxy), Node builtins, `RPCProtocol._remoteCall` and `child_process`, tracks the stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send`.
-- Events live in Rust memory (`Events::Store`, ring-bounded by `WATER_MAX_EVENTS`); children forward to the parent; `drain` serializes with `serde_json`.
-- Shock (outside) attaches to one or more inspector/CDP endpoints, loads the addon in the target (`require(probe.node)` / `createRequire`), resumes the debugger, and drains the memory events via `Runtime.evaluate` → `Water --drain`.
-- Parameters are derivable: `Events::Parameters::Derive(Ports, ProbePath)` builds them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)` reads `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`, `WATER_HOOKS`, `WATER_WEAVE`.
+- `Probe.ts` is thin: no file operations, no buffers, no JSON. The addon
+  supplies parameters (`globalThis.__WaterParams`: `MaxDepth`, `MaxEvents`,
+  `Flow`, `ProbePath`, `Pid`, `Surfaces`, `Hooks`, `Weave`) and owns the store
+  (`globalThis.__WaterNative.record` / `.drain`). The probe wraps `vscode`
+  (Proxy), Node builtins, `RPCProtocol._remoteCall` and `child_process`, tracks
+  the stack with `AsyncLocalStorage`, records re-entry and forwards child events
+  over `process.send`.
+- Events live in Rust memory (`Events::Store`, ring-bounded by
+  `WATER_MAX_EVENTS`); children forward to the parent; `drain` serializes with
+  `serde_json`.
+- Shock (outside) attaches to one or more inspector/CDP endpoints, loads the
+  addon in the target (`require(probe.node)` / `createRequire`), resumes the
+  debugger, and drains the memory events via `Runtime.evaluate` →
+  `Water --drain`.
+- Parameters are derivable: `Events::Parameters::Derive(Ports, ProbePath)`
+  builds them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)`
+  reads `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`,
+  `WATER_HOOKS`, `WATER_WEAVE`.
 
 ## Commands
 
@@ -37,3 +67,13 @@ cargo run -p Water -- --drain 127.0.0.1:9231,127.0.0.1:9232 <dir>
 cargo build -p Addon            # produces Target/debug/probe.node (symlink, no cp)
 node -r <abs>/probe.node app.js # events in memory; require('probe.node').drain() returns JSON
 ```
+
+## Rule
+
+Every `.ts`/`.js` that is included, parsed, read, ingested or run from Rust must
+be compiled by Rest and live beside the `.rs` file that uses it (e.g.
+`Addon/Probe.ts`, `Script/Attach/Attach.ts`, `Script/Drain/Drain.ts`,
+`Script/Call/Call.ts`) - even the smallest string or expression
+parsed/evaluated. No JavaScript expression is built in Rust: parameters are
+passed as data (CDP `Runtime.callFunctionOn` arguments) and the code is compiled
+TS.

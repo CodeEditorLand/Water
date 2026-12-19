@@ -16,7 +16,9 @@ use std::collections::BTreeMap;
 /// Validates `Selection` against `Fabric` and returns the weave.
 pub fn Fn(
 	Fabric:&crate::Fabric::Struct,
+
 	ID:&str,
+
 	Selection:&BTreeMap<String, String>,
 ) -> Result<crate::Weave::Struct, String> {
 	for Port in Fabric.Ports.iter() {

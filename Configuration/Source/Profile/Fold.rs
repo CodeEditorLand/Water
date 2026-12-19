@@ -24,25 +24,40 @@ pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {
 
 	for (Port, Group) in Groups {
 		let InCalls = Group.len() as u64;
+
 		let InBytes:u64 = Group.iter().map(|Item| Item.ArgsBytes as u64).sum();
+
 		let OutBytes:u64 =
 			Group.iter().map(|Item| Item.ResultBytes as u64).sum();
+
 		let Errors:u64 = Group.iter().filter(|Item| Item.Error).count() as u64;
+
 		let mut Latency:Vec<u64> =
 			Group.iter().map(|Item| Item.DurationMS).collect();
+
 		Latency.sort();
 
 		let P50 = Latency[Latency.len() / 2];
+
 		let P95 = Latency[(Latency.len() * 95 / 100).min(Latency.len() - 1)];
+
 		let mut Row = crate::Profile::Struct {
 			Port:Port.clone(),
+
 			InCalls,
+
 			InBytes,
+
 			OutCalls:InCalls,
+
 			OutBytes,
+
 			LatencyP50:P50,
+
 			LatencyP95:P95,
+
 			Errors,
+
 			Digest:String::new(),
 		};
 
@@ -57,6 +72,7 @@ pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {
 			Row.LatencyP95,
 			Row.Errors
 		));
+
 		Out.push(Row);
 	}
 
