@@ -125,12 +125,12 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 		return Err(format!("Editor_ApiCommon_Missing: {}", Common.display()));
 	}
 
-	let Api_Impl = Common.join("extHost.api.impl.ts");
+	let API_Impl = Common.join("extHost.api.impl.ts");
 
 	let Protocol_Path = Common.join("extHost.protocol.ts");
 
-	if !Api_Impl.is_file() {
-		return Err(format!("Source_Missing: {}", Relative(Editor, &Api_Impl)));
+	if !API_Impl.is_file() {
+		return Err(format!("Source_Missing: {}", Relative(Editor, &API_Impl)));
 	}
 
 	if !Protocol_Path.is_file() {

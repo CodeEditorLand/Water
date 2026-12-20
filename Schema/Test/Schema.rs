@@ -533,7 +533,7 @@ fn Missing_Languages_Refused() {
 /// Asserts the real `vscode.d.ts` yields 156 sorted API entries across 16
 /// namespaces.
 #[test]
-fn Parse_Vscode_Dts_API() {
+fn Parse_VSCode_Dts_API() {
 	let API = Schema::Parse::API(&Real_Dts()).expect("vscode.d.ts parses");
 
 	assert_eq!(API.len(), 156);
@@ -685,7 +685,7 @@ fn Parse_Vscode_Dts_API() {
 /// Asserts the real `vscode.d.ts` yields exact `Types` declaration counts,
 /// order and membership, and that a missing module block is refused.
 #[test]
-fn Parse_Real_Vscode_Dts_Types() {
+fn Parse_Real_VSCode_Dts_Types() {
 	let Types =
 		Schema::Parse::Types(&Real_Dts()).expect("vscode.d.ts types parse");
 
@@ -782,7 +782,7 @@ fn Parse_Real_Vscode_Dts_Types() {
 /// Asserts the fixture `vscode.d.ts` lists exported namespaces and keeps
 /// bare-namespace members and function overloads in `Types`.
 #[test]
-fn Parse_Vscode_Dts_Types_Fixture() {
+fn Parse_VSCode_Dts_Types_Fixture() {
 	let Types = Schema::Parse::Types(&Fixture("vscode.d.ts"))
 		.expect("fixture vscode.d.ts types parse");
 

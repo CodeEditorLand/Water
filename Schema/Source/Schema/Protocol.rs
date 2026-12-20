@@ -90,6 +90,11 @@ pub struct Protocol {
 	/// -> shape name and method signatures.
 	#[serde(default)]
 	pub Shapes:BBTreeMap<String, Shape>,
+
+	/// `MainContext` proxy shapes in declaration order; runtime numeric
+	/// channel ids are 1-based indexes into this list.
+	#[serde(default)]
+	pub Proxy_Order:Vec<String>,
 }
 
 /// One `*Shape` interface and its parsed method signatures.
@@ -246,6 +251,12 @@ pub fn Parse_Program<'a>(
 	}
 
 	let mut Protocol = Protocol::default();
+
+	Protocol.Proxy_Order = Collector
+		.Entries
+		.iter()
+		.map(|(_, Shape_Name, _)| Shape_Name.clone())
+		.collect();
 
 	// Canonical runtime channel per shape (only `MainThread` entries).
 	let mut Canonical:BBTreeMap<String, String> = BBTreeMap::new();

@@ -100,6 +100,11 @@ pub struct Protocol {
 
 	/// `createProxyIdentifier(...)` calls anywhere in the program.
 	pub Proxy_Identifiers:usize,
+
+	/// `MainContext` proxy shapes in declaration order; runtime numeric
+	/// channel ids are 1-based indexes into this list.
+	#[serde(default)]
+	pub Proxy_Order:Vec<String>,
 }
 
 /// Whether `Name` ends with `Shape` followed by one or more ASCII digits.
@@ -218,6 +223,10 @@ pub mod Parse {
 
 		Out.Shape_Signatures =
 			super::super::Protocol::Collect_Shapes(&Parsed.program, Text);
+
+		if let Ok(Parsed) = super::super::Protocol::Parse(Text, Path) {
+			Out.Proxy_Order = Parsed.Proxy_Order;
+		}
 
 		Ok(Out)
 	}

@@ -49,12 +49,12 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
 		);
 	}
 
-	for Api in Model.API.iter() {
-		if Api.Namespace.is_empty() || Api.Name.is_empty() {
+	for API in Model.API.iter() {
+		if API.Namespace.is_empty() || API.Name.is_empty() {
 			continue;
 		}
 
-		let Id = format!("{}.{}", Api.Namespace, Api.Name);
+		let Id = format!("{}.{}", API.Namespace, API.Name);
 
 		Map.entry(Id.clone()).or_insert_with(|| {
 			Entry {
@@ -64,9 +64,9 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
 
 				Kind:Kind::Callable,
 
-				Namespace:Api.Namespace.clone(),
+				Namespace:API.Namespace.clone(),
 
-				Name:Api.Name.clone(),
+				Name:API.Name.clone(),
 
 				Declared:true,
 

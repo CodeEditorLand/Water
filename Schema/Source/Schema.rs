@@ -7,7 +7,7 @@
 //!   writes `<Out>/Schema.json`; returns the extracted language-feature
 //!   declaration count (interface fields + interface methods + `languages`
 //!   methods).
-//! - `Fn_With_API(<LanguageFeatures>, <ExtHost>, <VscodeDts>, <Out>) ->
+//! - `Fn_With_API(<LanguageFeatures>, <ExtHost>, <VSCodeDts>, <Out>) ->
 //!   Result<usize, String>`: same, with an explicit `vscode.d.ts` path.
 //! - `Model_Fn(<LanguageFeatures>, <ExtHost>) -> Result<Model, String>`: parses
 //!   all three sources (deriving `vscode.d.ts` from `ExtHost`) and returns the
@@ -17,12 +17,12 @@
 //!   callers that reuse one model across stages.
 //! - `Parse::Fn(<LanguageFeatures>, <ExtHost>) -> Result<Model, String>`:
 //!   returns the model with an empty `API`.
-//! - `Parse::Fn_With_API(<LanguageFeatures>, <ExtHost>, <VscodeDts>) ->
+//! - `Parse::Fn_With_API(<LanguageFeatures>, <ExtHost>, <VSCodeDts>) ->
 //!   Result<Model, String>`: returns the model including `API`.
-//! - `Parse::API(<VscodeDts>) -> Result<Vec<API::Struct>, String>`: returns the
+//! - `Parse::API(<VSCodeDts>) -> Result<Vec<API::Struct>, String>`: returns the
 //!   exported namespace functions sorted by `(Namespace, Name)` with overloads
 //!   in source order.
-//! - `Parse::Types(<VscodeDts>) -> Result<Types, String>`: returns the
+//! - `Parse::Types(<VSCodeDts>) -> Result<Types, String>`: returns the
 //!   `vscode.d.ts` declaration inventory (interfaces, classes, enums, aliases,
 //!   events, namespaces, variables, functions).
 //! - `API_Params(<Model>) -> BBTreeMap<String, Vec<API_Param>>`: maps
@@ -209,24 +209,24 @@ pub mod Parse {
 		})
 	}
 
-	/// Parse `LanguageFeatures`, `ExtHost` and `VscodeDts` into a `Model`.
+	/// Parse `LanguageFeatures`, `ExtHost` and `VSCodeDts` into a `Model`.
 	///
 	/// # Errors
 	///
 	/// Returns an `Err` under the same conditions as `Fn`, plus a missing,
-	/// unparsable or module-less `VscodeDts`.
+	/// unparsable or module-less `VSCodeDts`.
 	pub fn Fn_With_API(
 		LanguageFeatures:&Path,
 
 		ExtHost:&Path,
 
-		VscodeDts:&Path,
+		VSCodeDts:&Path,
 	) -> Result<Model, String> {
 		let (Interfaces, Methods) = Parse_Pair(LanguageFeatures, ExtHost)?;
 
-		let API = API(VscodeDts)?;
+		let API = API(VSCodeDts)?;
 
-		let Types_Model = Types(VscodeDts)?;
+		let Types_Model = Types(VSCodeDts)?;
 
 		Ok(Model { Interfaces, Methods, API, Types:Types_Model })
 	}
@@ -238,11 +238,11 @@ pub mod Parse {
 	///
 	/// Returns an `Err` naming the path when the file is missing or unparsable,
 	/// or when no `declare module 'vscode'` block exists.
-	pub fn API(VscodeDts:&Path) -> Result<Vec<super::API::Struct>, String> {
-		let Text = Hosted::File::Read(VscodeDts)
-			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
+	pub fn API(VSCodeDts:&Path) -> Result<Vec<super::API::Struct>, String> {
+		let Text = Hosted::File::Read(VSCodeDts)
+			.map_err(|Error| format!("{}: {}", VSCodeDts.display(), Error))?;
 
-		super::API::Parse::Fn(&Text, VscodeDts)
+		super::API::Parse::Fn(&Text, VSCodeDts)
 	}
 
 	/// Parse the declaration inventory from `vscode.d.ts`.
@@ -251,11 +251,11 @@ pub mod Parse {
 	///
 	/// Returns an `Err` naming the path when the file is missing or unparsable,
 	/// or when no `declare module 'vscode'` block exists.
-	pub fn Types(VscodeDts:&Path) -> Result<super::Types::Types, String> {
-		let Text = Hosted::File::Read(VscodeDts)
-			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
+	pub fn Types(VSCodeDts:&Path) -> Result<super::Types::Types, String> {
+		let Text = Hosted::File::Read(VSCodeDts)
+			.map_err(|Error| format!("{}: {}", VSCodeDts.display(), Error))?;
 
-		super::Types::Parse::Fn(&Text, VscodeDts)
+		super::Types::Parse::Fn(&Text, VSCodeDts)
 	}
 
 	/// Shared two-file parse for `languageFeatures.ts` and
@@ -301,9 +301,9 @@ pub fn Fn(
 
 	Out:&Path,
 ) -> Result<usize, String> {
-	let VscodeDts = Vscode_Dts(ExtHost)?;
+	let VSCodeDts = VSCode_Dts(ExtHost)?;
 
-	Fn_With_API(LanguageFeatures, ExtHost, &VscodeDts, Out)
+	Fn_With_API(LanguageFeatures, ExtHost, &VSCodeDts, Out)
 }
 
 /// Parses the VS Code schema with an explicit `vscode.d.ts` path and writes
@@ -323,11 +323,11 @@ pub fn Fn_With_API(
 
 	ExtHost:&Path,
 
-	VscodeDts:&Path,
+	VSCodeDts:&Path,
 
 	Out:&Path,
 ) -> Result<usize, String> {
-	let Model = Parse::Fn_With_API(LanguageFeatures, ExtHost, VscodeDts)?;
+	let Model = Parse::Fn_With_API(LanguageFeatures, ExtHost, VSCodeDts)?;
 
 	Fn_With_Model(&Model, Out)
 }
@@ -343,9 +343,9 @@ pub fn Model_Fn(
 
 	ExtHost:&Path,
 ) -> Result<Model, String> {
-	let VscodeDts = Vscode_Dts(ExtHost)?;
+	let VSCodeDts = VSCode_Dts(ExtHost)?;
 
-	Parse::Fn_With_API(LanguageFeatures, ExtHost, &VscodeDts)
+	Parse::Fn_With_API(LanguageFeatures, ExtHost, &VSCodeDts)
 }
 
 /// Writes `<Out>/Schema.json` from an already parsed model and returns the
@@ -370,7 +370,7 @@ pub fn Fn_With_Model(Model:&Model, Out:&Path) -> Result<usize, String> {
 }
 
 /// Derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path.
-fn Vscode_Dts(ExtHost:&Path) -> Result<PathBuf, String> {
+fn VSCode_Dts(ExtHost:&Path) -> Result<PathBuf, String> {
 	let Source = ExtHost.ancestors().nth(5).ok_or_else(|| {
 		format!("cannot derive vscode.d.ts from {}", ExtHost.display())
 	})?;

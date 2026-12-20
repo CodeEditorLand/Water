@@ -4,7 +4,7 @@
 //!
 //! - `Struct` carries the language-feature `Model` and the
 //!   `extHost.protocol.ts` `Protocol` side by side.
-//! - `Parse::Fn(<LanguageFeatures>, <ExtHost>, <VscodeDts>, <Protocol>) ->
+//! - `Parse::Fn(<LanguageFeatures>, <ExtHost>, <VSCodeDts>, <Protocol>) ->
 //!   Result<Struct, String>`: parses every VS Code schema source once and
 //!   returns the combined document.
 //! - `MUST` keep the `Model` and `Protocol` types identical to their owning
@@ -48,14 +48,14 @@ pub mod Parse {
 
 		ExtHost:&std::path::Path,
 
-		VscodeDts:&std::path::Path,
+		VSCodeDts:&std::path::Path,
 
 		ProtocolPath:&std::path::Path,
 	) -> Result<Struct, String> {
 		let Model = crate::Schema::Parse::Fn_With_API(
 			LanguageFeatures,
 			ExtHost,
-			VscodeDts,
+			VSCodeDts,
 		)?;
 
 		let Text = Hosted::File::Read(ProtocolPath).map_err(|Error| {
