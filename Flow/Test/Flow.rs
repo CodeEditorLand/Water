@@ -18,9 +18,10 @@
 //! - Proves `Flow::Live_Probe` refuses a missing probe with
 //!   `Probe_Missing:<path>` before running any pass or writing `flow.json`.
 //! - Proves `Selfcheck::Fn` reports `ok: true` with every gate in order when
-//!   the gates and `policy.json` hold, and records `ok: false` checks while
-//!   still writing `selfcheck.json` when `policy.json` or all inputs are
-//!   missing.
+//!   the gates and `policy.json` hold, records `ok: false` checks while still
+//!   writing `selfcheck.json` when `policy.json` or all inputs are missing, and
+//!   fails the `naming` check when an emitted identifier is not in the schema
+//!   or dictionary.
 //!
 //! ## Limits
 //!
@@ -577,6 +578,18 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	JSON::Write(&Dir.join("policy.json"), &json!({ "surfaces": [] }))
 		.expect("write policy.json");
 
+	let Generated = Dir.join("Generated").join("Water");
+
+	std::fs::create_dir_all(&Generated).expect("create Generated/Water");
+
+	JSON::Write(
+		&Generated.join("ILanguageFeaturesService.json"),
+		&json!({
+			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
+		}),
+	)
+	.expect("write Generated/Water map");
+
 	let Value = Selfcheck::Fn(&Dir).expect("selfcheck");
 
 	assert_eq!(Value.get("ok").and_then(Value::as_bool), Some(true));
@@ -597,6 +610,9 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 			"reverse_determinism",
 			"parity",
 			"parity_determinism",
+			"naming",
+			"fixture_round_trip",
+			"fixture_determinism",
 			"policy",
 			"receipts"
 		]
@@ -654,6 +670,9 @@ fn Selfcheck_Fails_When_Policy_Is_Missing() {
 		"reverse_determinism",
 		"parity",
 		"parity_determinism",
+		"naming",
+		"fixture_round_trip",
+		"fixture_determinism",
 		"receipts",
 	] {
 		assert_eq!(
@@ -686,6 +705,9 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 		"reverse_determinism",
 		"parity",
 		"parity_determinism",
+		"naming",
+		"fixture_round_trip",
+		"fixture_determinism",
 		"policy",
 		"receipts",
 	] {
@@ -700,6 +722,65 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 		JSON::Read(&Dir.join("selfcheck.json")).expect("selfcheck.json parses");
 
 	assert_eq!(Written, Value);
+}
+
+/// Proves an emitted identifier absent from the schema/dictionary fails only
+/// the `naming` check while the rest of the sweep still reports.
+#[test]
+fn Selfcheck_Fails_Naming_When_Emitted_Identifier_Is_Invented() {
+	let (_Root, _Editor, Dir) = Tree();
+
+	JSON::Write(&Dir.join("policy.json"), &json!({ "surfaces": [] }))
+		.expect("write policy.json");
+
+	let Generated = Dir.join("Generated").join("Water");
+
+	std::fs::create_dir_all(&Generated).expect("create Generated/Water");
+
+	JSON::Write(
+		&Generated.join("ILanguageFeaturesService.json"),
+		&json!({
+			"inventedProvider": "VSCodeAPI/languages/registerInventedProvider"
+		}),
+	)
+	.expect("write invented Generated/Water map");
+
+	let Value = Selfcheck::Fn(&Dir).expect("selfcheck writes report");
+
+	assert_eq!(Value.get("ok").and_then(Value::as_bool), Some(false));
+
+	let Naming = Check_Of(&Value, "naming");
+
+	assert_eq!(Naming.get("ok").and_then(Value::as_bool), Some(false));
+
+	let Detail = Naming
+		.get("detail")
+		.and_then(Value::as_str)
+		.expect("naming detail");
+
+	assert!(Detail.contains("Naming gate refused"), "{Detail}");
+
+	assert!(Detail.contains("inventedProvider"), "{Detail}");
+
+	for Name in [
+		"coverage",
+		"reverse",
+		"reverse_determinism",
+		"parity",
+		"parity_determinism",
+		"fixture_round_trip",
+		"fixture_determinism",
+		"policy",
+		"receipts",
+	] {
+		assert_eq!(
+			Check_Of(&Value, Name).get("ok").and_then(Value::as_bool),
+			Some(true),
+			"check {Name} should pass"
+		);
+	}
+
+	assert!(Dir.join("selfcheck.json").is_file());
 }
 
 /// Proves the incremental revision record resumes on an unchanged tree and

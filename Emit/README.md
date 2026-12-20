@@ -95,6 +95,32 @@ override row) is gated against the exact VS Code surfaces in
 - `Configuration/Generated/Module.rs` - `#[path]` index, including
   `pub mod Contract;`, `pub mod Surfaces;` and one module per surface.
 - `Configuration/Generated/Matrix.rs` - tile table `(tile, surface, match)`.
+- `Configuration/Generated/Rpc.rs` - emitted when the resolved rows include any
+  `ExtHostRPC/<Shape>` surface. It is one sorted `Handler` table
+  (`Surface`, `Shape`, `Side`, `Tile`, `Match`, `Provider`, `State`) with
+  `DIGEST` (SHA-256 over the `|`-joined rows), `COUNT`, `HANDLERS`, `Find` and
+  `Known`, under the fenced `Emit/Source/Rpc.md` header.
+
+When a sibling `<Mountain>/../Vine` directory exists, the same rows and digest
+are written to `<Vine>/Configuration/Generated/Rpc.rs` and `Module.rs` under
+the fenced `Emit/Source/Vine.md` and `VineModule.md` headers. Vine's tree is a
+deterministic row/lookup scaffold for proto and handler generation.
+
+## Per-Element Generated/Override tree contract
+
+`Emit::Tree::Rows()` declares the owner, Element-relative paths and Cargo
+features for every tree Water writes; `Emit::Tree::Document()` renders the same
+rows as Markdown.
+
+| Element | Owner | Generated | Override | Features |
+| --- | --- | --- | --- | --- |
+| Mountain | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`, `Water_Override` |
+| Vine | Water Emit | `Configuration/Generated` | - | `Water_Generated` |
+
+Rules: the named owner writes the tree; generated files are never hand-edited;
+each tree compiles only behind its named feature; authored overrides win over
+generated rows for the same surface; an Element with no override tree records
+an empty `Override`.
 
 ## Authored overrides
 

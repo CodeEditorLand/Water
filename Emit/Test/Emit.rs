@@ -1224,11 +1224,13 @@ fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
 
 /// Extracts the 64-hex `DIGEST` literal from generated source.
 fn Digest_Of(Text:&str) -> String {
-	let Marker = "pub const DIGEST:&str = \"";
+	let Flat = Squash(Text);
 
-	let At = Text.find(Marker).expect("digest marker");
+	let Marker = "pubconstDIGEST:&str=\"";
 
-	let Rest = &Text[At + Marker.len()..];
+	let At = Flat.find(Marker).expect("digest marker");
+
+	let Rest = &Flat[At + Marker.len()..];
 
 	let Digest:String = Rest.chars().take_while(|Each| *Each != '"').collect();
 

@@ -97,7 +97,7 @@ pub fn Digest(Rows:&[Row]) -> String {
 		.collect::<Vec<_>>()
 		.join("\n");
 
-	let mut Hasher = sha2::Sha256::new();
+	let mut Hasher = <sha2::Sha256 as sha2::Digest>::new();
 
 	sha2::Digest::update(&mut Hasher, List.as_bytes());
 
