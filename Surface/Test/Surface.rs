@@ -47,7 +47,8 @@ use ::Schema::{
 	Fixture,
 	Schema::{self, Model},
 };
-use ::Surface::{JSON, Surface};
+use Hosted::JSON;
+use ::Surface::Surface;
 
 /// The Land root above the `Surface` crate.
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }

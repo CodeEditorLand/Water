@@ -21,6 +21,9 @@
 //! - `MUST` write the sibling `<Mountain>/../Vine/Configuration/Generated/`
 //!   `Rpc.rs` and `Module.rs` from the same rows and digest when that Vine
 //!   directory exists (mechanism: `Rpc::Write_Vine`).
+//! - `MUST` write the sibling `<Mountain>/../Wind/Configuration/Generated/`
+//!   typed `SurfaceTable.ts` and `Module.ts` from `<WaterDir>/SurfaceTable.json`
+//!   when that Wind directory exists (mechanism: `Wind::Write_Wind`).
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   rows to `Provider = "Native"`; authored override rows still win by
 //!   `Surface`, and the `NATIVE` table records each promoted shortcut's
@@ -798,6 +801,14 @@ pub fn Fn(
 		.filter(|Vine| Vine.is_dir())
 	{
 		Count += crate::Rpc::Write_Vine(&Vine, &RpcRows)?;
+	}
+
+	if let Some(Wind) = Mountain
+		.parent()
+		.map(|Parent| Parent.join("Wind"))
+		.filter(|Wind| Wind.is_dir())
+	{
+		Count += crate::Wind::Write_Wind(&Wind, WaterDir)?;
 	}
 
 	let GeneratedRoot = WaterDir.join("Generated").join("Water");

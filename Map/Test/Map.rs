@@ -33,7 +33,8 @@ use std::{
 };
 
 use tempfile::TempDir;
-use ::Map::{JSON, Map};
+use ::Map::Map;
+use Hosted::JSON;
 
 /// Builds a temporary `WaterDir` with an optional `Dictionary.json`.
 fn Setup(Dictionary:Option<&str>) -> (TempDir, PathBuf) {

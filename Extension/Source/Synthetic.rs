@@ -119,9 +119,19 @@ pub fn With_Policy(
 
 	Hosted::File::Ensure(Out)?;
 
-	Hosted::File::Write(&Out.join("extension.js"), &Combined)?;
+	Eliminate::Emit::Fn(
+		&Out.join("extension.js"),
+		&Combined,
+		&Eliminate::Options::Struct::Default(),
+	)
+	.map_err(|Each| Each.to_string())?;
 
-	Hosted::File::Write(&Out.join("Dictionary.json"), &Dictionary_Text)?;
+	Eliminate::Emit::Fn(
+		&Out.join("Dictionary.json"),
+		&Dictionary_Text,
+		&Eliminate::Options::Struct::Default(),
+	)
+	.map_err(|Each| Each.to_string())?;
 
 	crate::Build::Copy_Table(WaterDir, Out)?;
 

@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Target>, <Mode>) -> Result<String, String>`: connects to `<Target>`
-//!   and calls `Script::Switch::Text` with `<Mode>` through `Call::Fn`.
+//!   and calls `Script::Switch::Text` with `<Mode>` through `Call::Fn`. When
+//!   `<Mode>` is `"on"` the compiled script also records one `CDP/switch` row
+//!   carrying the target `Flow`/`PID` so CDP-driven activation is evidenced in
+//!   the drained events.
 //! - `Multi(<Target>, <Mode>) -> Result<Vec<(String, String)>, String>`: trims
 //!   and drops blank targets, switches every target concurrently, and returns
 //!   `(target, outcome)` pairs in target order.
@@ -127,11 +130,16 @@ mod Tests {
 		);
 	}
 
-	/// Asserts the compiled switch script names `__WaterNative` and `arm`.
+	/// Asserts the compiled switch script names `__WaterNative`, `arm` and the
+	/// `CDP/switch` record path.
 	#[test]
 	fn Compiled_Script_Calls_Arm() {
 		assert!(Script::Switch::Text.contains("__WaterNative"));
 
 		assert!(Script::Switch::Text.contains("arm"));
+
+		assert!(Script::Switch::Text.contains("CDP/switch"));
+
+		assert!(Script::Switch::Text.contains("record"));
 	}
 }

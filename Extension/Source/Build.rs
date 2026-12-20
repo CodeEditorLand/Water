@@ -358,9 +358,19 @@ fn Build_Base(
 
 	Hosted::File::Ensure(Out)?;
 
-	Hosted::File::Write(&Out.join("extension.js"), crate::Extension::Text)?;
+	Eliminate::Emit::Fn(
+		&Out.join("extension.js"),
+		crate::Extension::Text,
+		&Eliminate::Options::Struct::Default(),
+	)
+	.map_err(|Each| Each.to_string())?;
 
-	Hosted::File::Write(&Out.join("Dictionary.json"), &Text)?;
+	Eliminate::Emit::Fn(
+		&Out.join("Dictionary.json"),
+		&Text,
+		&Eliminate::Options::Struct::Default(),
+	)
+	.map_err(|Each| Each.to_string())?;
 
 	Copy_Table(WaterDir, Out)?;
 

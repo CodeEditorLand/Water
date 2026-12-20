@@ -30,7 +30,8 @@ use std::{collections::BTreeSet, path::Path};
 
 use serde_json::json;
 use tempfile::TempDir;
-use ::Coverage::{Coverage, JSON};
+use ::Coverage::Coverage;
+use Hosted::JSON;
 use ::Schema::Schema::{Field, Interface, Method, Model};
 
 /// Builds the fixture schema model used by coverage tests.

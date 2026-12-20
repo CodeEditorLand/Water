@@ -8,7 +8,7 @@
  * - The IIFE returns `globalThis.__WaterProbe` with `Native`, `Params`, `Record` and `Wrap`.
  * - `MUST` be idempotent: a second evaluation returns the existing `globalThis.__WaterProbe`.
  * - Reads `globalThis.__WaterParams` (`MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `PID`) and records events through `globalThis.__WaterNative.record`.
- * - Wraps `vscode` (Proxy), selected Node builtins, `child_process` methods and `RPCProtocol`; tracks the call stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send` when an IPC channel exists.
+ * - Wraps `vscode` (Proxy), selected Node builtins, `child_process` methods, `MessagePort.prototype.postMessage` and `RPCProtocol`; tracks the call stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send` when an IPC channel exists.
  * - `MUST NOT` throw from a wrapped call or a record failure; recording errors are swallowed.
  *
  * ## Limits
@@ -363,6 +363,37 @@
 
 	const Proxies = new WeakMap();
 
+	const Ports = new WeakSet();
+
+	/** Patch `MessagePort.prototype.postMessage` so port traffic is recorded. */
+	const PatchMessagePort = (MessagePort: any): void => {
+		if (
+			!MessagePort ||
+			!MessagePort.prototype ||
+			Ports.has(MessagePort) ||
+			MessagePort.prototype.__WaterPortPatched
+		)
+			return;
+
+		const Original = MessagePort.prototype.postMessage;
+
+		if (typeof Original === "function") {
+			MessagePort.prototype.postMessage = Wrap(
+				"MessagePort/postMessage",
+				Original,
+			);
+		}
+
+		try {
+			Object.defineProperty(MessagePort.prototype, "__WaterPortPatched", {
+				enumerable: false,
+				value: true,
+			});
+		} catch (Error) {}
+
+		Ports.add(MessagePort);
+	};
+
 	/** Recursively proxy a VS Code API object so each method is wrapped. */
 	const WrapVSCode = (API: any, Prefix: string): any => {
 		if (!API || (typeof API !== "object" && typeof API !== "function"))
@@ -713,6 +744,12 @@
 			if (Key === "child_process")
 				return WrapBuiltin(Key, PatchChildProcess(Loaded));
 
+			if (Key === "worker_threads") {
+				PatchMessagePort(Loaded.MessagePort);
+
+				return WrapBuiltin(Key, Loaded);
+			}
+
 			if (Builtins.has(Key)) return WrapBuiltin(Key, Loaded);
 		}
 
@@ -725,6 +762,8 @@
 
 		return Loaded;
 	};
+
+	PatchMessagePort((globalThis as any).MessagePort);
 
 	if (typeof process.on === "function") {
 		process.on("message", Ingest);

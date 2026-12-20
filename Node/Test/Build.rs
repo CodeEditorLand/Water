@@ -4,8 +4,8 @@
 //!
 //! - `Sources() -> (String, String)`: reads `lib/internal/bootstrap/realm.js`
 //!   and `lib/internal/process/pre_execution.js` from the local Node checkout
-//!   when `configure` and both files exist, otherwise returns the logged
-//!   `Assets/*.log` fallbacks.
+//!   when `configure` and both files exist and do not already contain the
+//!   surveyor patch, otherwise returns the logged `Assets/*.log` fallbacks.
 //! - Proves `Patch/Node.patch` declares the `surveyor` builtin
 //!   (`WATER_PROBE_PATH`, `process.dlopen`, realm entry, `setupSurveyor`, the
 //!   `lib/surveyor.js` file and both hunks).
@@ -101,8 +101,10 @@ fn Fallback_Execution() -> String {
 	Text
 }
 
-/// The real `realm.js` and `pre_execution.js` from the Node checkout, or the
-/// logged fallbacks when the checkout is absent.
+/// The real unpatched `realm.js` and `pre_execution.js` from the Node
+/// checkout, or the logged fallbacks when the checkout is absent or already
+/// carries the surveyor patch (so the scratch apply test still starts from an
+/// unpatched tree).
 fn Sources() -> (String, String) {
 	let Checkout = Node();
 
@@ -114,10 +116,16 @@ fn Sources() -> (String, String) {
 		&& Realm.is_file()
 		&& Execution.is_file()
 	{
-		return (
-			std::fs::read_to_string(&Realm).expect("read realm"),
-			std::fs::read_to_string(&Execution).expect("read pre_execution"),
-		);
+		let Realm_Text = std::fs::read_to_string(&Realm).expect("read realm");
+
+		let Execution_Text =
+			std::fs::read_to_string(&Execution).expect("read pre_execution");
+
+		if !Realm_Text.contains("['surveyor', true, null]")
+			&& !Execution_Text.contains("setupSurveyor")
+		{
+			return (Realm_Text, Execution_Text);
+		}
 	}
 
 	(Fallback_Realm(), Fallback_Execution())

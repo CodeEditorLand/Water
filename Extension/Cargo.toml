@@ -19,6 +19,7 @@ path = "Source/Binary.rs"
 [dependencies]
 Compile = { workspace = true }
 Core = { workspace = true }
+Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Schema = { workspace = true }
 clap = { workspace = true }

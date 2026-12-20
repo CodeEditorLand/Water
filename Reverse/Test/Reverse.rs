@@ -35,8 +35,8 @@ use std::{collections::BTreeSet, path::Path};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
+use Hosted::{Code, JSON};
 use ::Reverse::{
-	Code,
 	Identity::{
 		Aliases,
 		Callable,
@@ -48,7 +48,6 @@ use ::Reverse::{
 		Symbols,
 		Union,
 	},
-	JSON,
 	Reverse,
 };
 use ::Schema::Schema::{Field, Interface, Method, Model};

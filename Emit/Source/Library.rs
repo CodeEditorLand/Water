@@ -33,4 +33,5 @@ pub mod Escape;
 pub mod Readme;
 pub mod Rpc;
 pub mod Tree;
+pub mod Wind;
 pub mod Write;

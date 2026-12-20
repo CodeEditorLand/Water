@@ -137,7 +137,7 @@ around the provider.
   mechanical rows, validate layers, write the repository, report.
 
 **Name Map and FeatureSurface** - `Map` derives one exact row per
-`Dictionary.json` surface (`Map/Mountain.json`, 398 exact rows; no fuzzy
+`Dictionary.json` surface (`Map/Mountain.json`, 401 exact rows; no fuzzy
 matching); `Surface` derives the language-feature table 1:1 from
 `ProviderType::Enum` and the parsed `VS Code` schema. `Core::Surface` is the
 single identity owner (`Declared`, `Callable`, `Fields`, `API`, `Dictionary`,
@@ -157,8 +157,8 @@ on `Configuration/Override/` (`Overrides.rs` parsed with `syn`, winning by
 gated against `Dictionary.json` before anything is written.
 `Emit/Source/Module.md` is a fenced comment block stripped by
 `Hosted::Markdown::Fence_Body`, and the checked-in
-`Element/Mountain/Configuration/Generated/` is the full emitted tree (398
-`Generated` rows in `Surfaces.rs`, 404 `.rs` files, documented `Module.rs`
+`Element/Mountain/Configuration/Generated/` is the full emitted tree (401
+`Generated` rows in `Surfaces.rs`, 407 `.rs` files across 409 files, documented `Module.rs`
 header). Regenerate through `Emit` rather than hand-editing either file.
 
 **Probe Addon** - `Addon` is a napi-rs `cdylib` (`probe.node`) that compiles
@@ -179,23 +179,23 @@ through `Runtime.evaluate`. One file per concept (`Resolve`, `Parse`, `Connect`,
 **Coverage Ledger** - `Coverage` writes `Coverage.json` with sorted,
 deduplicated `declared` / `emitted` / `observed` / `gap` sets plus
 `dictionaryDeclared`, `dictionaryObserved`, `schemaDeclared`, `schemaObserved`,
-`unmatched` and over-reporting lists. Current receipt: declared 466, emitted
-827, observed 398, gap 4, unmatched 6. Every set is a `BTreeSet`, so the output
+`unmatched` and over-reporting lists. Current receipt: declared 469, emitted
+832, observed 398, gap 4, unmatched 3. Every set is a `BTreeSet`, so the output
 is deterministic.
 
 **Reverse Normalization** - `Reverse` normalizes every observed port 1:1 against
 schema declared names first and dictionary-only surfaces second, writes
 `Reverse.json` and Mountain-side stub artifacts, and classifies each surface as
 `observed`, `emitted`, `declared_only` or `unmatched`. Current receipt: declared
-434, observed 398, emitted 398, artifacts 70, declared_only 33, dictionary_only
-366, unmatched 6, aliases 32.
+434, observed 398, emitted 401, artifacts 70, declared_only 33, dictionary_only
+366, unmatched 3, aliases 35.
 
 **Parity Classification** - `Parity` replays the recorded harness events against
 the declared surface set, writes `Parity.json` and a deterministic receipt under
 `receipts/Parity.json`, and separates aliases and interface fields from the
 callable declared set. Current receipt: declared 402, observed 398, unexercised
-4, match 102, mismatch 0, expected 296, aliases 32, fields 32; replay args 122 /
-match 28 / mismatch 94 / skipped 332. `Parity::Shortcuts` proposes parity-proven
+4, match 103, mismatch 0, expected 295, aliases 35, fields 32; replay args 125 /
+match 28 / mismatch 97 / skipped 332. `Parity::Shortcuts` proposes parity-proven
 `Provider: Native` shortcuts (`Shortcuts.json`): 28 proposed / 28 entries (25
 `pure`, 3 `grammar`), and `Emit` promotes those rows into `Surfaces::NATIVE`.
 
@@ -205,7 +205,11 @@ strategy policy, observed stack evidence from `Harness/Events.json`, and a
 closure digest. Current receipt: 370 surfaces (pure 220, read 138, interactive
 5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2,
 skip 1) plus 22 `Policy::Corroborate` rows (15 Interactive, 4 Mock, 3 Skip) from
-4 VS Code test files with exact byte/line/column spans.
+4 VS Code test files with exact byte/line/column spans. Digest
+`74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392`; the
+embedded observed snapshot records 462 events
+(`9243a4697bbee16f1492853301b9e88c0029de06681d00db17c9cf38f7e8189a`),
+matching `Harness/Events.json`.
 
 **Fixpoint Flow and Gates** - `Flow` runs `Schema` → `Core::Surface::Table` →
 `Surface` → `Map` → `Emit` → `Coverage` → `Reverse` → `Parity` pass by pass
@@ -236,8 +240,8 @@ changed surfaces (current receipt: resumed true, all zero).
 owns argument validation, ephemeral `production` environment, Rest server cache
 build/reuse, synthetic extension materialisation, inspector ports, node launch,
 extension-host handshake/activation, probe install/attach/switch, drain, durable
-store merge/export, process-group cleanup and log capture. Latest receipt: 466
-events (main target 0 / ext-host target 466; 167 ok / 299 error; synthetic 35
+store merge/export, process-group cleanup and log capture. Latest receipt: 462
+events (main target 0 / ext-host target 462; 163 ok / 299 error; synthetic 35
 methods; environment production installed 0 (reused); `Harness/Events.redb`
 present).
 
@@ -277,23 +281,23 @@ JSON ledgers, not hand-tracked.
 
 | Ledger                                         | Current values                                                                                                                                                                                                                                                                                  |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flow (`Flow.json`)                             | maxPasses 2, passes 2, stable true, pass 1 and pass 2 digests identical `23e49bd35f95c78790195b0a461059dcbadc64a16708e0212ccb49c20ad185f7` (live; each pass 466 events, exit ok, port 9231), resumed true, added/removed/changed 0 |
+| Flow (`Flow.json`)                             | maxPasses 2, passes 2, stable true, pass 1 and pass 2 digests identical `71f6cfbacac8e58fd179c630a4dca1beb6017e77a41e12c6b2ff6f1231b56dc7` (live; each pass 462 events, exit ok, port 9231), resumed true, added/removed/changed 0 |
 | Revision (`revisions/Latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (167,588 chars for 83,794 bytes; not sha256), 159 surface fingerprints                                                             |
-| Coverage (`Coverage.json`)                     | declared 466, emitted 827, observed 398, gap 4; dictionaryDeclared 398, dictionaryObserved 363, schemaDeclared 68, schemaObserved 35, unmatched 6                                                                                                                                               |
-| Reverse (`Reverse.json`)                       | declared 434, observed 398, emitted 398, artifacts 70, declared_only 33, dictionary_only 366, unmatched 6, aliases 32                                                                                                                                                                           |
-| Parity (`Parity.json`, `receipts/Parity.json`) | declared 402, observed 398, unexercised 4, match 102, mismatch 0, expected 296, aliases 32, fields 32; replay args 122 / match 28 / mismatch 94 / skipped 332                                                                                                                                   |
+| Coverage (`Coverage.json`)                     | declared 469, emitted 832, observed 398, gap 4; dictionaryDeclared 401, dictionaryObserved 363, schemaDeclared 68, schemaObserved 35, unmatched 3                                                                                                                                               |
+| Reverse (`Reverse.json`)                       | declared 434, observed 398, emitted 401, artifacts 70, declared_only 33, dictionary_only 366, unmatched 3, aliases 35                                                                                                                                                                           |
+| Parity (`Parity.json`, `receipts/Parity.json`) | declared 402, observed 398, unexercised 4, match 103, mismatch 0, expected 295, aliases 35, fields 32; replay args 125 / match 28 / mismatch 97 / skipped 332                                                                                                                                   |
 | Shortcuts (`Shortcuts.json`)                   | proposed 28, entries 28 (25 `pure`, 3 `grammar`)                                                                                                                                                                                                                                                |
-| Policy (`Policy.json`)                         | total 370: pure 220, read 138, interactive 5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2, skip 1; corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) from 4 files; digest `74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392`                  |
-| Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types); dictionary 431 surfaces; fabric 254 members / 15 namespaces / 434 ports / 433 wires / 171 shapes / 1 weave                    |
-| Harness (`Harness/Events.json`)                | 466 events (167 ok / 299 error; fuzz/ok 101, fuzz/fail 290, synthetic/ok 33, ui/ok 18, ui/fail 6, flow 12, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 0, ext-host target 466; synthetic 35 methods; environment production installed 0 (reused)                                   |
+| Policy (`Policy.json`)                         | total 370: pure 220, read 138, interactive 5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2, skip 1; corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) from 4 files; digest `74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392`; observed 462 events (digest `9243a4697bbee16f1492853301b9e88c0029de06681d00db17c9cf38f7e8189a`) |
+| Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types); dictionary 434 surfaces; parameters 434; surface table 592 rows; fabric 254 members / 15 namespaces / 437 ports / 436 wires / 171 shapes / 1 weave |
+| Harness (`Harness/Events.json`)                | 462 events (163 ok / 299 error; fuzz/ok 102, fuzz/fail 292, synthetic/ok 33, ui/ok 20, ui/fail 4, flow 5, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 0, ext-host target 462; synthetic 35 methods; environment production installed 0 (reused)                                   |
 | Selfcheck (`Selfcheck.json`)                   | ok true, 10 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (4 receipts)                                                                                                                         |
 | Tests                                          | 206 `#[test]` in Water crates (187 in 18 `Test/*.rs` files + 19 inline) and 8 in `Substrate/Hosted`                                                                                                                                                                                             |
 
-Known receipt mismatch (2026-12-20): `Policy.json` embeds a 459-event observed
-snapshot (`9ea1d20e...`) while `Harness/Events.json` has 466 events
-(`1c8d8bf6...`); re-run `Water Policy` to refresh. `Flow.json` is stable
-(`stable: true`, both pass digests `23e49bd3...`), `Target/Docs/GOALS.md`
-(digest `7cc0656d...`) and `Parity.json` agree on match 102 / expected 296, and
+Receipts agree (2026-12-20): `Policy.json` records 462 observed events
+(digest `9243a469...`), matching `Harness/Events.json` (462 events,
+`e34c28d4...`). `Flow.json` is stable (`stable: true`, both pass digests
+`71f6cfba...`, 462 events per pass), `Target/Docs/GOALS.md` (digest
+`3c9afe97...`) and `Parity.json` agree on match 103 / expected 295, and
 `Selfcheck.json` records 10 checks (4 receipts).
 
 ---
@@ -410,7 +414,7 @@ graph LR
 | VSCode Adapter  | `Configuration/Source/VSCode.rs`              | Parses `vscode.d.ts`, `extHost.protocol.ts`, extension manifests and contrib areas into a `Fabric`.                                                                                                                                         |
 | Token           | `Configuration/Source/Token.rs`               | PascalCase splitting, plural-tolerant token equality, whole-name keys (logic lives in `Lexical`).                                                                                                                                           |
 | Core            | `Core/` (`Core`)                              | Light generation core: `Home`, `Input` (`Schema`/`Dictionary`/`Events`/`Rows`), `Join`, `Surface` identity owner + `Surface::Table` (`Target/SurfaceTable.{json,rs,ts}`), plus `Map`, `Surface` (`FeatureSurface`), `Emit`, `Token`.        |
-| Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`; 398 exact rows, no fuzzy matching).                                                                                                                                                           |
+| Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`; 401 exact rows, no fuzzy matching).                                                                                                                                                           |
 | Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` is the identity owner.                                                                                                                                        |
 | Emit            | `Emit/` (`Emit`)                              | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface) and `Override/Water` overlay.                                                                                                 |
 | Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                            |
@@ -439,7 +443,7 @@ graph LR
 | ------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Water`                               | `Element/Water`             | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `Water::*` re-exports.                                                  |
 | `Core`                                | `Element/Water/Core`        | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity + `Surface::Table`; re-exports `Map`/`Surface`/`Emit`/`Token`. |
-| `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`; 398 exact rows).                                                                                   |
+| `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`; 401 exact rows).                                                                                   |
 | `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` owns identity.                                                     |
 | `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`) and `Override/Water` overlay.                     |
 | `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                                                              |
@@ -564,7 +568,7 @@ ledger deterministic so the loop can converge.
 
 | Consumer        | How Water is Used                                                                                                                                                                                                                                                 |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Depends on `Core` as a build-dependency; features `Water_Generated`/`Water_Override`; `Build.rs` calls `Core::Map`/`Core::FeatureSurface`/`Core::Emit`; compiles `Configuration/Generated/` (full emitted tree: 398 rows / 404 `.rs` files) and `Override/Water`. |
+| **Mountain** ⛰️ | Depends on `Core` as a build-dependency; features `Water_Generated`/`Water_Override`; `Build.rs` calls `Core::Map`/`Core::FeatureSurface`/`Core::Emit`; compiles `Configuration/Generated/` (full emitted tree: 401 rows / 407 `.rs` files across 409 files) and `Override/Water`. |
 | **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                       |
 | **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                        |
 | **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                |

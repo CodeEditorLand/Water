@@ -173,13 +173,13 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 /// Returns an error when the ledgers are unreadable or the output cannot be
 /// written.
 pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
-	let Body = Text(WaterDir)?;
+	let Body = Hosted::Markdown::Format::Fn(&Text(WaterDir)?);
 
 	Hosted::File::Ensure(DocsDir)?;
 
 	let Path = DocsDir.join("GOALS.md");
 
-	Hosted::File::Write(&Path, &Body)?;
+	Hosted::File::Write_Changed(&Path, &Body)?;
 
 	let Digest = sha2::Sha256::digest(Body.as_bytes());
 

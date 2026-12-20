@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir) -> Result<Value, String>`: reads the recorded events and
-//!   their run metadata and writes `<WaterDir>/receipts/CrossProcess.json`.
+//!   their run metadata, plus the optional `Harness/CDP.json` CDP/renderer
+//!   events target when present, and writes
+//!   `<WaterDir>/receipts/CrossProcess.json`.
 //! - `MUST` group events by `Flow` id and report each flow's event count, PIDs,
 //!   process kinds and surfaces; a flow observed under more than one PID is
 //!   counted as a cross-process flow id.
@@ -14,9 +16,9 @@
 //!   (`ui/*`, `VSCodeAPI/window/*`, `webview` surfaces) and `InProcess`
 //!   otherwise.
 //! - `MUST` report the renderer and CDP variants from the recorded targets and
-//!   `port` metadata: targets matching the inspector port are the CDP variant,
-//!   all other targets are the renderer/stream variant; missing metadata yields
-//!   empty target lists and zero counts.
+//!   `port` metadata (from both event sources): targets matching an inspector
+//!   port are the CDP variant, all other targets are the renderer/stream
+//!   variant; missing metadata yields empty target lists and zero counts.
 //! - `MUST` stay deterministic: sorted keys, lists and no timestamps.
 //! - Refuses a malformed events file (mechanism: `Result` naming the path).
 //!
@@ -45,12 +47,47 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let EventsValue = Hosted::JSON::Read(&EventsPath)
 		.map_err(|Error| format!("{}: {Error}", EventsPath.display()))?;
 
-	let Rows = Core::Input::Rows::Fn(&EventsPath, &EventsValue)?;
+	let mut Rows = Core::Input::Rows::Fn(&EventsPath, &EventsValue)?;
 
 	let Port_Meta =
 		EventsValue.get("port").and_then(Value::as_u64).unwrap_or(0);
 
-	let Targets = Targets_Of(&EventsValue);
+	let mut Targets = Targets_Of(&EventsValue);
+
+	let CdpPath = WaterDir.join("Harness").join("CDP.json");
+
+	let (CdpValue, CdpDigest) = if CdpPath.is_file() {
+		let Value = Hosted::JSON::Read(&CdpPath)
+			.map_err(|Error| format!("{}: {Error}", CdpPath.display()))?;
+
+		let CdpRows = Core::Input::Rows::Fn(&CdpPath, &Value)?;
+
+		Rows.extend(CdpRows);
+
+		Targets.extend(Targets_Of(&Value));
+
+		Targets.sort();
+
+		Targets.dedup();
+
+		(Some(Value), Some(Digest(&CdpPath)?))
+	} else {
+		(None, None)
+	};
+
+	let mut Inspector_Ports:BTreeSet<u64> = BTreeSet::new();
+
+	if Port_Meta > 0 {
+		Inspector_Ports.insert(Port_Meta);
+	}
+
+	if let Some(Value) = CdpValue.as_ref() {
+		let Port = Value.get("port").and_then(Value::as_u64).unwrap_or(0);
+
+		if Port > 0 {
+			Inspector_Ports.insert(Port);
+		}
+	}
 
 	let mut Kinds:BTreeMap<String, u64> = BTreeMap::new();
 
@@ -65,6 +102,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let mut Pids:BTreeSet<u64> = BTreeSet::new();
 
 	let mut Renderer_Flows:BTreeSet<String> = BTreeSet::new();
+
+	let mut Cdp_Flows:BTreeSet<String> = BTreeSet::new();
 
 	let mut Cdp_Events = 0u64;
 
@@ -113,6 +152,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		if Kind == "CDP" {
 			Cdp_Events += 1;
+
+			Cdp_Flows.insert(Flow_Key);
 		}
 	}
 
