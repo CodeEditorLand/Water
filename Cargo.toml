@@ -52,6 +52,7 @@ Surface = { workspace = true }
 Schema = { workspace = true }
 Typecheck = { workspace = true }
 
+bbtree = { workspace = true }
 clap = { workspace = true }
 redb = { workspace = true }
 serde = { workspace = true }

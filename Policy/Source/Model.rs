@@ -17,7 +17,7 @@
 //!   own their refusals.
 //! - `Graph`, `Host_Method`, `Symbol` and `Edge` are not serialized directly.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -164,7 +164,7 @@ pub struct Edge {
 	pub ReturnUsed:bool,
 
 	/// Sorted provenance labels: `Static`, `ObservedStack`.
-	pub Sources:BTreeSet<String>,
+	pub Sources:BBTreeSet<String>,
 }
 
 /// Metadata for one static symbol node (API surface or ext-host function).
@@ -223,19 +223,19 @@ pub struct Graph {
 	pub Surfaces:Vec<String>,
 
 	/// Static symbol metadata by node id.
-	pub Symbols:BTreeMap<String, Symbol>,
+	pub Symbols:BBTreeMap<String, Symbol>,
 
 	/// Merged adjacency list: caller node id -> callee node id -> edge.
-	pub Adjacency:BTreeMap<String, BTreeMap<String, Edge>>,
+	pub Adjacency:BBTreeMap<String, BBTreeMap<String, Edge>>,
 
 	/// Host channel methods by `Channel.$method`.
-	pub Host:BTreeMap<String, Schema::Schema::Protocol::Host_Method>,
+	pub Host:BBTreeMap<String, Schema::Schema::Protocol::Host_Method>,
 
 	/// Context key / alias -> canonical channel identifier.
-	pub Channel_Aliases:BTreeMap<String, String>,
+	pub Channel_Aliases:BBTreeMap<String, String>,
 
 	/// Unresolved call targets per caller node id.
-	pub Unresolved:BTreeMap<String, BTreeSet<String>>,
+	pub Unresolved:BBTreeMap<String, BBTreeSet<String>>,
 
 	/// Pinned inputs (relative path + sha256), sorted.
 	pub Inputs:Vec<Input_Digest>,
@@ -247,7 +247,7 @@ pub struct Graph {
 	pub Observed:Observed_Summary,
 
 	/// Command id -> handler node id (for `executeCommand('<id>')` edges).
-	pub Command_Handlers:BTreeMap<String, String>,
+	pub Command_Handlers:BBTreeMap<String, String>,
 
 	/// Parser/rules version pinned in the output.
 	pub Parser:String,
@@ -310,10 +310,10 @@ pub struct Counts {
 	pub Total:usize,
 
 	/// Surface count per effect key.
-	pub Effects:BTreeMap<String, usize>,
+	pub Effects:BBTreeMap<String, usize>,
 
 	/// Surface count per strategy key.
-	pub Strategies:BTreeMap<String, usize>,
+	pub Strategies:BBTreeMap<String, usize>,
 
 	/// Number of surfaces marked `Skip`.
 	pub Skip:usize,

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Model>) -> BTreeSet<String>`: delegates to `Core::Surface::Declared`,
+//! - `Fn(<Model>) -> BBTreeSet<String>`: delegates to `Core::Surface::Declared`,
 //!   returning exact interface field names, interface method names and
 //!   namespace method names.
 //!
@@ -11,9 +11,9 @@
 //! - Pure delegate: membership and ordering are defined by
 //!   `Core::Surface::Declared`.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use Schema::Schema::Model;
 
 /// Returns declared schema surfaces.
-pub fn Fn(Model:&Model) -> BTreeSet<String> { Core::Surface::Declared(Model) }
+pub fn Fn(Model:&Model) -> BBTreeSet<String> { Core::Surface::Declared(Model) }

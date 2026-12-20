@@ -7,35 +7,38 @@
 //!   unique non-empty string `VSCodeAPI/...` `Port` set plus a single `error`
 //!   presence flag - so duplicate calls, row order, volatile per-row fields
 //!   (`DurationMS`, `PID`, `Flow`, `Stack`, `Args`, `Result`, per-row `Error`)
-//!   and `Node/*` runtime calls whose set depends on extension-host cold/warm
-//!   caches do not break the fixpoint; for `Parity.json` returns the parity
+//!   and volatile runtime rows `Node/*` and `ExtHostRPC/*` whose set depends
+//!   on extension-host cold/warm activation timing do not break the fixpoint;
+//!   every other port class stays detected: `VSCodeAPI/*`, `CDP/switch`,
+//!   `Command:*`, `Workbench/*`, plus the declared counts and error flag; for
+//!   `Parity.json` returns the parity
 //!   object without `replay` and with `match`/`expected` collapsed into one
 //!   sorted `classified` list and count, so sampled replay counts/diffs and the
 //!   timing-dependent match/expected split do not break the fixpoint; for
 //!   `Coverage.json` and `Reverse.json` returns only their `counts` object with
-//!   `unmatched` recomputed from the top-level `unmatched` array ignoring
-//!   `Node/*` runtime ports, so event-derived row lists and cold-start noise do
-//!   not break the fixpoint; for every other name returns the file's raw bytes.
+//!   `unmatched` recomputed from the top-level `unmatched` array ignoring both
+//!   `Node/*` and `ExtHostRPC/*` runtime ports, so event-derived row lists and
+//!   cold-start activation noise do not break the fixpoint; for every other
+//!   name returns the file's raw bytes.
 //! - `MUST` keep every emitted list sorted and unique so equal inputs yield
-//!   equal bytes (mechanism: `BTreeSet`).
+//!   equal bytes (mechanism: `BBTreeSet`).
 //! - Refuses an unreadable or invalid JSON input as `Err` naming the path and
 //!   error (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Events rows without a string `Port`, and every `Node/*` runtime row, are
-//!   dropped from the port set without notice; an absent or non-boolean `Error`
-//!   reads as `false`.
+//! - Events rows without a string `Port`, and every `Node/*` or `ExtHostRPC/*`
+//!   runtime row, are dropped from the port set and error flag without notice;
+//!   an absent or non-boolean `Error` reads as `false`.
 //! - The coverage/reverse `unmatched` override applies only when the top-level
 //!   `unmatched` array exists and `counts` is an object; otherwise the count is
 //!   kept verbatim.
 //! - The parity projection keeps the remaining fields verbatim; a changed
 //!   `replay` block or match/expected split alone does not change the digest.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Projects `Path` to its canonical digest bytes for the input `Name`.
 ///
@@ -48,7 +51,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 		let Value = Hosted::JSON::Read(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-		let mut Ports:BTreeSet<String> = BTreeSet::new();
+		let mut Ports:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Any_Error = false;
 
@@ -57,7 +60,10 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			for Row in Rows.iter() {
 				let Port = Row.get("Port").and_then(|Each| Each.as_str());
 
-				if Port.is_some_and(|Each| Each.starts_with("Node/")) {
+				if Port.is_some_and(|Each| {
+					Each.starts_with("Node/")
+						|| Each.starts_with("ExtHostRPC/")
+				}) {
 					continue;
 				}
 
@@ -75,7 +81,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			}
 		}
 
-		let Mutated:BTreeMap<String, serde_json::Value> = BTreeMap::from([
+		let Mutated:BBTreeMap<String, serde_json::Value> = BBTreeMap::from([
 			("error".to_string(), serde_json::json!(Any_Error)),
 			(
 				"ports".to_string(),
@@ -104,7 +110,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 
 		Object.remove("replay");
 
-		let mut Classified:BTreeSet<String> = BTreeSet::new();
+		let mut Classified:BBTreeSet<String> = BBTreeSet::new();
 
 		for Key in ["match", "expected"] {
 			if let Some(serde_json::Value::Array(Items)) = Object.remove(Key) {
@@ -136,7 +142,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			serde_json::json!(Classified_List),
 		);
 
-		let Sorted:BTreeMap<String, serde_json::Value> =
+		let Sorted:BBTreeMap<String, serde_json::Value> =
 			Object.into_iter().collect();
 
 		return serde_json::to_vec(&Sorted)
@@ -158,7 +164,10 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			let Stable = Items
 				.iter()
 				.filter_map(|Each| Each.as_str())
-				.filter(|Each| !Each.starts_with("Node/"))
+				.filter(|Each| {
+					!Each.starts_with("Node/")
+						&& !Each.starts_with("ExtHostRPC/")
+				})
 				.count();
 
 			if let Some(Object) = Counts.as_object_mut() {
@@ -167,8 +176,8 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			}
 		}
 
-		let Mutated:BTreeMap<String, serde_json::Value> =
-			BTreeMap::from([("counts".to_string(), Counts)]);
+		let Mutated:BBTreeMap<String, serde_json::Value> =
+			BBTreeMap::from([("counts".to_string(), Counts)]);
 
 		return serde_json::to_vec(&Mutated)
 			.map_err(|Error| format!("{}: {Error}", Path.display()));

@@ -15,6 +15,14 @@
 //!   present and the parity counts supplied by `Parity::Fn`, plus the SHA-256
 //!   digests of the events, policy, generated `Surfaces.rs` and `Parity.json`
 //!   inputs that exist.
+//! - `MUST` emit `seed` metadata (`fixed`, `primary`, `sample`), sorted
+//!   per-seed `seeds` records with a SHA-256 `digest` of that seed's sampled
+//!   cases, and sorted `cases` records `{ArgsDigest,Digest,Kinds,Match,Seed,
+//!   Surface,TileDigest,UpstreamDigest}` plus `counts.cases` and
+//!   `digests.cases` (SHA-256 of the canonical `cases` JSON).
+//! - `MUST` record the exact `gap` (`feasible: false`) when the live
+//!   upstream-vs-tiles run is not performed: upstream is the recorded events
+//!   file and tiles are the generated `Surfaces.rs` dispatch model.
 //! - `MUST` classify each diff as expected when its `Flow` is an expected probe
 //!   failure (`Expected_Flow::Fn`).
 //! - Refuses a malformed events file, policy file or `Surfaces.rs` (mechanism:
@@ -26,11 +34,12 @@
 //!   into the emitted Rust crate.
 //! - Chains compare the recorded call stack head and generated tile route; they
 //!   do not replay nested stack frames.
+//! - The receipt is a deterministic differential over recorded replay outcomes,
+//!   not a live run of VS Code upstream; `gap` records that exact boundary.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::{Value, json};
 
@@ -63,6 +72,107 @@ struct Call {
 /// One differential diff entry keyed without its seed.
 type Diff_Key = (String, String, String, String, String, String, String, bool);
 
+/// One deterministic sampled differential case reduced for receipt evidence.
+struct Case {
+	Seed:u64,
+
+	Surface:String,
+
+	ArgsDigest:String,
+
+	UpstreamDigest:String,
+
+	TileDigest:String,
+
+	Kinds:Vec<String>,
+
+	Match:bool,
+
+	Digest:String,
+}
+
+impl Case {
+	/// Builds a case with a SHA-256 digest over its canonical fields.
+	fn New(
+		Seed:u64,
+
+		Call:&Call,
+
+		Tile_Result:&str,
+
+		Tile_Error:bool,
+
+		Tile_Chain:&str,
+
+		Kinds:Vec<String>,
+	) -> Result<Self, String> {
+		let ArgsDigest =
+			Hosted::Digest::Bytes_Fn(Call.Args.as_bytes());
+
+		let UpstreamDigest = Hosted::Digest::Bytes_Fn(
+			serde_json::to_string(&json!({
+				"Error": Call.Error,
+				"Flow": &Call.Flow,
+				"Result": &Call.Result,
+				"Stack": &Call.Stack,
+			}))
+			.map_err(|Error| Error.to_string())?
+			.as_bytes(),
+		);
+
+		let TileDigest = Hosted::Digest::Bytes_Fn(
+			serde_json::to_string(&json!({
+				"Chain": Tile_Chain,
+				"Error": Tile_Error,
+				"Result": Tile_Result,
+			}))
+			.map_err(|Error| Error.to_string())?
+			.as_bytes(),
+		);
+
+		let Match = Kinds.is_empty();
+
+		let Digest = Hosted::Digest::Bytes_Fn(
+			serde_json::to_string(&json!({
+				"ArgsDigest": &ArgsDigest,
+				"Kinds": &Kinds,
+				"Match": Match,
+				"Seed": Seed,
+				"Surface": &Call.Surface,
+				"TileDigest": &TileDigest,
+				"UpstreamDigest": &UpstreamDigest,
+			}))
+			.map_err(|Error| Error.to_string())?
+			.as_bytes(),
+		);
+
+		Ok(Self {
+			Seed,
+			Surface: Call.Surface.clone(),
+			ArgsDigest,
+			UpstreamDigest,
+			TileDigest,
+			Kinds,
+			Match,
+			Digest,
+		})
+	}
+
+	/// Canonical JSON value for the receipt.
+	fn Value(&self) -> Value {
+		json!({
+			"ArgsDigest": self.ArgsDigest,
+			"Digest": self.Digest,
+			"Kinds": self.Kinds,
+			"Match": self.Match,
+			"Seed": self.Seed,
+			"Surface": self.Surface,
+			"TileDigest": self.TileDigest,
+			"UpstreamDigest": self.UpstreamDigest,
+		})
+	}
+}
+
 /// Runs the seeded differential fuzz replay and writes the receipt.
 ///
 /// # Errors
@@ -81,8 +191,8 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	let Policy = Policy_Of(WaterDir)?;
 
-	let mut Index:BTreeMap<(String, String), BTreeSet<String>> =
-		BTreeMap::new();
+	let mut Index:BBTreeMap<(String, String), BBTreeSet<String>> =
+		BBTreeMap::new();
 
 	for Call in Calls.iter() {
 		if Call.Error || Call.Args.is_empty() || Call.Result.is_empty() {
@@ -97,7 +207,9 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	let mut Seed_Records:Vec<Value> = Vec::new();
 
-	let mut Diffs:BTreeMap<Diff_Key, BTreeSet<u64>> = BTreeMap::new();
+	let mut Cases:Vec<Case> = Vec::new();
+
+	let mut Diffs:BBTreeMap<Diff_Key, BBTreeSet<u64>> = BBTreeMap::new();
 
 	let mut Total_Calls = 0u64;
 
@@ -120,6 +232,8 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 		let mut Chain_This = 0u64;
 
+		let mut Seed_Cases:Vec<Case> = Vec::new();
+
 		for Index_Of in Order {
 			let Call = &Calls[Index_Of];
 
@@ -132,6 +246,8 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 				.unwrap_or_else(|| "Passthrough".to_string());
 
 			let Tile = Row.map(|Item| Item.Tile.clone()).unwrap_or_default();
+
+			let Chain = Tile_Chain(&Call.Surface, Row);
 
 			let Replayed = Replay::Replay_One(
 				&Provider,
@@ -151,13 +267,11 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 			let mut Differed = false;
 
+			let mut Kinds:Vec<String> = Vec::new();
+
 			// Result diff: compare the recorded result text with the
 			// generated handler outcome (error text when the handler refuses).
-			let Upstream_Result = if Call.Error {
-				Call.Result.clone()
-			} else {
-				Call.Result.clone()
-			};
+			let Upstream_Result = Call.Result.clone();
 
 			let Result_Diff = match (&Replayed, Call.Error) {
 				(Ok(Text), false) => Text != &Call.Result,
@@ -172,13 +286,15 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 				Result_This += 1;
 
+				Kinds.push("Result".to_string());
+
 				let Key = (
 					"Result".to_string(),
 					Call.Surface.clone(),
 					Call.Args.clone(),
 					Upstream_Result,
 					Tile_Result.clone(),
-					Tile_Chain(&Call.Surface, Row),
+					Chain.clone(),
 					Call.Flow.clone(),
 					Expected_Flow::Fn(&Call.Flow),
 				);
@@ -192,13 +308,15 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 				Error_This += 1;
 
+				Kinds.push("Error".to_string());
+
 				let Key = (
 					"Error".to_string(),
 					Call.Surface.clone(),
 					Call.Args.clone(),
 					Call.Error.to_string(),
 					Tile_Error.to_string(),
-					Tile_Chain(&Call.Surface, Row),
+					Chain.clone(),
 					Call.Flow.clone(),
 					Expected_Flow::Fn(&Call.Flow),
 				);
@@ -220,13 +338,15 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 				Chain_This += 1;
 
+				Kinds.push("Chain".to_string());
+
 				let Key = (
 					"Chain".to_string(),
 					Call.Surface.clone(),
 					Call.Args.clone(),
 					Call.Stack.join(">"),
-					Tile_Chain(&Call.Surface, Row),
-					Tile_Chain(&Call.Surface, Row),
+					Chain.clone(),
+					Chain.clone(),
 					Call.Flow.clone(),
 					Expected_Flow::Fn(&Call.Flow),
 				);
@@ -239,6 +359,15 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 			} else {
 				Match_This += 1;
 			}
+
+			Seed_Cases.push(Case::New(
+				Seed,
+				Call,
+				&Tile_Result,
+				Tile_Error,
+				&Chain,
+				Kinds,
+			)?);
 		}
 
 		Total_Calls += Calls_This;
@@ -247,16 +376,49 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 		Total_Mismatch += Mismatch_This;
 
+		let Seed_Values:Vec<Value> =
+			Seed_Cases.iter().map(Case::Value).collect();
+
+		let Seed_Digest = Hosted::Digest::Bytes_Fn(
+			serde_json::to_string(&Seed_Values)
+				.map_err(|Error| Error.to_string())?
+				.as_bytes(),
+		);
+
 		Seed_Records.push(json!({
 			"calls": Calls_This,
 			"chain": Chain_This,
+			"digest": Seed_Digest,
 			"error": Error_This,
 			"match": Match_This,
 			"mismatch": Mismatch_This,
 			"result": Result_This,
 			"seed": Seed,
 		}));
+
+		Cases.extend(Seed_Cases);
 	}
+
+	Cases.sort_by(|Left, Right| {
+		(
+			Left.Seed,
+			&Left.Surface,
+			&Left.ArgsDigest,
+			&Left.UpstreamDigest,
+			&Left.TileDigest,
+			&Left.Digest,
+		)
+			.cmp(&(
+				Right.Seed,
+				&Right.Surface,
+				&Right.ArgsDigest,
+				&Right.UpstreamDigest,
+				&Right.TileDigest,
+				&Right.Digest,
+			))
+	});
+
+	let Case_Values:Vec<Value> = Cases.iter().map(Case::Value).collect();
 
 	let mut Result_Diffs = 0u64;
 
@@ -300,6 +462,7 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	let Mut_Counts = json!({
 		"calls": Total_Calls,
+		"cases": Case_Values.len(),
 		"chain": Chain_Diffs,
 		"diffs": Diff_Values.len(),
 		"error": Error_Diffs,
@@ -311,14 +474,31 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 		"seeds": SEEDS.len(),
 	});
 
-	let Digests = Digests_Of(WaterDir, &EventsPath)?;
+	let Digests = Digests_Of(WaterDir, &EventsPath, &Case_Values)?;
+
+	let Gap = json!({
+		"chains": "recorded stack head and generated tile route only; nested frames are not replayed",
+		"feasible": false,
+		"reason": "Water Parity has no live upstream VS Code process; the differential compares recorded upstream outcomes with the generated tile model",
+		"tiles": "generated Surfaces.rs dispatch model (not a call into the emitted Rust crate)",
+		"upstream": "recorded Harness/Events.json rows (no live VS Code upstream replay)",
+	});
+
+	let Seed_Meta = json!({
+		"fixed": SEEDS,
+		"primary": SEEDS[0],
+		"sample": SAMPLE,
+	});
 
 	let Value = json!({
+		"cases": Case_Values,
 		"counts": Mut_Counts,
 		"diffs": Diff_Values,
 		"digests": Digests,
+		"gap": Gap,
 		"parity": Parity_Counts,
 		"policy": Policy,
+		"seed": Seed_Meta,
 		"seeds": Seed_Records,
 	});
 
@@ -484,9 +664,9 @@ fn Policy_Of(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.unwrap_or_default();
 
-	let mut Strategies:BTreeMap<String, u64> = BTreeMap::new();
+	let mut Strategies:BBTreeMap<String, u64> = BBTreeMap::new();
 
-	let mut Effects:BTreeMap<String, u64> = BTreeMap::new();
+	let mut Effects:BBTreeMap<String, u64> = BBTreeMap::new();
 
 	for Item in Surfaces.iter() {
 		let Strategy =
@@ -508,9 +688,15 @@ fn Policy_Of(WaterDir:&Path) -> Result<Value, String> {
 	}))
 }
 
-/// SHA-256 digests of the present differential inputs.
-fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
-	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
+/// SHA-256 digests of the present differential inputs and canonical cases.
+fn Digests_Of(
+	WaterDir:&Path,
+
+	Events:&Path,
+
+	Cases:&[Value],
+) -> Result<Value, String> {
+	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Relative = Events
 		.strip_prefix(WaterDir)
@@ -518,6 +704,15 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 		.unwrap_or_else(|_| Events.to_string_lossy().to_string());
 
 	Digests.insert(Relative, Hosted::Digest::File(Events)?);
+
+	Digests.insert(
+		"cases".to_string(),
+		Hosted::Digest::Bytes_Fn(
+			serde_json::to_string(Cases)
+				.map_err(|Error| Error.to_string())?
+				.as_bytes(),
+		),
+	);
 
 	for (Key, Name) in [
 		("Policy.json", "Policy.json"),

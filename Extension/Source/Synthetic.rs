@@ -119,18 +119,16 @@ pub fn With_Policy(
 
 	Hosted::File::Ensure(Out)?;
 
-	Eliminate::Emit::Fn(
+	Eliminate::Emit::Write(
 		&Out.join("extension.js"),
 		&Combined,
-		&Eliminate::Options::Struct::Default(),
 		"Water Extension",
 	)
 	.map_err(|Each| Each.to_string())?;
 
-	Eliminate::Emit::Fn(
+	Eliminate::Emit::Write(
 		&Out.join("Dictionary.json"),
 		&Dictionary_Text,
-		&Eliminate::Options::Struct::Default(),
 		"Water Extension",
 	)
 	.map_err(|Each| Each.to_string())?;

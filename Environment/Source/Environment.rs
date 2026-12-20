@@ -35,7 +35,9 @@
 //! - A pnpm spawn failure or a JSON/file error is returned as its error text,
 //!   not wrapped in a code.
 
-use std::{collections::BTreeMap, path::Path, process::Command};
+use std::{path::Path, process::Command};
+
+use bbtree::unsync::BBTreeMap;
 
 use Hosted::{File, JSON, Walk};
 
@@ -76,7 +78,7 @@ fn Manifest(
 
 	Installed:usize,
 
-	Roots:&BTreeMap<String, String>,
+	Roots:&BBTreeMap<String, String>,
 ) -> serde_json::Value {
 	serde_json::json!({
 		"editor": EditorAbs.to_string_lossy(),
@@ -115,7 +117,7 @@ fn Up_To_Date(
 
 	EditorAbs:&Path,
 
-	Roots:&BTreeMap<String, String>,
+	Roots:&BBTreeMap<String, String>,
 
 	Types:&[String],
 ) -> Option<usize> {
@@ -174,7 +176,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 	let Package:serde_json::Value = JSON::Parse(&Text)?;
 
-	let Object = |Key:&str| -> BTreeMap<String, String> {
+	let Object = |Key:&str| -> BBTreeMap<String, String> {
 		Tabular::JSON::String_Map(&Package, Key)
 	};
 
@@ -184,7 +186,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 	let Optional = Object("optionalDependencies");
 
-	let mut Roots:BTreeMap<String, String> = BTreeMap::new();
+	let mut Roots:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Types:Vec<String> = Vec::new();
 
@@ -480,7 +482,7 @@ mod Tests {
 
 		let Out = Root.join("Out");
 
-		let Roots:BTreeMap<String, String> =
+		let Roots:BBTreeMap<String, String> =
 			[("left-pad".to_string(), "1.0.0".to_string())]
 				.into_iter()
 				.collect();

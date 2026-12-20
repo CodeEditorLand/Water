@@ -18,6 +18,8 @@ Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Core = { workspace = true }
 Schema = { workspace = true }
+
+bbtree = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }

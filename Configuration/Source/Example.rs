@@ -137,7 +137,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 		},
 	];
 
-	let mut Selection = std::collections::BTreeMap::new();
+	let mut Selection = bbtree::unsync::BBTreeMap::new();
 
 	Selection.insert(
 		"VSCodeAPI/workspace/openTextDocument".to_string(),

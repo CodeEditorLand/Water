@@ -8,7 +8,8 @@
 //!   extension manifests (`Manifests`, `Commands`, `Languages`, `Grammars`,
 //!   `Menus`, `Views`, `Configurations`, `ActivationEvents`) and feature
 //!   directories (`WorkbenchContribs`, `EditorContribs`, `PlatformDirs`), plus
-//!   the built `Fabric`.
+//!   the built `Fabric` and the parsed `extHost.protocol.ts` inventory
+//!   (`Protocol`) that `CLI::Run::VSCode` writes as `Protocol.json`.
 //!
 //! ## Limits
 //!
@@ -74,4 +75,8 @@ pub struct Struct {
 
 	/// Fabric built from the parsed repository.
 	pub Fabric:crate::Fabric::Struct,
+
+	/// Parsed `extHost.protocol.ts` inventory, including per-shape `$`
+	/// methods.
+	pub Protocol:Schema::Schema::Inventory::Protocol,
 }

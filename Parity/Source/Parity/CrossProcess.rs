@@ -31,10 +31,9 @@
 //!   renderer.
 //! - A flow with one PID is not cross-process even if its port is RPC.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::{Value, json};
 
@@ -78,7 +77,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Targets.dedup();
 
-	let mut Inspector_Ports:BTreeSet<u64> = BTreeSet::new();
+	let mut Inspector_Ports:BBTreeSet<u64> = BBTreeSet::new();
 
 	if Port_Meta > 0 {
 		Inspector_Ports.insert(Port_Meta);
@@ -92,21 +91,21 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		}
 	}
 
-	let mut Kinds:BTreeMap<String, u64> = BTreeMap::new();
+	let mut Kinds:BBTreeMap<String, u64> = BBTreeMap::new();
 
-	let mut Flow_Counts:BTreeMap<String, u64> = BTreeMap::new();
+	let mut Flow_Counts:BBTreeMap<String, u64> = BBTreeMap::new();
 
-	let mut Flow_Pids:BTreeMap<String, BTreeSet<u64>> = BTreeMap::new();
+	let mut Flow_Pids:BBTreeMap<String, BBTreeSet<u64>> = BBTreeMap::new();
 
-	let mut Flow_Kinds:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Flow_Kinds:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
-	let mut Flow_Surfaces:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Flow_Surfaces:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
-	let mut Pids:BTreeSet<u64> = BTreeSet::new();
+	let mut Pids:BBTreeSet<u64> = BBTreeSet::new();
 
-	let mut Renderer_Flows:BTreeSet<String> = BTreeSet::new();
+	let mut Renderer_Flows:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut CDP_Flows:BTreeSet<String> = BTreeSet::new();
+	let mut CDP_Flows:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut CDP_Events = 0u64;
 
@@ -298,7 +297,7 @@ fn Kind_Of(Port:&str, Flow:&str) -> &'static str {
 
 /// Sorted target URLs from the drained events metadata.
 fn Targets_Of(Value:&Value) -> Vec<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Some(Targets) = Value.get("targets").and_then(Value::as_array) {
 		for Item in Targets.iter() {

@@ -13,7 +13,7 @@
 //! - `Variant_Fields() -> &'static [(&'static str, &'static str)]`: the
 //!   `ProviderType::Enum` variant -> exact `ILanguageFeaturesService` field
 //!   table.
-//! - `Map_Of(<Model>, <Variants>) -> Result<BTreeMap<String, String>, String>`
+//! - `Map_Of(<Model>, <Variants>) -> Result<BBTreeMap<String, String>, String>`
 //!   and `Map_With(<Model>, <Variants>, <Pairs>) -> Result<...>`: derive the
 //!   exact field -> surface map from the parsed schema for the variants
 //!   present; `Map_With` takes an explicit variant -> field table.
@@ -47,11 +47,9 @@
 //! helpers share the parsed schema model; splitting them would weaken the
 //! schema-derived naming contract.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::{Field, Method, Model};
 
 /// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/`.
@@ -174,10 +172,9 @@ pub fn Fn(
 		}
 	}
 
-	Eliminate::Emit::Fn(
+	Eliminate::Emit::Write(
 		&Generated.join(format!("{Artifact}.rs")),
 		&Snippet,
-		&Eliminate::Options::Struct::Default(),
 		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -235,7 +232,7 @@ pub fn Map_Of(
 	Model:&Model,
 
 	Variants:&[String],
-) -> Result<BTreeMap<String, String>, String> {
+) -> Result<BBTreeMap<String, String>, String> {
 	Map_With(Model, Variants, Variant_Fields())
 }
 
@@ -252,17 +249,17 @@ pub fn Map_With(
 	Variants:&[String],
 
 	Pairs:&[(&str, &str)],
-) -> Result<BTreeMap<String, String>, String> {
+) -> Result<BBTreeMap<String, String>, String> {
 	let Interface =
 		Model.Interfaces.first().ok_or("schema has no interface")?;
 
-	let Fields:BTreeMap<&str, &Field> = Interface
+	let Fields:BBTreeMap<&str, &Field> = Interface
 		.Fields
 		.iter()
 		.map(|Field| (Field.Name.as_str(), Field))
 		.collect();
 
-	let mut Map:BTreeMap<String, String> = BTreeMap::new();
+	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Variant, FieldName) in Pairs.iter() {
 		if !Variants.iter().any(|Name| Name == Variant) {
@@ -295,19 +292,19 @@ pub fn Map_With(
 /// artifact is not an interface name, a key is not a field name, or a surface
 /// method is not a method name.
 pub fn Gate(
-	Map:&BTreeMap<String, String>,
+	Map:&BBTreeMap<String, String>,
 
 	Model:&Model,
 
 	Artifact:&str,
 ) -> Result<(), String> {
-	let Interfaces:BTreeSet<&str> = Model
+	let Interfaces:BBTreeSet<&str> = Model
 		.Interfaces
 		.iter()
 		.map(|Interface| Interface.Name.as_str())
 		.collect();
 
-	let Fields:BTreeSet<&str> = Model
+	let Fields:BBTreeSet<&str> = Model
 		.Interfaces
 		.iter()
 		.flat_map(|Interface| {
@@ -315,7 +312,7 @@ pub fn Gate(
 		})
 		.collect();
 
-	let Methods:BTreeSet<&str> = Model
+	let Methods:BBTreeSet<&str> = Model
 		.Interfaces
 		.iter()
 		.flat_map(|Interface| {

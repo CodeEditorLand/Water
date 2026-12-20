@@ -17,6 +17,8 @@ path = "Source/Library.rs"
 Hosted = { workspace = true }
 Core = { workspace = true }
 Schema = { workspace = true }
+
+bbtree = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

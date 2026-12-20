@@ -12,7 +12,7 @@
 //! - Pure delegate: the identifier rules and violation list are defined by
 //!   `Core::Surface::Gate_All`.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use Schema::Schema::Model;
 
@@ -22,11 +22,11 @@ use Schema::Schema::Model;
 ///
 /// Returns an `Err` listing every violation from `Core::Surface::Gate_All`.
 pub fn Fn(
-	Surfaces:&BTreeSet<String>,
+	Surfaces:&BBTreeSet<String>,
 
 	Model:&Model,
 
-	Dictionary:&BTreeSet<String>,
+	Dictionary:&BBTreeSet<String>,
 ) -> Result<(), String> {
 	Core::Surface::Gate_All(Surfaces, Model, Dictionary)
 }

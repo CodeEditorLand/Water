@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Fabric:&crate::Fabric::Struct, ID:&str, Selection:&BTreeMap<String,
+//! - `Fn(Fabric:&crate::Fabric::Struct, ID:&str, Selection:&BBTreeMap<String,
 //!   String>) -> Result<crate::Weave::Struct, String>`: validates that every
 //!   port has a selection entry whose technology is in that port's `Techs`, and
 //!   that every wire has at least one transport legal for both endpoints, then
@@ -20,7 +20,7 @@
 //! - Does not reject extra `Selection` entries that name no port.
 //! - Does not reject duplicate port ids or validate wire atoms.
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 /// Validates `Selection` against `Fabric` and returns the weave.
 pub fn Fn(
@@ -28,7 +28,7 @@ pub fn Fn(
 
 	ID:&str,
 
-	Selection:&BTreeMap<String, String>,
+	Selection:&BBTreeMap<String, String>,
 ) -> Result<crate::Weave::Struct, String> {
 	for Port in Fabric.Port.iter() {
 		let Some(Tech) = Selection.get(&Port.ID) else {

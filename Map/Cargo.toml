@@ -21,6 +21,7 @@ Tabular = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+bbtree = { workspace = true }
 tempfile = { workspace = true }
 
 [[test]]

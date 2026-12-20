@@ -31,7 +31,9 @@
 	clippy::single_match
 )]
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -357,11 +359,11 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 	// Top-level shape is exactly the seven documented keys.
 	let Object = Value.as_object().expect("object");
 
-	let Keys:BTreeSet<&str> = Object.keys().map(|Key| Key.as_str()).collect();
+	let Keys:BBTreeSet<&str> = Object.keys().map(|Key| Key.as_str()).collect();
 
 	assert_eq!(
 		Keys,
-		BTreeSet::from([
+		BBTreeSet::from([
 			"counts",
 			"aliases",
 			"observed",
@@ -648,7 +650,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	let Schema = Declared::Fn(&Model());
 
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 		"fetchTasks".to_string(),
@@ -734,7 +736,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	let Schema = Declared::Fn(&Model());
 
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 		"VSCodeAPI/languages/hoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
@@ -742,7 +744,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	assert_eq!(
 		Aliases::Fn(&Model(), &Dictionary),
-		BTreeSet::from([
+		BBTreeSet::from([
 			"VSCodeAPI/languages/registerHoverProvider".to_string()
 		])
 	);
@@ -866,12 +868,12 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	let Symbols = Symbols::Fn(&Model);
 
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 		"fetchTasks".to_string(),
 	]);
 
-	let mut Surfaces:BTreeSet<String> = BTreeSet::new();
+	let mut Surfaces:BBTreeSet<String> = BBTreeSet::new();
 
 	Surfaces.insert("hoverProvider".into());
 
@@ -881,15 +883,15 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 		.expect("schema identifiers pass the gate");
 
 	// The naming gate accepts dictionary surfaces as known names too.
-	let Mut_Dictionary:BTreeSet<String> =
-		BTreeSet::from(["fetchTasks".to_string()]);
+	let Mut_Dictionary:BBTreeSet<String> =
+		BBTreeSet::from(["fetchTasks".to_string()]);
 
 	Gate::Fn(&Mut_Dictionary, &Model, &Dictionary)
 		.expect("dictionary identifiers pass the gate");
 
 	// A dictionary path is known but not a valid Rust identifier.
-	let Path_Surface:BTreeSet<String> =
-		BTreeSet::from(["VSCodeAPI/tasks/fetchTasks".to_string()]);
+	let Path_Surface:BBTreeSet<String> =
+		BBTreeSet::from(["VSCodeAPI/tasks/fetchTasks".to_string()]);
 
 	let Error = Gate::Fn(&Path_Surface, &Model, &Dictionary)
 		.expect_err("path is not a Rust identifier");
@@ -955,7 +957,7 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 	assert!(Error.contains("notInSchema"), "unexpected error: {Error}");
 
 	// An unknown identifier that is not a valid Rust identifier is refused too.
-	let mut Invalid:BTreeSet<String> = BTreeSet::new();
+	let mut Invalid:BBTreeSet<String> = BBTreeSet::new();
 
 	Invalid.insert("hover-provider".into());
 
@@ -1045,7 +1047,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 	let Module_File =
 		syn::parse_file(&Module_Text).expect("Module.rs parses as Rust");
 
-	let Modules:BTreeSet<String> = Module_File
+	let Modules:BBTreeSet<String> = Module_File
 		.items
 		.iter()
 		.filter_map(|Item| {
@@ -1062,7 +1064,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 		Surfaces
 			.iter()
 			.map(|Name| Name.to_string())
-			.collect::<BTreeSet<String>>()
+			.collect::<BBTreeSet<String>>()
 	);
 
 	for Surface in Surfaces {

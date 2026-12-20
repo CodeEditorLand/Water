@@ -26,10 +26,9 @@
 //!   `Schema::Schema::Inventory`; feature directories are only counted, not
 //!   inspected.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Counts the directories directly under `Path` via `Walk::Directories`.
 fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories(Path) }
@@ -82,7 +81,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	if LanguageFeatures.is_file() && ExtHost.is_file() {
 		let Model = Schema::Schema::Parse::Fn(&LanguageFeatures, &ExtHost)?;
 
-		let mut Known:BTreeSet<String> = Surface
+		let mut Known:BBTreeSet<String> = Surface
 			.iter()
 			.map(|(Namespace, Name)| {
 				format!("VSCodeAPI/{}/{}", Namespace, Name)
@@ -317,7 +316,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		});
 	}
 
-	let mut Selection:BTreeMap<String, String> = BTreeMap::new();
+	let mut Selection:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Port in Port.iter() {
 		Selection.insert(

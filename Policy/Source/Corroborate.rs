@@ -20,10 +20,9 @@
 //!   spellings are recognized.
 //! - Files outside `src/vs/workbench/api/test` are not scanned.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -103,7 +102,7 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
 
 	let Files = Hosted::Walk::Files_Any_Skipping(&Root, &["ts"], &[]);
 
-	let mut Out:BTreeSet<Evidence> = BTreeSet::new();
+	let mut Out:BBTreeSet<Evidence> = BBTreeSet::new();
 
 	for Path in Files {
 		let Text = std::fs::read_to_string(&Path)

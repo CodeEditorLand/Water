@@ -36,7 +36,7 @@
 //!   fuzzy or case-insensitive matching.
 //! - `Dictionary` discards validation errors and returns an empty set.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::Value;
 use Schema::Schema::Model;
@@ -117,8 +117,8 @@ pub struct Row {
 
 /// Declared surfaces: schema interface fields, interface methods and
 /// `Model.Methods` namespace methods, deduplicated and sorted.
-pub fn Declared(Model:&Model) -> BTreeSet<Surface> {
-	let mut Out:BTreeSet<Surface> = BTreeSet::new();
+pub fn Declared(Model:&Model) -> BBTreeSet<Surface> {
+	let mut Out:BBTreeSet<Surface> = BBTreeSet::new();
 
 	for Interface in Model.Interfaces.iter() {
 		for Field in Interface.Fields.iter() {
@@ -139,8 +139,8 @@ pub fn Declared(Model:&Model) -> BTreeSet<Surface> {
 
 /// Schema callable methods: interface methods and namespace methods.
 /// Interface fields are registry slots, not callable surfaces.
-pub fn Callable(Model:&Model) -> BTreeSet<Surface> {
-	let mut Out:BTreeSet<Surface> = BTreeSet::new();
+pub fn Callable(Model:&Model) -> BBTreeSet<Surface> {
+	let mut Out:BBTreeSet<Surface> = BBTreeSet::new();
 
 	for Interface in Model.Interfaces.iter() {
 		for Method in Interface.Methods.iter() {
@@ -156,8 +156,8 @@ pub fn Callable(Model:&Model) -> BTreeSet<Surface> {
 }
 
 /// Schema interface fields (non-callable registry slots).
-pub fn Fields(Model:&Model) -> BTreeSet<Surface> {
-	let mut Out:BTreeSet<Surface> = BTreeSet::new();
+pub fn Fields(Model:&Model) -> BBTreeSet<Surface> {
+	let mut Out:BBTreeSet<Surface> = BBTreeSet::new();
 
 	for Interface in Model.Interfaces.iter() {
 		for Field in Interface.Fields.iter() {
@@ -170,8 +170,8 @@ pub fn Fields(Model:&Model) -> BTreeSet<Surface> {
 
 /// Exported `Model.API` functions keyed `Namespace.Name` (callables outside
 /// the language-feature ledger).
-pub fn API(Model:&Model) -> BTreeSet<Surface> {
-	let mut Out:BTreeSet<Surface> = BTreeSet::new();
+pub fn API(Model:&Model) -> BBTreeSet<Surface> {
+	let mut Out:BBTreeSet<Surface> = BBTreeSet::new();
 
 	for Item in Model.API.iter() {
 		if Item.Namespace.is_empty() || Item.Name.is_empty() {
@@ -185,7 +185,7 @@ pub fn API(Model:&Model) -> BTreeSet<Surface> {
 }
 
 /// Declared surfaces plus exported API functions.
-pub fn Declared_All(Model:&Model) -> BTreeSet<Surface> {
+pub fn Declared_All(Model:&Model) -> BBTreeSet<Surface> {
 	let mut Out = Declared(Model);
 
 	Out.extend(API(Model));
@@ -195,7 +195,7 @@ pub fn Declared_All(Model:&Model) -> BTreeSet<Surface> {
 
 /// Every exact name declared in the schema: the declared surfaces plus
 /// interface names and method targets.
-pub fn Symbols(Model:&Model) -> BTreeSet<Surface> {
+pub fn Symbols(Model:&Model) -> BBTreeSet<Surface> {
 	let mut Out = Declared(Model);
 
 	for Interface in Model.Interfaces.iter() {
@@ -219,13 +219,13 @@ pub fn Symbols(Model:&Model) -> BTreeSet<Surface> {
 
 /// Dictionary surfaces from `Dictionary.json` JSON (`surfaces` array),
 /// deduplicated, sorted, non-empty.
-pub fn Dictionary(Value:&Value) -> BTreeSet<Surface> {
+pub fn Dictionary(Value:&Value) -> BBTreeSet<Surface> {
 	Dictionary_Checked(Value).unwrap_or_default()
 }
 
 /// Validated dictionary surfaces with canonical error text: a missing
 /// `surfaces` array or a non-string entry refuses.
-pub fn Dictionary_Checked(Value:&Value) -> Result<BTreeSet<Surface>, String> {
+pub fn Dictionary_Checked(Value:&Value) -> Result<BBTreeSet<Surface>, String> {
 	Hosted::Dictionary::Checked(Value)
 }
 
@@ -235,8 +235,8 @@ pub fn Dictionary_Checked(Value:&Value) -> Result<BTreeSet<Surface>, String> {
 pub fn Aliases(
 	Model:&Model,
 
-	Dictionary:&BTreeSet<Surface>,
-) -> BTreeSet<Surface> {
+	Dictionary:&BBTreeSet<Surface>,
+) -> BBTreeSet<Surface> {
 	let Callables = Callable(Model);
 
 	Dictionary
@@ -254,10 +254,10 @@ pub fn Aliases(
 
 /// Union of two surface sets.
 pub fn Union(
-	Left:&BTreeSet<Surface>,
+	Left:&BBTreeSet<Surface>,
 
-	Right:&BTreeSet<Surface>,
-) -> BTreeSet<Surface> {
+	Right:&BBTreeSet<Surface>,
+) -> BBTreeSet<Surface> {
 	let mut Out = Left.clone();
 
 	Out.extend(Right.iter().cloned());
@@ -271,8 +271,8 @@ pub fn Union(
 pub fn Union_Declared(
 	Model:&Model,
 
-	Dictionary:&BTreeSet<Surface>,
-) -> BTreeSet<Surface> {
+	Dictionary:&BBTreeSet<Surface>,
+) -> BBTreeSet<Surface> {
 	let Aliases = Aliases(Model, Dictionary);
 
 	let mut Out = Declared(Model);
@@ -288,15 +288,15 @@ pub fn Union_Declared(
 pub fn Union_Declared_All(
 	Model:&Model,
 
-	Dictionary:&BTreeSet<Surface>,
-) -> BTreeSet<Surface> {
+	Dictionary:&BBTreeSet<Surface>,
+) -> BBTreeSet<Surface> {
 	Union(&Declared(Model), Dictionary)
 }
 
 /// Normalizes one observed `Port` 1:1 to an exact declared surface: the whole
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (unmatched).
-pub fn Normalize(Name:&str, Declared:&BTreeSet<Surface>) -> Option<Surface> {
+pub fn Normalize(Name:&str, Declared:&BBTreeSet<Surface>) -> Option<Surface> {
 	if Declared.contains(Name) {
 		return Some(Name.to_string());
 	}
@@ -317,9 +317,9 @@ pub fn Normalize(Name:&str, Declared:&BTreeSet<Surface>) -> Option<Surface> {
 pub fn Normalize_Preferred(
 	Name:&str,
 
-	Schema:&BTreeSet<Surface>,
+	Schema:&BBTreeSet<Surface>,
 
-	Dictionary:&BTreeSet<Surface>,
+	Dictionary:&BBTreeSet<Surface>,
 ) -> Option<Surface> {
 	if let Some(Surface) = Normalize(Name, Schema) {
 		return Some(Surface);
@@ -349,7 +349,7 @@ pub fn Gate(
 
 	Model:&Model,
 
-	Dictionary:&BTreeSet<Surface>,
+	Dictionary:&BBTreeSet<Surface>,
 ) -> Result<(), String> {
 	let Symbols = Symbols(Model);
 
@@ -365,11 +365,11 @@ pub fn Gate(
 /// Naming gate for a set of emitted identifiers. Returns `Err` listing every
 /// violation.
 pub fn Gate_All(
-	Surfaces:&BTreeSet<Surface>,
+	Surfaces:&BBTreeSet<Surface>,
 
 	Model:&Model,
 
-	Dictionary:&BTreeSet<Surface>,
+	Dictionary:&BBTreeSet<Surface>,
 ) -> Result<(), String> {
 	let Symbols = Symbols(Model);
 
@@ -395,8 +395,8 @@ pub fn Gate_All(
 }
 
 /// Metadata for schema-declared surfaces, used to fill joined rows.
-pub fn Metadata(Model:&Model) -> BTreeMap<Surface, Meta> {
-	let mut Out:BTreeMap<Surface, Meta> = BTreeMap::new();
+pub fn Metadata(Model:&Model) -> BBTreeMap<Surface, Meta> {
+	let mut Out:BBTreeMap<Surface, Meta> = BBTreeMap::new();
 
 	for Interface in Model.Interfaces.iter() {
 		for Field in Interface.Fields.iter() {
@@ -459,7 +459,7 @@ pub fn Metadata(Model:&Model) -> BTreeMap<Surface, Meta> {
 }
 
 /// Inserts a non-empty exact name verbatim.
-fn Insert(Set:&mut BTreeSet<Surface>, Name:&str) {
+fn Insert(Set:&mut BBTreeSet<Surface>, Name:&str) {
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}

@@ -14,11 +14,11 @@
 //! - `MUST` normalize observed ports schema-first: an exact schema symbol or
 //!   final `/` segment equal to one, then the same against dictionary surfaces;
 //!   unmatched ports stay verbatim in `unmatched`.
-//! - `MUST` sort every set (`BTreeSet`) and write deterministic JSON with
+//! - `MUST` sort every set (`BBTreeSet`) and write deterministic JSON with
 //!   `counts`, `declared`, `emitted`, `observed`, `unmatched`,
 //!   `observedPresent` and `gap` (`declared - emitted - observed`, plus
 //!   `emitted - declared` and `observed - declared`).
-//! - `Normalize(Port:&str, Declared:&BTreeSet<String>) -> Option<String>`:
+//! - `Normalize(Port:&str, Declared:&BBTreeSet<String>) -> Option<String>`:
 //!   delegates to `Core::Surface::Normalize`.
 //! - `Normalize_Preferred(Port, Schema, Dictionary) -> Option<String>`:
 //!   delegates to `Core::Surface::Normalize_Preferred`.
@@ -37,10 +37,9 @@
 //! - `schemaDeclared` is the schema declared set while `dictionaryDeclared`
 //!   counts every dictionary surface; `declared` is their union.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 use serde_json::{Value, json};
 use Schema::Schema::Model;
@@ -61,13 +60,13 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 	let (Observed, Unmatched, Observed_Present) =
 		Observed_Of(WaterDir, &Schema_Declared, &Dictionary)?;
 
-	let Schema_Observed:BTreeSet<String> = Observed
+	let Schema_Observed:BBTreeSet<String> = Observed
 		.iter()
 		.filter(|Item| Schema_Declared.contains(*Item))
 		.cloned()
 		.collect();
 
-	let Dictionary_Observed:BTreeSet<String> = Observed
+	let Dictionary_Observed:BBTreeSet<String> = Observed
 		.iter()
 		.filter(|Item| !Schema_Declared.contains(*Item))
 		.cloned()
@@ -170,7 +169,7 @@ pub fn Editor_Paths(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 /// Normalizes one observed `Port` 1:1 to an exact declared surface: the whole
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (unmatched).
-pub fn Normalize(Port:&str, Declared:&BTreeSet<String>) -> Option<String> {
+pub fn Normalize(Port:&str, Declared:&BBTreeSet<String>) -> Option<String> {
 	Core::Surface::Normalize(Port, Declared)
 }
 
@@ -181,16 +180,16 @@ pub fn Normalize(Port:&str, Declared:&BTreeSet<String>) -> Option<String> {
 pub fn Normalize_Preferred(
 	Port:&str,
 
-	Schema:&BTreeSet<String>,
+	Schema:&BBTreeSet<String>,
 
-	Dictionary:&BTreeSet<String>,
+	Dictionary:&BBTreeSet<String>,
 ) -> Option<String> {
 	Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 }
 
 /// Emitted surfaces from exact map rows and generated Water artifacts.
-fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+fn Emitted_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let MapPath = WaterDir.join("Map").join("Mountain.json");
 
@@ -260,13 +259,13 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 fn Observed_Of(
 	WaterDir:&Path,
 
-	Schema:&BTreeSet<String>,
+	Schema:&BBTreeSet<String>,
 
-	Dictionary:&BTreeSet<String>,
-) -> Result<(BTreeSet<String>, BTreeSet<String>, bool), String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	Dictionary:&BBTreeSet<String>,
+) -> Result<(BBTreeSet<String>, BBTreeSet<String>, bool), String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Unmatched:BTreeSet<String> = BTreeSet::new();
+	let mut Unmatched:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Some(EventsPath) = Core::Input::Events::Fn(WaterDir).ok() {
 		let Text = Hosted::File::Read(&EventsPath)
@@ -341,7 +340,7 @@ fn Observed_Of(
 }
 
 /// Inserts a non-empty exact name verbatim.
-fn Insert(Set:&mut BTreeSet<String>, Name:&str) {
+fn Insert(Set:&mut BBTreeSet<String>, Name:&str) {
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}

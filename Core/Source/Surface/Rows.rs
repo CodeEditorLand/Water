@@ -16,7 +16,7 @@
 //! - Does not perform fuzzy matching or case-insensitive aliasing; only exact
 //!   schema symbols, `Namespace.Name` API keys and dictionary paths appear.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use Schema::Schema::Model;
 
@@ -24,8 +24,8 @@ use crate::Surface::{Aliases, Entry::Entry, Fields, Kind, Metadata, Surface};
 
 /// Builds the sorted shared identity rows from the parsed schema model and
 /// dictionary surfaces.
-pub fn Fn(Model:&Model, Dictionary:&BTreeSet<Surface>) -> Vec<Entry> {
-	let mut Map:BTreeMap<String, Entry> = BTreeMap::new();
+pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
+	let mut Map:BBTreeMap<String, Entry> = BBTreeMap::new();
 
 	for (Name, Meta) in Metadata(Model) {
 		let Observed = Dictionary.contains(&Name);

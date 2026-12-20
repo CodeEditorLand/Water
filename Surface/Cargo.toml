@@ -22,6 +22,8 @@ quote = { workspace = true }
 syn = { workspace = true }
 Schema = { workspace = true }
 
+bbtree = { workspace = true }
+
 [dev-dependencies]
 tempfile = { workspace = true }
 

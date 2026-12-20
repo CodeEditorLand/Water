@@ -37,10 +37,9 @@
 	clippy::single_match
 )]
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use tempfile::TempDir;
 use ::Schema::{
@@ -291,7 +290,7 @@ fn Gate_Refuses_Invented_Name() {
 
 	assert_eq!(Generated, Model);
 
-	let mut Map = BTreeMap::new();
+	let mut Map = BBTreeMap::new();
 
 	Map.insert(
 		"hoverProvider".to_string(),

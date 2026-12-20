@@ -31,10 +31,9 @@
 /// Parses one TypeScript module's AST facts.
 pub mod Module;
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use Schema::Schema::Protocol;
 
@@ -91,7 +90,7 @@ pub fn Editor(Editor:&Path) -> Result<Graph_Model, String> { Fn(Editor) }
 /// All parsed source facts before graph resolution.
 pub struct Parsed {
 	/// Parsed modules keyed by path relative to the Editor root.
-	pub Modules:BTreeMap<String, Parsed_Module>,
+	pub Modules:BBTreeMap<String, Parsed_Module>,
 
 	/// Parsed protocol channels and aliases.
 	pub Protocol:Protocol::Protocol,
@@ -160,13 +159,13 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 
 	Files.sort();
 
-	let mut Modules:BTreeMap<String, Parsed_Module> = BTreeMap::new();
+	let mut Modules:BBTreeMap<String, Parsed_Module> = BBTreeMap::new();
 
 	let mut Inputs:Vec<Input_Digest> = Vec::new();
 
 	let mut Protocol_Text:Option<(String, String)> = None;
 
-	let mut Needed_Commands:BTreeSet<String> = BTreeSet::new();
+	let mut Needed_Commands:BBTreeSet<String> = BBTreeSet::new();
 
 	for Path in &Files {
 		let Relative_Path = Relative(Editor, Path);
@@ -274,7 +273,7 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 fn Discover_Command_Files(
 	Editor:&Path,
 
-	Needed:&BTreeSet<String>,
+	Needed:&BBTreeSet<String>,
 ) -> Result<Vec<PathBuf>, String> {
 	if Needed.is_empty() {
 		return Ok(Vec::new());

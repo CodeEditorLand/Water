@@ -7,7 +7,8 @@
 //!   `(Namespace, Name)` surface pair in source order.
 //! - `Protocol`: counts exported `*Shape` interfaces, `$` methods, `$register*`
 //!   methods and `createProxyIdentifier` calls of `extHost.protocol.ts`, plus
-//!   each `*Shape` interface name in source order.
+//!   each `*Shape` interface name and its exact `$` method names in source
+//!   order.
 //! - `Parse::Fn(<Text>, <Path>) -> Result<Dts, String>`: parses `vscode.d.ts`
 //!   with Rest/OXC and walks the `declare module 'vscode'` block.
 //! - `Parse::Protocol(<Text>, <Path>) -> Result<Protocol, String>`: parses
@@ -24,10 +25,15 @@
 //!
 //! - Only the `declare module 'vscode'` block is inspected in `vscode.d.ts`.
 //! - Only exported declarations with recognized kinds are counted.
-//! - Shape interfaces are top-level exported interfaces whose name ends with
-//!   `Shape`; methods are counted when their key starts with `$`.
+//! - Shape interfaces counted in `Shapes`/`Shape_Names` are top-level exported
+//!   interfaces whose name ends with `Shape`; `Shape_Methods` additionally
+//!   retains `Shape` followed by ASCII digits (for example `Shape2`). Methods
+//!   are counted when their key starts with `$`; existing counts exclude the
+//!   digit-suffixed interfaces.
 
 use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -44,6 +50,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
+use serde::{Deserialize, Serialize};
 
 use super::Key_Name;
 
@@ -65,13 +72,17 @@ pub struct Dts {
 }
 
 /// Inventory of `extHost.protocol.ts` shapes and proxy calls.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Protocol {
 	/// Exported top-level interfaces whose name ends with `Shape`.
 	pub Shapes:usize,
 
 	/// Names of those interfaces, in source order.
 	pub Shape_Names:Vec<String>,
+
+	/// Shape interface name -> exact `$` method names, in source order.
+	pub Shape_Methods:BBTreeMap<String, Vec<String>>,
 
 	/// `$` method signatures inside those interfaces.
 	pub Dollar_Methods:usize,
@@ -81,6 +92,13 @@ pub struct Protocol {
 
 	/// `createProxyIdentifier(...)` calls anywhere in the program.
 	pub Proxy_Identifiers:usize,
+}
+
+/// Whether `Name` ends with `Shape` followed by one or more ASCII digits.
+fn Shape_Digits(Name:&str) -> bool {
+	let Trimmed = Name.trim_end_matches(|Each:char| Each.is_ascii_digit());
+
+	Trimmed.len() < Name.len() && Trimmed.ends_with("Shape")
 }
 
 /// AST parsers for the declaration and protocol inventories.
@@ -141,10 +159,18 @@ pub mod Parse {
 				{
 					let Name = Interface.id.name.to_string();
 
-					if Name.ends_with("Shape") {
-						Out.Shapes += 1;
+					let Plain_Shape = Name.ends_with("Shape");
 
-						Out.Shape_Names.push(Name);
+					let Digit_Shape = !Plain_Shape && Shape_Digits(&Name);
+
+					if Plain_Shape || Digit_Shape {
+						if Plain_Shape {
+							Out.Shapes += 1;
+
+							Out.Shape_Names.push(Name.clone());
+						}
+
+						let mut Methods:Vec<String> = Vec::new();
 
 						for Member in &Interface.body.body {
 							let TSSignature::TSMethodSignature(Method) = Member
@@ -158,13 +184,19 @@ pub mod Parse {
 							};
 
 							if Method_Name.starts_with('$') {
-								Out.Dollar_Methods += 1;
+								if Plain_Shape {
+									Out.Dollar_Methods += 1;
 
-								if Method_Name.starts_with("$register") {
-									Out.Register_Methods += 1;
+									if Method_Name.starts_with("$register") {
+										Out.Register_Methods += 1;
+									}
 								}
+
+								Methods.push(Method_Name.clone());
 							}
 						}
+
+						Out.Shape_Methods.insert(Name, Methods);
 					}
 				}
 			}

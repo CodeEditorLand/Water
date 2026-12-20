@@ -28,10 +28,9 @@
 //! - Fingerprints cover declared surfaces and API methods only, not observed
 //!   events.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -57,7 +56,7 @@ pub struct Record {
 
 	/// Surface id -> exact declaration fingerprint.
 	#[serde(default)]
-	pub Surfaces:BTreeMap<String, String>,
+	pub Surfaces:BBTreeMap<String, String>,
 }
 
 /// Reads the last revision record, or `None` when absent or malformed.
@@ -171,9 +170,9 @@ pub fn Check(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 /// Computes sorted added, removed and changed surface ids between two
 /// fingerprint maps.
 pub fn Diff(
-	Old:&BTreeMap<String, String>,
+	Old:&BBTreeMap<String, String>,
 
-	New:&BTreeMap<String, String>,
+	New:&BBTreeMap<String, String>,
 ) -> (Vec<String>, Vec<String>, Vec<String>) {
 	let mut Added = Vec::new();
 
@@ -209,8 +208,8 @@ pub fn Diff(
 }
 
 /// Builds exact per-surface fingerprints from the schema model.
-pub fn Fingerprints(Model:&Model) -> BTreeMap<String, String> {
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+pub fn Fingerprints(Model:&Model) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Interface in &Model.Interfaces {
 		for Field in &Interface.Fields {

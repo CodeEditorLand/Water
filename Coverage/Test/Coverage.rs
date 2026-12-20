@@ -26,7 +26,9 @@
 	clippy::single_match
 )]
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use serde_json::json;
 use tempfile::TempDir;
@@ -548,10 +550,10 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 		vec!["VSCodeAPI/tasks/fetchTasksExtra"]
 	);
 
-	let Schema:BTreeSet<String> =
-		BTreeSet::from(["registerHoverProvider".to_string()]);
+	let Schema:BBTreeSet<String> =
+		BBTreeSet::from(["registerHoverProvider".to_string()]);
 
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 		"fetchTasks".to_string(),

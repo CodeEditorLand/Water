@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<WaterDir>) -> Result<BTreeSet<String>, String>`: reads
+//! - `Fn(<WaterDir>) -> Result<BBTreeSet<String>, String>`: reads
 //!   `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names via
 //!   `Surface::Dictionary_Checked`.
 //! - Refuses a missing, unreadable, malformed or empty dictionary
@@ -13,7 +13,9 @@
 //!
 //! - Only the `surfaces` array is read; other dictionary keys are ignored.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 /// Reads `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names.
 ///
@@ -21,7 +23,7 @@ use std::{collections::BTreeSet, path::Path};
 ///
 /// Returns `Dictionary_Missing` when the file is absent, unreadable or has no
 /// surfaces, and a path-prefixed error when the JSON is malformed.
-pub fn Fn(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
+pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	let Path = WaterDir.join("Dictionary.json");
 
 	let Out = Hosted::Dictionary::Read_Checked(&Path).map_err(|Error| {

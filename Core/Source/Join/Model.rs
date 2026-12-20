@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Model:&Model, Declared:&BTreeSet<Surface>,
-//!   Observed:&BTreeSet<Surface>) -> Vec<Row>`: returns declared-left-join rows
+//! - `Fn(Model:&Model, Declared:&BBTreeSet<Surface>,
+//!   Observed:&BBTreeSet<Surface>) -> Vec<Row>`: returns declared-left-join rows
 //!   with schema metadata from `Surface::Metadata(Model)` for kind, namespace
 //!   and leaf name.
 //! - `MUST` keep every non-empty declared surface and every unmatched observed
@@ -14,7 +14,7 @@
 //! - Metadata covers schema-declared names only; unmatched observed surfaces
 //!   fall back to derived namespace/name and `Kind::Callable`.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use Schema::Schema::Model;
 
@@ -24,9 +24,9 @@ use crate::Surface::{Row, Surface};
 pub fn Fn(
 	Model:&Model,
 
-	Declared:&BTreeSet<Surface>,
+	Declared:&BBTreeSet<Surface>,
 
-	Observed:&BTreeSet<Surface>,
+	Observed:&BBTreeSet<Surface>,
 ) -> Vec<Row> {
 	crate::Join::Meta::Fn(Declared, Observed, &crate::Surface::Metadata(Model))
 }

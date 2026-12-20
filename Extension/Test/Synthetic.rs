@@ -43,11 +43,9 @@
 	clippy::single_match
 )]
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeSet;
 use ::Extension::{Build, Extension as Compiled, Synthetic};
 use ::Schema::Schema::Model;
 
@@ -241,8 +239,8 @@ fn Assert_Entry_Fields(Entry:&serde_json::Value) {
 }
 
 /// Extracts every `register...Provider` identifier token from text.
-fn Register_Provider_Tokens(Text:&str) -> BTreeSet<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+fn Register_Provider_Tokens(Text:&str) -> BBTreeSet<String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Current = String::new();
 
@@ -285,7 +283,7 @@ fn Assert_Js_Parses(Text:&str) {
 }
 
 /// The `contributes.commands` command names of a generated `package.json`.
-fn Package_Commands(Package:&serde_json::Value) -> BTreeSet<String> {
+fn Package_Commands(Package:&serde_json::Value) -> BBTreeSet<String> {
 	Package["contributes"]["commands"]
 		.as_array()
 		.expect("contributes.commands array")
@@ -403,19 +401,19 @@ fn Generates_Exact_Method_Names_From_Schema() {
 	}
 
 	// No extra or invented schema-derived commands.
-	let Call_Commands:BTreeSet<String> = Commands
+	let Call_Commands:BBTreeSet<String> = Commands
 		.iter()
 		.filter(|Each| Each.starts_with("waterProbe.call."))
 		.map(|Each| Each.trim_start_matches("waterProbe.call.").to_string())
 		.collect();
 
-	let Expected_Set:BTreeSet<String> = Expected.iter().cloned().collect();
+	let Expected_Set:BBTreeSet<String> = Expected.iter().cloned().collect();
 
 	assert_eq!(Call_Commands, Expected_Set);
 
 	// Every `register...Provider` token emitted in either artifact is a schema
 	// method name (no invented or near-duplicate names).
-	let Expected_Set:BTreeSet<String> = Expected.iter().cloned().collect();
+	let Expected_Set:BBTreeSet<String> = Expected.iter().cloned().collect();
 
 	let Extension_Tokens = Register_Provider_Tokens(&Extension_Text);
 
@@ -627,10 +625,9 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
 		.expect("read extension.js");
 
-	let Expected = Eliminate::Emit::Render(
+	let Expected = Eliminate::Emit::Form(
 		&Out.join("extension.js"),
 		Compiled::Text,
-		&Eliminate::Options::Struct::Default(),
 		"Water Extension",
 	)
 	.expect("render extension.js");

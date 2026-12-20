@@ -28,7 +28,7 @@
 //!   example `ExtHost*` proxies) are ignored.
 //! - Non-method interface members and unrecognized property values are skipped.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -65,11 +65,11 @@ use serde::{Deserialize, Serialize};
 pub struct Protocol {
 	/// Canonical channel identifier -> channel info.
 	#[serde(default)]
-	pub Channels:BTreeMap<String, Channel>,
+	pub Channels:BBTreeMap<String, Channel>,
 
 	/// Context key / alias -> canonical channel identifier.
 	#[serde(default)]
-	pub Aliases:BTreeMap<String, String>,
+	pub Aliases:BBTreeMap<String, String>,
 }
 
 /// One `MainThread*` channel with its shape methods.
@@ -87,7 +87,7 @@ pub struct Channel {
 
 	/// Method name -> parsed host method signature.
 	#[serde(default)]
-	pub Methods:BTreeMap<String, Host_Method>,
+	pub Methods:BBTreeMap<String, Host_Method>,
 }
 
 /// A parsed host channel method signature from `extHost.protocol.ts`.
@@ -106,14 +106,14 @@ pub struct Host_Method {
 
 	/// All type reference names found in parameter types, sorted/deduped.
 	#[serde(default)]
-	pub Param_Types:BTreeSet<String>,
+	pub Param_Types:BBTreeSet<String>,
 
 	/// Compact return type text.
 	pub Return:String,
 
 	/// All type reference names found in the return type.
 	#[serde(default)]
-	pub Return_Names:BTreeSet<String>,
+	pub Return_Names:BBTreeSet<String>,
 
 	/// Return is `Thenable<T | undefined>` / `Promise<T | undefined>`.
 	pub Return_Optional_Thenable:bool,
@@ -150,7 +150,7 @@ pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 	let mut Collector = Protocol_Collector {
 		Text,
 
-		Interfaces:BTreeMap::new(),
+		Interfaces:BBTreeMap::new(),
 
 		Entries:Vec::new(),
 	};
@@ -177,7 +177,7 @@ pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 				)
 			})?;
 
-		let mut Channel_Methods = BTreeMap::new();
+		let mut Channel_Methods = BBTreeMap::new();
 
 		for (Method_Name, mut Signature) in Methods {
 			Signature.Channel = Name.clone();
@@ -212,7 +212,7 @@ pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 struct Protocol_Collector<'a> {
 	Text:&'a str,
 
-	Interfaces:BTreeMap<String, BTreeMap<String, Host_Method>>,
+	Interfaces:BBTreeMap<String, BBTreeMap<String, Host_Method>>,
 
 	Entries:Vec<(String, String, String)>,
 }
@@ -230,7 +230,7 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 			return;
 		}
 
-		let mut Methods:BTreeMap<String, Host_Method> = BTreeMap::new();
+		let mut Methods:BBTreeMap<String, Host_Method> = BBTreeMap::new();
 
 		for Member in &It.body.body {
 			let TSSignature::TSMethodSignature(Method) = Member else {
@@ -337,14 +337,14 @@ fn String_Argument(Call:&CallExpression<'_>) -> Option<String> {
 pub fn Signature(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 	let mut Params:Vec<String> = Vec::new();
 
-	let mut Param_Types:BTreeSet<String> = BTreeSet::new();
+	let mut Param_Types:BBTreeSet<String> = BBTreeSet::new();
 
 	for Param in &Method.params.items {
 		Param_Signature(Param, Text, &mut Params, &mut Param_Types);
 	}
 
 	if let Some(Rest) = &Method.params.rest {
-		let mut Names = BTreeSet::new();
+		let mut Names = BBTreeSet::new();
 
 		if let Some(Annotation) = &Rest.type_annotation {
 			Collect_Type_Names(&Annotation.type_annotation, &mut Names);
@@ -385,7 +385,7 @@ fn Param_Signature(
 
 	Params:&mut Vec<String>,
 
-	Types:&mut BTreeSet<String>,
+	Types:&mut BBTreeSet<String>,
 ) {
 	let Some(Annotation) = Param.type_annotation.as_deref() else {
 		Params.push(String::new());
@@ -403,14 +403,14 @@ fn Return_Signature(
 	Annotation:Option<&TSTypeAnnotation<'_>>,
 
 	Text:&str,
-) -> (String, BTreeSet<String>, bool, bool) {
+) -> (String, BBTreeSet<String>, bool, bool) {
 	let Some(Annotation) = Annotation else {
-		return (String::new(), BTreeSet::new(), false, false);
+		return (String::new(), BBTreeSet::new(), false, false);
 	};
 
 	let Type = &Annotation.type_annotation;
 
-	let mut Names = BTreeSet::new();
+	let mut Names = BBTreeSet::new();
 
 	Collect_Type_Names(Type, &mut Names);
 
@@ -484,7 +484,7 @@ pub fn Type_Name(Name:&TSTypeName<'_>) -> Option<String> {
 }
 
 /// Collects type reference names recursively from a type node.
-pub fn Collect_Type_Names(Type:&TSType<'_>, Out:&mut BTreeSet<String>) {
+pub fn Collect_Type_Names(Type:&TSType<'_>, Out:&mut BBTreeSet<String>) {
 	match Type {
 		TSType::TSTypeReference(Reference) => {
 			if let Some(Name) = Type_Name(&Reference.type_name) {
@@ -580,7 +580,7 @@ pub fn Collect_Type_Names(Type:&TSType<'_>, Out:&mut BTreeSet<String>) {
 }
 
 /// Collects names from every member of a union type.
-fn Collect_Union_Names(Union:&TSUnionType<'_>, Out:&mut BTreeSet<String>) {
+fn Collect_Union_Names(Union:&TSUnionType<'_>, Out:&mut BBTreeSet<String>) {
 	for Each in &Union.types {
 		Collect_Type_Names(Each, Out);
 	}
@@ -590,7 +590,7 @@ fn Collect_Union_Names(Union:&TSUnionType<'_>, Out:&mut BTreeSet<String>) {
 fn Collect_Intersection_Names(
 	Intersection:&TSIntersectionType<'_>,
 
-	Out:&mut BTreeSet<String>,
+	Out:&mut BBTreeSet<String>,
 ) {
 	for Each in &Intersection.types {
 		Collect_Type_Names(Each, Out);
@@ -601,7 +601,7 @@ fn Collect_Intersection_Names(
 fn Collect_Conditional_Names(
 	Conditional:&TSConditionalType<'_>,
 
-	Out:&mut BTreeSet<String>,
+	Out:&mut BBTreeSet<String>,
 ) {
 	Collect_Type_Names(&Conditional.check_type, Out);
 
@@ -616,7 +616,7 @@ fn Collect_Conditional_Names(
 fn Collect_Function_Names(
 	Function:&TSFunctionType<'_>,
 
-	Out:&mut BTreeSet<String>,
+	Out:&mut BBTreeSet<String>,
 ) {
 	for Param in &Function.params.items {
 		if let Some(Annotation) = &Param.type_annotation {

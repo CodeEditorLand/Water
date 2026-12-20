@@ -31,10 +31,9 @@
 //! - Only the bounded `Args`/`Result` text samples are compared; byte sizes and
 //!   durations are ignored.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::{Value, json};
 
@@ -61,12 +60,12 @@ pub struct Row {
 pub fn Fn(
 	WaterDir:&Path,
 
-	Events:&BTreeMap<String, Vec<Struct>>,
+	Events:&BBTreeMap<String, Vec<Struct>>,
 ) -> Result<Value, String> {
 	let (Providers, Native) = Surfaces_Of(WaterDir)?;
 
-	let mut Index:BTreeMap<(String, String), BTreeSet<String>> =
-		BTreeMap::new();
+	let mut Index:BBTreeMap<(String, String), BBTreeSet<String>> =
+		BBTreeMap::new();
 
 	for (Surface, Records) in Events.iter() {
 		for Record in Records.iter() {
@@ -90,8 +89,8 @@ pub fn Fn(
 
 	let mut Skipped = 0u64;
 
-	let mut Diffs:BTreeSet<(String, String, String, String, String)> =
-		BTreeSet::new();
+	let mut Diffs:BBTreeSet<(String, String, String, String, String)> =
+		BBTreeSet::new();
 
 	for (Surface, Records) in Events.iter() {
 		for Record in Records.iter() {
@@ -157,9 +156,9 @@ pub fn Replay_One(
 
 	Args:&str,
 
-	Index:&BTreeMap<(String, String), BTreeSet<String>>,
+	Index:&BBTreeMap<(String, String), BBTreeSet<String>>,
 
-	Native:&BTreeMap<String, BTreeMap<String, BTreeSet<String>>>,
+	Native:&BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>>,
 ) -> Result<String, String> {
 	match Provider {
 		"Native" => {
@@ -206,8 +205,8 @@ pub fn Surfaces_Of(
 	WaterDir:&Path,
 ) -> Result<
 	(
-		BTreeMap<String, Row>,
-		BTreeMap<String, BTreeMap<String, BTreeSet<String>>>,
+		BBTreeMap<String, Row>,
+		BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>>,
 	),
 	String,
 > {
@@ -218,7 +217,7 @@ pub fn Surfaces_Of(
 		.join("Surfaces.rs");
 
 	if !Path.is_file() {
-		return Ok((BTreeMap::new(), BTreeMap::new()));
+		return Ok((BBTreeMap::new(), BBTreeMap::new()));
 	}
 
 	let Text = Hosted::File::Read(&Path)
@@ -227,10 +226,10 @@ pub fn Surfaces_Of(
 	let File = syn::parse_file(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let mut Providers:BTreeMap<String, Row> = BTreeMap::new();
+	let mut Providers:BBTreeMap<String, Row> = BBTreeMap::new();
 
-	let mut Native:BTreeMap<String, BTreeMap<String, BTreeSet<String>>> =
-		BTreeMap::new();
+	let mut Native:BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>> =
+		BBTreeMap::new();
 
 	for Item in File.items {
 		let syn::Item::Const(Const) = Item else {

@@ -2,6 +2,9 @@
 //!
 //! ## Contract
 //!
+//! - `Elements() -> &'static [&'static str]`: the sorted Element names that
+//!   consume the shared TypeScript surface tree (`Cocoon`, `Common`, `Sky`,
+//!   `Wind`, `Worker`); `Emit::Fn` loops this list and skips absent dirs.
 //! - `Write_Element(<Element>, <WaterDir>, <Name>) -> Result<usize, String>`
 //!   reads `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table`
 //!   identity rows) and writes
@@ -29,15 +32,19 @@
 //! Because: every Element (`Wind`, `Sky`, ...) consumes one shared emitter, so
 //! generated surface trees cannot drift by copy-paste.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::Value;
 
 /// Manifest file recording the relative paths this generator emitted.
 const MANIFEST:&str = ".Water_Emit.json";
+
+/// Sorted Element names that consume the shared TypeScript surface tree.
+pub fn Elements() -> &'static [&'static str] {
+	&["Cocoon", "Common", "Sky", "Wind", "Worker"]
+}
 
 /// One shared surface identity row read from `SurfaceTable.json`.
 struct Row {
@@ -93,7 +100,7 @@ fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 		.and_then(Value::as_array)
 		.ok_or_else(|| "SurfaceTable_Invalid:surfaces".to_string())?;
 
-	let mut Rows:BTreeMap<String, Row> = BTreeMap::new();
+	let mut Rows:BBTreeMap<String, Row> = BBTreeMap::new();
 
 	for Item in List.iter() {
 		let ID = Field(Item, "id")?;
@@ -273,7 +280,7 @@ fn Override_Readme(Name:&str) -> String {
 }
 
 /// Renders the sorted manifest JSON for the emitted file list.
-fn Manifest_Text(Files:&BTreeSet<String>) -> String {
+fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
 	let Value = serde_json::json!({ "files": Files });
 
 	let mut Out = serde_json::to_string_pretty(&Value)
@@ -285,13 +292,13 @@ fn Manifest_Text(Files:&BTreeSet<String>) -> String {
 }
 
 /// Reads the previous manifest's relative paths; empty when absent/malformed.
-fn Previous_Manifest(Path:&Path) -> BTreeSet<String> {
+fn Previous_Manifest(Path:&Path) -> BBTreeSet<String> {
 	let Some(Text) = Hosted::File::Read_Optional(Path) else {
-		return BTreeSet::new();
+		return BBTreeSet::new();
 	};
 
 	let Ok(Value) = Tabular::JSON::Parse(&Text) else {
-		return BTreeSet::new();
+		return BBTreeSet::new();
 	};
 
 	Tabular::JSON::Strings(&Value, "files").into_iter().collect()
@@ -319,7 +326,7 @@ pub fn Write_Element(
 
 	Hosted::File::Ensure(&Generated)?;
 
-	let mut Emitted:BTreeSet<String> = BTreeSet::new();
+	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Count = 0usize;
 

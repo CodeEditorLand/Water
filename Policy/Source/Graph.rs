@@ -23,7 +23,7 @@
 //!   capped at 8.
 //! - `Build` currently never returns `Err`; the `Result` signature is reserved.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use Schema::Schema::Protocol::{Host_Method, Protocol};
 
@@ -45,7 +45,7 @@ use crate::{
 #[derive(Debug, Clone, Default)]
 pub struct Input {
 	/// Parsed modules keyed by relative path.
-	pub Modules:BTreeMap<String, Module>,
+	pub Modules:BBTreeMap<String, Module>,
 
 	/// Parsed protocol channels and aliases.
 	pub Protocol:Protocol,
@@ -90,13 +90,13 @@ pub fn Build(Input:Input) -> Result<Graph, String> {
 
 		Commands:Input.Commands,
 
-		All_Functions:BTreeMap::new(),
+		All_Functions:BBTreeMap::new(),
 
-		Node_Module:BTreeMap::new(),
+		Node_Module:BBTreeMap::new(),
 
-		Node_Class:BTreeMap::new(),
+		Node_Class:BBTreeMap::new(),
 
-		Namespaces:BTreeMap::new(),
+		Namespaces:BBTreeMap::new(),
 
 		Graph:Graph {
 			Inputs:Input.Inputs,
@@ -122,19 +122,19 @@ pub fn Build(Input:Input) -> Result<Graph, String> {
 
 /// Working state for one `Build` pass.
 struct Builder {
-	Modules:BTreeMap<String, Module>,
+	Modules:BBTreeMap<String, Module>,
 
 	Protocol:Protocol,
 
 	Commands:Vec<Command_Registration>,
 
-	All_Functions:BTreeMap<String, Function>,
+	All_Functions:BBTreeMap<String, Function>,
 
-	Node_Module:BTreeMap<String, String>,
+	Node_Module:BBTreeMap<String, String>,
 
-	Node_Class:BTreeMap<String, Option<String>>,
+	Node_Class:BBTreeMap<String, Option<String>>,
 
-	Namespaces:BTreeMap<String, BTreeSet<String>>,
+	Namespaces:BBTreeMap<String, BBTreeSet<String>>,
 
 	Graph:Graph,
 }
@@ -413,13 +413,13 @@ fn Resolve_Call(
 
 	Call:&Call,
 
-	Modules:&BTreeMap<String, Module>,
+	Modules:&BBTreeMap<String, Module>,
 
 	Protocol:&Protocol,
 
-	Command_Handlers:&BTreeMap<String, String>,
+	Command_Handlers:&BBTreeMap<String, String>,
 
-	Namespaces:&BTreeMap<String, BTreeSet<String>>,
+	Namespaces:&BBTreeMap<String, BBTreeSet<String>>,
 ) -> Resolved {
 	let mut Out = Resolved::default();
 
@@ -748,7 +748,7 @@ fn Resolve_Class_Member(
 
 	Method:&str,
 
-	Modules:&BTreeMap<String, Module>,
+	Modules:&BBTreeMap<String, Module>,
 
 	ReturnUsed:bool,
 
@@ -781,7 +781,7 @@ fn Resolve_Type_Member(
 
 	Method:&str,
 
-	Modules:&BTreeMap<String, Module>,
+	Modules:&BBTreeMap<String, Module>,
 
 	ReturnUsed:bool,
 
@@ -868,7 +868,7 @@ fn Resolve_Var_Type(
 
 	Init:&Var_Init,
 
-	Modules:&BTreeMap<String, Module>,
+	Modules:&BBTreeMap<String, Module>,
 
 	Depth:usize,
 ) -> Option<Resolved_Type> {
@@ -938,7 +938,7 @@ fn Resolve_Class(
 
 	Name:&str,
 
-	Modules:&BTreeMap<String, Module>,
+	Modules:&BBTreeMap<String, Module>,
 
 	Depth:usize,
 ) -> Option<(String, String)> {
@@ -990,7 +990,7 @@ fn Resolve_Function(
 
 	Name:&str,
 
-	Modules:&BTreeMap<String, Module>,
+	Modules:&BBTreeMap<String, Module>,
 
 	Depth:usize,
 ) -> Option<(String, String)> {

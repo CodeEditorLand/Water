@@ -1721,12 +1721,183 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 	drop(Root);
 }
 
+/// Checks Vine's generated `Water.proto` derives per-shape `$` methods from
+/// `extHost.protocol.ts` and keeps zero-method shapes at shape level only.
+#[test]
+fn Fn_Emits_Vine_Proto_Shape_Methods_From_Protocol_Source() {
+	let Main = "ExtHostRPC/MainThreadCommandsShape";
+
+	let Host = "ExtHostRPC/ExtHostCommandsShape";
+
+	let Theming = "ExtHostRPC/MainThreadThemingShape";
+
+	let Api = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[
+			Row(Api, "exact"),
+			Row(Main, "exact"),
+			Row(Host, "exact"),
+			Row(Theming, "exact"),
+		],
+		Some(&[Api, Main, Host, Theming]),
+	);
+
+	let Protocol = Root
+		.path()
+		.join("Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts");
+
+	if let Some(Parent) = Protocol.parent() {
+		std::fs::create_dir_all(Parent).expect("create protocol parent");
+	}
+
+	std::fs::write(
+		&Protocol,
+		r#"export interface ExtHostCommandsShape {
+	$executeCommand(commandId: string, ...args: any[]): Promise<unknown>;
+	$registerCommand(commandId: string): void;
+}
+
+export interface MainThreadCommandsShape {
+	$registerCommand(id: string): void;
+}
+
+export interface MainThreadThemingShape {
+}
+"#,
+	)
+	.expect("write protocol source");
+
+	let Vine = Root.path().join("Element").join("Vine");
+
+	std::fs::create_dir_all(Vine.join("Configuration/Source"))
+		.expect("create Vine");
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	let VineOut = Vine.join("Configuration").join("Generated");
+
+	let ProtoPath = VineOut.join("Water.proto");
+
+	let Proto = std::fs::read_to_string(&ProtoPath).expect("read proto");
+
+	for Needle in [
+		"rpc MainThreadCommandsShape(RPCRequest) returns (RPCResponse);",
+		"rpc MainThreadCommandsShape__registerCommand(RPCRequest) returns (RPCResponse);",
+		"rpc ExtHostCommandsShape(RPCRequest) returns (RPCResponse);",
+		"rpc ExtHostCommandsShape__executeCommand(RPCRequest) returns (RPCResponse);",
+		"rpc ExtHostCommandsShape__registerCommand(RPCRequest) returns (RPCResponse);",
+		"rpc MainThreadThemingShape(RPCRequest) returns (RPCResponse);",
+	] {
+		assert!(Proto.contains(Needle), "missing {Needle}: {Proto}");
+	}
+
+	assert!(
+		!Proto.contains("MainThreadThemingShape__"),
+		"zero-method shape must stay shape-level only: {Proto}"
+	);
+
+	assert!(
+		!Proto.contains("__$"),
+		"proto method names must drop the `$` prefix: {Proto}"
+	);
+
+	assert!(
+		!Proto.contains("showInformationMessage"),
+		"non-RPC surface must not appear in Water.proto: {Proto}"
+	);
+
+	let ExecuteAt = Proto
+		.find("rpc ExtHostCommandsShape__executeCommand(")
+		.expect("execute method");
+
+	let RegisterAt = Proto
+		.find("rpc ExtHostCommandsShape__registerCommand(")
+		.expect("register method");
+
+	assert!(ExecuteAt < RegisterAt, "shape methods must be sorted: {Proto}");
+
+	// Re-running with reordered rows stays byte-identical.
+	Write_Map(
+		&WaterDir,
+		&[
+			Row(Theming, "exact"),
+			Row(Host, "exact"),
+			Row(Main, "exact"),
+			Row(Api, "exact"),
+		],
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+
+	assert_eq!(
+		std::fs::read_to_string(&ProtoPath).expect("proto again"),
+		Proto,
+		"Vine Water.proto with source methods must be deterministic"
+	);
+
+	drop(Root);
+}
+
+/// Checks explicit `ExtHostRPC/<Shape>/$method` rows add per-method proto
+/// entries without the `$` prefix and without a source lookup.
+#[test]
+fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
+	let Shape = "ExtHostCommandsShape";
+
+	let Method = "$doThing";
+
+	let Rows = vec![
+		::Emit::RPC::Row {
+			Surface:format!("ExtHostRPC/{Shape}"),
+			Shape:Shape.to_string(),
+			Side:"ExtHost".to_string(),
+			Tile:format!("Mountain/ExtHostRPC/{Shape}"),
+			Match:"exact".to_string(),
+			Provider:"Passthrough".to_string(),
+			State:"Generated".to_string(),
+		},
+		::Emit::RPC::Row {
+			Surface:format!("ExtHostRPC/{Shape}/{Method}"),
+			Shape:format!("{Shape}/{Method}"),
+			Side:"ExtHost".to_string(),
+			Tile:format!("Mountain/ExtHostRPC/{Shape}/{Method}"),
+			Match:"exact".to_string(),
+			Provider:"Passthrough".to_string(),
+			State:"Generated".to_string(),
+		},
+	];
+
+	let Proto = ::Emit::Vine::Proto_Source(&Rows).expect("proto source");
+
+	assert!(
+		Proto.contains(&format!(
+			"rpc {Shape}(RPCRequest) returns (RPCResponse);"
+		)),
+		"{Proto}"
+	);
+
+	assert!(
+		Proto.contains(&format!(
+			"rpc {Shape}__doThing(RPCRequest) returns (RPCResponse);"
+		)),
+		"{Proto}"
+	);
+
+	assert!(!Proto.contains("__$"), "{Proto}");
+
+	assert!(
+		!Proto.contains(&format!("rpc {Shape}/{Method}(")),
+		"explicit method row must not become a bogus shape method: {Proto}"
+	);
+}
+
 /// Checks the declared per-Element Generated/Override tree contract.
 #[test]
 fn Tree_Contract_Declares_Element_Trees() {
 	let Rows = ::Emit::Tree::Rows();
 
-	assert_eq!(Rows.len(), 4, "Mountain, Sky, Vine and Wind tree contracts");
+	assert_eq!(Rows.len(), 7, "Cocoon, Common, Mountain, Sky, Vine, Wind and Worker tree contracts");
 
 	let Mountain = ::Emit::Tree::For("Mountain").expect("Mountain contract");
 
@@ -1770,12 +1941,28 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	assert_eq!(Wind.Features, "Water_Generated");
 
+	for Element in ["Cocoon", "Common", "Worker"] {
+		let Row = ::Emit::Tree::For(Element).expect("TS surface tree contract");
+
+		assert_eq!(Row.Owner, "Water Emit");
+
+		assert_eq!(Row.Generated, "Configuration/Generated");
+
+		assert_eq!(Row.Override, "Configuration/Override");
+
+		assert_eq!(Row.Features, "Water_Generated");
+	}
+
 	assert!(::Emit::Tree::For("Missing").is_none());
 
 	let Document = ::Emit::Tree::Document();
 
 	for Needle in [
 		"| Element | Owner | Generated | Override | Features |",
+		"| Cocoon | Water Emit | `Configuration/Generated` | \
+		 `Configuration/Override` | `Water_Generated` |",
+		"| Common | Water Emit | `Configuration/Generated` | \
+		 `Configuration/Override` | `Water_Generated` |",
 		"| Mountain | Water Emit | `Configuration/Generated` | \
 		 `Configuration/Override` | `Water_Generated, Water_Override` |",
 		"| Vine | Water Emit | `Configuration/Generated` | `-` | \
@@ -1783,6 +1970,8 @@ fn Tree_Contract_Declares_Element_Trees() {
 		"| Sky | Water Emit | `Configuration/Generated` | \
 		 `Configuration/Override` | `Water_Generated` |",
 		"| Wind | Water Emit | `Configuration/Generated` | \
+		 `Configuration/Override` | `Water_Generated` |",
+		"| Worker | Water Emit | `Configuration/Generated` | \
 		 `Configuration/Override` | `Water_Generated` |",
 	] {
 		assert!(Document.contains(Needle), "missing {Needle}: {Document}");
@@ -1951,6 +2140,68 @@ fn Fn_Emits_Sky_Typed_Surface_Tree_From_SurfaceTable() {
 		SurfaceText,
 		"Sky SurfaceTable.ts must be deterministic"
 	);
+}
+
+/// Checks the remaining TypeScript Elements consume the shared `SurfaceTree`
+/// emitter with their own override scaffold.
+#[test]
+fn Fn_Emits_Remaining_Typed_Surface_Trees_From_SurfaceTable() {
+	let Surface = "VSCodeAPI/languages/registerHoverProvider";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Table = format!(
+		r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
+	);
+
+	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
+		.expect("write surface table");
+
+	for Element in ["Cocoon", "Common", "Worker"] {
+		let Dir = Root.path().join("Element").join(Element);
+
+		std::fs::create_dir_all(Dir.join("Source")).expect("create Element");
+
+		let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+		assert!(Count >= 2, "{Element} tree files counted: {Count}");
+
+		let Out = Dir.join("Configuration/Generated");
+
+		let SurfacePath = Out.join("SurfaceTable.ts");
+
+		let ModulePath = Out.join("Module.ts");
+
+		assert!(
+			SurfacePath.is_file(),
+			"{Element} SurfaceTable.ts must be emitted"
+		);
+
+		assert!(ModulePath.is_file(), "{Element} Module.ts must be emitted");
+
+		let Readme = Dir.join("Configuration/Override/README.md");
+
+		assert!(
+			Readme.is_file(),
+			"{Element} override scaffold README must be emitted"
+		);
+
+		let ReadmeText = std::fs::read_to_string(&Readme).expect("read readme");
+
+		assert!(
+			ReadmeText.contains(&format!("# {Element} Override")),
+			"{Element} README must name its Element: {ReadmeText}"
+		);
+
+		let SurfaceText =
+			std::fs::read_to_string(&SurfacePath).expect("read surface");
+
+		assert!(
+			SurfaceText.contains(Surface),
+			"surface id must be emitted: {SurfaceText}"
+		);
+	}
 }
 
 /// Checks Wind's generator refuses a malformed shared surface table.

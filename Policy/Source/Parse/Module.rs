@@ -40,7 +40,7 @@
 //! - Type and call extraction covers the AST shapes matched in this file, not
 //!   arbitrary computed expressions.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -164,10 +164,10 @@ pub struct Function {
 	pub Calls:Vec<Call>,
 
 	/// Local proxy bindings in this function (`const proxy`, `this._proxy`).
-	pub Proxy_Bindings:BTreeMap<String, String>,
+	pub Proxy_Bindings:BBTreeMap<String, String>,
 
 	/// Local variable initializer types in this function.
-	pub Var_Types:BTreeMap<String, Var_Init>,
+	pub Var_Types:BBTreeMap<String, Var_Init>,
 
 	/// `return new X(...)` class name when present (factory return type).
 	pub Returns_New:Option<String>,
@@ -186,13 +186,13 @@ pub struct Class {
 	pub Name:String,
 
 	/// Method name -> body facts.
-	pub Methods:BTreeMap<String, Function>,
+	pub Methods:BBTreeMap<String, Function>,
 
 	/// `this._proxy` / `this.#proxy` -> context key from `getProxy(...)`.
-	pub Proxy_Bindings:BTreeMap<String, String>,
+	pub Proxy_Bindings:BBTreeMap<String, String>,
 
 	/// Field name -> type annotation name.
-	pub Field_Types:BTreeMap<String, String>,
+	pub Field_Types:BBTreeMap<String, String>,
 }
 
 /// One parsed module.
@@ -202,28 +202,28 @@ pub struct Module {
 	pub Path:String,
 
 	/// Local binding -> import facts.
-	pub Imports:BTreeMap<String, Import>,
+	pub Imports:BBTreeMap<String, Import>,
 
 	/// Top-level function name -> body facts.
-	pub Functions:BTreeMap<String, Function>,
+	pub Functions:BBTreeMap<String, Function>,
 
 	/// Class name -> class facts.
-	pub Classes:BTreeMap<String, Class>,
+	pub Classes:BBTreeMap<String, Class>,
 
 	/// API namespace -> method -> body facts.
-	pub Namespaces:BTreeMap<String, BTreeMap<String, Function>>,
+	pub Namespaces:BBTreeMap<String, BBTreeMap<String, Function>>,
 
 	/// Interface name -> extended type names.
-	pub Interfaces:BTreeMap<String, Vec<String>>,
+	pub Interfaces:BBTreeMap<String, Vec<String>>,
 
 	/// File-wide proxy bindings (`const proxy = ...getProxy(...)`).
-	pub Proxy_Bindings:BTreeMap<String, String>,
+	pub Proxy_Bindings:BBTreeMap<String, String>,
 
 	/// File-wide variable initializer shapes (top-level/factory vars).
-	pub Vars:BTreeMap<String, Var_Init>,
+	pub Vars:BBTreeMap<String, Var_Init>,
 
 	/// Local const string literals (`const ID = '...'`).
-	pub Const_Strings:BTreeMap<String, String>,
+	pub Const_Strings:BBTreeMap<String, String>,
 }
 
 /// One command registration (`CommandsRegistry.registerCommand(...)`).
@@ -648,8 +648,8 @@ fn Collect_Namespace_Object(
 	Object:&ObjectExpression<'_>,
 
 	Text:&str,
-) -> BTreeMap<String, Function> {
-	let mut Methods = BTreeMap::new();
+) -> BBTreeMap<String, Function> {
+	let mut Methods = BBTreeMap::new();
 
 	for Property in &Object.properties {
 		match Property {
@@ -755,15 +755,15 @@ fn Collect_Function_Body<'a>(
 
 		Calls:Vec::new(),
 
-		Var_Inits:BTreeMap::new(),
+		Var_Inits:BBTreeMap::new(),
 
 		Assignments:Vec::new(),
 
 		Returns:Vec::new(),
 
-		Proxy_Bindings:BTreeMap::new(),
+		Proxy_Bindings:BBTreeMap::new(),
 
-		Vars:BTreeMap::new(),
+		Vars:BBTreeMap::new(),
 
 		Returns_New:None,
 	};
@@ -876,15 +876,15 @@ fn Collect_Expression_Function<'a>(
 
 		Calls:Vec::new(),
 
-		Var_Inits:BTreeMap::new(),
+		Var_Inits:BBTreeMap::new(),
 
 		Assignments:Vec::new(),
 
 		Returns:Vec::new(),
 
-		Proxy_Bindings:BTreeMap::new(),
+		Proxy_Bindings:BBTreeMap::new(),
 
-		Vars:BTreeMap::new(),
+		Vars:BBTreeMap::new(),
 
 		Returns_New:None,
 	};
@@ -922,15 +922,15 @@ struct Function_Collector<'a> {
 
 	Calls:Vec<Call>,
 
-	Var_Inits:BTreeMap<String, Facts>,
+	Var_Inits:BBTreeMap<String, Facts>,
 
 	Assignments:Vec<(String, Facts)>,
 
 	Returns:Vec<Facts>,
 
-	Proxy_Bindings:BTreeMap<String, String>,
+	Proxy_Bindings:BBTreeMap<String, String>,
 
-	Vars:BTreeMap<String, Var_Init>,
+	Vars:BBTreeMap<String, Var_Init>,
 
 	Returns_New:Option<String>,
 }
@@ -938,9 +938,9 @@ struct Function_Collector<'a> {
 /// Facts about an expression used for return-dependence taint.
 #[derive(Debug, Clone, Default)]
 struct Facts {
-	Call_Spans:BTreeSet<u32>,
+	Call_Spans:BBTreeSet<u32>,
 
-	Refs:BTreeSet<String>,
+	Refs:BBTreeSet<String>,
 }
 
 impl<'a> Visit<'a> for Function_Collector<'a> {
@@ -1086,10 +1086,10 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 }
 
 /// Computes the set of call span starts whose results flow into a return.
-fn Compute_Return_Used(Collector:&Function_Collector<'_>) -> BTreeSet<u32> {
-	let mut Used_Calls:BTreeSet<u32> = BTreeSet::new();
+fn Compute_Return_Used(Collector:&Function_Collector<'_>) -> BBTreeSet<u32> {
+	let mut Used_Calls:BBTreeSet<u32> = BBTreeSet::new();
 
-	let mut Used_Vars:BTreeSet<String> = BTreeSet::new();
+	let mut Used_Vars:BBTreeSet<String> = BBTreeSet::new();
 
 	for Facts in &Collector.Returns {
 		Used_Calls.extend(Facts.Call_Spans.iter().copied());
@@ -1152,9 +1152,9 @@ fn Facts_Of_Expression(Expression:&Expression<'_>) -> Facts {
 /// Facts gathered from one expression.
 #[derive(Default)]
 struct Facts_Collector {
-	Call_Spans:BTreeSet<u32>,
+	Call_Spans:BBTreeSet<u32>,
 
-	Refs:BTreeSet<String>,
+	Refs:BBTreeSet<String>,
 }
 
 impl<'a> Visit<'a> for Facts_Collector {
@@ -1518,7 +1518,7 @@ struct Command_Collector<'a> {
 
 	Path:String,
 
-	Const_Strings:BTreeMap<String, String>,
+	Const_Strings:BBTreeMap<String, String>,
 
 	Registrations:Vec<Command_Registration>,
 }

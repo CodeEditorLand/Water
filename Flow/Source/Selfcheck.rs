@@ -55,10 +55,11 @@
 //!   recurse.
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicUsize, Ordering},
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::{Value, json};
 
@@ -231,7 +232,7 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 
 	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
 
-	let mut Emitted:BTreeSet<String> = BTreeSet::new();
+	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 
 	let ReverseDir = WaterDir.join(Reverse::Reverse::GENERATED);
 
@@ -282,7 +283,7 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 						}
 					}
 
-					let Map:BTreeMap<String, String> =
+					let Map:BBTreeMap<String, String> =
 						serde_json::from_value(Value).map_err(|Error| {
 							format!("{}: {Error}", File.display())
 						})?;

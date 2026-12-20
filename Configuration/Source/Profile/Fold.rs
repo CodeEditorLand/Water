@@ -22,10 +22,10 @@
 
 /// Folds events into one profile row per port.
 pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {
-	let mut Groups:std::collections::BTreeMap<
+	let mut Groups:bbtree::unsync::BBTreeMap<
 		String,
 		Vec<&crate::Event::Struct>,
-	> = std::collections::BTreeMap::new();
+	> = bbtree::unsync::BBTreeMap::new();
 
 	for Item in Events.iter() {
 		Groups.entry(Item.Port.clone()).or_default().push(Item);

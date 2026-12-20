@@ -57,8 +57,9 @@
 //! - Stub traits and modules are named by the exact surface name, so a surface
 //!   that is not a valid Rust identifier is refused rather than escaped.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use proc_macro2::TokenStream;
 use quote::quote;
 use serde_json::{Value, json};
@@ -84,7 +85,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Aliases = crate::Identity::Aliases::Fn(&Model, &Dictionary);
 
-	let Dictionary_Distinct:BTreeSet<String> = Dictionary
+	let Dictionary_Distinct:BBTreeSet<String> = Dictionary
 		.iter()
 		.filter(|Item| !Aliases.contains(*Item))
 		.cloned()
@@ -101,25 +102,25 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	// full-path ports onto schema symbols, so every schema-declared surface is
 	// observed, emitted or declared-only. Dictionary-only observed surfaces are
 	// counted separately and never become artifacts.
-	let Schema_Observed:BTreeSet<String> = Observed
+	let Schema_Observed:BBTreeSet<String> = Observed
 		.iter()
 		.filter(|Item| Schema_Declared.contains(*Item))
 		.cloned()
 		.collect();
 
-	let Dictionary_Observed:BTreeSet<String> = Observed
+	let Dictionary_Observed:BBTreeSet<String> = Observed
 		.iter()
 		.filter(|Item| !Schema_Declared.contains(*Item))
 		.cloned()
 		.collect();
 
-	let Schema_Emitted:BTreeSet<String> = Emitted
+	let Schema_Emitted:BBTreeSet<String> = Emitted
 		.iter()
 		.filter(|Item| Schema_Declared.contains(*Item))
 		.cloned()
 		.collect();
 
-	let Declared_Only:BTreeSet<String> = Schema_Declared
+	let Declared_Only:BBTreeSet<String> = Schema_Declared
 		.iter()
 		.filter(|Item| {
 			!Schema_Observed.contains(*Item) && !Schema_Emitted.contains(*Item)
@@ -127,13 +128,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Dictionary_Only:BTreeSet<String> = Declared
+	let Dictionary_Only:BBTreeSet<String> = Declared
 		.iter()
 		.filter(|Item| !Schema_Declared.contains(*Item))
 		.cloned()
 		.collect();
 
-	let Artifacts:BTreeSet<String> = Schema_Declared.clone();
+	let Artifacts:BBTreeSet<String> = Schema_Declared.clone();
 
 	crate::Identity::Gate::Fn(&Artifacts, &Model, &Dictionary)?;
 
@@ -174,10 +175,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 fn Observed_Of(
 	WaterDir:&Path,
 
-	Schema:&BTreeSet<String>,
+	Schema:&BBTreeSet<String>,
 
-	Dictionary:&BTreeSet<String>,
-) -> Result<(BTreeSet<String>, BTreeSet<String>), String> {
+	Dictionary:&BBTreeSet<String>,
+) -> Result<(BBTreeSet<String>, BBTreeSet<String>), String> {
 	let Path = Core::Input::Events::Fn(WaterDir)?;
 
 	let Text = Hosted::File::Read(&Path)
@@ -188,9 +189,9 @@ fn Observed_Of(
 
 	let Rows = Core::Input::Rows::Fn(&Path, &Value)?;
 
-	let mut Observed:BTreeSet<String> = BTreeSet::new();
+	let mut Observed:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Unmatched:BTreeSet<String> = BTreeSet::new();
+	let mut Unmatched:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Index, Row) in Rows.iter().enumerate() {
 		let Port = Row.get("Port").and_then(|Item| Item.as_str()).ok_or_else(
@@ -230,10 +231,10 @@ fn Observed_Of(
 fn Emitted_Of(
 	WaterDir:&Path,
 
-	Schema:&BTreeSet<String>,
+	Schema:&BBTreeSet<String>,
 
-	Dictionary:&BTreeSet<String>,
-) -> Result<BTreeSet<String>, String> {
+	Dictionary:&BBTreeSet<String>,
+) -> Result<BBTreeSet<String>, String> {
 	let Path = WaterDir.join("Map").join("Mountain.json");
 
 	let Map = Hosted::Map::Read(&Path).map_err(|Error| {
@@ -249,7 +250,7 @@ fn Emitted_Of(
 	let Rows = Hosted::Map::Rows(&Map)
 		.ok_or_else(|| format!("{}: missing `files` array", Path.display()))?;
 
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in Hosted::Map::Exact(Rows) {
 		for Name in Hosted::Map::Fields(Row) {
@@ -269,11 +270,11 @@ fn Emitted_Of(
 fn Write_Artifacts(
 	WaterDir:&Path,
 
-	Artifacts:&BTreeSet<String>,
+	Artifacts:&BBTreeSet<String>,
 
-	Observed:&BTreeSet<String>,
+	Observed:&BBTreeSet<String>,
 
-	Emitted:&BTreeSet<String>,
+	Emitted:&BBTreeSet<String>,
 ) -> Result<Vec<String>, String> {
 	let Out = WaterDir.join("Reverse").join("Mountain").join("Generated");
 
@@ -292,10 +293,9 @@ fn Write_Artifacts(
 
 		let Body = Surface_Source(Surface, Status)?;
 
-		Eliminate::Emit::Fn(
+		Eliminate::Emit::Write(
 			&Out.join(format!("{Surface}.rs")),
 			&Body,
-			&Eliminate::Options::Struct::Default(),
 			"Water",
 		)
 		.map_err(|Each| Each.to_string())?;
@@ -326,13 +326,8 @@ fn Write_Artifacts(
 		"//! # Reverse::Mountain::Generated::Module",
 	)?;
 
-	Eliminate::Emit::Fn(
-		&Out.join("Module.rs"),
-		&Module_Source,
-		&Eliminate::Options::Struct::Default(),
-		"Water",
-	)
-	.map_err(|Each| Each.to_string())?;
+	Eliminate::Emit::Write(&Out.join("Module.rs"), &Module_Source, "Water")
+		.map_err(|Each| Each.to_string())?;
 
 	Paths.push(format!("{GENERATED}/Module.rs"));
 
@@ -344,13 +339,8 @@ fn Write_Artifacts(
 		"//! # Reverse::Mountain::Generated::Matrix",
 	)?;
 
-	Eliminate::Emit::Fn(
-		&Out.join("Matrix.rs"),
-		&Matrix_Source,
-		&Eliminate::Options::Struct::Default(),
-		"Water",
-	)
-	.map_err(|Each| Each.to_string())?;
+	Eliminate::Emit::Write(&Out.join("Matrix.rs"), &Matrix_Source, "Water")
+		.map_err(|Each| Each.to_string())?;
 
 	Paths.push(format!("{GENERATED}/Matrix.rs"));
 
@@ -383,10 +373,7 @@ fn Surface_Source(Surface:&str, Status:&str) -> Result<String, String> {
 		impl #Trait for super::Surface {}
 	};
 
-	Render(
-		Tokens,
-		&format!("//! # {Surface}"),
-	)
+	Render(Tokens, &format!("//! # {Surface}"))
 }
 
 /// Parses generated tokens with `syn` and formats them with `prettyplease`
@@ -405,7 +392,7 @@ fn Render(Tokens:TokenStream, Header:&str) -> Result<String, String> {
 fn Ident_Valid(Name:&str) -> bool { Core::Surface::Ident_Valid(Name) }
 
 /// Inserts a non-empty exact name verbatim.
-fn Insert(Set:&mut BTreeSet<String>, Name:&str) {
+fn Insert(Set:&mut BBTreeSet<String>, Name:&str) {
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}

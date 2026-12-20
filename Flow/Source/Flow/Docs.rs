@@ -177,13 +177,8 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 
 	let Path = DocsDir.join("GOALS.md");
 
-	let Body = Eliminate::Emit::Render(
-		&Path,
-		&Text(WaterDir)?,
-		&Eliminate::Options::Struct::Default(),
-		"Water Flow",
-	)
-	.map_err(|Each| Each.to_string())?;
+	let Body = Eliminate::Emit::Form(&Path, &Text(WaterDir)?, "Water Flow")
+		.map_err(|Each| Each.to_string())?;
 
 	Hosted::File::Write_Changed(&Path, &Body)?;
 

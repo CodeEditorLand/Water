@@ -16,7 +16,7 @@
 //! - `Parse::API(<VscodeDts>) -> Result<Vec<API::Struct>, String>`: returns the
 //!   exported namespace functions sorted by `(Namespace, Name)` with overloads
 //!   in source order.
-//! - `API_Params(<Model>) -> BTreeMap<String, Vec<API_Param>>`: maps
+//! - `API_Params(<Model>) -> BBTreeMap<String, Vec<API_Param>>`: maps
 //!   `<Namespace>.<Name>` to the first source-order overload's parameters.
 //! - `MUST` copy every identifier and type text verbatim from the AST; names
 //!   are never guessed or normalized, so near-duplicates stay distinct.
@@ -43,10 +43,9 @@
 //!   `<Editor>/src/vscode-dts/vscode.d.ts`).
 //! - `Slice` collapses whitespace and clamps out-of-range spans.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -114,8 +113,8 @@ pub struct API_Param {
 ///
 /// Overloaded functions keep the first source-order overload here; every
 /// overload remains in `Model.API`.
-pub fn API_Params(Model:&Model) -> BTreeMap<String, Vec<API_Param>> {
-	let mut Map:BTreeMap<String, Vec<API_Param>> = BTreeMap::new();
+pub fn API_Params(Model:&Model) -> BBTreeMap<String, Vec<API_Param>> {
+	let mut Map:BBTreeMap<String, Vec<API_Param>> = BBTreeMap::new();
 
 	for API in &Model.API {
 		Map.entry(format!("{}.{}", API.Namespace, API.Name))

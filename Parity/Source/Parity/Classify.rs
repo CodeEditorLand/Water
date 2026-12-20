@@ -14,13 +14,13 @@
 //! - Pure classification over already-validated rows; it does not verify row
 //!   provenance or read files.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{Classification::Enum, Expected_Flow, Record::Struct};
 
 /// Classifies one observed surface from its recorded call rows.
 pub fn Fn(Records:&[Struct]) -> Enum {
-	let mut By_Args:BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
+	let mut By_Args:BBTreeMap<u64, BBTreeSet<u64>> = BBTreeMap::new();
 
 	let mut Has_Expected = false;
 

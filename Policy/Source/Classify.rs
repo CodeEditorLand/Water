@@ -21,7 +21,9 @@
 //! - A surface reaching no host channel is `Pure`/`Fuzz` with a fixed reason.
 //! - `Fn` currently never returns `Err`; the `Result` signature is reserved.
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::VecDeque;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::json;
 
@@ -82,17 +84,17 @@ struct Closure {
 	Nodes:Vec<String>,
 
 	/// Shortest lexicographic path from the root to each reachable node.
-	Paths:BTreeMap<String, Vec<String>>,
+	Paths:BBTreeMap<String, Vec<String>>,
 
 	/// Distance from the root for each reachable node.
-	Distance:BTreeMap<String, usize>,
+	Distance:BBTreeMap<String, usize>,
 }
 
 /// Sorted BFS over `Graph::Adjacency` with cycle guard.
 fn Compute_Closure(Graph:&Graph, Root:&str) -> Closure {
-	let mut Paths:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut Paths:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
-	let mut Distance:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Distance:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Queue:VecDeque<String> = VecDeque::new();
 
@@ -353,7 +355,7 @@ fn Edge_Label(From:&str, To:&str, Edge:&Edge) -> String {
 
 /// Unresolved facts of every node in the closure, sorted and deduped.
 fn Aggregate_Unresolved(Graph:&Graph, Nodes:&[String]) -> Vec<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Node in Nodes {
 		if let Some(Facts) = Graph.Unresolved.get(Node) {
@@ -368,7 +370,7 @@ fn Aggregate_Unresolved(Graph:&Graph, Nodes:&[String]) -> Vec<String> {
 
 /// Digest over the sorted closure nodes and their internal edges.
 fn Closure_Digest(Graph:&Graph, Closure:&Closure) -> String {
-	let Reachable:BTreeSet<&String> = Closure.Nodes.iter().collect();
+	let Reachable:BBTreeSet<&String> = Closure.Nodes.iter().collect();
 
 	let mut Body = String::new();
 
@@ -420,9 +422,9 @@ fn Row_Digest(Row:&Surface_Evidence) -> String {
 
 /// Aggregate counts over all surfaces.
 fn Count(Graph:&Graph, Surfaces:&[Surface_Evidence]) -> Counts {
-	let mut Effects:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Effects:BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Strategies:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Strategies:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Effect in [
 		Effect::Pure,

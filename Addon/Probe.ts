@@ -716,13 +716,17 @@
 
 		Next.env = Env;
 
-		const Filtered = (
-			Array.isArray(Next.execArgv)
-				? Next.execArgv
-				: Array.isArray(process.execArgv)
-					? process.execArgv
-					: []
-		).filter((Arg: string) => !Arg.startsWith("--inspect"));
+		const Given = Array.isArray(Next.execArgv);
+
+		const SourceArgs = Given
+			? Next.execArgv
+			: Array.isArray(process.execArgv)
+				? process.execArgv
+				: [];
+
+		const Filtered = Given
+			? SourceArgs.slice()
+			: SourceArgs.filter((Arg: string) => !Arg.startsWith("--inspect"));
 
 		if (PreloadPath && Filtered.indexOf(PreloadPath) === -1) {
 			Next.execArgv = Filtered.concat([

@@ -29,7 +29,7 @@
 	clippy::single_match
 )]
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use serde_json::Value;
 
@@ -238,7 +238,7 @@ fn Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows() {
 		);
 	}
 
-	let Child_Surfaces:BTreeSet<String> = Child_Events
+	let Child_Surfaces:BBTreeSet<String> = Child_Events
 		.iter()
 		.filter_map(|Each| Each.get("Port").and_then(Value::as_str))
 		.map(str::to_string)
@@ -250,7 +250,7 @@ fn Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows() {
 		"child events missing wrapped builtin surfaces: {Child_Surfaces:?}"
 	);
 
-	let Flow_Pids:BTreeSet<u64> = Events
+	let Flow_Pids:BBTreeSet<u64> = Events
 		.iter()
 		.filter(|Each| {
 			Each.get("Flow").and_then(Value::as_str) == Some("flow/child")

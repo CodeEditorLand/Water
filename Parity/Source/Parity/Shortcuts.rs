@@ -25,10 +25,9 @@
 //! - The proposal is written but not applied to the generated table here;
 //!   `Emit` promotes the listed surfaces to `Provider: Native`.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::{Value, json};
 
@@ -44,11 +43,11 @@ use super::Record::Struct;
 pub fn Fn(
 	WaterDir:&Path,
 
-	Events:&BTreeMap<String, Vec<Struct>>,
+	Events:&BBTreeMap<String, Vec<Struct>>,
 ) -> Result<Value, String> {
 	let Policy_Path = WaterDir.join("Policy.json");
 
-	let mut Pure:BTreeSet<String> = BTreeSet::new();
+	let mut Pure:BBTreeSet<String> = BBTreeSet::new();
 
 	if Policy_Path.is_file() {
 		let Text = Hosted::File::Read(&Policy_Path)
@@ -87,7 +86,7 @@ pub fn Fn(
 			continue;
 		};
 
-		let mut Entries:BTreeMap<String, String> = BTreeMap::new();
+		let mut Entries:BBTreeMap<String, String> = BBTreeMap::new();
 
 		let mut Deterministic = true;
 

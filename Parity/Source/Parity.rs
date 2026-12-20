@@ -67,10 +67,9 @@
 //! - A row that normalizes to no declared surface is not reported as
 //!   `unmatched`; it is left to `Reverse` and `Coverage`.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::{Value, json};
 use Schema::Schema::Model;
@@ -138,7 +137,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Aliases = Core::Surface::Aliases(&Model, &Dictionary);
 
-	let Dictionary_Distinct:BTreeSet<String> = Dictionary
+	let Dictionary_Distinct:BBTreeSet<String> = Dictionary
 		.iter()
 		.filter(|Name| !Aliases.contains(*Name))
 		.cloned()
@@ -146,7 +145,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Declared = Core::Surface::Union(&Schema, &Dictionary_Distinct);
 
-	let Fields:BTreeSet<String> =
+	let Fields:BBTreeSet<String> =
 		Core::Surface::Fields(&Model).difference(&Declared).cloned().collect();
 
 	let Allowed = Core::Surface::Union_Declared(&Model, &Dictionary);
@@ -157,19 +156,19 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Events = Load_Events(&EventsPath, &Schema, &Dictionary)?;
 
-	let Observed:BTreeSet<String> = Events.keys().cloned().collect();
+	let Observed:BBTreeSet<String> = Events.keys().cloned().collect();
 
-	let Unexercised:BTreeSet<String> = Declared
+	let Unexercised:BBTreeSet<String> = Declared
 		.iter()
 		.filter(|Item| !Observed.contains(*Item))
 		.cloned()
 		.collect();
 
-	let mut Match:BTreeSet<String> = BTreeSet::new();
+	let mut Match:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Expected:BTreeSet<String> = BTreeSet::new();
+	let mut Expected:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Mismatch:BTreeSet<String> = BTreeSet::new();
+	let mut Mismatch:BBTreeSet<String> = BBTreeSet::new();
 
 	for Surface in Observed.iter() {
 		let Records =
@@ -245,15 +244,15 @@ fn Load_Stubs(
 
 	Model:&Model,
 
-	Allowed:&BTreeSet<String>,
-) -> Result<BTreeSet<String>, String> {
+	Allowed:&BBTreeSet<String>,
+) -> Result<BBTreeSet<String>, String> {
 	let Dir = WaterDir.join(GENERATED);
 
 	if !Dir.is_dir() {
 		return Err(format!("Reverse_Missing: {}", Dir.display()));
 	}
 
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for File in Hosted::Walk::Files(&Dir, Some("rs")) {
 		let Name =
@@ -318,10 +317,10 @@ fn Load_Stubs(
 fn Load_Events(
 	Path:&Path,
 
-	Schema:&BTreeSet<String>,
+	Schema:&BBTreeSet<String>,
 
-	Dictionary:&BTreeSet<String>,
-) -> Result<BTreeMap<String, Vec<Record::Struct>>, String> {
+	Dictionary:&BBTreeSet<String>,
+) -> Result<BBTreeMap<String, Vec<Record::Struct>>, String> {
 	let Text = Hosted::File::Read(Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
@@ -330,7 +329,7 @@ fn Load_Events(
 
 	let Rows = Core::Input::Rows::Fn(Path, &Value)?;
 
-	let mut Out:BTreeMap<String, Vec<Record::Struct>> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, Vec<Record::Struct>> = BBTreeMap::new();
 
 	for (Index, Row) in Rows.iter().enumerate() {
 		let Port = Row.get("Port").and_then(|Item| Item.as_str()).ok_or_else(
@@ -385,7 +384,7 @@ fn Load_Events(
 /// Digests of the present inputs: schema, dictionary, optional map/reverse/
 /// coverage ledgers, and the resolved events file.
 fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
-	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
+	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Name in ["Schema.json", "Dictionary.json"] {
 		Digests.insert(

@@ -29,7 +29,9 @@
 //!   are ignored.
 //! - Observed edges are merged into the static graph, not substituted for it.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use serde_json::Value;
 
@@ -87,7 +89,7 @@ pub fn Apply_Path(
 
 	let Rows = Parse_Rows(&Text, Path)?;
 
-	let mut Observed_Edges:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Observed_Edges:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Row in &Rows {
 		let mut Chain:Vec<String> = Vec::new();

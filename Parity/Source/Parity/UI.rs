@@ -31,10 +31,9 @@
 //! - A scenario whose step was not recorded in `ui/*` is reported as missing,
 //!   not failed.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use serde_json::{Value, json};
 
@@ -52,20 +51,20 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Rows = Core::Input::Rows::Fn(&EventsPath, &EventsValue)?;
 
-	let mut Steps:BTreeSet<String> = BTreeSet::new();
+	let mut Steps:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Surfaces:BTreeSet<String> = BTreeSet::new();
+	let mut Surfaces:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Flows:BTreeMap<String, u64> = BTreeMap::new();
+	let mut Flows:BBTreeMap<String, u64> = BBTreeMap::new();
 
-	let mut Pids:BTreeSet<u64> = BTreeSet::new();
+	let mut Pids:BBTreeSet<u64> = BBTreeSet::new();
 
 	let mut Ok_Count = 0u64;
 
 	let mut Fail_Count = 0u64;
 
-	let mut Failures:BTreeSet<(String, String, String, String)> =
-		BTreeSet::new();
+	let mut Failures:BBTreeSet<(String, String, String, String)> =
+		BBTreeSet::new();
 
 	for Row in Rows.iter() {
 		let Flow = Row.get("Flow").and_then(Value::as_str).unwrap_or("");
@@ -131,23 +130,23 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let (Scenario_Source, Scenarios) = Scenarios_Of(WaterDir, &EventsValue)?;
 
-	let Scenario_IDs:BTreeSet<String> = Scenarios
+	let Scenario_IDs:BBTreeSet<String> = Scenarios
 		.iter()
 		.filter_map(|Item| {
 			Item.get("Id").and_then(Value::as_str).map(str::to_string)
 		})
 		.collect();
 
-	let Observed:BTreeSet<String> = Steps
+	let Observed:BBTreeSet<String> = Steps
 		.iter()
 		.filter(|Item| Scenario_IDs.contains(*Item))
 		.cloned()
 		.collect();
 
-	let Missing:BTreeSet<String> =
+	let Missing:BBTreeSet<String> =
 		Scenario_IDs.difference(&Observed).cloned().collect();
 
-	let Extra:BTreeSet<String> =
+	let Extra:BBTreeSet<String> =
 		Steps.difference(&Scenario_IDs).cloned().collect();
 
 	let Value = json!({
@@ -198,7 +197,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 	let Extensions = Repo.join("extensions");
 
-	let mut By_ID:BTreeMap<String, Value> = BTreeMap::new();
+	let mut By_ID:BBTreeMap<String, Value> = BBTreeMap::new();
 
 	for Entry in Hosted::Walk::Entries(&Extensions) {
 		let PackagePath = Entry.join("package.json");

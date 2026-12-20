@@ -16,8 +16,11 @@ path = "Source/Library.rs"
 [dependencies]
 Eliminate = { workspace = true }
 Hosted = { workspace = true }
+Schema = { workspace = true }
 Spatial = { workspace = true }
 Tabular = { workspace = true }
+
+bbtree = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
 serde_json = { workspace = true }

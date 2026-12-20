@@ -115,10 +115,9 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		"",
 	);
 
-	Eliminate::Emit::Fn(
+	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.rs"),
 		&Rust,
-		&Eliminate::Options::Struct::Default(),
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -134,10 +133,9 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		&format!("{Array} as const"),
 	)));
 
-	Eliminate::Emit::Fn(
+	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.ts"),
 		&TypeScript.Finish(),
-		&Eliminate::Options::Struct::Default(),
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;

@@ -27,7 +27,7 @@
 	clippy::single_match
 )]
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use serde_json::json;
 use ::Core::{
@@ -181,7 +181,7 @@ fn Dictionary_Extracts_Deduplicates_And_Validates() {
 fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
 	let Model = Model();
 
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 		"VSCodeAPI/languages/hoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
@@ -215,10 +215,10 @@ fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
 /// Checks exact normalization, schema-first preference and unmatched `None`.
 #[test]
 fn Normalize_Is_Exact_And_Schema_First() {
-	let Schema:BTreeSet<String> =
-		BTreeSet::from(["registerHoverProvider".to_string()]);
+	let Schema:BBTreeSet<String> =
+		BBTreeSet::from(["registerHoverProvider".to_string()]);
 
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 		"fetchTasks".to_string(),
@@ -269,7 +269,7 @@ fn Normalize_Is_Exact_And_Schema_First() {
 fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 	let Model = Model();
 
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"fetchTasks".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
@@ -291,7 +291,7 @@ fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 
 	assert!(Invalid.contains("not a valid Rust identifier"), "{Invalid}");
 
-	let Set:BTreeSet<String> = BTreeSet::from([
+	let Set:BBTreeSet<String> = BBTreeSet::from([
 		"registerHoverProvider".to_string(),
 		"notInSchema".to_string(),
 		"hover-provider".to_string(),
@@ -310,12 +310,12 @@ fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 /// Checks deterministic sorted left-join rows and metadata kind mapping.
 #[test]
 fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
-	let Declared:BTreeSet<String> = BTreeSet::from([
+	let Declared:BBTreeSet<String> = BBTreeSet::from([
 		"hoverProvider".to_string(),
 		"registerHoverProvider".to_string(),
 	]);
 
-	let Observed:BTreeSet<String> = BTreeSet::from([
+	let Observed:BBTreeSet<String> = BBTreeSet::from([
 		"registerHoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
@@ -390,7 +390,7 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 }
 
 /// Writes `Schema.json` and `Dictionary.json` for the shared table tests.
-fn Table_Dir(Dictionary:&BTreeSet<String>) -> tempfile::TempDir {
+fn Table_Dir(Dictionary:&BBTreeSet<String>) -> tempfile::TempDir {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	Hosted::JSON::Write(&Dir.path().join("Schema.json"), &Model())
@@ -413,7 +413,7 @@ fn Table_Dir(Dictionary:&BTreeSet<String>) -> tempfile::TempDir {
 fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 	let Model = Model();
 
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 		"VSCodeAPI/languages/hoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
@@ -433,7 +433,7 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 
 	assert_eq!(
 		Ids.len(),
-		Ids.iter().collect::<BTreeSet<_>>().len(),
+		Ids.iter().collect::<BBTreeSet<_>>().len(),
 		"each exact Id must appear once"
 	);
 
@@ -510,7 +510,7 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 /// through `Load::Fn`.
 #[test]
 fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
-	let Dictionary:BTreeSet<String> = BTreeSet::from([
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);

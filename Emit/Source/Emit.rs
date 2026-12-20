@@ -23,8 +23,9 @@
 //!   that Vine directory exists (mechanism: `Vine::Write_Vine`).
 //! - `MUST` write the sibling
 //!   `<Mountain>/../<Element>/Configuration/Generated/` typed `SurfaceTable.ts`
-//!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for each of `Wind` and
-//!   `Sky` when that Element directory exists (mechanism:
+//!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for each Element in
+//!   `SurfaceTree::Elements()` (`Cocoon`, `Common`, `Sky`, `Wind`, `Worker`)
+//!   when that Element directory exists (mechanism:
 //!   `SurfaceTree::Write_Element`).
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   rows to `Provider = "Native"`; authored override rows still win by
@@ -56,7 +57,7 @@
 //!   refused.
 //! - Manifest cleanup never removes files not recorded in a previous manifest.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use proc_macro2::TokenStream;
 use quote::quote;
@@ -109,11 +110,11 @@ struct ShortcutRow {
 	Kind:String,
 
 	/// Deterministic `(Args, Result)` pairs sorted by `Args` then `Result`.
-	Entries:BTreeSet<(String, String)>,
+	Entries:BBTreeSet<(String, String)>,
 }
 
 /// Renders the manifest JSON (sorted file list) deterministically.
-fn Manifest_Text(Files:&BTreeSet<String>) -> String {
+fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
 	let Value = serde_json::json!({ "files": Files });
 
 	let mut Out = serde_json::to_string_pretty(&Value)
@@ -125,13 +126,13 @@ fn Manifest_Text(Files:&BTreeSet<String>) -> String {
 }
 
 /// Reads the previous manifest's relative paths; empty when absent/malformed.
-fn Previous_Manifest(Path:&std::path::Path) -> BTreeSet<String> {
+fn Previous_Manifest(Path:&std::path::Path) -> BBTreeSet<String> {
 	let Some(Text) = Hosted::File::Read_Optional(Path) else {
-		return BTreeSet::new();
+		return BBTreeSet::new();
 	};
 
 	let Ok(Value) = Tabular::JSON::Parse(&Text) else {
-		return BTreeSet::new();
+		return BBTreeSet::new();
 	};
 
 	Tabular::JSON::Strings(&Value, "files").into_iter().collect()
@@ -244,11 +245,11 @@ fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
 /// Missing file yields an empty map; malformed JSON refuses before any write.
 fn Shortcuts_Of(
 	WaterDir:&std::path::Path,
-) -> Result<BTreeMap<String, ShortcutRow>, String> {
+) -> Result<BBTreeMap<String, ShortcutRow>, String> {
 	let Path = WaterDir.join("Shortcuts.json");
 
 	let Some(Text) = Hosted::File::Read_Optional(&Path) else {
-		return Ok(BTreeMap::new());
+		return Ok(BBTreeMap::new());
 	};
 
 	let Value = Tabular::JSON::Parse(&Text)?;
@@ -259,7 +260,7 @@ fn Shortcuts_Of(
 		.cloned()
 		.unwrap_or_default();
 
-	let mut Out:BTreeMap<String, ShortcutRow> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, ShortcutRow> = BBTreeMap::new();
 
 	for Item in List {
 		let Surface =
@@ -278,7 +279,7 @@ fn Shortcuts_Of(
 			Item.get("Kind").and_then(|Item| Item.as_str()).unwrap_or("pure");
 
 		let Row = Out.entry(Surface.to_string()).or_insert_with(|| {
-			ShortcutRow { Kind:Kind.to_string(), Entries:BTreeSet::new() }
+			ShortcutRow { Kind:Kind.to_string(), Entries:BBTreeSet::new() }
 		});
 
 		if Row.Kind.is_empty() {
@@ -339,7 +340,7 @@ pub fn Fn(
 
 	// Validate every emitted surface/tile/candidate before any write, and
 	// collect the unique surfaces in sorted order for deterministic output.
-	let mut Selected:BTreeMap<String, RowData> = BTreeMap::new();
+	let mut Selected:BBTreeMap<String, RowData> = BBTreeMap::new();
 
 	for Row in Rows.iter() {
 		let Match = Hosted::Map::Match(Row);
@@ -505,7 +506,7 @@ pub fn Fn(
 
 	let mut SurfaceRows:Vec<TokenStream> = Vec::new();
 
-	let mut Emitted:BTreeSet<String> = BTreeSet::new();
+	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Count = 0usize;
 
@@ -801,7 +802,7 @@ pub fn Fn(
 		Count += crate::Vine::Write_Vine(&Vine, &RPCRows)?;
 	}
 
-	for Element in ["Wind", "Sky"] {
+	for Element in crate::SurfaceTree::Elements().iter().copied() {
 		if let Some(Dir) = Mountain
 			.parent()
 			.map(|Parent| Parent.join(Element))

@@ -13,7 +13,7 @@
 //!   refuses a selection with a technology outside the port's `Techs` or a wire
 //!   with no transport shared by both endpoints.
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 /// One technology assignment per port.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,5 +22,5 @@ pub struct Struct {
 	pub ID:String,
 
 	/// Port id → technology (e.g. `ext-host` → `Node`).
-	pub Selection:BTreeMap<String, String>,
+	pub Selection:BBTreeMap<String, String>,
 }

@@ -27,10 +27,9 @@
 	clippy::single_match
 )]
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 use tempfile::TempDir;
 use ::Map::Map;
@@ -141,7 +140,7 @@ fn Fn_Writes_Schema_Derived_Exact_Rows() {
 		let Surface =
 			Row.get("surface").and_then(|Item| Item.as_str()).expect("surface");
 
-		let Keys:BTreeSet<&str> = Row
+		let Keys:BBTreeSet<&str> = Row
 			.as_object()
 			.expect("row object")
 			.keys()
@@ -150,7 +149,7 @@ fn Fn_Writes_Schema_Derived_Exact_Rows() {
 
 		assert_eq!(
 			Keys,
-			BTreeSet::from(["candidate", "match", "score", "surface", "tile"])
+			BBTreeSet::from(["candidate", "match", "score", "surface", "tile"])
 		);
 
 		assert_eq!(

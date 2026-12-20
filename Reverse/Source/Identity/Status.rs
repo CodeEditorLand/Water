@@ -12,15 +12,15 @@
 //! - Only the three status strings are produced; declared membership is assumed
 //!   by the caller.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 /// Returns `observed`, `emitted` or `declared_only` for one surface.
 pub fn Fn(
 	Surface:&str,
 
-	Observed:&BTreeSet<String>,
+	Observed:&BBTreeSet<String>,
 
-	Emitted:&BTreeSet<String>,
+	Emitted:&BBTreeSet<String>,
 ) -> &'static str {
 	if Observed.contains(Surface) {
 		"observed"

@@ -42,7 +42,9 @@
 	clippy::single_match
 )]
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -346,6 +348,23 @@ fn Digest_File(Path:&Path) -> String {
 	Hosted::Hex::Fn(&Hash)
 }
 
+/// Returns lowercase hex sha256 of `Text` bytes.
+fn Digest_Bytes(Text:&str) -> String {
+	Hosted::Digest::Bytes_Fn(Text.as_bytes())
+}
+
+/// Asserts a lowercase hex SHA-256 digest.
+fn Assert_Digest(Text:&str, Label:&str) {
+	assert_eq!(Text.len(), 64, "digest length drifted for {Label}");
+
+	assert!(
+		Text.chars().all(|Char| {
+			Char.is_ascii_hexdigit() && !Char.is_ascii_uppercase()
+		}),
+		"digest not lowercase hex for {Label}: {Text}"
+	);
+}
+
 /// Sorted snapshot of every file under `<Dir>/receipts` (relative path, text).
 fn Receipts(Dir:&Path) -> Vec<(String, String)> {
 	let Root = Dir.join("receipts");
@@ -451,7 +470,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		vec!["setNotebookTypeResolver"]
 	);
 
-	let Top:BTreeSet<&str> = Value
+	let Top:BBTreeSet<&str> = Value
 		.as_object()
 		.expect("object")
 		.keys()
@@ -460,7 +479,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 
 	assert_eq!(
 		Top,
-		BTreeSet::from([
+		BBTreeSet::from([
 			"aliases",
 			"counts",
 			"expected",
@@ -471,7 +490,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		])
 	);
 
-	let CountKeys:BTreeSet<&str> = Value
+	let CountKeys:BBTreeSet<&str> = Value
 		.get("counts")
 		.and_then(|Item| Item.as_object())
 		.expect("counts object")
@@ -481,7 +500,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 
 	assert_eq!(
 		CountKeys,
-		BTreeSet::from([
+		BBTreeSet::from([
 			"aliases",
 			"declared",
 			"expected",
@@ -796,11 +815,11 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 		.and_then(|Item| Item.as_object())
 		.expect("digests object");
 
-	let Keys:BTreeSet<&str> = Digests.keys().map(|Key| Key.as_str()).collect();
+	let Keys:BBTreeSet<&str> = Digests.keys().map(|Key| Key.as_str()).collect();
 
 	assert_eq!(
 		Keys,
-		BTreeSet::from([
+		BBTreeSet::from([
 			"Harness/Events.json",
 			"Coverage.json",
 			"Dictionary.json",
@@ -852,11 +871,11 @@ fn Receipts_Only_Include_Present_Files() {
 		.and_then(|Item| Item.as_object())
 		.expect("digests object");
 
-	let Keys:BTreeSet<&str> = Digests.keys().map(|Key| Key.as_str()).collect();
+	let Keys:BBTreeSet<&str> = Digests.keys().map(|Key| Key.as_str()).collect();
 
 	assert_eq!(
 		Keys,
-		BTreeSet::from([
+		BBTreeSet::from([
 			"Harness/Events.json",
 			"Dictionary.json",
 			"Schema.json"
@@ -1198,7 +1217,7 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 /// results for one `Args` and `Native_Miss` when no non-error result exists.
 #[test]
 fn Replay_Handles_Native_Miss_And_Ambiguity() {
-	use std::collections::BTreeMap;
+	use bbtree::unsync::BBTreeMap;
 
 	use ::Parity::Parity::{Record, Replay};
 
@@ -1208,7 +1227,7 @@ fn Replay_Handles_Native_Miss_And_Ambiguity() {
 
 	Write_Surfaces(&Dir, &[("S", "Native")]);
 
-	let mut Events:BTreeMap<String, Vec<Record::Struct>> = BTreeMap::new();
+	let mut Events:BBTreeMap<String, Vec<Record::Struct>> = BBTreeMap::new();
 
 	Events.insert(
 		"S".to_string(),
@@ -1556,6 +1575,46 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 		Some(12)
 	);
 
+	assert_eq!(
+		Receipt.pointer("/counts/cases").and_then(Value::as_u64),
+		Some(12)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/seed/primary").and_then(Value::as_u64),
+		Some(459)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/seed/sample").and_then(Value::as_u64),
+		Some(96)
+	);
+
+	assert_eq!(
+		Receipt
+			.pointer("/seed/fixed")
+			.and_then(Value::as_array)
+			.expect("fixed seeds array")
+			.iter()
+			.filter_map(Value::as_u64)
+			.collect::<Vec<u64>>(),
+		vec![459, 7, 20261220]
+	);
+
+	assert_eq!(
+		Receipt.pointer("/gap/feasible").and_then(Value::as_bool),
+		Some(false)
+	);
+
+	for Key in ["upstream", "tiles", "chains", "reason"] {
+		let Text = Receipt
+			.pointer(&format!("/gap/{Key}"))
+			.and_then(Value::as_str)
+			.expect("gap field");
+
+		assert!(!Text.is_empty(), "empty gap field {Key}");
+	}
+
 	assert_eq!(Receipt.get("parity"), Value.get("counts"));
 
 	assert_eq!(
@@ -1588,19 +1647,51 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 
 	assert_eq!(Seed_Ids, vec![459, 7, 20261220]);
 
+	for Item in Seeds.iter() {
+		let Digest =
+			Item.get("digest").and_then(Value::as_str).expect("seed digest");
+
+		Assert_Digest(Digest, "seed digest");
+	}
+
+	let Cases =
+		Receipt.get("cases").and_then(Value::as_array).expect("cases array");
+
+	assert_eq!(Cases.len(), 12);
+
+	for Item in Cases.iter() {
+		for Key in ["ArgsDigest", "Digest", "TileDigest", "UpstreamDigest"] {
+			let Digest = Item
+				.get(Key)
+				.and_then(Value::as_str)
+				.expect("case digest field");
+
+			Assert_Digest(Digest, Key);
+		}
+
+		assert!(Item.get("Seed").and_then(Value::as_u64).is_some());
+
+		assert!(Item.get("Surface").and_then(Value::as_str).is_some());
+
+		assert!(Item.get("Match").and_then(Value::as_bool).is_some());
+
+		assert!(Item.get("Kinds").and_then(Value::as_array).is_some());
+	}
+
 	let Digests = Receipt
 		.get("digests")
 		.and_then(Value::as_object)
 		.expect("digests object");
 
-	let Keys:BTreeSet<&str> = Digests.keys().map(|Key| Key.as_str()).collect();
+	let Keys:BBTreeSet<&str> = Digests.keys().map(|Key| Key.as_str()).collect();
 
 	assert_eq!(
 		Keys,
-		BTreeSet::from([
+		BBTreeSet::from([
 			"Harness/Events.json",
 			"Parity.json",
 			"Policy.json",
+			"cases",
 			"surfaces"
 		])
 	);
@@ -1618,6 +1709,14 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 		);
 	}
 
+	let Cases_Text = serde_json::to_string(Receipt.get("cases").unwrap())
+		.expect("cases serialize");
+
+	assert_eq!(
+		Digests.get("cases").and_then(Value::as_str),
+		Some(Digest_Bytes(&Cases_Text).as_str())
+	);
+
 	let First = std::fs::read_to_string(Dir.join("receipts/Differential.json"))
 		.expect("first differential receipt");
 
@@ -1628,6 +1727,192 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 			.expect("second differential receipt");
 
 	assert_eq!(First, Second);
+}
+
+/// Proves differential cases are seeded, bounded, deterministic, digest each
+/// seed and classify result/error/chain diffs plus expected failures.
+#[test]
+fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	Write_Surfaces(
+		&Dir,
+		&[
+			("registerHoverProvider", "Native"),
+			("setNotebookTypeResolver", "Discard"),
+		],
+	);
+
+	Write_Native(&Dir, &[("registerHoverProvider", "pure", "a", "r")]);
+
+	let Match_Row = json!({
+		"Args": "a",
+		"ArgsBytes": 1,
+		"DurationMS": 0,
+		"Error": false,
+		"Flow": "flow",
+		"PID": 1,
+		"Port": "registerHoverProvider",
+		"Result": "r",
+		"ResultBytes": 1,
+		"Stack": ["registerHoverProvider"]
+	});
+
+	let Error_Row = json!({
+		"Args": "b",
+		"ArgsBytes": 1,
+		"DurationMS": 0,
+		"Error": false,
+		"Flow": "flow",
+		"PID": 1,
+		"Port": "registerHoverProvider",
+		"Result": "other",
+		"ResultBytes": 5,
+		"Stack": ["registerHoverProvider"]
+	});
+
+	let Expected_Row = json!({
+		"Args": "e",
+		"ArgsBytes": 1,
+		"DurationMS": 0,
+		"Error": true,
+		"Flow": "fuzz/fail",
+		"PID": 1,
+		"Port": "VSCodeAPI/tasks/fetchTasks",
+		"Result": "boom",
+		"ResultBytes": 4,
+		"Stack": ["VSCodeAPI/tasks/fetchTasks"]
+	});
+
+	Write_Events_Harness(&Dir, &[Match_Row, Error_Row, Expected_Row]);
+
+	let _ = Parity::Fn(&Dir).expect("parity");
+
+	let Receipt = JSON::Read(&Dir.join("receipts/Differential.json"))
+		.expect("differential receipt parses");
+
+	assert_eq!(Count(&Receipt, "events"), Some(3));
+
+	assert_eq!(Count(&Receipt, "calls"), Some(9));
+
+	assert_eq!(Count(&Receipt, "cases"), Some(9));
+
+	assert!(Count(&Receipt, "expected").unwrap_or(0) > 0);
+
+	let Cases =
+		Receipt.get("cases").and_then(Value::as_array).expect("cases array");
+
+	assert_eq!(Cases.len(), 9);
+
+	let Kinds_Of = |Item:&Value| -> Vec<String> {
+		Item.get("Kinds")
+			.and_then(Value::as_array)
+			.expect("kinds array")
+			.iter()
+			.filter_map(Value::as_str)
+			.map(str::to_string)
+			.collect()
+	};
+
+	assert!(Cases.iter().any(|Item| {
+		Item.get("Surface").and_then(Value::as_str)
+			== Some("registerHoverProvider")
+			&& Item.get("Match").and_then(Value::as_bool) == Some(true)
+			&& Kinds_Of(Item).is_empty()
+	}));
+
+	assert!(Cases.iter().any(|Item| {
+		Item.get("Surface").and_then(Value::as_str)
+			== Some("registerHoverProvider")
+			&& Item.get("Match").and_then(Value::as_bool) == Some(false)
+			&& Kinds_Of(Item).iter().any(|Kind| Kind == "Result")
+			&& Kinds_Of(Item).iter().any(|Kind| Kind == "Error")
+	}));
+
+	assert!(Cases.iter().any(|Item| {
+		Item.get("Surface").and_then(Value::as_str)
+			== Some("VSCodeAPI/tasks/fetchTasks")
+			&& Kinds_Of(Item).iter().any(|Kind| Kind == "Chain")
+	}));
+
+	let Seeds =
+		Receipt.get("seeds").and_then(Value::as_array).expect("seeds array");
+
+	assert_eq!(Seeds.len(), 3);
+
+	let Seed_Digests:Vec<&str> = Seeds
+		.iter()
+		.map(|Item| {
+			let Digest =
+				Item.get("digest").and_then(Value::as_str).expect("seed digest");
+
+			Assert_Digest(Digest, "seed digest");
+
+			Digest
+		})
+		.collect();
+
+	assert_ne!(Seed_Digests[0], Seed_Digests[1]);
+
+	// Bounded sampling: 120 calls cap at SAMPLE (96) per fixed seed.
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Items:Vec<Value> = (0..120)
+		.map(|Index| {
+			Event_Sample(
+				"VSCodeAPI/languages/registerHoverProvider",
+				false,
+				&format!("a{Index}"),
+				"r",
+			)
+		})
+		.collect();
+
+	Write_Events_Harness(&Dir, &Items);
+
+	let _ = Parity::Fn(&Dir).expect("bounded parity");
+
+	let Receipt = JSON::Read(&Dir.join("receipts/Differential.json"))
+		.expect("bounded differential receipt parses");
+
+	assert_eq!(Count(&Receipt, "events"), Some(120));
+
+	assert_eq!(Count(&Receipt, "calls"), Some(288));
+
+	assert_eq!(Count(&Receipt, "cases"), Some(288));
+
+	assert_eq!(
+		Receipt
+			.get("cases")
+			.and_then(Value::as_array)
+			.expect("cases array")
+			.len(),
+		288
+	);
+
+	let Seeds =
+		Receipt.get("seeds").and_then(Value::as_array).expect("seeds array");
+
+	for Seed in Seeds.iter() {
+		assert_eq!(Seed.get("calls").and_then(Value::as_u64), Some(96));
+
+		Assert_Digest(
+			Seed.get("digest").and_then(Value::as_str).expect("seed digest"),
+			"bounded seed digest",
+		);
+	}
+
+	let Cases_Text = serde_json::to_string(Receipt.get("cases").unwrap())
+		.expect("cases serialize");
+
+	assert_eq!(
+		Receipt.pointer("/digests/cases").and_then(Value::as_str),
+		Some(Digest_Bytes(&Cases_Text).as_str())
+	);
 }
 
 /// Proves the UI receipt derives scenarios from the water-probe package

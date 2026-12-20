@@ -49,7 +49,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
 
 use Water::{
 	Example,
@@ -142,7 +144,7 @@ fn Mini() -> Fabric::Struct {
 fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 	let Fabric = Mini();
 
-	let mut Selection = BTreeMap::new();
+	let mut Selection = BBTreeMap::new();
 
 	Selection.insert("A/Surface".into(), "JS".into());
 

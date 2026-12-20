@@ -26,8 +26,8 @@
 //! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
 //!   verifies the generated tree.
 //!
-//! Because: Wind and Sky share one `SurfaceTree` emitter, so the generated
-//! surface trees cannot drift by copy-paste.
+//! Because: every TypeScript Element shares one `SurfaceTree` emitter, so the
+//! generated surface trees cannot drift by copy-paste.
 
 use std::path::Path;
 

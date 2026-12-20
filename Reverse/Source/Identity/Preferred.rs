@@ -12,15 +12,15 @@
 //! - Pure delegate: preference rules are defined by
 //!   `Core::Surface::Normalize_Preferred`.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 /// Normalizes a port preferring schema symbols over dictionary surfaces.
 pub fn Fn(
 	Port:&str,
 
-	Schema:&BTreeSet<String>,
+	Schema:&BBTreeSet<String>,
 
-	Dictionary:&BTreeSet<String>,
+	Dictionary:&BBTreeSet<String>,
 ) -> Option<String> {
 	Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 }
