@@ -554,7 +554,7 @@ JSON ledgers, not hand-tracked.
 
 | Ledger                                                        | Current values                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flow (`Flow.json`)                                            | maxPasses 2, passes 2, stable true, pass 1 and pass 2 digest `1f5988d20b130f66df2ff004f449d1ddd546be61de4a4aa1b22f43651a0160c8` (live; 1478 then 1460 events, exit ok, port 9231), resumed true, added/removed/changed 0; Policy input file digest `d127d171513bbc0176d86b1849fb320b59c375f778a6f6be9c5866330512aa68`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Flow (`Flow.json`)                                            | stale, pending regeneration: maxPasses 2, passes 2, stable true, pass 1 and pass 2 digest `1f5988d20b130f66df2ff004f449d1ddd546be61de4a4aa1b22f43651a0160c8` (live; 1478 then 1460 events, exit ok, port 9231), resumed true, added/removed/changed 0; Policy input file digest `d127d171513bbc0176d86b1849fb320b59c375f778a6f6be9c5866330512aa68`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Revision (`revisions/Latest.json`)                            | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (217,158 chars for 108,579 bytes; not sha256), 159 surface fingerprints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Coverage (`Coverage.json`)                                    | legacy declared 469, emitted 832, observed 402, gap 4, policySkipped 1, control 1, unmatched 0; dictionaryDeclared 401, dictionaryObserved 367, schemaDeclared 68, schemaObserved 35; route declared 404 = observed 402 + policySkipped 1 (`VSCodeAPI/env/openExternal`) + unobservable 1 (`ExtHostRPC/ExtHostChatAgentsShape2`) + gap 0, control 1 (`CDP/switch`), unmatched 0, policyMissing 0; `Coverage::Check` / `Water Route` passes                                                                                                                                                                                                                                                                            |
 | Reverse (`Reverse.json`)                                      | declared 434, observed 398, emitted 401, artifacts 70, declared_only 33, dictionary_only 366, unmatched 208 raw (canonical Flow projection 1), aliases 35                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -565,48 +565,54 @@ JSON ledgers, not hand-tracked.
 | Policy (`Policy.json`)                                        | total 550 = 370 `VSCodeAPI` + 173 `ExtHostRPC` + 7 `Node`: pure 220, read 318, interactive 5, notify 4, mutating 2, external 1; strategies fuzz 542, mock 5, sandbox 2, skip 1; corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) from 4 files; digest `1121efb230854c887408e1477d698f6f5ea9cbcacbfd027bf0b01167aba6e84c`; sourceDigest `5273c8eeff2c1cb174b4a3aab0b6978a34630cc0c83ac9247b74e6344de4841d`; observed snapshot 1460 events (digest `3083835c2a3550568e4a80cb1150847933cd7ca7bb8c4df8ff47e9069fb1af82`; prior warm run, current `Harness/Events.json` 1118 events); `route/policyMissing` 0                                                                                                                                                                                                                                                                                                                             |
 | Research Keys (`Research/Keys/Keys.json`)                     | 3,661 rows, digest `7c6074b5...`; research/driver only, product crates never import it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Schema / dictionary / fabric                                  | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types), `types` 306 interfaces / 123 classes / 65 enums / 20 aliases / 15 namespaces / 93 variables / 156 functions / 55 events; protocol 171 shapes / 173 `shapeSignatures` / 1017 `$` methods / 109 `$register*` / 170 proxy identifiers; dictionary 434 surfaces; parameters 434; surface table 592 rows; fabric 254 members / 15 namespaces / 437 ports / 436 wires / 171 shapes / 1 weave                                                                                                                                                                                                                                                                                                               |
-| Harness (`Harness/Events.json`)                               | 1460 events (1161 ok / 299 error; fuzz/ok 102, fuzz/fail 292, synthetic/ok 33, ui/ok 32, flow 995, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 547, ext-host target 913; `CDP/switch` 2 total (1 per target); synthetic 35 methods; environment production installed 0 (reused)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| CDP (`Harness/CDP.json`)                                      | 89 rows (2 `CDP` + 87 `Renderer`), port 9231, targets 2 sorted (`ws://127.0.0.1:63123/...`, `ws://127.0.0.1:9231/...`), events digest `de1f58a4735b4c00d33e4304e9cfd24ea46333ea8d1546bb31e7adc23e0c1e35`, file digest `4aa8c8b6538ee71fc12ffb740ebed1a7edfcd8590a259d05f3bc17101ce567b3`; sidecar built by `Harness::CDP::Write` from the 1460-row warm `Events.json`; `receipts/CrossProcess.json` merges 89 rows without double counting (events 1460, CDP 2, Renderer 87, targets 2) and records `digests.cdpEvents` `4aa8c8b6...`                                                                                                                                                                                                                                                                                                                                  |
+| Harness (`Harness/Events.json`)                               | 1118 events (810 ok / 308 error; flow 637 ok / 13 error, fuzz/ok 102, fuzz/fail 292, synthetic/ok 34, ui/ok 32, mock/ok 5, synthetic/fail 2, sandbox/fail 1); main target 1115, ext-host target 3; `CDP/switch` 2 total (1 per target); synthetic 35 methods; environment production installed 0 (reused)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| CDP (`Harness/CDP.json`)                                      | 91 rows (2 `CDP` + 89 `Renderer`), port 9231, targets 2 sorted (`ws://127.0.0.1:52212/...`, `ws://127.0.0.1:9231/...`), events digest `84befd6c...`, file digest `f04a57560c1fcd99b03b45b5cfed102744bc38dcfb59ba7b70661319db86c3ff`; sidecar built by `Harness::CDP::Write` from the 1118-row warm `Events.json`; `receipts/CrossProcess.json` merges 91 rows without double counting (events 1118, CDP 2, Renderer 89, targets 2) and records `digests.cdpEvents` `f04a5756...`                                                                                                                                                                                                                                                                                                                                  |
 | UI (`receipts/UI.json`)                                       | scenarios 1232, observed 32, missing 1200, ok 32, fail 0, steps 32, surfaces 1, extra 0, failures 0, source `Target/UI.json`; flows `ui/ok` 32, PIDs 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Selfcheck (`Selfcheck.json`)                                  | 12 checks: coverage, route, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests; `Selfcheck.json` on disk predates the Policy/Mountain lanes (route gap 4, tests 281 passed / 2 failed) and must be regenerated; with current `Coverage.json` `route` fails only on route gap 3 / policyMissing 0 / unmatched 0                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Selfcheck (`Selfcheck.json`)                                  | 12 checks: coverage, route, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests; `Selfcheck.json` is regenerated and green (`ok: true`, route declared 404 observed 402 policySkipped 1 unobservable 1 control 1 gap 0 policyMissing 0 unmatched 0; tests 320 passed / 0 failed across 71 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Mountain (`receipts/Mountain.json`)                           | status `verified`; dictionary 434 surfaces / 401 unique, map 401 exact rows, generated 401 rows (28 Native / 373 Passthrough) across 409 files / 407 `.rs`, 29 feature-map entries, 28 Native handlers, 28 shortcuts, 2 overrides; schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 3, unmappedSchemaSymbols 4; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`); `RPC_Route_Gate` 7/7 pass (545/545 dispatch, 3/3 gaps, 373 unclassified Passthrough, Silent 0, `Gate::Check` refusal)                                                                                                                                                                                                                                                                                                                 |
 | Tests                                                         | 247 `#[test]` in Water crates (221 in 21 `Test/*.rs` files + 26 inline) and 11 in `Substrate/Hosted`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
-Receipts agree (2026-12-20): `Policy.json` records 1460 observed events (digest
-`3083835c...`) and 550 surfaces with digest `1121efb2...` (sourceDigest
-`5273c8ee...`); the warm `Harness/Events.json` has 1460 events (raw digest
-`3083835c...`, Flow canonical digest `6071260c...`, main 547 / ext-host 913,
-`CDP/switch` 2 total / 1 per target). `Flow.json` records `stable: true` (passes
-2, pass 1 and pass 2 digest `1f5988d2...`, live 1478 then 1460 events,
-port 9231) with `Policy.json` file digest `d127d171...` as its Policy input;
-that input predates the 550-surface Policy coverage lane and
-`Flow.json`/receipts carrying `d127d171...` (`Flow.json`,
-`receipts/Differential.json`, `receipts/Oracle.json`, `Target/Docs/GOALS.md`
-digest `5a42578c...`) must be regenerated from the current Policy gate output.
-`Parity.json` records match 105 / expected 293 with comparison metadata
-`reference` `pinned VS Code`, `candidate` `emitted Rust`, `independent: false`,
-`feasible: false`, `proven: false`, `status: Not_Proven` and no `replay` block;
-`Replay.json` records replay 137 / 28 / 109 / 328 (`basis`
-`recorded_samples_vs_generated_native_table`, expected 109, skipped 295 error +
-33 empty Args, class `Provider_Passthrough` 109 across 77 surfaces, 109 diffs).
-`Target/Docs/GOALS.md` still reflects the prior Flow projection (legacy 469 /
-832 / 399 / 4; route 404 / 399 / 1 / 1 / 1 / 3 without the Policy coverage
-closure) and needs regeneration. `Coverage.json` records `unmatched` 0,
-policyMissing 0 and the route partition; the old raw `unmatched` 208 projection
-is superseded. `Selfcheck` has 12 checks including `route`; `Selfcheck.json` on
-disk still reports the pre-lane route gate result (4 route gaps) and tests 281
-passed / 2 failed and needs regeneration; with current `Coverage.json` the route
-gate fails only on route gap 3 / policyMissing 0 / unmatched 0.
+Receipts agree (2026-12-20): `Policy.json` records 550 surfaces with digest
+`1121efb2...` (sourceDigest `5273c8ee...`, file digest `abaa1a78...`); its
+embedded observed snapshot still records 1460 events (digest `3083835c...`)
+from the prior warm run and is pending regeneration, while the current warm
+`Harness/Events.json` has 1118 events (raw digest `5f3c2a9c...`, main 1115 /
+ext-host 3, 810 ok / 308 error, `CDP/switch` 2 total / 1 per target).
+`Flow.json` is stale and pending regeneration: it records `stable: true`
+(passes 2, pass 1 and pass 2 digest `1f5988d2...`, live 1478 then 1460 events,
+port 9231) with the pre-update `Policy.json` file digest `d127d171...` as its
+Policy input; `Flow.json` and `receipts/Oracle.json` carrying `d127d171...`
+must be regenerated from the current Policy gate output. `Parity.json` records
+declared 402 / observed 400 / unexercised 2 / match 107 / expected 293 /
+mismatch 0 with comparison metadata `reference` `pinned VS Code`, `candidate`
+`emitted Rust`, `independent: false`, `feasible: false`, `proven: false`,
+`status: Not_Proven` and no `replay` block; its receipt embeds the current
+Policy file digest `abaa1a78...` and Events digest `5f3c2a9c...`.
+`Replay.json` records replay 139 / 28 / 111 / 328 (`basis`
+`recorded_samples_vs_generated_native_table`, expected 111, skipped 295 error +
+33 empty Args, class `Provider_Passthrough` 111 across 79 surfaces, 111 diffs);
+SHA-256 `Parity.json` `08d90262...`, `Replay.json` `46e33a5c...`,
+`receipts/Parity.json` `f577ca25...`. `Target/Docs/GOALS.md` is regenerated
+(digest `ed7bc8abdce2ad38e081407e62a0a349aa45739a75a436f5aebcb1c58c92e9c8`;
+legacy 469 / 832 / 402 / 4; route 404 / 402 / 1 / 1 / 1 / 0; Parity
+402 / 400 / 2 / 107). `Coverage.json` records `unmatched` 0, policyMissing 0
+and the route partition (declared 404, observed 402, policySkipped 1,
+unobservable 1, control 1, gap 0); the old raw `unmatched` 208 projection is
+superseded. `Selfcheck` has 12 checks including `route`; `Selfcheck.json` is
+regenerated and green (`ok: true`, route declared 404 observed 402
+policySkipped 1 unobservable 1 control 1 gap 0 policyMissing 0 unmatched 0,
+tests 320 passed / 0 failed across 71 suites, 6 receipts).
 `receipts/Differential.json` and `receipts/CrossProcess.json` were refreshed
-with the 1460-event warm run. `Harness/CDP.json` is the filtered CDP/Renderer
-sidecar (`Harness::CDP::Write`) from that same warm run: 89 rows (2 `CDP` + 87
-`Renderer`), port 9231, 2 sorted targets, events digest
-`de1f58a4735b4c00d33e4304e9cfd24ea46333ea8d1546bb31e7adc23e0c1e35`, file digest
-`4aa8c8b6538ee71fc12ffb740ebed1a7edfcd8590a259d05f3bc17101ce567b3`.
+with the 1118-event warm run (`Differential` calls 288 / match 7 / mismatch 281
+/ diffs 604 / expected 70, parity 402/400/2/107/0/293, policy 550 surfaces;
+`CrossProcess` events 1118, flows 8, `CDP` 2, `Renderer` 89, targets 2,
+`digests.events` `5f3c2a9c...`). `Harness/CDP.json` is the filtered CDP/Renderer
+sidecar (`Harness::CDP::Write`) from that same warm run: 91 rows (2 `CDP` + 89
+`Renderer`), port 9231, 2 sorted targets, events digest `84befd6c...`, file
+digest `f04a57560c1fcd99b03b45b5cfed102744bc38dcfb59ba7b70661319db86c3ff`.
 `receipts/CrossProcess.json` merges those rows with multiset subtraction (no
-double count: events 1460, `CDP` 2, `Renderer` 87, targets 2, cross-process flow
-`flow`) and records `digests.cdpEvents`
-`4aa8c8b6538ee71fc12ffb740ebed1a7edfcd8590a259d05f3bc17101ce567b3`.
+double count: events 1118, `CDP` 2, `Renderer` 89, targets 2, cross-process flow
+`flow`) and records `digests.cdpEvents` `f04a5756...`.
 `receipts/Mountain.json` is `verified` and agrees with its inputs:
 `Map/Mountain.json` 401 exact rows, `Dictionary.json` 434 surfaces / 401 unique,
 `Schema.json` 32 fields / 35 methods / 156 API / `types` 306 interfaces / 123
@@ -615,10 +621,12 @@ classes / 65 enums / 20 aliases / 15 namespaces / 93 variables / 156 functions /
 writes it deterministically. `Oracle.json` and `receipts/Oracle.json` are
 byte-identical (476,679 bytes, SHA-256
 `774afc167fa092e40c93ab20106120d970e45519c7a0ac7387117c30d6de1c13`) and agree
-with their inputs: policy digest `d127d171...` predates the 550-surface Policy
-coverage lane (current `Policy.json` digest `1121efb2...`) and the Oracle
-receipt must be regenerated; events digest `3083835c...` matches the raw digest
-of the warm `Harness/Events.json`, execution digest `2f2f0577...` matches
+with their inputs except for stale policy/events digests: policy digest
+`d127d171...` predates the 550-surface Policy lane (current `Policy.json` digest
+`1121efb2...` / file digest `abaa1a78...`) and events digest `3083835c...`
+matches the prior warm `Harness/Events.json` (current 1118 events digest
+`5f3c2a9c...`), so the Oracle receipt must be regenerated; execution digest
+`2f2f0577...` matches
 `OracleExecution.json` (`status: bounded`, runner
 `mocha 12.0.3 / Node v24.22.3`, 21 files / 43 suites / 234 tests, 233 passed / 0
 failed / 1 skipped; `casesTotal` 234, `truncated` true, 64 sorted case rows),
@@ -678,17 +686,19 @@ Standard: `.notes/standard/Water-Route/CODEBASE-BOUNDARY.md`; full report:
 - `RouteState` corroboration ledger: optional `Corroboration.json` maps
   independent agreeing observed rows to `Corroborated` and disagreeing rows to
   `Gap`/`Disagreement`; `cargo test -p Flow --offline --test RouteState` 19/19
-  pass; `Target/RouteState.json` is pending regeneration (stale counts, no
-  `Target/Corroboration.json` yet).
-- Remaining: route gap 1 (`ExtHostRPC/MainThreadChatAgentsShape2`;
-  `Water Route --Check` red); `ProductTile 0` / Mountain `Generated` 401
+  pass; `Target/RouteState.json` is regenerated (total 551 / Observed 402 /
+  Gap 0; no `Target/Corroboration.json` yet; rebuild with
+  `Water RouteState --WaterDir Target`).
+- Remaining: route gate passes (gap 0 / observed 402; `Water Route --WaterDir
+  Target` green); `ProductTile 0` / Mountain `Generated` 401
   candidate rows; Mountain `Boundary` 3/3 and `RPC_Route_Gate` 7/7 pass after
   the concurrent `Mountain/Configuration/Source/RPC/Family.rs` lane landed;
   `Vine/Configuration/Generated` lacks `.Water_Emit.json`; Cocoon
   `Source/Protocol/MainContext.ts` `NativeHandlers` is a hand-authored reply
   table (temporary override); 12 Elements lack Element-local boundary tests
   (shared gates cover them); `Maintain::Test::Boundary` lacks
-  `Elements`/`Check_Elements` tests; stale `Target/Selfcheck.json`; no CI.
+  `Elements`/`Check_Elements` tests; `Selfcheck.json` is regenerated green (12
+  checks, tests 320 passed / 0 failed across 71 suites); no CI.
 
 ---
 
@@ -1084,6 +1094,9 @@ cargo run -p Water -- Coverage --Editor <Editor> --WaterDir <water-dir>
 
 # Route: run the hard route gate over Coverage.json (gap == 0, policyMissing == 0, unmatched == 0; exits non-zero on failure)
 cargo run -p Water -- Route --WaterDir <water-dir>
+
+# RouteState: rebuild RouteState.json from the Coverage.json route + Policy/Unobservable ledgers
+cargo run -p Water -- RouteState --WaterDir <water-dir>
 
 # Reverse: reverse observed events into Mountain-side stubs (Reverse.json)
 cargo run -p Water -- Reverse --WaterDir <water-dir>

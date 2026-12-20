@@ -36,8 +36,16 @@ tokio = { workspace = true }
 tempfile = { workspace = true }
 
 [[test]]
+name = "Corroboration"
+path = "Test/Corroboration.rs"
+
+[[test]]
 name = "Flow"
 path = "Test/Flow.rs"
+
+[[test]]
+name = "Promotion"
+path = "Test/Promotion.rs"
 
 [[test]]
 name = "RouteState"
