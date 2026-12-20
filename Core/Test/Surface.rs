@@ -93,6 +93,8 @@ fn Model() -> Model {
 
 			Returns:"Thenable<string | undefined>".into(),
 		}],
+
+		Types:Default::default(),
 	}
 }
 

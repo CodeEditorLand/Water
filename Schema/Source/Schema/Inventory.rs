@@ -30,6 +30,10 @@
 //!   retains `Shape` followed by ASCII digits (for example `Shape2`). Methods
 //!   are counted when their key starts with `$`; existing counts exclude the
 //!   digit-suffixed interfaces.
+//! - `Shape_Signatures` covers every `*Shape` interface (including `ExtHost*`
+//!   and digit-suffixed `Shape2`) with rich parameter, return, type-reference,
+//!   generic, event and register facts, while `Shape_Methods` keeps the exact
+//!   `$` method-name lists consumed by Emit/RPC/Vine.
 
 use std::path::Path;
 
@@ -82,6 +86,11 @@ pub struct Protocol {
 
 	/// Shape interface name -> exact `$` method names, in source order.
 	pub Shape_Methods:BBTreeMap<String, Vec<String>>,
+
+	/// Shape interface name -> rich parsed signatures for every `*Shape`
+	/// interface (including `ExtHost*` and digit-suffixed `Shape2`).
+	#[serde(default)]
+	pub Shape_Signatures:BBTreeMap<String, super::Protocol::Shape>,
 
 	/// `$` method signatures inside those interfaces.
 	pub Dollar_Methods:usize,
@@ -206,6 +215,9 @@ pub mod Parse {
 		Collector.visit_program(&Parsed.program);
 
 		Out.Proxy_Identifiers = Collector.Count;
+
+		Out.Shape_Signatures =
+			super::super::Protocol::Collect_Shapes(&Parsed.program, Text);
 
 		Ok(Out)
 	}

@@ -3,13 +3,23 @@
 //! ## Contract
 //!
 //! - `Parse(<Text>, <Path>) -> Result<Protocol, String>`: parses
-//!   `extHost.protocol.ts` with Rest/OXC and derives channels, aliases and
+//!   `extHost.protocol.ts` with Rest/OXC and derives channels, aliases, all
+//!   `*Shape` interfaces (including `ExtHost*` and digit-suffixed `Shape2`) and
 //!   shape method signatures.
 //! - `Parse_Program(<Program>, <Text>, <Path>) -> Result<Protocol, String>`:
 //!   derives the same protocol model from an already parsed AST without
 //!   re-parsing, so callers collecting other module facts parse once.
 //! - `Signature(<Method>, <Text>) -> Host_Method`: builds parameter and return
 //!   facts from one `TSMethodSignature`.
+//! - `Signature_Named(<Name>, <Method>, <Text>) -> Host_Method`: the same with
+//!   the exact method name, setting `Event` (`$on*`) and `Register`
+//!   (`$register*`) flags.
+//! - `Shape_Methods(<Shape>, <Interface>, <Text>) -> BBTreeMap<String,
+//!   Host_Method>`: builds one shape's method map with exact names, flags and
+//!   rich parameter/type facts.
+//! - `Collect_Shapes(<Program>, <Text>) -> BBTreeMap<String, Shape>`:
+//!   collects every `*Shape` interface without requiring `MainContext`, so
+//!   inventory and protocol parsing share one shape-signature collector.
 //! - `Type_Name(<Name>) -> Option<String>`: reads an identifier or qualified
 //!   type name's last segment.
 //! - `Collect_Type_Names(<Type>, <Out>)`: recursively collects type reference
@@ -17,8 +27,9 @@
 //! - `MUST` read proxy identifiers from the `MainContext` object (`MainThreadX:
 //!   createProxyIdentifier<MainThreadXShape>('MainThreadX')`), retaining the
 //!   exact identifier string used at runtime.
-//! - `MUST` record each `MainThread*Shape` method's parameter type names,
-//!   return type names, `optionalThenable` and `void` shape flags.
+//! - `MUST` record each shape method's parameter names/types/optionality/rest,
+//!   generic type parameters, return type, type reference names,
+//!   `optionalThenable`, `void`, `event` and `register` flags.
 //! - Refuses missing `MainContext` entries or a channel whose shape interface
 //!   is missing (mechanism: `Result` naming the channel and shape).
 //! - Refuses unparsable source (mechanism: `Result` naming the file and
@@ -26,10 +37,12 @@
 //!
 //! ## Limits
 //!
-//! - Only interfaces named `MainThread*` and containing `Shape` are collected.
-//! - `MainContext` entries whose key does not start with `MainThread` (for
-//!   example `ExtHost*` proxies) are ignored.
+//! - `Channels`/`Aliases` cover only `MainContext` entries whose key starts
+//!   with `MainThread`; `Shapes` covers every top-level `*Shape` interface
+//!   (including `ExtHost*` and digit-suffixed `Shape2`).
 //! - Non-method interface members and unrecognized property values are skipped.
+//! - Event detection is syntactic: a method named `$on*` is flagged `Event`;
+//!   no semantic Event type analysis is performed.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
@@ -72,6 +85,23 @@ pub struct Protocol {
 	/// Context key / alias -> canonical channel identifier.
 	#[serde(default)]
 	pub Aliases:BBTreeMap<String, String>,
+
+	/// Every top-level `*Shape` interface (including `ExtHost*` and `Shape2`)
+	/// -> shape name and method signatures.
+	#[serde(default)]
+	pub Shapes:BBTreeMap<String, Shape>,
+}
+
+/// One `*Shape` interface and its parsed method signatures.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Shape {
+	/// Exact shape interface name (`ExtHostLanguageFeaturesShape`, ...).
+	pub Name:String,
+
+	/// Method name -> parsed signature.
+	#[serde(default)]
+	pub Methods:BBTreeMap<String, Host_Method>,
 }
 
 /// One `MainThread*` channel with its shape methods.
@@ -92,19 +122,39 @@ pub struct Channel {
 	pub Methods:BBTreeMap<String, Host_Method>,
 }
 
-/// A parsed host channel method signature from `extHost.protocol.ts`.
+/// One parsed parameter of a shape method signature.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Param_Signature {
+	/// Exact parameter identifier (or pattern text for a destructured
+	/// parameter).
+	pub Name:String,
+
+	/// Compact type text from the annotation (`string`, `CancellationToken`).
+	pub Type:String,
+
+	/// Whether the parameter can be omitted (`?` or a trailing rest
+	/// parameter).
+	pub Optional:bool,
+
+	/// Whether the parameter is a trailing rest parameter (`...items`).
+	pub Rest:bool,
+}
+
+/// A parsed shape method signature from `extHost.protocol.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Host_Method {
-	/// Canonical host channel identifier.
+	/// Canonical host channel identifier (or shape name for `Shapes` entries
+	/// without a `MainContext` channel).
 	pub Channel:String,
 
 	/// Host method name (`$...`).
 	pub Method:String,
 
-	/// Compact type text per parameter, in declaration order.
+	/// Parameter names, types, optionality and rest flag, in declaration order.
 	#[serde(default)]
-	pub Params:Vec<String>,
+	pub Params:Vec<Param_Signature>,
 
 	/// All type reference names found in parameter types, sorted/deduped.
 	#[serde(default)]
@@ -122,6 +172,18 @@ pub struct Host_Method {
 
 	/// Return is `void` / `Thenable<void>` / `Promise<void>`.
 	pub Return_Void:bool,
+
+	/// Generic type parameters as compact source slices, in declaration order.
+	#[serde(default)]
+	pub Type_Params:Vec<String>,
+
+	/// Method is an event callback (`$on*`).
+	#[serde(default)]
+	pub Event:bool,
+
+	/// Method is a registration callback (`$register*`).
+	#[serde(default)]
+	pub Register:bool,
 }
 
 /// Parses `extHost.protocol.ts` into the protocol model.
@@ -168,7 +230,7 @@ pub fn Parse_Program<'a>(
 	let mut Collector = Protocol_Collector {
 		Text,
 
-		Interfaces:BBTreeMap::new(),
+		Shapes:BBTreeMap::new(),
 
 		Entries:Vec::new(),
 	};
@@ -184,13 +246,48 @@ pub fn Parse_Program<'a>(
 
 	let mut Protocol = Protocol::default();
 
-	for (Context_Key, Shape, Name) in Collector.Entries {
-		let Methods =
-			Collector.Interfaces.get(&Shape).cloned().ok_or_else(|| {
+	// Canonical runtime channel per shape (only `MainThread` entries).
+	let mut Canonical:BBTreeMap<String, String> = BBTreeMap::new();
+
+	for (_, Shape_Name, Name) in Collector.Entries.iter() {
+		Canonical
+			.entry(Shape_Name.clone())
+			.or_insert_with(|| Name.clone());
+	}
+
+	// Every top-level `*Shape` interface, including `ExtHost*` and `Shape2`.
+	for (Shape_Name, Found) in Collector.Shapes.iter() {
+		let Channel_Name = Canonical
+			.get(Shape_Name)
+			.cloned()
+			.unwrap_or_else(|| Shape_Name.clone());
+
+		let mut Shape_Methods:BBTreeMap<String, Host_Method> = BBTreeMap::new();
+
+		for (Method_Name, mut Signature) in Found.Methods.clone() {
+			Signature.Channel = Channel_Name.clone();
+
+			Signature.Method = Method_Name.clone();
+
+			Shape_Methods.insert(Method_Name, Signature);
+		}
+
+		Protocol.Shapes.insert(
+			Shape_Name.clone(),
+			Shape { Name:Shape_Name.clone(), Methods:Shape_Methods },
+		);
+	}
+
+	for (Context_Key, Shape_Name, Name) in Collector.Entries {
+		let Methods = Collector
+			.Shapes
+			.get(&Shape_Name)
+			.map(|Found| Found.Methods.clone())
+			.ok_or_else(|| {
 				format!(
 					"{}: shape interface {} for channel {} not found",
 					Path.display(),
-					Shape,
+					Shape_Name,
 					Name
 				)
 			})?;
@@ -212,7 +309,7 @@ pub fn Parse_Program<'a>(
 
 				Context_Key:Context_Key.clone(),
 
-				Shape,
+				Shape:Shape_Name,
 
 				Methods:Channel_Methods,
 			},
@@ -226,17 +323,74 @@ pub fn Parse_Program<'a>(
 	Ok(Protocol)
 }
 
+/// Whether `Name` is a `*Shape` interface name, optionally digit-suffixed
+/// (`Shape2`).
+fn Is_Shape_Name(Name:&str) -> bool {
+	if Name.ends_with("Shape") {
+		return true;
+	}
+
+	let Trimmed = Name.trim_end_matches(|Each:char| Each.is_ascii_digit());
+
+	Trimmed.len() < Name.len() && Trimmed.ends_with("Shape")
+}
+
+/// Collects every `*Shape` interface and its method signatures without
+/// requiring `MainContext` entries.
+pub fn Collect_Shapes<'a>(
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Text:&'a str,
+) -> BBTreeMap<String, Shape> {
+	let mut Collector =
+		Protocol_Collector { Text, Shapes:BBTreeMap::new(), Entries:Vec::new() };
+
+	Collector.visit_program(Program);
+
+	Collector.Shapes
+}
+
+/// Builds one shape's method map with exact names, flags and rich parameter
+/// and type facts.
+pub fn Shape_Methods(
+	Shape_Name:&str,
+
+	Interface:&TSInterfaceDeclaration<'_>,
+
+	Text:&str,
+) -> BBTreeMap<String, Host_Method> {
+	let mut Methods:BBTreeMap<String, Host_Method> = BBTreeMap::new();
+
+	for Member in &Interface.body.body {
+		let TSSignature::TSMethodSignature(Method) = Member else {
+			continue;
+		};
+
+		let Some(Method_Name) = super::Key_Name(&Method.key) else {
+			continue;
+		};
+
+		let mut Signature = Signature_Named(&Method_Name, Method, Text);
+
+		Signature.Channel = Shape_Name.to_string();
+
+		Methods.insert(Method_Name, Signature);
+	}
+
+	Methods
+}
+
 /// Collects shape interfaces and `MainContext` entries.
 struct Protocol_Collector<'a> {
 	Text:&'a str,
 
-	Interfaces:BBTreeMap<String, BBTreeMap<String, Host_Method>>,
+	Shapes:BBTreeMap<String, Shape>,
 
 	Entries:Vec<(String, String, String)>,
 }
 
 impl<'a> Visit<'a> for Protocol_Collector<'a> {
-	/// Collects `MainThread*Shape` interface method signatures.
+	/// Collects every `*Shape` interface method signature.
 	fn visit_ts_interface_declaration(
 		&mut self,
 
@@ -244,25 +398,13 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 	) {
 		let Name = It.id.name.to_string();
 
-		if !Name.starts_with("MainThread") || !Name.contains("Shape") {
+		if !Is_Shape_Name(&Name) {
 			return;
 		}
 
-		let mut Methods:BBTreeMap<String, Host_Method> = BBTreeMap::new();
+		let Methods = Shape_Methods(&Name, It, self.Text);
 
-		for Member in &It.body.body {
-			let TSSignature::TSMethodSignature(Method) = Member else {
-				continue;
-			};
-
-			let Some(Method_Name) = super::Key_Name(&Method.key) else {
-				continue;
-			};
-
-			Methods.insert(Method_Name, Signature(Method, self.Text));
-		}
-
-		self.Interfaces.insert(Name.clone(), Methods);
+		self.Shapes.insert(Name.clone(), Shape { Name, Methods });
 	}
 
 	/// Finds the `MainContext` object and collects its proxy identifiers.
@@ -353,25 +495,85 @@ fn String_Argument(Call:&CallExpression<'_>) -> Option<String> {
 
 /// Builds a host method signature from a `TSMethodSignature`.
 pub fn Signature(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
-	let mut Params:Vec<String> = Vec::new();
+	Signature_Named("", Method, Text)
+}
+
+/// Builds a host method signature with the exact method name, setting `Event`
+/// (`$on*`) and `Register` (`$register*`) flags.
+pub fn Signature_Named(
+	Name:&str,
+
+	Method:&TSMethodSignature<'_>,
+
+	Text:&str,
+) -> Host_Method {
+	let mut Params:Vec<Param_Signature> = Vec::new();
 
 	let mut Param_Types:BBTreeSet<String> = BBTreeSet::new();
 
 	for Param in &Method.params.items {
-		Param_Signature(Param, Text, &mut Params, &mut Param_Types);
+		let mut Types:BBTreeSet<String> = BBTreeSet::new();
+
+		let Type = match Param.type_annotation.as_deref() {
+			Some(Annotation) => {
+				Collect_Type_Names(&Annotation.type_annotation, &mut Types);
+
+				super::Slice(Text, Annotation.type_annotation.span())
+			},
+
+			None => String::new(),
+		};
+
+		Param_Types.extend(Types);
+
+		Params.push(Param_Signature {
+			Name:super::API::Pattern_Name::Fn(&Param.pattern, Text),
+
+			Type,
+
+			Optional:Param.optional,
+
+			Rest:false,
+		});
 	}
 
 	if let Some(Rest) = &Method.params.rest {
-		let mut Names = BBTreeSet::new();
+		let mut Types:BBTreeSet<String> = BBTreeSet::new();
 
-		if let Some(Annotation) = &Rest.type_annotation {
-			Collect_Type_Names(&Annotation.type_annotation, &mut Names);
+		let Type = match Rest.type_annotation.as_deref() {
+			Some(Annotation) => {
+				Collect_Type_Names(&Annotation.type_annotation, &mut Types);
 
-			Params.push(super::Slice(Text, Annotation.type_annotation.span()));
-		}
+				super::Slice(Text, Annotation.type_annotation.span())
+			},
 
-		Param_Types.extend(Names);
+			None => String::new(),
+		};
+
+		Param_Types.extend(Types);
+
+		Params.push(Param_Signature {
+			Name:super::API::Pattern_Name::Fn(&Rest.rest.argument, Text),
+
+			Type,
+
+			Optional:true,
+
+			Rest:true,
+		});
 	}
+
+	let Type_Params:Vec<String> = Method
+		.type_parameters
+		.as_ref()
+		.map(|Declaration| {
+			Declaration
+				.params
+				.iter()
+				.map(|Each| super::Slice(Text, Each.span()))
+				.collect()
+		})
+		.unwrap_or_default();
 
 	let (Return, Return_Names, Return_Optional_Thenable, Return_Void) =
 		Return_Signature(Method.return_type.as_deref(), Text);
@@ -379,7 +581,7 @@ pub fn Signature(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 	Host_Method {
 		Channel:String::new(),
 
-		Method:String::new(),
+		Method:Name.to_string(),
 
 		Params,
 
@@ -392,28 +594,13 @@ pub fn Signature(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 		Return_Optional_Thenable,
 
 		Return_Void,
+
+		Type_Params,
+
+		Event:Name.starts_with("$on"),
+
+		Register:Name.starts_with("$register"),
 	}
-}
-
-/// Adds one parameter's compact type text and type reference names.
-fn Param_Signature(
-	Param:&FormalParameter<'_>,
-
-	Text:&str,
-
-	Params:&mut Vec<String>,
-
-	Types:&mut BBTreeSet<String>,
-) {
-	let Some(Annotation) = Param.type_annotation.as_deref() else {
-		Params.push(String::new());
-
-		return;
-	};
-
-	Params.push(super::Slice(Text, Annotation.type_annotation.span()));
-
-	Collect_Type_Names(&Annotation.type_annotation, Types);
 }
 
 /// Builds return type facts from the return annotation.

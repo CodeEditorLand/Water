@@ -23,6 +23,12 @@
 //!   `Find_Dispatch(<Surface>)` looks up one row by exact method surface and
 //!   `Dispatch_Method(<Shape>, <Method>)` looks up one row by shape and
 //!   method pair.
+//! - `Gap`: one explicit `MainThread*Shape` gap row for a resolved shape with
+//!   no dispatch rows, with `Surface`, `Shape` and `Reason`
+//!   (`EmptyShapeMethods`, `MissingShapeMethods` or `NoDispatchRows`); `GAPS`
+//!   holds them sorted by `Surface`; `GAP_DIGEST`/`GAP_COUNT` cover the table;
+//!   `Find_Gap(<Surface>)`, `Gap_Shape(<Shape>)` and `Gap_Known(<Surface>)`
+//!   look up gap rows.
 //! - `MUST NOT` be edited by hand: Water writes this file; the next
 //!   `Water Emit` overwrites it (mechanism: generated output).
 //!
@@ -33,7 +39,8 @@
 //!   `Other`); it records ownership metadata, not a dispatch decision.
 //! - Method rows exist only for shapes present in the resolved rows; shape
 //!   methods for other shapes are ignored, and dispatch rows cover only
-//!   `MainThread*Shape` methods.
+//!   `MainThread*Shape` methods. Gap rows record resolved `MainThread*Shape`
+//!   rows with no dispatch rows; they do not add handlers or methods.
 //!
 //! Schema index: this file declares the generated RPC handler table.
 ```

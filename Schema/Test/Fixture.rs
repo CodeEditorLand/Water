@@ -324,6 +324,8 @@ fn Golden_Output_Deterministic() {
 		}],
 
 		API:Vec::new(),
+
+		Types:Default::default(),
 	};
 
 	let Generated =
@@ -438,6 +440,8 @@ fn Refuses_Malformed_Model() {
 		Methods:Model.Methods.clone(),
 
 		API:Vec::new(),
+
+		Types:Default::default(),
 	};
 
 	let Error = Fixture::Language_Features(&Empty)

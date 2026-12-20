@@ -20,11 +20,14 @@
 //!   asset (`RPC.md`), exposing the shape `Handler` table (`DIGEST`, `COUNT`,
 //!   `HANDLERS`, `Find`, `Known`), the exact `ExtHostRPC/<Shape>/$<method>`
 //!   `Method` table (`METHOD_DIGEST`, `METHOD_COUNT`, `METHODS`, `Find_Method`,
-//!   `Method_Known`) and the `MainThread*Shape` `Dispatch` table
+//!   `Method_Known`), the `MainThread*Shape` `Dispatch` table
 //!   (`DISPATCH_DIGEST`, `DISPATCH_COUNT`, `DISPATCH`, `Find_Dispatch`,
-//!   `Dispatch_Method`). Rows and methods are grouped with
-//!   `Hosted::ExtHostRPC::Group` and sorted by `Surface`; `Mountain_Source`
-//!   passes an empty shape-method map.
+//!   `Dispatch_Method`) and the `MainThread*Shape` `Gap` table (`GAP_DIGEST`,
+//!   `GAP_COUNT`, `GAPS`, `Find_Gap`, `Gap_Shape`, `Gap_Known`) for resolved
+//!   `MainThread*Shape` rows with no dispatch rows (`EmptyShapeMethods`,
+//!   `MissingShapeMethods` or `NoDispatchRows`). Rows and methods are grouped
+//!   with `Hosted::ExtHostRPC::Group` and sorted by `Surface`;
+//!   `Mountain_Source` passes an empty shape-method map.
 //! - `Vine_Source(<Rows>) -> Result<String, String>`: render Vine's generated
 //!   `RPC.rs` under its fenced `Vine.md` header with the unchanged shape
 //!   `Handler` table only.
@@ -195,6 +198,19 @@ struct Dispatch_Row {
 	Method:String,
 }
 
+/// One explicit `MainThread*Shape` gap row with no dispatch rows.
+struct Gap_Row {
+	/// Exact shape surface name (`ExtHostRPC/<Shape>`).
+	Surface:String,
+
+	/// `MainThread*Shape` interface name.
+	Shape:String,
+
+	/// Explicit gap reason (`EmptyShapeMethods`, `MissingShapeMethods` or
+	/// `NoDispatchRows`).
+	Reason:String,
+}
+
 /// Collects method rows for resolved shapes from rows and `shapeMethods`.
 fn Method_Rows(
 	Rows:&[Row],
@@ -266,6 +282,54 @@ fn Dispatch_Rows(Methods:&[Method_Row]) -> Vec<Dispatch_Row> {
 		.collect()
 }
 
+/// Collects explicit gap rows for resolved `MainThread*Shape` rows that have
+/// no dispatch rows.
+fn Gap_Rows(
+	Rows:&[Row],
+
+	Shape_Methods:&BBTreeMap<String, Vec<String>>,
+
+	Dispatch:&[Dispatch_Row],
+) -> Vec<Gap_Row> {
+	let Dispatched:BBTreeSet<&str> =
+		Dispatch.iter().map(|Row| Row.Shape.as_str()).collect();
+
+	let mut By_Surface:BBTreeMap<String, Gap_Row> = BBTreeMap::new();
+
+	for Row in Rows {
+		let Some((Shape, Method)) = Hosted::ExtHostRPC::Split(&Row.Surface)
+		else {
+			continue;
+		};
+
+		if Method.is_some()
+			|| !Shape.starts_with("MainThread")
+			|| Dispatched.contains(Shape.as_str())
+		{
+			continue;
+		}
+
+		let Reason = match Shape_Methods.get(&Shape) {
+			None => "MissingShapeMethods",
+
+			Some(Methods) if Methods.is_empty() => "EmptyShapeMethods",
+
+			Some(_) => "NoDispatchRows",
+		};
+
+		By_Surface.insert(
+			Row.Surface.clone(),
+			Gap_Row {
+				Surface:Row.Surface.clone(),
+				Shape,
+				Reason:Reason.to_string(),
+			},
+		);
+	}
+
+	By_Surface.into_iter().map(|(_, Row)| Row).collect()
+}
+
 /// Deterministic SHA-256 hex digest over the method rows.
 fn Method_Digest(Rows:&[Method_Row]) -> String {
 	let List = Rows
@@ -284,6 +348,17 @@ fn Dispatch_Digest(Rows:&[Dispatch_Row]) -> String {
 	let List = Rows
 		.iter()
 		.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Method))
+		.collect::<Vec<_>>()
+		.join("\n");
+
+	Hosted::Digest::Bytes_Fn(List.as_bytes())
+}
+
+/// Deterministic SHA-256 hex digest over the gap rows.
+fn Gap_Digest(Rows:&[Gap_Row]) -> String {
+	let List = Rows
+		.iter()
+		.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Reason))
 		.collect::<Vec<_>>()
 		.join("\n");
 
@@ -506,6 +581,74 @@ fn Dispatch_Tokens(Rows:&[Dispatch_Row]) -> TokenStream {
 	}
 }
 
+/// Builds the explicit `MainThread*Shape` gap table tokens for Mountain.
+fn Gap_Tokens(Rows:&[Gap_Row]) -> TokenStream {
+	let Digest = Gap_Digest(Rows);
+
+	let Count = Rows.len();
+
+	let Entries:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let (Surface, Shape, Reason) =
+				(&Row.Surface, &Row.Shape, &Row.Reason);
+
+			quote! {
+				Gap {
+					Surface: #Surface,
+					Shape: #Shape,
+					Reason: #Reason,
+				}
+			}
+		})
+		.collect();
+
+	quote! {
+		/// One generated `MainThread*Shape` gap row for a resolved shape with
+		/// no dispatch rows.
+		#[allow(non_snake_case)]
+		#[derive(Clone, Copy, Debug)]
+		pub struct Gap {
+			/// Exact shape surface name.
+			pub Surface:&'static str,
+
+			/// `MainThread*Shape` interface name.
+			pub Shape:&'static str,
+
+			/// Explicit gap reason (`EmptyShapeMethods`,
+			/// `MissingShapeMethods` or `NoDispatchRows`).
+			pub Reason:&'static str,
+		}
+
+		/// Deterministic digest over the gap rows.
+		pub const GAP_DIGEST:&str = #Digest;
+
+		/// Number of generated `MainThread*Shape` gap rows.
+		pub const GAP_COUNT:usize = #Count;
+
+		/// Generated `MainThread*Shape` gap rows, sorted by `Surface`.
+		pub const GAPS:&[Gap] = &[
+			#(#Entries),*
+		];
+
+		/// Find the gap row for an exact `ExtHostRPC/<Shape>` surface.
+		pub fn Find_Gap(Surface:&str) -> Option<&'static Gap> {
+			GAPS.iter().find(|Each| Each.Surface == Surface)
+		}
+
+		/// Find the gap row for a `MainThread*Shape` interface name.
+		pub fn Gap_Shape(Shape:&str) -> Option<&'static Gap> {
+			GAPS.iter().find(|Each| Each.Shape == Shape)
+		}
+
+		/// Whether a gap row exists for an exact `ExtHostRPC/<Shape>`
+		/// surface.
+		pub fn Gap_Known(Surface:&str) -> bool {
+			GAPS.iter().any(|Each| Each.Surface == Surface)
+		}
+	}
+}
+
 /// Renders the generated `RPC.rs` for one Element under its header asset.
 fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
 	let Header = Hosted::Markdown::Fence_Body(Header_Asset);
@@ -537,14 +680,19 @@ pub fn Mountain_Source_With(
 
 	let Dispatch = Dispatch_Rows(&Methods);
 
+	let Gaps = Gap_Rows(Rows, Shape_Methods, &Dispatch);
+
 	let Method_Table = Method_Tokens(&Methods);
 
 	let Dispatch_Table = Dispatch_Tokens(&Dispatch);
+
+	let Gap_Table = Gap_Tokens(&Gaps);
 
 	let Tokens = quote! {
 		#Shape
 		#Method_Table
 		#Dispatch_Table
+		#Gap_Table
 	};
 
 	Ok(Hosted::Code::Pretty(Tokens, &Header))

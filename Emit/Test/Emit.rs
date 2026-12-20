@@ -1553,6 +1553,13 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		"pubconstDISPATCH:&[Dispatch]=&[",
 		"pubfnFind_Dispatch(Surface:&str)->Option<&'staticDispatch>",
 		"pubfnDispatch_Method(Shape:&str,Method:&str)->Option<&'staticDispatch>",
+		"pubstructGap",
+		"pubconstGAP_DIGEST:&str",
+		"pubconstGAP_COUNT:usize",
+		"pubconstGAPS:&[Gap]=&[",
+		"pubfnFind_Gap(Surface:&str)->Option<&'staticGap>",
+		"pubfnGap_Shape(Shape:&str)->Option<&'staticGap>",
+		"pubfnGap_Known(Surface:&str)->bool",
 	] {
 		assert!(Flat.contains(Field), "missing {Field}: {Text}");
 	}
@@ -1644,6 +1651,28 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		Named_Digest(&Text, "DISPATCH_DIGEST"),
 		Hosted::Digest::Bytes_Fn(ExpectedDispatch.as_bytes()),
 		"DISPATCH_DIGEST must cover every MainThread method row"
+	);
+
+	assert!(
+		Flat.contains(&Squash(
+			"Gap{Surface:\"ExtHostRPC/MainThreadThemingShape\",Shape:\"MainThreadThemingShape\",Reason:\"EmptyShapeMethods\",}"
+		)),
+		"zero-method MainThread shape must get an explicit gap row: {Text}"
+	);
+
+	assert!(
+		!Flat.contains(&Squash(
+			"Dispatch{Surface:\"ExtHostRPC/MainThreadThemingShape"
+		)),
+		"zero-method MainThread shape must not get dispatch rows: {Text}"
+	);
+
+	let ExpectedGap = "ExtHostRPC/MainThreadThemingShape|MainThreadThemingShape|EmptyShapeMethods";
+
+	assert_eq!(
+		Named_Digest(&Text, "GAP_DIGEST"),
+		Hosted::Digest::Bytes_Fn(ExpectedGap.as_bytes()),
+		"GAP_DIGEST must cover every explicit gap row"
 	);
 
 	let Rlib = Root.path().join("libGeneratedMethods.rlib");

@@ -22,6 +22,9 @@
 //! - `Parse::API(<VscodeDts>) -> Result<Vec<API::Struct>, String>`: returns the
 //!   exported namespace functions sorted by `(Namespace, Name)` with overloads
 //!   in source order.
+//! - `Parse::Types(<VscodeDts>) -> Result<Types, String>`: returns the
+//!   `vscode.d.ts` declaration inventory (interfaces, classes, enums, aliases,
+//!   events, namespaces, variables, functions).
 //! - `API_Params(<Model>) -> BBTreeMap<String, Vec<API_Param>>`: maps
 //!   `<Namespace>.<Name>` to the first source-order overload's parameters.
 //! - `MUST` copy every identifier and type text verbatim from the AST; names
@@ -96,6 +99,11 @@ pub struct Model {
 	/// `(Namespace, Name)` with source order preserved within overloads.
 	#[serde(default, rename = "api")]
 	pub API:Vec<API::Struct>,
+
+	/// Declaration inventory from `vscode.d.ts` (interfaces, classes, enums,
+	/// type aliases, events, namespaces, variables, functions).
+	#[serde(default)]
+	pub Types:Types::Types,
 }
 
 /// One parameter of an exported VS Code API function.
@@ -192,7 +200,12 @@ pub mod Parse {
 	/// or when the interface or `languages` object is missing or duplicated.
 	pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
 		Parse_Pair(LanguageFeatures, ExtHost).map(|(Interfaces, Methods)| {
-			Model { Interfaces, Methods, API:Vec::new() }
+			Model {
+				Interfaces,
+				Methods,
+				API:Vec::new(),
+				Types:Types::Types::default(),
+			}
 		})
 	}
 
@@ -213,7 +226,9 @@ pub mod Parse {
 
 		let API = API(VscodeDts)?;
 
-		Ok(Model { Interfaces, Methods, API })
+		let Types_Model = Types(VscodeDts)?;
+
+		Ok(Model { Interfaces, Methods, API, Types:Types_Model })
 	}
 
 	/// Parse only the exported namespace functions from `vscode.d.ts`,
@@ -228,6 +243,19 @@ pub mod Parse {
 			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
 
 		super::API::Parse::Fn(&Text, VscodeDts)
+	}
+
+	/// Parse the declaration inventory from `vscode.d.ts`.
+	///
+	/// # Errors
+	///
+	/// Returns an `Err` naming the path when the file is missing or unparsable,
+	/// or when no `declare module 'vscode'` block exists.
+	pub fn Types(VscodeDts:&Path) -> Result<super::Types::Types, String> {
+		let Text = Hosted::File::Read(VscodeDts)
+			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
+
+		super::Types::Parse::Fn(&Text, VscodeDts)
 	}
 
 	/// Shared two-file parse for `languageFeatures.ts` and
@@ -427,6 +455,9 @@ pub mod Inventory;
 
 /// `extHost.protocol.ts` channel and signature parsing.
 pub mod Protocol;
+
+/// `vscode.d.ts` declaration inventory parsing.
+pub mod Types;
 
 /// Unified parse of all VS Code schema sources.
 pub mod Unified;

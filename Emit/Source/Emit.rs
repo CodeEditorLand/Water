@@ -23,7 +23,9 @@
 //!   `Surface` with `METHOD_DIGEST`/`METHOD_COUNT`/`METHODS`/`Find_Method`/
 //!   `Method_Known`; one `Dispatch` row per `MainThread*Shape` method with
 //!   `DISPATCH_DIGEST`/`DISPATCH_COUNT`/`DISPATCH`/`Find_Dispatch`/
-//!   `Dispatch_Method`; and index `pub mod RPC;` in `Module.rs`.
+//!   `Dispatch_Method`; one `Gap` row per resolved `MainThread*Shape` with no
+//!   dispatch rows (`GAP_DIGEST`/`GAP_COUNT`/`GAPS`/`Find_Gap`/`Gap_Shape`/
+//!   `Gap_Known`); and index `pub mod RPC;` in `Module.rs`.
 //! - `MUST` write the sibling `<Mountain>/../Vine/Configuration/Generated/`
 //!   `RPC.rs`, `Module.rs` and `Water.proto` from the same rows and digest when
 //!   that Vine directory exists (mechanism: `Vine::Write_Vine`).

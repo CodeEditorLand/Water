@@ -10,12 +10,19 @@
 //!   64-row diagnostics summary, present digests and optional input digests.
 //! - `Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics` proves the
 //!   refusal boundary.
+//! - `Oracle_Records_Bounded_Execution_Receipt` proves an optional
+//!   `OracleExecution.json` becomes the `execution` summary,
+//!   `counts.executed*`, `digests.execution` and the bounded `gap`
+//!   (`feasible:true`, `bounded:true`, `fullSuite:false`).
+//! - `Oracle_Refuses_Malformed_Execution_Receipt` proves malformed or
+//!   count-inconsistent execution receipts refuse without writing outputs.
 //!
 //! ## Limits
 //!
 //! - Synthetic Editor fixture only; the real Editor is exercised by the `Water
 //!   Oracle` verb, not this test.
-//! - Metadata only: the oracle never executes the VS Code mocha suite.
+//! - The oracle never executes the VS Code mocha suite itself; it only reads a
+//!   bounded-run receipt written by an external runner.
 
 #![allow(
 	non_snake_case,
@@ -334,4 +341,209 @@ fn Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics() {
 	assert!(Error.contains("diagnostics.json"), "unexpected error: {Error}");
 
 	let _ = Path::new(&Error);
+}
+
+/// Proves a supplied `OracleExecution.json` is summarized, digested and turns
+/// the gap into a bounded execution gap while keeping `fullSuite:false`.
+#[test]
+fn Oracle_Records_Bounded_Execution_Receipt() {
+	let (_Root, Editor, Water) = Fixture();
+
+	let Receipt = json!({
+		"cases": [
+			{
+				"file": "src/vs/workbench/api/test/Sample.test.ts",
+				"status": "passed",
+				"suite": "Alpha",
+				"test": "one"
+			},
+			{
+				"file": "src/vs/workbench/api/test/Sample.test.ts",
+				"status": "skipped",
+				"suite": "Alpha",
+				"test": "two"
+			},
+			{
+				"file": "src/vs/workbench/api/test/Other.test.ts",
+				"status": "passed",
+				"suite": "Beta",
+				"test": "three"
+			}
+		],
+		"failed": 0,
+		"files": 2,
+		"passed": 2,
+		"runner": "mocha 12.0.3 / Node v24.22.3",
+		"skipped": 1,
+		"status": "bounded",
+		"suites": 2,
+		"tests": 3
+	});
+
+	JSON::Write(&Water.join("OracleExecution.json"), &Receipt)
+		.expect("write execution receipt");
+
+	let Execution_Digest =
+		Hosted::Digest::File(&Water.join("OracleExecution.json"))
+			.expect("execution digest");
+
+	let Value = Oracle::Fn(&Editor, &Water).expect("oracle");
+
+	assert_eq!(Count(&Value, "executedFiles"), Some(2));
+
+	assert_eq!(Count(&Value, "executedSuites"), Some(2));
+
+	assert_eq!(Count(&Value, "executedTests"), Some(3));
+
+	assert_eq!(Count(&Value, "executedPassed"), Some(2));
+
+	assert_eq!(Count(&Value, "executedFailed"), Some(0));
+
+	assert_eq!(Count(&Value, "executedSkipped"), Some(1));
+
+	let Execution = Value.get("execution").expect("execution object");
+
+	assert_eq!(Execution.get("present").and_then(Value::as_bool), Some(true));
+
+	assert_eq!(
+		Execution.get("runner").and_then(Value::as_str),
+		Some("mocha 12.0.3 / Node v24.22.3")
+	);
+
+	assert_eq!(
+		Execution.get("status").and_then(Value::as_str),
+		Some("bounded")
+	);
+
+	assert_eq!(
+		Execution.get("digest").and_then(Value::as_str),
+		Some(Execution_Digest.as_str())
+	);
+
+	assert_eq!(Execution.get("casesTotal").and_then(Value::as_u64), Some(3));
+
+	assert_eq!(
+		Execution.get("truncated").and_then(Value::as_bool),
+		Some(false)
+	);
+
+	let Cases =
+		Execution.get("cases").and_then(Value::as_array).expect("cases");
+
+	assert_eq!(Cases.len(), 3);
+
+	let Files:Vec<&str> = Cases
+		.iter()
+		.filter_map(|Case| Case.get("file").and_then(Value::as_str))
+		.collect();
+
+	assert_eq!(
+		Files,
+		vec![
+			"src/vs/workbench/api/test/Other.test.ts",
+			"src/vs/workbench/api/test/Sample.test.ts",
+			"src/vs/workbench/api/test/Sample.test.ts"
+		]
+	);
+
+	let Digests = Value.get("digests").expect("digests object");
+
+	assert_eq!(
+		Digests.get("execution").and_then(Value::as_str),
+		Some(Execution_Digest.as_str())
+	);
+
+	let Gap = Value.get("gap").expect("gap object");
+
+	assert_eq!(Gap.get("feasible").and_then(Value::as_bool), Some(true));
+
+	assert_eq!(Gap.get("bounded").and_then(Value::as_bool), Some(true));
+
+	assert_eq!(Gap.get("fullSuite").and_then(Value::as_bool), Some(false));
+
+	assert_eq!(
+		Gap.get("runner").and_then(Value::as_str),
+		Some("mocha 12.0.3 / Node v24.22.3")
+	);
+
+	assert_eq!(Gap.get("status").and_then(Value::as_str), Some("bounded"));
+
+	let Execution_Text = Gap
+		.get("execution")
+		.and_then(Value::as_str)
+		.expect("gap execution text");
+
+	assert!(
+		Execution_Text
+			.contains("bounded subset executed: 2 files / 2 suites / 3 tests"),
+		"unexpected gap execution: {Execution_Text}"
+	);
+
+	assert!(
+		Gap.get("reason")
+			.and_then(Value::as_str)
+			.is_some_and(|Text| Text.contains("full VS Code test-suite")),
+		"gap reason must keep the full-suite limitation"
+	);
+
+	let Receipt_Value =
+		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt");
+
+	assert_eq!(Receipt_Value, Value);
+}
+
+/// Proves malformed, incomplete and count-inconsistent execution receipts
+/// refuse before any output is written.
+#[test]
+fn Oracle_Refuses_Malformed_Execution_Receipt() {
+	let (_Root, Editor, Water) = Fixture();
+
+	let Path = Water.join("OracleExecution.json");
+
+	std::fs::write(&Path, "{ not json").expect("write malformed execution");
+
+	let Error = Oracle::Fn(&Editor, &Water).expect_err("bad execution JSON");
+
+	assert!(
+		Error.contains("OracleExecution.json"),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(&Path, json!({ "runner": "mocha" }).to_string())
+		.expect("write incomplete execution");
+
+	let Error = Oracle::Fn(&Editor, &Water).expect_err("incomplete execution");
+
+	assert!(
+		Error.contains("OracleExecution.json"),
+		"unexpected error: {Error}"
+	);
+
+	assert!(Error.contains("status"), "unexpected error: {Error}");
+
+	JSON::Write(
+		&Path,
+		&json!({
+			"cases": [],
+			"failed": 0,
+			"files": 1,
+			"passed": 1,
+			"runner": "mocha",
+			"skipped": 0,
+			"status": "bounded",
+			"suites": 1,
+			"tests": 2
+		}),
+	)
+	.expect("write inconsistent execution");
+
+	let Error =
+		Oracle::Fn(&Editor, &Water).expect_err("inconsistent execution");
+
+	assert!(Error.contains("must equal tests"), "unexpected error: {Error}");
+
+	assert!(
+		!Water.join("Oracle.json").exists(),
+		"refused run must not write Oracle.json"
+	);
 }

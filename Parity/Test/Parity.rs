@@ -116,6 +116,8 @@ fn Model() -> Model {
 		}],
 
 		API:Vec::new(),
+
+		Types:Default::default(),
 	}
 }
 

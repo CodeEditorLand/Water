@@ -141,6 +141,8 @@ fn Model() -> Model {
 				&["registerInlineCompletionsProvider"],
 			),
 		],
+
+		Types:Default::default(),
 	}
 }
 

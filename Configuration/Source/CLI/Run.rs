@@ -669,13 +669,20 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					println!(
 						"oracle scenarios={} suites={} tests={} files={} \
-						 corroboration={} diagnostics={} -> {}/Oracle.json",
+						 corroboration={} diagnostics={} executed={} files/{} suites/{} \
+						 tests ({} passed, {} failed, {} skipped) -> {}/Oracle.json",
 						Field("scenarios"),
 						Field("suites"),
 						Field("tests"),
 						Field("files"),
 						Field("corroboration"),
 						Field("diagnostics"),
+						Field("executedFiles"),
+						Field("executedSuites"),
+						Field("executedTests"),
+						Field("executedPassed"),
+						Field("executedFailed"),
+						Field("executedSkipped"),
 						WaterDir.display()
 					);
 
