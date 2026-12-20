@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Elements() -> &'static [&'static str]`: the sorted Element names that
-//!   consume the shared TypeScript surface tree (`Cocoon`, `Common`, `Sky`,
-//!   `Wind`, `Worker`); `Emit::Fn` loops this list and skips absent dirs.
+//!   consume the shared TypeScript surface tree (`Wind` only); `Emit::Fn`
+//!   loops this list and skips absent dirs.
 //! - `Write_Element(<Element>, <WaterDir>, <Name>) -> Result<usize, String>`
 //!   reads `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table`
 //!   identity rows) and writes
@@ -29,8 +29,9 @@
 //! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
 //!   verifies the generated tree.
 //!
-//! Because: every Element (`Wind`, `Sky`, ...) consumes one shared emitter, so
-//! generated surface trees cannot drift by copy-paste.
+//! Because: `Wind` is the single owner of the shared surface tree; other
+//! Elements (such as `Sky`) resolve it from `@codeeditorland/wind` instead of
+//! keeping duplicate generated copies.
 
 use std::path::Path;
 
@@ -41,8 +42,11 @@ use serde_json::Value;
 const MANIFEST:&str = ".Water_Emit.json";
 
 /// Sorted Element names that consume the shared TypeScript surface tree.
+///
+/// `Wind` is the single owner; other Elements resolve the table from the
+/// `@codeeditorland/wind` package instead of receiving duplicate copies.
 pub fn Elements() -> &'static [&'static str] {
-	&["Cocoon", "Common", "Sky", "Wind", "Worker"]
+	&["Wind"]
 }
 
 /// One shared surface identity row read from `SurfaceTable.json`.

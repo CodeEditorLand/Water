@@ -324,6 +324,8 @@ fn Parse_Features(Text:&str, Path:&Path) -> Result<Interface, String> {
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
 
+	crate::Parse_Count::Bump();
+
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
 	Check_Diagnostics(&Parsed.diagnostics, Path)?;
@@ -358,6 +360,8 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
+
+	crate::Parse_Count::Bump();
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
@@ -425,6 +429,8 @@ pub(crate) fn Check_Source(Text:&str, Path:&Path) -> Result<(), String> {
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
+
+	crate::Parse_Count::Bump();
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 

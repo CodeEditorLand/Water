@@ -2358,8 +2358,8 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	assert_eq!(
 		Rows.len(),
-		7,
-		"Cocoon, Common, Mountain, Sky, Vine, Wind and Worker tree contracts"
+		3,
+		"Mountain, Vine and Wind tree contracts"
 	);
 
 	let Mountain = ::Emit::Tree::For("Mountain").expect("Mountain contract");
@@ -2384,15 +2384,7 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	assert_eq!(Vine.Features, "Water_Generated");
 
-	let Sky = ::Emit::Tree::For("Sky").expect("Sky contract");
-
-	assert_eq!(Sky.Owner, "Water Emit");
-
-	assert_eq!(Sky.Generated, "Configuration/Generated");
-
-	assert_eq!(Sky.Override, "Configuration/Override");
-
-	assert_eq!(Sky.Features, "Water_Generated");
+	assert!(::Emit::Tree::For("Sky").is_none());
 
 	let Wind = ::Emit::Tree::For("Wind").expect("Wind contract");
 
@@ -2404,16 +2396,8 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	assert_eq!(Wind.Features, "Water_Generated");
 
-	for Element in ["Cocoon", "Common", "Worker"] {
-		let Row = ::Emit::Tree::For(Element).expect("TS surface tree contract");
-
-		assert_eq!(Row.Owner, "Water Emit");
-
-		assert_eq!(Row.Generated, "Configuration/Generated");
-
-		assert_eq!(Row.Override, "Configuration/Override");
-
-		assert_eq!(Row.Features, "Water_Generated");
+	for Element in ["Cocoon", "Common", "Sky", "Worker"] {
+		assert!(::Emit::Tree::For(Element).is_none());
 	}
 
 	assert!(::Emit::Tree::For("Missing").is_none());
@@ -2422,19 +2406,11 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	for Needle in [
 		"| Element | Owner | Generated | Override | Features |",
-		"| Cocoon | Water Emit | `Configuration/Generated` | \
-		 `Configuration/Override` | `Water_Generated` |",
-		"| Common | Water Emit | `Configuration/Generated` | \
-		 `Configuration/Override` | `Water_Generated` |",
 		"| Mountain | Water Emit | `Configuration/Generated` | \
 		 `Configuration/Override` | `Water_Generated, Water_Override` |",
 		"| Vine | Water Emit | `Configuration/Generated` | `-` | \
 		 `Water_Generated` |",
-		"| Sky | Water Emit | `Configuration/Generated` | \
-		 `Configuration/Override` | `Water_Generated` |",
 		"| Wind | Water Emit | `Configuration/Generated` | \
-		 `Configuration/Override` | `Water_Generated` |",
-		"| Worker | Water Emit | `Configuration/Generated` | \
 		 `Configuration/Override` | `Water_Generated` |",
 	] {
 		assert!(Document.contains(Needle), "missing {Needle}: {Document}");
@@ -2543,72 +2519,10 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 	);
 }
 
-/// Checks Sky's typed generated surface tree is emitted through the shared
-/// `SurfaceTree` path with its own override scaffold and deterministic output.
+/// Checks `Wind` is the single owner of the shared `SurfaceTree`: other
+/// TypeScript Elements are not emitted and resolve the table from Wind.
 #[test]
-fn Fn_Emits_Sky_Typed_Surface_Tree_From_SurfaceTable() {
-	let Surface = "VSCodeAPI/languages/registerHoverProvider";
-
-	let (Root, Mountain, WaterDir) =
-		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
-
-	let Sky = Root.path().join("Element/Sky");
-
-	std::fs::create_dir_all(Sky.join("Source")).expect("create Sky");
-
-	let Table = format!(
-		r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
-	);
-
-	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
-		.expect("write surface table");
-
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
-	assert!(Count >= 2, "Sky tree files counted: {Count}");
-
-	let Out = Sky.join("Configuration/Generated");
-
-	let SurfacePath = Out.join("SurfaceTable.ts");
-
-	let ModulePath = Out.join("Module.ts");
-
-	assert!(SurfacePath.is_file(), "Sky SurfaceTable.ts must be emitted");
-
-	assert!(ModulePath.is_file(), "Sky Module.ts must be emitted");
-
-	let Readme = Sky.join("Configuration/Override/README.md");
-
-	assert!(Readme.is_file(), "Sky override scaffold README must be emitted");
-
-	let ReadmeText = std::fs::read_to_string(&Readme).expect("read readme");
-
-	assert!(
-		ReadmeText.contains("# Sky Override"),
-		"Sky README must name its Element: {ReadmeText}"
-	);
-
-	let SurfaceText =
-		std::fs::read_to_string(&SurfacePath).expect("read surface");
-
-	assert!(
-		SurfaceText.contains(Surface),
-		"surface id must be emitted: {SurfaceText}"
-	);
-
-	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
-
-	assert_eq!(
-		std::fs::read_to_string(&SurfacePath).expect("read surface again"),
-		SurfaceText,
-		"Sky SurfaceTable.ts must be deterministic"
-	);
-}
-
-/// Checks the remaining TypeScript Elements consume the shared `SurfaceTree`
-/// emitter with their own override scaffold.
-#[test]
-fn Fn_Emits_Remaining_Typed_Surface_Trees_From_SurfaceTable() {
+fn Fn_Emits_Wind_Only_Surface_Tree() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) =
@@ -2621,51 +2535,53 @@ fn Fn_Emits_Remaining_Typed_Surface_Trees_From_SurfaceTable() {
 	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
 		.expect("write surface table");
 
-	for Element in ["Cocoon", "Common", "Worker"] {
-		let Dir = Root.path().join("Element").join(Element);
+	let Wind = Root.path().join("Element/Wind");
 
-		std::fs::create_dir_all(Dir.join("Source")).expect("create Element");
+	std::fs::create_dir_all(Wind.join("Configuration/Source"))
+		.expect("create Wind");
 
-		let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	let Others = ["Cocoon", "Common", "Sky", "Worker"];
 
-		assert!(Count >= 2, "{Element} tree files counted: {Count}");
+	for Element in Others {
+		std::fs::create_dir_all(
+			Root.path().join("Element").join(Element).join("Source"),
+		)
+		.expect("create Element");
+	}
 
-		let Out = Dir.join("Configuration/Generated");
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
-		let SurfacePath = Out.join("SurfaceTable.ts");
+	let WindGenerated = Wind.join("Configuration/Generated");
 
-		let ModulePath = Out.join("Module.ts");
+	assert!(
+		WindGenerated.join("SurfaceTable.ts").is_file(),
+		"Wind SurfaceTable.ts must be emitted"
+	);
+
+	assert!(
+		WindGenerated.join("Module.ts").is_file(),
+		"Wind Module.ts must be emitted"
+	);
+
+	for Element in Others {
+		let Generated = Root
+			.path()
+			.join("Element")
+			.join(Element)
+			.join("Configuration/Generated");
 
 		assert!(
-			SurfacePath.is_file(),
-			"{Element} SurfaceTable.ts must be emitted"
+			!Generated.join("SurfaceTable.ts").exists(),
+			"{Element} must not receive a duplicate SurfaceTable.ts"
 		);
 
-		assert!(ModulePath.is_file(), "{Element} Module.ts must be emitted");
-
-		let Readme = Dir.join("Configuration/Override/README.md");
-
 		assert!(
-			Readme.is_file(),
-			"{Element} override scaffold README must be emitted"
-		);
-
-		let ReadmeText = std::fs::read_to_string(&Readme).expect("read readme");
-
-		assert!(
-			ReadmeText.contains(&format!("# {Element} Override")),
-			"{Element} README must name its Element: {ReadmeText}"
-		);
-
-		let SurfaceText =
-			std::fs::read_to_string(&SurfacePath).expect("read surface");
-
-		assert!(
-			SurfaceText.contains(Surface),
-			"surface id must be emitted: {SurfaceText}"
+			!Generated.join("Module.ts").exists(),
+			"{Element} must not receive a duplicate Module.ts"
 		);
 	}
 }
+
 
 /// Checks Wind's generator refuses a malformed shared surface table.
 #[test]

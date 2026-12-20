@@ -49,28 +49,6 @@ pub struct Contract {
 pub fn Rows() -> &'static [Contract] {
 	&[
 		Contract {
-			Element:"Cocoon",
-
-			Owner:"Water Emit",
-
-			Generated:"Configuration/Generated",
-
-			Override:"Configuration/Override",
-
-			Features:"Water_Generated",
-		},
-		Contract {
-			Element:"Common",
-
-			Owner:"Water Emit",
-
-			Generated:"Configuration/Generated",
-
-			Override:"Configuration/Override",
-
-			Features:"Water_Generated",
-		},
-		Contract {
 			Element:"Mountain",
 
 			Owner:"Water Emit",
@@ -80,17 +58,6 @@ pub fn Rows() -> &'static [Contract] {
 			Override:"Configuration/Override",
 
 			Features:"Water_Generated, Water_Override",
-		},
-		Contract {
-			Element:"Sky",
-
-			Owner:"Water Emit",
-
-			Generated:"Configuration/Generated",
-
-			Override:"Configuration/Override",
-
-			Features:"Water_Generated",
 		},
 		Contract {
 			Element:"Vine",
@@ -105,17 +72,6 @@ pub fn Rows() -> &'static [Contract] {
 		},
 		Contract {
 			Element:"Wind",
-
-			Owner:"Water Emit",
-
-			Generated:"Configuration/Generated",
-
-			Override:"Configuration/Override",
-
-			Features:"Water_Generated",
-		},
-		Contract {
-			Element:"Worker",
 
 			Owner:"Water Emit",
 

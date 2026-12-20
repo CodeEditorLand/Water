@@ -24,7 +24,13 @@
 //!   upstream-vs-tiles run is not performed: upstream is the recorded events
 //!   file and tiles are the generated `Surfaces.rs` dispatch model.
 //! - `MUST` classify each diff as expected when its `Flow` is an expected probe
-//!   failure (`Expected_Flow::Fn`).
+//!   failure (`Expected_Flow::Fn`), and record `Class` as `Expected_Failure`
+//!   for an expected diff, `Missing_Surface` when `Surfaces.rs` has no row for
+//!   the surface, `Chain_Stack_Head` when the recorded stack head differs from
+//!   the surface, otherwise the row provider cause (`Provider_Passthrough`,
+//!   `Provider_Relay`, `Provider_Discard`, `Native_Mismatch` or
+//!   `Provider_Unknown`). `classes` maps each `Class` to its diff count; a
+//!   diff is never promoted to a match.
 //! - Refuses a malformed events file, policy file or `Surfaces.rs` (mechanism:
 //!   `Result` naming the path).
 //!
@@ -426,6 +432,8 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	let mut Expected_Diffs = 0u64;
 
+	let mut Classes:BBTreeMap<String, u64> = BBTreeMap::new();
+
 	let mut Diff_Values:Vec<Value> = Vec::new();
 
 	for (Key, Seeds) in Diffs.iter() {
@@ -445,9 +453,14 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 			Expected_Diffs += 1;
 		}
 
+		let Class = Diff_Class(Kind, *Expected, Rows.get(Surface));
+
+		*Classes.entry(Class.to_string()).or_default() += 1;
+
 		Diff_Values.push(json!({
 			"Args": Args,
 			"Chain": Chain,
+			"Class": Class,
 			"Expected": Expected,
 			"Flow": Flow,
 			"Kind": Kind,
@@ -490,6 +503,7 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	let Value = json!({
 		"cases": Case_Values,
+		"classes": Classes,
 		"counts": Mut_Counts,
 		"diffs": Diff_Values,
 		"digests": Digests,
@@ -634,6 +648,33 @@ fn Tile_Chain(Surface:&str, Row:Option<&Replay::Row>) -> String {
 		Some(Item) => format!("{}>{}>{}", Surface, Item.Provider, Item.Tile),
 
 		None => format!("Unknown>{}", Surface),
+	}
+}
+
+/// Classifies one differential diff by primary cause.
+fn Diff_Class(Kind:&str, Expected:bool, Row:Option<&Replay::Row>) -> &'static str {
+	if Expected {
+		return "Expected_Failure";
+	}
+
+	let Some(Row) = Row else {
+		return "Missing_Surface";
+	};
+
+	if Kind == "Chain" {
+		return "Chain_Stack_Head";
+	}
+
+	match Row.Provider.as_str() {
+		"Passthrough" => "Provider_Passthrough",
+
+		"Relay" => "Provider_Relay",
+
+		"Discard" => "Provider_Discard",
+
+		"Native" => "Native_Mismatch",
+
+		_ => "Provider_Unknown",
 	}
 }
 

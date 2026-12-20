@@ -47,7 +47,8 @@ new file mode 100644
 +
 +}  // namespace water_hook
 +
-+#endif  // SRC_WATER_HOOK_H_diff --git a/src/node_file.cc b/src/node_file.cc
++#endif  // SRC_WATER_HOOK_H
+diff --git a/src/node_file.cc b/src/node_file.cc
 --- a/src/node_file.cc
 +++ b/src/node_file.cc
 @@ -43,6 +43,7 @@
@@ -117,7 +118,8 @@ new file mode 100644
 +  water_hook::Record("Libuv/fs/open", input.out(), "", false);
    FS_SYNC_TRACE_BEGIN(open)
    uv_file file = uv_fs_open(nullptr, &req, input.out(), O_RDONLY, 0, nullptr);
-   FS_SYNC_TRACE_END(open);diff --git a/src/process_wrap.cc b/src/process_wrap.cc
+   FS_SYNC_TRACE_END(open);
+diff --git a/src/process_wrap.cc b/src/process_wrap.cc
 --- a/src/process_wrap.cc
 +++ b/src/process_wrap.cc
 @@ -26,6 +26,7 @@
@@ -138,7 +140,8 @@ new file mode 100644
 +                         false);
        err = uv_spawn(env->event_loop(), &wrap->process_, &options);
        wrap->MarkAsInitialized();
-     }diff --git a/src/spawn_sync.cc b/src/spawn_sync.cc
+     }
+diff --git a/src/spawn_sync.cc b/src/spawn_sync.cc
 --- a/src/spawn_sync.cc
 +++ b/src/spawn_sync.cc
 @@ -27,6 +27,7 @@
@@ -161,7 +164,8 @@ new file mode 100644
 +                     false);
    r = uv_spawn(uv_loop_, &uv_process_, &uv_process_options_);
    if (r < 0) {
-     SetError(r);diff --git a/src/pipe_wrap.cc b/src/pipe_wrap.cc
+     SetError(r);
+diff --git a/src/pipe_wrap.cc b/src/pipe_wrap.cc
 --- a/src/pipe_wrap.cc
 +++ b/src/pipe_wrap.cc
 @@ -32,6 +32,7 @@
@@ -172,7 +176,7 @@ new file mode 100644
  
  namespace node {
  
-@@ -233,6 +234,10 @@
+@@ -233,5 +234,9 @@
          env, permission::PermissionScope::kNet, "");
    }
  
@@ -181,7 +185,8 @@ new file mode 100644
 +                     "",
 +                     false);
    int err = uv_pipe_open(&wrap->handle_, fd);
-   if (err == 0) wrap->set_fd(fd);diff --git a/src/tcp_wrap.cc b/src/tcp_wrap.cc
+   if (err == 0) wrap->set_fd(fd);
+diff --git a/src/tcp_wrap.cc b/src/tcp_wrap.cc
 --- a/src/tcp_wrap.cc
 +++ b/src/tcp_wrap.cc
 @@ -37,6 +37,7 @@

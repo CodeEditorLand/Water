@@ -83,3 +83,20 @@ pub mod Rules;
 
 /// Slices source spans with collapsed whitespace.
 pub mod Slice;
+
+/// TEMP parse counter (remove before finishing).
+pub mod Parse_Count {
+	use std::sync::atomic::{AtomicUsize, Ordering};
+
+	/// Number of OXC parses started through Policy.
+	pub static COUNT:AtomicUsize = AtomicUsize::new(0);
+
+	/// Increments the parse counter.
+	pub fn Bump() { COUNT.fetch_add(1, Ordering::SeqCst); }
+
+	/// Reads the parse counter.
+	pub fn Get() -> usize { COUNT.load(Ordering::SeqCst) }
+
+	/// Resets the parse counter.
+	pub fn Reset() { COUNT.store(0, Ordering::SeqCst); }
+}

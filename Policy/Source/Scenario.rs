@@ -111,6 +111,8 @@ fn Collect_File(Text:&str, Path:&Path) -> Result<Vec<Scenario>, String> {
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
 
+	crate::Parse_Count::Bump();
+
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
 	if !Parsed.diagnostics.is_empty() {

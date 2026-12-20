@@ -729,32 +729,52 @@ async fn Ready_Target_Fetches_And_Filters_Json_List() {
 	let Address = Listener.local_addr().unwrap();
 
 	let Server = tokio::spawn(async move {
-		let (mut Socket, _) = Listener.accept().await.unwrap();
+		loop {
+			let Ok((mut Socket, _)) = Listener.accept().await else {
+				break;
+			};
 
-		let mut Buffer = [0u8; 2048];
+			let Body = r#"[{"id":"1","type":"node","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/1"},{"id":"2","type":"page","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/2"}]"#;
 
-		let _ = Socket.read(&mut Buffer).await.unwrap();
+			let Response = format!(
+				"HTTP/1.1 200 OK\r\nContent-Type: \
+				 application/json\r\nContent-Length: {}\r\nConnection: \
+				 close\r\n\r\n{}",
+				Body.len(),
+				Body
+			);
 
-		let Body = r#"[{"id":"1","type":"node","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/1"},{"id":"2","type":"page","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/2"}]"#;
+			let _ = async {
+				let mut Buffer = [0u8; 2048];
 
-		let Response = format!(
-			"HTTP/1.1 200 OK\r\nContent-Type: \
-			 application/json\r\nContent-Length: {}\r\nConnection: \
-			 close\r\n\r\n{}",
-			Body.len(),
-			Body
-		);
+				let _ = Socket.read(&mut Buffer).await;
 
-		Socket.write_all(Response.as_bytes()).await.unwrap();
+				Socket.write_all(Response.as_bytes()).await?;
 
-		Socket.shutdown().await.unwrap();
+				Socket.shutdown().await
+			}
+			.await;
+		}
 	});
 
-	let URLs = Ready::Target(&Address.to_string()).await.unwrap();
+	let Deadline =
+		tokio::time::Instant::now() + std::time::Duration::from_secs(15);
+
+	let URLs = loop {
+		match Ready::Target(&Address.to_string()).await {
+			Ok(URLs) => break URLs,
+			Err(Error) if tokio::time::Instant::now() < Deadline => {
+				let _ = Error;
+
+				tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+			},
+			Err(Error) => panic!("Ready_Target failed: {Error}"),
+		}
+	};
 
 	assert_eq!(URLs, vec!["ws://127.0.0.1:9999/devtools/page/1".to_string()]);
 
-	Server.await.unwrap();
+	Server.abort();
 }
 
 /// Proves `Activate` frame, RPC request/reply encoding and parsing, and default

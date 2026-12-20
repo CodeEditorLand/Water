@@ -9,6 +9,11 @@
 //! - Proves `Patch/Node.patch` declares the `surveyor` builtin
 //!   (`WATER_PROBE_PATH`, `process.dlopen`, realm entry, `setupSurveyor`, the
 //!   `lib/surveyor.js` file and both hunks).
+//! - Proves `Patch/Native.patch` declares the `water_hook.h` header and the five
+//!   libuv hook call sites (`Libuv/fs/open`, `Libuv/process_wrap/spawn`,
+//!   `Libuv/spawn_sync/spawn`, `Libuv/pipe_wrap/open`,
+//!   `Libuv/tcp_wrap/connect`), has newline-separated diff sections, and
+//!   applies via git2 to a scratch copy of the Node source files.
 //! - Proves `Node::Build::Fn` refuses a checkout without `configure`
 //!   (`Repo_Invalid`) and a missing patch (`Patch_Missing`).
 //! - Proves the patch applies via git2 to a scratch repository, `Reset` leaves
@@ -18,7 +23,8 @@
 //! ## Limits
 //!
 //! - The local Node checkout is used only when present; otherwise fixture files
-//!   come from the `Assets/` logs.
+//!   come from the `Assets/` logs. The `Native.patch` scratch apply test needs
+//!   the checkout's `src/*.cc` files and returns early when they are absent.
 //! - Never runs a successful `make` or `make install`: the build path stops at
 //!   `Configure_Failed`.
 
@@ -40,6 +46,11 @@ use tempfile::TempDir;
 /// The `Patch/Node.patch` file beside this crate.
 fn Patch() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("Patch/Node.patch")
+}
+
+/// The `Patch/Native.patch` file beside this crate.
+fn Native_Patch() -> PathBuf {
+	Path::new(env!("CARGO_MANIFEST_DIR")).join("Patch/Native.patch")
 }
 
 /// The local Node checkout the fixture sources are read from.
@@ -366,6 +377,148 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 		.expect("read pre_execution"),
 		Execution
 	);
+}
+
+/// Copies the Node C++ sources touched by `Patch/Native.patch` into a scratch
+/// repository; returns `false` when the local checkout is absent.
+fn Native_Fixture(Dir:&Path) -> bool {
+	let Checkout = Node();
+
+	let Files = [
+		"src/node_file.cc",
+		"src/process_wrap.cc",
+		"src/spawn_sync.cc",
+		"src/pipe_wrap.cc",
+		"src/tcp_wrap.cc",
+	];
+
+	let mut Committed:Vec<(&str, String)> = Vec::new();
+
+	for Rel in Files {
+		let Source = Checkout.join(Rel);
+
+		if !Source.is_file() {
+			return false;
+		}
+
+		let Text = std::fs::read_to_string(&Source).expect("read node source");
+
+		Write(Dir, Rel, &Text);
+
+		Committed.push((Rel, Text));
+	}
+
+	let Pairs:Vec<(&str, &str)> =
+		Committed.iter().map(|(Rel, Text)| (*Rel, Text.as_str())).collect();
+
+	Commit(Dir, &Pairs);
+
+	true
+}
+
+/// Proves `Patch/Native.patch` declares the `water_hook.h` header and the five
+/// libuv call sites, and that every diff section starts on its own line.
+#[test]
+fn Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections() {
+	let Text = std::fs::read_to_string(Native_Patch()).expect("read native patch");
+
+	assert!(
+		Text.contains("+++ b/src/water_hook.h"),
+		"native patch lacks water_hook.h header"
+	);
+
+	assert!(
+		Text.contains("namespace water_hook"),
+		"native patch lacks water_hook namespace"
+	);
+
+	assert!(
+		Text.contains("dlsym(RTLD_DEFAULT, \"WaterNativeRecord\")"),
+		"native patch lacks WaterNativeRecord lookup"
+	);
+
+	for Marker in [
+		"Libuv/fs/open",
+		"Libuv/process_wrap/spawn",
+		"Libuv/spawn_sync/spawn",
+		"Libuv/pipe_wrap/open",
+		"Libuv/tcp_wrap/connect",
+	] {
+		assert!(Text.contains(Marker), "native patch lacks {Marker}");
+	}
+
+	for Source in [
+		"src/node_file.cc",
+		"src/process_wrap.cc",
+		"src/spawn_sync.cc",
+		"src/pipe_wrap.cc",
+		"src/tcp_wrap.cc",
+	] {
+		assert!(
+			Text.contains(&format!("+++ b/{Source}")),
+			"native patch lacks {Source} section"
+		);
+	}
+
+	let Diffs = Text
+		.lines()
+		.filter(|Line| Line.starts_with("diff --git "))
+		.count();
+
+	assert_eq!(
+		Diffs, 6,
+		"native patch must have six diff sections (header + five call sites)"
+	);
+
+	for Line in Text.lines() {
+		assert!(
+			!(Line.contains("diff --git ") && !Line.starts_with("diff --git ")),
+			"diff header is not newline separated: {Line}"
+		);
+	}
+
+	assert!(Text.ends_with('\n'), "native patch must end with a newline");
+}
+
+/// Proves `Patch/Native.patch` applies with git2 to a scratch copy of the Node
+/// C++ sources and installs every hook call site.
+#[test]
+fn Native_Patch_Applies_To_Scratch_Copy() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Repo = Root.path().join("node");
+
+	if !Native_Fixture(&Repo) {
+		return;
+	}
+
+	Water::Node::Apply(&Repo, &Native_Patch()).expect("apply native patch");
+
+	let Header = std::fs::read_to_string(Repo.join("src/water_hook.h"))
+		.expect("read water_hook.h");
+
+	assert!(
+		Header.contains("WaterNativeRecord"),
+		"water_hook.h does not call WaterNativeRecord"
+	);
+
+	for (File, Marker) in [
+		("src/node_file.cc", "Libuv/fs/open"),
+		("src/process_wrap.cc", "Libuv/process_wrap/spawn"),
+		("src/spawn_sync.cc", "Libuv/spawn_sync/spawn"),
+		("src/pipe_wrap.cc", "Libuv/pipe_wrap/open"),
+		("src/tcp_wrap.cc", "Libuv/tcp_wrap/connect"),
+	] {
+		let Text = std::fs::read_to_string(Repo.join(File))
+			.unwrap_or_else(|Error| panic!("read {File}: {Error}"));
+
+		assert!(
+			Text.contains("#include \"water_hook.h\""),
+			"{File} does not include water_hook.h"
+		);
+
+		assert!(Text.contains(Marker), "{File} lacks {Marker}");
+	}
 }
 
 /// Keeps the `TempDir` import used under every configuration.

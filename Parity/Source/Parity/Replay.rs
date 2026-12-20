@@ -8,7 +8,8 @@
 //!   `<WaterDir>/Mountain/Configuration/Generated/Surfaces.rs` (`Provider`
 //!   column; missing file or row defaults to `Passthrough`), compares the
 //!   replayed outcome with the recorded `Result`, and returns
-//!   `{counts:{args,match,mismatch,skipped}, diffs:[{Args,Provider,Recorded,
+//!   `{counts:{args,match,mismatch,expected,skipped,skipped_args,skipped_error},
+//!   classes:{Class:count}, diffs:[{Args,Class,Expected,Provider,Recorded,
 //!   Replayed,Surface}]}` with diffs sorted and unique.
 //! - `MUST` replay `Native` through the generated `NATIVE` handler table in
 //!   `Surfaces.rs` keyed by `(Surface, Args)`: a single recorded result replays
@@ -21,7 +22,14 @@
 //!   `Err("Relay:<Surface>")`. `Passthrough` and any other provider replay to
 //!   `Err("Passthrough:<Surface>")`.
 //! - `MUST` count rows without `Args` and recorded error rows as `skipped`, and
-//!   count replayed rows as `args` = `match` + `mismatch`.
+//!   count replayed rows as `args` = `match` + `mismatch`. `skipped_error` and
+//!   `skipped_args` split `skipped` into recorded error rows and rows with an
+//!   empty `Args` sample; `expected` counts mismatches whose `Class` is
+//!   `Provider_Passthrough` or `Provider_Relay` (provider boundary outcomes,
+//!   not model matches), and `classes` maps each diff `Class`
+//!   (`Provider_Passthrough`, `Provider_Relay`, `Provider_Discard`,
+//!   `Native_Mismatch`, `Native_Miss`, `Native_Ambiguous`) to its mismatch
+//!   count. Mismatches are never promoted to matches.
 //! - Refuses a malformed `Surfaces.rs` (mechanism: `Result` naming the path).
 //!
 //! ## Limits
@@ -86,15 +94,29 @@ pub fn Fn(
 
 	let mut Mismatch = 0u64;
 
+	let mut Expected = 0u64;
+
 	let mut Skipped = 0u64;
 
-	let mut Diffs:BBTreeSet<(String, String, String, String, String)> =
+	let mut Skipped_Args = 0u64;
+
+	let mut Skipped_Error = 0u64;
+
+	let mut Classes:BBTreeMap<String, u64> = BBTreeMap::new();
+
+	let mut Diffs:BBTreeSet<(String, String, String, String, String, String)> =
 		BBTreeSet::new();
 
 	for (Surface, Records) in Events.iter() {
 		for Record in Records.iter() {
 			if Record.Error || Record.Args.is_empty() {
 				Skipped += 1;
+
+				if Record.Error {
+					Skipped_Error += 1;
+				} else {
+					Skipped_Args += 1;
+				}
 
 				continue;
 			}
@@ -112,12 +134,21 @@ pub fn Fn(
 			} else {
 				Mismatch += 1;
 
+				let Class = Diff_Class(&Provider, &Replayed);
+
+				if Diff_Expected(Class) {
+					Expected += 1;
+				}
+
+				*Classes.entry(Class.to_string()).or_default() += 1;
+
 				Diffs.insert((
 					Surface.clone(),
 					Record.Args.clone(),
 					Provider.clone(),
 					Record.Result.clone(),
 					Replayed.unwrap_or_else(|Error| format!("Err:{Error}")),
+					Class.to_string(),
 				));
 			}
 		}
@@ -125,9 +156,13 @@ pub fn Fn(
 
 	let Diff_Values:Vec<Value> = Diffs
 		.into_iter()
-		.map(|(Surface, Args, Provider, Recorded, Replayed)| {
+		.map(|(Surface, Args, Provider, Recorded, Replayed, Class)| {
+			let Expected = Diff_Expected(&Class);
+
 			json!({
 				"Args": Args,
+				"Class": Class,
+				"Expected": Expected,
 				"Provider": Provider,
 				"Recorded": Recorded,
 				"Replayed": Replayed,
@@ -137,11 +172,15 @@ pub fn Fn(
 		.collect();
 
 	Ok(json!({
+		"classes": Classes,
 		"counts": {
 			"args": Match + Mismatch,
+			"expected": Expected,
 			"match": Match,
 			"mismatch": Mismatch,
 			"skipped": Skipped,
+			"skipped_args": Skipped_Args,
+			"skipped_error": Skipped_Error,
 		},
 		"diffs": Diff_Values,
 	}))
@@ -192,6 +231,31 @@ pub fn Replay_One(
 
 		_ => Err(format!("Passthrough:{Surface}")),
 	}
+}
+
+/// Classifies one replay mismatch by provider outcome.
+pub fn Diff_Class(Provider:&str, Replayed:&Result<String, String>) -> &'static str {
+	match Provider {
+		"Native" => match Replayed {
+			Err(Error) if Error == "Native_Miss" => "Native_Miss",
+
+			Err(Error) if Error == "Native_Ambiguous" => "Native_Ambiguous",
+
+			_ => "Native_Mismatch",
+		},
+
+		"Discard" => "Provider_Discard",
+
+		"Relay" => "Provider_Relay",
+
+		_ => "Provider_Passthrough",
+	}
+}
+
+/// Whether a replay diff `Class` is a provider-boundary outcome (not a model
+/// match): `Passthrough` and `Relay` cannot replay an upstream result.
+pub fn Diff_Expected(Class:&str) -> bool {
+	matches!(Class, "Provider_Passthrough" | "Provider_Relay")
 }
 
 /// Reads the generated `Surfaces.rs` provider column and `NATIVE` handler

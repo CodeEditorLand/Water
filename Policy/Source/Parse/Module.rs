@@ -259,6 +259,8 @@ pub fn Parse(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 
 	let Kind = Rest::Classify::SourceType::Fn(Relative_Path);
 
+	crate::Parse_Count::Bump();
+
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
 	if !Parsed.diagnostics.is_empty() {
@@ -299,6 +301,8 @@ pub fn Parse_Commands(
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(Relative_Path);
+
+	crate::Parse_Count::Bump();
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 

@@ -29,10 +29,9 @@
 //!   that Vine directory exists (mechanism: `Vine::Write_Vine`).
 //! - `MUST` write the sibling
 //!   `<Mountain>/../<Element>/Configuration/Generated/` typed `SurfaceTable.ts`
-//!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for each Element in
-//!   `SurfaceTree::Elements()` (`Cocoon`, `Common`, `Sky`, `Wind`, `Worker`)
-//!   when that Element directory exists (mechanism:
-//!   `SurfaceTree::Write_Element`).
+//!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for `Wind` (the
+//!   single owner in `SurfaceTree::Elements()`) when that Element directory
+//!   exists (mechanism: `SurfaceTree::Write_Element`).
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   rows to `Provider = "Native"`; authored override rows still win by
 //!   `Surface`, and the `NATIVE` table records each promoted shortcut's

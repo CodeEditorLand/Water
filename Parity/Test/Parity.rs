@@ -1202,7 +1202,70 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 		Some("Err:Passthrough:VSCodeAPI/tasks/registerTaskProvider")
 	);
 
-	assert_eq!(Diffs[2].get("Replayed").and_then(Value::as_str), Some(""));
+	assert_eq!(
+		Diffs[2].get("Replayed").and_then(Value::as_str),
+		Some("")
+	);
+
+	assert_eq!(
+		Diffs[0].get("Class").and_then(Value::as_str),
+		Some("Provider_Relay")
+	);
+
+	assert_eq!(
+		Diffs[0].get("Expected").and_then(Value::as_bool),
+		Some(true)
+	);
+
+	assert_eq!(
+		Diffs[1].get("Class").and_then(Value::as_str),
+		Some("Provider_Passthrough")
+	);
+
+	assert_eq!(
+		Diffs[1].get("Expected").and_then(Value::as_bool),
+		Some(true)
+	);
+
+	assert_eq!(
+		Diffs[2].get("Class").and_then(Value::as_str),
+		Some("Provider_Discard")
+	);
+
+	assert_eq!(
+		Diffs[2].get("Expected").and_then(Value::as_bool),
+		Some(false)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/expected").and_then(Value::as_u64),
+		Some(2)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/skipped_error").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(
+		Replay.pointer("/counts/skipped_args").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(
+		Replay.pointer("/classes/Provider_Passthrough").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(
+		Replay.pointer("/classes/Provider_Relay").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(
+		Replay.pointer("/classes/Provider_Discard").and_then(Value::as_u64),
+		Some(1)
+	);
 
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
@@ -1292,6 +1355,30 @@ fn Replay_Handles_Native_Miss_And_Ambiguity() {
 	assert_eq!(
 		Replayed,
 		vec!["Err:Native_Ambiguous", "Err:Native_Ambiguous", "Err:Native_Miss"]
+	);
+
+	let Classes:Vec<&str> = Diffs
+		.iter()
+		.map(|Item| {
+			Item.get("Class").and_then(Value::as_str).expect("diff class")
+		})
+		.collect();
+
+	assert_eq!(Classes, vec!["Native_Ambiguous", "Native_Ambiguous", "Native_Miss"]);
+
+	assert_eq!(
+		Value.pointer("/counts/expected").and_then(Value::as_u64),
+		Some(0)
+	);
+
+	assert_eq!(
+		Value.pointer("/classes/Native_Ambiguous").and_then(Value::as_u64),
+		Some(2)
+	);
+
+	assert_eq!(
+		Value.pointer("/classes/Native_Miss").and_then(Value::as_u64),
+		Some(1)
 	);
 }
 
@@ -1839,6 +1926,32 @@ fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
 		Item.get("Surface").and_then(Value::as_str)
 			== Some("VSCodeAPI/tasks/fetchTasks")
 			&& Kinds_Of(Item).iter().any(|Kind| Kind == "Chain")
+	}));
+
+	assert_eq!(
+		Receipt.pointer("/classes/Native_Mismatch").and_then(Value::as_u64),
+		Some(2)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/classes/Expected_Failure").and_then(Value::as_u64),
+		Some(2)
+	);
+
+	let Diffs = Receipt
+		.get("diffs")
+		.and_then(Value::as_array)
+		.expect("diffs array");
+
+	assert!(Diffs.iter().all(|Item| {
+		Item.get("Class").and_then(Value::as_str).is_some()
+	}));
+
+	assert!(Diffs.iter().any(|Item| {
+		Item.get("Surface").and_then(Value::as_str)
+			== Some("VSCodeAPI/tasks/fetchTasks")
+			&& Item.get("Class").and_then(Value::as_str) == Some("Expected_Failure")
+			&& Item.get("Expected").and_then(Value::as_bool) == Some(true)
 	}));
 
 	let Seeds =

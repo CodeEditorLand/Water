@@ -131,7 +131,11 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 			"corroborationMock": Mock,
 			"corroborationSkip": Corroboration_Skip,
 			"diagnostics": Diagnostics.get("count").cloned().unwrap_or(json!(0)),
-			"diagnosticsPresent": Diagnostics.get("present").cloned().unwrap_or(json!(false)),
+			"diagnosticsPresent": Diagnostics
+				.get("present")
+				.and_then(Value::as_bool)
+				.map(usize::from)
+				.unwrap_or(0),
 			"diagnosticsRows": Diagnostics.get("rowsTotal").cloned().unwrap_or(json!(0)),
 			"files": Sources.len(),
 			"only": Only,

@@ -85,7 +85,18 @@ fn Count(Value:&Value, Name:&str) -> Option<u64> {
 fn Oracle_Writes_Deterministic_Metadata_Receipt() {
 	let (_Root, Editor, Water) = Fixture();
 
+	::Policy::Parse_Count::Reset();
+
+	::Schema::Parse_Count::Reset();
+
 	let Value = Oracle::Fn(&Editor, &Water).expect("oracle");
+
+	eprintln!(
+		"TEMP_PARSES oracle_first policy={} schema={} total={}",
+		::Policy::Parse_Count::Get(),
+		::Schema::Parse_Count::Get(),
+		::Policy::Parse_Count::Get() + ::Schema::Parse_Count::Get()
+	);
 
 	assert_eq!(Count(&Value, "scenarios"), Some(3));
 
@@ -202,6 +213,13 @@ fn Oracle_Writes_Deterministic_Metadata_Receipt() {
 			.expect("first receipt");
 
 	let _ = Oracle::Fn(&Editor, &Water).expect("second oracle");
+
+	eprintln!(
+		"TEMP_PARSES oracle_second policy={} schema={} total={}",
+		::Policy::Parse_Count::Get(),
+		::Schema::Parse_Count::Get(),
+		::Policy::Parse_Count::Get() + ::Schema::Parse_Count::Get()
+	);
 
 	let Second = std::fs::read_to_string(Water.join("Oracle.json"))
 		.expect("second Oracle.json");
