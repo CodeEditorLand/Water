@@ -15,6 +15,11 @@
 //!   rows.
 //! - Proves optional `Unobservable.json` / `Policy.json` absence, `Target/`
 //!   resolution and missing `Coverage.json` refusal.
+//! - Proves rerunning `RouteState::Fn` after an explicit promotion preserves
+//!   valid promoted `ProductTile` rows and promotion history without promoting
+//!   unpromoted rows, and refuses `ProductTile_Corroboration_Lost` without
+//!   rewriting the ledger when corroboration, independence, agreement or the
+//!   route gap check no longer holds.
 //!
 //! ## Limits
 //!
@@ -37,7 +42,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::JSON;
-use ::Flow::{RouteState, RouteState::State};
+use ::Flow::{Promotion, RouteState, RouteState::State};
 
 /// Writes a fixture JSON file through the shared host owner.
 fn Write(Dir:&Path, Name:&str, Value:&Value) {
@@ -127,6 +132,71 @@ fn Fixture() -> (TempDir, PathBuf) {
 	);
 
 	(Temp, Dir)
+}
+
+/// Generates corroboration, clears the fixture route gap and promotes the
+/// observed surface through `Promotion::Fn`, returning the promoted target.
+fn Promoted() -> (TempDir, PathBuf) {
+	let (Temp, Dir) = Fixture();
+
+	Write(
+		&Dir,
+		"Corroboration.json",
+		&json!([
+			{
+				"Agree": true,
+				"Independent": true,
+				"Sources": ["replay:Replay.json", "oracle:Test/Configuration"],
+				"Surface": "VSCodeAPI/observed",
+				"Witness": "oracle test and replay agree with the probe event",
+			},
+		]),
+	);
+
+	let Coverage_Path = Dir.join("Coverage.json");
+
+	let mut Coverage = JSON::Read(&Coverage_Path).expect("coverage");
+
+	Coverage["route"]["gap"] = json!([]);
+
+	Coverage["route"]["counts"]["gap"] = json!(0);
+
+	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
+
+	let Value = RouteState::Fn(&Dir).expect("route state");
+
+	assert_eq!(Value["counts"]["Corroborated"], json!(1));
+
+	let Summary = Promotion::Fn(&Dir).expect("promotion");
+
+	assert_eq!(Summary["promoted"], json!(1));
+
+	assert_eq!(Summary["productTile"], json!(1));
+
+	(Temp, Dir)
+}
+
+/// Asserts a promoted ledger refuses a lost-corroboration rebuild without
+/// rewriting `RouteState.json`.
+fn Assert_Corroboration_Lost(Mutate:impl Fn(&Path)) {
+	let (_Temp, Dir) = Promoted();
+
+	let Ledger_Path = Dir.join("RouteState.json");
+
+	let Before = std::fs::read(&Ledger_Path).expect("ledger bytes before");
+
+	Mutate(&Dir);
+
+	let Error =
+		RouteState::Fn(&Dir).expect_err("must refuse lost corroboration");
+
+	assert!(Error.contains("ProductTile_Corroboration_Lost"), "{Error}");
+
+	assert!(Error.contains("VSCodeAPI/observed"), "{Error}");
+
+	let After = std::fs::read(&Ledger_Path).expect("ledger bytes after");
+
+	assert_eq!(Before, After, "refusal must not rewrite the ledger");
 }
 
 /// Finds one ledger row by surface.
@@ -1107,4 +1177,133 @@ fn Corroboration_Is_Deterministic() {
 		Row(&First, "VSCodeAPI/observed")["Corroboration"]["Sources"],
 		json!(["oracle:Test/Configuration", "replay:Replay.json"])
 	);
+}
+
+/// Proves rerunning `RouteState::Fn` after an explicit promotion preserves the
+/// promoted `ProductTile` row, its evidence and the promotion history without
+/// promoting unpromoted rows.
+#[test]
+fn RouteState_Preserves_Promoted_ProductTile_On_Rerun() {
+	let (_Temp, Dir) = Promoted();
+
+	let Promoted_Ledger =
+		JSON::Read(&Dir.join("RouteState.json")).expect("promoted ledger");
+
+	assert_eq!(Promoted_Ledger["counts"]["ProductTile"], json!(1));
+
+	assert_eq!(
+		Promoted_Ledger["promotions"].as_array().expect("promotions").len(),
+		1
+	);
+
+	let Rerun = RouteState::Fn(&Dir).expect("rerun route state");
+
+	assert_eq!(Rerun["counts"]["total"], json!(6));
+
+	assert_eq!(Rerun["counts"]["ProductTile"], json!(1));
+
+	assert_eq!(Rerun["counts"]["Corroborated"], json!(0));
+
+	assert_eq!(Rerun["counts"]["DriverCandidate"], json!(2));
+
+	assert_eq!(Rerun["counts"]["Classified"], json!(3));
+
+	assert_eq!(Rerun["counts"]["Gap"], json!(0));
+
+	assert_eq!(Rerun["states"]["ProductTile"], json!(["VSCodeAPI/observed"]));
+
+	assert_eq!(Rerun["states"]["Corroborated"], json!([]));
+
+	assert_eq!(Rerun["promotions"], Promoted_Ledger["promotions"]);
+
+	let Observed = Row(&Rerun, "VSCodeAPI/observed");
+
+	assert_eq!(Observed["State"], json!("ProductTile"));
+
+	assert_eq!(Observed["From"], json!("Corroborated"));
+
+	assert_eq!(Observed["Classification"], json!("Observed"));
+
+	assert_eq!(Observed["Corroborated"], json!(true));
+
+	assert_eq!(Observed["Gate"], json!(true));
+
+	assert_eq!(Observed["Product"], json!(true));
+
+	assert_eq!(
+		Observed["Witness"],
+		json!("oracle test and replay agree with the probe event")
+	);
+
+	assert_eq!(Observed["Corroboration"]["Independent"], json!(true));
+
+	assert_eq!(Observed["Corroboration"]["Agree"], json!(true));
+
+	assert_eq!(
+		Row(&Rerun, "VSCodeAPI/policyCandidate")["State"],
+		json!("DriverCandidate")
+	);
+
+	assert_eq!(
+		Row(&Rerun, "VSCodeAPI/policySkipped")["State"],
+		json!("Classified")
+	);
+
+	RouteState::Check(&Dir).expect("ledger check");
+
+	let Second = RouteState::Fn(&Dir).expect("second rerun");
+
+	assert_eq!(Rerun, Second);
+}
+
+/// Proves a previously promoted `ProductTile` whose corroboration is removed,
+/// disagrees, loses independence or falls into the route gap is refused and the
+/// existing ledger is left untouched.
+#[test]
+fn RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost() {
+	Assert_Corroboration_Lost(|Dir| {
+		Write(Dir, "Corroboration.json", &json!([]));
+	});
+
+	Assert_Corroboration_Lost(|Dir| {
+		Write(
+			Dir,
+			"Corroboration.json",
+			&json!([
+				{
+					"Agree": false,
+					"Independent": true,
+					"Sources": ["oracle:Test/Configuration", "replay:Replay.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "oracle disagrees with the recorded replay",
+				},
+			]),
+		);
+	});
+
+	Assert_Corroboration_Lost(|Dir| {
+		Write(
+			Dir,
+			"Corroboration.json",
+			&json!([
+				{
+					"Agree": true,
+					"Independent": false,
+					"Sources": ["static:Policy.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "policy row agrees but is not independent",
+				},
+			]),
+		);
+	});
+
+	Assert_Corroboration_Lost(|Dir| {
+		let Path = Dir.join("Coverage.json");
+
+		let mut Coverage = JSON::Read(&Path).expect("coverage");
+
+		Coverage["route"]["gap"] = json!(["VSCodeAPI/observed"]);
+
+		JSON::Write(&Path, &Coverage).expect("write coverage");
+	});
 }

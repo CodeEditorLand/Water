@@ -1,4 +1,4 @@
-# Water · Node: custom Node patch + build
+# Water \ Node: custom Node patch + build
 
 Node is cloned at `Land/Dependency/Development/Dependency/node` (fork
 `DependencyCodeEditorLand/node`). Water stores the patch and applies it at

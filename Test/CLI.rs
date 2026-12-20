@@ -9,7 +9,10 @@
 //!   `--WaterDir`, `--MaxPasses` and `--Live` with the declared defaults.
 //! - `oracle_parses_editor_and_water_dir`: the `Oracle` verb parses `--Editor`
 //!   and `--WaterDir`.
-//! - `route_parses_water_dir`: the `Route` verb parses `--WaterDir`.
+//! - `route_parses_water_dir`, `route_promote_flag_parses`: the `Route` verb
+//!   parses `--WaterDir` and `--Promote`.
+//! - `corroborate_parses_water_dir`: the `Corroborate` verb parses
+//!   `--WaterDir`.
 //! - `route_state_parses_water_dir`: the `RouteState` verb parses `--WaterDir`.
 //! - `lowercase_verb_is_refused`: a lowercase verb spelling fails the parse.
 //!
@@ -65,6 +68,7 @@ fn every_verb_is_listed_in_help() {
 		"Schema",
 		"Coverage",
 		"Route",
+		"Corroborate",
 		"RouteState",
 		"Reverse",
 		"Parity",
@@ -231,6 +235,26 @@ fn route_promote_flag_parses() {
 		},
 
 		_ => panic!("expected Route"),
+	}
+}
+
+/// `Corroborate --WaterDir` parses the water directory flag.
+#[test]
+fn corroborate_parses_water_dir() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"Corroborate",
+		"--WaterDir",
+		"WaterDir",
+	])
+	.expect("parse Corroborate");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::Corroborate { WaterDir }) => {
+			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+		},
+
+		_ => panic!("expected Corroborate"),
 	}
 }
 

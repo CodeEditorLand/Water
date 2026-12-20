@@ -3,13 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir:&Path) -> Result<Value, String>`: resolves the target
-//!   directory (`WaterDir` when it holds `Coverage.json`, otherwise
-//!   `WaterDir/Target`), reads `Coverage.json` `route` (`declared`, `observed`,
-//!   `policySkipped`, `unobservable`, `control`, `gap`, `policyMissing`,
-//!   `unmatched`), `Policy.json` `surfaces[]`, optional `Unobservable.json`
-//!   (`{Surface, Witness}` rows) and optional `Corroboration.json` (`{Surface,
-//!   Sources, Independent, Agree, Witness}` rows), and writes deterministic
-//!   `RouteState.json`.
+//!   directory through `Hosted::File::Resolve_Marked` (`WaterDir` when it holds
+//!   `Coverage.json` / `RouteState.json`, otherwise `WaterDir/Target`), reads
+//!   `Coverage.json` `route` (`declared`, `observed`, `policySkipped`,
+//!   `unobservable`, `control`, `gap`, `policyMissing`, `unmatched`),
+//!   `Policy.json` `surfaces[]`, optional `Unobservable.json` (`{Surface,
+//!   Witness}` rows), optional `Corroboration.json` (`{Surface, Sources,
+//!   Independent, Agree, Witness}` rows) and any existing `RouteState.json`
+//!   (`promotions`, `demotions` and promoted `ProductTile` rows), and writes
+//!   deterministic `RouteState.json`.
 //! - `MUST` assign each surface exactly one state: `Observed` for route
 //!   observed without corroboration, `Corroborated` for route observed with
 //!   corroboration (`Independent && Agree` and non-empty `Sources`), `Gap` with
@@ -20,6 +22,15 @@
 //!   Policy/Corroboration rows outside the route partition; never emits
 //!   `ProductTile` automatically (`ProductTile` only via explicit `Promote`
 //!   with `Corroborated && Gate`).
+//! - `MUST` preserve an existing promoted `ProductTile` row when its surface is
+//!   still corroborated (`Independent && Agree` with non-empty `Sources`, route
+//!   observed and not in route `gap`) and the existing row carries
+//!   `Corroborated:true`, `Gate:true`, `Product:true` and a non-
+//!   `DriverCandidate` `From`; carry forward existing `promotions` and
+//!   `demotions`; refuse `ProductTile_Corroboration_Lost` when a previously
+//!   promoted surface no longer satisfies corroboration/gate/not-gap, and
+//!   refuse malformed existing ledgers or invalid promoted rows without
+//!   rewriting the ledger. Unpromoted rows are never promoted here.
 //! - `MUST` validate every `Corroboration.json` row (non-empty `Surface`,
 //!   non-empty `Sources` of non-empty strings, boolean `Independent`/`Agree`,
 //!   non-empty `Witness`, unique `Surface`) and refuse malformed rows.
@@ -48,11 +59,14 @@
 //!
 //! - Corroboration is read only from an explicit `Corroboration.json` ledger;
 //!   derivation from `OracleExecution.json` / `Replay.json` is not wired yet.
-//!   No row is promoted to `ProductTile` automatically;
-//!   `promotions`/`demotions` stay empty and `depth` is not recorded.
-//! - `Policy.json`, `Unobservable.json` and `Corroboration.json` are optional
-//!   inputs; their absence yields zero policy rows / zero witnesses / zero
-//!   corroboration rows, never a silent `ProductTile`.
+//!   No row is promoted to `ProductTile` automatically; existing promoted rows
+//!   are preserved only while corroboration/gate/not-gap still hold,
+//!   `promotions`/`demotions` carry forward unchanged and `depth` is not
+//!   recorded.
+//! - `Policy.json`, `Unobservable.json`, `Corroboration.json` and a prior
+//!   `RouteState.json` are optional inputs; their absence yields zero policy
+//!   rows / zero witnesses / zero corroboration rows / zero promotions, never a
+//!   silent `ProductTile`.
 //! - Wired into the CLI `RouteState` verb only; not wired into `Selfcheck` yet.
 
 use std::path::{Path, PathBuf};
@@ -256,23 +270,14 @@ struct Corroboration_Row {
 	Witness:String,
 }
 
-/// Resolves the directory holding `Coverage.json` / `RouteState.json`.
+/// Resolves the directory holding `Coverage.json` / `RouteState.json`
+/// through the shared Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-	if WaterDir.join("Coverage.json").is_file()
-		|| WaterDir.join("RouteState.json").is_file()
-	{
-		return WaterDir.to_path_buf();
-	}
-
-	let Target = WaterDir.join("Target");
-
-	if Target.join("Coverage.json").is_file()
-		|| Target.join("RouteState.json").is_file()
-	{
-		return Target;
-	}
-
-	WaterDir.to_path_buf()
+	Hosted::File::Resolve_Marked(
+		WaterDir,
+		"Target",
+		&["Coverage.json", "RouteState.json"],
+	)
 }
 
 /// Reads string arrays from a JSON object; missing or non-array values are
@@ -555,16 +560,164 @@ fn Corroboration_Of(
 	Ok((Out, true))
 }
 
+/// An existing promoted `ProductTile` row carried forward from a prior ledger.
+struct Existing_Promoted_Row {
+	From:String,
+}
+
+/// Existing `RouteState.json` fields that survive a rebuild: promoted rows and
+/// the promotion/demotion history.
+struct Existing_Ledger {
+	Promoted:BBTreeMap<String, Existing_Promoted_Row>,
+
+	Promotions:Vec<Value>,
+
+	Demotions:Vec<Value>,
+}
+
+/// Reads optional existing `<Target>/RouteState.json`: collects promoted
+/// `ProductTile` rows (requiring `Corroborated`, `Gate`, `Product` true and a
+/// `From` of `Observed` or `Corroborated`) and carries forward `promotions`
+/// and `demotions`. A missing ledger yields `None`; malformed JSON, malformed
+/// arrays or an invalid promoted row is refused.
+fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
+	let Path = Target.join("RouteState.json");
+
+	if !Path.is_file() {
+		return Ok(None);
+	}
+
+	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+		format!("RouteState refused: Existing_Unreadable: {Error}")
+	})?;
+
+	if !Value.is_object() {
+		return Err(format!(
+			"RouteState refused: {}: expected a route-state object",
+			Path.display()
+		));
+	}
+
+	let mut Promoted:BBTreeMap<String, Existing_Promoted_Row> =
+		BBTreeMap::new();
+
+	if let Some(Rows_Value) = Value.get("surfaces") {
+		let Some(Rows) = Rows_Value.as_array() else {
+			return Err(format!(
+				"RouteState refused: {}: `surfaces` must be an array",
+				Path.display()
+			));
+		};
+
+		for (Index, Row) in Rows.iter().enumerate() {
+			let Surface = Row
+				.get("Surface")
+				.and_then(|Item| Item.as_str())
+				.filter(|Item| !Item.trim().is_empty())
+				.ok_or_else(|| {
+					format!(
+						"RouteState refused: {}: existing row {} missing \
+						 non-empty string `Surface`",
+						Path.display(),
+						Index
+					)
+				})?;
+
+			let State_Text = Row
+				.get("State")
+				.and_then(|Item| Item.as_str())
+				.ok_or_else(|| {
+					format!(
+						"RouteState refused: {}: existing row {} missing \
+						 string `State`",
+						Path.display(),
+						Index
+					)
+				})?;
+
+			if State_Text != State_Name(State::ProductTile) {
+				continue;
+			}
+
+			let Corroborated = Row
+				.get("Corroborated")
+				.and_then(|Item| Item.as_bool())
+				.unwrap_or(false);
+
+			let Gate = Row
+				.get("Gate")
+				.and_then(|Item| Item.as_bool())
+				.unwrap_or(false);
+
+			let Product = Row
+				.get("Product")
+				.and_then(|Item| Item.as_bool())
+				.unwrap_or(false);
+
+			let From = Row
+				.get("From")
+				.and_then(|Item| Item.as_str())
+				.filter(|Item| !Item.trim().is_empty())
+				.unwrap_or("");
+
+			if !(Corroborated && Gate && Product)
+				|| !matches!(From, "Observed" | "Corroborated")
+			{
+				return Err(format!(
+					"RouteState refused: Existing_ProductTile_Invalid: \
+					 {Surface}"
+				));
+			}
+
+			if Promoted.contains_key(Surface) {
+				return Err(format!(
+					"RouteState refused: Existing_Duplicate_Surface: \
+					 {Surface}"
+				));
+			}
+
+			Promoted.insert(
+				Surface.to_string(),
+				Existing_Promoted_Row { From:From.to_string() },
+			);
+		}
+	}
+
+	let Array_Of = |Key:&str| -> Result<Vec<Value>, String> {
+		match Value.get(Key) {
+			None | Some(Value::Null) => Ok(Vec::new()),
+
+			Some(Item) => {
+				Item.as_array().cloned().ok_or_else(|| {
+					format!(
+						"RouteState refused: {}: `{Key}` must be an array",
+						Path.display()
+					)
+				})
+			},
+		}
+	};
+
+	let Promotions = Array_Of("promotions")?;
+
+	let Demotions = Array_Of("demotions")?;
+
+	Ok(Some(Existing_Ledger { Promoted, Promotions, Demotions }))
+}
+
 /// Builds the deterministic `RouteState.json` ledger from `Coverage.json`
-/// `route`, `Policy.json`, optional `Unobservable.json` and optional
-/// `Corroboration.json`, writes it to the target directory, and returns the
-/// written JSON value.
+/// `route`, `Policy.json`, optional `Unobservable.json`, optional
+/// `Corroboration.json` and any existing `RouteState.json`, writes it to the
+/// target directory, validates it with `Check`, and returns the written JSON
+/// value.
 ///
 /// # Errors
 ///
 /// Returns `RouteState refused: ...` when `Coverage.json` is missing or
-/// malformed, `route` is missing, `Policy.json`, `Unobservable.json` or
-/// `Corroboration.json` is malformed, or `RouteState.json` cannot be written.
+/// malformed, `route` is missing, `Policy.json`, `Unobservable.json`,
+/// `Corroboration.json` or an existing `RouteState.json` is malformed, an
+/// existing promoted `ProductTile` row is invalid or lost corroboration, or
+/// `RouteState.json` cannot be written or fails validation.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Target = Target_Dir(WaterDir);
 
@@ -615,6 +768,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let (Corroboration_Rows, Corroboration_Present) =
 		Corroboration_Of(WaterDir, &Target)?;
 
+	let Existing = Existing_Of(&Target)?;
+
 	let mut All:BBTreeSet<String> = BBTreeSet::new();
 
 	for Set in [
@@ -661,6 +816,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let mut Disagreement_Surfaces:Vec<String> = Vec::new();
 
 	let mut Not_Independent_Surfaces:Vec<String> = Vec::new();
+
+	let mut Preserved_Surfaces:BBTreeSet<String> = BBTreeSet::new();
 
 	for Surface in All.iter() {
 		let Corroboration = Corroboration_Rows.get(Surface);
@@ -758,20 +915,68 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			_ => Some(State_Name(State::DriverCandidate)),
 		};
 
+		let Existing_Promoted =
+			Existing.as_ref().and_then(|Ledger| Ledger.Promoted.get(Surface));
+
+		let Preserved = if let Some(Row) = Existing_Promoted {
+			let Still_Corroborated = State == State::Corroborated
+				&& !Route_Gap.contains(Surface)
+				&& Corroboration
+					.is_some_and(|Item| Item.Independent && Item.Agree);
+
+			if !Still_Corroborated {
+				return Err(format!(
+					"RouteState refused: ProductTile_Corroboration_Lost: \
+					 {Surface}"
+				));
+			}
+
+			Some(Row)
+		} else {
+			None
+		};
+
+		let (Row_State, Row_From, Row_Corroborated, Row_Gate, Row_Product) =
+			match Preserved {
+				Some(Row) => {
+					(
+						State::ProductTile,
+						Some(Row.From.clone()),
+						true,
+						true,
+						true,
+					)
+				},
+
+				None => {
+					(
+						State,
+						From.map(str::to_string),
+						State == State::Corroborated,
+						false,
+						Emits_Product(State),
+					)
+				},
+			};
+
+		if Preserved.is_some() {
+			Preserved_Surfaces.insert(Surface.clone());
+		}
+
 		Surfaces.push(json!({
 			"Classification": Classification,
-			"Corroborated": State == State::Corroborated,
+			"Corroborated": Row_Corroborated,
 			"Corroboration": Corroboration_Value,
-			"From": From,
-			"Gate": false,
+			"From": Row_From,
+			"Gate": Row_Gate,
 			"Policy": Policy_Value,
-			"Product": Emits_Product(State),
-			"State": State_Name(State),
+			"Product": Row_Product,
+			"State": State_Name(Row_State),
 			"Surface": Surface,
 			"Witness": Witness,
 		}));
 
-		match State {
+		match Row_State {
 			State::DriverCandidate => {
 				State_Driver_Candidate.push(Surface.clone());
 			},
@@ -797,6 +1002,27 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			},
 		}
 	}
+
+	if let Some(Ledger) = &Existing {
+		for Surface in Ledger.Promoted.keys() {
+			if !Preserved_Surfaces.contains(Surface) {
+				return Err(format!(
+					"RouteState refused: ProductTile_Corroboration_Lost: \
+					 {Surface}"
+				));
+			}
+		}
+	}
+
+	let Promotions:Vec<Value> = Existing
+		.as_ref()
+		.map(|Ledger| Ledger.Promotions.clone())
+		.unwrap_or_default();
+
+	let Demotions:Vec<Value> = Existing
+		.as_ref()
+		.map(|Ledger| Ledger.Demotions.clone())
+		.unwrap_or_default();
 
 	let Counts = json!({
 		"Classified": State_Classified.len(),
@@ -845,7 +1071,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	);
 
 	let Value = json!({
-		"basis": "Coverage.json route partition + Policy.json + Unobservable.json + Corroboration.json",
+		"basis": "Coverage.json route partition + Policy.json + Unobservable.json + Corroboration.json + RouteState.json",
 		"classifications": {
 			"control": Route_Control.iter().collect::<Vec<&String>>(),
 			"disagreement": &Disagreement_Surfaces,
@@ -859,7 +1085,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			"rows": Corroboration_Rows.len(),
 		},
 		"counts": Counts,
-		"demotions": Vec::<Value>::new(),
+		"demotions": Demotions,
 		"inputs": {
 			"Corroboration": {
 				"path": "Corroboration.json",
@@ -882,7 +1108,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			},
 		},
 		"policyMissing": Route_Policy_Missing.iter().collect::<Vec<&String>>(),
-		"promotions": Vec::<Value>::new(),
+		"promotions": Promotions,
 		"schema": "RouteState/0.1.0",
 		"states": States,
 		"surfaces": Surfaces,
@@ -891,6 +1117,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	});
 
 	Hosted::JSON::Write(&Target.join("RouteState.json"), &Value)?;
+
+	Check(&Target).map_err(|Error| {
+		format!("RouteState refused: Ledger_Invalid: {Error}")
+	})?;
 
 	Ok(Value)
 }

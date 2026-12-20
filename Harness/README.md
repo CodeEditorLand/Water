@@ -1,4 +1,4 @@
-# Water · Harness: live VS Code server orchestration
+# Water \ Harness: live VS Code server orchestration
 
 `Harness` is the end-to-end live-run harness for the Water probe. One call runs
 the whole chain and returns the drained events as JSON:
