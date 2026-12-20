@@ -18,7 +18,7 @@
 //!
 //! ## Limits
 //!
-//! - Orchestration only; `Activate`, `Child`, `Environment`, `Events`,
+//! - Orchestration only; `Activate`, `CDP`, `Child`, `Environment`, `Events`,
 //!   `ExtHost`, `Home`, `Launch`, `Live`, `Logs`, `Probe`, `Ready`, `Server`,
 //!   `Synthetic` and `Validate` own their stages.
 
@@ -32,6 +32,7 @@ use serde_json::{Value, json};
 
 use super::{
 	Activate,
+	CDP,
 	Child,
 	Environment,
 	Events,
@@ -260,7 +261,11 @@ async fn Run(
 		WaterDir,
 	};
 
-	Ok(Events::Fn(&Context, &Target, &Drained))
+	let Value = Events::Fn(&Context, &Target, &Drained);
+
+	CDP::Write(&Context, &Value)?;
+
+	Ok(Value)
 }
 
 /// How long the drain keeps waiting after the last new event arrives.

@@ -2558,6 +2558,110 @@ fn CrossProcess_CDP_Port_Falls_Back_To_CDP_Json() {
 	);
 }
 
+/// Proves `Harness/CDP.json` rows already present in `Harness/Events.json`
+/// are multiset-subtracted instead of double-counted, while novel CDP rows are
+/// still appended.
+#[test]
+fn CrossProcess_CDP_Rows_Already_In_Events_Are_Not_Double_Counted() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Row = |Port:&str, Flow:&str, Pid:u64| {
+		json!({
+			"ArgsBytes": 0,
+			"DurationMS": 0,
+			"Error": false,
+			"Flow": Flow,
+			"PID": Pid,
+			"Port": Port,
+			"ResultBytes": 0,
+			"Stack": []
+		})
+	};
+
+	let Items = vec![
+		Row("CDP/switch", "cdp/shared", 10),
+		Row("VSCodeAPI/window/showInformationMessage", "ui/ok", 12),
+		Row("Node/fs/readFileSync", "flow", 10),
+	];
+
+	let EventsPath = Dir.join("Harness/Events.json");
+
+	std::fs::create_dir_all(EventsPath.parent().expect("harness parent"))
+		.expect("create harness dir");
+
+	JSON::Write(
+		&EventsPath,
+		&json!({
+			"drained": [{
+				"events": Items.clone(),
+				"target": "ws://127.0.0.1:9231/a"
+			}],
+			"events": Items,
+			"port": 9231,
+			"targets": [
+				"ws://127.0.0.1:9231/a",
+				"ws://127.0.0.1:58403/b"
+			]
+		}),
+	)
+	.expect("write events metadata");
+
+	let CDP_Path = Dir.join("Harness/CDP.json");
+
+	JSON::Write(
+		&CDP_Path,
+		&json!({
+			"events": [
+				Row("CDP/switch", "cdp/shared", 10),
+				Row("VSCodeAPI/window/showInformationMessage", "ui/ok", 12),
+				Row("CDP/Runtime.evaluate", "cdp/shared", 20)
+			],
+			"port": 9231,
+			"targets": [
+				"ws://127.0.0.1:9231/a",
+				"ws://127.0.0.1:58403/b"
+			]
+		}),
+	)
+	.expect("write CDP metadata");
+
+	let _ = Parity::Fn(&Dir).expect("parity");
+
+	let Receipt = JSON::Read(&Dir.join("receipts/CrossProcess.json"))
+		.expect("cross-process receipt parses");
+
+	assert_eq!(Count(&Receipt, "events"), Some(4));
+
+	assert_eq!(Count(&Receipt, "flows"), Some(3));
+
+	assert_eq!(Count(&Receipt, "cdp"), Some(2));
+
+	assert_eq!(Count(&Receipt, "renderer"), Some(1));
+
+	assert_eq!(Count(&Receipt, "inprocess"), Some(1));
+
+	assert_eq!(Count(&Receipt, "rpc"), Some(0));
+
+	assert_eq!(Strings(&Receipt, "/crossProcessFlows"), vec!["cdp/shared"]);
+
+	assert_eq!(
+		Receipt.pointer("/variants/CDP/events").and_then(Value::as_u64),
+		Some(2)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/variants/Renderer/events").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/digests/cdpEvents").and_then(Value::as_str),
+		Some(Digest_File(&CDP_Path).as_str())
+	);
+}
+
 /// Proves `Parity::UI::Generate` walks sorted extension packages, dedupes and
 /// sorts scenarios by `Id`, counts kinds, and writes byte-identical `UI.json`
 /// across runs.

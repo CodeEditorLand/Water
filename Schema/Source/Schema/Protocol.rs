@@ -5,6 +5,9 @@
 //! - `Parse(<Text>, <Path>) -> Result<Protocol, String>`: parses
 //!   `extHost.protocol.ts` with Rest/OXC and derives channels, aliases and
 //!   shape method signatures.
+//! - `Parse_Program(<Program>, <Text>, <Path>) -> Result<Protocol, String>`:
+//!   derives the same protocol model from an already parsed AST without
+//!   re-parsing, so callers collecting other module facts parse once.
 //! - `Signature(<Method>, <Text>) -> Host_Method`: builds parameter and return
 //!   facts from one `TSMethodSignature`.
 //! - `Type_Name(<Name>) -> Option<String>`: reads an identifier or qualified
@@ -133,8 +136,6 @@ pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
 
-	crate::Parse_Count::Bump();
-
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
 	if !Parsed.diagnostics.is_empty() {
@@ -148,6 +149,22 @@ pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 		));
 	}
 
+	Parse_Program(&Parsed.program, Text, Path)
+}
+
+/// Derives the protocol model from an already parsed `Program`.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the file when `MainContext` proxy identifiers are
+/// absent or when a channel's shape interface is missing.
+pub fn Parse_Program<'a>(
+	Program:&oxc_ast::ast::Program<'a>,
+
+	Text:&'a str,
+
+	Path:&std::path::Path,
+) -> Result<Protocol, String> {
 	let mut Collector = Protocol_Collector {
 		Text,
 
@@ -156,7 +173,7 @@ pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 		Entries:Vec::new(),
 	};
 
-	Collector.visit_program(&Parsed.program);
+	Collector.visit_program(Program);
 
 	if Collector.Entries.is_empty() {
 		return Err(format!(

@@ -46,6 +46,7 @@ use std::{
 use ::Harness::Harness::{
 	self,
 	Activate,
+	CDP,
 	Child,
 	Environment,
 	Events,
@@ -607,6 +608,197 @@ fn Events_Record_Prepared_Synthetic() {
 	assert_eq!(Value["synthetic"]["methods"], 5);
 
 	assert_eq!(Value["synthetic"]["path"], "/server/extensions/water-probe");
+}
+
+/// Proves `CDP::Fn` keeps only `CDP` and `Renderer` rows, sorts and dedupes
+/// targets, and digests the compact events array.
+#[test]
+fn CDP_Splits_CDP_And_Renderer_Rows_With_Sorted_Targets_And_Digest() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Context = Events::Context {
+		Editor:Path::new("/editor"),
+
+		Installed:0,
+
+		Port:9231,
+
+		ServerRoot:Path::new("/server"),
+
+		Synthetic:None,
+
+		WaterDir:Root.path(),
+	};
+
+	let Row = |Port:&str, Flow:&str, PID:u32| {
+		serde_json::json!({
+			"ArgsBytes": 0,
+			"DurationMS": 0,
+			"Error": false,
+			"Flow": Flow,
+			"PID": PID,
+			"Port": Port,
+			"ResultBytes": 0,
+			"Stack": []
+		})
+	};
+
+	let Events = serde_json::json!({
+		"drained": [
+			{
+				"events": [
+					Row("CDP/switch", "flow", 10),
+					Row("ExtHostRPC/ExtHostCommands", "rpc/1", 10),
+					Row("VSCodeAPI/window/showInformationMessage", "ui/ok", 12),
+					Row("Node/fs/readFileSync", "flow", 10)
+				],
+				"target": "ws://127.0.0.1:9231/a"
+			},
+			{
+				"events": [Row("Shock/Drain", "cdp/2", 20)],
+				"target": "ws://127.0.0.1:63123/b"
+			}
+		],
+		"port": 9231,
+		"targets": [
+			"ws://127.0.0.1:9231/a",
+			"ws://127.0.0.1:63123/b",
+			"ws://127.0.0.1:9231/a"
+		]
+	});
+
+	let Value = CDP::Fn(&Context, &Events).expect("CDP split");
+
+	assert_eq!(Value["counts"]["cdp"], 2);
+
+	assert_eq!(Value["counts"]["renderer"], 1);
+
+	assert_eq!(Value["counts"]["events"], 3);
+
+	assert_eq!(Value["port"], 9231);
+
+	let Expected_WaterDir = Root.path().to_string_lossy().to_string();
+
+	assert_eq!(Value["waterDir"].as_str(), Some(Expected_WaterDir.as_str()));
+
+	assert_eq!(
+		Value["targets"],
+		serde_json::json!(["ws://127.0.0.1:63123/b", "ws://127.0.0.1:9231/a"])
+	);
+
+	let Items = Value["events"].as_array().expect("events array");
+
+	assert_eq!(Items.len(), 3);
+
+	assert_eq!(Items[0]["Port"], "CDP/switch");
+
+	assert_eq!(Items[1]["Port"], "VSCodeAPI/window/showInformationMessage");
+
+	assert_eq!(Items[2]["Port"], "Shock/Drain");
+
+	let Compact = serde_json::to_string(Items).expect("compact events");
+
+	let Digest = Hosted::Digest::Bytes_Fn(Compact.as_bytes());
+
+	assert_eq!(Value["digest"].as_str(), Some(Digest.as_str()));
+
+	assert_eq!(CDP::Fn(&Context, &Events).expect("repeat CDP split"), Value);
+}
+
+/// Proves `CDP::Write` writes the deterministic sidecar file at
+/// `<WaterDir>/Harness/CDP.json`.
+#[test]
+fn CDP_Write_Writes_Deterministic_Sidecar_File() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Context = Events::Context {
+		Editor:Path::new("/editor"),
+
+		Installed:0,
+
+		Port:9231,
+
+		ServerRoot:Path::new("/server"),
+
+		Synthetic:None,
+
+		WaterDir:Root.path(),
+	};
+
+	let Events = serde_json::json!({
+		"drained": [{
+			"events": [
+				{
+					"ArgsBytes": 0,
+					"DurationMS": 0,
+					"Error": false,
+					"Flow": "flow",
+					"PID": 10,
+					"Port": "CDP/switch",
+					"ResultBytes": 0,
+					"Stack": []
+				},
+				{
+					"ArgsBytes": 0,
+					"DurationMS": 0,
+					"Error": false,
+					"Flow": "ui/ok",
+					"PID": 12,
+					"Port": "VSCodeAPI/window/showInformationMessage",
+					"ResultBytes": 0,
+					"Stack": []
+				}
+			],
+			"target": "ws://127.0.0.1:9231/a"
+		}],
+		"port": 9231,
+		"targets": ["ws://127.0.0.1:9231/a"]
+	});
+
+	let First = CDP::Write(&Context, &Events).expect("first CDP write");
+
+	let Path = CDP::Path(Root.path());
+
+	let FirstBytes = std::fs::read(&Path).expect("sidecar bytes");
+
+	let Second = CDP::Write(&Context, &Events).expect("second CDP write");
+
+	let SecondBytes = std::fs::read(&Path).expect("sidecar bytes");
+
+	assert_eq!(First, Second);
+
+	assert_eq!(FirstBytes, SecondBytes);
+
+	assert_eq!(Hosted::JSON::Read(&Path).expect("sidecar parses"), First);
+
+	assert_eq!(First["counts"]["cdp"], 1);
+
+	assert_eq!(First["counts"]["renderer"], 1);
+}
+
+/// Proves `CDP::Fn` refuses an events document without `drained`.
+#[test]
+fn CDP_Refuses_Malformed_Events() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Context = Events::Context {
+		Editor:Path::new("/editor"),
+
+		Installed:0,
+
+		Port:9231,
+
+		ServerRoot:Path::new("/server"),
+
+		Synthetic:None,
+
+		WaterDir:Root.path(),
+	};
+
+	let Error = CDP::Fn(&Context, &serde_json::json!({ "events": [] }))
+		.expect_err("malformed events");
+
+	assert!(Error.contains("expected drained events"), "unexpected: {Error}");
 }
 
 /// Proves `ExtHost::Disable_Stub_Vsda` moves a stub `vsda` to `vsda.disabled`
@@ -1382,4 +1574,40 @@ fn Supervisor_Store_Open_Reports_Last_Mark_After_Append() {
 	assert_eq!(Mark, Some((Session, 0)));
 
 	assert_eq!(Reopened.lock().unwrap().Count_All(), 1);
+}
+
+#[test]
+fn Temp_Generate_CDP_From_Target() {
+	let WaterDir = Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join("..")
+		.join("..")
+		.join("Target");
+
+	let EventsValue = Hosted::JSON::Read(
+		&WaterDir.join("Harness").join("Events.json"),
+	)
+	.expect("read target events");
+
+	let Port = EventsValue["port"].as_u64().expect("port") as u16;
+
+	let Context = Events::Context {
+		Editor:Path::new(""),
+
+		Installed:0,
+
+		Port,
+
+		ServerRoot:Path::new(""),
+
+		Synthetic:None,
+
+		WaterDir:&WaterDir,
+	};
+
+	let Value = CDP::Write(&Context, &EventsValue).expect("write target CDP");
+
+	println!(
+		"TARGET_CDP counts={} digest={}",
+		Value["counts"], Value["digest"]
+	);
 }

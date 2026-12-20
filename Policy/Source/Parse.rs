@@ -162,7 +162,7 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 
 	let mut Inputs:Vec<Input_Digest> = Vec::new();
 
-	let mut Protocol_Text:Option<(String, String)> = None;
+	let mut Protocol_Model:Option<Protocol::Protocol> = None;
 
 	let mut Needed_Commands:BBTreeSet<String> = BBTreeSet::new();
 
@@ -183,7 +183,21 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 			Digest:Digest::Hex(&Bytes),
 		});
 
-		let Module = Module::Parse(&Text, &Relative_Path)?;
+		// The protocol file is parsed once and feeds both its module facts and
+		// the protocol channel model.
+		let (Module, Protocol_Found) =
+			if Relative_Path.ends_with("extHost.protocol.ts") {
+				let (Module, Protocol) =
+					Module::Parse_Protocol(&Text, &Relative_Path)?;
+
+				(Module, Some(Protocol))
+			} else {
+				(Module::Parse(&Text, &Relative_Path)?, None)
+			};
+
+		if let Some(Protocol) = Protocol_Found {
+			Protocol_Model = Some(Protocol);
+		}
 
 		for Call in All_Calls(&Module) {
 			if Call.Method == "executeCommand" {
@@ -193,20 +207,12 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 			}
 		}
 
-		if Relative_Path.ends_with("extHost.protocol.ts") {
-			Protocol_Text = Some((Text.clone(), Relative_Path.clone()));
-		}
-
 		Modules.insert(Relative_Path, Module);
 	}
 
-	let (Protocol_Text, Protocol_Relative) =
-		Protocol_Text.ok_or_else(|| {
-			format!("Source_Missing: {}", Relative(Editor, &Protocol_Path))
-		})?;
-
-	let Protocol =
-		Protocol::Parse(&Protocol_Text, Path::new(&Protocol_Relative))?;
+	let Protocol = Protocol_Model.ok_or_else(|| {
+		format!("Source_Missing: {}", Relative(Editor, &Protocol_Path))
+	})?;
 
 	let mut Commands:Vec<Command_Registration> = Vec::new();
 

@@ -9,6 +9,12 @@
 //!   methods).
 //! - `Fn_With_API(<LanguageFeatures>, <ExtHost>, <VscodeDts>, <Out>) ->
 //!   Result<usize, String>`: same, with an explicit `vscode.d.ts` path.
+//! - `Model_Fn(<LanguageFeatures>, <ExtHost>) -> Result<Model, String>`:
+//!   parses all three sources (deriving `vscode.d.ts` from `ExtHost`) and
+//!   returns the full model including `API`.
+//! - `Fn_With_Model(<Model>, <Out>) -> Result<usize, String>`: writes
+//!   `<Out>/Schema.json` from an already parsed model without re-parsing, for
+//!   callers that reuse one model across stages.
 //! - `Parse::Fn(<LanguageFeatures>, <ExtHost>) -> Result<Model, String>`:
 //!   returns the model with an empty `API`.
 //! - `Parse::Fn_With_API(<LanguageFeatures>, <ExtHost>, <VscodeDts>) ->
@@ -295,9 +301,35 @@ pub fn Fn_With_API(
 ) -> Result<usize, String> {
 	let Model = Parse::Fn_With_API(LanguageFeatures, ExtHost, VscodeDts)?;
 
+	Fn_With_Model(&Model, Out)
+}
+
+/// Parses all three VS Code sources, deriving `vscode.d.ts` from `ExtHost`,
+/// and returns the model including `API`.
+///
+/// # Errors
+///
+/// Returns an `Err` under the same conditions as `Fn_With_API`.
+pub fn Model_Fn(
+	LanguageFeatures:&Path,
+
+	ExtHost:&Path,
+) -> Result<Model, String> {
+	let VscodeDts = Vscode_Dts(ExtHost)?;
+
+	Parse::Fn_With_API(LanguageFeatures, ExtHost, &VscodeDts)
+}
+
+/// Writes `<Out>/Schema.json` from an already parsed model and returns the
+/// extracted language-feature declaration count.
+///
+/// # Errors
+///
+/// Returns an `Err` when `<Out>/Schema.json` cannot be written.
+pub fn Fn_With_Model(Model:&Model, Out:&Path) -> Result<usize, String> {
 	Hosted::File::Ensure(Out)?;
 
-	Hosted::JSON::Write(&Out.join("Schema.json"), &Model)?;
+	Hosted::JSON::Write(&Out.join("Schema.json"), Model)?;
 
 	let Count = Model
 		.Interfaces
@@ -323,8 +355,6 @@ fn Parse_Features(Text:&str, Path:&Path) -> Result<Interface, String> {
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	crate::Parse_Count::Bump();
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
@@ -360,8 +390,6 @@ fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	crate::Parse_Count::Bump();
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
@@ -429,8 +457,6 @@ pub(crate) fn Check_Source(Text:&str, Path:&Path) -> Result<(), String> {
 	let Allocator = Allocator::default();
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	crate::Parse_Count::Bump();
 
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 

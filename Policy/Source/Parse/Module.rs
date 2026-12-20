@@ -259,8 +259,6 @@ pub fn Parse(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 
 	let Kind = Rest::Classify::SourceType::Fn(Relative_Path);
 
-	crate::Parse_Count::Bump();
-
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
 	if !Parsed.diagnostics.is_empty() {
@@ -302,8 +300,6 @@ pub fn Parse_Commands(
 
 	let Kind = Rest::Classify::SourceType::Fn(Relative_Path);
 
-	crate::Parse_Count::Bump();
-
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
 	if !Parsed.diagnostics.is_empty() {
@@ -317,7 +313,7 @@ pub fn Parse_Commands(
 		));
 	}
 
-	let Module = Parse(Text, Relative_Path)?;
+	let Module = Parse_Module_Program(&Parsed.program, Text, Relative_Path);
 
 	let mut Collector = Command_Collector {
 		Text,
@@ -332,6 +328,68 @@ pub fn Parse_Commands(
 	Collector.visit_program(&Parsed.program);
 
 	Ok((Collector.Registrations, Module))
+}
+
+/// Parses a protocol module once, collecting both its structure facts and its
+/// protocol channel model from the same AST.
+///
+/// # Errors
+///
+/// Returns an `Err` naming the path and parser diagnostics when the source
+/// does not parse, or the protocol refusal when `MainContext` entries or a
+/// channel shape interface is missing.
+pub fn Parse_Protocol(
+	Text:&str,
+
+	Relative_Path:&str,
+) -> Result<(Module, Schema::Schema::Protocol::Protocol), String> {
+	let Allocator = Allocator::default();
+
+	let Kind = Rest::Classify::SourceType::Fn(Relative_Path);
+
+	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+
+	if !Parsed.diagnostics.is_empty() {
+		let Errors:Vec<String> =
+			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
+
+		return Err(format!(
+			"{}: parse errors: {}",
+			Relative_Path,
+			Errors.join("; ")
+		));
+	}
+
+	let Module = Parse_Module_Program(&Parsed.program, Text, Relative_Path);
+
+	let Protocol = Schema::Schema::Protocol::Parse_Program(
+		&Parsed.program,
+		Text,
+		std::path::Path::new(Relative_Path),
+	)?;
+
+	Ok((Module, Protocol))
+}
+
+/// Collects module structure facts from an already parsed program.
+fn Parse_Module_Program<'a>(
+	Program:&Program<'a>,
+
+	Text:&'a str,
+
+	Relative_Path:&str,
+) -> Module {
+	let mut Collector = Structure_Collector {
+		Text,
+
+		Module:Module { Path:Relative_Path.to_string(), ..Module::default() },
+
+		Class_Stack:Vec::new(),
+	};
+
+	Collector.visit_program(Program);
+
+	Collector.Module
 }
 
 /// Collects module structure (imports, declarations, classes, namespaces).

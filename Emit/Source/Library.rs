@@ -35,6 +35,7 @@ pub mod Escape;
 pub mod Readme;
 pub mod RPC;
 pub mod SurfaceTree;
+pub mod Tables;
 pub mod Tree;
 pub mod Vine;
 pub mod Wind;

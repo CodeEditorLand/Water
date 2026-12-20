@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Editor>) -> Result<Vec<Evidence>, String>`: parses every `.ts` file
-//!   under `<Editor>/src/vs/workbench/api/test` with Rest/OXC and records
-//!   interactive API references, `.skip()` calls and `mock`/`stub` uses with
-//!   exact byte spans, 1-based line/column and collapsed source text.
+//!   under `<Editor>/src/vs/workbench/api/test` with Rest/OXC (once per file,
+//!   shared with `Scenario` via `Tests::For_File`) and records interactive API
+//!   references, `.skip()` calls and `mock`/`stub` uses with exact byte spans,
+//!   1-based line/column and collapsed source text.
 //! - `MUST` keep `Interactive` and `Skip` evidence for every file, and keep
 //!   `Mock` evidence only in files that also contain an interactive reference.
 //! - `MUST` sort evidence by file, span start, kind and name, and dedupe equal
@@ -22,18 +23,16 @@
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	CallExpression,
 	Expression,
 	IdentifierReference,
+	Program,
 	StaticMemberExpression,
 	TSTypeName,
 	TSTypeReference,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
 
@@ -90,80 +89,19 @@ pub struct Evidence {
 ///
 /// Returns an error naming the file when a test file cannot be read or parsed.
 pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
-	let Files = Test_Source::Files(Editor);
-
-	let mut Out:BBTreeSet<Evidence> = BBTreeSet::new();
-
-	for Path in Files {
-		let Text = std::fs::read_to_string(&Path)
-			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-		let Relative = Test_Source::Relative(Editor, &Path);
-
-		let mut Collected = Collect_File(&Text, &Path)?;
-
-		let Has_Interactive =
-			Collected.iter().any(|Row| Row.Kind == "Interactive");
-
-		if !Has_Interactive {
-			Collected.retain(|Row| Row.Kind != "Mock");
-		}
-
-		for Row in Collected {
-			Out.insert(Evidence { File:Relative.clone(), ..Row });
-		}
-	}
-
-	Ok(Deduped(Out.into_iter().collect()))
+	crate::Tests::Evidence(Editor)
 }
 
-/// Removes rows sharing file, span start, kind and name, keeping the first in
-/// sorted order.
-fn Deduped(Rows:Vec<Evidence>) -> Vec<Evidence> {
-	let mut Out:Vec<Evidence> = Vec::with_capacity(Rows.len());
-
-	for Row in Rows {
-		let Duplicate = Out.last().is_some_and(|Last| {
-			Last.File == Row.File
-				&& Last.Start == Row.Start
-				&& Last.Kind == Row.Kind
-				&& Last.Name == Row.Name
-		});
-
-		if !Duplicate {
-			Out.push(Row);
-		}
-	}
-
-	Out
-}
-
-/// Parses one test file and returns evidence without the relative file path.
-fn Collect_File(Text:&str, Path:&Path) -> Result<Vec<Evidence>, String> {
-	let Allocator = Allocator::default();
-
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	crate::Parse_Count::Bump();
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
-
-	if !Parsed.diagnostics.is_empty() {
-		let Errors:Vec<String> =
-			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
-
-		return Err(format!(
-			"{}: parse errors: {}",
-			Path.display(),
-			Errors.join("; ")
-		));
-	}
-
+/// Collects evidence rows from an already parsed program without file paths.
+pub(crate) fn Collect_Program<'a>(
+	Text:&'a str,
+	Program:&Program<'a>,
+) -> Vec<Evidence> {
 	let mut Collector = Collector { Text, Rows:Vec::new() };
 
-	Collector.visit_program(&Parsed.program);
+	Collector.visit_program(Program);
 
-	Ok(Collector.Rows)
+	Collector.Rows
 }
 
 /// AST visitor collecting interactive, skip and mock evidence.

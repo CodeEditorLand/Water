@@ -357,15 +357,9 @@ fn Check_Of<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 /// digests and writes `Flow.json` equal to the returned value.
 #[test]
 fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
-	::Schema::Parse_Count::Reset();
-
 	let (_Root, Editor, Dir) = Tree();
 
-	eprintln!("TEMP_PARSES flow_setup schema={}", ::Schema::Parse_Count::Get());
-
 	let Value = Flow::Fn(&Editor, &Dir, 5).expect("flow");
-
-	eprintln!("TEMP_PARSES flow_total schema={}", ::Schema::Parse_Count::Get());
 
 	assert_eq!(Value.get("stable").and_then(Value::as_bool), Some(true));
 

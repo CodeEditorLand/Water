@@ -36,8 +36,6 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 
 	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
 
-	crate::Parse_Count::Bump();
-
 	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
 
 	super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;

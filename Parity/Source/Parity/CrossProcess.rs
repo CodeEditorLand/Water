@@ -9,12 +9,12 @@
 //! - `MUST` group events by `Flow` id and report each flow's event count, PIDs,
 //!   process kinds and surfaces; a flow observed under more than one PID is
 //!   counted as a cross-process flow id.
-//! - `MUST` classify each event by process kind: `RPC` (`ExtHostRPC/*`),
-//!   `Child` (`Node/child_process/*` or child flow ids), `Worker`
-//!   (`Node/worker_threads/*`), `MessagePort` (`MessagePort` /
-//!   `MessageChannel`), `CDP` (`CDP/*` / `Shock/*` / cdp flow), `Renderer`
-//!   (`ui/*`, `VSCodeAPI/window/*`, `webview` surfaces) and `InProcess`
-//!   otherwise.
+//! - `MUST` classify each event by process kind through
+//!   `Hosted::ProcessKind::Fn` (`RPC`, `Child`, `Worker`, `MessagePort`, `CDP`,
+//!   `Renderer` and `InProcess`).
+//! - `MUST` multiset-subtract `Harness/CDP.json` rows already present in
+//!   `Harness/Events.json` before appending novel CDP rows, so a sidecar built
+//!   from the same events is not double-counted.
 //! - `MUST` report the renderer and CDP variants from the recorded targets and
 //!   `port` metadata (from both event sources): targets matching an inspector
 //!   port are the CDP variant, all other targets are the renderer/stream
@@ -63,7 +63,27 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let CDPRows = Core::Input::Rows::Fn(&CDPPath, &Value)?;
 
-		Rows.extend(CDPRows);
+		let mut Existing:BBTreeMap<String, usize> = BBTreeMap::new();
+
+		for Row in Rows.iter() {
+			let Key = serde_json::to_string(Row).unwrap_or_default();
+
+			let Entry = Existing.get(&Key).copied().unwrap_or(0);
+
+			Existing.insert(Key, Entry + 1);
+		}
+
+		for Row in CDPRows {
+			let Key = serde_json::to_string(&Row).unwrap_or_default();
+
+			match Existing.get(&Key).copied().unwrap_or(0) {
+				0 => Rows.push(Row),
+
+				Held => {
+					Existing.insert(Key, Held - 1);
+				},
+			}
+		}
 
 		Targets.extend(Targets_Of(&Value));
 
@@ -118,7 +138,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let Pid = Row.get("PID").and_then(Value::as_u64).unwrap_or(0);
 
-		let Kind = Kind_Of(Port, Flow);
+		let Kind = Hosted::ProcessKind::Fn(Port, Flow);
 
 		*Kinds.entry(Kind.to_string()).or_default() += 1;
 
@@ -255,44 +275,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	)?;
 
 	Ok(Value)
-}
-
-/// Classifies one event row into its process kind.
-fn Kind_Of(Port:&str, Flow:&str) -> &'static str {
-	if Port.starts_with("ExtHostRPC/") {
-		return "RPC";
-	}
-
-	if Port.starts_with("Node/child_process/")
-		|| Flow.contains("child_process")
-		|| Flow.contains("child/")
-	{
-		return "Child";
-	}
-
-	if Port.starts_with("Node/worker_threads/") {
-		return "Worker";
-	}
-
-	if Port.contains("MessagePort") || Port.contains("MessageChannel") {
-		return "MessagePort";
-	}
-
-	if Port.starts_with("CDP/")
-		|| Port.starts_with("Shock/")
-		|| Flow.contains("cdp/")
-	{
-		return "CDP";
-	}
-
-	if Flow.starts_with("ui/")
-		|| Port.starts_with("VSCodeAPI/window/")
-		|| Port.contains("webview")
-	{
-		return "Renderer";
-	}
-
-	"InProcess"
 }
 
 /// Sorted target URLs from the drained events metadata.

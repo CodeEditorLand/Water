@@ -22,11 +22,13 @@
 //!
 //! ## Limits
 //!
-//! - Order and cleanup only; `Activate`, `Child`, `Environment`, `Events`,
-//!   `ExtHost`, `Home`, `Launch`, `Live`, `Probe`, `Ready`, `Server`,
-//!   `Synthetic` and `Validate` own their stages.
+//! - Order and cleanup only; `Activate`, `CDP`, `Child`, `Environment`,
+//!   `Events`, `ExtHost`, `Home`, `Launch`, `Live`, `Logs`, `Probe`, `Ready`,
+//!   `Server`, `Synthetic` and `Validate` own their stages.
 
 pub mod Activate;
+
+pub mod CDP;
 
 pub mod Child;
 

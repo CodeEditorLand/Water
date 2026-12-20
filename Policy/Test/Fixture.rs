@@ -76,18 +76,7 @@ fn WrapperChainAtoBtoHostIsInteractiveMock() {
 
 	let Out = Root.path().join("Out");
 
-	::Policy::Parse_Count::Reset();
-
-	::Schema::Parse_Count::Reset();
-
 	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
-
-	eprintln!(
-		"TEMP_PARSES policy_fixture policy={} schema={} total={}",
-		::Policy::Parse_Count::Get(),
-		::Schema::Parse_Count::Get(),
-		::Policy::Parse_Count::Get() + ::Schema::Parse_Count::Get()
-	);
 
 	let Row = Surface(&Value, "VSCodeAPI/workspace/pick");
 

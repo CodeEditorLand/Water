@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Editor>, <WaterDir>) -> Result<Value, String>`: scans
 //!   `<Editor>/src/vs/workbench/api/test/**` for VS Code test scenario metadata
-//!   (`Policy::Scenario`), collects corroboration rows (`Policy::Corroborate`),
+//!   and corroboration rows in one parse per file (`Policy::Tests::Both`),
 //!   digests every test source file and reads the optional
 //!   `<WaterDir>/diagnostics.json` summary (`Typecheck::Summary`), then writes
 //!   the deterministic document to `<WaterDir>/Oracle.json` and
@@ -46,9 +46,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}
 
-	let Scenarios = ::Policy::Scenario::Fn(Editor)?;
-
-	let Corroboration = ::Policy::Corroborate::Fn(Editor)?;
+	let (Scenarios, Corroboration) = ::Policy::Tests::Both(Editor)?;
 
 	let Files = ::Policy::Test_Source::Files(Editor);
 

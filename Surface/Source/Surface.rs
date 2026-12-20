@@ -10,6 +10,9 @@
 //!   `VSCodeAPI/languages/<method>` map, gates it, writes
 //!   `<WaterDir>/Generated/Water/<Interface>.rs` and `.json`, and returns the
 //!   map length.
+//! - `Fn_With_Model(<Common>, <WaterDir>, <Model>) -> Result<usize, String>`:
+//!   same generation from an already parsed schema model without re-parsing the
+//!   Editor sources, for callers that reuse one model across stages.
 //! - `Variant_Fields() -> &'static [(&'static str, &'static str)]`: the
 //!   `ProviderType::Enum` variant -> exact `ILanguageFeaturesService` field
 //!   table.
@@ -67,21 +70,7 @@ pub fn Fn(
 
 	WaterDir:&Path,
 ) -> Result<usize, String> {
-	let ProviderType = Common
-		.join("Configuration")
-		.join("Source")
-		.join("LanguageFeature")
-		.join("DTO")
-		.join("ProviderType.rs");
-
-	let Text = Hosted::File::Read(&ProviderType)
-		.map_err(|_| "Source_Missing".to_string())?;
-
-	let Variants = Variants_Of(&Text);
-
-	if Variants.is_empty() {
-		return Err("Source_Missing".into());
-	}
+	let Variants = Variants_From(Common)?;
 
 	let Land = Land_Of(Common, Mountain)?;
 
@@ -108,14 +97,67 @@ pub fn Fn(
 
 	let Model = Schema::Schema::Parse::Fn(&Features, &ExtHost)?;
 
+	Generate(WaterDir, &Variants, &Model)
+}
+
+/// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/` from an
+/// already parsed schema model, without re-parsing the Editor sources.
+///
+/// # Errors
+///
+/// Returns `Source_Missing` when the ProviderType file is missing or empty, a
+/// schema or register-method error naming the field (and variant where
+/// mapped), a naming-gate error listing every violation, or a write error for
+/// the generated files.
+pub fn Fn_With_Model(
+	Common:&Path,
+
+	WaterDir:&Path,
+
+	Model:&Model,
+) -> Result<usize, String> {
+	let Variants = Variants_From(Common)?;
+
+	Generate(WaterDir, &Variants, Model)
+}
+
+/// Reads the ProviderType variants, refusing a missing or empty file.
+fn Variants_From(Common:&Path) -> Result<Vec<String>, String> {
+	let ProviderType = Common
+		.join("Configuration")
+		.join("Source")
+		.join("LanguageFeature")
+		.join("DTO")
+		.join("ProviderType.rs");
+
+	let Text = Hosted::File::Read(&ProviderType)
+		.map_err(|_| "Source_Missing".to_string())?;
+
+	let Variants = Variants_Of(&Text);
+
+	if Variants.is_empty() {
+		return Err("Source_Missing".into());
+	}
+
+	Ok(Variants)
+}
+
+/// Generates the map and artifacts from parsed variants and schema model.
+fn Generate(
+	WaterDir:&Path,
+
+	Variants:&[String],
+
+	Model:&Model,
+) -> Result<usize, String> {
 	let Interface =
 		Model.Interfaces.first().ok_or("schema has no interface")?;
 
 	let Artifact = Interface.Name.clone();
 
-	let Map = Map_Of(&Model, &Variants)?;
+	let Map = Map_Of(Model, Variants)?;
 
-	Gate(&Map, &Model, &Artifact)?;
+	Gate(&Map, Model, &Artifact)?;
 
 	let mut Arms:Vec<proc_macro2::TokenStream> = Vec::new();
 

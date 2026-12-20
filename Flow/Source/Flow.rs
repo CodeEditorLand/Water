@@ -13,7 +13,9 @@
 //!   (`Emit::Emit::Fn`) -> UI scenarios (`Parity::Parity::UI::Generate`) ->
 //!   coverage -> reverse -> parity, then, when live, the harness, a re-read of
 //!   `<WaterDir>/Harness/Events.json` and coverage -> reverse -> parity again
-//!   (mechanism: `Pass_Fn`).
+//!   (mechanism: `Pass_Fn`). The schema model is parsed once per run and
+//!   reused by the schema write and surface stages (`Schema::Schema::Model_Fn`,
+//!   `Schema::Schema::Fn_With_Model`, `Surface::Surface::Fn_With_Model`).
 //! - `MUST` digest each pass over the present `Files::Entries` files
 //!   (`Schema.json`, `Policy.json`, `Coverage.json`, `Reverse.json`,
 //!   `Parity.json`, `Harness/Events.json`) with `Digest::Digest_Fn::Fn`, record
@@ -177,6 +179,19 @@ fn Run(
 
 	let mut Last_Revision = Value::Null;
 
+	let (Features, ExtHost) = Editor_Sources(Editor)?;
+
+	// Parse the schema model once per run when the schema stage runs; every
+	// pass reuses it instead of re-parsing the Editor sources.
+	let Model = if Resume {
+		None
+	} else {
+		Some(
+			Schema::Schema::Model_Fn(&Features, &ExtHost)
+				.map_err(|Error| format!("Flow schema: {Error}"))?,
+		)
+	};
+
 	for Pass in 1..=MaxPasses {
 		let Live_Record = Pass_Fn(
 			Editor,
@@ -186,6 +201,7 @@ fn Run(
 			Probe.as_deref(),
 			Port,
 			Resume,
+			Model.as_ref(),
 		)?;
 
 		let Current_Revision = Revision::Current(Editor, &WaterDir)?;
@@ -283,9 +299,9 @@ fn Pass_Fn(
 	Port:Option<u16>,
 
 	Resume:bool,
-) -> Result<Option<Value>, String> {
-	let (Features, ExtHost) = Editor_Sources(Editor)?;
 
+	Model:Option<&Schema::Schema::Model>,
+) -> Result<Option<Value>, String> {
 	if Resume {
 		let SchemaPath = WaterDir.join("Schema.json");
 
@@ -296,13 +312,17 @@ fn Pass_Fn(
 			));
 		}
 	} else {
-		Schema::Schema::Fn(&Features, &ExtHost, WaterDir)
+		let Model = Model.ok_or_else(|| {
+			"Flow schema: Schema_Model_Missing".to_string()
+		})?;
+
+		Schema::Schema::Fn_With_Model(Model, WaterDir)
 			.map_err(|Error| format!("Flow schema: {Error}"))?;
 
 		Core::Surface::Table::Fn(WaterDir)
 			.map_err(|Error| format!("Flow surface-table: {Error}"))?;
 
-		Surface::Surface::Fn(Common, Mountain, WaterDir)
+		Surface::Surface::Fn_With_Model(Common, WaterDir, Model)
 			.map_err(|Error| format!("Flow surface: {Error}"))?;
 
 		Map::Map::Fn(WaterDir).map_err(|Error| format!("Flow map: {Error}"))?;

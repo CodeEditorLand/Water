@@ -195,7 +195,15 @@ has no directory; `Echo` has 0 TS files (tsconfig and package only);
 `MountainParityReceiptIsWrittenAndDeterministic`) and writes
 `receipts/Mountain.json` (`status: verified`).
 `cargo check -p Mountain --features Water_Generated` passes with
-`Error::Common as Error_Common`.
+`Error::Common as Error_Common`; full link
+`cargo build -p Mountain --features Water_Generated` passes (exit 0, 4m12s,
+2026-12-20 14:16-14:20, binary `Land/Target/debug/Mountain` 167,289,088 bytes;
+warnings only third-party Tao/Wry, Vine `ring` deprecation and the build-script
+note that Store plan `Editor` was absent from `Knowledge.redb` so
+`EditorModel.rs` is reused); full link
+`cargo build -p Mountain --features Water_Override` also passes (exit 0, 4m54s
+incl. build-lock wait, 14:21:50-14:26:45, binary 167,282,608 bytes, same warning
+set).
 
 **Probe Addon** - `Addon` is a napi-rs `cdylib` (`probe.node`) that compiles
 `Probe.ts` with `Compile::Probe!` at build time, supplies parameters and owns

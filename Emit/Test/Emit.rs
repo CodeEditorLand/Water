@@ -2611,6 +2611,402 @@ fn Fn_Refuses_Malformed_Wind_Surface_Table() {
 	);
 }
 
+/// Checks Wind's generated tree carries the typed policy, shortcut, UI and
+/// protocol tables from Water's ledger artifacts, keeps `SurfaceTable.ts`
+/// byte-identical, exports every module and is deterministic.
+#[test]
+fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
+	let First = "VSCodeAPI/window/showInformationMessage";
+
+	let Second = "VSCodeAPI/window/showWarningMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[Row(First, "exact"), Row(Second, "exact")],
+		Some(&[First, Second]),
+	);
+
+	let Wind = Root.path().join("Element/Wind");
+
+	std::fs::create_dir_all(Wind.join("Configuration/Source"))
+		.expect("create Wind");
+
+	let Table = format!(
+		r#"{{"surfaces":[{{"declared":true,"id":"{First}","kind":"callable","name":"showInformationMessage","namespace":"VSCodeAPI/window","observed":true,"surface":"{First}"}},{{"declared":true,"id":"{Second}","kind":"callable","name":"showWarningMessage","namespace":"VSCodeAPI/window","observed":true,"surface":"{Second}"}}]}}"#
+	);
+
+	std::fs::write(WaterDir.join("SurfaceTable.json"), &Table)
+		.expect("write surface table");
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit baseline");
+
+	let Out = Wind.join("Configuration/Generated");
+
+	let Baseline =
+		std::fs::read_to_string(Out.join("SurfaceTable.ts")).expect("baseline");
+
+	std::fs::write(
+		WaterDir.join("Policy.json"),
+		format!(
+			r#"{{
+  "surfaces": [
+    {{"Surface":"{Second}","Effect":"Read","Strategy":"Fuzz","Skip":false,"Channel":"MainThreadWindow"}},
+    {{"Surface":"{First}","Effect":"Interactive","Strategy":"Mock","Skip":false,"Channel":"MainThreadDialogs"}}
+  ]
+}}"#
+		),
+	)
+	.expect("write policy");
+
+	Write_Shortcuts(
+		&WaterDir,
+		&format!(
+			r#"{{
+  "shortcuts": [
+    {{"Surface":"{Second}","Provider":"Native","Kind":"grammar","Entries":[{{"Args":"[\"z\"]","Result":"last"}},{{"Args":"[\"a\"]","Result":"first"}}]}},
+    {{"Surface":"{First}","Provider":"Native","Kind":"pure","Entries":[{{"Args":"[]","Result":"null"}}]}}
+  ]
+}}"#
+		),
+	);
+
+	std::fs::write(
+		WaterDir.join("UI.json"),
+		format!(
+			r#"{{
+  "counts": {{"commands":1,"menus":1,"scenarios":2,"views":0}},
+  "scenarios": [
+    {{"Id":"menu:window:showWarningMessage","Kind":"menu","Command":"{Second}","Menu":"window","Title":"always"}},
+    {{"Id":"command:showInformationMessage","Kind":"command","Command":"{First}","Title":"Show"}}
+  ]
+}}"#
+		),
+	)
+	.expect("write ui");
+
+	Write_Protocol(
+		&WaterDir,
+		r#"{
+  "dollarMethods": 2,
+  "proxyIdentifiers": 1,
+  "registerMethods": 0,
+  "shapes": 1,
+  "shapeNames": ["MainThreadWindowShape"],
+  "shapeMethods": {
+    "MainThreadWindowShape": ["$showWarningMessage", "$showInformationMessage"],
+    "ExtHostWindowShape": []
+  }
+}"#,
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit with ledgers");
+
+	for File in [
+		"Policy.ts",
+		"Protocol.ts",
+		"Shortcuts.ts",
+		"SurfaceTable.ts",
+		"UI.ts",
+		"Module.ts",
+	] {
+		assert!(Out.join(File).is_file(), "{File} must be emitted");
+	}
+
+	let Surface = std::fs::read_to_string(Out.join("SurfaceTable.ts"))
+		.expect("read surface");
+
+	assert_eq!(
+		Baseline, Surface,
+		"SurfaceTable.ts must stay byte-identical when typed tables are added"
+	);
+
+	let Policy = std::fs::read_to_string(Out.join("Policy.ts"))
+		.expect("read policy");
+
+	assert!(Policy.contains("export interface PolicyRow"), "{Policy}");
+
+	assert!(
+		Policy.contains("export const POLICY_TABLE = ["),
+		"{Policy}"
+	);
+
+	assert!(
+		Policy.find(First).expect("first policy row")
+			< Policy.find(Second).expect("second policy row"),
+		"policy rows must be sorted by surface: {Policy}"
+	);
+
+	assert!(
+		Policy.contains("effect: \"Interactive\""),
+		"{Policy}"
+	);
+
+	assert!(Policy.contains("export function FindPolicy"), "{Policy}");
+
+	let Shortcuts = std::fs::read_to_string(Out.join("Shortcuts.ts"))
+		.expect("read shortcuts");
+
+	assert!(
+		Shortcuts.contains("export const SHORTCUT_TABLE = ["),
+		"{Shortcuts}"
+	);
+
+	assert!(
+		Shortcuts.find(First).expect("first shortcut row")
+			< Shortcuts.find(Second).expect("second shortcut row"),
+		"shortcut rows must be sorted by surface: {Shortcuts}"
+	);
+
+	assert!(
+		Shortcuts.contains("export function FindShortcuts"),
+		"{Shortcuts}"
+	);
+
+	let UI = std::fs::read_to_string(Out.join("UI.ts")).expect("read ui");
+
+	assert!(
+		UI.contains("export const UI_SCENARIOS = ["),
+		"{UI}"
+	);
+
+	assert!(UI.contains("commands: 1"), "{UI}");
+
+	assert!(UI.contains("menus: 1"), "{UI}");
+
+	assert!(UI.contains("scenarios: 2"), "{UI}");
+
+	assert!(UI.contains("views: 0"), "{UI}");
+
+	assert!(
+		UI.find("command:showInformationMessage")
+			.expect("command scenario")
+			< UI.find("menu:window:showWarningMessage")
+				.expect("menu scenario"),
+		"UI scenarios must be sorted by id: {UI}"
+	);
+
+	assert!(UI.contains("export function FindScenario"), "{UI}");
+
+	let Protocol = std::fs::read_to_string(Out.join("Protocol.ts"))
+		.expect("read protocol");
+
+	assert!(
+		Protocol.contains("export const PROTOCOL_SHAPES = ["),
+		"{Protocol}"
+	);
+
+	assert!(
+		Protocol.contains("export const PROTOCOL_METHODS = ["),
+		"{Protocol}"
+	);
+
+	assert!(
+		Protocol.find("ExtHostWindowShape").expect("ext host shape")
+			< Protocol
+				.find("MainThreadWindowShape")
+				.expect("main thread shape"),
+		"protocol shapes must be sorted by name: {Protocol}"
+	);
+
+	assert!(
+		Protocol.find("\"$showInformationMessage\"")
+			.expect("first method")
+			< Protocol
+				.find("\"$showWarningMessage\"")
+				.expect("second method"),
+		"protocol methods must be sorted per shape: {Protocol}"
+	);
+
+	assert!(
+		Protocol.contains("dollarMethods: 2"),
+		"{Protocol}"
+	);
+
+	assert!(
+		Protocol.contains("shapeMethods: 2"),
+		"{Protocol}"
+	);
+
+	assert!(Protocol.contains("export function FindShape"), "{Protocol}");
+
+	let Module = std::fs::read_to_string(Out.join("Module.ts"))
+		.expect("read module");
+
+	for Line in [
+		"export * from \"./Policy.js\";",
+		"export * from \"./Protocol.js\";",
+		"export * from \"./Shortcuts.js\";",
+		"export * from \"./SurfaceTable.js\";",
+		"export * from \"./UI.js\";",
+	] {
+		assert!(Module.contains(Line), "{Module}");
+	}
+
+	let Manifest = std::fs::read_to_string(Out.join(".Water_Emit.json"))
+		.expect("read manifest");
+
+	for File in ["Policy.ts", "Protocol.ts", "Shortcuts.ts", "UI.ts"] {
+		assert!(Manifest.contains(File), "{Manifest}");
+	}
+
+	let Snapshot = [
+		"Policy.ts",
+		"Protocol.ts",
+		"Shortcuts.ts",
+		"SurfaceTable.ts",
+		"UI.ts",
+		"Module.ts",
+	]
+	.iter()
+	.map(|File| std::fs::read_to_string(Out.join(File)).expect("read"))
+	.collect::<Vec<_>>();
+
+	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+
+	for (File, Before) in
+		["Policy.ts", "Protocol.ts", "Shortcuts.ts", "SurfaceTable.ts", "UI.ts", "Module.ts"]
+			.iter()
+			.zip(Snapshot.iter())
+	{
+		let After = std::fs::read_to_string(Out.join(File)).expect("read again");
+
+		assert_eq!(Before, &After, "{File} must be deterministic");
+	}
+}
+
+/// Checks removing a ledger source removes its stale typed table and stops
+/// re-exporting it from `Module.ts`.
+#[test]
+fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
+	let Surface = "VSCodeAPI/languages/registerHoverProvider";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Wind = Root.path().join("Element/Wind");
+
+	std::fs::create_dir_all(Wind.join("Configuration/Source"))
+		.expect("create Wind");
+
+	std::fs::write(
+		WaterDir.join("SurfaceTable.json"),
+		format!(
+			r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
+		),
+	)
+	.expect("write surface table");
+
+	std::fs::write(
+		WaterDir.join("Policy.json"),
+		format!(
+			r#"{{"surfaces":[{{"Surface":"{Surface}","Effect":"Pure","Strategy":"Fuzz","Skip":false,"Channel":""}}]}}"#
+		),
+	)
+	.expect("write policy");
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	let Out = Wind.join("Configuration/Generated");
+
+	assert!(Out.join("Policy.ts").is_file(), "Policy.ts must be emitted");
+
+	std::fs::remove_file(WaterDir.join("Policy.json")).expect("remove policy");
+
+	Emit::Fn(&Mountain, &WaterDir).expect("re-emit without policy");
+
+	assert!(
+		!Out.join("Policy.ts").exists(),
+		"stale Policy.ts must be removed"
+	);
+
+	let Module = std::fs::read_to_string(Out.join("Module.ts"))
+		.expect("read module");
+
+	assert!(
+		!Module.contains("Policy.js"),
+		"Module.ts must stop exporting Policy.js: {Module}"
+	);
+
+	let Manifest = std::fs::read_to_string(Out.join(".Water_Emit.json"))
+		.expect("read manifest");
+
+	assert!(
+		!Manifest.contains("Policy.ts"),
+		"manifest must drop Policy.ts: {Manifest}"
+	);
+}
+
+/// Checks malformed optional table artifacts refuse before any Wind file is
+/// written.
+#[test]
+fn Write_Element_Refuses_Malformed_Typed_Tables() {
+	let Surface = "VSCodeAPI/languages/registerHoverProvider";
+
+	let (Root, _Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Wind = Root.path().join("Element/Wind");
+
+	std::fs::create_dir_all(Wind.join("Configuration/Source"))
+		.expect("create Wind");
+
+	std::fs::write(
+		WaterDir.join("SurfaceTable.json"),
+		format!(
+			r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
+		),
+	)
+	.expect("write surface table");
+
+	let Cases = [
+		(
+			"Policy.json",
+			r#"{"surfaces":[{"Surface":"x","Effect":"Wrong","Strategy":"Fuzz","Skip":false,"Channel":""}]}"#,
+			"Policy_Invalid:effect:Wrong",
+		),
+		(
+			"Shortcuts.json",
+			r#"{"shortcuts":[{"Surface":"x","Provider":"Native","Kind":"wrong","Entries":[]}]}"#,
+			"Shortcuts_Invalid:kind:wrong",
+		),
+		(
+			"UI.json",
+			r#"{"scenarios":[{"Id":"x","Kind":"wrong","Command":"x"}]}"#,
+			"UI_Invalid:kind:wrong",
+		),
+		(
+			"Protocol.json",
+			r#"{"shapeMethods":[]}"#,
+			"Protocol_Invalid:shapeMethods",
+		),
+	];
+
+	for (File, Text, Expected) in Cases {
+		for Each in [
+			"Policy.json",
+			"Shortcuts.json",
+			"UI.json",
+			"Protocol.json",
+		] {
+			let _ = std::fs::remove_file(WaterDir.join(Each));
+		}
+
+		std::fs::write(WaterDir.join(File), Text).expect("write bad table");
+
+		let Error = ::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+			.expect_err("must refuse");
+
+		assert!(
+			Error.contains(Expected),
+			"{File}: unexpected error: {Error}"
+		);
+
+		assert!(
+			!Wind.join("Configuration/Generated/SurfaceTable.ts").exists(),
+			"{File}: nothing must be written when a table is malformed"
+		);
+	}
+}
+
 /// A generated Rust tile with a single-use binding is written inlined, and a
 /// second write leaves the bytes unchanged.
 #[test]

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Editor>) -> Result<Vec<Scenario>, String>`: parses every `.ts` file
-//!   under `<Editor>/src/vs/workbench/api/test` with Rest/OXC and records each
+//!   under `<Editor>/src/vs/workbench/api/test` with Rest/OXC (once per file,
+//!   shared with `Corroborate` via `Tests::For_File`) and records each
 //!   `suite(...)`, `test(...)`, `suite.skip(...)`, `test.skip(...)`,
 //!   `suite.only(...)` and `test.only(...)` call whose first argument is a
 //!   string literal or an interpolation-free template literal, with exact byte
@@ -22,10 +23,8 @@
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{Argument, CallExpression, Expression, TemplateLiteral};
+use oxc_ast::ast::{Argument, CallExpression, Expression, Program, TemplateLiteral};
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
 
@@ -71,66 +70,19 @@ pub struct Scenario {
 ///
 /// Returns an error naming the file when a test file cannot be read or parsed.
 pub fn Fn(Editor:&Path) -> Result<Vec<Scenario>, String> {
-	let mut Out:Vec<Scenario> = Vec::new();
-
-	for Path in Test_Source::Files(Editor) {
-		let Text = std::fs::read_to_string(&Path)
-			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-		let mut Collected = Collect_File(&Text, &Path)?;
-
-		let Relative = Test_Source::Relative(Editor, &Path);
-
-		for Row in Collected.drain(..) {
-			Out.push(Scenario { File:Relative.clone(), ..Row });
-		}
-	}
-
-	Out.sort_by(|Left, Right| {
-		(&Left.File, Left.Start, &Left.Kind, &Left.Name).cmp(&(
-			&Right.File,
-			Right.Start,
-			&Right.Kind,
-			&Right.Name,
-		))
-	});
-
-	Out.dedup_by(|Left, Right| {
-		Left.File == Right.File
-			&& Left.Start == Right.Start
-			&& Left.Kind == Right.Kind
-			&& Left.Name == Right.Name
-	});
-
-	Ok(Out)
+	crate::Tests::Scenarios(Editor)
 }
 
-/// Parses one test file and returns scenarios without the relative file path.
-fn Collect_File(Text:&str, Path:&Path) -> Result<Vec<Scenario>, String> {
-	let Allocator = Allocator::default();
-
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	crate::Parse_Count::Bump();
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
-
-	if !Parsed.diagnostics.is_empty() {
-		let Errors:Vec<String> =
-			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
-
-		return Err(format!(
-			"{}: parse errors: {}",
-			Path.display(),
-			Errors.join("; ")
-		));
-	}
-
+/// Collects scenario rows from an already parsed program without file paths.
+pub(crate) fn Collect_Program<'a>(
+	Text:&'a str,
+	Program:&Program<'a>,
+) -> Vec<Scenario> {
 	let mut Collector = Collector { Text, Rows:Vec::new() };
 
-	Collector.visit_program(&Parsed.program);
+	Collector.visit_program(Program);
 
-	Ok(Collector.Rows)
+	Collector.Rows
 }
 
 /// AST visitor collecting `suite` and `test` scenario calls.

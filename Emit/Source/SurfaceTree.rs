@@ -7,25 +7,28 @@
 //!   this list and skips absent dirs.
 //! - `Write_Element(<Element>, <WaterDir>, <Name>) -> Result<usize, String>`
 //!   reads `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table`
-//!   identity rows) and writes
-//!   `<Element>/Configuration/Generated/SurfaceTable.ts` and `Module.ts`,
-//!   returning the number of generated files emitted.
+//!   identity rows) plus optional `<WaterDir>/{Policy,Shortcuts,UI,Protocol}.json`
+//!   and writes `<Element>/Configuration/Generated/SurfaceTable.ts`, `Module.ts`
+//!   and the present typed tables `Policy.ts`/`Shortcuts.ts`/`UI.ts`/
+//!   `Protocol.ts`, returning the number of generated files emitted.
 //! - `MUST` emit `SurfaceTable.ts` with the exact shared `SURFACE_TABLE` rows,
 //!   a `SurfaceRow` interface, a literal `SurfaceID` union derived from the
 //!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface`.
+//! - `MUST` emit the present typed tables from `Emit::Tables` and re-export
+//!   every emitted module from `Module.ts` in sorted order.
 //! - `MUST` scaffold `<Element>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
 //! - Refuses a missing/malformed `SurfaceTable.json`, a duplicate row ID, a
-//!   non-schema surface row shape, or a non-callable/non-field kind (mechanism:
-//!   `Result`).
+//!   non-schema surface row shape, a non-callable/non-field kind, or a
+//!   malformed optional table artifact (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Emits only the shared surface identity table and its module index; per
-//!   channel/command/route tables remain follow-up emitters.
+//! - Optional typed tables are emitted only when their source JSON exists; an
+//!   absent source leaves no table and stale cleanup removes a previous copy.
 //! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
 //!   verifies the generated tree.
 //!
@@ -237,15 +240,23 @@ fn Surface_Source(Rows:&[Row]) -> String {
 }
 
 /// Renders `Configuration/Generated/Module.ts`, the generated module index.
-fn Module_Source() -> String {
+fn Module_Source(Emitted:&BBTreeSet<String>) -> String {
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line("");
 
-	Out.Line(&format!(
-		"export * from {};",
-		Hosted::TS::Quote("./SurfaceTable.js")
-	));
+	for File in Emitted.iter() {
+		if File == "Module.ts" || !File.ends_with(".ts") {
+			continue;
+		}
+
+		let Stem = File.strip_suffix(".ts").unwrap_or(File);
+
+		Out.Line(&format!(
+			"export * from {};",
+			Hosted::TS::Quote(&format!("./{}.js", Stem))
+		));
+	}
 
 	Out.Finish()
 }
@@ -323,6 +334,8 @@ pub fn Write_Element(
 ) -> Result<usize, String> {
 	let Rows = Read_Rows(WaterDir)?;
 
+	let Tables = crate::Tables::Read(WaterDir)?;
+
 	let Generated = Element.join("Configuration").join("Generated");
 
 	Hosted::File::Ensure(&Generated)?;
@@ -340,7 +353,9 @@ pub fn Write_Element(
 
 	Count += 1;
 
-	crate::Write::Fn(&Generated.join("Module.ts"), &Module_Source())?;
+	Count += crate::Tables::Write(&Generated, &Tables, &mut Emitted)?;
+
+	crate::Write::Fn(&Generated.join("Module.ts"), &Module_Source(&Emitted))?;
 
 	Emitted.insert("Module.ts".into());
 
