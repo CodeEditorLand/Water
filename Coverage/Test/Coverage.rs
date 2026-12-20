@@ -5,8 +5,11 @@
 //! - Fixture-based tests over temporary Water directories: declared schema
 //!   fields/methods union dictionary surfaces, emitted map rows and generated
 //!   artifacts, observed normalized events (`Harness`/root) or tile receipts,
-//!   sorted gap lists, deterministic output, and Editor parsing through
-//!   `Schema` when `Schema.json` is absent.
+//!   sorted gap lists, deterministic output, Editor parsing through `Schema`
+//!   when `Schema.json` is absent, optional `Unobservable.json` classification
+//!   rows (`{Surface, Witness}`) moving surfaces out of `route/gap`, and the
+//!   `Policy.json` coverage gate (`route/policyMissing` fails `Check` when
+//!   incomplete and passes when complete).
 //! - `MUST` fail when a count, list, ordering or output byte drifts between
 //!   runs (mechanism: `assert_eq!`/`assert!` panics).
 //!
@@ -219,6 +222,40 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 		}),
 	)
 	.expect("write Harness Events.json");
+}
+
+/// Writes `<Dir>/Unobservable.json` rows `{Surface, Witness}`.
+fn Write_Unobservable(Dir:&Path, Rows:&[(&str, &str)]) {
+	let Items:Vec<serde_json::Value> = Rows
+		.iter()
+		.map(|(Surface, Witness)| {
+			json!({
+				"Surface": Surface,
+				"Witness": Witness
+			})
+		})
+		.collect();
+
+	JSON::Write(&Dir.join("Unobservable.json"), &json!(Items))
+		.expect("write Unobservable.json");
+}
+
+/// Writes `<Dir>/Policy.json` rows with `Surface` names.
+fn Write_Policy(Dir:&Path, Surfaces:&[&str]) {
+	let Rows:Vec<serde_json::Value> = Surfaces
+		.iter()
+		.map(|Surface| {
+			json!({
+				"Surface": Surface,
+				"Effect": "Read",
+				"Strategy": "Fuzz",
+				"Skip": false
+			})
+		})
+		.collect();
+
+	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": Rows }))
+		.expect("write Policy.json");
 }
 
 /// Reads a JSON pointer array into a vector of strings.
@@ -835,5 +872,319 @@ fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
 	assert!(
 		Error.contains("schema sources not found"),
 		"unexpected error: {Error}"
+	);
+}
+
+/// Checks that `Unobservable.json` rows join `route/unobservable`, stay out
+/// of `route/gap`, and stay sorted and deterministic.
+#[test]
+fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	JSON::Write(
+		&Dir.join("Dictionary.json"),
+		&json!({
+			"surfaces": [
+				"VSCodeAPI/tasks/fetchTasks",
+				"VSCodeAPI/tasks/registerTaskProvider",
+				"VSCodeAPI/tasks/extraTask"
+			]
+		}),
+	)
+	.expect("write Dictionary.json");
+
+	Write_Map(&Dir);
+
+	Write_Events(
+		&Dir,
+		&[
+			"completionProvider",
+			"VSCodeAPI/languages/registerHoverProvider",
+		],
+	);
+
+	Write_Unobservable(
+		&Dir,
+		&[
+			("VSCodeAPI/tasks/registerTaskProvider", "witness b"),
+			("VSCodeAPI/tasks/fetchTasks", "witness a"),
+		],
+	);
+
+	let Value =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+
+	assert_eq!(
+		Value.pointer("/counts/unobservable").and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
+
+	assert_eq!(
+		Value
+			.pointer("/route/counts/unobservable")
+			.and_then(|Item| Item.as_u64()),
+		Some(2)
+	);
+
+	assert_eq!(
+		Strings(&Value, "/unobservable"),
+		vec!["VSCodeAPI/tasks/fetchTasks", "VSCodeAPI/tasks/registerTaskProvider"]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/route/unobservable"),
+		vec!["VSCodeAPI/tasks/fetchTasks", "VSCodeAPI/tasks/registerTaskProvider"]
+	);
+
+	assert_eq!(Strings(&Value, "/route/gap"), vec!["VSCodeAPI/tasks/extraTask"]);
+
+	assert!(Sorted(&Strings(&Value, "/route/unobservable")));
+
+	assert!(Sorted(&Strings(&Value, "/route/gap")));
+
+	let Written =
+		JSON::Read(&Dir.join("Coverage.json")).expect("Coverage.json parses");
+
+	assert_eq!(Written, Value);
+}
+
+/// Checks refusals for malformed `Unobservable.json` shapes and rows.
+#[test]
+fn Refuses_Malformed_Unobservable_Rows() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
+
+	Write_Map(&Dir);
+
+	// Malformed JSON.
+	std::fs::write(Dir.join("Unobservable.json"), "{ not json")
+		.expect("write malformed Unobservable.json");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("malformed unobservable JSON");
+
+	assert!(Error.contains("Unobservable.json"), "unexpected error: {Error}");
+
+	// Non-array top-level shape.
+	JSON::Write(
+		&Dir.join("Unobservable.json"),
+		&json!({
+			"Surface": "VSCodeAPI/tasks/fetchTasks",
+			"Witness": "witness"
+		}),
+	)
+	.expect("write non-array Unobservable.json");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("non-array unobservable");
+
+	assert!(
+		Error.contains("expected an array of unobservable rows"),
+		"unexpected error: {Error}"
+	);
+
+	// Row missing Surface.
+	JSON::Write(
+		&Dir.join("Unobservable.json"),
+		&json!([{ "Witness": "witness" }]),
+	)
+	.expect("write missing Surface row");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("missing unobservable Surface");
+
+	assert!(Error.contains("`Surface`"), "unexpected error: {Error}");
+
+	// Row with non-string Surface.
+	JSON::Write(
+		&Dir.join("Unobservable.json"),
+		&json!([{ "Surface": 1, "Witness": "witness" }]),
+	)
+	.expect("write non-string Surface row");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("non-string unobservable Surface");
+
+	assert!(Error.contains("`Surface`"), "unexpected error: {Error}");
+
+	// Row with empty Surface.
+	JSON::Write(
+		&Dir.join("Unobservable.json"),
+		&json!([{ "Surface": "   ", "Witness": "witness" }]),
+	)
+	.expect("write empty Surface row");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("empty unobservable Surface");
+
+	assert!(Error.contains("`Surface`"), "unexpected error: {Error}");
+}
+
+/// Checks refusals for missing, non-string or empty `Witness` rows.
+#[test]
+fn Refuses_Empty_Unobservable_Witness() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Schema(&Dir);
+
+	Write_Dictionary(&Dir);
+
+	Write_Map(&Dir);
+
+	// Row missing Witness.
+	JSON::Write(
+		&Dir.join("Unobservable.json"),
+		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks" }]),
+	)
+	.expect("write missing Witness row");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("missing unobservable Witness");
+
+	assert!(Error.contains("`Witness`"), "unexpected error: {Error}");
+
+	// Row with empty Witness.
+	JSON::Write(
+		&Dir.join("Unobservable.json"),
+		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": "" }]),
+	)
+	.expect("write empty Witness row");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("empty unobservable Witness");
+
+	assert!(Error.contains("`Witness`"), "unexpected error: {Error}");
+
+	// Row with whitespace-only Witness.
+	JSON::Write(
+		&Dir.join("Unobservable.json"),
+		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": "   " }]),
+	)
+	.expect("write whitespace Witness row");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("whitespace unobservable Witness");
+
+	assert!(Error.contains("`Witness`"), "unexpected error: {Error}");
+
+	// Row with non-string Witness.
+	JSON::Write(
+		&Dir.join("Unobservable.json"),
+		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": 1 }]),
+	)
+	.expect("write non-string Witness row");
+
+	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
+		.expect_err("non-string unobservable Witness");
+
+	assert!(Error.contains("`Witness`"), "unexpected error: {Error}");
+}
+
+/// Writes the minimal Water fixture whose route partition is closed: every
+/// route-declared surface is observed, with zero gap and zero unmatched.
+fn Write_Closed_Route(Dir:&Path) {
+	Write_Schema(Dir);
+
+	Write_Dictionary(Dir);
+
+	Write_Map(Dir);
+
+	Write_Events(
+		Dir,
+		&[
+			"VSCodeAPI/languages/registerHoverProvider",
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+		],
+	);
+}
+
+/// Checks that a route-declared surface without a Policy row is reported in
+/// `route/policyMissing` and fails `Coverage::Check` with a sample.
+#[test]
+fn Policy_Missing_Fails_Route_Check() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Closed_Route(&Dir);
+
+	Write_Policy(
+		&Dir,
+		&["VSCodeAPI/tasks/fetchTasks", "VSCodeAPI/tasks/registerTaskProvider"],
+	);
+
+	let Value =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+
+	assert_eq!(
+		Value
+			.pointer("/route/counts/policyMissing")
+			.and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
+
+	assert_eq!(
+		Strings(&Value, "/route/policyMissing"),
+		vec!["VSCodeAPI/languages/registerHoverProvider"]
+	);
+
+	let Error = Coverage::Check(&Dir).expect_err("policy missing gate");
+
+	assert!(Error.contains("policyMissing 1"), "unexpected error: {Error}");
+
+	assert!(
+		Error.contains("VSCodeAPI/languages/registerHoverProvider"),
+		"unexpected error: {Error}"
+	);
+}
+
+/// Checks that Policy rows for every route-declared surface yield
+/// `policyMissing == 0` and pass `Coverage::Check`.
+#[test]
+fn Policy_Complete_Passes_Route_Check() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Closed_Route(&Dir);
+
+	Write_Policy(
+		&Dir,
+		&[
+			"VSCodeAPI/languages/registerHoverProvider",
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+		],
+	);
+
+	let Value =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+
+	assert_eq!(
+		Value
+			.pointer("/route/counts/policyMissing")
+			.and_then(|Item| Item.as_u64()),
+		Some(0)
+	);
+
+	assert!(Strings(&Value, "/route/policyMissing").is_empty());
+
+	let Detail = Coverage::Check(&Dir).expect("policy complete gate");
+
+	assert!(
+		Detail.contains("gap 0 policyMissing 0 unmatched 0"),
+		"unexpected detail: {Detail}"
 	);
 }

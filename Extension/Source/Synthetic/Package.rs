@@ -1,6 +1,6 @@
 //! # Extension::Synthetic::Package: schema-derived package.json
 
-use Schema::Schema::{Method, Model};
+use Schema::Schema::{API, Method, Model};
 
 /// Returns the exact `languages.register*Provider` methods from the schema, in
 /// schema order.
@@ -14,6 +14,14 @@ pub fn Languages_Methods(Model:&Model) -> Vec<&Method> {
 				&& Method.Name.ends_with("Provider")
 		})
 		.collect()
+}
+
+/// Returns the exact `comments.createCommentController` API entry from the
+/// schema, when present.
+pub fn Comment_Controller(Model:&Model) -> Option<&API::Struct> {
+	Model.API.iter().find(|Entry| {
+		Entry.Namespace == "comments" && Entry.Name == "createCommentController"
+	})
 }
 
 /// Builds the generated `package.json` value from schema facts.

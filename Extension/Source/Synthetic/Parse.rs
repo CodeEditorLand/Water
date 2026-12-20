@@ -1,6 +1,6 @@
 //! # Extension::Synthetic::Parse: method signature and sample arguments
 
-use Schema::Schema::Method;
+use Schema::Schema::{API_Param, Method};
 
 /// One parsed parameter of a schema method signature.
 pub(super) struct Param {
@@ -165,9 +165,18 @@ fn Parse_Param(Part:&str, Method:&str) -> Result<Param, String> {
 
 /// Derives a JS sample argument expression from a parameter's schema type.
 pub(super) fn Sample_Arg(Param:&Param) -> String {
-	let Type = Param.Type.as_str();
+	Sample_Type(&Param.Type, Param.Rest)
+}
 
-	if Param.Rest {
+/// Derives a JS sample argument expression from an API parameter's schema
+/// type.
+pub(super) fn API_Arg(Param:&API_Param) -> String {
+	Sample_Type(&Param.Type, false)
+}
+
+/// Derives a JS sample argument expression from a schema type and rest flag.
+fn Sample_Type(Type:&str, Rest:bool) -> String {
+	if Rest {
 		if Type.contains("string") {
 			return "...[\".\"]".to_string();
 		}

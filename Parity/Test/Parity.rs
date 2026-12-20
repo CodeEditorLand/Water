@@ -12,13 +12,17 @@
 //!   counts and `match`/`expected`/`mismatch`/`unexercised` classification.
 //! - `Deterministic_Output_Across_Runs`, `Receipts_*` and
 //!   `Prefers_Harness_Events_And_Falls_Back_To_Root_Events` prove deterministic
-//!   `Parity.json` and receipts, present-file digests (including `Policy.json`
-//!   when present) and events fallback.
+//!   `Parity.json`, `Replay.json` and receipts, present-file digests (including
+//!   `Policy.json` when present) and events fallback.
+//! - `Classifies_Match_Mismatch_And_Unexercised` also proves `Parity.json`
+//!   carries `reference`/`candidate`/`independent`/`feasible`/`proven`/`status`
+//!   metadata and no `replay` block, with behavioural parity marked
+//!   `Not_Proven` because no independent comparison is performed.
 //! - `Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts`,
 //!   `Replay_Handles_Native_Miss_And_Ambiguity` and
 //!   `Shortcuts_Propose_Pure_Deterministic_Surfaces` prove bounded
-//!   `Args`/`Result` loading, replay counts/diffs and `Shortcuts.json`
-//!   proposals.
+//!   `Args`/`Result` loading, replay counts/diffs in the separate `Replay.json`
+//!   and `Shortcuts.json` proposals.
 //! - `Refuses_Missing_Inputs_And_Invalid_Artifacts` proves missing schema,
 //!   dictionary, events or reverse artifacts and malformed inputs/stubs return
 //!   `Err`.
@@ -488,14 +492,39 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		Top,
 		BBTreeSet::from([
 			"aliases",
+			"candidate",
 			"counts",
 			"expected",
+			"feasible",
+			"independent",
 			"match",
 			"mismatch",
-			"replay",
+			"proven",
+			"reference",
+			"status",
 			"unexercised"
 		])
 	);
+
+	assert_eq!(
+		Value.get("reference").and_then(Value::as_str),
+		Some("pinned VS Code")
+	);
+
+	assert_eq!(
+		Value.get("candidate").and_then(Value::as_str),
+		Some("emitted Rust")
+	);
+
+	assert_eq!(Value.get("independent").and_then(Value::as_bool), Some(false));
+
+	assert_eq!(Value.get("feasible").and_then(Value::as_bool), Some(false));
+
+	assert_eq!(Value.get("proven").and_then(Value::as_bool), Some(false));
+
+	assert_eq!(Value.get("status").and_then(Value::as_str), Some("Not_Proven"));
+
+	assert!(Value.get("replay").is_none(), "Parity.json must not carry replay");
 
 	let CountKeys:BBTreeSet<&str> = Value
 		.get("counts")
@@ -769,6 +798,9 @@ fn Deterministic_Output_Across_Runs() {
 		std::fs::read_to_string(Dir.join("receipts/Parity.json"))
 			.expect("first receipt");
 
+	let FirstReplay = std::fs::read_to_string(Dir.join("Replay.json"))
+		.expect("first replay file");
+
 	let FirstSnapshot = Receipts(&Dir);
 
 	let Second = Parity::Fn(&Dir).expect("second run");
@@ -780,6 +812,9 @@ fn Deterministic_Output_Across_Runs() {
 		std::fs::read_to_string(Dir.join("receipts/Parity.json"))
 			.expect("second receipt");
 
+	let SecondReplay = std::fs::read_to_string(Dir.join("Replay.json"))
+		.expect("second replay file");
+
 	let SecondSnapshot = Receipts(&Dir);
 
 	assert_eq!(First, Second);
@@ -788,11 +823,15 @@ fn Deterministic_Output_Across_Runs() {
 
 	assert_eq!(FirstReceipt, SecondReceipt);
 
+	assert_eq!(FirstReplay, SecondReplay);
+
 	assert_eq!(FirstSnapshot, SecondSnapshot);
 
 	assert!(!FirstText.is_empty());
 
 	assert!(!FirstReceipt.is_empty());
+
+	assert!(!FirstReplay.is_empty());
 }
 
 /// Proves receipts record the same counts and lowercase sha256 digests for
@@ -816,6 +855,21 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
 	assert_eq!(Receipt.get("counts"), Value.get("counts"));
+
+	for Key in [
+		"candidate",
+		"feasible",
+		"independent",
+		"proven",
+		"reference",
+		"status",
+	] {
+		assert_eq!(
+			Receipt.get(Key),
+			Value.get(Key),
+			"receipt metadata drifted for {Key}"
+		);
+	}
 
 	let Digests = Receipt
 		.get("digests")
@@ -1154,7 +1208,15 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
-	let Replay = Value.get("replay").expect("replay object");
+	assert!(Value.get("replay").is_none(), "Parity.json must not carry replay");
+
+	let Replay =
+		JSON::Read(&Dir.join("Replay.json")).expect("Replay.json parses");
+
+	assert_eq!(
+		Replay.get("basis").and_then(Value::as_str),
+		Some("recorded_samples_vs_generated_native_table")
+	);
 
 	assert_eq!(Replay.pointer("/counts/args").and_then(Value::as_u64), Some(6));
 
@@ -1260,7 +1322,19 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
-	assert_eq!(Receipt.get("replay"), Some(Replay));
+	assert!(Receipt.get("replay").is_none(), "receipt must not carry replay");
+
+	assert_eq!(Receipt.get("reference"), Value.get("reference"));
+
+	assert_eq!(Receipt.get("candidate"), Value.get("candidate"));
+
+	assert_eq!(Receipt.get("independent"), Value.get("independent"));
+
+	assert_eq!(Receipt.get("feasible"), Value.get("feasible"));
+
+	assert_eq!(Receipt.get("proven"), Value.get("proven"));
+
+	assert_eq!(Receipt.get("status"), Value.get("status"));
 
 	let Shortcuts =
 		JSON::Read(&Dir.join("Shortcuts.json")).expect("shortcuts parses");
@@ -1317,6 +1391,11 @@ fn Replay_Handles_Native_Miss_And_Ambiguity() {
 	);
 
 	let Value = Replay::Fn(&Dir, &Events).expect("replay");
+
+	assert_eq!(
+		Value.get("basis").and_then(Value::as_str),
+		Some("recorded_samples_vs_generated_native_table")
+	);
 
 	assert_eq!(Value.pointer("/counts/args").and_then(Value::as_u64), Some(3));
 
@@ -1421,7 +1500,10 @@ fn Replay_Consults_Generated_Native_Table() {
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
-	let Replay = Value.get("replay").expect("replay object");
+	assert!(Value.get("replay").is_none(), "Parity.json must not carry replay");
+
+	let Replay =
+		JSON::Read(&Dir.join("Replay.json")).expect("Replay.json parses");
 
 	assert_eq!(Replay.pointer("/counts/args").and_then(Value::as_u64), Some(5));
 

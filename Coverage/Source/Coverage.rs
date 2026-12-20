@@ -20,20 +20,25 @@
 //!   (`declared - emitted - observed`, plus `emitted - declared` and `observed
 //!   - declared`).
 //! - `MUST` write the route partition under `route`: `declared`, `observed`,
-//!   `policySkipped`, `unobservable`, `control`, `gap`, `unmatched` and
-//!   `counts`, where every route candidate appears exactly once
-//!   (`declared = observed union policySkipped union unobservable union control
-//!   union gap`) and `unmatched` stays verbatim (mechanism: `Route_Declared_Of`,
-//!   `Route_Gap`).
+//!   `policySkipped`, `unobservable`, `control`, `gap`, `unmatched`,
+//!   `policyMissing` and `counts`, where every route candidate appears exactly
+//!   once (`declared = observed union policySkipped union unobservable union
+//!   control union gap`) and `unmatched` stays verbatim (mechanism:
+//!   `Route_Declared_Of`, `Route_Gap`).
+//! - `MUST` read `<WaterDir>/Policy.json` `surfaces[].Surface` as the Policy
+//!   coverage set and compute `route/policyMissing` as every route-declared
+//!   surface absent from it, excluding `control` and `policySkipped`
+//!   (mechanism: `Policy_Surfaces_Of`, `Policy_Missing`).
 //! - `MUST` read optional `<WaterDir>/Unobservable.json` as a JSON array of
 //!   `{Surface, Witness}` rows, refusing a non-array shape, a non-string or
 //!   empty `Surface`, or a missing/empty `Witness`; rows whose `Surface` is
-//!   route-declared join `route/unobservable` and leave `route/gap`
-//!   (mechanism: `Unobservable_Of`).
+//!   route-declared join `route/unobservable` and leave `route/gap` (mechanism:
+//!   `Unobservable_Of`).
 //! - `Check(WaterDir:&Path) -> Result<String, String>`: hard route gate over
-//!   `<WaterDir>/Coverage.json`; succeeds only when `route/gap` and `unmatched`
-//!   are empty, otherwise returns a detail naming the gap and unmatched counts
-//!   and samples (mechanism: `Result`).
+//!   `<WaterDir>/Coverage.json`; succeeds only when `route/gap`,
+//!   `route/policyMissing` and `unmatched` are empty, otherwise returns a
+//!   detail naming the gap, policy-missing and unmatched counts and samples
+//!   (mechanism: `Result`).
 //! - `Normalize(Port:&str, Declared:&BBTreeSet<String>) -> Option<String>`:
 //!   delegates to `Core::Surface::Normalize`.
 //! - `Normalize_Preferred(Port, Schema, Dictionary) -> Option<String>`:
@@ -78,6 +83,8 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 
 	let Policy_Skipped = Policy_Skipped_Of(WaterDir)?;
 
+	let Policy_Surfaces = Policy_Surfaces_Of(WaterDir)?;
+
 	let Unobservable = Unobservable_Of(WaterDir)?;
 
 	let Route_Declared = Route_Declared_Of(WaterDir, &Model, &Dictionary);
@@ -108,12 +115,28 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Route_Unobservable:BBTreeSet<String> = BBTreeSet::new();
+	let Policy_Missing:Vec<String> = Route_Declared
+		.iter()
+		.filter(|Item| {
+			!Policy_Surfaces.contains(*Item)
+				&& !Control.contains(*Item)
+				&& !Route_Policy.contains(*Item)
+		})
+		.cloned()
+		.collect();
+
+	let Route_Unobservable:BBTreeSet<String> = Unobservable
+		.iter()
+		.filter(|Item| Route_Declared.contains(*Item))
+		.cloned()
+		.collect();
 
 	let Route_Gap:Vec<String> = Route_Declared
 		.iter()
 		.filter(|Item| {
-			!Route_Observed.contains(*Item) && !Route_Policy.contains(*Item)
+			!Route_Observed.contains(*Item)
+				&& !Route_Policy.contains(*Item)
+				&& !Route_Unobservable.contains(*Item)
 		})
 		.cloned()
 		.collect();
@@ -184,6 +207,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 				"declared": Route_Declared.len(),
 				"gap": Route_Gap.len(),
 				"observed": Route_Observed.len(),
+				"policyMissing": Policy_Missing.len(),
 				"policySkipped": Route_Policy.len(),
 				"unmatched": Unmatched.len(),
 				"unobservable": Route_Unobservable.len(),
@@ -191,11 +215,12 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 			"declared": Route_Declared.iter().collect::<Vec<&String>>(),
 			"gap": Route_Gap,
 			"observed": Route_Observed.iter().collect::<Vec<&String>>(),
+			"policyMissing": Policy_Missing,
 			"policySkipped": Route_Policy.iter().collect::<Vec<&String>>(),
 			"unobservable": Route_Unobservable.iter().collect::<Vec<&String>>(),
 		},
 		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
-		"unobservable": Vec::<String>::new(),
+		"unobservable": Route_Unobservable.iter().collect::<Vec<&String>>(),
 	});
 
 	Hosted::JSON::Write(&WaterDir.join("Coverage.json"), &Value)?;
@@ -627,6 +652,83 @@ fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	Ok(Out)
 }
 
+/// Reads `<WaterDir>/Policy.json` `surfaces[].Surface` names.
+fn Policy_Surfaces_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+
+	let Path = WaterDir.join("Policy.json");
+
+	let Ok(Text) = Hosted::File::Read(&Path) else {
+		return Ok(Out);
+	};
+
+	let Value = Hosted::JSON::Parse(&Text)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
+	else {
+		return Ok(Out);
+	};
+
+	for Row in Rows {
+		if let Some(Name) = Row.get("Surface").and_then(|Item| Item.as_str()) {
+			Insert(&mut Out, Name);
+		}
+	}
+
+	Ok(Out)
+}
+
+/// Reads optional `<WaterDir>/Unobservable.json` rows `{Surface, Witness}`
+/// (a JSON array) and returns the classified surfaces.
+fn Unobservable_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+
+	let Path = WaterDir.join("Unobservable.json");
+
+	if !Path.is_file() {
+		return Ok(Out);
+	}
+
+	let Text = Hosted::File::Read(&Path)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	let Value = Hosted::JSON::Parse(&Text)
+		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
+
+	let Rows = Value.as_array().ok_or_else(|| {
+		format!("{}: expected an array of unobservable rows", Path.display())
+	})?;
+
+	for (Index, Row) in Rows.iter().enumerate() {
+		let Surface = Row
+			.get("Surface")
+			.and_then(|Item| Item.as_str())
+			.filter(|Item| !Item.trim().is_empty())
+			.ok_or_else(|| {
+				format!(
+					"{}: unobservable row {} missing non-empty string `Surface`",
+					Path.display(),
+					Index
+				)
+			})?;
+
+		let Witness = Row.get("Witness").and_then(|Item| Item.as_str());
+
+		if Witness.map(|Item| Item.trim().is_empty()).unwrap_or(true) {
+			return Err(format!(
+				"{}: unobservable row {} missing non-empty string `Witness`",
+				Path.display(),
+				Index
+			));
+		}
+
+		Insert(&mut Out, Surface);
+	}
+
+	Ok(Out)
+}
+
 /// Candidate surfaces from the dictionary plus schema namespace methods and
 /// exported API functions, keyed by their exact `VSCodeAPI/<ns>/<name>` path.
 fn Route_Declared_Of(
@@ -674,7 +776,7 @@ fn Route_Declared_Of(
 	Out
 }
 
-/// Hard route gate: `gap == 0` and `unmatched == 0`.
+/// Hard route gate: `gap == 0`, `policyMissing == 0` and `unmatched == 0`.
 pub fn Check(WaterDir:&Path) -> Result<String, String> {
 	let Path = WaterDir.join("Coverage.json");
 
@@ -687,18 +789,31 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 		.cloned()
 		.unwrap_or_default();
 
+	let Policy_Missing = Value
+		.pointer("/route/policyMissing")
+		.and_then(|Item| Item.as_array())
+		.cloned()
+		.unwrap_or_default();
+
 	let Unmatched = Value
 		.get("unmatched")
 		.and_then(|Item| Item.as_array())
 		.cloned()
 		.unwrap_or_default();
 
-	if !Gap.is_empty() || !Unmatched.is_empty() {
+	if !Gap.is_empty() || !Policy_Missing.is_empty() || !Unmatched.is_empty() {
 		return Err(format!(
-			"route gap {} unmatched {} (gap sample: {:?}; unmatched sample: {:?})",
+			"route gap {} policyMissing {} unmatched {} (gap sample: {:?}; \
+			 policyMissing sample: {:?}; unmatched sample: {:?})",
 			Gap.len(),
+			Policy_Missing.len(),
 			Unmatched.len(),
 			Gap.iter()
+				.take(5)
+				.filter_map(|Item| Item.as_str())
+				.collect::<Vec<_>>(),
+			Policy_Missing
+				.iter()
 				.take(5)
 				.filter_map(|Item| Item.as_str())
 				.collect::<Vec<_>>(),
@@ -713,7 +828,8 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 	let Counts = Value.pointer("/route/counts").cloned().unwrap_or(Value::Null);
 
 	Ok(format!(
-		"route declared {} observed {} policySkipped {} unobservable {} control {} gap 0 unmatched 0",
+		"route declared {} observed {} policySkipped {} unobservable {} control \
+		 {} gap 0 policyMissing 0 unmatched 0",
 		Counts.get("declared").and_then(|Item| Item.as_u64()).unwrap_or(0),
 		Counts.get("observed").and_then(|Item| Item.as_u64()).unwrap_or(0),
 		Counts.get("policySkipped").and_then(|Item| Item.as_u64()).unwrap_or(0),

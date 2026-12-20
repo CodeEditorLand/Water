@@ -4,6 +4,11 @@
 //!
 //! - `Fn(<Graph>) -> Result<Classified, String>`: classifies every surface in
 //!   `Graph.Surfaces` and returns sorted rows, counts and a document digest.
+//! - `Assemble(<Surfaces>) -> Classified`: sorts, counts and digests a complete
+//!   surface row set.
+//! - `Declared_Row(<Surface>, <Effect>, <Strategy>, <Reason>, <Channel>,
+//!   <Witness>) -> Surface_Evidence`: builds a deterministic row with no
+//!   call-graph closure beyond the surface itself.
 //! - `MUST` compute each surface's transitive callee closure by sorted BFS with
 //!   a visited set, recording the shortest path to every reachable node.
 //! - `MUST` match reachable host nodes against `Graph.Host` using the ordered
@@ -68,13 +73,85 @@ pub fn Fn(Graph:&Graph) -> Result<Classified, String> {
 		Surfaces.push(Classify_Surface(Graph, &Rules, Surface));
 	}
 
+	Ok(Assemble(Surfaces))
+}
+
+/// Sorts, counts and digests a complete surface row set.
+pub fn Assemble(mut Surfaces:Vec<Surface_Evidence>) -> Classified {
 	Surfaces.sort_by(|Left, Right| Left.Surface.cmp(&Right.Surface));
 
-	let Counts = Count(Graph, &Surfaces);
+	let Counts = Count(&Surfaces);
 
 	let Digest = Document_Digest(&Surfaces, &Counts);
 
-	Ok(Classified { Surfaces, Counts, Digest })
+	Classified { Surfaces, Counts, Digest }
+}
+
+/// Builds a deterministic evidence row for a declared surface that has no
+/// call-graph closure beyond itself (route-declared `ExtHostRPC` shapes and
+/// `Node` builtins).
+pub fn Declared_Row(
+	Surface:&str,
+
+	Effect:Effect,
+
+	Strategy:Strategy,
+
+	Reason:&str,
+
+	Channel:&str,
+
+	Witness:Vec<String>,
+) -> Surface_Evidence {
+	let ClosureDigest = Digest::Text(&format!("node:{}\n", Surface));
+
+	let mut Row = Surface_Evidence {
+		Surface:Surface.to_string(),
+
+		Effect,
+
+		Strategy,
+
+		Skip:Strategy == Strategy::Skip,
+
+		Reason:Reason.to_string(),
+
+		Channel:Channel.to_string(),
+
+		Callees:Vec::new(),
+
+		Witness:Witness.clone(),
+
+		Paths:if Witness.is_empty() {
+			Vec::new()
+		} else {
+			vec![Witness.clone()]
+		},
+
+		Evidence:if Witness.is_empty() {
+			Vec::new()
+		} else {
+			vec![format!(
+				"{} => {} [{}] ({})",
+				Witness.join(" -> "),
+				Effect.Key(),
+				Strategy.Key(),
+				Reason
+			)]
+		},
+
+		WitnessEvidence:Vec::new(),
+
+		Unresolved:Vec::new(),
+
+		Digest:String::new(),
+
+		ClosureDigest,
+	};
+
+	Row.Digest = Row_Digest(&Row);
+
+	Row
 }
 
 /// Closure and shortest-path facts for one surface.
@@ -420,7 +497,7 @@ fn Row_Digest(Row:&Surface_Evidence) -> String {
 }
 
 /// Aggregate counts over all surfaces.
-fn Count(Graph:&Graph, Surfaces:&[Surface_Evidence]) -> Counts {
+fn Count(Surfaces:&[Surface_Evidence]) -> Counts {
 	let mut Effects:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Strategies:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -453,8 +530,6 @@ fn Count(Graph:&Graph, Surfaces:&[Surface_Evidence]) -> Counts {
 			Skip += 1;
 		}
 	}
-
-	let _ = Graph;
 
 	Counts { Total:Surfaces.len(), Effects, Strategies, Skip }
 }

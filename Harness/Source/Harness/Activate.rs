@@ -11,7 +11,8 @@
 //!   request header (`type`, request id, proxy id, method) from a JSON-args or
 //!   mixed-args request body.
 //! - `Reply_For(Method) -> Value`: a harmless default for a `MainThread*`
-//!   request the harness does not emulate.
+//!   request the harness does not emulate; open/save dialog requests reply
+//!   `null` so the mocked dialog resolves as cancelled.
 //! - `Config_Data() -> Value`: the `Configuration` data
 //!   `ExtHostConfiguration.$initializeConfiguration` parses - six empty models,
 //!   no folders and no configuration scopes.
@@ -164,9 +165,11 @@ pub fn Parse_Request(Body:&[u8]) -> Option<(u32, u8, String)> {
 /// Harmless reply for a `MainThread*` request the harness does not emulate.
 pub fn Reply_For(Method:&str) -> Value {
 	match Method {
-		"$initializeExtensionStorage" | "$getPassword" | "$getExtension" => {
-			Value::Null
-		},
+		"$initializeExtensionStorage"
+		| "$getPassword"
+		| "$getExtension"
+		| "$showOpenDialog"
+		| "$showSaveDialog" => Value::Null,
 
 		"$setValue"
 		| "$setPassword"

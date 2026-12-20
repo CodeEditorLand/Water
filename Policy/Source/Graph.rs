@@ -7,7 +7,8 @@
 //! - `Resolve_Import_Path(<From_Module>, <Source>) -> Option<String>`: resolves
 //!   a relative TypeScript import to a module path key.
 //! - `MUST` create one `VSCodeAPI/<ns>/<method>` surface root per API namespace
-//!   method and symbol nodes `<module>#<name>` / `<module>#<Class>.<method>`.
+//!   method, record every protocol shape interface name in `Graph::Shapes`,
+//!   and create symbol nodes `<module>#<name>` / `<module>#<Class>.<method>`.
 //! - `MUST` resolve imports, lexical proxy bindings, variable receiver types
 //!   and class field types to declaration nodes; validate host calls against
 //!   `extHost.protocol.ts` shapes; and resolve literal `executeCommand('<id>')`
@@ -252,6 +253,10 @@ impl Builder {
 		}
 
 		self.Graph.Channel_Aliases = self.Protocol.Aliases.clone();
+
+		for Shape_Name in self.Protocol.Shapes.keys() {
+			self.Graph.Shapes.insert(Shape_Name.clone());
+		}
 	}
 
 	/// Indexes command nodes and links each registration to its handler.

@@ -623,7 +623,7 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	let (_Root, _Editor, Dir) = Tree();
 
-	let Skipped:Vec<Value> = Model()
+	let mut Skipped:Vec<Value> = Model()
 		.Methods
 		.iter()
 		.map(|Method| {
@@ -634,6 +634,12 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 			})
 		})
 		.collect();
+
+	Skipped.push(json!({
+		"Skip": true,
+		"Strategy": "Skip",
+		"Surface": "VSCodeAPI/tasks/fetchTasks"
+	}));
 
 	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": Skipped }))
 		.expect("write Policy.json");
@@ -652,7 +658,7 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 
 	let Value = Selfcheck::Fn(&Dir).expect("selfcheck");
 
-	assert_eq!(Value.get("ok").and_then(Value::as_bool), Some(true));
+	assert_eq!(Value.get("ok").and_then(Value::as_bool), Some(true), "selfcheck failed: {Value}");
 
 	let Names:Vec<&str> = Value
 		.get("checks")

@@ -221,6 +221,9 @@ pub struct Graph {
 	/// Surface root ids, sorted (`VSCodeAPI/<ns>/<method>`).
 	pub Surfaces:Vec<String>,
 
+	/// Protocol shape interface names parsed from `extHost.protocol.ts`.
+	pub Shapes:BBTreeSet<String>,
+
 	/// Static symbol metadata by node id.
 	pub Symbols:BBTreeMap<String, Symbol>,
 

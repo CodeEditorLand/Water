@@ -7,7 +7,7 @@
  *
  * - `__WaterSyntheticCall(<Surface>, <Invoke>) -> Promise<any>`: invokes the call site, awaits returned thenables to settlement without wall-clock timeouts, and returns `{ Surface, Ok, Error, DurationMS }`.
  * - `__WaterSyntheticRecord(<Surface>, <Ok>, <ErrorText>, <DurationMS>)`: records the result through `globalThis.__WaterNative.record` when present.
- * - `__WaterSyntheticRun() -> Promise<any>`: runs every method in `__WaterSyntheticMethods` sequentially and returns the summary counts; exposed as `globalThis.__WaterSyntheticRun` for the activation chain.
+ * - `__WaterSyntheticRun() -> Promise<any>`: runs every method in `__WaterSyntheticMethods` then every extra call site in `__WaterSyntheticExtras` sequentially and returns the summary counts; exposed as `globalThis.__WaterSyntheticRun` for the activation chain.
  * - `MUST NOT` throw from a call or record failure; errors are captured in `Result.Error` or swallowed.
  *
  * ## Limits
@@ -106,6 +106,12 @@ async function __WaterSyntheticRun(): Promise<any> {
 				Caller,
 			),
 		);
+	}
+
+	for (const Surface of Object.keys(__WaterSyntheticExtras)) {
+		const Caller = __WaterSyntheticExtras[Surface];
+
+		Results.push(await __WaterSyntheticCall(Surface, Caller));
 	}
 
 	const Summary = {

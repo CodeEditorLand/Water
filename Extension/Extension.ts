@@ -17,7 +17,7 @@
  * ## Limits
  *
  * - Depends on generated `SurfaceTable.json`, `FuzzSkip.json`, `API.json`, `UIScenarios.json` and `Dictionary.json` beside the compiled extension; missing files fall back to empty tables or the fixed UI sequence.
- * - Does not mock native open/save dialogs; `IsSafelyMockable` rejects them.
+ * - `MUST` mock every non-skipped surface including native open/save dialogs; the harness answers `$showOpenDialog`/`$showSaveDialog` with `null`, so a mocked dialog resolves as cancelled instead of leaving a modal open.
  * - Does not guarantee that fuzzed calls are free of side effects outside the guarded command.
  */
 
@@ -789,19 +789,6 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 }
 
 /**
- * Native open/save dialogs cannot be cancelled from the extension host, so
- * Mock skips them instead of leaving a modal open.
- */
-function IsSafelyMockable(Member: string): boolean {
-	const Lower = Member.toLowerCase();
-
-	if (Lower.indexOf("opendialog") >= 0 || Lower.indexOf("savedialog") >= 0)
-		return false;
-
-	return true;
-}
-
-/**
  * Minimal argument list for a safe mock call: at most one sample argument,
  * with picker/dialog shapes and the guarded executeCommand probe.
  */
@@ -849,8 +836,6 @@ async function MockSurface(Surface: string, Native: any): Promise<any> {
 	let Args: any[] = [];
 
 	let Returned: any = undefined;
-
-	if (!IsSafelyMockable(Member)) return null;
 
 	if (typeof Fn !== "function") {
 		Result.Error = "not-callable";

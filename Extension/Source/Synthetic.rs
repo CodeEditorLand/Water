@@ -63,6 +63,12 @@ const _Command_Source:&str = include_str!("../Synthetic/Command/Command.ts");
 /// Compiled `Synthetic/Command/Command.ts` (Rest, build time).
 const Command_Text:&str = Compile::Probe!("Synthetic/Command/Command.ts");
 
+/// Synthetic function name for the schema-derived comments controller call.
+const Comments_Function:&str = "__WaterSynthetic_CommentsCreateCommentController";
+
+/// Exact recorded surface for the schema-derived comments controller call.
+const Comments_Surface:&str = "VSCodeAPI/comments/createCommentController";
+
 /// Generated-header prose fragment, kept in its own file.
 const Generated_Note:&str = include_str!("../Assets/Synthetic/Generated.md");
 
@@ -191,6 +197,17 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 		Out.Line(&Call);
 	}
 
+	let Comment_Controller = Package::Comment_Controller(Model);
+
+	if let Some(API) = Comment_Controller {
+		let Args:Vec<String> =
+			API.Params.iter().map(Parse::API_Arg).collect();
+
+		let Call = Comments_Call_Site(&Args.join(", "));
+
+		Out.Line(&Call);
+	}
+
 	let Method_Names:Vec<String> =
 		Methods.iter().map(|Each| Parse::JSON_String(&Each.Name)).collect();
 
@@ -217,6 +234,25 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 	Out.Line(&Calls_Section);
 
+	let Extra_Entries:Vec<String> = Comment_Controller
+		.map(|_| {
+			TS::Property(
+				&TS::Quote(Comments_Surface),
+
+				Comments_Function,
+			)
+		})
+		.into_iter()
+		.collect();
+
+	let Extras_Section = TS::Const(
+		"__WaterSyntheticExtras",
+		None,
+		&TS::InlineObject(&Extra_Entries),
+	);
+
+	Out.Line(&Extras_Section);
+
 	let Commands_Section = Commands_Function(&Methods);
 
 	Out.Line(&Commands_Section);
@@ -233,6 +269,23 @@ fn Call_Site(Name:&str, Args:&str) -> String {
 	let Body = TS::Block(&[TS::Call("VSCode.languages", Name, Args, true)]);
 
 	TS::Method(&format!("function __WaterSynthetic_{Name}()"), Some(&Body))
+}
+
+/// Renders the schema-derived `comments.createCommentController` call site,
+/// disposing the returned controller through `__WaterSyntheticDispose`.
+fn Comments_Call_Site(Args:&str) -> String {
+	let Create = TS::Const(
+		"Controller",
+		None,
+		&TS::Invoke("VSCode.comments", "createCommentController", Args),
+	);
+
+	let Dispose =
+		TS::Call_Function("__WaterSyntheticDispose", "Controller", false);
+
+	let Body = TS::Block(&[Create, Dispose, TS::Return("Controller")]);
+
+	TS::Method(&format!("function {Comments_Function}()"), Some(&Body))
 }
 
 /// Renders the command-registration function with one push per method.

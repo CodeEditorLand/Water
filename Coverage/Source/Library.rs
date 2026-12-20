@@ -8,9 +8,11 @@
 //!   parses the Editor via `Schema`) union `Dictionary.json`,
 //!   `Map/Mountain.json`, `Generated/Water/**`, optional observed events
 //!   (`Harness/Events.json` else `Events.json`) or tile receipts
-//!   (`Tile/**/*.json`), and writes `<WaterDir>/Coverage.json` with the legacy
-//!   ledger and the route partition; `Coverage::Check` gates the route
-//!   partition (`gap == 0`, `unmatched == 0`).
+//!   (`Tile/**/*.json`), optional `Unobservable.json` classification rows
+//!   (`{Surface, Witness}`), `Policy.json` `surfaces[].Surface` coverage and
+//!   writes `<WaterDir>/Coverage.json` with the legacy ledger and the route
+//!   partition; `Coverage::Check` gates the route partition (`gap == 0`,
+//!   `policyMissing == 0`, `unmatched == 0`).
 //!
 //! ## Limits
 //!

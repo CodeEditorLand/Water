@@ -9,10 +9,15 @@
   plus one `waterProbe.call.<Name>` command per language method, a
   `contributes.languages` entry (`water-probe`, `.waterprobe`), activation `*`
   and main `./extension.js`.
+- `Comment_Controller(Model:&Model) -> Option<&API::Struct>`: the exact
+  `comments.createCommentController` API entry from the schema, when present.
 - `Text_Of(Model:&Model) -> Result<String, String>`: the generated
   `extension.js` section: the compiled helper and provider fragments, one call
-  site per method with type-derived sample arguments, the method list, the calls
-  map, the command pushes, the runner and the wrapper.
+  site per method with type-derived sample arguments, an optional
+  `VSCode.comments.createCommentController(...)` call site when the schema API
+  entry exists (disposing the controller through `__WaterSyntheticDispose`), the
+  method list, the calls map, the extras map (`__WaterSyntheticExtras`), the
+  command pushes, the runner and the wrapper.
 - `Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
   `With_Policy(Model:&Model, Dictionary:&Path, WaterDir:&Path, Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`:
   write `extension.js` (base `Extension::Text` plus the generated section),
@@ -25,9 +30,11 @@
   commands are emitted with `Hosted::TS` builders, and generated prose lives in
   `Extension/Assets/Synthetic/*.md`.
 - `MUST` record each synthetic call through `__WaterNative.record` with the
-  exact `VSCodeAPI/languages/<method>` surface as `Port`, `synthetic/ok` or
-  `synthetic/fail` in `Flow`, and the error flag set (mechanism: the
-  `Synthetic/Run/Run.ts` template).
+  exact `VSCodeAPI/languages/<method>` or `VSCodeAPI/comments/createCommentController`
+  surface as `Port`, `synthetic/ok` or `synthetic/fail` in `Flow`, and the
+  error flag set (mechanism: the `Synthetic/Run/Run.ts` template).
+- `MUST` omit the comments call site and keep `__WaterSyntheticExtras` empty
+  when the schema has no `comments.createCommentController` API entry.
 - `MUST` run the fuzz pass, UI drive and synthetic runner sequentially in
   deterministic selection order with failures swallowed and no wall-clock
   timeouts, deadlines or concurrency; the runner is exposed as
@@ -51,3 +58,5 @@
 - `Model.API` truncates an argument list only when a first-overload entry exists
   and has fewer parameters than the signature.
 - `Json_String` falls back to `""` if encoding fails.
+- Only `comments.createCommentController` is emitted as an extra API call site;
+  other schema API entries are not yet invoked by the synthetic runner.

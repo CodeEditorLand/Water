@@ -77,6 +77,11 @@ fn Fixture_Features() -> PathBuf {
 	Repo().join("Element/Water/Schema/Test/Fixtures/languageFeatures.ts")
 }
 
+/// Path to the fixture `vscode.d.ts`.
+fn Fixture_VSCode_Dts() -> PathBuf {
+	Repo().join("Element/Water/Schema/Test/Fixtures/vscode.d.ts")
+}
+
 /// Path to the fixture `extHost.api.impl.ts`.
 fn Fixture_ExtHost() -> PathBuf {
 	Repo().join("Element/Water/Schema/Test/Fixtures/extHost.api.impl.ts")
@@ -1171,7 +1176,6 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 		"function SandboxSurface(",
 		"await Value.then(",
 		"SandboxIndex += 1;",
-		"function IsSafelyMockable(",
 		"function MinimalArgs(",
 		"workbench.action.closeQuickOpen",
 		"function IsUntitled(",
@@ -1307,6 +1311,65 @@ fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
 		!Extension_Text.contains("\"window.showInformationMessage\""),
 		"API method list must not be hardcoded in extension.js"
 	);
+
+	// The fixture schema has no comments API entry: no comments call site or
+	// surface is emitted and the extras map stays empty.
+	assert!(
+		!Extension_Text.contains("VSCode.comments.createCommentController")
+	);
+
+	assert!(!Extension_Text
+		.contains("\"VSCodeAPI/comments/createCommentController\""));
+
+	assert!(Extension_Text.contains("const __WaterSyntheticExtras = {};"));
+}
+
+#[test]
+fn Synthetic_Emits_Comments_Controller_Call_Site_With_Disposal() {
+	let Model = ::Schema::Schema::Parse::Fn_With_API(
+		&Fixture_Features(),
+
+		&Fixture_ExtHost(),
+
+		&Fixture_VSCode_Dts(),
+	)
+	.expect("fixture schema with API parses");
+
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Dictionary = Write_Dictionary(Dir.path());
+
+	Write_Policy(Dir.path());
+
+	let Out = Dir.path().join("out");
+
+	Synthetic::Fn(&Model, &Dictionary, &Out)
+		.expect("synthetic package writes with API");
+
+	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
+		.expect("read extension.js");
+
+	Assert_Js_Parses(&Extension_Text);
+
+	assert!(Extension_Text.contains("function __WaterSyntheticDispose("));
+
+	assert!(
+		Extension_Text.contains(
+			"VSCode.comments.createCommentController(\"\", \"\")"
+		),
+		"schema-derived comments call site missing"
+	);
+
+	assert!(Extension_Text.contains("__WaterSyntheticDispose(Controller);"));
+
+	assert!(
+		Extension_Text.contains("\"VSCodeAPI/comments/createCommentController\""),
+		"exact comments surface missing"
+	);
+
+	assert!(Extension_Text.contains("__WaterSyntheticExtras"));
+
+	assert!(Extension_Text.contains("Object.keys(__WaterSyntheticExtras)"));
 }
 
 #[test]

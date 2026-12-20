@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir) -> Result<Value, String>`: replays the recorded harness
-//!   events against the declared surface set, writes `<WaterDir>/Parity.json`
-//!   and a deterministic receipt under `<WaterDir>/receipts/Parity.json`, and
+//!   events against the declared surface set, writes `<WaterDir>/Parity.json`,
+//!   writes the recorded replay as `<WaterDir>/Replay.json`, writes a
+//!   deterministic receipt under `<WaterDir>/receipts/Parity.json`, and
 //!   returns the written parity JSON value.
 //! - `MUST` take the declared surface union as schema callable methods
 //!   (interface methods and namespace methods) union distinct dictionary
@@ -30,18 +31,24 @@
 //!   `ArgsBytes` that disagree on `ResultBytes`; a surface with no real
 //!   mismatch but at least one expected failure is `expected`.
 //! - `MUST` emit `<WaterDir>/Parity.json` as
-//!   `{counts:{declared,aliases,fields,observed,unexercised,match,expected,
-//!   mismatch}, aliases:[], match:[], expected:[], mismatch:[], unexercised:[],
-//!   replay:{counts,diffs}}` with every list sorted and unique, and the receipt
-//!   as `{counts, digests, replay}` where `digests` maps each present input
-//!   (Schema.json, Dictionary.json, Map/Mountain.json or maps/Mountain.json,
-//!   the events file, Policy.json, Reverse.json, Coverage.json) to its
-//!   lowercase SHA-256 hex digest; no timestamps, so two runs are
-//!   byte-identical.
+//!   `{aliases:[], candidate, counts:{declared,aliases,fields,observed,
+//!   unexercised,match,expected,mismatch}, expected:[], feasible, independent,
+//!   match:[], mismatch:[], proven, reference, status, unexercised:[]}` with
+//!   every list sorted and unique and no `replay` block; `reference` names the
+//!   pinned VS Code reference, `candidate` names the emitted Rust candidate,
+//!   `independent` and `feasible` record whether an independent comparison was
+//!   performed, `proven` is `independent && feasible`, and `status` is
+//!   `Proven` only when proven, else `Not_Proven`. The receipt is
+//!   `{candidate, counts, digests, feasible, independent, proven, reference,
+//!   status}` where `digests` maps each present input (Schema.json,
+//!   Dictionary.json, Map/Mountain.json or maps/Mountain.json, the events
+//!   file, Policy.json, Reverse.json, Coverage.json) to its lowercase SHA-256
+//!   hex digest; no timestamps, so two runs are byte-identical.
 //! - `MUST` call `Replay::Fn` to replay the bounded `Args` samples against the
-//!   generated contract handlers and include its `{counts, diffs}` value as
-//!   `replay` in both `Parity.json` and the receipt, and call `Shortcuts::Fn`
-//!   to write `<WaterDir>/Shortcuts.json` with the parity-proven `Native`
+//!   generated contract handlers and write its
+//!   `{basis, classes, counts, diffs}` value as `<WaterDir>/Replay.json`,
+//!   separate from `Parity.json` and the receipt, and call `Shortcuts::Fn` to
+//!   write `<WaterDir>/Shortcuts.json` with the recorded-deterministic `Native`
 //!   proposals.
 //! - `MUST` read the events from `<WaterDir>/Harness/Events.json` when present,
 //!   else `<WaterDir>/Events.json`, accepting the drained shape (`{events,
@@ -109,8 +116,18 @@ pub const GENERATED:&str = "Reverse/Mountain/Generated";
 /// Receipt file relative to `WaterDir`.
 pub const RECEIPT:&str = "receipts/Parity.json";
 
-/// Runs the parity pass, writes `<WaterDir>/Parity.json` and the receipt, and
-/// returns the written parity JSON value.
+/// Recorded replay file relative to `WaterDir`.
+pub const REPLAY:&str = "Replay.json";
+
+/// Comparison reference name recorded in `Parity.json`.
+pub const REFERENCE:&str = "pinned VS Code";
+
+/// Comparison candidate name recorded in `Parity.json`.
+pub const CANDIDATE:&str = "emitted Rust";
+
+/// Runs the parity pass, writes `<WaterDir>/Parity.json`,
+/// `<WaterDir>/Replay.json` and the receipt, and returns the written parity
+/// JSON value.
 ///
 /// # Errors
 ///
@@ -193,6 +210,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Replay = Replay::Fn(WaterDir, &Events)?;
 
+	Hosted::JSON::Write(&WaterDir.join(REPLAY), &Replay)?;
+
 	Shortcuts::Fn(WaterDir, &Events)?;
 
 	let Counts = json!({
@@ -206,25 +225,34 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"unexercised": Unexercised.len(),
 	});
 
-	let Value = json!({
+	// No independent upstream-vs-candidate comparison is performed here: the
+	// recorded rows are checked against each other and replay round-trips
+	// samples generated from the same events, so behavioural parity stays
+	// unproven until an independent comparison exists.
+	let Comparison =
+		Hosted::Comparison::Pair(REFERENCE, CANDIDATE, false, false);
+
+	let mut Value = json!({
 		"aliases": Aliases.iter().collect::<Vec<&String>>(),
 		"counts": Counts.clone(),
 		"expected": Expected.iter().collect::<Vec<&String>>(),
 		"match": Match.iter().collect::<Vec<&String>>(),
 		"mismatch": Mismatch.iter().collect::<Vec<&String>>(),
-		"replay": Replay.clone(),
 		"unexercised": Unexercised.iter().collect::<Vec<&String>>(),
 	});
+
+	Merge(&mut Value, &Comparison);
 
 	Hosted::JSON::Write(&WaterDir.join("Parity.json"), &Value)?;
 
 	let Digests = Digests_Of(WaterDir, &EventsPath)?;
 
-	let Receipt = json!({
+	let mut Receipt = json!({
 		"counts": Counts,
 		"digests": Digests,
-		"replay": Replay,
 	});
+
+	Merge(&mut Receipt, &Comparison);
 
 	Hosted::JSON::Write(&WaterDir.join(RECEIPT), &Receipt)?;
 
@@ -381,6 +409,15 @@ fn Load_Events(
 	}
 
 	Ok(Out)
+}
+
+/// Merges the top-level object fields of `Fields` into `Target`.
+fn Merge(Target:&mut Value, Fields:&Value) {
+	if let (Some(Object), Some(Source)) =
+		(Target.as_object_mut(), Fields.as_object())
+	{
+		Object.extend(Source.clone());
+	}
 }
 
 /// Digests of the present inputs: schema, dictionary, optional map/reverse/

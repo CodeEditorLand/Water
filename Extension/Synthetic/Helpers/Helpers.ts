@@ -8,6 +8,7 @@
  * - `__WaterSyntheticDescribe(<Error>) -> string`: bounded (160 chars) error text.
  * - `__WaterSyntheticUri()`, `__WaterSyntheticPosition()`, `__WaterSyntheticRange()`, `__WaterSyntheticLocation()`: sample VS Code values.
  * - `__WaterSyntheticWorkspaceEdit() -> any`: a real `WorkspaceEdit` when available, else `{ changes: {} }`.
+ * - `__WaterSyntheticDispose(<Resource>) -> void`: calls `Resource.dispose()` when it is a function, swallowing errors.
  *
  * ## Limits
  *
@@ -46,6 +47,15 @@ function __WaterSyntheticLocation(): any {
 
 		__WaterSyntheticPosition(),
 	);
+}
+
+/** Dispose a synthetic resource when it exposes a callable `dispose`. */
+function __WaterSyntheticDispose(Resource: any): void {
+	if (Resource && typeof Resource.dispose === "function") {
+		try {
+			Resource.dispose();
+		} catch (Error) {}
+	}
 }
 
 /** Build a `WorkspaceEdit` when VS Code provides the constructor, else a plain stub. */
