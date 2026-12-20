@@ -152,21 +152,32 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 			"bounded": true,
 			"execution": format!(
 				"bounded subset executed: {} files / {} suites / {} tests ({} passed, {} failed, {} skipped) of {} files / {} suites / {} tests; {} files not executed",
+
 				Executed_Files,
+
 				Executed_Suites,
+
 				Executed_Tests,
+
 				Executed_Passed,
+
 				Executed_Failed,
+
 				Executed_Skipped,
+
 				Sources.len(),
+
 				Suites,
+
 				Tests,
+
 				Sources.len().saturating_sub(Executed_Files as usize)
 			),
 			"feasible": true,
 			"fullSuite": false,
 			"reason": format!(
 				"Bounded VS Code mocha subset ran with existing tooling ({}); full VS Code test-suite execution still requires Editor node_modules, pnpm and the mocha/electron harness.",
+
 				Execution_Runner
 			),
 			"runner": Execution_Runner,
@@ -344,7 +355,9 @@ pub fn Execution_Summary(Path:&Path) -> Result<Value, String> {
 /// Reads a required non-empty string field from an execution receipt.
 fn Required_Text(
 	Value:&Value,
+
 	Name:&str,
+
 	Path:&Path,
 ) -> Result<String, String> {
 	Value

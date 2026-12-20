@@ -354,7 +354,9 @@ pub fn Collect_Shapes<'a>(
 ) -> BBTreeMap<String, Shape> {
 	let mut Collector = Protocol_Collector {
 		Text,
+
 		Shapes:BBTreeMap::new(),
+
 		Entries:Vec::new(),
 	};
 

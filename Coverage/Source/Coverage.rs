@@ -17,18 +17,23 @@
 //! - `MUST` sort every set (`BBTreeSet`) and write deterministic JSON with
 //!   `counts`, `declared`, `emitted`, `observed`, `unmatched`,
 //!   `observedPresent`, `policySkipped`, `unobservable`, `control` and `gap`
-//!   (`declared - emitted - observed`, plus `emitted - declared` and
-//!   `observed - declared`).
+//!   (`declared - emitted - observed`, plus `emitted - declared` and `observed
+//!   - declared`).
 //! - `MUST` write the route partition under `route`: `declared`, `observed`,
 //!   `policySkipped`, `unobservable`, `control`, `gap`, `unmatched` and
 //!   `counts`, where every route candidate appears exactly once
 //!   (`declared = observed union policySkipped union unobservable union control
 //!   union gap`) and `unmatched` stays verbatim (mechanism: `Route_Declared_Of`,
 //!   `Route_Gap`).
+//! - `MUST` read optional `<WaterDir>/Unobservable.json` as a JSON array of
+//!   `{Surface, Witness}` rows, refusing a non-array shape, a non-string or
+//!   empty `Surface`, or a missing/empty `Witness`; rows whose `Surface` is
+//!   route-declared join `route/unobservable` and leave `route/gap`
+//!   (mechanism: `Unobservable_Of`).
 //! - `Check(WaterDir:&Path) -> Result<String, String>`: hard route gate over
-//!   `<WaterDir>/Coverage.json`; succeeds only when `route/gap` and
-//!   `unmatched` are empty, otherwise returns a detail naming the gap and
-//!   unmatched counts and samples (mechanism: `Result`).
+//!   `<WaterDir>/Coverage.json`; succeeds only when `route/gap` and `unmatched`
+//!   are empty, otherwise returns a detail naming the gap and unmatched counts
+//!   and samples (mechanism: `Result`).
 //! - `Normalize(Port:&str, Declared:&BBTreeSet<String>) -> Option<String>`:
 //!   delegates to `Core::Surface::Normalize`.
 //! - `Normalize_Preferred(Port, Schema, Dictionary) -> Option<String>`:
@@ -72,6 +77,8 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 	let Proxy_Order = Proxy_Order_Of(WaterDir);
 
 	let Policy_Skipped = Policy_Skipped_Of(WaterDir)?;
+
+	let Unobservable = Unobservable_Of(WaterDir)?;
 
 	let Route_Declared = Route_Declared_Of(WaterDir, &Model, &Dictionary);
 
@@ -345,7 +352,10 @@ fn Observed_Of(
 	Shape_Of:&BBTreeMap<String, Vec<String>>,
 
 	Proxy_Order:&[String],
-) -> Result<(BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>, bool), String> {
+) -> Result<
+	(BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>, bool),
+	String,
+> {
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Unmatched:BBTreeSet<String> = BBTreeSet::new();
@@ -379,9 +389,14 @@ fn Observed_Of(
 				continue;
 			}
 
-			if let Some(Name) =
-				Normalize_Port(Port, Schema, Dictionary, Route, Shape_Of, Proxy_Order)
-			{
+			if let Some(Name) = Normalize_Port(
+				Port,
+				Schema,
+				Dictionary,
+				Route,
+				Shape_Of,
+				Proxy_Order,
+			) {
 				Insert(&mut Out, &Name);
 			} else {
 				Insert(&mut Unmatched, Port);
@@ -411,9 +426,14 @@ fn Observed_Of(
 					)
 				})?;
 
-			if let Some(Name) =
-				Normalize_Port(Surface, Schema, Dictionary, Route, Shape_Of, Proxy_Order)
-			{
+			if let Some(Name) = Normalize_Port(
+				Surface,
+				Schema,
+				Dictionary,
+				Route,
+				Shape_Of,
+				Proxy_Order,
+			) {
 				Insert(&mut Out, &Name);
 			} else {
 				Insert(&mut Unmatched, Surface);
@@ -429,10 +449,15 @@ fn Observed_Of(
 /// Normalizes one observed port through its canonical runtime identity.
 fn Normalize_Port(
 	Port:&str,
+
 	Schema:&BBTreeSet<String>,
+
 	Dictionary:&BBTreeSet<String>,
+
 	Route:&BBTreeSet<String>,
+
 	Shape_Of:&BBTreeMap<String, Vec<String>>,
+
 	Proxy_Order:&[String],
 ) -> Option<String> {
 	if let Some(Name) = Normalize_Preferred(Port, Schema, Dictionary) {
@@ -444,7 +469,8 @@ fn Normalize_Port(
 			return Some(Canonical);
 		}
 
-		if let Some(Name) = Normalize_Preferred(&Canonical, Schema, Dictionary) {
+		if let Some(Name) = Normalize_Preferred(&Canonical, Schema, Dictionary)
+		{
 			return Some(Name);
 		}
 	}
@@ -462,7 +488,9 @@ fn Normalize_Port(
 /// `Node/<builtin>/<method>` -> `Node/<builtin>`.
 fn Canonical_Port(
 	Port:&str,
+
 	Shape_Of:&BBTreeMap<String, Vec<String>>,
+
 	Proxy_Order:&[String],
 ) -> Option<String> {
 	let Parts:Vec<&str> = Port.split('/').collect();
@@ -522,7 +550,8 @@ fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 		return Out;
 	};
 
-	let Some(Map) = Value.get("shapeMethods").and_then(|Item| Item.as_object()) else {
+	let Some(Map) = Value.get("shapeMethods").and_then(|Item| Item.as_object())
+	else {
 		return Out;
 	};
 
@@ -575,13 +604,16 @@ fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	let Value = Hosted::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array()) else {
+	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
+	else {
 		return Ok(Out);
 	};
 
 	for Row in Rows {
-		let Skip = Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
-			|| Row.get("Strategy").and_then(|Item| Item.as_str()) == Some("Skip");
+		let Skip =
+			Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
+				|| Row.get("Strategy").and_then(|Item| Item.as_str())
+					== Some("Skip");
 
 		if !Skip {
 			continue;
@@ -599,7 +631,9 @@ fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 /// exported API functions, keyed by their exact `VSCodeAPI/<ns>/<name>` path.
 fn Route_Declared_Of(
 	WaterDir:&Path,
+
 	Model:&Model,
+
 	Dictionary:&BBTreeSet<String>,
 ) -> BBTreeSet<String> {
 	let mut Out = Dictionary.clone();

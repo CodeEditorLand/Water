@@ -109,8 +109,8 @@ override row) is gated against the exact VS Code surfaces in
   resolved `MainThread*Shape` with no dispatch rows (`Surface`, `Shape`,
   `Reason` = `EmptyShapeMethods`, `MissingShapeMethods` or `NoDispatchRows`)
   with `GAP_DIGEST`, `GAP_COUNT`, `GAPS`, `Find_Gap`, `Gap_Shape` and
-  `Gap_Known`. An absent `Protocol.json` yields empty method/dispatch tables
-  and gap rows for resolved `MainThread*Shape` rows; malformed JSON refuses as
+  `Gap_Known`. An absent `Protocol.json` yields empty method/dispatch tables and
+  gap rows for resolved `MainThread*Shape` rows; malformed JSON refuses as
   `Protocol_Invalid`.
 
 When a sibling `<Mountain>/../Vine` directory exists, the same rows and digest

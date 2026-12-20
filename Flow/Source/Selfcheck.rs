@@ -6,9 +6,9 @@
 //!   writes `<WaterDir>/Selfcheck.json`:
 //!   - `coverage`: `Coverage::Coverage::Fn(WaterDir, WaterDir)`.
 //!   - `route`: `Coverage::Coverage::Check(WaterDir)`; the hard route gate
-//!     requires `route/gap == 0` and `unmatched == 0` over the
-//!     `Coverage.json` partition (`declared = observed union policySkipped
-//!     union unobservable union control union gap`).
+//!     requires `route/gap == 0` and `unmatched == 0` over the `Coverage.json`
+//!     partition (`declared = observed union policySkipped union unobservable
+//!     union control union gap`).
 //!   - `reverse` and `reverse_determinism`: `Reverse::Reverse::Fn` twice,
 //!     comparing the raw bytes of `Reverse.json`.
 //!   - `parity` and `parity_determinism`: `Parity::Parity::Fn` twice, comparing

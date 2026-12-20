@@ -1657,6 +1657,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		Flat.contains(&Squash(
 			"Gap{Surface:\"ExtHostRPC/MainThreadThemingShape\",Shape:\"MainThreadThemingShape\",Reason:\"EmptyShapeMethods\",}"
 		)),
+
 		"zero-method MainThread shape must get an explicit gap row: {Text}"
 	);
 
