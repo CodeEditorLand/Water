@@ -1575,39 +1575,3 @@ fn Supervisor_Store_Open_Reports_Last_Mark_After_Append() {
 
 	assert_eq!(Reopened.lock().unwrap().Count_All(), 1);
 }
-
-#[test]
-fn Temp_Generate_CDP_From_Target() {
-	let WaterDir = Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join("..")
-		.join("Target")
-		.canonicalize()
-		.unwrap();
-
-	let EventsValue =
-		Hosted::JSON::Read(&WaterDir.join("Harness").join("Events.json"))
-			.expect("read target events");
-
-	let Port = EventsValue["port"].as_u64().expect("port") as u16;
-
-	let Context = Events::Context {
-		Editor:Path::new(""),
-
-		Installed:0,
-
-		Port,
-
-		ServerRoot:Path::new(""),
-
-		Synthetic:None,
-
-		WaterDir:&WaterDir,
-	};
-
-	let Value = CDP::Write(&Context, &EventsValue).expect("write target CDP");
-
-	println!(
-		"TARGET_CDP counts={} digest={}",
-		Value["counts"], Value["digest"]
-	);
-}
