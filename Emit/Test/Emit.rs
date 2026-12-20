@@ -2853,9 +2853,9 @@ export interface MainThreadThemingShape {
 	}
 
 	assert!(
-		!Proto
-			.lines()
-			.any(|Line| Line.trim_start().starts_with("rpc ") && Line.contains("__")),
+		!Proto.lines().any(|Line| {
+			Line.trim_start().starts_with("rpc ") && Line.contains("__")
+		}),
 		"per-method rpcs are pruned; proto stays shape-level only: {Proto}"
 	);
 
@@ -2864,13 +2864,11 @@ export interface MainThreadThemingShape {
 		"non-RPC surface must not appear in Water.proto: {Proto}"
 	);
 
-	let ExtHostAt = Proto
-		.find("rpc ExtHostCommandsShape(")
-		.expect("ext host shape");
+	let ExtHostAt =
+		Proto.find("rpc ExtHostCommandsShape(").expect("ext host shape");
 
-	let MainAt = Proto
-		.find("rpc MainThreadCommandsShape(")
-		.expect("main thread shape");
+	let MainAt =
+		Proto.find("rpc MainThreadCommandsShape(").expect("main thread shape");
 
 	assert!(ExtHostAt < MainAt, "shapes must be sorted: {Proto}");
 
