@@ -6,8 +6,10 @@
 //!   fields plus the matching `register*Provider` methods.
 //! - `Tree() -> (TempDir, PathBuf, PathBuf)`: builds a temporary Land-shaped
 //!   tree with `Element/Common` ProviderType, a sibling `Element/Mountain`,
-//!   vendored-Editor-shaped schema TypeScript sources from `Schema::Fixture`,
-//!   and a prepared `Element/Water/Target` (schema, dictionary, map, events).
+//!   vendored-Editor-shaped schema TypeScript sources from `Schema::Fixture`, a
+//!   minimal `extHost.protocol.ts` fixture naming the exact
+//!   `ExtHostLanguageFeaturesShape` methods, and a prepared
+//!   `Element/Water/Target` (schema, dictionary, map, events).
 //! - Proves a stable fixpoint: the second pass repeats the digest and the loop
 //!   stops with `stable: true` and two pass records.
 //! - Proves changing `Policy.json` changes the digest and the recorded pass
@@ -249,6 +251,48 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 		ExtHostDir.join("extHost.api.impl.ts"),
 	)
 	.expect("copy extHost fixture");
+
+	std::fs::write(
+		ExtHostDir.join("extHost.protocol.ts"),
+		concat!(
+			"export interface ExtHostLanguageFeaturesShape {\n",
+			"	$provideCompletionItems(handle: number): void;\n",
+			"	$provideHover(handle: number): void;\n",
+			"	$provideSignatureHelp(handle: number): void;\n",
+			"	$provideDefinition(handle: number): void;\n",
+			"	$provideTypeDefinition(handle: number): void;\n",
+			"	$provideImplementation(handle: number): void;\n",
+			"	$provideReferences(handle: number): void;\n",
+			"	$provideDocumentHighlights(handle: number): void;\n",
+			"	$provideDocumentSymbols(handle: number): void;\n",
+			"	$provideWorkspaceSymbols(handle: number): void;\n",
+			"	$provideCodeActions(handle: number): void;\n",
+			"	$provideCodeLenses(handle: number): void;\n",
+			"	$provideDocumentFormattingEdits(handle: number): void;\n",
+			"	$provideDocumentRangeFormattingEdits(handle: number): void;\n",
+			"	$provideOnTypeFormattingEdits(handle: number): void;\n",
+			"	$provideRenameEdits(handle: number): void;\n",
+			"	$provideDocumentLinks(handle: number): void;\n",
+			"	$provideDocumentColors(handle: number): void;\n",
+			"	$provideFoldingRanges(handle: number): void;\n",
+			"	$provideDeclaration(handle: number): void;\n",
+			"	$provideSelectionRanges(handle: number): void;\n",
+			"	$provideInlayHints(handle: number): void;\n",
+			"	$provideDocumentSemanticTokens(handle: number): void;\n",
+			"	$provideLinkedEditingRanges(handle: number): void;\n",
+			"	$provideEvaluatableExpression(handle: number): void;\n",
+			"	$provideInlineValues(handle: number): void;\n",
+			"	$providePasteEdits(handle: number): void;\n",
+			"	$provideDocumentOnDropEdits(handle: number): void;\n",
+			"	$provideInlineCompletions(handle: number): void;\n",
+			"	$provideMultiDocumentHighlights(handle: number): void;\n",
+			"	$prepareCallHierarchy(handle: number): void;\n",
+			"	$resolveRenameLocation(handle: number): void;\n",
+			"	$prepareTypeHierarchy(handle: number): void;\n",
+			"}\n",
+		),
+	)
+	.expect("write extHost.protocol.ts fixture");
 
 	let DTSDir = Editor.join("src").join("vscode-dts");
 
@@ -800,6 +844,50 @@ fn Selfcheck_Fails_Naming_When_Emitted_Identifier_Is_Invented() {
 	}
 
 	assert!(Dir.join("Selfcheck.json").is_file());
+}
+
+/// Proves generated code emits the fixture variants' exact provider methods
+/// verbatim and never their drifted spellings.
+#[test]
+fn Generated_Emits_Exact_Protocol_Methods() {
+	let (_Root, Editor, Dir) = Tree();
+
+	Flow::Fn(&Editor, &Dir, 3).expect("flow");
+
+	let Snippet = std::fs::read_to_string(
+		Dir.join("Generated").join("Water").join("ILanguageFeaturesService.rs"),
+	)
+	.expect("generated Rust missing");
+
+	for Method in [
+		"$provideWorkspaceSymbols",
+		"$provideDocumentSemanticTokens",
+		"$resolveRenameLocation",
+		"$provideInlineCompletions",
+	] {
+		let Quoted = format!("\"{Method}\"");
+
+		assert!(
+			Snippet.contains(&Quoted),
+			"generated snippet missing exact method {Method}"
+		);
+	}
+
+	for Drifted in [
+		"$provideLinkedEditingRange",
+		"$provideWorkspaceSymbol",
+		"$provideSemanticTokens",
+		"$provideRename",
+		"$provideInlineCompletion",
+		"$provideInlineCompletionItems",
+	] {
+		let Quoted = format!("\"{Drifted}\"");
+
+		assert!(
+			!Snippet.contains(&Quoted),
+			"generated snippet contains drifted method {Drifted}"
+		);
+	}
 }
 
 /// Proves the incremental revision record resumes on an unchanged tree and

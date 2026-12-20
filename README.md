@@ -246,7 +246,7 @@ is recorded-event ledger consistency; `replay.match 28` is a round-trip through
 the generated `NATIVE` table built from the same recorded samples;
 `Differential.json` `match 11` compares recorded rows with the generated
 `Surfaces.rs` routing model; `Oracle.json` is test metadata plus a bounded
-mocha subset execution receipt (3 files / 3 suites / 9 tests), not the full
+mocha subset execution receipt (21 files / 43 suites / 234 tests), not the full
 suite.
 Full comparison: `.notes/plan/Splash-Water/Parity-Comparison.md`.
 
@@ -304,7 +304,7 @@ stack head and generated tile route only (nested frames not replayed); live
 upstream-vs-tiles differential remains open. Tests
 `Differential_Receipt_Records_Seeds_Digests_And_Counts` and
 `Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs`;
-`cargo test -p Parity --no-fail-fast` 26/26 passes (23 Parity + 3 Oracle).
+`cargo test -p Parity --no-fail-fast` 29/29 passes (29 passed, 0 failed; 24 Parity + 5 Oracle).
 
 **Test-Suite Oracle Receipt** - `Parity::Oracle`
 (`Parity/Source/Parity/Oracle.rs`) scans the vendored `VS Code` tree's
@@ -313,16 +313,16 @@ and `Policy::Test_Source`, digests every test source file with
 `Hosted::Digest::Bytes_Fn`, summarizes `<WaterDir>/diagnostics.json` through
 `Typecheck::Summary` and the optional `<WaterDir>/OracleExecution.json` bounded
 run through `Execution_Summary`, and writes byte-identical `Oracle.json` and
-`receipts/Oracle.json` (462,240 bytes, SHA-256
-`dd586e99d885ff0e88c7cffb29629f4723c81d1504908ad72a89ff875327fff1`). Current
+`receipts/Oracle.json` (476,679 bytes, SHA-256
+`774afc167fa092e40c93ab20106120d970e45519c7a0ac7387117c30d6de1c13`). Current
 receipt: scenarios 1402, suites 176, tests 1226, skipped 0, only 0, files 120
 (3,216,910 bytes), corroboration 22 (15 Interactive, 4 Mock, 3 Skip),
 diagnostics absent (0 rows, `diagnosticsPresent` 0, `diagnosticsRows` 0);
 bounded execution `status: bounded`, runner `mocha 12.0.3 / Node v24.22.3`,
-executed 3 files / 3 suites / 9 tests (8 passed, 0 failed, 1 skipped; 9 sorted
-cases from `extHostCommentThreads`, `extHostComments`, `extHostTask`); digests
+executed 21 files / 43 suites / 234 tests (233 passed, 0 failed, 1 skipped;
+`casesTotal` 234, `truncated` true, 64 sorted case rows); digests
 diagnostics null, policy `d127d171...`, events `3083835c...`, execution
-`c40f6444...` (SHA-256 of `OracleExecution.json`). Tests
+`2f2f0577...` (SHA-256 of `OracleExecution.json`). Tests
 `Oracle_Writes_Deterministic_Metadata_Receipt`,
 `Oracle_Summarizes_Diagnostics_And_Optional_Digests`,
 `Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics`,
@@ -330,8 +330,8 @@ diagnostics null, policy `d127d171...`, events `3083835c...`, execution
 `Oracle_Refuses_Malformed_Execution_Receipt`;
 `cargo test -p Parity --test Oracle` 5/5 passes. Explicit bounded gap
 (`gap.feasible: true`, `bounded: true`, `fullSuite: false`): the bounded
-`VS Code` mocha subset ran with existing tooling (3 files / 3 suites / 9 tests
-of 120 files / 176 suites / 1226 tests; 117 files not executed), but full
+`VS Code` mocha subset ran with existing tooling (21 files / 43 suites / 234
+tests of 120 files / 176 suites / 1226 tests; 99 files not executed), but full
 `VS Code` test-suite execution still requires Editor node_modules, pnpm and the
 mocha/electron harness.
 
@@ -347,6 +347,22 @@ observed snapshot records 1477 events
 (`997a198a73faa0bd73fa9d1a2433ed3db03fa5d77bd87eb2275077ce531802e8`) synced from
 the warm `Harness/Events.json`; the restabilised warm `Harness/Events.json` has
 1460 events.
+
+**Schema Model** - `Schema::Parse::Fn_With_API` populates `Model.Types` from
+`vscode.d.ts` (`Schema.json` `types`): 306 interfaces, 123 classes, 65 enums,
+20 type aliases, 15 namespaces, 93 `const` variables, 156 functions and 55
+`Event`-typed events. `Protocol::Parse` records every top-level `*Shape`
+interface (including `ExtHost*` and digit-suffixed `Shape2`) with rich
+`Host_Method` facts: parameter names/types/optionality/rest, `paramTypes`,
+generic `typeParams`, `event`/`register` flags, `return`, `returnNames`,
+`returnOptionalThenable` and `returnVoid`; `Inventory::Parse::Protocol` exposes
+the same data as `shapeSignatures` beside the exact `shapeMethods` lists (171
+plain shapes / 173 shape interfaces, 1017 `$` methods, 109 `$register*`
+methods, 170 proxy identifiers). Regenerated ledgers: `Target/Protocol.json`
+983,274 bytes, SHA-256
+`9970d94395c918c662444a626e33eb88538c476cb29c49f407679b025e02ae3d`;
+`Target/Schema.json` 108,579 bytes, SHA-256
+`200fbf108023353d1cb293710a88b1efa0861b9fc735b67d215af0aaa2ec06c1`.
 
 **Fixpoint Flow and Gates** - `Flow` runs `Schema` → `Core::Surface::Table` →
 `Surface` → `Map` → `Emit` → `Coverage` → `Reverse` → `Parity` pass by pass
@@ -365,13 +381,13 @@ metadata (with a `WATER_SELFCHECK_TESTS` recursion guard), and writes
 `Selfcheck.json`. The current on-disk receipt is `ok: true` with 11 checks
 (coverage, reverse, reverse_determinism, parity, parity_determinism, naming,
 fixture_round_trip, fixture_determinism, policy, receipts, tests; 6 receipts;
-tests 275 passed, 0 failed across 70 suites). A failing gate is recorded as
+tests 277 passed, 0 failed across 70 suites). A failing gate is recorded as
 `ok: false` while the sweep continues; the CLI exits 0 when `ok` is true and 1
 otherwise.
 
 **Incremental Revisions** - `Flow::Revision` records `FileSHA` (sha256 over the
 four schema source files), `ParserVersion` (`Schema/0.1.0/oxc-0.163`),
-`ModelRevision` (hex-encoded `Schema.json` bytes; 167,588 chars for 83,794
+`ModelRevision` (hex-encoded `Schema.json` bytes; 217,158 chars for 108,579
 bytes), and 159 surface fingerprints; resume and diff report added/removed/
 changed surfaces (current receipt: resumed true, all zero).
 
@@ -449,19 +465,19 @@ JSON ledgers, not hand-tracked.
 | Ledger                                         | Current values                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Flow (`Flow.json`)                             | maxPasses 2, passes 2, stable true, pass 1 and pass 2 digest `1f5988d20b130f66df2ff004f449d1ddd546be61de4a4aa1b22f43651a0160c8` (live; 1478 then 1460 events, exit ok, port 9231), resumed true, added/removed/changed 0; Policy input file digest `d127d171513bbc0176d86b1849fb320b59c375f778a6f6be9c5866330512aa68`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Revision (`revisions/Latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (167,588 chars for 83,794 bytes; not sha256), 159 surface fingerprints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Revision (`revisions/Latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (217,158 chars for 108,579 bytes; not sha256), 159 surface fingerprints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Coverage (`Coverage.json`)                     | declared 469, emitted 832, observed 398, gap 4; dictionaryDeclared 401, dictionaryObserved 363, schemaDeclared 68, schemaObserved 35, unmatched 208 raw (canonical Flow projection 1 ignoring `Node/*` and `ExtHostRPC/*`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Reverse (`Reverse.json`)                       | declared 434, observed 398, emitted 401, artifacts 70, declared_only 33, dictionary_only 366, unmatched 208 raw (canonical Flow projection 1), aliases 35                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Parity (`Parity.json`, `receipts/Parity.json`) | declared 402, observed 398, unexercised 4, match 105, mismatch 0, expected 293, aliases 35, fields 32; replay args 137 / match 28 / mismatch 109 / skipped 328 (295 error rows + 33 empty Args), expected 109; replay class `Provider_Passthrough` 109 across 77 surfaces (33 on `VSCodeAPI/commands/executeCommand`; no `Native`/`Relay`/`Discard` mismatches)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Differential (`receipts/Differential.json`)    | calls 288, cases 288, events 1460, match 11, mismatch 277, diffs 615 (result 248, error 194, chain 173), expected 54, seeds 3; mismatch classes `Missing_Surface` 498, `Expected_Failure` 54, `Provider_Passthrough` 56, `Chain_Stack_Head` 7 (no `Provider_Relay`/`Provider_Discard`/`Native_Mismatch`/`Provider_Unknown`); seeds `[459, 7, 20261220]`, primary 459, sample 96; `digests.cases` `1c302bcb00da5dd5922f1e06ffc255439a1b17db846aaab02e0a5b3f35e09153`; input digests Events `3083835c...`, Parity `d73f2d8e...`, Policy `d127d171...`, surfaces `66a9ce07...`; parity 402/398/4/105/0/293; policy 370 surfaces; gap `feasible: false` (recorded `Harness/Events.json` upstream, generated `Surfaces.rs` tile model not emitted Rust crate, stack head/tile route chains only, no live VS Code upstream replay) |
-| Oracle (`Oracle.json`, `receipts/Oracle.json`) | scenarios 1402, suites 176, tests 1226, skipped 0, only 0, files 120 (3,216,910 bytes); corroboration 22 (15 Interactive, 4 Mock, 3 Skip); diagnostics 0, diagnosticsPresent 0, diagnosticsRows 0; execution status `bounded`, runner `mocha 12.0.3 / Node v24.22.3`, executed 3 files / 3 suites / 9 tests (8 passed, 0 failed, 1 skipped; 9 sorted cases from `extHostCommentThreads`, `extHostComments`, `extHostTask`); digests diagnostics null, policy `d127d171...`, events `3083835c...`, execution `c40f6444...`; byte-identical `Oracle.json` + `receipts/Oracle.json` (462,240 bytes, SHA-256 `dd586e99d885ff0e88c7cffb29629f4723c81d1504908ad72a89ff875327fff1`); gap `feasible: true`, `bounded: true`, `fullSuite: false` (bounded `VS Code` mocha subset executed; full suite requires Editor node_modules, pnpm and the mocha/electron harness) |
+| Oracle (`Oracle.json`, `receipts/Oracle.json`) | scenarios 1402, suites 176, tests 1226, skipped 0, only 0, files 120 (3,216,910 bytes); corroboration 22 (15 Interactive, 4 Mock, 3 Skip); diagnostics 0, diagnosticsPresent 0, diagnosticsRows 0; execution status `bounded`, runner `mocha 12.0.3 / Node v24.22.3`, executed 21 files / 43 suites / 234 tests (233 passed, 0 failed, 1 skipped; `casesTotal` 234, `truncated` true, 64 sorted case rows); digests diagnostics null, policy `d127d171...`, events `3083835c...`, execution `2f2f0577...`; byte-identical `Oracle.json` + `receipts/Oracle.json` (476,679 bytes, SHA-256 `774afc167fa092e40c93ab20106120d970e45519c7a0ac7387117c30d6de1c13`); gap `feasible: true`, `bounded: true`, `fullSuite: false` (bounded `VS Code` mocha subset executed; 99 files not executed; full suite requires Editor node_modules, pnpm and the mocha/electron harness) |
 | Shortcuts (`Shortcuts.json`)                   | proposed 28, entries 28 (25 `pure`, 3 `grammar`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Policy (`Policy.json`)                         | total 370: pure 220, read 138, interactive 5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2, skip 1; corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) from 4 files; digest `74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392`; observed 1477 events (digest `997a198a73faa0bd73fa9d1a2433ed3db03fa5d77bd87eb2275077ce531802e8`)                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types); dictionary 434 surfaces; parameters 434; surface table 592 rows; fabric 254 members / 15 namespaces / 437 ports / 436 wires / 171 shapes / 1 weave                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types), `types` 306 interfaces / 123 classes / 65 enums / 20 aliases / 15 namespaces / 93 variables / 156 functions / 55 events; protocol 171 shapes / 173 `shapeSignatures` / 1017 `$` methods / 109 `$register*` / 170 proxy identifiers; dictionary 434 surfaces; parameters 434; surface table 592 rows; fabric 254 members / 15 namespaces / 437 ports / 436 wires / 171 shapes / 1 weave |
 | Harness (`Harness/Events.json`)                | 1460 events (1161 ok / 299 error; fuzz/ok 102, fuzz/fail 292, synthetic/ok 33, ui/ok 32, flow 995, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 547, ext-host target 913; `CDP/switch` 2 total (1 per target); synthetic 35 methods; environment production installed 0 (reused)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | CDP (`Harness/CDP.json`)                       | 89 rows (2 `CDP` + 87 `Renderer`), port 9231, targets 2 sorted (`ws://127.0.0.1:63123/...`, `ws://127.0.0.1:9231/...`), events digest `de1f58a4735b4c00d33e4304e9cfd24ea46333ea8d1546bb31e7adc23e0c1e35`, file digest `4aa8c8b6538ee71fc12ffb740ebed1a7edfcd8590a259d05f3bc17101ce567b3`; sidecar built by `Harness::CDP::Write` from the 1460-row warm `Events.json`; `receipts/CrossProcess.json` merges 89 rows without double counting (events 1460, CDP 2, Renderer 87, targets 2) and records `digests.cdpEvents` `4aa8c8b6...`                                                                                                                                                                                                                                                                                                                         |
 | UI (`receipts/UI.json`)                        | scenarios 1232, observed 32, missing 1200, ok 32, fail 0, steps 32, surfaces 1, extra 0, failures 0, source `Target/UI.json`; flows `ui/ok` 32, PIDs 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Selfcheck (`Selfcheck.json`)                   | ok true, 11 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests (275 passed, 0 failed across 70 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Selfcheck (`Selfcheck.json`)                   | ok true, 11 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests (277 passed, 0 failed across 70 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Mountain (`receipts/Mountain.json`)            | status `verified`; dictionary 434 surfaces / 401 unique, map 401 exact rows, generated 401 rows (28 Native / 373 Passthrough) across 409 files / 407 `.rs`, 29 feature-map entries, 28 Native handlers, 28 shortcuts, 2 overrides; schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 3, unmappedSchemaSymbols 4; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`)                                                                                                                                                                                                                                                                                                                                                                                              |
 | Tests                                          | 247 `#[test]` in Water crates (221 in 21 `Test/*.rs` files + 26 inline) and 11 in `Substrate/Hosted`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
@@ -478,7 +494,7 @@ expected 109, skipped 295 error + 33 empty Args, class `Provider_Passthrough`
 Parity and Coverage (469 / 832 / 398 / 4). Coverage/Reverse raw `unmatched` is
 208 (192 `ExtHostRPC/*` + 15 `Node/*` + 1 canonical); the Flow canonical
 projection ignores `Node/*` and `ExtHostRPC/*`, leaving 1. `Selfcheck.json` was
-refreshed after this lane (`ok: true`, 11 checks, 6 receipts, 275 passed / 0
+refreshed after this lane (`ok: true`, 11 checks, 6 receipts, 277 passed / 0
 failed across 70 suites); `receipts/Differential.json` and
 `receipts/CrossProcess.json` were refreshed with the 1460-event warm run.
 `Harness/CDP.json` is the filtered CDP/Renderer sidecar (`Harness::CDP::Write`)
@@ -492,22 +508,24 @@ flow `flow`) and records `digests.cdpEvents`
 `4aa8c8b6538ee71fc12ffb740ebed1a7edfcd8590a259d05f3bc17101ce567b3`.
 `receipts/Mountain.json` is `verified` and agrees with its inputs:
 `Map/Mountain.json` 401 exact rows, `Dictionary.json` 434 surfaces / 401 unique,
-`Schema.json` 32 fields / 35 methods / 156 API and `Shortcuts.json` 28
-shortcuts; `ProviderLookup` passes 5/5 and writes it deterministically.
-`Oracle.json` and `receipts/Oracle.json` are byte-identical (462,240 bytes,
-SHA-256 `dd586e99d885ff0e88c7cffb29629f4723c81d1504908ad72a89ff875327fff1`) and
+`Schema.json` 32 fields / 35 methods / 156 API / `types` 306 interfaces / 123
+classes / 65 enums / 20 aliases / 15 namespaces / 93 variables / 156 functions /
+55 events and `Shortcuts.json` 28 shortcuts; `ProviderLookup` passes 5/5 and
+writes it deterministically.
+`Oracle.json` and `receipts/Oracle.json` are byte-identical (476,679 bytes,
+SHA-256 `774afc167fa092e40c93ab20106120d970e45519c7a0ac7387117c30d6de1c13`) and
 agree with their inputs: policy digest `d127d171...` matches the `Policy.json`
 file digest above, events digest `3083835c...` matches the raw digest of the
-warm `Harness/Events.json`, execution digest `c40f6444...` matches
+warm `Harness/Events.json`, execution digest `2f2f0577...` matches
 `OracleExecution.json` (`status: bounded`, runner `mocha 12.0.3 / Node
-v24.22.3`, 3 files / 3 suites / 9 tests, 8 passed / 0 failed / 1 skipped; 9
-sorted cases from `extHostCommentThreads`, `extHostComments`, `extHostTask`),
-corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) matches
-`Policy::Corroborate`, and diagnostics are absent (0 rows, digest null; no
-`Target/diagnostics.json` in this lane); the receipt records the bounded gap
-(`gap.feasible: true`, `bounded: true`, `fullSuite: false`; 3 files / 3 suites
-/ 9 tests of 120 / 176 / 1226, 117 files not executed) with the full-suite
-blocker (Editor node_modules, pnpm and the mocha/electron harness).
+v24.22.3`, 21 files / 43 suites / 234 tests, 233 passed / 0 failed / 1 skipped;
+`casesTotal` 234, `truncated` true, 64 sorted case rows), corroboration 22 rows
+(15 Interactive, 4 Mock, 3 Skip) matches `Policy::Corroborate`, and diagnostics
+are absent (0 rows, digest null; no `Target/diagnostics.json` in this lane); the
+receipt records the bounded gap (`gap.feasible: true`, `bounded: true`,
+`fullSuite: false`; 21 files / 43 suites / 234 tests of 120 / 176 / 1226, 99
+files not executed) with the full-suite blocker (Editor node_modules, pnpm and
+the mocha/electron harness).
 
 ---
 
@@ -631,7 +649,7 @@ graph LR
 | Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                                   |
 | Harness         | `Harness/` (`Harness`)                        | Live `VS Code` server orchestration; `Supervisor` owns env, server cache, inspector ports, attach/switch/activation, drain, store merge/export and process-group cleanup.                                                                      |
 | Node            | `Node/` (`Node`)                              | Node patch apply (`git2`), build and provision.                                                                                                                                                                                                |
-| Schema          | `Schema/` (`Schema`)                          | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                                                                                                                                                            |
+| Schema          | `Schema/` (`Schema`)                          | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types` inventory) and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`). |
 | Coverage        | `Coverage/` (`Coverage`)                      | Declared/emitted/observed/gap ledger (`Coverage.json`).                                                                                                                                                                                        |
 | Reverse         | `Reverse/` (`Reverse`)                        | Observed-to-schema normalization, `Reverse.json`, Mountain stubs.                                                                                                                                                                              |
 | Parity          | `Parity/` (`Parity`)                          | Replay parity classification (`Parity.json`), receipts (`receipts/Parity.json`), `Replay`, `Shortcuts` (`Shortcuts.json`) and the bounded test-suite `Oracle` (`Oracle.json` + `receipts/Oracle.json`).                                        |
@@ -660,7 +678,7 @@ graph LR
 | `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                                                                                                               |
 | `Harness`                             | `Element/Water/Harness`     | End-to-end live `VS Code` server run; `Supervisor` owns the loop and returns drained events JSON.                                                                                              |
 | `Node`                                | `Element/Water/Node`        | Apply the Node patch with `git2`, build, reset and provision `<Prefix>/bin/node`.                                                                                                              |
-| `Schema`                              | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts`).                                                                                                            |
+| `Schema`                              | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types`) and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`).      |
 | `Coverage`                            | `Element/Water/Coverage`    | Declared/emitted/observed/gap coverage ledger (`Coverage.json`).                                                                                                                               |
 | `Reverse`                             | `Element/Water/Reverse`     | Observed-to-schema normalization, `Reverse.json` and Mountain-side stubs.                                                                                                                      |
 | `Parity`                              | `Element/Water/Parity`      | Replay parity classification (`Parity.json`), receipts, `Replay`, `Shortcuts` (`Shortcuts.json`) and `Oracle` (`Oracle.json`, `receipts/Oracle.json`).                                         |
@@ -734,7 +752,7 @@ Water/
 ├── Map/                        # Schema surface name map
 ├── Surface/                    # FeatureSurface map
 ├── Emit/                       # Generated/Override tree (Source/Module.md header)
-├── Schema/                     # VS Code TypeScript schema parser + Unified + Fixture
+├── Schema/                     # VS Code schema parser + vscode.d.ts types + protocol signatures + Unified + Fixture
 ├── Policy/                     # AST call-fact classification + Corroborate
 ├── Coverage/                   # Declared/emitted/observed/gap ledger
 ├── Reverse/                    # Normalization and stubs

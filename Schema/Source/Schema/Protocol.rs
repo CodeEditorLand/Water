@@ -17,9 +17,9 @@
 //! - `Shape_Methods(<Shape>, <Interface>, <Text>) -> BBTreeMap<String,
 //!   Host_Method>`: builds one shape's method map with exact names, flags and
 //!   rich parameter/type facts.
-//! - `Collect_Shapes(<Program>, <Text>) -> BBTreeMap<String, Shape>`:
-//!   collects every `*Shape` interface without requiring `MainContext`, so
-//!   inventory and protocol parsing share one shape-signature collector.
+//! - `Collect_Shapes(<Program>, <Text>) -> BBTreeMap<String, Shape>`: collects
+//!   every `*Shape` interface without requiring `MainContext`, so inventory and
+//!   protocol parsing share one shape-signature collector.
 //! - `Type_Name(<Name>) -> Option<String>`: reads an identifier or qualified
 //!   type name's last segment.
 //! - `Collect_Type_Names(<Type>, <Out>)`: recursively collects type reference
@@ -41,8 +41,8 @@
 //!   with `MainThread`; `Shapes` covers every top-level `*Shape` interface
 //!   (including `ExtHost*` and digit-suffixed `Shape2`).
 //! - Non-method interface members and unrecognized property values are skipped.
-//! - Event detection is syntactic: a method named `$on*` is flagged `Event`;
-//!   no semantic Event type analysis is performed.
+//! - Event detection is syntactic: a method named `$on*` is flagged `Event`; no
+//!   semantic Event type analysis is performed.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
@@ -152,7 +152,8 @@ pub struct Host_Method {
 	/// Host method name (`$...`).
 	pub Method:String,
 
-	/// Parameter names, types, optionality and rest flag, in declaration order.
+	/// Parameter names, types, optionality and rest flag, in declaration
+	/// order.
 	#[serde(default)]
 	pub Params:Vec<Param_Signature>,
 
@@ -250,9 +251,7 @@ pub fn Parse_Program<'a>(
 	let mut Canonical:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (_, Shape_Name, Name) in Collector.Entries.iter() {
-		Canonical
-			.entry(Shape_Name.clone())
-			.or_insert_with(|| Name.clone());
+		Canonical.entry(Shape_Name.clone()).or_insert_with(|| Name.clone());
 	}
 
 	// Every top-level `*Shape` interface, including `ExtHost*` and `Shape2`.
@@ -342,8 +341,11 @@ pub fn Collect_Shapes<'a>(
 
 	Text:&'a str,
 ) -> BBTreeMap<String, Shape> {
-	let mut Collector =
-		Protocol_Collector { Text, Shapes:BBTreeMap::new(), Entries:Vec::new() };
+	let mut Collector = Protocol_Collector {
+		Text,
+		Shapes:BBTreeMap::new(),
+		Entries:Vec::new(),
+	};
 
 	Collector.visit_program(Program);
 

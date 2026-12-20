@@ -16,6 +16,14 @@
 //! - `Variant_Fields() -> &'static [(&'static str, &'static str)]`: the
 //!   `ProviderType::Enum` variant -> exact `ILanguageFeaturesService` field
 //!   table.
+//! - `Provide_Methods() -> &'static [(&'static str, &'static str)]`: the
+//!   `ProviderType::Enum` variant -> exact `extHost.protocol.ts`
+//!   `ExtHostLanguageFeaturesShape` method for the primary provider call.
+//! - `Prepare_Methods() -> &'static [(&'static str, &'static str)]`: the
+//!   prepare operation -> exact `ExtHostLanguageFeaturesShape` method.
+//! - `Gate_Protocol(<Map>, <ShapeMethods>, <Shape>) -> Result<(), String>`:
+//!   naming gate requiring every method to be an exact `$` method of the named
+//!   shape parsed from `extHost.protocol.ts`.
 //! - `Map_Of(<Model>, <Variants>) -> Result<BBTreeMap<String, String>, String>`
 //!   and `Map_With(<Model>, <Variants>, <Pairs>) -> Result<...>`: derive the
 //!   exact field -> surface map from the parsed schema for the variants
@@ -26,6 +34,9 @@
 //! - `MUST` derive the artifact base name and generated function name from the
 //!   parsed schema interface name, never hand-typed; keys are exact VS Code
 //!   field names and values exact VS Code surfaces.
+//! - `MUST` emit `Provide_Method` and `Prepare_Method` from exact
+//!   `ExtHostLanguageFeaturesShape` methods parsed from `extHost.protocol.ts`;
+//!   provider RPC names are never formatted from `ProviderType` display names.
 //! - `MUST` clear previous `.rs` and `.json` files in `Generated/Water` before
 //!   writing so a renamed artifact leaves no stale overlay.
 //! - Refuses a missing or empty ProviderType file (`Source_Missing`), a missing
@@ -97,7 +108,9 @@ pub fn Fn(
 
 	let Model = Schema::Schema::Parse::Fn(&Features, &ExtHost)?;
 
-	Generate(WaterDir, &Variants, &Model)
+	let Shape_Methods = Protocol_Shape_Methods(&Editor)?;
+
+	Generate(WaterDir, &Variants, &Model, &Shape_Methods)
 }
 
 /// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/` from an
@@ -118,7 +131,44 @@ pub fn Fn_With_Model(
 ) -> Result<usize, String> {
 	let Variants = Variants_From(Common)?;
 
-	Generate(WaterDir, &Variants, Model)
+	let Land = Land_Of(Common, Common)?;
+
+	let Editor = Land
+		.join("Dependency")
+		.join("Microsoft")
+		.join("Dependency")
+		.join("Editor")
+		.join("src");
+
+	let Shape_Methods = Protocol_Shape_Methods(&Editor)?;
+
+	Generate(WaterDir, &Variants, Model, &Shape_Methods)
+}
+
+/// Reads every shape's exact `$` methods from
+/// `<Editor>/vs/workbench/api/common/extHost.protocol.ts`.
+///
+/// # Errors
+///
+/// Returns `Source_Missing` when the protocol file cannot be read, or a parse
+/// error naming the path and every diagnostic.
+fn Protocol_Shape_Methods(
+	Editor:&Path,
+) -> Result<BBTreeMap<String, Vec<String>>, String> {
+	let Protocol = Editor
+		.join("vs")
+		.join("workbench")
+		.join("api")
+		.join("common")
+		.join("extHost.protocol.ts");
+
+	let Text = Hosted::File::Read(&Protocol)
+		.map_err(|_| format!("Source_Missing: {}", Protocol.display()))?;
+
+	let Inventory =
+		Schema::Schema::Inventory::Parse::Protocol(&Text, &Protocol)?;
+
+	Ok(Inventory.Shape_Methods)
 }
 
 /// Reads the ProviderType variants, refusing a missing or empty file.
@@ -149,6 +199,8 @@ fn Generate(
 	Variants:&[String],
 
 	Model:&Model,
+
+	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Result<usize, String> {
 	let Interface =
 		Model.Interfaces.first().ok_or("schema has no interface")?;
@@ -158,6 +210,24 @@ fn Generate(
 	let Map = Map_Of(Model, Variants)?;
 
 	Gate(&Map, Model, &Artifact)?;
+
+	let Provide:BBTreeMap<String, String> = Provide_Methods()
+		.iter()
+		.map(|(Variant, Method)| {
+			((*Variant).to_string(), (*Method).to_string())
+		})
+		.collect();
+
+	Gate_Protocol(&Provide, Shape_Methods, "ExtHostLanguageFeaturesShape")?;
+
+	let Prepare:BBTreeMap<String, String> = Prepare_Methods()
+		.iter()
+		.map(|(Operation, Method)| {
+			((*Operation).to_string(), (*Method).to_string())
+		})
+		.collect();
+
+	Gate_Protocol(&Prepare, Shape_Methods, "ExtHostLanguageFeaturesShape")?;
 
 	let mut Arms:Vec<proc_macro2::TokenStream> = Vec::new();
 
@@ -181,6 +251,38 @@ fn Generate(
 		});
 	}
 
+	let mut ProvideArms:Vec<proc_macro2::TokenStream> = Vec::new();
+
+	for Variant in Variants.iter() {
+		let Some((_, Method)) = Provide_Methods()
+			.iter()
+			.find(|(Name, _)| *Name == Variant.as_str())
+		else {
+			continue;
+		};
+
+		let VariantIdent = Hosted::Code::Ident(Variant);
+
+		let Method = *Method;
+
+		ProvideArms.push(quote::quote! {
+			ProviderType::Enum::#VariantIdent => Some(#Method)
+		});
+	}
+
+	let PrepareArms:Vec<proc_macro2::TokenStream> = Prepare_Methods()
+		.iter()
+		.map(|(Operation, Method)| {
+			let Operation = *Operation;
+
+			let Method = *Method;
+
+			quote::quote! {
+				#Operation => Some(#Method)
+			}
+		})
+		.collect();
+
 	let Function = Hosted::Code::Ident(&Artifact);
 
 	let Body = quote::quote! {
@@ -188,6 +290,22 @@ fn Generate(
 		pub fn #Function(feature_type:ProviderType::Enum) -> Option<&'static str> {
 			match feature_type {
 				#(#Arms,)*
+				_ => None,
+			}
+		}
+
+		#[cfg(feature = "Water_Generated")]
+		pub fn Provide_Method(feature_type:ProviderType::Enum) -> Option<&'static str> {
+			match feature_type {
+				#(#ProvideArms,)*
+				_ => None,
+			}
+		}
+
+		#[cfg(feature = "Water_Generated")]
+		pub fn Prepare_Method(operation:&str) -> Option<&'static str> {
+			match operation {
+				#(#PrepareArms,)*
 				_ => None,
 			}
 		}
@@ -260,6 +378,57 @@ pub fn Variant_Fields() -> &'static [(&'static str, &'static str)] {
 		("DocumentDropEdit", "documentDropEditProvider"),
 		("InlineCompletion", "inlineCompletionsProvider"),
 		("MultiDocumentHighlight", "multiDocumentHighlightProvider"),
+	]
+}
+
+/// The `ProviderType::Enum` variant -> exact `extHost.protocol.ts`
+/// `ExtHostLanguageFeaturesShape` method for the primary provider call.
+///
+/// Variants whose provider surface has several protocol methods (hierarchy
+/// traversal) or a non-language-feature shape are absent; callers use explicit
+/// protocol methods for those.
+pub fn Provide_Methods() -> &'static [(&'static str, &'static str)] {
+	&[
+		("Completion", "$provideCompletionItems"),
+		("Hover", "$provideHover"),
+		("SignatureHelp", "$provideSignatureHelp"),
+		("Definition", "$provideDefinition"),
+		("TypeDefinition", "$provideTypeDefinition"),
+		("Implementation", "$provideImplementation"),
+		("References", "$provideReferences"),
+		("DocumentHighlight", "$provideDocumentHighlights"),
+		("DocumentSymbol", "$provideDocumentSymbols"),
+		("WorkspaceSymbol", "$provideWorkspaceSymbols"),
+		("CodeAction", "$provideCodeActions"),
+		("CodeLens", "$provideCodeLenses"),
+		("DocumentFormatting", "$provideDocumentFormattingEdits"),
+		("DocumentRangeFormatting", "$provideDocumentRangeFormattingEdits"),
+		("OnTypeFormatting", "$provideOnTypeFormattingEdits"),
+		("Rename", "$provideRenameEdits"),
+		("DocumentLink", "$provideDocumentLinks"),
+		("Color", "$provideDocumentColors"),
+		("FoldingRange", "$provideFoldingRanges"),
+		("Declaration", "$provideDeclaration"),
+		("SelectionRange", "$provideSelectionRanges"),
+		("InlayHint", "$provideInlayHints"),
+		("SemanticTokens", "$provideDocumentSemanticTokens"),
+		("LinkedEditingRange", "$provideLinkedEditingRanges"),
+		("EvaluatableExpression", "$provideEvaluatableExpression"),
+		("InlineValues", "$provideInlineValues"),
+		("DocumentPasteEdit", "$providePasteEdits"),
+		("DocumentDropEdit", "$provideDocumentOnDropEdits"),
+		("InlineCompletion", "$provideInlineCompletions"),
+		("MultiDocumentHighlight", "$provideMultiDocumentHighlights"),
+	]
+}
+
+/// The prepare operation -> exact `extHost.protocol.ts`
+/// `ExtHostLanguageFeaturesShape` method.
+pub fn Prepare_Methods() -> &'static [(&'static str, &'static str)] {
+	&[
+		("PrepareCallHierarchy", "$prepareCallHierarchy"),
+		("PrepareRename", "$resolveRenameLocation"),
+		("PrepareTypeHierarchy", "$prepareTypeHierarchy"),
 	]
 }
 
@@ -383,6 +552,43 @@ pub fn Gate(
 			Violations.push(format!(
 				"surface `{Surface}` method `{Method}` is not a schema method \
 				 name"
+			));
+		}
+	}
+
+	if Violations.is_empty() {
+		Ok(())
+	} else {
+		Err(format!("Naming gate refused: {}", Violations.join("; ")))
+	}
+}
+
+/// Naming gate: every method must be an exact `$` method of `Shape` in the
+/// parsed `extHost.protocol.ts` inventory.
+///
+/// # Errors
+///
+/// Returns `Naming gate refused: ...` listing every violation when the shape
+/// is absent or a mapped method is not an exact shape method.
+pub fn Gate_Protocol(
+	Map:&BBTreeMap<String, String>,
+
+	Shape_Methods:&BBTreeMap<String, Vec<String>>,
+
+	Shape:&str,
+) -> Result<(), String> {
+	let Some(Exact) = Shape_Methods.get(Shape) else {
+		return Err(format!(
+			"Naming gate refused: shape `{Shape}` is not in extHost.protocol.ts"
+		));
+	};
+
+	let mut Violations:Vec<String> = Vec::new();
+
+	for (Key, Method) in Map.iter() {
+		if !Exact.iter().any(|Name| Name == Method) {
+			Violations.push(format!(
+				"method `{Method}` for `{Key}` is not an exact `{Shape}` method"
 			));
 		}
 	}

@@ -8,8 +8,8 @@
 //!   from the `declare module 'vscode'` block.
 //! - `MUST` record `Events` as the subset of `Variables` whose type references
 //!   `Event`; `Variables` keeps every `const` declaration in source order.
-//! - `MUST` walk both exported and bare top-level namespaces for their
-//!   exported variables and functions; only exported namespaces are listed in
+//! - `MUST` walk both exported and bare top-level namespaces for their exported
+//!   variables and functions; only exported namespaces are listed in
 //!   `Namespaces`.
 //! - Refuses parse diagnostics (mechanism: `Result` naming the file and every
 //!   diagnostic).
@@ -152,8 +152,7 @@ pub mod Parse {
 						},
 
 						Declaration::TSNamespaceDeclaration(Namespace) => {
-							Out.Namespaces
-								.push(Namespace.id.name.to_string());
+							Out.Namespaces.push(Namespace.id.name.to_string());
 
 							Namespace_Body(&Namespace.body, Text, Out);
 						},
@@ -225,7 +224,8 @@ pub mod Parse {
 		}
 
 		for Declarator in &Variable.declarations {
-			let Name = super::super::API::Pattern_Name::Fn(&Declarator.id, Text);
+			let Name =
+				super::super::API::Pattern_Name::Fn(&Declarator.id, Text);
 
 			if Declarator
 				.type_annotation
@@ -239,8 +239,8 @@ pub mod Parse {
 		}
 	}
 
-	/// Whether a variable type is an `Event` reference (or a union/parenthesized
-	/// form containing one).
+	/// Whether a variable type is an `Event` reference (or a
+	/// union/parenthesized form containing one).
 	fn Is_Event(Type:&TSType<'_>) -> bool {
 		match Type {
 			TSType::TSTypeReference(Reference) => {
@@ -251,7 +251,9 @@ pub mod Parse {
 
 			TSType::TSUnionType(Union) => Union.types.iter().any(Is_Event),
 
-			TSType::TSParenthesizedType(Paren) => Is_Event(&Paren.type_annotation),
+			TSType::TSParenthesizedType(Paren) => {
+				Is_Event(&Paren.type_annotation)
+			},
 
 			_ => false,
 		}

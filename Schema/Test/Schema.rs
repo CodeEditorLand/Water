@@ -5,8 +5,9 @@
 //! - Tests the AST parser against both the vendored VS Code files and small
 //!   fixtures: exact interface fields, exact `languages.register*Provider`
 //!   method names, near-duplicates kept distinct, the written `Schema.json`,
-//!   `vscode.d.ts` API functions and `API_Params`, plus `extHost.protocol.ts`
-//!   channels, aliases, method flags and `Unified::Parse::Fn` equivalence.
+//!   `vscode.d.ts` API functions, `API_Params` and `Types` counts, plus
+//!   `extHost.protocol.ts` channels, aliases, rich method signatures,
+//!   `Inventory::Shape_Signatures` and `Unified::Parse::Fn` equivalence.
 //! - `MUST` fail when a count, name or shape does not match VS Code (mechanism:
 //!   `assert_eq!`/`assert!` panics).
 //!
@@ -14,8 +15,11 @@
 //!
 //! - Reads the vendored Editor sources and `Test/Fixtures`; those files must
 //!   exist for the suite to run.
-//! - Pins exact counts (32 fields, 35 methods, 156 API entries, 123 API keys);
-//!   a vendored Editor update requires updating them.
+//! - Pins exact counts (32 fields, 35 methods, 156 API entries, 123 API keys,
+//!   306 interfaces, 123 classes, 65 enums, 20 aliases, 15 namespaces, 93
+//!   variables, 156 functions, 55 events, 89 channels, 565 channel methods, 171
+//!   shapes, 173 shape signatures); a vendored Editor update requires updating
+//!   them.
 
 #![allow(
 	non_snake_case,
@@ -415,6 +419,83 @@ fn Write_Schema_Json() {
 	assert_eq!(Execute["params"][1]["type"], "any[]");
 
 	assert_eq!(Execute["params"][1]["optional"], true);
+
+	let Types = Value
+		.get("types")
+		.and_then(|Each| Each.as_object())
+		.expect("types object");
+
+	assert_eq!(
+		Types
+			.get("interfaces")
+			.and_then(|Each| Each.as_array())
+			.expect("types interfaces")
+			.len(),
+		306
+	);
+
+	assert_eq!(
+		Types
+			.get("classes")
+			.and_then(|Each| Each.as_array())
+			.expect("types classes")
+			.len(),
+		123
+	);
+
+	assert_eq!(
+		Types
+			.get("enums")
+			.and_then(|Each| Each.as_array())
+			.expect("types enums")
+			.len(),
+		65
+	);
+
+	assert_eq!(
+		Types
+			.get("aliases")
+			.and_then(|Each| Each.as_array())
+			.expect("types aliases")
+			.len(),
+		20
+	);
+
+	assert_eq!(
+		Types
+			.get("events")
+			.and_then(|Each| Each.as_array())
+			.expect("types events")
+			.len(),
+		55
+	);
+
+	assert_eq!(
+		Types
+			.get("namespaces")
+			.and_then(|Each| Each.as_array())
+			.expect("types namespaces")
+			.len(),
+		15
+	);
+
+	assert_eq!(
+		Types
+			.get("variables")
+			.and_then(|Each| Each.as_array())
+			.expect("types variables")
+			.len(),
+		93
+	);
+
+	assert_eq!(
+		Types
+			.get("functions")
+			.and_then(|Each| Each.as_array())
+			.expect("types functions")
+			.len(),
+		156
+	);
 }
 
 /// Asserts a file without `ILanguageFeaturesService` is refused naming the
@@ -601,6 +682,137 @@ fn Parse_Vscode_Dts_API() {
 	}));
 }
 
+/// Asserts the real `vscode.d.ts` yields exact `Types` declaration counts,
+/// order and membership, and that a missing module block is refused.
+#[test]
+fn Parse_Real_Vscode_Dts_Types() {
+	let Types =
+		Schema::Parse::Types(&Real_Dts()).expect("vscode.d.ts types parse");
+
+	assert_eq!(Types.Interfaces.len(), 306);
+
+	assert_eq!(Types.Classes.len(), 123);
+
+	assert_eq!(Types.Enums.len(), 65);
+
+	assert_eq!(Types.Aliases.len(), 20);
+
+	assert_eq!(Types.Events.len(), 55);
+
+	assert_eq!(Types.Namespaces.len(), 15);
+
+	assert_eq!(Types.Variables.len(), 93);
+
+	assert_eq!(Types.Functions.len(), 156);
+
+	assert_eq!(
+		Types.Namespaces,
+		vec![
+			"tasks",
+			"env",
+			"commands",
+			"window",
+			"workspace",
+			"languages",
+			"notebooks",
+			"scm",
+			"debug",
+			"extensions",
+			"authentication",
+			"l10n",
+			"tests",
+			"chat",
+			"lm",
+		]
+	);
+
+	assert_eq!(Types.Interfaces[0], "Command");
+
+	assert_eq!(Types.Classes[0], "Position");
+
+	assert_eq!(Types.Enums[0], "TextEditorSelectionChangeKind");
+
+	assert_eq!(Types.Aliases[0], "IconPath");
+
+	assert_eq!(Types.Events[0], "onDidStartTask");
+
+	assert_eq!(Types.Variables[0], "version");
+
+	assert_eq!(Types.Functions[0], "registerTaskProvider");
+
+	// Events are a subset of const variables, in source order.
+	assert!(Types.Events.iter().all(|Event| Types.Variables.contains(Event)));
+
+	for Expected in ["TextDocument", "ExtensionContext", "Event"] {
+		assert!(
+			Types.Interfaces.iter().any(|Name| Name == Expected),
+			"missing interface {Expected}"
+		);
+	}
+
+	for Expected in ["Uri", "Disposable", "EventEmitter"] {
+		assert!(
+			Types.Classes.iter().any(|Name| Name == Expected),
+			"missing class {Expected}"
+		);
+	}
+
+	assert!(Types.Enums.iter().any(|Name| Name == "SymbolKind"));
+
+	assert!(Types.Aliases.iter().any(|Name| Name == "DocumentSelector"));
+
+	assert!(Types.Events.iter().any(|Name| Name == "onDidChangeConfiguration"));
+
+	assert!(Types.Variables.iter().any(|Name| Name == "uriScheme"));
+
+	assert!(Types.Functions.iter().any(|Name| Name == "executeCommand"));
+
+	// Overloads stay separate entries; namespaces contribute variables and
+	// functions in source order.
+	assert_eq!(
+		Types
+			.Functions
+			.iter()
+			.filter(|Name| *Name == "registerCommand")
+			.count(),
+		1
+	);
+}
+
+/// Asserts the fixture `vscode.d.ts` lists exported namespaces and keeps
+/// bare-namespace members and function overloads in `Types`.
+#[test]
+fn Parse_Vscode_Dts_Types_Fixture() {
+	let Types = Schema::Parse::Types(&Fixture("vscode.d.ts"))
+		.expect("fixture vscode.d.ts types parse");
+
+	assert!(Types.Interfaces.is_empty());
+
+	assert!(Types.Classes.is_empty());
+
+	assert!(Types.Enums.is_empty());
+
+	assert!(Types.Aliases.is_empty());
+
+	assert!(Types.Events.is_empty());
+
+	assert!(Types.Variables.is_empty());
+
+	assert_eq!(Types.Namespaces, vec!["window", "workspace", "commands"]);
+
+	assert_eq!(
+		Types.Functions,
+		vec![
+			"showInformationMessage",
+			"showInformationMessage",
+			"showTextDocument",
+			"openTextDocument",
+			"executeCommand",
+			"createCommentController",
+		]
+	);
+}
+
 /// Asserts the fixture `vscode.d.ts` preserves overloads, params and
 /// optionality.
 #[test]
@@ -766,6 +978,16 @@ fn Missing_Vscode_Dts_Refused() {
 		Schema::Parse::API(&Other).expect_err("missing vscode module refused");
 
 	assert!(Error.contains("vscode"), "{Error}");
+
+	let Error = Schema::Parse::Types(&Missing)
+		.expect_err("missing vscode.d.ts types refused");
+
+	assert!(Error.contains("missing.d.ts"), "{Error}");
+
+	let Error = Schema::Parse::Types(&Other)
+		.expect_err("missing vscode module types refused");
+
+	assert!(Error.contains("vscode"), "{Error}");
 }
 
 /// Asserts the real `extHost.protocol.ts` yields 89 MainThread channels, 565
@@ -875,6 +1097,299 @@ fn Parse_Real_Protocol_Channels() {
 				Method.Channel == Channel.Name && Method.Method.starts_with('$')
 			})
 	}));
+}
+
+/// Asserts every `*Shape` interface carries rich parsed method signatures,
+/// including parameter names/types/optionality/rest, generic type parameters,
+/// event/register flags, returns and type-reference names.
+#[test]
+fn Parse_Real_Protocol_Rich_Signatures() {
+	let Text = std::fs::read_to_string(Real_Protocol())
+		.expect("vendored extHost.protocol.ts readable");
+
+	let Protocol = Schema::Protocol::Parse(&Text, &Real_Protocol())
+		.expect("vendored extHost.protocol.ts parses");
+
+	assert_eq!(Protocol.Shapes.len(), 173);
+
+	let Commands = Protocol
+		.Shapes
+		.get("MainThreadCommandsShape")
+		.expect("MainThreadCommandsShape");
+
+	let Execute = Commands
+		.Methods
+		.get("$executeCommand")
+		.expect("$executeCommand signature");
+
+	assert_eq!(Execute.Channel, "MainThreadCommands");
+
+	assert_eq!(Execute.Method, "$executeCommand");
+
+	assert_eq!(
+		Execute.Params,
+		vec![
+			Schema::Protocol::Param_Signature {
+				Name:"id".to_string(),
+				Type:"string".to_string(),
+				Optional:false,
+				Rest:false,
+			},
+			Schema::Protocol::Param_Signature {
+				Name:"args".to_string(),
+				Type:concat!(
+					"unknown[] | ",
+					"SerializableObjectWithBuffers<unknown[]>"
+				)
+				.to_string(),
+				Optional:false,
+				Rest:false,
+			},
+			Schema::Protocol::Param_Signature {
+				Name:"retry".to_string(),
+				Type:"boolean".to_string(),
+				Optional:false,
+				Rest:false,
+			},
+		]
+	);
+
+	assert_eq!(
+		Execute.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
+		vec!["SerializableObjectWithBuffers"]
+	);
+
+	assert_eq!(Execute.Return, "Promise<unknown | undefined>");
+
+	assert_eq!(
+		Execute.Return_Names.iter().map(String::as_str).collect::<Vec<_>>(),
+		vec!["Promise"]
+	);
+
+	assert!(Execute.Return_Optional_Thenable);
+
+	assert!(!Execute.Return_Void);
+
+	assert!(Execute.Type_Params.is_empty());
+
+	assert!(!Execute.Event);
+
+	assert!(!Execute.Register);
+
+	let Terminal = Protocol
+		.Shapes
+		.get("MainThreadTerminalServiceShape")
+		.expect("MainThreadTerminalServiceShape");
+
+	let Register = Terminal
+		.Methods
+		.get("$registerCompletionProvider")
+		.expect("$registerCompletionProvider signature");
+
+	assert_eq!(Register.Params.len(), 3);
+
+	assert_eq!(Register.Params[2].Name, "triggerCharacters");
+
+	assert_eq!(Register.Params[2].Type, "string[]");
+
+	assert!(Register.Params[2].Optional);
+
+	assert!(Register.Params[2].Rest);
+
+	assert!(Register.Register);
+
+	assert!(!Register.Event);
+
+	assert_eq!(Register.Return, "void");
+
+	assert!(Register.Return_Void);
+
+	assert!(!Register.Return_Optional_Thenable);
+
+	assert!(Register.Return_Names.is_empty());
+
+	assert!(Register.Param_Types.is_empty());
+
+	let Decorations = Protocol
+		.Shapes
+		.get("MainThreadDecorationsShape")
+		.expect("MainThreadDecorationsShape");
+
+	let Event = Decorations.Methods.get("$onDidChange").expect("$onDidChange");
+
+	assert!(Event.Event);
+
+	assert!(!Event.Register);
+
+	assert_eq!(Event.Params.len(), 2);
+
+	assert_eq!(Event.Params[1].Name, "resources");
+
+	assert_eq!(Event.Params[1].Type, "UriComponents[] | null");
+
+	assert!(Event.Param_Types.iter().any(|Name| Name == "UriComponents"));
+
+	assert_eq!(Event.Return, "void");
+
+	assert!(Event.Return_Void);
+
+	let Telemetry = Protocol
+		.Shapes
+		.get("MainThreadTelemetryShape")
+		.expect("MainThreadTelemetryShape");
+
+	let Log = Telemetry.Methods.get("$publicLog2").expect("$publicLog2");
+
+	assert_eq!(
+		Log.Type_Params,
+		vec![
+			"E extends ClassifiedEvent<OmitMetadata<T>> = never".to_string(),
+			"T extends IGDPRProperty = never".to_string(),
+		]
+	);
+
+	assert_eq!(Log.Params.len(), 2);
+
+	assert_eq!(Log.Params[0].Name, "eventName");
+
+	assert_eq!(Log.Params[0].Type, "string");
+
+	assert!(!Log.Params[0].Optional);
+
+	assert_eq!(Log.Params[1].Name, "data");
+
+	assert_eq!(Log.Params[1].Type, "StrictPropertyCheck<T, E>");
+
+	assert!(Log.Params[1].Optional);
+
+	assert!(!Log.Params[1].Rest);
+
+	assert_eq!(
+		Log.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
+		vec!["E", "StrictPropertyCheck", "T"]
+	);
+
+	assert_eq!(Log.Return, "void");
+
+	assert!(Log.Return_Void);
+
+	// `ExtHost*` shapes and digit-suffixed shapes are included.
+	let ExtHost = Protocol
+		.Shapes
+		.get("ExtHostCommandsShape")
+		.expect("ExtHostCommandsShape");
+
+	let Contributed = ExtHost
+		.Methods
+		.get("$executeContributedCommand")
+		.expect("$executeContributedCommand");
+
+	assert_eq!(Contributed.Params.len(), 2);
+
+	assert!(Contributed.Params[1].Optional);
+
+	assert!(Contributed.Params[1].Rest);
+
+	assert_eq!(Contributed.Return, "Promise<unknown>");
+
+	assert!(Protocol.Shapes.contains_key("ExtHostChatAgentsShape2"));
+
+	assert!(Protocol.Shapes.contains_key("MainThreadChatAgentsShape2"));
+}
+
+/// Asserts `Inventory::Parse::Protocol` exposes rich `Shape_Signatures` for
+/// every `*Shape` interface while keeping `Shape_Methods` exact.
+#[test]
+fn Inventory_Shape_Signatures() {
+	let Text = std::fs::read_to_string(Real_Protocol())
+		.expect("vendored extHost.protocol.ts readable");
+
+	let Inventory = Schema::Inventory::Parse::Protocol(&Text, &Real_Protocol())
+		.expect("vendored protocol inventory parses");
+
+	assert_eq!(Inventory.Shapes, 171);
+
+	assert_eq!(Inventory.Shape_Names.len(), 171);
+
+	assert_eq!(Inventory.Shape_Methods.len(), 173);
+
+	assert_eq!(Inventory.Shape_Signatures.len(), 173);
+
+	assert_eq!(Inventory.Dollar_Methods, 1017);
+
+	assert_eq!(Inventory.Register_Methods, 109);
+
+	assert_eq!(Inventory.Proxy_Identifiers, 170);
+
+	assert!(Inventory.Shape_Signatures.contains_key("MainThreadCommandsShape"));
+
+	assert!(Inventory.Shape_Signatures.contains_key("ExtHostCommandsShape"));
+
+	assert!(Inventory.Shape_Signatures.contains_key("ExtHostChatAgentsShape2"));
+
+	assert!(
+		Inventory.Shape_Signatures.contains_key("MainThreadChatAgentsShape2")
+	);
+
+	let Commands = Inventory
+		.Shape_Signatures
+		.get("MainThreadCommandsShape")
+		.expect("MainThreadCommandsShape signature");
+
+	assert_eq!(Commands.Name, "MainThreadCommandsShape");
+
+	let Execute =
+		Commands.Methods.get("$executeCommand").expect("$executeCommand");
+
+	assert_eq!(Execute.Channel, "MainThreadCommandsShape");
+
+	assert_eq!(Execute.Params.len(), 3);
+
+	assert_eq!(Execute.Params[1].Name, "args");
+
+	assert_eq!(Execute.Return, "Promise<unknown | undefined>");
+
+	assert!(Execute.Return_Optional_Thenable);
+
+	let ExtHost = Inventory
+		.Shape_Signatures
+		.get("ExtHostCommandsShape")
+		.expect("ExtHostCommandsShape signature");
+
+	let Contributed = ExtHost
+		.Methods
+		.get("$executeContributedCommand")
+		.expect("$executeContributedCommand");
+
+	assert!(Contributed.Params[1].Rest);
+
+	assert!(Contributed.Params[1].Optional);
+
+	// Shape_Methods stays exact `$` method-name lists.
+	assert_eq!(
+		Inventory
+			.Shape_Methods
+			.get("MainThreadCommandsShape")
+			.map(Vec::as_slice),
+		Some(
+			[
+				"$registerCommand",
+				"$unregisterCommand",
+				"$fireCommandActivationEvent",
+				"$executeCommand",
+				"$getCommands",
+			]
+			.map(str::to_string)
+			.as_slice()
+		)
+	);
+
+	assert_eq!(
+		Inventory.Shape_Methods.get("ExtHostChatAgentsShape2").map(Vec::len),
+		Some(
+			Inventory.Shape_Signatures["ExtHostChatAgentsShape2"].Methods.len()
+		)
+	);
 }
 
 /// Asserts the protocol fixture keeps `MainThread` entries, ignores `ExtHost`

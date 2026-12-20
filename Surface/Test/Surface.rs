@@ -135,6 +135,15 @@ fn Tree(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 	)
 	.expect("copy generated extHost fixture");
 
+	std::fs::copy(
+		Repo().join(concat!(
+			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/",
+			"api/common/extHost.protocol.ts"
+		)),
+		ExtHostDir.join("extHost.protocol.ts"),
+	)
+	.expect("copy extHost.protocol.ts fixture");
+
 	let Mountain = Root.path().join("Element/Mountain");
 
 	std::fs::create_dir_all(&Mountain).expect("create Mountain dir");
@@ -258,6 +267,10 @@ fn Fn_Derives_Exact_Names() {
 		"VSCodeAPI/languages/registerInlineCompletionItemProvider",
 		"Enum :: DocumentLink",
 		"VSCodeAPI/languages/registerDocumentLinkProvider",
+		"$provideInlineCompletions",
+		"$provideDocumentSemanticTokens",
+		"$provideWorkspaceSymbols",
+		"$resolveRenameLocation",
 		"_ => None",
 	] {
 		assert!(Snippet.contains(Needle), "generated snippet missing {Needle}");
@@ -319,6 +332,103 @@ fn Gate_Refuses_Invented_Name() {
 		.expect_err("invented artifact name must be refused");
 
 	assert!(Error.contains("FeatureSurface"), "{Error}");
+}
+
+/// Asserts the five previously drifted provider methods are exact
+/// `ExtHostLanguageFeaturesShape` methods and drifted spellings are refused.
+#[test]
+fn Protocol_Gate_Requires_Exact_Methods() {
+	let Repo = Repo();
+
+	let ProtocolPath = Repo.join(concat!(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/",
+		"api/common/extHost.protocol.ts"
+	));
+
+	let Text =
+		std::fs::read_to_string(&ProtocolPath).expect("protocol readable");
+
+	let Inventory =
+		::Schema::Schema::Inventory::Parse::Protocol(&Text, &ProtocolPath)
+			.expect("protocol parses");
+
+	let Shape_Methods = &Inventory.Shape_Methods;
+
+	let Exact = [
+		("LinkedEditingRange", "$provideLinkedEditingRanges"),
+		("WorkspaceSymbol", "$provideWorkspaceSymbols"),
+		("SemanticTokens", "$provideDocumentSemanticTokens"),
+		("InlineCompletion", "$provideInlineCompletions"),
+	];
+
+	for (Variant, Method) in Exact {
+		let Found = Surface::Provide_Methods()
+			.iter()
+			.find(|(Name, _)| *Name == Variant)
+			.map(|(_, Method)| *Method);
+
+		assert_eq!(Found, Some(Method), "wrong method for {Variant}");
+	}
+
+	let Prepare = Surface::Prepare_Methods()
+		.iter()
+		.find(|(Name, _)| *Name == "PrepareRename")
+		.map(|(_, Method)| *Method);
+
+	assert_eq!(Prepare, Some("$resolveRenameLocation"));
+
+	let Provide:BBTreeMap<String, String> = Surface::Provide_Methods()
+		.iter()
+		.map(|(Variant, Method)| {
+			((*Variant).to_string(), (*Method).to_string())
+		})
+		.collect();
+
+	Surface::Gate_Protocol(
+		&Provide,
+		Shape_Methods,
+		"ExtHostLanguageFeaturesShape",
+	)
+	.expect("exact provide methods pass");
+
+	let Prepare_Map:BBTreeMap<String, String> = Surface::Prepare_Methods()
+		.iter()
+		.map(|(Operation, Method)| {
+			((*Operation).to_string(), (*Method).to_string())
+		})
+		.collect();
+
+	Surface::Gate_Protocol(
+		&Prepare_Map,
+		Shape_Methods,
+		"ExtHostLanguageFeaturesShape",
+	)
+	.expect("exact prepare methods pass");
+
+	for (Key, Method) in [
+		("LinkedEditingRange", "$provideLinkedEditingRange"),
+		("WorkspaceSymbol", "$provideWorkspaceSymbol"),
+		("SemanticTokens", "$provideSemanticTokens"),
+		("Rename", "$provideRename"),
+		("InlineCompletion", "$provideInlineCompletion"),
+		("InlineCompletion", "$provideInlineCompletionItems"),
+		("PrepareRename", "$provideRename"),
+	] {
+		let mut Bad = BBTreeMap::new();
+
+		Bad.insert(Key.to_string(), Method.to_string());
+
+		let Error = Surface::Gate_Protocol(
+			&Bad,
+			Shape_Methods,
+			"ExtHostLanguageFeaturesShape",
+		)
+		.expect_err("drifted method must be refused");
+
+		assert!(Error.contains("Naming gate refused"), "{Error}");
+
+		assert!(Error.contains(Method), "{Error}");
+	}
 }
 
 /// Asserts a mapped variant whose schema field is missing is refused with the
