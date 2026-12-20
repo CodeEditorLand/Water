@@ -63,3 +63,7 @@ tokio = { workspace = true }
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "CLI"
+path = "Test/CLI.rs"

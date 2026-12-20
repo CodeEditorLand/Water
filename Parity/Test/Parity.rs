@@ -219,17 +219,19 @@ fn Write_Surfaces(Dir:&Path, Rows:&[(&str, &str)]) {
 	std::fs::create_dir_all(Path.parent().expect("surfaces parent"))
 		.expect("create generated dir");
 
-	let mut Text = String::from("pub const SURFACES: &[Row] = &[\n");
+	let mut Text = Hosted::Text::Builder::New();
+
+	Text.Line("pub const SURFACES: &[Row] = &[");
 
 	for (Surface, Provider) in Rows {
-		Text.push_str(&format!(
-			"\tRow {{ Surface: \"{Surface}\", Provider: \"{Provider}\" }},\n"
+		Text.Line(&format!(
+			"	Row {{ Surface: \"{Surface}\", Provider: \"{Provider}\" }},"
 		));
 	}
 
-	Text.push_str("];\n");
+	Text.Line("];");
 
-	std::fs::write(&Path, Text).expect("write Surfaces.rs");
+	std::fs::write(&Path, Text.Finish()).expect("write Surfaces.rs");
 }
 
 /// Appends a `NATIVE` handler table to `Surfaces.rs` with the given
@@ -241,21 +243,25 @@ fn Write_Native(Dir:&Path, Rows:&[(&str, &str, &str, &str)]) {
 		.join("Generated")
 		.join("Surfaces.rs");
 
-	let mut Text = std::fs::read_to_string(&Path)
+	let Base = std::fs::read_to_string(&Path)
 		.unwrap_or_else(|_| "pub const SURFACES: &[Row] = &[];\n".to_string());
 
-	Text.push_str("\npub const NATIVE: &[Handler] = &[\n");
+	let mut Text = Hosted::Text::Builder::New();
+
+	Text.Text(&Base);
+	Text.Line("");
+	Text.Line("pub const NATIVE: &[Handler] = &[");
 
 	for (Surface, Kind, Args, Result) in Rows {
-		Text.push_str(&format!(
-			"	Handler {{ Surface: \"{Surface}\", Kind: \"{Kind}\", Args: \
-			 \"{Args}\", Result: \"{Result}\" }},\n"
+		Text.Line(&format!(
+			"	Handler {{ Surface: \"{Surface}\", Kind: \"{Kind}\", Args: \"{Args}\", Result: \"{Result}\" }},"
 		));
 	}
 
-	Text.push_str("];\n");
+	Text.Line("];");
 
-	std::fs::write(&Path, Text).expect("write Surfaces.rs Native table");
+	std::fs::write(&Path, Text.Finish())
+		.expect("write Surfaces.rs Native table");
 }
 
 /// Writes `<Dir>/Harness/events.json` in the drained shape

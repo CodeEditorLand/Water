@@ -1,0 +1,659 @@
+//! # CLI::Run: the one dispatcher
+//!
+//! ## Contract
+//!
+//! - `Fn(Verb: Option<Enum>) -> Result<(), String>`: dispatch each parsed verb
+//!   to the module that owns it; `None` returns `Ok(())` without doing
+//!   anything.
+//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
+//!   exhaustive `match`).
+//! - Refuses a verb failure by returning it (mechanism: `anyhow::Result`);
+//!   `Main` prints `Error: <cause>` and exits 1.
+//!
+//! ## Limits
+//!
+//! - Does not own verb behaviour; the generator, harness and probe crates do.
+//!
+//! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
+//! cannot be parsed and then silently ignored.
+
+use std::path::Path;
+
+use crate::CLI::Verb::Enum;
+
+pub mod Drain;
+
+pub mod VSCode;
+
+/// Dispatch one parsed verb to the module that owns it.
+///
+/// # Errors
+///
+/// Returns the selected verb's error message.
+pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+	match Verb {
+		Some(Enum::Demo { Dir }) => {
+			let Root = match Dir {
+				Some(Dir) => Dir,
+
+				None => {
+					Path::new(env!("CARGO_MANIFEST_DIR"))
+						.join("Target")
+						.join("WaterDemo")
+				},
+			};
+
+			match crate::Example::Fn(&Root) {
+				Ok(Report) => {
+					println!("Water demo at {}", Root.display());
+
+					println!(
+						"tiles={} active={} clones={} gap={} profiles={} \
+						 events={} receipts={} layers={}",
+						Report.Tile,
+						Report.Active,
+						Report.Clone,
+						Report.Gap,
+						Report.Profile,
+						Report.Events,
+						Report.Receipt,
+						Report.Layer
+					);
+
+					println!("digest={}", Report.Digest);
+
+					let Files = crate::Walk::Files(&Root, None);
+
+					for Item in Files {
+						println!(
+							"  {}",
+							Item.strip_prefix(&Root).unwrap_or(&Item).display()
+						);
+					}
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Splash refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::VSCode { Repo, Dir }) => VSCode::Fn(&Repo, &Dir),
+
+		Some(Enum::Shock { Target: TargetArg, Dir }) => {
+			let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
+
+			match crate::Shock::Multi::Fn(
+				&crate::Target::Fn(&TargetArg),
+				&Dir,
+				&Probe,
+			)
+			.await
+			{
+				Ok(Outcomes) => {
+					for (Target, Outcome) in Outcomes {
+						println!("Shock attached to {} -> {}", Target, Outcome);
+					}
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Shock refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Switch { Target: TargetArg, Mode }) => {
+			match crate::Shock::Switch::Multi(
+				&crate::Target::Fn(&TargetArg),
+				&Mode,
+			)
+			.await
+			{
+				Ok(Outcomes) => {
+					for (Target, Outcome) in Outcomes {
+						println!("Switched {} -> {}", Target, Outcome);
+					}
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Switch refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Drain { Target: TargetArg, Dir }) => {
+			Drain::Fn(&crate::Target::Fn(&TargetArg), &Dir).await
+		},
+
+		Some(Enum::Map { WaterDir }) => {
+			match crate::Map::Fn(&WaterDir) {
+				Ok(Count) => {
+					println!(
+						"mapped {} surface(s) -> {}/Map/Mountain.json",
+						Count,
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Map refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Emit { Mountain, WaterDir }) => {
+			match crate::Emit::Fn(&Mountain, &WaterDir) {
+				Ok(Count) => {
+					println!(
+						"emitted {} file(s) -> {}/Configuration/Generated",
+						Count,
+						Mountain.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Emit refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Environment { Editor, Out, Role }) => {
+			match crate::Environment::Fn(&Editor, &Out, &Role) {
+				Ok(Count) => {
+					println!(
+						"environment {} -> {} ({} packages)",
+						Role,
+						Out.display(),
+						Count
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Environment refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Typecheck { Path: Dir }) => {
+			match crate::Typecheck::Fn(&Dir) {
+				Ok(Output) => {
+					println!("typecheck ok: {}", Dir.display());
+
+					if !Output.trim().is_empty() {
+						print!("{}", Output);
+					}
+
+					Ok(())
+				},
+
+				Err(Output) => {
+					Err(format!(
+						"typecheck refused: {}: {}",
+						Dir.display(),
+						Output
+					))
+				},
+			}
+		},
+
+		Some(Enum::Surface { Common, Mountain, WaterDir }) => {
+			match crate::Surface::Fn(&Common, &Mountain, &WaterDir) {
+				Ok(Count) => {
+					println!(
+						"surface map {} variant(s) -> \
+						 {}/Generated/Water/ILanguageFeaturesService.rs",
+						Count,
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Surface refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Schema { Editor, WaterDir }) => {
+			let LanguageFeatures = Editor
+				.join("src")
+				.join("vs")
+				.join("editor")
+				.join("common")
+				.join("services")
+				.join("languageFeatures.ts");
+
+			let ExtHost = Editor
+				.join("src")
+				.join("vs")
+				.join("workbench")
+				.join("api")
+				.join("common")
+				.join("extHost.api.impl.ts");
+
+			match Schema::Schema::Fn(&LanguageFeatures, &ExtHost, &WaterDir) {
+				Ok(Count) => {
+					println!(
+						"schema {} declaration(s) -> {}/schema.json",
+						Count,
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Schema refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Coverage { Editor, WaterDir }) => {
+			match Coverage::Coverage::Fn(&WaterDir, &Editor) {
+				Ok(Value) => {
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
+
+					let Field = |Name:&str| {
+						Counts
+							.get(Name)
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0)
+					};
+
+					println!(
+						"coverage declared={} emitted={} observed={} gap={} \
+						 -> {}/coverage.json",
+						Field("declared"),
+						Field("emitted"),
+						Field("observed"),
+						Field("gap"),
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Coverage refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Reverse { WaterDir }) => {
+			match Reverse::Reverse::Fn(&WaterDir) {
+				Ok(Value) => {
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
+
+					let Field = |Name:&str| {
+						Counts
+							.get(Name)
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0)
+					};
+
+					println!(
+						"reverse declared={} observed={} emitted={} \
+						 declared_only={} unmatched={} artifacts={} -> \
+						 {}/reverse.json",
+						Field("declared"),
+						Field("observed"),
+						Field("emitted"),
+						Field("declared_only"),
+						Field("unmatched"),
+						Field("artifacts"),
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Reverse refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Parity { WaterDir }) => {
+			match Parity::Parity::Fn(&WaterDir) {
+				Ok(Value) => {
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
+
+					let Field = |Name:&str| {
+						Counts
+							.get(Name)
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0)
+					};
+
+					println!(
+						"parity declared={} observed={} unexercised={} \
+						 match={} mismatch={} expected={} -> {}/parity.json",
+						Field("declared"),
+						Field("observed"),
+						Field("unexercised"),
+						Field("match"),
+						Field("mismatch"),
+						Field("expected"),
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Parity refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Flow { Editor, WaterDir, MaxPasses, Live }) => {
+			let Outcome = if Live {
+				Flow::Flow::Live(&Editor, &WaterDir, MaxPasses)
+			} else {
+				Flow::Flow::Fn(&Editor, &WaterDir, MaxPasses)
+			};
+
+			match Outcome {
+				Ok(Value) => {
+					let Passes = Value
+						.get("passes")
+						.and_then(|Item| Item.as_array())
+						.cloned()
+						.unwrap_or_default();
+
+					let Stable = Value
+						.get("stable")
+						.and_then(|Item| Item.as_bool())
+						.unwrap_or(false);
+
+					let Digest = Passes
+						.last()
+						.and_then(|Item| Item.get("digest"))
+						.and_then(|Item| Item.as_str())
+						.unwrap_or("");
+
+					println!(
+						"flow stable={} passes={} max_passes={} live={} \
+						 digest={} -> {}/flow.json",
+						Stable,
+						Passes.len(),
+						MaxPasses,
+						Live,
+						Digest,
+						WaterDir.display()
+					);
+
+					for Item in Passes.iter() {
+						let Number = Item
+							.get("pass")
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0);
+
+						let Digest = Item
+							.get("digest")
+							.and_then(|Item| Item.as_str())
+							.unwrap_or("");
+
+						let Coverage =
+							Item.get("coverage").cloned().unwrap_or_default();
+
+						let Parity =
+							Item.get("parity").cloned().unwrap_or_default();
+
+						let Field = |Value:&serde_json::Value, Name:&str| {
+							Value
+								.get(Name)
+								.and_then(|Item| Item.as_u64())
+								.unwrap_or(0)
+						};
+
+						println!(
+							"  pass {} digest={} coverage declared={} \
+							 observed={} gap={} parity match={} mismatch={} \
+							 expected={} unexercised={}",
+							Number,
+							Digest,
+							Field(&Coverage, "declared"),
+							Field(&Coverage, "observed"),
+							Field(&Coverage, "gap"),
+							Field(&Parity, "match"),
+							Field(&Parity, "mismatch"),
+							Field(&Parity, "expected"),
+							Field(&Parity, "unexercised")
+						);
+
+						if let Some(Live_Item) = Item.get("live") {
+							let Events = Field(Live_Item, "events");
+
+							let Exit = Live_Item
+								.get("exit")
+								.and_then(|Item| Item.as_str())
+								.unwrap_or("");
+
+							println!(
+								"  pass {} live events={} exit={}",
+								Number, Events, Exit
+							);
+						}
+					}
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Flow refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Selfcheck { WaterDir }) => {
+			match Flow::Selfcheck::Fn(&WaterDir) {
+				Ok(Value) => {
+					let Ok_Flag = Value
+						.get("ok")
+						.and_then(|Item| Item.as_bool())
+						.unwrap_or(false);
+
+					let Checks = Value
+						.get("checks")
+						.and_then(|Item| Item.as_array())
+						.cloned()
+						.unwrap_or_default();
+
+					println!(
+						"selfcheck ok={} checks={} -> {}/selfcheck.json",
+						Ok_Flag,
+						Checks.len(),
+						WaterDir.display()
+					);
+
+					for Item in Checks.iter() {
+						let Name = Item
+							.get("name")
+							.and_then(|Item| Item.as_str())
+							.unwrap_or("");
+
+						let Passed = Item
+							.get("ok")
+							.and_then(|Item| Item.as_bool())
+							.unwrap_or(false);
+
+						let Detail = Item
+							.get("detail")
+							.and_then(|Item| Item.as_str())
+							.unwrap_or("");
+
+						println!(
+							"  [{}] {}: {}",
+							if Passed { "ok" } else { "fail" },
+							Name,
+							Detail
+						);
+					}
+
+					match Ok_Flag {
+						true => Ok(()),
+
+						false => {
+							Err(format!(
+								"Selfcheck failed: one or more gates did not \
+								 pass"
+							))
+						},
+					}
+				},
+
+				Err(Error) => Err(format!("Selfcheck refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Docs { WaterDir, DocsDir }) => {
+			match Flow::Flow::Docs::Fn(&WaterDir, &DocsDir) {
+				Ok(Value) => {
+					let Digest = Value
+						.get("digest")
+						.and_then(|Item| Item.as_str())
+						.unwrap_or("");
+
+					println!(
+						"docs digest={} -> {}/GOALS.md",
+						Digest,
+						DocsDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Docs refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Node { Repo, Patch, Reset }) => {
+			match crate::Node::Apply(&Repo, &Patch) {
+				Ok(()) => {
+					println!("node patch applied: {}", Repo.display());
+
+					if Reset {
+						match crate::Node::Reset(&Repo) {
+							Ok(()) => {
+								println!(
+									"node checkout reset: {}",
+									Repo.display()
+								);
+							},
+
+							Err(Error) => {
+								return Err(format!(
+									"Node reset refused: {}",
+									Error
+								));
+							},
+						}
+					}
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Node refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::Harness { Editor, WaterDir, Port }) => {
+			match Harness::Harness::Fn(&Editor, &WaterDir, Port).await {
+				Ok(Value) => {
+					let Count = Value
+						.get("events")
+						.and_then(|Item| Item.as_array())
+						.map(|Items| Items.len())
+						.unwrap_or(0);
+
+					let Target = Value
+						.get("targets")
+						.and_then(|Item| Item.as_array())
+						.map(|Items| Items.len())
+						.unwrap_or(0);
+
+					let ServerRoot = Value
+						.get("serverRoot")
+						.and_then(|Item| Item.as_str())
+						.unwrap_or("");
+
+					let Path = WaterDir.join("Harness").join("events.json");
+
+					match crate::JSON::Write(&Path, &Value) {
+						Ok(()) => {
+							let Summary = serde_json::json!({
+								"events": Count,
+								"eventsPath": Path.to_string_lossy(),
+								"port": Port,
+								"serverRoot": ServerRoot,
+								"targets": Target,
+							});
+
+							println!("{}", Summary);
+
+							Ok(())
+						},
+
+						Err(Error) => {
+							Err(format!(
+								"Harness refused: Events_Write_Failed: {}",
+								Error
+							))
+						},
+					}
+				},
+
+				Err(Error) => Err(format!("Harness refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::NodeBuild { Repo, Patch, Prefix }) => {
+			let Outcome = tokio::task::spawn_blocking(move || {
+				::Node::Build::Fn(&Repo, &Patch, &Prefix)
+			})
+			.await;
+
+			match Outcome {
+				Ok(Ok(Binary)) => {
+					println!("node built: {}", Binary.display());
+
+					Ok(())
+				},
+
+				Ok(Err(Error)) => Err(format!("Node build refused: {}", Error)),
+
+				Err(Error) => {
+					Err(format!("Node build refused: Task_Failed: {}", Error))
+				},
+			}
+		},
+
+		Some(Enum::Policy { Editor, Out }) => {
+			match Policy::Policy::Fn(&Editor, &Out) {
+				Ok(Value) => {
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
+
+					let Total = Counts
+						.get("total")
+						.and_then(|Item| Item.as_u64())
+						.unwrap_or(0);
+
+					let Effects =
+						Counts.get("effects").cloned().unwrap_or_default();
+
+					let Strategies =
+						Counts.get("strategies").cloned().unwrap_or_default();
+
+					println!(
+						"policy {} surface(s) effects={} strategies={} -> \
+						 {}/policy.json",
+						Total,
+						Effects,
+						Strategies,
+						Out.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Policy refused: {}", Error)),
+			}
+		},
+
+		None => Ok(()),
+	}
+}

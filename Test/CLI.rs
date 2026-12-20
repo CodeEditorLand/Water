@@ -1,0 +1,175 @@
+//! # Test::CLI: the parser accepts the declared spellings
+//!
+//! ## Contract
+//!
+//! - `every_verb_is_listed_in_help`: `Root::Struct::command()` lists every verb
+//!   the enum declares.
+//! - `flow_parses_live_flag`, `flow_live_defaults_off`,
+//!   `flow_parses_live_with_max_passes`: the `Flow` verb parses `--Editor`,
+//!   `--WaterDir`, `--MaxPasses` and `--Live` with the declared defaults.
+//! - `lowercase_verb_is_refused`: a lowercase verb spelling fails the parse.
+//!
+//! ## Limits
+//!
+//! - Parses only; it dispatches no verb.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
+
+use std::path::PathBuf;
+
+use clap::{CommandFactory, Parser};
+use Water::CLI::{Root, Verb};
+
+/// Every verb the enum declares is named in `--help`.
+#[test]
+fn every_verb_is_listed_in_help() {
+	let Surface = Root::Struct::command();
+
+	let Listed:Vec<String> = Surface
+		.get_subcommands()
+		.map(|Each| Each.get_name().to_string())
+		.collect();
+
+	for Expected in [
+		"Demo",
+		"VSCode",
+		"Shock",
+		"Switch",
+		"Drain",
+		"Map",
+		"Emit",
+		"Environment",
+		"Typecheck",
+		"Surface",
+		"Schema",
+		"Coverage",
+		"Reverse",
+		"Parity",
+		"Flow",
+		"Selfcheck",
+		"Docs",
+		"Node",
+		"Harness",
+		"NodeBuild",
+		"Policy",
+	] {
+		assert!(
+			Listed.contains(&String::from(Expected)),
+			"`{Expected}` is missing from --help: {Listed:?}"
+		);
+	}
+}
+
+/// `Flow --Live` parses with the default pass cap.
+#[test]
+fn flow_parses_live_flag() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"Flow",
+		"--Editor",
+		"Editor",
+		"--WaterDir",
+		"WaterDir",
+		"--Live",
+	])
+	.expect("parse Flow --Live");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::Flow { Editor, WaterDir, MaxPasses, Live }) => {
+			assert_eq!(Editor, PathBuf::from("Editor"));
+
+			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+
+			assert_eq!(MaxPasses, 8);
+
+			assert!(Live);
+		},
+
+		_ => panic!("expected Flow"),
+	}
+}
+
+/// `Flow` without `--Live` parses with the default pass cap.
+#[test]
+fn flow_live_defaults_off() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"Flow",
+		"--Editor",
+		"Editor",
+		"--WaterDir",
+		"WaterDir",
+	])
+	.expect("parse Flow");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::Flow { MaxPasses, Live, .. }) => {
+			assert_eq!(MaxPasses, 8);
+
+			assert!(!Live);
+		},
+
+		_ => panic!("expected Flow"),
+	}
+}
+
+/// `Flow --MaxPasses 1 --Live` parses both flags together.
+#[test]
+fn flow_parses_live_with_max_passes() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"Flow",
+		"--Editor",
+		"Editor",
+		"--WaterDir",
+		"WaterDir",
+		"--MaxPasses",
+		"1",
+		"--Live",
+	])
+	.expect("parse Flow --MaxPasses 1 --Live");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::Flow { MaxPasses, Live, .. }) => {
+			assert_eq!(MaxPasses, 1);
+
+			assert!(Live);
+		},
+
+		_ => panic!("expected Flow"),
+	}
+}
+
+/// A lowercase verb spelling is refused by the parser.
+#[test]
+fn lowercase_verb_is_refused() {
+	assert!(
+		Root::Struct::try_parse_from([
+			"Water",
+			"flow",
+			"--Editor",
+			"Editor",
+			"--WaterDir",
+			"WaterDir",
+		])
+		.is_err(),
+		"a lowercase verb must not parse"
+	);
+}

@@ -1,0 +1,289 @@
+//! # CLI::Verb: every verb the binary understands
+//!
+//! ## Contract
+//!
+//! - `Enum`: the closed set of Water verbs, one variant per command spelling
+//!   (`Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Emit`,
+//!   `Environment`, `Typecheck`, `Surface`, `Schema`, `Coverage`, `Reverse`,
+//!   `Parity`, `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`,
+//!   `Policy`).
+//! - `MUST` write out every command spelling with `#[command(name = "...")]`
+//!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
+//!   attributes; no `rename_all`).
+//! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism: `match`
+//!   without a wildcard).
+//! - Refuses a lowercase or derived command spelling when clap parses the
+//!   command line (mechanism: explicit `#[command(name = "...")]`).
+//!
+//! ## Limits
+//!
+//! - Does not dispatch or implement a verb; `CLI::Run::Fn` matches this enum
+//!   and the `CLI::Run` modules own the work.
+//!
+//! Because: one enum means a verb cannot be added to the parser and
+//! forgotten by the dispatcher.
+
+use std::path::PathBuf;
+
+use clap::Subcommand;
+
+/// The Water verbs, one command seam at a time.
+#[derive(Subcommand, Debug, Clone)]
+pub enum Enum {
+	/// Run the miniature demo
+	#[command(name = "Demo")]
+	Demo {
+		/// The demo directory; defaults to `Target/WaterDemo` under the
+		/// crate
+		#[arg(long = "Dir")]
+		Dir:Option<PathBuf>,
+	},
+
+	/// Parse the VS Code tree into fabric/dictionary/promoter/parameters
+	#[command(name = "VSCode")]
+	VSCode {
+		/// The VS Code editor repository
+		#[arg(long = "Repo")]
+		Repo:PathBuf,
+
+		/// The output directory the parsed files are written to
+		#[arg(long = "Dir")]
+		Dir:PathBuf,
+	},
+
+	/// Attach the probe addon silently at the given targets
+	#[command(name = "Shock")]
+	Shock {
+		/// One or more comma-separated inspector targets
+		#[arg(long = "Target")]
+		Target:String,
+
+		/// The directory the probe events are drained into
+		#[arg(long = "Dir")]
+		Dir:PathBuf,
+	},
+
+	/// Switch the probe on or off
+	#[command(name = "Switch")]
+	Switch {
+		/// One or more comma-separated inspector targets
+		#[arg(long = "Target")]
+		Target:String,
+
+		/// `on` or `off`
+		#[arg(long = "Mode")]
+		Mode:String,
+	},
+
+	/// Drain in-memory events and run Splash
+	#[command(name = "Drain")]
+	Drain {
+		/// One or more comma-separated inspector targets
+		#[arg(long = "Target")]
+		Target:String,
+
+		/// The water directory the repository is read from
+		#[arg(long = "Dir")]
+		Dir:PathBuf,
+	},
+
+	/// Build the schema surface name map
+	#[command(name = "Map")]
+	Map {
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Emit the generated tree (+ Override overlay)
+	#[command(name = "Emit")]
+	Emit {
+		/// The Mountain root the generated files are written into
+		#[arg(long = "Mountain")]
+		Mountain:PathBuf,
+
+		/// The water directory holding the override overlay
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Provision an ephemeral pnpm environment
+	#[command(name = "Environment")]
+	Environment {
+		/// The VS Code editor repository
+		#[arg(long = "Editor")]
+		Editor:PathBuf,
+
+		/// The environment directory to provision
+		#[arg(long = "Out")]
+		Out:PathBuf,
+
+		/// `development`, `production` or `extension`
+		#[arg(long = "Role")]
+		Role:String,
+	},
+
+	/// Type-check with tsrs (library)
+	#[command(name = "Typecheck")]
+	Typecheck {
+		/// The directory holding the tsconfig to check
+		#[arg(long = "Path")]
+		Path:PathBuf,
+	},
+
+	/// Generate the FeatureSurface map
+	#[command(name = "Surface")]
+	Surface {
+		/// The Common root
+		#[arg(long = "Common")]
+		Common:PathBuf,
+
+		/// The Mountain root
+		#[arg(long = "Mountain")]
+		Mountain:PathBuf,
+
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Write schema.json from the Editor's VS Code schema files
+	#[command(name = "Schema")]
+	Schema {
+		/// The VS Code editor repository
+		#[arg(long = "Editor")]
+		Editor:PathBuf,
+
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Compute the coverage ledger (declared/emitted/observed/gap)
+	#[command(name = "Coverage")]
+	Coverage {
+		/// The VS Code editor repository
+		#[arg(long = "Editor")]
+		Editor:PathBuf,
+
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Reverse observed events into Mountain-side stubs (reverse.json)
+	#[command(name = "Reverse")]
+	Reverse {
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Classify replay parity and write parity.json + receipts
+	#[command(name = "Parity")]
+	Parity {
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Run the fixpoint flow until digest-stable
+	#[command(name = "Flow")]
+	Flow {
+		/// The VS Code editor repository
+		#[arg(long = "Editor")]
+		Editor:PathBuf,
+
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+
+		/// How many passes to allow
+		#[arg(long = "MaxPasses", default_value_t = 8)]
+		MaxPasses:u32,
+
+		/// Run the live harness inside each pass
+		#[arg(long = "Live")]
+		Live:bool,
+	},
+
+	/// Run the selfcheck gates and write selfcheck.json
+	#[command(name = "Selfcheck")]
+	Selfcheck {
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Write GOALS.md metrics from flow, coverage and parity receipts
+	#[command(name = "Docs")]
+	Docs {
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+
+		/// The documentation directory `GOALS.md` is written into
+		#[arg(long = "DocsDir")]
+		DocsDir:PathBuf,
+	},
+
+	/// Apply the Node patch with git2 (and optionally reset the checkout)
+	#[command(name = "Node")]
+	Node {
+		/// The Node repository
+		#[arg(long = "Repo")]
+		Repo:PathBuf,
+
+		/// The patch file to apply
+		#[arg(long = "Patch")]
+		Patch:PathBuf,
+
+		/// Reset the checkout after the patch
+		#[arg(long = "Reset")]
+		Reset:bool,
+	},
+
+	/// Run the live VS Code server harness and write the drained events JSON
+	#[command(name = "Harness")]
+	Harness {
+		/// The VS Code editor repository
+		#[arg(long = "Editor")]
+		Editor:PathBuf,
+
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+
+		/// The inspector port
+		#[arg(long = "Port")]
+		Port:u16,
+	},
+
+	/// Apply the Node patch, build Node into Prefix, reset Repo, print node
+	#[command(name = "NodeBuild")]
+	NodeBuild {
+		/// The Node repository
+		#[arg(long = "Repo")]
+		Repo:PathBuf,
+
+		/// The patch file to apply
+		#[arg(long = "Patch")]
+		Patch:PathBuf,
+
+		/// The prefix Node is installed into
+		#[arg(long = "Prefix")]
+		Prefix:PathBuf,
+	},
+
+	/// Classify VS Code API surfaces into policy.json
+	#[command(name = "Policy")]
+	Policy {
+		/// The VS Code editor repository
+		#[arg(long = "Editor")]
+		Editor:PathBuf,
+
+		/// The water directory `policy.json` is written into
+		#[arg(long = "Out")]
+		Out:PathBuf,
+	},
+}

@@ -278,7 +278,7 @@ JSON ledgers, not hand-tracked.
 
 Known receipt mismatch: `Target/Docs/GOALS.md` and `flow.json` pass 1 report
 parity match 103 / expected 295, while `parity.json` and `receipts/Parity.json`
-report match 102 / expected 296. Regenerate with `Water flow` then `Water docs`
+report match 102 / expected 296. Regenerate with `Water Flow` then `Water Docs`
 after the latest parity run.
 
 ---
@@ -470,7 +470,7 @@ across its crates (plus 7 in `Substrate/Hosted`).
   durable store).
 - Shock (outside) attaches to one or more inspector/CDP endpoints, loads the
   addon in the target (`require(probe.node)` / `createRequire`), resumes the
-  debugger, and drains the memory events via `Runtime.evaluate` → `Water drain`.
+  debugger, and drains the memory events via `Runtime.evaluate` → `Water Drain`.
 - Parameters are derivable: `Events::Parameters::Derive(Port, ProbePath)` builds
   them from a Fabric's surface list; `Events::Parameters::Fn(ProbePath)` reads
   `WATER_MAX_DEPTH`, `WATER_MAX_EVENTS`, `WATER_FLOW`, `WATER_SURFACES`,
@@ -634,71 +634,71 @@ RUST_LOG=debug cargo test
 ### CLI 📟
 
 ```sh
-# demo
-cargo run -p Water -- demo
+# Demo: run the miniature demo
+cargo run -p Water -- Demo
 
-# parse the vendored VS Code tree into fabric.json + dictionary.json + a tile
-cargo run -p Water -- vscode <Editor repo> <dir>
+# VSCode: parse the vendored VS Code tree into fabric.json + dictionary.json + a tile
+cargo run -p Water -- VSCode --Repo <Editor repo> --Dir <water-dir>
 
-# name map: schema surfaces -> Tile rows (Map/Mountain.json); legacy Mountain arg accepted
-cargo run -p Water -- map <water-dir>
+# Shock: load probe.node into one or more points (comma-separated)
+WATER_PROBE_PATH=<abs>/probe.node cargo run -p Water -- Shock --Target 127.0.0.1:9231,127.0.0.1:9232 --Dir <water-dir>
 
-# FeatureSurface: ProviderType variant -> VS Code surface
-cargo run -p Water -- surface <CommonRoot> <MountainRoot> <water-dir>
+# Switch: switch the probe on/off
+cargo run -p Water -- Switch --Target 127.0.0.1:9231,127.0.0.1:9232 --Mode on|off
 
-# generated tree: Configuration/Generated/<VSCode surface>.rs + Module.rs + Matrix.rs,
+# Drain: drain the in-memory events from those points and run Splash
+cargo run -p Water -- Drain --Target 127.0.0.1:9231,127.0.0.1:9232 --Dir <water-dir>
+
+# Map: name map, schema surfaces -> Tile rows (Map/Mountain.json)
+cargo run -p Water -- Map --WaterDir <water-dir>
+
+# Emit: generated tree Configuration/Generated/<VSCode surface>.rs + Module.rs + Matrix.rs,
 # then Override/Water/** overlaid on the same paths (Overrides win)
-cargo run -p Water -- emit <MountainRoot> <water-dir>
+cargo run -p Water -- Emit --Mountain <MountainRoot> --WaterDir <water-dir>
 
-# write schema.json from the Editor's VS Code schema files
-cargo run -p Water -- schema <Editor> <water-dir>
+# Environment: ephemeral pnpm environment for a role (wipes and re-provisions the out dir)
+cargo run -p Water -- Environment --Editor <Editor> --Out <out-dir> --Role development|production|extension
 
-# compute the coverage ledger (declared/emitted/observed/gap)
-cargo run -p Water -- coverage <Editor> <water-dir>
+# Typecheck: tsrs type-checking as a library (no CLI process) over <dir>/tsconfig.json
+cargo run -p Water -- Typecheck --Path <dir>
 
-# reverse observed events into Mountain-side stubs (reverse.json)
-cargo run -p Water -- reverse <water-dir>
+# Surface: FeatureSurface, ProviderType variant -> VS Code surface
+cargo run -p Water -- Surface --Common <CommonRoot> --Mountain <MountainRoot> --WaterDir <water-dir>
 
-# classify replay parity and write parity.json + receipts
-cargo run -p Water -- parity <water-dir>
+# Schema: write schema.json from the Editor's VS Code schema files
+cargo run -p Water -- Schema --Editor <Editor> --WaterDir <water-dir>
 
-# classify VS Code API surfaces into policy.json
-cargo run -p Water -- policy <Editor> <water-dir>
+# Coverage: compute the coverage ledger (declared/emitted/observed/gap)
+cargo run -p Water -- Coverage --Editor <Editor> --WaterDir <water-dir>
 
-# run the fixpoint flow (schema->SurfaceTable->surface->map->emit->coverage->
-# reverse->parity) until digest-stable; --live runs the live harness each pass
-cargo run -p Water -- flow <Editor> <water-dir> --max-passes 8 [--live]
+# Reverse: reverse observed events into Mountain-side stubs (reverse.json)
+cargo run -p Water -- Reverse --WaterDir <water-dir>
 
-# run the selfcheck gates and write selfcheck.json
-cargo run -p Water -- selfcheck <water-dir>
+# Parity: classify replay parity and write parity.json + receipts
+cargo run -p Water -- Parity --WaterDir <water-dir>
 
-# write GOALS.md metrics from flow/coverage/parity receipts
-cargo run -p Water -- docs <water-dir> <docs-dir>
+# Flow: run the fixpoint flow (schema->SurfaceTable->surface->map->emit->coverage->
+# reverse->parity) until digest-stable; --Live runs the live harness each pass
+cargo run -p Water -- Flow --Editor <Editor> --WaterDir <water-dir> --MaxPasses 8 [--Live]
 
-# ephemeral pnpm environment for a role (wipes and re-provisions the out dir)
-cargo run -p Water -- environment <Editor> <out-dir> development|production|extension
+# Selfcheck: run the selfcheck gates and write selfcheck.json
+cargo run -p Water -- Selfcheck --WaterDir <water-dir>
 
-# tsrs type-checking as a library (no CLI process) over <dir>/tsconfig.json
-cargo run -p Water -- typecheck <dir>
+# Docs: write GOALS.md metrics from flow/coverage/parity receipts
+cargo run -p Water -- Docs --WaterDir <water-dir> --DocsDir <docs-dir>
 
-# reverse probe: load probe.node into one or more points (comma-separated)
-WATER_PROBE_PATH=<abs>/probe.node cargo run -p Water -- shock 127.0.0.1:9231,127.0.0.1:9232 <dir>
+# Node: apply the Node patch with git2 (optionally reset the checkout)
+cargo run -p Water -- Node --Repo <Repo> --Patch <Patch> [--Reset]
 
-# switch the probe on/off
-cargo run -p Water -- switch 127.0.0.1:9231,127.0.0.1:9232 on|off
-
-# drain the in-memory events from those points and run Splash
-cargo run -p Water -- drain 127.0.0.1:9231,127.0.0.1:9232 <dir>
-
-# live VS Code server harness: env + Rest server + inspector + probe + drain;
+# Harness: live VS Code server harness, env + Rest server + inspector + probe + drain;
 # writes <water-dir>/Harness/events.json and prints a summary JSON
-cargo run -p Water -- harness <Editor> <water-dir> <port>
+cargo run -p Water -- Harness --Editor <Editor> --WaterDir <water-dir> --Port <port>
 
-# apply the Node patch with git2 (optionally reset the checkout)
-cargo run -p Water -- node <Repo> <Patch> [--reset]
+# NodeBuild: apply the Node patch, build Node into <prefix>, reset the checkout, print node path
+cargo run -p Water -- NodeBuild --Repo <Repo> --Patch <Patch> --Prefix <Prefix>
 
-# apply the Node patch, build Node into <prefix>, reset the checkout, print node path
-cargo run -p Water -- node-build <Repo> <Patch> <Prefix>
+# Policy: classify VS Code API surfaces into policy.json
+cargo run -p Water -- Policy --Editor <Editor> --Out <water-dir>
 ```
 
 Inside a Node process, build the addon and preload `probe.node`:

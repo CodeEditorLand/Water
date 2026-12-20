@@ -1221,3 +1221,411 @@ fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
 
 	drop(Root);
 }
+
+/// Extracts the 64-hex `DIGEST` literal from generated source.
+fn Digest_Of(Text:&str) -> String {
+	let Marker = "pub const DIGEST:&str = \"";
+
+	let At = Text.find(Marker).expect("digest marker");
+
+	let Rest = &Text[At + Marker.len()..];
+
+	let Digest:String = Rest.chars().take_while(|Each| *Each != '"').collect();
+
+	assert_eq!(Digest.len(), 64, "digest must be 64 hex chars: {Digest}");
+
+	assert!(
+		Digest.chars().all(|Each| Each.is_ascii_hexdigit()),
+		"digest must be hex: {Digest}"
+	);
+
+	Digest
+}
+
+/// Checks Mountain's generated `Rpc.rs` handler rows, sorting, digest, module
+/// index and standalone compilation.
+#[test]
+fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
+	let Main = "ExtHostRPC/MainThreadCommandsShape";
+
+	let Host = "ExtHostRPC/ExtHostCommandsShape";
+
+	let Interface = "ExtHostRPC/IExtHostEditorTabsShape";
+
+	let Api = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[
+			Row(Api, "exact"),
+			Row(Main, "exact"),
+			Row(Host, "exact"),
+			Row(Interface, "exact"),
+		],
+		Some(&[Api, Main, Host, Interface]),
+	);
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	assert_eq!(
+		Count, 9,
+		"4 surfaces + contract + module + matrix + rpc"
+	);
+
+	let Out = Generated(&Mountain);
+
+	let RpcPath = Out.join("Rpc.rs");
+
+	assert!(RpcPath.is_file(), "Rpc.rs must be emitted");
+
+	let Text = std::fs::read_to_string(&RpcPath).expect("read rpc");
+
+	Parse("Rpc.rs", &Text);
+
+	assert!(Text.contains("//! # Generated::Rpc"), "{Text}");
+
+	assert!(!Text.contains("```"), "fence leaked into Rpc.rs: {Text}");
+
+	let Flat = Squash(&Text);
+
+	for Field in [
+		"pubstructHandler",
+		"pubSurface:&'staticstr",
+		"pubShape:&'staticstr",
+		"pubSide:&'staticstr",
+		"pubconstDIGEST:&str",
+		"pubconstCOUNT:usize",
+		"pubconstHANDLERS:&[Handler]=&[",
+		"pubfnFind(Surface:&str)->Option<&'staticHandler>",
+		"pubfnKnown(Surface:&str)->bool",
+	] {
+		assert!(Flat.contains(Field), "missing {Field}: {Text}");
+	}
+
+	assert!(
+		Flat.contains(&Squash(&format!(
+			"Handler{{Surface:\"{Main}\",Shape:\"MainThreadCommandsShape\",\
+			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
+			 Provider:\"Passthrough\",State:\"Generated\",}}"
+		))),
+		"{Text}"
+	);
+
+	assert!(
+		Flat.contains(&Squash(&format!(
+			"Handler{{Surface:\"{Host}\",Shape:\"ExtHostCommandsShape\",\
+			 Side:\"ExtHost\""
+		))),
+		"{Text}"
+	);
+
+	assert!(
+		Flat.contains(&Squash(&format!(
+			"Handler{{Surface:\"{Interface}\",Shape:\"IExtHostEditorTabsShape\",\
+			 Side:\"ExtHost\""
+		))),
+		"{Text}"
+	);
+
+	assert!(
+		!Flat.contains(&Squash(&format!("Handler{{Surface:\"{Api}\""))),
+		"non-RPC surface must not appear in Rpc.rs: {Text}"
+	);
+
+	let HostAt = Flat
+		.find(&Squash(&format!("Handler{{Surface:\"{Host}\"")))
+		.expect("host row");
+
+	let InterfaceAt = Flat
+		.find(&Squash(&format!("Handler{{Surface:\"{Interface}\"")))
+		.expect("interface row");
+
+	let MainAt = Flat
+		.find(&Squash(&format!("Handler{{Surface:\"{Main}\"")))
+		.expect("main row");
+
+	assert!(
+		HostAt < InterfaceAt && InterfaceAt < MainAt,
+		"RPC rows must be sorted by Surface: {Text}"
+	);
+
+	let _Digest = Digest_Of(&Text);
+
+	let Module =
+		std::fs::read_to_string(Out.join("Module.rs")).expect("module");
+
+	let ModuleFlat = Squash(&Module);
+
+	assert!(
+		ModuleFlat.contains(&Squash("#[path = \"Rpc.rs\"]")),
+		"{Module}"
+	);
+
+	assert!(ModuleFlat.contains("pubmodRpc;"), "{Module}");
+
+	let Rlib = Root.path().join("libGeneratedRpc.rlib");
+
+	let Output = std::process::Command::new("rustc")
+		.args([
+			"--edition",
+			"2024",
+			"--crate-type",
+			"lib",
+			"--crate-name",
+			"GeneratedRpc",
+		])
+		.arg("-o")
+		.arg(&Rlib)
+		.arg(Out.join("Module.rs"))
+		.output()
+		.expect("run rustc");
+
+	assert!(
+		Output.status.success(),
+		"generated tree with Rpc.rs must compile:\n{}",
+		String::from_utf8_lossy(&Output.stderr)
+	);
+
+	drop(Root);
+}
+
+/// Checks RPC row determinism across runs and that override rows update the
+/// RPC row and digest.
+#[test]
+fn Fn_Rpc_Rows_Are_Deterministic_And_Reflect_Overrides() {
+	let Main = "ExtHostRPC/MainThreadCommandsShape";
+
+	let Host = "ExtHostRPC/ExtHostCommandsShape";
+
+	let (RootOne, MountainOne, WaterOne) =
+		Setup(&[Row(Main, "exact"), Row(Host, "exact")], Some(&[Main, Host]));
+
+	let (RootTwo, MountainTwo, WaterTwo) =
+		Setup(&[Row(Host, "exact"), Row(Main, "exact")], Some(&[Main, Host]));
+
+	assert_eq!(Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 7);
+
+	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
+
+	let One =
+		std::fs::read_to_string(Generated(&MountainOne).join("Rpc.rs"))
+			.expect("one rpc");
+
+	let Two =
+		std::fs::read_to_string(Generated(&MountainTwo).join("Rpc.rs"))
+			.expect("two rpc");
+
+	assert_eq!(One, Two, "Rpc.rs must be deterministic across row order");
+
+	let Before = Digest_Of(&One);
+
+	Write_Overrides(
+		&WaterOne,
+		&format!(
+			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{Main}\", \
+			 Provider: \"Native\", State: \"Override\" }}];"
+		),
+	);
+
+	Emit::Fn(&MountainOne, &WaterOne).expect("re-emit");
+
+	let After =
+		std::fs::read_to_string(Generated(&MountainOne).join("Rpc.rs"))
+			.expect("after rpc");
+
+	let AfterFlat = Squash(&After);
+
+	assert!(
+		AfterFlat.contains(&Squash(&format!(
+			"Handler{{Surface:\"{Main}\",Shape:\"MainThreadCommandsShape\",\
+			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
+			 Provider:\"Native\",State:\"Override\",}}"
+		))),
+		"{After}"
+	);
+
+	assert_ne!(
+		Before,
+		Digest_Of(&After),
+		"override change must change the RPC digest"
+	);
+
+	drop(RootOne);
+
+	drop(RootTwo);
+}
+
+/// Checks the sibling Vine generated RPC tree is written from the same rows
+/// and digest, is deterministic, and compiles standalone.
+#[test]
+fn Fn_Emits_Vine_Rpc_Tree_From_Same_Rows() {
+	let Main = "ExtHostRPC/MainThreadCommandsShape";
+
+	let Host = "ExtHostRPC/ExtHostCommandsShape";
+
+	let Api = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[Row(Api, "exact"), Row(Main, "exact"), Row(Host, "exact")],
+		Some(&[Api, Main, Host]),
+	);
+
+	let Vine = Root.path().join("Element").join("Vine");
+
+	std::fs::create_dir_all(Vine.join("Configuration/Source"))
+		.expect("create Vine");
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	assert_eq!(
+		Count, 10,
+		"3 surfaces + contract + module + matrix + rpc + 2 vine files"
+	);
+
+	let VineOut = Vine.join("Configuration").join("Generated");
+
+	let VineRpcPath = VineOut.join("Rpc.rs");
+
+	let VineModulePath = VineOut.join("Module.rs");
+
+	assert!(VineRpcPath.is_file(), "Vine Rpc.rs must be emitted");
+
+	assert!(VineModulePath.is_file(), "Vine Module.rs must be emitted");
+
+	let VineRpc =
+		std::fs::read_to_string(&VineRpcPath).expect("read vine rpc");
+
+	Parse("Vine/Rpc.rs", &VineRpc);
+
+	assert!(VineRpc.contains("//! # Vine::Generated::Rpc"), "{VineRpc}");
+
+	assert!(
+		!VineRpc.contains("```"),
+		"fence leaked into Vine Rpc.rs: {VineRpc}"
+	);
+
+	let VineModule =
+		std::fs::read_to_string(&VineModulePath).expect("read vine module");
+
+	Parse("Vine/Module.rs", &VineModule);
+
+	assert!(
+		VineModule.contains("//! # Vine::Generated::Module"),
+		"{VineModule}"
+	);
+
+	let ModuleFlat = Squash(&VineModule);
+
+	assert!(
+		ModuleFlat.contains(&Squash("#[path = \"Rpc.rs\"]")),
+		"{VineModule}"
+	);
+
+	assert!(ModuleFlat.contains("pubmodRpc;"), "{VineModule}");
+
+	let MountainRpc =
+		std::fs::read_to_string(Generated(&Mountain).join("Rpc.rs"))
+			.expect("read mountain rpc");
+
+	assert_eq!(
+		Digest_Of(&MountainRpc),
+		Digest_Of(&VineRpc),
+		"Vine and Mountain must share the RPC row digest"
+	);
+
+	let MountainFlat = Squash(&MountainRpc);
+
+	let VineFlat = Squash(&VineRpc);
+
+	for Surface in [Main, Host] {
+		let Needle = Squash(&format!("Handler{{Surface:\"{Surface}\""));
+
+		assert!(MountainFlat.contains(&Needle), "{MountainRpc}");
+
+		assert!(VineFlat.contains(&Needle), "{VineRpc}");
+	}
+
+	assert!(
+		!VineFlat.contains(&Squash(&format!("Handler{{Surface:\"{Api}\""))),
+		"Vine Rpc.rs must carry only ExtHostRPC rows: {VineRpc}"
+	);
+
+	// Re-running with reordered rows stays byte-identical.
+	Write_Map(&WaterDir, &[Row(Host, "exact"), Row(Main, "exact"), Row(Api, "exact")]);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+
+	assert_eq!(
+		std::fs::read_to_string(&VineRpcPath).expect("vine rpc again"),
+		VineRpc,
+		"Vine Rpc.rs must be deterministic"
+	);
+
+	let Rlib = Root.path().join("libVineGenerated.rlib");
+
+	let Output = std::process::Command::new("rustc")
+		.args([
+			"--edition",
+			"2024",
+			"--crate-type",
+			"lib",
+			"--crate-name",
+			"VineGenerated",
+		])
+		.arg("-o")
+		.arg(&Rlib)
+		.arg(&VineModulePath)
+		.output()
+		.expect("run rustc");
+
+	assert!(
+		Output.status.success(),
+		"generated Vine tree must compile:\n{}",
+		String::from_utf8_lossy(&Output.stderr)
+	);
+
+	drop(Root);
+}
+
+/// Checks the declared per-Element Generated/Override tree contract.
+#[test]
+fn Tree_Contract_Declares_Element_Trees() {
+	let Rows = ::Emit::Tree::Rows();
+
+	assert_eq!(Rows.len(), 2, "Mountain and Vine tree contracts");
+
+	let Mountain = ::Emit::Tree::For("Mountain").expect("Mountain contract");
+
+	assert_eq!(Mountain.Owner, "Water Emit");
+
+	assert_eq!(Mountain.Generated, "Configuration/Generated");
+
+	assert_eq!(Mountain.Override, "Configuration/Override");
+
+	assert!(Mountain.Features.contains("Water_Generated"));
+
+	assert!(Mountain.Features.contains("Water_Override"));
+
+	let Vine = ::Emit::Tree::For("Vine").expect("Vine contract");
+
+	assert_eq!(Vine.Owner, "Water Emit");
+
+	assert_eq!(Vine.Generated, "Configuration/Generated");
+
+	assert_eq!(Vine.Override, "");
+
+	assert_eq!(Vine.Features, "Water_Generated");
+
+	assert!(::Emit::Tree::For("Missing").is_none());
+
+	let Document = ::Emit::Tree::Document();
+
+	for Needle in [
+		"| Element | Owner | Generated | Override | Features |",
+		"| Mountain | Water Emit | `Configuration/Generated` | \
+		 `Configuration/Override` | `Water_Generated, Water_Override` |",
+		"| Vine | Water Emit | `Configuration/Generated` | `-` | \
+		 `Water_Generated` |",
+	] {
+		assert!(Document.contains(Needle), "missing {Needle}: {Document}");
+	}
+}

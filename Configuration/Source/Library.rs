@@ -45,6 +45,9 @@
 /// The unit of information.
 pub mod Atom;
 
+/// The parser tree and the dispatch.
+pub mod CLI;
+
 pub use Hosted::{Code, File, JSON, Walk};
 
 /// Development mechanism unit (working row).

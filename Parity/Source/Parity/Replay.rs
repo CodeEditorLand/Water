@@ -40,6 +40,19 @@ use serde_json::{Value, json};
 
 use super::Record::Struct;
 
+/// One generated `Surfaces.rs` row: provider plus tile and state metadata.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Row {
+	/// Dispatch provider (`Native`, `Relay`, `Discard`, or `Passthrough`).
+	pub Provider:String,
+
+	/// Tile id the row routes to.
+	pub Tile:String,
+
+	/// Row state (`Generated` or `Override`).
+	pub State:String,
+}
+
 /// Replays recorded calls against the generated contract handlers.
 ///
 /// # Errors
@@ -90,7 +103,7 @@ pub fn Fn(
 
 			let Provider = Providers
 				.get(Surface)
-				.cloned()
+				.map(|Item| Item.Provider.clone())
 				.unwrap_or_else(|| "Passthrough".to_string());
 
 			let Replayed =
@@ -137,7 +150,7 @@ pub fn Fn(
 }
 
 /// Replays one call through the provider's contract handler.
-fn Replay_One(
+pub fn Replay_One(
 	Provider:&str,
 
 	Surface:&str,
@@ -189,11 +202,11 @@ fn Replay_One(
 /// # Errors
 ///
 /// Returns a path-prefixed error when `Surfaces.rs` does not parse.
-fn Surfaces_Of(
+pub fn Surfaces_Of(
 	WaterDir:&Path,
 ) -> Result<
 	(
-		BTreeMap<String, String>,
+		BTreeMap<String, Row>,
 		BTreeMap<String, BTreeMap<String, BTreeSet<String>>>,
 	),
 	String,
@@ -214,7 +227,7 @@ fn Surfaces_Of(
 	let File = syn::parse_file(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let mut Providers:BTreeMap<String, String> = BTreeMap::new();
+	let mut Providers:BTreeMap<String, Row> = BTreeMap::new();
 
 	let mut Native:BTreeMap<String, BTreeMap<String, BTreeSet<String>>> =
 		BTreeMap::new();
@@ -249,6 +262,10 @@ fn Surfaces_Of(
 
 			let mut Provider = String::new();
 
+			let mut Tile = String::new();
+
+			let mut State = String::new();
+
 			let mut Args = String::new();
 
 			let mut Result = String::new();
@@ -267,6 +284,10 @@ fn Surfaces_Of(
 
 					"Provider" => Provider = Value,
 
+					"Tile" => Tile = Value,
+
+					"State" => State = Value,
+
 					"Args" => Args = Value,
 
 					"Result" => Result = Value,
@@ -280,7 +301,7 @@ fn Surfaces_Of(
 			}
 
 			if Name == "SURFACES" {
-				Providers.insert(Surface, Provider);
+				Providers.insert(Surface, Row { Provider, Tile, State });
 			} else if Name == "NATIVE" {
 				Native
 					.entry(Surface)
