@@ -208,7 +208,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		let Records =
 			Events.get(Surface).map(|Items| Items.as_slice()).unwrap_or(&[]);
 
-		match Classify::Fn(Records) {
+		match Classify::Fn_For(Surface, Records) {
 			Classification::Enum::Match => {
 				Match.insert(Surface.clone());
 			},

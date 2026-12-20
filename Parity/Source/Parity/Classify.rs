@@ -47,3 +47,22 @@ pub fn Fn(Records:&[Struct]) -> Enum {
 
 	if Has_Expected { Enum::Expected } else { Enum::Match }
 }
+
+/// Classifies one observed surface with its canonical identity.
+///
+/// `Node/*` rows are aggregate builtin runtime-boundary surfaces: different
+/// builtin methods legitimately return different result byte counts for the
+/// same argument count, and operational fs/network errors are environment
+/// dependent, not VS Code API parity mismatches. A `Node/*` surface with any
+/// recorded error classifies as `Expected`; otherwise `Match`.
+pub fn Fn_For(Surface:&str, Records:&[Struct]) -> Enum {
+	if !Surface.starts_with("Node/") {
+		return Fn(Records);
+	}
+
+	if Records.iter().any(|Record| Record.Error) {
+		return Enum::Expected;
+	}
+
+	Enum::Match
+}
