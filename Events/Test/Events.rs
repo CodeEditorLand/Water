@@ -8,7 +8,7 @@
 //!   sequence continuation on reopen, torn-tail recovery, and the
 //!   `Session_Unknown` refusal on `Append`.
 //! - Covers `Durable::Path`: `WATER_EVENTS_STORE` wins, otherwise
-//!   `<WaterDir>/Harness/events.redb`.
+//!   `<WaterDir>/Harness/Events.redb`.
 //! - Covers the in-memory ring fallback (`Armed::Set`/`Get`, `Push::Fn`,
 //!   `Take::Fn`, `Serialize::Fn`) and the `Live` line codec round-trip with its
 //!   `not-json` refusal.
@@ -76,7 +76,7 @@ fn MakeMeta(Path:&str) -> Meta {
 fn Append_Read_Cursor_Count_And_Export() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let File = Dir.path().join("Harness").join("events.redb");
+	let File = Dir.path().join("Harness").join("Events.redb");
 
 	let mut Store = Store::Open(&File).unwrap();
 
@@ -162,7 +162,7 @@ fn Append_Read_Cursor_Count_And_Export() {
 fn Deterministic_Export_Across_Reopen() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let File = Dir.path().join("events.redb");
+	let File = Dir.path().join("Events.redb");
 
 	let First_Text;
 
@@ -229,7 +229,7 @@ fn Deterministic_Export_Across_Reopen() {
 fn Reopen_Keeps_Session_Events_Cursor_And_Appends_Next_Seq() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let File = Dir.path().join("events.redb");
+	let File = Dir.path().join("Events.redb");
 
 	let Session;
 
@@ -268,7 +268,7 @@ fn Reopen_Keeps_Session_Events_Cursor_And_Appends_Next_Seq() {
 fn Torn_Tail_Line_Is_Ignored_On_Reopen() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let File = Dir.path().join("events.redb");
+	let File = Dir.path().join("Events.redb");
 
 	{
 		let mut Store = Store::Open(&File).unwrap();
@@ -295,7 +295,7 @@ fn Torn_Tail_Line_Is_Ignored_On_Reopen() {
 fn Append_Unknown_Session_Is_Refused() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let mut Store = Store::Open(&Dir.path().join("events.redb")).unwrap();
+	let mut Store = Store::Open(&Dir.path().join("Events.redb")).unwrap();
 
 	assert_eq!(
 		Store.Append(99, &[Row("A", 1)]).unwrap_err(),
@@ -310,7 +310,7 @@ fn Default_Path_Is_Harness_Events_Redb_Without_Env() {
 	if ::Events::Durable::Env().is_none() {
 		assert_eq!(
 			Path(Dir.path()),
-			Dir.path().join("Harness").join("events.redb")
+			Dir.path().join("Harness").join("Events.redb")
 		);
 	}
 }

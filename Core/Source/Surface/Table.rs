@@ -93,7 +93,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 					Name: #Name,
 					Declared: #Declared,
 					Observed: #Observed,
-				},
+				}
 			}
 		})
 		.collect();

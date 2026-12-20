@@ -1016,7 +1016,7 @@ fn EventMeta(Path:&str, Parser:&str) -> ::Events::Durable::Meta {
 fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let File = Dir.path().join("events.redb");
+	let File = Dir.path().join("Events.redb");
 
 	let mut Store = ::Events::Durable::Store::Open(&File).unwrap();
 
@@ -1073,7 +1073,7 @@ fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
 	let Dir = tempfile::tempdir().unwrap();
 
 	let mut Store =
-		::Events::Durable::Store::Open(&Dir.path().join("events.redb"))
+		::Events::Durable::Store::Open(&Dir.path().join("Events.redb"))
 			.unwrap();
 
 	let Session = Store.Register(&EventMeta("ws://target/1", "drain")).unwrap();
@@ -1160,7 +1160,7 @@ async fn Live_Socket_Reader_Feeds_Durable_Store() {
 	let Dir = tempfile::tempdir().unwrap();
 
 	let Store = Arc::new(Mutex::new(
-		::Events::Durable::Store::Open(&Dir.path().join("events.redb"))
+		::Events::Durable::Store::Open(&Dir.path().join("Events.redb"))
 			.unwrap(),
 	));
 
@@ -1256,7 +1256,7 @@ fn Supervisor_Store_Open_Returns_Empty_Mark() {
 
 	assert_eq!(Store.lock().unwrap().Count_All(), 0);
 
-	assert!(Dir.path().join("Harness/events.redb").is_file());
+	assert!(Dir.path().join("Harness/Events.redb").is_file());
 }
 
 /// Proves `Supervisor::Store_Open` reports the last `(session, seq)` mark

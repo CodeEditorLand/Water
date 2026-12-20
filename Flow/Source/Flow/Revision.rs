@@ -6,10 +6,10 @@
 //!   `ParserVersion`, `ModelRevision` (sha256 of `Schema.json`), and a
 //!   `Surfaces` map of surface id -> fingerprint.
 //! - `Load(<WaterDir>) -> Option<Record>`: reads the last revision from
-//!   `<WaterDir>/revisions/latest.json`, returning `None` when absent or
+//!   `<WaterDir>/revisions/Latest.json`, returning `None` when absent or
 //!   malformed.
 //! - `Save(<WaterDir>, <Record>) -> Result<(), String>`: writes
-//!   `revisions/latest.json` and `revisions/<FileSHA>.json`.
+//!   `revisions/Latest.json` and `revisions/<FileSHA>.json`.
 //! - `Check(<Editor>, <WaterDir>) -> Result<Value, String>`: compares the
 //!   current revision with the loaded one and returns `{resumed, added,
 //!   removed, changed, fileSha, parserVersion, modelRevision}`; `resumed` is
@@ -69,7 +69,7 @@ pub fn Load(WaterDir:&Path) -> Option<Record> {
 	serde_json::from_str(&Text).ok()
 }
 
-/// Writes the revision record to `latest.json` and `<FileSHA>.json`.
+/// Writes the revision record to `Latest.json` and `<FileSHA>.json`.
 ///
 /// # Errors
 ///
@@ -80,7 +80,7 @@ pub fn Save(WaterDir:&Path, Record:&Record) -> Result<(), String> {
 
 	Hosted::File::Ensure(&Dir)?;
 
-	Hosted::JSON::Write(&Dir.join("latest.json"), Record)?;
+	Hosted::JSON::Write(&Dir.join("Latest.json"), Record)?;
 
 	if !Record.File_SHA.is_empty() {
 		Hosted::JSON::Write(
@@ -271,9 +271,9 @@ pub fn Fingerprints(Model:&Model) -> BTreeMap<String, String> {
 	Out
 }
 
-/// Path to `revisions/latest.json`.
+/// Path to `revisions/Latest.json`.
 fn Latest(WaterDir:&Path) -> PathBuf {
-	WaterDir.join("revisions").join("latest.json")
+	WaterDir.join("revisions").join("Latest.json")
 }
 
 /// Resolves the two schema source paths (`Editor` root or its `src/`).

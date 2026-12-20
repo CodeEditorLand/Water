@@ -7,7 +7,7 @@
 //!   `Session`, `Seq` and `Row`.
 //! - `Env() -> Option<PathBuf>` returns `WATER_EVENTS_STORE` when set and
 //!   non-empty; `Path(WaterDir) -> PathBuf` returns `Env()` or
-//!   `<WaterDir>/Harness/events.redb`.
+//!   `<WaterDir>/Harness/Events.redb`.
 //! - `Store::Open(Path) -> Result<Self, String>` creates parent directories,
 //!   opens the append-only journal and replays existing lines into the `Events`
 //!   (`(Session, Seq)` -> row bytes), `Sessions` (`u64` -> `Meta`), `Cursors`
@@ -139,9 +139,9 @@ pub fn Env() -> Option<PathBuf> {
 }
 
 /// Resolves the durable store path: `WATER_EVENTS_STORE` when set, otherwise
-/// `<WaterDir>/Harness/events.redb`.
+/// `<WaterDir>/Harness/Events.redb`.
 pub fn Path(WaterDir:&FsPath) -> PathBuf {
-	Env().unwrap_or_else(|| WaterDir.join("Harness").join("events.redb"))
+	Env().unwrap_or_else(|| WaterDir.join("Harness").join("Events.redb"))
 }
 
 impl Store {

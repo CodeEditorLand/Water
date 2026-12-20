@@ -211,7 +211,7 @@ skip 1) plus 22 `Policy::Corroborate` rows (15 Interactive, 4 Mock, 3 Skip) from
 `Surface` → `Map` → `Emit` → `Coverage` → `Reverse` → `Parity` pass by pass
 until the digest repeats or the pass cap is reached (`Flow.json`); it records
 `Flow::Revision` (FileSHA, ParserVersion, ModelRevision, 159 surface
-fingerprints) in `revisions/latest.json` + `<FileSHA>.json` and `Flow::Docs`
+fingerprints) in `revisions/Latest.json` + `<FileSHA>.json` and `Flow::Docs`
 writes `Target/Docs/GOALS.md` from flow/coverage/parity/receipt numbers.
 `Selfcheck` runs 10 gates in fixed order: `coverage`, `reverse` and
 `reverse_determinism`, `parity` and `parity_determinism`, `naming`,
@@ -238,7 +238,7 @@ build/reuse, synthetic extension materialisation, inspector ports, node launch,
 extension-host handshake/activation, probe install/attach/switch, drain, durable
 store merge/export, process-group cleanup and log capture. Latest receipt: 466
 events (main target 0 / ext-host target 466; 167 ok / 299 error; synthetic 35
-methods; environment production installed 0 (reused); `Harness/events.redb`
+methods; environment production installed 0 (reused); `Harness/Events.redb`
 present).
 
 **Procedural Extension** - `Extension` builds a runnable `water-probe` extension
@@ -278,7 +278,7 @@ JSON ledgers, not hand-tracked.
 | Ledger                                         | Current values                                                                                                                                                                                                                                                                                  |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Flow (`Flow.json`)                             | maxPasses 2, passes 2, stable true, pass 1 and pass 2 digests identical `23e49bd35f95c78790195b0a461059dcbadc64a16708e0212ccb49c20ad185f7` (live; each pass 466 events, exit ok, port 9231), resumed true, added/removed/changed 0 |
-| Revision (`revisions/latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (167,588 chars for 83,794 bytes; not sha256), 159 surface fingerprints                                                             |
+| Revision (`revisions/Latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (167,588 chars for 83,794 bytes; not sha256), 159 surface fingerprints                                                             |
 | Coverage (`Coverage.json`)                     | declared 466, emitted 827, observed 398, gap 4; dictionaryDeclared 398, dictionaryObserved 363, schemaDeclared 68, schemaObserved 35, unmatched 6                                                                                                                                               |
 | Reverse (`Reverse.json`)                       | declared 434, observed 398, emitted 398, artifacts 70, declared_only 33, dictionary_only 366, unmatched 6, aliases 32                                                                                                                                                                           |
 | Parity (`Parity.json`, `receipts/Parity.json`) | declared 402, observed 398, unexercised 4, match 102, mismatch 0, expected 296, aliases 32, fields 32; replay args 122 / match 28 / mismatch 94 / skipped 332                                                                                                                                   |

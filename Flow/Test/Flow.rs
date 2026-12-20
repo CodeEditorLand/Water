@@ -789,7 +789,7 @@ fn Revision_Resumes_And_Diffs_Surfaces() {
 
 	Flow::Fn(&Editor, &Dir, 3).expect("first flow");
 
-	let Latest = Dir.join("revisions/latest.json");
+	let Latest = Dir.join("revisions/Latest.json");
 
 	assert!(Latest.is_file(), "revision record missing");
 

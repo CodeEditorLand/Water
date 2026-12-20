@@ -178,7 +178,7 @@ mod Tests {
 	fn Record_Then_Drain_Roundtrips_Through_Durable_Store() {
 		let Dir = tempfile::tempdir().unwrap();
 
-		let File = Dir.path().join("Harness").join("events.redb");
+		let File = Dir.path().join("Harness").join("Events.redb");
 
 		super::Open(&File.to_string_lossy()).unwrap();
 
