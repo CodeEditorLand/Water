@@ -1,0 +1,205 @@
+diff --git a/src/water_hook.h b/src/water_hook.h
+new file mode 100644
+--- /dev/null
++++ b/src/water_hook.h
+@@ -0,0 +1,45 @@
++// Water native hook: optional Node C++ call site sink for the probe addon.
++// Compiled into a patched Node only; calls WaterNativeRecord (exported by
++// probe.node) when the addon is loaded, and is a no-op otherwise.
++#ifndef SRC_WATER_HOOK_H_
++#define SRC_WATER_HOOK_H_
++
++#include <atomic>
++
++#if defined(__unix__) || defined(__APPLE__)
++#include <dlfcn.h>
++#endif
++
++namespace water_hook {
++
++using RecordFn = void (*)(const char* port,
++                          const char* args,
++                          const char* result,
++                          bool error);
++
++inline RecordFn Load() {
++  static std::atomic<RecordFn> Cached{nullptr};
++  RecordFn Fn = Cached.load(std::memory_order_relaxed);
++  if (Fn == nullptr) {
++#if defined(__unix__) || defined(__APPLE__)
++    void* Symbol = dlsym(RTLD_DEFAULT, "WaterNativeRecord");
++    if (Symbol != nullptr) {
++      Fn = reinterpret_cast<RecordFn>(Symbol);
++      Cached.store(Fn, std::memory_order_relaxed);
++    }
++#endif
++  }
++  return Fn;
++}
++
++inline void Record(const char* port,
++                   const char* args,
++                   const char* result,
++                   bool error) {
++  RecordFn Fn = Load();
++  if (Fn != nullptr) Fn(port, args, result, error);
++}
++
++}  // namespace water_hook
++
++#endif  // SRC_WATER_HOOK_H_diff --git a/src/node_file.cc b/src/node_file.cc
+--- a/src/node_file.cc
++++ b/src/node_file.cc
+@@ -43,6 +43,7 @@
+ #include "threadpoolwork-inl.h"
+ #include "uv.h"
+ #include "v8-fast-api-calls.h"
++#include "water_hook.h"
+ 
+ #include <errno.h>
+ #include <cerrno>
+@@ -3044,6 +3045,8 @@
+ 
+   CHECK(args[2]->IsInt32());
+   const int mode = args[2].As<Int32>()->Value();
++
++  water_hook::Record("Libuv/fs/open", *path, "", false);
+ 
+   FSReqBase* req_wrap_async = GetAsyncReqWrap(args, 3);
+   if (req_wrap_async != nullptr) {  // open(path, flags, mode, req)
+@@ -3095,6 +3098,8 @@
+ 
+   if (CheckOpenPermissions(env, path, flags).IsNothing()) return;
+ 
++  water_hook::Record("Libuv/fs/open", *path, "", false);
++
+   FSReqBase* req_wrap_async = GetReqWrap(args, 3);
+   if (req_wrap_async != nullptr) {  // openFileHandle(path, flags, mode, req)
+     FS_ASYNC_TRACE_BEGIN1(
+@@ -3468,6 +3473,8 @@
+     CHECK_NOT_NULL(*path);
+     ToNamespacedPath(env, &path);
+     if (CheckOpenPermissions(env, path, flags).IsNothing()) return;
++
++    water_hook::Record("Libuv/fs/open", *path, "", false);
+ 
+     FSReqWrapSync req_open("open", *path);
+ 
+@@ -3615,6 +3622,8 @@
+     ToNamespacedPath(env, &path);
+     if (CheckOpenPermissions(env, path, flags).IsNothing()) return;
+ 
++    water_hook::Record("Libuv/fs/open", *path, "", false);
++
+     FS_SYNC_TRACE_BEGIN(open);
+     file = uv_fs_open(nullptr, &req, *path, flags, 0666, nullptr);
+     FS_SYNC_TRACE_END(open);
+@@ -3789,6 +3798,7 @@
+ 
+   void DoThreadPoolWork() override {
+     uv_fs_t req;
++    water_hook::Record("Libuv/fs/open", path_.c_str(), "", false);
+     int fd = uv_fs_open(nullptr, &req, path_.c_str(), flags_, 0666, nullptr);
+     uv_fs_req_cleanup(&req);
+     if (fd < 0) return Fail("open", fd);
+@@ -4071,6 +4081,7 @@
+ 
+   void DoThreadPoolWork() override {
+     uv_fs_t req;
++    water_hook::Record("Libuv/fs/open", path_.c_str(), "", false);
+     int fd = uv_fs_open(nullptr, &req, path_.c_str(), flags_, mode_, nullptr);
+     uv_fs_req_cleanup(&req);
+     if (fd < 0) return Fail("open", fd);
+@@ -4711,6 +4722,7 @@
+       env, permission::PermissionScope::kFileSystemRead, input.ToStringView());
+ 
+   uv_fs_t req;
++  water_hook::Record("Libuv/fs/open", input.out(), "", false);
+   FS_SYNC_TRACE_BEGIN(open)
+   uv_file file = uv_fs_open(nullptr, &req, input.out(), O_RDONLY, 0, nullptr);
+   FS_SYNC_TRACE_END(open);diff --git a/src/process_wrap.cc b/src/process_wrap.cc
+--- a/src/process_wrap.cc
++++ b/src/process_wrap.cc
+@@ -26,6 +26,7 @@
+ #include "stream_base-inl.h"
+ #include "stream_wrap.h"
+ #include "util-inl.h"
++#include "water_hook.h"
+ 
+ #include <climits>
+ #include <cstdlib>
+@@ -326,6 +327,10 @@
+     }
+ 
+     if (err == 0) {
++      water_hook::Record("Libuv/process_wrap/spawn",
++                         options.file != nullptr ? options.file : "",
++                         "",
++                         false);
+       err = uv_spawn(env->event_loop(), &wrap->process_, &options);
+       wrap->MarkAsInitialized();
+     }diff --git a/src/spawn_sync.cc b/src/spawn_sync.cc
+--- a/src/spawn_sync.cc
++++ b/src/spawn_sync.cc
+@@ -27,6 +27,7 @@
+ #include "node_internals.h"
+ #include "string_bytes.h"
+ #include "util-inl.h"
++#include "water_hook.h"
+ 
+ #include <cstring>
+ #include "nbytes.h"
+@@ -514,6 +515,12 @@
+   }
+ 
+   uv_process_options_.exit_cb = ExitCallback;
++  water_hook::Record("Libuv/spawn_sync/spawn",
++                     uv_process_options_.file != nullptr
++                         ? uv_process_options_.file
++                         : "",
++                     "",
++                     false);
+   r = uv_spawn(uv_loop_, &uv_process_, &uv_process_options_);
+   if (r < 0) {
+     SetError(r);diff --git a/src/pipe_wrap.cc b/src/pipe_wrap.cc
+--- a/src/pipe_wrap.cc
++++ b/src/pipe_wrap.cc
+@@ -32,6 +32,7 @@
+ #include "stream_base-inl.h"
+ #include "stream_wrap.h"
+ #include "util-inl.h"
++#include "water_hook.h"
+ 
+ namespace node {
+ 
+@@ -233,6 +234,10 @@
+         env, permission::PermissionScope::kNet, "");
+   }
+ 
++  water_hook::Record("Libuv/pipe_wrap/open",
++                     std::to_string(fd).c_str(),
++                     "",
++                     false);
+   int err = uv_pipe_open(&wrap->handle_, fd);
+   if (err == 0) wrap->set_fd(fd);diff --git a/src/tcp_wrap.cc b/src/tcp_wrap.cc
+--- a/src/tcp_wrap.cc
++++ b/src/tcp_wrap.cc
+@@ -37,6 +37,7 @@
+ #include "stream_base-inl.h"
+ #include "stream_wrap.h"
+ #include "util-inl.h"
++#include "water_hook.h"
+ 
+ #ifndef _WIN32
+ #include <netinet/in.h>
+@@ -586,6 +587,10 @@
+     AsyncHooks::DefaultTriggerAsyncIdScope trigger_scope(wrap);
+     ConnectWrap* req_wrap =
+         new ConnectWrap(env, req_wrap_obj, AsyncWrap::PROVIDER_TCPCONNECTWRAP);
++    water_hook::Record("Libuv/tcp_wrap/connect",
++                       *ip_address,
++                       "",
++                       false);
+     err = req_wrap->Dispatch(uv_tcp_connect,
+                              &wrap->handle_,
+                              reinterpret_cast<const sockaddr*>(&addr),
