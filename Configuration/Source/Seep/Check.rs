@@ -44,6 +44,7 @@ pub fn Fn(
 
 	Depth:u16,
 ) -> Result<crate::Seep::Struct, String> {
+
 	let Some(A) = Fabric.Find(From) else {
 		return Err("Unknown_Port".into());
 	};
@@ -111,6 +112,7 @@ pub fn Fn(
 
 	Row.Digest = crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}",
+
 		Row.ID, Row.From, Row.To, Row.Transport, Row.Flow, Row.Depth
 	));
 

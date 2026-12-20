@@ -23,12 +23,14 @@
 use std::path::Path;
 
 use serde_json::json;
+
 use Schema::Schema::Model;
 
 use crate::Surface::Rows;
 
 /// Writes the shared Rust, TypeScript and JSON identity table into `WaterDir`.
 pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
+
 	let SchemaPath = WaterDir.join("Schema.json");
 
 	let SchemaText = Hosted::File::Read(&SchemaPath)
@@ -51,7 +53,9 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
 			format!(
 				"{}: {}",
+
 				WaterDir.join("Coverage.json").display(),
+
 				Error.Message()
 			)
 		})?;
@@ -81,6 +85,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Hosted::JSON::Write(
 		&WaterDir.join("SurfaceTable.json"),
+
 		&json!({ "surfaces": Values }),
 	)?;
 
@@ -129,12 +134,15 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 			pub const SURFACE_TABLE:&[Entry] = &[#(#Entries),*];
 		},
+
 		"",
 	);
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.rs"),
+
 		&Rust,
+
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -146,13 +154,17 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	TypeScript.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SURFACE_TABLE",
+
 		None,
+
 		&format!("{Array} as const"),
 	)));
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.ts"),
+
 		&TypeScript.Finish(),
+
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;

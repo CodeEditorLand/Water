@@ -32,6 +32,7 @@ use std::ffi::c_char;
 /// `Ptr` MUST be null or point to a NUL-terminated C string valid for the
 /// duration of the call.
 pub unsafe fn Read(Ptr:*const c_char) -> String {
+
 	if Ptr.is_null() {
 		return String::new();
 	}
@@ -41,6 +42,7 @@ pub unsafe fn Read(Ptr:*const c_char) -> String {
 
 /// Flow id from `WATER_FLOW`, defaulting to `flow`.
 fn Flow() -> String {
+
 	std::env::var("WATER_FLOW").unwrap_or_else(|_| "flow".to_string())
 }
 
@@ -55,6 +57,7 @@ pub fn Record(
 
 	Error:bool,
 ) -> Result<(), String> {
+
 	if !Events::Armed::Get() {
 		return Ok(());
 	}
@@ -103,6 +106,7 @@ pub extern "C" fn WaterNativeRecord(
 
 	Error:bool,
 ) {
+
 	let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
 		let Port = unsafe { Read(Port) };
 
@@ -136,8 +140,11 @@ mod Tests {
 
 		super::WaterNativeRecord(
 			std::ptr::null(),
+
 			std::ptr::null(),
+
 			std::ptr::null(),
+
 			false,
 		);
 	}

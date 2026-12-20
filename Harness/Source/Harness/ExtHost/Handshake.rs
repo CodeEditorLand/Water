@@ -3,6 +3,7 @@
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
+
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	net::TcpStream,
@@ -34,6 +35,7 @@ pub(super) async fn Connect(
 
 	Process:&mut Child::Guard,
 ) -> Result<TcpStream, String> {
+
 	let Address = format!("127.0.0.1:{}", ServerPort);
 
 	let Deadline = Instant::now() + ListenTimeout;
@@ -63,6 +65,7 @@ pub(super) async fn Upgrade(
 
 	ServerPort:u16,
 ) -> Result<TcpStream, String> {
+
 	let Request = format!(
 		"GET /?skipWebSocketFrames=true HTTP/1.1\r\nHost: \
 		 127.0.0.1:{}\r\nUpgrade: websocket\r\nConnection: \
@@ -107,6 +110,7 @@ pub(super) async fn Upgrade(
 	if !Head.starts_with("HTTP/1.1 101") {
 		return Err(format!(
 			"ExtHost_Connect_Failed: upgrade rejected: {}",
+
 			Head.lines().next().unwrap_or("")
 		));
 	}
@@ -120,6 +124,7 @@ pub(super) async fn Send_Control(
 
 	Value:&Value,
 ) -> Result<(), String> {
+
 	let Frame = Control_Frame(&Value.to_string());
 
 	tokio::time::timeout(StepTimeout, Stream.write_all(&Frame))
@@ -132,6 +137,7 @@ pub(super) async fn Send_Control(
 pub(super) async fn Read_Control(
 	Stream:&mut TcpStream,
 ) -> Result<Value, String> {
+
 	loop {
 		let mut Header = [0u8; HeaderLength];
 
@@ -144,6 +150,7 @@ pub(super) async fn Read_Control(
 
 		let Length =
 			u32::from_be_bytes([Header[9], Header[10], Header[11], Header[12]])
+
 				as usize;
 
 		if Length > 8 * 1024 * 1024 {

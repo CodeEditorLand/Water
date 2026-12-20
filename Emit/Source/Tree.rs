@@ -29,6 +29,7 @@ use std::path::{Path, PathBuf};
 
 /// One Element's Generated/Override tree contract.
 pub struct Contract {
+
 	/// Element name.
 	pub Element:&'static str,
 
@@ -47,6 +48,7 @@ pub struct Contract {
 
 /// The declared per-Element tree contracts, sorted by `Element`.
 pub fn Rows() -> &'static [Contract] {
+
 	&[
 		Contract {
 			Element:"Cocoon",
@@ -59,6 +61,7 @@ pub fn Rows() -> &'static [Contract] {
 
 			Features:"Water_Generated",
 		},
+
 		Contract {
 			Element:"Mountain",
 
@@ -70,6 +73,7 @@ pub fn Rows() -> &'static [Contract] {
 
 			Features:"Water_Generated, Water_Override",
 		},
+
 		Contract {
 			Element:"Vine",
 
@@ -81,6 +85,7 @@ pub fn Rows() -> &'static [Contract] {
 
 			Features:"Water_Generated",
 		},
+
 		Contract {
 			Element:"Wind",
 
@@ -97,16 +102,19 @@ pub fn Rows() -> &'static [Contract] {
 
 /// Looks up one Element's tree contract by name.
 pub fn For(Element:&str) -> Option<&'static Contract> {
+
 	Rows().iter().find(|Row| Row.Element == Element)
 }
 
 /// The absolute Generated directory for `Element` under `Root`, when declared.
 pub fn Generated(Root:&Path, Element:&str) -> Option<PathBuf> {
+
 	For(Element).map(|Row| Root.join(Row.Generated))
 }
 
 /// The absolute Override directory for `Element` under `Root`, when declared.
 pub fn Override(Root:&Path, Element:&str) -> Option<PathBuf> {
+
 	For(Element)
 		.filter(|Row| !Row.Override.is_empty())
 		.map(|Row| Root.join(Row.Override))
@@ -114,6 +122,7 @@ pub fn Override(Root:&Path, Element:&str) -> Option<PathBuf> {
 
 /// Renders the contract as a Markdown table.
 pub fn Document() -> String {
+
 	let mut Out = String::from(
 		"| Element | Owner | Generated | Override | Features |\n| --- | --- | \
 		 --- | --- | --- |\n",
@@ -124,6 +133,7 @@ pub fn Document() -> String {
 
 		Out.push_str(&format!(
 			"| {} | {} | `{}` | `{}` | `{}` |\n",
+
 			Row.Element, Row.Owner, Row.Generated, Override, Row.Features
 		));
 	}

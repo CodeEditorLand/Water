@@ -4,6 +4,7 @@ use Schema::Schema::{API_Param, Method};
 
 /// One parsed parameter of a schema method signature.
 pub(super) struct Param {
+
 	/// Parameter name as written in the signature (unused by `Sample_Arg`).
 	#[allow(dead_code)]
 	Name:String,
@@ -21,11 +22,13 @@ pub(super) struct Param {
 
 /// Parses a method signature into its top-level parameters.
 pub(super) fn Params(Method:&Method) -> Result<Vec<Param>, String> {
+
 	let Signature = Method.Signature.as_str();
 
 	let Some(Open) = Signature.find('(') else {
 		return Err(format!(
 			"method `{}` signature has no parameter list: {}",
+
 			Method.Name, Signature
 		));
 	};
@@ -55,6 +58,7 @@ pub(super) fn Params(Method:&Method) -> Result<Vec<Param>, String> {
 	let Some(Close) = Close else {
 		return Err(format!(
 			"method `{}` signature has unbalanced parentheses: {}",
+
 			Method.Name, Signature
 		));
 	};
@@ -80,6 +84,7 @@ pub(super) fn Params(Method:&Method) -> Result<Vec<Param>, String> {
 ///
 /// Tracks `<...>`, `(...)`, `[...]` and `{...}` nesting; never refuses.
 fn Split_Top_Level(Text:&str) -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Start = 0usize;
@@ -132,6 +137,7 @@ fn Split_Top_Level(Text:&str) -> Vec<String> {
 /// Returns an error naming `Method` and `Part` when the parameter has no
 /// colon, or an empty name or type.
 fn Parse_Param(Part:&str, Method:&str) -> Result<Param, String> {
+
 	let (Rest, Body) = match Part.strip_prefix("...") {
 		Some(Stripped) => (true, Stripped.trim()),
 
@@ -165,17 +171,20 @@ fn Parse_Param(Part:&str, Method:&str) -> Result<Param, String> {
 
 /// Derives a JS sample argument expression from a parameter's schema type.
 pub(super) fn Sample_Arg(Param:&Param) -> String {
+
 	Sample_Type(&Param.Type, Param.Rest)
 }
 
 /// Derives a JS sample argument expression from an API parameter's schema
 /// type.
 pub(super) fn API_Arg(Param:&API_Param) -> String {
+
 	Sample_Type(&Param.Type, false)
 }
 
 /// Derives a JS sample argument expression from a schema type and rest flag.
 fn Sample_Type(Type:&str, Rest:bool) -> String {
+
 	if Rest {
 		if Type.contains("string") {
 			return "...[\".\"]".to_string();
@@ -238,5 +247,6 @@ fn Sample_Type(Type:&str, Rest:bool) -> String {
 /// JSON-encodes a string for generated JavaScript; falls back to `""` when
 /// encoding fails.
 pub(super) fn JSON_String(Text:&str) -> String {
+
 	serde_json::to_string(Text).unwrap_or_else(|_| r#""""#.to_string())
 }

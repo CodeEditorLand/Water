@@ -27,11 +27,13 @@
 //!   sort keys.
 
 use redb::{ReadableDatabase, ReadableTable};
+
 use serde::Serialize;
 
 /// Serialization view of a `Tile` row; field order defines JSON key order.
 #[derive(Serialize)]
 struct Row<'a> {
+
 	Id:&'a str,
 
 	Route:&'a str,
@@ -61,6 +63,7 @@ struct Row<'a> {
 
 /// Renders a tile to canonical JSON text with a trailing newline.
 pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
+
 	let Row = Row {
 		Id:&Tile.ID,
 
@@ -103,17 +106,23 @@ pub fn Fn(
 
 	Tile:&crate::Tile::Struct,
 ) -> Result<String, String> {
+
 	let File = if Tile.Depth > 0 && Tile.Parent.is_some() {
 		crate::Repository::Path::Clone(
 			&Repository.Root,
+
 			&Tile.Route,
+
 			&Tile.Surface,
+
 			Tile.Depth,
 		)
 	} else {
 		crate::Repository::Path::Fn(
 			&Repository.Root,
+
 			&Tile.Route,
+
 			&Tile.Surface,
 		)
 	};
@@ -128,6 +137,7 @@ pub fn Fn(
 				.begin_read()
 				.map_err(|Error| Error.to_string())?
 				.open_table(crate::Repository::Table::Tile)
+
 			{
 				Ok(Table) => {
 					Table
@@ -142,6 +152,7 @@ pub fn Fn(
 			}
 		})
 		.as_deref(),
+
 		&Text,
 	)? {
 		return Ok("Unchanged".into());

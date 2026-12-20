@@ -41,14 +41,18 @@ use std::{
 };
 
 use Hosted::JSON;
+
 use tsrs_ast::Diagnostic;
+
 use tsrs_core::{P, context::Context};
+
 use tsrs_execute::{
 	execute,
 	sys,
 	tsc,
 	tsc::{ExitStatus, ReadWriteCloser, System},
 };
+
 use tsrs_vfs::FS;
 
 /// Shared callback type for collected diagnostics.
@@ -57,6 +61,7 @@ type Sink = Box<dyn Fn(P<Diagnostic>) + Send + Sync>;
 /// A `tsrs_execute::tsc::System` that delegates to the OS system but collects
 /// diagnostics through `diagnostic_sink` as structured JSON records.
 struct Capturing {
+
 	/// The OS system that answers every other `System` method.
 	Inner:sys::OsSys,
 
@@ -68,6 +73,7 @@ struct Capturing {
 }
 
 impl Capturing {
+
 	/// Creates a capturing system with an empty diagnostic store.
 	fn New() -> Self {
 		let Collected = Arc::new(Mutex::new(Vec::new()));
@@ -83,6 +89,7 @@ impl Capturing {
 }
 
 impl System for Capturing {
+
 	fn fs(&self) -> Arc<dyn FS> { self.Inner.fs() }
 
 	fn default_library_path(&self) -> &str { self.Inner.default_library_path() }
@@ -126,6 +133,7 @@ impl System for Capturing {
 /// `diagnostics.json`; uses `(0, 0)` without a file or position and records
 /// the file name only.
 fn Record(Diagnostic:&Diagnostic) -> serde_json::Value {
+
 	let File = Diagnostic.file();
 
 	let (Line, Col) = match (&File, Diagnostic.pos()) {
@@ -160,6 +168,7 @@ fn Record(Diagnostic:&Diagnostic) -> serde_json::Value {
 /// Returns `Config_Missing:<path>` when `<Dir>/tsconfig.json` is missing, or a
 /// JSON write error when `diagnostics.json` cannot be written.
 pub fn Check(Dir:&Path) -> Result<serde_json::Value, String> {
+
 	let Config = Dir.join("tsconfig.json");
 
 	if !Config.is_file() {
@@ -172,10 +181,14 @@ pub fn Check(Dir:&Path) -> Result<serde_json::Value, String> {
 
 	let Result = execute::command_line(
 		&Ctx,
+
 		System,
+
 		vec![
 			"--noEmit".to_string(),
+
 			"-p".to_string(),
+
 			Config.to_string_lossy().to_string(),
 		],
 	);
@@ -211,6 +224,7 @@ const SUMMARY_ROWS:usize = 64;
 /// Returns a path-prefixed error when the report is unreadable, not UTF-8 or
 /// malformed JSON.
 pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
+
 	if !Path.is_file() {
 		return Ok(serde_json::json!({
 			"count": 0,
@@ -284,6 +298,7 @@ pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
 /// Returns `Config_Missing:<path>` or the report write error from `Check`, or
 /// `tsrs:<status>:<count>:<diagnostics.json path>` when the run is not `ok`.
 pub fn Fn(Dir:&Path) -> Result<String, String> {
+
 	let Report = Check(Dir)?;
 
 	if Report["ok"].as_bool().unwrap_or(false) {
@@ -295,8 +310,11 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 
 		Err(format!(
 			"tsrs:{}:{}:{}",
+
 			Status,
+
 			Count,
+
 			Dir.join("diagnostics.json").display()
 		))
 	}
@@ -319,8 +337,11 @@ mod Tests {
 	fn Scratch(Name:&str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir().join(format!(
 			"Typecheck-{}-{}-{}",
+
 			std::process::id(),
+
 			Name,
+
 			Counter.fetch_add(1, Ordering::SeqCst)
 		));
 
@@ -335,6 +356,7 @@ mod Tests {
 	fn Project(Root:&std::path::Path, Source:&str) {
 		JSON::Write(
 			&Root.join("tsconfig.json"),
+
 			&serde_json::json!({
 				"compilerOptions": {
 					"module": "ESNext",
@@ -477,6 +499,7 @@ mod Tests {
 
 		assert_eq!(
 			Summary_Value["digest"].as_str(),
+
 			Some(Hosted::Digest::File(&Path).unwrap().as_str())
 		);
 
@@ -484,6 +507,7 @@ mod Tests {
 
 		assert_eq!(
 			Summary_Value["rows"].as_array().map(Vec::len),
+
 			Summary_Value["rowsTotal"]
 				.as_u64()
 				.map(|Total| Total.min(64) as usize)

@@ -41,9 +41,11 @@ pub async fn Fn(
 
 	Exception:&str,
 ) -> Result<serde_json::Value, String> {
+
 	tokio::time::timeout(Timeout, async {
 		crate::Shock::SendText::Fn(
 			Stream,
+
 			&serde_json::json!({
 				"id": Id,
 				"method": Method,
@@ -64,6 +66,7 @@ pub async fn Fn(
 
 					if let Some(Details) =
 						Value.pointer("/result/exceptionDetails")
+
 					{
 						return Err(format!("{}:{}", Exception, Details));
 					}
@@ -83,6 +86,7 @@ pub async fn Fn(
 #[cfg(test)]
 pub mod TestSupport {
 	use futures_util::{SinkExt, StreamExt};
+
 	use tokio_tungstenite::tungstenite::Message;
 
 	/// Starts a one-connection WebSocket server that answers each client text
@@ -142,9 +146,13 @@ mod Tests {
 
 		let Error = crate::Shock::Request::Fn(
 			&mut Stream,
+
 			1,
+
 			"Runtime.evaluate",
+
 			serde_json::json!({}),
+
 			"Evaluate_Exception",
 		)
 		.await
@@ -152,7 +160,9 @@ mod Tests {
 
 		assert!(
 			Error.starts_with("Evaluate_Exception:"),
+
 			"unexpected: {}",
+
 			Error
 		);
 
@@ -174,9 +184,13 @@ mod Tests {
 
 		let Error = crate::Shock::Request::Fn(
 			&mut Stream,
+
 			1,
+
 			"Runtime.evaluate",
+
 			serde_json::json!({}),
+
 			"Evaluate_Exception",
 		)
 		.await

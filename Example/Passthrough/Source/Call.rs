@@ -13,6 +13,7 @@
 
 /// The one struct the example carries through.
 pub struct Struct {
+
 	/// Port id.
 	pub Port:String,
 

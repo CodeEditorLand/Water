@@ -25,6 +25,7 @@
 //! - `Build` currently never returns `Err`; the `Result` signature is reserved.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{Host_Method, Protocol};
 
 use crate::{
@@ -44,6 +45,7 @@ use crate::{
 /// Inputs to `Build`.
 #[derive(Debug, Clone, Default)]
 pub struct Input {
+
 	/// Parsed modules keyed by relative path.
 	pub Modules:BBTreeMap<String, Module>,
 
@@ -69,6 +71,7 @@ pub struct Input {
 /// Resolved call edge produced by one call fact.
 #[derive(Debug, Clone, Default)]
 struct Resolved {
+
 	Edges:Vec<(String, bool)>,
 
 	Unresolved:Vec<String>,
@@ -83,6 +86,7 @@ struct Resolved {
 /// Never returns `Err` today; unresolved facts are stored in
 /// `Graph::Unresolved`.
 pub fn Build(Input:Input) -> Result<Graph, String> {
+
 	let mut Builder = Builder {
 		Modules:Input.Modules,
 
@@ -122,6 +126,7 @@ pub fn Build(Input:Input) -> Result<Graph, String> {
 
 /// Working state for one `Build` pass.
 struct Builder {
+
 	Modules:BBTreeMap<String, Module>,
 
 	Protocol:Protocol,
@@ -140,6 +145,7 @@ struct Builder {
 }
 
 impl Builder {
+
 	/// Indexes module functions, class methods, API surfaces, host methods and
 	/// aliases.
 	fn Index_Modules(&mut self) {
@@ -160,6 +166,7 @@ impl Builder {
 
 				self.Graph.Symbols.insert(
 					Id.clone(),
+
 					Symbol {
 						Id,
 						Module:Path.clone(),
@@ -183,6 +190,7 @@ impl Builder {
 
 					self.Graph.Symbols.insert(
 						Id.clone(),
+
 						Symbol {
 							Id,
 							Module:Path.clone(),
@@ -219,6 +227,7 @@ impl Builder {
 
 					self.Graph.Symbols.insert(
 						Surface.clone(),
+
 						Symbol {
 							Id:Surface.clone(),
 							Module:Path.clone(),
@@ -247,6 +256,7 @@ impl Builder {
 
 				self.Graph.Host.insert(
 					format!("{}.{}", Channel_Name, Method_Name),
+
 					Signature,
 				);
 			}
@@ -268,6 +278,7 @@ impl Builder {
 
 			self.Graph.Symbols.insert(
 				Command_Node.clone(),
+
 				Symbol {
 					Id:Command_Node.clone(),
 					Module:Registration.Module.clone(),
@@ -285,6 +296,7 @@ impl Builder {
 				Command_Handler::Inline(Function) => {
 					let Id = format!(
 						"{}#Command:{}",
+
 						Registration.Module, Registration.Id
 					);
 
@@ -301,6 +313,7 @@ impl Builder {
 
 					self.Graph.Symbols.insert(
 						Id.clone(),
+
 						Symbol {
 							Id:Id.clone(),
 							Module:Registration.Module.clone(),
@@ -324,6 +337,7 @@ impl Builder {
 							.or_default()
 							.insert(format!(
 								"Command_Handler_Missing: {} -> {}",
+
 								Registration.Id, Name
 							));
 
@@ -361,12 +375,19 @@ impl Builder {
 			for Call in &Function.Calls {
 				let Resolved = Resolve_Call(
 					&Module_Path,
+
 					Class_Name.as_deref(),
+
 					&Function,
+
 					Call,
+
 					&self.Modules,
+
 					&self.Protocol,
+
 					&self.Graph.Command_Handlers,
+
 					&self.Namespaces,
 				);
 
@@ -425,6 +446,7 @@ fn Resolve_Call(
 
 	Namespaces:&BBTreeMap<String, BBTreeSet<String>>,
 ) -> Resolved {
+
 	let mut Out = Resolved::default();
 
 	let Target = Call.Target.as_str();
@@ -483,6 +505,7 @@ fn Resolve_Call(
 
 			if let Some(Key) =
 				Proxy_Key(Module_Path, Class_Name, Function, Module, &Field_Key)
+
 			{
 				Resolve_Host(Key, Method, Protocol, Call.ReturnUsed, &mut Out);
 
@@ -502,10 +525,15 @@ fn Resolve_Call(
 			if let Some(Type_Name) = Field_Type {
 				Resolve_Type_Member(
 					Module_Path,
+
 					&Type_Name,
+
 					Method,
+
 					Modules,
+
 					Call.ReturnUsed,
+
 					&mut Out,
 				);
 
@@ -530,6 +558,7 @@ fn Resolve_Call(
 				if Exists {
 					Out.Edges.push((
 						format!("{}#{}.{}", Module_Path, Class_Name, Method),
+
 						Call.ReturnUsed,
 					));
 				}
@@ -555,18 +584,22 @@ fn Resolve_Call(
 		if let Some(Import) = Module.Imports.get(Name) {
 			if let Some(Target_Path) =
 				Resolve_Import_Path(Module_Path, &Import.Source)
+
 			{
 				if let Some(Target) = Modules.get(&Target_Path) {
 					if !Import.Namespace
 						&& Target.Functions.contains_key(&Import.Imported)
+
 					{
 						Out.Edges.push((
 							format!("{}#{}", Target_Path, Import.Imported),
+
 							Call.ReturnUsed,
 						));
 					} else if !Import.Namespace {
 						Out.Unresolved.push(format!(
 							"Import_Unresolved: {}#{}",
+
 							Import.Source, Import.Imported
 						));
 					}
@@ -577,9 +610,13 @@ fn Resolve_Call(
 		}
 
 		if Function.Params.iter().any(|Param| Param == Name)
+
 			|| Is_Builtin(Name)
+
 			|| Module.Vars.contains_key(Name)
+
 			|| Function.Var_Types.contains_key(Name)
+
 		{
 			return Out;
 		}
@@ -599,6 +636,7 @@ fn Resolve_Call(
 			if Methods.contains(Method) {
 				Out.Edges.push((
 					format!("VSCodeAPI/{}/{}", Root, Method),
+
 					Call.ReturnUsed,
 				));
 
@@ -615,6 +653,7 @@ fn Resolve_Call(
 	// Lexical proxy binding on the root identifier (`proxy.$show(...)`).
 	if let Some(Key) =
 		Proxy_Key(Module_Path, Class_Name, Function, Module, Root)
+
 	{
 		Resolve_Host(Key, Method, Protocol, Call.ReturnUsed, &mut Out);
 
@@ -630,10 +669,15 @@ fn Resolve_Call(
 			Some(Resolved_Type::Instance(Target_Path, Target_Class)) => {
 				Resolve_Class_Member(
 					&Target_Path,
+
 					&Target_Class,
+
 					Method,
+
 					Modules,
+
 					Call.ReturnUsed,
+
 					&mut Out,
 				);
 
@@ -666,12 +710,14 @@ fn Resolve_Call(
 	if let Some(Import) = Module.Imports.get(Root) {
 		if let Some(Target_Path) =
 			Resolve_Import_Path(Module_Path, &Import.Source)
+
 		{
 			if let Some(Target) = Modules.get(&Target_Path) {
 				if Import.Namespace {
 					if Target.Functions.contains_key(Method) {
 						Out.Edges.push((
 							format!("{}#{}", Target_Path, Method),
+
 							Call.ReturnUsed,
 						));
 					}
@@ -682,10 +728,15 @@ fn Resolve_Call(
 				if Target.Classes.contains_key(&Import.Imported) {
 					Resolve_Class_Member(
 						&Target_Path,
+
 						&Import.Imported,
+
 						Method,
+
 						Modules,
+
 						Call.ReturnUsed,
+
 						&mut Out,
 					);
 				}
@@ -699,9 +750,13 @@ fn Resolve_Call(
 
 	// Unknown receiver: skip globals, parameters and known locals.
 	if Is_Builtin(Root)
+
 		|| Function.Params.iter().any(|Param| Param == Root)
+
 		|| Function.Var_Types.contains_key(Root)
+
 		|| Module.Vars.contains_key(Root)
+
 	{
 		return Out;
 	}
@@ -721,6 +776,7 @@ fn Resolve_Host(
 
 	Out:&mut Resolved,
 ) {
+
 	let Canonical = Protocol
 		.Aliases
 		.get(&Context_Key)
@@ -758,6 +814,7 @@ fn Resolve_Class_Member(
 
 	Out:&mut Resolved,
 ) {
+
 	let Some(Module) = Modules.get(Module_Path) else {
 		return;
 	};
@@ -769,6 +826,7 @@ fn Resolve_Class_Member(
 	if Class.Methods.contains_key(Method) {
 		Out.Edges.push((
 			format!("{}#{}.{}", Module_Path, Class_Name, Method),
+
 			ReturnUsed,
 		));
 	} else {
@@ -791,15 +849,22 @@ fn Resolve_Type_Member(
 
 	Out:&mut Resolved,
 ) {
+
 	if let Some((Target_Path, Target_Class)) =
 		Resolve_Class(Module_Path, Type_Name, Modules, 0)
+
 	{
 		Resolve_Class_Member(
 			&Target_Path,
+
 			&Target_Class,
+
 			Method,
+
 			Modules,
+
 			ReturnUsed,
+
 			Out,
 		);
 	} else if let Some(Channel) = Rules::Service_Channel(Type_Name) {
@@ -828,6 +893,7 @@ fn Proxy_Key(
 
 	Receiver:&str,
 ) -> Option<String> {
+
 	if let Some(Key) = Function.Proxy_Bindings.get(Receiver) {
 		return Some(Key.clone());
 	}
@@ -859,6 +925,7 @@ fn Proxy_Key(
 
 /// Resolved receiver type.
 enum Resolved_Type {
+
 	/// A class instance in a module (`Target_Path`, `Target_Class`).
 	Instance(String, String),
 
@@ -876,6 +943,7 @@ fn Resolve_Var_Type(
 
 	Depth:usize,
 ) -> Option<Resolved_Type> {
+
 	if Depth > 8 {
 		return None;
 	}
@@ -884,6 +952,7 @@ fn Resolve_Var_Type(
 		Var_Init::New(Class) | Var_Init::Type(Class) => {
 			if let Some((Target_Path, Target_Class)) =
 				Resolve_Class(Module_Path, Class, Modules, 0)
+
 			{
 				Some(Resolved_Type::Instance(Target_Path, Target_Class))
 			} else if Init_Is_Type(Init) {
@@ -896,6 +965,7 @@ fn Resolve_Var_Type(
 		Var_Init::Get(Interface) => {
 			if let Some((Target_Path, Target_Class)) =
 				Resolve_Class(Module_Path, Interface, Modules, 0)
+
 			{
 				Some(Resolved_Type::Instance(Target_Path, Target_Class))
 			} else {
@@ -910,12 +980,14 @@ fn Resolve_Var_Type(
 		Var_Init::Call(Function_Name) => {
 			if let Some((Target_Path, Target_Name)) =
 				Resolve_Function(Module_Path, Function_Name, Modules, Depth + 1)
+
 			{
 				if let Some(Target) = Modules.get(&Target_Path) {
 					if let Some(Function) = Target.Functions.get(&Target_Name) {
 						if let Some(Class) = &Function.Returns_New {
 							if let Some((Class_Path, Class_Name)) =
 								Resolve_Class(&Target_Path, Class, Modules, 0)
+
 							{
 								return Some(Resolved_Type::Instance(
 									Class_Path, Class_Name,
@@ -946,6 +1018,7 @@ fn Resolve_Class(
 
 	Depth:usize,
 ) -> Option<(String, String)> {
+
 	if Depth > 8 {
 		return None;
 	}
@@ -960,6 +1033,7 @@ fn Resolve_Class(
 		for Parent in Extends {
 			if let Some(Found) =
 				Resolve_Class(Module_Path, Parent, Modules, Depth + 1)
+
 			{
 				return Some(Found);
 			}
@@ -970,12 +1044,16 @@ fn Resolve_Class(
 		if !Import.Namespace {
 			if let Some(Target_Path) =
 				Resolve_Import_Path(Module_Path, &Import.Source)
+
 			{
 				if Modules.contains_key(&Target_Path) {
 					if let Some(Found) = Resolve_Class(
 						&Target_Path,
+
 						&Import.Imported,
+
 						Modules,
+
 						Depth + 1,
 					) {
 						return Some(Found);
@@ -998,6 +1076,7 @@ fn Resolve_Function(
 
 	Depth:usize,
 ) -> Option<(String, String)> {
+
 	if Depth > 8 {
 		return None;
 	}
@@ -1012,6 +1091,7 @@ fn Resolve_Function(
 		if !Import.Namespace {
 			if let Some(Target_Path) =
 				Resolve_Import_Path(Module_Path, &Import.Source)
+
 			{
 				if let Some(Target) = Modules.get(&Target_Path) {
 					if Target.Functions.contains_key(&Import.Imported) {
@@ -1027,6 +1107,7 @@ fn Resolve_Function(
 
 /// Resolves a relative import to a module path key.
 pub fn Resolve_Import_Path(From_Module:&str, Source:&str) -> Option<String> {
+
 	if !Source.starts_with('.') {
 		return None;
 	}
@@ -1066,8 +1147,10 @@ pub fn Resolve_Import_Path(From_Module:&str, Source:&str) -> Option<String> {
 
 /// Known JavaScript/TypeScript globals and runtime helpers.
 fn Is_Builtin(Name:&str) -> bool {
+
 	matches!(
 		Name,
+
 		"Promise"
 			| "Object"
 			| "Array"

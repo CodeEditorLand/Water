@@ -38,7 +38,9 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	BindingPattern,
 	CallExpression,
@@ -51,8 +53,11 @@ use oxc_ast::ast::{
 	TSSignature,
 	VariableDeclarationKind,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_parser::Parser;
+
 use serde::{Deserialize, Serialize};
 
 use super::Key_Name;
@@ -60,6 +65,7 @@ use super::Key_Name;
 /// Inventory of `vscode.d.ts` declarations and namespace surfaces.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Dts {
+
 	/// Exported top-level namespace declarations in `declare module 'vscode'`.
 	pub Namespaces:usize,
 
@@ -78,6 +84,7 @@ pub struct Dts {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Protocol {
+
 	/// Exported top-level interfaces whose name ends with `Shape`.
 	pub Shapes:usize,
 
@@ -109,6 +116,7 @@ pub struct Protocol {
 
 /// Whether `Name` ends with `Shape` followed by one or more ASCII digits.
 fn Shape_Digits(Name:&str) -> bool {
+
 	let Trimmed = Name.trim_end_matches(|Each:char| Each.is_ascii_digit());
 
 	Trimmed.len() < Name.len() && Trimmed.ends_with("Shape")
@@ -192,6 +200,7 @@ pub mod Parse {
 							};
 
 							let Some(Method_Name) = Key_Name(&Method.key)
+
 							else {
 								continue;
 							};
@@ -248,14 +257,19 @@ pub mod Parse {
 						},
 
 						Declaration::TSInterfaceDeclaration(_)
+
 						| Declaration::ClassDeclaration(_)
+
 						| Declaration::TSEnumDeclaration(_)
+
 						| Declaration::TSTypeAliasDeclaration(_)
+
 						| Declaration::FunctionDeclaration(_) => {
 							Out.Declarations += 1;
 						},
 
 						Declaration::VariableDeclaration(Variable)
+
 							if Variable.kind
 								== VariableDeclarationKind::Const =>
 						{

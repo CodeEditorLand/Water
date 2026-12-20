@@ -37,10 +37,15 @@
 use std::path::Path;
 
 use Hosted::TS;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{TSTypeName, TSTypeReference};
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_parser::Parser;
+
 use oxc_span::GetSpan;
 
 use crate::Schema::Model;
@@ -57,6 +62,7 @@ use crate::Schema::Model;
 /// `LanguageFeatureRegistry<T>` with a type argument, generated TypeScript
 /// does not parse, or the output directory or files cannot be written.
 pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
+
 	let Features = Language_Features(Model)?;
 
 	let ExtHost = Ext_Host(Model)?;
@@ -80,6 +86,7 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 		.iter()
 		.map(|Interface| Interface.Fields.len() + Interface.Methods.len())
 		.sum::<usize>()
+
 		+ Model.Methods.len();
 
 	Ok(Count)
@@ -93,18 +100,21 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 /// Returns an `Err` under the same model conditions as `Fn`, except the parse
 /// check and file writes.
 pub fn Texts(Model:&Model) -> Result<Vec<(&'static str, String)>, String> {
+
 	let Features = Language_Features(Model)?;
 
 	let ExtHost = Ext_Host(Model)?;
 
 	Ok(vec![
 		("languageFeatures.ts", Features),
+
 		("extHost.api.impl.ts", ExtHost),
 	])
 }
 
 /// Returns a copy of `Model` with every interface field named `Name` removed.
 pub fn Without_Field(Model:&Model, Name:&str) -> Model {
+
 	let mut Filtered = Model.clone();
 
 	for Interface in &mut Filtered.Interfaces {
@@ -121,6 +131,7 @@ pub fn Without_Field(Model:&Model, Name:&str) -> Model {
 /// Returns an `Err` when the model has no interface or a field type is not
 /// `LanguageFeatureRegistry<T>` with a type argument.
 pub fn Language_Features(Model:&Model) -> Result<String, String> {
+
 	if Model.Interfaces.is_empty() {
 		return Err("schema model has no interface".to_string());
 	}
@@ -154,10 +165,14 @@ pub fn Language_Features(Model:&Model) -> Result<String, String> {
 
 /// Builds the `extHost.api.impl.ts` fixture text from `Model.Methods`.
 pub fn Ext_Host(Model:&Model) -> Result<String, String> {
+
 	let Declares = [
 		TS::Declare("const", "vscode:any"),
+
 		TS::Declare("const", "extHostLanguageFeatures:any"),
+
 		TS::Declare("const", "extension:any"),
+
 		TS::Declare("function", "checkSelector(selector: any):any"),
 	]
 	.join("\n");
@@ -175,8 +190,11 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 					.map(|(Index, Each)| {
 						TS::Call(
 							"extHostLanguageFeatures",
+
 							Each,
+
 							"",
+
 							Index + 1 == Target.len(),
 						)
 					})
@@ -191,7 +209,9 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 
 	let Languages = TS::Const(
 		"languages",
+
 		Some("typeof vscode.languages"),
+
 		&TS::Object(&Members),
 	);
 
@@ -201,6 +221,7 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 /// Derives the unique provider type aliases from the field type arguments, in
 /// field order.
 fn Provider_Types(Model:&Model) -> Result<Vec<String>, String> {
+
 	let mut Types:Vec<String> = Vec::new();
 
 	for Interface in &Model.Interfaces {
@@ -208,6 +229,7 @@ fn Provider_Types(Model:&Model) -> Result<Vec<String>, String> {
 			let Some(Argument) = Type_Argument(&Field.Type)? else {
 				return Err(format!(
 					"field `{}` type `{}` is not LanguageFeatureRegistry<T>",
+
 					Field.Name, Field.Type
 				));
 			};
@@ -215,6 +237,7 @@ fn Provider_Types(Model:&Model) -> Result<Vec<String>, String> {
 			if Argument.is_empty() {
 				return Err(format!(
 					"field `{}` type `{}` has no provider type argument",
+
 					Field.Name, Field.Type
 				));
 			}
@@ -231,6 +254,7 @@ fn Provider_Types(Model:&Model) -> Result<Vec<String>, String> {
 /// Extracts `T` from `LanguageFeatureRegistry<T>` by parsing the type with
 /// OXC and slicing the type argument AST span.
 fn Type_Argument(Type:&str) -> Result<Option<String>, String> {
+
 	let Text = TS::TypeAlias("_", Type);
 
 	let Allocator = Allocator::default();
@@ -251,6 +275,7 @@ fn Type_Argument(Type:&str) -> Result<Option<String>, String> {
 
 /// Collects the type argument of a `LanguageFeatureRegistry<T>` reference.
 struct Registry_Collector<'a> {
+
 	/// Source text the AST spans index into.
 	Text:&'a str,
 
@@ -259,6 +284,7 @@ struct Registry_Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Registry_Collector<'a> {
+
 	fn visit_ts_type_reference(&mut self, It:&TSTypeReference<'a>) {
 		if let TSTypeName::IdentifierReference(Name) = &It.type_name {
 			if Name.name.as_str() == "LanguageFeatureRegistry" {

@@ -40,11 +40,13 @@ pub mod Write;
 /// The repository rooted at a directory.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Root directory of the Water repository.
 	pub Root:std::path::PathBuf,
 }
 
 impl Struct {
+
 	/// Creates a repository handle at `Root`.
 	pub fn New(Root:impl Into<std::path::PathBuf>) -> Struct {
 		Struct { Root:Root.into() }

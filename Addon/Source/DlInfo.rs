@@ -18,6 +18,7 @@ use std::os::raw::{c_char, c_void};
 /// C `Dl_info` layout filled by `dladdr`.
 #[repr(C)]
 struct Struct {
+
 	/// Pathname of the shared object containing the address.
 	dli_fname:*const c_char,
 
@@ -40,6 +41,7 @@ unsafe extern "C" {
 
 /// Returns the file path for `Anchor`, or an empty string.
 pub fn Fn(Anchor:*const c_void) -> String {
+
 	let mut Info = Struct {
 		dli_fbase:std::ptr::null_mut(),
 

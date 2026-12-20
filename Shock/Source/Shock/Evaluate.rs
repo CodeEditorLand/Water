@@ -27,15 +27,20 @@ pub async fn Fn(
 
 	Expression:&str,
 ) -> Result<String, String> {
+
 	let Value = crate::Shock::Request::Fn(
 		Stream,
+
 		Id,
+
 		"Runtime.evaluate",
+
 		serde_json::json!({
 			"awaitPromise": false,
 			"expression": Expression,
 			"returnByValue": true
 		}),
+
 		"Evaluate_Exception",
 	)
 	.await?;
@@ -67,7 +72,9 @@ mod Tests {
 
 		assert!(
 			Error.starts_with("Evaluate_Exception:"),
+
 			"unexpected: {}",
+
 			Error
 		);
 

@@ -32,15 +32,20 @@ pub async fn Fn(
 
 	Argument:&str,
 ) -> Result<String, String> {
+
 	let First = crate::Shock::Request::Fn(
 		Stream,
+
 		1,
+
 		"Runtime.evaluate",
+
 		serde_json::json!({
 			"awaitPromise": false,
 			"expression": Expression,
 			"returnByValue": false
 		}),
+
 		"Evaluate_Exception",
 	)
 	.await?;
@@ -57,8 +62,11 @@ pub async fn Fn(
 
 	let Second = crate::Shock::Request::Fn(
 		Stream,
+
 		2,
+
 		"Runtime.callFunctionOn",
+
 		serde_json::json!({
 			"arguments": [ { "value": Argument } ],
 			"awaitPromise": false,
@@ -66,6 +74,7 @@ pub async fn Fn(
 			"objectId": ObjectId,
 			"returnByValue": true
 		}),
+
 		"Call_Exception",
 	)
 	.await?;
@@ -87,6 +96,7 @@ mod Tests {
 	async fn Passes_Argument_And_Labels_Call_Exception() {
 		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![
 			r#"{"id":1,"result":{"result":{"objectId":"obj-1"}}}"#.into(),
+
 			r#"{"id":2,"result":{"exceptionDetails":{"text":"boom"}}}"#.into(),
 		])
 		.await;
@@ -95,7 +105,9 @@ mod Tests {
 
 		let Error = crate::Shock::Call::Fn(
 			&mut Stream,
+
 			"function(Probe){}",
+
 			"/tmp/probe.node",
 		)
 		.await
@@ -111,11 +123,13 @@ mod Tests {
 			Second
 				.pointer("/params/arguments/0/value")
 				.and_then(|Item| Item.as_str()),
+
 			Some("/tmp/probe.node")
 		);
 
 		assert_eq!(
 			Second.pointer("/params/objectId").and_then(|Item| Item.as_str()),
+
 			Some("obj-1")
 		);
 
@@ -123,6 +137,7 @@ mod Tests {
 			Second
 				.pointer("/params/functionDeclaration")
 				.and_then(|Item| Item.as_str()),
+
 			Some(Script::Call::Text)
 		);
 	}

@@ -8,6 +8,7 @@ pub(super) const HeaderLength:usize = 13;
 
 /// Encodes one VS Code IPC protocol frame.
 pub fn Frame(Type:u8, Body:&[u8]) -> Vec<u8> {
+
 	let mut Out = Vec::with_capacity(HeaderLength + Body.len());
 
 	Out.push(Type);
@@ -30,6 +31,7 @@ pub fn Control_Frame(Body:&str) -> Vec<u8> { Frame(Control, Body.as_bytes()) }
 pub(super) fn Take_Frames(
 	Buffer:&mut Vec<u8>,
 ) -> Result<Vec<(u8, u32, Vec<u8>)>, ()> {
+
 	let mut Out = Vec::new();
 
 	loop {
@@ -44,6 +46,7 @@ pub(super) fn Take_Frames(
 
 		let Length =
 			u32::from_be_bytes([Buffer[9], Buffer[10], Buffer[11], Buffer[12]])
+
 				as usize;
 
 		if Length > 16 * 1024 * 1024 {

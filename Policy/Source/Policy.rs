@@ -44,6 +44,7 @@ use crate::{
 /// directory, source parsing fails, observed events are malformed, or the
 /// output cannot be written or serialized.
 pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
+
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}
@@ -111,5 +112,6 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 ///
 /// Same as `Fn`.
 pub fn Policy(Editor:&Path, Out:&Path) -> Result<Value, String> {
+
 	Fn(Editor, Out)
 }

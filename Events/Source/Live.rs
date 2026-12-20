@@ -42,6 +42,7 @@ pub fn Encode(
 
 	Row:&crate::Row::Struct,
 ) -> String {
+
 	let Value = serde_json::json!({
 		"parser": Meta.Parser,
 		"path": Meta.Path,
@@ -63,6 +64,7 @@ pub fn Encode(
 pub fn Decode(
 	Line:&str,
 ) -> Result<(u32, crate::Durable::Meta, crate::Row::Struct), String> {
+
 	let Value:serde_json::Value =
 		serde_json::from_str(Line).map_err(|Error| Error.to_string())?;
 
@@ -83,6 +85,7 @@ pub fn Decode(
 
 /// The session metadata a probe process announces on its live lines.
 pub fn Meta() -> crate::Durable::Meta {
+
 	let PID = std::process::id();
 
 	crate::Durable::Meta {
@@ -97,6 +100,7 @@ pub fn Meta() -> crate::Durable::Meta {
 /// Writes one row to `WATER_EVENTS_SOCK` when set; non-blocking and
 /// best-effort, never fails the caller. Does nothing off unix.
 pub fn Send(Row:&crate::Row::Struct) {
+
 	#[cfg(unix)]
 	{
 		Send_Unix(Row);
@@ -112,6 +116,7 @@ pub fn Send(Row:&crate::Row::Struct) {
 /// cached connection after a failed write.
 #[cfg(unix)]
 fn Send_Unix(Row:&crate::Row::Struct) {
+
 	use std::{
 		io::Write,
 		os::unix::net::UnixStream,

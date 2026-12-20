@@ -44,6 +44,7 @@ pub fn Fn(
 
 	Events:&[crate::Event::Struct],
 ) -> Result<crate::Report::Struct, String> {
+
 	let Profile = crate::Profile::Fold::Fn(Events);
 
 	let Rules = crate::Promoter::Load::Fn(&Repository.Root);
@@ -96,14 +97,17 @@ pub fn Fn(
 						Tile
 					},
 				}),
+
 				(Event.Stack.iter().filter(|Item| *Item == &Event.Port).count()
 					as u16)
 					.max(1),
+
 				if Event.Flow.is_empty() {
 					"flow"
 				} else {
 					Event.Flow.as_str()
 				},
+
 				8,
 			)?;
 
@@ -117,6 +121,7 @@ pub fn Fn(
 		if WaferRow
 			.iter()
 			.any(|Item| Item.Surface == Event.Port && Item.Depth == 0)
+
 		{
 			continue;
 		}
@@ -134,8 +139,11 @@ pub fn Fn(
 
 			let (Next, Receipt) = crate::Splash::Promote::Fn(
 				&Tile,
+
 				&[format!("profile:{}", Event.Port)],
+
 				"ci",
+
 				"mechanical",
 			)?;
 
@@ -149,8 +157,11 @@ pub fn Fn(
 
 			let (Next, Receipt) = crate::Splash::Promote::Fn(
 				&Tile,
+
 				&[format!("profile:{}", Event.Port)],
+
 				"ci",
+
 				"passthrough",
 			)?;
 
@@ -212,11 +223,17 @@ pub fn Fn(
 
 	let Digest = crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}",
+
 		WaferRow.len(),
+
 		Active,
+
 		Clone,
+
 		Gap.len(),
+
 		Profile.len(),
+
 		ReceiptRow.len()
 	));
 

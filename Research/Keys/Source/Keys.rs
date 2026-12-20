@@ -42,6 +42,7 @@ pub const PROVENANCE:&str = "source-key";
 /// Summary of one generated Keys fixture.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
+
 	/// Number of sorted rows.
 	pub Total:usize,
 
@@ -62,6 +63,7 @@ pub struct Report {
 /// Returns `Ledger_Missing` or `Ledger_Malformed` when any required ledger is
 /// absent, unreadable, malformed or missing a required field.
 pub fn Fn(WaterDir:&Path) -> Result<Vec<Row>, String> {
+
 	let mut Rows:BTreeSet<Row> = BTreeSet::new();
 
 	Protocol(WaterDir, &mut Rows)?;
@@ -83,6 +85,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Vec<Row>, String> {
 ///
 /// Returns any ledger refusal from `Fn`, or a write error from `Hosted`.
 pub fn Write(WaterDir:&Path, OutDir:&Path) -> Result<Report, String> {
+
 	let Rows = Fn(WaterDir)?;
 
 	let Json_Path = OutDir.join("Keys.json");
@@ -110,6 +113,7 @@ pub fn Write(WaterDir:&Path, OutDir:&Path) -> Result<Report, String> {
 
 /// Reads Protocol.json shapes, methods and proxy order.
 fn Protocol(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
+
 	const LABEL:&str = "Target/Protocol.json";
 
 	let Doc = Ledger::Read(WaterDir, "Protocol.json")?;
@@ -128,6 +132,7 @@ fn Protocol(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 		let Items = Shape.1.as_array().ok_or_else(|| {
 			format!(
 				"Ledger_Malformed: {LABEL}: `shapeMethods.{}` must be an array",
+
 				Shape.0
 			)
 		})?;
@@ -136,6 +141,7 @@ fn Protocol(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 			if !Item.is_string() {
 				return Err(format!(
 					"Ledger_Malformed: {LABEL}: `shapeMethods.{}` must contain strings",
+
 					Shape.0
 				));
 			}
@@ -167,10 +173,15 @@ fn Protocol(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 	for Proxy in &ProxyOrder {
 		Rows.insert(Row_Of(
 			"RPC/Proxy",
+
 			Proxy,
+
 			"Target/Protocol.json#proxyOrder",
+
 			Proxy,
+
 			"",
+
 			"",
 		));
 	}
@@ -207,10 +218,15 @@ fn Protocol(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 			Rows.insert(Row_Of(
 				Kind,
+
 				&Method,
+
 				"Target/Protocol.json#shapeSignatures",
+
 				Shape,
+
 				&Method,
+
 				&Signature,
 			));
 		}
@@ -221,6 +237,7 @@ fn Protocol(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 /// Reads Schema.json types, API functions and provider methods.
 fn Schema(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
+
 	const LABEL:&str = "Target/Schema.json";
 
 	let Doc = Ledger::Read(WaterDir, "Schema.json")?;
@@ -245,10 +262,15 @@ fn Schema(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 			Rows.insert(Row_Of(
 				"API/Type",
+
 				Name,
+
 				&format!("Target/Schema.json#types.{Family}"),
+
 				"",
+
 				"",
+
 				"",
 			));
 		}
@@ -269,10 +291,15 @@ fn Schema(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 		Rows.insert(Row_Of(
 			"API/Function",
+
 			&Key,
+
 			"Target/Schema.json#api",
+
 			&Namespace,
+
 			&Name,
+
 			&Signature,
 		));
 	}
@@ -298,10 +325,15 @@ fn Schema(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 		Rows.insert(Row_Of(
 			Kind,
+
 			&Key,
+
 			"Target/Schema.json#methods",
+
 			&Namespace,
+
 			&Name,
+
 			&Signature,
 		));
 	}
@@ -311,6 +343,7 @@ fn Schema(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 /// Reads Dictionary.json exact surfaces.
 fn Dictionary(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
+
 	const LABEL:&str = "Target/Dictionary.json";
 
 	let Doc = Ledger::Read(WaterDir, "Dictionary.json")?;
@@ -330,10 +363,15 @@ fn Dictionary(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 		Rows.insert(Row_Of(
 			"Dictionary/Surface",
+
 			&Surface,
+
 			"Target/Dictionary.json#surfaces",
+
 			"",
+
 			"",
+
 			"",
 		));
 	}
@@ -343,6 +381,7 @@ fn Dictionary(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 /// Reads Policy.json surface rows.
 fn Policy(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
+
 	const LABEL:&str = "Target/Policy.json";
 
 	let Doc = Ledger::Read(WaterDir, "Policy.json")?;
@@ -362,10 +401,15 @@ fn Policy(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 		Rows.insert(Row_Of(
 			"Policy/Surface",
+
 			&Surface,
+
 			"Target/Policy.json#surfaces",
+
 			"",
+
 			"",
+
 			"",
 		));
 	}
@@ -375,6 +419,7 @@ fn Policy(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 /// Reads Map/Mountain.json exact surface rows.
 fn Map(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
+
 	const LABEL:&str = "Target/Map/Mountain.json";
 
 	let Doc = Ledger::Read(WaterDir, "Map/Mountain.json")?;
@@ -396,10 +441,15 @@ fn Map(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 		Rows.insert(Row_Of(
 			"Map/Tile",
+
 			&Surface,
+
 			"Target/Map/Mountain.json#files",
+
 			"",
+
 			"",
+
 			"",
 		));
 	}
@@ -421,6 +471,7 @@ fn Row_Of(
 
 	Signature:&str,
 ) -> Row {
+
 	Row {
 		Kind:Kind.to_owned(),
 
@@ -450,6 +501,7 @@ fn Method_Signature(
 
 	Label:&str,
 ) -> Result<String, String> {
+
 	let Return = Ledger::Text(Value, "return", Label)?;
 
 	let Params = Ledger::Array(Value, "params", Label)?;
@@ -487,6 +539,7 @@ fn API_Signature(
 
 	Label:&str,
 ) -> Result<String, String> {
+
 	let Params = Ledger::Array(Value, "params", Label)?;
 
 	let mut Parts:Vec<String> = Vec::with_capacity(Params.len());
@@ -512,6 +565,7 @@ fn API_Signature(
 fn Counts<F>(Rows:&[Row], Field:F) -> BTreeMap<String, usize>
 where
 	F: Fn(&Row) -> &str, {
+
 	let mut Out:BTreeMap<String, usize> = BTreeMap::new();
 
 	for Row in Rows {
@@ -523,6 +577,7 @@ where
 
 /// Renders the generated `Keys.rs` research fixture text.
 fn Rust_Text(Rows:&[Row]) -> String {
+
 	let mut Out = String::new();
 
 	Out.push_str(
@@ -541,15 +596,25 @@ fn Rust_Text(Rows:&[Row]) -> String {
 	for Row in Rows {
 		let _ = writeln!(
 			Out,
+
 			"\tRow {{ Kind: {}, Key: {}, Source: {}, Shape: {}, Method: {}, Signature: {}, Proposed: {}, Gate: {}, Provenance: {} }},",
+
 			Literal(&Row.Kind),
+
 			Literal(&Row.Key),
+
 			Literal(&Row.Source),
+
 			Literal(&Row.Shape),
+
 			Literal(&Row.Method),
+
 			Literal(&Row.Signature),
+
 			Row.Proposed,
+
 			Literal(&Row.Gate),
+
 			Literal(&Row.Provenance),
 		);
 	}
@@ -561,5 +626,6 @@ fn Rust_Text(Rows:&[Row]) -> String {
 
 /// Renders one escaped Rust string literal.
 fn Literal(Text:&str) -> String {
+
 	format!("\"{}\"", Hosted::Escape::Rust(Text))
 }

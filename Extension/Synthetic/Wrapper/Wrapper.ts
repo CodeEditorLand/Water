@@ -18,6 +18,7 @@ const __WaterSyntheticBaseActivate = exports.activate;
 
 /** Activate the base extension and register synthetic commands. */
 exports.activate = function (Context: any): void {
+
 	if (typeof __WaterSyntheticBaseActivate === "function") {
 		__WaterSyntheticBaseActivate(Context);
 	}

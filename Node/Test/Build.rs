@@ -207,32 +207,38 @@ fn Fixture(Dir:&Path, Configure:&str) -> (String, String) {
 /// realm policy entry and both file hunks.
 #[test]
 fn Patch_Declares_Surveyor_Realm_And_Probe_Entry() {
+
 	let Text = std::fs::read_to_string(Patch()).expect("read patch");
 
 	assert!(Text.contains("surveyor"), "patch lacks surveyor builtin");
 
 	assert!(
 		Text.contains("WATER_PROBE_PATH"),
+
 		"patch lacks WATER_PROBE_PATH gate"
 	);
 
 	assert!(
 		Text.contains("process.dlopen"),
+
 		"patch lacks process.dlopen probe load"
 	);
 
 	assert!(
 		Text.contains("['surveyor', true, null]"),
+
 		"patch lacks realm policy entry"
 	);
 
 	assert!(
 		Text.contains("lib/internal/bootstrap/realm.js"),
+
 		"patch lacks realm.js hunk"
 	);
 
 	assert!(
 		Text.contains("lib/internal/process/pre_execution.js"),
+
 		"patch lacks pre_execution.js hunk"
 	);
 
@@ -245,6 +251,7 @@ fn Patch_Declares_Surveyor_Realm_And_Probe_Entry() {
 /// `Repo_Invalid`.
 #[test]
 fn Build_Refuses_Checkout_Without_Configure() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Prefix = Root.path().join("prefix");
@@ -258,6 +265,7 @@ fn Build_Refuses_Checkout_Without_Configure() {
 /// `configure` is present.
 #[test]
 fn Build_Refuses_Missing_Patch_On_Configure_Fixture() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("node");
@@ -281,6 +289,7 @@ fn Build_Refuses_Missing_Patch_On_Configure_Fixture() {
 /// untracked, and `Clean` removes it.
 #[test]
 fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("node");
@@ -299,6 +308,7 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 
 	assert!(
 		PatchedRealm.contains("['surveyor', true, null]"),
+
 		"realm entry missing after apply"
 	);
 
@@ -309,6 +319,7 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 
 	assert!(
 		PatchedExecution.contains("setupSurveyor();"),
+
 		"pre_execution call missing after apply"
 	);
 
@@ -321,12 +332,14 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 
 	assert!(
 		Surveyor.is_file(),
+
 		"Reset must leave untracked lib/surveyor.js behind"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Repo.join("lib/internal/bootstrap/realm.js"))
 			.expect("read reset realm"),
+
 		Realm
 	);
 
@@ -335,6 +348,7 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 			Repo.join("lib/internal/process/pre_execution.js")
 		)
 		.expect("read reset pre_execution"),
+
 		Execution
 	);
 
@@ -347,6 +361,7 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 /// the checkout and removes `lib/surveyor.js`.
 #[test]
 fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("node");
@@ -361,12 +376,14 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 
 	assert!(
 		!Repo.join("lib/surveyor.js").is_file(),
+
 		"failed build left lib/surveyor.js behind"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Repo.join("lib/internal/bootstrap/realm.js"))
 			.expect("read realm"),
+
 		Realm
 	);
 
@@ -375,6 +392,7 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 			Repo.join("lib/internal/process/pre_execution.js")
 		)
 		.expect("read pre_execution"),
+
 		Execution
 	);
 }
@@ -382,13 +400,18 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 /// Copies the Node C++ sources touched by `Patch/Native.patch` into a scratch
 /// repository; returns `false` when the local checkout is absent.
 fn Native_Fixture(Dir:&Path) -> bool {
+
 	let Checkout = Node();
 
 	let Files = [
 		"src/node_file.cc",
+
 		"src/process_wrap.cc",
+
 		"src/spawn_sync.cc",
+
 		"src/pipe_wrap.cc",
+
 		"src/tcp_wrap.cc",
 	];
 
@@ -420,29 +443,37 @@ fn Native_Fixture(Dir:&Path) -> bool {
 /// libuv call sites, and that every diff section starts on its own line.
 #[test]
 fn Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections() {
+
 	let Text =
 		std::fs::read_to_string(Native_Patch()).expect("read native patch");
 
 	assert!(
 		Text.contains("+++ b/src/water_hook.h"),
+
 		"native patch lacks water_hook.h header"
 	);
 
 	assert!(
 		Text.contains("namespace water_hook"),
+
 		"native patch lacks water_hook namespace"
 	);
 
 	assert!(
 		Text.contains("dlsym(RTLD_DEFAULT, \"WaterNativeRecord\")"),
+
 		"native patch lacks WaterNativeRecord lookup"
 	);
 
 	for Marker in [
 		"Libuv/fs/open",
+
 		"Libuv/process_wrap/spawn",
+
 		"Libuv/spawn_sync/spawn",
+
 		"Libuv/pipe_wrap/open",
+
 		"Libuv/tcp_wrap/connect",
 	] {
 		assert!(Text.contains(Marker), "native patch lacks {Marker}");
@@ -450,13 +481,18 @@ fn Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections() {
 
 	for Source in [
 		"src/node_file.cc",
+
 		"src/process_wrap.cc",
+
 		"src/spawn_sync.cc",
+
 		"src/pipe_wrap.cc",
+
 		"src/tcp_wrap.cc",
 	] {
 		assert!(
 			Text.contains(&format!("+++ b/{Source}")),
+
 			"native patch lacks {Source} section"
 		);
 	}
@@ -466,12 +502,14 @@ fn Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections() {
 
 	assert_eq!(
 		Diffs, 6,
+
 		"native patch must have six diff sections (header + five call sites)"
 	);
 
 	for Line in Text.lines() {
 		assert!(
 			!(Line.contains("diff --git ") && !Line.starts_with("diff --git ")),
+
 			"diff header is not newline separated: {Line}"
 		);
 	}
@@ -483,6 +521,7 @@ fn Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections() {
 /// C++ sources and installs every hook call site.
 #[test]
 fn Native_Patch_Applies_To_Scratch_Copy() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("node");
@@ -498,14 +537,19 @@ fn Native_Patch_Applies_To_Scratch_Copy() {
 
 	assert!(
 		Header.contains("WaterNativeRecord"),
+
 		"water_hook.h does not call WaterNativeRecord"
 	);
 
 	for (File, Marker) in [
 		("src/node_file.cc", "Libuv/fs/open"),
+
 		("src/process_wrap.cc", "Libuv/process_wrap/spawn"),
+
 		("src/spawn_sync.cc", "Libuv/spawn_sync/spawn"),
+
 		("src/pipe_wrap.cc", "Libuv/pipe_wrap/open"),
+
 		("src/tcp_wrap.cc", "Libuv/tcp_wrap/connect"),
 	] {
 		let Text = std::fs::read_to_string(Repo.join(File))
@@ -513,6 +557,7 @@ fn Native_Patch_Applies_To_Scratch_Copy() {
 
 		assert!(
 			Text.contains("#include \"water_hook.h\""),
+
 			"{File} does not include water_hook.h"
 		);
 

@@ -830,10 +830,10 @@ graph LR
 
 **Connection paths:**
 
-| Path                           | Protocol / Mechanism                 | Use Case                                                     |
-| ------------------------------ | ------------------------------------ | ------------------------------------------------------------ |
+| Path                         | Protocol / Mechanism                 | Use Case                                                     |
+| ---------------------------- | ------------------------------------ | ------------------------------------------------------------ |
 | Editor 📄 → Water 💧 (forward) | Source parse + Rest library          | Schema, surface map, policy and generated tree               |
-| Water 💧 → Mountain ⛰️         | `Configuration/Generated/` + Overlay | Generated row table, contract runtime and authored overrides |
+| Water 💧 → Mountain ⛰️        | `Configuration/Generated/` + Overlay | Generated row table, contract runtime and authored overrides |
 | Harness 💧 → Rest 🌊           | In-process library call              | Server build or reuse for the live run                       |
 | Harness 💧 → Node 💻           | `node --inspect` + inspector         | Launch the server and extension host under the inspector     |
 | Shock 💧 → Addon 🔌            | CDP `Runtime.evaluate`               | Load `probe.node`, switch, call and drain events             |
@@ -1014,12 +1014,12 @@ ledger deterministic so the loop can converge.
 | Consumer        | How Water is Used                                                                                                                                                                                                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Depends on `Core` as a build-dependency; features `Water_Generated`/`Water_Override`; `Build.rs` calls `Core::Map`/`Core::FeatureSurface`/`Core::Emit`; compiles `Configuration/Generated/` (full emitted tree: 402 rows / 408 `.rs` files across 410 files) and `Override/Water`. |
-| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                        |
-| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                         |
-| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                                 |
-| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                                                              |
-| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                          |
-| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                               |
+| **Rest** 🌊      | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                        |
+| **Common** 🧩    | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                         |
+| **Cocoon** 🦋    | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                                 |
+| **Sky** 🌌       | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                                                              |
+| **SideCar** 🚃   | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                          |
+| **Air** 🪁       | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                               |
 
 ### Naming Authority 🧭
 
@@ -1231,12 +1231,12 @@ Water is designed to be compatible with:
 | Target          | Integration                                                                                      |
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | **Mountain** ⛰️ | Consumes `Core` as a build-dependency and compiles the generated tree and `Override/Water` rows. |
-| **Rest** 🌊     | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.     |
-| **Common** 🧩   | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                |
-| **Cocoon** 🦋   | Extension host under test; hosts the synthetic `water-probe` extension.                          |
-| **Sky** 🌌      | Workbench whose `vscode` API is wrapped by the probe.                                            |
-| **SideCar** 🚃  | Receives the patched Node binary from `Node`.                                                    |
-| **Air** 🪁      | Shares workspace crate conventions and substrate dependencies.                                   |
+| **Rest** 🌊      | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.     |
+| **Common** 🧩    | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                |
+| **Cocoon** 🦋    | Extension host under test; hosts the synthetic `water-probe` extension.                          |
+| **Sky** 🌌       | Workbench whose `vscode` API is wrapped by the probe.                                            |
+| **SideCar** 🚃   | Receives the patched Node binary from `Node`.                                                    |
+| **Air** 🪁       | Shares workspace crate conventions and substrate dependencies.                                   |
 
 ---
 

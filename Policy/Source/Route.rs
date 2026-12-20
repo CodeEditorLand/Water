@@ -41,6 +41,7 @@ pub fn Rows(
 
 	WaterDir:&Path,
 ) -> Result<Vec<Surface_Evidence>, String> {
+
 	let mut Rows:Vec<Surface_Evidence> = Vec::new();
 
 	for Shape in &Graph.Shapes {
@@ -48,15 +49,21 @@ pub fn Rows(
 
 		let Reason = format!(
 			"route-declared ExtHostRPC shape {}; host RPC surface read/fuzz",
+
 			Shape
 		);
 
 		Rows.push(Classify::Declared_Row(
 			&Surface,
+
 			Effect::Read,
+
 			Strategy::Fuzz,
+
 			&Reason,
+
 			"",
+
 			vec![Surface.clone()],
 		));
 	}
@@ -67,7 +74,9 @@ pub fn Rows(
 		let Value = Hosted::JSON::Read(&Dictionary_Path).map_err(|Error| {
 			format!(
 				"Dictionary_Invalid: {}: {}",
+
 				Dictionary_Path.display(),
+
 				Error
 			)
 		})?;
@@ -87,10 +96,15 @@ pub fn Rows(
 
 			Rows.push(Classify::Declared_Row(
 				&Name,
+
 				Effect::Read,
+
 				Strategy::Fuzz,
+
 				&Reason,
+
 				"",
+
 				vec![Name.clone()],
 			));
 		}

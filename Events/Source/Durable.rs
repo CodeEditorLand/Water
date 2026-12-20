@@ -48,6 +48,7 @@ use bbtree::unsync::BBTreeMap;
 /// Session metadata stored in the `sessions` table and the journal.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Meta {
+
 	/// Revision of the parser/probe that produced the rows.
 	pub Revision:String,
 
@@ -59,6 +60,7 @@ pub struct Meta {
 }
 
 impl Meta {
+
 	/// Wire object for session metadata.
 	pub fn To_Value(&self) -> serde_json::Value {
 		serde_json::json!({
@@ -95,6 +97,7 @@ impl Meta {
 /// One durable event row with its ledger address.
 #[derive(Clone, Debug)]
 pub struct Event {
+
 	/// Session id.
 	pub Session:u64,
 
@@ -107,6 +110,7 @@ pub struct Event {
 
 /// The durable event store: bbtree tables over an append-only journal.
 pub struct Store {
+
 	/// Journal file path.
 	Path:PathBuf,
 
@@ -131,6 +135,7 @@ pub struct Store {
 
 /// Resolves the store path from `WATER_EVENTS_STORE`, else `None`.
 pub fn Env() -> Option<PathBuf> {
+
 	std::env::var("WATER_EVENTS_STORE")
 		.ok()
 		.map(|Value| Value.trim().to_string())
@@ -141,10 +146,12 @@ pub fn Env() -> Option<PathBuf> {
 /// Resolves the durable store path: `WATER_EVENTS_STORE` when set, otherwise
 /// `<WaterDir>/Harness/Events.redb`.
 pub fn Path(WaterDir:&FsPath) -> PathBuf {
+
 	Env().unwrap_or_else(|| WaterDir.join("Harness").join("Events.redb"))
 }
 
 impl Store {
+
 	/// Opens or creates the ledger at `Path`, replaying any journal lines.
 	pub fn Open(Path:&FsPath) -> Result<Self, String> {
 		if let Some(Parent) = Path.parent() {
@@ -203,6 +210,7 @@ impl Store {
 			}
 
 			let Ok(Value) = serde_json::from_str::<serde_json::Value>(Line)
+
 			else {
 				continue;
 			};
@@ -211,6 +219,7 @@ impl Store {
 				Some("session") => {
 					let Some(Id) =
 						Value.get("id").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
@@ -229,12 +238,14 @@ impl Store {
 				Some("event") => {
 					let Some(Session) =
 						Value.get("session").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
 
 					let Some(Seq) =
 						Value.get("seq").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
@@ -244,6 +255,7 @@ impl Store {
 					};
 
 					let Ok(Row) = crate::Row::Struct::From_Value(Row_Value)
+
 					else {
 						continue;
 					};
@@ -264,12 +276,14 @@ impl Store {
 				Some("cursor") => {
 					let Some(Session) =
 						Value.get("session").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
 
 					let Some(Cursor) =
 						Value.get("cursor").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
@@ -320,6 +334,7 @@ impl Store {
 
 		let Text = format!(
 			"{}\n",
+
 			serde_json::to_string(&Line)
 				.map_err(|Error| format!("Events_Encode_Failed: {}", Error))?
 		);
@@ -406,6 +421,7 @@ impl Store {
 
 		for (_, Bytes) in
 			self.Events.range((Session, Cursor)..=(Session, u64::MAX))
+
 		{
 			let Text = String::from_utf8_lossy(Bytes.as_slice());
 
@@ -467,6 +483,7 @@ impl Store {
 
 		let Text = format!(
 			"{}\n",
+
 			serde_json::to_string(&Line)
 				.map_err(|Error| format!("Events_Encode_Failed: {}", Error))?
 		);

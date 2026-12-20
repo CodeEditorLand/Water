@@ -82,7 +82,9 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
+
 use Schema::Schema::Model;
 
 #[path = "Parity/Classification.rs"]
@@ -142,6 +144,7 @@ pub const CANDIDATE:&str = "emitted Rust";
 /// for an event row without a non-empty string `Port`, and the write error
 /// when either output cannot be written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
+
 	let SchemaPath = WaterDir.join("Schema.json");
 
 	if !SchemaPath.is_file() {
@@ -184,9 +187,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Events = Load_Events(
 		&EventsPath,
+
 		&Shape_Of,
+
 		&Proxy_Order,
+
 		&Schema,
+
 		&Dictionary,
 	)?;
 
@@ -291,6 +298,7 @@ fn Load_Stubs(
 
 	Allowed:&BBTreeSet<String>,
 ) -> Result<BBTreeSet<String>, String> {
+
 	let Dir = WaterDir.join(GENERATED);
 
 	if !Dir.is_dir() {
@@ -317,6 +325,7 @@ fn Load_Stubs(
 			Hosted::Code::Const(&Text, "SURFACE").ok_or_else(|| {
 				format!(
 					"Reverse_Stub_Invalid: {}: missing string const `SURFACE`",
+
 					File.display()
 				)
 			})?;
@@ -332,6 +341,7 @@ fn Load_Stubs(
 		if !Allowed.contains(&Surface) {
 			return Err(format!(
 				"Reverse_Stub_Invalid: {}: surface `{Surface}` is not declared",
+
 				File.display()
 			));
 		}
@@ -347,6 +357,7 @@ fn Load_Stubs(
 		if !Out.contains(&Surface) {
 			return Err(format!(
 				"Reverse_Stub_Missing: {Surface} ({}/{Surface}.rs)",
+
 				Dir.display()
 			));
 		}
@@ -368,21 +379,26 @@ fn Normalize_Event_Port(
 
 	Proxy_Order:&[String],
 ) -> Option<String> {
+
 	if let Some(Name) =
 		Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
+
 	{
 		return Some(Name);
 	}
 
 	for Canonical in [
 		Coverage::Coverage::Canonical_Port(Port, Shape_Of, Proxy_Order),
+
 		Coverage::Coverage::Canonical_Port_By_Method(Port, Shape_Of),
 	]
 	.into_iter()
 	.flatten()
+
 	{
 		if let Some(Name) =
 			Core::Surface::Normalize_Preferred(&Canonical, Schema, Dictionary)
+
 		{
 			return Some(Name);
 		}
@@ -411,6 +427,7 @@ fn Load_Events(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<BBTreeMap<String, Vec<Record::Struct>>, String> {
+
 	let Text = Hosted::File::Read(Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
@@ -426,7 +443,9 @@ fn Load_Events(
 			|| {
 				format!(
 					"{}: event {} missing string `Port`",
+
 					Path.display(),
+
 					Index
 				)
 			},
@@ -435,16 +454,22 @@ fn Load_Events(
 		if Port.is_empty() {
 			return Err(format!(
 				"{}: event {} has an empty `Port`",
+
 				Path.display(),
+
 				Index
 			));
 		}
 
 		let Some(Surface) = Normalize_Event_Port(
 			Port,
+
 			Schema,
+
 			Dictionary,
+
 			Shape_Of,
+
 			Proxy_Order,
 		) else {
 			continue;
@@ -477,8 +502,10 @@ fn Load_Events(
 
 /// Merges the top-level object fields of `Fields` into `Target`.
 fn Merge(Target:&mut Value, Fields:&Value) {
+
 	if let (Some(Object), Some(Source)) =
 		(Target.as_object_mut(), Fields.as_object())
+
 	{
 		Object.extend(Source.clone());
 	}
@@ -487,20 +514,26 @@ fn Merge(Target:&mut Value, Fields:&Value) {
 /// Digests of the present inputs: schema, dictionary, optional map/reverse/
 /// coverage ledgers, and the resolved events file.
 fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
+
 	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Name in ["Schema.json", "Dictionary.json"] {
 		Digests.insert(
 			Name.to_string(),
+
 			Hosted::Digest::File(&WaterDir.join(Name))?,
 		);
 	}
 
 	for Name in [
 		"Map/Mountain.json",
+
 		"maps/Mountain.json",
+
 		"Policy.json",
+
 		"Reverse.json",
+
 		"Coverage.json",
 	] {
 		let Path = WaterDir.join(Name);

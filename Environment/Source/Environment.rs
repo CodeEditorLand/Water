@@ -39,6 +39,7 @@
 use std::{path::Path, process::Command};
 
 use bbtree::unsync::BBTreeMap;
+
 use Hosted::{File, JSON, Walk};
 
 /// Roles an environment can be provisioned for.
@@ -46,6 +47,7 @@ pub const Roles:[&str; 3] = ["production", "development", "extension"];
 
 /// Type declarations stubbed for the `development` environment.
 fn Stubs() -> &'static str {
+
 	"declare module \"electron\";\ndeclare module \"original-fs\";\ndeclare \
 	 namespace Electron { type CrossProcessExports = any; }\n"
 }
@@ -55,6 +57,7 @@ fn Stubs() -> &'static str {
 /// `./node_modules` and `./node_modules/@types`, excludes tests, and includes
 /// the `Stubs.d.ts` declarations.
 fn Development_Tsconfig(EditorAbs:&Path, Types:&[String]) -> serde_json::Value {
+
 	let Source = EditorAbs.join("src");
 
 	serde_json::json!({
@@ -80,6 +83,7 @@ fn Manifest(
 
 	Roots:&BBTreeMap<String, String>,
 ) -> serde_json::Value {
+
 	serde_json::json!({
 		"editor": EditorAbs.to_string_lossy(),
 		"ephemeral": true,
@@ -94,6 +98,7 @@ fn Manifest(
 
 /// Whether the named root package exists under `Out/node_modules`.
 fn Root_Present(Out:&Path, Name:&str) -> bool {
+
 	let Modules = Out.join("node_modules");
 
 	let Path = match Name.split_once('/') {
@@ -121,6 +126,7 @@ fn Up_To_Date(
 
 	Types:&[String],
 ) -> Option<usize> {
+
 	let Package:serde_json::Value =
 		JSON::Parse(&File::Read(&Out.join("package.json")).ok()?).ok()?;
 
@@ -167,6 +173,7 @@ fn Up_To_Date(
 
 /// Wipes `Out`, provisions `Role` there with pnpm, returns installed count.
 pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
+
 	if !Roles.contains(&Role) {
 		return Err("Role_Unknown".into());
 	}
@@ -253,6 +260,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 	if let Some(Installed) =
 		Up_To_Date(Out, &OutPackage, Role, &EditorAbs, &Roots, &Types)
+
 	{
 		return Ok(Installed);
 	}
@@ -302,12 +310,14 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 		JSON::Write(
 			&Out.join("tsconfig.json"),
+
 			&Development_Tsconfig(&EditorAbs, &Types),
 		)?;
 	}
 
 	JSON::Write(
 		&Out.join("Manifest.json"),
+
 		&Manifest(&EditorAbs, Role, Installed, &Roots),
 	)?;
 
@@ -327,8 +337,11 @@ mod Tests {
 	fn Scratch(Name:&str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir().join(format!(
 			"Environment-{}-{}-{}",
+
 			std::process::id(),
+
 			Name,
+
 			Counter.fetch_add(1, Ordering::SeqCst)
 		));
 
@@ -346,6 +359,7 @@ mod Tests {
 
 		assert_eq!(
 			Fn(&Root, &Root.join("Out"), "unknown"),
+
 			Err("Role_Unknown".into())
 		);
 
@@ -359,6 +373,7 @@ mod Tests {
 
 		assert_eq!(
 			Fn(&Root, &Root.join("Out"), "development"),
+
 			Err("Package_Missing".into())
 		);
 
@@ -376,6 +391,7 @@ mod Tests {
 
 		JSON::Write(
 			&Editor.join("package.json"),
+
 			&serde_json::json!({ "dependencies": { "minimist": "^1.2.8" } }),
 		)
 		.unwrap();
@@ -391,6 +407,7 @@ mod Tests {
 
 		assert_eq!(
 			Manifest["roles"],
+
 			serde_json::json!(["production", "development", "extension"])
 		);
 
@@ -424,11 +441,13 @@ mod Tests {
 
 		assert_eq!(
 			Config["extends"].as_str(),
+
 			Some(Expected.join("tsconfig.json").to_string_lossy().as_ref())
 		);
 
 		assert_eq!(
 			Config["compilerOptions"]["rootDir"].as_str(),
+
 			Some(Expected.to_string_lossy().as_ref())
 		);
 
@@ -475,6 +494,7 @@ mod Tests {
 
 		JSON::Write(
 			&Editor.join("package.json"),
+
 			&serde_json::json!({ "dependencies": { "left-pad": "1.0.0" } }),
 		)
 		.unwrap();
@@ -500,6 +520,7 @@ mod Tests {
 
 		JSON::Write(
 			&Out.join("Manifest.json"),
+
 			&Manifest(&EditorAbs, "production", 2, &Roots),
 		)
 		.unwrap();
@@ -514,6 +535,7 @@ mod Tests {
 
 		assert_eq!(
 			Up_To_Date(&Out, &Package, "production", &EditorAbs, &Roots, &[]),
+
 			Some(2)
 		);
 
@@ -527,6 +549,7 @@ mod Tests {
 
 		assert_eq!(
 			Up_To_Date(&Out, &Changed, "production", &EditorAbs, &Roots, &[]),
+
 			None
 		);
 

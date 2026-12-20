@@ -24,6 +24,7 @@ pub fn Root() -> &'static Path { Path::new(env!("CARGO_MANIFEST_DIR")) }
 /// The `Element/Rest` directory: the owner of `Rest::Server::Fn` and its
 /// relative `Layout::Default` paths.
 pub fn Rest() -> PathBuf {
+
 	let Element =
 		Root().parent().and_then(Path::parent).unwrap_or(Path::new("."));
 
@@ -33,6 +34,7 @@ pub fn Rest() -> PathBuf {
 /// The Land workspace root: `Core::Home::Root()` is `Element/Water`, so
 /// two parents up is the Land root that owns `Target/`.
 pub fn Land() -> PathBuf {
+
 	Core::Home::Root()
 		.parent()
 		.and_then(Path::parent)
@@ -43,5 +45,6 @@ pub fn Land() -> PathBuf {
 /// The default probe addon built by `cargo build -p Addon` at the Land root:
 /// `<Land>/Target/debug/probe.node`.
 pub fn Probe() -> PathBuf {
+
 	Land().join("Target").join("debug").join("probe.node")
 }

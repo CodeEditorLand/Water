@@ -32,6 +32,7 @@ use bbtree::unsync::BBTreeSet;
 /// Returns `Dictionary_Missing` when the file is absent, unreadable or has no
 /// surfaces, and a path-prefixed error when the JSON is malformed.
 pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
+
 	let Path = WaterDir.join("Dictionary.json");
 
 	let Out = Hosted::Dictionary::Read_Checked(&Path).map_err(|Error| {
@@ -59,6 +60,7 @@ pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 /// Returns the same refusals as `Fn` for the dictionary and a path-prefixed
 /// error when `Coverage.json` is malformed or unreadable.
 pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
+
 	let Path = WaterDir.join("Dictionary.json");
 
 	let mut Out = Fn(WaterDir)?;
@@ -67,7 +69,9 @@ pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
 		Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
 			format!(
 				"{}: {}",
+
 				WaterDir.join("Coverage.json").display(),
+
 				Error.Message()
 			)
 		})?;

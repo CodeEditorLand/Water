@@ -99,7 +99,9 @@ fn Fixture() -> (TempDir, PathBuf) {
 
 	Write(
 		&Dir,
+
 		"Policy.json",
+
 		&json!({
 			"surfaces": [
 				{
@@ -129,7 +131,9 @@ fn Fixture() -> (TempDir, PathBuf) {
 
 	Write(
 		&Dir,
+
 		"Unobservable.json",
+
 		&json!([
 			{
 				"Surface": "ExtHostRPC/unobservable",
@@ -144,11 +148,14 @@ fn Fixture() -> (TempDir, PathBuf) {
 /// Generates corroboration, clears the fixture route gap and promotes the
 /// observed surface through `Promotion::Fn`, returning the promoted target.
 fn Promoted() -> (TempDir, PathBuf) {
+
 	let (Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": true,
@@ -186,6 +193,7 @@ fn Promoted() -> (TempDir, PathBuf) {
 /// Asserts a promoted ledger refuses a lost-corroboration rebuild without
 /// rewriting `RouteState.json`.
 fn Assert_Corroboration_Lost(Mutate:impl Fn(&Path)) {
+
 	let (_Temp, Dir) = Promoted();
 
 	let Ledger_Path = Dir.join("RouteState.json");
@@ -208,6 +216,7 @@ fn Assert_Corroboration_Lost(Mutate:impl Fn(&Path)) {
 
 /// Finds one ledger row by surface.
 fn Row<'A>(Value:&'A Value, Surface:&str) -> &'A Value {
+
 	Value["surfaces"]
 		.as_array()
 		.expect("surfaces")
@@ -219,6 +228,7 @@ fn Row<'A>(Value:&'A Value, Surface:&str) -> &'A Value {
 /// Proves the initial state mapping and counts from the fixture partition.
 #[test]
 fn RouteState_Maps_Partition_To_States() {
+
 	let (_Temp, Dir) = Fixture();
 
 	let Value = RouteState::Fn(&Dir).expect("route state");
@@ -239,6 +249,7 @@ fn RouteState_Maps_Partition_To_States() {
 
 	assert_eq!(
 		Value["states"]["DriverCandidate"],
+
 		json!(["VSCodeAPI/policyCandidate"])
 	);
 
@@ -246,9 +257,12 @@ fn RouteState_Maps_Partition_To_States() {
 
 	assert_eq!(
 		Value["states"]["Classified"],
+
 		json!([
 			"CDP/switch",
+
 			"ExtHostRPC/unobservable",
+
 			"VSCodeAPI/policySkipped",
 		])
 	);
@@ -345,48 +359,64 @@ fn RouteState_Maps_Partition_To_States() {
 /// Proves valid chain promotions are accepted.
 #[test]
 fn Promote_Allows_Valid_Chain() {
+
 	assert_eq!(
 		RouteState::Promote(
 			State::DriverCandidate,
+
 			State::Observed,
+
 			false,
+
 			false
 		),
+
 		Ok(State::Observed)
 	);
 
 	assert_eq!(
 		RouteState::Promote(
 			State::DriverCandidate,
+
 			State::Classified,
+
 			false,
+
 			false
 		),
+
 		Ok(State::Classified)
 	);
 
 	assert_eq!(
 		RouteState::Promote(State::Observed, State::Classified, false, false),
+
 		Ok(State::Classified)
 	);
 
 	assert_eq!(
 		RouteState::Promote(State::Observed, State::Corroborated, true, false),
+
 		Ok(State::Corroborated)
 	);
 
 	assert_eq!(
 		RouteState::Promote(State::Observed, State::ProductTile, true, true),
+
 		Ok(State::ProductTile)
 	);
 
 	assert_eq!(
 		RouteState::Promote(
 			State::Corroborated,
+
 			State::ProductTile,
+
 			true,
+
 			true
 		),
+
 		Ok(State::ProductTile)
 	);
 }
@@ -394,10 +424,14 @@ fn Promote_Allows_Valid_Chain() {
 /// Proves `DriverCandidate -> ProductTile` is refused even with evidence.
 #[test]
 fn Promote_Refuses_DriverCandidate_To_ProductTile() {
+
 	let Error = RouteState::Promote(
 		State::DriverCandidate,
+
 		State::ProductTile,
+
 		true,
+
 		true,
 	)
 	.expect_err("must refuse jump");
@@ -408,12 +442,14 @@ fn Promote_Refuses_DriverCandidate_To_ProductTile() {
 /// Proves `ProductTile` requires both corroboration and gate.
 #[test]
 fn Promote_Refuses_ProductTile_Without_Corroboration_Or_Gate() {
+
 	let Missing_Both =
 		RouteState::Promote(State::Observed, State::ProductTile, false, false)
 			.expect_err("must refuse missing both");
 
 	assert!(
 		Missing_Both.contains("ProductTile_Requires_Corroboration_And_Gate"),
+
 		"{Missing_Both}"
 	);
 
@@ -423,6 +459,7 @@ fn Promote_Refuses_ProductTile_Without_Corroboration_Or_Gate() {
 
 	assert!(
 		Missing_Corroboration.contains("ProductTile_Requires_Corroboration"),
+
 		"{Missing_Corroboration}"
 	);
 
@@ -432,6 +469,7 @@ fn Promote_Refuses_ProductTile_Without_Corroboration_Or_Gate() {
 
 	assert!(
 		Missing_Gate.contains("ProductTile_Requires_Gate"),
+
 		"{Missing_Gate}"
 	);
 
@@ -443,14 +481,18 @@ fn Promote_Refuses_ProductTile_Without_Corroboration_Or_Gate() {
 
 	let Corroborated_Jump = RouteState::Promote(
 		State::DriverCandidate,
+
 		State::Corroborated,
+
 		true,
+
 		true,
 	)
 	.expect_err("must refuse unobserved corroboration");
 
 	assert!(
 		Corroborated_Jump.contains("Corroborated_From_DriverCandidate"),
+
 		"{Corroborated_Jump}"
 	);
 }
@@ -458,6 +500,7 @@ fn Promote_Refuses_ProductTile_Without_Corroboration_Or_Gate() {
 /// Proves `Demote` returns rows to `Gap` and refuses `Gap`.
 #[test]
 fn Demote_Returns_Rows_To_Gap_And_Refuses_Gap() {
+
 	assert_eq!(RouteState::Demote(State::ProductTile), Ok(State::Gap));
 
 	assert_eq!(RouteState::Demote(State::Observed), Ok(State::Gap));
@@ -472,6 +515,7 @@ fn Demote_Returns_Rows_To_Gap_And_Refuses_Gap() {
 /// Proves only `ProductTile` emits product rows.
 #[test]
 fn Only_ProductTile_Emits_Product() {
+
 	assert!(!RouteState::Emits_Product(State::DriverCandidate));
 
 	assert!(!RouteState::Emits_Product(State::Observed));
@@ -489,6 +533,7 @@ fn Only_ProductTile_Emits_Product() {
 /// directories.
 #[test]
 fn RouteState_Is_Deterministic() {
+
 	let (_Temp_A, Dir_A) = Fixture();
 
 	let (_Temp_B, Dir_B) = Fixture();
@@ -514,6 +559,7 @@ fn RouteState_Is_Deterministic() {
 /// without corroboration and gate.
 #[test]
 fn Check_Refuses_ProductTile_Without_Evidence() {
+
 	let (_Temp, Dir) = Fixture();
 
 	RouteState::Fn(&Dir).expect("ledger");
@@ -552,6 +598,7 @@ fn Check_Refuses_ProductTile_Without_Evidence() {
 
 	assert!(
 		Error.contains("ProductTile_Requires_Corroboration_And_Gate"),
+
 		"{Error}"
 	);
 }
@@ -560,6 +607,7 @@ fn Check_Refuses_ProductTile_Without_Evidence() {
 /// the ledger.
 #[test]
 fn Check_Refuses_DriverCandidate_To_ProductTile_Jump() {
+
 	let (_Temp, Dir) = Fixture();
 
 	RouteState::Fn(&Dir).expect("ledger");
@@ -602,13 +650,16 @@ fn Check_Refuses_DriverCandidate_To_ProductTile_Jump() {
 /// Proves `Unobservable.json` and `Policy.json` are optional.
 #[test]
 fn Optional_Inputs_Are_Accepted() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Dir = Temp.path();
 
 	Write(
 		Dir,
+
 		"Coverage.json",
+
 		&json!({
 			"route": {
 				"control": [],
@@ -642,6 +693,7 @@ fn Optional_Inputs_Are_Accepted() {
 /// Proves a Water root resolves to its `Target/` directory.
 #[test]
 fn Resolves_Target_Subdirectory() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Root = Temp.path();
@@ -652,7 +704,9 @@ fn Resolves_Target_Subdirectory() {
 
 	Write(
 		&Target,
+
 		"Coverage.json",
+
 		&json!({
 			"route": {
 				"control": [],
@@ -680,6 +734,7 @@ fn Resolves_Target_Subdirectory() {
 /// Proves missing `Coverage.json` is refused.
 #[test]
 fn Missing_Coverage_Is_Refused() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Error = RouteState::Fn(Temp.path()).expect_err("must refuse");
@@ -690,11 +745,14 @@ fn Missing_Coverage_Is_Refused() {
 /// Proves malformed `Unobservable.json` rows are refused.
 #[test]
 fn Malformed_Unobservable_Is_Refused() {
+
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
+
 		"Unobservable.json",
+
 		&json!([
 			{
 				"Surface": "ExtHostRPC/unobservable",
@@ -711,11 +769,14 @@ fn Malformed_Unobservable_Is_Refused() {
 /// becomes `Corroborated`, never `ProductTile`.
 #[test]
 fn Corroboration_Marks_Observed_Rows_Corroborated() {
+
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": true,
@@ -777,11 +838,13 @@ fn Corroboration_Marks_Observed_Rows_Corroborated() {
 
 	assert_eq!(
 		Observed["Witness"],
+
 		json!("oracle test and replay agree with the probe event")
 	);
 
 	assert_eq!(
 		Observed["Corroboration"]["Sources"],
+
 		json!(["oracle:Test/Configuration", "replay:Replay.json"])
 	);
 
@@ -802,11 +865,14 @@ fn Corroboration_Marks_Observed_Rows_Corroborated() {
 /// `Disagreement` classification and witness.
 #[test]
 fn Corroboration_Disagreement_Stays_Gap() {
+
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": false,
@@ -840,16 +906,19 @@ fn Corroboration_Disagreement_Stays_Gap() {
 
 	assert_eq!(
 		Value["states"]["Gap"],
+
 		json!(["VSCodeAPI/gap", "VSCodeAPI/observed"])
 	);
 
 	assert_eq!(
 		Value["classifications"]["disagreement"],
+
 		json!(["VSCodeAPI/observed"])
 	);
 
 	assert_eq!(
 		Value["corroboration"]["disagreements"],
+
 		json!(["VSCodeAPI/observed"])
 	);
 
@@ -867,6 +936,7 @@ fn Corroboration_Disagreement_Stays_Gap() {
 
 	assert_eq!(
 		Observed["Witness"],
+
 		json!("oracle result disagrees with the recorded replay")
 	);
 
@@ -880,11 +950,14 @@ fn Corroboration_Disagreement_Stays_Gap() {
 /// `Classified`.
 #[test]
 fn Corroboration_Requires_Independent_Observed_Sources() {
+
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": true,
@@ -924,6 +997,7 @@ fn Corroboration_Requires_Independent_Observed_Sources() {
 
 	assert_eq!(
 		Value["corroboration"]["notIndependent"],
+
 		json!(["VSCodeAPI/observed"])
 	);
 
@@ -952,6 +1026,7 @@ fn Corroboration_Requires_Independent_Observed_Sources() {
 /// with same-family sources (Harness+Replay, Policy+Unobservable).
 #[test]
 fn Corroboration_Rejects_Invalid_Independence() {
+
 	let Cases:Vec<(Value, &str)> = vec![
 		(
 			json!([
@@ -963,8 +1038,10 @@ fn Corroboration_Rejects_Invalid_Independence() {
 					"Witness": "independent without agreement",
 				},
 			]),
+
 			"Independent_Requires_Agree",
 		),
+
 		(
 			json!([
 				{
@@ -975,8 +1052,10 @@ fn Corroboration_Rejects_Invalid_Independence() {
 					"Witness": "same probe lineage",
 				},
 			]),
+
 			"Independent_Requires_Two_Families",
 		),
+
 		(
 			json!([
 				{
@@ -987,6 +1066,7 @@ fn Corroboration_Rejects_Invalid_Independence() {
 					"Witness": "same static lineage",
 				},
 			]),
+
 			"Independent_Requires_Two_Families",
 		),
 	];
@@ -1006,11 +1086,14 @@ fn Corroboration_Rejects_Invalid_Independence() {
 /// independence or claims independence without agreement.
 #[test]
 fn Check_Rejects_Invalid_Independence() {
+
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": true,
@@ -1079,6 +1162,7 @@ fn Check_Rejects_Invalid_Independence() {
 /// Proves malformed `Corroboration.json` files and rows are refused.
 #[test]
 fn Malformed_Corroboration_Is_Refused() {
+
 	let Cases:Vec<(Value, &str)> = vec![
 		(
 			json!([
@@ -1090,8 +1174,10 @@ fn Malformed_Corroboration_Is_Refused() {
 					"Witness": "empty sources",
 				},
 			]),
+
 			"has empty `Sources`",
 		),
+
 		(
 			json!([
 				{
@@ -1102,8 +1188,10 @@ fn Malformed_Corroboration_Is_Refused() {
 					"Witness": "empty source name",
 				},
 			]),
+
 			"`Sources` must contain non-empty strings",
 		),
+
 		(
 			json!([
 				{
@@ -1113,8 +1201,10 @@ fn Malformed_Corroboration_Is_Refused() {
 					"Witness": "missing independent",
 				},
 			]),
+
 			"missing boolean `Independent`",
 		),
+
 		(
 			json!([
 				{
@@ -1125,8 +1215,10 @@ fn Malformed_Corroboration_Is_Refused() {
 					"Witness": "non-boolean agree",
 				},
 			]),
+
 			"missing boolean `Agree`",
 		),
+
 		(
 			json!([
 				{
@@ -1136,8 +1228,10 @@ fn Malformed_Corroboration_Is_Refused() {
 					"Surface": "VSCodeAPI/observed",
 				},
 			]),
+
 			"missing non-empty string `Witness`",
 		),
+
 		(
 			json!([
 				{
@@ -1156,12 +1250,15 @@ fn Malformed_Corroboration_Is_Refused() {
 					"Witness": "second",
 				},
 			]),
+
 			"duplicate corroboration `Surface`",
 		),
+
 		(
 			json!({
 				"rows": [],
 			}),
+
 			"expected an array of corroboration rows",
 		),
 	];
@@ -1181,11 +1278,14 @@ fn Malformed_Corroboration_Is_Refused() {
 /// `Disagreement` row outside `Gap`.
 #[test]
 fn Check_Refuses_Corroboration_Violations() {
+
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": true,
@@ -1230,7 +1330,9 @@ fn Check_Refuses_Corroboration_Violations() {
 
 	Write(
 		&Dir_B,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": false,
@@ -1274,6 +1376,7 @@ fn Check_Refuses_Corroboration_Violations() {
 /// `Sources` are written unsorted.
 #[test]
 fn Corroboration_Is_Deterministic() {
+
 	let (_Temp_A, Dir_A) = Fixture();
 
 	let (_Temp_B, Dir_B) = Fixture();
@@ -1310,6 +1413,7 @@ fn Corroboration_Is_Deterministic() {
 
 	assert_eq!(
 		Row(&First, "VSCodeAPI/observed")["Corroboration"]["Sources"],
+
 		json!(["oracle:Test/Configuration", "replay:Replay.json"])
 	);
 }
@@ -1319,6 +1423,7 @@ fn Corroboration_Is_Deterministic() {
 /// promoting unpromoted rows.
 #[test]
 fn RouteState_Preserves_Promoted_ProductTile_On_Rerun() {
+
 	let (_Temp, Dir) = Promoted();
 
 	let Promoted_Ledger =
@@ -1328,6 +1433,7 @@ fn RouteState_Preserves_Promoted_ProductTile_On_Rerun() {
 
 	assert_eq!(
 		Promoted_Ledger["promotions"].as_array().expect("promotions").len(),
+
 		1
 	);
 
@@ -1367,6 +1473,7 @@ fn RouteState_Preserves_Promoted_ProductTile_On_Rerun() {
 
 	assert_eq!(
 		Observed["Witness"],
+
 		json!("oracle test and replay agree with the probe event")
 	);
 
@@ -1376,11 +1483,13 @@ fn RouteState_Preserves_Promoted_ProductTile_On_Rerun() {
 
 	assert_eq!(
 		Row(&Rerun, "VSCodeAPI/policyCandidate")["State"],
+
 		json!("DriverCandidate")
 	);
 
 	assert_eq!(
 		Row(&Rerun, "VSCodeAPI/policySkipped")["State"],
+
 		json!("Classified")
 	);
 
@@ -1396,6 +1505,7 @@ fn RouteState_Preserves_Promoted_ProductTile_On_Rerun() {
 /// existing ledger is left untouched.
 #[test]
 fn RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost() {
+
 	Assert_Corroboration_Lost(|Dir| {
 		Write(Dir, "Corroboration.json", &json!([]));
 	});
@@ -1403,7 +1513,9 @@ fn RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost() {
 	Assert_Corroboration_Lost(|Dir| {
 		Write(
 			Dir,
+
 			"Corroboration.json",
+
 			&json!([
 				{
 					"Agree": false,
@@ -1419,7 +1531,9 @@ fn RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost() {
 	Assert_Corroboration_Lost(|Dir| {
 		Write(
 			Dir,
+
 			"Corroboration.json",
+
 			&json!([
 				{
 					"Agree": true,
@@ -1445,6 +1559,7 @@ fn RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost() {
 
 /// Finds one route row in a ledger by `ID`.
 fn Route_Entry<'A>(Value:&'A Value, ID:&str) -> &'A Value {
+
 	Value["routes"]
 		.as_array()
 		.expect("routes")
@@ -1457,6 +1572,7 @@ fn Route_Entry<'A>(Value:&'A Value, ID:&str) -> &'A Value {
 /// sorted IDs, `routeCounts`, `inputs.Policy.routes` and per-state rows.
 #[test]
 fn RouteState_Maps_Policy_Route_Section_To_States() {
+
 	let (_Temp, Dir) = Fixture();
 
 	let Policy_Path = Dir.join("Policy.json");
@@ -1465,11 +1581,17 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 
 	let Wanted = [
 		"R2",
+
 		"R4",
+
 		"R17",
+
 		"Combination/Tauri/Static/CocoonNode/TauriIPC",
+
 		"Combination/Electron/Static/CocoonNode/TauriIPC",
+
 		"Profile/debug",
+
 		"Overlay/Bundled",
 	];
 
@@ -1491,6 +1613,7 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 
 	assert_eq!(
 		Value["routeCounts"],
+
 		json!({
 			"Classified": 3,
 			"DriverCandidate": 3,
@@ -1516,6 +1639,7 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 
 	assert!(
 		IDs.windows(2).all(|Pair| Pair[0] < Pair[1]),
+
 		"route rows must be sorted by unique ID: {IDs:?}"
 	);
 
@@ -1548,6 +1672,7 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 			.as_str()
 			.unwrap_or("")
 			.starts_with("Invalid_Route: "),
+
 		"{Invalid_Route}"
 	);
 
@@ -1567,11 +1692,13 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 
 	assert_eq!(
 		Route_Entry(&Value, "Profile/debug")["State"],
+
 		json!("DriverCandidate")
 	);
 
 	assert_eq!(
 		Route_Entry(&Value, "Overlay/Bundled")["State"],
+
 		json!("DriverCandidate")
 	);
 
@@ -1583,12 +1710,14 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 /// `Classified` rows and that `Check` accepts it.
 #[test]
 fn RouteState_Route_Section_Full_Coverage_Counts() {
+
 	let (_Temp, Dir) = Fixture();
 
 	let Value = RouteState::Fn(&Dir).expect("route state");
 
 	assert_eq!(
 		Value["routeCounts"],
+
 		json!({
 			"Classified": 795,
 			"DriverCandidate": 134,
@@ -1616,6 +1745,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 
 	assert!(
 		IDs.windows(2).all(|Pair| Pair[0] < Pair[1]),
+
 		"route rows must be sorted by unique ID"
 	);
 
@@ -1624,6 +1754,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["State"].as_str() == Some("ProductTile"))
 			.count(),
+
 		4
 	);
 
@@ -1632,6 +1763,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["State"].as_str() == Some("DriverCandidate"))
 			.count(),
+
 		134
 	);
 
@@ -1640,6 +1772,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["State"].as_str() == Some("Classified"))
 			.count(),
+
 		795
 	);
 
@@ -1655,6 +1788,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 		.iter()
 		.filter(|Row| {
 			Row["Kind"].as_str() == Some("Combination")
+
 				&& Row["Status"].as_str() == Some("Valid")
 		})
 		.count();
@@ -1665,6 +1799,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 		.iter()
 		.filter(|Row| {
 			Row["Kind"].as_str() == Some("Combination")
+
 				&& Row["Status"].as_str() == Some("Invalid")
 		})
 		.count();
@@ -1673,10 +1808,12 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 
 	for Row in Routes.iter().filter(|Row| {
 		Row["Kind"].as_str() == Some("Combination")
+
 			&& Row["Status"].as_str() == Some("Invalid")
 	}) {
 		assert!(
 			Row["Reason"].as_str().unwrap_or("").starts_with("Invalid_Route: "),
+
 			"invalid combination must carry invariant reason: {Row}"
 		);
 	}
@@ -1686,6 +1823,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["Kind"].as_str() == Some("Profile"))
 			.count(),
+
 		37
 	);
 
@@ -1694,6 +1832,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["Kind"].as_str() == Some("Overlay"))
 			.count(),
+
 		13
 	);
 
@@ -1706,6 +1845,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 /// while the full route section is rebuilt, and the ledger stays valid.
 #[test]
 fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
+
 	let (_Temp, Dir) = Promoted();
 
 	let Value = RouteState::Fn(&Dir).expect("route state");
@@ -1716,6 +1856,7 @@ fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
 
 	assert_eq!(
 		Value["routeCounts"],
+
 		json!({
 			"Classified": 795,
 			"DriverCandidate": 134,
@@ -1726,6 +1867,7 @@ fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
 
 	assert_eq!(
 		Row(&Value, "VSCodeAPI/observed")["State"],
+
 		json!("ProductTile")
 	);
 
@@ -1733,6 +1875,7 @@ fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
 
 	assert_eq!(
 		Row(&Value, "VSCodeAPI/policyCandidate")["State"],
+
 		json!("DriverCandidate")
 	);
 
@@ -1743,29 +1886,37 @@ fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
 /// miscounted route sections.
 #[test]
 fn Check_Refuses_Invalid_Route_Section() {
+
 	let Cases:Vec<(&str, Box<dyn Fn(&mut Value)>)> = vec![
 		(
 			"Route_Unknown_State",
+
 			Box::new(|Value| {
 				Value["routes"][0]["State"] = json!("Bogus");
 			}),
 		),
+
 		(
 			"Route_Unknown_Status",
+
 			Box::new(|Value| {
 				Value["routes"][0]["Status"] = json!("Maybe");
 			}),
 		),
+
 		(
 			"Routes_Unsorted",
+
 			Box::new(|Value| {
 				let Routes = Value["routes"].as_array_mut().expect("routes");
 
 				Routes.swap(0, 1);
 			}),
 		),
+
 		(
 			"Duplicate_Route_ID",
+
 			Box::new(|Value| {
 				let Routes = Value["routes"].as_array_mut().expect("routes");
 
@@ -1774,8 +1925,10 @@ fn Check_Refuses_Invalid_Route_Section() {
 				Routes[1] = First;
 			}),
 		),
+
 		(
 			"Route_Classified_Missing_Reason",
+
 			Box::new(|Value| {
 				let Row = Value["routes"]
 					.as_array_mut()
@@ -1787,8 +1940,10 @@ fn Check_Refuses_Invalid_Route_Section() {
 				Row["Reason"] = json!("");
 			}),
 		),
+
 		(
 			"Route_ProductTile_Invalid",
+
 			Box::new(|Value| {
 				let Row = Value["routes"]
 					.as_array_mut()
@@ -1800,8 +1955,10 @@ fn Check_Refuses_Invalid_Route_Section() {
 				Row["Status"] = json!("Gate");
 			}),
 		),
+
 		(
 			"Count_Mismatch: routeProductTile",
+
 			Box::new(|Value| {
 				Value["counts"]["routeProductTile"] = json!(5);
 			}),
@@ -1831,6 +1988,7 @@ fn Check_Refuses_Invalid_Route_Section() {
 /// `ProductTile` rows and the full route counts when present.
 #[test]
 fn Real_Target_Keeps_Surface_ProductTile_402_And_Route_Counts() {
+
 	let Target = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Target");
 
 	let Ledger = Target.join("RouteState.json");
@@ -1845,6 +2003,7 @@ fn Real_Target_Keeps_Surface_ProductTile_402_And_Route_Counts() {
 
 	assert_eq!(
 		Value["routeCounts"],
+
 		json!({
 			"Classified": 795,
 			"DriverCandidate": 134,

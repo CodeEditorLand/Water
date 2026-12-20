@@ -17,8 +17,10 @@
 
 /** Minimal methods and sample results for each schema provider type. */
 const __WaterSyntheticProviderEntries: {
+
 	[Key: string]: Array<[string, () => any]>;
 } = {
+
 	"vscode.CallHierarchyProvider": [
 		["prepareCallHierarchy", () => undefined],
 
@@ -150,6 +152,7 @@ const __WaterSyntheticProviderEntries: {
 
 /** Build a minimal provider object for one schema provider type name. */
 function __WaterSyntheticProvider(TypeName: string): any {
+
 	const Provider: any = {};
 
 	const Define = (Name: string, Value: any): void => {

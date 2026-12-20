@@ -12,10 +12,12 @@
 //!   is not a single identifier.
 
 use oxc_ast::ast::BindingPattern;
+
 use oxc_span::GetSpan;
 
 /// Reads the exact binding name or the pattern's source text.
 pub fn Fn(Pattern:&BindingPattern<'_>, Text:&str) -> String {
+
 	match Pattern {
 		BindingPattern::BindingIdentifier(Identifier) => {
 			Identifier.name.to_string()

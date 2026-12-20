@@ -27,6 +27,7 @@
 pub fn Fn(
 	Root:&std::path::Path,
 ) -> Result<(crate::Call::Struct, Water::Report::Struct), String> {
+
 	let Port = "Example/Passthrough/call";
 
 	let SelfPort = "Example/Passthrough/self";
@@ -48,6 +49,7 @@ pub fn Fn(
 
 				Out:vec!["Value".into()],
 			},
+
 			Water::Port::Struct {
 				ID:SelfPort.into(),
 
@@ -72,17 +74,25 @@ pub fn Fn(
 
 	let Passed = crate::Pass::Fn(
 		Port,
+
 		&Value,
+
 		&|Item| Item.to_uppercase(),
+
 		&mut Events,
+
 		"real",
 	);
 
 	let Mocked = crate::Pass::Fn(
 		Port,
+
 		&Value,
+
 		&|_| "mock".to_string(),
+
 		&mut Events,
+
 		"mock",
 	);
 
@@ -98,9 +108,12 @@ pub fn Fn(
 
 	Ok((
 		crate::Call::Struct { Mocked, Passed, Port:Port.into(), Value },
+
 		Water::Splash::Run::Fn(
 			&Fabric,
+
 			&Water::Repository::Struct::New(Root),
+
 			&Events,
 		)?,
 	))

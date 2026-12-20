@@ -19,6 +19,7 @@
 /// Drains every target concurrently, returning `(target, json)` pairs in
 /// target order.
 pub async fn Fn(Target:&[String]) -> Result<Vec<(String, String)>, String> {
+
 	let Trimmed:Vec<&str> = Target
 		.iter()
 		.map(|Target| Target.trim())
@@ -65,8 +66,11 @@ mod Tests {
 
 			assert!(
 				Value.get("error").and_then(|Item| Item.as_str()).is_some(),
+
 				"expected error object from {}: {}",
+
 				Target,
+
 				JSONText
 			);
 		}

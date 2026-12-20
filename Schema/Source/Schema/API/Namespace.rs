@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Out:&mut Vec<Struct>,
 ) {
+
 	let Name = Namespace.id.name.to_string();
 
 	super::Namespace_Body::Fn(&Name, &Namespace.body, Text, Out);

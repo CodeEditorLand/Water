@@ -16,11 +16,13 @@
 
 /** Delegate to the RPC quick-pick helper. */
 export function A(): Thenable<string | undefined> {
+
 	return B();
 }
 
 /** Call `$showQuickPick` through the quick-open proxy. */
 export function B(): Thenable<string | undefined> {
+
 	const proxy = rpc.getProxy(MainContext.MainThreadQuickOpen);
 
 	return proxy.$showQuickPick({});
@@ -28,15 +30,18 @@ export function B(): Thenable<string | undefined> {
 
 /** Execute the registered fixture folder-pick command. */
 export function PickFolder(): Thenable<string | undefined> {
+
 	return commands.executeCommand("_workbench.pickFixtureFolder");
 }
 
 /** Execute the registered chained fixture folder-pick command. */
 export function PickChainedFolder(): Thenable<string | undefined> {
+
 	return commands.executeCommand("_workbench.pickFixtureChainedFolder");
 }
 
 /** Execute an unregistered fixture command id. */
 export function PickMissing(): Thenable<string | undefined> {
+
 	return commands.executeCommand("_workbench.notRegistered");
 }

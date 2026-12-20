@@ -16,6 +16,7 @@
 
 /** Fixture `vscode.languages` object that delegates every registration to `extHostLanguageFeatures`. */
 const languages: typeof vscode.languages = {
+
 	registerCodeActionsProvider(
 		selector: vscode.DocumentSelector,
 
@@ -95,6 +96,7 @@ const languages: typeof vscode.languages = {
 
 /** Fixture `vscode.window` object that delegates tree-view registration to `extHostTreeViews`. */
 const window: typeof vscode.window = {
+
 	registerTreeDataProvider(
 		viewId: string,
 

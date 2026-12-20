@@ -50,11 +50,13 @@ const PROTOCOL_RELATIVE:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/wo
 /// Whether `Text` is a proto identifier: leading letter/underscore, then
 /// alphanumerics/underscores.
 fn Valid_Identifier(Text:&str) -> bool {
+
 	let mut Chars = Text.chars();
 
 	match Chars.next() {
 		Some(First) => {
 			(First.is_ascii_alphabetic() || First == '_')
+
 				&& Chars.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
 		},
 
@@ -64,6 +66,7 @@ fn Valid_Identifier(Text:&str) -> bool {
 
 /// Whether `Text` is an exact `$` method name.
 fn Valid_Method(Text:&str) -> bool {
+
 	match Text.strip_prefix('$') {
 		Some(Rest) => !Rest.is_empty() && Valid_Identifier(Rest),
 
@@ -73,6 +76,7 @@ fn Valid_Method(Text:&str) -> bool {
 
 /// One shape row plus its resolved `$` methods.
 struct ShapeEntry {
+
 	/// Exact shape-level surface (`ExtHostRPC/<Shape>`).
 	Surface:String,
 
@@ -88,6 +92,7 @@ struct ShapeEntry {
 
 /// Collects shape rows and explicit method rows keyed by exact shape name.
 fn Collect(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
+
 	let mut By_Shape:BBTreeMap<String, ShapeEntry> = BBTreeMap::new();
 
 	for Row in Rows {
@@ -131,6 +136,7 @@ fn Collect(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 				if !Valid_Method(Method) {
 					return Err(format!(
 						"Vine_Proto_Invalid:Method:{}",
+
 						Row.Surface
 					));
 				}
@@ -155,6 +161,7 @@ fn Collect(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 
 /// Walks ancestors of `Vine` for the VS Code protocol source.
 fn Protocol_Path(Vine:&Path) -> Option<PathBuf> {
+
 	let mut Current = Some(Vine);
 
 	while let Some(Dir) = Current {
@@ -177,6 +184,7 @@ fn Source_Methods(
 
 	WaterDir:&Path,
 ) -> Result<BBTreeMap<String, Vec<String>>, String> {
+
 	let Some(Path) = Protocol_Path(Vine) else {
 		return crate::RPC::Protocol_Methods(WaterDir);
 	};
@@ -194,6 +202,7 @@ fn Render(
 
 	Source:&BBTreeMap<String, Vec<String>>,
 ) -> String {
+
 	let Header = Hosted::Markdown::Fence_Body(PROTO_HEADER);
 
 	let mut Out = String::new();
@@ -227,6 +236,7 @@ fn Render(
 	for (Shape, Entry) in Entries.iter() {
 		Out.push_str(&format!(
 			"\t// {} ({})\n\trpc {}(RPCRequest) returns (RPCResponse);\n",
+
 			Entry.Surface, Entry.Side, Entry.Shape
 		));
 
@@ -240,6 +250,7 @@ fn Render(
 
 /// Renders `Water.proto` from explicit rows only (no source lookup).
 pub fn Proto_Source(Rows:&[Row]) -> Result<String, String> {
+
 	let Entries = Collect(Rows)?;
 
 	let Source:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
@@ -257,6 +268,7 @@ pub fn Proto_Source_At(
 
 	WaterDir:&Path,
 ) -> Result<String, String> {
+
 	let Entries = Collect(Rows)?;
 
 	let Source = Source_Methods(Vine, WaterDir)?;
@@ -272,6 +284,7 @@ pub fn Write_Vine(
 
 	WaterDir:&Path,
 ) -> Result<usize, String> {
+
 	let Out = match crate::Tree::Generated(Vine, "Vine") {
 		Some(Out) => Out,
 
@@ -294,6 +307,7 @@ pub fn Write_Vine(
 
 	crate::Write::Fn(
 		&Out.join("Module.rs"),
+
 		&crate::RPC::Vine_Module_Source(),
 	)?;
 

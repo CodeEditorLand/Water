@@ -15,6 +15,7 @@
 //! - Appends to `Out` without sorting or deduplication.
 
 use oxc_ast::ast::Function;
+
 use oxc_span::GetSpan;
 
 use super::Struct;
@@ -29,6 +30,7 @@ pub fn Fn(
 
 	Out:&mut Vec<Struct>,
 ) {
+
 	let Some(Name) = &Function.id else {
 		return;
 	};

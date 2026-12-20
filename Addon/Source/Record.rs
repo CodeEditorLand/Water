@@ -47,6 +47,7 @@ pub fn Fn(
 
 	Result:Option<String>,
 ) -> napi::Result<()> {
+
 	if !Events::Armed::Get() {
 		return Ok(());
 	}

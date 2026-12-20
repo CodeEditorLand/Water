@@ -31,6 +31,7 @@
 /// `Coverage.json` is malformed, and the write error when the map cannot be
 /// written.
 pub fn Fn(WaterDir:&std::path::Path) -> Result<usize, String> {
+
 	let mut Dictionary =
 		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("Dictionary.json"))
 			.map_err(|_| "Dictionary_Missing".to_string())?;

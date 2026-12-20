@@ -34,5 +34,6 @@ use std::path::Path;
 /// Writes Wind's generated surface tree and returns the number of files
 /// emitted.
 pub fn Write_Wind(Wind:&Path, WaterDir:&Path) -> Result<usize, String> {
+
 	crate::SurfaceTree::Write_Element(Wind, WaterDir, "Wind")
 }

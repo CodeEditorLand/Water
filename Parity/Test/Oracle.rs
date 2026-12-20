@@ -467,16 +467,19 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 
 	assert_eq!(
 		Execution.get("runner").and_then(Value::as_str),
+
 		Some("mocha 12.0.3 / Node v24.22.3")
 	);
 
 	assert_eq!(
 		Execution.get("status").and_then(Value::as_str),
+
 		Some("bounded")
 	);
 
 	assert_eq!(
 		Execution.get("digest").and_then(Value::as_str),
+
 		Some(Execution_Digest.as_str())
 	);
 
@@ -484,6 +487,7 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 
 	assert_eq!(
 		Execution.get("truncated").and_then(Value::as_bool),
+
 		Some(false)
 	);
 
@@ -499,9 +503,12 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 
 	assert_eq!(
 		Files,
+
 		vec![
 			"src/vs/workbench/api/test/Other.test.ts",
+
 			"src/vs/workbench/api/test/Sample.test.ts",
+
 			"src/vs/workbench/api/test/Sample.test.ts"
 		]
 	);
@@ -510,6 +517,7 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 
 	assert_eq!(
 		Digests.get("execution").and_then(Value::as_str),
+
 		Some(Execution_Digest.as_str())
 	);
 
@@ -523,6 +531,7 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 
 	assert_eq!(
 		Gap.get("runner").and_then(Value::as_str),
+
 		Some("mocha 12.0.3 / Node v24.22.3")
 	);
 
@@ -536,6 +545,7 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 	assert!(
 		Execution_Text
 			.contains("bounded subset executed: 2 files / 2 suites / 3 tests"),
+
 		"unexpected gap execution: {Execution_Text}"
 	);
 
@@ -543,6 +553,7 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 		Gap.get("reason")
 			.and_then(Value::as_str)
 			.is_some_and(|Text| Text.contains("full VS Code test-suite")),
+
 		"gap reason must keep the full-suite limitation"
 	);
 
@@ -556,6 +567,7 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 /// and test cannot claim `gap.fullSuite:true`.
 #[test]
 fn Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete() {
+
 	let (_Root, Editor, Water) = Fixture();
 
 	let Receipt = json!({
@@ -596,6 +608,7 @@ fn Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete() {
 		Gap.get("reason")
 			.and_then(Value::as_str)
 			.is_some_and(|Text| Text.contains("treated as a bounded subset")),
+
 		"incomplete full claim must stay bounded"
 	);
 }
@@ -604,6 +617,7 @@ fn Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete() {
 /// with zero failures turns the gap into `fullSuite:true` / `bounded:false`.
 #[test]
 fn Oracle_Accepts_Complete_Full_Suite_Receipt() {
+
 	let (_Root, Editor, Water) = Fixture();
 
 	let Receipt = json!({
@@ -650,6 +664,7 @@ fn Oracle_Accepts_Complete_Full_Suite_Receipt() {
 		Gap.get("execution").and_then(Value::as_str).is_some_and(|Text| {
 			Text.contains("full suite executed: 1 files / 1 suites / 2 tests")
 		}),
+
 		"complete full receipt must be reported as full"
 	);
 
@@ -657,6 +672,7 @@ fn Oracle_Accepts_Complete_Full_Suite_Receipt() {
 
 	assert_eq!(
 		Policy.pointer("/fullSuite/supported").and_then(Value::as_bool),
+
 		Some(false)
 	);
 }
@@ -665,6 +681,7 @@ fn Oracle_Accepts_Complete_Full_Suite_Receipt() {
 /// refuse before any output is written.
 #[test]
 fn Oracle_Refuses_Malformed_Execution_Receipt() {
+
 	let (_Root, Editor, Water) = Fixture();
 
 	let Path = Water.join("OracleExecution.json");
@@ -675,6 +692,7 @@ fn Oracle_Refuses_Malformed_Execution_Receipt() {
 
 	assert!(
 		Error.contains("OracleExecution.json"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -685,6 +703,7 @@ fn Oracle_Refuses_Malformed_Execution_Receipt() {
 
 	assert!(
 		Error.contains("OracleExecution.json"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -692,6 +711,7 @@ fn Oracle_Refuses_Malformed_Execution_Receipt() {
 
 	JSON::Write(
 		&Path,
+
 		&json!({
 			"cases": [],
 			"failed": 0,
@@ -713,6 +733,7 @@ fn Oracle_Refuses_Malformed_Execution_Receipt() {
 
 	assert!(
 		!Water.join("Oracle.json").exists(),
+
 		"refused run must not write Oracle.json"
 	);
 }

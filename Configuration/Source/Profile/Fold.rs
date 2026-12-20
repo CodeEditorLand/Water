@@ -22,9 +22,12 @@
 
 /// Folds events into one profile row per port.
 pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {
+
 	let mut Groups:bbtree::unsync::BBTreeMap<
 		String,
+
 		Vec<&crate::Event::Struct>,
+
 	> = bbtree::unsync::BBTreeMap::new();
 
 	for Item in Events.iter() {
@@ -73,13 +76,21 @@ pub fn Fn(Events:&[crate::Event::Struct]) -> Vec<crate::Profile::Struct> {
 
 		Row.Digest = crate::Seal::Fn(&format!(
 			"{}|{}|{}|{}|{}|{}|{}|{}",
+
 			Row.Port,
+
 			Row.InCalls,
+
 			Row.InBytes,
+
 			Row.OutCalls,
+
 			Row.OutBytes,
+
 			Row.LatencyP50,
+
 			Row.LatencyP95,
+
 			Row.Errors
 		));
 

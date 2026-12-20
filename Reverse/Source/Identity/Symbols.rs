@@ -11,6 +11,7 @@
 //!   `Core::Surface::Symbols`.
 
 use bbtree::unsync::BBTreeSet;
+
 use Schema::Schema::Model;
 
 /// Returns every exact declared symbol.

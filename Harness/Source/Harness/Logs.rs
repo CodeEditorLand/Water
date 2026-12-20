@@ -25,6 +25,7 @@ use std::path::{Path, PathBuf};
 /// Returns `Logs_Capture_Failed: <message>` when a present source cannot be
 /// copied to its destination.
 pub fn Capture(WaterDir:&Path) -> Result<(), String> {
+
 	let Harness = WaterDir.join("Harness");
 
 	let Logs = Harness.join("Server").join("User").join("logs");
@@ -43,8 +44,11 @@ pub fn Capture(WaterDir:&Path) -> Result<(), String> {
 		std::fs::copy(Source, &Destination).map_err(|Error| {
 			format!(
 				"Logs_Capture_Failed: {} -> {}: {}",
+
 				Source.display(),
+
 				Destination.display(),
+
 				Error
 			)
 		})?;
@@ -72,12 +76,14 @@ pub fn Capture(WaterDir:&Path) -> Result<(), String> {
 			let Agent = Path.join("remoteagent.log");
 
 			if Agent.is_file()
+
 				&& Newest_Agent
 					.as_ref()
 					.and_then(|Current| Current.parent())
 					.and_then(|Parent| Parent.file_name())
 					.and_then(|Item| Item.to_str())
 					.is_none_or(|Current| Name > Current)
+
 			{
 				Newest_Agent = Some(Agent);
 			}
@@ -85,13 +91,16 @@ pub fn Capture(WaterDir:&Path) -> Result<(), String> {
 			let Output = Path.join("1-water.log");
 
 			if Name.starts_with("output_logging_")
+
 				&& Output.is_file()
+
 				&& Newest_Output
 					.as_ref()
 					.and_then(|Current| Current.parent())
 					.and_then(|Parent| Parent.file_name())
 					.and_then(|Item| Item.to_str())
 					.is_none_or(|Current| Name > Current)
+
 			{
 				Newest_Output = Some(Output);
 			}
@@ -146,16 +155,19 @@ mod Tests {
 
 		assert_eq!(
 			std::fs::read_to_string(Harness.join("ExtHost.log")).unwrap(),
+
 			"exthost"
 		);
 
 		assert_eq!(
 			std::fs::read_to_string(Harness.join("Server.Remote.log")).unwrap(),
+
 			"newer"
 		);
 
 		assert_eq!(
 			std::fs::read_to_string(Harness.join("Output.log")).unwrap(),
+
 			"output"
 		);
 	}

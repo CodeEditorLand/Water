@@ -17,6 +17,7 @@
 /// Layer kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Observes, mutates, traces or caches the call.
 	Middleware,
 
@@ -37,6 +38,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Stable string form used in rows and reports.
 	pub fn Str(&self) -> &'static str {
 		match self {

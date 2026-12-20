@@ -29,6 +29,7 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Declaration,
 	Statement,
@@ -38,13 +39,16 @@ use oxc_ast::ast::{
 	VariableDeclaration,
 	VariableDeclarationKind,
 };
+
 use oxc_parser::Parser;
+
 use serde::{Deserialize, Serialize};
 
 /// Declaration names parsed from `vscode.d.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Types {
+
 	/// Exported top-level interface names, in source order.
 	#[serde(default)]
 	pub Interfaces:Vec<String>,
@@ -120,6 +124,7 @@ pub mod Parse {
 		if !Found {
 			return Err(format!(
 				"declare module 'vscode' not found in {}",
+
 				Path.display()
 			));
 		}
@@ -231,6 +236,7 @@ pub mod Parse {
 				.type_annotation
 				.as_deref()
 				.is_some_and(|Annotation| Is_Event(&Annotation.type_annotation))
+
 			{
 				Out.Events.push(Name.clone());
 			}
@@ -246,6 +252,7 @@ pub mod Parse {
 			TSType::TSTypeReference(Reference) => {
 				super::super::Protocol::Type_Name(&Reference.type_name)
 					.as_deref()
+
 					== Some("Event")
 			},
 

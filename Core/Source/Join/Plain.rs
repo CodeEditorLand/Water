@@ -24,5 +24,6 @@ pub fn Fn(
 
 	Observed:&BBTreeSet<Surface>,
 ) -> Vec<Row> {
+
 	crate::Join::Meta::Fn(Declared, Observed, &bbtree::unsync::BBTreeMap::new())
 }

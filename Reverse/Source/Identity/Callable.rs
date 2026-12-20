@@ -12,6 +12,7 @@
 //!   `Core::Surface::Callable`.
 
 use bbtree::unsync::BBTreeSet;
+
 use Schema::Schema::Model;
 
 /// Returns schema callable surfaces.

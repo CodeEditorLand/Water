@@ -60,8 +60,11 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
+
 use serde_json::{Value, json};
 
 /// Generated artifact directory relative to `WaterDir`.
@@ -77,6 +80,7 @@ pub const GENERATED:&str = "Reverse/Mountain/Generated";
 /// `Port`, when the naming gate refuses an identifier, or when generated
 /// source does not parse as Rust.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
+
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
 	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
@@ -140,8 +144,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Paths = Write_Artifacts(
 		WaterDir,
+
 		&Artifacts,
+
 		&Schema_Observed,
+
 		&Schema_Emitted,
 	)?;
 
@@ -179,6 +186,7 @@ fn Observed_Of(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<(BBTreeSet<String>, BBTreeSet<String>), String> {
+
 	let Path = Core::Input::Events::Fn(WaterDir)?;
 
 	let Text = Hosted::File::Read(&Path)
@@ -198,7 +206,9 @@ fn Observed_Of(
 			|| {
 				format!(
 					"{}: event {} missing string `Port`",
+
 					Path.display(),
+
 					Index
 				)
 			},
@@ -207,7 +217,9 @@ fn Observed_Of(
 		if Port.is_empty() {
 			return Err(format!(
 				"{}: event {} has an empty `Port`",
+
 				Path.display(),
+
 				Index
 			));
 		}
@@ -235,6 +247,7 @@ fn Emitted_Of(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<BBTreeSet<String>, String> {
+
 	let Path = WaterDir.join("Map").join("Mountain.json");
 
 	let Map = Hosted::Map::Read(&Path).map_err(|Error| {
@@ -256,6 +269,7 @@ fn Emitted_Of(
 		for Name in Hosted::Map::Fields(Row) {
 			if let Some(Symbol) =
 				crate::Identity::Preferred::Fn(Name, Schema, Dictionary)
+
 			{
 				Out.insert(Symbol);
 			}
@@ -276,6 +290,7 @@ fn Write_Artifacts(
 
 	Emitted:&BBTreeSet<String>,
 ) -> Result<Vec<String>, String> {
+
 	let Out = WaterDir.join("Reverse").join("Mountain").join("Generated");
 
 	// This directory is owned by the generator: drop previous outputs first so
@@ -295,7 +310,9 @@ fn Write_Artifacts(
 
 		Eliminate::Emit::Write(
 			&Out.join(format!("{Surface}.rs")),
+
 			&Body,
+
 			"Water",
 		)
 		.map_err(|Each| Each.to_string())?;
@@ -323,6 +340,7 @@ fn Write_Artifacts(
 
 			#(#Modules)*
 		},
+
 		"//! # Reverse::Mountain::Generated::Module",
 	)?;
 
@@ -336,6 +354,7 @@ fn Write_Artifacts(
 			/// Surface status table: `(surface, status)`.
 			pub const MATRIX:&[(&str, &str)] = &[#(#Rows),*];
 		},
+
 		"//! # Reverse::Mountain::Generated::Matrix",
 	)?;
 
@@ -352,6 +371,7 @@ fn Write_Artifacts(
 /// One surface stub: `SURFACE`/`STATUS` consts, a trait named by the exact
 /// surface name, and its impl for the shared `Surface` marker.
 fn Surface_Source(Surface:&str, Status:&str) -> Result<String, String> {
+
 	let Trait = Hosted::Code::Ident(Surface);
 
 	let Tokens = quote! {
@@ -379,6 +399,7 @@ fn Surface_Source(Surface:&str, Status:&str) -> Result<String, String> {
 /// Parses generated tokens with `syn` and formats them with `prettyplease`
 /// under a header comment.
 fn Render(Tokens:TokenStream, Header:&str) -> Result<String, String> {
+
 	let File = syn::parse2::<syn::File>(Tokens).map_err(|Error| {
 		format!("Reverse refused: generated source is not valid Rust: {Error}")
 	})?;
@@ -393,6 +414,7 @@ fn Ident_Valid(Name:&str) -> bool { Core::Surface::Ident_Valid(Name) }
 
 /// Inserts a non-empty exact name verbatim.
 fn Insert(Set:&mut BBTreeSet<String>, Name:&str) {
+
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}

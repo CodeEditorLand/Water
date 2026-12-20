@@ -34,6 +34,7 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 /// Runs the cross-process evidence pass and writes the receipt.
@@ -43,6 +44,7 @@ use serde_json::{Value, json};
 /// Returns a path-prefixed parse error for malformed events JSON or the
 /// receipt write error.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
+
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
 	let EventsValue = Hosted::JSON::Read(&EventsPath)
@@ -271,6 +273,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Hosted::JSON::Write(
 		&WaterDir.join("receipts").join("CrossProcess.json"),
+
 		&Value,
 	)?;
 
@@ -279,6 +282,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 /// Sorted target URLs from the drained events metadata.
 fn Targets_Of(Value:&Value) -> Vec<String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Some(Targets) = Value.get("targets").and_then(Value::as_array) {
@@ -308,6 +312,7 @@ fn Targets_Of(Value:&Value) -> Vec<String> {
 
 /// Extracts the TCP port from a `ws://host:port/path` target URL.
 fn Target_Port(Target:&str) -> Option<u64> {
+
 	let Rest = Target
 		.strip_prefix("ws://")
 		.or_else(|| Target.strip_prefix("wss://"))
