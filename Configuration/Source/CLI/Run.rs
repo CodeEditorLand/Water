@@ -404,6 +404,41 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			}
 		},
 
+		Some(Enum::Routes { WaterDir }) => {
+			match Flow::RouteRecord::Fn(&WaterDir) {
+				Ok(Value) => {
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
+
+					let Field = |Name:&str| {
+						Counts
+							.get(Name)
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0)
+					};
+
+					println!(
+						"routes total {} routes {} combinations {} valid {} \
+						 invalid {} gate {} profiles {} overlays {} -> \
+						 {}/Routes.json",
+						Field("total"),
+						Field("routes"),
+						Field("combinations"),
+						Field("valid"),
+						Field("invalid"),
+						Field("gate"),
+						Field("profiles"),
+						Field("overlays"),
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Routes refused: {}", Error)),
+			}
+		},
+
 		Some(Enum::Reverse { WaterDir }) => {
 			match Reverse::Reverse::Fn(&WaterDir) {
 				Ok(Value) => {

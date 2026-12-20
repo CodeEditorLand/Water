@@ -221,6 +221,15 @@ pub enum Enum {
 		WaterDir:PathBuf,
 	},
 
+	/// Write Routes.json with named routes, combinations, profiles and
+	/// overlays
+	#[command(name = "Routes")]
+	Routes {
+		/// The water directory holding the target ledgers
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
 	/// Reverse observed events into Mountain-side stubs (Reverse.json)
 	#[command(name = "Reverse")]
 	Reverse {

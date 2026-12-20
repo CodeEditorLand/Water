@@ -39,6 +39,7 @@ pub mod Escape;
 pub mod Gate;
 pub mod Readme;
 pub mod RPC;
+pub mod Route;
 pub mod SurfaceTree;
 pub mod Tables;
 pub mod Tree;

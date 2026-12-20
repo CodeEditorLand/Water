@@ -33,3 +33,7 @@ tempfile = { workspace = true }
 [[test]]
 name = "Emit"
 path = "Test/Emit.rs"
+
+[[test]]
+name = "Route"
+path = "Test/Route.rs"

@@ -32,6 +32,7 @@ use crate::{
 	Model::Output,
 	Parse,
 	Route,
+	RouteRecord,
 	Rules,
 };
 
@@ -85,6 +86,8 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 		EditorCommit:Graph.Editor_Commit.clone(),
 
 		Corroboration,
+
+		Routes:RouteRecord::Policy_Rows(),
 	};
 
 	Hosted::File::Ensure(Out).map_err(|Error| {

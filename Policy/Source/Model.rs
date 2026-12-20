@@ -356,4 +356,9 @@ pub struct Output {
 	/// Secondary test corroboration rows with source spans.
 	#[serde(default)]
 	pub Corroboration:Vec<crate::Corroborate::Evidence>,
+
+	/// Route/variant coverage rows (named routes, combinations, profiles and
+	/// overlays; none discarded).
+	#[serde(default)]
+	pub Routes:Vec<crate::RouteRecord::Policy_Row>,
 }

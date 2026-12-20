@@ -20,6 +20,13 @@
 //!   unpromoted rows, and refuses `ProductTile_Corroboration_Lost` without
 //!   rewriting the ledger when corroboration, independence, agreement or the
 //!   route gap check no longer holds.
+//! - Proves the build-organization route section: explicit `Policy.json`
+//!   `routes` and the canonical `RouteRecord` fallback map valid named routes
+//!   to `ProductTile`, valid combinations/profiles/overlays to
+//!   `DriverCandidate`, and gated/invalid rows to `Classified`; `routeCounts`
+//!   records `4` / `132` / `795` of `931`; `Check` validates the route section;
+//!   and rebuilding preserves promoted surface `ProductTile` rows (including
+//!   the real `Target` ledger's `402` when present).
 //!
 //! ## Limits
 //!
@@ -1435,4 +1442,419 @@ fn RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost() {
 
 		JSON::Write(&Path, &Coverage).expect("write coverage");
 	});
+}
+
+/// Finds one route row in a ledger by `ID`.
+fn Route_Entry<'A>(Value:&'A Value, ID:&str) -> &'A Value {
+	Value["routes"]
+		.as_array()
+		.expect("routes")
+		.iter()
+		.find(|Item| Item["ID"].as_str() == Some(ID))
+		.unwrap_or_else(|| panic!("missing route {ID}"))
+}
+
+/// Proves explicit `Policy.json` `routes` rows map to the route section with
+/// sorted IDs, `routeCounts`, `inputs.Policy.routes` and per-state rows.
+#[test]
+fn RouteState_Maps_Policy_Route_Section_To_States() {
+	let (_Temp, Dir) = Fixture();
+
+	let Policy_Path = Dir.join("Policy.json");
+
+	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
+
+	let Wanted = [
+		"R2",
+		"R4",
+		"R17",
+		"Combination/Tauri/Static/CocoonNode/TauriIPC",
+		"Combination/Electron/Static/CocoonNode/TauriIPC",
+		"Profile/debug",
+		"Overlay/Bundled",
+	];
+
+	let Rows:Vec<Value> = Policy::RouteRecord::Policy_Rows()
+		.into_iter()
+		.filter(|Row| Wanted.contains(&Row.ID.as_str()))
+		.map(|Row| serde_json::to_value(Row).expect("policy row"))
+		.collect();
+
+	assert_eq!(Rows.len(), Wanted.len());
+
+	Policy["routes"] = json!(Rows);
+
+	JSON::Write(&Policy_Path, &Policy).expect("write policy");
+
+	let Value = RouteState::Fn(&Dir).expect("route state");
+
+	assert_eq!(Value["inputs"]["Policy"]["routes"], json!(7));
+
+	assert_eq!(
+		Value["routeCounts"],
+		json!({
+			"Classified": 3,
+			"DriverCandidate": 3,
+			"ProductTile": 1,
+			"total": 7,
+		})
+	);
+
+	assert_eq!(Value["counts"]["routeTotal"], json!(7));
+
+	assert_eq!(Value["counts"]["routeProductTile"], json!(1));
+
+	assert_eq!(Value["counts"]["routeDriverCandidate"], json!(3));
+
+	assert_eq!(Value["counts"]["routeClassified"], json!(3));
+
+	let Routes = Value["routes"].as_array().expect("routes");
+
+	assert_eq!(Routes.len(), 7);
+
+	let IDs:Vec<&str> =
+		Routes.iter().filter_map(|Row| Row["ID"].as_str()).collect();
+
+	assert!(
+		IDs.windows(2).all(|Pair| Pair[0] < Pair[1]),
+		"route rows must be sorted by unique ID: {IDs:?}"
+	);
+
+	let Valid_Route = Route_Entry(&Value, "R2");
+
+	assert_eq!(Valid_Route["State"], json!("ProductTile"));
+
+	assert_eq!(Valid_Route["Classification"], json!("ValidRoute"));
+
+	assert_eq!(Valid_Route["Status"], json!("Valid"));
+
+	assert_eq!(Valid_Route["Strategy"], json!("Fuzz"));
+
+	let Gate_Route = Route_Entry(&Value, "R4");
+
+	assert_eq!(Gate_Route["State"], json!("Classified"));
+
+	assert_eq!(Gate_Route["Classification"], json!("Gate"));
+
+	assert_eq!(Gate_Route["Strategy"], json!("Skip"));
+
+	let Invalid_Route = Route_Entry(&Value, "R17");
+
+	assert_eq!(Invalid_Route["State"], json!("Classified"));
+
+	assert_eq!(Invalid_Route["Classification"], json!("Invalid"));
+
+	assert!(
+		Invalid_Route["Reason"]
+			.as_str()
+			.unwrap_or("")
+			.starts_with("Invalid_Route: "),
+		"{Invalid_Route}"
+	);
+
+	let Valid_Combination =
+		Route_Entry(&Value, "Combination/Tauri/Static/CocoonNode/TauriIPC");
+
+	assert_eq!(Valid_Combination["State"], json!("DriverCandidate"));
+
+	assert_eq!(Valid_Combination["Classification"], json!("ValidVariant"));
+
+	let Invalid_Combination =
+		Route_Entry(&Value, "Combination/Electron/Static/CocoonNode/TauriIPC");
+
+	assert_eq!(Invalid_Combination["State"], json!("Classified"));
+
+	assert_eq!(Invalid_Combination["Classification"], json!("Invalid"));
+
+	assert_eq!(
+		Route_Entry(&Value, "Profile/debug")["State"],
+		json!("DriverCandidate")
+	);
+
+	assert_eq!(
+		Route_Entry(&Value, "Overlay/Bundled")["State"],
+		json!("DriverCandidate")
+	);
+
+	RouteState::Check(&Dir).expect("ledger check");
+}
+
+/// Proves the canonical `RouteRecord` fallback populates the full `931` route
+/// section with `4` `ProductTile`, `132` `DriverCandidate` and `795`
+/// `Classified` rows and that `Check` accepts it.
+#[test]
+fn RouteState_Route_Section_Full_Coverage_Counts() {
+	let (_Temp, Dir) = Fixture();
+
+	let Value = RouteState::Fn(&Dir).expect("route state");
+
+	assert_eq!(
+		Value["routeCounts"],
+		json!({
+			"Classified": 795,
+			"DriverCandidate": 132,
+			"ProductTile": 4,
+			"total": 931,
+		})
+	);
+
+	assert_eq!(Value["counts"]["routeTotal"], json!(931));
+
+	assert_eq!(Value["counts"]["routeProductTile"], json!(4));
+
+	assert_eq!(Value["counts"]["routeDriverCandidate"], json!(132));
+
+	assert_eq!(Value["counts"]["routeClassified"], json!(795));
+
+	assert_eq!(Value["inputs"]["Policy"]["routes"], json!(931));
+
+	let Routes = Value["routes"].as_array().expect("routes");
+
+	assert_eq!(Routes.len(), 931);
+
+	let IDs:Vec<&str> =
+		Routes.iter().filter_map(|Row| Row["ID"].as_str()).collect();
+
+	assert!(
+		IDs.windows(2).all(|Pair| Pair[0] < Pair[1]),
+		"route rows must be sorted by unique ID"
+	);
+
+	assert_eq!(
+		Routes
+			.iter()
+			.filter(|Row| Row["State"].as_str() == Some("ProductTile"))
+			.count(),
+		4
+	);
+
+	assert_eq!(
+		Routes
+			.iter()
+			.filter(|Row| Row["State"].as_str() == Some("DriverCandidate"))
+			.count(),
+		132
+	);
+
+	assert_eq!(
+		Routes
+			.iter()
+			.filter(|Row| Row["State"].as_str() == Some("Classified"))
+			.count(),
+		795
+	);
+
+	for ID in ["R1", "R2", "R3", "R42"] {
+		assert_eq!(Route_Entry(&Value, ID)["State"], json!("ProductTile"));
+	}
+
+	assert_eq!(Route_Entry(&Value, "R4")["State"], json!("Classified"));
+
+	assert_eq!(Route_Entry(&Value, "R17")["State"], json!("Classified"));
+
+	let Valid_Combinations = Routes
+		.iter()
+		.filter(|Row| {
+			Row["Kind"].as_str() == Some("Combination")
+				&& Row["Status"].as_str() == Some("Valid")
+		})
+		.count();
+
+	assert_eq!(Valid_Combinations, 84);
+
+	let Invalid_Combinations = Routes
+		.iter()
+		.filter(|Row| {
+			Row["Kind"].as_str() == Some("Combination")
+				&& Row["Status"].as_str() == Some("Invalid")
+		})
+		.count();
+
+	assert_eq!(Invalid_Combinations, 756);
+
+	for Row in Routes.iter().filter(|Row| {
+		Row["Kind"].as_str() == Some("Combination")
+			&& Row["Status"].as_str() == Some("Invalid")
+	}) {
+		assert!(
+			Row["Reason"]
+				.as_str()
+				.unwrap_or("")
+				.starts_with("Invalid_Route: "),
+			"invalid combination must carry invariant reason: {Row}"
+		);
+	}
+
+	assert_eq!(
+		Routes
+			.iter()
+			.filter(|Row| Row["Kind"].as_str() == Some("Profile"))
+			.count(),
+		35
+	);
+
+	assert_eq!(
+		Routes
+			.iter()
+			.filter(|Row| Row["Kind"].as_str() == Some("Overlay"))
+			.count(),
+		13
+	);
+
+	let Detail = RouteState::Check(&Dir).expect("ledger check");
+
+	assert!(Detail.contains("ProductTile 0"), "{Detail}");
+}
+
+/// Proves rerunning `RouteState::Fn` keeps a promoted surface `ProductTile`
+/// while the full route section is rebuilt, and the ledger stays valid.
+#[test]
+fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
+	let (_Temp, Dir) = Promoted();
+
+	let Value = RouteState::Fn(&Dir).expect("route state");
+
+	assert_eq!(Value["counts"]["ProductTile"], json!(1));
+
+	assert_eq!(Value["states"]["ProductTile"], json!(["VSCodeAPI/observed"]));
+
+	assert_eq!(
+		Value["routeCounts"],
+		json!({
+			"Classified": 795,
+			"DriverCandidate": 132,
+			"ProductTile": 4,
+			"total": 931,
+		})
+	);
+
+	assert_eq!(Row(&Value, "VSCodeAPI/observed")["State"], json!("ProductTile"));
+
+	assert_eq!(Row(&Value, "VSCodeAPI/observed")["Product"], json!(true));
+
+	assert_eq!(
+		Row(&Value, "VSCodeAPI/policyCandidate")["State"],
+		json!("DriverCandidate")
+	);
+
+	RouteState::Check(&Dir).expect("ledger check");
+}
+
+/// Proves `Check` refuses malformed, unsorted, duplicate, invalid-state and
+/// miscounted route sections.
+#[test]
+fn Check_Refuses_Invalid_Route_Section() {
+	let Cases:Vec<(&str, Box<dyn Fn(&mut Value)>)> = vec![
+		(
+			"Route_Unknown_State",
+			Box::new(|Value| {
+				Value["routes"][0]["State"] = json!("Bogus");
+			}),
+		),
+		(
+			"Route_Unknown_Status",
+			Box::new(|Value| {
+				Value["routes"][0]["Status"] = json!("Maybe");
+			}),
+		),
+		(
+			"Routes_Unsorted",
+			Box::new(|Value| {
+				let Routes = Value["routes"].as_array_mut().expect("routes");
+
+				Routes.swap(0, 1);
+			}),
+		),
+		(
+			"Duplicate_Route_ID",
+			Box::new(|Value| {
+				let Routes = Value["routes"].as_array_mut().expect("routes");
+
+				let First = Routes[0].clone();
+
+				Routes[1] = First;
+			}),
+		),
+		(
+			"Route_Classified_Missing_Reason",
+			Box::new(|Value| {
+				let Row = Value["routes"]
+					.as_array_mut()
+					.expect("routes")
+					.iter_mut()
+					.find(|Row| Row["State"].as_str() == Some("Classified"))
+					.expect("classified row");
+
+				Row["Reason"] = json!("");
+			}),
+		),
+		(
+			"Route_ProductTile_Invalid",
+			Box::new(|Value| {
+				let Row = Value["routes"]
+					.as_array_mut()
+					.expect("routes")
+					.iter_mut()
+					.find(|Row| Row["State"].as_str() == Some("ProductTile"))
+					.expect("product row");
+
+				Row["Status"] = json!("Gate");
+			}),
+		),
+		(
+			"Count_Mismatch: routeProductTile",
+			Box::new(|Value| {
+				Value["counts"]["routeProductTile"] = json!(5);
+			}),
+		),
+	];
+
+	for (Expected, Mutate) in Cases {
+		let (_Temp, Dir) = Fixture();
+
+		RouteState::Fn(&Dir).expect("ledger");
+
+		let Path = Dir.join("RouteState.json");
+
+		let mut Value = JSON::Read(&Path).expect("read ledger");
+
+		Mutate(&mut Value);
+
+		JSON::Write(&Path, &Value).expect("write ledger");
+
+		let Error = RouteState::Check(&Dir).expect_err("must refuse");
+
+		assert!(Error.contains(Expected), "expected {Expected} in {Error}");
+	}
+}
+
+/// Proves the real `Target/RouteState.json` keeps `402` surface
+/// `ProductTile` rows and the full route counts when present.
+#[test]
+fn Real_Target_Keeps_Surface_ProductTile_402_And_Route_Counts() {
+	let Target = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Target");
+
+	let Ledger = Target.join("RouteState.json");
+
+	if !Ledger.is_file() {
+		return;
+	}
+
+	let Value = JSON::Read(&Ledger).expect("read real ledger");
+
+	assert_eq!(Value["counts"]["ProductTile"], json!(402));
+
+	assert_eq!(
+		Value["routeCounts"],
+		json!({
+			"Classified": 795,
+			"DriverCandidate": 132,
+			"ProductTile": 4,
+			"total": 931,
+		})
+	);
+
+	assert_eq!(Value["routes"].as_array().expect("routes").len(), 931);
+
+	RouteState::Check(&Target).expect("real ledger check");
 }

@@ -14,6 +14,7 @@
 //! - `corroborate_parses_water_dir`: the `Corroborate` verb parses
 //!   `--WaterDir`.
 //! - `route_state_parses_water_dir`: the `RouteState` verb parses `--WaterDir`.
+//! - `routes_parses_water_dir`: the `Routes` verb parses `--WaterDir`.
 //! - `dictionary_parses_water_dir`, `surface_table_parses_water_dir`: the
 //!   `Dictionary` and `SurfaceTable` verbs parse `--WaterDir`.
 //! - `lowercase_verb_is_refused`: a lowercase verb spelling fails the parse.
@@ -74,6 +75,7 @@ fn every_verb_is_listed_in_help() {
 		"Route",
 		"Corroborate",
 		"RouteState",
+		"Routes",
 		"Reverse",
 		"Parity",
 		"Flow",
@@ -279,6 +281,26 @@ fn route_state_parses_water_dir() {
 		},
 
 		_ => panic!("expected RouteState"),
+	}
+}
+
+/// `Routes --WaterDir` parses the water directory flag.
+#[test]
+fn routes_parses_water_dir() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"Routes",
+		"--WaterDir",
+		"WaterDir",
+	])
+	.expect("parse Routes");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::Routes { WaterDir }) => {
+			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+		},
+
+		_ => panic!("expected Routes"),
 	}
 }
 

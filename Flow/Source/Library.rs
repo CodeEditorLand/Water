@@ -55,6 +55,8 @@ pub mod Flow;
 
 pub mod Promotion;
 
+pub mod RouteRecord;
+
 pub mod RouteState;
 
 pub mod Selfcheck;

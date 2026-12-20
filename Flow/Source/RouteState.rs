@@ -591,6 +591,175 @@ fn Corroboration_Of(
 	Ok((Out, true))
 }
 
+/// Reads route/variant rows from `<Target>/Policy.json` `routes` when present,
+/// otherwise from the canonical `Policy::RouteRecord` table, and maps each row
+/// to a deterministic route state (`ProductTile` for valid named routes,
+/// `DriverCandidate` for valid combinations/profiles/overlays, `Classified`
+/// for gated or invalid rows). Never promotes surfaces or mutates existing
+/// promotions.
+fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
+	let Policy_Path = Target.join("Policy.json");
+
+	let mut Raw:Vec<Value> = Vec::new();
+
+	let mut From_Policy = false;
+
+	if Policy_Path.is_file() {
+		let Value = Hosted::JSON::Read(&Policy_Path).map_err(|Error| {
+			format!("RouteState refused: Policy_Unreadable: {Error}")
+		})?;
+
+		if let Some(Routes_Value) = Value.get("routes") {
+			let Some(Rows) = Routes_Value.as_array() else {
+				return Err(format!(
+					"RouteState refused: {}: `routes` must be an array",
+					Policy_Path.display()
+				));
+			};
+
+			for (Index, Row) in Rows.iter().enumerate() {
+				for Key in ["ID", "Kind", "Status", "Reason"] {
+					let Present = Row
+						.get(Key)
+						.and_then(Value::as_str)
+						.map(|Text| !Text.trim().is_empty())
+						.unwrap_or(false);
+
+					if !Present {
+						return Err(format!(
+							"RouteState refused: {}: route row {Index} \
+							 missing non-empty string `{Key}`",
+							Policy_Path.display()
+						));
+					}
+				}
+
+				let Status = Row
+					.get("Status")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
+				if !matches!(Status, "Valid" | "Invalid" | "Gate") {
+					return Err(format!(
+						"RouteState refused: {}: route row {Index} unknown \
+						 Status `{Status}`",
+						Policy_Path.display()
+					));
+				}
+			}
+
+			From_Policy = true;
+
+			Raw = Rows.clone();
+		}
+	}
+
+	if !From_Policy {
+		Raw = Policy::RouteRecord::Policy_Rows()
+			.into_iter()
+			.filter_map(|Row| serde_json::to_value(Row).ok())
+			.collect();
+	}
+
+	let mut Out:Vec<Value> = Vec::new();
+
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+
+	for (Index, Row) in Raw.iter().enumerate() {
+		let Text = |Key:&str| -> String {
+			Row.get(Key)
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		};
+
+		let ID = Text("ID");
+
+		if ID.trim().is_empty() {
+			return Err(format!(
+				"RouteState refused: route row {Index} missing non-empty `ID`"
+			));
+		}
+
+		if !Seen.insert(ID.clone()) {
+			return Err(format!(
+				"RouteState refused: duplicate route `ID`: {ID}"
+			));
+		}
+
+		let Kind = Text("Kind");
+
+		let Status = Text("Status");
+
+		let Reason = Text("Reason");
+
+		let Evidence = Text("Evidence");
+
+		let Strategy = if Row
+			.get("Strategy")
+			.and_then(Value::as_str)
+			.map(|Text| !Text.is_empty())
+			.unwrap_or(false)
+		{
+			Text("Strategy")
+		} else if Status == "Valid" {
+			"Fuzz".to_string()
+		} else {
+			"Skip".to_string()
+		};
+
+		let (State, Classification) =
+			if Status == "Valid" && Kind == "Route" {
+				("ProductTile", "ValidRoute")
+			} else if Status == "Valid" {
+				("DriverCandidate", "ValidVariant")
+			} else if Status == "Gate" {
+				("Classified", "Gate")
+			} else if Status == "Invalid" {
+				("Classified", "Invalid")
+			} else {
+				return Err(format!(
+					"RouteState refused: route `{ID}` unknown Status \
+					 `{Status}`"
+				));
+			};
+
+		let Witness = if Reason.trim().is_empty() {
+			Evidence.clone()
+		} else if Evidence.trim().is_empty() {
+			Reason.clone()
+		} else {
+			format!("{}: {}", Reason, Evidence)
+		};
+
+		Out.push(json!({
+			"Classification": Classification,
+			"Compile": Text("Compile"),
+			"Evidence": Evidence,
+			"ExtensionHost": Text("ExtensionHost"),
+			"ID": ID,
+			"Kind": Kind,
+			"Reason": Reason,
+			"Route": Text("Route"),
+			"Shell": Text("Shell"),
+			"State": State,
+			"Status": Status,
+			"Strategy": Strategy,
+			"Transport": Text("Transport"),
+			"Witness": Witness,
+			"Workbench": Text("Workbench"),
+		}));
+	}
+
+	Out.sort_by(|Left, Right| {
+		Left.get("ID")
+			.and_then(Value::as_str)
+			.cmp(&Right.get("ID").and_then(Value::as_str))
+	});
+
+	Ok(Out)
+}
+
 /// An existing promoted `ProductTile` row carried forward from a prior ledger.
 struct Existing_Promoted_Row {
 	From:String,
@@ -800,6 +969,25 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		Corroboration_Of(WaterDir, &Target)?;
 
 	let Existing = Existing_Of(&Target)?;
+
+	let Routes = Routes_Of(&Target)?;
+
+	let Route_Product_Tile = Routes
+		.iter()
+		.filter(|Row| Row.get("State").and_then(Value::as_str) == Some("ProductTile"))
+		.count();
+
+	let Route_Classified = Routes
+		.iter()
+		.filter(|Row| Row.get("State").and_then(Value::as_str) == Some("Classified"))
+		.count();
+
+	let Route_Driver_Candidate = Routes
+		.iter()
+		.filter(|Row| {
+			Row.get("State").and_then(Value::as_str) == Some("DriverCandidate")
+		})
+		.count();
 
 	let mut All:BBTreeSet<String> = BBTreeSet::new();
 
@@ -1084,6 +1272,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"routeObserved": Route_Observed.len(),
 		"routePolicyMissing": Route_Policy_Missing.len(),
 		"routePolicySkipped": Route_Policy_Skipped.len(),
+		"routeTotal": Routes.len(),
+		"routeClassified": Route_Classified,
+		"routeDriverCandidate": Route_Driver_Candidate,
+		"routeProductTile": Route_Product_Tile,
 		"routeUnmatched": Route_Unmatched.len(),
 		"routeUnobservable": Route_Unobservable.len(),
 		"total": Surfaces.len(),
@@ -1138,6 +1330,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				"path": "Policy.json",
 				"present": Policy_Present,
 				"rows": Policy_Rows.len(),
+				"routes": Routes.len(),
 			},
 			"Unobservable": {
 				"path": "Unobservable.json",
@@ -1147,6 +1340,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		},
 		"policyMissing": Route_Policy_Missing.iter().collect::<Vec<&String>>(),
 		"promotions": Promotions,
+		"routeCounts": {
+			"Classified": Route_Classified,
+			"DriverCandidate": Route_Driver_Candidate,
+			"ProductTile": Route_Product_Tile,
+			"total": Routes.len(),
+		},
+		"routes": Routes,
 		"schema": "RouteState/0.1.0",
 		"states": States,
 		"surfaces": Surfaces,
@@ -1601,6 +1801,109 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 	)?;
 
 	Check_Count("corroborationNotIndependent", Corroboration_Not_Independent)?;
+
+	if let Some(Routes_Value) = Value.get("routes") {
+		let Some(Routes) = Routes_Value.as_array() else {
+			return Err("RouteState refused: Routes_Invalid: routes".into());
+		};
+
+		let mut Route_Seen:BBTreeSet<String> = BBTreeSet::new();
+
+		let mut Route_Last:Option<String> = None;
+
+		let mut Route_Product = 0usize;
+
+		let mut Route_Classified = 0usize;
+
+		let mut Route_Driver = 0usize;
+
+		for (Index, Row) in Routes.iter().enumerate() {
+			let ID = Row
+				.get("ID")
+				.and_then(|Item| Item.as_str())
+				.filter(|Item| !Item.trim().is_empty())
+				.ok_or_else(|| {
+					format!("RouteState refused: route {Index} missing ID")
+				})?;
+
+			if !Route_Seen.insert(ID.to_string()) {
+				return Err(format!(
+					"RouteState refused: Duplicate_Route_ID: {ID}"
+				));
+			}
+
+			if let Some(Previous) = &Route_Last {
+				if ID < Previous.as_str() {
+					return Err(format!(
+						"RouteState refused: Routes_Unsorted: {ID}"
+					));
+				}
+			}
+
+			Route_Last = Some(ID.to_string());
+
+			let Status = Row
+				.get("Status")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("");
+
+			if !matches!(Status, "Valid" | "Invalid" | "Gate") {
+				return Err(format!(
+					"RouteState refused: Route_Unknown_Status: {ID} = {Status}"
+				));
+			}
+
+			let Route_State = Row
+				.get("State")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("");
+
+			if !matches!(
+				Route_State,
+				"ProductTile" | "Classified" | "DriverCandidate"
+			) {
+				return Err(format!(
+					"RouteState refused: Route_Unknown_State: {ID} = \
+					 {Route_State}"
+				));
+			}
+
+			if Route_State == "ProductTile" && Status != "Valid" {
+				return Err(format!(
+					"RouteState refused: Route_ProductTile_Invalid: {ID}"
+				));
+			}
+
+			if Route_State == "Classified" {
+				let Reason = Row
+					.get("Reason")
+					.and_then(|Item| Item.as_str())
+					.unwrap_or("")
+					.trim();
+
+				if Reason.is_empty() {
+					return Err(format!(
+						"RouteState refused: Route_Classified_Missing_Reason: \
+						 {ID}"
+					));
+				}
+
+				Route_Classified += 1;
+			} else if Route_State == "ProductTile" {
+				Route_Product += 1;
+			} else {
+				Route_Driver += 1;
+			}
+		}
+
+		Check_Count("routeTotal", Routes.len())?;
+
+		Check_Count("routeProductTile", Route_Product)?;
+
+		Check_Count("routeClassified", Route_Classified)?;
+
+		Check_Count("routeDriverCandidate", Route_Driver)?;
+	}
 
 	Ok(format!(
 		"routeState total {} DriverCandidate {} Observed {} Classified {} \

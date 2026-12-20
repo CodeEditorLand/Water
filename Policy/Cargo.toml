@@ -38,6 +38,10 @@ name = "Policy"
 path = "Test/Policy.rs"
 
 [[test]]
+name = "RouteRecord"
+path = "Test/RouteRecord.rs"
+
+[[test]]
 name = "Fixture"
 path = "Test/Fixture.rs"
 

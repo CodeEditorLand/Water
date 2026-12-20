@@ -565,6 +565,8 @@ pub fn Fn(
 
 	let _Report = crate::Gate::Require(WaterDir, &Gate_List)?;
 
+	let Route_Selection = crate::Route::Read(WaterDir)?;
+
 	let Out = match crate::Tree::Generated(Mountain, "Mountain") {
 		Some(Out) => Out,
 
@@ -854,6 +856,22 @@ pub fn Fn(
 	Emitted.insert("Contract.rs".into());
 
 	Count += 1;
+
+	if !Route_Selection.Rows.is_empty() {
+		let RouteFile = crate::Route::Mountain_Source(&Route_Selection);
+
+		crate::Write::Fn(&Out.join("Route.rs"), &RouteFile)?;
+
+		Emitted.insert("Route.rs".into());
+
+		Modules.push(quote! {
+			/// Generated route/variant records and invariants.
+			#[path = "Route.rs"]
+			pub mod Route;
+		});
+
+		Count += 1;
+	}
 
 	let ModuleFile = Hosted::Code::Pretty(
 		quote! { #(#Modules)* },

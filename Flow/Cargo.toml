@@ -22,6 +22,7 @@ Emit = { workspace = true }
 Harness = { workspace = true }
 Map = { workspace = true }
 Parity = { workspace = true }
+Policy = { workspace = true }
 Reverse = { workspace = true }
 Schema = { workspace = true }
 Surface = { workspace = true }
@@ -46,6 +47,10 @@ path = "Test/Flow.rs"
 [[test]]
 name = "Promotion"
 path = "Test/Promotion.rs"
+
+[[test]]
+name = "RouteRecord"
+path = "Test/RouteRecord.rs"
 
 [[test]]
 name = "RouteState"

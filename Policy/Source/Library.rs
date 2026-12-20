@@ -88,5 +88,8 @@ pub mod Rules;
 /// Builds explicit rows for route-declared ExtHostRPC and Node surfaces.
 pub mod Route;
 
+/// Enumerates named routes, route combinations, profiles and overlays.
+pub mod RouteRecord;
+
 /// Slices source spans with collapsed whitespace.
 pub mod Slice;
