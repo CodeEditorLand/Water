@@ -382,14 +382,18 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 
 	assert_eq!(
 		Probe::Resolve_With(Root.path(), "", &LandProbe).unwrap(),
-		LandProbe.to_string_lossy()
+		std::fs::canonicalize(&LandProbe)
+			.unwrap()
+			.to_string_lossy()
 	);
 
 	std::fs::write(Root.path().join("probe.node"), "x").unwrap();
 
 	assert_eq!(
 		Probe::Resolve_With(Root.path(), "", &LandProbe).unwrap(),
-		Root.path().join("probe.node").to_string_lossy()
+		std::fs::canonicalize(Root.path().join("probe.node"))
+			.unwrap()
+			.to_string_lossy()
 	);
 
 	let Debug = tempfile::tempdir().unwrap();
@@ -400,7 +404,41 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 
 	assert_eq!(
 		Probe::Resolve_With(Debug.path(), "", &LandProbe).unwrap(),
-		Debug.path().join("debug/probe.node").to_string_lossy()
+		std::fs::canonicalize(Debug.path().join("debug/probe.node"))
+			.unwrap()
+			.to_string_lossy()
+	);
+}
+
+/// Proves a relative `WaterDir` resolves to an absolute canonical probe path.
+#[test]
+fn Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir() {
+	let Cwd = std::env::current_dir().unwrap();
+
+	let Root = tempfile::Builder::new()
+		.prefix(".probe-relative-")
+		.tempdir_in(&Cwd)
+		.unwrap();
+
+	std::fs::create_dir_all(Root.path().join("debug")).unwrap();
+
+	let ProbeFile = Root.path().join("debug/probe.node");
+
+	std::fs::write(&ProbeFile, "x").unwrap();
+
+	let Relative = Root.path().strip_prefix(&Cwd).unwrap();
+
+	let Resolved =
+		Probe::Resolve_With(Relative, "", &Cwd.join("missing-probe.node"))
+			.unwrap();
+
+	assert!(Path::new(&Resolved).is_absolute());
+
+	assert_eq!(
+		Resolved,
+		std::fs::canonicalize(&ProbeFile)
+			.unwrap()
+			.to_string_lossy()
 	);
 }
 

@@ -6,39 +6,53 @@
 //!   directory (`WaterDir` when it holds `Coverage.json`, otherwise
 //!   `WaterDir/Target`), reads `Coverage.json` `route` (`declared`, `observed`,
 //!   `policySkipped`, `unobservable`, `control`, `gap`, `policyMissing`,
-//!   `unmatched`), `Policy.json` `surfaces[]` and optional `Unobservable.json`
-//!   (`{Surface, Witness}` rows), and writes deterministic `RouteState.json`.
+//!   `unmatched`), `Policy.json` `surfaces[]`, optional `Unobservable.json`
+//!   (`{Surface, Witness}` rows) and optional `Corroboration.json` (`{Surface,
+//!   Sources, Independent, Agree, Witness}` rows), and writes deterministic
+//!   `RouteState.json`.
 //! - `MUST` assign each surface exactly one state: `Observed` for route
-//!   observed, `Classified` for route policySkipped/unobservable/control, `Gap`
-//!   for route gap, `DriverCandidate` for route-declared candidates with no
-//!   observation/classification and for Policy rows outside the route
-//!   partition, and never `Corroborated`/`ProductTile` without corroboration
-//!   and gate evidence.
-//! - `MUST` sort surfaces, states, classifications, witnesses and lists
-//!   deterministically and write `{schema, basis, inputs, counts, states,
-//!   classifications, witnesses, policyMissing, unmatched, surfaces,
-//!   promotions, demotions}`.
+//!   observed without corroboration, `Corroborated` for route observed with
+//!   corroboration (`Independent && Agree` and non-empty `Sources`), `Gap` with
+//!   classification `Disagreement` for route observed whose corroboration
+//!   disagrees (`Agree:false`), `Classified` for route
+//!   policySkipped/unobservable/control, `Gap` for route gap, `DriverCandidate`
+//!   for route-declared candidates with no observation/classification and for
+//!   Policy/Corroboration rows outside the route partition; never emits
+//!   `ProductTile` automatically (`ProductTile` only via explicit `Promote`
+//!   with `Corroborated && Gate`).
+//! - `MUST` validate every `Corroboration.json` row (non-empty `Surface`,
+//!   non-empty `Sources` of non-empty strings, boolean `Independent`/`Agree`,
+//!   non-empty `Witness`, unique `Surface`) and refuse malformed rows.
+//! - `MUST` sort surfaces, states, classifications, witnesses, sources and
+//!   lists deterministically and write `{schema, basis, inputs, counts, states,
+//!   classifications, corroboration, witnesses, policyMissing, unmatched,
+//!   surfaces, promotions, demotions}`.
 //! - `Promote(From, To, Corroborated, Gate) -> Result<State, String>`:
 //!   validates the switch; refuses `DriverCandidate -> ProductTile` and refuses
 //!   `ProductTile` unless `Corroborated && Gate`; returns `To` on success.
 //! - `Demote(From) -> Result<State, String>`: returns a row to `Gap` when its
 //!   witness is stale; refuses `Gap`.
 //! - `Check(WaterDir) -> Result<String, String>`: validates `RouteState.json`
-//!   state/row/count consistency, classification witnesses and the product
+//!   state/row/count consistency, classification witnesses, corroboration
+//!   evidence (`Corroborated` rows carry independent agreeing sources and a
+//!   witness; `Disagreement` rows are `Gap` with a witness) and the product
 //!   boundary (only `ProductTile` rows carry `Product:true`, and only with
 //!   corroboration and gate).
 //! - `Emits_Product(State) -> bool`: true only for `ProductTile`.
-//! - Refuses unreadable/malformed `Coverage.json`, malformed `Policy.json` or
-//!   `Unobservable.json`, missing `route`, invalid unobservable rows and
-//!   unwritable `RouteState.json` as `Err(String)` (mechanism: `Result`).
+//! - Refuses unreadable/malformed `Coverage.json`, malformed `Policy.json`,
+//!   `Unobservable.json` or `Corroboration.json`, missing `route`, invalid
+//!   unobservable/corroboration rows and unwritable `RouteState.json` as
+//!   `Err(String)` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - First slice: no corroboration source is read yet, so no row is
-//!   `Corroborated` or `ProductTile`; `promotions`/`demotions` are empty and
-//!   `depth` is not recorded.
-//! - `Policy.json` and `Unobservable.json` are optional inputs; their absence
-//!   yields zero policy rows / zero witnesses, never a silent `ProductTile`.
+//! - Corroboration is read only from an explicit `Corroboration.json` ledger;
+//!   derivation from `OracleExecution.json` / `Replay.json` is not wired yet.
+//!   No row is promoted to `ProductTile` automatically;
+//!   `promotions`/`demotions` stay empty and `depth` is not recorded.
+//! - `Policy.json`, `Unobservable.json` and `Corroboration.json` are optional
+//!   inputs; their absence yields zero policy rows / zero witnesses / zero
+//!   corroboration rows, never a silent `ProductTile`.
 //! - Not wired into `Selfcheck` or the CLI yet.
 
 use std::path::{Path, PathBuf};
@@ -231,6 +245,17 @@ struct Policy_Row {
 	Reason:Option<String>,
 }
 
+/// A `Corroboration.json` row, reduced to the fields the switch needs.
+struct Corroboration_Row {
+	Sources:Vec<String>,
+
+	Independent:bool,
+
+	Agree:bool,
+
+	Witness:String,
+}
+
 /// Resolves the directory holding `Coverage.json` / `RouteState.json`.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
 	if WaterDir.join("Coverage.json").is_file()
@@ -382,15 +407,163 @@ fn Unobservable_Of(
 	Ok((Out, true))
 }
 
+/// Reads optional `Corroboration.json` rows `{Surface, Sources, Independent,
+/// Agree, Witness}` from the resolved target directory or the Water root and
+/// returns them keyed by surface; malformed rows, empty sources and duplicate
+/// surfaces are refused.
+fn Corroboration_Of(
+	WaterDir:&Path,
+	Target:&Path,
+) -> Result<(BBTreeMap<String, Corroboration_Row>, bool), String> {
+	let mut Out:BBTreeMap<String, Corroboration_Row> = BBTreeMap::new();
+
+	let Target_Path = Target.join("Corroboration.json");
+
+	let Water_Path = WaterDir.join("Corroboration.json");
+
+	let Path = if Target_Path.is_file() {
+		Target_Path
+	} else if Water_Path.is_file() {
+		Water_Path
+	} else {
+		return Ok((Out, false));
+	};
+
+	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+		format!("RouteState refused: Corroboration_Unreadable: {Error}")
+	})?;
+
+	let Some(Rows) = Value.as_array() else {
+		return Err(format!(
+			"RouteState refused: {}: expected an array of corroboration rows",
+			Path.display()
+		));
+	};
+
+	for (Index, Row) in Rows.iter().enumerate() {
+		let Surface = Row
+			.get("Surface")
+			.and_then(|Item| Item.as_str())
+			.filter(|Item| !Item.trim().is_empty())
+			.ok_or_else(|| {
+				format!(
+					"RouteState refused: {}: corroboration row {} missing \
+					 non-empty string `Surface`",
+					Path.display(),
+					Index
+				)
+			})?;
+
+		let Some(Source_Rows) =
+			Row.get("Sources").and_then(|Item| Item.as_array())
+		else {
+			return Err(format!(
+				"RouteState refused: {}: corroboration row {} missing array \
+				 `Sources`",
+				Path.display(),
+				Index
+			));
+		};
+
+		let mut Sources:BBTreeSet<String> = BBTreeSet::new();
+
+		for Source in Source_Rows {
+			let Name = Source
+				.as_str()
+				.filter(|Item| !Item.trim().is_empty())
+				.ok_or_else(|| {
+				format!(
+					"RouteState refused: {}: corroboration row {} \
+						 `Sources` must contain non-empty strings",
+					Path.display(),
+					Index
+				)
+			})?;
+
+			Sources.insert(Name.to_string());
+		}
+
+		if Sources.is_empty() {
+			return Err(format!(
+				"RouteState refused: {}: corroboration row {} has empty \
+				 `Sources`",
+				Path.display(),
+				Index
+			));
+		}
+
+		let Independent = Row
+			.get("Independent")
+			.and_then(|Item| Item.as_bool())
+			.ok_or_else(|| {
+				format!(
+					"RouteState refused: {}: corroboration row {} missing \
+					 boolean `Independent`",
+					Path.display(),
+					Index
+				)
+			})?;
+
+		let Agree = Row
+			.get("Agree")
+			.and_then(|Item| Item.as_bool())
+			.ok_or_else(|| {
+				format!(
+					"RouteState refused: {}: corroboration row {} missing \
+					 boolean `Agree`",
+					Path.display(),
+					Index
+				)
+			})?;
+
+		let Witness = Row
+			.get("Witness")
+			.and_then(|Item| Item.as_str())
+			.filter(|Item| !Item.trim().is_empty())
+			.ok_or_else(|| {
+				format!(
+					"RouteState refused: {}: corroboration row {} missing \
+					 non-empty string `Witness`",
+					Path.display(),
+					Index
+				)
+			})?;
+
+		if Out.contains_key(Surface) {
+			return Err(format!(
+				"RouteState refused: {}: duplicate corroboration `Surface`: \
+				 {Surface}",
+				Path.display()
+			));
+		}
+
+		Out.insert(
+			Surface.to_string(),
+			Corroboration_Row {
+				Sources:Sources.into_iter().collect(),
+
+				Independent,
+
+				Agree,
+
+				Witness:Witness.to_string(),
+			},
+		);
+	}
+
+	Ok((Out, true))
+}
+
 /// Builds the deterministic `RouteState.json` ledger from `Coverage.json`
-/// `route`, `Policy.json` and optional `Unobservable.json`, writes it to the
-/// target directory, and returns the written JSON value.
+/// `route`, `Policy.json`, optional `Unobservable.json` and optional
+/// `Corroboration.json`, writes it to the target directory, and returns the
+/// written JSON value.
 ///
 /// # Errors
 ///
 /// Returns `RouteState refused: ...` when `Coverage.json` is missing or
-/// malformed, `route` is missing, `Policy.json` or `Unobservable.json` is
-/// malformed, or `RouteState.json` cannot be written.
+/// malformed, `route` is missing, `Policy.json`, `Unobservable.json` or
+/// `Corroboration.json` is malformed, or `RouteState.json` cannot be written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Target = Target_Dir(WaterDir);
 
@@ -438,6 +611,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let (Unobservable_Witnesses, Unobservable_Present) =
 		Unobservable_Of(&Target)?;
 
+	let (Corroboration_Rows, Corroboration_Present) =
+		Corroboration_Of(WaterDir, &Target)?;
+
 	let mut All:BBTreeSet<String> = BBTreeSet::new();
 
 	for Set in [
@@ -461,6 +637,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		All.insert(Item.clone());
 	}
 
+	for Item in Corroboration_Rows.keys() {
+		All.insert(Item.clone());
+	}
+
 	let mut Surfaces:Vec<Value> = Vec::new();
 
 	let mut State_Driver_Candidate:Vec<String> = Vec::new();
@@ -477,9 +657,23 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let mut Witnesses:BBTreeMap<String, String> = BBTreeMap::new();
 
+	let mut Disagreement_Surfaces:Vec<String> = Vec::new();
+
+	let mut Not_Independent_Surfaces:Vec<String> = Vec::new();
+
 	for Surface in All.iter() {
+		let Corroboration = Corroboration_Rows.get(Surface);
+
 		let (State, Classification) = if Route_Observed.contains(Surface) {
-			(State::Observed, "Observed")
+			match Corroboration {
+				Some(Row) if !Row.Agree => (State::Gap, "Disagreement"),
+
+				Some(Row) if Row.Independent => {
+					(State::Corroborated, "Observed")
+				},
+
+				_ => (State::Observed, "Observed"),
+			}
 		} else if Route_Policy_Skipped.contains(Surface) {
 			(State::Classified, "PolicySkipped")
 		} else if Route_Unobservable.contains(Surface) {
@@ -492,6 +686,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			(State::DriverCandidate, "RouteDeclared")
 		} else if Unobservable_Witnesses.contains_key(Surface) {
 			(State::Classified, "Unobservable")
+		} else if Corroboration_Rows.contains_key(Surface) {
+			(State::DriverCandidate, "CorroborationCandidate")
 		} else {
 			(State::DriverCandidate, "PolicyCandidate")
 		};
@@ -505,11 +701,27 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 			"Control" => Some("control allowlist".to_string()),
 
+			"Disagreement" => Corroboration.map(|Row| Row.Witness.clone()),
+
+			"Observed" if State == State::Corroborated => {
+				Corroboration.map(|Row| Row.Witness.clone())
+			},
+
 			_ => None,
 		};
 
 		if let Some(Text) = Witness.clone() {
 			Witnesses.insert(Surface.clone(), Text);
+		}
+
+		if Classification == "Disagreement" {
+			Disagreement_Surfaces.push(Surface.clone());
+		}
+
+		if let Some(Row) = Corroboration {
+			if Row.Agree && !Row.Independent {
+				Not_Independent_Surfaces.push(Surface.clone());
+			}
 		}
 
 		let Policy_Value = Policy_Rows
@@ -524,15 +736,31 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			})
 			.unwrap_or(Value::Null);
 
-		let From = match State {
-			State::DriverCandidate => None,
+		let Corroboration_Value = Corroboration
+			.map(|Row| {
+				json!({
+					"Agree": Row.Agree,
+					"Independent": Row.Independent,
+					"Sources": &Row.Sources,
+					"Witness": &Row.Witness,
+				})
+			})
+			.unwrap_or(Value::Null);
+
+		let From = match (State, Classification) {
+			(State::DriverCandidate, _) => None,
+
+			(State::Corroborated, _) => Some(State_Name(State::Observed)),
+
+			(State::Gap, "Disagreement") => Some(State_Name(State::Observed)),
 
 			_ => Some(State_Name(State::DriverCandidate)),
 		};
 
 		Surfaces.push(json!({
 			"Classification": Classification,
-			"Corroborated": false,
+			"Corroborated": State == State::Corroborated,
+			"Corroboration": Corroboration_Value,
 			"From": From,
 			"Gate": false,
 			"Policy": Policy_Value,
@@ -576,6 +804,14 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"Gap": State_Gap.len(),
 		"Observed": State_Observed.len(),
 		"ProductTile": State_Product_Tile.len(),
+		"corroborationCorroborated": State_Corroborated.len(),
+		"corroborationDisagreementGaps": Disagreement_Surfaces.len(),
+		"corroborationDisagreements": Corroboration_Rows
+			.values()
+			.filter(|Row| !Row.Agree)
+			.count(),
+		"corroborationNotIndependent": Not_Independent_Surfaces.len(),
+		"corroborationRows": Corroboration_Rows.len(),
 		"policyRows": Policy_Rows.len(),
 		"routeControl": Route_Control.len(),
 		"routeDeclared": Route_Declared.len(),
@@ -608,16 +844,27 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	);
 
 	let Value = json!({
-		"basis": "Coverage.json route partition + Policy.json + Unobservable.json",
+		"basis": "Coverage.json route partition + Policy.json + Unobservable.json + Corroboration.json",
 		"classifications": {
 			"control": Route_Control.iter().collect::<Vec<&String>>(),
+			"disagreement": &Disagreement_Surfaces,
 			"gap": Route_Gap.iter().collect::<Vec<&String>>(),
 			"policySkipped": Route_Policy_Skipped.iter().collect::<Vec<&String>>(),
 			"unobservable": Route_Unobservable.iter().collect::<Vec<&String>>(),
 		},
+		"corroboration": {
+			"disagreements": &Disagreement_Surfaces,
+			"notIndependent": &Not_Independent_Surfaces,
+			"rows": Corroboration_Rows.len(),
+		},
 		"counts": Counts,
 		"demotions": Vec::<Value>::new(),
 		"inputs": {
+			"Corroboration": {
+				"path": "Corroboration.json",
+				"present": Corroboration_Present,
+				"rows": Corroboration_Rows.len(),
+			},
 			"Coverage": {
 				"path": "Coverage.json",
 				"present": true,
@@ -648,9 +895,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 }
 
 /// Validates `RouteState.json`: row/state/count consistency, classification
-/// witnesses, sorted surfaces, and the product boundary (`Product:true` only
-/// on `ProductTile`, and `ProductTile` only with `Corroborated && Gate` and
-/// never directly from `DriverCandidate`).
+/// witnesses, corroboration evidence (`Corroborated` rows carry independent
+/// agreeing sources and a witness; `Disagreement` rows are `Gap` with a
+/// witness; corroboration counts match the rows), sorted surfaces, and the
+/// product boundary (`Product:true` only on `ProductTile`, and `ProductTile`
+/// only with `Corroborated && Gate` and never directly from `DriverCandidate`).
 ///
 /// # Errors
 ///
@@ -690,6 +939,16 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 	let mut Expected:BBTreeMap<&'static str, Vec<String>> = BBTreeMap::new();
 
 	let mut Last:Option<String> = None;
+
+	let mut Corroboration_Seen:usize = 0;
+
+	let mut Corroboration_Corroborated:usize = 0;
+
+	let mut Corroboration_Disagreement_Rows:usize = 0;
+
+	let mut Corroboration_Disagreement_Gaps:usize = 0;
+
+	let mut Corroboration_Not_Independent:usize = 0;
 
 	for (Index, Row) in Surfaces.iter().enumerate() {
 		let Surface = Row
@@ -739,6 +998,64 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 		let Product =
 			Row.get("Product").and_then(|Item| Item.as_bool()).unwrap_or(false);
 
+		let Corroboration =
+			Row.get("Corroboration").filter(|Item| Item.is_object());
+
+		let Corroboration_Independent = Corroboration
+			.and_then(|Evidence| Evidence.get("Independent"))
+			.and_then(|Item| Item.as_bool())
+			.unwrap_or(false);
+
+		let Corroboration_Agree = Corroboration
+			.and_then(|Evidence| Evidence.get("Agree"))
+			.and_then(|Item| Item.as_bool())
+			.unwrap_or(false);
+
+		if let Some(Evidence) = Corroboration {
+			let Sources_Ok = Evidence
+				.get("Sources")
+				.and_then(|Item| Item.as_array())
+				.map(|Items| {
+					!Items.is_empty()
+						&& Items.iter().all(|Item| {
+							Item.as_str()
+								.map(|Text| !Text.trim().is_empty())
+								.unwrap_or(false)
+						})
+				})
+				.unwrap_or(false);
+
+			let Witness_Ok = Evidence
+				.get("Witness")
+				.and_then(|Item| Item.as_str())
+				.map(|Text| !Text.trim().is_empty())
+				.unwrap_or(false);
+
+			let Independent_Ok = Evidence
+				.get("Independent")
+				.and_then(|Item| Item.as_bool())
+				.is_some();
+
+			let Agree_Ok =
+				Evidence.get("Agree").and_then(|Item| Item.as_bool()).is_some();
+
+			if !(Sources_Ok && Witness_Ok && Independent_Ok && Agree_Ok) {
+				return Err(format!(
+					"RouteState refused: Corroboration_Malformed: {Surface}"
+				));
+			}
+
+			Corroboration_Seen += 1;
+
+			if !Corroboration_Agree {
+				Corroboration_Disagreement_Rows += 1;
+			}
+
+			if Corroboration_Agree && !Corroboration_Independent {
+				Corroboration_Not_Independent += 1;
+			}
+		}
+
 		if Product != Emits_Product(State) {
 			return Err(format!(
 				"RouteState refused: Product_Flag_Mismatch: {Surface}"
@@ -778,6 +1095,40 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			));
 		}
 
+		if State == State::Corroborated {
+			let From =
+				Row.get("From").and_then(|Item| Item.as_str()).unwrap_or("");
+
+			if From == State_Name(State::DriverCandidate) {
+				return Err(format!(
+					"RouteState refused: \
+					 Corroborated_From_DriverCandidate: {Surface}"
+				));
+			}
+
+			if Corroboration.is_none()
+				|| !Corroboration_Independent
+				|| !Corroboration_Agree
+			{
+				return Err(format!(
+					"RouteState refused: Corroborated_Requires_Evidence: \
+					 {Surface}"
+				));
+			}
+
+			Corroboration_Corroborated += 1;
+		}
+
+		if State == State::Observed
+			&& Corroboration.is_some()
+			&& Corroboration_Independent
+			&& Corroboration_Agree
+		{
+			return Err(format!(
+				"RouteState refused: Observed_With_Corroboration: {Surface}"
+			));
+		}
+
 		if State == State::DriverCandidate && (Corroborated || Gate) {
 			return Err(format!(
 				"RouteState refused: DriverCandidate_Has_Product_Evidence: \
@@ -812,6 +1163,41 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 					"RouteState refused: Classified_Missing_Witness: {Surface}"
 				));
 			}
+		}
+
+		let Classification = Row
+			.get("Classification")
+			.and_then(|Item| Item.as_str())
+			.unwrap_or("");
+
+		if Classification == "Disagreement" {
+			if State != State::Gap {
+				return Err(format!(
+					"RouteState refused: Disagreement_Requires_Gap: {Surface}"
+				));
+			}
+
+			if Corroboration.is_none() || Corroboration_Agree {
+				return Err(format!(
+					"RouteState refused: \
+					 Disagreement_Requires_Corroboration: {Surface}"
+				));
+			}
+
+			let Witness = Row
+				.get("Witness")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("")
+				.trim();
+
+			if Witness.is_empty() {
+				return Err(format!(
+					"RouteState refused: Disagreement_Missing_Witness: \
+					 {Surface}"
+				));
+			}
+
+			Corroboration_Disagreement_Gaps += 1;
 		}
 
 		let Key = State_Name(State);
@@ -875,6 +1261,39 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			Total
 		));
 	}
+
+	let Check_Count = |Key:&str, Expected_Count:usize| -> Result<(), String> {
+		let Some(Item) = Counts_Value.get(Key) else {
+			return Ok(());
+		};
+
+		let Listed = Item.as_u64().ok_or_else(|| {
+			format!("RouteState refused: Count_Mismatch: {Key}")
+		})? as usize;
+
+		if Listed != Expected_Count {
+			return Err(format!(
+				"RouteState refused: Count_Mismatch: {Key} expected {} \
+				 found {}",
+				Expected_Count, Listed
+			));
+		}
+
+		Ok(())
+	};
+
+	Check_Count("corroborationRows", Corroboration_Seen)?;
+
+	Check_Count("corroborationCorroborated", Corroboration_Corroborated)?;
+
+	Check_Count("corroborationDisagreements", Corroboration_Disagreement_Rows)?;
+
+	Check_Count(
+		"corroborationDisagreementGaps",
+		Corroboration_Disagreement_Gaps,
+	)?;
+
+	Check_Count("corroborationNotIndependent", Corroboration_Not_Independent)?;
 
 	Ok(format!(
 		"routeState total {} DriverCandidate {} Observed {} Classified {} \

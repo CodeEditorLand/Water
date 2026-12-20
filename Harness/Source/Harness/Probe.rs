@@ -12,7 +12,11 @@
 //! - `Resolve_With(WaterDir, Given, Fallback) -> Result<String, String>`: pure
 //!   resolution with an explicit fallback path.
 //! - `MUST` return a non-empty trimmed `Given` verbatim without checking that
-//!   it exists.
+//!   it exists, except that an existing file is canonicalized to an absolute
+//!   path.
+//! - Every resolved existing candidate MUST be canonicalized to an absolute
+//!   path so a relative `WaterDir` cannot produce a path Node resolves against
+//!   its own working directory.
 //! - Refuses when no candidate is a file (`Probe_Missing`, mechanism:
 //!   `Result`).
 //!
@@ -69,6 +73,12 @@ pub fn Resolve_With(
 	let Given = Given.trim();
 
 	if !Given.is_empty() {
+		let GivenPath = Path::new(Given);
+
+		if GivenPath.is_file() {
+			return Ok(Canonical(GivenPath).to_string_lossy().to_string());
+		}
+
 		return Ok(Given.to_string());
 	}
 
@@ -80,9 +90,15 @@ pub fn Resolve_With(
 
 	for Candidate in Candidates {
 		if Candidate.is_file() {
-			return Ok(Candidate.to_string_lossy().to_string());
+			return Ok(Canonical(&Candidate).to_string_lossy().to_string());
 		}
 	}
 
 	Err("Probe_Missing".into())
+}
+
+/// Resolves an existing path to an absolute canonical path, falling back to
+/// the input unchanged when canonicalization fails.
+fn Canonical(Path:&Path) -> PathBuf {
+	std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf())
 }

@@ -5,14 +5,15 @@
 //! - `Roles: [&str; 3]` lists the supported roles: `production`, `development`
 //!   and `extension`.
 //! - `Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String>`: clears
-//!   `Out` and installs with `pnpm install --ignore-scripts --lockfile=false
-//!   --prefer-offline` when there are roots, unless the existing `Out` is
-//!   already up to date (`package.json`, `Manifest.json` role/editor/roots,
-//!   every root package under `node_modules`, and for `development` the
-//!   generated `Stubs.d.ts`/`tsconfig.json` all match), in which case pnpm is
-//!   skipped and the recorded installed count returned; writes a minimal
-//!   `package.json`, `Manifest.json`, and for `development` also `Stubs.d.ts`
-//!   and `tsconfig.json`; returns the installed package count.
+//!   `Out` and installs with `pnpm install --ignore-workspace --ignore-scripts
+//!   --lockfile=false --prefer-offline` when there are roots, unless the
+//!   existing `Out` is already up to date (`package.json`, `Manifest.json`
+//!   role/editor/roots, every root package under `node_modules`, and for
+//!   `development` the generated `Stubs.d.ts`/`tsconfig.json` all match), in
+//!   which case pnpm is skipped and the recorded installed count returned;
+//!   writes a minimal `package.json`, `Manifest.json`, and for `development`
+//!   also `Stubs.d.ts` and `tsconfig.json`; returns the installed package
+//!   count.
 //! - `MUST` derive roots from `<Editor>/package.json`: `production` takes
 //!   `dependencies` and `optionalDependencies`; `development` takes `electron`,
 //!   `@types/minimist`, `minimist` and the `types` entries from
@@ -266,6 +267,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 	if !Roots.is_empty() {
 		let Status = Command::new("pnpm")
 			.arg("install")
+			.arg("--ignore-workspace")
 			.arg("--ignore-scripts")
 			.arg("--lockfile=false")
 			.arg("--prefer-offline")

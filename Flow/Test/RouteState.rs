@@ -246,6 +246,14 @@ fn RouteState_Maps_Partition_To_States() {
 
 	assert_eq!(Value["inputs"]["Unobservable"]["rows"], json!(1));
 
+	assert_eq!(Value["inputs"]["Corroboration"]["present"], json!(false));
+
+	assert_eq!(Value["inputs"]["Corroboration"]["rows"], json!(0));
+
+	assert_eq!(Value["counts"]["corroborationRows"], json!(0));
+
+	assert_eq!(Value["counts"]["corroborationCorroborated"], json!(0));
+
 	assert_eq!(Value["promotions"], json!([]));
 
 	assert_eq!(Value["demotions"], json!([]));
@@ -414,6 +422,10 @@ fn RouteState_Is_Deterministic() {
 
 	assert_eq!(First, Second);
 
+	let Other = RouteState::Fn(&Dir_B).expect("distinct directory run");
+
+	assert_eq!(First, Other);
+
 	let Bytes_A = std::fs::read(Dir_A.join("RouteState.json")).expect("bytes");
 
 	let Bytes_B = std::fs::read(Dir_B.join("RouteState.json")).expect("bytes");
@@ -541,6 +553,8 @@ fn Optional_Inputs_Are_Accepted() {
 
 	assert_eq!(Value["inputs"]["Unobservable"]["present"], json!(false));
 
+	assert_eq!(Value["inputs"]["Corroboration"]["present"], json!(false));
+
 	assert_eq!(Value["counts"]["Observed"], json!(1));
 
 	assert_eq!(Value["counts"]["DriverCandidate"], json!(0));
@@ -614,4 +628,481 @@ fn Malformed_Unobservable_Is_Refused() {
 	let Error = RouteState::Fn(&Dir).expect_err("must refuse");
 
 	assert!(Error.contains("missing non-empty string `Witness`"), "{Error}");
+}
+
+/// Proves an observed row with an independent agreeing corroboration row
+/// becomes `Corroborated`, never `ProductTile`.
+#[test]
+fn Corroboration_Marks_Observed_Rows_Corroborated() {
+	let (_Temp, Dir) = Fixture();
+
+	Write(
+		&Dir,
+		"Corroboration.json",
+		&json!([
+			{
+				"Agree": true,
+				"Independent": true,
+				"Sources": ["replay:Replay.json", "oracle:Test/Configuration"],
+				"Surface": "VSCodeAPI/observed",
+				"Witness": "oracle test and replay agree with the probe event",
+			},
+		]),
+	);
+
+	let Value = RouteState::Fn(&Dir).expect("route state");
+
+	assert_eq!(Value["counts"]["Corroborated"], json!(1));
+
+	assert_eq!(Value["counts"]["Observed"], json!(0));
+
+	assert_eq!(Value["counts"]["ProductTile"], json!(0));
+
+	assert_eq!(Value["counts"]["Gap"], json!(1));
+
+	assert_eq!(Value["counts"]["corroborationRows"], json!(1));
+
+	assert_eq!(Value["counts"]["corroborationCorroborated"], json!(1));
+
+	assert_eq!(Value["counts"]["corroborationDisagreements"], json!(0));
+
+	assert_eq!(Value["counts"]["corroborationDisagreementGaps"], json!(0));
+
+	assert_eq!(Value["counts"]["corroborationNotIndependent"], json!(0));
+
+	assert_eq!(Value["states"]["Corroborated"], json!(["VSCodeAPI/observed"]));
+
+	assert_eq!(Value["states"]["Observed"], json!([]));
+
+	assert_eq!(Value["states"]["ProductTile"], json!([]));
+
+	assert_eq!(Value["inputs"]["Corroboration"]["present"], json!(true));
+
+	assert_eq!(Value["inputs"]["Corroboration"]["rows"], json!(1));
+
+	assert_eq!(Value["corroboration"]["rows"], json!(1));
+
+	assert_eq!(Value["corroboration"]["disagreements"], json!([]));
+
+	let Observed = Row(&Value, "VSCodeAPI/observed");
+
+	assert_eq!(Observed["State"], json!("Corroborated"));
+
+	assert_eq!(Observed["From"], json!("Observed"));
+
+	assert_eq!(Observed["Classification"], json!("Observed"));
+
+	assert_eq!(Observed["Corroborated"], json!(true));
+
+	assert_eq!(Observed["Gate"], json!(false));
+
+	assert_eq!(Observed["Product"], json!(false));
+
+	assert_eq!(
+		Observed["Witness"],
+		json!("oracle test and replay agree with the probe event")
+	);
+
+	assert_eq!(
+		Observed["Corroboration"]["Sources"],
+		json!(["oracle:Test/Configuration", "replay:Replay.json"])
+	);
+
+	assert_eq!(Observed["Corroboration"]["Independent"], json!(true));
+
+	assert_eq!(Observed["Corroboration"]["Agree"], json!(true));
+
+	assert_eq!(Value["promotions"], json!([]));
+
+	let Detail = RouteState::Check(&Dir).expect("ledger check");
+
+	assert!(Detail.contains("Corroborated 1"), "{Detail}");
+
+	assert!(Detail.contains("ProductTile 0"), "{Detail}");
+}
+
+/// Proves an observed row whose corroboration disagrees stays `Gap` with a
+/// `Disagreement` classification and witness.
+#[test]
+fn Corroboration_Disagreement_Stays_Gap() {
+	let (_Temp, Dir) = Fixture();
+
+	Write(
+		&Dir,
+		"Corroboration.json",
+		&json!([
+			{
+				"Agree": false,
+				"Independent": true,
+				"Sources": ["oracle:Test/Configuration", "replay:Replay.json"],
+				"Surface": "VSCodeAPI/observed",
+				"Witness": "oracle result disagrees with the recorded replay",
+			},
+		]),
+	);
+
+	let Value = RouteState::Fn(&Dir).expect("route state");
+
+	assert_eq!(Value["counts"]["Corroborated"], json!(0));
+
+	assert_eq!(Value["counts"]["Observed"], json!(0));
+
+	assert_eq!(Value["counts"]["ProductTile"], json!(0));
+
+	assert_eq!(Value["counts"]["Gap"], json!(2));
+
+	assert_eq!(Value["counts"]["corroborationRows"], json!(1));
+
+	assert_eq!(Value["counts"]["corroborationCorroborated"], json!(0));
+
+	assert_eq!(Value["counts"]["corroborationDisagreements"], json!(1));
+
+	assert_eq!(Value["counts"]["corroborationDisagreementGaps"], json!(1));
+
+	assert_eq!(Value["states"]["Corroborated"], json!([]));
+
+	assert_eq!(
+		Value["states"]["Gap"],
+		json!(["VSCodeAPI/gap", "VSCodeAPI/observed"])
+	);
+
+	assert_eq!(
+		Value["classifications"]["disagreement"],
+		json!(["VSCodeAPI/observed"])
+	);
+
+	assert_eq!(
+		Value["corroboration"]["disagreements"],
+		json!(["VSCodeAPI/observed"])
+	);
+
+	let Observed = Row(&Value, "VSCodeAPI/observed");
+
+	assert_eq!(Observed["State"], json!("Gap"));
+
+	assert_eq!(Observed["From"], json!("Observed"));
+
+	assert_eq!(Observed["Classification"], json!("Disagreement"));
+
+	assert_eq!(Observed["Corroborated"], json!(false));
+
+	assert_eq!(Observed["Product"], json!(false));
+
+	assert_eq!(
+		Observed["Witness"],
+		json!("oracle result disagrees with the recorded replay")
+	);
+
+	assert_eq!(Observed["Corroboration"]["Agree"], json!(false));
+
+	RouteState::Check(&Dir).expect("ledger check");
+}
+
+/// Proves corroboration needs an independent source and an observed row:
+/// non-independent evidence leaves the row `Observed` and classified rows stay
+/// `Classified`.
+#[test]
+fn Corroboration_Requires_Independent_Observed_Sources() {
+	let (_Temp, Dir) = Fixture();
+
+	Write(
+		&Dir,
+		"Corroboration.json",
+		&json!([
+			{
+				"Agree": true,
+				"Independent": false,
+				"Sources": ["static:Policy.json"],
+				"Surface": "VSCodeAPI/observed",
+				"Witness": "policy row agrees but is not independent",
+			},
+			{
+				"Agree": true,
+				"Independent": true,
+				"Sources": ["oracle:Test/Configuration"],
+				"Surface": "VSCodeAPI/policySkipped",
+				"Witness": "oracle test passed but the surface is classified",
+			},
+		]),
+	);
+
+	let Value = RouteState::Fn(&Dir).expect("route state");
+
+	assert_eq!(Value["counts"]["Corroborated"], json!(0));
+
+	assert_eq!(Value["counts"]["Observed"], json!(1));
+
+	assert_eq!(Value["counts"]["Classified"], json!(3));
+
+	assert_eq!(Value["counts"]["corroborationRows"], json!(2));
+
+	assert_eq!(Value["counts"]["corroborationCorroborated"], json!(0));
+
+	assert_eq!(Value["counts"]["corroborationNotIndependent"], json!(1));
+
+	assert_eq!(Value["counts"]["corroborationDisagreements"], json!(0));
+
+	assert_eq!(Value["states"]["Corroborated"], json!([]));
+
+	assert_eq!(
+		Value["corroboration"]["notIndependent"],
+		json!(["VSCodeAPI/observed"])
+	);
+
+	let Observed = Row(&Value, "VSCodeAPI/observed");
+
+	assert_eq!(Observed["State"], json!("Observed"));
+
+	assert_eq!(Observed["Corroborated"], json!(false));
+
+	assert_eq!(Observed["Corroboration"]["Independent"], json!(false));
+
+	assert_eq!(Observed["Witness"], json!(null));
+
+	let Skipped = Row(&Value, "VSCodeAPI/policySkipped");
+
+	assert_eq!(Skipped["State"], json!("Classified"));
+
+	assert_eq!(Skipped["Corroborated"], json!(false));
+
+	assert_eq!(Skipped["Witness"], json!("reaches openExternal"));
+
+	RouteState::Check(&Dir).expect("ledger check");
+}
+
+/// Proves malformed `Corroboration.json` files and rows are refused.
+#[test]
+fn Malformed_Corroboration_Is_Refused() {
+	let Cases:Vec<(Value, &str)> = vec![
+		(
+			json!([
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": [],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "empty sources",
+				},
+			]),
+			"has empty `Sources`",
+		),
+		(
+			json!([
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": [""],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "empty source name",
+				},
+			]),
+			"`Sources` must contain non-empty strings",
+		),
+		(
+			json!([
+				{
+					"Agree": true,
+					"Sources": ["oracle:Test/Configuration"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "missing independent",
+				},
+			]),
+			"missing boolean `Independent`",
+		),
+		(
+			json!([
+				{
+					"Agree": "yes",
+					"Independent": true,
+					"Sources": ["oracle:Test/Configuration"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "non-boolean agree",
+				},
+			]),
+			"missing boolean `Agree`",
+		),
+		(
+			json!([
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["oracle:Test/Configuration"],
+					"Surface": "VSCodeAPI/observed",
+				},
+			]),
+			"missing non-empty string `Witness`",
+		),
+		(
+			json!([
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["oracle:Test/Configuration"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "first",
+				},
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["replay:Replay.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "second",
+				},
+			]),
+			"duplicate corroboration `Surface`",
+		),
+		(
+			json!({
+				"rows": [],
+			}),
+			"expected an array of corroboration rows",
+		),
+	];
+
+	for (Rows, Expected) in Cases {
+		let (_Temp, Dir) = Fixture();
+
+		Write(&Dir, "Corroboration.json", &Rows);
+
+		let Error = RouteState::Fn(&Dir).expect_err("must refuse");
+
+		assert!(Error.contains(Expected), "expected {Expected} in {Error}");
+	}
+}
+
+/// Proves `Check` refuses a `Corroborated` row without recorded evidence and a
+/// `Disagreement` row outside `Gap`.
+#[test]
+fn Check_Refuses_Corroboration_Violations() {
+	let (_Temp, Dir) = Fixture();
+
+	Write(
+		&Dir,
+		"Corroboration.json",
+		&json!([
+			{
+				"Agree": true,
+				"Independent": true,
+				"Sources": ["oracle:Test/Configuration"],
+				"Surface": "VSCodeAPI/observed",
+				"Witness": "oracle test passed",
+			},
+		]),
+	);
+
+	RouteState::Fn(&Dir).expect("ledger");
+
+	RouteState::Check(&Dir).expect("check");
+
+	let Path = Dir.join("RouteState.json");
+
+	let mut Missing_Evidence = JSON::Read(&Path).expect("read ledger");
+
+	{
+		let Rows = Missing_Evidence
+			.get_mut("surfaces")
+			.and_then(|Item| Item.as_array_mut())
+			.expect("surfaces");
+
+		let Observed = Rows
+			.iter_mut()
+			.find(|Item| Item["Surface"].as_str() == Some("VSCodeAPI/observed"))
+			.expect("observed row");
+
+		Observed["Corroboration"] = json!(null);
+	}
+
+	JSON::Write(&Path, &Missing_Evidence).expect("write ledger");
+
+	let Error =
+		RouteState::Check(&Dir).expect_err("must refuse missing evidence");
+
+	assert!(Error.contains("Corroborated_Requires_Evidence"), "{Error}");
+
+	let (_Temp_B, Dir_B) = Fixture();
+
+	Write(
+		&Dir_B,
+		"Corroboration.json",
+		&json!([
+			{
+				"Agree": false,
+				"Independent": true,
+				"Sources": ["oracle:Test/Configuration"],
+				"Surface": "VSCodeAPI/observed",
+				"Witness": "oracle disagrees",
+			},
+		]),
+	);
+
+	RouteState::Fn(&Dir_B).expect("ledger");
+
+	let Path_B = Dir_B.join("RouteState.json");
+
+	let mut Disagreement = JSON::Read(&Path_B).expect("read ledger");
+
+	{
+		let Rows = Disagreement
+			.get_mut("surfaces")
+			.and_then(|Item| Item.as_array_mut())
+			.expect("surfaces");
+
+		let Observed = Rows
+			.iter_mut()
+			.find(|Item| Item["Surface"].as_str() == Some("VSCodeAPI/observed"))
+			.expect("observed row");
+
+		Observed["State"] = json!("Observed");
+	}
+
+	JSON::Write(&Path_B, &Disagreement).expect("write ledger");
+
+	let Error = RouteState::Check(&Dir_B)
+		.expect_err("must refuse disagreement outside gap");
+
+	assert!(Error.contains("Disagreement_Requires_Gap"), "{Error}");
+}
+
+/// Proves corroboration ledgers are deterministic across directories even when
+/// `Sources` are written unsorted.
+#[test]
+fn Corroboration_Is_Deterministic() {
+	let (_Temp_A, Dir_A) = Fixture();
+
+	let (_Temp_B, Dir_B) = Fixture();
+
+	let Rows = json!([
+		{
+			"Agree": true,
+			"Independent": true,
+			"Sources": ["replay:Replay.json", "oracle:Test/Configuration"],
+			"Surface": "VSCodeAPI/observed",
+			"Witness": "oracle test and replay agree",
+		},
+	]);
+
+	Write(&Dir_A, "Corroboration.json", &Rows);
+
+	Write(&Dir_B, "Corroboration.json", &Rows);
+
+	let First = RouteState::Fn(&Dir_A).expect("first");
+
+	let Second = RouteState::Fn(&Dir_A).expect("second");
+
+	assert_eq!(First, Second);
+
+	let Other = RouteState::Fn(&Dir_B).expect("other");
+
+	assert_eq!(First, Other);
+
+	let Bytes_A = std::fs::read(Dir_A.join("RouteState.json")).expect("bytes");
+
+	let Bytes_B = std::fs::read(Dir_B.join("RouteState.json")).expect("bytes");
+
+	assert_eq!(Bytes_A, Bytes_B);
+
+	assert_eq!(
+		Row(&First, "VSCodeAPI/observed")["Corroboration"]["Sources"],
+		json!(["oracle:Test/Configuration", "replay:Replay.json"])
+	);
 }

@@ -47,13 +47,86 @@ fn Row(Candidate:&str, Match:&str) -> String {
 	)
 }
 
-/// Writes `<WaterDir>/Map/Mountain.json` with the given row list.
+/// Writes `<WaterDir>/Map/Mountain.json` with the given row list and keeps the
+/// fixture ledger in sync with those rows as `ProductTile`.
 fn Write_Map(WaterDir:&Path, Rows:&[String]) {
 	let Body =
 		format!("{{\"files\":[{}],\"route\":\"Mountain\"}}", Rows.join(","));
 
 	std::fs::write(WaterDir.join("Map/Mountain.json"), Body)
 		.expect("write map");
+
+	Write_RouteState(WaterDir, &Row_Candidates(Rows));
+}
+
+/// Extracts the map `candidate` values from row JSON strings.
+fn Row_Candidates(Rows:&[String]) -> Vec<String> {
+	Rows.iter()
+		.filter_map(|Row| serde_json::from_str::<serde_json::Value>(Row).ok())
+		.filter_map(|Value| {
+			Value
+				.get("candidate")
+				.and_then(|Item| Item.as_str())
+				.map(str::to_string)
+		})
+		.collect()
+}
+
+/// Writes a minimal valid R2P2 `RouteState.json` whose listed surfaces are all
+/// corroborated `ProductTile` rows; other states are empty.
+fn Write_RouteState(WaterDir:&Path, Product:&[String]) {
+	let mut Names = Product.to_vec();
+
+	Names.sort();
+
+	Names.dedup();
+
+	let Count = Names.len();
+
+	let Rows:Vec<serde_json::Value> = Names
+		.iter()
+		.map(|Surface| {
+			serde_json::json!({
+				"Surface": Surface,
+				"State": "ProductTile",
+				"From": "Corroborated",
+				"Classification": "Observed",
+				"Witness": serde_json::Value::Null,
+				"Corroborated": true,
+				"Gate": true,
+				"Product": true,
+			})
+		})
+		.collect();
+
+	let Value = serde_json::json!({
+		"schema": "RouteState/0.1.0",
+		"states": {
+			"DriverCandidate": [],
+			"Observed": [],
+			"Classified": [],
+			"Corroborated": [],
+			"ProductTile": Names,
+			"Gap": [],
+		},
+		"counts": {
+			"total": Count,
+			"DriverCandidate": 0,
+			"Observed": 0,
+			"Classified": 0,
+			"Corroborated": 0,
+			"ProductTile": Count,
+			"Gap": 0,
+		},
+		"surfaces": Rows,
+		"promotions": [],
+		"demotions": [],
+	});
+
+	let Text = serde_json::to_string_pretty(&Value).expect("route state json");
+
+	std::fs::write(WaterDir.join("RouteState.json"), Text)
+		.expect("write route state");
 }
 
 /// Creates the temporary Mountain/Water layout and optional dictionary.
@@ -87,6 +160,16 @@ fn Setup(
 		)
 		.expect("write dictionary");
 	}
+
+	let mut Product = Row_Candidates(Rows);
+
+	if let Some(Surfaces) = Dictionary {
+		for Surface in Surfaces {
+			Product.push((*Surface).to_string());
+		}
+	}
+
+	Write_RouteState(&WaterDir, &Product);
 
 	(Root, Mountain, WaterDir)
 }
@@ -266,6 +349,269 @@ fn Fn_Refuses_Empty_Dictionary() {
 	assert_eq!(Error, "Dictionary_Missing");
 
 	assert!(!Generated(&Mountain).exists());
+
+	drop(Root);
+}
+
+/// Checks the product gate refuses a missing `RouteState.json` before writing.
+#[test]
+fn Fn_Refuses_Missing_RouteState_Before_Writing() {
+	let Surface = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	std::fs::remove_file(WaterDir.join("RouteState.json"))
+		.expect("remove route state");
+
+	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+
+	assert!(
+		Error.contains("RouteState_Missing"),
+		"unexpected error: {Error}"
+	);
+
+	assert!(
+		!Generated(&Mountain).exists(),
+		"nothing must be written without a RouteState ledger"
+	);
+
+	drop(Root);
+}
+
+/// Checks the product gate refuses malformed and uncorroborated ledgers.
+#[test]
+fn Fn_Refuses_Invalid_RouteState_Before_Writing() {
+	let Surface = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Forged = serde_json::json!({
+		"schema": "RouteState/0.1.0",
+		"states": { "ProductTile": [Surface] },
+		"counts": { "total": 1, "ProductTile": 1 },
+		"surfaces": [{
+			"Surface": Surface,
+			"State": "ProductTile",
+			"From": "Corroborated",
+			"Corroborated": true,
+			"Gate": false,
+			"Product": true,
+		}],
+	});
+
+	std::fs::write(
+		WaterDir.join("RouteState.json"),
+		serde_json::to_string_pretty(&Forged).expect("forged json"),
+	)
+	.expect("write forged route state");
+
+	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+
+	assert!(
+		Error.contains(
+			"RouteState_Invalid:product_tile_requires_corroboration_and_gate:"
+		),
+		"unexpected error: {Error}"
+	);
+
+	assert!(!Generated(&Mountain).exists());
+
+	std::fs::write(WaterDir.join("RouteState.json"), "{ not json")
+		.expect("write malformed route state");
+
+	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+
+	assert!(Error.contains("RouteState_Invalid:"), "unexpected error: {Error}");
+
+	assert!(!Generated(&Mountain).exists());
+
+	drop(Root);
+}
+
+/// Checks non-product rows are refused with exact counts and sample before any
+/// generated tree is written.
+#[test]
+fn Fn_Refuses_Non_Product_Rows_And_Reports_Counts() {
+	let A = "VSCodeAPI/window/showErrorMessage";
+
+	let B = "VSCodeAPI/window/showInformationMessage";
+
+	let C = "VSCodeAPI/window/showWarningMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[Row(A, "exact"), Row(B, "exact"), Row(C, "exact")],
+		Some(&[A, B, C]),
+	);
+
+	let Ledger = serde_json::json!({
+		"schema": "RouteState/0.1.0",
+		"states": { "ProductTile": [A] },
+		"counts": { "total": 3, "ProductTile": 1 },
+		"surfaces": [
+			{
+				"Surface": A,
+				"State": "ProductTile",
+				"From": "Corroborated",
+				"Corroborated": true,
+				"Gate": true,
+				"Product": true,
+			},
+			{
+				"Surface": B,
+				"State": "Observed",
+				"From": "DriverCandidate",
+				"Corroborated": false,
+				"Gate": false,
+				"Product": false,
+			},
+			{
+				"Surface": C,
+				"State": "DriverCandidate",
+				"From": null,
+				"Corroborated": false,
+				"Gate": false,
+				"Product": false,
+			},
+		],
+	});
+
+	std::fs::write(
+		WaterDir.join("RouteState.json"),
+		serde_json::to_string_pretty(&Ledger).expect("ledger json"),
+	)
+	.expect("write route state");
+
+	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+
+	assert!(
+		Error.contains(
+			"Emit refused: Non_Product_Surface: total=3 product=1 refused=2 \
+			 sample=VSCodeAPI/window/showInformationMessage,\
+			 VSCodeAPI/window/showWarningMessage"
+		),
+		"unexpected error: {Error}"
+	);
+
+	assert!(
+		!Generated(&Mountain).exists(),
+		"nothing must be written when any row is non-product"
+	);
+
+	drop(Root);
+}
+
+/// Checks an all-`ProductTile` fixture passes the gate and reports exact
+/// counts.
+#[test]
+fn Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture() {
+	let A = "VSCodeAPI/window/showErrorMessage";
+
+	let B = "VSCodeAPI/window/showWarningMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(A, "exact"), Row(B, "exact")], Some(&[A, B]));
+
+	let Report = ::Emit::Gate::Require(&WaterDir, &[A.to_string(), B.to_string()])
+		.expect("gate must pass");
+
+	assert_eq!(Report.Total, 2);
+
+	assert_eq!(Report.Product, 2);
+
+	assert_eq!(Report.Refused, 0);
+
+	assert!(Report.Sample.is_empty());
+
+	assert_eq!(Report.Ledger_Total, 2);
+
+	assert_eq!(Report.Ledger_ProductTile, 2);
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	assert_eq!(Count, 6, "two surfaces + contract + module + matrix");
+
+	let Out = Generated(&Mountain);
+
+	assert!(Out.join("Surfaces.rs").is_file());
+
+	assert!(Out.join(format!("{A}.rs")).is_file());
+
+	assert!(Out.join(format!("{B}.rs")).is_file());
+
+	drop(Root);
+}
+
+/// Checks a non-product Wind `SurfaceTable.json` row refuses before Mountain
+/// or Wind generated trees are written.
+#[test]
+fn Fn_Refuses_Non_Product_Wind_Surface_Before_Writing() {
+	let Surface = "VSCodeAPI/languages/registerHoverProvider";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Wind = Root.path().join("Element/Wind");
+
+	std::fs::create_dir_all(Wind.join("Configuration/Source"))
+		.expect("create Wind");
+
+	let Table = format!(
+		r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}},{{"declared":false,"id":"workspace.save","kind":"field","name":"save","namespace":"workspace","observed":true,"surface":"workspace.save"}}]}}"#
+	);
+
+	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
+		.expect("write surface table");
+
+	Write_RouteState(&WaterDir, &[Surface.to_string()]);
+
+	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+
+	assert!(
+		Error.contains(
+			"Emit refused: Non_Product_Surface: total=2 product=1 refused=1 \
+			 sample=workspace.save"
+		),
+		"unexpected error: {Error}"
+	);
+
+	assert!(
+		!Generated(&Mountain).exists(),
+		"Mountain tree must not be written when Wind rows are non-product"
+	);
+
+	assert!(
+		!Wind.join("Configuration/Generated").exists(),
+		"Wind tree must not be written when a row is non-product"
+	);
+
+	drop(Root);
+}
+
+/// Checks the ledger is also accepted at `<WaterDir>/Target/RouteState.json`.
+#[test]
+fn Fn_Reads_RouteState_From_Target_Subdirectory() {
+	let Surface = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Target = WaterDir.join("Target");
+
+	std::fs::create_dir_all(&Target).expect("create Target");
+
+	std::fs::rename(
+		WaterDir.join("RouteState.json"),
+		Target.join("RouteState.json"),
+	)
+	.expect("move route state");
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	assert_eq!(Count, 5);
+
+	assert!(Generated(&Mountain).join("Surfaces.rs").is_file());
 
 	drop(Root);
 }
@@ -2463,6 +2809,11 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 
 	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
 		.expect("write surface table");
+
+	Write_RouteState(
+		&WaterDir,
+		&[Surface.to_string(), "workspace.save".to_string()],
+	);
 
 	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
 

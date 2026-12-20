@@ -17,8 +17,9 @@
 //!   extHost.protocol.ts`. When that source is absent only shape-level methods
 //!   are emitted.
 //! - `Write_Vine(<Vine>, <Rows>) -> Result<usize, String>`: writes
-//!   `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and `Water.proto` and
-//!   returns the number of files written.
+//!   `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs`, `Water.proto` and
+//!   the sorted `.Water_Emit.json` manifest (removing stale recorded files) and
+//!   returns the number of emitted source files.
 //! - Refuses an empty or invalid shape or method identifier as `Err(String)`
 //!   before writing (mechanism: `Result` from
 //!   `Valid_Identifier`/`Valid_Method`).
@@ -291,14 +292,36 @@ pub fn Write_Vine(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
 
 	Hosted::File::Ensure(&Out)?;
 
+	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
+
 	crate::Write::Fn(&Out.join("RPC.rs"), &crate::RPC::Vine_Source(Rows)?)?;
+
+	Emitted.insert("RPC.rs".into());
 
 	crate::Write::Fn(
 		&Out.join("Module.rs"),
 		&crate::RPC::Vine_Module_Source(),
 	)?;
 
+	Emitted.insert("Module.rs".into());
+
 	crate::Write::Fn(&Out.join("Water.proto"), &Proto)?;
+
+	Emitted.insert("Water.proto".into());
+
+	let ManifestPath = Out.join(crate::Emit::MANIFEST);
+
+	let Previous = crate::Emit::Previous_Manifest(&ManifestPath);
+
+	for Stale in Previous.iter() {
+		if Emitted.contains(Stale) || !crate::Emit::Safe_Relative(Stale) {
+			continue;
+		}
+
+		let _ = std::fs::remove_file(Out.join(Stale));
+	}
+
+	crate::Write::Fn(&ManifestPath, &crate::Emit::Manifest_Text(&Emitted))?;
 
 	Ok(3)
 }

@@ -84,7 +84,7 @@ use proc_macro2::TokenStream;
 use quote::quote;
 
 /// Manifest file recording the relative paths this generator emitted.
-const MANIFEST:&str = ".Water_Emit.json";
+pub(crate) const MANIFEST:&str = ".Water_Emit.json";
 
 /// One resolved surface row: map defaults with override rows applied.
 #[derive(Clone)]
@@ -135,7 +135,7 @@ struct ShortcutRow {
 }
 
 /// Renders the manifest JSON (sorted file list) deterministically.
-fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
+pub(crate) fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
 	let Value = serde_json::json!({ "files": Files });
 
 	let mut Out = serde_json::to_string_pretty(&Value)
@@ -147,7 +147,7 @@ fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
 }
 
 /// Reads the previous manifest's relative paths; empty when absent/malformed.
-fn Previous_Manifest(Path:&std::path::Path) -> BBTreeSet<String> {
+pub(crate) fn Previous_Manifest(Path:&std::path::Path) -> BBTreeSet<String> {
 	let Some(Text) = Hosted::File::Read_Optional(Path) else {
 		return BBTreeSet::new();
 	};
@@ -160,7 +160,7 @@ fn Previous_Manifest(Path:&std::path::Path) -> BBTreeSet<String> {
 }
 
 /// Whether `Relative` is a safe in-tree relative path (no escape or absolute).
-fn Safe_Relative(Relative:&str) -> bool {
+pub(crate) fn Safe_Relative(Relative:&str) -> bool {
 	!Relative.is_empty()
 		&& !Relative.starts_with('/')
 		&& Relative

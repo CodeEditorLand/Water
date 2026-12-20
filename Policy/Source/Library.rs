@@ -7,7 +7,8 @@
 //! - `Classify` computes each surface's callee closure, matches reachable host
 //!   channels against protocol signatures using rules as data, applies the
 //!   fire-and-forget `Interactive` to `Notify` downgrade, and builds
-//!   `Policy.json`.
+//!   `Policy.json`; `Route` adds declared `ExtHostRPC/<Shape>` and
+//!   `Node/<builtin>` rows before `Classify::Assemble`.
 //! - `Policy::Fn(<Editor>, <Out>) -> Result<Value, String>`: parses, applies
 //!   observed events when present, classifies, writes `<Out>/Policy.json` and
 //!   returns the document.

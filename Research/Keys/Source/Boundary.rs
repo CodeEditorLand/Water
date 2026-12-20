@@ -9,9 +9,11 @@
 //!   `Keys.json`/`Keys.rs` artifact under a product crate, and any workspace
 //!   member path naming `Research` or `Keys`.
 //! - `MUST` read product manifests, product `Source/**`,
-//!   `Configuration/Generated/**` and `Configuration/Override/**`, and require
-//!   the research fixture to live under `Element/Water/Research/Keys` when that
-//!   research root exists.
+//!   `Configuration/Source/**`, `Configuration/Generated/**` and
+//!   `Configuration/Override/**`, and require the research fixture to live
+//!   under `Element/Water/Research/Keys` when that research root exists.
+//! - `MUST` skip the product-side `Configuration/Source/Boundary.rs` gate
+//!   itself, which must name forbidden artifacts to refuse them.
 //! - `MUST` return a deterministic sorted refusal naming every violation.
 //!
 //! ## Limits
@@ -144,6 +146,7 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 				|| Relative_Text == "package.json";
 
 			let Is_Source = Relative_Text.starts_with("Source/")
+				|| Relative_Text.starts_with("Configuration/Source/")
 				|| Relative_Text.starts_with("Configuration/Generated/")
 				|| Relative_Text.starts_with("Configuration/Override/");
 
@@ -155,6 +158,12 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 				Manifests += 1;
 			} else {
 				Sources += 1;
+			}
+
+			// The product-side boundary gate must name the forbidden
+			// artifacts to refuse them, so its own tokens are not a leak.
+			if !Is_Manifest && Relative_Text == "Configuration/Source/Boundary.rs" {
+				continue;
 			}
 
 			if !Is_Manifest && !Is_Text(&File) {

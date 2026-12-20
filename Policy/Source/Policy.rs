@@ -11,8 +11,9 @@
 //! - `MUST` write sorted surfaces, rules, counts, parser, editor commit, source
 //!   digest, observed summary and closure digest into the document.
 //! - Refuses a missing Editor directory, non-directory `Out`, missing or
-//!   unparsable source, malformed `Harness/Events.json`, or an unwritable
-//!   output path (mechanism: `Result` with the path in the message).
+//!   unparsable source, malformed `Harness/Events.json`, malformed
+//!   `<Out>/Dictionary.json`, or an unwritable output path (mechanism: `Result`
+//!   with the path in the message).
 //!
 //! ## Limits
 //!
