@@ -230,30 +230,7 @@ fn Render(
 			Entry.Surface, Entry.Side, Entry.Shape
 		));
 
-		let mut Methods = Entry.Methods.clone();
-
-		if let Some(List) = Source.get(Shape) {
-			for Method in List {
-				if Valid_Method(Method) {
-					Methods.insert(Method.clone());
-				}
-			}
-		}
-
-		for Method in Methods.iter() {
-			let Bare = Method.strip_prefix('$').unwrap_or(Method);
-
-			if Bare.is_empty() || !Valid_Identifier(Bare) {
-				continue;
-			}
-
-			let Name = format!("{}__{}", Entry.Shape, Bare);
-
-			Out.push_str(&format!(
-				"\t// {}/{} ({})\n\trpc {}(RPCRequest) returns (RPCResponse);\n",
-				Entry.Surface, Method, Entry.Side, Name
-			));
-		}
+		let _ = Source.get(Shape);
 	}
 
 	Out.push_str("}\n");

@@ -2846,23 +2846,15 @@ export interface MainThreadThemingShape {
 
 	for Needle in [
 		"rpc MainThreadCommandsShape(RPCRequest) returns (RPCResponse);",
-		"rpc MainThreadCommandsShape__registerCommand(RPCRequest) returns (RPCResponse);",
 		"rpc ExtHostCommandsShape(RPCRequest) returns (RPCResponse);",
-		"rpc ExtHostCommandsShape__executeCommand(RPCRequest) returns (RPCResponse);",
-		"rpc ExtHostCommandsShape__registerCommand(RPCRequest) returns (RPCResponse);",
 		"rpc MainThreadThemingShape(RPCRequest) returns (RPCResponse);",
 	] {
 		assert!(Proto.contains(Needle), "missing {Needle}: {Proto}");
 	}
 
 	assert!(
-		!Proto.contains("MainThreadThemingShape__"),
-		"zero-method shape must stay shape-level only: {Proto}"
-	);
-
-	assert!(
-		!Proto.contains("__$"),
-		"proto method names must drop the `$` prefix: {Proto}"
+		!Proto.contains("__"),
+		"per-method rpcs are pruned; proto stays shape-level only: {Proto}"
 	);
 
 	assert!(
@@ -2870,15 +2862,15 @@ export interface MainThreadThemingShape {
 		"non-RPC surface must not appear in Water.proto: {Proto}"
 	);
 
-	let ExecuteAt = Proto
-		.find("rpc ExtHostCommandsShape__executeCommand(")
-		.expect("execute method");
+	let ExtHostAt = Proto
+		.find("rpc ExtHostCommandsShape(")
+		.expect("ext host shape");
 
-	let RegisterAt = Proto
-		.find("rpc ExtHostCommandsShape__registerCommand(")
-		.expect("register method");
+	let MainAt = Proto
+		.find("rpc MainThreadCommandsShape(")
+		.expect("main thread shape");
 
-	assert!(ExecuteAt < RegisterAt, "shape methods must be sorted: {Proto}");
+	assert!(MainAt < ExtHostAt, "shapes must be sorted: {Proto}");
 
 	// Re-running with reordered rows stays byte-identical.
 	Write_Map(
@@ -2953,10 +2945,8 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 	);
 
 	assert!(
-		Proto.contains(&format!(
-			"rpc {Shape}__doThing(RPCRequest) returns (RPCResponse);"
-		)),
-		"{Proto}"
+		!Proto.contains(&format!("rpc {Shape}__doThing(")),
+		"per-method rpcs are pruned: {Proto}"
 	);
 
 	assert!(!Proto.contains("__$"), "{Proto}");

@@ -5,13 +5,10 @@
 //
 // - `service ExtHostRPC`: one generated shape-level RPC method per resolved
 //   `ExtHostRPC/<Shape>` surface, named with the exact VS Code shape name
-//   (`Shape` segment after `ExtHostRPC/`), plus one generated per-method RPC
-//   per exact `$method` named `<Shape>__<method-without-$>`.
-// - Shape methods come from explicit `ExtHostRPC/<Shape>/$method` rows and
-//   from each shape's `$` methods in `extHost.protocol.ts` (parsed via
-//   `Schema::Schema::Inventory::Parse::Protocol` when the source is found
-//   under an ancestor of Vine); methods are sorted per shape, shapes sorted.
-// - A shape with no `$` methods keeps only its shape-level RPC method.
+//   (`Shape` segment after `ExtHostRPC/`); per-method `<Shape>__<method>` RPCs
+//   are pruned now that the generated `MainContext` table covers every method.
+// - Shapes are sorted; explicit `ExtHostRPC/<Shape>/$method` rows contribute
+//   only to the shape-level RPC.
 // - `MUST NOT` be edited by hand: Water writes this file; the next `Water Emit`
 //   overwrites it (mechanism: generated output).
 //
