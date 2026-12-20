@@ -12,7 +12,6 @@
 //!   `Core::Surface::Declared`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 /// Returns declared schema surfaces.

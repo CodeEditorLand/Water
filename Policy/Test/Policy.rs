@@ -6,14 +6,12 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 fn Editor() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../..")
 		.join("Dependency/Microsoft/Dependency/Editor")
 }
 
 fn Surface<'a>(Value:&'a Value, Name:&str) -> &'a Value {
-
 	Value["surfaces"]
 		.as_array()
 		.expect("surfaces array")
@@ -23,7 +21,6 @@ fn Surface<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 }
 
 fn Count(Map:&Value, Key:&str) -> u64 {
-
 	Map.get(Key)
 		.and_then(Value::as_u64)
 		.unwrap_or_else(|| panic!("count missing: {} in {}", Key, Map))
@@ -31,20 +28,13 @@ fn Count(Map:&Value, Key:&str) -> u64 {
 
 /// Writes the seven route-declared Node builtins into `<Out>/Dictionary.json`.
 fn Write_Dictionary(Out:&Path) {
-
 	let Surfaces = [
 		"Node/fs",
-
 		"Node/os",
-
 		"Node/crypto",
-
 		"Node/child_process",
-
 		"Node/net",
-
 		"Node/http",
-
 		"Node/worker_threads",
 	];
 
@@ -56,7 +46,6 @@ fn Write_Dictionary(Out:&Path) {
 
 #[test]
 fn CountsMatchPolicy() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	Write_Dictionary(Out.path());
@@ -100,7 +89,6 @@ fn CountsMatchPolicy() {
 
 #[test]
 fn RouteRowsCoverShapesAndDictionaryNodes() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	Write_Dictionary(Out.path());
@@ -124,7 +112,6 @@ fn RouteRowsCoverShapesAndDictionaryNodes() {
 
 	assert_eq!(
 		Shape["Witness"],
-
 		serde_json::json!(["ExtHostRPC/ExtHostAuthenticationShape"])
 	);
 
@@ -140,20 +127,17 @@ fn RouteRowsCoverShapesAndDictionaryNodes() {
 
 	assert!(
 		!Shape["Reason"].as_str().unwrap_or("").is_empty(),
-
 		"route row reason must be non-empty"
 	);
 
 	assert!(
 		!Node["Reason"].as_str().unwrap_or("").is_empty(),
-
 		"node row reason must be non-empty"
 	);
 }
 
 #[test]
 fn MissingDictionaryKeepsShapeRows() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
@@ -175,7 +159,6 @@ fn MissingDictionaryKeepsShapeRows() {
 
 #[test]
 fn RefusesMalformedDictionary() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	std::fs::write(Out.path().join("Dictionary.json"), "{ not json")
@@ -187,16 +170,13 @@ fn RefusesMalformedDictionary() {
 	assert!(
 		Error.contains("Dictionary_Invalid")
 			&& Error.contains("Dictionary.json"),
-
 		"unexpected refusal: {}",
-
 		Error
 	);
 }
 
 #[test]
 fn ExactClassifications() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
@@ -225,7 +205,6 @@ fn ExactClassifications() {
 
 			Skip:false,
 		},
-
 		Expected {
 			Surface:"VSCodeAPI/window/showInputBox",
 
@@ -237,7 +216,6 @@ fn ExactClassifications() {
 
 			Skip:false,
 		},
-
 		Expected {
 			Surface:"VSCodeAPI/window/showQuickPick",
 
@@ -249,7 +227,6 @@ fn ExactClassifications() {
 
 			Skip:false,
 		},
-
 		Expected {
 			Surface:"VSCodeAPI/window/showOpenDialog",
 
@@ -261,7 +238,6 @@ fn ExactClassifications() {
 
 			Skip:false,
 		},
-
 		Expected {
 			Surface:"VSCodeAPI/window/showSaveDialog",
 
@@ -273,7 +249,6 @@ fn ExactClassifications() {
 
 			Skip:false,
 		},
-
 		Expected {
 			Surface:"VSCodeAPI/workspace/applyEdit",
 
@@ -285,7 +260,6 @@ fn ExactClassifications() {
 
 			Skip:false,
 		},
-
 		Expected {
 			Surface:"VSCodeAPI/env/openExternal",
 
@@ -297,7 +271,6 @@ fn ExactClassifications() {
 
 			Skip:true,
 		},
-
 		// The `_workbench.pickWorkspaceFolder` command resolves to its
 		// workbench handler, which calls `IQuickInputService.pick`, so the
 		// closure reaches the WorkbenchQuickInput picker channel.
@@ -319,41 +292,29 @@ fn ExactClassifications() {
 
 		assert_eq!(
 			Row["Effect"].as_str(),
-
 			Some(Case.Effect),
-
 			"effect of {}",
-
 			Case.Surface
 		);
 
 		assert_eq!(
 			Row["Strategy"].as_str(),
-
 			Some(Case.Strategy),
-
 			"strategy of {}",
-
 			Case.Surface
 		);
 
 		assert_eq!(
 			Row["Channel"].as_str(),
-
 			Some(Case.Channel),
-
 			"channel of {}",
-
 			Case.Surface
 		);
 
 		assert_eq!(
 			Row["Skip"].as_bool(),
-
 			Some(Case.Skip),
-
 			"skip of {}",
-
 			Case.Surface
 		);
 	}
@@ -361,7 +322,6 @@ fn ExactClassifications() {
 
 #[test]
 fn DeterminismByteIdentical() {
-
 	let First = tempfile::tempdir().expect("first out");
 
 	let Second = tempfile::tempdir().expect("second out");
@@ -381,7 +341,6 @@ fn DeterminismByteIdentical() {
 
 #[test]
 fn CorroborationEvidenceFromEditorTests() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
@@ -399,7 +358,6 @@ fn CorroborationEvidenceFromEditorTests() {
 
 		assert!(
 			File.starts_with("src/vs/workbench/api/test/"),
-
 			"unexpected file {File}"
 		);
 
@@ -435,7 +393,6 @@ fn CorroborationEvidenceFromEditorTests() {
 
 #[test]
 fn RefusesMissingEditor() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	let Missing = Out.path().join("NoSuchEditor");
@@ -448,7 +405,6 @@ fn RefusesMissingEditor() {
 
 #[test]
 fn RefusesMissingSource() {
-
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Root.path().join("Editor");
@@ -468,9 +424,7 @@ fn RefusesMissingSource() {
 	assert!(
 		Error.contains("Source_Missing")
 			&& Error.contains("extHost.protocol.ts"),
-
 		"unexpected refusal: {}",
-
 		Error
 	);
 

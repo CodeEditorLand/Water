@@ -30,17 +30,13 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
-
 use serde_json::Value;
 
 /// One selected product/valid route row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
-
 	/// Stable row identifier.
 	pub ID:String,
 
@@ -80,7 +76,6 @@ pub struct Row {
 
 /// Validated route selection for the product route table.
 pub struct Selection {
-
 	/// Selected product/valid rows sorted by `ID`.
 	pub Rows:Vec<Row>,
 
@@ -97,7 +92,6 @@ pub struct Selection {
 /// Resolves the R2P2 ledger path: `<WaterDir>/RouteState.json`, else
 /// `<WaterDir>/Target/RouteState.json`.
 fn Ledger_Path(WaterDir:&Path) -> Option<PathBuf> {
-
 	let Direct = WaterDir.join("RouteState.json");
 
 	if Direct.is_file() {
@@ -111,7 +105,6 @@ fn Ledger_Path(WaterDir:&Path) -> Option<PathBuf> {
 
 /// Reads one required non-empty string field from a route row.
 fn Text<'A>(Row:&'A Value, Name:&str, Prefix:&str) -> Result<&'A str, String> {
-
 	Row.get(Name)
 		.and_then(Value::as_str)
 		.filter(|Item| !Item.trim().is_empty())
@@ -126,11 +119,9 @@ fn Text<'A>(Row:&'A Value, Name:&str, Prefix:&str) -> Result<&'A str, String> {
 /// `Emit refused: No_Valid_Route_Rows` when the ledger/routes section is
 /// missing, malformed or contains no product/valid route row.
 pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
-
 	let Path = Ledger_Path(WaterDir).ok_or_else(|| {
 		format!(
 			"RouteState_Missing: {}",
-
 			WaterDir.join("RouteState.json").display()
 		)
 	})?;
@@ -188,7 +179,6 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 		if !matches!(Kind, "Route" | "Combination" | "Profile" | "Overlay") {
 			return Err(format!(
 				"RouteState_Invalid:route_kind:{}:{}",
-
 				ID, Kind
 			));
 		}
@@ -196,7 +186,6 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 		if !matches!(Status, "Valid" | "Invalid" | "Gate") {
 			return Err(format!(
 				"RouteState_Invalid:route_status:{}:{}",
-
 				ID, Status
 			));
 		}
@@ -204,7 +193,6 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 		if !matches!(State, "ProductTile" | "Classified" | "DriverCandidate") {
 			return Err(format!(
 				"RouteState_Invalid:route_state:{}:{}",
-
 				ID, State
 			));
 		}
@@ -212,7 +200,6 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 		if State == "ProductTile" && Status != "Valid" {
 			return Err(format!(
 				"RouteState_Invalid:route_product_invalid:{}",
-
 				ID
 			));
 		}
@@ -227,7 +214,6 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 
 		if Status == "Valid"
 			&& matches!(State, "ProductTile" | "DriverCandidate")
-
 		{
 			Rows.push(Row {
 				ID:ID.to_string(),
@@ -287,35 +273,22 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 /// Computes the deterministic SHA-256 digest over the selected rows and
 /// invariant reasons.
 fn Digest(Rows:&[Row], Invariants:&[String]) -> String {
-
 	let mut Body = String::new();
 
 	for Row in Rows {
 		Body.push_str(&format!(
 			"{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
-
 			Row.ID,
-
 			Row.Kind,
-
 			Row.Route,
-
 			Row.Shell,
-
 			Row.Workbench,
-
 			Row.ExtensionHost,
-
 			Row.Transport,
-
 			Row.Compile,
-
 			Row.Status,
-
 			Row.State,
-
 			Row.Reason,
-
 			Row.Evidence
 		));
 	}
@@ -333,7 +306,6 @@ fn Digest(Rows:&[Row], Invariants:&[String]) -> String {
 
 /// Renders Mountain's `Configuration/Generated/Route.rs`.
 pub fn Mountain_Source(Selection:&Selection) -> String {
-
 	let Row_Tokens:Vec<TokenStream> = Selection
 		.Rows
 		.iter()
@@ -465,7 +437,6 @@ pub fn Mountain_Source(Selection:&Selection) -> String {
 				ROUTES.iter().find(|Row| Row.ID == ID)
 			}
 		},
-
 		"",
 	)
 }

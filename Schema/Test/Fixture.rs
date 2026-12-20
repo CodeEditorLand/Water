@@ -166,7 +166,6 @@ fn Round_Trip_Real_Model() {
 	] {
 		assert!(
 			Reparsed.Methods.iter().any(|Method| Method.Name == Expected),
-
 			"missing method {Expected}"
 		);
 	}
@@ -181,7 +180,6 @@ fn Round_Trip_Real_Model() {
 
 	assert_eq!(
 		CodeActions.Target,
-
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -193,7 +191,6 @@ fn Round_Trip_Real_Model() {
 
 	assert_eq!(
 		InlineCompletions.Target,
-
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -205,7 +202,6 @@ fn Round_Trip_Real_Model() {
 
 	assert_eq!(
 		DocumentDrop.Target,
-
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 }
@@ -214,7 +210,6 @@ fn Round_Trip_Real_Model() {
 /// golden texts.
 #[test]
 fn Golden_Output_Deterministic() {
-
 	let Model = Real_Model();
 
 	let First = tempfile::tempdir().expect("temp dir");
@@ -236,7 +231,6 @@ fn Golden_Output_Deterministic() {
 
 		assert!(
 			!String::from_utf8_lossy(&A).contains("@ts-nocheck"),
-
 			"generated fixture must not need @ts-nocheck: {Name}"
 		);
 	}
@@ -252,14 +246,12 @@ fn Golden_Output_Deterministic() {
 	assert_eq!(
 		std::fs::read_to_string(First.path().join("languageFeatures.ts"))
 			.expect("features text"),
-
 		Texts[0].1
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(First.path().join("extHost.api.impl.ts"))
 			.expect("extHost text"),
-
 		Texts[1].1
 	);
 
@@ -269,46 +261,31 @@ fn Golden_Output_Deterministic() {
 
 	for Needle in [
 		"type LanguageFeatureRegistry<T> = unknown;",
-
 		"type HoverProvider = unknown;",
-
 		"type CompletionItemProvider = unknown;",
-
 		"interface ILanguageFeaturesService {",
-
 		"readonly hoverProvider: LanguageFeatureRegistry<HoverProvider>;",
-
 		NOTEBOOK_SIGNATURE,
 	] {
 		assert!(
 			Features.contains(Needle),
-
 			"languageFeatures.ts missing {Needle}"
 		);
 	}
 
 	for Needle in [
 		"declare const vscode:any;",
-
 		"declare const extHostLanguageFeatures:any;",
-
 		"declare const extension:any;",
-
 		"declare function checkSelector(",
-
 		"const languages: typeof vscode.languages = {",
-
 		CODE_ACTIONS_SIGNATURE,
-
 		"return extHostLanguageFeatures.registerCodeActionProvider();",
-
 		"return extHostLanguageFeatures.registerInlineCompletionsProvider();",
-
 		"return extHostLanguageFeatures.registerDocumentOnDropEditProvider();",
 	] {
 		assert!(
 			ExtHost.contains(Needle),
-
 			"extHost.api.impl.ts missing {Needle}"
 		);
 	}
@@ -356,13 +333,11 @@ fn Golden_Output_Deterministic() {
 
 	assert!(
 		Same_Program(&Generated, MINIMAL_FEATURES),
-
 		"minimal features fixture AST drifted"
 	);
 
 	assert_eq!(
 		Fixture::Ext_Host(&Minimal).expect("minimal extHost"),
-
 		MINIMAL_EXTHOST
 	);
 }
@@ -371,7 +346,6 @@ fn Golden_Output_Deterministic() {
 /// end to end.
 #[test]
 fn Filtered_Variant_Drops_Field() {
-
 	let Model = Real_Model();
 
 	let Filtered = Fixture::Without_Field(&Model, "hoverProvider");
@@ -403,13 +377,11 @@ fn Filtered_Variant_Drops_Field() {
 
 	assert!(
 		!Features_Text.contains("HoverProvider"),
-
 		"removed provider alias emitted"
 	);
 
 	assert!(Features_Text.contains(concat!(
 		"readonly completionProvider: ",
-
 		"LanguageFeatureRegistry<CompletionItemProvider>;"
 	)));
 
@@ -428,7 +400,6 @@ fn Filtered_Variant_Drops_Field() {
 			.iter()
 			.find(|Field| Field.Name == "hoverProvider")
 			.is_none(),
-
 		"removed field must not survive the round trip"
 	);
 
@@ -450,7 +421,6 @@ fn Filtered_Variant_Drops_Field() {
 /// with the field or interface named.
 #[test]
 fn Refuses_Malformed_Model() {
-
 	let mut Model = Real_Model();
 
 	Model.Interfaces[0].Fields[0].Type = "unknown".to_string();

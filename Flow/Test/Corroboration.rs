@@ -77,9 +77,7 @@ fn Fixture() -> (TempDir, PathBuf) {
 
 	Write(
 		&Dir,
-
 		"Policy.json",
-
 		&json!({
 			"surfaces": [
 				{
@@ -105,9 +103,7 @@ fn Fixture() -> (TempDir, PathBuf) {
 
 	Write(
 		&Dir,
-
 		"Harness/Events.json",
-
 		&json!({
 			"events": [
 				{
@@ -124,7 +120,6 @@ fn Fixture() -> (TempDir, PathBuf) {
 /// missing Policy row.
 #[test]
 fn Generates_Rows_For_Observed_Surfaces_With_Policy() {
-
 	let (_Temp, Dir) = Fixture();
 
 	let Value = Corroboration::Fn(&Dir).expect("corroboration");
@@ -137,7 +132,6 @@ fn Generates_Rows_For_Observed_Surfaces_With_Policy() {
 
 	assert_eq!(
 		Rows[0]["Sources"],
-
 		json!(["Harness/Events.json", "Policy.json"])
 	);
 
@@ -149,7 +143,6 @@ fn Generates_Rows_For_Observed_Surfaces_With_Policy() {
 
 	assert_eq!(
 		JSON::Read(&Dir.join("Corroboration.json")).expect("read"),
-
 		Value
 	);
 }
@@ -157,14 +150,11 @@ fn Generates_Rows_For_Observed_Surfaces_With_Policy() {
 /// Proves `Evidence` is the witness fallback when `Reason` is empty.
 #[test]
 fn Falls_Back_To_Policy_Evidence() {
-
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
-
 		"Policy.json",
-
 		&json!({
 			"surfaces": [
 				{
@@ -189,7 +179,6 @@ fn Falls_Back_To_Policy_Evidence() {
 
 	assert_eq!(
 		Rows[0]["Witness"],
-
 		json!("VSCodeAPI/observed => read [fuzz] (evidence witness)")
 	);
 }
@@ -198,7 +187,6 @@ fn Falls_Back_To_Policy_Evidence() {
 /// independent.
 #[test]
 fn Missing_Policy_Leaves_Single_Source_Not_Independent() {
-
 	let (_Temp, Dir) = Fixture();
 
 	std::fs::remove_file(Dir.join("Policy.json")).expect("remove policy");
@@ -223,7 +211,6 @@ fn Missing_Policy_Leaves_Single_Source_Not_Independent() {
 /// Proves the ledger bytes are deterministic across runs and directories.
 #[test]
 fn Corroboration_Is_Deterministic() {
-
 	let (_Temp_A, Dir_A) = Fixture();
 
 	let (_Temp_B, Dir_B) = Fixture();
@@ -251,7 +238,6 @@ fn Corroboration_Is_Deterministic() {
 /// normalized surface leaf (case-insensitive, `Shape` removed).
 #[test]
 fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
-
 	let (_Temp, Dir) = Fixture();
 
 	let Coverage_Path = Dir.join("Coverage.json");
@@ -260,17 +246,13 @@ fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
 
 	Coverage["route"]["declared"] = json!([
 		"VSCodeAPI/noPolicy",
-
 		"VSCodeAPI/observed",
-
 		"ExtHostRPC/ExtHostCommentsShape",
 	]);
 
 	Coverage["route"]["observed"] = json!([
 		"VSCodeAPI/noPolicy",
-
 		"VSCodeAPI/observed",
-
 		"ExtHostRPC/ExtHostCommentsShape",
 	]);
 
@@ -292,9 +274,7 @@ fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
 
 	Write(
 		&Dir,
-
 		"OracleExecution.json",
-
 		&json!({
 			"cases": [
 				{
@@ -330,7 +310,6 @@ fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
 /// Proves replay diffs map surfaces and Replay collapses into Probe lineage.
 #[test]
 fn Derives_Replay_Source_From_Diff_Surface() {
-
 	let (_Temp, Dir) = Fixture();
 
 	let Coverage_Path = Dir.join("Coverage.json");
@@ -339,17 +318,13 @@ fn Derives_Replay_Source_From_Diff_Surface() {
 
 	Coverage["route"]["declared"] = json!([
 		"VSCodeAPI/noPolicy",
-
 		"VSCodeAPI/observed",
-
 		"ExtHostRPC/MainThreadChatAgentsShape2",
 	]);
 
 	Coverage["route"]["observed"] = json!([
 		"VSCodeAPI/noPolicy",
-
 		"VSCodeAPI/observed",
-
 		"ExtHostRPC/MainThreadChatAgentsShape2",
 	]);
 
@@ -371,9 +346,7 @@ fn Derives_Replay_Source_From_Diff_Surface() {
 
 	Write(
 		&Dir,
-
 		"Replay.json",
-
 		&json!({
 			"diffs": [
 				{
@@ -407,7 +380,6 @@ fn Derives_Replay_Source_From_Diff_Surface() {
 /// (Probe lineage) and Policy+Unobservable (Static lineage).
 #[test]
 fn Same_Family_Sources_Are_Not_Independent() {
-
 	let (_Temp, Dir) = Fixture();
 
 	let Coverage_Path = Dir.join("Coverage.json");
@@ -416,13 +388,11 @@ fn Same_Family_Sources_Are_Not_Independent() {
 
 	Coverage["route"]["declared"] = json!([
 		"ExtHostRPC/HarnessReplayShape",
-
 		"ExtHostRPC/PolicyUnobservableShape",
 	]);
 
 	Coverage["route"]["observed"] = json!([
 		"ExtHostRPC/HarnessReplayShape",
-
 		"ExtHostRPC/PolicyUnobservableShape",
 	]);
 
@@ -446,9 +416,7 @@ fn Same_Family_Sources_Are_Not_Independent() {
 
 	Write(
 		&Dir,
-
 		"Harness/Events.json",
-
 		&json!({
 			"events": [
 				{
@@ -460,9 +428,7 @@ fn Same_Family_Sources_Are_Not_Independent() {
 
 	Write(
 		&Dir,
-
 		"Replay.json",
-
 		&json!({
 			"diffs": [
 				{
@@ -474,9 +440,7 @@ fn Same_Family_Sources_Are_Not_Independent() {
 
 	Write(
 		&Dir,
-
 		"Unobservable.json",
-
 		&json!([
 			{
 				"Surface": "ExtHostRPC/PolicyUnobservableShape",
@@ -496,7 +460,6 @@ fn Same_Family_Sources_Are_Not_Independent() {
 
 	assert_eq!(
 		Harness_Replay["Sources"],
-
 		json!(["Harness/Events.json", "Replay.json"])
 	);
 
@@ -513,7 +476,6 @@ fn Same_Family_Sources_Are_Not_Independent() {
 
 	assert_eq!(
 		Policy_Unobservable["Sources"],
-
 		json!(["Policy.json", "Unobservable.json"])
 	);
 
@@ -526,7 +488,6 @@ fn Same_Family_Sources_Are_Not_Independent() {
 /// fewer than two distinct known source lineages.
 #[test]
 fn Rows_Of_Rejects_Invalid_Independence() {
-
 	let Cases:Vec<(Value, &str)> = vec![
 		(
 			json!([
@@ -538,10 +499,8 @@ fn Rows_Of_Rejects_Invalid_Independence() {
 					"Witness": "independent without agreement",
 				},
 			]),
-
 			"Independent_Requires_Agree",
 		),
-
 		(
 			json!([
 				{
@@ -552,10 +511,8 @@ fn Rows_Of_Rejects_Invalid_Independence() {
 					"Witness": "same probe lineage",
 				},
 			]),
-
 			"Independent_Requires_Two_Families",
 		),
-
 		(
 			json!([
 				{
@@ -566,7 +523,6 @@ fn Rows_Of_Rejects_Invalid_Independence() {
 					"Witness": "same static lineage",
 				},
 			]),
-
 			"Independent_Requires_Two_Families",
 		),
 	];
@@ -587,7 +543,6 @@ fn Rows_Of_Rejects_Invalid_Independence() {
 /// rows and never promotes automatically.
 #[test]
 fn RouteState_Consumes_Generated_Corroboration() {
-
 	let (_Temp, Dir) = Fixture();
 
 	Corroboration::Fn(&Dir).expect("corroboration");
@@ -610,7 +565,6 @@ fn RouteState_Consumes_Generated_Corroboration() {
 /// Proves missing `Coverage.json` and missing events are refused.
 #[test]
 fn Missing_Inputs_Are_Refused() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Error = Corroboration::Fn(Temp.path()).expect_err("missing coverage");

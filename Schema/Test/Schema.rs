@@ -153,7 +153,6 @@ fn Parse_Real_VSCode_Files() {
 	] {
 		assert!(
 			FieldNames.contains(&Expected),
-
 			"missing interface field {Expected}"
 		);
 	}
@@ -187,7 +186,6 @@ fn Parse_Real_VSCode_Files() {
 
 	assert_eq!(
 		CodeActions.Target,
-
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -199,7 +197,6 @@ fn Parse_Real_VSCode_Files() {
 
 	assert_eq!(
 		InlineCompletions.Target,
-
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -211,18 +208,14 @@ fn Parse_Real_VSCode_Files() {
 
 	assert_eq!(
 		DocumentDrop.Target,
-
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 
 	assert!(Model.Methods.iter().all(|Method| {
 		Method.Namespace == "languages"
 			&& Method.Name.starts_with("register")
-
 			&& Method.Name.ends_with("Provider")
-
 			&& Method.Signature.starts_with(&format!("{}(", Method.Name))
-
 			&& !Method.Target.is_empty()
 	}));
 
@@ -239,10 +232,8 @@ fn Parse_Real_VSCode_Files() {
 /// Asserts fixture near-duplicates keep exact names and targets distinct.
 #[test]
 fn Parse_Fixture_Near_Duplicates() {
-
 	let Model = Schema::Parse::Fn(
 		&Fixture("languageFeatures.ts"),
-
 		&Fixture("extHost.api.impl.ts"),
 	)
 	.expect("fixture files parse");
@@ -259,7 +250,6 @@ fn Parse_Fixture_Near_Duplicates() {
 			.iter()
 			.map(|Field| Field.Name.as_str())
 			.collect::<Vec<_>>(),
-
 		vec!["hoverProvider", "codeActionProvider", "documentDropEditProvider"]
 	);
 
@@ -274,14 +264,10 @@ fn Parse_Fixture_Near_Duplicates() {
 
 	assert_eq!(
 		MethodNames,
-
 		vec![
 			"registerCodeActionsProvider",
-
 			"registerDocumentPasteEditProvider",
-
 			"registerInlineCompletionItemProvider",
-
 			"registerDocumentDropEditProvider"
 		]
 	);
@@ -298,7 +284,6 @@ fn Parse_Fixture_Near_Duplicates() {
 
 	assert_eq!(
 		Paste.Target,
-
 		vec!["registerDocumentPasteEditProvider".to_string()]
 	);
 
@@ -309,7 +294,6 @@ fn Parse_Fixture_Near_Duplicates() {
 			.find(|Method| Method.Name == "registerCodeActionsProvider")
 			.expect("method")
 			.Target,
-
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -322,7 +306,6 @@ fn Parse_Fixture_Near_Duplicates() {
 			})
 			.expect("method")
 			.Target,
-
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -333,7 +316,6 @@ fn Parse_Fixture_Near_Duplicates() {
 			.find(|Method| Method.Name == "registerDocumentDropEditProvider")
 			.expect("method")
 			.Target,
-
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 }
@@ -342,7 +324,6 @@ fn Parse_Fixture_Near_Duplicates() {
 /// entries.
 #[test]
 fn Write_Schema_JSON() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Count = Schema::Fn(&Real_Features(), &Real_ExtHost(), Dir.path())
@@ -450,7 +431,6 @@ fn Write_Schema_JSON() {
 			.and_then(|Each| Each.as_array())
 			.expect("types interfaces")
 			.len(),
-
 		306
 	);
 
@@ -460,7 +440,6 @@ fn Write_Schema_JSON() {
 			.and_then(|Each| Each.as_array())
 			.expect("types classes")
 			.len(),
-
 		123
 	);
 
@@ -470,7 +449,6 @@ fn Write_Schema_JSON() {
 			.and_then(|Each| Each.as_array())
 			.expect("types enums")
 			.len(),
-
 		65
 	);
 
@@ -480,7 +458,6 @@ fn Write_Schema_JSON() {
 			.and_then(|Each| Each.as_array())
 			.expect("types aliases")
 			.len(),
-
 		20
 	);
 
@@ -490,7 +467,6 @@ fn Write_Schema_JSON() {
 			.and_then(|Each| Each.as_array())
 			.expect("types events")
 			.len(),
-
 		55
 	);
 
@@ -500,7 +476,6 @@ fn Write_Schema_JSON() {
 			.and_then(|Each| Each.as_array())
 			.expect("types namespaces")
 			.len(),
-
 		15
 	);
 
@@ -510,7 +485,6 @@ fn Write_Schema_JSON() {
 			.and_then(|Each| Each.as_array())
 			.expect("types variables")
 			.len(),
-
 		93
 	);
 
@@ -520,7 +494,6 @@ fn Write_Schema_JSON() {
 			.and_then(|Each| Each.as_array())
 			.expect("types functions")
 			.len(),
-
 		156
 	);
 }
@@ -529,7 +502,6 @@ fn Write_Schema_JSON() {
 /// interface.
 #[test]
 fn Missing_Interface_Refused() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Empty = Dir.path().join("empty.ts");
@@ -546,7 +518,6 @@ fn Missing_Interface_Refused() {
 /// Asserts a file without the `languages` object is refused naming it.
 #[test]
 fn Missing_Languages_Refused() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Empty = Dir.path().join("empty.ts");
@@ -563,7 +534,6 @@ fn Missing_Languages_Refused() {
 /// namespaces.
 #[test]
 fn Parse_VSCode_Dts_API() {
-
 	let API = Schema::Parse::API(&Real_Dts()).expect("vscode.d.ts parses");
 
 	assert_eq!(API.len(), 156);
@@ -589,35 +559,20 @@ fn Parse_VSCode_Dts_API() {
 
 	for Expected in [
 		"authentication",
-
 		"chat",
-
 		"commands",
-
 		"comments",
-
 		"debug",
-
 		"env",
-
 		"extensions",
-
 		"l10n",
-
 		"languages",
-
 		"lm",
-
 		"notebooks",
-
 		"scm",
-
 		"tasks",
-
 		"tests",
-
 		"window",
-
 		"workspace",
 	] {
 		assert!(Unique.contains(&Expected), "missing namespace {Expected}");
@@ -634,14 +589,12 @@ fn Parse_VSCode_Dts_API() {
 
 	assert_eq!(
 		Execute.Params,
-
 		vec![
 			Schema::API_Param {
 				Name:"command".to_string(),
 				Type:"string".to_string(),
 				Optional:false,
 			},
-
 			Schema::API_Param {
 				Name:"rest".to_string(),
 				Type:"any[]".to_string(),
@@ -733,7 +686,6 @@ fn Parse_VSCode_Dts_API() {
 /// order and membership, and that a missing module block is refused.
 #[test]
 fn Parse_Real_VSCode_Dts_Types() {
-
 	let Types =
 		Schema::Parse::Types(&Real_Dts()).expect("vscode.d.ts types parse");
 
@@ -755,36 +707,21 @@ fn Parse_Real_VSCode_Dts_Types() {
 
 	assert_eq!(
 		Types.Namespaces,
-
 		vec![
 			"tasks",
-
 			"env",
-
 			"commands",
-
 			"window",
-
 			"workspace",
-
 			"languages",
-
 			"notebooks",
-
 			"scm",
-
 			"debug",
-
 			"extensions",
-
 			"authentication",
-
 			"l10n",
-
 			"tests",
-
 			"chat",
-
 			"lm",
 		]
 	);
@@ -809,7 +746,6 @@ fn Parse_Real_VSCode_Dts_Types() {
 	for Expected in ["TextDocument", "ExtensionContext", "Event"] {
 		assert!(
 			Types.Interfaces.iter().any(|Name| Name == Expected),
-
 			"missing interface {Expected}"
 		);
 	}
@@ -817,7 +753,6 @@ fn Parse_Real_VSCode_Dts_Types() {
 	for Expected in ["Uri", "Disposable", "EventEmitter"] {
 		assert!(
 			Types.Classes.iter().any(|Name| Name == Expected),
-
 			"missing class {Expected}"
 		);
 	}
@@ -840,7 +775,6 @@ fn Parse_Real_VSCode_Dts_Types() {
 			.iter()
 			.filter(|Name| *Name == "registerCommand")
 			.count(),
-
 		1
 	);
 }
@@ -849,7 +783,6 @@ fn Parse_Real_VSCode_Dts_Types() {
 /// bare-namespace members and function overloads in `Types`.
 #[test]
 fn Parse_VSCode_Dts_Types_Fixture() {
-
 	let Types = Schema::Parse::Types(&Fixture("vscode.d.ts"))
 		.expect("fixture vscode.d.ts types parse");
 
@@ -869,18 +802,12 @@ fn Parse_VSCode_Dts_Types_Fixture() {
 
 	assert_eq!(
 		Types.Functions,
-
 		vec![
 			"showInformationMessage",
-
 			"showInformationMessage",
-
 			"showTextDocument",
-
 			"openTextDocument",
-
 			"executeCommand",
-
 			"createCommentController",
 		]
 	);
@@ -890,7 +817,6 @@ fn Parse_VSCode_Dts_Types_Fixture() {
 /// optionality.
 #[test]
 fn Parse_VSCode_Dts_Fixture() {
-
 	let API = Schema::Parse::API(&Fixture("vscode.d.ts"))
 		.expect("fixture vscode.d.ts parses");
 
@@ -901,18 +827,12 @@ fn Parse_VSCode_Dts_Fixture() {
 
 	assert_eq!(
 		Keys,
-
 		vec![
 			("commands", "executeCommand"),
-
 			("comments", "createCommentController"),
-
 			("window", "showInformationMessage"),
-
 			("window", "showInformationMessage"),
-
 			("window", "showTextDocument"),
-
 			("workspace", "openTextDocument"),
 		]
 	);
@@ -988,12 +908,9 @@ fn Parse_VSCode_Dts_Fixture() {
 /// parameters.
 #[test]
 fn API_Params_Map() {
-
 	let Model = Schema::Parse::Fn_With_API(
 		&Real_Features(),
-
 		&Real_ExtHost(),
-
 		&Real_Dts(),
 	)
 	.expect("schema with api parses");
@@ -1042,7 +959,6 @@ fn API_Params_Map() {
 /// Asserts a missing file and a non-vscode module block are refused.
 #[test]
 fn Missing_VSCode_Dts_Refused() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Missing = Dir.path().join("missing.d.ts");
@@ -1078,7 +994,6 @@ fn Missing_VSCode_Dts_Refused() {
 /// shape methods, exact runtime identifiers, aliases and return flags.
 #[test]
 fn Parse_Real_Protocol_Channels() {
-
 	let Text = std::fs::read_to_string(Real_Protocol())
 		.expect("vendored extHost.protocol.ts readable");
 
@@ -1108,13 +1023,11 @@ fn Parse_Real_Protocol_Channels() {
 			.Aliases
 			.get("MainThreadLanguageModelTools")
 			.map(String::as_str),
-
 		Some("MainThreadChatSkills")
 	);
 
 	assert_eq!(
 		Protocol.Aliases.get("MainThreadChatSkills").map(String::as_str),
-
 		Some("MainThreadChatSkills")
 	);
 
@@ -1124,7 +1037,6 @@ fn Parse_Real_Protocol_Channels() {
 			.get("MainThreadDiaglogs")
 			.expect("MainThreadDiaglogs channel")
 			.Context_Key,
-
 		"MainThreadDialogs"
 	);
 
@@ -1192,7 +1104,6 @@ fn Parse_Real_Protocol_Channels() {
 /// event/register flags, returns and type-reference names.
 #[test]
 fn Parse_Real_Protocol_Rich_Signatures() {
-
 	let Text = std::fs::read_to_string(Real_Protocol())
 		.expect("vendored extHost.protocol.ts readable");
 
@@ -1217,7 +1128,6 @@ fn Parse_Real_Protocol_Rich_Signatures() {
 
 	assert_eq!(
 		Execute.Params,
-
 		vec![
 			Schema::Protocol::Param_Signature {
 				Name:"id".to_string(),
@@ -1225,19 +1135,16 @@ fn Parse_Real_Protocol_Rich_Signatures() {
 				Optional:false,
 				Rest:false,
 			},
-
 			Schema::Protocol::Param_Signature {
 				Name:"args".to_string(),
 				Type:concat!(
 					"unknown[] | ",
-
 					"SerializableObjectWithBuffers<unknown[]>"
 				)
 				.to_string(),
 				Optional:false,
 				Rest:false,
 			},
-
 			Schema::Protocol::Param_Signature {
 				Name:"retry".to_string(),
 				Type:"boolean".to_string(),
@@ -1249,7 +1156,6 @@ fn Parse_Real_Protocol_Rich_Signatures() {
 
 	assert_eq!(
 		Execute.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
-
 		vec!["SerializableObjectWithBuffers"]
 	);
 
@@ -1257,7 +1163,6 @@ fn Parse_Real_Protocol_Rich_Signatures() {
 
 	assert_eq!(
 		Execute.Return_Names.iter().map(String::as_str).collect::<Vec<_>>(),
-
 		vec!["Promise"]
 	);
 
@@ -1337,10 +1242,8 @@ fn Parse_Real_Protocol_Rich_Signatures() {
 
 	assert_eq!(
 		Log.Type_Params,
-
 		vec![
 			"E extends ClassifiedEvent<OmitMetadata<T>> = never".to_string(),
-
 			"T extends IGDPRProperty = never".to_string(),
 		]
 	);
@@ -1363,7 +1266,6 @@ fn Parse_Real_Protocol_Rich_Signatures() {
 
 	assert_eq!(
 		Log.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
-
 		vec!["E", "StrictPropertyCheck", "T"]
 	);
 
@@ -1399,7 +1301,6 @@ fn Parse_Real_Protocol_Rich_Signatures() {
 /// every `*Shape` interface while keeping `Shape_Methods` exact.
 #[test]
 fn Inventory_Shape_Signatures() {
-
 	let Text = std::fs::read_to_string(Real_Protocol())
 		.expect("vendored extHost.protocol.ts readable");
 
@@ -1470,17 +1371,12 @@ fn Inventory_Shape_Signatures() {
 			.Shape_Methods
 			.get("MainThreadCommandsShape")
 			.map(Vec::as_slice),
-
 		Some(
 			[
 				"$registerCommand",
-
 				"$unregisterCommand",
-
 				"$fireCommandActivationEvent",
-
 				"$executeCommand",
-
 				"$getCommands",
 			]
 			.map(str::to_string)
@@ -1490,7 +1386,6 @@ fn Inventory_Shape_Signatures() {
 
 	assert_eq!(
 		Inventory.Shape_Methods.get("ExtHostChatAgentsShape2").map(Vec::len),
-
 		Some(
 			Inventory.Shape_Signatures["ExtHostChatAgentsShape2"].Methods.len()
 		)
@@ -1501,7 +1396,6 @@ fn Inventory_Shape_Signatures() {
 /// entries, records aliases and optional/void return flags.
 #[test]
 fn Parse_Protocol_Fixture_Flags_And_Aliases() {
-
 	let Path = Fixture("extHost.protocol.ts");
 
 	let Text =
@@ -1518,13 +1412,11 @@ fn Parse_Protocol_Fixture_Flags_And_Aliases() {
 
 	assert_eq!(
 		Protocol.Aliases.get("MainThreadAlias").map(String::as_str),
-
 		Some("MainThreadRenamed")
 	);
 
 	assert_eq!(
 		Protocol.Aliases.get("MainThreadRenamed").map(String::as_str),
-
 		Some("MainThreadRenamed")
 	);
 
@@ -1549,7 +1441,6 @@ fn Parse_Protocol_Fixture_Flags_And_Aliases() {
 
 	assert_eq!(
 		Run.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
-
 		vec!["CancellationToken", "WorkspaceEdit"]
 	);
 
@@ -1577,7 +1468,6 @@ fn Parse_Protocol_Fixture_Flags_And_Aliases() {
 /// the path, shape and channel named.
 #[test]
 fn Protocol_Refusals_Name_Missing_Parts() {
-
 	let No_Context = Fixture("vscode.d.ts");
 
 	let Text = std::fs::read_to_string(&No_Context).expect("dts readable");
@@ -1604,25 +1494,19 @@ fn Protocol_Refusals_Name_Missing_Parts() {
 /// owning modules and refuses a missing protocol source.
 #[test]
 fn Unified_Parse_Real_Sources() {
-
 	let Protocol_Path = Real_Protocol();
 
 	let Unified = Schema::Unified::Parse::Fn(
 		&Real_Features(),
-
 		&Real_ExtHost(),
-
 		&Real_Dts(),
-
 		&Protocol_Path,
 	)
 	.expect("unified parse succeeds");
 
 	let Model = Schema::Parse::Fn_With_API(
 		&Real_Features(),
-
 		&Real_ExtHost(),
-
 		&Real_Dts(),
 	)
 	.expect("model parses");
@@ -1656,11 +1540,8 @@ fn Unified_Parse_Real_Sources() {
 
 	let Error = Schema::Unified::Parse::Fn(
 		&Real_Features(),
-
 		&Real_ExtHost(),
-
 		&Real_Dts(),
-
 		&Missing,
 	)
 	.expect_err("missing protocol refused");

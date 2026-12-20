@@ -29,12 +29,10 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 /// One policy row: a surface classified by effect, strategy and channel.
 struct PolicyRow {
-
 	/// Host channel the surface reaches (empty for pure surfaces).
 	Channel:String,
 
@@ -53,7 +51,6 @@ struct PolicyRow {
 
 /// One shortcut entry row: a surface plus one `(Args, Result)` pair.
 struct ShortcutRow {
-
 	/// Serialized argument JSON.
 	Args:String,
 
@@ -72,7 +69,6 @@ struct ShortcutRow {
 
 /// One UI scenario row.
 struct UIRow {
-
 	/// Command id the scenario drives.
 	Command:String,
 
@@ -97,14 +93,12 @@ struct UIRow {
 
 /// Validated UI scenarios and their derived counts.
 struct UI {
-
 	/// Sorted scenario rows.
 	Rows:Vec<UIRow>,
 }
 
 /// One protocol shape row with its sorted method list.
 struct ProtocolShape {
-
 	/// Sorted `$` methods declared on the shape.
 	Methods:Vec<String>,
 
@@ -114,7 +108,6 @@ struct ProtocolShape {
 
 /// Summary counts copied from `Protocol.json`.
 struct ProtocolCounts {
-
 	/// Number of `$` method declarations.
 	DollarMethods:usize,
 
@@ -136,7 +129,6 @@ struct ProtocolCounts {
 
 /// Validated protocol shapes, flat methods and counts.
 struct Protocol {
-
 	/// Summary counts.
 	Counts:ProtocolCounts,
 
@@ -146,7 +138,6 @@ struct Protocol {
 
 /// All optional typed tables read from a Water directory.
 pub struct Tables {
-
 	/// Optional policy rows.
 	Policy:Option<Vec<PolicyRow>>,
 
@@ -161,7 +152,6 @@ pub struct Tables {
 }
 
 impl Tables {
-
 	/// Returns the sorted unique surface names carried by the optional policy
 	/// and shortcut tables; UI scenarios and protocol shapes are not surface
 	/// rows.
@@ -203,7 +193,6 @@ fn Read_Optional(
 
 	Prefix:&str,
 ) -> Result<Option<Value>, String> {
-
 	let Path = WaterDir.join(Name);
 
 	let Some(Text) = Hosted::File::Read_Optional(&Path) else {
@@ -218,7 +207,6 @@ fn Read_Optional(
 
 /// Reads a required string field.
 fn Text_Field(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String> {
-
 	Value
 		.get(Name)
 		.and_then(Value::as_str)
@@ -234,7 +222,6 @@ fn Optional_Text(
 
 	Prefix:&str,
 ) -> Result<Option<String>, String> {
-
 	match Value.get(Name) {
 		None => Ok(None),
 
@@ -248,7 +235,6 @@ fn Optional_Text(
 
 /// Reads a required boolean field.
 fn Flag_Field(Value:&Value, Name:&str, Prefix:&str) -> Result<bool, String> {
-
 	Value
 		.get(Name)
 		.and_then(Value::as_bool)
@@ -263,7 +249,6 @@ fn Count_Field(
 
 	Prefix:&str,
 ) -> Result<Option<usize>, String> {
-
 	match Value.get(Name) {
 		None => Ok(None),
 
@@ -277,7 +262,6 @@ fn Count_Field(
 
 /// Renders one compact object row with the given field order.
 fn Row_Literal(Fields:&[(&str, String)]) -> String {
-
 	let Members = Fields
 		.iter()
 		.map(|(Name, Value)| Hosted::TS::Property(Name, Value))
@@ -288,13 +272,11 @@ fn Row_Literal(Fields:&[(&str, String)]) -> String {
 
 /// Renders a boolean literal.
 fn Bool_Text(Value:bool) -> String {
-
 	if Value { "true".to_string() } else { "false".to_string() }
 }
 
 /// Reads and validates `<WaterDir>/Policy.json`.
 fn Policy_Rows(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
-
 	let Some(Value) = Read_Optional(WaterDir, "Policy.json", "Policy_Invalid")?
 	else {
 		return Ok(None);
@@ -320,7 +302,6 @@ fn Policy_Rows(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 
 		if !matches!(
 			Effect.as_str(),
-
 			"External"
 				| "Interactive"
 				| "Mutating"
@@ -355,22 +336,16 @@ fn Policy_Rows(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 
 /// Renders `Configuration/Generated/Policy.ts`.
 fn Policy_Source(Rows:&[PolicyRow]) -> String {
-
 	let Entries = Rows
 		.iter()
 		.map(|Row| {
 			format!(
 				"\t{}",
-
 				Row_Literal(&[
 					("channel", Hosted::TS::Quote(&Row.Channel)),
-
 					("effect", Hosted::TS::Quote(&Row.Effect)),
-
 					("skip", Bool_Text(Row.Skip)),
-
 					("strategy", Hosted::TS::Quote(&Row.Strategy)),
-
 					("surface", Hosted::TS::Quote(&Row.Surface)),
 				])
 			)
@@ -414,9 +389,7 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"POLICY_TABLE",
-
 		None,
-
 		&format!("[\n{}\n] as const satisfies readonly PolicyRow[]", Entries),
 	)));
 
@@ -424,7 +397,6 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"PolicyEntry",
-
 		"(typeof POLICY_TABLE)[number]",
 	)));
 
@@ -432,7 +404,6 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"PolicySurface",
-
 		"PolicyEntry[\"surface\"]",
 	)));
 
@@ -440,9 +411,7 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"POLICY_SURFACES",
-
 		Some("readonly PolicySurface[]"),
-
 		"POLICY_TABLE.map((Row) => Row.surface)",
 	)));
 
@@ -471,7 +440,6 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 
 /// Reads and validates `<WaterDir>/Shortcuts.json` into entry rows.
 fn Shortcut_Rows(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
-
 	let Some(Value) =
 		Read_Optional(WaterDir, "Shortcuts.json", "Shortcuts_Invalid")?
 	else {
@@ -509,7 +477,6 @@ fn Shortcut_Rows(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 			.to_string();
 
 		if !matches!(Kind.as_str(), "default" | "grammar" | "handler" | "pure")
-
 		{
 			return Err(format!("Shortcuts_Invalid:kind:{}", Kind));
 		}
@@ -564,22 +531,16 @@ fn Shortcut_Rows(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 
 /// Renders `Configuration/Generated/Shortcuts.ts`.
 fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
-
 	let Entries = Rows
 		.iter()
 		.map(|Row| {
 			format!(
 				"\t{}",
-
 				Row_Literal(&[
 					("args", Hosted::TS::Quote(&Row.Args)),
-
 					("kind", Hosted::TS::Quote(&Row.Kind)),
-
 					("provider", Hosted::TS::Quote(&Row.Provider)),
-
 					("result", Hosted::TS::Quote(&Row.Result)),
-
 					("surface", Hosted::TS::Quote(&Row.Surface)),
 				])
 			)
@@ -593,22 +554,15 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
 		"ShortcutRow",
-
 		&[
 			Hosted::TS::Field("args", "string", true),
-
 			Hosted::TS::Field(
 				"kind",
-
 				"\"default\" | \"grammar\" | \"handler\" | \"pure\"",
-
 				true,
 			),
-
 			Hosted::TS::Field("provider", "string", true),
-
 			Hosted::TS::Field("result", "string", true),
-
 			Hosted::TS::Field("surface", "string", true),
 		],
 	)));
@@ -617,9 +571,7 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SHORTCUT_TABLE",
-
 		None,
-
 		&format!("[\n{}\n] as const satisfies readonly ShortcutRow[]", Entries),
 	)));
 
@@ -627,7 +579,6 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"ShortcutEntry",
-
 		"(typeof SHORTCUT_TABLE)[number]",
 	)));
 
@@ -635,7 +586,6 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"ShortcutSurface",
-
 		"ShortcutEntry[\"surface\"]",
 	)));
 
@@ -643,9 +593,7 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SHORTCUT_SURFACES",
-
 		Some("readonly ShortcutSurface[]"),
-
 		"Array.from(new Set(SHORTCUT_TABLE.map((Row) => Row.surface)))",
 	)));
 
@@ -666,7 +614,6 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 
 /// Reads and validates `<WaterDir>/UI.json` into sorted scenario rows.
 fn UI_Rows(WaterDir:&Path) -> Result<Option<UI>, String> {
-
 	let Some(Value) = Read_Optional(WaterDir, "UI.json", "UI_Invalid")? else {
 		return Ok(None);
 	};
@@ -721,7 +668,6 @@ fn UI_Rows(WaterDir:&Path) -> Result<Option<UI>, String> {
 
 /// Renders `Configuration/Generated/UI.ts`.
 fn UI_Source(UI:&UI) -> String {
-
 	let Entries = UI
 		.Rows
 		.iter()
@@ -762,11 +708,8 @@ fn UI_Source(UI:&UI) -> String {
 
 	let Counts = Row_Literal(&[
 		("commands", Commands.to_string()),
-
 		("menus", Menus.to_string()),
-
 		("scenarios", UI.Rows.len().to_string()),
-
 		("views", Views.to_string()),
 	]);
 
@@ -776,26 +719,17 @@ fn UI_Source(UI:&UI) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
 		"UIRow",
-
 		&[
 			Hosted::TS::Field("command", "string", true),
-
 			Hosted::TS::Field("container?", "string", true),
-
 			Hosted::TS::Field("id", "string", true),
-
 			Hosted::TS::Field(
 				"kind",
-
 				"\"command\" | \"menu\" | \"view\"",
-
 				true,
 			),
-
 			Hosted::TS::Field("menu?", "string", true),
-
 			Hosted::TS::Field("title?", "string", true),
-
 			Hosted::TS::Field("view?", "string", true),
 		],
 	)));
@@ -804,9 +738,7 @@ fn UI_Source(UI:&UI) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"UI_SCENARIOS",
-
 		None,
-
 		&format!("[\n{}\n] as const satisfies readonly UIRow[]", Entries),
 	)));
 
@@ -814,9 +746,7 @@ fn UI_Source(UI:&UI) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"UI_COUNTS",
-
 		None,
-
 		&format!("{} as const", Counts),
 	)));
 
@@ -824,7 +754,6 @@ fn UI_Source(UI:&UI) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"UIScenario",
-
 		"(typeof UI_SCENARIOS)[number]",
 	)));
 
@@ -851,7 +780,6 @@ fn UI_Source(UI:&UI) -> String {
 
 /// Reads and validates `<WaterDir>/Protocol.json` into shapes and counts.
 fn Protocol_Rows(WaterDir:&Path) -> Result<Option<Protocol>, String> {
-
 	let Some(Value) =
 		Read_Optional(WaterDir, "Protocol.json", "Protocol_Invalid")?
 	else {
@@ -893,7 +821,6 @@ fn Protocol_Rows(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 			if !Seen.insert(Method.clone()) {
 				return Err(format!(
 					"Protocol_Invalid:duplicate_method:{}:{}",
-
 					Name, Method
 				));
 			}
@@ -934,18 +861,14 @@ fn Protocol_Rows(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 
 		ProxyIdentifiers:Count_Field(
 			&Value,
-
 			"proxyIdentifiers",
-
 			"Protocol_Invalid",
 		)?
 		.unwrap_or(0),
 
 		RegisterMethods:Count_Field(
 			&Value,
-
 			"registerMethods",
-
 			"Protocol_Invalid",
 		)?
 		.unwrap_or(0),
@@ -963,7 +886,6 @@ fn Protocol_Rows(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 
 /// Renders `Configuration/Generated/Protocol.ts`.
 fn Protocol_Source(Protocol:&Protocol) -> String {
-
 	let ShapeEntries = Protocol
 		.Shapes
 		.iter()
@@ -976,12 +898,9 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 			format!(
 				"\t{}",
-
 				Row_Literal(&[
 					("methodCount", Shape.Methods.len().to_string()),
-
 					("methods", Hosted::TS::InlineArray(&Methods)),
-
 					("name", Hosted::TS::Quote(&Shape.Name)),
 				])
 			)
@@ -996,10 +915,8 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 			Shape.Methods.iter().map(move |Method| {
 				format!(
 					"\t{}",
-
 					Row_Literal(&[
 						("method", Hosted::TS::Quote(Method)),
-
 						("shape", Hosted::TS::Quote(&Shape.Name)),
 					])
 				)
@@ -1010,15 +927,10 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	let Counts = Row_Literal(&[
 		("dollarMethods", Protocol.Counts.DollarMethods.to_string()),
-
 		("proxyIdentifiers", Protocol.Counts.ProxyIdentifiers.to_string()),
-
 		("registerMethods", Protocol.Counts.RegisterMethods.to_string()),
-
 		("shapeMethods", Protocol.Counts.ShapeMethods.to_string()),
-
 		("shapeNames", Protocol.Counts.ShapeNames.to_string()),
-
 		("shapes", Protocol.Counts.Shapes.to_string()),
 	]);
 
@@ -1028,12 +940,9 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
 		"ProtocolShapeRow",
-
 		&[
 			Hosted::TS::Field("methodCount", "number", true),
-
 			Hosted::TS::Field("methods", "readonly string[]", true),
-
 			Hosted::TS::Field("name", "string", true),
 		],
 	)));
@@ -1042,10 +951,8 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
 		"ProtocolMethodRow",
-
 		&[
 			Hosted::TS::Field("method", "string", true),
-
 			Hosted::TS::Field("shape", "string", true),
 		],
 	)));
@@ -1054,12 +961,9 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"PROTOCOL_SHAPES",
-
 		None,
-
 		&format!(
 			"[\n{}\n] as const satisfies readonly ProtocolShapeRow[]",
-
 			ShapeEntries
 		),
 	)));
@@ -1068,12 +972,9 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"PROTOCOL_METHODS",
-
 		None,
-
 		&format!(
 			"[\n{}\n] as const satisfies readonly ProtocolMethodRow[]",
-
 			MethodEntries
 		),
 	)));
@@ -1082,9 +983,7 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"PROTOCOL_COUNTS",
-
 		None,
-
 		&format!("{} as const", Counts),
 	)));
 
@@ -1092,7 +991,6 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"ProtocolShape",
-
 		"(typeof PROTOCOL_SHAPES)[number]",
 	)));
 
@@ -1100,7 +998,6 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"ProtocolShapeName",
-
 		"ProtocolShape[\"name\"]",
 	)));
 
@@ -1131,7 +1028,6 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 /// Reads every optional table artifact before any file is written.
 pub fn Read(WaterDir:&Path) -> Result<Tables, String> {
-
 	let Policy = Policy_Rows(WaterDir)?;
 
 	let Shortcuts = Shortcut_Rows(WaterDir)?;
@@ -1151,7 +1047,6 @@ pub fn Write(
 
 	Emitted:&mut BBTreeSet<String>,
 ) -> Result<usize, String> {
-
 	let mut Count = 0usize;
 
 	if let Some(Rows) = &Tables.Policy {
@@ -1165,7 +1060,6 @@ pub fn Write(
 	if let Some(Protocol) = &Tables.Protocol {
 		crate::Write::Fn(
 			&Generated.join("Protocol.ts"),
-
 			&Protocol_Source(Protocol),
 		)?;
 
@@ -1177,7 +1071,6 @@ pub fn Write(
 	if let Some(Rows) = &Tables.Shortcuts {
 		crate::Write::Fn(
 			&Generated.join("Shortcuts.ts"),
-
 			&Shortcuts_Source(Rows),
 		)?;
 

@@ -39,7 +39,6 @@ use std::{
 /// fails, `Configure_Failed` / `Build_Failed` / `Install_Failed` when a build
 /// step exits non-zero, and `Node_Missing` when `<Prefix>/bin/node` is absent.
 pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
-
 	if !Repo.join("configure").is_file() {
 		return Err("Repo_Invalid".into());
 	}
@@ -69,7 +68,6 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 
 /// Whether the current HEAD already tracks `lib/surveyor.js` (patch committed).
 fn Tracked(Repo:&Path) -> bool {
-
 	git2::Repository::open(Repo)
 		.ok()
 		.map(|Repository| {
@@ -89,7 +87,6 @@ fn Tracked(Repo:&Path) -> bool {
 /// restores tracked files but leaves new untracked files behind. Keeps the
 /// file when the current HEAD already tracks it (patch committed).
 pub fn Clean(Repo:&Path) {
-
 	if !Tracked(Repo) {
 		let _ = std::fs::remove_file(Repo.join("lib").join("surveyor.js"));
 	}
@@ -97,7 +94,6 @@ pub fn Clean(Repo:&Path) {
 
 /// Applies `Patch` to the repository at `Repo` with git2 (never shell git).
 fn Apply(Repo:&Path, Patch:&Path) -> Result<(), String> {
-
 	let mut Repo =
 		git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;
 
@@ -109,9 +105,7 @@ fn Apply(Repo:&Path, Patch:&Path) -> Result<(), String> {
 
 	Repo.apply(
 		&Diff,
-
 		git2::ApplyLocation::WorkDir,
-
 		Some(&mut git2::ApplyOptions::new()),
 	)
 	.map_err(|Error| Error.to_string())
@@ -119,7 +113,6 @@ fn Apply(Repo:&Path, Patch:&Path) -> Result<(), String> {
 
 /// Resets the workdir of `Repo` to HEAD with git2.
 fn Reset(Repo:&Path) -> Result<(), String> {
-
 	let mut Repo =
 		git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;
 
@@ -128,17 +121,14 @@ fn Reset(Repo:&Path) -> Result<(), String> {
 }
 
 fn Ensure(Dir:&Path) -> Result<(), String> {
-
 	std::fs::create_dir_all(Dir).map_err(|Error| Error.to_string())
 }
 
 fn Canonical(Path:&Path) -> PathBuf {
-
 	std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf())
 }
 
 fn Ccache_Available() -> bool {
-
 	Command::new("ccache")
 		.arg("--version")
 		.output()
@@ -147,7 +137,6 @@ fn Ccache_Available() -> bool {
 }
 
 fn Compiler(Name:&str, Default:&str) -> String {
-
 	let Base = std::env::var(Name).unwrap_or_else(|_| Default.to_string());
 
 	if Ccache_Available() && !Base.contains("ccache") {
@@ -158,7 +147,6 @@ fn Compiler(Name:&str, Default:&str) -> String {
 }
 
 fn Ninja_Available() -> bool {
-
 	Command::new("ninja")
 		.arg("--version")
 		.output()
@@ -167,7 +155,6 @@ fn Ninja_Available() -> bool {
 }
 
 fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
-
 	Ensure(Prefix)?;
 
 	let Prefix = Canonical(Prefix);
@@ -250,7 +237,6 @@ fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 
 		let _ = std::fs::set_permissions(
 			&Target,
-
 			std::fs::Permissions::from_mode(0o755),
 		);
 	}

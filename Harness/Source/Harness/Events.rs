@@ -30,12 +30,10 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
 
 /// The run facts recorded beside the events.
 pub struct Context<'a> {
-
 	/// The VS Code checkout the run used.
 	pub Editor:&'a Path,
 
@@ -58,7 +56,6 @@ pub struct Context<'a> {
 /// Rewrites a row-shaped object through the wire `Row::Struct` conversion so
 /// drained and store-exported events share the same keys.
 fn Normalize_Row(Value:Value) -> Value {
-
 	if Value.get("Port").and_then(|Item| Item.as_str()).is_some() {
 		if let Ok(Row) = ::Events::Row::Struct::From_Value(&Value) {
 			return Row.To_Value();
@@ -76,7 +73,6 @@ pub fn Fn(
 
 	Drained:&[(String, String)],
 ) -> Value {
-
 	let mut Rows:Vec<Value> = Vec::new();
 
 	let mut Flat:Vec<Value> = Vec::new();
@@ -157,7 +153,6 @@ pub fn Merge(
 
 	Drained:&[(String, String)],
 ) -> Result<(), String> {
-
 	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Event in Store.Export_After(Mark)? {
@@ -173,7 +168,6 @@ pub fn Merge(
 
 	for (Target, Text) in Drained {
 		let Ok(Value::Array(Items)) = serde_json::from_str::<Value>(Text)
-
 		else {
 			continue;
 		};
@@ -245,7 +239,6 @@ pub fn From_Store(
 
 	Store:&::Events::Durable::Store,
 ) -> Result<Value, String> {
-
 	let mut Path_By:BBTreeMap<u64, String> = BBTreeMap::new();
 
 	for (Id, Meta) in Store.Sessions() {

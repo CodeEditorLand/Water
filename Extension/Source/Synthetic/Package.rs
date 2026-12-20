@@ -5,14 +5,12 @@ use Schema::Schema::{API, Method, Model};
 /// Returns the exact `languages.register*Provider` methods from the schema, in
 /// schema order.
 pub fn Languages_Methods(Model:&Model) -> Vec<&Method> {
-
 	Model
 		.Methods
 		.iter()
 		.filter(|Method| {
 			Method.Namespace == "languages"
 				&& Method.Name.starts_with("register")
-
 				&& Method.Name.ends_with("Provider")
 		})
 		.collect()
@@ -21,7 +19,6 @@ pub fn Languages_Methods(Model:&Model) -> Vec<&Method> {
 /// Returns the exact `comments.createCommentController` API entry from the
 /// schema, when present.
 pub fn Comment_Controller(Model:&Model) -> Option<&API::Struct> {
-
 	Model.API.iter().find(|Entry| {
 		Entry.Namespace == "comments" && Entry.Name == "createCommentController"
 	})
@@ -34,7 +31,6 @@ pub fn Comment_Controller(Model:&Model) -> Option<&API::Struct> {
 /// Returns `Schema_Has_No_Languages_Methods` when the schema has no
 /// `languages.register*Provider` method.
 pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
-
 	let Methods = Languages_Methods(Model);
 
 	if Methods.is_empty() {
@@ -46,12 +42,10 @@ pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
 			"command": "waterProbe.fuzz",
 			"title": "Water Probe: Fuzz surfaces"
 		}),
-
 		serde_json::json!({
 			"command": "waterProbe.find",
 			"title": "Water Probe: Fuzzy find surfaces"
 		}),
-
 		serde_json::json!({
 			"command": "waterProbe.ui",
 			"title": "Water Probe: Drive UI surfaces"

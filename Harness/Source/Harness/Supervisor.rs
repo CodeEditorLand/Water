@@ -60,7 +60,6 @@ pub async fn Fn(
 
 	Port:u16,
 ) -> Result<Value, String> {
-
 	Validate::Port(Port)?;
 
 	Validate::Editor(Editor)?;
@@ -102,25 +101,15 @@ pub async fn Fn(
 
 	let Outcome = Run(
 		&mut Process,
-
 		&Session,
-
 		Editor,
-
 		WaterDir,
-
 		Port,
-
 		Some(Session.DebugPort),
-
 		&ServerRoot,
-
 		Installed,
-
 		Prepared.as_ref(),
-
 		&Store,
-
 		Mark,
 	)
 	.await;
@@ -146,7 +135,6 @@ pub fn Store_Open(
 	WaterDir:&Path,
 ) -> Result<(Arc<Mutex<::Events::Durable::Store>>, Option<(u64, u64)>), String>
 {
-
 	let StorePath = ::Events::Durable::Path(WaterDir);
 
 	let Store = Arc::new(Mutex::new(
@@ -168,7 +156,6 @@ pub fn Store_Open(
 async fn Server_Cache(
 	WaterDir:&Path,
 ) -> Result<(std::path::PathBuf, String), String> {
-
 	let RestRoot = Home::Rest();
 
 	Server::Build(&RestRoot).await?;
@@ -186,7 +173,6 @@ async fn Server_Cache(
 
 /// Allocates the server port and the distinct extension-host inspector port.
 fn Inspector_Ports(Port:u16) -> Result<(u16, u16), String> {
-
 	let ServerPort = ExtHost::Port::Free_Port()?;
 
 	let ExtPort = ExtHost::Port::Distinct_Port(&[Port, ServerPort])?;
@@ -202,7 +188,6 @@ fn Finish(
 
 	Captured:Result<(), String>,
 ) -> Result<Value, String> {
-
 	match (Outcome, Stopped, Captured) {
 		(Err(Error), ..) => Err(Error),
 
@@ -238,7 +223,6 @@ async fn Run(
 
 	Mark:Option<(u64, u64)>,
 ) -> Result<Value, String> {
-
 	let Target = Ready::Fn(Port, ExtPort, Process).await?;
 
 	let ProbePath = Probe::Path(WaterDir)?;
@@ -298,7 +282,6 @@ const DrainPoll:Duration = Duration::from_millis(500);
 async fn Drain_Until(
 	Target:&[String],
 ) -> Result<Vec<(String, String)>, String> {
-
 	let Deadline = Instant::now() + DrainTimeout;
 
 	let mut Accum:Vec<(String, Vec<Value>)> =
@@ -316,7 +299,6 @@ async fn Drain_Until(
 		for (Target, Text) in Pairs {
 			let Some(Index) =
 				Accum.iter().position(|(Known, _)| Known == &Target)
-
 			else {
 				continue;
 			};
@@ -372,7 +354,6 @@ async fn Drain_Until(
 
 /// Refuses a batch where any target reported `Error:<message>`.
 fn Check_Outcomes(Label:&str, Pairs:&[(String, String)]) -> Result<(), String> {
-
 	for (Target, Outcome) in Pairs {
 		if Outcome.starts_with("Error:") {
 			return Err(format!("{}: {}: {}", Label, Target, Outcome));

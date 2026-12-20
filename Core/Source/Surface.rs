@@ -37,9 +37,7 @@
 //! - `Dictionary` discards validation errors and returns an empty set.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use Schema::Schema::Model;
 
 /// One shared surface identity row.
@@ -60,7 +58,6 @@ pub type Surface = String;
 /// Whether a surface is callable or a registry field slot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
-
 	/// A callable method or exported API function.
 	Callable,
 
@@ -69,7 +66,6 @@ pub enum Kind {
 }
 
 impl Kind {
-
 	/// Stable lowercase label for reports.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -83,7 +79,6 @@ impl Kind {
 /// Optional metadata used to fill a joined row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Meta {
-
 	/// Callable or field.
 	pub Kind:Kind,
 
@@ -97,7 +92,6 @@ pub struct Meta {
 /// One deterministic surface row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Row {
-
 	/// Full surface identity.
 	pub Surface:Surface,
 
@@ -123,7 +117,6 @@ pub struct Row {
 /// Declared surfaces: schema interface fields, interface methods and
 /// `Model.Methods` namespace methods, deduplicated and sorted.
 pub fn Declared(Model:&Model) -> BBTreeSet<Surface> {
-
 	let mut Out:BBTreeSet<Surface> = BBTreeSet::new();
 
 	for Interface in Model.Interfaces.iter() {
@@ -146,7 +139,6 @@ pub fn Declared(Model:&Model) -> BBTreeSet<Surface> {
 /// Schema callable methods: interface methods and namespace methods.
 /// Interface fields are registry slots, not callable surfaces.
 pub fn Callable(Model:&Model) -> BBTreeSet<Surface> {
-
 	let mut Out:BBTreeSet<Surface> = BBTreeSet::new();
 
 	for Interface in Model.Interfaces.iter() {
@@ -164,7 +156,6 @@ pub fn Callable(Model:&Model) -> BBTreeSet<Surface> {
 
 /// Schema interface fields (non-callable registry slots).
 pub fn Fields(Model:&Model) -> BBTreeSet<Surface> {
-
 	let mut Out:BBTreeSet<Surface> = BBTreeSet::new();
 
 	for Interface in Model.Interfaces.iter() {
@@ -179,7 +170,6 @@ pub fn Fields(Model:&Model) -> BBTreeSet<Surface> {
 /// Exported `Model.API` functions keyed `Namespace.Name` (callables outside
 /// the language-feature ledger).
 pub fn API(Model:&Model) -> BBTreeSet<Surface> {
-
 	let mut Out:BBTreeSet<Surface> = BBTreeSet::new();
 
 	for Item in Model.API.iter() {
@@ -195,7 +185,6 @@ pub fn API(Model:&Model) -> BBTreeSet<Surface> {
 
 /// Declared surfaces plus exported API functions.
 pub fn Declared_All(Model:&Model) -> BBTreeSet<Surface> {
-
 	let mut Out = Declared(Model);
 
 	Out.extend(API(Model));
@@ -206,7 +195,6 @@ pub fn Declared_All(Model:&Model) -> BBTreeSet<Surface> {
 /// Every exact name declared in the schema: the declared surfaces plus
 /// interface names and method targets.
 pub fn Symbols(Model:&Model) -> BBTreeSet<Surface> {
-
 	let mut Out = Declared(Model);
 
 	for Interface in Model.Interfaces.iter() {
@@ -231,14 +219,12 @@ pub fn Symbols(Model:&Model) -> BBTreeSet<Surface> {
 /// Dictionary surfaces from `Dictionary.json` JSON (`surfaces` array),
 /// deduplicated, sorted, non-empty.
 pub fn Dictionary(Value:&Value) -> BBTreeSet<Surface> {
-
 	Dictionary_Checked(Value).unwrap_or_default()
 }
 
 /// Validated dictionary surfaces with canonical error text: a missing
 /// `surfaces` array or a non-string entry refuses.
 pub fn Dictionary_Checked(Value:&Value) -> Result<BBTreeSet<Surface>, String> {
-
 	Hosted::Dictionary::Checked(Value)
 }
 
@@ -250,7 +236,6 @@ pub fn Aliases(
 
 	Dictionary:&BBTreeSet<Surface>,
 ) -> BBTreeSet<Surface> {
-
 	let Callables = Callable(Model);
 
 	Dictionary
@@ -272,7 +257,6 @@ pub fn Union(
 
 	Right:&BBTreeSet<Surface>,
 ) -> BBTreeSet<Surface> {
-
 	let mut Out = Left.clone();
 
 	Out.extend(Right.iter().cloned());
@@ -288,7 +272,6 @@ pub fn Union_Declared(
 
 	Dictionary:&BBTreeSet<Surface>,
 ) -> BBTreeSet<Surface> {
-
 	let Aliases = Aliases(Model, Dictionary);
 
 	let mut Out = Declared(Model);
@@ -306,7 +289,6 @@ pub fn Union_Declared_All(
 
 	Dictionary:&BBTreeSet<Surface>,
 ) -> BBTreeSet<Surface> {
-
 	Union(&Declared(Model), Dictionary)
 }
 
@@ -314,7 +296,6 @@ pub fn Union_Declared_All(
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (unmatched).
 pub fn Normalize(Name:&str, Declared:&BBTreeSet<Surface>) -> Option<Surface> {
-
 	if Declared.contains(Name) {
 		return Some(Name.to_string());
 	}
@@ -339,7 +320,6 @@ pub fn Normalize_Preferred(
 
 	Dictionary:&BBTreeSet<Surface>,
 ) -> Option<Surface> {
-
 	if let Some(Surface) = Normalize(Name, Schema) {
 		return Some(Surface);
 	}
@@ -349,13 +329,11 @@ pub fn Normalize_Preferred(
 
 /// Whether `Name` can be passed to `proc_macro2::Ident::new` without a panic.
 pub fn Ident_Valid(Name:&str) -> bool {
-
 	let mut Chars = Name.chars();
 
 	match Chars.next() {
 		Some(First) => {
 			(First.is_ascii_alphabetic() || First == '_')
-
 				&& Chars.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
 		},
 
@@ -372,7 +350,6 @@ pub fn Gate(
 
 	Dictionary:&BBTreeSet<Surface>,
 ) -> Result<(), String> {
-
 	let Symbols = Symbols(Model);
 
 	if !Symbols.contains(Name) && !Dictionary.contains(Name) {
@@ -393,7 +370,6 @@ pub fn Gate_All(
 
 	Dictionary:&BBTreeSet<Surface>,
 ) -> Result<(), String> {
-
 	let Symbols = Symbols(Model);
 
 	let mut Violations:Vec<String> = Vec::new();
@@ -419,7 +395,6 @@ pub fn Gate_All(
 
 /// Metadata for schema-declared surfaces, used to fill joined rows.
 pub fn Metadata(Model:&Model) -> BBTreeMap<Surface, Meta> {
-
 	let mut Out:BBTreeMap<Surface, Meta> = BBTreeMap::new();
 
 	for Interface in Model.Interfaces.iter() {
@@ -430,7 +405,6 @@ pub fn Metadata(Model:&Model) -> BBTreeMap<Surface, Meta> {
 
 			Out.insert(
 				Field.Name.clone(),
-
 				Meta {
 					Kind:Kind::Field,
 
@@ -485,7 +459,6 @@ pub fn Metadata(Model:&Model) -> BBTreeMap<Surface, Meta> {
 
 /// Inserts a non-empty exact name verbatim.
 fn Insert(Set:&mut BBTreeSet<Surface>, Name:&str) {
-
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}

@@ -13,13 +13,11 @@
 //!   before this hook runs.
 
 use napi::NapiRaw;
-
 use napi_derive::module_exports;
 
 /// Module registration hook.
 #[module_exports]
 pub fn Fn(exports:napi::JsObject, env:napi::Env) -> napi::Result<()> {
-
 	let RawExports = unsafe { exports.raw() };
 
 	crate::Install::Fn(&env, RawExports)

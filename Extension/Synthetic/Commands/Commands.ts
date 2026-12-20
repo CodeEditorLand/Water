@@ -14,7 +14,6 @@
 
 /** Build the list of synthetic command disposables. */
 function __WaterSyntheticCommands() {
-
 	const Commands = [];
 
 	WATERCOMMANDS;

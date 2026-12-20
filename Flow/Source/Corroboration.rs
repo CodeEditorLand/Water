@@ -57,14 +57,12 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 /// One validated `Corroboration.json` row, reduced to the fields consumers
 /// need.
 #[derive(Debug)]
 pub struct Row {
-
 	/// Non-empty source names that agree on the surface.
 	pub Sources:Vec<String>,
 
@@ -81,19 +79,15 @@ pub struct Row {
 /// Resolves the directory holding `Coverage.json` / `RouteState.json` /
 /// `Corroboration.json` through the shared Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-
 	Hosted::File::Resolve_Marked(
 		WaterDir,
-
 		"Target",
-
 		&["Coverage.json", "RouteState.json", "Corroboration.json"],
 	)
 }
 
 /// Reads non-empty string entries from a JSON array field.
 fn Strings_Of(Value:&Value, Key:&str) -> BBTreeSet<String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Some(Rows) = Value.get(Key).and_then(|Item| Item.as_array()) else {
@@ -114,13 +108,11 @@ fn Strings_Of(Value:&Value, Key:&str) -> BBTreeSet<String> {
 /// Chooses the Policy witness: non-empty `Reason`, else the first non-empty
 /// `Evidence` entry.
 fn Witness_Of(Row:&Value) -> Option<String> {
-
 	if let Some(Reason) = Row
 		.get("Reason")
 		.and_then(|Item| Item.as_str())
 		.map(str::trim)
 		.filter(|Item| !Item.is_empty())
-
 	{
 		return Some(Reason.to_string());
 	}
@@ -141,7 +133,6 @@ fn Witness_Of(Row:&Value) -> Option<String> {
 /// non-empty witness. A missing Policy file yields an empty map; malformed
 /// JSON is refused.
 fn Policy_Witnesses(Target:&Path) -> Result<BBTreeMap<String, String>, String> {
-
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Path = Target.join("Policy.json");
@@ -155,7 +146,6 @@ fn Policy_Witnesses(Target:&Path) -> Result<BBTreeMap<String, String>, String> {
 	})?;
 
 	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
-
 	else {
 		return Ok(Out);
 	};
@@ -165,7 +155,6 @@ fn Policy_Witnesses(Target:&Path) -> Result<BBTreeMap<String, String>, String> {
 			.get("Surface")
 			.and_then(|Item| Item.as_str())
 			.filter(|Item| !Item.trim().is_empty())
-
 		else {
 			continue;
 		};
@@ -181,7 +170,6 @@ fn Policy_Witnesses(Target:&Path) -> Result<BBTreeMap<String, String>, String> {
 /// Normalizes a suite name, test-file stem or surface leaf for oracle
 /// mapping: lowercase with every `Shape` removed.
 fn Normalize_Oracle(Text:&str) -> String {
-
 	Text.to_ascii_lowercase().replace("shape", "")
 }
 
@@ -192,7 +180,6 @@ fn Oracle_Surfaces(
 
 	Observed:&BBTreeSet<String>,
 ) -> Result<BBTreeSet<String>, String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = Target.join("OracleExecution.json");
@@ -206,7 +193,6 @@ fn Oracle_Surfaces(
 	})?;
 
 	let Some(Cases) = Value.get("cases").and_then(|Item| Item.as_array())
-
 	else {
 		return Ok(Out);
 	};
@@ -241,7 +227,6 @@ fn Oracle_Surfaces(
 /// Reads `<Target>/Replay.json` `diffs[]` and returns the surfaces named by
 /// replay diff rows.
 fn Replay_Surfaces(Target:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = Target.join("Replay.json");
@@ -255,7 +240,6 @@ fn Replay_Surfaces(Target:&Path) -> Result<BBTreeSet<String>, String> {
 	})?;
 
 	let Some(Diffs) = Value.get("diffs").and_then(|Item| Item.as_array())
-
 	else {
 		return Ok(Out);
 	};
@@ -265,7 +249,6 @@ fn Replay_Surfaces(Target:&Path) -> Result<BBTreeSet<String>, String> {
 			.get("Surface")
 			.and_then(|Item| Item.as_str())
 			.filter(|Item| !Item.trim().is_empty())
-
 		{
 			Out.insert(Surface.to_string());
 		}
@@ -277,14 +260,12 @@ fn Replay_Surfaces(Target:&Path) -> Result<BBTreeSet<String>, String> {
 /// Reads the observed events ledger resolved by `Core::Input::Events::Fn` and
 /// returns the event `Port` names.
 fn Probe_Ports(Target:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let Events_Path = Core::Input::Events::Fn(Target)
 		.map_err(|Error| format!("Corroboration refused: {Error}"))?;
 
 	let Value = Hosted::JSON::Read(&Events_Path).map_err(|Error| {
 		format!(
 			"Corroboration refused: Events_Unreadable: {}: {Error}",
-
 			Events_Path.display()
 		)
 	})?;
@@ -292,7 +273,6 @@ fn Probe_Ports(Target:&Path) -> Result<BBTreeSet<String>, String> {
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Some(Events) = Value.get("events").and_then(|Item| Item.as_array())
-
 	else {
 		return Ok(Out);
 	};
@@ -302,7 +282,6 @@ fn Probe_Ports(Target:&Path) -> Result<BBTreeSet<String>, String> {
 			.get("Port")
 			.and_then(|Item| Item.as_str())
 			.filter(|Item| !Item.trim().is_empty())
-
 		{
 			Out.insert(Port.to_string());
 		}
@@ -316,7 +295,6 @@ fn Probe_Ports(Target:&Path) -> Result<BBTreeSet<String>, String> {
 fn Unobservable_Witnesses(
 	Target:&Path,
 ) -> Result<BBTreeMap<String, String>, String> {
-
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Path = Target.join("Unobservable.json");
@@ -332,7 +310,6 @@ fn Unobservable_Witnesses(
 	let Some(Rows) = Value.as_array() else {
 		return Err(format!(
 			"Corroboration refused: {}: expected an array of unobservable rows",
-
 			Path.display()
 		));
 	};
@@ -347,7 +324,6 @@ fn Unobservable_Witnesses(
 					"Corroboration refused: {}: unobservable row {} missing \
 					 non-empty string `Surface`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -361,7 +337,6 @@ fn Unobservable_Witnesses(
 					"Corroboration refused: {}: unobservable row {} missing \
 					 non-empty string `Witness`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -387,7 +362,6 @@ pub fn Rows_Of(
 
 	Target:&Path,
 ) -> Result<(BBTreeMap<String, Row>, bool), String> {
-
 	let mut Out:BBTreeMap<String, Row> = BBTreeMap::new();
 
 	let Target_Path = Target.join("Corroboration.json");
@@ -409,7 +383,6 @@ pub fn Rows_Of(
 	let Some(Rows) = Value.as_array() else {
 		return Err(format!(
 			"Corroboration refused: {}: expected an array of corroboration rows",
-
 			Path.display()
 		));
 	};
@@ -424,20 +397,17 @@ pub fn Rows_Of(
 					"Corroboration refused: {}: corroboration row {} missing \
 					 non-empty string `Surface`",
 					Path.display(),
-
 					Index
 				)
 			})?;
 
 		let Some(Source_Rows) =
 			Row.get("Sources").and_then(|Item| Item.as_array())
-
 		else {
 			return Err(format!(
 				"Corroboration refused: {}: corroboration row {} missing array \
 				 `Sources`",
 				Path.display(),
-
 				Index
 			));
 		};
@@ -453,7 +423,6 @@ pub fn Rows_Of(
 					"Corroboration refused: {}: corroboration row {} \
 						 `Sources` must contain non-empty strings",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -466,7 +435,6 @@ pub fn Rows_Of(
 				"Corroboration refused: {}: corroboration row {} has empty \
 				 `Sources`",
 				Path.display(),
-
 				Index
 			));
 		}
@@ -479,7 +447,6 @@ pub fn Rows_Of(
 					"Corroboration refused: {}: corroboration row {} missing \
 					 boolean `Independent`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -492,7 +459,6 @@ pub fn Rows_Of(
 					"Corroboration refused: {}: corroboration row {} missing \
 					 boolean `Agree`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -506,7 +472,6 @@ pub fn Rows_Of(
 					"Corroboration refused: {}: corroboration row {} missing \
 					 non-empty string `Witness`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -524,7 +489,6 @@ pub fn Rows_Of(
 				"Corroboration refused: {}: corroboration row {}: \
 				 Independent_Requires_Agree",
 				Path.display(),
-
 				Index
 			));
 		}
@@ -537,7 +501,6 @@ pub fn Rows_Of(
 					"Corroboration refused: {}: corroboration row {}: \
 					 Independent_Requires_Two_Families",
 					Path.display(),
-
 					Index
 				));
 			}
@@ -545,7 +508,6 @@ pub fn Rows_Of(
 
 		Out.insert(
 			Surface.to_string(),
-
 			Row {
 				Sources:Sources.into_iter().collect(),
 
@@ -573,7 +535,6 @@ pub fn Rows_Of(
 /// the events ledger is missing/unreadable, or `Corroboration.json` cannot be
 /// written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let Target = Target_Dir(WaterDir);
 
 	let Coverage_Path = Target.join("Coverage.json");
@@ -581,7 +542,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Coverage = Hosted::JSON::Read(&Coverage_Path).map_err(|Error| {
 		format!(
 			"Corroboration refused: Coverage_Unreadable: {}: {Error}",
-
 			Coverage_Path.display()
 		)
 	})?;
@@ -592,7 +552,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.ok_or_else(|| {
 			format!(
 				"Corroboration refused: Coverage_Route_Missing: {}",
-
 				Coverage_Path.display()
 			)
 		})?;
@@ -600,7 +559,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	if !Route.get("observed").is_some_and(|Item| Item.is_array()) {
 		return Err(format!(
 			"Corroboration refused: Coverage_Observed_Missing: {}",
-
 			Coverage_Path.display()
 		));
 	}

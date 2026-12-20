@@ -44,7 +44,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use super::Record::Struct;
@@ -56,7 +55,6 @@ pub const BASIS:&str = "recorded_samples_vs_generated_native_table";
 /// One generated `Surfaces.rs` row: provider plus tile and state metadata.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
-
 	/// Dispatch provider (`Native`, `Relay`, `Discard`, or `Passthrough`).
 	pub Provider:String,
 
@@ -77,7 +75,6 @@ pub fn Fn(
 
 	Events:&BBTreeMap<String, Vec<Struct>>,
 ) -> Result<Value, String> {
-
 	let (Providers, Native) = Surfaces_Of(WaterDir)?;
 
 	let mut Index:BBTreeMap<(String, String), BBTreeSet<String>> =
@@ -87,9 +84,7 @@ pub fn Fn(
 		for Record in Records.iter() {
 			if Record.Error
 				|| Record.Args.is_empty()
-
 				|| Record.Result.is_empty()
-
 			{
 				continue;
 			}
@@ -155,15 +150,10 @@ pub fn Fn(
 
 				Diffs.insert((
 					Surface.clone(),
-
 					Record.Args.clone(),
-
 					Provider.clone(),
-
 					Record.Result.clone(),
-
 					Replayed.unwrap_or_else(|Error| format!("Err:{Error}")),
-
 					Class.to_string(),
 				));
 			}
@@ -215,7 +205,6 @@ pub fn Replay_One(
 
 	Native:&BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>>,
 ) -> Result<String, String> {
-
 	match Provider {
 		"Native" => {
 			if let Some(Entries) = Native.get(Surface) {
@@ -232,7 +221,6 @@ pub fn Replay_One(
 
 			let Some(Results) =
 				Index.get(&(Surface.to_string(), Args.to_string()))
-
 			else {
 				return Err("Native_Miss".to_string());
 			};
@@ -258,7 +246,6 @@ pub fn Diff_Class(
 
 	Replayed:&Result<String, String>,
 ) -> &'static str {
-
 	match Provider {
 		"Native" => {
 			match Replayed {
@@ -281,7 +268,6 @@ pub fn Diff_Class(
 /// Whether a replay diff `Class` is a provider-boundary outcome (not a model
 /// match): `Passthrough` and `Relay` cannot replay an upstream result.
 pub fn Diff_Expected(Class:&str) -> bool {
-
 	matches!(Class, "Provider_Passthrough" | "Provider_Relay")
 }
 
@@ -296,14 +282,10 @@ pub fn Surfaces_Of(
 ) -> Result<
 	(
 		BBTreeMap<String, Row>,
-
 		BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>>,
 	),
-
 	String,
-
 > {
-
 	let Path = WaterDir
 		.join("Mountain")
 		.join("Configuration")
@@ -411,7 +393,6 @@ pub fn Surfaces_Of(
 
 /// Extracts a string literal from an expression.
 fn String_Lit(Expr:&syn::Expr) -> Option<String> {
-
 	match Expr {
 		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
 			Some(Value.value())

@@ -22,6 +22,5 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Option<String> {
-
 	Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 }

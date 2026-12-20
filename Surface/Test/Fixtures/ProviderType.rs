@@ -13,7 +13,6 @@
 /// Provider kinds used by the surface test fixture.
 #[repr(u8)]
 pub enum Enum {
-
 	/// Completion provider.
 	Completion = 0,
 

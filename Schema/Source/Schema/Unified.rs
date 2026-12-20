@@ -24,7 +24,6 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Language-feature schema model.
 	pub Model:super::Model,
 
@@ -55,9 +54,7 @@ pub mod Parse {
 	) -> Result<Struct, String> {
 		let Model = crate::Schema::Parse::Fn_With_API(
 			LanguageFeatures,
-
 			ExtHost,
-
 			VSCodeDts,
 		)?;
 

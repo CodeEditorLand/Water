@@ -58,14 +58,12 @@ fn Write_Dictionary(Out:&std::path::Path) {
 /// Proves pure route/variant coverage and Policy row fields.
 #[test]
 fn RouteRecord_Covers_All_Configurations() {
-
 	let Rows = Policy::RouteRecord::Rows();
 
 	assert_eq!(Rows.len(), 933);
 
 	assert!(
 		Rows.windows(2).all(|Pair| Pair[0].ID < Pair[1].ID),
-
 		"route rows must be sorted by unique ID"
 	);
 
@@ -73,7 +71,6 @@ fn RouteRecord_Covers_All_Configurations() {
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Kind == "Combination").count(),
-
 		840
 	);
 
@@ -81,7 +78,6 @@ fn RouteRecord_Covers_All_Configurations() {
 		Rows.iter()
 			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Valid")
 			.count(),
-
 		84
 	);
 
@@ -89,7 +85,6 @@ fn RouteRecord_Covers_All_Configurations() {
 		Rows.iter()
 			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Invalid")
 			.count(),
-
 		756
 	);
 
@@ -102,7 +97,6 @@ fn RouteRecord_Covers_All_Configurations() {
 
 		assert!(
 			Rows.iter().any(|Row| Row.ID == ID && Row.Kind == "Route"),
-
 			"missing named route {ID}"
 		);
 	}
@@ -110,9 +104,7 @@ fn RouteRecord_Covers_All_Configurations() {
 	for Row in Rows.iter().filter(|Row| Row.Status == "Invalid") {
 		assert!(
 			Row.Reason.starts_with("Invalid_Route: "),
-
 			"invalid route must carry exact invariant reason: {}",
-
 			Row.Reason
 		);
 	}
@@ -134,9 +126,7 @@ fn RouteRecord_Covers_All_Configurations() {
 
 		assert!(
 			Row.Digest.chars().all(|Each| Each.is_ascii_hexdigit()),
-
 			"digest hex for {}",
-
 			Row.ID
 		);
 	}
@@ -146,7 +136,6 @@ fn RouteRecord_Covers_All_Configurations() {
 /// surface partition.
 #[test]
 fn Policy_Output_Includes_Routes() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	Write_Dictionary(Out.path());
@@ -155,9 +144,7 @@ fn Policy_Output_Includes_Routes() {
 
 	assert_eq!(
 		Value["surfaces"].as_array().expect("surfaces").len(),
-
 		550,
-
 		"surface count must stay 550"
 	);
 
@@ -174,7 +161,6 @@ fn Policy_Output_Includes_Routes() {
 		for Key in ["ID", "Kind", "Status", "Strategy", "Reason", "Digest"] {
 			assert!(
 				Row[Key].as_str().map(|Text| !Text.is_empty()).unwrap_or(false),
-
 				"route row missing {Key}: {Row}"
 			);
 		}
@@ -184,7 +170,6 @@ fn Policy_Output_Includes_Routes() {
 				.as_array()
 				.map(|Items| !Items.is_empty())
 				.unwrap_or(false),
-
 			"route row missing Witness: {Row}"
 		);
 	}

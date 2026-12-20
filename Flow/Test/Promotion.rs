@@ -87,9 +87,7 @@ fn Fixture() -> (TempDir, PathBuf) {
 
 	Write(
 		&Dir,
-
 		"Harness/Events.json",
-
 		&json!({
 			"events": [
 				{
@@ -104,7 +102,6 @@ fn Fixture() -> (TempDir, PathBuf) {
 
 /// Generates corroboration and the route ledger for the fixture.
 fn Prepared() -> (TempDir, PathBuf) {
-
 	let (Temp, Dir) = Fixture();
 
 	Corroboration::Fn(&Dir).expect("corroboration");
@@ -120,7 +117,6 @@ fn Prepared() -> (TempDir, PathBuf) {
 
 /// Finds one ledger row by surface.
 fn Row<'A>(Value:&'A Value, Surface:&str) -> &'A Value {
-
 	Value["surfaces"]
 		.as_array()
 		.expect("surfaces")
@@ -133,7 +129,6 @@ fn Row<'A>(Value:&'A Value, Surface:&str) -> &'A Value {
 /// states/counts and a recorded promotion.
 #[test]
 fn Promotes_Corroborated_Rows_To_ProductTile() {
-
 	let (_Temp, Dir) = Prepared();
 
 	let Summary = Promotion::Fn(&Dir).expect("promotion");
@@ -199,7 +194,6 @@ fn Promotes_Corroborated_Rows_To_ProductTile() {
 /// promotion record.
 #[test]
 fn Promotion_Is_Idempotent() {
-
 	let (_Temp, Dir) = Prepared();
 
 	Promotion::Fn(&Dir).expect("first promotion");
@@ -220,7 +214,6 @@ fn Promotion_Is_Idempotent() {
 /// Proves missing `Corroboration.json` is refused.
 #[test]
 fn Refuses_Missing_Corroboration() {
-
 	let (_Temp, Dir) = Fixture();
 
 	RouteState::Fn(&Dir).expect("route state");
@@ -233,7 +226,6 @@ fn Refuses_Missing_Corroboration() {
 /// Proves a red route gate is refused before any promotion.
 #[test]
 fn Refuses_Red_Route_Gate() {
-
 	let (_Temp, Dir) = Prepared();
 
 	let Path = Dir.join("Coverage.json");
@@ -259,14 +251,11 @@ fn Refuses_Red_Route_Gate() {
 /// through `Promote`'s no-jump rule.
 #[test]
 fn Refuses_DriverCandidate_Promotion() {
-
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
-
 		"Policy.json",
-
 		&json!({
 			"surfaces": [
 				{
@@ -289,9 +278,7 @@ fn Refuses_DriverCandidate_Promotion() {
 
 	Write(
 		&Dir,
-
 		"Corroboration.json",
-
 		&json!([
 			{
 				"Agree": true,
@@ -307,7 +294,6 @@ fn Refuses_DriverCandidate_Promotion() {
 
 	assert_eq!(
 		Row(&Value, "VSCodeAPI/policyCandidate")["State"],
-
 		json!("DriverCandidate")
 	);
 
@@ -319,14 +305,11 @@ fn Refuses_DriverCandidate_Promotion() {
 /// Proves non-independent corroboration evidence is refused.
 #[test]
 fn Refuses_Non_Independent_Corroboration() {
-
 	let (_Temp, Dir) = Fixture();
 
 	Write(
 		&Dir,
-
 		"Corroboration.json",
-
 		&json!([
 			{
 				"Agree": true,

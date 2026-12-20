@@ -26,7 +26,6 @@ const Extension: any = Module.createRequire(ExtensionPath)(ExtensionPath);
 const Events: any[] = [];
 
 const Native: any = {
-
 	record(
 		Port: string,
 

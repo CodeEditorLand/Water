@@ -23,7 +23,6 @@ use std::path::{Path, PathBuf};
 /// What the synthetic stage materialised.
 #[derive(Debug, Clone)]
 pub struct Prepared {
-
 	/// Directory written under the server's `extensions/` tree.
 	pub Path:PathBuf,
 
@@ -43,7 +42,6 @@ pub fn Prepare(
 
 	ServerRoot:&Path,
 ) -> Result<Option<Prepared>, String> {
-
 	let Schema = WaterDir.join("Schema.json");
 
 	if !Schema.is_file() {

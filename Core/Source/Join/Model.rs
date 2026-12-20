@@ -15,7 +15,6 @@
 //!   fall back to derived namespace/name and `Kind::Callable`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 use crate::Surface::{Row, Surface};
@@ -28,6 +27,5 @@ pub fn Fn(
 
 	Observed:&BBTreeSet<Surface>,
 ) -> Vec<Row> {
-
 	crate::Join::Meta::Fn(Declared, Observed, &crate::Surface::Metadata(Model))
 }

@@ -1,5 +1,4 @@
 declare module "vscode" {
-
 	export namespace window {
 		export function showInformationMessage<T extends string>(
 			message: string,

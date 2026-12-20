@@ -73,7 +73,6 @@ pub const ExtHostWorkspace:u8 = 119;
 
 /// Encodes one `PersistentProtocol` frame.
 pub fn Frame(Type:u8, Id:u32, AckId:u32, Body:&[u8]) -> Vec<u8> {
-
 	let mut Out = Vec::with_capacity(13 + Body.len());
 
 	Out.push(Type);
@@ -91,7 +90,6 @@ pub fn Frame(Type:u8, Id:u32, AckId:u32, Body:&[u8]) -> Vec<u8> {
 
 /// Encodes one `RPCProtocol` JSON-args request body.
 pub fn Rpc_Request(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
-
 	let ArgsText =
 		serde_json::to_string(Args).unwrap_or_else(|_| "[]".to_string());
 
@@ -120,7 +118,6 @@ pub fn Rpc_Request(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
 
 /// Encodes one `RPCProtocol` `ReplyOKJSON` body.
 pub fn Rpc_Reply_JSON(Req:u32, Value:&Value) -> Vec<u8> {
-
 	let Text =
 		serde_json::to_string(Value).unwrap_or_else(|_| "null".to_string());
 
@@ -140,7 +137,6 @@ pub fn Rpc_Reply_JSON(Req:u32, Value:&Value) -> Vec<u8> {
 /// Decodes the common request header (`type`, request id, proxy id, method)
 /// from a JSON-args or mixed-args request body.
 pub fn Parse_Request(Body:&[u8]) -> Option<(u32, u8, String)> {
-
 	if Body.len() < 7 {
 		return None;
 	}
@@ -168,7 +164,6 @@ pub fn Parse_Request(Body:&[u8]) -> Option<(u32, u8, String)> {
 
 /// Harmless reply for a `MainThread*` request the harness does not emulate.
 pub fn Reply_For(Method:&str) -> Value {
-
 	match Method {
 		"$initializeExtensionStorage"
 		| "$getPassword"
@@ -200,7 +195,6 @@ pub fn Reply_For(Method:&str) -> Value {
 /// The `Configuration` data `ExtHostConfiguration.$initializeConfiguration`
 /// parses: six empty models, no folders and no configuration scopes.
 pub fn Config_Data() -> Value {
-
 	let Model = || json!({ "contents": {}, "keys": [], "overrides": [] });
 
 	json!({
@@ -221,7 +215,6 @@ pub fn Workspace_Args() -> Value { json!([null, 0, true]) }
 
 /// One file URI in the shape `URI.revive` accepts.
 pub fn File_Uri(Path:&Path) -> Value {
-
 	let Text = Path.to_string_lossy().to_string();
 
 	json!({
@@ -244,7 +237,6 @@ pub fn File_Uri(Path:&Path) -> Value {
 /// `Synthetic_Manifest_Invalid` when it is not a JSON object with string
 /// `publisher` and `name` fields.
 pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
-
 	let ManifestPath = Path.join("package.json");
 
 	let Text = std::fs::read_to_string(&ManifestPath)
@@ -275,7 +267,6 @@ pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
 
 	Description.insert(
 		"identifier".to_string(),
-
 		json!({ "_lower": Id.to_lowercase(), "value": Id }),
 	);
 
@@ -305,7 +296,6 @@ pub fn Init_Data(
 
 	Prepared:Option<&super::Synthetic::Prepared>,
 ) -> Result<Value, String> {
-
 	let User = WaterDir.join("Harness").join("Server").join("User");
 
 	let mut All:Vec<Value> = Vec::new();

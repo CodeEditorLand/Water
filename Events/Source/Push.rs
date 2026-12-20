@@ -26,7 +26,6 @@ use std::ops::ControlFlow;
 /// Returns `Store_Poisoned` when the mutex is poisoned and
 /// `Store_Insert_Failed` when the map rejects the insert.
 pub fn Fn(Row:crate::Row::Struct) -> Result<(), String> {
-
 	let mut Guard =
 		crate::Store::Fn().lock().map_err(|_| "Store_Poisoned".to_string())?;
 
@@ -46,7 +45,6 @@ pub fn Fn(Row:crate::Row::Struct) -> Result<(), String> {
 	while Guard.Count > Cap {
 		let Some(Key) =
 			Guard.Map.scan(.., |Key:&u64, _| ControlFlow::Break(*Key))
-
 		else {
 			break;
 		};

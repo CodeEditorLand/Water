@@ -89,7 +89,6 @@ fn every_verb_is_listed_in_help() {
 	] {
 		assert!(
 			Listed.contains(&String::from(Expected)),
-
 			"`{Expected}` is missing from --help: {Listed:?}"
 		);
 	}
@@ -98,20 +97,13 @@ fn every_verb_is_listed_in_help() {
 /// `Flow --Live` parses with the default pass cap.
 #[test]
 fn flow_parses_live_flag() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Flow",
-
 		"--Editor",
-
 		"Editor",
-
 		"--WaterDir",
-
 		"WaterDir",
-
 		"--Live",
 	])
 	.expect("parse Flow --Live");
@@ -134,18 +126,12 @@ fn flow_parses_live_flag() {
 /// `Flow` without `--Live` parses with the default pass cap.
 #[test]
 fn flow_live_defaults_off() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Flow",
-
 		"--Editor",
-
 		"Editor",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Flow");
@@ -164,24 +150,15 @@ fn flow_live_defaults_off() {
 /// `Flow --MaxPasses 1 --Live` parses both flags together.
 #[test]
 fn flow_parses_live_with_max_passes() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Flow",
-
 		"--Editor",
-
 		"Editor",
-
 		"--WaterDir",
-
 		"WaterDir",
-
 		"--MaxPasses",
-
 		"1",
-
 		"--Live",
 	])
 	.expect("parse Flow --MaxPasses 1 --Live");
@@ -200,18 +177,12 @@ fn flow_parses_live_with_max_passes() {
 /// `Oracle --Editor --WaterDir` parses both flags.
 #[test]
 fn oracle_parses_editor_and_water_dir() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Oracle",
-
 		"--Editor",
-
 		"Editor",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Oracle");
@@ -231,14 +202,10 @@ fn oracle_parses_editor_and_water_dir() {
 /// to false.
 #[test]
 fn route_parses_water_dir() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Route",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Route");
@@ -257,16 +224,11 @@ fn route_parses_water_dir() {
 /// `Route --WaterDir --Promote` parses the explicit promotion flag.
 #[test]
 fn route_promote_flag_parses() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Route",
-
 		"--WaterDir",
-
 		"WaterDir",
-
 		"--Promote",
 	])
 	.expect("parse Route --Promote");
@@ -285,14 +247,10 @@ fn route_promote_flag_parses() {
 /// `Corroborate --WaterDir` parses the water directory flag.
 #[test]
 fn corroborate_parses_water_dir() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Corroborate",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Corroborate");
@@ -309,14 +267,10 @@ fn corroborate_parses_water_dir() {
 /// `RouteState --WaterDir` parses the water directory flag.
 #[test]
 fn route_state_parses_water_dir() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"RouteState",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse RouteState");
@@ -333,14 +287,10 @@ fn route_state_parses_water_dir() {
 /// `Routes --WaterDir` parses the water directory flag.
 #[test]
 fn routes_parses_water_dir() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Routes",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Routes");
@@ -357,14 +307,10 @@ fn routes_parses_water_dir() {
 /// `Dictionary --WaterDir` parses the water directory flag.
 #[test]
 fn dictionary_parses_water_dir() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Dictionary",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Dictionary");
@@ -381,14 +327,10 @@ fn dictionary_parses_water_dir() {
 /// `SurfaceTable --WaterDir` parses the water directory flag.
 #[test]
 fn surface_table_parses_water_dir() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"SurfaceTable",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse SurfaceTable");
@@ -405,23 +347,16 @@ fn surface_table_parses_water_dir() {
 /// A lowercase verb spelling is refused by the parser.
 #[test]
 fn lowercase_verb_is_refused() {
-
 	assert!(
 		Root::Struct::try_parse_from([
 			"Water",
-
 			"flow",
-
 			"--Editor",
-
 			"Editor",
-
 			"--WaterDir",
-
 			"WaterDir",
 		])
 		.is_err(),
-
 		"a lowercase verb must not parse"
 	);
 }

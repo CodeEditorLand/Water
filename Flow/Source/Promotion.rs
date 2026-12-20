@@ -35,7 +35,6 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{self, State};
@@ -43,30 +42,21 @@ use crate::RouteState::{self, State};
 /// Resolves the directory holding `Coverage.json` / `RouteState.json` /
 /// `Corroboration.json` through the shared Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-
 	Hosted::File::Resolve_Marked(
 		WaterDir,
-
 		"Target",
-
 		&["Coverage.json", "RouteState.json", "Corroboration.json"],
 	)
 }
 
 /// Returns the six switch states in ledger order.
 fn States() -> [State; 6] {
-
 	[
 		State::DriverCandidate,
-
 		State::Observed,
-
 		State::Classified,
-
 		State::Corroborated,
-
 		State::ProductTile,
-
 		State::Gap,
 	]
 }
@@ -74,7 +64,6 @@ fn States() -> [State; 6] {
 /// Recomputes the `states` map and the state/corroboration counts from the
 /// ledger rows.
 fn Recompute(Ledger:&mut Value) -> Result<(usize, usize), String> {
-
 	let Rows = Ledger
 		.get("surfaces")
 		.and_then(|Item| Item.as_array())
@@ -120,7 +109,6 @@ fn Recompute(Ledger:&mut Value) -> Result<(usize, usize), String> {
 
 		if let Some(Evidence) =
 			Row.get("Corroboration").filter(|Item| Item.is_object())
-
 		{
 			Corroboration_Rows += 1;
 
@@ -147,7 +135,6 @@ fn Recompute(Ledger:&mut Value) -> Result<(usize, usize), String> {
 			.get("Classification")
 			.and_then(|Item| Item.as_str())
 			.is_some_and(|Item| Item == "Disagreement")
-
 		{
 			Corroboration_Disagreement_Gaps += 1;
 		}
@@ -163,7 +150,6 @@ fn Recompute(Ledger:&mut Value) -> Result<(usize, usize), String> {
 
 		States_Value.insert(
 			Name.clone(),
-
 			json!(Lists.get(&Name).cloned().unwrap_or_default()),
 		);
 	}
@@ -187,25 +173,21 @@ fn Recompute(Ledger:&mut Value) -> Result<(usize, usize), String> {
 
 		Object.insert(
 			"corroborationCorroborated".into(),
-
 			json!(Count("Corroborated")),
 		);
 
 		Object.insert(
 			"corroborationDisagreements".into(),
-
 			json!(Corroboration_Disagreements),
 		);
 
 		Object.insert(
 			"corroborationDisagreementGaps".into(),
-
 			json!(Corroboration_Disagreement_Gaps),
 		);
 
 		Object.insert(
 			"corroborationNotIndependent".into(),
-
 			json!(Corroboration_Not_Independent),
 		);
 
@@ -228,7 +210,6 @@ fn Recompute(Ledger:&mut Value) -> Result<(usize, usize), String> {
 /// promoted through `RouteState::Promote`, no corroborated row exists, or the
 /// rewritten ledger fails `RouteState::Check`.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let Target = Target_Dir(WaterDir);
 
 	let Gate = Coverage::Coverage::Check(&Target)
@@ -265,7 +246,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				.get("Surface")
 				.and_then(|Item| Item.as_str())
 				.filter(|Item| !Item.trim().is_empty())
-
 			else {
 				continue;
 			};
@@ -400,7 +380,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 					.and_then(|Part| Part.as_str())
 					.unwrap_or("")
 					.to_string(),
-
 				Item.get("From")
 					.and_then(|Part| Part.as_str())
 					.unwrap_or("")

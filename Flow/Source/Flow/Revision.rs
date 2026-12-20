@@ -31,13 +31,9 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use sha2::Digest as _;
-
 use Schema::Schema::Model;
 
 /// Parser/rules version pinned in revision records.
@@ -47,7 +43,6 @@ pub const Parser_Version:&str = "Schema/0.1.0/oxc-0.163";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Record {
-
 	/// sha256 over the schema source files.
 	#[serde(rename = "fileSha")]
 	pub File_SHA:String,
@@ -65,7 +60,6 @@ pub struct Record {
 
 /// Reads the last revision record, or `None` when absent or malformed.
 pub fn Load(WaterDir:&Path) -> Option<Record> {
-
 	let Path = Latest(WaterDir);
 
 	let Text = std::fs::read_to_string(Path).ok()?;
@@ -80,7 +74,6 @@ pub fn Load(WaterDir:&Path) -> Option<Record> {
 /// Returns an error when the revisions directory or either file cannot be
 /// written.
 pub fn Save(WaterDir:&Path, Record:&Record) -> Result<(), String> {
-
 	let Dir = WaterDir.join("revisions");
 
 	Hosted::File::Ensure(&Dir)?;
@@ -90,7 +83,6 @@ pub fn Save(WaterDir:&Path, Record:&Record) -> Result<(), String> {
 	if !Record.File_SHA.is_empty() {
 		Hosted::JSON::Write(
 			&Dir.join(format!("{}.json", Record.File_SHA)),
-
 			Record,
 		)?;
 	}
@@ -106,7 +98,6 @@ pub fn Save(WaterDir:&Path, Record:&Record) -> Result<(), String> {
 /// Returns an error naming the path when a source or `Schema.json` cannot be
 /// read, or when `Schema.json` is malformed.
 pub fn Current(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
-
 	let (Features, ExtHost) = Sources(Editor)?;
 
 	let Protocol = ExtHost
@@ -145,7 +136,6 @@ pub fn Current(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
 ///
 /// Returns the `Current` refusal when sources or `Schema.json` are unreadable.
 pub fn Check(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
-
 	let Current = Current(Editor, WaterDir)?;
 
 	let Previous = Load(WaterDir);
@@ -183,7 +173,6 @@ pub fn Diff(
 
 	New:&BBTreeMap<String, String>,
 ) -> (Vec<String>, Vec<String>, Vec<String>) {
-
 	let mut Added = Vec::new();
 
 	let mut Removed = Vec::new();
@@ -219,17 +208,14 @@ pub fn Diff(
 
 /// Builds exact per-surface fingerprints from the schema model.
 pub fn Fingerprints(Model:&Model) -> BBTreeMap<String, String> {
-
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Interface in &Model.Interfaces {
 		for Field in &Interface.Fields {
 			Out.insert(
 				format!("VSCodeAPI/{}/{}", Interface.Name, Field.Name),
-
 				format!(
 					"field|{}|{}|{}",
-
 					Interface.Name, Field.Name, Field.Type
 				),
 			);
@@ -238,10 +224,8 @@ pub fn Fingerprints(Model:&Model) -> BBTreeMap<String, String> {
 		for Method in &Interface.Methods {
 			Out.insert(
 				format!("VSCodeAPI/{}/{}", Interface.Name, Method.Name),
-
 				format!(
 					"method|{}|{}|{}",
-
 					Interface.Name, Method.Name, Method.Signature
 				),
 			);
@@ -251,16 +235,11 @@ pub fn Fingerprints(Model:&Model) -> BBTreeMap<String, String> {
 	for Method in &Model.Methods {
 		Out.insert(
 			format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name),
-
 			format!(
 				"method|{}|{}|{}|{}",
-
 				Method.Namespace,
-
 				Method.Name,
-
 				Method.Signature,
-
 				Method.Target.join(",")
 			),
 		);
@@ -277,16 +256,11 @@ pub fn Fingerprints(Model:&Model) -> BBTreeMap<String, String> {
 
 		Out.insert(
 			format!("VSCodeAPI/{}/{}", API.Namespace, API.Name),
-
 			format!(
 				"api|{}|{}|{}|{}",
-
 				API.Namespace,
-
 				API.Name,
-
 				API.Returns,
-
 				Params.join(",")
 			),
 		);
@@ -297,13 +271,11 @@ pub fn Fingerprints(Model:&Model) -> BBTreeMap<String, String> {
 
 /// Path to `revisions/Latest.json`.
 fn Latest(WaterDir:&Path) -> PathBuf {
-
 	WaterDir.join("revisions").join("Latest.json")
 }
 
 /// Resolves the two schema source paths (`Editor` root or its `src/`).
 fn Sources(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
-
 	Coverage::Coverage::Editor_Paths(Editor).map_err(|_| {
 		format!(
 			"Revision_Source_Missing: {} (expected languageFeatures.ts and \
@@ -315,7 +287,6 @@ fn Sources(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 
 /// Derives the vendored `vscode.d.ts` path from an Editor root.
 fn Dts_Path(Editor:&Path) -> PathBuf {
-
 	for Base in [Editor.join("src"), Editor.to_path_buf()] {
 		let Candidate = Base.join("vscode-dts").join("vscode.d.ts");
 
@@ -329,7 +300,6 @@ fn Dts_Path(Editor:&Path) -> PathBuf {
 
 /// Hashes each source file with its name, length and bytes.
 fn File_SHA(Paths:&[PathBuf]) -> Result<String, String> {
-
 	let mut Hasher = sha2::Sha256::new();
 
 	for Path in Paths {

@@ -26,7 +26,6 @@ use super::{Canonical, Files, Hex};
 ///
 /// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	use sha2::Digest as _;
 
 	let mut Out = serde_json::Map::new();

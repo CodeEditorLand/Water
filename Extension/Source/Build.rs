@@ -53,7 +53,6 @@ use std::path::{Path, PathBuf};
 /// One surface row read from `Policy.json`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Policy_Surface {
-
 	/// Exact dictionary surface (Port) name.
 	pub Surface:String,
 
@@ -84,7 +83,6 @@ pub struct Policy_Surface {
 /// missing or empty, a field has the wrong type, or `Strategy` is not one of
 /// `Fuzz`, `Mock`, `Sandbox`, `Skip`.
 pub fn Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String> {
-
 	let Value:serde_json::Value = serde_json::from_str(Text)
 		.map_err(|Error| format!("Policy_Invalid: {Error}"))?;
 
@@ -174,7 +172,6 @@ fn Optional_String(
 
 	Index:usize,
 ) -> Result<String, String> {
-
 	match Object.get(Key) {
 		Some(Value) => {
 			Value.as_str().map(str::to_string).ok_or_else(|| {
@@ -191,7 +188,6 @@ fn Optional_String(
 /// Resolves the policy path: explicit when given, otherwise
 /// `<WaterDir>/Policy.json`.
 pub fn Policy_Path(WaterDir:&Path, Explicit:Option<&Path>) -> PathBuf {
-
 	match Explicit {
 		Some(Path) => Path.to_path_buf(),
 
@@ -211,7 +207,6 @@ pub fn Read_Policy(
 
 	Explicit:Option<&Path>,
 ) -> Result<Vec<Policy_Surface>, String> {
-
 	let Path = Policy_Path(WaterDir, Explicit);
 
 	let Text =
@@ -223,13 +218,11 @@ pub fn Read_Policy(
 /// Whether a surface is excluded from execution: Skip strategy, legacy Skip
 /// flag, or External effect (never invoked by the extension).
 fn Is_Skip(Surface:&Policy_Surface) -> bool {
-
 	Surface.Skip || Surface.Strategy == "Skip" || Surface.Effect == "External"
 }
 
 /// One strategy map entry: exact surface plus its policy classifications.
 fn Entry(Surface:&Policy_Surface) -> serde_json::Value {
-
 	serde_json::json!({
 		"Channel": Surface.Channel,
 		"Effect": Surface.Effect,
@@ -244,7 +237,6 @@ fn Entry(Surface:&Policy_Surface) -> serde_json::Value {
 /// stays a surface-name list for backwards compatibility; `Mock`
 /// (Interactive) and `Sandbox` (Mutating) carry full entries.
 pub fn Policy_Value(Surfaces:&[Policy_Surface]) -> serde_json::Value {
-
 	let FuzzSkip:Vec<serde_json::Value> =
 		Surfaces.iter().filter(|Each| Is_Skip(Each)).map(Entry).collect();
 
@@ -284,14 +276,12 @@ pub fn Write_Policy_Data(
 
 	Surfaces:&[Policy_Surface],
 ) -> Result<(), String> {
-
 	Hosted::JSON::Write(&Out.join("FuzzSkip.json"), &Policy_Value(Surfaces))
 }
 
 /// Renders the generated `API.json` value: the first-overload parameter map
 /// from `Schema.json`'s `api` section, keyed `Namespace.Name`.
 pub fn API_Value(Model:&Schema::Schema::Model) -> serde_json::Value {
-
 	let Map = Schema::Schema::API_Params(Model);
 
 	serde_json::to_value(Map).unwrap_or_else(|_| serde_json::json!({}))
@@ -308,7 +298,6 @@ pub fn Write_API_Data(
 
 	Model:&Schema::Schema::Model,
 ) -> Result<(), String> {
-
 	Hosted::JSON::Write(&Out.join("API.json"), &API_Value(Model))
 }
 
@@ -319,7 +308,6 @@ pub fn Write_API_Data(
 /// Returns `Dictionary_Missing`, `Policy_Missing`, `Policy_Invalid: <reason>`,
 /// or a file/directory write error.
 pub fn Fn(WaterDir:&Path, Out:&Path) -> Result<(), String> {
-
 	Build_Base(WaterDir, None, Out)
 }
 
@@ -336,7 +324,6 @@ pub fn With_Policy(
 
 	Out:&Path,
 ) -> Result<(), String> {
-
 	Build_Base(WaterDir, Some(Policy), Out)
 }
 
@@ -347,7 +334,6 @@ pub fn With_Policy(
 ///
 /// Returns the copy error of `Hosted::File::Copy`.
 pub fn Copy_Table(WaterDir:&Path, Out:&Path) -> Result<(), String> {
-
 	for Name in ["SurfaceTable.json", "SurfaceTable.ts"] {
 		let From = WaterDir.join(Name);
 
@@ -366,7 +352,6 @@ pub fn Copy_Table(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 ///
 /// Returns the copy error of `Hosted::File::Copy`.
 pub fn Copy_UI(WaterDir:&Path, Out:&Path) -> Result<(), String> {
-
 	let From = WaterDir.join("UI.json");
 
 	if From.is_file() {
@@ -385,7 +370,6 @@ fn Build_Base(
 
 	Out:&Path,
 ) -> Result<(), String> {
-
 	let Dictionary = WaterDir.join("Dictionary.json");
 
 	let Text = Hosted::File::Read(&Dictionary)
@@ -397,18 +381,14 @@ fn Build_Base(
 
 	Eliminate::Emit::Write(
 		&Out.join("extension.js"),
-
 		crate::Extension::Text,
-
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Eliminate::Emit::Write(
 		&Out.join("Dictionary.json"),
-
 		&Text,
-
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -421,7 +401,6 @@ fn Build_Base(
 
 	Hosted::JSON::Write(
 		&Out.join("package.json"),
-
 		&serde_json::json!({
 			"activationEvents": ["*"],
 			"contributes": {

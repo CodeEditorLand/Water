@@ -22,7 +22,6 @@
 ///
 /// Returns the `serde_json` error text when the array cannot be serialized.
 pub fn Fn(Rows:&[crate::Row::Struct]) -> Result<String, String> {
-
 	let Items:Vec<serde_json::Value> =
 		Rows.iter().map(|Row| Row.To_Value()).collect();
 

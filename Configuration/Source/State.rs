@@ -20,7 +20,6 @@
 /// Tile state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Initial state of a new Wafer; not yet observed or bound.
 	Unbound,
 
@@ -71,7 +70,6 @@ pub enum Enum {
 }
 
 impl Enum {
-
 	/// Stable string form used in rows and reports.
 	pub fn Str(&self) -> &'static str {
 		match self {

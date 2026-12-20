@@ -17,7 +17,6 @@
 //!   schema symbols, `Namespace.Name` API keys and dictionary paths appear.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Model;
 
 use crate::Surface::{Aliases, Entry::Entry, Fields, Kind, Metadata, Surface};
@@ -25,7 +24,6 @@ use crate::Surface::{Aliases, Entry::Entry, Fields, Kind, Metadata, Surface};
 /// Builds the sorted shared identity rows from the parsed schema model and
 /// dictionary surfaces.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
-
 	let mut Map:BBTreeMap<String, Entry> = BBTreeMap::new();
 
 	for (Name, Meta) in Metadata(Model) {
@@ -33,7 +31,6 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
 
 		Map.insert(
 			Name.clone(),
-
 			Entry {
 				Id:Name.clone(),
 
@@ -107,7 +104,6 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
 
 		Map.insert(
 			Name.clone(),
-
 			Entry {
 				Id:Name.clone(),
 

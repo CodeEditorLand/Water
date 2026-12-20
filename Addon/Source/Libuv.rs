@@ -33,7 +33,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use napi_derive::napi;
 
 /// Maximum handles collected per snapshot.
@@ -73,7 +72,6 @@ type LoopNowFn = unsafe extern "C" fn(*mut c_void) -> u64;
 /// Resolved libuv function table.
 #[derive(Clone, Copy)]
 struct Symbols {
-
 	DefaultLoop:DefaultLoopFn,
 
 	Walk:WalkFn,
@@ -91,7 +89,6 @@ struct Symbols {
 
 /// One collected libuv loop snapshot.
 pub struct Snapshot {
-
 	/// True when libuv symbols resolved and the loop was walked.
 	pub Available:bool,
 
@@ -107,7 +104,6 @@ pub struct Snapshot {
 
 /// State shared with the `uv_walk` callback.
 struct WalkState {
-
 	Symbols:Symbols,
 
 	Handles:Vec<String>,
@@ -115,7 +111,6 @@ struct WalkState {
 
 /// Resolves one symbol from `Handle` as a `T` function pointer.
 unsafe fn Symbol<T>(Handle:*mut c_void, Name:&str) -> Option<T> {
-
 	let Name = CString::new(Name).ok()?;
 
 	let Pointer = unsafe { dlsym(Handle, Name.as_ptr()) };
@@ -129,7 +124,6 @@ unsafe fn Symbol<T>(Handle:*mut c_void, Name:&str) -> Option<T> {
 
 /// Resolves the libuv symbol table once per process.
 fn Resolve() -> Option<Symbols> {
-
 	static Resolved:OnceLock<Option<Symbols>> = OnceLock::new();
 
 	*Resolved.get_or_init(|| {
@@ -159,7 +153,6 @@ fn Resolve() -> Option<Symbols> {
 
 /// `uv_walk` callback: appends one handle type name, bounded by `MAX_HANDLES`.
 unsafe extern "C" fn Walk(Handle:*mut c_void, Arg:*mut c_void) {
-
 	if Handle.is_null() || Arg.is_null() {
 		return;
 	}
@@ -191,7 +184,6 @@ unsafe extern "C" fn Walk(Handle:*mut c_void, Arg:*mut c_void) {
 
 /// Collects a bounded snapshot of the default libuv loop.
 pub fn Collect() -> Snapshot {
-
 	let Some(Symbols) = Resolve() else {
 		return Snapshot {
 			Available:false,
@@ -223,9 +215,7 @@ pub fn Collect() -> Snapshot {
 	unsafe {
 		(Symbols.Walk)(
 			Loop,
-
 			Some(Walk),
-
 			&mut State as *mut WalkState as *mut c_void,
 		)
 	};
@@ -239,7 +229,6 @@ pub fn Collect() -> Snapshot {
 
 /// Formats handle names as sorted `name=count` pairs joined by commas.
 pub fn Format(Handles:&[String]) -> String {
-
 	let mut Counts:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Name in Handles {
@@ -260,7 +249,6 @@ pub fn Fn() -> napi::Result<Vec<String>> { Ok(Collect().Handles) }
 /// Records one `Libuv/handles` row when armed and returns the handle count.
 #[napi(js_name = "uv_snapshot")]
 pub fn Snapshot_Fn() -> napi::Result<u32> {
-
 	let Current = Collect();
 
 	let Count = Current.Handles.len() as u32;

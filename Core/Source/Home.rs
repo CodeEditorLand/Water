@@ -16,7 +16,6 @@ use std::path::{Path, PathBuf};
 
 /// The `Element/Water` root directory.
 pub fn Root() -> &'static Path {
-
 	Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap_or(Path::new("."))
 }
 

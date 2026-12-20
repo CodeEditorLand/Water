@@ -24,14 +24,12 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
 
 use super::Events;
 
 /// Sidecar path under the harness output root.
 pub fn Path(WaterDir:&Path) -> PathBuf {
-
 	WaterDir.join("Harness").join("CDP.json")
 }
 
@@ -46,7 +44,6 @@ pub fn Fn(
 
 	EventsValue:&Value,
 ) -> Result<Value, String> {
-
 	let EventsPath = Context.WaterDir.join("Harness").join("Events.json");
 
 	let Drained =
@@ -65,7 +62,6 @@ pub fn Fn(
 			Entry.get("events").and_then(Value::as_array).ok_or_else(|| {
 				format!(
 					"{}: expected drained events array",
-
 					EventsPath.display()
 				)
 			})?;
@@ -125,7 +121,6 @@ pub fn Write(
 
 	EventsValue:&Value,
 ) -> Result<Value, String> {
-
 	let Value = Fn(Context, EventsValue)?;
 
 	let File = Path(Context.WaterDir);
@@ -138,7 +133,6 @@ pub fn Write(
 
 /// Sorted, deduplicated target URLs from the events metadata.
 fn Targets_Of(Value:&Value) -> Vec<String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Some(Targets) = Value.get("targets").and_then(Value::as_array) {

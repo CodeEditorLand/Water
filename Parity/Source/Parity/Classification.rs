@@ -11,7 +11,6 @@
 
 /// Outcome of classifying one observed surface.
 pub enum Enum {
-
 	/// No real mismatch and no expected probe failure.
 	Match,
 

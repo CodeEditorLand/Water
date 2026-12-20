@@ -23,7 +23,6 @@ pub async fn Fn(
 
 	ProbePath:&str,
 ) -> Result<Vec<(String, String)>, String> {
-
 	let Trimmed:Vec<&str> = Target
 		.iter()
 		.map(|Target| Target.trim())
@@ -62,9 +61,7 @@ mod Tests {
 
 		let Out = crate::Shock::Multi::Fn(
 			&Target,
-
 			std::path::Path::new("."),
-
 			"probe.node",
 		)
 		.await
@@ -78,17 +75,13 @@ mod Tests {
 
 		assert!(
 			Out[0].1.starts_with("Error:"),
-
 			"unexpected outcome: {}",
-
 			Out[0].1
 		);
 
 		assert!(
 			Out[1].1.starts_with("Error:"),
-
 			"unexpected outcome: {}",
-
 			Out[1].1
 		);
 	}

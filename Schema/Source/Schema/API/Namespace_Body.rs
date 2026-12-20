@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Out:&mut Vec<Struct>,
 ) {
-
 	match Body {
 		TSNamespaceDeclarationBody::TSModuleBlock(Block) => {
 			for Statement in &Block.body {

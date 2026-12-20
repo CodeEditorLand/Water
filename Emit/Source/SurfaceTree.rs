@@ -44,7 +44,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
 /// Manifest file recording the relative paths this generator emitted.
@@ -64,7 +63,6 @@ pub fn Elements() -> &'static [&'static str] { &["Wind"] }
 /// Returns `SurfaceTable_Missing` or `SurfaceTable_Invalid` when the shared
 /// table is absent or malformed.
 pub fn Surfaces(WaterDir:&Path) -> Result<Vec<String>, String> {
-
 	let Rows = Read_Rows(WaterDir)?;
 
 	let Out:BBTreeSet<String> =
@@ -75,7 +73,6 @@ pub fn Surfaces(WaterDir:&Path) -> Result<Vec<String>, String> {
 
 /// One shared surface identity row read from `SurfaceTable.json`.
 struct Row {
-
 	/// Exact surface identity.
 	ID:String,
 
@@ -100,7 +97,6 @@ struct Row {
 
 /// Reads a required string field from a surface row.
 fn Field(Row:&Value, Name:&str) -> Result<String, String> {
-
 	Row.get(Name)
 		.and_then(Value::as_str)
 		.map(str::to_string)
@@ -109,7 +105,6 @@ fn Field(Row:&Value, Name:&str) -> Result<String, String> {
 
 /// Reads a required boolean field from a surface row.
 fn Flag(Row:&Value, Name:&str) -> Result<bool, String> {
-
 	Row.get(Name)
 		.and_then(Value::as_bool)
 		.ok_or_else(|| format!("SurfaceTable_Invalid:{}", Name))
@@ -117,7 +112,6 @@ fn Flag(Row:&Value, Name:&str) -> Result<bool, String> {
 
 /// Reads and validates `<WaterDir>/SurfaceTable.json` into id-sorted rows.
 fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
-
 	let Path = WaterDir.join("SurfaceTable.json");
 
 	let Text = Hosted::File::Read(&Path)
@@ -182,29 +176,20 @@ fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 
 /// Renders one compact JSON row matching the shared `SurfaceTable` shape.
 fn Row_Text(Row:&Row) -> String {
-
 	format!(
 		"{{\"declared\":{},\"id\":{},\"kind\":{},\"name\":{},\"namespace\":{},\"observed\":{},\"surface\":{}}}",
-
 		Row.Declared,
-
 		Hosted::TS::Quote(&Row.ID),
-
 		Hosted::TS::Quote(&Row.Kind),
-
 		Hosted::TS::Quote(&Row.Name),
-
 		Hosted::TS::Quote(&Row.Namespace),
-
 		Row.Observed,
-
 		Hosted::TS::Quote(&Row.Surface)
 	)
 }
 
 /// Renders `Configuration/Generated/SurfaceTable.ts` from the rows.
 fn Surface_Source(Rows:&[Row]) -> String {
-
 	let Entries = Rows
 		.iter()
 		.map(|Row| format!("\t{}", Row_Text(Row)))
@@ -217,20 +202,13 @@ fn Surface_Source(Rows:&[Row]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
 		"SurfaceRow",
-
 		&[
 			Hosted::TS::Field("declared", "boolean", true),
-
 			Hosted::TS::Field("id", "string", true),
-
 			Hosted::TS::Field("kind", "\"callable\" | \"field\"", true),
-
 			Hosted::TS::Field("name", "string", true),
-
 			Hosted::TS::Field("namespace", "string", true),
-
 			Hosted::TS::Field("observed", "boolean", true),
-
 			Hosted::TS::Field("surface", "string", true),
 		],
 	)));
@@ -239,9 +217,7 @@ fn Surface_Source(Rows:&[Row]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SURFACE_TABLE",
-
 		None,
-
 		&format!("[\n{}\n] as const satisfies readonly SurfaceRow[]", Entries),
 	)));
 
@@ -249,7 +225,6 @@ fn Surface_Source(Rows:&[Row]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"SurfaceEntry",
-
 		"(typeof SURFACE_TABLE)[number]",
 	)));
 
@@ -257,7 +232,6 @@ fn Surface_Source(Rows:&[Row]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
 		"SurfaceID",
-
 		"SurfaceEntry[\"id\"]",
 	)));
 
@@ -265,9 +239,7 @@ fn Surface_Source(Rows:&[Row]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SURFACE_IDS",
-
 		Some("readonly SurfaceID[]"),
-
 		"SURFACE_TABLE.map((Row) => Row.id)",
 	)));
 
@@ -296,7 +268,6 @@ fn Surface_Source(Rows:&[Row]) -> String {
 
 /// Renders `Configuration/Generated/Module.ts`, the generated module index.
 fn Module_Source(Emitted:&BBTreeSet<String>) -> String {
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line("");
@@ -310,7 +281,6 @@ fn Module_Source(Emitted:&BBTreeSet<String>) -> String {
 
 		Out.Line(&format!(
 			"export * from {};",
-
 			Hosted::TS::Quote(&format!("./{}.js", Stem))
 		));
 	}
@@ -320,7 +290,6 @@ fn Module_Source(Emitted:&BBTreeSet<String>) -> String {
 
 /// Renders the override scaffold README for `Name`.
 fn Override_Readme(Name:&str) -> String {
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line(&format!("# {} Override", Name));
@@ -329,7 +298,6 @@ fn Override_Readme(Name:&str) -> String {
 
 	Out.Line(&format!(
 		"Authored overrides for {}'s generated surface tree live here. They consume",
-
 		Name
 	));
 
@@ -352,7 +320,6 @@ fn Override_Readme(Name:&str) -> String {
 
 /// Renders the sorted manifest JSON for the emitted file list.
 fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
-
 	let Value = serde_json::json!({ "files": Files });
 
 	let mut Out = serde_json::to_string_pretty(&Value)
@@ -365,7 +332,6 @@ fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
 
 /// Reads the previous manifest's relative paths; empty when absent/malformed.
 fn Previous_Manifest(Path:&Path) -> BBTreeSet<String> {
-
 	let Some(Text) = Hosted::File::Read_Optional(Path) else {
 		return BBTreeSet::new();
 	};
@@ -379,11 +345,8 @@ fn Previous_Manifest(Path:&Path) -> BBTreeSet<String> {
 
 /// Whether `Relative` is a safe in-tree relative path (no escape or absolute).
 fn Safe_Relative(Relative:&str) -> bool {
-
 	!Relative.is_empty()
-
 		&& !Relative.starts_with('/')
-
 		&& Relative
 			.split('/')
 			.all(|Part| !Part.is_empty() && Part != "." && Part != "..")
@@ -398,7 +361,6 @@ pub fn Write_Element(
 
 	Name:&str,
 ) -> Result<usize, String> {
-
 	let mut Rows = Read_Rows(WaterDir)?;
 
 	let mut Tables = crate::Tables::Read(WaterDir)?;
@@ -426,7 +388,6 @@ pub fn Write_Element(
 
 	crate::Write::Fn(
 		&Generated.join("SurfaceTable.ts"),
-
 		&Surface_Source(&Rows),
 	)?;
 

@@ -21,7 +21,6 @@
 /// Returns an `Err` when connecting to `Target` fails or the evaluation is
 /// refused.
 pub async fn Fn(Target:&str) -> Result<String, String> {
-
 	let mut Stream = crate::Shock::Connect::Fn(Target).await?;
 
 	crate::Shock::Evaluate::Fn(&mut Stream, 1, Script::Drain::Text).await
@@ -57,7 +56,6 @@ mod Tests {
 
 		assert_eq!(
 			Request.get("method").and_then(|Item| Item.as_str()),
-
 			Some("Runtime.evaluate")
 		);
 
@@ -65,7 +63,6 @@ mod Tests {
 			Request
 				.pointer("/params/expression")
 				.and_then(|Item| Item.as_str()),
-
 			Some(Script::Drain::Text)
 		);
 	}

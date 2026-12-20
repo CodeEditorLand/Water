@@ -33,7 +33,6 @@ const ChildPath: string = process.argv[4] || "";
 const Events: any[] = [];
 
 const Native: any = {
-
 	armed() {
 		return true;
 	},
@@ -81,7 +80,6 @@ const Native: any = {
 };
 
 class FakeRPCProtocol {
-
 	getProxy(Identifier: any): any {
 		const Sid: string =
 			Identifier && Identifier.sid ? String(Identifier.sid) : "RPC";
@@ -101,7 +99,6 @@ class FakeRPCProtocol {
 const RpcModule: any = { RPCProtocol: FakeRPCProtocol };
 
 const VSCodeStub: any = {
-
 	commands: {
 		executeCommand(Name: string): string {
 			const Rpc: any = (globalThis as any).__TestRpc;
@@ -122,7 +119,6 @@ const VSCodeStub: any = {
 (globalThis as any).__WaterNative = Native;
 
 (globalThis as any).__WaterParams = {
-
 	Flow: "flow/render",
 
 	MaxDepth: 8,
@@ -143,7 +139,6 @@ const RealLoad: any = Module._load;
 
 	IsMain: any,
 ): any {
-
 	if (Request === "vscode") return VSCodeStub;
 
 	if (Request === "fake-rpc") return RpcModule;
@@ -152,7 +147,6 @@ const RealLoad: any = Module._load;
 };
 
 if (ProbePath) {
-
 	Vm.runInThisContext(Fs.readFileSync(ProbePath, "utf8"), {
 		filename: "Probe.js",
 	});

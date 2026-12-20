@@ -26,7 +26,6 @@ use std::path::Path;
 ///
 /// Returns `Port_Invalid` when `Port` is zero.
 pub fn Port(Port:u16) -> Result<(), String> {
-
 	if Port == 0 {
 		return Err("Port_Invalid".into());
 	}
@@ -42,7 +41,6 @@ pub fn Port(Port:u16) -> Result<(), String> {
 /// `Editor_Package_Missing` when `package.json` is absent, and
 /// `Editor_Source_Missing` when `src/` is absent.
 pub fn Editor(Editor:&Path) -> Result<(), String> {
-
 	if !Editor.is_dir() {
 		return Err("Editor_Missing".into());
 	}
@@ -65,7 +63,6 @@ pub fn Editor(Editor:&Path) -> Result<(), String> {
 /// Returns `WaterDir_Invalid` when the path is empty or exists as a
 /// non-directory.
 pub fn WaterDir(WaterDir:&Path) -> Result<(), String> {
-
 	if WaterDir.as_os_str().is_empty() {
 		return Err("WaterDir_Invalid".into());
 	}

@@ -32,11 +32,8 @@ use oxc_ast::ast::{
 	TSTypeName,
 	TSTypeReference,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Test_Source;
@@ -44,23 +41,14 @@ use crate::Test_Source;
 /// Interactive VS Code API names corroborated from tests.
 const Interactive:[&str; 10] = [
 	"showInformationMessage",
-
 	"showWarningMessage",
-
 	"showErrorMessage",
-
 	"showQuickPick",
-
 	"showInputBox",
-
 	"createQuickPick",
-
 	"createInputBox",
-
 	"showWorkspaceFolderPick",
-
 	"showOpenDialog",
-
 	"showSaveDialog",
 ];
 

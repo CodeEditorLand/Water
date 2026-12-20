@@ -34,7 +34,6 @@ fn Build(
 
 	Policy:Option<&Path>,
 ) -> Result<(), String> {
-
 	let Outcome:Result<usize, String> = match Schema {
 		Some(Schema) => {
 			crate::Build::Synthetic::With_WaterDir(Schema, Water, Policy, Out)
@@ -56,9 +55,7 @@ fn Build(
 			if Count > 0 {
 				println!(
 					"wrote extension package at {} ({} schema method(s))",
-
 					Out.display(),
-
 					Count
 				);
 			} else {
@@ -78,7 +75,6 @@ fn Build(
 ///
 /// Returns a message when the verb is absent or the build fails.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
-
 	match Verb {
 		Some(Enum::Build { WaterDir, Out, Schema, Policy }) => {
 			Build(&WaterDir, &Out, Schema.as_deref(), Policy.as_deref())

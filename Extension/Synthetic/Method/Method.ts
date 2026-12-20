@@ -13,6 +13,5 @@
  */
 
 function __WaterSynthetic_WATERMETHOD() {
-
 	return VSCode.languages.WATERMETHOD(WATERARGS);
 }

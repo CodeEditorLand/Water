@@ -39,7 +39,6 @@ static Cache:OnceLock<Mutex<Option<(PathBuf, Arc<Database>)>>> =
 /// underlying error string if `Root` cannot be created or the database cannot
 /// be opened.
 pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
-
 	let mut Guard = Cache
 		.get_or_init(|| Mutex::new(None))
 		.lock()

@@ -18,13 +18,11 @@ use crate::Model::{Effect, Rule, Strategy};
 /// Returns the first matching rule's effect, strategy and reason, or the
 /// default.
 pub fn Fn(Rules:&[Rule], Method:&Host_Method) -> (Effect, Strategy, String) {
-
 	for Rule in Rules {
 		if Rule
 			.Any
 			.iter()
 			.any(|Matcher| crate::Match::Matcher::Fn(Matcher, Method))
-
 		{
 			return (Rule.Effect, Rule.Strategy, Rule.Reason.clone());
 		}
@@ -32,12 +30,9 @@ pub fn Fn(Rules:&[Rule], Method:&Host_Method) -> (Effect, Strategy, String) {
 
 	(
 		Effect::Read,
-
 		Strategy::Fuzz,
-
 		format!(
 			"reaches host channel {}.{} with no matching rule",
-
 			Method.Channel, Method.Method
 		),
 	)

@@ -232,16 +232,11 @@ fn Launch_Arguments_Carry_Inspector_Extensions_And_Server_Flags() {
 /// directories under the server and Water roots.
 #[test]
 fn Launch_Settings_Derive_Extensions_And_Data_Under_Server_And_Water_Dir() {
-
 	let Settings = Launch::Settings::New(
 		Path::new("/server"),
-
 		Path::new("/water"),
-
 		"serve.js",
-
 		9333,
-
 		8001,
 	);
 
@@ -249,13 +244,11 @@ fn Launch_Settings_Derive_Extensions_And_Data_Under_Server_And_Water_Dir() {
 
 	assert_eq!(
 		Settings.UserDataDir,
-
 		PathBuf::from("/water/Harness/Server/User")
 	);
 
 	assert_eq!(
 		Settings.ServerDataDir,
-
 		PathBuf::from("/water/Harness/Server/Data")
 	);
 }
@@ -264,7 +257,6 @@ fn Launch_Settings_Derive_Extensions_And_Data_Under_Server_And_Water_Dir() {
 /// `out/server-main.js`.
 #[test]
 fn Server_Entry_Prefers_Serve_Then_Server_Main() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	assert_eq!(Server::Entry(Root.path()).unwrap_err(), "Server_Entry_Missing");
@@ -284,7 +276,6 @@ fn Server_Entry_Prefers_Serve_Then_Server_Main() {
 /// `Server_Tree_Missing`.
 #[test]
 fn Server_Root_Refuses_Missing_Tree() {
-
 	let Rest = tempfile::tempdir().unwrap();
 
 	assert_eq!(Server::Root(Rest.path()).unwrap_err(), "Server_Tree_Missing");
@@ -293,7 +284,6 @@ fn Server_Root_Refuses_Missing_Tree() {
 /// Proves `Server::Target` ends in `Target/Microsoft/VSCode`.
 #[test]
 fn Server_Target_Uses_Rest_Default_Layout() {
-
 	let Target = Server::Target(Path::new("/rest"));
 
 	assert!(Target.ends_with("Target/Microsoft/VSCode"));
@@ -303,7 +293,6 @@ fn Server_Target_Uses_Rest_Default_Layout() {
 /// `extensions.manifest.json`.
 #[test]
 fn Server_Reusable_Tree_Requires_Entry_And_Manifest() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	assert!(!Server::Reusable_Tree(Root.path()));
@@ -332,7 +321,6 @@ fn Server_Reusable_Tree_Requires_Entry_And_Manifest() {
 /// `<Rest>/Target/Microsoft/VSCode` unless `WATER_REBUILD=1`.
 #[test]
 fn Server_Reusable_Resolves_Rest_Target_Tree() {
-
 	if std::env::var("WATER_REBUILD").ok().as_deref() == Some("1") {
 		return;
 	}
@@ -356,7 +344,6 @@ fn Server_Reusable_Resolves_Rest_Target_Tree() {
 /// locations.
 #[test]
 fn Home_Points_At_The_Water_Harness_Rest_And_Land_Probe() {
-
 	assert!(Home::Root().ends_with("Element/Water/Harness"));
 
 	assert!(Home::Rest().ends_with("Element/Rest"));
@@ -370,21 +357,18 @@ fn Home_Points_At_The_Water_Harness_Rest_And_Land_Probe() {
 /// then the Land fallback.
 #[test]
 fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Missing = Root.path().join("missing-probe.node");
 
 	assert_eq!(
 		Probe::Resolve_With(Root.path(), "  ", &Missing),
-
 		Err("Probe_Missing".into())
 	);
 
 	assert_eq!(
 		Probe::Resolve_With(Root.path(), " /abs/probe.node ", &Missing)
 			.unwrap(),
-
 		"/abs/probe.node"
 	);
 
@@ -398,7 +382,6 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 
 	assert_eq!(
 		Probe::Resolve_With(Root.path(), "", &LandProbe).unwrap(),
-
 		std::fs::canonicalize(&LandProbe).unwrap().to_string_lossy()
 	);
 
@@ -406,7 +389,6 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 
 	assert_eq!(
 		Probe::Resolve_With(Root.path(), "", &LandProbe).unwrap(),
-
 		std::fs::canonicalize(Root.path().join("probe.node"))
 			.unwrap()
 			.to_string_lossy()
@@ -420,7 +402,6 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 
 	assert_eq!(
 		Probe::Resolve_With(Debug.path(), "", &LandProbe).unwrap(),
-
 		std::fs::canonicalize(Debug.path().join("debug/probe.node"))
 			.unwrap()
 			.to_string_lossy()
@@ -430,7 +411,6 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 /// Proves a relative `WaterDir` resolves to an absolute canonical probe path.
 #[test]
 fn Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir() {
-
 	let Cwd = std::env::current_dir().unwrap();
 
 	let Root = tempfile::Builder::new()
@@ -454,7 +434,6 @@ fn Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir() {
 
 	assert_eq!(
 		Resolved,
-
 		std::fs::canonicalize(&ProbeFile).unwrap().to_string_lossy()
 	);
 }
@@ -463,7 +442,6 @@ fn Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir() {
 /// `debug/probe.node` and include the Land debug probe.
 #[test]
 fn Probe_Candidates_Include_Land_Target_Debug_Probe() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Candidates = Probe::Candidates(Root.path());
@@ -479,7 +457,6 @@ fn Probe_Candidates_Include_Land_Target_Debug_Probe() {
 /// missing dictionary as `Dictionary_Missing`.
 #[test]
 fn Synthetic_Is_Noop_Without_Schema_And_Refuses_Missing_Dictionary() {
-
 	let Water = tempfile::tempdir().unwrap();
 
 	let ServerRoot = tempfile::tempdir().unwrap();
@@ -492,7 +469,6 @@ fn Synthetic_Is_Noop_Without_Schema_And_Refuses_Missing_Dictionary() {
 
 	assert_eq!(
 		Synthetic::Prepare(Water.path(), ServerRoot.path()).unwrap_err(),
-
 		"Dictionary_Missing"
 	);
 }
@@ -501,12 +477,10 @@ fn Synthetic_Is_Noop_Without_Schema_And_Refuses_Missing_Dictionary() {
 /// `<Water>/Harness/Environment/production`.
 #[test]
 fn Environment_Directory_Is_Under_Water_Dir() {
-
 	let Root = Path::new("/water");
 
 	assert_eq!(
 		Environment::Directory(Root),
-
 		PathBuf::from("/water/Harness/Environment/production")
 	);
 }
@@ -515,7 +489,6 @@ fn Environment_Directory_Is_Under_Water_Dir() {
 /// and flattened events including non-JSON text.
 #[test]
 fn Events_Assemble_And_Flatten_Drain_Pairs() {
-
 	let Context = Events::Context {
 		Editor:Path::new("/editor"),
 
@@ -535,19 +508,14 @@ fn Events_Assemble_And_Flatten_Drain_Pairs() {
 	let Drained = vec![
 		(
 			"ws://127.0.0.1:9333/devtools/page/1".to_string(),
-
 			r#"[{"Port":"A"},{"Port":"B"}]"#.to_string(),
 		),
-
 		(
 			"ws://127.0.0.1:9333/devtools/page/1".to_string(),
-
 			r#"{"error":"boom"}"#.to_string(),
 		),
-
 		(
 			"ws://127.0.0.1:9333/devtools/page/1".to_string(),
-
 			"not-json".to_string(),
 		),
 	];
@@ -583,7 +551,6 @@ fn Events_Assemble_And_Flatten_Drain_Pairs() {
 /// `CDP/switch` row recorded when the probe is switched on.
 #[test]
 fn Events_Main_Target_Records_Switch_Row_Per_Target() {
-
 	let Main = "ws://127.0.0.1:9229/devtools/page/1";
 
 	let ExtHost = "ws://127.0.0.1:9230/devtools/page/2";
@@ -607,16 +574,12 @@ fn Events_Main_Target_Records_Switch_Row_Per_Target() {
 	let Drained = vec![
 		(
 			Main.to_string(),
-
 			serde_json::to_string(&vec![EventRow("CDP/switch", 1)]).unwrap(),
 		),
-
 		(
 			ExtHost.to_string(),
-
 			serde_json::to_string(&vec![
 				EventRow("CDP/switch", 2),
-
 				EventRow("VSCodeAPI/commands/executeCommand", 2),
 			])
 			.unwrap(),
@@ -627,7 +590,6 @@ fn Events_Main_Target_Records_Switch_Row_Per_Target() {
 
 	assert!(
 		Value["counts"][Main].as_u64().unwrap_or(0) > 0,
-
 		"main target count was zero"
 	);
 
@@ -644,9 +606,7 @@ fn Events_Main_Target_Records_Switch_Row_Per_Target() {
 			RowEvents
 				.iter()
 				.any(|Event| Event["Port"].as_str() == Some("CDP/switch")),
-
 			"target {} did not record CDP/switch",
-
 			Target
 		);
 	}
@@ -655,7 +615,6 @@ fn Events_Main_Target_Records_Switch_Row_Per_Target() {
 /// Proves `Events::Fn` records prepared synthetic extension methods and path.
 #[test]
 fn Events_Record_Prepared_Synthetic() {
-
 	let Prepared = Synthetic::Prepared {
 		Methods:5,
 
@@ -689,7 +648,6 @@ fn Events_Record_Prepared_Synthetic() {
 /// targets, and digests the compact events array.
 #[test]
 fn CDP_Splits_CDP_And_Renderer_Rows_With_Sorted_Targets_And_Digest() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Context = Events::Context {
@@ -759,7 +717,6 @@ fn CDP_Splits_CDP_And_Renderer_Rows_With_Sorted_Targets_And_Digest() {
 
 	assert_eq!(
 		Value["targets"],
-
 		serde_json::json!(["ws://127.0.0.1:63123/b", "ws://127.0.0.1:9231/a"])
 	);
 
@@ -786,7 +743,6 @@ fn CDP_Splits_CDP_And_Renderer_Rows_With_Sorted_Targets_And_Digest() {
 /// `<WaterDir>/Harness/CDP.json`.
 #[test]
 fn CDP_Write_Writes_Deterministic_Sidecar_File() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Context = Events::Context {
@@ -857,7 +813,6 @@ fn CDP_Write_Writes_Deterministic_Sidecar_File() {
 /// Proves `CDP::Fn` refuses an events document without `drained`.
 #[test]
 fn CDP_Refuses_Malformed_Events() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Context = Events::Context {
@@ -884,7 +839,6 @@ fn CDP_Refuses_Malformed_Events() {
 /// and keeps a real module.
 #[test]
 fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Vsda = Root.path().join("node_modules/vsda");
@@ -907,7 +861,6 @@ fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
 
 	std::fs::write(
 		RealVsda.join("index.js"),
-
 		"exports.validator = class {}; exports.signer = class {};",
 	)
 	.unwrap();
@@ -921,7 +874,6 @@ fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
 /// and body.
 #[test]
 fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
-
 	let Frame = ExtHost::Frame::Frame(2, b"hi");
 
 	assert_eq!(Frame.len(), 13 + 2);
@@ -932,7 +884,6 @@ fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 
 	assert_eq!(
 		u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]),
-
 		2
 	);
 
@@ -949,7 +900,6 @@ fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 /// URLs, drops page and URL-less entries, and deduplicates URLs.
 #[test]
 fn Ready_Filter_Keeps_Node_Target_With_Debugger_Urls() {
-
 	let Value = serde_json::json!([
 		{
 			"id":"1",
@@ -987,10 +937,8 @@ fn Ready_Filter_Keeps_Node_Target_With_Debugger_Urls() {
 
 	assert_eq!(
 		Ready::Filter(&Value),
-
 		vec![
 			"ws://127.0.0.1:9229/devtools/page/1".to_string(),
-
 			"ws://127.0.0.1:9230/devtools/page/5".to_string()
 		]
 	);
@@ -1000,7 +948,6 @@ fn Ready_Filter_Keeps_Node_Target_With_Debugger_Urls() {
 /// targets with URLs.
 #[tokio::test]
 async fn Ready_Target_Fetches_And_Filters_JSON_List() {
-
 	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1020,7 +967,6 @@ async fn Ready_Target_Fetches_And_Filters_JSON_List() {
 				 application/json\r\nContent-Length: {}\r\nConnection: \
 				 close\r\n\r\n{}",
 				Body.len(),
-
 				Body
 			);
 
@@ -1063,7 +1009,6 @@ async fn Ready_Target_Fetches_And_Filters_JSON_List() {
 /// reply values round-trip.
 #[test]
 fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
-
 	let Frame = Activate::Frame(Activate::Regular, 7, 3, b"hi");
 
 	assert_eq!(Frame.len(), 13 + 2);
@@ -1076,7 +1021,6 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 
 	assert_eq!(
 		u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]),
-
 		2
 	);
 
@@ -1084,11 +1028,8 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 
 	let Body = Activate::Rpc_Request(
 		4,
-
 		Activate::ExtHostWorkspace,
-
 		"$initializeWorkspace",
-
 		&Activate::Workspace_Args(),
 	);
 
@@ -1114,7 +1055,6 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 
 	assert_eq!(
 		Activate::Reply_For("$initializeExtensionStorage"),
-
 		serde_json::json!(null)
 	);
 
@@ -1133,20 +1073,14 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 /// every scope and empty folders/scopes.
 #[test]
 fn Activate_Config_Data_Has_Empty_Models_And_Scopes() {
-
 	let Config = Activate::Config_Data();
 
 	for Key in [
 		"defaults",
-
 		"policy",
-
 		"application",
-
 		"userLocal",
-
 		"userRemote",
-
 		"workspace",
 	] {
 		assert_eq!(Config[Key]["contents"], serde_json::json!({}));
@@ -1165,7 +1099,6 @@ fn Activate_Config_Data_Has_Empty_Models_And_Scopes() {
 /// location, `myExtensions` and activation events.
 #[test]
 fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Extension = Root.path().join("extensions/water-probe");
@@ -1209,13 +1142,11 @@ fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
 
 	assert_eq!(
 		Data["extensions"]["myExtensions"],
-
 		serde_json::json!(["water.water-probe"])
 	);
 
 	assert_eq!(
 		Data["extensions"]["activationEvents"]["water.water-probe"],
-
 		serde_json::json!(["*"])
 	);
 
@@ -1230,7 +1161,6 @@ fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
 /// events without a synthetic extension.
 #[test]
 fn Activate_Init_Data_Is_Empty_Without_Synthetic_Extension() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Data = Activate::Init_Data(Root.path(), Root.path(), None).unwrap();
@@ -1247,12 +1177,10 @@ fn Activate_Init_Data_Is_Empty_Without_Synthetic_Extension() {
 /// `Synthetic_Manifest_Invalid`.
 #[test]
 fn Activate_Extension_Description_Refuses_Missing_Manifest() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	assert_eq!(
 		Activate::Extension_Description(Root.path()).unwrap_err(),
-
 		"Synthetic_Manifest_Missing"
 	);
 
@@ -1260,7 +1188,6 @@ fn Activate_Extension_Description_Refuses_Missing_Manifest() {
 
 	assert_eq!(
 		Activate::Extension_Description(Root.path()).unwrap_err(),
-
 		"Synthetic_Manifest_Invalid"
 	);
 }
@@ -1269,14 +1196,12 @@ fn Activate_Extension_Description_Refuses_Missing_Manifest() {
 #[cfg(unix)]
 #[test]
 fn Child_Stop_Kills_And_Reaps_Process() {
-
 	let Ok(Spawned) = Command::new("sleep")
 		.arg("30")
 		.stdin(Stdio::null())
 		.stdout(Stdio::null())
 		.stderr(Stdio::null())
 		.spawn()
-
 	else {
 		return;
 	};
@@ -1300,9 +1225,7 @@ fn Child_Stop_Kills_And_Reaps_Process() {
 			.status()
 			.map(|Status| Status.success())
 			.unwrap_or(false),
-
 		"process {} survived Stop",
-
 		PID
 	);
 
@@ -1313,7 +1236,6 @@ fn Child_Stop_Kills_And_Reaps_Process() {
 #[cfg(unix)]
 #[test]
 fn Child_Stop_Kills_Descendants_In_Process_Group() {
-
 	use std::os::unix::process::CommandExt;
 
 	let Root = tempfile::tempdir().unwrap();
@@ -1330,7 +1252,6 @@ fn Child_Stop_Kills_Descendants_In_Process_Group() {
 		.stderr(Stdio::null())
 		.process_group(0)
 		.spawn()
-
 	else {
 		return;
 	};
@@ -1361,9 +1282,7 @@ fn Child_Stop_Kills_Descendants_In_Process_Group() {
 			.status()
 			.map(|Status| Status.success())
 			.unwrap_or(false),
-
 		"descendant {} was not alive before Stop",
-
 		Descendant
 	);
 
@@ -1378,16 +1297,13 @@ fn Child_Stop_Kills_Descendants_In_Process_Group() {
 			.status()
 			.map(|Status| Status.success())
 			.unwrap_or(false),
-
 		"descendant {} survived Stop",
-
 		Descendant
 	);
 }
 
 /// Builds one serialized event row for store tests.
 fn EventRow(Port:&str, PID:u32) -> serde_json::Value {
-
 	serde_json::json!({
 		"ArgsBytes": 1,
 		"DurationMS": 1,
@@ -1402,7 +1318,6 @@ fn EventRow(Port:&str, PID:u32) -> serde_json::Value {
 
 /// Builds durable-store session metadata for tests.
 fn EventMeta(Path:&str, Parser:&str) -> ::Events::Durable::Meta {
-
 	::Events::Durable::Meta {
 		Parser:Parser.to_string(),
 
@@ -1416,7 +1331,6 @@ fn EventMeta(Path:&str, Parser:&str) -> ::Events::Durable::Meta {
 /// and persists across reopen.
 #[test]
 fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let File = Dir.path().join("Events.redb");
@@ -1428,7 +1342,6 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 	Store
 		.Append(
 			Live,
-
 			&[::Events::Row::Struct::From_Value(&EventRow("Live", 9)).unwrap()],
 		)
 		.unwrap();
@@ -1437,10 +1350,8 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 
 	let Drained = vec![(
 		"ws://target/1".to_string(),
-
 		serde_json::to_string(&vec![
 			EventRow("Live", 9),
-
 			EventRow("OnlyDrain", 9),
 		])
 		.unwrap(),
@@ -1476,7 +1387,6 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 /// `Events::Fn`.
 #[test]
 fn Events_Export_From_Store_Keeps_Events_JSON_Shape() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let mut Store =
@@ -1488,10 +1398,8 @@ fn Events_Export_From_Store_Keeps_Events_JSON_Shape() {
 	Store
 		.Append(
 			Session,
-
 			&[
 				::Events::Row::Struct::From_Value(&EventRow("A", 1)).unwrap(),
-
 				::Events::Row::Struct::From_Value(&EventRow("B", 1)).unwrap(),
 			],
 		)
@@ -1517,23 +1425,14 @@ fn Events_Export_From_Store_Keeps_Events_JSON_Shape() {
 
 	let Expected_Keys = [
 		"counts",
-
 		"drained",
-
 		"editor",
-
 		"environment",
-
 		"events",
-
 		"port",
-
 		"serverRoot",
-
 		"synthetic",
-
 		"targets",
-
 		"waterDir",
 	];
 
@@ -1557,7 +1456,6 @@ fn Events_Export_From_Store_Keeps_Events_JSON_Shape() {
 
 	let Drained = vec![(
 		"ws://target/1".to_string(),
-
 		serde_json::to_string(&vec![EventRow("A", 1), EventRow("B", 1)])
 			.unwrap(),
 	)];
@@ -1572,7 +1470,6 @@ fn Events_Export_From_Store_Keeps_Events_JSON_Shape() {
 #[cfg(unix)]
 #[tokio::test]
 async fn Live_Socket_Reader_Feeds_Durable_Store() {
-
 	use std::sync::{Arc, Mutex};
 
 	use tokio::io::AsyncWriteExt;
@@ -1635,7 +1532,6 @@ async fn Live_Socket_Reader_Feeds_Durable_Store() {
 /// harness directory.
 #[test]
 fn Logs_Capture_Copies_ExtHost_And_Server_Logs_Into_Harness() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let LogsDir =
@@ -1655,13 +1551,11 @@ fn Logs_Capture_Copies_ExtHost_And_Server_Logs_Into_Harness() {
 
 	assert_eq!(
 		std::fs::read_to_string(Harness.join("ExtHost.log")).unwrap(),
-
 		"ext"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Harness.join("Server.Remote.log")).unwrap(),
-
 		"agent"
 	);
 }
@@ -1670,7 +1564,6 @@ fn Logs_Capture_Copies_ExtHost_And_Server_Logs_Into_Harness() {
 /// the empty last mark on a fresh directory.
 #[test]
 fn Supervisor_Store_Open_Returns_Empty_Mark() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let (Store, Mark) =
@@ -1687,7 +1580,6 @@ fn Supervisor_Store_Open_Returns_Empty_Mark() {
 /// after rows are appended and the store is reopened.
 #[test]
 fn Supervisor_Store_Open_Reports_Last_Mark_After_Append() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let (Store, Mark) =
@@ -1704,7 +1596,6 @@ fn Supervisor_Store_Open_Reports_Last_Mark_After_Append() {
 		Ledger
 			.Append(
 				Session,
-
 				&[::Events::Row::Struct::From_Value(&EventRow("A", 1))
 					.unwrap()],
 			)
