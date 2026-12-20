@@ -16,8 +16,14 @@
 //! - `MUST` emit `RPC.rs` when any resolved row is an `ExtHostRPC/<Shape>`
 //!   surface: one `Handler` per row sorted by `Surface` with `Shape`, derived
 //!   `Side`, `Tile`, `Match`, `Provider`, `State`, plus deterministic `DIGEST`,
-//!   `COUNT`, `HANDLERS`, `Find` and `Known` under the fenced `RPC.md` header,
-//!   and index `pub mod RPC;` in `Module.rs`.
+//!   `COUNT`, `HANDLERS`, `Find` and `Known` under the fenced `RPC.md` header;
+//!   one `Method` row per resolved shape `$` method from
+//!   `<WaterDir>/Protocol.json` `shapeMethods` (absent yields none, malformed
+//!   refuses as `Protocol_Invalid`) plus explicit method rows, sorted by
+//!   `Surface` with `METHOD_DIGEST`/`METHOD_COUNT`/`METHODS`/`Find_Method`/
+//!   `Method_Known`; one `Dispatch` row per `MainThread*Shape` method with
+//!   `DISPATCH_DIGEST`/`DISPATCH_COUNT`/`DISPATCH`/`Find_Dispatch`/
+//!   `Dispatch_Method`; and index `pub mod RPC;` in `Module.rs`.
 //! - `MUST` write the sibling `<Mountain>/../Vine/Configuration/Generated/`
 //!   `RPC.rs`, `Module.rs` and `Water.proto` from the same rows and digest when
 //!   that Vine directory exists (mechanism: `Vine::Write_Vine`).
@@ -49,6 +55,8 @@
 //!   (mechanism: `Result`).
 //! - Refuses a malformed authored `Overrides.rs` (`Override_Invalid:<reason>`)
 //!   (mechanism: `Result`).
+//! - Refuses a malformed `<WaterDir>/Protocol.json` (`Protocol_Invalid:<reason>`)
+//!   before writing (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -393,6 +401,10 @@ pub fn Fn(
 
 	let Shortcuts = Shortcuts_Of(WaterDir)?;
 
+	// Protocol shape methods feed Mountain's method/dispatch tables; an absent
+	// Protocol.json yields no methods and malformed JSON refuses before writes.
+	let Shape_Methods = crate::RPC::Protocol_Methods(WaterDir)?;
+
 	// Parity-proven shortcuts promote matching map rows to Native before
 	// authored overrides merge, so overrides still win by Surface.
 	for (Surface, _Shortcut) in Shortcuts.iter() {
@@ -582,7 +594,8 @@ pub fn Fn(
 	}
 
 	if !RPCRows.is_empty() {
-		let RPCFile = crate::RPC::Mountain_Source(&RPCRows)?;
+		let RPCFile =
+			crate::RPC::Mountain_Source_With(&RPCRows, &Shape_Methods)?;
 
 		crate::Write::Fn(&Out.join("RPC.rs"), &RPCFile)?;
 

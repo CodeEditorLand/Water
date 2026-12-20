@@ -22,6 +22,12 @@
 //! - `Refuses_Missing_Inputs_And_Invalid_Artifacts` proves missing schema,
 //!   dictionary, events or reverse artifacts and malformed inputs/stubs return
 //!   `Err`.
+//! - `UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_Json`,
+//!   `UI_Generate_Refuses_Malformed_Package_Json`,
+//!   `UI_Receipt_Prefers_Generated_UI_Json_Over_Package_Fallback` and
+//!   `UI_Receipt_Refuses_Malformed_UI_Json` prove deterministic scenario
+//!   generation (dedupe/sort by `Id`, first package wins, counts) and the
+//!   generated `UI.json` preference and refusal in the receipt.
 //! - `MUST` fail the test when any count, list, ordering, digest or refusal
 //!   drifts.
 //!
@@ -2444,5 +2450,292 @@ fn CrossProcess_CDP_Port_Falls_Back_To_CDP_Json() {
 	assert_eq!(
 		Receipt.pointer("/digests/cdpEvents").and_then(Value::as_str),
 		Some(Digest_File(&CDP_Path).as_str())
+	);
+}
+
+/// Proves `Parity::UI::Generate` walks sorted extension packages, dedupes and
+/// sorts scenarios by `Id`, counts kinds, and writes byte-identical `UI.json`
+/// across runs.
+#[test]
+fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_Json() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Repo = Root.path().join("Repo");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(Repo.join("extensions/alpha"))
+		.expect("create alpha extension");
+
+	std::fs::create_dir_all(Repo.join("extensions/beta"))
+		.expect("create beta extension");
+
+	std::fs::create_dir_all(Repo.join("extensions/empty"))
+		.expect("create empty extension");
+
+	JSON::Write(
+		&Repo.join("extensions/beta/package.json"),
+
+		&json!({
+			"contributes": {
+				"commands": [
+					{ "command": "zeta.run", "title": "Zeta Run" },
+					{ "command": "alpha.run", "title": "Beta Duplicate" }
+				],
+				"menus": {
+					"view/title": [
+						{ "command": "zeta.run", "when": "view == zeta" }
+					]
+				},
+				"views": {
+					"beta": [ { "id": "beta.view", "name": "Beta View" } ]
+				}
+			}
+		}),
+	)
+	.expect("write beta package");
+
+	JSON::Write(
+		&Repo.join("extensions/alpha/package.json"),
+
+		&json!({
+			"contributes": {
+				"commands": [
+					{ "command": "alpha.run", "title": "Alpha Run" },
+					{ "command": "alpha.run", "title": "Alpha Duplicate" },
+					{ "command": "middle.run", "title": "Middle Run" }
+				],
+				"menus": {
+					"editor/context": [
+						{
+							"command": "middle.run",
+							"when": "resourceExtname == .ts"
+						}
+					]
+				},
+				"views": {
+					"alpha": [ { "id": "alpha.view", "name": "Alpha View" } ]
+				}
+			}
+		}),
+	)
+	.expect("write alpha package");
+
+	let First =
+		Parity::UI::Generate(&Repo, &WaterDir).expect("generate UI scenarios");
+
+	let First_Bytes =
+		std::fs::read(WaterDir.join("UI.json")).expect("read UI.json");
+
+	let Second = Parity::UI::Generate(&Repo, &WaterDir)
+		.expect("regenerate UI scenarios");
+
+	let Second_Bytes =
+		std::fs::read(WaterDir.join("UI.json")).expect("reread UI.json");
+
+	assert_eq!(First, Second, "UI generation value is deterministic");
+
+	assert_eq!(First_Bytes, Second_Bytes, "UI.json bytes are deterministic");
+
+	assert_eq!(Count(&First, "commands"), Some(3));
+
+	assert_eq!(Count(&First, "menus"), Some(2));
+
+	assert_eq!(Count(&First, "views"), Some(2));
+
+	assert_eq!(Count(&First, "scenarios"), Some(7));
+
+	let Scenarios = First
+		.get("scenarios")
+		.and_then(Value::as_array)
+		.expect("scenarios array");
+
+	let Ids:Vec<&str> = Scenarios
+		.iter()
+		.map(|Item| Item.get("Id").and_then(Value::as_str).expect("id"))
+		.collect();
+
+	assert_eq!(
+		Ids,
+		vec![
+			"command:alpha.run",
+			"command:middle.run",
+			"command:zeta.run",
+			"menu:editor/context:middle.run",
+			"menu:view/title:zeta.run",
+			"view:alpha:alpha.view",
+			"view:beta:beta.view",
+		]
+	);
+
+	assert_eq!(
+		Scenarios[0].get("Title").and_then(Value::as_str),
+		Some("Alpha Run"),
+		"alphabetically first package wins a duplicate Id"
+	);
+
+	let Source = First.get("source").and_then(Value::as_str).expect("source");
+
+	assert!(
+		Source.ends_with("extensions"),
+		"source names the extensions directory: {Source}"
+	);
+}
+
+/// Proves `Parity::UI::Generate` refuses a malformed extension package with a
+/// path-prefixed error and writes no `UI.json`.
+#[test]
+fn UI_Generate_Refuses_Malformed_Package_Json() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Repo = Root.path().join("Repo");
+
+	let WaterDir = Root.path().join("Water");
+
+	let Package = Repo.join("extensions/broken/package.json");
+
+	std::fs::create_dir_all(Package.parent().expect("package parent"))
+		.expect("create broken extension");
+
+	std::fs::write(&Package, "{ not json").expect("write malformed package");
+
+	let Error = Parity::UI::Generate(&Repo, &WaterDir)
+		.expect_err("malformed package.json refused");
+
+	assert!(
+		Error.starts_with(&Package.display().to_string()),
+		"error names the package path: {Error}"
+	);
+
+	assert!(
+		!WaterDir.join("UI.json").exists(),
+		"no UI.json is written on refusal"
+	);
+}
+
+/// Proves the UI receipt prefers a generated `<WaterDir>/UI.json` over the
+/// `Harness/Extension/package.json` fallback and reports coverage against it.
+#[test]
+fn UI_Receipt_Prefers_Generated_UI_Json_Over_Package_Fallback() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Repo = Root.path().join("Repo");
+
+	std::fs::create_dir_all(Repo.join("extensions/probe"))
+		.expect("create probe extension");
+
+	JSON::Write(
+		&Repo.join("extensions/probe/package.json"),
+
+		&json!({
+			"contributes": {
+				"commands": [
+					{ "command": "water.alpha", "title": "Water Alpha" },
+					{ "command": "water.beta", "title": "Water Beta" }
+				]
+			}
+		}),
+	)
+	.expect("write probe package");
+
+	Parity::UI::Generate(&Repo, &Dir).expect("generate UI scenarios");
+
+	JSON::Write(
+		&Dir.join("Harness/Extension/package.json"),
+
+		&json!({
+			"contributes": {
+				"commands": [
+					{ "command": "water.fallback", "title": "Water Fallback" }
+				],
+				"menus": {
+					"view/title": [
+						{ "command": "water.fallback", "when": "view == water" }
+					]
+				},
+				"views": {
+					"water": [ { "id": "water.view", "name": "Water View" } ]
+				}
+			}
+		}),
+	)
+	.expect("write fallback package");
+
+	Write_Events_Harness(
+		&Dir,
+		&[json!({
+			"Args": "command:water.alpha",
+			"ArgsBytes": 18,
+			"DurationMS": 1,
+			"Error": false,
+			"Flow": "ui/ok",
+			"PID": 42,
+			"Port": "VSCodeAPI/commands/executeCommand",
+			"Result": "ok",
+			"ResultBytes": 2,
+			"Stack": []
+		})],
+	);
+
+	let _ = Parity::Fn(&Dir).expect("parity");
+
+	let Receipt =
+		JSON::Read(&Dir.join("receipts/UI.json")).expect("UI receipt parses");
+
+	assert_eq!(Count(&Receipt, "scenarios"), Some(2));
+
+	assert_eq!(Count(&Receipt, "steps"), Some(1));
+
+	assert_eq!(Count(&Receipt, "observed"), Some(1));
+
+	assert_eq!(Count(&Receipt, "missing"), Some(1));
+
+	assert_eq!(
+		Strings(&Receipt, "/observed"),
+		vec!["command:water.alpha"]
+	);
+
+	assert_eq!(Strings(&Receipt, "/missing"), vec!["command:water.beta"]);
+
+	assert_eq!(
+		Receipt.get("source").and_then(Value::as_str),
+		Some(Dir.join("UI.json").display().to_string().as_str())
+	);
+}
+
+/// Proves the UI receipt refuses a malformed generated `UI.json` with a
+/// path-prefixed error.
+#[test]
+fn UI_Receipt_Refuses_Malformed_UI_Json() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	std::fs::write(Dir.join("UI.json"), "{ not json")
+		.expect("write malformed UI.json");
+
+	Write_Events_Harness(
+		&Dir,
+		&[json!({
+			"Args": "command:water.alpha",
+			"ArgsBytes": 18,
+			"DurationMS": 1,
+			"Error": false,
+			"Flow": "ui/ok",
+			"PID": 42,
+			"Port": "VSCodeAPI/commands/executeCommand",
+			"Result": "ok",
+			"ResultBytes": 2,
+			"Stack": []
+		})],
+	);
+
+	let Error = Parity::Fn(&Dir).expect_err("malformed UI.json refused");
+
+	assert!(
+		Error.starts_with(&Dir.join("UI.json").display().to_string()),
+		"error names UI.json path: {Error}"
 	);
 }

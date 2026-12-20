@@ -6,7 +6,7 @@
 //!   (`Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Emit`,
 //!   `Environment`, `Typecheck`, `Surface`, `Schema`, `Coverage`, `Reverse`,
 //!   `Parity`, `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`,
-//!   `Policy`).
+//!   `Policy`, `Oracle`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).

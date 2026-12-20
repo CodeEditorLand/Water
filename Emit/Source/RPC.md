@@ -9,6 +9,20 @@
 //!   each row's `|`-joined cells; `COUNT` is the row count.
 //! - `Find(<Surface>) -> Option<&'static Handler>` and `Known(<Surface>) ->
 //!   bool` look up one row by exact surface name.
+//! - `Method`: one generated row for an exact `ExtHostRPC/<Shape>/$<method>`
+//!   surface, with `Surface`, `Shape`, `Method` and `Side`, derived from
+//!   `<WaterDir>/Protocol.json` `shapeMethods` for resolved shapes plus
+//!   explicit method rows.
+//! - `METHODS`: the rows sorted by `Surface`; `METHOD_DIGEST` is the SHA-256
+//!   over each row's `|`-joined cells; `METHOD_COUNT` is the row count;
+//!   `Find_Method(<Surface>)` and `Method_Known(<Surface>)` look up one row
+//!   by exact method surface name.
+//! - `Dispatch`: one generated `MainThread*Shape` dispatch row with
+//!   `Surface`, `Shape` and `Method`; `DISPATCH` holds them sorted by
+//!   `Surface`; `DISPATCH_DIGEST`/`DISPATCH_COUNT` cover the table;
+//!   `Find_Dispatch(<Surface>)` looks up one row by exact method surface and
+//!   `Dispatch_Method(<Shape>, <Method>)` looks up one row by shape and
+//!   method pair.
 //! - `MUST NOT` be edited by hand: Water writes this file; the next
 //!   `Water Emit` overwrites it (mechanism: generated output).
 //!
@@ -17,6 +31,9 @@
 //! - Covers only `ExtHostRPC/*` surfaces present in the resolved surface rows.
 //! - `Side` is derived from the shape prefix (`MainThread`, `ExtHost` or
 //!   `Other`); it records ownership metadata, not a dispatch decision.
+//! - Method rows exist only for shapes present in the resolved rows; shape
+//!   methods for other shapes are ignored, and dispatch rows cover only
+//!   `MainThread*Shape` methods.
 //!
 //! Schema index: this file declares the generated RPC handler table.
 ```

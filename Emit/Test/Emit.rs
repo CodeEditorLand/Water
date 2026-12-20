@@ -116,6 +116,12 @@ fn Write_Shortcuts(WaterDir:&Path, Text:&str) {
 		.expect("write shortcuts");
 }
 
+/// Writes `<WaterDir>/Protocol.json` with the given text.
+fn Write_Protocol(WaterDir:&Path, Text:&str) {
+	std::fs::write(WaterDir.join("Protocol.json"), Text)
+		.expect("write protocol");
+}
+
 /// Removes all whitespace from `Text` for structural comparisons.
 fn Squash(Text:&str) -> String {
 	Text.chars().filter(|Each| !Each.is_whitespace()).collect()
@@ -1224,21 +1230,32 @@ fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
 
 /// Extracts the 64-hex `DIGEST` literal from generated source.
 fn Digest_Of(Text:&str) -> String {
+	Named_Digest(Text, "DIGEST")
+}
+
+/// Extracts a named 64-hex digest literal from generated source.
+fn Named_Digest(Text:&str, Name:&str) -> String {
 	let Flat = Squash(Text);
 
-	let Marker = "pubconstDIGEST:&str=\"";
+	let Marker = format!("pubconst{}:&str=\"", Name);
 
-	let At = Flat.find(Marker).expect("digest marker");
+	let At = Flat
+		.find(&Marker)
+		.unwrap_or_else(|| panic!("missing digest {Name}: {Text}"));
 
 	let Rest = &Flat[At + Marker.len()..];
 
 	let Digest:String = Rest.chars().take_while(|Each| *Each != '"').collect();
 
-	assert_eq!(Digest.len(), 64, "digest must be 64 hex chars: {Digest}");
+	assert_eq!(
+		Digest.len(),
+		64,
+		"{Name} digest must be 64 hex chars: {Digest}"
+	);
 
 	assert!(
 		Digest.chars().all(|Each| Each.is_ascii_hexdigit()),
-		"digest must be hex: {Digest}"
+		"{Name} digest must be hex: {Digest}"
 	);
 
 	Digest
@@ -1451,6 +1468,429 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 	drop(RootOne);
 
 	drop(RootTwo);
+}
+
+/// Checks Mountain's RPC method and MainThread dispatch rows derive from
+/// `Protocol.json` `shapeMethods` plus explicit method rows, keep the shape
+/// digest unchanged, and emit sorted rows with independent digests.
+#[test]
+fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
+	let Main = "ExtHostRPC/MainThreadCommandsShape";
+
+	let Host = "ExtHostRPC/ExtHostCommandsShape";
+
+	let Theming = "ExtHostRPC/MainThreadThemingShape";
+
+	let Api = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[
+			Row(Api, "exact"),
+			Row(Main, "exact"),
+			Row(Host, "exact"),
+			Row(Theming, "exact"),
+		],
+		Some(&[Api, Main, Host, Theming]),
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit without protocol");
+
+	let Out = Generated(&Mountain);
+
+	let BaseRPC =
+		std::fs::read_to_string(Out.join("RPC.rs")).expect("base rpc");
+
+	let BaseDigest = Digest_Of(&BaseRPC);
+
+	let BaseFlat = Squash(&BaseRPC);
+
+	assert!(
+		BaseFlat.contains("pubconstMETHOD_COUNT:usize=0usize;"),
+		"{BaseRPC}"
+	);
+
+	assert!(
+		BaseFlat.contains("pubconstDISPATCH_COUNT:usize=0usize;"),
+		"{BaseRPC}"
+	);
+
+	Write_Protocol(
+		&WaterDir,
+		r#"{
+  "shapeMethods": {
+    "ExtHostCommandsShape": ["$registerCommand", "$executeCommand"],
+    "MainThreadCommandsShape": ["$registerCommand"],
+    "MainThreadThemingShape": [],
+    "UnrelatedShape": ["$ignored"]
+  }
+}"#,
+	);
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit with protocol");
+
+	assert_eq!(
+		Count, 9,
+		"4 surfaces + contract + module + matrix + rpc"
+	);
+
+	let Text =
+		std::fs::read_to_string(Out.join("RPC.rs")).expect("read rpc");
+
+	Parse("RPC.rs", &Text);
+
+	assert_eq!(
+		BaseDigest,
+		Digest_Of(&Text),
+		"shape Handler DIGEST must not change when methods arrive"
+	);
+
+	let Flat = Squash(&Text);
+
+	for Field in [
+		"pubstructMethod",
+		"pubconstMETHOD_DIGEST:&str",
+		"pubconstMETHOD_COUNT:usize",
+		"pubconstMETHODS:&[Method]=&[",
+		"pubfnFind_Method(Surface:&str)->Option<&'staticMethod>",
+		"pubfnMethod_Known(Surface:&str)->bool",
+		"pubstructDispatch",
+		"pubconstDISPATCH_DIGEST:&str",
+		"pubconstDISPATCH_COUNT:usize",
+		"pubconstDISPATCH:&[Dispatch]=&[",
+		"pubfnFind_Dispatch(Surface:&str)->Option<&'staticDispatch>",
+		"pubfnDispatch_Method(Shape:&str,Method:&str)->Option<&'staticDispatch>",
+	] {
+		assert!(Flat.contains(Field), "missing {Field}: {Text}");
+	}
+
+	assert!(
+		Flat.contains(&Squash(
+			"Method{Surface:\"ExtHostRPC/ExtHostCommandsShape/$executeCommand\",Shape:\"ExtHostCommandsShape\",Method:\"$executeCommand\",Side:\"ExtHost\",}"
+		)),
+		"{Text}"
+	);
+
+	assert!(
+		Flat.contains(&Squash(
+			"Method{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\",Shape:\"MainThreadCommandsShape\",Method:\"$registerCommand\",Side:\"MainThread\",}"
+		)),
+		"{Text}"
+	);
+
+	assert!(
+		!Flat.contains(&Squash(
+			"Method{Surface:\"ExtHostRPC/MainThreadThemingShape/$apply\""
+		)),
+		"zero-method shape must not get rows: {Text}"
+	);
+
+	assert!(
+		!Flat.contains(&Squash("Shape:\"UnrelatedShape\"")),
+		"unresolved shape methods must be ignored: {Text}"
+	);
+
+	assert!(
+		Flat.contains(&Squash(
+			"Dispatch{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\",Shape:\"MainThreadCommandsShape\",Method:\"$registerCommand\",}"
+		)),
+		"{Text}"
+	);
+
+	assert!(
+		!Flat.contains(&Squash(
+			"Dispatch{Surface:\"ExtHostRPC/ExtHostCommandsShape/$executeCommand\""
+		)),
+		"ExtHost methods must not enter the MainThread dispatch table: {Text}"
+	);
+
+	let ExecuteAt = Flat
+		.find(&Squash(
+			"Method{Surface:\"ExtHostRPC/ExtHostCommandsShape/$executeCommand\"",
+		))
+		.expect("execute row");
+
+	let RegisterAt = Flat
+		.find(&Squash(
+			"Method{Surface:\"ExtHostRPC/ExtHostCommandsShape/$registerCommand\"",
+		))
+		.expect("register row");
+
+	let MainAt = Flat
+		.find(&Squash(
+			"Method{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\"",
+		))
+		.expect("main row");
+
+	assert!(
+		ExecuteAt < RegisterAt && RegisterAt < MainAt,
+		"method rows must be sorted by Surface: {Text}"
+	);
+
+	let ExpectedMethods = [
+		"ExtHostRPC/ExtHostCommandsShape/$executeCommand|ExtHostCommandsShape|$executeCommand|ExtHost",
+		"ExtHostRPC/ExtHostCommandsShape/$registerCommand|ExtHostCommandsShape|$registerCommand|ExtHost",
+		"ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand|MainThread",
+	]
+	.join("\n");
+
+	assert_eq!(
+		Named_Digest(&Text, "METHOD_DIGEST"),
+		Hosted::Digest::Bytes_Fn(ExpectedMethods.as_bytes()),
+		"METHOD_DIGEST must cover every method row"
+	);
+
+	let ExpectedDispatch =
+		"ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand";
+
+	assert_eq!(
+		Named_Digest(&Text, "DISPATCH_DIGEST"),
+		Hosted::Digest::Bytes_Fn(ExpectedDispatch.as_bytes()),
+		"DISPATCH_DIGEST must cover every MainThread method row"
+	);
+
+	let Rlib = Root.path().join("libGeneratedMethods.rlib");
+
+	let Output = std::process::Command::new("rustc")
+		.args([
+			"--edition",
+			"2024",
+			"--crate-type",
+			"lib",
+			"--crate-name",
+			"GeneratedMethods",
+		])
+		.arg("-o")
+		.arg(&Rlib)
+		.arg(Out.join("Module.rs"))
+		.output()
+		.expect("run rustc");
+
+	assert!(
+		Output.status.success(),
+		"generated tree with RPC method/dispatch rows must compile:\n{}",
+		String::from_utf8_lossy(&Output.stderr)
+	);
+
+	drop(Root);
+}
+
+/// Checks `Mountain_Source` derives explicit method and dispatch rows from
+/// `ExtHostRPC/<Shape>/$<method>` input rows without a protocol map.
+#[test]
+fn RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows() {
+	let Shape = "MainThreadThemingShape";
+
+	let Shape_Surface = format!("ExtHostRPC/{Shape}");
+
+	let Method = "$apply";
+
+	let Method_Surface = format!("ExtHostRPC/{Shape}/{Method}");
+
+	let Rows = vec![
+		::Emit::RPC::Row {
+			Surface:Shape_Surface.clone(),
+			Shape:Shape.to_string(),
+			Side:"MainThread".to_string(),
+			Tile:format!("Mountain/{Shape_Surface}"),
+			Match:"exact".to_string(),
+			Provider:"Passthrough".to_string(),
+			State:"Generated".to_string(),
+		},
+		::Emit::RPC::Row {
+			Surface:Method_Surface.clone(),
+			Shape:format!("{Shape}/{Method}"),
+			Side:"MainThread".to_string(),
+			Tile:format!("Mountain/{Method_Surface}"),
+			Match:"exact".to_string(),
+			Provider:"Passthrough".to_string(),
+			State:"Generated".to_string(),
+		},
+	];
+
+	let Text = ::Emit::RPC::Mountain_Source(&Rows).expect("mountain source");
+
+	let Flat = Squash(&Text);
+
+	assert!(
+		Flat.contains(&Squash(&format!(
+			"Method{{Surface:\"{Method_Surface}\",Shape:\"{Shape}\",Method:\"{Method}\",Side:\"MainThread\",}}"
+		))),
+		"{Text}"
+	);
+
+	assert!(
+		Flat.contains(&Squash(&format!(
+			"Dispatch{{Surface:\"{Method_Surface}\",Shape:\"{Shape}\",Method:\"{Method}\",}}"
+		))),
+		"{Text}"
+	);
+
+	assert_eq!(
+		Text,
+		::Emit::RPC::Mountain_Source(&Rows).expect("again"),
+		"Mountain source must be deterministic"
+	);
+}
+
+/// Checks method/dispatch output is deterministic across row and
+/// `Protocol.json` order, and malformed protocol input refuses before writes.
+#[test]
+fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
+	let Main = "ExtHostRPC/MainThreadCommandsShape";
+
+	let Host = "ExtHostRPC/ExtHostCommandsShape";
+
+	let (RootOne, MountainOne, WaterOne) =
+		Setup(&[Row(Main, "exact"), Row(Host, "exact")], Some(&[Main, Host]));
+
+	let (RootTwo, MountainTwo, WaterTwo) =
+		Setup(&[Row(Host, "exact"), Row(Main, "exact")], Some(&[Main, Host]));
+
+	Write_Protocol(
+		&WaterOne,
+		r#"{"shapeMethods":{"ExtHostCommandsShape":["$registerCommand","$executeCommand"],"MainThreadCommandsShape":["$registerCommand"]}}"#,
+	);
+
+	Write_Protocol(
+		&WaterTwo,
+		r#"{"shapeMethods":{"MainThreadCommandsShape":["$registerCommand"],"ExtHostCommandsShape":["$executeCommand","$registerCommand"]}}"#,
+	);
+
+	assert_eq!(Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 7);
+
+	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
+
+	let One = std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
+		.expect("one rpc");
+
+	let Two = std::fs::read_to_string(Generated(&MountainTwo).join("RPC.rs"))
+		.expect("two rpc");
+
+	assert_eq!(
+		One, Two,
+		"RPC method/dispatch tables must be deterministic across input order"
+	);
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Main, "exact")], Some(&[Main]));
+
+	Write_Protocol(&WaterDir, "{ not json");
+
+	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+
+	assert!(
+		Error.contains("Protocol_Invalid:"),
+		"unexpected error: {Error}"
+	);
+
+	assert!(
+		!Generated(&Mountain).exists(),
+		"nothing must be written when Protocol.json is malformed"
+	);
+
+	Write_Protocol(&WaterDir, r#"{"shapeMethods":[]}"#);
+
+	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+
+	assert!(
+		Error.contains("Protocol_Invalid:shapeMethods"),
+		"unexpected error: {Error}"
+	);
+
+	assert!(!Generated(&Mountain).exists());
+
+	drop(Root);
+
+	drop(RootOne);
+
+	drop(RootTwo);
+}
+
+/// Checks generated method/dispatch lookup functions compile and resolve by
+/// exact surface and by MainThread shape/method pair.
+#[test]
+fn Fn_Emits_Mountain_RPC_Method_Dispatch_Lookups_Compile_And_Run() {
+	let Main = "ExtHostRPC/MainThreadCommandsShape";
+
+	let Host = "ExtHostRPC/ExtHostCommandsShape";
+
+	let Api = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[Row(Api, "exact"), Row(Main, "exact"), Row(Host, "exact")],
+		Some(&[Api, Main, Host]),
+	);
+
+	Write_Protocol(
+		&WaterDir,
+		r#"{"shapeMethods":{"ExtHostCommandsShape":["$executeCommand"],"MainThreadCommandsShape":["$registerCommand"]}}"#,
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	let MainSource = r#"
+#[path = "Element/Mountain/Configuration/Generated/Module.rs"]
+mod Generated;
+
+fn main() {
+    use Generated::RPC::{
+        DISPATCH_COUNT, Dispatch_Method, Find_Dispatch, Find_Method, METHOD_COUNT,
+        Method_Known,
+    };
+
+    assert_eq!(METHOD_COUNT, 2);
+    assert_eq!(DISPATCH_COUNT, 1);
+    assert!(Method_Known("ExtHostRPC/MainThreadCommandsShape/$registerCommand"));
+    assert!(Method_Known("ExtHostRPC/ExtHostCommandsShape/$executeCommand"));
+    assert!(!Method_Known("ExtHostRPC/MainThreadCommandsShape/$missing"));
+    let Method = Find_Method("ExtHostRPC/MainThreadCommandsShape/$registerCommand")
+        .expect("method row");
+    assert_eq!(Method.Shape, "MainThreadCommandsShape");
+    assert_eq!(Method.Method, "$registerCommand");
+    assert_eq!(Method.Side, "MainThread");
+    let Dispatch = Find_Dispatch("ExtHostRPC/MainThreadCommandsShape/$registerCommand")
+        .expect("dispatch row");
+    assert_eq!(Dispatch.Shape, "MainThreadCommandsShape");
+    assert_eq!(Dispatch.Method, "$registerCommand");
+    let Same = Dispatch_Method("MainThreadCommandsShape", "$registerCommand")
+        .expect("dispatch by pair");
+    assert_eq!(Same.Surface, "ExtHostRPC/MainThreadCommandsShape/$registerCommand");
+    assert!(Dispatch_Method("ExtHostCommandsShape", "$executeCommand").is_none());
+    assert!(Find_Dispatch("ExtHostRPC/ExtHostCommandsShape/$executeCommand").is_none());
+}
+"#;
+
+	let SourcePath = Root.path().join("Lookup.rs");
+
+	std::fs::write(&SourcePath, MainSource).expect("write lookup source");
+
+	let Binary = Root.path().join("Lookup");
+
+	let Output = std::process::Command::new("rustc")
+		.args(["--edition", "2024", "--crate-name", "Lookup"])
+		.arg("-o")
+		.arg(&Binary)
+		.arg(&SourcePath)
+		.output()
+		.expect("run rustc");
+
+	assert!(
+		Output.status.success(),
+		"lookup harness must compile:\n{}",
+		String::from_utf8_lossy(&Output.stderr)
+	);
+
+	let Run = std::process::Command::new(&Binary)
+		.output()
+		.expect("run lookup");
+
+	assert!(
+		Run.status.success(),
+		"lookup harness must pass:\n{}",
+		String::from_utf8_lossy(&Run.stderr)
+	);
+
+	drop(Root);
 }
 
 /// Checks the sibling Vine generated RPC tree is written from the same rows

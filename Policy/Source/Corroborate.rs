@@ -20,7 +20,7 @@
 //!   spellings are recognized.
 //! - Files outside `src/vs/workbench/api/test` are not scanned.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 
@@ -37,6 +37,8 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
+
+use crate::Test_Source;
 
 /// Interactive VS Code API names corroborated from tests.
 const Interactive:[&str; 10] = [
@@ -89,18 +91,7 @@ pub struct Evidence {
 ///
 /// Returns an error naming the file when a test file cannot be read or parsed.
 pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
-	let Root = Editor
-		.join("src")
-		.join("vs")
-		.join("workbench")
-		.join("api")
-		.join("test");
-
-	if !Root.is_dir() {
-		return Ok(Vec::new());
-	}
-
-	let Files = Hosted::Walk::Files_Any_Skipping(&Root, &["ts"], &[]);
+	let Files = Test_Source::Files(Editor);
 
 	let mut Out:BBTreeSet<Evidence> = BBTreeSet::new();
 
@@ -108,7 +99,7 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
 		let Text = std::fs::read_to_string(&Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-		let Relative = Relative(Editor, &Path);
+		let Relative = Test_Source::Relative(Editor, &Path);
 
 		let mut Collected = Collect_File(&Text, &Path)?;
 
@@ -190,15 +181,9 @@ impl<'a> Collector<'a> {
 
 		let End = (Span.end as usize).min(self.Text.len());
 
-		let Text = self
-			.Text
-			.get(Start..End)
-			.unwrap_or("")
-			.split_whitespace()
-			.collect::<Vec<_>>()
-			.join(" ");
+		let Text = Test_Source::Collapsed(self.Text, Start, End);
 
-		let (Line, Column) = Position(self.Text, Start);
+		let (Line, Column) = Test_Source::Position(self.Text, Start);
 
 		self.Rows.push(Evidence {
 			File:String::new(),
@@ -278,29 +263,4 @@ fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
 
 		_ => None,
 	}
-}
-
-/// Computes 1-based line and column for a byte offset.
-fn Position(Text:&str, Offset:usize) -> (usize, usize) {
-	let Prefix = Text.get(..Offset).unwrap_or("");
-
-	let Line = Prefix.matches('\n').count() + 1;
-
-	let Column = Prefix
-		.rsplit('\n')
-		.next()
-		.map(|Each| Each.chars().count() + 1)
-		.unwrap_or(1);
-
-	(Line, Column)
-}
-
-/// Path relative to the Editor root with forward slashes.
-fn Relative(Editor:&Path, Path:&Path) -> String {
-	Path.strip_prefix(Editor)
-		.unwrap_or(Path)
-		.components()
-		.map(|Component| Component.as_os_str().to_string_lossy().to_string())
-		.collect::<Vec<_>>()
-		.join("/")
 }

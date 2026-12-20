@@ -4,9 +4,11 @@
 //!
 //! - `Fn(Repo: &Path, Root: &Path) -> Result<(), String>`: parses the VS Code
 //!   repository (`VSCode::Parse::Fn`), ensures `Root`, writes `Fabric.json`,
-//!   `Dictionary.json`, `Promoter.json`, `Parameters.json` and `UI.json`
-//!   (`Parity::Parity::UI::Generate` from `<Repo>/extensions/*/package.json`),
-//!   and writes one tile into the repository.
+//!   `Dictionary.json`, `Protocol.json` (the parsed `extHost.protocol.ts`
+//!   inventory including `shapeMethods`), `Promoter.json`, `Parameters.json`
+//!   and `UI.json` (`Parity::Parity::UI::Generate` from
+//!   `<Repo>/extensions/*/package.json`), and writes one tile into the
+//!   repository.
 //! - Refuses a parse error (mechanism: `anyhow::Result`) and a malformed
 //!   extension package (`VSCode ui: <path>: <error>`).
 //!
@@ -70,6 +72,8 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 	let _ = Hosted::JSON::Write(&Root.join("Dictionary.json"), &Dictionary);
 
+	let _ = Hosted::JSON::Write(&Root.join("Protocol.json"), &Report.Protocol);
+
 	let _ = Hosted::JSON::Write(&Root.join("Promoter.json"), &Promoter);
 
 	let _ = Hosted::JSON::Write(&Root.join("Parameters.json"), &Parameters);
@@ -99,7 +103,8 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 	}
 
 	println!(
-		"wrote {}/Dictionary.json, Promoter.json, Parameters.json",
+		"wrote {}/Dictionary.json, Protocol.json, Promoter.json, \
+		 Parameters.json",
 		Root.display()
 	);
 

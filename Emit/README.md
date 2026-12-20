@@ -99,7 +99,14 @@ override row) is gated against the exact VS Code surfaces in
   `ExtHostRPC/<Shape>` surface. It is one sorted `Handler` table (`Surface`,
   `Shape`, `Side`, `Tile`, `Match`, `Provider`, `State`) with `DIGEST` (SHA-256
   over the `|`-joined rows), `COUNT`, `HANDLERS`, `Find` and `Known`, under the
-  fenced `Emit/Source/RPC.md` header.
+  fenced `Emit/Source/RPC.md` header. When `<WaterDir>/Protocol.json` provides
+  `shapeMethods`, the same file also carries one sorted `Method` row per
+  resolved shape `$` method (`Surface`, `Shape`, `Method`, `Side`) with
+  `METHOD_DIGEST`, `METHOD_COUNT`, `METHODS`, `Find_Method` and `Method_Known`,
+  plus one `Dispatch` row per `MainThread*Shape` method (`Surface`, `Shape`,
+  `Method`) with `DISPATCH_DIGEST`, `DISPATCH_COUNT`, `DISPATCH`,
+  `Find_Dispatch` and `Dispatch_Method`. An absent `Protocol.json` yields
+  empty method/dispatch tables; malformed JSON refuses as `Protocol_Invalid`.
 
 When a sibling `<Mountain>/../Vine` directory exists, the same rows and digest
 are written to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and
@@ -117,13 +124,48 @@ rows as Markdown.
 
 | Element  | Owner      | Generated                 | Override                 | Features                            |
 | -------- | ---------- | ------------------------- | ------------------------ | ----------------------------------- |
+| Cocoon   | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`                   |
+| Common   | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`                   |
 | Mountain | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`, `Water_Override` |
+| Sky      | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`                   |
 | Vine     | Water Emit | `Configuration/Generated` | -                        | `Water_Generated`                   |
+| Wind     | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`                   |
+| Worker   | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`                   |
 
 Rules: the named owner writes the tree; generated files are never hand-edited;
 each tree compiles only behind its named feature; authored overrides win over
 generated rows for the same surface; an Element with no override tree records an
 empty `Override`.
+
+### Shared TS surface tree
+
+`Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared TypeScript
+surface tree for each Element in `SurfaceTree::Elements()` (`Cocoon`, `Common`,
+`Sky`, `Wind`, `Worker`) when that Element directory exists; `Emit/Source/Wind.rs`
+is a thin delegate to it and `Emit::Fn` loops the list, skipping absent
+directories. Each tree is
+`Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}` with the
+592 shared `Core::Surface::Table` rows (identical SHA-1
+`70167b594219ff51d990064d4c6871a6c8093a60`), `SurfaceRow`/`SurfaceID`/
+`SURFACE_IDS`/`SURFACE_BY_ID`/`FindSurface`, and a scaffolded
+`Configuration/Override/README.md`. Authored `Configuration/Override/Module.ts`
+files (`FindOverride`, `ResolveSurface`) are never overwritten; `.Water_Emit.json`
+removes stale generated files while preserving non-manifest files. Skipped
+Elements: `Output` has no directory, `Echo` has 0 TS files (tsconfig and package
+only), `Air`/`Mist` are Rust-only (0 TS files, no package), and `Rest` has no
+`tsconfig.json`.
+
+Evidence: `cargo test -p Emit` 28/28; Wind/Sky `pnpm test` 2 files / 7 tests
+each and Wind `pnpm type-check` pass; Cocoon `pnpm test` 1 file / 2 tests;
+Common `pnpm test` 5 files / 50 tests and `pnpm type-check` pass; Worker
+`pnpm test` 2 files / 4 tests and `pnpm type-check` pass; Sky
+`Configuration/Generated` and `Configuration/Override` typecheck clean (Sky
+`pnpm type-check` baseline still fails only on pre-existing missing
+`@codeeditorland/wind/Target/*` modules); Cocoon baseline `pnpm type-check`
+fails only on pre-existing `Main.ts` unused `Name` + missing
+`@codeeditorland/wind/Configuration/Defines.js`. Each Element carries a
+`GeneratedSurface` test (`Test/` for `Cocoon`/`Sky`/`Wind`/`Worker`, `tests/`
+for `Common`) and authored `Configuration/Override/Module.ts`.
 
 ## Authored overrides
 

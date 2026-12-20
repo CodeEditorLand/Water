@@ -110,7 +110,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 	let Shapes = Protocol.Shapes;
 
-	let ShapeNames = Protocol.Shape_Names;
+	let ShapeNames = Protocol.Shape_Names.clone();
 
 	let DollarMethods = Protocol.Dollar_Methods;
 
@@ -353,6 +353,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		Menus,
 		Namespaces,
 		PlatformDirs,
+		Protocol,
 		ProxyIdentifiers,
 		RegisterMethods,
 		Shapes,

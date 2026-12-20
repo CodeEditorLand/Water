@@ -10,6 +10,11 @@
 //!   `<Dir>/diagnostics.json` through `Hosted::JSON`, and returns the report.
 //! - `Fn(<Dir>) -> Result<String, String>`: calls `Check` and returns an empty
 //!   string when the report is `ok`, otherwise `tsrs:<status>:<count>:<path>`.
+//! - `Summary(<Path>) -> Result<Value, String>`: reads an existing
+//!   `diagnostics.json` report and returns a deterministic summary with
+//!   `present`, `digest`, `count`, `ok`, `status`, `rowsTotal`, `truncated` and
+//!   the first 64 diagnostics sorted canonically; an absent file returns
+//!   `present:false` with a null digest.
 //! - `MUST` use the same tsrs entry the CLI uses without spawning a process.
 //! - Refuses a missing `tsconfig.json` (`Config_Missing:<path>`) and a failed
 //!   `diagnostics.json` write (mechanism: `Result`); `Fn` additionally refuses
@@ -195,6 +200,85 @@ pub fn Check(Dir:&Path) -> Result<serde_json::Value, String> {
 	Ok(Report)
 }
 
+/// Maximum diagnostic rows copied into a `Summary`.
+const SUMMARY_ROWS:usize = 64;
+
+/// Reads an existing `diagnostics.json` report and returns a deterministic
+/// summary with its digest, counts, status and bounded sorted rows.
+///
+/// # Errors
+///
+/// Returns a path-prefixed error when the report is unreadable, not UTF-8 or
+/// malformed JSON.
+pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
+	if !Path.is_file() {
+		return Ok(serde_json::json!({
+			"count": 0,
+			"digest": null,
+			"ok": false,
+			"present": false,
+			"rows": [],
+			"rowsTotal": 0,
+			"status": "absent",
+			"truncated": false
+		}));
+	}
+
+	let Bytes = Hosted::File::Bytes(Path)
+		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+	let Digest = Hosted::Digest::Bytes_Fn(&Bytes);
+
+	let Text = String::from_utf8(Bytes)
+		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+	let Report = JSON::Parse(&Text)
+		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+	let Diagnostics = Report
+		.get("diagnostics")
+		.and_then(|Item| Item.as_array())
+		.cloned()
+		.unwrap_or_default();
+
+	let mut Rows:Vec<serde_json::Value> = Diagnostics;
+
+	Rows.sort_by_key(|Row| serde_json::to_string(Row).unwrap_or_default());
+
+	let Rows_Total = Rows.len();
+
+	let Truncated = Rows_Total > SUMMARY_ROWS;
+
+	Rows.truncate(SUMMARY_ROWS);
+
+	let Count = Report
+		.get("count")
+		.and_then(|Item| Item.as_u64())
+		.unwrap_or(Rows_Total as u64);
+
+	let Ok_Flag = Report
+		.get("ok")
+		.and_then(|Item| Item.as_bool())
+		.unwrap_or(false);
+
+	let Status = Report
+		.get("status")
+		.and_then(|Item| Item.as_str())
+		.unwrap_or("Unknown")
+		.to_string();
+
+	Ok(serde_json::json!({
+		"count": Count,
+		"digest": Digest,
+		"ok": Ok_Flag,
+		"present": true,
+		"rows": Rows,
+		"rowsTotal": Rows_Total,
+		"status": Status,
+		"truncated": Truncated
+	}))
+}
+
 /// Type-checks `Dir/tsconfig.json` with tsrs (in-process).
 ///
 /// # Errors
@@ -361,6 +445,51 @@ mod Tests {
 		assert_eq!(Written["count"].as_u64(), Some(0));
 
 		assert_eq!(Written["diagnostics"].as_array().map(Vec::len), Some(0));
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+
+	/// Asserts `Summary` reports an absent report, then digests and bounds a
+	/// written diagnostics report deterministically.
+	#[test]
+	fn Summary_Reads_Diagnostics_Report_And_Absent_Is_Empty() {
+		let _Guard = Lock.lock().unwrap_or_else(|Error| Error.into_inner());
+
+		let Root = Scratch("summary");
+
+		let Path = Root.join("diagnostics.json");
+
+		let Absent = Summary(&Path).unwrap();
+
+		assert_eq!(Absent["present"].as_bool(), Some(false));
+
+		assert!(Absent["digest"].is_null());
+
+		assert_eq!(Absent["status"].as_str(), Some("absent"));
+
+		Project(&Root, "export const Value: number = \"not a number\";\n");
+
+		Check(&Root).unwrap();
+
+		let Summary_Value = Summary(&Path).unwrap();
+
+		assert_eq!(Summary_Value["present"].as_bool(), Some(true));
+
+		assert_eq!(Summary_Value["ok"].as_bool(), Some(false));
+
+		assert_eq!(
+			Summary_Value["digest"].as_str(),
+			Some(Hosted::Digest::File(&Path).unwrap().as_str())
+		);
+
+		assert!(Summary_Value["count"].as_u64().unwrap_or(0) >= 1);
+
+		assert_eq!(
+			Summary_Value["rows"].as_array().map(Vec::len),
+			Summary_Value["rowsTotal"]
+				.as_u64()
+				.map(|Total| Total.min(64) as usize)
+		);
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}

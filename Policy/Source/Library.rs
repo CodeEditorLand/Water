@@ -45,6 +45,12 @@ pub mod Classify;
 /// Corroborates interactive channels from VS Code tests.
 pub mod Corroborate;
 
+/// Extracts VS Code test scenario metadata with source spans.
+pub mod Scenario;
+
+/// Discovers VS Code test files and computes relative paths and spans.
+pub mod Test_Source;
+
 /// Hashes bytes, text and pinned inputs.
 pub mod Digest;
 

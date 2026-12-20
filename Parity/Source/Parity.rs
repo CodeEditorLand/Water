@@ -89,6 +89,9 @@ pub mod Differential;
 #[path = "Parity/Expected_Flow.rs"]
 pub mod Expected_Flow;
 
+#[path = "Parity/Oracle.rs"]
+pub mod Oracle;
+
 #[path = "Parity/Record.rs"]
 pub mod Record;
 
