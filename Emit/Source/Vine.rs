@@ -3,20 +3,21 @@
 //! ## Contract
 //!
 //! - `Proto_Source(<Rows>) -> Result<String, String>` and
-//!   `Proto_Source_At(<Vine>, <Rows>) -> Result<String, String>`: render a
-//!   deterministic proto3 `Water.proto` with one `ExtHostRPC` service method
-//!   per `ExtHostRPC/<Shape>` row named with the exact shape name, sorted by
-//!   shape, plus one `<Shape>__<method-without-$>` method per `$method` of that
-//!   shape.
+//!   `Proto_Source_At(<Vine>, <Rows>, <WaterDir>) -> Result<String, String>`:
+//!   render a deterministic proto3 `Water.proto` with one `ExtHostRPC` service
+//!   method per `ExtHostRPC/<Shape>` row named with the exact shape name,
+//!   sorted by shape, plus one `<Shape>__<method-without-$>` method per
+//!   `$method` of that shape.
 //! - `Proto_Source` also parses explicit method rows
 //!   (`ExtHostRPC/<Shape>/$method`); `Proto_Source_At` additionally derives
 //!   each shape's `$` methods from `extHost.protocol.ts` via
 //!   `Schema::Schema::Inventory::Parse::Protocol`, locating the file by walking
 //!   ancestors of `<Vine>` for
 //!   `Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/
-//!   extHost.protocol.ts`. When that source is absent only shape-level methods
-//!   are emitted.
-//! - `Write_Vine(<Vine>, <Rows>) -> Result<usize, String>`: writes
+//!   extHost.protocol.ts`; when that source is absent it falls back to
+//!   `<WaterDir>/Protocol.json` `shapeMethods` (`Emit::RPC::Protocol_Methods`),
+//!   and only when neither is present are shape-level methods emitted alone.
+//! - `Write_Vine(<Vine>, <Rows>, <WaterDir>) -> Result<usize, String>`: writes
 //!   `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs`, `Water.proto` and
 //!   the sorted `.Water_Emit.json` manifest (removing stale recorded files) and
 //!   returns the number of emitted source files.
@@ -169,12 +170,15 @@ fn Protocol_Path(Vine:&Path) -> Option<PathBuf> {
 	None
 }
 
-/// Derives each shape's `$` methods from `extHost.protocol.ts` when present.
+/// Derives each shape's `$` methods from `extHost.protocol.ts` when present,
+/// else from `<WaterDir>/Protocol.json` `shapeMethods`.
 fn Source_Methods(
 	Vine:&Path,
+
+	WaterDir:&Path,
 ) -> Result<BBTreeMap<String, Vec<String>>, String> {
 	let Some(Path) = Protocol_Path(Vine) else {
-		return Ok(BBTreeMap::new());
+		return crate::RPC::Protocol_Methods(WaterDir);
 	};
 
 	let Text = Hosted::File::Read(&Path)?;
@@ -266,18 +270,31 @@ pub fn Proto_Source(Rows:&[Row]) -> Result<String, String> {
 	Ok(Render(&Entries, &Source))
 }
 
-/// Renders `Water.proto` from rows plus `extHost.protocol.ts` when an
-/// ancestor of `Vine` provides it.
-pub fn Proto_Source_At(Vine:&Path, Rows:&[Row]) -> Result<String, String> {
+/// Renders `Water.proto` from rows plus the protocol methods:
+/// `extHost.protocol.ts` when an ancestor of `Vine` provides it, else
+/// `<WaterDir>/Protocol.json`.
+pub fn Proto_Source_At(
+	Vine:&Path,
+
+	Rows:&[Row],
+
+	WaterDir:&Path,
+) -> Result<String, String> {
 	let Entries = Collect(Rows)?;
 
-	let Source = Source_Methods(Vine)?;
+	let Source = Source_Methods(Vine, WaterDir)?;
 
 	Ok(Render(&Entries, &Source))
 }
 
 /// Writes Vine's generated RPC/proto tree and returns the number of files.
-pub fn Write_Vine(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
+pub fn Write_Vine(
+	Vine:&Path,
+
+	Rows:&[Row],
+
+	WaterDir:&Path,
+) -> Result<usize, String> {
 	let Out = match crate::Tree::Generated(Vine, "Vine") {
 		Some(Out) => Out,
 
@@ -288,7 +305,7 @@ pub fn Write_Vine(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
 		},
 	};
 
-	let Proto = Proto_Source_At(Vine, Rows)?;
+	let Proto = Proto_Source_At(Vine, Rows, WaterDir)?;
 
 	Hosted::File::Ensure(&Out)?;
 

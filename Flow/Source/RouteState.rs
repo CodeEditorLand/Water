@@ -14,26 +14,31 @@
 //!   deterministic `RouteState.json`.
 //! - `MUST` assign each surface exactly one state: `Observed` for route
 //!   observed without corroboration, `Corroborated` for route observed with
-//!   corroboration (`Independent && Agree` and non-empty `Sources`), `Gap` with
-//!   classification `Disagreement` for route observed whose corroboration
-//!   disagrees (`Agree:false`), `Classified` for route
+//!   corroboration (`Independent && Agree` with non-empty `Sources` spanning at
+//!   least two distinct known source lineages), `Gap` with classification
+//!   `Disagreement` for route observed whose corroboration disagrees
+//!   (`Agree:false`), `Classified` for route
 //!   policySkipped/unobservable/control, `Gap` for route gap, `DriverCandidate`
 //!   for route-declared candidates with no observation/classification and for
 //!   Policy/Corroboration rows outside the route partition; never emits
 //!   `ProductTile` automatically (`ProductTile` only via explicit `Promote`
 //!   with `Corroborated && Gate`).
 //! - `MUST` preserve an existing promoted `ProductTile` row when its surface is
-//!   still corroborated (`Independent && Agree` with non-empty `Sources`, route
-//!   observed and not in route `gap`) and the existing row carries
-//!   `Corroborated:true`, `Gate:true`, `Product:true` and a non-
-//!   `DriverCandidate` `From`; carry forward existing `promotions` and
-//!   `demotions`; refuse `ProductTile_Corroboration_Lost` when a previously
-//!   promoted surface no longer satisfies corroboration/gate/not-gap, and
-//!   refuse malformed existing ledgers or invalid promoted rows without
-//!   rewriting the ledger. Unpromoted rows are never promoted here.
+//!   still corroborated (`Independent && Agree` with non-empty `Sources`
+//!   spanning at least two distinct known lineages, route observed and not in
+//!   route `gap`) and the existing row carries `Corroborated:true`,
+//!   `Gate:true`, `Product:true` and a non-`DriverCandidate` `From`; carry
+//!   forward existing `promotions` and `demotions`; refuse
+//!   `ProductTile_Corroboration_Lost` when a previously promoted surface no
+//!   longer satisfies corroboration/gate/not-gap, and refuse malformed existing
+//!   ledgers or invalid promoted rows without rewriting the ledger. Unpromoted
+//!   rows are never promoted here.
 //! - `MUST` validate every `Corroboration.json` row (non-empty `Surface`,
 //!   non-empty `Sources` of non-empty strings, boolean `Independent`/`Agree`,
-//!   non-empty `Witness`, unique `Surface`) and refuse malformed rows.
+//!   non-empty `Witness`, unique `Surface`) and refuse malformed rows,
+//!   `Independent:true` with `Agree:false`, and `Independent:true` with fewer
+//!   than two distinct known source lineages (same-family `Harness/Events.json`
+//!   + `Replay.json` and `Policy.json` + `Unobservable.json` are rejected).
 //! - `MUST` sort surfaces, states, classifications, witnesses, sources and
 //!   lists deterministically and write `{schema, basis, inputs, counts, states,
 //!   classifications, corroboration, witnesses, policyMissing, unmatched,
@@ -45,8 +50,10 @@
 //!   witness is stale; refuses `Gap`.
 //! - `Check(WaterDir) -> Result<String, String>`: validates `RouteState.json`
 //!   state/row/count consistency, classification witnesses, corroboration
-//!   evidence (`Corroborated` rows carry independent agreeing sources and a
-//!   witness; `Disagreement` rows are `Gap` with a witness) and the product
+//!   evidence (`Corroborated` rows carry independent agreeing sources spanning
+//!   at least two distinct known lineages and a witness; `Independent:true`
+//!   with `Agree:false` or fewer than two known lineages is refused;
+//!   `Disagreement` rows are `Gap` with a witness) and the product
 //!   boundary (only `ProductTile` rows carry `Product:true`, and only with
 //!   corroboration and gate).
 //! - `Emits_Product(State) -> bool`: true only for `ProductTile`.
@@ -58,7 +65,9 @@
 //! ## Limits
 //!
 //! - Corroboration is read only from an explicit `Corroboration.json` ledger;
-//!   derivation from `OracleExecution.json` / `Replay.json` is not wired yet.
+//!   `Flow::Corroboration` derives that ledger from `Harness/Events.json`,
+//!   `OracleExecution.json`, `Replay.json`, `Policy.json` and
+//!   `Unobservable.json`, and `RouteState` does not derive rows itself.
 //!   No row is promoted to `ProductTile` automatically; existing promoted rows
 //!   are preserved only while corroboration/gate/not-gap still hold,
 //!   `promotions`/`demotions` carry forward unchanged and `depth` is not
@@ -543,6 +552,28 @@ fn Corroboration_Of(
 			));
 		}
 
+		if Independent && !Agree {
+			return Err(format!(
+				"RouteState refused: {}: corroboration row {}: \
+				 Independent_Requires_Agree",
+				Path.display(),
+				Index
+			));
+		}
+
+		if Independent {
+			let Source_Names:Vec<String> = Sources.iter().cloned().collect();
+
+			if !Hosted::SourceFamily::Independent(&Source_Names) {
+				return Err(format!(
+					"RouteState refused: {}: corroboration row {}: \
+					 Independent_Requires_Two_Families",
+					Path.display(),
+					Index
+				));
+			}
+		}
+
 		Out.insert(
 			Surface.to_string(),
 			Corroboration_Row {
@@ -826,7 +857,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			match Corroboration {
 				Some(Row) if !Row.Agree => (State::Gap, "Disagreement"),
 
-				Some(Row) if Row.Independent => {
+				Some(Row)
+					if Row.Independent
+						&& Row.Agree
+						&& Hosted::SourceFamily::Independent(&Row.Sources) =>
+				{
 					(State::Corroborated, "Observed")
 				},
 
@@ -921,8 +956,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		let Preserved = if let Some(Row) = Existing_Promoted {
 			let Still_Corroborated = State == State::Corroborated
 				&& !Route_Gap.contains(Surface)
-				&& Corroboration
-					.is_some_and(|Item| Item.Independent && Item.Agree);
+				&& Corroboration.is_some_and(|Item| {
+					Item.Independent
+						&& Item.Agree
+						&& Hosted::SourceFamily::Independent(&Item.Sources)
+				});
 
 			if !Still_Corroborated {
 				return Err(format!(
@@ -1242,6 +1280,21 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			.and_then(|Item| Item.as_bool())
 			.unwrap_or(false);
 
+		let Corroboration_Sources:Vec<String> = Corroboration
+			.and_then(|Evidence| Evidence.get("Sources"))
+			.and_then(|Item| Item.as_array())
+			.map(|Items| {
+				Items
+					.iter()
+					.filter_map(|Item| Item.as_str())
+					.map(String::from)
+					.collect()
+			})
+			.unwrap_or_default();
+
+		let Corroboration_Family_Independent =
+			Hosted::SourceFamily::Independent(&Corroboration_Sources);
+
 		if let Some(Evidence) = Corroboration {
 			let Sources_Ok = Evidence
 				.get("Sources")
@@ -1273,6 +1326,21 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			if !(Sources_Ok && Witness_Ok && Independent_Ok && Agree_Ok) {
 				return Err(format!(
 					"RouteState refused: Corroboration_Malformed: {Surface}"
+				));
+			}
+
+			if Corroboration_Independent && !Corroboration_Agree {
+				return Err(format!(
+					"RouteState refused: Independent_Requires_Agree: {Surface}"
+				));
+			}
+
+			if Corroboration_Independent
+				&& !Corroboration_Family_Independent
+			{
+				return Err(format!(
+					"RouteState refused: \
+					 Independent_Requires_Two_Families: {Surface}"
 				));
 			}
 
@@ -1347,6 +1415,13 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 				));
 			}
 
+			if !Corroboration_Family_Independent {
+				return Err(format!(
+					"RouteState refused: \
+					 Corroborated_Requires_Independent_Families: {Surface}"
+				));
+			}
+
 			Corroboration_Corroborated += 1;
 		}
 
@@ -1354,6 +1429,7 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			&& Corroboration.is_some()
 			&& Corroboration_Independent
 			&& Corroboration_Agree
+			&& Corroboration_Family_Independent
 		{
 			return Err(format!(
 				"RouteState refused: Observed_With_Corroboration: {Surface}"

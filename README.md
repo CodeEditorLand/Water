@@ -393,8 +393,8 @@ recorded stack head and generated tile route only (nested frames not replayed);
 live upstream-vs-tiles differential remains open. Tests
 `Differential_Receipt_Records_Seeds_Digests_And_Counts` and
 `Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs`;
-`cargo test -p Parity --no-fail-fast` 29/29 passes (29 passed, 0 failed; 24
-Parity + 5 Oracle).
+`cargo test -p Parity --no-fail-fast` 32/32 passes (32 passed, 0 failed; 25
+Parity + 7 Oracle).
 
 **Test-Suite Oracle Receipt** - `Parity::Oracle`
 (`Parity/Source/Parity/Oracle.rs`) scans the vendored `VS Code` tree's
@@ -403,27 +403,39 @@ and `Policy::Test_Source`, digests every test source file with
 `Hosted::Digest::Bytes_Fn`, summarizes `<WaterDir>/diagnostics.json` through
 `Typecheck::Summary` and the optional `<WaterDir>/OracleExecution.json` bounded
 run through `Execution_Summary`, and writes byte-identical `Oracle.json` and
-`receipts/Oracle.json` (476,679 bytes, SHA-256
-`774afc167fa092e40c93ab20106120d970e45519c7a0ac7387117c30d6de1c13`). Current
+`receipts/Oracle.json` (477,798 bytes, SHA-256
+`a94ca4b582487b8a895912b0265d3b65f917f69733d966cf571f8cff7482610f`). Current
 receipt: scenarios 1402, suites 176, tests 1226, skipped 0, only 0, files 120
 (3,216,910 bytes), corroboration 22 (15 Interactive, 4 Mock, 3 Skip),
 diagnostics absent (0 rows, `diagnosticsPresent` 0, `diagnosticsRows` 0);
 bounded execution `status: bounded`, runner `mocha 12.0.3 / Node v24.22.3`,
 executed 21 files / 43 suites / 234 tests (233 passed, 0 failed, 1 skipped;
 `casesTotal` 234, `truncated` true, 64 sorted case rows); digests diagnostics
-null, policy `d127d171...`, events `3083835c...`, execution `2f2f0577...`
-(SHA-256 of `OracleExecution.json`). Tests
+null, policy `14848c27...`, events `5f3c2a9c...`, parity `ac350af6...`,
+execution `2f2f0577...` (SHA-256 of `OracleExecution.json`). The `policy`
+object encodes the bounded Oracle policy: `mode: bounded-mocha-subset`,
+`supported: true`, `subset.scope: src/vs/workbench/api/test/common/**`,
+`subset.execution: OracleExecution.json`, and `fullSuite.supported: false` with
+the Editor harness command (`pnpm install && pnpm run compile && pnpm run
+electron && ./scripts/test.sh`), prerequisites (`node_modules`, compiled output,
+Electron unit-test harness, mocha/electron from Editor `node_modules`) and
+acceptance criteria (status `full`, executed files/suites/tests equal parsed
+counts, `failed: 0`, `gap.fullSuite: true` / `gap.bounded: false`, byte-identical
+receipt, Oracle tests and `Selfcheck` green). A `full` receipt with incomplete
+counts stays bounded with an explicit reason. Tests
 `Oracle_Writes_Deterministic_Metadata_Receipt`,
 `Oracle_Summarizes_Diagnostics_And_Optional_Digests`,
 `Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics`,
-`Oracle_Records_Bounded_Execution_Receipt` and
+`Oracle_Records_Bounded_Execution_Receipt`,
+`Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete`,
+`Oracle_Accepts_Complete_Full_Suite_Receipt` and
 `Oracle_Refuses_Malformed_Execution_Receipt`;
-`cargo test -p Parity --test Oracle` 5/5 passes. Explicit bounded gap
+`cargo test -p Parity --test Oracle` 7/7 passes. Explicit bounded gap
 (`gap.feasible: true`, `bounded: true`, `fullSuite: false`): the bounded
 `VS Code` mocha subset ran with existing tooling (21 files / 43 suites / 234
 tests of 120 files / 176 suites / 1226 tests; 99 files not executed), but full
 `VS Code` test-suite execution still requires Editor node_modules, pnpm and the
-mocha/electron harness.
+mocha/electron harness and is not claimed.
 
 **Policy Classification** - `Policy` performs deterministic AST call-fact
 classification of `VS Code` API surfaces into `Policy.json` with effect and
@@ -576,7 +588,7 @@ JSON ledgers, not hand-tracked.
 | Reverse (`Reverse.json`)                                      | declared 436, observed 401, emitted 403, artifacts 70, declared_only 33, dictionary_only 368, unmatched 228 raw (canonical Flow projection 1), aliases 35                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Parity (`Parity.json`, `Replay.json`, `receipts/Parity.json`) | declared 404, observed 401, unexercised 3, match 108, mismatch 0, expected 293, aliases 35, fields 32; `reference` `pinned VS Code`, `candidate` `emitted Rust`, `independent: false`, `feasible: false`, `proven: false`, `status: Not_Proven`; no `replay` block in `Parity.json` or receipt; `Replay.json` `basis` `recorded_samples_vs_generated_native_table`, args 139 / match 28 / mismatch 111 / skipped 329 (295 error rows + 34 empty Args), expected 111, 111 diffs, class `Provider_Passthrough` 111 across 79 surfaces (no `Native`/`Relay`/`Discard` mismatches); SHA-256 `Parity.json` `08d90262...`, `Replay.json` `46e33a5c...`, `receipts/Parity.json` `f577ca25...`                                                                                                                                                                                 |
 | Differential (`receipts/Differential.json`)                   | calls 288, cases 288, events 1118, match 7, mismatch 281, diffs 604 (result 260, error 190, chain 154), expected 70, seeds 3; mismatch classes `Missing_Surface` 438, `Expected_Failure` 70, `Provider_Passthrough` 88, `Chain_Stack_Head` 8 (no `Provider_Relay`/`Provider_Discard`/`Native_Mismatch`/`Provider_Unknown`); seeds `[459, 7, 20261220]`, primary 459, sample 96; `digests.cases` `756407fd080f08b7cadf442e3cf64858de492ed494b3285b68c2093828d66c6b`; input digests Events `5f3c2a9c...`, Parity `08d90262...`, Policy `abaa1a78...`, surfaces `66a9ce07...`; parity 404/401/3/108/0/293; policy 550 surfaces; gap `feasible: false` (recorded `Harness/Events.json` upstream, generated `Surfaces.rs` tile model not emitted Rust crate, stack head/tile route chains only, no live VS Code upstream replay)                                            |
-| Oracle (`Oracle.json`, `receipts/Oracle.json`)                | scenarios 1402, suites 176, tests 1226, skipped 0, only 0, files 120 (3,216,910 bytes); corroboration 22 (15 Interactive, 4 Mock, 3 Skip); diagnostics 0, diagnosticsPresent 0, diagnosticsRows 0; execution status `bounded`, runner `mocha 12.0.3 / Node v24.22.3`, executed 21 files / 43 suites / 234 tests (233 passed, 0 failed, 1 skipped; `casesTotal` 234, `truncated` true, 64 sorted case rows); digests diagnostics null, policy `d127d171...`, events `3083835c...`, execution `2f2f0577...`; byte-identical `Oracle.json` + `receipts/Oracle.json` (476,679 bytes, SHA-256 `774afc167fa092e40c93ab20106120d970e45519c7a0ac7387117c30d6de1c13`); gap `feasible: true`, `bounded: true`, `fullSuite: false` (bounded `VS Code` mocha subset executed; 99 files not executed; full suite requires Editor node_modules, pnpm and the mocha/electron harness) |
+| Oracle (`Oracle.json`, `receipts/Oracle.json`)                | scenarios 1402, suites 176, tests 1226, skipped 0, only 0, files 120 (3,216,910 bytes); corroboration 22 (15 Interactive, 4 Mock, 3 Skip); diagnostics 0, diagnosticsPresent 0, diagnosticsRows 0; execution status `bounded`, runner `mocha 12.0.3 / Node v24.22.3`, executed 21 files / 43 suites / 234 tests (233 passed, 0 failed, 1 skipped; `casesTotal` 234, `truncated` true, 64 sorted case rows); digests diagnostics null, policy `14848c27...`, events `5f3c2a9c...`, parity `ac350af6...`, execution `2f2f0577...`; byte-identical `Oracle.json` + `receipts/Oracle.json` (477,798 bytes, SHA-256 `a94ca4b582487b8a895912b0265d3b65f917f69733d966cf571f8cff7482610f`); policy `mode: bounded-mocha-subset`, `subset.scope: src/vs/workbench/api/test/common/**`, `fullSuite.supported: false` (Editor harness command/prerequisites/acceptance encoded); gap `feasible: true`, `bounded: true`, `fullSuite: false` (bounded `VS Code` mocha subset executed; 99 files not executed; full suite requires Editor node_modules, pnpm and the mocha/electron harness) |
 | Shortcuts (`Shortcuts.json`)                                  | proposed 28, entries 28 (25 `pure`, 3 `grammar`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Policy (`Policy.json`)                                        | total 550 = 370 `VSCodeAPI` + 173 `ExtHostRPC` + 7 `Node`: pure 220, read 318, interactive 5, notify 4, mutating 2, external 1; strategies fuzz 542, mock 5, sandbox 2, skip 1; corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) from 4 files; digest `1121efb230854c887408e1477d698f6f5ea9cbcacbfd027bf0b01167aba6e84c`; sourceDigest `5273c8eeff2c1cb174b4a3aab0b6978a34630cc0c83ac9247b74e6344de4841d`; observed snapshot 1460 events (digest `3083835c2a3550568e4a80cb1150847933cd7ca7bb8c4df8ff47e9069fb1af82`; prior warm run, current `Harness/Events.json` 1118 events); `route/policyMissing` 0                                                                                                                                                                                                                                                         |
 | Research Keys (`Research/Keys/Keys.json`)                     | 3,661 rows, digest `7c6074b5...`; research/driver only, product crates never import it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -634,22 +646,23 @@ is `verified` and agrees with its inputs: `Map/Mountain.json` 403 exact rows,
 methods / 156 API / `types` 306 interfaces / 123 classes / 65 enums / 20 aliases
 / 15 namespaces / 93 variables / 156 functions / 55 events and `Shortcuts.json`
 28 shortcuts; `ProviderLookup` passes 5/5 and writes it deterministically.
-`Oracle.json` and `receipts/Oracle.json` are byte-identical (476,679 bytes,
-SHA-256 `774afc167fa092e40c93ab20106120d970e45519c7a0ac7387117c30d6de1c13`) and
-agree with their inputs except for stale policy/events digests: policy digest
-`d127d171...` predates the 550-surface Policy lane (current `Policy.json` digest
-`1121efb2...` / file digest `abaa1a78...`) and events digest `3083835c...`
-matches the prior warm `Harness/Events.json` (current 1118 events digest
-`5f3c2a9c...`), so the Oracle receipt must be regenerated; execution digest
-`2f2f0577...` matches `OracleExecution.json` (`status: bounded`, runner
+`Oracle.json` and `receipts/Oracle.json` are byte-identical (477,798 bytes,
+SHA-256 `a94ca4b582487b8a895912b0265d3b65f917f69733d966cf571f8cff7482610f`) and
+agree with their current inputs: policy file digest `14848c27...`, events
+digest `5f3c2a9c...`, parity digest `ac350af6...`, execution digest
+`2f2f0577...` (SHA-256 of `OracleExecution.json`, `status: bounded`, runner
 `mocha 12.0.3 / Node v24.22.3`, 21 files / 43 suites / 234 tests, 233 passed / 0
 failed / 1 skipped; `casesTotal` 234, `truncated` true, 64 sorted case rows),
 corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) matches
 `Policy::Corroborate`, and diagnostics are absent (0 rows, digest null; no
-`Target/diagnostics.json` in this lane); the receipt records the bounded gap
+`Target/diagnostics.json` in this lane). The receipt encodes the bounded Oracle
+policy (`policy.mode: bounded-mocha-subset`, `subset.scope:
+src/vs/workbench/api/test/common/**`, `fullSuite.supported: false` with Editor
+harness command/prerequisites/acceptance) and records the bounded gap
 (`gap.feasible: true`, `bounded: true`, `fullSuite: false`; 21 files / 43 suites
 / 234 tests of 120 / 176 / 1226, 99 files not executed) with the full-suite
-blocker (Editor node_modules, pnpm and the mocha/electron harness).
+blocker (Editor node_modules, pnpm and the mocha/electron harness); full suite
+is not claimed.
 
 ## Research Keys (research-only)
 

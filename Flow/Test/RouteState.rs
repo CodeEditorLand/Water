@@ -803,7 +803,7 @@ fn Corroboration_Disagreement_Stays_Gap() {
 		&json!([
 			{
 				"Agree": false,
-				"Independent": true,
+				"Independent": false,
 				"Sources": ["oracle:Test/Configuration", "replay:Replay.json"],
 				"Surface": "VSCodeAPI/observed",
 				"Witness": "oracle result disagrees with the recorded replay",
@@ -890,7 +890,7 @@ fn Corroboration_Requires_Independent_Observed_Sources() {
 			{
 				"Agree": true,
 				"Independent": true,
-				"Sources": ["oracle:Test/Configuration"],
+				"Sources": ["oracle:Test/Configuration", "static:Policy.json"],
 				"Surface": "VSCodeAPI/policySkipped",
 				"Witness": "oracle test passed but the surface is classified",
 			},
@@ -939,6 +939,135 @@ fn Corroboration_Requires_Independent_Observed_Sources() {
 	assert_eq!(Skipped["Witness"], json!("reaches openExternal"));
 
 	RouteState::Check(&Dir).expect("ledger check");
+}
+
+/// Proves `RouteState::Fn` refuses `Independent:true` with `Agree:false` and
+/// with same-family sources (Harness+Replay, Policy+Unobservable).
+#[test]
+fn Corroboration_Rejects_Invalid_Independence() {
+	let Cases:Vec<(Value, &str)> = vec![
+		(
+			json!([
+				{
+					"Agree": false,
+					"Independent": true,
+					"Sources": ["oracle:Test/Configuration", "static:Policy.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "independent without agreement",
+				},
+			]),
+			"Independent_Requires_Agree",
+		),
+		(
+			json!([
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["Harness/Events.json", "Replay.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "same probe lineage",
+				},
+			]),
+			"Independent_Requires_Two_Families",
+		),
+		(
+			json!([
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["Policy.json", "Unobservable.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "same static lineage",
+				},
+			]),
+			"Independent_Requires_Two_Families",
+		),
+	];
+
+	for (Rows, Expected) in Cases {
+		let (_Temp, Dir) = Fixture();
+
+		Write(&Dir, "Corroboration.json", &Rows);
+
+		let Error = RouteState::Fn(&Dir).expect_err("must refuse");
+
+		assert!(Error.contains(Expected), "expected {Expected} in {Error}");
+	}
+}
+
+/// Proves `Check` refuses a `Corroborated` row whose evidence loses family
+/// independence or claims independence without agreement.
+#[test]
+fn Check_Rejects_Invalid_Independence() {
+	let (_Temp, Dir) = Fixture();
+
+	Write(
+		&Dir,
+		"Corroboration.json",
+		&json!([
+			{
+				"Agree": true,
+				"Independent": true,
+				"Sources": ["oracle:Test/Configuration", "static:Policy.json"],
+				"Surface": "VSCodeAPI/observed",
+				"Witness": "oracle and policy agree",
+			},
+		]),
+	);
+
+	RouteState::Fn(&Dir).expect("ledger");
+
+	RouteState::Check(&Dir).expect("check");
+
+	let Path = Dir.join("RouteState.json");
+
+	let mut Value = JSON::Read(&Path).expect("read ledger");
+
+	{
+		let Rows = Value
+			.get_mut("surfaces")
+			.and_then(|Item| Item.as_array_mut())
+			.expect("surfaces");
+
+		let Observed = Rows
+			.iter_mut()
+			.find(|Item| Item["Surface"].as_str() == Some("VSCodeAPI/observed"))
+			.expect("observed row");
+
+		Observed["Corroboration"]["Sources"] =
+			json!(["Policy.json", "Unobservable.json"]);
+	}
+
+	JSON::Write(&Path, &Value).expect("write ledger");
+
+	let Error =
+		RouteState::Check(&Dir).expect_err("must refuse same family");
+
+	assert!(Error.contains("Independent_Requires_Two_Families"), "{Error}");
+
+	{
+		let Rows = Value
+			.get_mut("surfaces")
+			.and_then(|Item| Item.as_array_mut())
+			.expect("surfaces");
+
+		let Observed = Rows
+			.iter_mut()
+			.find(|Item| Item["Surface"].as_str() == Some("VSCodeAPI/observed"))
+			.expect("observed row");
+
+		Observed["Corroboration"]["Sources"] =
+			json!(["oracle:Test/Configuration", "static:Policy.json"]);
+
+		Observed["Corroboration"]["Agree"] = json!(false);
+	}
+
+	JSON::Write(&Path, &Value).expect("write ledger");
+
+	let Error = RouteState::Check(&Dir)
+		.expect_err("must refuse independent without agreement");
+
+	assert!(Error.contains("Independent_Requires_Agree"), "{Error}");
 }
 
 /// Proves malformed `Corroboration.json` files and rows are refused.
@@ -1008,7 +1137,7 @@ fn Malformed_Corroboration_Is_Refused() {
 				{
 					"Agree": true,
 					"Independent": true,
-					"Sources": ["oracle:Test/Configuration"],
+					"Sources": ["oracle:Test/Configuration", "static:Policy.json"],
 					"Surface": "VSCodeAPI/observed",
 					"Witness": "first",
 				},
@@ -1016,7 +1145,7 @@ fn Malformed_Corroboration_Is_Refused() {
 				{
 					"Agree": true,
 					"Independent": true,
-					"Sources": ["replay:Replay.json"],
+					"Sources": ["oracle:Test/Configuration", "static:Policy.json"],
 					"Surface": "VSCodeAPI/observed",
 					"Witness": "second",
 				},
@@ -1055,7 +1184,7 @@ fn Check_Refuses_Corroboration_Violations() {
 			{
 				"Agree": true,
 				"Independent": true,
-				"Sources": ["oracle:Test/Configuration"],
+				"Sources": ["oracle:Test/Configuration", "static:Policy.json"],
 				"Surface": "VSCodeAPI/observed",
 				"Witness": "oracle test passed",
 			},
@@ -1099,8 +1228,8 @@ fn Check_Refuses_Corroboration_Violations() {
 		&json!([
 			{
 				"Agree": false,
-				"Independent": true,
-				"Sources": ["oracle:Test/Configuration"],
+				"Independent": false,
+				"Sources": ["oracle:Test/Configuration", "static:Policy.json"],
 				"Surface": "VSCodeAPI/observed",
 				"Witness": "oracle disagrees",
 			},
@@ -1272,7 +1401,7 @@ fn RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost() {
 			&json!([
 				{
 					"Agree": false,
-					"Independent": true,
+					"Independent": false,
 					"Sources": ["oracle:Test/Configuration", "replay:Replay.json"],
 					"Surface": "VSCodeAPI/observed",
 					"Witness": "oracle disagrees with the recorded replay",

@@ -89,6 +89,12 @@ fn Write_RouteState(WaterDir:&Path, Product:&[String]) {
 			serde_json::json!({
 				"Classification": "Observed",
 				"Corroborated": true,
+				"Corroboration": {
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["Harness/Events.json", "Policy.json"],
+					"Witness": "fixture witness",
+				},
 				"From": "Corroborated",
 				"Gate": true,
 				"Product": true,
@@ -141,9 +147,21 @@ fn Write_RouteState_Rows(WaterDir:&Path, Rows:&[(&str, &str)]) {
 		.map(|(Surface, State)| {
 			let Product = *State == "ProductTile";
 
+			let Corroboration = if Product {
+				serde_json::json!({
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["Harness/Events.json", "Policy.json"],
+					"Witness": "fixture witness",
+				})
+			} else {
+				serde_json::Value::Null
+			};
+
 			serde_json::json!({
 				"Classification": "Observed",
 				"Corroborated": Product,
+				"Corroboration": Corroboration,
 				"From": if Product { "Corroborated" } else { "DriverCandidate" },
 				"Gate": Product,
 				"Product": Product,
@@ -2954,7 +2972,17 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 fn Tree_Contract_Declares_Element_Trees() {
 	let Rows = ::Emit::Tree::Rows();
 
-	assert_eq!(Rows.len(), 3, "Mountain, Vine and Wind tree contracts");
+	assert_eq!(Rows.len(), 4, "Cocoon, Mountain, Vine and Wind tree contracts");
+
+	let Cocoon = ::Emit::Tree::For("Cocoon").expect("Cocoon contract");
+
+	assert_eq!(Cocoon.Owner, "Water Emit");
+
+	assert_eq!(Cocoon.Generated, "Configuration/Generated");
+
+	assert_eq!(Cocoon.Override, "");
+
+	assert_eq!(Cocoon.Features, "Water_Generated");
 
 	let Mountain = ::Emit::Tree::For("Mountain").expect("Mountain contract");
 
@@ -2990,7 +3018,7 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	assert_eq!(Wind.Features, "Water_Generated");
 
-	for Element in ["Cocoon", "Common", "Sky", "Worker"] {
+	for Element in ["Common", "Sky", "Worker"] {
 		assert!(::Emit::Tree::For(Element).is_none());
 	}
 
@@ -3000,6 +3028,8 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	for Needle in [
 		"| Element | Owner | Generated | Override | Features |",
+		"| Cocoon | Water Emit | `Configuration/Generated` | `-` | \
+		 `Water_Generated` |",
 		"| Mountain | Water Emit | `Configuration/Generated` | \
 		 `Configuration/Override` | `Water_Generated, Water_Override` |",
 		"| Vine | Water Emit | `Configuration/Generated` | `-` | \
@@ -3148,6 +3178,18 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 		.expect("create Element");
 	}
 
+	Write_Cocoon_Fixture(&WaterDir);
+
+	Write_Cocoon_RouteState(
+		&WaterDir,
+		&[
+			Surface.to_string(),
+			"ExtHostRPC/MainThreadCommandsShape".to_string(),
+			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
+			"ExtHostRPC/MainThreadThemingShape".to_string(),
+		],
+	);
+
 	Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	let WindGenerated = Wind.join("Configuration/Generated");
@@ -3161,6 +3203,21 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 		WindGenerated.join("Module.ts").is_file(),
 		"Wind Module.ts must be emitted"
 	);
+
+	let CocoonGenerated =
+		Root.path().join("Element/Cocoon/Configuration/Generated");
+
+	assert!(
+		CocoonGenerated.join("MainContext.ts").is_file(),
+		"Cocoon MainContext.ts must be emitted"
+	);
+
+	assert!(
+		!CocoonGenerated.join("SurfaceTable.ts").exists(),
+		"Cocoon must not receive the shared SurfaceTable.ts"
+	);
+
+	let Others:&[&str] = &["Common", "Sky", "Worker"];
 
 	for Element in Others {
 		let Generated = Root
@@ -3614,4 +3671,760 @@ fn emitted_tile_is_inlined_and_stable() {
 	let Again = std::fs::read_to_string(&At).expect("read again");
 
 	assert_eq!(Written, Again);
+}
+
+/// Writes a valid R2P2 `RouteState.json` whose listed surfaces are
+/// corroborated `ProductTile` rows with an explicit `Corroboration` object.
+fn Write_Cocoon_RouteState(WaterDir:&Path, Product:&[String]) {
+	let mut Names = Product.to_vec();
+
+	Names.sort();
+
+	Names.dedup();
+
+	let Count = Names.len();
+
+	let Rows:Vec<serde_json::Value> = Names
+		.iter()
+		.map(|Surface| {
+			serde_json::json!({
+				"Classification": "Observed",
+				"Corroborated": true,
+				"Corroboration": {
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["Harness/Events.json", "Policy.json"],
+					"Witness": "fixture witness",
+				},
+				"From": "Corroborated",
+				"Gate": true,
+				"Product": true,
+				"State": "ProductTile",
+				"Surface": Surface,
+				"Witness": "fixture witness",
+			})
+		})
+		.collect();
+
+	let Value = serde_json::json!({
+		"counts": {
+			"Classified": 0,
+			"Corroborated": 0,
+			"DriverCandidate": 0,
+			"Gap": 0,
+			"Observed": 0,
+			"ProductTile": Count,
+			"total": Count,
+		},
+		"demotions": [],
+		"promotions": [],
+		"schema": "RouteState/0.1.0",
+		"states": {
+			"Classified": [],
+			"Corroborated": [],
+			"DriverCandidate": [],
+			"Gap": [],
+			"Observed": [],
+			"ProductTile": Names,
+		},
+		"surfaces": Rows,
+	});
+
+	let Text = serde_json::to_string_pretty(&Value).expect("route state json");
+
+	std::fs::write(WaterDir.join("RouteState.json"), Text)
+		.expect("write route state");
+}
+
+/// Writes the minimal Cocoon emitter inputs (Protocol, Policy, Events and
+/// corroborated RouteState rows) for three fixture shapes.
+fn Write_Cocoon_Fixture(WaterDir:&Path) {
+	std::fs::create_dir_all(WaterDir.join("Harness")).expect("create Harness");
+
+	std::fs::write(
+		WaterDir.join("Protocol.json"),
+		r#"{
+  "proxyOrder": [
+    "MainThreadCommandsShape",
+    "MainThreadLanguageModelToolsShape",
+    "MainThreadThemingShape"
+  ],
+  "shapeMethods": {
+    "MainThreadCommandsShape": [
+      "$executeCommand",
+      "$getCommands",
+      "$registerCommand"
+    ],
+    "MainThreadLanguageModelToolsShape": ["$getTools"],
+    "MainThreadThemingShape": []
+  }
+}"#,
+	)
+	.expect("write protocol");
+
+	std::fs::write(
+		WaterDir.join("Policy.json"),
+		r#"{
+  "surfaces": [
+    {"Surface":"ExtHostRPC/MainThreadCommandsShape","Effect":"Read","Strategy":"Fuzz","Skip":false,"Channel":"","Reason":"r","Witness":["w"],"Evidence":["e"]},
+    {"Surface":"ExtHostRPC/MainThreadLanguageModelToolsShape","Effect":"Read","Strategy":"Fuzz","Skip":false,"Channel":"","Reason":"r","Witness":["w"],"Evidence":["e"]},
+    {"Surface":"ExtHostRPC/MainThreadThemingShape","Effect":"Read","Strategy":"Fuzz","Skip":false,"Channel":"","Reason":"r","Witness":["w"],"Evidence":["e"]}
+  ]
+}"#,
+	)
+	.expect("write policy");
+
+	std::fs::write(
+		WaterDir.join("Harness/Events.json"),
+		r#"{
+  "events": [
+    {"Port":"ExtHostRPC/MainThreadCommandsShape/$executeCommand"},
+    {"Port":"ExtHostRPC/MainThreadChatSkills/$getTools"},
+    {"Port":"ExtHostRPC/MainThreadCommandsShape"}
+  ]
+}"#,
+	)
+	.expect("write events");
+
+	Write_Cocoon_RouteState(
+		WaterDir,
+		&[
+			"ExtHostRPC/MainThreadCommandsShape".to_string(),
+			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
+			"ExtHostRPC/MainThreadThemingShape".to_string(),
+		],
+	);
+}
+
+/// Checks the Cocoon emitter writes the typed `MainContext.ts` table with
+/// per-method classification, alias normalization, counts, manifest and
+/// deterministic bytes.
+#[test]
+fn Cocoon_Emits_MainContext_Table_And_Classification() {
+	let Root = TempDir::new().expect("temp");
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(&Cocoon).expect("create Cocoon");
+
+	std::fs::create_dir_all(&WaterDir).expect("create Water");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	let Count =
+		::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit cocoon");
+
+	assert_eq!(Count, 1);
+
+	let File = Cocoon.join("Configuration/Generated/MainContext.ts");
+
+	let Text = std::fs::read_to_string(&File).expect("read MainContext");
+
+	for Marker in [
+		"// Generated by Water; do not edit.",
+		"export interface MainContextShapeRow",
+		"export interface MainContextMethodRow",
+		"export const MAIN_CONTEXT_ROWS",
+		"export const MAIN_CONTEXT_METHODS",
+		"export const MAIN_CONTEXT_COUNT = 3;",
+		"export const METHOD_COUNT = 4;",
+		"export const RELAY_COUNT = 2;",
+		"export const UPSTREAM_COUNT = 2;",
+		"export const DIGEST =",
+		"export function Find_Shape(",
+		"export function Find_Method(",
+		"observed:Harness/Events.json:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+		"observed:Harness/Events.json:ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools",
+		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$getCommands",
+		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$registerCommand",
+	] {
+		assert!(Text.contains(Marker), "missing {Marker} in:\n{Text}");
+	}
+
+	let Manifest = std::fs::read_to_string(
+		Cocoon.join("Configuration/Generated/.Water_Emit.json"),
+	)
+	.expect("read manifest");
+
+	assert!(Manifest.contains("\"MainContext.ts\""), "manifest: {Manifest}");
+
+	::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit again");
+
+	let Again = std::fs::read_to_string(&File).expect("read again");
+
+	assert_eq!(Text, Again);
+}
+
+/// Checks manifest cleanup removes stale generated files and keeps manual ones.
+#[test]
+fn Cocoon_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
+	let Root = TempDir::new().expect("temp");
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(Cocoon.join("Configuration/Generated"))
+		.expect("create generated");
+
+	std::fs::create_dir_all(&WaterDir).expect("create Water");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	let Generated = Cocoon.join("Configuration/Generated");
+
+	std::fs::write(
+		Generated.join(".Water_Emit.json"),
+		r#"{"files":["MainContext.ts","Old.ts"]}"#,
+	)
+	.expect("write old manifest");
+
+	std::fs::write(Generated.join("Old.ts"), "old").expect("write old");
+
+	std::fs::write(Generated.join("Manual.ts"), "manual")
+		.expect("write manual");
+
+	::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit");
+
+	assert!(!Generated.join("Old.ts").exists());
+
+	assert!(Generated.join("Manual.ts").exists());
+
+	assert!(Generated.join("MainContext.ts").exists());
+}
+
+/// Checks the Cocoon emitter refuses non-product rows and missing/malformed
+/// inputs before writing.
+#[test]
+fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
+	let Root = TempDir::new().expect("temp");
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(&Cocoon).expect("create Cocoon");
+
+	std::fs::create_dir_all(&WaterDir).expect("create Water");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	let Route = WaterDir.join("RouteState.json");
+
+	let Original = std::fs::read_to_string(&Route).expect("read route");
+
+	let Mutated = Original
+		.replace("\"State\": \"ProductTile\"", "\"State\": \"Observed\"");
+
+	std::fs::write(&Route, Mutated).expect("write mutated route");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse non-product");
+
+	assert!(
+		Error.contains("RouteState_Invalid:non_product:"),
+		"unexpected error: {Error}"
+	);
+
+	assert!(!Cocoon.join("Configuration/Generated/MainContext.ts").exists());
+
+	std::fs::write(&Route, &Original).expect("restore route");
+
+	let Policy = WaterDir.join("Policy.json");
+
+	let Original_Policy =
+		std::fs::read_to_string(&Policy).expect("read policy");
+
+	std::fs::write(
+		&Policy,
+		r#"{"surfaces":[{"Surface":"ExtHostRPC/MainThreadCommandsShape","Reason":"r","Witness":["w"],"Evidence":["e"]}]}"#,
+	)
+	.expect("write short policy");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse missing policy row");
+
+	assert!(
+		Error.contains(
+			"Policy_Missing:ExtHostRPC/MainThreadLanguageModelToolsShape"
+		),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(&Policy, &Original_Policy).expect("restore policy");
+
+	let Protocol = WaterDir.join("Protocol.json");
+
+	let Original_Protocol =
+		std::fs::read_to_string(&Protocol).expect("read protocol");
+
+	std::fs::remove_file(&Protocol).expect("remove protocol");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse missing protocol");
+
+	assert!(Error.contains("Protocol_Missing"), "unexpected error: {Error}");
+
+	std::fs::write(&Protocol, r#"{"proxyOrder":[]}"#)
+		.expect("write bad protocol");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse empty proxyOrder");
+
+	assert!(
+		Error.contains("Protocol_Invalid:empty_proxyOrder")
+			|| Error.contains("Protocol_Invalid:shapeMethods"),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(&Protocol, &Original_Protocol).expect("restore protocol");
+}
+
+/// Checks `Emit::Fn` writes the sibling `Cocoon/Configuration/Generated/`
+/// `MainContext.ts` when a Cocoon directory exists.
+#[test]
+fn Fn_Emits_Cocoon_MainContext_When_Sibling_Exists() {
+	let Surface = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	std::fs::create_dir_all(Cocoon.join("Configuration"))
+		.expect("create Cocoon");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	Write_Cocoon_RouteState(
+		&WaterDir,
+		&[
+			Surface.to_string(),
+			"ExtHostRPC/MainThreadCommandsShape".to_string(),
+			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
+			"ExtHostRPC/MainThreadThemingShape".to_string(),
+		],
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	let File = Cocoon.join("Configuration/Generated/MainContext.ts");
+
+	let Text = std::fs::read_to_string(&File).expect("read MainContext");
+
+	assert!(Text.contains("export const MAIN_CONTEXT_ROWS"));
+
+	assert!(Text.contains("export const METHOD_COUNT = 4;"));
+}
+
+/// Checks the Cocoon emitter reads `RouteState.json` from the `Target`
+/// subdirectory when the direct ledger is absent.
+#[test]
+fn Cocoon_Reads_RouteState_From_Target_Subdirectory() {
+	let Root = TempDir::new().expect("temp");
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(&Cocoon).expect("create Cocoon");
+
+	std::fs::create_dir_all(WaterDir.join("Target")).expect("create Target");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	let Direct = WaterDir.join("RouteState.json");
+
+	let Target = WaterDir.join("Target/RouteState.json");
+
+	std::fs::rename(&Direct, &Target).expect("move route state");
+
+	let Count = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect("emit cocoon from Target");
+
+	assert_eq!(Count, 1);
+
+	let Text = std::fs::read_to_string(
+		Cocoon.join("Configuration/Generated/MainContext.ts"),
+	)
+	.expect("read MainContext");
+
+	assert!(Text.contains("export const MAIN_CONTEXT_COUNT = 3;"));
+
+	assert!(Text.contains("export const METHOD_COUNT = 4;"));
+}
+
+/// Checks the Cocoon emitter output is byte-identical when protocol, policy,
+/// events and route rows arrive in a different order.
+#[test]
+fn Cocoon_Output_Is_Deterministic_Across_Input_Order() {
+	let Root = TempDir::new().expect("temp");
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(&Cocoon).expect("create Cocoon");
+
+	std::fs::create_dir_all(&WaterDir).expect("create Water");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit cocoon");
+
+	let File = Cocoon.join("Configuration/Generated/MainContext.ts");
+
+	let Manifest = Cocoon.join("Configuration/Generated/.Water_Emit.json");
+
+	let First = std::fs::read_to_string(&File).expect("read MainContext");
+
+	let First_Manifest =
+		std::fs::read_to_string(&Manifest).expect("read manifest");
+
+	std::fs::write(
+		WaterDir.join("Protocol.json"),
+		r#"{
+  "proxyOrder": [
+    "MainThreadThemingShape",
+    "MainThreadLanguageModelToolsShape",
+    "MainThreadCommandsShape"
+  ],
+  "shapeMethods": {
+    "MainThreadCommandsShape": [
+      "$registerCommand",
+      "$getCommands",
+      "$executeCommand"
+    ],
+    "MainThreadLanguageModelToolsShape": ["$getTools"],
+    "MainThreadThemingShape": []
+  }
+}"#,
+	)
+	.expect("rewrite protocol");
+
+	std::fs::write(
+		WaterDir.join("Policy.json"),
+		r#"{
+  "surfaces": [
+    {"Surface":"ExtHostRPC/MainThreadThemingShape","Reason":"r","Witness":["w"],"Evidence":["e"]},
+    {"Surface":"ExtHostRPC/MainThreadLanguageModelToolsShape","Reason":"r","Witness":["w"],"Evidence":["e"]},
+    {"Surface":"ExtHostRPC/MainThreadCommandsShape","Reason":"r","Witness":["w"],"Evidence":["e"]}
+  ]
+}"#,
+	)
+	.expect("rewrite policy");
+
+	std::fs::write(
+		WaterDir.join("Harness/Events.json"),
+		r#"{
+  "events": [
+    {"Port":"ExtHostRPC/MainThreadCommandsShape"},
+    {"Port":"ExtHostRPC/MainThreadChatSkills/$getTools"},
+    {"Port":"ExtHostRPC/MainThreadCommandsShape/$executeCommand"}
+  ]
+}"#,
+	)
+	.expect("rewrite events");
+
+	let Route = WaterDir.join("RouteState.json");
+
+	let RouteText = std::fs::read_to_string(&Route).expect("read route");
+
+	let mut Value:serde_json::Value =
+		serde_json::from_str(&RouteText).expect("parse route");
+
+	if let Some(Rows) =
+		Value.get_mut("surfaces").and_then(|Item| Item.as_array_mut())
+	{
+		Rows.reverse();
+	}
+
+	std::fs::write(
+		&Route,
+		serde_json::to_string_pretty(&Value).expect("serialize route"),
+	)
+	.expect("rewrite route");
+
+	::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("re-emit cocoon");
+
+	assert_eq!(
+		First,
+		std::fs::read_to_string(&File).expect("read MainContext again"),
+		"MainContext.ts must be deterministic across input order"
+	);
+
+	assert_eq!(
+		First_Manifest,
+		std::fs::read_to_string(&Manifest).expect("read manifest again"),
+		".Water_Emit.json must be deterministic across input order"
+	);
+}
+
+/// Checks the Cocoon emitter refuses malformed Policy and Events artifacts
+/// before writing.
+#[test]
+fn Cocoon_Refuses_Malformed_Policy_And_Events() {
+	let Root = TempDir::new().expect("temp");
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(&Cocoon).expect("create Cocoon");
+
+	std::fs::create_dir_all(&WaterDir).expect("create Water");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	let Policy = WaterDir.join("Policy.json");
+
+	let Original_Policy =
+		std::fs::read_to_string(&Policy).expect("read policy");
+
+	std::fs::write(&Policy, "{ not json").expect("write bad policy");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse malformed policy");
+
+	assert!(Error.contains("Policy_Invalid:"), "unexpected error: {Error}");
+
+	std::fs::write(
+		&Policy,
+		r#"{"surfaces":[{"Surface":"ExtHostRPC/MainThreadCommandsShape","Reason":"r","Witness":[],"Evidence":["e"]}]}"#,
+	)
+	.expect("write policy without witness");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse missing policy witness");
+
+	assert!(
+		Error.contains(
+			"Policy_Invalid:witness:ExtHostRPC/MainThreadCommandsShape"
+		),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(&Policy, &Original_Policy).expect("restore policy");
+
+	let Events = WaterDir.join("Harness/Events.json");
+
+	let Original_Events =
+		std::fs::read_to_string(&Events).expect("read events");
+
+	std::fs::write(&Events, "{ not json").expect("write bad events");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse malformed events");
+
+	assert!(Error.contains("Events_Invalid:"), "unexpected error: {Error}");
+
+	std::fs::write(&Events, r#"{"events":{}}"#)
+		.expect("write bad events shape");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse events without array");
+
+	assert!(
+		Error.contains("Events_Invalid:events"),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(&Events, &Original_Events).expect("restore events");
+
+	assert!(
+		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
+		"malformed inputs must not write MainContext.ts"
+	);
+}
+
+/// Checks the Cocoon emitter refuses malformed Protocol and RouteState
+/// artifacts, missing corroboration and duplicate rows before writing.
+#[test]
+fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
+	let Root = TempDir::new().expect("temp");
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(&Cocoon).expect("create Cocoon");
+
+	std::fs::create_dir_all(&WaterDir).expect("create Water");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	let Protocol = WaterDir.join("Protocol.json");
+
+	let Original_Protocol =
+		std::fs::read_to_string(&Protocol).expect("read protocol");
+
+	std::fs::write(&Protocol, "{ not json").expect("write bad protocol");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse malformed protocol");
+
+	assert!(Error.contains("Protocol_Invalid:"), "unexpected error: {Error}");
+
+	std::fs::write(
+		&Protocol,
+		r#"{"proxyOrder":["MainThreadCommandsShape","MainThreadCommandsShape"],"shapeMethods":{"MainThreadCommandsShape":[]}}"#,
+	)
+	.expect("write duplicate shape protocol");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse duplicate protocol shape");
+
+	assert!(
+		Error.contains("Protocol_Invalid:duplicate:MainThreadCommandsShape"),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(
+		&Protocol,
+		r#"{"proxyOrder":["MainThreadCommandsShape"],"shapeMethods":{"MainThreadCommandsShape":["$getCommands","$getCommands"]}}"#,
+	)
+	.expect("write duplicate method protocol");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse duplicate protocol method");
+
+	assert!(
+		Error.contains(
+			"Protocol_Invalid:duplicate_method:MainThreadCommandsShape"
+		),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(
+		&Protocol,
+		r#"{"proxyOrder":["MainThreadCommandsShape"],"shapeMethods":{"MainThreadCommandsShape":["getCommands"]}}"#,
+	)
+	.expect("write non-dollar protocol method");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse non-dollar protocol method");
+
+	assert!(
+		Error.contains("Protocol_Invalid:method:MainThreadCommandsShape"),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(&Protocol, &Original_Protocol).expect("restore protocol");
+
+	let Route = WaterDir.join("RouteState.json");
+
+	let Original_Route = std::fs::read_to_string(&Route).expect("read route");
+
+	std::fs::write(&Route, "{ not json").expect("write bad route");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse malformed route");
+
+	assert!(Error.contains("RouteState_Invalid:"), "unexpected error: {Error}");
+
+	let Without_Corroboration = Original_Route
+		.replace("\"Corroboration\": {", "\"Ignored_Corroboration\": {");
+
+	std::fs::write(&Route, Without_Corroboration)
+		.expect("write route without corroboration");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse missing corroboration object");
+
+	assert!(
+		Error.contains(
+			"RouteState_Invalid:corroboration:ExtHostRPC/MainThreadCommandsShape"
+		),
+		"unexpected error: {Error}"
+	);
+
+	let Without_Witness = Original_Route
+		.replace("\"Witness\": \"fixture witness\"", "\"Witness\": \"\"");
+
+	std::fs::write(&Route, Without_Witness)
+		.expect("write route without witness");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse empty corroboration witness");
+
+	assert!(
+		Error.contains(
+			"RouteState_Invalid:witness:ExtHostRPC/MainThreadCommandsShape"
+		),
+		"unexpected error: {Error}"
+	);
+
+	let Not_Independent = Original_Route
+		.replace("\"Independent\": true", "\"Independent\": false");
+
+	std::fs::write(&Route, Not_Independent)
+		.expect("write route not independent");
+
+	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+		.expect_err("must refuse non-independent corroboration");
+
+	assert!(
+		Error.contains(
+			"RouteState_Invalid:non_product:ExtHostRPC/MainThreadCommandsShape"
+		),
+		"unexpected error: {Error}"
+	);
+
+	std::fs::write(&Route, &Original_Route).expect("restore route");
+
+	assert!(
+		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
+		"malformed inputs must not write MainContext.ts"
+	);
+}
+
+/// Checks `Emit::Fn` refuses a non-product Cocoon protocol surface before
+/// writing Mountain or Cocoon trees.
+#[test]
+fn Fn_Refuses_Non_Product_Cocoon_Surface_Before_Writing() {
+	let Surface = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Cocoon = Root.path().join("Element/Cocoon");
+
+	std::fs::create_dir_all(&Cocoon).expect("create Cocoon");
+
+	Write_Cocoon_Fixture(&WaterDir);
+
+	Write_RouteState_Rows(
+		&WaterDir,
+		&[
+			(Surface, "ProductTile"),
+			("ExtHostRPC/MainThreadCommandsShape", "ProductTile"),
+			("ExtHostRPC/MainThreadLanguageModelToolsShape", "ProductTile"),
+			("ExtHostRPC/MainThreadThemingShape", "Observed"),
+		],
+	);
+
+	let Error = Emit::Fn(&Mountain, &WaterDir)
+		.expect_err("must refuse non-product Cocoon surface");
+
+	assert!(
+		Error.contains("Emit refused: Non_Product_Surface:"),
+		"unexpected error: {Error}"
+	);
+
+	assert!(
+		Error.contains("ExtHostRPC/MainThreadThemingShape"),
+		"unexpected error: {Error}"
+	);
+
+	assert!(
+		!Generated(&Mountain).join("Surfaces.rs").exists(),
+		"Mountain must not be written before the Cocoon gate passes"
+	);
+
+	assert!(
+		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
+		"Cocoon must not be written when the gate refuses"
+	);
 }

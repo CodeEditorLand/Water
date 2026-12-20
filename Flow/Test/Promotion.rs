@@ -85,7 +85,17 @@ fn Fixture() -> (TempDir, PathBuf) {
 		}),
 	);
 
-	Write(&Dir, "Harness/Events.json", &json!({"events": []}));
+	Write(
+		&Dir,
+		"Harness/Events.json",
+		&json!({
+			"events": [
+				{
+					"Port": "VSCodeAPI/observed",
+				},
+			],
+		}),
+	);
 
 	(Temp, Dir)
 }

@@ -38,8 +38,9 @@
 //!   typed `MainContext.ts` (89 `MainContext` shapes, 565 methods, per-method
 //!   `Relay`/`Upstream` classification, `DIGEST`) from
 //!   `<WaterDir>/Protocol.json`, `Policy.json`, `Harness/Events.json` and
-//!   `RouteState.json` when that Cocoon directory exists (mechanism:
-//!   `Cocoon::Write_Cocoon`).
+//!   `RouteState.json` (or `Target/RouteState.json`) when that Cocoon directory
+//!   exists (mechanism: `Cocoon::Write_Cocoon`), and `MUST` include every
+//!   Cocoon protocol surface in the pre-write `Gate::Require` set.
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   rows to `Provider = "Native"`; authored override rows still win by
 //!   `Surface`, and the `NATIVE` table records each promoted shortcut's
@@ -66,10 +67,11 @@
 //!   (`Protocol_Invalid:<reason>`) before writing (mechanism: `Result`).
 //! - `MUST` read the R2P2 ledger at `<WaterDir>/RouteState.json` (or
 //!   `<WaterDir>/Target/RouteState.json`) and gate every emitted row before
-//!   writing Mountain, Vine or Wind generated trees (`Gate::Require`): every
-//!   selected surface, every Wind `SurfaceTable.json` surface and every Wind
-//!   policy/shortcut table surface is filtered to the ledger's `ProductTile`
-//!   set, then `MUST` be `ProductTile` with `Corroborated` and `Gate`; a
+//!   writing Mountain, Vine, Wind or Cocoon generated trees (`Gate::Require`):
+//!   every selected surface, every Wind `SurfaceTable.json` surface and every
+//!   Wind policy/shortcut table surface is filtered to the ledger's
+//!   `ProductTile` set, while every Cocoon protocol surface is requested
+//!   unfiltered, then `MUST` be `ProductTile` with `Corroborated` and `Gate`; a
 //!   missing ledger refuses as `RouteState_Missing`, an invalid one as
 //!   `RouteState_Invalid:<reason>`, and any non-product requested surface as
 //!   `Emit refused: Non_Product_Surface: total=<n> product=<n> refused=<n>
@@ -527,10 +529,20 @@ pub fn Fn(
 		})
 		.collect();
 
-	// Product-boundary gate: every row destined for Mountain, Vine or Wind
-	// must be a corroborated ProductTile in RouteState.json before any write.
+	// Product-boundary gate: every row destined for Mountain, Vine, Wind or
+	// Cocoon must be a corroborated ProductTile in RouteState.json before any
+	// write.
 	let mut Gate_Surfaces:BBTreeSet<String> =
 		Selected.keys().cloned().collect();
+
+	let Cocoon_Dir = Mountain
+		.parent()
+		.map(|Parent| Parent.join("Cocoon"))
+		.filter(|Dir| Dir.is_dir());
+
+	if Cocoon_Dir.is_some() {
+		Gate_Surfaces.extend(crate::Cocoon::Surfaces(WaterDir)?);
+	}
 
 	if let Some(Parent) = Mountain.parent() {
 		if Parent.join("Wind").is_dir() {
@@ -874,7 +886,7 @@ pub fn Fn(
 		.map(|Parent| Parent.join("Vine"))
 		.filter(|Vine| Vine.is_dir())
 	{
-		Count += crate::Vine::Write_Vine(&Vine, &RPCRows)?;
+		Count += crate::Vine::Write_Vine(&Vine, &RPCRows, WaterDir)?;
 	}
 
 	for Element in crate::SurfaceTree::Elements().iter().copied() {
@@ -888,12 +900,8 @@ pub fn Fn(
 		}
 	}
 
-	if let Some(Cocoon) = Mountain
-		.parent()
-		.map(|Parent| Parent.join("Cocoon"))
-		.filter(|Dir| Dir.is_dir())
-	{
-		Count += crate::Cocoon::Write_Cocoon(&Cocoon, WaterDir)?;
+	if let Some(Cocoon) = Cocoon_Dir.as_deref() {
+		Count += crate::Cocoon::Write_Cocoon(Cocoon, WaterDir)?;
 	}
 
 	let GeneratedRoot = WaterDir.join("Generated").join("Water");

@@ -49,6 +49,17 @@ pub struct Contract {
 pub fn Rows() -> &'static [Contract] {
 	&[
 		Contract {
+			Element:"Cocoon",
+
+			Owner:"Water Emit",
+
+			Generated:"Configuration/Generated",
+
+			Override:"",
+
+			Features:"Water_Generated",
+		},
+		Contract {
 			Element:"Mountain",
 
 			Owner:"Water Emit",

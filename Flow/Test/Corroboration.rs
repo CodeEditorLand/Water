@@ -101,7 +101,17 @@ fn Fixture() -> (TempDir, PathBuf) {
 		}),
 	);
 
-	Write(&Dir, "Harness/Events.json", &json!({"events": []}));
+	Write(
+		&Dir,
+		"Harness/Events.json",
+		&json!({
+			"events": [
+				{
+					"Port": "VSCodeAPI/observed",
+				},
+			],
+		}),
+	);
 
 	(Temp, Dir)
 }
@@ -173,16 +183,32 @@ fn Falls_Back_To_Policy_Evidence() {
 	);
 }
 
-/// Proves missing `Policy.json` leaves every observed row uncorroborated.
+/// Proves missing `Policy.json` leaves only the probe source and is not
+/// independent.
 #[test]
-fn Missing_Policy_Yields_Empty_Ledger() {
+fn Missing_Policy_Leaves_Single_Source_Not_Independent() {
 	let (_Temp, Dir) = Fixture();
 
 	std::fs::remove_file(Dir.join("Policy.json")).expect("remove policy");
 
 	let Value = Corroboration::Fn(&Dir).expect("corroboration");
 
-	assert_eq!(Value, json!([]));
+	let Rows = Value.as_array().expect("array");
+
+	assert_eq!(Rows.len(), 1);
+
+	assert_eq!(Rows[0]["Surface"], json!("VSCodeAPI/observed"));
+
+	assert_eq!(Rows[0]["Sources"], json!(["Harness/Events.json"]));
+
+	assert_eq!(Rows[0]["Independent"], json!(false));
+
+	assert_eq!(Rows[0]["Agree"], json!(true));
+
+	assert_eq!(
+		Rows[0]["Witness"],
+		json!("sources agree: Harness/Events.json")
+	);
 }
 
 /// Proves the ledger bytes are deterministic across runs and directories.
@@ -209,6 +235,318 @@ fn Corroboration_Is_Deterministic() {
 		std::fs::read(Dir_B.join("Corroboration.json")).expect("bytes");
 
 	assert_eq!(Bytes_A, Bytes_B);
+}
+
+/// Proves oracle derivation maps a normalized suite/test-file stem to a
+/// normalized surface leaf (case-insensitive, `Shape` removed).
+#[test]
+fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
+	let (_Temp, Dir) = Fixture();
+
+	let Coverage_Path = Dir.join("Coverage.json");
+
+	let mut Coverage = JSON::Read(&Coverage_Path).expect("coverage");
+
+	Coverage["route"]["declared"] = json!([
+		"VSCodeAPI/noPolicy",
+		"VSCodeAPI/observed",
+		"ExtHostRPC/ExtHostCommentsShape",
+	]);
+
+	Coverage["route"]["observed"] = json!([
+		"VSCodeAPI/noPolicy",
+		"VSCodeAPI/observed",
+		"ExtHostRPC/ExtHostCommentsShape",
+	]);
+
+	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
+
+	let Policy_Path = Dir.join("Policy.json");
+
+	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
+
+	Policy["surfaces"]
+		.as_array_mut()
+		.expect("surfaces")
+		.push(json!({
+			"Effect": "Read",
+			"Reason": "oracle agrees",
+			"Skip": false,
+			"Strategy": "Fuzz",
+			"Surface": "ExtHostRPC/ExtHostCommentsShape",
+		}));
+
+	JSON::Write(&Policy_Path, &Policy).expect("write policy");
+
+	Write(
+		&Dir,
+		"OracleExecution.json",
+		&json!({
+			"cases": [
+				{
+					"file": "src/vs/workbench/api/test/common/extHostComments.test.ts",
+					"status": "passed",
+					"suite": "ExtHostComments",
+					"test": "example",
+				},
+			],
+		}),
+	);
+
+	let Value = Corroboration::Fn(&Dir).expect("corroboration");
+
+	let Rows = Value.as_array().expect("array");
+
+	let Row = Rows
+		.iter()
+		.find(|Item| Item["Surface"] == json!("ExtHostRPC/ExtHostCommentsShape"))
+		.expect("oracle row");
+
+	assert_eq!(
+		Row["Sources"],
+		json!(["OracleExecution.json", "Policy.json"])
+	);
+
+	assert_eq!(Row["Independent"], json!(true));
+
+	assert_eq!(Row["Agree"], json!(true));
+
+	assert_eq!(Row["Witness"], json!("oracle agrees"));
+}
+
+/// Proves replay diffs map surfaces and Replay collapses into Probe lineage.
+#[test]
+fn Derives_Replay_Source_From_Diff_Surface() {
+	let (_Temp, Dir) = Fixture();
+
+	let Coverage_Path = Dir.join("Coverage.json");
+
+	let mut Coverage = JSON::Read(&Coverage_Path).expect("coverage");
+
+	Coverage["route"]["declared"] = json!([
+		"VSCodeAPI/noPolicy",
+		"VSCodeAPI/observed",
+		"ExtHostRPC/MainThreadChatAgentsShape2",
+	]);
+
+	Coverage["route"]["observed"] = json!([
+		"VSCodeAPI/noPolicy",
+		"VSCodeAPI/observed",
+		"ExtHostRPC/MainThreadChatAgentsShape2",
+	]);
+
+	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
+
+	let Policy_Path = Dir.join("Policy.json");
+
+	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
+
+	Policy["surfaces"]
+		.as_array_mut()
+		.expect("surfaces")
+		.push(json!({
+			"Effect": "Read",
+			"Reason": "replay agrees",
+			"Skip": false,
+			"Strategy": "Fuzz",
+			"Surface": "ExtHostRPC/MainThreadChatAgentsShape2",
+		}));
+
+	JSON::Write(&Policy_Path, &Policy).expect("write policy");
+
+	Write(
+		&Dir,
+		"Replay.json",
+		&json!({
+			"diffs": [
+				{
+					"Surface": "ExtHostRPC/MainThreadChatAgentsShape2",
+				},
+			],
+		}),
+	);
+
+	let Value = Corroboration::Fn(&Dir).expect("corroboration");
+
+	let Rows = Value.as_array().expect("array");
+
+	let Row = Rows
+		.iter()
+		.find(|Item| {
+			Item["Surface"] == json!("ExtHostRPC/MainThreadChatAgentsShape2")
+		})
+		.expect("replay row");
+
+	assert_eq!(Row["Sources"], json!(["Policy.json", "Replay.json"]));
+
+	assert_eq!(Row["Independent"], json!(true));
+
+	assert_eq!(Row["Agree"], json!(true));
+
+	assert_eq!(Row["Witness"], json!("replay agrees"));
+}
+
+/// Proves same-family source pairs are never independent: Harness+Replay
+/// (Probe lineage) and Policy+Unobservable (Static lineage).
+#[test]
+fn Same_Family_Sources_Are_Not_Independent() {
+	let (_Temp, Dir) = Fixture();
+
+	let Coverage_Path = Dir.join("Coverage.json");
+
+	let mut Coverage = JSON::Read(&Coverage_Path).expect("coverage");
+
+	Coverage["route"]["declared"] = json!([
+		"ExtHostRPC/HarnessReplayShape",
+		"ExtHostRPC/PolicyUnobservableShape",
+	]);
+
+	Coverage["route"]["observed"] = json!([
+		"ExtHostRPC/HarnessReplayShape",
+		"ExtHostRPC/PolicyUnobservableShape",
+	]);
+
+	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
+
+	let Policy_Path = Dir.join("Policy.json");
+
+	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
+
+	Policy["surfaces"] = json!([
+		{
+			"Effect": "Read",
+			"Reason": "policy witness",
+			"Skip": false,
+			"Strategy": "Fuzz",
+			"Surface": "ExtHostRPC/PolicyUnobservableShape",
+		},
+	]);
+
+	JSON::Write(&Policy_Path, &Policy).expect("write policy");
+
+	Write(
+		&Dir,
+		"Harness/Events.json",
+		&json!({
+			"events": [
+				{
+					"Port": "ExtHostRPC/HarnessReplayShape",
+				},
+			],
+		}),
+	);
+
+	Write(
+		&Dir,
+		"Replay.json",
+		&json!({
+			"diffs": [
+				{
+					"Surface": "ExtHostRPC/HarnessReplayShape",
+				},
+			],
+		}),
+	);
+
+	Write(
+		&Dir,
+		"Unobservable.json",
+		&json!([
+			{
+				"Surface": "ExtHostRPC/PolicyUnobservableShape",
+				"Witness": "unobservable witness",
+			},
+		]),
+	);
+
+	let Value = Corroboration::Fn(&Dir).expect("corroboration");
+
+	let Rows = Value.as_array().expect("array");
+
+	let Harness_Replay = Rows
+		.iter()
+		.find(|Item| Item["Surface"] == json!("ExtHostRPC/HarnessReplayShape"))
+		.expect("harness replay row");
+
+	assert_eq!(
+		Harness_Replay["Sources"],
+		json!(["Harness/Events.json", "Replay.json"])
+	);
+
+	assert_eq!(Harness_Replay["Independent"], json!(false));
+
+	assert_eq!(Harness_Replay["Agree"], json!(true));
+
+	let Policy_Unobservable = Rows
+		.iter()
+		.find(|Item| {
+			Item["Surface"] == json!("ExtHostRPC/PolicyUnobservableShape")
+		})
+		.expect("policy unobservable row");
+
+	assert_eq!(
+		Policy_Unobservable["Sources"],
+		json!(["Policy.json", "Unobservable.json"])
+	);
+
+	assert_eq!(Policy_Unobservable["Independent"], json!(false));
+
+	assert_eq!(Policy_Unobservable["Agree"], json!(true));
+}
+
+/// Proves `Rows_Of` refuses `Independent:true` with `Agree:false` and with
+/// fewer than two distinct known source lineages.
+#[test]
+fn Rows_Of_Rejects_Invalid_Independence() {
+	let Cases:Vec<(Value, &str)> = vec![
+		(
+			json!([
+				{
+					"Agree": false,
+					"Independent": true,
+					"Sources": ["oracle:Test/Configuration", "replay:Replay.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "independent without agreement",
+				},
+			]),
+			"Independent_Requires_Agree",
+		),
+		(
+			json!([
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["Harness/Events.json", "Replay.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "same probe lineage",
+				},
+			]),
+			"Independent_Requires_Two_Families",
+		),
+		(
+			json!([
+				{
+					"Agree": true,
+					"Independent": true,
+					"Sources": ["Policy.json", "Unobservable.json"],
+					"Surface": "VSCodeAPI/observed",
+					"Witness": "same static lineage",
+				},
+			]),
+			"Independent_Requires_Two_Families",
+		),
+	];
+
+	for (Rows, Expected) in Cases {
+		let (_Temp, Dir) = Fixture();
+
+		Write(&Dir, "Corroboration.json", &Rows);
+
+		let Error =
+			Corroboration::Rows_Of(&Dir, &Dir).expect_err("must refuse");
+
+		assert!(Error.contains(Expected), "expected {Expected} in {Error}");
+	}
 }
 
 /// Proves `RouteState::Fn` consumes the generated ledger into `Corroborated`
