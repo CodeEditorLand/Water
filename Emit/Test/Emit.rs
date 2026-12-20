@@ -2646,6 +2646,7 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	std::fs::write(
 		WaterDir.join("Policy.json"),
+
 		format!(
 			r#"{{
   "surfaces": [
@@ -2671,6 +2672,7 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	std::fs::write(
 		WaterDir.join("UI.json"),
+
 		format!(
 			r#"{{
   "counts": {{"commands":1,"menus":1,"scenarios":2,"views":0}},
@@ -2719,15 +2721,12 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 		"SurfaceTable.ts must stay byte-identical when typed tables are added"
 	);
 
-	let Policy = std::fs::read_to_string(Out.join("Policy.ts"))
-		.expect("read policy");
+	let Policy =
+		std::fs::read_to_string(Out.join("Policy.ts")).expect("read policy");
 
 	assert!(Policy.contains("export interface PolicyRow"), "{Policy}");
 
-	assert!(
-		Policy.contains("export const POLICY_TABLE = ["),
-		"{Policy}"
-	);
+	assert!(Policy.contains("export const POLICY_TABLE = ["), "{Policy}");
 
 	assert!(
 		Policy.find(First).expect("first policy row")
@@ -2735,10 +2734,7 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 		"policy rows must be sorted by surface: {Policy}"
 	);
 
-	assert!(
-		Policy.contains("effect: \"Interactive\""),
-		"{Policy}"
-	);
+	assert!(Policy.contains("effect: \"Interactive\""), "{Policy}");
 
 	assert!(Policy.contains("export function FindPolicy"), "{Policy}");
 
@@ -2756,17 +2752,11 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 		"shortcut rows must be sorted by surface: {Shortcuts}"
 	);
 
-	assert!(
-		Shortcuts.contains("export function FindShortcuts"),
-		"{Shortcuts}"
-	);
+	assert!(Shortcuts.contains("export function FindShortcuts"), "{Shortcuts}");
 
 	let UI = std::fs::read_to_string(Out.join("UI.ts")).expect("read ui");
 
-	assert!(
-		UI.contains("export const UI_SCENARIOS = ["),
-		"{UI}"
-	);
+	assert!(UI.contains("export const UI_SCENARIOS = ["), "{UI}");
 
 	assert!(UI.contains("commands: 1"), "{UI}");
 
@@ -2777,10 +2767,8 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 	assert!(UI.contains("views: 0"), "{UI}");
 
 	assert!(
-		UI.find("command:showInformationMessage")
-			.expect("command scenario")
-			< UI.find("menu:window:showWarningMessage")
-				.expect("menu scenario"),
+		UI.find("command:showInformationMessage").expect("command scenario")
+			< UI.find("menu:window:showWarningMessage").expect("menu scenario"),
 		"UI scenarios must be sorted by id: {UI}"
 	);
 
@@ -2808,28 +2796,19 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 	);
 
 	assert!(
-		Protocol.find("\"$showInformationMessage\"")
-			.expect("first method")
-			< Protocol
-				.find("\"$showWarningMessage\"")
-				.expect("second method"),
+		Protocol.find("\"$showInformationMessage\"").expect("first method")
+			< Protocol.find("\"$showWarningMessage\"").expect("second method"),
 		"protocol methods must be sorted per shape: {Protocol}"
 	);
 
-	assert!(
-		Protocol.contains("dollarMethods: 2"),
-		"{Protocol}"
-	);
+	assert!(Protocol.contains("dollarMethods: 2"), "{Protocol}");
 
-	assert!(
-		Protocol.contains("shapeMethods: 2"),
-		"{Protocol}"
-	);
+	assert!(Protocol.contains("shapeMethods: 2"), "{Protocol}");
 
 	assert!(Protocol.contains("export function FindShape"), "{Protocol}");
 
-	let Module = std::fs::read_to_string(Out.join("Module.ts"))
-		.expect("read module");
+	let Module =
+		std::fs::read_to_string(Out.join("Module.ts")).expect("read module");
 
 	for Line in [
 		"export * from \"./Policy.js\";",
@@ -2862,12 +2841,19 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
 
-	for (File, Before) in
-		["Policy.ts", "Protocol.ts", "Shortcuts.ts", "SurfaceTable.ts", "UI.ts", "Module.ts"]
-			.iter()
-			.zip(Snapshot.iter())
+	for (File, Before) in [
+		"Policy.ts",
+		"Protocol.ts",
+		"Shortcuts.ts",
+		"SurfaceTable.ts",
+		"UI.ts",
+		"Module.ts",
+	]
+	.iter()
+	.zip(Snapshot.iter())
 	{
-		let After = std::fs::read_to_string(Out.join(File)).expect("read again");
+		let After =
+			std::fs::read_to_string(Out.join(File)).expect("read again");
 
 		assert_eq!(Before, &After, "{File} must be deterministic");
 	}
@@ -2889,6 +2875,7 @@ fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
 
 	std::fs::write(
 		WaterDir.join("SurfaceTable.json"),
+
 		format!(
 			r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
 		),
@@ -2897,6 +2884,7 @@ fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
 
 	std::fs::write(
 		WaterDir.join("Policy.json"),
+
 		format!(
 			r#"{{"surfaces":[{{"Surface":"{Surface}","Effect":"Pure","Strategy":"Fuzz","Skip":false,"Channel":""}}]}}"#
 		),
@@ -2913,13 +2901,10 @@ fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
 
 	Emit::Fn(&Mountain, &WaterDir).expect("re-emit without policy");
 
-	assert!(
-		!Out.join("Policy.ts").exists(),
-		"stale Policy.ts must be removed"
-	);
+	assert!(!Out.join("Policy.ts").exists(), "stale Policy.ts must be removed");
 
-	let Module = std::fs::read_to_string(Out.join("Module.ts"))
-		.expect("read module");
+	let Module =
+		std::fs::read_to_string(Out.join("Module.ts")).expect("read module");
 
 	assert!(
 		!Module.contains("Policy.js"),
@@ -2951,6 +2936,7 @@ fn Write_Element_Refuses_Malformed_Typed_Tables() {
 
 	std::fs::write(
 		WaterDir.join("SurfaceTable.json"),
+
 		format!(
 			r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
 		),
@@ -2981,24 +2967,19 @@ fn Write_Element_Refuses_Malformed_Typed_Tables() {
 	];
 
 	for (File, Text, Expected) in Cases {
-		for Each in [
-			"Policy.json",
-			"Shortcuts.json",
-			"UI.json",
-			"Protocol.json",
-		] {
+		for Each in
+			["Policy.json", "Shortcuts.json", "UI.json", "Protocol.json"]
+		{
 			let _ = std::fs::remove_file(WaterDir.join(Each));
 		}
 
 		std::fs::write(WaterDir.join(File), Text).expect("write bad table");
 
-		let Error = ::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
-			.expect_err("must refuse");
+		let Error =
+			::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+				.expect_err("must refuse");
 
-		assert!(
-			Error.contains(Expected),
-			"{File}: unexpected error: {Error}"
-		);
+		assert!(Error.contains(Expected), "{File}: unexpected error: {Error}");
 
 		assert!(
 			!Wind.join("Configuration/Generated/SurfaceTable.ts").exists(),

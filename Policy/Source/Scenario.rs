@@ -23,7 +23,13 @@
 
 use std::path::Path;
 
-use oxc_ast::ast::{Argument, CallExpression, Expression, Program, TemplateLiteral};
+use oxc_ast::ast::{
+	Argument,
+	CallExpression,
+	Expression,
+	Program,
+	TemplateLiteral,
+};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};

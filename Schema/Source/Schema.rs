@@ -9,9 +9,9 @@
 //!   methods).
 //! - `Fn_With_API(<LanguageFeatures>, <ExtHost>, <VscodeDts>, <Out>) ->
 //!   Result<usize, String>`: same, with an explicit `vscode.d.ts` path.
-//! - `Model_Fn(<LanguageFeatures>, <ExtHost>) -> Result<Model, String>`:
-//!   parses all three sources (deriving `vscode.d.ts` from `ExtHost`) and
-//!   returns the full model including `API`.
+//! - `Model_Fn(<LanguageFeatures>, <ExtHost>) -> Result<Model, String>`: parses
+//!   all three sources (deriving `vscode.d.ts` from `ExtHost`) and returns the
+//!   full model including `API`.
 //! - `Fn_With_Model(<Model>, <Out>) -> Result<usize, String>`: writes
 //!   `<Out>/Schema.json` from an already parsed model without re-parsing, for
 //!   callers that reuse one model across stages.

@@ -13,8 +13,8 @@
 //!   (`Emit::Emit::Fn`) -> UI scenarios (`Parity::Parity::UI::Generate`) ->
 //!   coverage -> reverse -> parity, then, when live, the harness, a re-read of
 //!   `<WaterDir>/Harness/Events.json` and coverage -> reverse -> parity again
-//!   (mechanism: `Pass_Fn`). The schema model is parsed once per run and
-//!   reused by the schema write and surface stages (`Schema::Schema::Model_Fn`,
+//!   (mechanism: `Pass_Fn`). The schema model is parsed once per run and reused
+//!   by the schema write and surface stages (`Schema::Schema::Model_Fn`,
 //!   `Schema::Schema::Fn_With_Model`, `Surface::Surface::Fn_With_Model`).
 //! - `MUST` digest each pass over the present `Files::Entries` files
 //!   (`Schema.json`, `Policy.json`, `Coverage.json`, `Reverse.json`,
@@ -312,9 +312,8 @@ fn Pass_Fn(
 			));
 		}
 	} else {
-		let Model = Model.ok_or_else(|| {
-			"Flow schema: Schema_Model_Missing".to_string()
-		})?;
+		let Model = Model
+			.ok_or_else(|| "Flow schema: Schema_Model_Missing".to_string())?;
 
 		Schema::Schema::Fn_With_Model(Model, WaterDir)
 			.map_err(|Error| format!("Flow schema: {Error}"))?;

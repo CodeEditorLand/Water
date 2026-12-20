@@ -162,23 +162,23 @@ package), and `Rest` has no `tsconfig.json`.
 `Wind/Configuration/Generated/{Policy.ts,Shortcuts.ts,UI.ts,Protocol.ts}` via
 `Hosted::TS` (370 policy rows, 28 shortcut rows, 1232 UI scenarios = 495
 commands / 731 menus / 6 views, 173 protocol shape rows / 1059 method rows,
-counts `dollarMethods: 1017` / `proxyIdentifiers: 170` /
-`registerMethods: 109` / `shapeMethods: 173` / `shapeNames: 171` /
-`shapes: 171`). `Module.ts` re-exports every emitted module sorted and
-`.Water_Emit.json` removes stale typed tables; `SurfaceTable.ts` stays
-byte-identical (SHA-1 `70167b594219ff51d990064d4c6871a6c8093a60`). Wind's
-`package.json` exports `./Policy.js`, `./Protocol.js`, `./Shortcuts.js` and
-`./UI.js` beside `./Module.js`/`./SurfaceTable.js`.
+counts `dollarMethods: 1017` / `proxyIdentifiers: 170` / `registerMethods: 109`
+/ `shapeMethods: 173` / `shapeNames: 171` / `shapes: 171`). `Module.ts`
+re-exports every emitted module sorted and `.Water_Emit.json` removes stale
+typed tables; `SurfaceTable.ts` stays byte-identical (SHA-1
+`70167b594219ff51d990064d4c6871a6c8093a60`). Wind's `package.json` exports
+`./Policy.js`, `./Protocol.js`, `./Shortcuts.js` and `./UI.js` beside
+`./Module.js`/`./SurfaceTable.js`.
 
-Evidence: `cargo test -p Emit --offline` 34/34; `cargo test -p Hosted
---offline` pass (incl `TS_Renders_Inline_Array`); `Water Emit --Mountain
-Element/Mountain --WaterDir Element/Water/Target` emits 417 files; Wind
-`pnpm test` 2 files / 12 tests and `pnpm type-check` pass; Sky `pnpm test` 3
-files / 10 tests pass (baseline `pnpm type-check` fails only on pre-existing
-missing `@codeeditorland/wind/Target/*` modules); Common `pnpm test` 4 files /
-48 tests and `pnpm type-check` pass; Worker `pnpm test` 1 file / 2 tests and
-`pnpm type-check` pass; Cocoon has no test files and baseline `pnpm
-type-check` fails only on pre-existing `Main.ts` unused `Name` + missing
+Evidence: `cargo test -p Emit --offline` 34/34; `cargo test -p Hosted --offline`
+pass (incl `TS_Renders_Inline_Array`);
+`Water Emit --Mountain Element/Mountain --WaterDir Element/Water/Target` emits
+417 files; Wind `pnpm test` 2 files / 12 tests and `pnpm type-check` pass; Sky
+`pnpm test` 3 files / 10 tests pass (baseline `pnpm type-check` fails only on
+pre-existing missing `@codeeditorland/wind/Target/*` modules); Common
+`pnpm test` 4 files / 48 tests and `pnpm type-check` pass; Worker `pnpm test` 1
+file / 2 tests and `pnpm type-check` pass; Cocoon has no test files and baseline
+`pnpm type-check` fails only on pre-existing `Main.ts` unused `Name` + missing
 `@codeeditorland/wind/Configuration/Defines.js`. Each Element carries a
 `GeneratedSurface` test (`Test/` for `Cocoon`/`Sky`/`Wind`/`Worker`, `tests/`
 for `Common`) and authored `Configuration/Override/Module.ts`.

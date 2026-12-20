@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `For_File(<Text>, <Path>) -> Result<(Vec<Scenario>, Vec<Evidence>), String>`:
-//!   parses one test file once with Rest/OXC and collects both scenario and
-//!   corroboration rows without relative file paths.
+//! - `For_File(<Text>, <Path>) -> Result<(Vec<Scenario>, Vec<Evidence>),
+//!   String>`: parses one test file once with Rest/OXC and collects both
+//!   scenario and corroboration rows without relative file paths.
 //! - `Scenarios(<Editor>) -> Result<Vec<Scenario>, String>`: scenario rows for
 //!   every test file, sorted by file, span start, kind and name and deduped
 //!   (the `Scenario::Fn` contract).
@@ -45,6 +45,7 @@ use crate::{
 /// does not parse.
 pub fn For_File(
 	Text:&str,
+
 	Path:&Path,
 ) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
 	let Allocator = Allocator::default();
@@ -118,9 +119,7 @@ pub fn Evidence(Editor:&Path) -> Result<Vec<Evidence>, String> {
 /// # Errors
 ///
 /// Returns an error naming the file when a test file cannot be read or parsed.
-pub fn Both(
-	Editor:&Path,
-) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
+pub fn Both(Editor:&Path) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
 	let mut Scenarios_Out:Vec<Scenario> = Vec::new();
 
 	let mut Evidence_Out:BBTreeSet<Evidence> = BBTreeSet::new();
@@ -128,8 +127,7 @@ pub fn Both(
 	for Path in Test_Source::Files(Editor) {
 		let Text = Read(&Path)?;
 
-		let (Collected_Scenarios, Collected_Evidence) =
-			For_File(&Text, &Path)?;
+		let (Collected_Scenarios, Collected_Evidence) = For_File(&Text, &Path)?;
 
 		let Relative = Test_Source::Relative(Editor, &Path);
 
@@ -154,6 +152,7 @@ fn Read(Path:&Path) -> Result<String, String> {
 /// Runs both collectors over one parsed program.
 fn Collect_Both<'a>(
 	Text:&'a str,
+
 	Program:&Program<'a>,
 ) -> (Vec<Scenario>, Vec<Evidence>) {
 	let Scenarios = Scenario_Module::Collect_Program(Text, Program);
@@ -187,11 +186,12 @@ fn Sort_Scenarios(Rows:&mut Vec<Scenario>) {
 /// reference, then inserts rows keyed by file and span facts.
 fn Insert_Evidence(
 	Relative:&str,
+
 	Collected:Vec<Evidence>,
+
 	Out:&mut BBTreeSet<Evidence>,
 ) {
-	let Has_Interactive =
-		Collected.iter().any(|Row| Row.Kind == "Interactive");
+	let Has_Interactive = Collected.iter().any(|Row| Row.Kind == "Interactive");
 
 	for Row in Collected {
 		if !Has_Interactive && Row.Kind == "Mock" {

@@ -654,7 +654,9 @@ fn Tile_Chain(Surface:&str, Row:Option<&Replay::Row>) -> String {
 /// Classifies one differential diff by primary cause.
 fn Diff_Class(
 	Kind:&str,
+
 	Expected:bool,
+
 	Row:Option<&Replay::Row>,
 ) -> &'static str {
 	if Expected {

@@ -7,10 +7,11 @@
 //!   this list and skips absent dirs.
 //! - `Write_Element(<Element>, <WaterDir>, <Name>) -> Result<usize, String>`
 //!   reads `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table`
-//!   identity rows) plus optional `<WaterDir>/{Policy,Shortcuts,UI,Protocol}.json`
-//!   and writes `<Element>/Configuration/Generated/SurfaceTable.ts`, `Module.ts`
-//!   and the present typed tables `Policy.ts`/`Shortcuts.ts`/`UI.ts`/
-//!   `Protocol.ts`, returning the number of generated files emitted.
+//!   identity rows) plus optional
+//!   `<WaterDir>/{Policy,Shortcuts,UI,Protocol}.json` and writes
+//!   `<Element>/Configuration/Generated/SurfaceTable.ts`, `Module.ts` and the
+//!   present typed tables `Policy.ts`/`Shortcuts.ts`/`UI.ts`/ `Protocol.ts`,
+//!   returning the number of generated files emitted.
 //! - `MUST` emit `SurfaceTable.ts` with the exact shared `SURFACE_TABLE` rows,
 //!   a `SurfaceRow` interface, a literal `SurfaceID` union derived from the
 //!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface`.

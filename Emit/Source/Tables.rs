@@ -8,8 +8,8 @@
 //! - `Write(<Generated>, <Tables>, <Emitted>) -> Result<usize, String>`:
 //!   renders `Policy.ts` (surface -> effect/strategy/channel), `Shortcuts.ts`
 //!   (shortcut entry rows), `UI.ts` (scenario rows + counts) and `Protocol.ts`
-//!   (shape/method rows + counts) as typed TypeScript via `Hosted::TS`,
-//!   records each emitted filename in `Emitted`, and returns the file count.
+//!   (shape/method rows + counts) as typed TypeScript via `Hosted::TS`, records
+//!   each emitted filename in `Emitted`, and returns the file count.
 //! - `MUST` refuse malformed artifacts before writing any table
 //!   (`Policy_Invalid`, `Shortcuts_Invalid`, `UI_Invalid`, `Protocol_Invalid`).
 //! - `MUST` sort every table deterministically and keep duplicate keys out.
@@ -18,8 +18,8 @@
 //!
 //! - Emits only tables whose source JSON exists; stale cleanup belongs to the
 //!   caller's manifest.
-//! - Does not typecheck TypeScript; the Element's own `tsconfig.check`
-//!   verifies the generated tree.
+//! - Does not typecheck TypeScript; the Element's own `tsconfig.check` verifies
+//!   the generated tree.
 //!
 //! Because: the per-Element surface tree carries one typed row per Water
 //! ledger surface so consumers never parse Water's JSON at runtime.
@@ -152,7 +152,9 @@ pub struct Tables {
 /// Reads an optional JSON artifact, parsing errors under `Prefix`.
 fn Read_Optional(
 	WaterDir:&Path,
+
 	Name:&str,
+
 	Prefix:&str,
 ) -> Result<Option<Value>, String> {
 	let Path = WaterDir.join(Name);
@@ -179,16 +181,19 @@ fn Text_Field(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String> {
 /// Reads an optional string field.
 fn Optional_Text(
 	Value:&Value,
+
 	Name:&str,
+
 	Prefix:&str,
 ) -> Result<Option<String>, String> {
 	match Value.get(Name) {
 		None => Ok(None),
 
-		Some(Item) => Item
-			.as_str()
-			.map(|Text| Some(Text.to_string()))
-			.ok_or_else(|| format!("{}:{}", Prefix, Name)),
+		Some(Item) => {
+			Item.as_str()
+				.map(|Text| Some(Text.to_string()))
+				.ok_or_else(|| format!("{}:{}", Prefix, Name))
+		},
 	}
 }
 
@@ -203,16 +208,19 @@ fn Flag_Field(Value:&Value, Name:&str, Prefix:&str) -> Result<bool, String> {
 /// Reads an optional non-negative integer field.
 fn Count_Field(
 	Value:&Value,
+
 	Name:&str,
+
 	Prefix:&str,
 ) -> Result<Option<usize>, String> {
 	match Value.get(Name) {
 		None => Ok(None),
 
-		Some(Item) => Item
-			.as_u64()
-			.map(|Count| Some(Count as usize))
-			.ok_or_else(|| format!("{}:{}", Prefix, Name)),
+		Some(Item) => {
+			Item.as_u64()
+				.map(|Count| Some(Count as usize))
+				.ok_or_else(|| format!("{}:{}", Prefix, Name))
+		},
 	}
 }
 
@@ -258,7 +266,12 @@ fn Policy_Rows(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 
 		if !matches!(
 			Effect.as_str(),
-			"External" | "Interactive" | "Mutating" | "Notify" | "Pure" | "Read"
+			"External"
+				| "Interactive"
+				| "Mutating"
+				| "Notify"
+				| "Pure"
+				| "Read"
 		) {
 			return Err(format!("Policy_Invalid:effect:{}", Effect));
 		}
@@ -310,19 +323,28 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
 		"PolicyRow",
+
 		&[
 			Hosted::TS::Field("channel", "string", true),
+
 			Hosted::TS::Field(
 				"effect",
+
 				"\"External\" | \"Interactive\" | \"Mutating\" | \"Notify\" | \"Pure\" | \"Read\"",
+
 				true,
 			),
+
 			Hosted::TS::Field("skip", "boolean", true),
+
 			Hosted::TS::Field(
 				"strategy",
+
 				"\"Fuzz\" | \"Mock\" | \"Sandbox\" | \"Skip\"",
+
 				true,
 			),
+
 			Hosted::TS::Field("surface", "string", true),
 		],
 	)));
@@ -418,7 +440,8 @@ fn Shortcut_Rows(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 			.unwrap_or("pure")
 			.to_string();
 
-		if !matches!(Kind.as_str(), "default" | "grammar" | "handler" | "pure") {
+		if !matches!(Kind.as_str(), "default" | "grammar" | "handler" | "pure")
+		{
 			return Err(format!("Shortcuts_Invalid:kind:{}", Kind));
 		}
 
@@ -513,10 +536,7 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SHORTCUT_TABLE",
 		None,
-		&format!(
-			"[\n{}\n] as const satisfies readonly ShortcutRow[]",
-			Entries
-		),
+		&format!("[\n{}\n] as const satisfies readonly ShortcutRow[]", Entries),
 	)));
 
 	Out.Line("");
@@ -547,7 +567,9 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 		"export function FindShortcuts(Surface: ShortcutSurface): readonly ShortcutRow[] {",
 	);
 
-	Out.Line("\treturn SHORTCUT_TABLE.filter((Row) => Row.surface === Surface);");
+	Out.Line(
+		"\treturn SHORTCUT_TABLE.filter((Row) => Row.surface === Surface);",
+	);
 
 	Out.Line("}");
 
@@ -600,21 +622,7 @@ fn UI_Rows(WaterDir:&Path) -> Result<Option<UI>, String> {
 			return Err(format!("UI_Invalid:duplicate:{}", ID));
 		}
 
-		Rows.push(UIRow {
-			Command,
-
-			Container,
-
-			ID,
-
-			Kind,
-
-			Menu,
-
-			Title,
-
-			View,
-		});
+		Rows.push(UIRow { Command, Container, ID, Kind, Menu, Title, View });
 	}
 
 	Rows.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
@@ -628,9 +636,8 @@ fn UI_Source(UI:&UI) -> String {
 		.Rows
 		.iter()
 		.map(|Row| {
-			let mut Fields:Vec<(&str, String)> = vec![
-				("command", Hosted::TS::Quote(&Row.Command)),
-			];
+			let mut Fields:Vec<(&str, String)> =
+				vec![("command", Hosted::TS::Quote(&Row.Command))];
 
 			if let Some(Container) = &Row.Container {
 				Fields.push(("container", Hosted::TS::Quote(Container)));
@@ -657,8 +664,7 @@ fn UI_Source(UI:&UI) -> String {
 		.collect::<Vec<_>>()
 		.join(",\n");
 
-	let Commands =
-		UI.Rows.iter().filter(|Row| Row.Kind == "command").count();
+	let Commands = UI.Rows.iter().filter(|Row| Row.Kind == "command").count();
 
 	let Menus = UI.Rows.iter().filter(|Row| Row.Kind == "menu").count();
 
@@ -727,9 +733,7 @@ fn UI_Source(UI:&UI) -> String {
 
 	Out.Line("");
 
-	Out.Line(
-		"export function FindScenario(ID: string): UIRow | undefined {",
-	);
+	Out.Line("export function FindScenario(ID: string): UIRow | undefined {");
 
 	Out.Line("\treturn UI_BY_ID[ID];");
 
@@ -772,15 +776,10 @@ fn Protocol_Rows(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 			let Method = Item
 				.as_str()
 				.map(str::to_string)
-				.ok_or_else(|| {
-					format!("Protocol_Invalid:method:{}", Name)
-				})?;
+				.ok_or_else(|| format!("Protocol_Invalid:method:{}", Name))?;
 
 			if Method.is_empty() {
-				return Err(format!(
-					"Protocol_Invalid:empty_method:{}",
-					Name
-				));
+				return Err(format!("Protocol_Invalid:empty_method:{}", Name));
 			}
 
 			if !Seen.insert(Method.clone()) {
@@ -821,12 +820,8 @@ fn Protocol_Rows(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 	};
 
 	let Counts = ProtocolCounts {
-		DollarMethods:Count_Field(
-			&Value,
-			"dollarMethods",
-			"Protocol_Invalid",
-		)?
-		.unwrap_or(Total),
+		DollarMethods:Count_Field(&Value, "dollarMethods", "Protocol_Invalid")?
+			.unwrap_or(Total),
 
 		ProxyIdentifiers:Count_Field(
 			&Value,
@@ -895,18 +890,9 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 		.join(",\n");
 
 	let Counts = Row_Literal(&[
-		(
-			"dollarMethods",
-			Protocol.Counts.DollarMethods.to_string(),
-		),
-		(
-			"proxyIdentifiers",
-			Protocol.Counts.ProxyIdentifiers.to_string(),
-		),
-		(
-			"registerMethods",
-			Protocol.Counts.RegisterMethods.to_string(),
-		),
+		("dollarMethods", Protocol.Counts.DollarMethods.to_string()),
+		("proxyIdentifiers", Protocol.Counts.ProxyIdentifiers.to_string()),
+		("registerMethods", Protocol.Counts.RegisterMethods.to_string()),
 		("shapeMethods", Protocol.Counts.ShapeMethods.to_string()),
 		("shapeNames", Protocol.Counts.ShapeNames.to_string()),
 		("shapes", Protocol.Counts.Shapes.to_string()),
@@ -987,7 +973,9 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	Out.Line("\tPROTOCOL_SHAPES.map((Row) => [Row.name, Row]),");
 
-	Out.Line(") as unknown as Readonly<Record<ProtocolShapeName, ProtocolShapeRow>>;");
+	Out.Line(
+		") as unknown as Readonly<Record<ProtocolShapeName, ProtocolShapeRow>>;",
+	);
 
 	Out.Line("");
 
@@ -1018,7 +1006,9 @@ pub fn Read(WaterDir:&Path) -> Result<Tables, String> {
 /// Writes every present typed table and records its filename.
 pub fn Write(
 	Generated:&Path,
+
 	Tables:&Tables,
+
 	Emitted:&mut BBTreeSet<String>,
 ) -> Result<usize, String> {
 	let mut Count = 0usize;

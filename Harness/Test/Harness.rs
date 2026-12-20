@@ -1578,15 +1578,12 @@ fn Supervisor_Store_Open_Reports_Last_Mark_After_Append() {
 
 #[test]
 fn Temp_Generate_CDP_From_Target() {
-	let WaterDir = Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join("..")
-		.join("..")
-		.join("Target");
+	let WaterDir =
+		Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("Target");
 
-	let EventsValue = Hosted::JSON::Read(
-		&WaterDir.join("Harness").join("Events.json"),
-	)
-	.expect("read target events");
+	let EventsValue =
+		Hosted::JSON::Read(&WaterDir.join("Harness").join("Events.json"))
+			.expect("read target events");
 
 	let Port = EventsValue["port"].as_u64().expect("port") as u16;
 
