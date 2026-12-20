@@ -7,6 +7,8 @@
 //! - `flow_parses_live_flag`, `flow_live_defaults_off`,
 //!   `flow_parses_live_with_max_passes`: the `Flow` verb parses `--Editor`,
 //!   `--WaterDir`, `--MaxPasses` and `--Live` with the declared defaults.
+//! - `oracle_parses_editor_and_water_dir`: the `Oracle` verb parses `--Editor`
+//!   and `--WaterDir`.
 //! - `lowercase_verb_is_refused`: a lowercase verb spelling fails the parse.
 //!
 //! ## Limits
@@ -69,6 +71,7 @@ fn every_verb_is_listed_in_help() {
 		"Harness",
 		"NodeBuild",
 		"Policy",
+		"Oracle",
 	] {
 		assert!(
 			Listed.contains(&String::from(Expected)),
@@ -154,6 +157,30 @@ fn flow_parses_live_with_max_passes() {
 		},
 
 		_ => panic!("expected Flow"),
+	}
+}
+
+/// `Oracle --Editor --WaterDir` parses both flags.
+#[test]
+fn oracle_parses_editor_and_water_dir() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"Oracle",
+		"--Editor",
+		"Editor",
+		"--WaterDir",
+		"WaterDir",
+	])
+	.expect("parse Oracle");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::Oracle { Editor, WaterDir }) => {
+			assert_eq!(Editor, PathBuf::from("Editor"));
+
+			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+		},
+
+		_ => panic!("expected Oracle"),
 	}
 }
 

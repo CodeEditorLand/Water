@@ -40,3 +40,7 @@ path = "Test/Policy.rs"
 [[test]]
 name = "Fixture"
 path = "Test/Fixture.rs"
+
+[[test]]
+name = "Scenario"
+path = "Test/Scenario.rs"

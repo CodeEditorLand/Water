@@ -286,4 +286,16 @@ pub enum Enum {
 		#[arg(long = "Out")]
 		Out:PathBuf,
 	},
+
+	/// Run the bounded VS Code test-suite oracle and write Oracle.json + receipt
+	#[command(name = "Oracle")]
+	Oracle {
+		/// The VS Code editor repository
+		#[arg(long = "Editor")]
+		Editor:PathBuf,
+
+		/// The water directory Oracle.json is written into
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
 }

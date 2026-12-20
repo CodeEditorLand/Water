@@ -33,3 +33,7 @@ tempfile = { workspace = true }
 [[test]]
 name = "Parity"
 path = "Test/Parity.rs"
+
+[[test]]
+name = "Oracle"
+path = "Test/Oracle.rs"

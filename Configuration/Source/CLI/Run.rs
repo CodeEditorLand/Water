@@ -654,6 +654,38 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			}
 		},
 
+		Some(Enum::Oracle { Editor, WaterDir }) => {
+			match Parity::Parity::Oracle::Fn(&Editor, &WaterDir) {
+				Ok(Value) => {
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
+
+					let Field = |Name:&str| {
+						Counts
+							.get(Name)
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0)
+					};
+
+					println!(
+						"oracle scenarios={} suites={} tests={} files={} \
+						 corroboration={} diagnostics={} -> {}/Oracle.json",
+						Field("scenarios"),
+						Field("suites"),
+						Field("tests"),
+						Field("files"),
+						Field("corroboration"),
+						Field("diagnostics"),
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Oracle refused: {}", Error)),
+			}
+		},
+
 		None => Ok(()),
 	}
 }
