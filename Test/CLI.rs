@@ -14,6 +14,8 @@
 //! - `corroborate_parses_water_dir`: the `Corroborate` verb parses
 //!   `--WaterDir`.
 //! - `route_state_parses_water_dir`: the `RouteState` verb parses `--WaterDir`.
+//! - `dictionary_parses_water_dir`, `surface_table_parses_water_dir`: the
+//!   `Dictionary` and `SurfaceTable` verbs parse `--WaterDir`.
 //! - `lowercase_verb_is_refused`: a lowercase verb spelling fails the parse.
 //!
 //! ## Limits
@@ -61,6 +63,8 @@ fn every_verb_is_listed_in_help() {
 		"Switch",
 		"Drain",
 		"Map",
+		"Dictionary",
+		"SurfaceTable",
 		"Emit",
 		"Environment",
 		"Typecheck",
@@ -275,6 +279,46 @@ fn route_state_parses_water_dir() {
 		},
 
 		_ => panic!("expected RouteState"),
+	}
+}
+
+/// `Dictionary --WaterDir` parses the water directory flag.
+#[test]
+fn dictionary_parses_water_dir() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"Dictionary",
+		"--WaterDir",
+		"WaterDir",
+	])
+	.expect("parse Dictionary");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::Dictionary { WaterDir }) => {
+			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+		},
+
+		_ => panic!("expected Dictionary"),
+	}
+}
+
+/// `SurfaceTable --WaterDir` parses the water directory flag.
+#[test]
+fn surface_table_parses_water_dir() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"SurfaceTable",
+		"--WaterDir",
+		"WaterDir",
+	])
+	.expect("parse SurfaceTable");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::SurfaceTable { WaterDir }) => {
+			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+		},
+
+		_ => panic!("expected SurfaceTable"),
 	}
 }
 

@@ -5,13 +5,21 @@
 //! - `Fn(<WaterDir>) -> Result<BBTreeSet<String>, String>`: reads
 //!   `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names via
 //!   `Surface::Dictionary_Checked`.
+//! - `Augment(<WaterDir>) -> Result<usize, String>`: reads `Dictionary.json`,
+//!   unions every observed surface from `Hosted::Coverage::Observed_In`
+//!   (`<WaterDir>/Coverage.json`, else `<WaterDir>/Target/Coverage.json`),
+//!   drops every non-canonical bare name (keeping only `Hosted::Coverage::
+//!   Canonical` path surfaces containing `/`), writes the sorted unique
+//!   `surfaces` back to `Dictionary.json`, and returns the count.
 //! - Refuses a missing, unreadable, malformed or empty dictionary
 //!   (`Dictionary_Missing` or a path-prefixed parse error; mechanism:
-//!   `Result`).
+//!   `Result`) and malformed coverage in `Augment` (path-prefixed error).
 //!
 //! ## Limits
 //!
 //! - Only the `surfaces` array is read; other dictionary keys are ignored.
+//! - `Augment` rewrites `Dictionary.json` sorted and deduplicated; duplicate
+//!   entries in the prior file are not preserved.
 
 use std::path::Path;
 
@@ -41,4 +49,35 @@ pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	}
 
 	Ok(Out)
+}
+
+/// Augments `<WaterDir>/Dictionary.json` with every observed surface from
+/// `Coverage.json` and writes the sorted unique list back.
+///
+/// # Errors
+///
+/// Returns the same refusals as `Fn` for the dictionary and a path-prefixed
+/// error when `Coverage.json` is malformed or unreadable.
+pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
+	let Path = WaterDir.join("Dictionary.json");
+
+	let mut Out = Fn(WaterDir)?;
+
+	let Observed = Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
+		format!(
+			"{}: {}",
+			WaterDir.join("Coverage.json").display(),
+			Error.Message()
+		)
+	})?;
+
+	Out.extend(Observed);
+
+	Out.retain(|Name| Hosted::Coverage::Canonical(Name));
+
+	let Surfaces:Vec<&String> = Out.iter().collect();
+
+	Hosted::JSON::Write(&Path, &serde_json::json!({ "surfaces": Surfaces }))?;
+
+	Ok(Out.len())
 }

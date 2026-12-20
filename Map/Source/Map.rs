@@ -3,18 +3,22 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir) -> Result<usize, String>`: reads the deduplicated sorted
-//!   surfaces from `<WaterDir>/Dictionary.json`, writes one exact row per
-//!   surface to `<WaterDir>/Map/Mountain.json` with `candidate` and `surface`
-//!   equal to the surface, `tile` as `Mountain/<surface>`, `match` as `exact`
-//!   and `score` as `1`, and returns the row count.
-//! - `MUST` derive every row from the schema surface dictionary only; it never
-//!   scans Mountain sources and never records file or manual provenance.
-//! - Refuses a missing, unreadable or malformed `<WaterDir>/Dictionary.json` or
-//!   an empty `surfaces` list (`Dictionary_Missing`) (mechanism: `Result`).
+//!   surfaces from `<WaterDir>/Dictionary.json`, unions every observed surface
+//!   from `Hosted::Coverage::Observed_In` (`<WaterDir>/Coverage.json`, else
+//!   `<WaterDir>/Target/Coverage.json`), drops non-canonical bare names
+//!   (`Hosted::Coverage::Canonical`), writes one exact row per surface to
+//!   `<WaterDir>/Map/Mountain.json` with `candidate` and `surface` equal to
+//!   the surface, `tile` as `Mountain/<surface>`, `match` as `exact` and
+//!   `score` as `1`, and returns the row count.
+//! - `MUST` derive every row from the augmented candidate dictionary only; it
+//!   never scans Mountain sources and never records file or manual provenance.
+//! - Refuses a missing, unreadable or malformed `<WaterDir>/Dictionary.json`,
+//!   malformed coverage, or an empty candidate set (`Dictionary_Missing`)
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Rows cover only the surfaces present in `Dictionary.json`; no fuzzy
+//! - Rows cover only the surfaces present in the augmented dictionary; no fuzzy
 //!   matching or fallback is performed.
 //! - Does not check that a surface exists in the Reverse stubs.
 
@@ -23,11 +27,20 @@
 /// # Errors
 ///
 /// Returns `Dictionary_Missing` when `Dictionary.json` cannot be read, parsed
-/// or yields no surfaces, and the write error when the map cannot be written.
+/// or the augmented candidate set is empty, a `Coverage_Unreadable` error when
+/// `Coverage.json` is malformed, and the write error when the map cannot be
+/// written.
 pub fn Fn(WaterDir:&std::path::Path) -> Result<usize, String> {
-	let Dictionary =
+	let mut Dictionary =
 		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("Dictionary.json"))
 			.map_err(|_| "Dictionary_Missing".to_string())?;
+
+	let Observed = Hosted::Coverage::Observed_In(WaterDir)
+		.map_err(|Error| format!("Coverage_Unreadable: {}", Error.Message()))?;
+
+	Dictionary.extend(Observed);
+
+	Dictionary.retain(|Name| Hosted::Coverage::Canonical(Name));
 
 	if Dictionary.is_empty() {
 		return Err("Dictionary_Missing".into());

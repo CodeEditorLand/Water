@@ -141,6 +141,40 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			}
 		},
 
+		Some(Enum::Dictionary { WaterDir }) => {
+			match Core::Input::Dictionary::Augment(&WaterDir) {
+				Ok(Count) => {
+					println!(
+						"augmented dictionary to {} surface(s) -> \
+						 {}/Dictionary.json",
+						Count,
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Dictionary refused: {}", Error)),
+			}
+		},
+
+		Some(Enum::SurfaceTable { WaterDir }) => {
+			match Core::Surface::Table::Fn(&WaterDir) {
+				Ok(Count) => {
+					println!(
+						"surface table {} row(s) -> \
+						 {}/SurfaceTable.json",
+						Count,
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("SurfaceTable refused: {}", Error)),
+			}
+		},
+
 		Some(Enum::Emit { Mountain, WaterDir }) => {
 			match Emit::Emit::Fn(&Mountain, &WaterDir) {
 				Ok(Count) => {

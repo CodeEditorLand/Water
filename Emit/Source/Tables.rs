@@ -5,6 +5,8 @@
 //! - `Read(<WaterDir>) -> Result<Tables, String>`: reads optional
 //!   `<WaterDir>/{Policy,Shortcuts,UI,Protocol}.json` into validated, sorted
 //!   rows before any file is written; an absent artifact yields `None`.
+//! - `Retain_Product(<Product>)`: retains only policy and shortcut rows whose
+//!   surface is in the `ProductTile` set supplied by the caller.
 //! - `Write(<Generated>, <Tables>, <Emitted>) -> Result<usize, String>`:
 //!   renders `Policy.ts` (surface -> effect/strategy/channel), `Shortcuts.ts`
 //!   (shortcut entry rows), `UI.ts` (scenario rows + counts) and `Protocol.ts`
@@ -169,6 +171,17 @@ impl Tables {
 		}
 
 		Out.into_iter().collect()
+	}
+
+	/// Retains only policy and shortcut rows whose surface is in `Product`.
+	pub fn Retain_Product(&mut self, Product:&BBTreeSet<String>) {
+		if let Some(Rows) = &mut self.Policy {
+			Rows.retain(|Row| Product.contains(&Row.Surface));
+		}
+
+		if let Some(Rows) = &mut self.Shortcuts {
+			Rows.retain(|Row| Product.contains(&Row.Surface));
+		}
 	}
 }
 

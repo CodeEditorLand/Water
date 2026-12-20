@@ -487,6 +487,21 @@ pub fn Fn(
 		}
 	}
 
+	// Product-only emission: keep only rows promoted to `ProductTile` in the
+	// R2P2 ledger; policy-skipped, unobservable, control and candidate rows
+	// never reach the product tree.
+	let Product_Tiles = crate::Gate::Product_Tiles(WaterDir)?;
+
+	let Non_Product:Vec<String> = Selected
+		.keys()
+		.filter(|Surface| !Product_Tiles.contains(*Surface))
+		.cloned()
+		.collect();
+
+	for Surface in Non_Product {
+		Selected.remove(&Surface);
+	}
+
 	// Resolve the ExtHostRPC/* rows once; Mountain's Generated/RPC.rs and the
 	// sibling Vine tree consume the same sorted rows and digest.
 	let RPCRows:Vec<crate::RPC::Row> = Selected
@@ -513,9 +528,18 @@ pub fn Fn(
 
 	if let Some(Parent) = Mountain.parent() {
 		if Parent.join("Wind").is_dir() {
-			Gate_Surfaces.extend(crate::SurfaceTree::Surfaces(WaterDir)?);
+			Gate_Surfaces.extend(
+				crate::SurfaceTree::Surfaces(WaterDir)?
+					.into_iter()
+					.filter(|Surface| Product_Tiles.contains(Surface)),
+			);
 
-			Gate_Surfaces.extend(crate::Tables::Read(WaterDir)?.Surfaces());
+			Gate_Surfaces.extend(
+				crate::Tables::Read(WaterDir)?
+					.Surfaces()
+					.into_iter()
+					.filter(|Surface| Product_Tiles.contains(Surface)),
+			);
 		}
 	}
 
@@ -686,7 +710,7 @@ pub fn Fn(
 				/// `Passthrough`).
 				pub Provider:&'static str,
 
-				/// Row state (`Generated` or `Override`).
+				/// Row state (`ProductTile` or `Override`).
 				pub State:&'static str,
 			}
 

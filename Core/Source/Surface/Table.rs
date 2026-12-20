@@ -3,14 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir) -> Result<usize, String>` reads `<WaterDir>/Schema.json` and
-//!   `<WaterDir>/Dictionary.json` and writes `<WaterDir>/SurfaceTable.json`,
-//!   `<WaterDir>/SurfaceTable.rs` and `<WaterDir>/SurfaceTable.ts` from one
-//!   `Rows::Fn` call, returning the row count.
+//!   `<WaterDir>/Dictionary.json`, unions every observed surface from
+//!   `Hosted::Coverage::Observed_In` (`<WaterDir>/Coverage.json`, else
+//!   `<WaterDir>/Target/Coverage.json`) into the candidate dictionary, drops
+//!   non-canonical bare names (`Hosted::Coverage::Canonical`), and writes
+//!   `<WaterDir>/SurfaceTable.json`, `<WaterDir>/SurfaceTable.rs` and
+//!   `<WaterDir>/SurfaceTable.ts` from one `Rows::Fn` call, returning the row
+//!   count.
 //! - The JSON `surfaces` array, the Rust `SURFACE_TABLE` const and the
 //!   TypeScript `SURFACE_TABLE` const carry identical `id`/`surface`/`kind`/
 //!   `namespace`/`name`/`declared`/`observed` values in sorted `id` order.
-//! - `MUST` refuse a missing or malformed schema or dictionary or an unwritable
-//!   output directory (mechanism: `Result`).
+//! - `MUST` refuse a missing or malformed schema or dictionary, malformed
+//!   coverage, or an unwritable output directory (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -38,10 +42,22 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	let DictionaryPath = WaterDir.join("Dictionary.json");
 
-	let Dictionary = Hosted::Dictionary::Read_Checked(&DictionaryPath)
+	let mut Dictionary = Hosted::Dictionary::Read_Checked(&DictionaryPath)
 		.map_err(|Error| {
 			format!("{}: {}", DictionaryPath.display(), Error.Message())
 		})?;
+
+	let Observed = Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
+		format!(
+			"{}: {}",
+			WaterDir.join("Coverage.json").display(),
+			Error.Message()
+		)
+	})?;
+
+	Dictionary.extend(Observed);
+
+	Dictionary.retain(|Name| Hosted::Coverage::Canonical(Name));
 
 	let Rows = Rows::Fn(&Model, &Dictionary);
 

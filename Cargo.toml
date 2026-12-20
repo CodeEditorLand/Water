@@ -37,6 +37,7 @@ Hosted = { workspace = true }
 Lexical = { workspace = true }
 Spatial = { workspace = true }
 Tabular = { workspace = true }
+Core = { workspace = true }
 Coverage = { workspace = true }
 Emit = { workspace = true }
 Environment = { workspace = true }

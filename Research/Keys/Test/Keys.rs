@@ -68,7 +68,7 @@ fn Keys_Deterministic_And_Counts() {
 		"rows must be sorted deterministically"
 	);
 
-	assert_eq!(First.len(), 3661, "total row count");
+	assert_eq!(First.len(), 3665, "total row count");
 
 	let Counts = Kinds(&First);
 
@@ -81,9 +81,9 @@ fn Keys_Deterministic_And_Counts() {
 		("API/Type", 799),
 		("API/Function", 150),
 		("API/Provider", 35),
-		("Dictionary/Surface", 401),
+		("Dictionary/Surface", 403),
 		("Policy/Surface", 550),
-		("Map/Tile", 401),
+		("Map/Tile", 403),
 	] {
 		assert_eq!(
 			Counts.get(Kind).copied().unwrap_or(0),
@@ -116,7 +116,7 @@ fn Write_Matches_Checked_In_Fixture() {
 
 	let Second = Keys::Write(&Water, Second_Dir.path()).expect("write keys");
 
-	assert_eq!(First.Total, 3661);
+	assert_eq!(First.Total, 3665);
 
 	assert_eq!(First.Total, Second.Total);
 

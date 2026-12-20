@@ -7,6 +7,10 @@
 //!   and unions, exact schema-first normalization, `Gate`/`Gate_All` refusals,
 //!   deterministic declared-left-join rows (`Join::Plain`, `Join::Model`) and
 //!   metadata kind mapping.
+//! - Observed `Coverage.json` surfaces (`ExtHostRPC/MainThreadChatAgentsShape2`
+//!   and `VSCodeAPI/comments/createCommentController`) augment
+//!   `Dictionary::Augment` and `Surface::Table` deterministically while bare
+//!   schema symbols (`registerHoverProvider`) are pruned and ignored.
 //! - `MUST` fail when ordering is non-deterministic, a declared row or
 //!   unmatched observed row is dropped, or an alias/gate classification is
 //!   wrong (mechanism: `assert_eq!`/`assert!` panics).
@@ -30,7 +34,7 @@
 use bbtree::unsync::BBTreeSet;
 use serde_json::json;
 use ::Core::{
-	Join,
+	Input, Join,
 	Surface::{self, Kind},
 };
 use ::Schema::Schema::{API, Field, Interface, Method, Model};
@@ -732,4 +736,207 @@ fn Load_Validates_Table_JSON() {
 
 		assert!(Error.contains("surfaces[0]"), "{Name}: {Error}");
 	}
+}
+
+/// Checks observed coverage surfaces augment `Dictionary.json` sorted, unique
+/// and deterministically, while bare schema symbols are pruned and ignored.
+#[test]
+fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	let Path = Dir.path().join("Dictionary.json");
+
+	Hosted::JSON::Write(
+		&Path,
+		&json!({
+			"surfaces": [
+				"VSCodeAPI/tasks/fetchTasks",
+				"VSCodeAPI/env/openExternal",
+				"registerHoverProvider",
+				"VSCodeAPI/tasks/fetchTasks"
+			]
+		}),
+	)
+	.expect("write Dictionary.json");
+
+	Hosted::JSON::Write(
+		&Dir.path().join("Coverage.json"),
+		&json!({
+			"observed": [
+				"VSCodeAPI/comments/createCommentController",
+				"ExtHostRPC/MainThreadChatAgentsShape2",
+				"registerHoverProvider",
+				"hoverProvider"
+			]
+		}),
+	)
+	.expect("write Coverage.json");
+
+	let Count = Input::Dictionary::Augment(Dir.path()).expect("augment");
+
+	assert_eq!(Count, 4);
+
+	let First = std::fs::read(&Path).expect("read dictionary bytes");
+
+	let Value = Hosted::JSON::Read(&Path).expect("read dictionary");
+
+	let Surfaces:Vec<&str> = Value
+		.get("surfaces")
+		.and_then(|Item| Item.as_array())
+		.expect("surfaces array")
+		.iter()
+		.map(|Item| Item.as_str().expect("string surface"))
+		.collect();
+
+	assert_eq!(
+		Surfaces,
+		vec![
+			"ExtHostRPC/MainThreadChatAgentsShape2",
+			"VSCodeAPI/comments/createCommentController",
+			"VSCodeAPI/env/openExternal",
+			"VSCodeAPI/tasks/fetchTasks"
+		]
+	);
+
+	assert_eq!(Input::Dictionary::Augment(Dir.path()).expect("augment again"), 4);
+
+	assert_eq!(
+		std::fs::read(&Path).expect("read dictionary bytes again"),
+		First,
+		"repeated dictionary augmentation must be byte-identical"
+	);
+}
+
+/// Checks `Surface::Table` augments the candidate dictionary with observed
+/// surfaces, drops bare names from the dictionary while keeping schema-declared
+/// bare rows unobserved, and writes byte-identical JSON, Rust and TypeScript.
+#[test]
+fn Table_Augments_Candidates_With_Observed_Surfaces() {
+	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
+		"VSCodeAPI/env/openExternal".to_string(),
+		"registerHoverProvider".to_string(),
+	]);
+
+	let Dir = Table_Dir(&Dictionary);
+
+	Hosted::JSON::Write(
+		&Dir.path().join("Coverage.json"),
+		&json!({
+			"observed": [
+				"VSCodeAPI/comments/createCommentController",
+				"ExtHostRPC/MainThreadChatAgentsShape2",
+				"registerHoverProvider"
+			]
+		}),
+	)
+	.expect("write Coverage.json");
+
+	let Count = Surface::Table::Fn(Dir.path()).expect("table");
+
+	let Mutated:BBTreeSet<String> = BBTreeSet::from([
+		"VSCodeAPI/env/openExternal".to_string(),
+		"VSCodeAPI/comments/createCommentController".to_string(),
+		"ExtHostRPC/MainThreadChatAgentsShape2".to_string(),
+	]);
+
+	assert_eq!(Count, Surface::Rows::Fn(&Model(), &Mutated).len());
+
+	let JSON_First =
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
+			.expect("read SurfaceTable.json");
+
+	let Rs_First = std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
+		.expect("read SurfaceTable.rs");
+
+	let Ts_First = std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
+		.expect("read SurfaceTable.ts");
+
+	let Value:serde_json::Value =
+		serde_json::from_str(&JSON_First).expect("valid SurfaceTable.json");
+
+	let Items = Value
+		.get("surfaces")
+		.and_then(|Each| Each.as_array())
+		.expect("surfaces array");
+
+	let Observed = Items
+		.iter()
+		.find(|Item| {
+			Item.get("id").and_then(|Each| Each.as_str())
+				== Some("ExtHostRPC/MainThreadChatAgentsShape2")
+		})
+		.expect("shape observed row");
+
+	assert_eq!(Observed.get("observed").and_then(|Each| Each.as_bool()), Some(true));
+
+	assert_eq!(Observed.get("declared").and_then(|Each| Each.as_bool()), Some(false));
+
+	let Comment = Items
+		.iter()
+		.find(|Item| {
+			Item.get("id").and_then(|Each| Each.as_str())
+				== Some("VSCodeAPI/comments/createCommentController")
+		})
+		.expect("comment observed row");
+
+	assert_eq!(Comment.get("observed").and_then(|Each| Each.as_bool()), Some(true));
+
+	assert_eq!(
+		Comment.get("surface").and_then(|Each| Each.as_str()),
+		Some("VSCodeAPI/comments/createCommentController")
+	);
+
+	let Bare = Items
+		.iter()
+		.find(|Item| {
+			Item.get("id").and_then(|Each| Each.as_str())
+				== Some("registerHoverProvider")
+		})
+		.expect("schema-declared bare row");
+
+	assert_eq!(Bare.get("declared").and_then(|Each| Each.as_bool()), Some(true));
+
+	assert_eq!(Bare.get("observed").and_then(|Each| Each.as_bool()), Some(false));
+
+	assert!(
+		!Items.iter().any(|Item| {
+			let Id = Item.get("id").and_then(|Each| Each.as_str());
+
+			let Observed = Item.get("observed").and_then(|Each| Each.as_bool());
+
+			Id == Some("registerHoverProvider") && Observed == Some(true)
+		}),
+		"bare schema symbol must not be observed or dictionary-derived"
+	);
+
+	assert!(
+		!Items.iter().any(|Item| {
+			let Id = Item.get("id").and_then(|Each| Each.as_str());
+
+			let Declared = Item.get("declared").and_then(|Each| Each.as_bool());
+
+			Declared == Some(false) && !Id.unwrap_or("").contains('/')
+		}),
+		"no dictionary-derived bare row may reach the surface table"
+	);
+
+	assert_eq!(Surface::Table::Fn(Dir.path()).expect("table again"), Count);
+
+	assert_eq!(
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
+			.expect("read json again"),
+		JSON_First
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
+			.expect("read rs again"),
+		Rs_First
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
+			.expect("read ts again"),
+		Ts_First
+	);
 }

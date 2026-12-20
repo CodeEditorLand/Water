@@ -129,6 +129,75 @@ fn Write_RouteState(WaterDir:&Path, Product:&[String]) {
 		.expect("write route state");
 }
 
+/// Writes a valid R2P2 `RouteState.json` from `(Surface, State)` rows; only
+/// `ProductTile` rows carry `Product`, `Corroborated` and `Gate` true.
+fn Write_RouteState_Rows(WaterDir:&Path, Rows:&[(&str, &str)]) {
+	let mut Sorted = Rows.to_vec();
+
+	Sorted.sort_by(|Left, Right| Left.0.cmp(Right.0));
+
+	let Surfaces:Vec<serde_json::Value> = Sorted
+		.iter()
+		.map(|(Surface, State)| {
+			let Product = *State == "ProductTile";
+
+			serde_json::json!({
+				"Classification": "Observed",
+				"Corroborated": Product,
+				"From": if Product { "Corroborated" } else { "DriverCandidate" },
+				"Gate": Product,
+				"Product": Product,
+				"State": State,
+				"Surface": Surface,
+				"Witness": serde_json::Value::Null,
+			})
+		})
+		.collect();
+
+	let mut Product:Vec<String> = Sorted
+		.iter()
+		.filter(|(_, State)| *State == "ProductTile")
+		.map(|(Surface, _)| (*Surface).to_string())
+		.collect();
+
+	Product.sort();
+
+	Product.dedup();
+
+	let Count = Surfaces.len();
+
+	let ProductCount = Product.len();
+
+	let Value = serde_json::json!({
+		"counts": {
+			"Classified": 0,
+			"Corroborated": 0,
+			"DriverCandidate": 0,
+			"Gap": 0,
+			"Observed": 0,
+			"ProductTile": ProductCount,
+			"total": Count,
+		},
+		"demotions": [],
+		"promotions": [],
+		"schema": "RouteState/0.1.0",
+		"states": {
+			"Classified": [],
+			"Corroborated": [],
+			"DriverCandidate": [],
+			"Gap": [],
+			"Observed": [],
+			"ProductTile": Product,
+		},
+		"surfaces": Surfaces,
+	});
+
+	let Text = serde_json::to_string_pretty(&Value).expect("route state json");
+
+	std::fs::write(WaterDir.join("RouteState.json"), Text)
+		.expect("write route state");
+}
+
 /// Creates the temporary Mountain/Water layout and optional dictionary.
 fn Setup(
 	Rows:&[String],
@@ -427,10 +496,10 @@ fn Fn_Refuses_Invalid_RouteState_Before_Writing() {
 	drop(Root);
 }
 
-/// Checks non-product rows are refused with exact counts and sample before any
-/// generated tree is written.
+/// Checks non-product rows are excluded before writing, so only `ProductTile`
+/// rows reach the generated tree.
 #[test]
-fn Fn_Refuses_Non_Product_Rows_And_Reports_Counts() {
+fn Fn_Excludes_Non_Product_Rows_Before_Writing() {
 	let A = "VSCodeAPI/window/showErrorMessage";
 
 	let B = "VSCodeAPI/window/showInformationMessage";
@@ -480,21 +549,38 @@ fn Fn_Refuses_Non_Product_Rows_And_Reports_Counts() {
 	)
 	.expect("write route state");
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit product rows");
 
-	assert!(
-		Error.contains(
-			"Emit refused: Non_Product_Surface: total=3 product=1 refused=2 \
-			 sample=VSCodeAPI/window/showInformationMessage,\
-			 VSCodeAPI/window/showWarningMessage"
-		),
-		"unexpected error: {Error}"
+	assert_eq!(
+		Count, 5,
+		"one ProductTile surface + contract + module + matrix"
 	);
 
+	let Out = Generated(&Mountain);
+
+	let SurfacesText =
+		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");
+
+	let SurfacesFlat = Squash(&SurfacesText);
+
 	assert!(
-		!Generated(&Mountain).exists(),
-		"nothing must be written when any row is non-product"
+		SurfacesFlat.contains(&Squash(&format!("Row{{Surface:\"{A}\""))),
+		"{SurfacesText}"
 	);
+
+	for Excluded in [B, C] {
+		assert!(
+			!SurfacesFlat.contains(&Squash(&format!(
+				"Row{{Surface:\"{Excluded}\""
+			))),
+			"non-product row must be excluded: {SurfacesText}"
+		);
+
+		assert!(
+			!Out.join(format!("{Excluded}.rs")).exists(),
+			"non-product module {Excluded} must not be written"
+		);
+	}
 
 	drop(Root);
 }
@@ -541,10 +627,10 @@ fn Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture() {
 	drop(Root);
 }
 
-/// Checks a non-product Wind `SurfaceTable.json` row refuses before Mountain
-/// or Wind generated trees are written.
+/// Checks a non-product Wind `SurfaceTable.json` row is excluded before
+/// writing, so only `ProductTile` rows reach the Mountain and Wind trees.
 #[test]
-fn Fn_Refuses_Non_Product_Wind_Surface_Before_Writing() {
+fn Fn_Excludes_Non_Product_Wind_Surface_Before_Writing() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) =
@@ -564,24 +650,164 @@ fn Fn_Refuses_Non_Product_Wind_Surface_Before_Writing() {
 
 	Write_RouteState(&WaterDir, &[Surface.to_string()]);
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit product rows");
+
+	assert_eq!(
+		Count, 8,
+		"Mountain 5 + Wind SurfaceTable, Module and override README"
+	);
 
 	assert!(
-		Error.contains(
-			"Emit refused: Non_Product_Surface: total=2 product=1 refused=1 \
-			 sample=workspace.save"
+		Generated(&Mountain).exists(),
+		"Mountain tree must be written for ProductTile rows"
+	);
+
+	let WindSurface = std::fs::read_to_string(
+		Wind.join("Configuration/Generated/SurfaceTable.ts"),
+	)
+	.expect("read Wind surface table");
+
+	assert!(
+		WindSurface.contains(Surface),
+		"ProductTile Wind row must be emitted: {WindSurface}"
+	);
+
+	assert!(
+		!WindSurface.contains("workspace.save"),
+		"non-product Wind row must be excluded: {WindSurface}"
+	);
+
+	drop(Root);
+}
+
+/// Checks policy-skipped, unobservable, control and `DriverCandidate` rows are
+/// excluded from the product tree while `ProductTile` rows emit.
+#[test]
+fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
+	let Keep = "VSCodeAPI/window/showInformationMessage";
+
+	let PolicySkipped = "VSCodeAPI/env/openExternal";
+
+	let Unobservable = "ExtHostRPC/ExtHostChatAgentsShape2";
+
+	let Driver = "VSCodeAPI/window/showWarningMessage";
+
+	let Control = "CDP/switch";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[
+			Row(Keep, "exact"),
+			Row(PolicySkipped, "exact"),
+			Row(Unobservable, "exact"),
+			Row(Driver, "exact"),
+			Row(Control, "exact"),
+		],
+		Some(&[Keep, PolicySkipped, Unobservable, Driver, Control]),
+	);
+
+	Write_RouteState_Rows(
+		&WaterDir,
+		&[
+			(Keep, "ProductTile"),
+			(PolicySkipped, "Observed"),
+			(Unobservable, "Classified"),
+			(Driver, "DriverCandidate"),
+			(Control, "Classified"),
+		],
+	);
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit product rows");
+
+	assert_eq!(
+		Count, 5,
+		"one ProductTile surface + contract + module + matrix"
+	);
+
+	let Out = Generated(&Mountain);
+
+	let SurfacesText =
+		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");
+
+	let SurfacesFlat = Squash(&SurfacesText);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{Keep}\",Tile:\"Mountain/{Keep}\",Match:\"exact\",\
+			 Provider:\"Passthrough\",State:\"ProductTile\""
+		))),
+		"{SurfacesText}"
+	);
+
+	for Excluded in [PolicySkipped, Unobservable, Driver, Control] {
+		assert!(
+			!SurfacesFlat.contains(&Squash(&format!(
+				"Row{{Surface:\"{Excluded}\""
+			))),
+			"non-product row must be excluded: {SurfacesText}"
+		);
+
+		assert!(
+			!Out.join(format!("{Excluded}.rs")).exists(),
+			"non-product module {Excluded} must not be written"
+		);
+	}
+
+	assert!(
+		!Out.join("RPC.rs").exists(),
+		"unobservable RPC row must not emit RPC.rs"
+	);
+
+	drop(Root);
+}
+
+/// Checks default map rows emit `State: "ProductTile"` while authored
+/// overrides keep `State: "Override"`.
+#[test]
+fn Fn_Emits_ProductTile_State_For_Default_Rows() {
+	let Default = "VSCodeAPI/window/showInformationMessage";
+
+	let Overridden = "VSCodeAPI/window/showWarningMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[Row(Default, "exact"), Row(Overridden, "exact")],
+		Some(&[Default, Overridden]),
+	);
+
+	Write_Overrides(
+		&WaterDir,
+		&format!(
+			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{Overridden}\", \
+			 Provider: \"Native\", State: \"Override\" }}];"
 		),
-		"unexpected error: {Error}"
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	let SurfacesText =
+		std::fs::read_to_string(Generated(&Mountain).join("Surfaces.rs"))
+			.expect("surfaces");
+
+	let SurfacesFlat = Squash(&SurfacesText);
+
+	assert!(
+		SurfacesFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{Default}\",Tile:\"Mountain/{Default}\",Match:\
+			 \"exact\",Provider:\"Passthrough\",State:\"ProductTile\""
+		))),
+		"{SurfacesText}"
 	);
 
 	assert!(
-		!Generated(&Mountain).exists(),
-		"Mountain tree must not be written when Wind rows are non-product"
+		SurfacesFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{Overridden}\",Tile:\"Mountain/{Overridden}\",Match:\
+			 \"exact\",Provider:\"Native\",State:\"Override\""
+		))),
+		"{SurfacesText}"
 	);
 
 	assert!(
-		!Wind.join("Configuration/Generated").exists(),
-		"Wind tree must not be written when a row is non-product"
+		!SurfacesFlat.contains("State:\"Generated\""),
+		"no row may carry the retired Generated state: {SurfacesText}"
 	);
 
 	drop(Root);
@@ -674,7 +900,7 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 	assert!(
 		SurfacesFlat.contains(&Squash(&format!(
 			"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
-			 exact\",Provider:\"Passthrough\",State:\"Generated\""
+			 exact\",Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
 		"{SurfacesText}"
 	);
@@ -1317,7 +1543,7 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 	assert!(
 		SurfacesFlat.contains(&Squash(&format!(
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
-			 Provider:\"Passthrough\",State:\"Generated\""
+			 Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
 		"{SurfacesText}"
 	);
@@ -1325,7 +1551,7 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 	assert!(
 		SurfacesFlat.contains(&Squash(&format!(
 			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
-			 Provider:\"Native\",State:\"Generated\""
+			 Provider:\"Native\",State:\"ProductTile\""
 		))),
 		"{SurfacesText}"
 	);
@@ -1536,7 +1762,7 @@ fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 	assert!(
 		AfterFlat.contains(&Squash(&format!(
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
-			 Provider:\"Passthrough\",State:\"Generated\""
+			 Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
 		"{After}"
 	);
@@ -1663,7 +1889,7 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 		Flat.contains(&Squash(&format!(
 			"Handler{{Surface:\"{Main}\",Shape:\"MainThreadCommandsShape\",\
 			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
-			 Provider:\"Passthrough\",State:\"Generated\",}}"
+			 Provider:\"Passthrough\",State:\"ProductTile\",}}"
 		))),
 		"{Text}"
 	);

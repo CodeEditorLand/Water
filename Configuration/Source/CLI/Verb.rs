@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Enum`: the closed set of Water verbs, one variant per command spelling
-//!   (`Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Emit`,
-//!   `Environment`, `Typecheck`, `Surface`, `Schema`, `Coverage`, `Route`,
-//!   `Corroborate`, `RouteState`, `Reverse`, `Parity`, `Flow`, `Selfcheck`,
-//!   `Docs`, `Node`, `Harness`, `NodeBuild`, `Policy`, `Oracle`).
+//!   (`Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Dictionary`,
+//!   `SurfaceTable`, `Emit`, `Environment`, `Typecheck`, `Surface`, `Schema`,
+//!   `Coverage`, `Route`, `Corroborate`, `RouteState`, `Reverse`, `Parity`,
+//!   `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`, `Policy`,
+//!   `Oracle`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -90,6 +91,22 @@ pub enum Enum {
 	/// Build the schema surface name map
 	#[command(name = "Map")]
 	Map {
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Augment Dictionary.json candidates with observed coverage surfaces
+	#[command(name = "Dictionary")]
+	Dictionary {
+		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Generate SurfaceTable.json, SurfaceTable.rs and SurfaceTable.ts
+	#[command(name = "SurfaceTable")]
+	SurfaceTable {
 		/// The water directory
 		#[arg(long = "WaterDir")]
 		WaterDir:PathBuf,

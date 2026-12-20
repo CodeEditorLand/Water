@@ -22,8 +22,9 @@
 //!   overwritten.
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
-//! - `MUST` gate every `SurfaceTable.json` surface and every optional policy /
-//!   shortcut table surface against `RouteState.json` (`Gate::Require`) before
+//! - `MUST` filter the `SurfaceTable.json` rows and optional policy/shortcut
+//!   table rows to the `ProductTile` set from `RouteState.json`, then gate
+//!   every remaining surface against `RouteState.json` (`Gate::Require`) before
 //!   any file is written.
 //! - Refuses a missing/malformed `SurfaceTable.json`, a duplicate row ID, a
 //!   non-schema surface row shape, a non-callable/non-field kind, or a
@@ -360,9 +361,15 @@ pub fn Write_Element(
 
 	Name:&str,
 ) -> Result<usize, String> {
-	let Rows = Read_Rows(WaterDir)?;
+	let mut Rows = Read_Rows(WaterDir)?;
 
-	let Tables = crate::Tables::Read(WaterDir)?;
+	let mut Tables = crate::Tables::Read(WaterDir)?;
+
+	let Product_Tiles = crate::Gate::Product_Tiles(WaterDir)?;
+
+	Rows.retain(|Row| Product_Tiles.contains(&Row.Surface));
+
+	Tables.Retain_Product(&Product_Tiles);
 
 	let mut Gate_Surfaces:Vec<String> =
 		Rows.iter().map(|Row| Row.Surface.clone()).collect();
