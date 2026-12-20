@@ -199,7 +199,10 @@ fn Fn_Augments_Candidates_With_Observed_Surfaces() {
 
 	let (Root, WaterDir) = Setup(Some(Dictionary));
 
-	Write_Coverage(&WaterDir, &[Second, First, "registerHoverProvider", Second]);
+	Write_Coverage(
+		&WaterDir,
+		&[Second, First, "registerHoverProvider", Second],
+	);
 
 	let Count = Map::Fn(&WaterDir).expect("map written");
 
@@ -221,10 +224,7 @@ fn Fn_Augments_Candidates_With_Observed_Surfaces() {
 		})
 		.collect();
 
-	assert_eq!(
-		Surfaces,
-		vec![First, Second, "VSCodeAPI/env/openExternal"]
-	);
+	assert_eq!(Surfaces, vec![First, Second, "VSCodeAPI/env/openExternal"]);
 
 	assert!(
 		!Surfaces.contains(&"registerHoverProvider"),

@@ -7,12 +7,12 @@
 //!   `<Mountain>/Configuration/Generated/` using `quote`/`proc-macro2`, and
 //!   returns the number of files emitted.
 //! - `MUST` emit `Surfaces.rs` (one `Row` and `SURFACES` table sorted by
-//!   `Surface`, defaults `Provider = "Passthrough"` and `State = "ProductTile"`,
-//!   plus the `NATIVE` handler table built from `<WaterDir>/Shortcuts.json`),
-//!   `Contract.rs` (`Surface` trait and `Registry` dispatching on
-//!   `Provider`/`State` and the `NATIVE` table), one `<Surface>.rs` default
-//!   module per surface, `Module.rs` (`#[path]` index) and `Matrix.rs` (tile
-//!   table).
+//!   `Surface`, defaults `Provider = "Passthrough"` and `State =
+//!   "ProductTile"`, plus the `NATIVE` handler table built from
+//!   `<WaterDir>/Shortcuts.json`), `Contract.rs` (`Surface` trait and
+//!   `Registry` dispatching on `Provider`/`State` and the `NATIVE` table), one
+//!   `<Surface>.rs` default module per surface, `Module.rs` (`#[path]` index)
+//!   and `Matrix.rs` (tile table).
 //! - `MUST` emit `RPC.rs` when any resolved row is an `ExtHostRPC/<Shape>`
 //!   surface: one `Handler` per row sorted by `Surface` with `Shape`, derived
 //!   `Side`, `Tile`, `Match`, `Provider`, `State`, plus deterministic `DIGEST`,
@@ -34,6 +34,12 @@
 //!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for `Wind` (the single
 //!   owner in `SurfaceTree::Elements()`) when that Element directory exists
 //!   (mechanism: `SurfaceTree::Write_Element`).
+//! - `MUST` write the sibling `<Mountain>/../Cocoon/Configuration/Generated/`
+//!   typed `MainContext.ts` (89 `MainContext` shapes, 565 methods, per-method
+//!   `Relay`/`Upstream` classification, `DIGEST`) from
+//!   `<WaterDir>/Protocol.json`, `Policy.json`, `Harness/Events.json` and
+//!   `RouteState.json` when that Cocoon directory exists (mechanism:
+//!   `Cocoon::Write_Cocoon`).
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   rows to `Provider = "Native"`; authored override rows still win by
 //!   `Surface`, and the `NATIVE` table records each promoted shortcut's
@@ -880,6 +886,14 @@ pub fn Fn(
 			Count +=
 				crate::SurfaceTree::Write_Element(&Dir, WaterDir, Element)?;
 		}
+	}
+
+	if let Some(Cocoon) = Mountain
+		.parent()
+		.map(|Parent| Parent.join("Cocoon"))
+		.filter(|Dir| Dir.is_dir())
+	{
+		Count += crate::Cocoon::Write_Cocoon(&Cocoon, WaterDir)?;
 	}
 
 	let GeneratedRoot = WaterDir.join("Generated").join("Water");

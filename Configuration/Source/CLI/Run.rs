@@ -354,10 +354,8 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Some(Enum::Corroborate { WaterDir }) => {
 			match Flow::Corroboration::Fn(&WaterDir) {
 				Ok(Value) => {
-					let Count = Value
-						.as_array()
-						.map(|Items| Items.len())
-						.unwrap_or(0);
+					let Count =
+						Value.as_array().map(|Items| Items.len()).unwrap_or(0);
 
 					println!(
 						"corroboration {} row(s) -> {}/Corroboration.json",

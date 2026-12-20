@@ -12,8 +12,8 @@
 //!   Canonical` path surfaces containing `/`), writes the sorted unique
 //!   `surfaces` back to `Dictionary.json`, and returns the count.
 //! - Refuses a missing, unreadable, malformed or empty dictionary
-//!   (`Dictionary_Missing` or a path-prefixed parse error; mechanism:
-//!   `Result`) and malformed coverage in `Augment` (path-prefixed error).
+//!   (`Dictionary_Missing` or a path-prefixed parse error; mechanism: `Result`)
+//!   and malformed coverage in `Augment` (path-prefixed error).
 //!
 //! ## Limits
 //!
@@ -63,13 +63,14 @@ pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
 
 	let mut Out = Fn(WaterDir)?;
 
-	let Observed = Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
-		format!(
-			"{}: {}",
-			WaterDir.join("Coverage.json").display(),
-			Error.Message()
-		)
-	})?;
+	let Observed =
+		Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
+			format!(
+				"{}: {}",
+				WaterDir.join("Coverage.json").display(),
+				Error.Message()
+			)
+		})?;
 
 	Out.extend(Observed);
 

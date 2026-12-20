@@ -11,10 +11,16 @@
 //!   writes the deterministic document to `<WaterDir>/Oracle.json` and
 //!   `<WaterDir>/receipts/Oracle.json`.
 //! - `MUST` report `counts`, `sources`, `scenarios`, `corroboration`,
-//!   `diagnostics`, `execution`, `digests` (diagnostics, execution, policy and
-//!   events when present) and an explicit `gap`; the gap stays `feasible:false`
-//!   until a bounded execution receipt is present, then records the executed
-//!   counts/status and keeps the full-suite limitation.
+//!   `diagnostics`, `execution`, `policy`, `digests` (diagnostics, events,
+//!   execution, parity and policy when present) and an explicit `gap`; the gap
+//!   stays `feasible:false` until a bounded execution receipt is present, then
+//!   records the executed counts/status and keeps the full-suite limitation.
+//! - `MUST` encode the bounded Oracle policy in `policy`: the supported
+//!   evidence is the bounded common mocha subset (`OracleExecution.json`), and
+//!   the full VS Code suite requires the Editor install harness (documented
+//!   command, prerequisites and acceptance criteria). A supplied receipt may
+//!   claim `gap.fullSuite:true` only when its status is `full`, its executed
+//!   files/suites/tests cover every parsed source/suite/test and `failed` is 0.
 //! - `MUST` stay deterministic: sorted lists, relative paths and no timestamps.
 //! - Refuses a missing Editor directory (`Editor_Missing`), unreadable or
 //!   unparsable test files (via `Policy`), a malformed `diagnostics.json` (via
@@ -25,10 +31,11 @@
 //!
 //! - Metadata-only unless `OracleExecution.json` is supplied; the oracle never
 //!   invokes Node, mocha or electron itself and the full VS Code test suite
-//!   remains open.
+//!   remains open until the Editor harness prerequisites are met.
 //! - Diagnostics are read from `<WaterDir>/diagnostics.json`; the oracle does
 //!   not invoke the type checker.
-//! - Only `src/vs/workbench/api/test/**` is scanned.
+//! - Only `src/vs/workbench/api/test/**` is scanned; the bounded supported
+//!   subset is the `common/**` mocha files.
 
 use std::path::Path;
 
@@ -40,6 +47,50 @@ pub const RECEIPT:&str = "receipts/Oracle.json";
 
 /// Maximum execution case rows copied into the receipt.
 const EXECUTION_CASES:usize = 64;
+
+/// Supported Oracle policy mode.
+const POLICY_MODE:&str = "bounded-mocha-subset";
+
+/// Scope of the bounded supported mocha subset.
+const SUBSET_SCOPE:&str = "src/vs/workbench/api/test/common/**";
+
+/// Exact command for the full VS Code unit-test harness.
+const FULL_SUITE_COMMAND:&str = "pnpm install && pnpm run compile && pnpm run electron && ./scripts/test.sh";
+
+/// Prerequisites for a full-suite receipt.
+const FULL_SUITE_PREREQUISITES:&[&str] = &[
+	"Editor node_modules installed with pnpm (pnpm install)",
+	"Editor compiled output (pnpm run compile)",
+	"Electron unit-test harness downloaded (pnpm run electron)",
+	"mocha and electron resolved from Editor node_modules",
+];
+
+/// Acceptance criteria before a supplied receipt may claim the full suite.
+const FULL_SUITE_ACCEPTANCE:&[&str] = &[
+	"OracleExecution.json status is full",
+	"executed files, suites and tests equal Oracle.json counts files, suites and tests",
+	"failed is 0 and passed + failed + skipped equals tests",
+	"Oracle.json gap.fullSuite is true and gap.bounded is false",
+	"Oracle.json and receipts/Oracle.json are byte-identical and Oracle tests plus Selfcheck pass",
+];
+
+/// Encodes the bounded Oracle policy in the receipt.
+fn Policy() -> Value {
+	json!({
+		"fullSuite": {
+			"acceptance": FULL_SUITE_ACCEPTANCE,
+			"command": FULL_SUITE_COMMAND,
+			"prerequisites": FULL_SUITE_PREREQUISITES,
+			"supported": false,
+		},
+		"mode": POLICY_MODE,
+		"subset": {
+			"execution": "OracleExecution.json",
+			"scope": SUBSET_SCOPE,
+		},
+		"supported": true,
+	})
+}
 
 /// Runs the bounded test-suite oracle pass and writes `Oracle.json` plus the
 /// receipt.
@@ -107,6 +158,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 		"diagnostics": Diagnostics.get("digest").cloned().unwrap_or(Value::Null),
 		"events": Optional_Digest(&WaterDir.join("Harness").join("Events.json"))?,
 		"execution": Execution.get("digest").cloned().unwrap_or(Value::Null),
+		"parity": Optional_Digest(&WaterDir.join("Parity.json"))?,
 		"policy": Optional_Digest(&WaterDir.join("Policy.json"))?
 	});
 
@@ -147,7 +199,50 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 	let Execution_Runner =
 		Execution.get("runner").and_then(Value::as_str).unwrap_or("not run");
 
-	let Gap = if Execution_Present {
+	let Full_Suite = Execution_Present
+		&& Execution_Status == "full"
+		&& Executed_Files as usize == Sources.len()
+		&& Executed_Suites as usize == Suites
+		&& Executed_Tests as usize == Tests
+		&& Executed_Failed == 0;
+
+	let Gap = if Full_Suite {
+		json!({
+			"bounded": false,
+			"execution": format!(
+				"full suite executed: {} files / {} suites / {} tests ({} passed, {} failed, {} skipped) of {} files / {} suites / {} tests",
+
+				Executed_Files,
+
+				Executed_Suites,
+
+				Executed_Tests,
+
+				Executed_Passed,
+
+				Executed_Failed,
+
+				Executed_Skipped,
+
+				Sources.len(),
+
+				Suites,
+
+				Tests
+			),
+			"feasible": true,
+			"fullSuite": true,
+			"reason": format!(
+				"Full VS Code test suite executed with the Editor harness ({}); bounded subset policy no longer limits the receipt.",
+
+				Execution_Runner
+			),
+			"runner": Execution_Runner,
+			"status": Execution_Status
+		})
+	} else if Execution_Present {
+		let Incomplete_Full = Execution_Status == "full";
+
 		json!({
 			"bounded": true,
 			"execution": format!(
@@ -175,11 +270,19 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 			),
 			"feasible": true,
 			"fullSuite": false,
-			"reason": format!(
-				"Bounded VS Code mocha subset ran with existing tooling ({}); full VS Code test-suite execution still requires Editor node_modules, pnpm and the mocha/electron harness.",
+			"reason": if Incomplete_Full {
+				format!(
+					"A receipt claimed status full but executed counts do not cover all parsed files/suites/tests or failed is non-zero ({}); treated as a bounded subset. Full VS Code test-suite execution requires Editor node_modules, pnpm and the mocha/electron harness.",
 
-				Execution_Runner
-			),
+					Execution_Runner
+				)
+			} else {
+				format!(
+					"Bounded VS Code mocha subset ran with existing tooling ({}); full VS Code test-suite execution still requires Editor node_modules, pnpm and the mocha/electron harness.",
+
+					Execution_Runner
+				)
+			},
 			"runner": Execution_Runner,
 			"status": Execution_Status
 		})
@@ -225,6 +328,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 		"digests": Digests,
 		"execution": Execution,
 		"gap": Gap,
+		"policy": Policy(),
 		"scenarios": Scenarios,
 		"sources": Sources
 	});

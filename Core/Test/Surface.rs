@@ -34,7 +34,8 @@
 use bbtree::unsync::BBTreeSet;
 use serde_json::json;
 use ::Core::{
-	Input, Join,
+	Input,
+	Join,
 	Surface::{self, Kind},
 };
 use ::Schema::Schema::{API, Field, Interface, Method, Model};
@@ -798,7 +799,10 @@ fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
 		]
 	);
 
-	assert_eq!(Input::Dictionary::Augment(Dir.path()).expect("augment again"), 4);
+	assert_eq!(
+		Input::Dictionary::Augment(Dir.path()).expect("augment again"),
+		4
+	);
 
 	assert_eq!(
 		std::fs::read(&Path).expect("read dictionary bytes again"),
@@ -867,9 +871,15 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 		})
 		.expect("shape observed row");
 
-	assert_eq!(Observed.get("observed").and_then(|Each| Each.as_bool()), Some(true));
+	assert_eq!(
+		Observed.get("observed").and_then(|Each| Each.as_bool()),
+		Some(true)
+	);
 
-	assert_eq!(Observed.get("declared").and_then(|Each| Each.as_bool()), Some(false));
+	assert_eq!(
+		Observed.get("declared").and_then(|Each| Each.as_bool()),
+		Some(false)
+	);
 
 	let Comment = Items
 		.iter()
@@ -879,7 +889,10 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 		})
 		.expect("comment observed row");
 
-	assert_eq!(Comment.get("observed").and_then(|Each| Each.as_bool()), Some(true));
+	assert_eq!(
+		Comment.get("observed").and_then(|Each| Each.as_bool()),
+		Some(true)
+	);
 
 	assert_eq!(
 		Comment.get("surface").and_then(|Each| Each.as_str()),
@@ -894,9 +907,15 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 		})
 		.expect("schema-declared bare row");
 
-	assert_eq!(Bare.get("declared").and_then(|Each| Each.as_bool()), Some(true));
+	assert_eq!(
+		Bare.get("declared").and_then(|Each| Each.as_bool()),
+		Some(true)
+	);
 
-	assert_eq!(Bare.get("observed").and_then(|Each| Each.as_bool()), Some(false));
+	assert_eq!(
+		Bare.get("observed").and_then(|Each| Each.as_bool()),
+		Some(false)
+	);
 
 	assert!(
 		!Items.iter().any(|Item| {

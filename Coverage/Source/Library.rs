@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - Declares the `Coverage` module and re-exports `Hosted::{File, JSON,
-//!   Walk}`.
+//!   Walk}`. It also exports the canonical port mapping
+//!   (`Coverage::{Canonical_Port, Canonical_Port_By_Method, Shape_Of_Method,
+//!   Proxy_Order_Of}`) so `Parity::Load_Events` normalizes observed gRPC ports
+//!   to the same `ExtHostRPC/<Shape>` surfaces as coverage.
 //! - `MUST` build as a standalone crate: `Coverage::Fn` reads `Schema.json` (or
 //!   parses the Editor via `Schema`) union `Dictionary.json`,
 //!   `Map/Mountain.json`, `Generated/Water/**`, optional observed events

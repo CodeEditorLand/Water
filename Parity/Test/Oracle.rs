@@ -4,16 +4,23 @@
 //!
 //! - `Oracle_Writes_Deterministic_Metadata_Receipt` proves counts, sources,
 //!   scenarios, corroboration, absent diagnostics, optional digests, the
-//!   explicit `gap.feasible:false` and byte-identical `Oracle.json` /
-//!   `receipts/Oracle.json` across runs.
+//!   bounded `policy` contract, the explicit `gap.feasible:false` and
+//!   byte-identical `Oracle.json` / `receipts/Oracle.json` across runs.
 //! - `Oracle_Summarizes_Diagnostics_And_Optional_Digests` proves the bounded
-//!   64-row diagnostics summary, present digests and optional input digests.
+//!   64-row diagnostics summary, present digests and optional input digests
+//!   including `Parity.json`.
 //! - `Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics` proves the
 //!   refusal boundary.
 //! - `Oracle_Records_Bounded_Execution_Receipt` proves an optional
 //!   `OracleExecution.json` becomes the `execution` summary,
 //!   `counts.executed*`, `digests.execution` and the bounded `gap`
 //!   (`feasible:true`, `bounded:true`, `fullSuite:false`).
+//! - `Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete` proves a
+//!   `status:full` receipt that does not cover all parsed files/suites/tests
+//!   cannot claim `gap.fullSuite:true`.
+//! - `Oracle_Accepts_Complete_Full_Suite_Receipt` proves a `status:full`
+//!   receipt covering every parsed file/suite/test with zero failures turns the
+//!   gap into `fullSuite:true` / `bounded:false`.
 //! - `Oracle_Refuses_Malformed_Execution_Receipt` proves malformed or
 //!   count-inconsistent execution receipts refuse without writing outputs.
 //!
@@ -185,10 +192,51 @@ fn Oracle_Writes_Deterministic_Metadata_Receipt() {
 
 	let Digests = Value.get("digests").expect("digests object");
 
-	for Key in ["diagnostics", "events", "policy"] {
+	for Key in ["diagnostics", "events", "parity", "policy"] {
 		assert!(
 			Digests.get(Key).is_some_and(Value::is_null),
 			"digest {Key} must be null"
+		);
+	}
+
+	let Policy = Value.get("policy").expect("policy object");
+
+	assert_eq!(
+		Policy.get("mode").and_then(Value::as_str),
+		Some("bounded-mocha-subset")
+	);
+
+	assert_eq!(Policy.get("supported").and_then(Value::as_bool), Some(true));
+
+	let Subset = Policy.get("subset").expect("policy subset");
+
+	assert_eq!(
+		Subset.get("scope").and_then(Value::as_str),
+		Some("src/vs/workbench/api/test/common/**")
+	);
+
+	assert_eq!(
+		Subset.get("execution").and_then(Value::as_str),
+		Some("OracleExecution.json")
+	);
+
+	let Full = Policy.get("fullSuite").expect("policy fullSuite");
+
+	assert_eq!(Full.get("supported").and_then(Value::as_bool), Some(false));
+
+	assert!(
+		Full.get("command")
+			.and_then(Value::as_str)
+			.is_some_and(|Text| Text.contains("scripts/test.sh")),
+		"fullSuite command must name the Editor harness"
+	);
+
+	for Key in ["prerequisites", "acceptance"] {
+		assert!(
+			Full.get(Key)
+				.and_then(Value::as_array)
+				.is_some_and(|Items| !Items.is_empty()),
+			"fullSuite {Key} must be a non-empty list"
 		);
 	}
 
@@ -258,6 +306,9 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 	JSON::Write(&Water.join("Policy.json"), &json!({ "surfaces": [] }))
 		.expect("write Policy.json");
 
+	JSON::Write(&Water.join("Parity.json"), &json!({ "status": "Not_Proven" }))
+		.expect("write Parity.json");
+
 	let Events = Water.join("Harness").join("Events.json");
 
 	JSON::Write(&Events, &json!({ "events": [] })).expect("write Events.json");
@@ -314,6 +365,15 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 	assert_eq!(
 		Digests.get("events").and_then(Value::as_str),
 		Some(Hosted::Digest::File(&Events).expect("events digest").as_str())
+	);
+
+	assert_eq!(
+		Digests.get("parity").and_then(Value::as_str),
+		Some(
+			Hosted::Digest::File(&Water.join("Parity.json"))
+				.expect("parity digest")
+				.as_str()
+		)
 	);
 
 	let Receipt =
@@ -490,6 +550,115 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt");
 
 	assert_eq!(Receipt_Value, Value);
+}
+
+/// Proves a `status:full` receipt that does not cover every parsed file, suite
+/// and test cannot claim `gap.fullSuite:true`.
+#[test]
+fn Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete() {
+	let (_Root, Editor, Water) = Fixture();
+
+	let Receipt = json!({
+		"cases": [
+			{
+				"file": "src/vs/workbench/api/test/Sample.test.ts",
+				"status": "passed",
+				"suite": "Alpha",
+				"test": "one"
+			}
+		],
+		"failed": 0,
+		"files": 1,
+		"passed": 1,
+		"runner": "mocha 12.0.3 / Node v24.22.3",
+		"skipped": 0,
+		"status": "full",
+		"suites": 1,
+		"tests": 1
+	});
+
+	JSON::Write(&Water.join("OracleExecution.json"), &Receipt)
+		.expect("write incomplete full receipt");
+
+	let Value = Oracle::Fn(&Editor, &Water).expect("oracle");
+
+	let Gap = Value.get("gap").expect("gap object");
+
+	assert_eq!(Gap.get("feasible").and_then(Value::as_bool), Some(true));
+
+	assert_eq!(Gap.get("bounded").and_then(Value::as_bool), Some(true));
+
+	assert_eq!(Gap.get("fullSuite").and_then(Value::as_bool), Some(false));
+
+	assert_eq!(Gap.get("status").and_then(Value::as_str), Some("full"));
+
+	assert!(
+		Gap.get("reason")
+			.and_then(Value::as_str)
+			.is_some_and(|Text| Text.contains("treated as a bounded subset")),
+		"incomplete full claim must stay bounded"
+	);
+}
+
+/// Proves a `status:full` receipt covering every parsed file, suite and test
+/// with zero failures turns the gap into `fullSuite:true` / `bounded:false`.
+#[test]
+fn Oracle_Accepts_Complete_Full_Suite_Receipt() {
+	let (_Root, Editor, Water) = Fixture();
+
+	let Receipt = json!({
+		"cases": [
+			{
+				"file": "src/vs/workbench/api/test/Sample.test.ts",
+				"status": "passed",
+				"suite": "Alpha",
+				"test": "one"
+			},
+			{
+				"file": "src/vs/workbench/api/test/Sample.test.ts",
+				"status": "skipped",
+				"suite": "Alpha",
+				"test": "two"
+			}
+		],
+		"failed": 0,
+		"files": 1,
+		"passed": 1,
+		"runner": "mocha 12.0.3 / Node v24.22.3",
+		"skipped": 1,
+		"status": "full",
+		"suites": 1,
+		"tests": 2
+	});
+
+	JSON::Write(&Water.join("OracleExecution.json"), &Receipt)
+		.expect("write complete full receipt");
+
+	let Value = Oracle::Fn(&Editor, &Water).expect("oracle");
+
+	let Gap = Value.get("gap").expect("gap object");
+
+	assert_eq!(Gap.get("feasible").and_then(Value::as_bool), Some(true));
+
+	assert_eq!(Gap.get("bounded").and_then(Value::as_bool), Some(false));
+
+	assert_eq!(Gap.get("fullSuite").and_then(Value::as_bool), Some(true));
+
+	assert_eq!(Gap.get("status").and_then(Value::as_str), Some("full"));
+
+	assert!(
+		Gap.get("execution").and_then(Value::as_str).is_some_and(|Text| {
+			Text.contains("full suite executed: 1 files / 1 suites / 2 tests")
+		}),
+		"complete full receipt must be reported as full"
+	);
+
+	let Policy = Value.get("policy").expect("policy object");
+
+	assert_eq!(
+		Policy.pointer("/fullSuite/supported").and_then(Value::as_bool),
+		Some(false)
+	);
 }
 
 /// Proves malformed, incomplete and count-inconsistent execution receipts

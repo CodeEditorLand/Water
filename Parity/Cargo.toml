@@ -17,6 +17,7 @@ path = "Source/Library.rs"
 Events = { workspace = true }
 Hosted = { workspace = true }
 Core = { workspace = true }
+Coverage = { workspace = true }
 Policy = { workspace = true }
 Reverse = { workspace = true }
 Schema = { workspace = true }

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Emit`, `Escape`, `Gate`, `Readme`, `RPC`, `SurfaceTree`, `Tree`,
-//!   `Vine`, `Wind` and `Write` and re-exports `Hosted::{Code, File, Walk}`.
+//! - Declares `Cocoon`, `Emit`, `Escape`, `Gate`, `Readme`, `RPC`,
+//!   `SurfaceTree`, `Tables`, `Tree`, `Vine`, `Wind` and `Write` and re-exports
+//!   `Hosted::{Code, File, Walk}`.
 //! - `MUST` build as a standalone crate: `Emit::Fn` reads
 //!   `<WaterDir>/Map/Mountain.json`, gates every emitted row against
 //!   `RouteState.json` (`Gate::Require`) before any write, and writes
@@ -32,6 +33,7 @@
 	clippy::single_match
 )]
 
+pub mod Cocoon;
 pub mod Emit;
 pub mod Escape;
 pub mod Gate;

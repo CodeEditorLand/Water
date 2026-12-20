@@ -168,9 +168,9 @@ gated against `Dictionary.json` before anything is written.
 `Hosted::Markdown::Fence_Body`, and the checked-in
 `Element/Mountain/Configuration/Generated/` is the full emitted tree (402
 `ProductTile` rows in `Surfaces.rs`, 0 candidate rows, 408 `.rs` files across
-410 files, documented `Module.rs` header). Regenerate through `Emit` rather than hand-editing either
-file. `Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared
-per-Element TS surface tree
+410 files, documented `Module.rs` header). Regenerate through `Emit` rather than
+hand-editing either file. `Emit/Source/SurfaceTree.rs` (`Write_Element`) writes
+the shared per-Element TS surface tree
 (`Configuration/Generated/{SurfaceTable.ts,Module.ts}`, 594 rows,
 `SurfaceID`/`FindSurface` registry). **Ownership direction:** Wind is the sole
 owner of this generated tree; Sky no longer carries a local
@@ -296,48 +296,48 @@ writes deterministic `Target/RouteState.json` schema `RouteState/0.1.0` with
 `corroboration`, `witnesses`, `policyMissing`, `unmatched`, `promotions` and
 `demotions`. Route-observed rows with `Independent:true`, `Agree:true` and
 non-empty `Sources` become `Corroborated`; observed rows with `Agree:false`
-become `Gap` with classification `Disagreement` and the corroboration
-`Witness`; observed rows with `Independent:false` stay `Observed`; classified
-rows stay `Classified`; malformed rows (empty `Surface`/`Sources`/`Witness`,
-non-boolean `Independent`/`Agree`, duplicate `Surface`) are refused.
-`RouteState::Fn` preserves an existing promoted `ProductTile` row only while
-the surface is still corroborated (`Independent && Agree`, route observed and
-not in route `gap`) and the existing row carries `Corroborated:true`,
-`Gate:true`, `Product:true` and a non-`DriverCandidate` `From`; existing
-`promotions`/`demotions` carry forward, and a lost-corroboration rebuild is
-refused as `ProductTile_Corroboration_Lost` without rewriting the ledger.
-`RouteState::Check` validates row/state/count consistency, corroboration
-evidence/counts and the product boundary; `Promote` refuses
-`DriverCandidate -> ProductTile` and requires corroboration plus gate; `Demote`
-returns stale rows to `Gap`; `Emits_Product` is true only for `ProductTile`; no
-unpromoted row is promoted automatically. `Target/RouteState.json` was
-regenerated via `Water RouteState --WaterDir Target` after promotion and keeps
+become `Gap` with classification `Disagreement` and the corroboration `Witness`;
+observed rows with `Independent:false` stay `Observed`; classified rows stay
+`Classified`; malformed rows (empty `Surface`/`Sources`/`Witness`, non-boolean
+`Independent`/`Agree`, duplicate `Surface`) are refused. `RouteState::Fn`
+preserves an existing promoted `ProductTile` row only while the surface is still
+corroborated (`Independent && Agree`, route observed and not in route `gap`) and
+the existing row carries `Corroborated:true`, `Gate:true`, `Product:true` and a
+non-`DriverCandidate` `From`; existing `promotions`/`demotions` carry forward,
+and a lost-corroboration rebuild is refused as `ProductTile_Corroboration_Lost`
+without rewriting the ledger. `RouteState::Check` validates row/state/count
+consistency, corroboration evidence/counts and the product boundary; `Promote`
+refuses `DriverCandidate -> ProductTile` and requires corroboration plus gate;
+`Demote` returns stale rows to `Gap`; `Emits_Product` is true only for
+`ProductTile`; no unpromoted row is promoted automatically.
+`Target/RouteState.json` was regenerated via
+`Water RouteState --WaterDir Target` after promotion and keeps
 `ProductTile 402`; counts: total 551 / DriverCandidate 146 / Observed 0 /
 Classified 3 / Corroborated 0 / ProductTile 402 / Gap 0; input counts
-`policyRows` 550, `routeDeclared` 404, `routeObserved` 402,
-`routePolicySkipped` 1 (`VSCodeAPI/env/openExternal`, policySkipped/not
-observed), `routeUnobservable` 1 (`ExtHostRPC/ExtHostChatAgentsShape2`),
-`routeControl` 1, `routeGap` 0, `routeUnmatched` 0, `routePolicyMissing` 0,
-`unobservableRows` 1; corroboration counts `corroborationRows` 402,
-`corroborationCorroborated` 0, `corroborationDisagreements` 0,
-`corroborationDisagreementGaps` 0, `corroborationNotIndependent` 0;
-`promotions` 402 (every promoted row `From: "Corroborated"`, `Gate: true`,
-`Product: true`, `Corroboration: {Independent: true, Agree: true}`);
-`demotions` empty. `Target/Corroboration.json` has 402 rows with
-`Sources: ["Harness/Events.json", "Policy.json"]`. Rebuild and check the
-ledger with `Water RouteState --WaterDir Target`. `Emit::Gate::Require` reads
-the ledger before any write and refuses non-product rows (`RouteState_Missing` /
+`policyRows` 550, `routeDeclared` 404, `routeObserved` 402, `routePolicySkipped`
+1 (`VSCodeAPI/env/openExternal`, policySkipped/not observed),
+`routeUnobservable` 1 (`ExtHostRPC/ExtHostChatAgentsShape2`), `routeControl` 1,
+`routeGap` 0, `routeUnmatched` 0, `routePolicyMissing` 0, `unobservableRows` 1;
+corroboration counts `corroborationRows` 402, `corroborationCorroborated` 0,
+`corroborationDisagreements` 0, `corroborationDisagreementGaps` 0,
+`corroborationNotIndependent` 0; `promotions` 402 (every promoted row
+`From: "Corroborated"`, `Gate: true`, `Product: true`,
+`Corroboration: {Independent: true, Agree: true}`); `demotions` empty.
+`Target/Corroboration.json` has 402 rows with
+`Sources: ["Harness/Events.json", "Policy.json"]`. Rebuild and check the ledger
+with `Water RouteState --WaterDir Target`. `Emit::Gate::Require` reads the
+ledger before any write and refuses non-product rows (`RouteState_Missing` /
 `RouteState_Invalid:<reason>` / `Emit refused: Non_Product_Surface: ...`); the
 real `Target` now has 402 `ProductTile` rows so the gate accepts promoted
-surfaces (product `Generated` tree not regenerated; `SurfaceTree::Elements()`
-is still `["Wind"]`). `RouteState::Check` detail:
+surfaces (product `Generated` tree not regenerated; `SurfaceTree::Elements()` is
+still `["Wind"]`). `RouteState::Check` detail:
 `routeState total 551 DriverCandidate 146 Observed 0 Classified 3 Corroborated 0 ProductTile 402 Gap 0`.
 Tests: `cargo test -p Flow --offline --test RouteState` 21/21 pass (13
-existing + 6 corroboration + 2 promotion-preservation tests); `cargo test -p
-Flow -p Water --offline` 68 passed / 0 failed (Flow 45: Corroboration 6, Flow
-12, Promotion 6, RouteState 21; Water 23: Assembly 13, CLI 10); the
-`RouteState` CLI verb parse test passes. Mountain `Boundary` 4/4 pass with
-`Generated` 402 / candidate 0 / `ProductTiles` 402 / `Unpromoted` 0 /
+existing + 6 corroboration + 2 promotion-preservation tests);
+`cargo test -p Flow -p Water --offline` 68 passed / 0 failed (Flow 45:
+Corroboration 6, Flow 12, Promotion 6, RouteState 21; Water 23: Assembly 13, CLI
+10); the `RouteState` CLI verb parse test passes. Mountain `Boundary` 4/4 pass
+with `Generated` 402 / candidate 0 / `ProductTiles` 402 / `Unpromoted` 0 /
 `Uncorroborated product tiles` 0; `Passed` is true.
 
 **Reverse Normalization** - `Reverse` normalizes every observed port 1:1 against
@@ -700,34 +700,34 @@ Standard: `.notes/standard/Water-Route/CODEBASE-BOUNDARY.md`; full report:
   `ProductTile 402` (402 `promotions`), so the gate accepts promoted surfaces
   (product `Generated` tree not regenerated).
 - `RouteState` corroboration/promotion ledger: optional `Corroboration.json`
-  maps independent agreeing observed rows to `Corroborated` and disagreeing
-  rows to `Gap`/`Disagreement`; `Water Route --Promote` promotes corroborated
-  rows and `RouteState::Fn` preserves promoted `ProductTile` rows while
+  maps independent agreeing observed rows to `Corroborated` and disagreeing rows
+  to `Gap`/`Disagreement`; `Water Route --Promote` promotes corroborated rows
+  and `RouteState::Fn` preserves promoted `ProductTile` rows while
   corroborated + gate + not gap, refusing `ProductTile_Corroboration_Lost`
   otherwise; `cargo test -p Flow --offline --test RouteState` 21/21 pass;
   `cargo test -p Flow -p Water --offline` 68 passed / 0 failed;
   `Target/RouteState.json` was regenerated after promotion and keeps
-  `ProductTile 402` (total 551 / DriverCandidate 146 / Observed 0 / Classified
-  3 / Corroborated 0 / ProductTile 402 / Gap 0; `corroborationRows` 402;
+  `ProductTile 402` (total 551 / DriverCandidate 146 / Observed 0 / Classified 3
+  / Corroborated 0 / ProductTile 402 / Gap 0; `corroborationRows` 402;
   `promotions` 402; `Target/Corroboration.json` 402 rows; rebuild with
-  `Water RouteState --WaterDir Target`). Known open items: `VSCodeAPI/env/openExternal`
-  is `policySkipped` (1) and not observed; Mountain `Boundary` 4/4 pass but
-  reports `Uncorroborated product tiles` 402 because it subtracts the
-  mutually exclusive `states.Corroborated` from `states.ProductTile` instead of
-  counting per-row `Corroborated:true` (reported to the Mountain lane; Mountain
-  not edited here), so its `Passed` is false.
+  `Water RouteState --WaterDir Target`). Known open items:
+  `VSCodeAPI/env/openExternal` is `policySkipped` (1) and not observed; Mountain
+  `Boundary` 4/4 pass but reports `Uncorroborated product tiles` 402 because it
+  subtracts the mutually exclusive `states.Corroborated` from
+  `states.ProductTile` instead of counting per-row `Corroborated:true` (reported
+  to the Mountain lane; Mountain not edited here), so its `Passed` is false.
 - Remaining: route gate passes (gap 0 / observed 402;
   `Water Route --WaterDir Target` green); `ProductTile 402` / Mountain
   `Generated` 402 rows / 0 candidate rows; Mountain `Boundary` 4/4 pass
-  (`Passed` true) and `RPC_Route_Gate` 7/7 pass after the
-  concurrent `Mountain/Configuration/Source/RPC/Family.rs` lane landed;
-  `Vine/Configuration/Generated/.Water_Emit.json` present (`Module.rs`, `RPC.rs`,
-  `Water.proto`); Cocoon
-  `Source/Protocol/MainContext.ts` `NativeHandlers` is a hand-authored reply
-  table (temporary override); 11 Elements lack Element-local boundary tests
-  (shared gates cover them); `Maintain::Test::Boundary` 8/8 pass covering
-  `Elements`/`Check_Elements`; `Selfcheck.json` is regenerated green (12
-  checks, tests 344 passed / 0 failed across 73 suites); no CI.
+  (`Passed` true) and `RPC_Route_Gate` 7/7 pass after the concurrent
+  `Mountain/Configuration/Source/RPC/Family.rs` lane landed;
+  `Vine/Configuration/Generated/.Water_Emit.json` present (`Module.rs`,
+  `RPC.rs`, `Water.proto`); Cocoon `Source/Protocol/MainContext.ts`
+  `NativeHandlers` is a hand-authored reply table (temporary override); 11
+  Elements lack Element-local boundary tests (shared gates cover them);
+  `Maintain::Test::Boundary` 8/8 pass covering `Elements`/`Check_Elements`;
+  `Selfcheck.json` is regenerated green (12 checks, tests 344 passed / 0 failed
+  across 73 suites); no CI.
 
 ---
 

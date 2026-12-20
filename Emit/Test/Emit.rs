@@ -570,9 +570,8 @@ fn Fn_Excludes_Non_Product_Rows_Before_Writing() {
 
 	for Excluded in [B, C] {
 		assert!(
-			!SurfacesFlat.contains(&Squash(&format!(
-				"Row{{Surface:\"{Excluded}\""
-			))),
+			!SurfacesFlat
+				.contains(&Squash(&format!("Row{{Surface:\"{Excluded}\""))),
 			"non-product row must be excluded: {SurfacesText}"
 		);
 
@@ -740,9 +739,8 @@ fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
 
 	for Excluded in [PolicySkipped, Unobservable, Driver, Control] {
 		assert!(
-			!SurfacesFlat.contains(&Squash(&format!(
-				"Row{{Surface:\"{Excluded}\""
-			))),
+			!SurfacesFlat
+				.contains(&Squash(&format!("Row{{Surface:\"{Excluded}\""))),
 			"non-product row must be excluded: {SurfacesText}"
 		);
 

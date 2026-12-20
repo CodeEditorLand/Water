@@ -7,9 +7,9 @@
 //!   from `Hosted::Coverage::Observed_In` (`<WaterDir>/Coverage.json`, else
 //!   `<WaterDir>/Target/Coverage.json`), drops non-canonical bare names
 //!   (`Hosted::Coverage::Canonical`), writes one exact row per surface to
-//!   `<WaterDir>/Map/Mountain.json` with `candidate` and `surface` equal to
-//!   the surface, `tile` as `Mountain/<surface>`, `match` as `exact` and
-//!   `score` as `1`, and returns the row count.
+//!   `<WaterDir>/Map/Mountain.json` with `candidate` and `surface` equal to the
+//!   surface, `tile` as `Mountain/<surface>`, `match` as `exact` and `score` as
+//!   `1`, and returns the row count.
 //! - `MUST` derive every row from the augmented candidate dictionary only; it
 //!   never scans Mountain sources and never records file or manual provenance.
 //! - Refuses a missing, unreadable or malformed `<WaterDir>/Dictionary.json`,

@@ -521,7 +521,9 @@ fn Normalize_Port(
 /// Fallback for proxy identifiers whose context key differs from their shape
 /// interface name (e.g. `MainThreadChatSkills` ->
 /// `MainThreadLanguageModelToolsShape`).
-fn Canonical_Port_By_Method(
+///
+/// Shared with `Parity::Load_Events` for the same reason as `Canonical_Port`.
+pub fn Canonical_Port_By_Method(
 	Port:&str,
 
 	Shape_Of:&BBTreeMap<String, Vec<String>>,
@@ -545,7 +547,10 @@ fn Canonical_Port_By_Method(
 /// `ExtHostRPC/<numeric id>/$method` -> `ExtHostRPC/<Shape>`,
 /// `ExtHostRPC/MainThread<X>/$method` -> `ExtHostRPC/MainThread<X>Shape`,
 /// `Node/<builtin>/<method>` -> `Node/<builtin>`.
-fn Canonical_Port(
+///
+/// Shared with `Parity::Load_Events` so observed gRPC calls normalize to the
+/// same surfaces here and in the replay ledger.
+pub fn Canonical_Port(
 	Port:&str,
 
 	Shape_Of:&BBTreeMap<String, Vec<String>>,
@@ -596,7 +601,7 @@ fn Canonical_Port(
 }
 
 /// Reads `<WaterDir>/Protocol.json` `shapeMethods` as method -> shapes.
-fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
+pub fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	let Path = WaterDir.join("Protocol.json");
@@ -628,7 +633,7 @@ fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 }
 
 /// Reads `<WaterDir>/Protocol.json` `proxyOrder` in `MainContext` order.
-fn Proxy_Order_Of(WaterDir:&Path) -> Vec<String> {
+pub fn Proxy_Order_Of(WaterDir:&Path) -> Vec<String> {
 	let Path = WaterDir.join("Protocol.json");
 
 	let Ok(Text) = Hosted::File::Read(&Path) else {

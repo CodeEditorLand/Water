@@ -32,6 +32,11 @@
 //!   `UI_Receipt_Refuses_Malformed_UI_JSON` prove deterministic scenario
 //!   generation (dedupe/sort by `Id`, first package wins, counts) and the
 //!   generated `UI.json` preference and refusal in the receipt.
+//! - `Normalizes_ExtHostRpc_Ports_Through_Coverage_Canonical_Port` proves
+//!   observed gRPC ports (`ExtHostRPC/<numeric id>/$method`,
+//!   `ExtHostRPC/<context>/$method`, `ExtHostRPC/<Shape>/$method`) normalize
+//!   through the Coverage canonical-port mapping (`Protocol.json` `proxyOrder`
+//!   / `shapeMethods`) to the declared `ExtHostRPC/<Shape>` surfaces.
 //! - `MUST` fail the test when any count, list, ordering, digest or refusal
 //!   drifts.
 //!
@@ -3023,5 +3028,86 @@ fn UI_Receipt_Refuses_Malformed_UI_JSON() {
 	assert!(
 		Error.starts_with(&Dir.join("UI.json").display().to_string()),
 		"error names UI.json path: {Error}"
+	);
+}
+
+#[test]
+fn Normalizes_ExtHostRpc_Ports_Through_Coverage_Canonical_Port() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	JSON::Write(
+		&Dir.join("Dictionary.json"),
+		&json!({
+			"surfaces": [
+				"ExtHostRPC/MainThreadCommandsShape",
+				"ExtHostRPC/MainThreadLanguageModelToolsShape"
+			]
+		}),
+	)
+	.expect("write Dictionary.json");
+
+	JSON::Write(
+		&Dir.join("Protocol.json"),
+		&json!({
+			"proxyOrder": [
+				"MainThreadAuthenticationShape",
+				"MainThreadBulkEditsShape",
+				"MainThreadLanguageModelsShape",
+				"MainThreadEmbeddingsShape",
+				"MainThreadChatAgentsShape2",
+				"MainThreadChatAgentsShape",
+				"MainThreadChatContextShape",
+				"MainThreadChatDebugShape",
+				"MainThreadCommandsShape"
+			],
+			"shapeMethods": {
+				"MainThreadLanguageModelToolsShape": ["$getTools"]
+			}
+		}),
+	)
+	.expect("write Protocol.json");
+
+	let Items = vec![
+		Event("ExtHostRPC/9/$registerCommand", 4, 8, false),
+		Event("ExtHostRPC/MainThreadChatSkills/$getTools", 4, 8, false),
+		Event(
+			"ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+			4,
+			8,
+			false,
+		),
+	];
+
+	Write_Events_Harness(&Dir, &Items);
+
+	let Value = Parity::Fn(&Dir).expect("parity");
+
+	// Numeric id 9 maps through proxyOrder to MainThreadCommandsShape; the
+	// MainThreadChatSkills context key maps to the single shape declaring
+	// `$getTools`; the direct Shape port normalizes verbatim. The two schema
+	// methods stay unexercised.
+	assert_eq!(Count(&Value, "declared"), Some(4));
+
+	assert_eq!(Count(&Value, "observed"), Some(2));
+
+	assert_eq!(Count(&Value, "unexercised"), Some(2));
+
+	assert_eq!(Count(&Value, "match"), Some(2));
+
+	assert_eq!(Count(&Value, "mismatch"), Some(0));
+
+	assert_eq!(
+		Strings(&Value, "/match"),
+		vec![
+			"ExtHostRPC/MainThreadCommandsShape",
+			"ExtHostRPC/MainThreadLanguageModelToolsShape"
+		]
+	);
+
+	assert_eq!(
+		Strings(&Value, "/unexercised"),
+		vec!["registerHoverProvider", "setNotebookTypeResolver"]
 	);
 }

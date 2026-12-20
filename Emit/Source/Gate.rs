@@ -20,10 +20,10 @@
 //! - `Report` exposes the requested `Total`, `Product` and `Refused` counts,
 //!   the sorted `Sample` of refused surfaces, and the ledger `Ledger_Total` /
 //!   `Ledger_ProductTile` counts.
-//! - `Product_Tiles(<WaterDir>) -> Result<BBTreeSet<String>, String>`: validates
-//!   the ledger with the same rules and returns the sorted `ProductTile` set so
-//!   emitters can filter source-derived rows to product surfaces before asking
-//!   `Require` to gate them.
+//! - `Product_Tiles(<WaterDir>) -> Result<BBTreeSet<String>, String>`:
+//!   validates the ledger with the same rules and returns the sorted
+//!   `ProductTile` set so emitters can filter source-derived rows to product
+//!   surfaces before asking `Require` to gate them.
 //!
 //! ## Limits
 //!

@@ -22,14 +22,20 @@
 //!   dictionary.
 //! - `MUST` classify each declared surface using exact schema-first
 //!   normalization (verbatim port or final `/` segment, schema symbols before
-//!   dictionary surfaces, via `Core::Surface::Normalize_Preferred`):
-//!   `unexercised` when no event was recorded, `observed` when at least one
-//!   was, and `match` / `expected` / `mismatch` through `Classify::Fn` - a real
-//!   mismatch is any event with `Error: true` whose `Flow` is not an expected
-//!   failure (`fuzz/fail`, `ui/fail`, `synthetic/fail`, or any `Flow`
-//!   containing `/fail`), or duplicate call records for the same surface and
-//!   `ArgsBytes` that disagree on `ResultBytes`; a surface with no real
-//!   mismatch but at least one expected failure is `expected`.
+//!   dictionary surfaces, via `Core::Surface::Normalize_Preferred`), with the
+//!   Coverage canonical-port mapping as fallback for observed gRPC ports
+//!   (`ExtHostRPC/<numeric id>/$method` -> `ExtHostRPC/<proxyOrder[Index]>`,
+//!   `ExtHostRPC/MainThread<X>/$method` -> `ExtHostRPC/MainThread<X>Shape`,
+//!   `ExtHostRPC/<context>/$method` -> the single shape declaring `$method`,
+//!   via `Coverage::Coverage::{Canonical_Port, Canonical_Port_By_Method}` and
+//!   `Protocol.json` `proxyOrder`/`shapeMethods`): `unexercised` when no event
+//!   was recorded, `observed` when at least one was, and `match` / `expected` /
+//!   `mismatch` through `Classify::Fn` - a real mismatch is any event with
+//!   `Error: true` whose `Flow` is not an expected failure (`fuzz/fail`,
+//!   `ui/fail`, `synthetic/fail`, or any `Flow` containing `/fail`), or
+//!   duplicate call records for the same surface and `ArgsBytes` that disagree
+//!   on `ResultBytes`; a surface with no real mismatch but at least one
+//!   expected failure is `expected`.
 //! - `MUST` emit `<WaterDir>/Parity.json` as `{aliases:[], candidate,
 //!   counts:{declared,aliases,fields,observed,
 //!   unexercised,match,expected,mismatch}, expected:[], feasible, independent,
@@ -172,7 +178,17 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
-	let Events = Load_Events(&EventsPath, &Schema, &Dictionary)?;
+	let Shape_Of = Coverage::Coverage::Shape_Of_Method(WaterDir);
+
+	let Proxy_Order = Coverage::Coverage::Proxy_Order_Of(WaterDir);
+
+	let Events = Load_Events(
+		&EventsPath,
+		&Shape_Of,
+		&Proxy_Order,
+		&Schema,
+		&Dictionary,
+	)?;
 
 	let Observed:BBTreeSet<String> = Events.keys().cloned().collect();
 
@@ -339,12 +355,57 @@ fn Load_Stubs(
 	Ok(Out)
 }
 
+/// Normalizes one observed port: exact schema/dictionary match first, then the
+/// Coverage canonical-port mapping for runtime gRPC ports.
+fn Normalize_Event_Port(
+	Port:&str,
+
+	Schema:&BBTreeSet<String>,
+
+	Dictionary:&BBTreeSet<String>,
+
+	Shape_Of:&BBTreeMap<String, Vec<String>>,
+
+	Proxy_Order:&[String],
+) -> Option<String> {
+	if let Some(Name) =
+		Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
+	{
+		return Some(Name);
+	}
+
+	for Canonical in [
+		Coverage::Coverage::Canonical_Port(Port, Shape_Of, Proxy_Order),
+		Coverage::Coverage::Canonical_Port_By_Method(Port, Shape_Of),
+	]
+	.into_iter()
+	.flatten()
+	{
+		if let Some(Name) =
+			Core::Surface::Normalize_Preferred(&Canonical, Schema, Dictionary)
+		{
+			return Some(Name);
+		}
+
+		if Schema.contains(&Canonical) || Dictionary.contains(&Canonical) {
+			return Some(Canonical);
+		}
+	}
+
+	None
+}
+
 /// Normalizes every event row's `Port` schema-first against schema methods and
-/// dictionary surfaces and groups the call records by surface. Rows with an
-/// unknown port (including excluded interface fields) are not declared
-/// surfaces and are skipped; rows without a non-empty string `Port` refuse.
+/// dictionary surfaces (with the Coverage canonical-port fallback) and groups
+/// the call records by surface. Rows with an unknown port (including excluded
+/// interface fields) are not declared surfaces and are skipped; rows without a
+/// non-empty string `Port` refuse.
 fn Load_Events(
 	Path:&Path,
+
+	Shape_Of:&BBTreeMap<String, Vec<String>>,
+
+	Proxy_Order:&[String],
 
 	Schema:&BBTreeSet<String>,
 
@@ -379,9 +440,13 @@ fn Load_Events(
 			));
 		}
 
-		let Some(Surface) =
-			Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
-		else {
+		let Some(Surface) = Normalize_Event_Port(
+			Port,
+			Schema,
+			Dictionary,
+			Shape_Of,
+			Proxy_Order,
+		) else {
 			continue;
 		};
 

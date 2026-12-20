@@ -47,13 +47,14 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 			format!("{}: {}", DictionaryPath.display(), Error.Message())
 		})?;
 
-	let Observed = Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
-		format!(
-			"{}: {}",
-			WaterDir.join("Coverage.json").display(),
-			Error.Message()
-		)
-	})?;
+	let Observed =
+		Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
+			format!(
+				"{}: {}",
+				WaterDir.join("Coverage.json").display(),
+				Error.Message()
+			)
+		})?;
 
 	Dictionary.extend(Observed);
 
