@@ -287,6 +287,40 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			}
 		},
 
+		Some(Enum::RouteState { WaterDir }) => {
+			match Flow::RouteState::Fn(&WaterDir) {
+				Ok(Value) => {
+					let Counts =
+						Value.get("counts").cloned().unwrap_or_default();
+
+					let Field = |Name:&str| {
+						Counts
+							.get(Name)
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0)
+					};
+
+					println!(
+						"routeState total {} DriverCandidate {} Observed {} \
+						 Classified {} Corroborated {} ProductTile {} Gap {} \
+						 -> {}/RouteState.json",
+						Field("total"),
+						Field("DriverCandidate"),
+						Field("Observed"),
+						Field("Classified"),
+						Field("Corroborated"),
+						Field("ProductTile"),
+						Field("Gap"),
+						WaterDir.display()
+					);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("RouteState refused: {}", Error)),
+			}
+		},
+
 		Some(Enum::Reverse { WaterDir }) => {
 			match Reverse::Reverse::Fn(&WaterDir) {
 				Ok(Value) => {

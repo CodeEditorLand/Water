@@ -10,6 +10,7 @@
 //! - `oracle_parses_editor_and_water_dir`: the `Oracle` verb parses `--Editor`
 //!   and `--WaterDir`.
 //! - `route_parses_water_dir`: the `Route` verb parses `--WaterDir`.
+//! - `route_state_parses_water_dir`: the `RouteState` verb parses `--WaterDir`.
 //! - `lowercase_verb_is_refused`: a lowercase verb spelling fails the parse.
 //!
 //! ## Limits
@@ -64,6 +65,7 @@ fn every_verb_is_listed_in_help() {
 		"Schema",
 		"Coverage",
 		"Route",
+		"RouteState",
 		"Reverse",
 		"Parity",
 		"Flow",
@@ -203,6 +205,26 @@ fn route_parses_water_dir() {
 		},
 
 		_ => panic!("expected Route"),
+	}
+}
+
+/// `RouteState --WaterDir` parses the water directory flag.
+#[test]
+fn route_state_parses_water_dir() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"RouteState",
+		"--WaterDir",
+		"WaterDir",
+	])
+	.expect("parse RouteState");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::RouteState { WaterDir }) => {
+			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+		},
+
+		_ => panic!("expected RouteState"),
 	}
 }
 

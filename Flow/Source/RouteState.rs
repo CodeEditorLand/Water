@@ -53,7 +53,7 @@
 //! - `Policy.json`, `Unobservable.json` and `Corroboration.json` are optional
 //!   inputs; their absence yields zero policy rows / zero witnesses / zero
 //!   corroboration rows, never a silent `ProductTile`.
-//! - Not wired into `Selfcheck` or the CLI yet.
+//! - Wired into the CLI `RouteState` verb only; not wired into `Selfcheck` yet.
 
 use std::path::{Path, PathBuf};
 

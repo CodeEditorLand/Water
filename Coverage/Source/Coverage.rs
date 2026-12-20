@@ -500,8 +500,40 @@ fn Normalize_Port(
 		}
 	}
 
+	if let Some(Canonical) = Canonical_Port_By_Method(Port, Shape_Of) {
+		if Route.contains(&Canonical) {
+			return Some(Canonical);
+		}
+
+		if let Some(Name) = Normalize_Preferred(&Canonical, Schema, Dictionary)
+		{
+			return Some(Name);
+		}
+	}
+
 	if Route.contains(Port) {
 		return Some(Port.to_string());
+	}
+
+	None
+}
+
+/// Fallback for proxy identifiers whose context key differs from their shape
+/// interface name (e.g. `MainThreadChatSkills` -> `MainThreadLanguageModelToolsShape`).
+fn Canonical_Port_By_Method(
+	Port:&str,
+	Shape_Of:&BBTreeMap<String, Vec<String>>,
+) -> Option<String> {
+	let Parts:Vec<&str> = Port.split('/').collect();
+
+	if Parts.len() < 3 || Parts[0] != "ExtHostRPC" {
+		return None;
+	}
+
+	let Shapes = Shape_Of.get(Parts[2])?;
+
+	if Shapes.len() == 1 {
+		return Some(format!("ExtHostRPC/{}", Shapes[0]));
 	}
 
 	None

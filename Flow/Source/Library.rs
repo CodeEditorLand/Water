@@ -13,7 +13,14 @@
 //!   `Corroboration.json`, maps independent agreeing observed rows to
 //!   `Corroborated` and disagreeing rows to `Gap`/`Disagreement`, writes
 //!   deterministic `RouteState.json`, validates `Promote`/`Demote` transitions
-//!   and corroboration evidence/counts, and gates product rows) and `Selfcheck`
+//!   and corroboration evidence/counts, and gates product rows), `Corroboration`
+//!   (the deterministic generator that maps every route-observed surface with a
+//!   Policy witness to a `Corroboration.json` row `{Surface, Sources,
+//!   Independent, Agree, Witness}` and validates existing rows) and `Promotion`
+//!   (the explicit path that requires a green `Coverage::Check`, promotes
+//!   corroborated rows through `RouteState::Promote(..., ProductTile, true,
+//!   true)`, writes `Product:true`/`Gate:true`/`From` and rewrites/validates
+//!   `RouteState.json`), plus `Selfcheck`
 //!   (the gate sweep that runs coverage, the hard route partition gate,
 //!   reverse/parity, proves reverse and parity are byte-deterministic across
 //!   two runs, gates emitted identifiers against the schema/dictionary, proves
@@ -26,8 +33,9 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Flow::Flow` owns the fixpoint
-//!   and `Flow::Selfcheck` owns the gate sweep.
+//! - Nothing at this level: declaration file; `Flow::Flow` owns the fixpoint,
+//!   `Flow::Selfcheck` owns the gate sweep, `Flow::Corroboration` owns the
+//!   corroboration ledger and `Flow::Promotion` owns explicit promotion.
 
 #![allow(
 	non_snake_case,
@@ -40,7 +48,11 @@
 	clippy::single_match
 )]
 
+pub mod Corroboration;
+
 pub mod Flow;
+
+pub mod Promotion;
 
 pub mod RouteState;
 
