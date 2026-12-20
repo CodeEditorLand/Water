@@ -8,8 +8,8 @@
 //!   Mountain profiles and all `13` overlays; no configuration is dropped.
 //! - Proves rows are sorted by `ID`, unique, and deterministic across repeated
 //!   calls and distinct directories.
-//! - Proves the target marker resolver writes under `Target/` when markers
-//!   live there.
+//! - Proves the target marker resolver writes under `Target/` when markers live
+//!   there.
 //! - Proves the explicit profile/overlay tables match
 //!   `Mountain/Configuration/Source/Route.rs` when the sibling tree is present.
 //!
@@ -73,10 +73,7 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 	let Rows = Value["rows"].as_array().expect("rows array");
 
 	assert_eq!(Rows.len(), 931);
-	assert_eq!(
-		Value["routes"].as_array().expect("routes alias").len(),
-		931
-	);
+	assert_eq!(Value["routes"].as_array().expect("routes alias").len(), 931);
 
 	let IDs:Vec<&str> =
 		Rows.iter().filter_map(|Row| Row["ID"].as_str()).collect();
@@ -223,7 +220,8 @@ fn Tables_Match_Mountain_Route_Source() {
 		return;
 	}
 
-	let Text = std::fs::read_to_string(&Source).expect("read Mountain Route.rs");
+	let Text =
+		std::fs::read_to_string(&Source).expect("read Mountain Route.rs");
 
 	for (Name, _) in Policy::RouteRecord::PROFILES {
 		assert!(

@@ -8,13 +8,13 @@
 //!   `Invalid_Route: <Field>=<value>: <reason>` invariant refusal), every
 //!   Mountain `Route.rs` profile (`35`) and every `.env.Land.*` overlay (`13`).
 //!   Rows are sorted by `ID` and no configuration is discarded.
-//! - `Policy_Rows() -> Vec<Policy_Row>` projects every record row into a
-//!   Policy route row with `Strategy`, `Reason`, `Witness`, `Evidence` and a
+//! - `Policy_Rows() -> Vec<Policy_Row>` projects every record row into a Policy
+//!   route row with `Strategy`, `Reason`, `Witness`, `Evidence` and a
 //!   deterministic SHA-256 `Digest`.
 //! - `Document() -> Value` renders `Routes.json` with `schema`, `basis`,
 //!   `dimensions`, `invariants`, `counts`, `rows` and the `routes` alias.
-//! - `Invariants() -> &'static [&'static str]` returns the invariant rule
-//!   texts used by the combination validator and emitted route table.
+//! - `Invariants() -> &'static [&'static str]` returns the invariant rule texts
+//!   used by the combination validator and emitted route table.
 //! - `MUST` keep the spec tables aligned with
 //!   `Mountain/Configuration/Source/Route.rs` (`PRESETS` 15, `PROFILES` 35,
 //!   `OVERLAYS` 13) and the notes (`R1`-`R43`, `84` valid combinations).
@@ -42,13 +42,8 @@ pub const WORKBENCHES:[&str; 6] =
 	["Server", "Static", "Bundled", "Sky", "Desktop", "None"];
 
 /// Core extension-host dimension values (Variants §8).
-pub const EXTENSION_HOSTS:[&str; 5] = [
-	"ServerNode",
-	"CocoonNode",
-	"GroveWasm",
-	"ExtensionHostWorker",
-	"None",
-];
+pub const EXTENSION_HOSTS:[&str; 5] =
+	["ServerNode", "CocoonNode", "GroveWasm", "ExtensionHostWorker", "None"];
 
 /// Core transport dimension values (Variants §8).
 pub const TRANSPORTS:[&str; 7] = [
@@ -166,20 +161,55 @@ pub struct Policy_Row {
 
 /// Named Mountain route presets, sorted by name (mirrors `Route.rs` `PRESETS`).
 pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
-	("Bundled", "Tauri", "Bundled", "CocoonNode", "TauriIPC", "Static,ExtensionHost"),
+	(
+		"Bundled",
+		"Tauri",
+		"Bundled",
+		"CocoonNode",
+		"TauriIPC",
+		"Static,ExtensionHost",
+	),
 	("Electron", "Electron", "Desktop", "ServerNode", "ElectronIPC", "Desktop"),
-	("Embedded", "Tauri", "Embedded", "CocoonNode", "TauriIPC", "Static,ExtensionHost"),
-	("Headless", "Node", "None", "CocoonNode", "WebSocketDirect", "ExtensionHost"),
+	(
+		"Embedded",
+		"Tauri",
+		"Embedded",
+		"CocoonNode",
+		"TauriIPC",
+		"Static,ExtensionHost",
+	),
+	(
+		"Headless",
+		"Node",
+		"None",
+		"CocoonNode",
+		"WebSocketDirect",
+		"ExtensionHost",
+	),
 	("Ipc", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
 	("Minimal", "Tauri", "Embedded", "None", "TauriIPC", "Static"),
 	("Remote", "Tauri", "RemoteWeb", "ServerNode", "ServerWS", "Static"),
 	("Server", "Tauri", "Server", "ServerNode", "ServerWS", "Server"),
 	("ServerBrowser", "Browser", "Server", "ServerNode", "ServerWS", "Server"),
 	("ServerNode", "Node", "Server", "ServerNode", "ServerWS", "Server"),
-	("Sidecar", "Tauri", "Static", "CocoonNode", "TauriIPC", "Static,ExtensionHost"),
+	(
+		"Sidecar",
+		"Tauri",
+		"Static",
+		"CocoonNode",
+		"TauriIPC",
+		"Static,ExtensionHost",
+	),
 	("Sky", "Tauri", "Sky", "CocoonNode", "TauriIPC", "Static,ExtensionHost"),
 	("Static", "Tauri", "Static", "None", "TauriIPC", "Static"),
-	("Worker", "Tauri", "Static", "WebWorker", "TauriIPC", "Static,ExtensionHostWorker"),
+	(
+		"Worker",
+		"Tauri",
+		"Static",
+		"WebWorker",
+		"TauriIPC",
+		"Static,ExtensionHostWorker",
+	),
 	(
 		"WorkerBrowser",
 		"Browser",
@@ -249,12 +279,18 @@ pub const OVERLAYS:[(&str, Option<&str>); 13] = [
 ];
 
 /// Returns the invariant rule texts.
-pub fn Invariants() -> &'static [&'static str] {
-	&INVARIANTS
-}
+pub fn Invariants() -> &'static [&'static str] { &INVARIANTS }
 
 /// Looks up one preset row.
-fn Preset(Name:&str) -> Option<(&'static str, &'static str, &'static str, &'static str, &'static str)> {
+fn Preset(
+	Name:&str,
+) -> Option<(
+	&'static str,
+	&'static str,
+	&'static str,
+	&'static str,
+	&'static str,
+)> {
 	PRESETS
 		.iter()
 		.find(|Row| Row.0 == Name)
@@ -264,13 +300,18 @@ fn Preset(Name:&str) -> Option<(&'static str, &'static str, &'static str, &'stat
 /// Derives the compile flavours for a combination row.
 fn Compile_For(
 	_Shell:&str,
+
 	Workbench:&str,
+
 	ExtensionHost:&str,
+
 	Transport:&str,
 ) -> String {
 	match Workbench {
 		"Server" => "Server".to_string(),
+
 		"Desktop" => "Desktop".to_string(),
+
 		"None" => {
 			if ExtensionHost == "ExtensionHostWorker" {
 				"ExtensionHostWorker".to_string()
@@ -278,6 +319,7 @@ fn Compile_For(
 				"ExtensionHost".to_string()
 			}
 		},
+
 		"Static" | "Bundled" | "Sky" => {
 			if ExtensionHost == "None" {
 				"Static".to_string()
@@ -291,6 +333,7 @@ fn Compile_For(
 				"Static,ExtensionHost".to_string()
 			}
 		},
+
 		_ => "Static".to_string(),
 	}
 }
@@ -299,8 +342,11 @@ fn Compile_For(
 /// invariants; the refusal names the offending field.
 fn Validate_Combination(
 	Shell:&str,
+
 	Workbench:&str,
+
 	ExtensionHost:&str,
+
 	Transport:&str,
 ) -> Result<(), String> {
 	if Workbench == "Server" {
@@ -405,10 +451,8 @@ fn Validate_Combination(
 		}
 
 		if Shell == "Tauri" {
-			if !matches!(
-				Transport,
-				"TauriIPC" | "TauriChannel" | "TauriEvents"
-			) {
+			if !matches!(Transport, "TauriIPC" | "TauriChannel" | "TauriEvents")
+			{
 				return Err(format!(
 					"Invalid_Route: Transport={}: Shell=Tauri requires \
 					 Transport=TauriIPC, TauriChannel or TauriEvents",
@@ -458,47 +502,78 @@ fn Validate_Combination(
 fn Named_Rows() -> Vec<Row> {
 	struct Named {
 		ID:&'static str,
+
 		Shell:&'static str,
+
 		Workbench:&'static str,
+
 		ExtensionHost:&'static str,
+
 		Transport:&'static str,
+
 		Compile:&'static str,
+
 		Status:&'static str,
+
 		Reason:&'static str,
+
 		Evidence:&'static str,
 	}
 
 	let Named:[Named; 43] = [
 		Named {
 			ID:"R1",
+
 			Shell:"Browser",
+
 			Workbench:"Server",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Server",
+
 			Status:"Valid",
+
 			Reason:"Pure Node server (browser or headless); verified HTTP 200",
+
 			Evidence:"Route-Matrix-2026-12-18.md §2 R1, §8 verified",
 		},
 		Named {
 			ID:"R2",
+
 			Shell:"Tauri",
+
 			Workbench:"Server",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Server",
+
 			Status:"Valid",
+
 			Reason:"Tauri webview + vanilla Node server; verified HTTP 200",
+
 			Evidence:"Route-Matrix-2026-12-18.md §2 R2, §8 verified",
 		},
 		Named {
 			ID:"R3",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Valid",
+
 			Reason:"Tauri webview + static vanilla workbench + Cocoon node ext \
 			 host; shim verified with fixture (R3a Sky / R3b Bundled variants \
 			 preserved)",
@@ -506,454 +581,741 @@ fn Named_Rows() -> Vec<Row> {
 		},
 		Named {
 			ID:"R4",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"None",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static",
+
 			Status:"Gate",
+
 			Reason:"Static workbench no extension host; tree exists, route branch \
 			 not wired in Mountain",
 			Evidence:"Route-Matrix-2026-12-18.md §2 R4, §8",
 		},
 		Named {
 			ID:"R5",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"IPC",
+
 			Status:"Gate",
+
 			Reason:"Tauri IPC route; declared, not implemented",
+
 			Evidence:"Route-Matrix-2026-12-18.md §2 R5, §8",
 		},
 		Named {
 			ID:"R6",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"GroveWasm",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Grove WASM extension host; API parity unfinished",
+
 			Evidence:"Route-Matrix-2026-12-18.md §2 R6",
 		},
 		Named {
 			ID:"R7",
+
 			Shell:"Electron",
+
 			Workbench:"Desktop",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ElectronIPC",
+
 			Compile:"Desktop",
+
 			Status:"Gate",
+
 			Reason:"Legacy Electron/Sky Electron workbench; deprecated, not a \
 			 target",
 			Evidence:"Route-Matrix-2026-12-18.md §2 R7, §8",
 		},
 		Named {
 			ID:"R8",
+
 			Shell:"Browser",
+
 			Workbench:"Sky",
+
 			ExtensionHost:"None",
+
 			Transport:"None",
+
 			Compile:"Static",
+
 			Status:"Gate",
+
 			Reason:"Browser with Sky shell; dev/legacy",
+
 			Evidence:"Route-Matrix-2026-12-18.md §2 R8",
 		},
 		Named {
 			ID:"R9",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonInProcess",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Tauri + static + Cocoon in-process; bring-up only, no \
 			 isolation",
 			Evidence:"Route-Matrix-2026-12-18.md §6 R9",
 		},
 		Named {
 			ID:"R10",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"ExtensionHostWorker",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHostWorker",
+
 			Status:"Gate",
+
 			Reason:"Tauri + static + WebWorker extension host; not wired",
+
 			Evidence:"Route-Matrix-2026-12-18.md §6 R10, §8",
 		},
 		Named {
 			ID:"R11",
+
 			Shell:"Tauri",
+
 			Workbench:"Server",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Server",
+
 			Status:"Gate",
+
 			Reason:"Tauri + local server workbench proxied through Mountain; \
 			 not wired",
 			Evidence:"Route-Matrix-2026-12-18.md §6 R11",
 		},
 		Named {
 			ID:"R12",
+
 			Shell:"Tauri",
+
 			Workbench:"RemoteWeb",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Static",
+
 			Status:"Gate",
+
 			Reason:"Tauri + static workbench + remote vscode-server; not wired",
+
 			Evidence:"Route-Matrix-2026-12-18.md §6 R12, §8",
 		},
 		Named {
 			ID:"R13",
+
 			Shell:"Node",
+
 			Workbench:"Sky",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"WebSocketDirect",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Node server + Sky shell hybrid dev route; not wired",
+
 			Evidence:"Route-Matrix-2026-12-18.md §6 R13",
 		},
 		Named {
 			ID:"R14",
+
 			Shell:"Tauri",
+
 			Workbench:"Bundled",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"IPC",
+
 			Status:"Gate",
+
 			Reason:"Bundled workbench + Cocoon child + TauriIPC + IPC compile; \
 			 not implemented",
 			Evidence:"Route-Matrix-2026-12-18.md §6 R14",
 		},
 		Named {
 			ID:"R15",
+
 			Shell:"Browser",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"WebSocketDirect",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Browser + standalone Cocoon over WebSocket (Mist/B7-S6); \
 			 legacy WS direct",
 			Evidence:"Route-Matrix-2026-12-18.md §6 R15, §8",
 		},
 		Named {
 			ID:"R16",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Multi-host: N extension hosts sharing one main-thread peer; \
 			 not wired",
 			Evidence:"Route-Matrix-2026-12-18.md §6 R16",
 		},
 		Named {
 			ID:"R17",
+
 			Shell:"Tauri",
+
 			Workbench:"Server",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Server",
+
 			Status:"Invalid",
+
 			Reason:"Invalid_Route: Transport=TauriIPC: Workbench=Server requires \
 			 Transport=ServerWS",
 			Evidence:"Route-Matrix-2026-12-18.md §6 R17; §4 invariants",
 		},
 		Named {
 			ID:"R18",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"GroveWasm",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Grove WASM in webview/worker; no Node sidecar, parity \
 			 unfinished",
 			Evidence:"Route-Matrix-2026-12-18.md §6 R18",
 		},
 		Named {
 			ID:"R19",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"None",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static",
+
 			Status:"Gate",
+
 			Reason:"Static workbench, no ext host, no server; \
 			 docs/preview/disabled mode",
 			Evidence:"Route-Matrix-2026-12-18.md §6 R19, §8",
 		},
 		Named {
 			ID:"R20",
+
 			Shell:"Tauri",
+
 			Workbench:"RemoteWeb",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Static",
+
 			Status:"Gate",
+
 			Reason:"Remote/tunnel route; Mountain only shell",
+
 			Evidence:"Route-Matrix-2026-12-18.md §6 R20, §8",
 		},
 		Named {
 			ID:"R21",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"ExtensionHostWorker",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHostWorker",
+
 			Status:"Gate",
+
 			Reason:"Tauri + static workbench + ExtensionHostWorker; not wired",
+
 			Evidence:"Variants-2026-12-18.md §3 R21",
 		},
 		Named {
 			ID:"R22",
+
 			Shell:"Tauri",
+
 			Workbench:"Bundled",
+
 			ExtensionHost:"ExtensionHostWorker",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHostWorker",
+
 			Status:"Gate",
+
 			Reason:"Tauri + bundled workbench + ExtensionHostWorker; not wired",
+
 			Evidence:"Variants-2026-12-18.md §3 R22",
 		},
 		Named {
 			ID:"R23",
+
 			Shell:"Browser",
+
 			Workbench:"Bundled",
+
 			ExtensionHost:"ExtensionHostWorker",
+
 			Transport:"None",
+
 			Compile:"Static,ExtensionHostWorker",
+
 			Status:"Gate",
+
 			Reason:"Browser + bundled workbench + ExtensionHostWorker; pure web \
 			 not wired",
 			Evidence:"Variants-2026-12-18.md §3 R23",
 		},
 		Named {
 			ID:"R24",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Tauri + static + Cocoon child + NodeBridge vs Rust parent \
 			 hop variants; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R24",
 		},
 		Named {
 			ID:"R25",
+
 			Shell:"Tauri",
+
 			Workbench:"Sky",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriEvents",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Tauri + Sky + Cocoon + TauriEvents legacy sky:// bridge",
+
 			Evidence:"Variants-2026-12-18.md §3 R25",
 		},
 		Named {
 			ID:"R26",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriChannel",
+
 			Compile:"IPC",
+
 			Status:"Gate",
+
 			Reason:"Tauri + static + Cocoon + TauriChannel vanilla \
 			 IMainProcessService/ChannelClient framing; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R26",
 		},
 		Named {
 			ID:"R27",
+
 			Shell:"Tauri",
+
 			Workbench:"Server",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Server",
+
 			Status:"Gate",
+
 			Reason:"Tauri + server workbench proxied through Mountain; not wired",
+
 			Evidence:"Variants-2026-12-18.md §3 R27",
 		},
 		Named {
 			ID:"R28",
+
 			Shell:"Tauri",
+
 			Workbench:"Server",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Server",
+
 			Status:"Gate",
+
 			Reason:"Tauri + server workbench + remote extension host tunnel; not \
 			 wired",
 			Evidence:"Variants-2026-12-18.md §3 R28",
 		},
 		Named {
 			ID:"R29",
+
 			Shell:"Tauri",
+
 			Workbench:"Server",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Server",
+
 			Status:"Gate",
+
 			Reason:"Node server + Tauri webview + external browser \
 			 simultaneously; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R29",
 		},
 		Named {
 			ID:"R30",
+
 			Shell:"Tauri",
+
 			Workbench:"Embedded",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Tauri + embedded workbench (asset/embed protocol, no HTTP) + \
 			 Cocoon; embedded incomplete",
 			Evidence:"Variants-2026-12-18.md §3 R30; Monitor-Build-Organization.md",
 		},
 		Named {
 			ID:"R31",
+
 			Shell:"Tauri",
+
 			Workbench:"Embedded",
+
 			ExtensionHost:"None",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static",
+
 			Status:"Gate",
+
 			Reason:"Tauri + embedded workbench + no ext host minimal; incomplete",
+
 			Evidence:"Variants-2026-12-18.md §3 R31",
 		},
 		Named {
 			ID:"R32",
+
 			Shell:"Tauri",
+
 			Workbench:"Bundled",
+
 			ExtensionHost:"CocoonInProcess",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Tauri + bundled workbench + Cocoon in-process; bring-up only",
+
 			Evidence:"Variants-2026-12-18.md §3 R32",
 		},
 		Named {
 			ID:"R33",
+
 			Shell:"Node",
+
 			Workbench:"None",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"WebSocketDirect",
+
 			Compile:"ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Headless/CI Rest ExtensionHost + Cocoon shim, no workbench \
 			 or shell; route smoke gate pending",
 			Evidence:"Variants-2026-12-18.md §3 R33",
 		},
 		Named {
 			ID:"R34",
+
 			Shell:"Node",
+
 			Workbench:"None",
+
 			ExtensionHost:"ExtensionHostWorker",
+
 			Transport:"None",
+
 			Compile:"ExtensionHostWorker",
+
 			Status:"Gate",
+
 			Reason:"Headless worker ExtensionHostWorker in Node worker/isolate; \
 			 not wired",
 			Evidence:"Variants-2026-12-18.md §3 R34",
 		},
 		Named {
 			ID:"R35",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Multi-window: N Tauri windows sharing one \
 			 server/Cocoon/Mountain; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R35",
 		},
 		Named {
 			ID:"R36",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Multi-workspace: N Cocoon children per workspace; not wired",
+
 			Evidence:"Variants-2026-12-18.md §3 R36",
 		},
 		Named {
 			ID:"R37",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"ExtensionHostWorker",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHostWorker",
+
 			Status:"Gate",
+
 			Reason:"Multi-host local Node + web worker + remote ext hosts \
 			 concurrently; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R37",
 		},
 		Named {
 			ID:"R38",
+
 			Shell:"Tauri",
+
 			Workbench:"RemoteWeb",
+
 			ExtensionHost:"ServerNode",
+
 			Transport:"ServerWS",
+
 			Compile:"Static",
+
 			Status:"Gate",
+
 			Reason:"Remote tunnel Tauri shell + remote server + web workbench; \
 			 local Mountain only shell",
 			Evidence:"Variants-2026-12-18.md §3 R38",
 		},
 		Named {
 			ID:"R39",
+
 			Shell:"Tauri",
+
 			Workbench:"Embedded",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Portable single-file Rest Bundle + esbuild Cocoon bundle + \
 			 Tauri embedded payload; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R39",
 		},
 		Named {
 			ID:"R40",
+
 			Shell:"Browser",
+
 			Workbench:"Bundled",
+
 			ExtensionHost:"ExtensionHostWorker",
+
 			Transport:"None",
+
 			Compile:"Static,ExtensionHostWorker",
+
 			Status:"Gate",
+
 			Reason:"Offline/PWA Browser bundled + service worker + \
 			 ExtensionHostWorker; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R40",
 		},
 		Named {
 			ID:"R41",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Gate",
+
 			Reason:"Dev hot reload Vite/Astro + Cocoon watch + Rest watch + \
 			 Mountain reload; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R41",
 		},
 		Named {
 			ID:"R42",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"CocoonNode",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static,ExtensionHost",
+
 			Status:"Valid",
+
 			Reason:"Test/smoke fixture extension + Cocoon shim; current \
 			 verified path",
 			Evidence:"Route-Matrix-2026-12-18.md §8 R3 shim verified with \
@@ -961,12 +1323,19 @@ fn Named_Rows() -> Vec<Row> {
 		},
 		Named {
 			ID:"R43",
+
 			Shell:"Tauri",
+
 			Workbench:"Static",
+
 			ExtensionHost:"None",
+
 			Transport:"TauriIPC",
+
 			Compile:"Static",
+
 			Status:"Gate",
+
 			Reason:"Minimal shell Tauri static workbench, no ext host, no IPC \
 			 beyond window/file basics; not wired",
 			Evidence:"Variants-2026-12-18.md §3 R43",
@@ -975,18 +1344,20 @@ fn Named_Rows() -> Vec<Row> {
 
 	Named
 		.iter()
-		.map(|Item| Row {
-			ID:Item.ID.to_string(),
-			Kind:"Route".to_string(),
-			Route:Item.ID.to_string(),
-			Shell:Item.Shell.to_string(),
-			Workbench:Item.Workbench.to_string(),
-			ExtensionHost:Item.ExtensionHost.to_string(),
-			Transport:Item.Transport.to_string(),
-			Compile:Item.Compile.to_string(),
-			Status:Item.Status.to_string(),
-			Reason:Item.Reason.to_string(),
-			Evidence:Item.Evidence.to_string(),
+		.map(|Item| {
+			Row {
+				ID:Item.ID.to_string(),
+				Kind:"Route".to_string(),
+				Route:Item.ID.to_string(),
+				Shell:Item.Shell.to_string(),
+				Workbench:Item.Workbench.to_string(),
+				ExtensionHost:Item.ExtensionHost.to_string(),
+				Transport:Item.Transport.to_string(),
+				Compile:Item.Compile.to_string(),
+				Status:Item.Status.to_string(),
+				Reason:Item.Reason.to_string(),
+				Evidence:Item.Evidence.to_string(),
+			}
 		})
 		.collect()
 }
@@ -999,12 +1370,8 @@ pub fn Rows() -> Vec<Row> {
 		for Workbench in WORKBENCHES {
 			for ExtensionHost in EXTENSION_HOSTS {
 				for Transport in TRANSPORTS {
-					let Compile = Compile_For(
-						Shell,
-						Workbench,
-						ExtensionHost,
-						Transport,
-					);
+					let Compile =
+						Compile_For(Shell, Workbench, ExtensionHost, Transport);
 
 					let (Status, Reason) =
 						match Validate_Combination(
@@ -1063,18 +1430,24 @@ pub fn Rows() -> Vec<Row> {
 			Transport:Transport.to_string(),
 			Compile:Compile.to_string(),
 			Status:"Valid".to_string(),
-			Reason:format!(
-				"profile maps to preset {}; preserved",
-				Preset_Name
-			),
-			Evidence:"Mountain/Configuration/Source/Route.rs PROFILES".to_string(),
+			Reason:format!("profile maps to preset {}; preserved", Preset_Name),
+			Evidence:"Mountain/Configuration/Source/Route.rs PROFILES"
+				.to_string(),
 		});
 	}
 
 	for (Name, Implied) in OVERLAYS {
-		let (Route, Shell, Workbench, ExtensionHost, Transport, Compile, Reason) =
-			match Implied.and_then(Preset) {
-				Some((Shell, Workbench, ExtensionHost, Transport, Compile)) => (
+		let (
+			Route,
+			Shell,
+			Workbench,
+			ExtensionHost,
+			Transport,
+			Compile,
+			Reason,
+		) = match Implied.and_then(Preset) {
+			Some((Shell, Workbench, ExtensionHost, Transport, Compile)) => {
+				(
 					Implied.unwrap_or("Unchanged").to_string(),
 					Shell.to_string(),
 					Workbench.to_string(),
@@ -1085,9 +1458,11 @@ pub fn Rows() -> Vec<Row> {
 						"route-relevant overlay maps to preset {}; preserved",
 						Implied.unwrap_or("")
 					),
-				),
+				)
+			},
 
-				None => (
+			None => {
+				(
 					"Unchanged".to_string(),
 					String::new(),
 					String::new(),
@@ -1095,8 +1470,9 @@ pub fn Rows() -> Vec<Row> {
 					String::new(),
 					String::new(),
 					"tier-only overlay; route unchanged; preserved".to_string(),
-				),
-			};
+				)
+			},
+		};
 
 		Out.push(Row {
 			ID:format!("Overlay/{}", Name),
@@ -1130,10 +1506,8 @@ pub fn Policy_Rows() -> Vec<Policy_Row> {
 				"Skip".to_string()
 			};
 
-			let Witness = vec![
-				format!("Routes.json/{}", Row.ID),
-				Row.Evidence.clone(),
-			];
+			let Witness =
+				vec![format!("Routes.json/{}", Row.ID), Row.Evidence.clone()];
 
 			let mut Policy = Policy_Row {
 				ID:Row.ID,
@@ -1185,19 +1559,14 @@ pub fn Document() -> Value {
 
 	let Route_Count = Rows.iter().filter(|Row| Row.Kind == "Route").count();
 
-	let Combination_Count = Rows
-		.iter()
-		.filter(|Row| Row.Kind == "Combination")
-		.count();
+	let Combination_Count =
+		Rows.iter().filter(|Row| Row.Kind == "Combination").count();
 
-	let Profile_Count =
-		Rows.iter().filter(|Row| Row.Kind == "Profile").count();
+	let Profile_Count = Rows.iter().filter(|Row| Row.Kind == "Profile").count();
 
-	let Overlay_Count =
-		Rows.iter().filter(|Row| Row.Kind == "Overlay").count();
+	let Overlay_Count = Rows.iter().filter(|Row| Row.Kind == "Overlay").count();
 
-	let Valid_Count =
-		Rows.iter().filter(|Row| Row.Status == "Valid").count();
+	let Valid_Count = Rows.iter().filter(|Row| Row.Status == "Valid").count();
 
 	let Invalid_Count =
 		Rows.iter().filter(|Row| Row.Status == "Invalid").count();
@@ -1242,8 +1611,8 @@ pub fn Document() -> Value {
 			},
 		},
 		"invariants": INVARIANTS,
-		"rows": Rows_Value.clone(),
 		"routes": Rows_Value,
+		"rows": Rows_Value.clone(),
 		"schema": "Routes/0.1.0",
 	})
 }

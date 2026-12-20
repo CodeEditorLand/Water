@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Proves `Emit::Fn` emits Mountain's `Configuration/Generated/Route.rs`
-//!   when `RouteState.json` carries a `routes` section: only `Valid` rows in
+//! - Proves `Emit::Fn` emits Mountain's `Configuration/Generated/Route.rs` when
+//!   `RouteState.json` carries a `routes` section: only `Valid` rows in
 //!   `ProductTile` or `DriverCandidate` state become `ROUTES` rows sorted by
 //!   `ID`, invalid combination reasons become sorted `INVARIANTS`, counts match
 //!   the ledger, `DIGEST` is 64 hex, `Find(ID)` is emitted and `Module.rs`
@@ -18,8 +18,8 @@
 //!
 //! ## Limits
 //!
-//! - Fixture-based tests over temporary directories and a local `rustc`
-//!   compile of the generated tree; they do not read the real Mountain tree.
+//! - Fixture-based tests over temporary directories and a local `rustc` compile
+//!   of the generated tree; they do not read the real Mountain tree.
 
 #![allow(
 	non_snake_case,
@@ -78,11 +78,7 @@ fn Route_Row(
 
 /// Writes a valid R2P2 `RouteState.json` whose listed surfaces are all
 /// corroborated `ProductTile` rows, optionally with a `routes` section.
-fn Write_RouteState(
-	WaterDir:&Path,
-	Surfaces:&[&str],
-	Routes:Option<&[Value]>,
-) {
+fn Write_RouteState(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
 	let mut Names:Vec<String> =
 		Surfaces.iter().map(|Item| (*Item).to_string()).collect();
 
@@ -142,7 +138,8 @@ fn Write_RouteState(
 		Document["routes"] = json!(Routes);
 	}
 
-	let Text = serde_json::to_string_pretty(&Document).expect("route state json");
+	let Text =
+		serde_json::to_string_pretty(&Document).expect("route state json");
 
 	std::fs::write(WaterDir.join("RouteState.json"), Text)
 		.expect("write route state");
@@ -169,10 +166,7 @@ fn Setup(
 
 	std::fs::write(
 		WaterDir.join("Map/Mountain.json"),
-		format!(
-			"{{\"files\":[{}],\"route\":\"Mountain\"}}",
-			Rows.join(",")
-		),
+		format!("{{\"files\":[{}],\"route\":\"Mountain\"}}", Rows.join(",")),
 	)
 	.expect("write map");
 
@@ -355,6 +349,7 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 			 State:\"DriverCandidate\",Reason:\"valid combination\",\
 			 Evidence:\"Route-Matrix-2026-12-18.md §4\",}"
 		)),
+
 		"{Text}"
 	);
 
@@ -402,27 +397,29 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 		.find(&Squash("Row{ID:\"Combination/Tauri"))
 		.expect("combination row");
 
-	let OverlayAt = Flat.find(&Squash("Row{ID:\"Overlay/Bundled\"")).expect("overlay row");
+	let OverlayAt =
+		Flat.find(&Squash("Row{ID:\"Overlay/Bundled\"")).expect("overlay row");
 
-	let ProfileAt = Flat.find(&Squash("Row{ID:\"Profile/debug\"")).expect("profile row");
+	let ProfileAt =
+		Flat.find(&Squash("Row{ID:\"Profile/debug\"")).expect("profile row");
 
 	let RouteAt = Flat.find(&Squash("Row{ID:\"R2\"")).expect("route row");
 
 	assert!(
-		CombinationAt < OverlayAt && OverlayAt < ProfileAt && ProfileAt < RouteAt,
+		CombinationAt < OverlayAt
+			&& OverlayAt < ProfileAt
+			&& ProfileAt < RouteAt,
 		"route rows must be sorted by ID: {Text}"
 	);
 
 	let _Digest = Named_Digest(&Text, "DIGEST");
 
-	let Module = std::fs::read_to_string(Out.join("Module.rs")).expect("module");
+	let Module =
+		std::fs::read_to_string(Out.join("Module.rs")).expect("module");
 
 	let ModuleFlat = Squash(&Module);
 
-	assert!(
-		ModuleFlat.contains(&Squash("#[path = \"Route.rs\"]")),
-		"{Module}"
-	);
+	assert!(ModuleFlat.contains(&Squash("#[path = \"Route.rs\"]")), "{Module}");
 
 	assert!(ModuleFlat.contains("pubmodRoute;"), "{Module}");
 
@@ -468,7 +465,8 @@ fn Fn_Omits_Route_Table_When_Routes_Absent() {
 
 	assert!(!Out.join("Route.rs").exists(), "Route.rs must not be emitted");
 
-	let Module = std::fs::read_to_string(Out.join("Module.rs")).expect("module");
+	let Module =
+		std::fs::read_to_string(Out.join("Module.rs")).expect("module");
 
 	assert!(
 		!Squash(&Module).contains("pubmodRoute;"),
@@ -576,6 +574,7 @@ fn Read_Refuses_Malformed_Route_Section() {
 
 		let Error = match Route::Read(Dir) {
 			Err(Error) => Error,
+
 			Ok(_) => panic!("must refuse"),
 		};
 
@@ -641,8 +640,7 @@ fn Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence() {
 
 	Reversed.reverse();
 
-	let (Root_One, Mountain_One, Water_One) =
-		Setup(&[Surface], Some(&Routes));
+	let (Root_One, Mountain_One, Water_One) = Setup(&[Surface], Some(&Routes));
 
 	let (Root_Two, Mountain_Two, Water_Two) =
 		Setup(&[Surface], Some(&Reversed));
@@ -651,11 +649,13 @@ fn Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence() {
 
 	assert_eq!(Emit::Fn(&Mountain_Two, &Water_Two).expect("emit two"), 6);
 
-	let One = std::fs::read_to_string(Generated(&Mountain_One).join("Route.rs"))
-		.expect("one route");
+	let One =
+		std::fs::read_to_string(Generated(&Mountain_One).join("Route.rs"))
+			.expect("one route");
 
-	let Two = std::fs::read_to_string(Generated(&Mountain_Two).join("Route.rs"))
-		.expect("two route");
+	let Two =
+		std::fs::read_to_string(Generated(&Mountain_Two).join("Route.rs"))
+			.expect("two route");
 
 	assert_eq!(
 		One, Two,
@@ -673,8 +673,9 @@ fn Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence() {
 
 	Emit::Fn(&Mountain_Three, &Water_Three).expect("emit three");
 
-	let Three = std::fs::read_to_string(Generated(&Mountain_Three).join("Route.rs"))
-		.expect("three route");
+	let Three =
+		std::fs::read_to_string(Generated(&Mountain_Three).join("Route.rs"))
+			.expect("three route");
 
 	assert_ne!(
 		Before,

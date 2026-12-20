@@ -3764,6 +3764,7 @@ fn Write_Cocoon_Fixture(WaterDir:&Path) {
 
 	std::fs::write(
 		WaterDir.join("Policy.json"),
+
 		r#"{
   "surfaces": [
     {"Surface":"ExtHostRPC/MainThreadCommandsShape","Effect":"Read","Strategy":"Fuzz","Skip":false,"Channel":"","Reason":"r","Witness":["w"],"Evidence":["e"]},
@@ -3939,6 +3940,7 @@ fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
 
 	std::fs::write(
 		&Policy,
+
 		r#"{"surfaces":[{"Surface":"ExtHostRPC/MainThreadCommandsShape","Reason":"r","Witness":["w"],"Evidence":["e"]}]}"#,
 	)
 	.expect("write short policy");
@@ -4106,6 +4108,7 @@ fn Cocoon_Output_Is_Deterministic_Across_Input_Order() {
 
 	std::fs::write(
 		WaterDir.join("Policy.json"),
+
 		r#"{
   "surfaces": [
     {"Surface":"ExtHostRPC/MainThreadThemingShape","Reason":"r","Witness":["w"],"Evidence":["e"]},
@@ -4192,6 +4195,7 @@ fn Cocoon_Refuses_Malformed_Policy_And_Events() {
 
 	std::fs::write(
 		&Policy,
+
 		r#"{"surfaces":[{"Surface":"ExtHostRPC/MainThreadCommandsShape","Reason":"r","Witness":[],"Evidence":["e"]}]}"#,
 	)
 	.expect("write policy without witness");
@@ -4269,6 +4273,7 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 
 	std::fs::write(
 		&Protocol,
+
 		r#"{"proxyOrder":["MainThreadCommandsShape","MainThreadCommandsShape"],"shapeMethods":{"MainThreadCommandsShape":[]}}"#,
 	)
 	.expect("write duplicate shape protocol");
@@ -4283,6 +4288,7 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 
 	std::fs::write(
 		&Protocol,
+
 		r#"{"proxyOrder":["MainThreadCommandsShape"],"shapeMethods":{"MainThreadCommandsShape":["$getCommands","$getCommands"]}}"#,
 	)
 	.expect("write duplicate method protocol");
@@ -4299,6 +4305,7 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 
 	std::fs::write(
 		&Protocol,
+
 		r#"{"proxyOrder":["MainThreadCommandsShape"],"shapeMethods":{"MainThreadCommandsShape":["getCommands"]}}"#,
 	)
 	.expect("write non-dollar protocol method");

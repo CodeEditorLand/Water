@@ -205,10 +205,7 @@ fn Missing_Policy_Leaves_Single_Source_Not_Independent() {
 
 	assert_eq!(Rows[0]["Agree"], json!(true));
 
-	assert_eq!(
-		Rows[0]["Witness"],
-		json!("sources agree: Harness/Events.json")
-	);
+	assert_eq!(Rows[0]["Witness"], json!("sources agree: Harness/Events.json"));
 }
 
 /// Proves the ledger bytes are deterministic across runs and directories.
@@ -265,16 +262,13 @@ fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
 
 	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
 
-	Policy["surfaces"]
-		.as_array_mut()
-		.expect("surfaces")
-		.push(json!({
-			"Effect": "Read",
-			"Reason": "oracle agrees",
-			"Skip": false,
-			"Strategy": "Fuzz",
-			"Surface": "ExtHostRPC/ExtHostCommentsShape",
-		}));
+	Policy["surfaces"].as_array_mut().expect("surfaces").push(json!({
+		"Effect": "Read",
+		"Reason": "oracle agrees",
+		"Skip": false,
+		"Strategy": "Fuzz",
+		"Surface": "ExtHostRPC/ExtHostCommentsShape",
+	}));
 
 	JSON::Write(&Policy_Path, &Policy).expect("write policy");
 
@@ -299,13 +293,12 @@ fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
 
 	let Row = Rows
 		.iter()
-		.find(|Item| Item["Surface"] == json!("ExtHostRPC/ExtHostCommentsShape"))
+		.find(|Item| {
+			Item["Surface"] == json!("ExtHostRPC/ExtHostCommentsShape")
+		})
 		.expect("oracle row");
 
-	assert_eq!(
-		Row["Sources"],
-		json!(["OracleExecution.json", "Policy.json"])
-	);
+	assert_eq!(Row["Sources"], json!(["OracleExecution.json", "Policy.json"]));
 
 	assert_eq!(Row["Independent"], json!(true));
 
@@ -341,16 +334,13 @@ fn Derives_Replay_Source_From_Diff_Surface() {
 
 	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
 
-	Policy["surfaces"]
-		.as_array_mut()
-		.expect("surfaces")
-		.push(json!({
-			"Effect": "Read",
-			"Reason": "replay agrees",
-			"Skip": false,
-			"Strategy": "Fuzz",
-			"Surface": "ExtHostRPC/MainThreadChatAgentsShape2",
-		}));
+	Policy["surfaces"].as_array_mut().expect("surfaces").push(json!({
+		"Effect": "Read",
+		"Reason": "replay agrees",
+		"Skip": false,
+		"Strategy": "Fuzz",
+		"Surface": "ExtHostRPC/MainThreadChatAgentsShape2",
+	}));
 
 	JSON::Write(&Policy_Path, &Policy).expect("write policy");
 

@@ -26,11 +26,9 @@
 	clippy::single_match
 )]
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use ResearchKeys::{Keys, Row::Row};
 
 /// The Water `Target` directory holding the existing ledgers.
@@ -42,8 +40,8 @@ fn Target() -> PathBuf {
 fn Crate_Root() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
 
 /// Counts rows by `Kind`.
-fn Kinds(Rows:&[Row]) -> BTreeMap<String, usize> {
-	let mut Out = BTreeMap::new();
+fn Kinds(Rows:&[Row]) -> BBTreeMap<String, usize> {
+	let mut Out = BBTreeMap::new();
 
 	for Row in Rows {
 		*Out.entry(Row.Kind.clone()).or_insert(0) += 1;

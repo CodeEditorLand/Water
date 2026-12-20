@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Proves `RouteRecord::Rows` enumerates `R1`-`R43`, all `840`
-//!   four-dimension combinations (`84` valid, `756` invalid), all `35`
-//!   profiles and all `13` overlays, sorted by `ID`.
+//! - Proves `RouteRecord::Rows` enumerates `R1`-`R43`, all `840` four-dimension
+//!   combinations (`84` valid, `756` invalid), all `35` profiles and all `13`
+//!   overlays, sorted by `ID`.
 //! - Proves `RouteRecord::Policy_Rows` gives every row a non-empty `Strategy`,
 //!   `Reason`, `Witness`, `Evidence` and a 64-hex `Digest`.
 //! - Proves `Policy::Policy::Fn` writes the `routes` array into `Policy.json`
@@ -67,10 +67,7 @@ fn RouteRecord_Covers_All_Configurations() {
 		"route rows must be sorted by unique ID"
 	);
 
-	assert_eq!(
-		Rows.iter().filter(|Row| Row.Kind == "Route").count(),
-		43
-	);
+	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Route").count(), 43);
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Kind == "Combination").count(),
@@ -91,15 +88,9 @@ fn RouteRecord_Covers_All_Configurations() {
 		756
 	);
 
-	assert_eq!(
-		Rows.iter().filter(|Row| Row.Kind == "Profile").count(),
-		35
-	);
+	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Profile").count(), 35);
 
-	assert_eq!(
-		Rows.iter().filter(|Row| Row.Kind == "Overlay").count(),
-		13
-	);
+	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Overlay").count(), 13);
 
 	for Index in 1..=43 {
 		let ID = format!("R{Index}");
@@ -124,10 +115,15 @@ fn RouteRecord_Covers_All_Configurations() {
 
 	for Row in Policy_Rows {
 		assert!(!Row.Strategy.is_empty(), "missing strategy for {}", Row.ID);
+
 		assert!(!Row.Reason.is_empty(), "missing reason for {}", Row.ID);
+
 		assert!(!Row.Witness.is_empty(), "missing witness for {}", Row.ID);
+
 		assert!(!Row.Evidence.is_empty(), "missing evidence for {}", Row.ID);
+
 		assert_eq!(Row.Digest.len(), 64, "digest length for {}", Row.ID);
+
 		assert!(
 			Row.Digest.chars().all(|Each| Each.is_ascii_hexdigit()),
 			"digest hex for {}",
@@ -164,10 +160,7 @@ fn Policy_Output_Includes_Routes() {
 	for Row in Routes {
 		for Key in ["ID", "Kind", "Status", "Strategy", "Reason", "Digest"] {
 			assert!(
-				Row[Key]
-					.as_str()
-					.map(|Text| !Text.is_empty())
-					.unwrap_or(false),
+				Row[Key].as_str().map(|Text| !Text.is_empty()).unwrap_or(false),
 				"route row missing {Key}: {Row}"
 			);
 		}

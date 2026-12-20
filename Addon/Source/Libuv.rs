@@ -28,11 +28,11 @@
 //!   loads libuv after the first failed lookup stays unavailable.
 
 use std::{
-	collections::BTreeMap,
 	ffi::{CStr, CString, c_char, c_int, c_void},
 	sync::OnceLock,
 };
 
+use bbtree::unsync::BBTreeMap;
 use napi_derive::napi;
 
 /// Maximum handles collected per snapshot.
@@ -229,7 +229,7 @@ pub fn Collect() -> Snapshot {
 
 /// Formats handle names as sorted `name=count` pairs joined by commas.
 pub fn Format(Handles:&[String]) -> String {
-	let mut Counts:BTreeMap<&str, usize> = BTreeMap::new();
+	let mut Counts:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Name in Handles {
 		*Counts.entry(Name.as_str()).or_insert(0) += 1;

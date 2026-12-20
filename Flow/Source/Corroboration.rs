@@ -20,8 +20,8 @@
 //!   `Shape` removed); `Policy.json` (Static) when a Policy row has a non-empty
 //!   `Reason`/`Evidence`; `Unobservable.json` (Static) when an unobservable row
 //!   has a non-empty `Witness`.
-//! - `MUST` set `Agree` to `true` and `Independent` to `true` only when
-//!   `Agree` is true and `Sources` span at least two distinct known lineages
+//! - `MUST` set `Agree` to `true` and `Independent` to `true` only when `Agree`
+//!   is true and `Sources` span at least two distinct known lineages
 //!   (`Hosted::SourceFamily::Independent`); same-family `Harness/Events.json` +
 //!   `Replay.json` and `Policy.json` + `Unobservable.json` are never
 //!   independent.
@@ -208,8 +208,7 @@ fn Oracle_Surfaces(
 			Tokens.insert(Normalize_Oracle(Stem));
 		}
 
-		if let Some(Suite) = Case.get("suite").and_then(|Item| Item.as_str())
-		{
+		if let Some(Suite) = Case.get("suite").and_then(|Item| Item.as_str()) {
 			Tokens.insert(Normalize_Oracle(Suite));
 		}
 	}
@@ -609,14 +608,15 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let Agree = true;
 
-		let Independent =
-			Agree && Hosted::SourceFamily::Independent(&Sources);
+		let Independent = Agree && Hosted::SourceFamily::Independent(&Sources);
 
 		let Witness = Policy
 			.get(Surface)
 			.cloned()
 			.or_else(|| Unobservable.get(Surface).cloned())
-			.unwrap_or_else(|| format!("sources agree: {}", Sources.join(", ")));
+			.unwrap_or_else(|| {
+				format!("sources agree: {}", Sources.join(", "))
+			});
 
 		Rows.push(json!({
 			"Agree": Agree,

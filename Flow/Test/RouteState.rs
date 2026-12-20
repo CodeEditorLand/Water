@@ -1047,8 +1047,7 @@ fn Check_Rejects_Invalid_Independence() {
 
 	JSON::Write(&Path, &Value).expect("write ledger");
 
-	let Error =
-		RouteState::Check(&Dir).expect_err("must refuse same family");
+	let Error = RouteState::Check(&Dir).expect_err("must refuse same family");
 
 	assert!(Error.contains("Independent_Requires_Two_Families"), "{Error}");
 
@@ -1677,10 +1676,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			&& Row["Status"].as_str() == Some("Invalid")
 	}) {
 		assert!(
-			Row["Reason"]
-				.as_str()
-				.unwrap_or("")
-				.starts_with("Invalid_Route: "),
+			Row["Reason"].as_str().unwrap_or("").starts_with("Invalid_Route: "),
 			"invalid combination must carry invariant reason: {Row}"
 		);
 	}
@@ -1728,7 +1724,10 @@ fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
 		})
 	);
 
-	assert_eq!(Row(&Value, "VSCodeAPI/observed")["State"], json!("ProductTile"));
+	assert_eq!(
+		Row(&Value, "VSCodeAPI/observed")["State"],
+		json!("ProductTile")
+	);
 
 	assert_eq!(Row(&Value, "VSCodeAPI/observed")["Product"], json!(true));
 

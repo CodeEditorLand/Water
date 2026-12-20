@@ -177,7 +177,10 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 		let Evidence = Text(Item, "Evidence", &Prefix)?;
 
 		if !matches!(Kind, "Route" | "Combination" | "Profile" | "Overlay") {
-			return Err(format!("RouteState_Invalid:route_kind:{}:{}", ID, Kind));
+			return Err(format!(
+				"RouteState_Invalid:route_kind:{}:{}",
+				ID, Kind
+			));
 		}
 
 		if !matches!(Status, "Valid" | "Invalid" | "Gate") {
@@ -187,10 +190,7 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 			));
 		}
 
-		if !matches!(
-			State,
-			"ProductTile" | "Classified" | "DriverCandidate"
-		) {
+		if !matches!(State, "ProductTile" | "Classified" | "DriverCandidate") {
 			return Err(format!(
 				"RouteState_Invalid:route_state:{}:{}",
 				ID, State
@@ -295,7 +295,9 @@ fn Digest(Rows:&[Row], Invariants:&[String]) -> String {
 
 	for Invariant in Invariants {
 		Body.push_str("invariant\t");
+
 		Body.push_str(Invariant);
+
 		Body.push('\n');
 	}
 
@@ -309,16 +311,27 @@ pub fn Mountain_Source(Selection:&Selection) -> String {
 		.iter()
 		.map(|Row| {
 			let ID = &Row.ID;
+
 			let Kind = &Row.Kind;
+
 			let Route = &Row.Route;
+
 			let Shell = &Row.Shell;
+
 			let Workbench = &Row.Workbench;
+
 			let ExtensionHost = &Row.ExtensionHost;
+
 			let Transport = &Row.Transport;
+
 			let Compile = &Row.Compile;
+
 			let Status = &Row.Status;
+
 			let State = &Row.State;
+
 			let Reason = &Row.Reason;
+
 			let Evidence = &Row.Evidence;
 
 			quote! {

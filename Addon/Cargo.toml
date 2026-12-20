@@ -14,6 +14,7 @@ path = "Source/Library.rs"
 crate-type = ["cdylib"]
 
 [dependencies]
+bbtree = { workspace = true }
 Compile = { workspace = true }
 Events = { workspace = true }
 napi = { workspace = true, features = ["compat-mode"] }

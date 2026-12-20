@@ -11,11 +11,11 @@
 //!   invalid invariant refusals, all `35` profiles and all `13` overlays) and
 //!   writes `<Target>/Routes.json`.
 //! - `MUST` preserve every configuration: no route, combination, profile or
-//!   overlay is dropped; invalid combinations carry the exact
-//!   `Invalid_Route: <Field>=<value>: <reason>` invariant refusal and
-//!   unimplemented/legacy routes carry `Gate` with evidence.
-//! - `MUST` sort rows by `ID` and write deterministic bytes; repeated calls
-//!   and distinct directories produce identical content.
+//!   overlay is dropped; invalid combinations carry the exact `Invalid_Route:
+//!   <Field>=<value>: <reason>` invariant refusal and unimplemented/legacy
+//!   routes carry `Gate` with evidence.
+//! - `MUST` sort rows by `ID` and write deterministic bytes; repeated calls and
+//!   distinct directories produce identical content.
 //! - Refuses an unwritable target through `Hosted::JSON::Write` (mechanism:
 //!   `Result`).
 //!
@@ -59,6 +59,4 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 }
 
 /// Returns the canonical route/variant rows.
-pub fn Rows() -> Vec<Policy::RouteRecord::Row> {
-	Policy::RouteRecord::Rows()
-}
+pub fn Rows() -> Vec<Policy::RouteRecord::Row> { Policy::RouteRecord::Rows() }

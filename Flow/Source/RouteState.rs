@@ -53,9 +53,9 @@
 //!   evidence (`Corroborated` rows carry independent agreeing sources spanning
 //!   at least two distinct known lineages and a witness; `Independent:true`
 //!   with `Agree:false` or fewer than two known lineages is refused;
-//!   `Disagreement` rows are `Gap` with a witness) and the product
-//!   boundary (only `ProductTile` rows carry `Product:true`, and only with
-//!   corroboration and gate).
+//!   `Disagreement` rows are `Gap` with a witness) and the product boundary
+//!   (only `ProductTile` rows carry `Product:true`, and only with corroboration
+//!   and gate).
 //! - `Emits_Product(State) -> bool`: true only for `ProductTile`.
 //! - Refuses unreadable/malformed `Coverage.json`, malformed `Policy.json`,
 //!   `Unobservable.json` or `Corroboration.json`, missing `route`, invalid
@@ -67,9 +67,9 @@
 //! - Corroboration is read only from an explicit `Corroboration.json` ledger;
 //!   `Flow::Corroboration` derives that ledger from `Harness/Events.json`,
 //!   `OracleExecution.json`, `Replay.json`, `Policy.json` and
-//!   `Unobservable.json`, and `RouteState` does not derive rows itself.
-//!   No row is promoted to `ProductTile` automatically; existing promoted rows
-//!   are preserved only while corroboration/gate/not-gap still hold,
+//!   `Unobservable.json`, and `RouteState` does not derive rows itself. No row
+//!   is promoted to `ProductTile` automatically; existing promoted rows are
+//!   preserved only while corroboration/gate/not-gap still hold,
 //!   `promotions`/`demotions` carry forward unchanged and `depth` is not
 //!   recorded.
 //! - `Policy.json`, `Unobservable.json`, `Corroboration.json` and a prior
@@ -634,10 +634,8 @@ fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
 					}
 				}
 
-				let Status = Row
-					.get("Status")
-					.and_then(Value::as_str)
-					.unwrap_or("");
+				let Status =
+					Row.get("Status").and_then(Value::as_str).unwrap_or("");
 
 				if !matches!(Status, "Valid" | "Invalid" | "Gate") {
 					return Err(format!(
@@ -667,10 +665,7 @@ fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
 
 	for (Index, Row) in Raw.iter().enumerate() {
 		let Text = |Key:&str| -> String {
-			Row.get(Key)
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
+			Row.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 		};
 
 		let ID = Text("ID");
@@ -708,21 +703,20 @@ fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
 			"Skip".to_string()
 		};
 
-		let (State, Classification) =
-			if Status == "Valid" && Kind == "Route" {
-				("ProductTile", "ValidRoute")
-			} else if Status == "Valid" {
-				("DriverCandidate", "ValidVariant")
-			} else if Status == "Gate" {
-				("Classified", "Gate")
-			} else if Status == "Invalid" {
-				("Classified", "Invalid")
-			} else {
-				return Err(format!(
-					"RouteState refused: route `{ID}` unknown Status \
+		let (State, Classification) = if Status == "Valid" && Kind == "Route" {
+			("ProductTile", "ValidRoute")
+		} else if Status == "Valid" {
+			("DriverCandidate", "ValidVariant")
+		} else if Status == "Gate" {
+			("Classified", "Gate")
+		} else if Status == "Invalid" {
+			("Classified", "Invalid")
+		} else {
+			return Err(format!(
+				"RouteState refused: route `{ID}` unknown Status \
 					 `{Status}`"
-				));
-			};
+			));
+		};
 
 		let Witness = if Reason.trim().is_empty() {
 			Evidence.clone()
@@ -974,12 +968,16 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Route_Product_Tile = Routes
 		.iter()
-		.filter(|Row| Row.get("State").and_then(Value::as_str) == Some("ProductTile"))
+		.filter(|Row| {
+			Row.get("State").and_then(Value::as_str) == Some("ProductTile")
+		})
 		.count();
 
 	let Route_Classified = Routes
 		.iter()
-		.filter(|Row| Row.get("State").and_then(Value::as_str) == Some("Classified"))
+		.filter(|Row| {
+			Row.get("State").and_then(Value::as_str) == Some("Classified")
+		})
 		.count();
 
 	let Route_Driver_Candidate = Routes
@@ -1266,16 +1264,16 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"corroborationNotIndependent": Not_Independent_Surfaces.len(),
 		"corroborationRows": Corroboration_Rows.len(),
 		"policyRows": Policy_Rows.len(),
+		"routeClassified": Route_Classified,
 		"routeControl": Route_Control.len(),
 		"routeDeclared": Route_Declared.len(),
+		"routeDriverCandidate": Route_Driver_Candidate,
 		"routeGap": Route_Gap.len(),
 		"routeObserved": Route_Observed.len(),
 		"routePolicyMissing": Route_Policy_Missing.len(),
 		"routePolicySkipped": Route_Policy_Skipped.len(),
-		"routeTotal": Routes.len(),
-		"routeClassified": Route_Classified,
-		"routeDriverCandidate": Route_Driver_Candidate,
 		"routeProductTile": Route_Product_Tile,
+		"routeTotal": Routes.len(),
 		"routeUnmatched": Route_Unmatched.len(),
 		"routeUnobservable": Route_Unobservable.len(),
 		"total": Surfaces.len(),
@@ -1329,8 +1327,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			"Policy": {
 				"path": "Policy.json",
 				"present": Policy_Present,
-				"rows": Policy_Rows.len(),
 				"routes": Routes.len(),
+				"rows": Policy_Rows.len(),
 			},
 			"Unobservable": {
 				"path": "Unobservable.json",
@@ -1535,9 +1533,7 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 				));
 			}
 
-			if Corroboration_Independent
-				&& !Corroboration_Family_Independent
-			{
+			if Corroboration_Independent && !Corroboration_Family_Independent {
 				return Err(format!(
 					"RouteState refused: \
 					 Independent_Requires_Two_Families: {Surface}"
@@ -1842,10 +1838,8 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 			Route_Last = Some(ID.to_string());
 
-			let Status = Row
-				.get("Status")
-				.and_then(|Item| Item.as_str())
-				.unwrap_or("");
+			let Status =
+				Row.get("Status").and_then(|Item| Item.as_str()).unwrap_or("");
 
 			if !matches!(Status, "Valid" | "Invalid" | "Gate") {
 				return Err(format!(
@@ -1853,10 +1847,8 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 				));
 			}
 
-			let Route_State = Row
-				.get("State")
-				.and_then(|Item| Item.as_str())
-				.unwrap_or("");
+			let Route_State =
+				Row.get("State").and_then(|Item| Item.as_str()).unwrap_or("");
 
 			if !matches!(
 				Route_State,
