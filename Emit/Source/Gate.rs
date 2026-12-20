@@ -20,6 +20,10 @@
 //! - `Report` exposes the requested `Total`, `Product` and `Refused` counts,
 //!   the sorted `Sample` of refused surfaces, and the ledger `Ledger_Total` /
 //!   `Ledger_ProductTile` counts.
+//! - `Product_Tiles(<WaterDir>) -> Result<BBTreeSet<String>, String>`: validates
+//!   the ledger with the same rules and returns the sorted `ProductTile` set so
+//!   emitters can filter source-derived rows to product surfaces before asking
+//!   `Require` to gate them.
 //!
 //! ## Limits
 //!
@@ -27,8 +31,9 @@
 //!   because `Flow` already depends on `Emit`; the accepted shape mirrors
 //!   `Flow::RouteState` (`schema: RouteState/0.1.0`).
 //! - Does not promote or demote rows; promotion requires corroboration and the
-//!   route gate in `Flow::RouteState`, so the current ledger emits zero product
-//!   rows until promotions land.
+//!   route gate in `Flow::RouteState`. `Require` still refuses any requested
+//!   surface that is not `ProductTile`; emitters filter rows to `Product_Tiles`
+//!   before requesting the gate.
 //!
 //! Because: the product plane must never emit a source-derived candidate row;
 //! the explicit R2P2 switch is the only place research and product meet.
@@ -232,6 +237,18 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 	}
 
 	Ok((Row_Product, Rows.len()))
+}
+
+/// Returns the sorted `ProductTile` surface set from the R2P2 ledger.
+///
+/// # Errors
+///
+/// Returns `RouteState_Missing` or `RouteState_Invalid:<reason>` when the
+/// ledger is absent or malformed.
+pub fn Product_Tiles(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
+	let (Tiles, _) = Read_Ledger(WaterDir)?;
+
+	Ok(Tiles)
 }
 
 /// Refuses any requested surface that is not `ProductTile` in the R2P2 ledger.

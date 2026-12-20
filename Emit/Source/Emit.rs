@@ -7,7 +7,7 @@
 //!   `<Mountain>/Configuration/Generated/` using `quote`/`proc-macro2`, and
 //!   returns the number of files emitted.
 //! - `MUST` emit `Surfaces.rs` (one `Row` and `SURFACES` table sorted by
-//!   `Surface`, defaults `Provider = "Passthrough"` and `State = "Generated"`,
+//!   `Surface`, defaults `Provider = "Passthrough"` and `State = "ProductTile"`,
 //!   plus the `NATIVE` handler table built from `<WaterDir>/Shortcuts.json`),
 //!   `Contract.rs` (`Surface` trait and `Registry` dispatching on
 //!   `Provider`/`State` and the `NATIVE` table), one `<Surface>.rs` default
@@ -62,10 +62,11 @@
 //!   `<WaterDir>/Target/RouteState.json`) and gate every emitted row before
 //!   writing Mountain, Vine or Wind generated trees (`Gate::Require`): every
 //!   selected surface, every Wind `SurfaceTable.json` surface and every Wind
-//!   policy/shortcut table surface `MUST` be `ProductTile` with `Corroborated`
-//!   and `Gate`; a missing ledger refuses as `RouteState_Missing`, an invalid
-//!   one as `RouteState_Invalid:<reason>`, and any non-product row as `Emit
-//!   refused: Non_Product_Surface: total=<n> product=<n> refused=<n>
+//!   policy/shortcut table surface is filtered to the ledger's `ProductTile`
+//!   set, then `MUST` be `ProductTile` with `Corroborated` and `Gate`; a
+//!   missing ledger refuses as `RouteState_Missing`, an invalid one as
+//!   `RouteState_Invalid:<reason>`, and any non-product requested surface as
+//!   `Emit refused: Non_Product_Surface: total=<n> product=<n> refused=<n>
 //!   sample=<first five sorted surfaces>`.
 //!
 //! ## Limits
@@ -75,8 +76,9 @@
 //!   refused.
 //! - The product gate reads `RouteState.json` schema `RouteState/0.1.0`
 //!   independently of `Flow::RouteState` (which depends on `Emit`); it never
-//!   promotes rows, so the current zero-`ProductTile` ledger refuses every
-//!   source-derived row until corroborated promotions land.
+//!   promotes rows. Emit filters source-derived rows to the ledger's
+//!   `ProductTile` set so `DriverCandidate`, `Classified`, `Observed` and
+//!   unobservable/policy-skipped surfaces are excluded from the product tree.
 //! - Manifest cleanup never removes files not recorded in a previous manifest.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
@@ -400,7 +402,7 @@ pub fn Fn(
 
 		let State = Hosted::Map::Field(Row, "state")
 			.filter(|Item| !Item.is_empty())
-			.unwrap_or("Generated")
+			.unwrap_or("ProductTile")
 			.to_string();
 
 		Selected.entry(Candidate.to_string()).or_insert(RowData {
