@@ -188,7 +188,8 @@ fn oracle_parses_editor_and_water_dir() {
 	}
 }
 
-/// `Route --WaterDir` parses the water directory flag.
+/// `Route --WaterDir` parses the water directory flag and defaults `--Promote`
+/// to false.
 #[test]
 fn route_parses_water_dir() {
 	let Parsed = Root::Struct::try_parse_from([
@@ -200,8 +201,33 @@ fn route_parses_water_dir() {
 	.expect("parse Route");
 
 	match Parsed.Verb {
-		Some(Verb::Enum::Route { WaterDir }) => {
+		Some(Verb::Enum::Route { WaterDir, Promote }) => {
 			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+
+			assert!(!Promote);
+		},
+
+		_ => panic!("expected Route"),
+	}
+}
+
+/// `Route --WaterDir --Promote` parses the explicit promotion flag.
+#[test]
+fn route_promote_flag_parses() {
+	let Parsed = Root::Struct::try_parse_from([
+		"Water",
+		"Route",
+		"--WaterDir",
+		"WaterDir",
+		"--Promote",
+	])
+	.expect("parse Route --Promote");
+
+	match Parsed.Verb {
+		Some(Verb::Enum::Route { WaterDir, Promote }) => {
+			assert_eq!(WaterDir, PathBuf::from("WaterDir"));
+
+			assert!(Promote);
 		},
 
 		_ => panic!("expected Route"),

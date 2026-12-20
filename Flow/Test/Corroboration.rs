@@ -4,8 +4,8 @@
 //!
 //! - Builds a temporary target directory with `Coverage.json` route,
 //!   `Policy.json` surfaces and `Harness/Events.json`.
-//! - Proves `Corroboration::Fn` emits one row per route-observed surface with
-//!   a Policy witness: `Sources` `["Harness/Events.json","Policy.json"]`,
+//! - Proves `Corroboration::Fn` emits one row per route-observed surface with a
+//!   Policy witness: `Sources` `["Harness/Events.json","Policy.json"]`,
 //!   `Independent`/`Agree` true and the Policy `Reason` (or first `Evidence`
 //!   entry) as `Witness`.
 //! - Proves route-observed surfaces without a Policy row are left
@@ -227,10 +227,7 @@ fn RouteState_Consumes_Generated_Corroboration() {
 
 	assert_eq!(Value["counts"]["ProductTile"], json!(0));
 
-	assert_eq!(
-		Value["states"]["Corroborated"],
-		json!(["VSCodeAPI/observed"])
-	);
+	assert_eq!(Value["states"]["Corroborated"], json!(["VSCodeAPI/observed"]));
 
 	assert_eq!(Value["states"]["Observed"], json!(["VSCodeAPI/noPolicy"]));
 

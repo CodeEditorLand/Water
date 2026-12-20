@@ -275,7 +275,37 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			}
 		},
 
-		Some(Enum::Route { WaterDir }) => {
+		Some(Enum::Route { WaterDir, Promote }) => {
+			if Promote {
+				return match Flow::Promotion::Fn(&WaterDir) {
+					Ok(Value) => {
+						let Field = |Name:&str| {
+							Value
+								.get(Name)
+								.and_then(|Item| Item.as_u64())
+								.unwrap_or(0)
+						};
+
+						println!(
+							"route {} -> promotion promoted {} ProductTile {} \
+							 total {} -> {}/RouteState.json",
+							Value
+								.get("gate")
+								.and_then(|Item| Item.as_str())
+								.unwrap_or(""),
+							Field("promoted"),
+							Field("productTile"),
+							Field("total"),
+							WaterDir.display()
+						);
+
+						Ok(())
+					},
+
+					Err(Error) => Err(format!("Route refused: {}", Error)),
+				};
+			}
+
 			match Coverage::Coverage::Check(&WaterDir) {
 				Ok(Detail) => {
 					println!("{}", Detail);

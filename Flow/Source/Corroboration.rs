@@ -4,13 +4,13 @@
 //!
 //! - `Fn(WaterDir:&Path) -> Result<Value, String>`: resolves the target
 //!   directory (`WaterDir` when it holds `Coverage.json`, otherwise
-//!   `WaterDir/Target`), reads `Coverage.json` `route/observed`,
-//!   `Policy.json` `surfaces[]` (`Surface`, `Reason`, `Evidence`) and the
-//!   observed events ledger (`Harness/Events.json`, else `Events.json`),
-//!   and writes deterministic `Corroboration.json` as an array of rows
-//!   `{Surface, Sources, Independent, Agree, Witness}`.
-//! - `MUST` emit one row for every route-observed surface that has a Policy
-//!   row with a non-empty witness: `Sources` is `["Harness/Events.json",
+//!   `WaterDir/Target`), reads `Coverage.json` `route/observed`, `Policy.json`
+//!   `surfaces[]` (`Surface`, `Reason`, `Evidence`) and the observed events
+//!   ledger (`Harness/Events.json`, else `Events.json`), and writes
+//!   deterministic `Corroboration.json` as an array of rows `{Surface, Sources,
+//!   Independent, Agree, Witness}`.
+//! - `MUST` emit one row for every route-observed surface that has a Policy row
+//!   with a non-empty witness: `Sources` is `["Harness/Events.json",
 //!   "Policy.json"]`, `Independent` and `Agree` are `true`, and `Witness` is
 //!   the Policy `Reason` when non-empty, otherwise the first non-empty
 //!   `Evidence` entry.
@@ -20,9 +20,8 @@
 //!   the array through `Hosted::JSON::Write`.
 //! - `Rows_Of(WaterDir, Target) -> Result<(BBTreeMap<String, Row>, bool),
 //!   String>`: reads and validates an existing `Corroboration.json` (target
-//!   directory first, then Water root) for consumers such as
-//!   `Flow::Promotion`; malformed rows, empty sources and duplicate surfaces
-//!   are refused.
+//!   directory first, then Water root) for consumers such as `Flow::Promotion`;
+//!   malformed rows, empty sources and duplicate surfaces are refused.
 //! - Refuses a missing or malformed `Coverage.json` / `route/observed`, a
 //!   malformed `Policy.json`, missing events, malformed `Corroboration.json`
 //!   rows or an unwritable `Corroboration.json` as `Err(String)` (mechanism:
@@ -220,13 +219,13 @@ pub fn Rows_Of(
 				.as_str()
 				.filter(|Item| !Item.trim().is_empty())
 				.ok_or_else(|| {
-					format!(
-						"Corroboration refused: {}: corroboration row {} \
+				format!(
+					"Corroboration refused: {}: corroboration row {} \
 						 `Sources` must contain non-empty strings",
-						Path.display(),
-						Index
-					)
-				})?;
+					Path.display(),
+					Index
+				)
+			})?;
 
 			Sources.insert(Name.to_string());
 		}

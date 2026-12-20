@@ -519,9 +519,11 @@ fn Normalize_Port(
 }
 
 /// Fallback for proxy identifiers whose context key differs from their shape
-/// interface name (e.g. `MainThreadChatSkills` -> `MainThreadLanguageModelToolsShape`).
+/// interface name (e.g. `MainThreadChatSkills` ->
+/// `MainThreadLanguageModelToolsShape`).
 fn Canonical_Port_By_Method(
 	Port:&str,
+
 	Shape_Of:&BBTreeMap<String, Vec<String>>,
 ) -> Option<String> {
 	let Parts:Vec<&str> = Port.split('/').collect();

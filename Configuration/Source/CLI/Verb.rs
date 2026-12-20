@@ -172,12 +172,18 @@ pub enum Enum {
 	},
 
 	/// Run the hard route gate over Coverage.json (gap == 0, policyMissing ==
-	/// 0, unmatched == 0)
+	/// 0, unmatched == 0); with `--Promote`, promote corroborated rows to
+	/// ProductTile after the gate passes
 	#[command(name = "Route")]
 	Route {
 		/// The water directory holding Coverage.json
 		#[arg(long = "WaterDir")]
 		WaterDir:PathBuf,
+
+		/// Promote corroborated rows to ProductTile after the route gate
+		/// passes
+		#[arg(long = "Promote")]
+		Promote:bool,
 	},
 
 	/// Write RouteState.json from Coverage.json route + Policy/Unobservable

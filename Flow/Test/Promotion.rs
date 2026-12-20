@@ -145,10 +145,7 @@ fn Promotes_Corroborated_Rows_To_ProductTile() {
 
 	assert_eq!(Value["counts"]["corroborationCorroborated"], json!(0));
 
-	assert_eq!(
-		Value["states"]["ProductTile"],
-		json!(["VSCodeAPI/observed"])
-	);
+	assert_eq!(Value["states"]["ProductTile"], json!(["VSCodeAPI/observed"]));
 
 	assert_eq!(Value["states"]["Corroborated"], json!([]));
 
@@ -285,14 +282,14 @@ fn Refuses_DriverCandidate_Promotion() {
 
 	let Value = RouteState::Fn(&Dir).expect("route state");
 
-	assert_eq!(Row(&Value, "VSCodeAPI/policyCandidate")["State"], json!("DriverCandidate"));
+	assert_eq!(
+		Row(&Value, "VSCodeAPI/policyCandidate")["State"],
+		json!("DriverCandidate")
+	);
 
 	let Error = Promotion::Fn(&Dir).expect_err("candidate jump");
 
-	assert!(
-		Error.contains("DriverCandidate_To_ProductTile"),
-		"{Error}"
-	);
+	assert!(Error.contains("DriverCandidate_To_ProductTile"), "{Error}");
 }
 
 /// Proves non-independent corroboration evidence is refused.
