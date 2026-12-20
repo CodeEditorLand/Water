@@ -29,8 +29,8 @@
 //!   the surface, `Chain_Stack_Head` when the recorded stack head differs from
 //!   the surface, otherwise the row provider cause (`Provider_Passthrough`,
 //!   `Provider_Relay`, `Provider_Discard`, `Native_Mismatch` or
-//!   `Provider_Unknown`). `classes` maps each `Class` to its diff count; a
-//!   diff is never promoted to a match.
+//!   `Provider_Unknown`). `classes` maps each `Class` to its diff count; a diff
+//!   is never promoted to a match.
 //! - Refuses a malformed events file, policy file or `Surfaces.rs` (mechanism:
 //!   `Result` naming the path).
 //!
@@ -652,7 +652,11 @@ fn Tile_Chain(Surface:&str, Row:Option<&Replay::Row>) -> String {
 }
 
 /// Classifies one differential diff by primary cause.
-fn Diff_Class(Kind:&str, Expected:bool, Row:Option<&Replay::Row>) -> &'static str {
+fn Diff_Class(
+	Kind:&str,
+	Expected:bool,
+	Row:Option<&Replay::Row>,
+) -> &'static str {
 	if Expected {
 		return "Expected_Failure";
 	}

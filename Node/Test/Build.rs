@@ -9,8 +9,8 @@
 //! - Proves `Patch/Node.patch` declares the `surveyor` builtin
 //!   (`WATER_PROBE_PATH`, `process.dlopen`, realm entry, `setupSurveyor`, the
 //!   `lib/surveyor.js` file and both hunks).
-//! - Proves `Patch/Native.patch` declares the `water_hook.h` header and the five
-//!   libuv hook call sites (`Libuv/fs/open`, `Libuv/process_wrap/spawn`,
+//! - Proves `Patch/Native.patch` declares the `water_hook.h` header and the
+//!   five libuv hook call sites (`Libuv/fs/open`, `Libuv/process_wrap/spawn`,
 //!   `Libuv/spawn_sync/spawn`, `Libuv/pipe_wrap/open`,
 //!   `Libuv/tcp_wrap/connect`), has newline-separated diff sections, and
 //!   applies via git2 to a scratch copy of the Node source files.
@@ -420,7 +420,8 @@ fn Native_Fixture(Dir:&Path) -> bool {
 /// libuv call sites, and that every diff section starts on its own line.
 #[test]
 fn Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections() {
-	let Text = std::fs::read_to_string(Native_Patch()).expect("read native patch");
+	let Text =
+		std::fs::read_to_string(Native_Patch()).expect("read native patch");
 
 	assert!(
 		Text.contains("+++ b/src/water_hook.h"),
@@ -460,10 +461,8 @@ fn Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections() {
 		);
 	}
 
-	let Diffs = Text
-		.lines()
-		.filter(|Line| Line.starts_with("diff --git "))
-		.count();
+	let Diffs =
+		Text.lines().filter(|Line| Line.starts_with("diff --git ")).count();
 
 	assert_eq!(
 		Diffs, 6,

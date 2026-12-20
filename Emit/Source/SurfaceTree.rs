@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Elements() -> &'static [&'static str]`: the sorted Element names that
-//!   consume the shared TypeScript surface tree (`Wind` only); `Emit::Fn`
-//!   loops this list and skips absent dirs.
+//!   consume the shared TypeScript surface tree (`Wind` only); `Emit::Fn` loops
+//!   this list and skips absent dirs.
 //! - `Write_Element(<Element>, <WaterDir>, <Name>) -> Result<usize, String>`
 //!   reads `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table`
 //!   identity rows) and writes
@@ -45,9 +45,7 @@ const MANIFEST:&str = ".Water_Emit.json";
 ///
 /// `Wind` is the single owner; other Elements resolve the table from the
 /// `@codeeditorland/wind` package instead of receiving duplicate copies.
-pub fn Elements() -> &'static [&'static str] {
-	&["Wind"]
-}
+pub fn Elements() -> &'static [&'static str] { &["Wind"] }
 
 /// One shared surface identity row read from `SurfaceTable.json`.
 struct Row {

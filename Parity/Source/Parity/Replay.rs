@@ -8,9 +8,10 @@
 //!   `<WaterDir>/Mountain/Configuration/Generated/Surfaces.rs` (`Provider`
 //!   column; missing file or row defaults to `Passthrough`), compares the
 //!   replayed outcome with the recorded `Result`, and returns
-//!   `{counts:{args,match,mismatch,expected,skipped,skipped_args,skipped_error},
-//!   classes:{Class:count}, diffs:[{Args,Class,Expected,Provider,Recorded,
-//!   Replayed,Surface}]}` with diffs sorted and unique.
+//!   `{counts:{args,match,mismatch,expected,skipped,skipped_args,
+//!   skipped_error}, classes:{Class:count},
+//!   diffs:[{Args,Class,Expected,Provider,Recorded, Replayed,Surface}]}` with
+//!   diffs sorted and unique.
 //! - `MUST` replay `Native` through the generated `NATIVE` handler table in
 //!   `Surfaces.rs` keyed by `(Surface, Args)`: a single recorded result replays
 //!   to `Ok(result)`; an ambiguous entry (conflicting results) replays to
@@ -234,14 +235,19 @@ pub fn Replay_One(
 }
 
 /// Classifies one replay mismatch by provider outcome.
-pub fn Diff_Class(Provider:&str, Replayed:&Result<String, String>) -> &'static str {
+pub fn Diff_Class(
+	Provider:&str,
+	Replayed:&Result<String, String>,
+) -> &'static str {
 	match Provider {
-		"Native" => match Replayed {
-			Err(Error) if Error == "Native_Miss" => "Native_Miss",
+		"Native" => {
+			match Replayed {
+				Err(Error) if Error == "Native_Miss" => "Native_Miss",
 
-			Err(Error) if Error == "Native_Ambiguous" => "Native_Ambiguous",
+				Err(Error) if Error == "Native_Ambiguous" => "Native_Ambiguous",
 
-			_ => "Native_Mismatch",
+				_ => "Native_Mismatch",
+			}
 		},
 
 		"Discard" => "Provider_Discard",

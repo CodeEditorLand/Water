@@ -2356,11 +2356,7 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 fn Tree_Contract_Declares_Element_Trees() {
 	let Rows = ::Emit::Tree::Rows();
 
-	assert_eq!(
-		Rows.len(),
-		3,
-		"Mountain, Vine and Wind tree contracts"
-	);
+	assert_eq!(Rows.len(), 3, "Mountain, Vine and Wind tree contracts");
 
 	let Mountain = ::Emit::Tree::For("Mountain").expect("Mountain contract");
 
@@ -2581,7 +2577,6 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 		);
 	}
 }
-
 
 /// Checks Wind's generator refuses a malformed shared surface table.
 #[test]

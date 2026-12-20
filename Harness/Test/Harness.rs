@@ -763,11 +763,13 @@ async fn Ready_Target_Fetches_And_Filters_Json_List() {
 	let URLs = loop {
 		match Ready::Target(&Address.to_string()).await {
 			Ok(URLs) => break URLs,
+
 			Err(Error) if tokio::time::Instant::now() < Deadline => {
 				let _ = Error;
 
 				tokio::time::sleep(std::time::Duration::from_millis(25)).await;
 			},
+
 			Err(Error) => panic!("Ready_Target failed: {Error}"),
 		}
 	};

@@ -44,24 +44,23 @@ embeds `lib/surveyor.js` as builtin id `surveyor` on the next configure.
 A separate unified diff adds the C++ call-site sink for a rebuilt Node:
 
 1. **New `src/water_hook.h`** - `water_hook::Record` resolves
-   `WaterNativeRecord` with `dlsym(RTLD_DEFAULT, ...)` once per process and is
-   a no-op when the addon is not loaded.
+   `WaterNativeRecord` with `dlsym(RTLD_DEFAULT, ...)` once per process and is a
+   no-op when the addon is not loaded.
 2. **Five call-site files** - `src/node_file.cc` (`Libuv/fs/open`),
-   `src/process_wrap.cc` (`Libuv/process_wrap/spawn`),
-   `src/spawn_sync.cc` (`Libuv/spawn_sync/spawn`),
-   `src/pipe_wrap.cc` (`Libuv/pipe_wrap/open`) and `src/tcp_wrap.cc`
-   (`Libuv/tcp_wrap/connect`) include `water_hook.h` and call
+   `src/process_wrap.cc` (`Libuv/process_wrap/spawn`), `src/spawn_sync.cc`
+   (`Libuv/spawn_sync/spawn`), `src/pipe_wrap.cc` (`Libuv/pipe_wrap/open`) and
+   `src/tcp_wrap.cc` (`Libuv/tcp_wrap/connect`) include `water_hook.h` and call
    `water_hook::Record` next to the libuv operation.
 
-`Patch/Native.patch` has six diff sections (the header plus five call sites)
-and applies cleanly with `git apply --check` and `Water::Node::Apply` (git2)
-to the current checkout (`14ce6ed4bd8a405c1d33f41e6ab1336b31eb8644`). The
-provisioned custom Node was built before this patch, so its binary has the
-`surveyor` builtin but none of the C++ call sites: recording those
-`Libuv/fs/open`, `Libuv/*/spawn`, `Libuv/pipe_wrap/open` and
-`Libuv/tcp_wrap/connect` rows requires a Node C++ rebuild with
-`Patch/Native.patch` applied (remaining gap). The JS-level libuv hooks and the
-addon handle snapshot work without that rebuild.
+`Patch/Native.patch` has six diff sections (the header plus five call sites) and
+applies cleanly with `git apply --check` and `Water::Node::Apply` (git2) to the
+current checkout (`14ce6ed4bd8a405c1d33f41e6ab1336b31eb8644`). The provisioned
+custom Node was built before this patch, so its binary has the `surveyor`
+builtin but none of the C++ call sites: recording those `Libuv/fs/open`,
+`Libuv/*/spawn`, `Libuv/pipe_wrap/open` and `Libuv/tcp_wrap/connect` rows
+requires a Node C++ rebuild with `Patch/Native.patch` applied (remaining gap).
+The JS-level libuv hooks and the addon handle snapshot work without that
+rebuild.
 
 ## Apply, build, provision
 
@@ -120,10 +119,10 @@ git -C Dependency/Development/Dependency/node apply --check \
   "$PWD/Element/Water/Node/Patch/Native.patch"
 ```
 
-`Patch/Node.patch` apply-check fails on the current checkout
-(`14ce6ed4...`), which already commits the `surveyor` builtin (the patch is
-already applied); the scratch tests still start from fixture sources.
-`Patch/Native.patch` apply-check passes.
+`Patch/Node.patch` apply-check fails on the current checkout (`14ce6ed4...`),
+which already commits the `surveyor` builtin (the patch is already applied); the
+scratch tests still start from fixture sources. `Patch/Native.patch` apply-check
+passes.
 
 Full Node build/provision (not a CLI verb yet): call
 `Node::Build::Fn(&Repo, &Patch, &Prefix)` with `Repo` the Node checkout and
@@ -143,10 +142,10 @@ passed / 0 failed, Node 7 passed / 0 failed; `cargo build -p Addon` and
   refusals, scratch apply/reset/clean, failing `./configure` reset+clean,
   `Patch/Native.patch` content (six diff sections: `water_hook.h` header plus
   five call sites; `water_hook::Record`,
-  `dlsym(RTLD_DEFAULT, "WaterNativeRecord")`, and the
-  `Libuv/fs/open`, `Libuv/process_wrap/spawn`, `Libuv/spawn_sync/spawn`,
-  `Libuv/pipe_wrap/open`, `Libuv/tcp_wrap/connect` markers), and git2 scratch
-  apply of `Patch/Native.patch`.
+  `dlsym(RTLD_DEFAULT, "WaterNativeRecord")`, and the `Libuv/fs/open`,
+  `Libuv/process_wrap/spawn`, `Libuv/spawn_sync/spawn`, `Libuv/pipe_wrap/open`,
+  `Libuv/tcp_wrap/connect` markers), and git2 scratch apply of
+  `Patch/Native.patch`.
 - Addon 7 tests: Libuv snapshot/format (4), Native C-ABI safety (2), Ledger
   durable record/drain roundtrip (1).
 - Live probe with the provisioned custom Node
@@ -172,8 +171,8 @@ Rebuild gap:
   binary has no `water_hook` call sites in `src/*.cc`. The deep C++ call-site
   rows (`Libuv/fs/open`, `Libuv/*/spawn`, `Libuv/pipe_wrap/open`,
   `Libuv/tcp_wrap/connect` emitted from Node C++) require a Node rebuild with
-  `Patch/Native.patch` applied. The JS-level libuv binding rows and addon
-  handle snapshot above work without that rebuild.
+  `Patch/Native.patch` applied. The JS-level libuv binding rows and addon handle
+  snapshot above work without that rebuild.
 
 Unrun / not verified here:
 

@@ -1202,40 +1202,28 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 		Some("Err:Passthrough:VSCodeAPI/tasks/registerTaskProvider")
 	);
 
-	assert_eq!(
-		Diffs[2].get("Replayed").and_then(Value::as_str),
-		Some("")
-	);
+	assert_eq!(Diffs[2].get("Replayed").and_then(Value::as_str), Some(""));
 
 	assert_eq!(
 		Diffs[0].get("Class").and_then(Value::as_str),
 		Some("Provider_Relay")
 	);
 
-	assert_eq!(
-		Diffs[0].get("Expected").and_then(Value::as_bool),
-		Some(true)
-	);
+	assert_eq!(Diffs[0].get("Expected").and_then(Value::as_bool), Some(true));
 
 	assert_eq!(
 		Diffs[1].get("Class").and_then(Value::as_str),
 		Some("Provider_Passthrough")
 	);
 
-	assert_eq!(
-		Diffs[1].get("Expected").and_then(Value::as_bool),
-		Some(true)
-	);
+	assert_eq!(Diffs[1].get("Expected").and_then(Value::as_bool), Some(true));
 
 	assert_eq!(
 		Diffs[2].get("Class").and_then(Value::as_str),
 		Some("Provider_Discard")
 	);
 
-	assert_eq!(
-		Diffs[2].get("Expected").and_then(Value::as_bool),
-		Some(false)
-	);
+	assert_eq!(Diffs[2].get("Expected").and_then(Value::as_bool), Some(false));
 
 	assert_eq!(
 		Replay.pointer("/counts/expected").and_then(Value::as_u64),
@@ -1364,7 +1352,10 @@ fn Replay_Handles_Native_Miss_And_Ambiguity() {
 		})
 		.collect();
 
-	assert_eq!(Classes, vec!["Native_Ambiguous", "Native_Ambiguous", "Native_Miss"]);
+	assert_eq!(
+		Classes,
+		vec!["Native_Ambiguous", "Native_Ambiguous", "Native_Miss"]
+	);
 
 	assert_eq!(
 		Value.pointer("/counts/expected").and_then(Value::as_u64),
@@ -1938,19 +1929,20 @@ fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
 		Some(2)
 	);
 
-	let Diffs = Receipt
-		.get("diffs")
-		.and_then(Value::as_array)
-		.expect("diffs array");
+	let Diffs =
+		Receipt.get("diffs").and_then(Value::as_array).expect("diffs array");
 
-	assert!(Diffs.iter().all(|Item| {
-		Item.get("Class").and_then(Value::as_str).is_some()
-	}));
+	assert!(
+		Diffs.iter().all(|Item| {
+			Item.get("Class").and_then(Value::as_str).is_some()
+		})
+	);
 
 	assert!(Diffs.iter().any(|Item| {
 		Item.get("Surface").and_then(Value::as_str)
 			== Some("VSCodeAPI/tasks/fetchTasks")
-			&& Item.get("Class").and_then(Value::as_str) == Some("Expected_Failure")
+			&& Item.get("Class").and_then(Value::as_str)
+				== Some("Expected_Failure")
 			&& Item.get("Expected").and_then(Value::as_bool) == Some(true)
 	}));
 
