@@ -43,7 +43,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Flow::{Flow, JSON, Selfcheck};
+use Hosted::JSON;
+use ::Flow::{Flow, Selfcheck};
 use ::Schema::Schema::{Field, Interface, Method, Model};
 
 /// The fixture schema model: the 14 fields used by the fixture ProviderType

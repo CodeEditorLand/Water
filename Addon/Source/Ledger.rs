@@ -162,7 +162,7 @@ mod Tests {
 
 			Flow:"flow".to_string(),
 
-			PID:std::process::id(),
+			PID:std::process::id() as u64,
 
 			Port:Port.to_string(),
 
