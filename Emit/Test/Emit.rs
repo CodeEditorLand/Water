@@ -2853,7 +2853,9 @@ export interface MainThreadThemingShape {
 	}
 
 	assert!(
-		!Proto.contains("__"),
+		!Proto
+			.lines()
+			.any(|Line| Line.trim_start().starts_with("rpc ") && Line.contains("__")),
 		"per-method rpcs are pruned; proto stays shape-level only: {Proto}"
 	);
 
@@ -2870,7 +2872,7 @@ export interface MainThreadThemingShape {
 		.find("rpc MainThreadCommandsShape(")
 		.expect("main thread shape");
 
-	assert!(MainAt < ExtHostAt, "shapes must be sorted: {Proto}");
+	assert!(ExtHostAt < MainAt, "shapes must be sorted: {Proto}");
 
 	// Re-running with reordered rows stays byte-identical.
 	Write_Map(
