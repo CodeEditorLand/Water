@@ -3,30 +3,30 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir) -> Result<Value, String>`: runs the gates in fixed order and
-//!   writes `<WaterDir>/selfcheck.json`:
+//!   writes `<WaterDir>/Selfcheck.json`:
 //!   - `coverage`: `Coverage::Coverage::Fn(WaterDir, WaterDir)`.
 //!   - `reverse` and `reverse_determinism`: `Reverse::Reverse::Fn` twice,
-//!     comparing the raw bytes of `reverse.json`.
+//!     comparing the raw bytes of `Reverse.json`.
 //!   - `parity` and `parity_determinism`: `Parity::Parity::Fn` twice, comparing
-//!     the raw bytes of `parity.json`.
-//!   - `naming`: every emitted identifier (reverse stub stems, `Generated/Water`
-//!     stems and JSON keys, and exact map rows) must be present in
-//!     `schema.json` or `dictionary.json`; each `Generated/Water` map is gated
-//!     by `Surface::Gate` and the Rust identifier set by
+//!     the raw bytes of `Parity.json`.
+//!   - `naming`: every emitted identifier (reverse stub stems,
+//!     `Generated/Water` stems and JSON keys, and exact map rows) must be
+//!     present in `Schema.json` or `Dictionary.json`; each `Generated/Water`
+//!     map is gated by `Surface::Gate` and the Rust identifier set by
 //!     `Core::Surface::Gate_All`.
 //!   - `fixture_round_trip`: `Schema::Fixture::Fn` regenerates the two
-//!     TypeScript fixtures from `schema.json`, and `Schema::Schema::Parse::Fn`
+//!     TypeScript fixtures from `Schema.json`, and `Schema::Schema::Parse::Fn`
 //!     reparses them; interfaces and methods must equal the stored model.
 //!   - `fixture_determinism`: `Schema::Fixture::Texts` twice must be
 //!     byte-identical.
-//!   - `policy`: `<WaterDir>/policy.json` exists.
+//!   - `policy`: `<WaterDir>/Policy.json` exists.
 //!   - `receipts`: `<WaterDir>/receipts/` exists and holds at least one file.
 //! - `MUST` record a failing stage as `ok:false` with its error as `detail` and
 //!   continue, so every gate is reported; `ok` is true only when every check
 //!   passed.
 //! - `MUST` preserve the CLI exit contract: `CLI::Run::Fn` returns `Ok` for
 //!   `ok:true` (exit 0) and `Err` for `ok:false` (exit 1 via `Binary`).
-//! - Refuses an unwritable `<WaterDir>/selfcheck.json` (mechanism: `Result` via
+//! - Refuses an unwritable `<WaterDir>/Selfcheck.json` (mechanism: `Result` via
 //!   `Hosted::JSON::Write`).
 //!
 //! ## Limits
@@ -35,7 +35,7 @@
 //!   fail.
 //! - The `receipts` check does not distinguish a missing directory from an
 //!   empty one: both report `receipts/ missing`.
-//! - `schema.json` is expected to be present in a prepared directory, so the
+//! - `Schema.json` is expected to be present in a prepared directory, so the
 //!   Editor fallback of `Coverage` is never used.
 //! - `naming` requires the Reverse stub directory (reverse runs before it) and
 //!   treats `Generated/Water` as optional; it validates identifiers and map
@@ -56,18 +56,18 @@ use serde_json::{Value, json};
 /// Monotonic suffix for fixture scratch directories.
 static Counter:AtomicUsize = AtomicUsize::new(0);
 
-/// Runs every gate, writes `<WaterDir>/selfcheck.json`, and returns the
+/// Runs every gate, writes `<WaterDir>/Selfcheck.json`, and returns the
 /// written JSON value.
 ///
 /// # Errors
 ///
-/// Returns the write error when `<WaterDir>/selfcheck.json` cannot be written.
+/// Returns the write error when `<WaterDir>/Selfcheck.json` cannot be written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let mut Checks:Vec<Value> = Vec::new();
 
 	// Coverage gate.
 	match Coverage::Coverage::Fn(WaterDir, WaterDir) {
-		Ok(_) => Check(&mut Checks, "coverage", true, "coverage.json"),
+		Ok(_) => Check(&mut Checks, "coverage", true, "Coverage.json"),
 
 		Err(Error) => Check(&mut Checks, "coverage", false, &Error),
 	}
@@ -77,16 +77,16 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	match Reverse {
 		Ok(_) => {
-			match Hosted::File::Bytes(&WaterDir.join("reverse.json")) {
+			match Hosted::File::Bytes(&WaterDir.join("Reverse.json")) {
 				Ok(First) => {
-					Check(&mut Checks, "reverse", true, "reverse.json");
+					Check(&mut Checks, "reverse", true, "Reverse.json");
 
 					Determinism(
 						&mut Checks,
 						"reverse_determinism",
 						&First,
 						Reverse::Reverse::Fn(WaterDir),
-						&WaterDir.join("reverse.json"),
+						&WaterDir.join("Reverse.json"),
 					);
 				},
 
@@ -97,7 +97,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 						&mut Checks,
 						"reverse_determinism",
 						false,
-						"reverse.json unreadable",
+						"Reverse.json unreadable",
 					);
 				},
 			}
@@ -115,16 +115,16 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	match Parity {
 		Ok(_) => {
-			match Hosted::File::Bytes(&WaterDir.join("parity.json")) {
+			match Hosted::File::Bytes(&WaterDir.join("Parity.json")) {
 				Ok(First) => {
-					Check(&mut Checks, "parity", true, "parity.json");
+					Check(&mut Checks, "parity", true, "Parity.json");
 
 					Determinism(
 						&mut Checks,
 						"parity_determinism",
 						&First,
 						Parity::Parity::Fn(WaterDir),
-						&WaterDir.join("parity.json"),
+						&WaterDir.join("Parity.json"),
 					);
 				},
 
@@ -135,7 +135,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 						&mut Checks,
 						"parity_determinism",
 						false,
-						"parity.json unreadable",
+						"Parity.json unreadable",
 					);
 				},
 			}
@@ -164,22 +164,18 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	// Fixture byte determinism across two generations.
 	match Fixture_Determinism(WaterDir) {
-		Ok(Detail) => {
-			Check(&mut Checks, "fixture_determinism", true, &Detail)
-		},
+		Ok(Detail) => Check(&mut Checks, "fixture_determinism", true, &Detail),
 
-		Err(Error) => {
-			Check(&mut Checks, "fixture_determinism", false, &Error)
-		},
+		Err(Error) => Check(&mut Checks, "fixture_determinism", false, &Error),
 	}
 
 	// Policy presence gate.
-	let Policy = WaterDir.join("policy.json");
+	let Policy = WaterDir.join("Policy.json");
 
 	if Policy.is_file() {
-		Check(&mut Checks, "policy", true, "policy.json present");
+		Check(&mut Checks, "policy", true, "Policy.json present");
 	} else {
-		Check(&mut Checks, "policy", false, "policy.json missing");
+		Check(&mut Checks, "policy", false, "Policy.json missing");
 	}
 
 	// Receipts presence gate.
@@ -207,7 +203,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Value = json!({ "checks": Checks, "ok": Passed });
 
-	Hosted::JSON::Write(&WaterDir.join("selfcheck.json"), &Value)?;
+	Hosted::JSON::Write(&WaterDir.join("Selfcheck.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -290,8 +286,8 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 
 	let MapPath = WaterDir.join("Map").join("Mountain.json");
 
-	let MapValue =
-		Hosted::Map::Read(&MapPath).map_err(|Error| match &Error {
+	let MapValue = Hosted::Map::Read(&MapPath).map_err(|Error| {
+		match &Error {
 			Hosted::Map::Error::Read(_) => {
 				format!("Map_Missing: {}", MapPath.display())
 			},
@@ -299,7 +295,8 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 			Hosted::Map::Error::Parse(Message) => {
 				format!("{}: {}", MapPath.display(), Message)
 			},
-		})?;
+		}
+	})?;
 
 	let Rows = Hosted::Map::Rows(&MapValue).ok_or_else(|| {
 		format!("{}: missing `files` array", MapPath.display())
@@ -329,7 +326,7 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 	Ok(format!("{} emitted identifier(s) in schema/dictionary", Emitted.len()))
 }
 
-/// Regenerates the TypeScript fixtures from `schema.json` and proves they
+/// Regenerates the TypeScript fixtures from `Schema.json` and proves they
 /// reparse to the same interfaces and methods.
 fn Fixture_Round_Trip(WaterDir:&Path) -> Result<String, String> {
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
@@ -347,10 +344,9 @@ fn Fixture_Round_Trip(WaterDir:&Path) -> Result<String, String> {
 		if Reparsed.Interfaces != Model.Interfaces
 			|| Reparsed.Methods != Model.Methods
 		{
-			return Err(
-				"fixture round-trip changed schema interfaces or methods"
-					.to_string(),
-			);
+			return Err("fixture round-trip changed schema interfaces or \
+			            methods"
+				.to_string());
 		}
 
 		Ok(format!("{Count} declaration(s) round-trip"))

@@ -5,9 +5,9 @@
 //! - Fixture-based tests over temporary Water directories: exact 1:1 observed
 //!   `Port` normalization against the schema union dictionary (dictionary
 //!   aliases of schema callable methods deduplicated and counted as `aliases`),
-//!   the drained Harness events shape and the root `events.json` shape,
+//!   the drained Harness events shape and the root `Events.json` shape,
 //!   dictionary-only surfaces, unmatched gap rows, per-surface status,
-//!   `reverse.json` shape, deterministic output, Mountain-side stub validity,
+//!   `Reverse.json` shape, deterministic output, Mountain-side stub validity,
 //!   stale-artifact cleanup and naming-gate refusal.
 //! - `MUST` fail when any count, list, ordering, artifact byte or status drifts
 //!   between runs, or when an emitted identifier is absent from the schema
@@ -17,7 +17,7 @@
 //!
 //! - Uses a synthetic five-surface schema model and temporary directories; the
 //!   vendored Editor files are not read.
-//! - `reverse.json` counts and stub bytes are asserted against the fixture
+//! - `Reverse.json` counts and stub bytes are asserted against the fixture
 //!   model; changing the fixture requires updating them.
 
 #![allow(
@@ -117,20 +117,20 @@ fn Model() -> Model {
 	}
 }
 
-/// Writes a typed `schema.json` into `Dir`.
+/// Writes a typed `Schema.json` into `Dir`.
 fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(&Dir.join("schema.json"), &Model()).expect("write schema.json");
+	JSON::Write(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
 }
 
-/// Writes `<Dir>/dictionary.json` with exact surfaces (one duplicate to prove
+/// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
 /// deduplication).
 fn Write_Dictionary(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write(
-		&Dir.join("dictionary.json"),
+		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/tasks/registerTaskProvider",
@@ -139,7 +139,7 @@ fn Write_Dictionary(Dir:&Path) {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 }
 
 /// Writes `Map/Mountain.json` with exact, fuzzy and none rows.
@@ -200,20 +200,20 @@ fn Row(Port:&str) -> Value {
 	})
 }
 
-/// Writes `<Dir>/events.json` as a plain event array.
+/// Writes `<Dir>/Events.json` as a plain event array.
 fn Write_Events_Root(Dir:&Path, Ports:&[&str]) {
 	let Items:Vec<Value> = Ports.iter().map(|Port| Row(Port)).collect();
 
-	JSON::Write(&Dir.join("events.json"), &json!(Items))
-		.expect("write events.json");
+	JSON::Write(&Dir.join("Events.json"), &json!(Items))
+		.expect("write Events.json");
 }
 
-/// Writes `<Dir>/Harness/events.json` in the drained shape
+/// Writes `<Dir>/Harness/Events.json` in the drained shape
 /// `{events, drained, targets}`.
 fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 	let Items:Vec<Value> = Ports.iter().map(|Port| Row(Port)).collect();
 
-	let Path = Dir.join("Harness").join("events.json");
+	let Path = Dir.join("Harness").join("Events.json");
 
 	std::fs::create_dir_all(Path.parent().expect("harness parent"))
 		.expect("create harness dir");
@@ -227,7 +227,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 			"targets": ["ws://127.0.0.1:9231/test"]
 		}),
 	)
-	.expect("write Harness events.json");
+	.expect("write Harness Events.json");
 }
 
 /// Reads a string array from a JSON pointer.
@@ -374,7 +374,7 @@ fn Normalizes_Observed_And_Writes_Reverse_Json() {
 	);
 
 	let Written =
-		JSON::Read(&Dir.join("reverse.json")).expect("reverse.json parses");
+		JSON::Read(&Dir.join("Reverse.json")).expect("Reverse.json parses");
 
 	assert_eq!(Written, Value);
 
@@ -579,7 +579,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	Write_Schema(&Dir);
 
 	JSON::Write(
-		&Dir.join("dictionary.json"),
+		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/languages/registerHoverProvider",
@@ -588,7 +588,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 
 	Write_Map(&Dir);
 
@@ -686,7 +686,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 	Write_Schema(&Dir);
 
 	JSON::Write(
-		&Dir.join("dictionary.json"),
+		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				// Alias of schema callable method registerHoverProvider.
@@ -699,7 +699,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 
 	Write_Map(&Dir);
 
@@ -759,7 +759,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 	assert_eq!(Schema.len(), 5);
 }
 
-/// Asserts `Harness/events.json` wins over the root `events.json`.
+/// Asserts `Harness/Events.json` wins over the root `Events.json`.
 #[test]
 fn Prefers_Harness_Events_Over_Root_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -806,14 +806,14 @@ fn Deterministic_Output_Across_Runs() {
 	let First = Reverse::Fn(&Dir).expect("first run");
 
 	let FirstText =
-		std::fs::read_to_string(Dir.join("reverse.json")).expect("first file");
+		std::fs::read_to_string(Dir.join("Reverse.json")).expect("first file");
 
 	let FirstSnapshot = Snapshot(&Dir);
 
 	let Second = Reverse::Fn(&Dir).expect("second run");
 
 	let SecondText =
-		std::fs::read_to_string(Dir.join("reverse.json")).expect("second file");
+		std::fs::read_to_string(Dir.join("Reverse.json")).expect("second file");
 
 	let SecondSnapshot = Snapshot(&Dir);
 
@@ -1107,25 +1107,25 @@ fn Refuses_Missing_Inputs_And_Malformed_Json() {
 
 	Write_Map(&Dir);
 
-	// Events missing (neither Harness/events.json nor events.json).
+	// Events missing (neither Harness/Events.json nor Events.json).
 	let Error = Reverse::Fn(&Dir).expect_err("missing events");
 
 	assert!(Error.contains("Events_Missing"), "unexpected error: {Error}");
 
 	// Events malformed.
-	std::fs::write(Dir.join("events.json"), "{ not json")
+	std::fs::write(Dir.join("Events.json"), "{ not json")
 		.expect("write bad events");
 
 	let Error = Reverse::Fn(&Dir).expect_err("bad events");
 
-	assert!(Error.contains("events.json"), "unexpected error: {Error}");
+	assert!(Error.contains("Events.json"), "unexpected error: {Error}");
 
-	std::fs::remove_file(Dir.join("events.json")).expect("remove bad events");
+	std::fs::remove_file(Dir.join("Events.json")).expect("remove bad events");
 
 	// Event row without a string Port.
 	Write_Events_Root(&Dir, &["hoverProvider"]);
 
-	JSON::Write(&Dir.join("events.json"), &json!([{ "Flow": "flow" }]))
+	JSON::Write(&Dir.join("Events.json"), &json!([{ "Flow": "flow" }]))
 		.expect("write portless event");
 
 	let Error = Reverse::Fn(&Dir).expect_err("portless event");
@@ -1142,7 +1142,7 @@ fn Refuses_Missing_Inputs_And_Malformed_Json() {
 
 	assert!(Error.contains("empty `Port`"), "unexpected error: {Error}");
 
-	// Missing schema.json.
+	// Missing Schema.json.
 	let Bare = Root.path().join("Bare");
 
 	std::fs::create_dir_all(&Bare).expect("create bare dir");
@@ -1153,13 +1153,13 @@ fn Refuses_Missing_Inputs_And_Malformed_Json() {
 
 	let Error = Reverse::Fn(&Bare).expect_err("missing schema");
 
-	assert!(Error.contains("schema.json"), "unexpected error: {Error}");
+	assert!(Error.contains("Schema.json"), "unexpected error: {Error}");
 
-	// Malformed schema.json.
-	std::fs::write(Bare.join("schema.json"), "{ not json")
+	// Malformed Schema.json.
+	std::fs::write(Bare.join("Schema.json"), "{ not json")
 		.expect("write bad schema");
 
 	let Error = Reverse::Fn(&Bare).expect_err("bad schema");
 
-	assert!(Error.contains("schema.json"), "unexpected error: {Error}");
+	assert!(Error.contains("Schema.json"), "unexpected error: {Error}");
 }

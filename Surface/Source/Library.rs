@@ -31,8 +31,5 @@
 	clippy::single_match
 )]
 
-pub use Hosted::{Code, File, JSON, Walk};
-pub use Lexical::Token;
-
 /// Derives the FeatureSurface map and generated lookup from the parsed schema.
 pub mod Surface;

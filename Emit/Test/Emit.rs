@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Fixture-based tests for the Emit generator: the naming gate refuses map
-//!   and override rows whose candidate/surface is absent from `dictionary.json`
+//!   and override rows whose candidate/surface is absent from `Dictionary.json`
 //!   before writing; the emitted tree has one `Surfaces.rs` row table, one
 //!   generic `Contract.rs` runtime, thin per-surface default modules and
 //!   `Module.rs`/`Matrix.rs` indexes; authored `Overrides.rs` rows merge by
@@ -82,7 +82,7 @@ fn Setup(
 			.join(",");
 
 		std::fs::write(
-			WaterDir.join("dictionary.json"),
+			WaterDir.join("Dictionary.json"),
 			format!("{{\"surfaces\":[{List}]}}"),
 		)
 		.expect("write dictionary");
@@ -110,9 +110,9 @@ fn Write_Overrides(WaterDir:&Path, Text:&str) {
 	std::fs::write(Root.join("Overrides.rs"), Text).expect("write overrides");
 }
 
-/// Writes `<WaterDir>/shortcuts.json` with the given text.
+/// Writes `<WaterDir>/Shortcuts.json` with the given text.
 fn Write_Shortcuts(WaterDir:&Path, Text:&str) {
-	std::fs::write(WaterDir.join("shortcuts.json"), Text)
+	std::fs::write(WaterDir.join("Shortcuts.json"), Text)
 		.expect("write shortcuts");
 }
 
@@ -911,7 +911,7 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 	drop(Root);
 }
 
-/// Checks that `shortcuts.json` promotes matching rows to `Native`, emits the
+/// Checks that `Shortcuts.json` promotes matching rows to `Native`, emits the
 /// sorted `NATIVE` handler table, ignores non-matching surfaces and keeps the
 /// generated tree compilable.
 #[test]
@@ -1137,7 +1137,7 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 	drop(Root);
 }
 
-/// Checks that removing `shortcuts.json` reverts rows to `Passthrough` and
+/// Checks that removing `Shortcuts.json` reverts rows to `Passthrough` and
 /// clears the `NATIVE` table on the next emit.
 #[test]
 fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
@@ -1173,7 +1173,7 @@ fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 		"Handler{{Surface:\"{A}\",Kind:\"pure\",Args:\"a\",Result:\"r\",}}"
 	))));
 
-	std::fs::remove_file(WaterDir.join("shortcuts.json"))
+	std::fs::remove_file(WaterDir.join("Shortcuts.json"))
 		.expect("remove shortcuts");
 
 	Emit::Fn(&Mountain, &WaterDir).expect("emit without shortcut");
@@ -1201,7 +1201,7 @@ fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 	drop(Root);
 }
 
-/// Checks that malformed `shortcuts.json` refuses before any write.
+/// Checks that malformed `Shortcuts.json` refuses before any write.
 #[test]
 fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
 	let A = "VSCodeAPI/window/showInformationMessage";
@@ -1268,10 +1268,7 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 
 	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
-	assert_eq!(
-		Count, 9,
-		"4 surfaces + contract + module + matrix + rpc"
-	);
+	assert_eq!(Count, 9, "4 surfaces + contract + module + matrix + rpc");
 
 	let Out = Generated(&Mountain);
 
@@ -1314,16 +1311,22 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 
 	assert!(
 		Flat.contains(&Squash(&format!(
-			"Handler{{Surface:\"{Host}\",Shape:\"ExtHostCommandsShape\",\
-			 Side:\"ExtHost\""
+			concat!(
+				"Handler{{Surface:\"{Host}\",Shape:\"ExtHostCommandsShape\",",
+				"Side:\"ExtHost\""
+			),
+			Host = Host
 		))),
 		"{Text}"
 	);
 
 	assert!(
 		Flat.contains(&Squash(&format!(
-			"Handler{{Surface:\"{Interface}\",Shape:\"IExtHostEditorTabsShape\",\
-			 Side:\"ExtHost\""
+			concat!(
+				"Handler{{Surface:\"{Interface}\",Shape:\"IExtHostEditorTabsShape\",",
+				"Side:\"ExtHost\""
+			),
+			Interface = Interface
 		))),
 		"{Text}"
 	);
@@ -1357,10 +1360,7 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 
 	let ModuleFlat = Squash(&Module);
 
-	assert!(
-		ModuleFlat.contains(&Squash("#[path = \"Rpc.rs\"]")),
-		"{Module}"
-	);
+	assert!(ModuleFlat.contains(&Squash("#[path = \"Rpc.rs\"]")), "{Module}");
 
 	assert!(ModuleFlat.contains("pubmodRpc;"), "{Module}");
 
@@ -1408,13 +1408,11 @@ fn Fn_Rpc_Rows_Are_Deterministic_And_Reflect_Overrides() {
 
 	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
 
-	let One =
-		std::fs::read_to_string(Generated(&MountainOne).join("Rpc.rs"))
-			.expect("one rpc");
+	let One = std::fs::read_to_string(Generated(&MountainOne).join("Rpc.rs"))
+		.expect("one rpc");
 
-	let Two =
-		std::fs::read_to_string(Generated(&MountainTwo).join("Rpc.rs"))
-			.expect("two rpc");
+	let Two = std::fs::read_to_string(Generated(&MountainTwo).join("Rpc.rs"))
+		.expect("two rpc");
 
 	assert_eq!(One, Two, "Rpc.rs must be deterministic across row order");
 
@@ -1430,9 +1428,8 @@ fn Fn_Rpc_Rows_Are_Deterministic_And_Reflect_Overrides() {
 
 	Emit::Fn(&MountainOne, &WaterOne).expect("re-emit");
 
-	let After =
-		std::fs::read_to_string(Generated(&MountainOne).join("Rpc.rs"))
-			.expect("after rpc");
+	let After = std::fs::read_to_string(Generated(&MountainOne).join("Rpc.rs"))
+		.expect("after rpc");
 
 	let AfterFlat = Squash(&After);
 
@@ -1493,8 +1490,7 @@ fn Fn_Emits_Vine_Rpc_Tree_From_Same_Rows() {
 
 	assert!(VineModulePath.is_file(), "Vine Module.rs must be emitted");
 
-	let VineRpc =
-		std::fs::read_to_string(&VineRpcPath).expect("read vine rpc");
+	let VineRpc = std::fs::read_to_string(&VineRpcPath).expect("read vine rpc");
 
 	Parse("Vine/Rpc.rs", &VineRpc);
 
@@ -1552,7 +1548,10 @@ fn Fn_Emits_Vine_Rpc_Tree_From_Same_Rows() {
 	);
 
 	// Re-running with reordered rows stays byte-identical.
-	Write_Map(&WaterDir, &[Row(Host, "exact"), Row(Main, "exact"), Row(Api, "exact")]);
+	Write_Map(
+		&WaterDir,
+		&[Row(Host, "exact"), Row(Main, "exact"), Row(Api, "exact")],
+	);
 
 	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
 

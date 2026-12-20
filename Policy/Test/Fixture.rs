@@ -56,7 +56,7 @@ fn Write_Events(Out:&Path, Text:&str) {
 
 	fs::create_dir_all(&Harness).expect("harness dir");
 
-	fs::write(Harness.join("events.json"), Text).expect("events");
+	fs::write(Harness.join("Events.json"), Text).expect("events");
 }
 
 fn Surface<'a>(Value:&'a Value, Name:&str) -> &'a Value {
@@ -440,7 +440,7 @@ fn Corroborate_Collects_Sorted_Spanned_Evidence() {
 	}
 }
 
-/// Proves `policy.json` carries the corroboration rows with camelCase keys.
+/// Proves `Policy.json` carries the corroboration rows with camelCase keys.
 #[test]
 fn Policy_Writes_Corroboration_Evidence() {
 	let Root = tempfile::tempdir().expect("temp root");
@@ -475,8 +475,8 @@ fn Policy_Writes_Corroboration_Evidence() {
 		}));
 	}
 
-	let Written = ::Schema::JSON::Read(&Out.join("policy.json"))
-		.expect("policy.json valid");
+	let Written = Hosted::JSON::Read(&Out.join("Policy.json"))
+		.expect("Policy.json valid");
 
 	assert_eq!(Written["corroboration"], Value["corroboration"]);
 }

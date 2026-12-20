@@ -28,8 +28,6 @@
 	clippy::single_match
 )]
 
-pub use Hosted::{File, JSON};
-
 /// Procedural TypeScript fixture generator.
 pub mod Fixture;
 

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the `Map` generator lifted out of the Water Element: it derives
-//!   one exact row per surface in `dictionary.json` and writes
+//!   one exact row per surface in `Dictionary.json` and writes
 //!   `<water-dir>/Map/Mountain.json`.
 //!
 //! ## Limits
@@ -21,8 +21,5 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-pub use Hosted::{File, JSON, Walk};
-pub use Lexical::Token;
 
 pub mod Map;

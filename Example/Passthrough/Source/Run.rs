@@ -18,7 +18,7 @@
 //! - Tile `Provider` and state come from the promoter rules under `Root`: the
 //!   default `Example/*` rule classifies the ports as `passthrough`, so the
 //!   produced tiles are `Provider: "Passthrough"` and `Active`, but a
-//!   `promoter.json` there can change that.
+//!   `Promoter.json` there can change that.
 //! - The mock upstream returns the fixed string `"mock"`; the self event's
 //!   `ResultBytes` is the real upstream result length and its `DurationMS` is
 //!   `0`.

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<WaterDir>) -> Result<PathBuf, String>`: resolves
-//!   `<WaterDir>/Harness/events.json` when present, else
-//!   `<WaterDir>/events.json`.
+//!   `<WaterDir>/Harness/Events.json` when present, else
+//!   `<WaterDir>/Events.json`.
 //! - Refuses both absent with `Events_Missing: <harness> and <direct>`
 //!   (mechanism: `Result`).
 //!
@@ -15,21 +15,21 @@
 
 use std::path::{Path, PathBuf};
 
-/// Resolves the events file: `<WaterDir>/Harness/events.json` when present,
-/// else `<WaterDir>/events.json`.
+/// Resolves the events file: `<WaterDir>/Harness/Events.json` when present,
+/// else `<WaterDir>/Events.json`.
 ///
 /// # Errors
 ///
 /// Returns `Events_Missing: <harness> and <direct>` when neither path is a
 /// file.
 pub fn Fn(WaterDir:&Path) -> Result<PathBuf, String> {
-	let Harness = WaterDir.join("Harness").join("events.json");
+	let Harness = WaterDir.join("Harness").join("Events.json");
 
 	if Harness.is_file() {
 		return Ok(Harness);
 	}
 
-	let Direct = WaterDir.join("events.json");
+	let Direct = WaterDir.join("Events.json");
 
 	if Direct.is_file() {
 		return Ok(Direct);

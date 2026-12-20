@@ -4,7 +4,7 @@
 //!
 //! - Tests the AST parser against both the vendored VS Code files and small
 //!   fixtures: exact interface fields, exact `languages.register*Provider`
-//!   method names, near-duplicates kept distinct, the written `schema.json`,
+//!   method names, near-duplicates kept distinct, the written `Schema.json`,
 //!   `vscode.d.ts` API functions and `API_Params`, plus `extHost.protocol.ts`
 //!   channels, aliases, method flags and `Unified::Parse::Fn` equivalence.
 //! - `MUST` fail when a count, name or shape does not match VS Code (mechanism:
@@ -316,23 +316,23 @@ fn Parse_Fixture_Near_Duplicates() {
 	);
 }
 
-/// Asserts `schema.json` carries the expected interfaces, methods and API
+/// Asserts `Schema.json` carries the expected interfaces, methods and API
 /// entries.
 #[test]
 fn Write_Schema_Json() {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Count = Schema::Fn(&Real_Features(), &Real_ExtHost(), Dir.path())
-		.expect("schema.json written");
+		.expect("Schema.json written");
 
 	assert_eq!(Count, 32 + 1 + 35);
 
-	let Written = Dir.path().join("schema.json");
+	let Written = Dir.path().join("Schema.json");
 
 	assert!(Written.is_file());
 
 	let Value =
-		::Schema::JSON::Read(&Written).expect("schema.json is valid JSON");
+		Hosted::JSON::Read(&Written).expect("Schema.json is valid JSON");
 
 	let Interfaces = Value
 		.get("interfaces")

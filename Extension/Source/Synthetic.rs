@@ -9,8 +9,6 @@ pub mod Package;
 
 pub mod Parse;
 
-pub use Package::{Languages_Methods, Package_Of};
-
 /// Tracks the helper source so cargo rebuilds when it changes.
 const _Helpers_Source:&str = include_str!("../Synthetic/Helpers/Helpers.ts");
 
@@ -74,7 +72,7 @@ const CallSites_Note:&str = include_str!("../Assets/Synthetic/CallSites.md");
 /// Writes the synthetic extension package into `Out`.
 ///
 /// Writes `extension.js` (Rest-compiled base + schema-derived calls),
-/// `package.json` (schema-derived contributes), `dictionary.json`,
+/// `package.json` (schema-derived contributes), `Dictionary.json`,
 /// `FuzzSkip.json` and `API.json`. Returns the number of generated schema
 /// method call sites.
 ///
@@ -90,7 +88,7 @@ pub fn Fn(Model:&Model, Dictionary:&Path, Out:&Path) -> Result<usize, String> {
 }
 
 /// Writes the synthetic extension package using an explicit policy path when
-/// given, otherwise `<WaterDir>/policy.json`.
+/// given, otherwise `<WaterDir>/Policy.json`.
 ///
 /// # Errors
 ///
@@ -108,7 +106,7 @@ pub fn With_Policy(
 
 	Out:&Path,
 ) -> Result<usize, String> {
-	let Dictionary_Text = Core::File::Read(Dictionary)
+	let Dictionary_Text = Hosted::File::Read(Dictionary)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	let Synthetic = Text_Of(Model)?;
@@ -119,15 +117,15 @@ pub fn With_Policy(
 
 	let Combined = format!("{}\n\n{}\n", crate::Extension::Text, Synthetic);
 
-	Core::File::Ensure(Out)?;
+	Hosted::File::Ensure(Out)?;
 
-	Core::File::Write(&Out.join("extension.js"), &Combined)?;
+	Hosted::File::Write(&Out.join("extension.js"), &Combined)?;
 
-	Core::File::Write(&Out.join("dictionary.json"), &Dictionary_Text)?;
+	Hosted::File::Write(&Out.join("Dictionary.json"), &Dictionary_Text)?;
 
 	crate::Build::Copy_Table(WaterDir, Out)?;
 
-	Core::JSON::Write(&Out.join("package.json"), &Package)?;
+	Hosted::JSON::Write(&Out.join("package.json"), &Package)?;
 
 	crate::Build::Write_Policy_Data(Out, &Surfaces)?;
 

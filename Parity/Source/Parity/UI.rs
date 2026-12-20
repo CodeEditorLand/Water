@@ -12,11 +12,11 @@
 //!   `serverRoot/extensions/water-probe/package.json` is preferred in that
 //!   order.
 //! - `MUST` report observed UI steps, surfaces, flows, PIDs and failure details
-//!   sorted and unique, plus the generated scenario coverage (observed,
-//!   missing and extra steps).
+//!   sorted and unique, plus the generated scenario coverage (observed, missing
+//!   and extra steps).
 //! - `MUST` stay deterministic: no timestamps and sorted lists.
-//! - Refuses a malformed events, scenario or package file (mechanism:
-//!   `Result` naming the path).
+//! - Refuses a malformed events, scenario or package file (mechanism: `Result`
+//!   naming the path).
 //!
 //! ## Limits
 //!
@@ -40,7 +40,7 @@ use serde_json::{Value, json};
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
-	let EventsValue = crate::JSON::Read(&EventsPath)
+	let EventsValue = Hosted::JSON::Read(&EventsPath)
 		.map_err(|Error| format!("{}: {Error}", EventsPath.display()))?;
 
 	let Rows = Core::Input::Rows::Fn(&EventsPath, &EventsValue)?;
@@ -87,11 +87,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			Pids.insert(Pid);
 		}
 
-		let Step = Row
-			.get("Args")
-			.and_then(Value::as_str)
-			.unwrap_or("")
-			.to_string();
+		let Step =
+			Row.get("Args").and_then(Value::as_str).unwrap_or("").to_string();
 
 		let Stack = Row
 			.get("Stack")
@@ -176,7 +173,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"surfaces": Surfaces.iter().collect::<Vec<&String>>(),
 	});
 
-	crate::JSON::Write(&WaterDir.join("receipts").join("UI.json"), &Value)?;
+	Hosted::JSON::Write(&WaterDir.join("receipts").join("UI.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -185,6 +182,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 /// `contributes` (`commands`, `menus`, `views`).
 fn Scenarios_Of(
 	WaterDir:&Path,
+
 	Events:&Value,
 ) -> Result<(String, Vec<Value>), String> {
 	for Candidate in [
@@ -193,7 +191,7 @@ fn Scenarios_Of(
 		WaterDir.join("Harness").join("UIScenarios.json"),
 	] {
 		if Candidate.is_file() {
-			let Value = crate::JSON::Read(&Candidate)
+			let Value = Hosted::JSON::Read(&Candidate)
 				.map_err(|Error| format!("{}: {Error}", Candidate.display()))?;
 
 			let Items = Value
@@ -212,8 +210,10 @@ fn Scenarios_Of(
 		WaterDir.join("Harness").join("package.json"),
 	];
 
-	if let Some(ServerRoot) =
-		Events.get("serverRoot").and_then(Value::as_str).filter(|Item| !Item.is_empty())
+	if let Some(ServerRoot) = Events
+		.get("serverRoot")
+		.and_then(Value::as_str)
+		.filter(|Item| !Item.is_empty())
 	{
 		Packages.push(
 			Path::new(ServerRoot)
@@ -228,7 +228,7 @@ fn Scenarios_Of(
 			continue;
 		}
 
-		let Value = crate::JSON::Read(&Candidate)
+		let Value = Hosted::JSON::Read(&Candidate)
 			.map_err(|Error| format!("{}: {Error}", Candidate.display()))?;
 
 		return Ok((
@@ -243,11 +243,14 @@ fn Scenarios_Of(
 /// Builds deterministic scenarios from `contributes.commands`, `menus` and
 /// `views`.
 pub fn Scenarios_From_Package(Package:&Value) -> Vec<Value> {
-	let Contributes = Package.get("contributes").cloned().unwrap_or_else(|| json!({}));
+	let Contributes =
+		Package.get("contributes").cloned().unwrap_or_else(|| json!({}));
 
 	let mut Out:Vec<Value> = Vec::new();
 
-	if let Some(Commands) = Contributes.get("commands").and_then(Value::as_array) {
+	if let Some(Commands) =
+		Contributes.get("commands").and_then(Value::as_array)
+	{
 		for Item in Commands.iter() {
 			let Command = Item
 				.get("command")

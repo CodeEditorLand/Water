@@ -10,16 +10,16 @@
 //!   and a prepared `Element/Water/Target` (schema, dictionary, map, events).
 //! - Proves a stable fixpoint: the second pass repeats the digest and the loop
 //!   stops with `stable: true` and two pass records.
-//! - Proves changing `policy.json` changes the digest and the recorded pass
+//! - Proves changing `Policy.json` changes the digest and the recorded pass
 //!   digest.
 //! - Proves a cap of one pass stops with `stable: false`, and zero passes is
 //!   refused with `MaxPasses_Must_Be_Positive`.
 //! - Proves offline pass records carry no `live` marker.
 //! - Proves `Flow::Live_Probe` refuses a missing probe with
-//!   `Probe_Missing:<path>` before running any pass or writing `flow.json`.
+//!   `Probe_Missing:<path>` before running any pass or writing `Flow.json`.
 //! - Proves `Selfcheck::Fn` reports `ok: true` with every gate in order when
-//!   the gates and `policy.json` hold, records `ok: false` checks while still
-//!   writing `selfcheck.json` when `policy.json` or all inputs are missing, and
+//!   the gates and `Policy.json` hold, records `ok: false` checks while still
+//!   writing `Selfcheck.json` when `Policy.json` or all inputs are missing, and
 //!   fails the `naming` check when an emitted identifier is not in the schema
 //!   or dictionary.
 //!
@@ -256,11 +256,11 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 	)
 	.expect("write vscode.d.ts fixture");
 
-	JSON::Write(&WaterDir.join("schema.json"), &Model())
-		.expect("write schema.json");
+	JSON::Write(&WaterDir.join("Schema.json"), &Model())
+		.expect("write Schema.json");
 
 	JSON::Write(
-		&WaterDir.join("dictionary.json"),
+		&WaterDir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/languages/registerHoverProvider",
@@ -268,7 +268,7 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 
 	let MapDir = WaterDir.join("Map");
 
@@ -326,7 +326,7 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 	];
 
 	JSON::Write(
-		&EventsDir.join("events.json"),
+		&EventsDir.join("Events.json"),
 		&json!({
 			"drained": [{ "events": Events, "target": "ws://127.0.0.1:9231/test" }],
 			"events": Events,
@@ -352,7 +352,7 @@ fn Check_Of<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 }
 
 /// Proves a stable fixpoint stops on the second pass with two identical
-/// digests and writes `flow.json` equal to the returned value.
+/// digests and writes `Flow.json` equal to the returned value.
 #[test]
 fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 	let (_Root, Editor, Dir) = Tree();
@@ -423,7 +423,7 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 		);
 	}
 
-	let Written = JSON::Read(&Dir.join("flow.json")).expect("flow.json parses");
+	let Written = JSON::Read(&Dir.join("Flow.json")).expect("Flow.json parses");
 
 	assert_eq!(Written, Value);
 
@@ -471,7 +471,7 @@ fn Offline_Passes_Carry_No_Live_Marker() {
 }
 
 /// Proves `Flow::Live_Probe` refuses a missing default or explicit probe with
-/// `Probe_Missing:<path>` and writes no `flow.json`.
+/// `Probe_Missing:<path>` and writes no `Flow.json`.
 #[test]
 fn Live_Refuses_When_Probe_Is_Missing() {
 	let (_Root, Editor, Dir) = Tree();
@@ -503,12 +503,12 @@ fn Live_Refuses_When_Probe_Is_Missing() {
 	);
 
 	assert!(
-		!Dir.join("flow.json").is_file(),
-		"probe refusal must happen before writing flow.json"
+		!Dir.join("Flow.json").is_file(),
+		"probe refusal must happen before writing Flow.json"
 	);
 }
 
-/// Proves `policy.json` enters the digest: rewriting it changes the pass digest
+/// Proves `Policy.json` enters the digest: rewriting it changes the pass digest
 /// and the last pass digest matches the current directory.
 #[test]
 fn Changed_Digest_Tracks_Policy_Changes() {
@@ -522,8 +522,8 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 		.expect("first digest")
 		.to_string();
 
-	JSON::Write(&Dir.join("policy.json"), &json!({ "surfaces": [] }))
-		.expect("write policy.json");
+	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
+		.expect("write Policy.json");
 
 	let Second = Flow::Fn(&Editor, &Dir, 3).expect("second flow");
 
@@ -535,7 +535,7 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 
 	assert_ne!(
 		First_Digest, Second_Digest,
-		"policy.json must enter the digest"
+		"Policy.json must enter the digest"
 	);
 
 	assert_eq!(
@@ -545,10 +545,10 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 	);
 
 	JSON::Write(
-		&Dir.join("policy.json"),
+		&Dir.join("Policy.json"),
 		&json!({ "surfaces": [{ "Surface": "VSCodeAPI/tasks/fetchTasks" }] }),
 	)
-	.expect("rewrite policy.json");
+	.expect("rewrite Policy.json");
 
 	let Third = Flow::Fn(&Editor, &Dir, 3).expect("third flow");
 
@@ -570,13 +570,13 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 }
 
 /// Proves every selfcheck gate passes in order when the gates and
-/// `policy.json` hold, and `selfcheck.json` matches the returned value.
+/// `Policy.json` hold, and `Selfcheck.json` matches the returned value.
 #[test]
 fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	let (_Root, _Editor, Dir) = Tree();
 
-	JSON::Write(&Dir.join("policy.json"), &json!({ "surfaces": [] }))
-		.expect("write policy.json");
+	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
+		.expect("write Policy.json");
 
 	let Generated = Dir.join("Generated").join("Water");
 
@@ -636,13 +636,13 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	assert!(Dir.join("receipts/Parity.json").is_file());
 
 	let Written =
-		JSON::Read(&Dir.join("selfcheck.json")).expect("selfcheck.json parses");
+		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses");
 
 	assert_eq!(Written, Value);
 }
 
-/// Proves a missing `policy.json` fails only the `policy` check and still
-/// writes `selfcheck.json`.
+/// Proves a missing `Policy.json` fails only the `policy` check and still
+/// writes `Selfcheck.json`.
 #[test]
 fn Selfcheck_Fails_When_Policy_Is_Missing() {
 	let (_Root, _Editor, Dir) = Tree();
@@ -660,8 +660,8 @@ fn Selfcheck_Fails_When_Policy_Is_Missing() {
 			.get("detail")
 			.and_then(Value::as_str)
 			.unwrap_or("")
-			.contains("policy.json"),
-		"policy detail must name policy.json: {Policy}"
+			.contains("Policy.json"),
+		"policy detail must name Policy.json: {Policy}"
 	);
 
 	for Name in [
@@ -682,11 +682,11 @@ fn Selfcheck_Fails_When_Policy_Is_Missing() {
 		);
 	}
 
-	assert!(Dir.join("selfcheck.json").is_file());
+	assert!(Dir.join("Selfcheck.json").is_file());
 }
 
 /// Proves an empty directory fails every check, returns `ok: false` and still
-/// writes `selfcheck.json`.
+/// writes `Selfcheck.json`.
 #[test]
 fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -719,7 +719,7 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 	}
 
 	let Written =
-		JSON::Read(&Dir.join("selfcheck.json")).expect("selfcheck.json parses");
+		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses");
 
 	assert_eq!(Written, Value);
 }
@@ -730,8 +730,8 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 fn Selfcheck_Fails_Naming_When_Emitted_Identifier_Is_Invented() {
 	let (_Root, _Editor, Dir) = Tree();
 
-	JSON::Write(&Dir.join("policy.json"), &json!({ "surfaces": [] }))
-		.expect("write policy.json");
+	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
+		.expect("write Policy.json");
 
 	let Generated = Dir.join("Generated").join("Water");
 
@@ -753,10 +753,8 @@ fn Selfcheck_Fails_Naming_When_Emitted_Identifier_Is_Invented() {
 
 	assert_eq!(Naming.get("ok").and_then(Value::as_bool), Some(false));
 
-	let Detail = Naming
-		.get("detail")
-		.and_then(Value::as_str)
-		.expect("naming detail");
+	let Detail =
+		Naming.get("detail").and_then(Value::as_str).expect("naming detail");
 
 	assert!(Detail.contains("Naming gate refused"), "{Detail}");
 
@@ -780,7 +778,7 @@ fn Selfcheck_Fails_Naming_When_Emitted_Identifier_Is_Invented() {
 		);
 	}
 
-	assert!(Dir.join("selfcheck.json").is_file());
+	assert!(Dir.join("Selfcheck.json").is_file());
 }
 
 /// Proves the incremental revision record resumes on an unchanged tree and

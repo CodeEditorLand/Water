@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Editor:&Path, WaterDir:&Path, MaxPasses:u32) -> Result<Value,
-//!   String>`: runs the fixpoint passes and writes `<WaterDir>/flow.json`;
+//!   String>`: runs the fixpoint passes and writes `<WaterDir>/Flow.json`;
 //!   `WATER_FLOW_LIVE=1` opts into the live harness. `Live(Editor, WaterDir,
 //!   MaxPasses)` forces the live harness, `Live_Probe(Editor, WaterDir,
 //!   MaxPasses, Given)` forces it with an explicit probe path.
@@ -11,15 +11,15 @@
 //!   shared surface table (`Core::Surface::Table::Fn`) -> surface
 //!   (`Surface::Surface::Fn`) -> map (`Map::Map::Fn`) -> emit
 //!   (`Emit::Emit::Fn`) -> coverage -> reverse -> parity, then, when live, the
-//!   harness, a re-read of `<WaterDir>/Harness/events.json` and coverage ->
+//!   harness, a re-read of `<WaterDir>/Harness/Events.json` and coverage ->
 //!   reverse -> parity again (mechanism: `Pass_Fn`).
 //! - `MUST` digest each pass over the present `Files::Entries` files
-//!   (`schema.json`, `policy.json`, `coverage.json`, `reverse.json`,
-//!   `parity.json`, `Harness/events.json`) with `Digest::Digest_Fn::Fn`, record
+//!   (`Schema.json`, `Policy.json`, `Coverage.json`, `Reverse.json`,
+//!   `Parity.json`, `Harness/Events.json`) with `Digest::Digest_Fn::Fn`, record
 //!   the per-file digests from `Digest::File_Digests::Fn`, and stop when a pass
 //!   digest equals the previous one (`stable`) or `MaxPasses` is reached
 //!   (mechanism: `for` loop with `break`).
-//! - `MUST` write `<WaterDir>/flow.json` as `{maxPasses, passes:[{pass, digest,
+//! - `MUST` write `<WaterDir>/Flow.json` as `{maxPasses, passes:[{pass, digest,
 //!   files, coverage:{declared, observed, gap}, parity:{expected, match,
 //!   mismatch, unexercised}, live?}], stable}`; `live` is `{requested, events,
 //!   exit, port}` and present only on live passes.
@@ -56,7 +56,7 @@ pub mod Docs;
 pub mod Revision;
 
 /// Runs the offline fixpoint passes (`WATER_FLOW_LIVE=1` still opts into the
-/// live harness), writes `<WaterDir>/flow.json`, and returns the written JSON
+/// live harness), writes `<WaterDir>/Flow.json`, and returns the written JSON
 /// value.
 ///
 /// # Errors
@@ -167,7 +167,7 @@ fn Run(
 
 	let Previous_Revision = Revision::Load(&WaterDir);
 
-	let Resume = WaterDir.join("schema.json").is_file()
+	let Resume = WaterDir.join("Schema.json").is_file()
 		&& Revision::Check(Editor, &WaterDir)
 			.map(|Value| {
 				Value.get("resumed").and_then(Value::as_bool).unwrap_or(false)
@@ -217,9 +217,9 @@ fn Run(
 
 		let Digest = Digest::Digest_Fn::Fn(&WaterDir)?;
 
-		let Coverage = Counts_Of(&WaterDir.join("coverage.json"))?;
+		let Coverage = Counts_Of(&WaterDir.join("Coverage.json"))?;
 
-		let Parity = Counts_Of(&WaterDir.join("parity.json"))?;
+		let Parity = Counts_Of(&WaterDir.join("Parity.json"))?;
 
 		let mut Record = json!({
 			"coverage": {
@@ -260,7 +260,7 @@ fn Run(
 		"stable": Stable,
 	});
 
-	Hosted::JSON::Write(&WaterDir.join("flow.json"), &Value)?;
+	Hosted::JSON::Write(&WaterDir.join("Flow.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -286,7 +286,7 @@ fn Pass_Fn(
 	let (Features, ExtHost) = Editor_Sources(Editor)?;
 
 	if Resume {
-		let SchemaPath = WaterDir.join("schema.json");
+		let SchemaPath = WaterDir.join("Schema.json");
 
 		if !SchemaPath.is_file() {
 			return Err(format!(
@@ -329,7 +329,7 @@ fn Pass_Fn(
 
 	let Value = Harness_Fn(Editor, WaterDir, Port)?;
 
-	let Path = WaterDir.join("Harness").join("events.json");
+	let Path = WaterDir.join("Harness").join("Events.json");
 
 	Hosted::JSON::Write(&Path, &Value)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;

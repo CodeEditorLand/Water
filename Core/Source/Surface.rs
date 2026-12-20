@@ -10,7 +10,7 @@
 //! - `API(Model)` returns exported `Model.API` functions keyed
 //!   `Namespace.Name`; `Declared_All(Model)` is `Declared` union `API`.
 //! - `Dictionary(Value)` / `Dictionary_Checked(Value)` extract exact
-//!   `dictionary.json` surfaces (`surfaces` array), deduplicated, sorted,
+//!   `Dictionary.json` surfaces (`surfaces` array), deduplicated, sorted,
 //!   non-empty.
 //! - `Aliases(Model, Dictionary)` reports dictionary paths whose final `/`
 //!   segment names a schema callable method; `Union_Declared` excludes those
@@ -217,7 +217,7 @@ pub fn Symbols(Model:&Model) -> BTreeSet<Surface> {
 	Out
 }
 
-/// Dictionary surfaces from `dictionary.json` JSON (`surfaces` array),
+/// Dictionary surfaces from `Dictionary.json` JSON (`surfaces` array),
 /// deduplicated, sorted, non-empty.
 pub fn Dictionary(Value:&Value) -> BTreeSet<Surface> {
 	Dictionary_Checked(Value).unwrap_or_default()
@@ -266,7 +266,7 @@ pub fn Union(
 }
 
 /// Declared surfaces for normalization: exact schema declared names union the
-/// exact `dictionary.json` surfaces, deduplicated and sorted. Dictionary
+/// exact `Dictionary.json` surfaces, deduplicated and sorted. Dictionary
 /// surfaces aliasing a schema callable method are excluded.
 pub fn Union_Declared(
 	Model:&Model,

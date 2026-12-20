@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - Preserves the Rest-compiled `exports.activate` as `__WaterSyntheticBaseActivate` and replaces `exports.activate`.
- * - The replacement calls the base activation, pushes `__WaterSyntheticCommands()` into `Context.subscriptions`, and schedules `__WaterSyntheticRun()` after 3000 ms with failures swallowed.
+ * - The replacement calls the base activation and pushes `__WaterSyntheticCommands()` into `Context.subscriptions`; the base activation chain runs `globalThis.__WaterSyntheticRun()` sequentially after the fuzz and UI drive passes, with failures swallowed.
  *
  * ## Limits
  *
@@ -16,7 +16,7 @@
 
 const __WaterSyntheticBaseActivate = exports.activate;
 
-/** Activate the base extension, register synthetic commands and run the synthetic calls. */
+/** Activate the base extension and register synthetic commands. */
 exports.activate = function (Context: any): void {
 	if (typeof __WaterSyntheticBaseActivate === "function") {
 		__WaterSyntheticBaseActivate(Context);
@@ -25,8 +25,4 @@ exports.activate = function (Context: any): void {
 	if (Context && Context.subscriptions) {
 		Context.subscriptions.push(...__WaterSyntheticCommands());
 	}
-
-	setTimeout(() => {
-		__WaterSyntheticRun().catch(() => undefined);
-	}, 3000);
 };

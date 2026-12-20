@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - Declares the replay parity pass lifted out of the Water Element: it reads
-//!   `<WaterDir>/schema.json`, `<WaterDir>/dictionary.json` surfaces, the
+//!   `<WaterDir>/Schema.json`, `<WaterDir>/Dictionary.json` surfaces, the
 //!   Reverse stubs under `<WaterDir>/Reverse/Mountain/Generated/` and the
-//!   recorded events (`<WaterDir>/Harness/events.json`, else
-//!   `<WaterDir>/events.json`), classifies every declared surface (schema
+//!   recorded events (`<WaterDir>/Harness/Events.json`, else
+//!   `<WaterDir>/Events.json`), classifies every declared surface (schema
 //!   callable methods union distinct dictionary surfaces; dictionary surfaces
 //!   aliasing a schema callable method are excluded and counted as `aliases`;
 //!   interface fields are excluded and counted separately as `fields`) as
 //!   `match`, `expected` (expected probe failure), `mismatch` or `unexercised`,
-//!   writes `<WaterDir>/parity.json` and emits a deterministic receipt with
+//!   writes `<WaterDir>/Parity.json` and emits a deterministic receipt with
 //!   input digests and counts under `<WaterDir>/receipts/Parity.json`.
 //!
 //! ## Limits
@@ -30,7 +30,5 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-pub use Hosted::{Code, File, JSON, Walk};
 
 pub mod Parity;

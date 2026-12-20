@@ -28,10 +28,9 @@
 	clippy::single_match
 )]
 
-pub use Hosted::{Code, File, Walk};
-
 pub mod Emit;
 pub mod Escape;
 pub mod Readme;
 pub mod Rpc;
 pub mod Tree;
+pub mod Write;

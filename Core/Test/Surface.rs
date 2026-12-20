@@ -389,20 +389,20 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 	assert_eq!(Register.Namespace, "languages");
 }
 
-/// Writes `schema.json` and `dictionary.json` for the shared table tests.
+/// Writes `Schema.json` and `Dictionary.json` for the shared table tests.
 fn Table_Dir(Dictionary:&BTreeSet<String>) -> tempfile::TempDir {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	::Core::JSON::Write(&Dir.path().join("schema.json"), &Model())
-		.expect("write schema.json");
+	Hosted::JSON::Write(&Dir.path().join("Schema.json"), &Model())
+		.expect("write Schema.json");
 
 	let Surfaces:Vec<String> = Dictionary.iter().cloned().collect();
 
-	::Core::JSON::Write(
-		&Dir.path().join("dictionary.json"),
+	Hosted::JSON::Write(
+		&Dir.path().join("Dictionary.json"),
 		&json!({ "surfaces": Surfaces }),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 
 	Dir
 }
@@ -595,7 +595,7 @@ fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
 
 	assert!(
 		Surface::Table::Fn(Missing.path()).is_err(),
-		"missing schema.json must refuse"
+		"missing Schema.json must refuse"
 	);
 }
 
@@ -607,7 +607,7 @@ fn Load_Validates_Table_Json() {
 
 	let Valid = Dir.path().join("SurfaceTable.json");
 
-	::Core::JSON::Write(
+	Hosted::JSON::Write(
 		&Valid,
 		&json!({
 			"surfaces": [
@@ -662,7 +662,7 @@ fn Load_Validates_Table_Json() {
 
 	let No_Surfaces = Dir.path().join("no-surfaces.json");
 
-	::Core::JSON::Write(&No_Surfaces, &json!({})).expect("write no surfaces");
+	Hosted::JSON::Write(&No_Surfaces, &json!({})).expect("write no surfaces");
 
 	let Error =
 		Surface::Load::Fn(&No_Surfaces).expect_err("missing surfaces array");
@@ -723,7 +723,7 @@ fn Load_Validates_Table_Json() {
 	for (Name, Item) in Cases {
 		let Path = Dir.path().join(format!("{Name}.json"));
 
-		::Core::JSON::Write(&Path, &json!({ "surfaces": [Item] }))
+		Hosted::JSON::Write(&Path, &json!({ "surfaces": [Item] }))
 			.expect("write invalid table");
 
 		let Error =

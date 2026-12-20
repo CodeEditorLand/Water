@@ -11,12 +11,12 @@
 //! - `MUST` use the fixed deterministic seed set `SEEDS` and a deterministic
 //!   xorshift sampler so two runs are byte-identical and no timestamps are
 //!   emitted.
-//! - `MUST` include the policy strategy/effect counts when `policy.json` is
+//! - `MUST` include the policy strategy/effect counts when `Policy.json` is
 //!   present and the parity counts supplied by `Parity::Fn`, plus the SHA-256
-//!   digests of the events, policy, generated `Surfaces.rs` and `parity.json`
+//!   digests of the events, policy, generated `Surfaces.rs` and `Parity.json`
 //!   inputs that exist.
-//! - `MUST` classify each diff as expected when its `Flow` is an expected
-//!   probe failure (`Expected_Flow::Fn`).
+//! - `MUST` classify each diff as expected when its `Flow` is an expected probe
+//!   failure (`Expected_Flow::Fn`).
 //! - Refuses a malformed events file, policy file or `Surfaces.rs` (mechanism:
 //!   `Result` naming the path).
 //!
@@ -24,8 +24,8 @@
 //!
 //! - The generated tile side is the `Surfaces.rs` dispatch model, not a call
 //!   into the emitted Rust crate.
-//! - Chains compare the recorded call stack head and generated tile route;
-//!   they do not replay nested stack frames.
+//! - Chains compare the recorded call stack head and generated tile route; they
+//!   do not replay nested stack frames.
 
 use std::{
 	collections::{BTreeMap, BTreeSet},
@@ -61,16 +61,7 @@ struct Call {
 }
 
 /// One differential diff entry keyed without its seed.
-type Diff_Key = (
-	String,
-	String,
-	String,
-	String,
-	String,
-	String,
-	String,
-	bool,
-);
+type Diff_Key = (String, String, String, String, String, String, String, bool);
 
 /// Runs the seeded differential fuzz replay and writes the receipt.
 ///
@@ -78,14 +69,10 @@ type Diff_Key = (
 ///
 /// Returns a path-prefixed parse error when the events file, policy file or
 /// generated `Surfaces.rs` is malformed, or the receipt write error.
-pub fn Fn(
-	WaterDir:&Path,
-
-	Parity_Counts:&Value,
-) -> Result<Value, String> {
+pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
-	let EventsValue = crate::JSON::Read(&EventsPath)
+	let EventsValue = Hosted::JSON::Read(&EventsPath)
 		.map_err(|Error| format!("{}: {Error}", EventsPath.display()))?;
 
 	let Calls = Load_Calls(&EventsPath, &EventsValue)?;
@@ -146,8 +133,13 @@ pub fn Fn(
 
 			let Tile = Row.map(|Item| Item.Tile.clone()).unwrap_or_default();
 
-			let Replayed =
-				Replay::Replay_One(&Provider, &Call.Surface, &Call.Args, &Index, &Native);
+			let Replayed = Replay::Replay_One(
+				&Provider,
+				&Call.Surface,
+				&Call.Args,
+				&Index,
+				&Native,
+			);
 
 			let Tile_Error = Replayed.is_err();
 
@@ -172,7 +164,7 @@ pub fn Fn(
 
 				(Err(Error), true) => Error != &Call.Result,
 
-				(_, _) => true,
+				(..) => true,
 			};
 
 			if Result_Diff {
@@ -323,14 +315,17 @@ pub fn Fn(
 
 	let Value = json!({
 		"counts": Mut_Counts,
-		"digests": Digests,
 		"diffs": Diff_Values,
+		"digests": Digests,
 		"parity": Parity_Counts,
 		"policy": Policy,
 		"seeds": Seed_Records,
 	});
 
-	crate::JSON::Write(&WaterDir.join("receipts").join("Differential.json"), &Value)?;
+	Hosted::JSON::Write(
+		&WaterDir.join("receipts").join("Differential.json"),
+		&Value,
+	)?;
 
 	Ok(Value)
 }
@@ -464,9 +459,9 @@ fn Tile_Chain(Surface:&str, Row:Option<&Replay::Row>) -> String {
 	}
 }
 
-/// Reads policy strategy/effect counts when `policy.json` is present.
+/// Reads policy strategy/effect counts when `Policy.json` is present.
 fn Policy_Of(WaterDir:&Path) -> Result<Value, String> {
-	let Path = WaterDir.join("policy.json");
+	let Path = WaterDir.join("Policy.json");
 
 	if !Path.is_file() {
 		return Ok(json!({
@@ -477,10 +472,10 @@ fn Policy_Of(WaterDir:&Path) -> Result<Value, String> {
 		}));
 	}
 
-	let Text = crate::File::Read(&Path)
+	let Text = Hosted::File::Read(&Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let Value = crate::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let Surfaces = Value
@@ -494,12 +489,11 @@ fn Policy_Of(WaterDir:&Path) -> Result<Value, String> {
 	let mut Effects:BTreeMap<String, u64> = BTreeMap::new();
 
 	for Item in Surfaces.iter() {
-		let Strategy = Item
-			.get("Strategy")
-			.and_then(Value::as_str)
-			.unwrap_or("Unknown");
+		let Strategy =
+			Item.get("Strategy").and_then(Value::as_str).unwrap_or("Unknown");
 
-		let Effect = Item.get("Effect").and_then(Value::as_str).unwrap_or("Unknown");
+		let Effect =
+			Item.get("Effect").and_then(Value::as_str).unwrap_or("Unknown");
 
 		*Strategies.entry(Strategy.to_string()).or_default() += 1;
 
@@ -526,12 +520,9 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 	Digests.insert(Relative, Digest(Events)?);
 
 	for (Key, Name) in [
-		("policy.json", "policy.json"),
-		("parity.json", "parity.json"),
-		(
-			"surfaces",
-			"Mountain/Configuration/Generated/Surfaces.rs",
-		),
+		("Policy.json", "Policy.json"),
+		("Parity.json", "Parity.json"),
+		("surfaces", "Mountain/Configuration/Generated/Surfaces.rs"),
 	] {
 		let Path = WaterDir.join(Name);
 
@@ -545,7 +536,7 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 
 /// Lowercase SHA-256 hex digest of a file's raw bytes.
 fn Digest(Path:&Path) -> Result<String, String> {
-	let Bytes = crate::File::Bytes(Path)
+	let Bytes = Hosted::File::Bytes(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	use sha2::Digest as _;

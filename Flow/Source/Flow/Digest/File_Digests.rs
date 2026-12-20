@@ -5,7 +5,7 @@
 //! - `Fn(WaterDir:&Path) -> Result<Value, String>`: returns a JSON object
 //!   mapping each present `Files::Entries` name to the lower-case hex SHA-256
 //!   of its `Canonical::Fn` bytes, so a non-converging input is visible in
-//!   `flow.json`.
+//!   `Flow.json`.
 //! - `MUST` use the same bytes as `Digest_Fn` (mechanism: `Canonical::Fn`).
 //! - Refuses an unreadable input through `Canonical::Fn` (mechanism:
 //!   `Result`/`?`).

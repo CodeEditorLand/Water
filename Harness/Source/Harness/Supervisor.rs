@@ -95,7 +95,8 @@ pub async fn Fn(
 	let mut Process = Launch::Fn(&ServerRoot, &Settings)?;
 
 	let Session =
-		ExtHost::Start(ServerPort, ExtPort, &mut Process, InitData).await?;
+		ExtHost::Session::Start(ServerPort, ExtPort, &mut Process, InitData)
+			.await?;
 
 	let Outcome = Run(
 		&mut Process,
@@ -162,7 +163,7 @@ async fn Server_Cache(
 
 	let Entry = Server::Entry(&ServerRoot)?;
 
-	ExtHost::Disable_Stub_Vsda(&ServerRoot)?;
+	ExtHost::Vsda::Disable_Stub_Vsda(&ServerRoot)?;
 
 	let _ = WaterDir;
 
@@ -171,9 +172,9 @@ async fn Server_Cache(
 
 /// Allocates the server port and the distinct extension-host inspector port.
 fn Inspector_Ports(Port:u16) -> Result<(u16, u16), String> {
-	let ServerPort = ExtHost::Free_Port()?;
+	let ServerPort = ExtHost::Port::Free_Port()?;
 
-	let ExtPort = ExtHost::Distinct_Port(&[Port, ServerPort])?;
+	let ExtPort = ExtHost::Port::Distinct_Port(&[Port, ServerPort])?;
 
 	Ok((ServerPort, ExtPort))
 }

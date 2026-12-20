@@ -3,18 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir) -> Result<usize, String>`: reads the deduplicated sorted
-//!   surfaces from `<WaterDir>/dictionary.json`, writes one exact row per
+//!   surfaces from `<WaterDir>/Dictionary.json`, writes one exact row per
 //!   surface to `<WaterDir>/Map/Mountain.json` with `candidate` and `surface`
 //!   equal to the surface, `tile` as `Mountain/<surface>`, `match` as `exact`
 //!   and `score` as `1`, and returns the row count.
 //! - `MUST` derive every row from the schema surface dictionary only; it never
 //!   scans Mountain sources and never records file or manual provenance.
-//! - Refuses a missing, unreadable or malformed `<WaterDir>/dictionary.json` or
+//! - Refuses a missing, unreadable or malformed `<WaterDir>/Dictionary.json` or
 //!   an empty `surfaces` list (`Dictionary_Missing`) (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Rows cover only the surfaces present in `dictionary.json`; no fuzzy
+//! - Rows cover only the surfaces present in `Dictionary.json`; no fuzzy
 //!   matching or fallback is performed.
 //! - Does not check that a surface exists in the Reverse stubs.
 
@@ -22,11 +22,11 @@
 ///
 /// # Errors
 ///
-/// Returns `Dictionary_Missing` when `dictionary.json` cannot be read, parsed
+/// Returns `Dictionary_Missing` when `Dictionary.json` cannot be read, parsed
 /// or yields no surfaces, and the write error when the map cannot be written.
 pub fn Fn(WaterDir:&std::path::Path) -> Result<usize, String> {
 	let Dictionary =
-		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("dictionary.json"))
+		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("Dictionary.json"))
 			.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	if Dictionary.is_empty() {
@@ -49,9 +49,9 @@ pub fn Fn(WaterDir:&std::path::Path) -> Result<usize, String> {
 
 	let Out = WaterDir.join("Map");
 
-	crate::File::Ensure(&Out)?;
+	Hosted::File::Ensure(&Out)?;
 
-	crate::JSON::Write(&Out.join("Mountain.json"), &Map)?;
+	Hosted::JSON::Write(&Out.join("Mountain.json"), &Map)?;
 
 	Ok(Rows.len())
 }

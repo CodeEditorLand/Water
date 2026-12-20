@@ -4,11 +4,11 @@
 //!
 //! - Declares the `Coverage` module and re-exports `Hosted::{File, JSON,
 //!   Walk}`.
-//! - `MUST` build as a standalone crate: `Coverage::Fn` reads `schema.json` (or
-//!   parses the Editor via `Schema`) union `dictionary.json`,
+//! - `MUST` build as a standalone crate: `Coverage::Fn` reads `Schema.json` (or
+//!   parses the Editor via `Schema`) union `Dictionary.json`,
 //!   `Map/Mountain.json`, `Generated/Water/**`, optional observed events
-//!   (`Harness/events.json` else `events.json`) or tile receipts
-//!   (`Tile/**/*.json`), and writes `<WaterDir>/coverage.json`.
+//!   (`Harness/Events.json` else `Events.json`) or tile receipts
+//!   (`Tile/**/*.json`), and writes `<WaterDir>/Coverage.json`.
 //!
 //! ## Limits
 //!
@@ -27,7 +27,5 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-pub use Hosted::{File, JSON, Walk};
 
 pub mod Coverage;

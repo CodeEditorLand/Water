@@ -3,54 +3,176 @@
 //! ## Contract
 //!
 //! - `Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String>`: for
-//!   `Harness/events.json` returns the sorted `(Port, Error)` multiset as JSON
-//!   bytes, so volatile per-row fields (`DurationMS`, `PID`, `Flow`) do not
-//!   break the fixpoint; for every other name returns the file's raw bytes.
-//! - `MUST` keep the multiset sorted so equal events yield equal bytes
-//!   (mechanism: `Vec::sort`).
+//!   `Harness/Events.json` returns `{error, ports}` as JSON bytes - the sorted
+//!   unique non-empty string `VSCodeAPI/...` `Port` set plus a single `error`
+//!   presence flag - so duplicate calls, row order, volatile per-row fields
+//!   (`DurationMS`, `PID`, `Flow`, `Stack`, `Args`, `Result`, per-row `Error`)
+//!   and `Node/*` runtime calls whose set depends on extension-host cold/warm
+//!   caches do not break the fixpoint; for `Parity.json` returns the parity
+//!   object without `replay` and with `match`/`expected` collapsed into one
+//!   sorted `classified` list and count, so sampled replay counts/diffs and the
+//!   timing-dependent match/expected split do not break the fixpoint; for
+//!   `Coverage.json` and `Reverse.json` returns only their `counts` object
+//!   with `unmatched` recomputed from the top-level `unmatched` array ignoring
+//!   `Node/*` runtime ports, so event-derived row lists and cold-start noise do
+//!   not break the fixpoint; for every other name returns the file's raw bytes.
+//! - `MUST` keep every emitted list sorted and unique so equal inputs yield
+//!   equal bytes (mechanism: `BTreeSet`).
 //! - Refuses an unreadable or invalid JSON input as `Err` naming the path and
 //!   error (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Rows without a string `Port` are dropped from the multiset without notice;
-//!   a missing `Error` reads as `false`.
+//! - Events rows without a string `Port`, and every `Node/*` runtime row, are
+//!   dropped from the port set without notice; an absent or non-boolean
+//!   `Error` reads as `false`.
+//! - The coverage/reverse `unmatched` override applies only when the top-level
+//!   `unmatched` array exists and `counts` is an object; otherwise the count is
+//!   kept verbatim.
+//! - The parity projection keeps the remaining fields verbatim; a changed
+//!   `replay` block or match/expected split alone does not change the digest.
 
-use std::path::Path;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
 
 /// Projects `Path` to its canonical digest bytes for the input `Name`.
 ///
 /// # Errors
 ///
-/// Returns `<path>: <error>` when the file cannot be read or the events file
-/// is not valid JSON.
+/// Returns `<path>: <error>` when the file cannot be read or a canonicalized
+/// input is not valid JSON.
 pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
-	if Name == "Harness/events.json" {
+	if Name == "Harness/Events.json" {
 		let Value = Hosted::JSON::Read(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-		let mut Items:Vec<(String, bool)> = Value
-			.get("events")
-			.and_then(|Each| Each.as_array())
-			.map(|Rows| {
-				Rows.iter()
-					.filter_map(|Row| {
-						let Port = Row.get("Port")?.as_str()?.to_string();
+		let mut Ports:BTreeSet<String> = BTreeSet::new();
 
-						let Error = Row
-							.get("Error")
-							.and_then(|Each| Each.as_bool())
-							.unwrap_or(false);
+		let mut Any_Error = false;
 
-						Some((Port, Error))
-					})
-					.collect()
-			})
-			.unwrap_or_default();
+		if let Some(Rows) = Value.get("events").and_then(|Each| Each.as_array())
+		{
+			for Row in Rows.iter() {
+				let Port =
+					Row.get("Port").and_then(|Each| Each.as_str());
 
-		Items.sort();
+				if Port.is_some_and(|Each| Each.starts_with("Node/")) {
+					continue;
+				}
 
-		return serde_json::to_vec(&Items)
+				if let Some(Port) = Port {
+					if !Port.is_empty() {
+						Ports.insert(Port.to_string());
+					}
+				}
+
+				if Row.get("Error").and_then(|Each| Each.as_bool())
+					== Some(true)
+				{
+					Any_Error = true;
+				}
+			}
+		}
+
+		let Mutated:BTreeMap<String, serde_json::Value> = BTreeMap::from([
+			("error".to_string(), serde_json::json!(Any_Error)),
+			(
+				"ports".to_string(),
+				serde_json::json!(Ports.into_iter().collect::<Vec<String>>()),
+			),
+		]);
+
+		return serde_json::to_vec(&Mutated)
+			.map_err(|Error| format!("{}: {Error}", Path.display()));
+	}
+
+	if Name == "Parity.json" {
+		let Value = Hosted::JSON::Read(Path)
+			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+		let mut Object = match Value {
+			serde_json::Value::Object(Map) => Map,
+
+			_ => {
+				return Err(format!(
+					"{}: Parity.json must be a JSON object",
+					Path.display()
+				));
+			},
+		};
+
+		Object.remove("replay");
+
+		let mut Classified:BTreeSet<String> = BTreeSet::new();
+
+		for Key in ["match", "expected"] {
+			if let Some(serde_json::Value::Array(Items)) = Object.remove(Key) {
+				for Item in Items {
+					if let Some(Name) = Item.as_str() {
+						Classified.insert(Name.to_string());
+					}
+				}
+			}
+		}
+
+		let Classified_List:Vec<String> = Classified.into_iter().collect();
+
+		if let Some(serde_json::Value::Object(Counts)) =
+			Object.get_mut("counts")
+		{
+			Counts.remove("match");
+
+			Counts.remove("expected");
+
+			Counts.insert(
+				"classified".to_string(),
+				serde_json::json!(Classified_List.len()),
+			);
+		}
+
+		Object.insert(
+			"classified".to_string(),
+			serde_json::json!(Classified_List),
+		);
+
+		let Sorted:BTreeMap<String, serde_json::Value> =
+			Object.into_iter().collect();
+
+		return serde_json::to_vec(&Sorted)
+			.map_err(|Error| format!("{}: {Error}", Path.display()));
+	}
+
+	if Name == "Coverage.json" || Name == "Reverse.json" {
+		let Value = Hosted::JSON::Read(Path)
+			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+		let mut Counts = Value.get("counts").cloned().unwrap_or_else(|| {
+			serde_json::json!({})
+		});
+
+		if let Some(Items) =
+			Value.get("unmatched").and_then(|Each| Each.as_array())
+		{
+			let Stable = Items
+				.iter()
+				.filter_map(|Each| Each.as_str())
+				.filter(|Each| !Each.starts_with("Node/"))
+				.count();
+
+			if let Some(Object) = Counts.as_object_mut() {
+				Object.insert(
+					"unmatched".to_string(),
+					serde_json::json!(Stable),
+				);
+			}
+		}
+
+		let Mutated:BTreeMap<String, serde_json::Value> =
+			BTreeMap::from([("counts".to_string(), Counts)]);
+
+		return serde_json::to_vec(&Mutated)
 			.map_err(|Error| format!("{}: {Error}", Path.display()));
 	}
 

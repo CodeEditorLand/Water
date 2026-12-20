@@ -5,9 +5,9 @@
  *
  * ## Contract
  *
- * - `__WaterSyntheticCall(<Surface>, <Invoke>) -> Promise<any>`: invokes the call site with a 250 ms timeout on returned thenables and returns `{ Surface, Ok, Error, DurationMS }`.
+ * - `__WaterSyntheticCall(<Surface>, <Invoke>) -> Promise<any>`: invokes the call site, awaits returned thenables to settlement without wall-clock timeouts, and returns `{ Surface, Ok, Error, DurationMS }`.
  * - `__WaterSyntheticRecord(<Surface>, <Ok>, <ErrorText>, <DurationMS>)`: records the result through `globalThis.__WaterNative.record` when present.
- * - `__WaterSyntheticRun() -> Promise<any>`: runs every method in `__WaterSyntheticMethods` sequentially and returns the summary counts.
+ * - `__WaterSyntheticRun() -> Promise<any>`: runs every method in `__WaterSyntheticMethods` sequentially and returns the summary counts; exposed as `globalThis.__WaterSyntheticRun` for the activation chain.
  * - `MUST NOT` throw from a call or record failure; errors are captured in `Result.Error` or swallowed.
  *
  * ## Limits
@@ -16,7 +16,7 @@
  * - Does not retry failed calls or run calls in parallel.
  */
 
-/** Invoke one synthetic call site with a 250 ms timeout and record the result. */
+/** Invoke one synthetic call site, await settlement and record the result. */
 async function __WaterSyntheticCall(
 	Surface: string,
 
@@ -30,15 +30,11 @@ async function __WaterSyntheticCall(
 		const Value = Invoke();
 
 		if (Value && typeof Value.then === "function") {
-			await Promise.race([
-				Value.then(
-					() => undefined,
+			await Value.then(
+				() => undefined,
 
-					() => undefined,
-				),
-
-				new Promise((Resolve) => setTimeout(Resolve, 250)),
-			]);
+				() => undefined,
+			);
 		}
 
 		Result.Ok = true;
@@ -136,3 +132,5 @@ async function __WaterSyntheticRun(): Promise<any> {
 
 	return Summary;
 }
+
+globalThis.__WaterSyntheticRun = __WaterSyntheticRun;

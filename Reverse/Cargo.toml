@@ -7,13 +7,14 @@ version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "Reverse - observed-to-schema normalization, reverse.json, and Mountain-side stub artifacts"
+description = "Reverse - observed-to-schema normalization, Reverse.json, and Mountain-side stub artifacts"
 
 [lib]
 name = "Reverse"
 path = "Source/Library.rs"
 
 [dependencies]
+Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Core = { workspace = true }
 Schema = { workspace = true }

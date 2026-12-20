@@ -35,7 +35,7 @@ pub fn Apply(Repo:&Path, Patch:&Path) -> Result<(), String> {
 		git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;
 
 	let Bytes =
-		crate::File::Bytes(Patch).map_err(|_| "Patch_Missing".to_string())?;
+		Hosted::File::Bytes(Patch).map_err(|_| "Patch_Missing".to_string())?;
 
 	let mut Diff =
 		git2::Diff::from_buffer(&Bytes).map_err(|Error| Error.to_string())?;

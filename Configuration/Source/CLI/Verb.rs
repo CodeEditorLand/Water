@@ -147,7 +147,7 @@ pub enum Enum {
 		WaterDir:PathBuf,
 	},
 
-	/// Write schema.json from the Editor's VS Code schema files
+	/// Write Schema.json from the Editor's VS Code schema files
 	#[command(name = "Schema")]
 	Schema {
 		/// The VS Code editor repository
@@ -171,7 +171,7 @@ pub enum Enum {
 		WaterDir:PathBuf,
 	},
 
-	/// Reverse observed events into Mountain-side stubs (reverse.json)
+	/// Reverse observed events into Mountain-side stubs (Reverse.json)
 	#[command(name = "Reverse")]
 	Reverse {
 		/// The water directory
@@ -179,7 +179,7 @@ pub enum Enum {
 		WaterDir:PathBuf,
 	},
 
-	/// Classify replay parity and write parity.json + receipts
+	/// Classify replay parity and write Parity.json + receipts
 	#[command(name = "Parity")]
 	Parity {
 		/// The water directory
@@ -207,7 +207,7 @@ pub enum Enum {
 		Live:bool,
 	},
 
-	/// Run the selfcheck gates and write selfcheck.json
+	/// Run the selfcheck gates and write Selfcheck.json
 	#[command(name = "Selfcheck")]
 	Selfcheck {
 		/// The water directory
@@ -275,14 +275,14 @@ pub enum Enum {
 		Prefix:PathBuf,
 	},
 
-	/// Classify VS Code API surfaces into policy.json
+	/// Classify VS Code API surfaces into Policy.json
 	#[command(name = "Policy")]
 	Policy {
 		/// The VS Code editor repository
 		#[arg(long = "Editor")]
 		Editor:PathBuf,
 
-		/// The water directory `policy.json` is written into
+		/// The water directory `Policy.json` is written into
 		#[arg(long = "Out")]
 		Out:PathBuf,
 	},

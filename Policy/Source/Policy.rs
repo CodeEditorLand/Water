@@ -3,18 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(<Editor>, <Out>) -> Result<Value, String>`: parses the Editor, applies
-//!   `<Out>/Harness/events.json` when present, classifies every surface, writes
-//!   `<Out>/policy.json` and returns the document as a JSON value.
+//!   `<Out>/Harness/Events.json` when present, classifies every surface, writes
+//!   `<Out>/Policy.json` and returns the document as a JSON value.
 //! - `Policy(<Editor>, <Out>) -> Result<Value, String>`: alias for `Fn`.
 //! - `MUST` write sorted surfaces, rules, counts, parser, editor commit, source
 //!   digest, observed summary and closure digest into the document.
 //! - Refuses a missing Editor directory, non-directory `Out`, missing or
-//!   unparsable source, malformed `Harness/events.json`, or an unwritable
+//!   unparsable source, malformed `Harness/Events.json`, or an unwritable
 //!   output path (mechanism: `Result` with the path in the message).
 //!
 //! ## Limits
 //!
-//! - Only `<Out>/policy.json` is written; existing unrelated files are
+//! - Only `<Out>/Policy.json` is written; existing unrelated files are
 //!   untouched.
 //! - Observed events come from `<Out>`, not from the Editor directory.
 
@@ -24,7 +24,7 @@ use serde_json::Value;
 
 use crate::{Classify, Corroborate, Events, Model::Output, Parse, Rules};
 
-/// Parses, classifies and writes `<Out>/policy.json`; returns the document.
+/// Parses, classifies and writes `<Out>/Policy.json`; returns the document.
 ///
 /// # Errors
 ///
@@ -74,7 +74,7 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 		format!("Output_Unwritable: {}: {}", Out.display(), Error)
 	})?;
 
-	let Path = Out.join("policy.json");
+	let Path = Out.join("Policy.json");
 
 	Hosted::JSON::Write(&Path, &Document).map_err(|Error| {
 		format!("Policy_Unwritable: {}: {}", Path.display(), Error)

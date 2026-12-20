@@ -5,6 +5,8 @@
 //! - `Fn(Repo:&Path) -> Result<Report::Struct, String>`: reads `vscode.d.ts`
 //!   (namespaces, declarations, members), `extHost.protocol.ts` (`*Shape`
 //!   interfaces, `$` methods, `$register*`, `createProxyIdentifier`),
+//!   `languageFeatures.ts` + `extHost.api.impl.ts` (schema `languages`
+//!   methods, including proposed-API methods not present in `vscode.d.ts`),
 //!   `extensions/*/package.json` (manifests, contributions, activation events)
 //!   and counts feature directories under `src/vs/{workbench,editor}/contrib`
 //!   and `src/vs/platform`.
@@ -24,10 +26,13 @@
 //!   `Schema::Schema::Inventory`; feature directories are only counted, not
 //!   inspected.
 
-use std::{collections::BTreeMap, path::Path};
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
 
 /// Counts the directories directly under `Path` via `Walk::Directories`.
-fn CountDirs(Path:&Path) -> usize { crate::Walk::Directories(Path) }
+fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories(Path) }
 
 /// Parses the repository at `Repo` into a report + Fabric.
 ///
@@ -38,7 +43,7 @@ fn CountDirs(Path:&Path) -> usize { crate::Walk::Directories(Path) }
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	let DtsPath = Repo.join("src/vscode-dts/vscode.d.ts");
 
-	let DtsText = crate::File::Read(&DtsPath)
+	let DtsText = Hosted::File::Read(&DtsPath)
 		.map_err(|Error| format!("vscode.d.ts: {}", Error))?;
 
 	let Dts = Schema::Schema::Inventory::Parse::Fn(&DtsText, &DtsPath)?;
@@ -49,12 +54,54 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 	let Members = Dts.Members;
 
-	let Surface = Dts.Surface;
+	let mut Surface = Dts.Surface;
+
+	// The schema parser reads `languageFeatures.ts` and `extHost.api.impl.ts`,
+	// which expose proposed-API language methods (for example
+	// `registerMultiDocumentHighlightProvider`) whose declarations live in
+	// `vscode.proposed.*.d.ts` rather than `vscode.d.ts`. Union those schema
+	// method surfaces into the fabric so the dictionary and generated tree
+	// cover every language method. Fixture trees without the schema sources
+	// keep the vscode.d.ts-only surface set.
+	let LanguageFeatures = Repo
+		.join("src")
+		.join("vs")
+		.join("editor")
+		.join("common")
+		.join("services")
+		.join("languageFeatures.ts");
+
+	let ExtHost = Repo
+		.join("src")
+		.join("vs")
+		.join("workbench")
+		.join("api")
+		.join("common")
+		.join("extHost.api.impl.ts");
+
+	if LanguageFeatures.is_file() && ExtHost.is_file() {
+		let Model = Schema::Schema::Parse::Fn(&LanguageFeatures, &ExtHost)?;
+
+		let mut Known:BTreeSet<String> = Surface
+			.iter()
+			.map(|(Namespace, Name)| {
+				format!("VSCodeAPI/{}/{}", Namespace, Name)
+			})
+			.collect();
+
+		for Method in Model.Methods.iter() {
+			let ID = format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name);
+
+			if Known.insert(ID) {
+				Surface.push((Method.Namespace.clone(), Method.Name.clone()));
+			}
+		}
+	}
 
 	let ProtocolPath =
 		Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
 
-	let ProtocolText = crate::File::Read(&ProtocolPath)
+	let ProtocolText = Hosted::File::Read(&ProtocolPath)
 		.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
 
 	let Protocol = Schema::Schema::Inventory::Parse::Protocol(
@@ -88,9 +135,9 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 	let mut ActivationEvents = 0usize;
 
-	for Entry in crate::Walk::Entries(&Repo.join("extensions")) {
+	for Entry in Hosted::Walk::Entries(&Repo.join("extensions")) {
 		let Some(Value) =
-			crate::JSON::Read_Optional(&Entry.join("package.json"))
+			Hosted::JSON::Read_Optional(&Entry.join("package.json"))
 		else {
 			continue;
 		};

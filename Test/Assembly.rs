@@ -64,12 +64,12 @@ use Water::{
 	Splash,
 	State,
 	Tile,
-	Token,
 	VSCode,
 	Wafer,
 	Weave,
 	Wire,
 };
+use Lexical::Token;
 use Spatial::Path as SharedPath;
 
 /// A minimal fabric: four ports and two wires for the rule tests.

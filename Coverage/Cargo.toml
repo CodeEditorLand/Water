@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "Coverage - the declared/emitted/observed/gap coverage ledger (coverage.json)"
+description = "Coverage - the declared/emitted/observed/gap coverage ledger (Coverage.json)"
 
 [lib]
 name = "Coverage"

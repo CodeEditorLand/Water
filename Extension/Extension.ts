@@ -5,16 +5,16 @@
  *
  * ## Contract
  *
- * - `exports.activate(<Context>)`: registers `waterProbe.fuzz`, `waterProbe.find` and `waterProbe.ui`, then after 1500 ms runs `FuzzAll(0, "")` and `UIDrive(...)` with failures swallowed.
+ * - `exports.activate(<Context>)`: registers `waterProbe.fuzz`, `waterProbe.find` and `waterProbe.ui`, then runs `FuzzAll(0, "")`, `UIDrive(...)` and any attached synthetic runner sequentially with failures swallowed.
  * - `exports.deactivate()`: no-op.
  * - `exports.__WaterTypedArgs(<Surface>) -> Promise<any[] | null>`: exposes typed argument synthesis.
- * - `MUST` drive every non-skipped dictionary surface by its policy strategy (`Fuzz`, `Mock`, `Sandbox`, `Skip`) with bounded concurrency, per-surface timeouts and a 20 s total wall-clock cap.
+ * - `MUST` drive every non-skipped dictionary surface once, in deterministic order, by its policy strategy (`Fuzz`, `Mock`, `Sandbox`, `Skip`), awaiting each step to settlement without wall-clock timeouts, deadlines, concurrency or random inputs.
  * - `MUST` guard `commands.executeCommand` to the `waterProbe.find` probe command.
  * - `MUST` record each call through `__WaterNative.record` with the exact surface as the port.
  *
  * ## Limits
  *
- * - Depends on generated `SurfaceTable.json`, `FuzzSkip.json`, `API.json` and `dictionary.json` beside the compiled extension; missing files fall back to empty tables.
+ * - Depends on generated `SurfaceTable.json`, `FuzzSkip.json`, `API.json` and `Dictionary.json` beside the compiled extension; missing files fall back to empty tables.
  * - Does not mock native open/save dialogs; `IsSafelyMockable` rejects them.
  * - Does not guarantee that fuzzed calls are free of side effects outside the guarded command.
  */
@@ -26,7 +26,7 @@ const Fs: any = require("fs");
 const DictionaryPath: string = require("path").join(
 	__dirname,
 
-	"dictionary.json",
+	"Dictionary.json",
 );
 
 /** Load observed surface ids from the generated `SurfaceTable.json`, or `null`. */
@@ -57,7 +57,7 @@ function LoadTableSurfaces(): string[] | null {
 	}
 }
 
-/** Load surfaces from the surface table, falling back to `dictionary.json`. */
+/** Load surfaces from the surface table, falling back to `Dictionary.json`. */
 function LoadSurfaces(): string[] {
 	const From_Table: string[] | null = LoadTableSurfaces();
 
@@ -106,20 +106,13 @@ function FuzzyFind(Surfaces: string[], Query: string, Limit: number): string[] {
 		.map((Item) => Item.Surface);
 }
 
-// Bounded fuzz execution: parallel workers, per-surface timeout and a total
-// wall-clock cap so activation finishes before the harness drain deadline.
-const FuzzConcurrency: number = 12;
-
-const FuzzTimeoutMS: number = 250;
-
-const MockTimeoutMS: number = 100;
-
-const SandboxTimeoutMS: number = 250;
-
-const FuzzTotalCapMS: number = 20000;
+// Deterministic fuzz execution: surfaces run one at a time in selection
+// order and every call is awaited to settlement, so no wall-clock timeout,
+// deadline, concurrency or random input can change the recorded event set.
+let SandboxIndex: number = 0;
 
 /**
- * Load strategy maps from `FuzzSkip.json` (generated from `policy.json` by
+ * Load strategy maps from `FuzzSkip.json` (generated from `Policy.json` by
  * Extension::Build), falling back to `globalThis.__WaterFuzzSkip`.
  */
 function LoadFuzzSkipData(): any {
@@ -225,7 +218,7 @@ function StrategyFor(Surface: string): string {
 
 /**
  * Load typed parameter maps (`Namespace.Name` -> first-overload parameter
- * arrays) from `API.json` (generated from `schema.json` by Extension::Build),
+ * arrays) from `API.json` (generated from `Schema.json` by Extension::Build),
  * falling back to `globalThis.__WaterAPI`.
  */
 const APIPath: string = require("path").join(__dirname, "API.json");
@@ -747,19 +740,13 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 			const Value: any = Fn.apply(Target, Args);
 
 			if (Value && typeof Value.then === "function") {
-				await Promise.race([
-					Value.then(
-						(Resolved: any) => {
-							Returned = Resolved;
-						},
+				await Value.then(
+					(Resolved: any) => {
+						Returned = Resolved;
+					},
 
-						() => undefined,
-					),
-
-					new Promise((Resolve) =>
-						setTimeout(Resolve, FuzzTimeoutMS),
-					),
-				]);
+					() => undefined,
+				);
 			} else {
 				Returned = Value;
 			}
@@ -874,50 +861,13 @@ async function MockSurface(Surface: string, Native: any): Promise<any> {
 			const Value: any = Fn.apply(Target, Args);
 
 			if (Value && typeof Value.then === "function") {
-				const Outcome: string = await Promise.race([
-					Value.then(
-						(Resolved: any) => {
-							Returned = Resolved;
+				await Value.then(
+					(Resolved: any) => {
+						Returned = Resolved;
+					},
 
-							return "settled";
-						},
-
-						() => "settled",
-					),
-
-					new Promise((Resolve) =>
-						setTimeout(() => Resolve("timeout"), MockTimeoutMS),
-					),
-				]);
-
-				if (Outcome === "timeout") {
-					// Cancel a still-open quick input after the short mock
-					// timeout so the modal never blocks the harness.
-					try {
-						if (
-							VSCode.commands &&
-							typeof VSCode.commands.executeCommand === "function"
-						) {
-							const Cancel: any = VSCode.commands.executeCommand(
-								"workbench.action.closeQuickOpen",
-							);
-
-							if (Cancel && typeof Cancel.then === "function") {
-								await Promise.race([
-									Cancel.then(
-										() => undefined,
-
-										() => undefined,
-									),
-
-									new Promise((Resolve) =>
-										setTimeout(Resolve, MockTimeoutMS),
-									),
-								]);
-							}
-						}
-					} catch (Error) {}
-				}
+					() => undefined,
+				);
 			} else {
 				Returned = Value;
 			}
@@ -1035,12 +985,10 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 	let Returned: any = undefined;
 
 	const ScratchUri: any = VSCode.Uri.parse(
-		"untitled:water-sandbox-" +
-			Date.now() +
-			"-" +
-			Math.floor(Math.random() * 1e6) +
-			".ts",
+		"untitled:water-sandbox-" + SandboxIndex + ".ts",
 	);
+
+	SandboxIndex += 1;
 
 	try {
 		const Doc: any = await VSCode.workspace.openTextDocument(ScratchUri);
@@ -1061,19 +1009,13 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 				const Value: any = Fn.apply(Target, Args);
 
 				if (Value && typeof Value.then === "function") {
-					await Promise.race([
-						Value.then(
-							(Resolved: any) => {
-								Returned = Resolved;
-							},
+					await Value.then(
+						(Resolved: any) => {
+							Returned = Resolved;
+						},
 
-							() => undefined,
-						),
-
-						new Promise((Resolve) =>
-							setTimeout(Resolve, SandboxTimeoutMS),
-						),
-					]);
+						() => undefined,
+					);
 				} else {
 					Returned = Value;
 				}
@@ -1129,7 +1071,7 @@ async function RunSurface(Surface: string, Native: any): Promise<any> {
 	return FuzzSurface(Surface, Native);
 }
 
-/** Run selected surfaces with bounded parallelism and return the summary. */
+/** Run selected surfaces sequentially in selection order and return the summary. */
 async function FuzzAll(Limit: number, Query: string): Promise<any> {
 	const Surfaces: string[] = LoadSurfaces();
 
@@ -1143,42 +1085,16 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 
 	const Start: number = Date.now();
 
-	const Deadline: number = Start + FuzzTotalCapMS;
-
 	const Results: any[] = [];
 
-	let Cursor: number = 0;
+	for (const Surface of Selected) {
+		const Outcome: any = await RunSurface(Surface, Native);
 
-	const Worker = async (): Promise<void> => {
-		while (Cursor < Selected.length) {
-			if (Date.now() >= Deadline) return;
-
-			const Index: number = Cursor;
-
-			Cursor += 1;
-
-			const Outcome: any = await RunSurface(Selected[Index], Native);
-
-			if (Outcome) Results.push(Outcome);
-		}
-	};
-
-	const Workers: Promise<void>[] = [];
-
-	const Parallel: number = Math.max(
-		1,
-
-		Math.min(FuzzConcurrency, Selected.length),
-	);
-
-	for (let Index = 0; Index < Parallel; Index += 1) Workers.push(Worker());
-
-	await Promise.all(Workers);
-
-	const Deferred: number = Math.max(0, Selected.length - Results.length);
+		if (Outcome) Results.push(Outcome);
+	}
 
 	const Summary: any = {
-		deferred: Deferred,
+		deferred: 0,
 
 		elapsed: Date.now() - Start,
 
@@ -1279,25 +1195,19 @@ async function UIDrive(Native: any): Promise<any> {
 	): Promise<void> => {
 		const Start: number = Date.now();
 
-		const Outcome: any = await Promise.race([
-			Promise.resolve()
-				.then(Fn)
-				.then(
-					() => ({ Error: "", Ok: true }),
+		let Ok: boolean = true;
 
-					(Error: any) => ({ Error: Describe(Error), Ok: false }),
-				),
+		let ErrorText: string = "";
 
-			new Promise((Resolve) =>
-				setTimeout(
-					() => Resolve({ Error: "timeout", Ok: false }),
+		try {
+			await Fn();
+		} catch (Error) {
+			Ok = false;
 
-					500,
-				),
-			),
-		]);
+			ErrorText = Describe(Error);
+		}
 
-		Record(Step, Surfaces, Outcome.Ok, Date.now() - Start, Outcome.Error);
+		Record(Step, Surfaces, Ok, Date.now() - Start, ErrorText);
 	};
 
 	const Scratch: any = VSCode.Uri.parse("untitled:water-ui-drive.ts");
@@ -1540,14 +1450,24 @@ exports.activate = function (Context: any): void {
 		);
 	}
 
-	setTimeout(() => {
-		// Limit 0 selects every non-skip dictionary surface (deduplicated),
-		// then dispatches each by policy strategy, bounded by FuzzConcurrency
-		// / FuzzTimeoutMS / FuzzTotalCapMS.
-		FuzzAll(0, "").catch(() => undefined);
+	// Limit 0 selects every non-skip dictionary surface (deduplicated),
+	// then dispatches each by policy strategy in deterministic selection
+	// order; fuzz, UI drive and synthetic runs settle one after another.
+	(async () => {
+		try {
+			await FuzzAll(0, "");
+		} catch (Error) {}
 
-		UIDrive((globalThis as any).__WaterNative).catch(() => undefined);
-	}, 1500);
+		try {
+			await UIDrive((globalThis as any).__WaterNative);
+		} catch (Error) {}
+
+		try {
+			const SyntheticRun: any = (globalThis as any).__WaterSyntheticRun;
+
+			if (typeof SyntheticRun === "function") await SyntheticRun();
+		} catch (Error) {}
+	})();
 };
 
 /** Extension deactivation hook; nothing to release. */

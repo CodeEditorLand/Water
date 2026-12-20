@@ -5,7 +5,7 @@
 //! - `Fn(WaterDir:&Path, Out:&Path) -> Result<(), String>` and
 //!   `With_Policy(WaterDir:&Path, Policy:&Path, Out:&Path) -> Result<(),
 //!   String>`: write the base package into `Out`: `extension.js` from
-//!   `Extension::Text`, `dictionary.json` copied from `WaterDir`,
+//!   `Extension::Text`, `Dictionary.json` copied from `WaterDir`,
 //!   `FuzzSkip.json` from the policy, and `package.json` (name `water-probe`,
 //!   main `./extension.js`, activation `*`, commands `waterProbe.fuzz`,
 //!   `waterProbe.find`, `waterProbe.ui`, engines vscode `^1.80.0`).
@@ -23,7 +23,7 @@
 //!   `Namespace.Name`; `Write_API_Data` writes it as `API.json`.
 //! - `Synthetic::Fn(Schema:&Path, Dictionary:&Path, Out:&Path)` and
 //!   `Synthetic::With_WaterDir(Schema:&Path, WaterDir:&Path,
-//!   Policy:Option<&Path>, Out:&Path)` read `schema.json` into
+//!   Policy:Option<&Path>, Out:&Path)` read `Schema.json` into
 //!   `Schema::Schema::Model` and delegate to `Extension::Synthetic`, returning
 //!   the number of schema method call sites; `Synthetic::From_Model` skips the
 //!   file read.
@@ -41,11 +41,11 @@
 //! - Does not validate `Effect` values; any string is accepted.
 //! - `API_Value` falls back to `{}` when the parameter map cannot serialize.
 //! - `Synthetic::Fn` and `Synthetic::From_Model` take `<WaterDir>` from
-//!   `dictionary.json`'s parent, falling back to `.` when it has none.
+//!   `Dictionary.json`'s parent, falling back to `.` when it has none.
 
 use std::path::{Path, PathBuf};
 
-/// One surface row read from `policy.json`.
+/// One surface row read from `Policy.json`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Policy_Surface {
 	/// Exact dictionary surface (Port) name.
@@ -69,7 +69,7 @@ pub struct Policy_Surface {
 	pub Channel:String,
 }
 
-/// Parses `policy.json` text into validated surface rows.
+/// Parses `Policy.json` text into validated surface rows.
 ///
 /// # Errors
 ///
@@ -181,12 +181,12 @@ fn Optional_String(
 }
 
 /// Resolves the policy path: explicit when given, otherwise
-/// `<WaterDir>/policy.json`.
+/// `<WaterDir>/Policy.json`.
 pub fn Policy_Path(WaterDir:&Path, Explicit:Option<&Path>) -> PathBuf {
 	match Explicit {
 		Some(Path) => Path.to_path_buf(),
 
-		None => WaterDir.join("policy.json"),
+		None => WaterDir.join("Policy.json"),
 	}
 }
 
@@ -205,7 +205,7 @@ pub fn Read_Policy(
 	let Path = Policy_Path(WaterDir, Explicit);
 
 	let Text =
-		Core::File::Read(&Path).map_err(|_| "Policy_Missing".to_string())?;
+		Hosted::File::Read(&Path).map_err(|_| "Policy_Missing".to_string())?;
 
 	Parse_Policy(&Text)
 }
@@ -265,17 +265,17 @@ pub fn Policy_Value(Surfaces:&[Policy_Surface]) -> serde_json::Value {
 ///
 /// # Errors
 ///
-/// Returns the write error of `Core::JSON::Write`.
+/// Returns the write error of `Hosted::JSON::Write`.
 pub fn Write_Policy_Data(
 	Out:&Path,
 
 	Surfaces:&[Policy_Surface],
 ) -> Result<(), String> {
-	Core::JSON::Write(&Out.join("FuzzSkip.json"), &Policy_Value(Surfaces))
+	Hosted::JSON::Write(&Out.join("FuzzSkip.json"), &Policy_Value(Surfaces))
 }
 
 /// Renders the generated `API.json` value: the first-overload parameter map
-/// from `schema.json`'s `api` section, keyed `Namespace.Name`.
+/// from `Schema.json`'s `api` section, keyed `Namespace.Name`.
 pub fn API_Value(Model:&Schema::Schema::Model) -> serde_json::Value {
 	let Map = Schema::Schema::API_Params(Model);
 
@@ -287,13 +287,13 @@ pub fn API_Value(Model:&Schema::Schema::Model) -> serde_json::Value {
 ///
 /// # Errors
 ///
-/// Returns the write error of `Core::JSON::Write`.
+/// Returns the write error of `Hosted::JSON::Write`.
 pub fn Write_API_Data(
 	Out:&Path,
 
 	Model:&Schema::Schema::Model,
 ) -> Result<(), String> {
-	Core::JSON::Write(&Out.join("API.json"), &API_Value(Model))
+	Hosted::JSON::Write(&Out.join("API.json"), &API_Value(Model))
 }
 
 /// Writes the base extension package into `Out` from `WaterDir`.
@@ -327,13 +327,13 @@ pub fn With_Policy(
 ///
 /// # Errors
 ///
-/// Returns the copy error of `Core::File::Copy`.
+/// Returns the copy error of `Hosted::File::Copy`.
 pub fn Copy_Table(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 	for Name in ["SurfaceTable.json", "SurfaceTable.ts"] {
 		let From = WaterDir.join(Name);
 
 		if From.is_file() {
-			Core::File::Copy(&From, &Out.join(Name))?;
+			Hosted::File::Copy(&From, &Out.join(Name))?;
 		}
 	}
 
@@ -349,24 +349,24 @@ fn Build_Base(
 
 	Out:&Path,
 ) -> Result<(), String> {
-	let Dictionary = WaterDir.join("dictionary.json");
+	let Dictionary = WaterDir.join("Dictionary.json");
 
-	let Text = Core::File::Read(&Dictionary)
+	let Text = Hosted::File::Read(&Dictionary)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	let Surfaces = Read_Policy(WaterDir, Policy)?;
 
-	Core::File::Ensure(Out)?;
+	Hosted::File::Ensure(Out)?;
 
-	Core::File::Write(&Out.join("extension.js"), crate::Extension::Text)?;
+	Hosted::File::Write(&Out.join("extension.js"), crate::Extension::Text)?;
 
-	Core::File::Write(&Out.join("dictionary.json"), &Text)?;
+	Hosted::File::Write(&Out.join("Dictionary.json"), &Text)?;
 
 	Copy_Table(WaterDir, Out)?;
 
 	Write_Policy_Data(Out, &Surfaces)?;
 
-	Core::JSON::Write(
+	Hosted::JSON::Write(
 		&Out.join("package.json"),
 		&serde_json::json!({
 			"activationEvents": ["*"],
@@ -396,10 +396,10 @@ pub mod Synthetic {
 
 	use Schema::Schema::Model;
 
-	/// Reads `Schema` (`schema.json`), then writes the synthetic extension
+	/// Reads `Schema` (`Schema.json`), then writes the synthetic extension
 	/// package into `Out` using `Dictionary` for the fuzzer surface list. The
 	/// policy is read from `Dictionary`'s parent directory
-	/// (`<WaterDir>/policy.json`).
+	/// (`<WaterDir>/Policy.json`).
 	///
 	/// # Errors
 	///
@@ -419,8 +419,8 @@ pub mod Synthetic {
 		Build_From(Schema, Dictionary, WaterDir, None, Out)
 	}
 
-	/// Reads `Schema` (`schema.json`) and writes the synthetic extension
-	/// package from `WaterDir` (`dictionary.json` and `policy.json`), or from
+	/// Reads `Schema` (`Schema.json`) and writes the synthetic extension
+	/// package from `WaterDir` (`Dictionary.json` and `Policy.json`), or from
 	/// the explicit `Policy` path when given.
 	///
 	/// # Errors
@@ -438,7 +438,7 @@ pub mod Synthetic {
 
 		Out:&Path,
 	) -> Result<usize, String> {
-		let Dictionary = WaterDir.join("dictionary.json");
+		let Dictionary = WaterDir.join("Dictionary.json");
 
 		Build_From(Schema, &Dictionary, WaterDir, Policy, Out)
 	}
@@ -459,7 +459,7 @@ pub mod Synthetic {
 			return Err("Schema_Missing".to_string());
 		}
 
-		let Value = Schema::JSON::Read(Schema)
+		let Value = Hosted::JSON::Read(Schema)
 			.map_err(|Error| format!("Schema_Invalid: {Error}"))?;
 
 		let Model:Model = serde_json::from_value(Value)

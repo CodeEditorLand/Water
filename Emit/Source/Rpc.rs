@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Row`: one resolved `ExtHostRPC/<Shape>` surface row shared by the
-//!   Mountain and Vine generators (`Surface`, `Shape`, `Side`, `Tile`,
-//!   `Match`, `Provider`, `State`).
+//!   Mountain and Vine generators (`Surface`, `Shape`, `Side`, `Tile`, `Match`,
+//!   `Provider`, `State`).
 //! - `Side_Of(<Shape>) -> &'static str`: derives `MainThread` from a
 //!   `MainThread*` shape, `ExtHost` from an `ExtHost*` or `IExtHost*` shape,
 //!   and `Other` otherwise.
@@ -18,13 +18,13 @@
 //! - `Write_Vine(<Vine>, <Rows>) -> Result<usize, String>`: writes
 //!   `<Vine>/Configuration/Generated/Rpc.rs` and `Module.rs` and returns the
 //!   number of files written.
-//! - Refuses generated source that does not parse as Rust (mechanism:
-//!   `Result` from `Code::Pretty`/`syn`).
+//! - Refuses generated source that does not parse as Rust (mechanism: `Result`
+//!   from `Code::Pretty`/`syn`).
 //!
 //! ## Limits
 //!
 //! - Rows are supplied by `Emit::Fn` from the resolved surface table; this
-//!   module never reads `Map/Mountain.json` or `dictionary.json` itself.
+//!   module never reads `Map/Mountain.json` or `Dictionary.json` itself.
 //! - Vine output is a row/lookup scaffold, not a protobuf message or tonic
 //!   service definition.
 
@@ -190,7 +190,7 @@ fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
 		}
 	};
 
-	Ok(crate::Code::Pretty(Tokens, &Header))
+	Ok(Hosted::Code::Pretty(Tokens, &Header))
 }
 
 /// Renders Mountain's `Configuration/Generated/Rpc.rs`.
@@ -207,7 +207,7 @@ pub fn Vine_Source(Rows:&[Row]) -> Result<String, String> {
 pub fn Vine_Module_Source() -> String {
 	let Header = Hosted::Markdown::Fence_Body(VINE_MODULE_HEADER);
 
-	crate::Code::Pretty(
+	Hosted::Code::Pretty(
 		quote! {
 			/// Generated RPC handler rows for the `ExtHostRPC/*` surfaces.
 			#[path = "Rpc.rs"]
@@ -219,13 +219,21 @@ pub fn Vine_Module_Source() -> String {
 
 /// Writes Vine's generated RPC tree and returns the number of files written.
 pub fn Write_Vine(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
-	let Out = Vine.join("Configuration").join("Generated");
+	let Out = match crate::Tree::Generated(Vine, "Vine") {
+		Some(Out) => Out,
 
-	crate::File::Ensure(&Out)?;
+		None => {
+			return Err(
+				"Map_Missing: Emit::Tree does not declare Vine".to_string()
+			);
+		},
+	};
 
-	crate::File::Write(&Out.join("Rpc.rs"), &Vine_Source(Rows)?)?;
+	Hosted::File::Ensure(&Out)?;
 
-	crate::File::Write(&Out.join("Module.rs"), &Vine_Module_Source())?;
+	crate::Write::Fn(&Out.join("Rpc.rs"), &Vine_Source(Rows)?)?;
+
+	crate::Write::Fn(&Out.join("Module.rs"), &Vine_Module_Source())?;
 
 	Ok(2)
 }

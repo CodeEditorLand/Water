@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<LanguageFeatures>, <ExtHost>, <Out>) -> Result<usize, String>`:
 //!   derives the `vscode.d.ts` path from `ExtHost`, parses all three files and
-//!   writes `<Out>/schema.json`; returns the extracted language-feature
+//!   writes `<Out>/Schema.json`; returns the extracted language-feature
 //!   declaration count (interface fields + interface methods + `languages`
 //!   methods).
 //! - `Fn_With_API(<LanguageFeatures>, <ExtHost>, <VscodeDts>, <Out>) ->
@@ -220,7 +220,7 @@ pub mod Parse {
 	/// Returns an `Err` naming the path when the file is missing or unparsable,
 	/// or when no `declare module 'vscode'` block exists.
 	pub fn API(VscodeDts:&Path) -> Result<Vec<super::API::Struct>, String> {
-		let Text = crate::File::Read(VscodeDts)
+		let Text = Hosted::File::Read(VscodeDts)
 			.map_err(|Error| format!("{}: {}", VscodeDts.display(), Error))?;
 
 		super::API::Parse::Fn(&Text, VscodeDts)
@@ -234,13 +234,13 @@ pub mod Parse {
 		ExtHost:&Path,
 	) -> Result<(Vec<Interface>, Vec<Method>), String> {
 		let FeaturesText =
-			crate::File::Read(LanguageFeatures).map_err(|Error| {
+			Hosted::File::Read(LanguageFeatures).map_err(|Error| {
 				format!("{}: {}", LanguageFeatures.display(), Error)
 			})?;
 
 		let Features = Parse_Features(&FeaturesText, LanguageFeatures)?;
 
-		let ExtHostText = crate::File::Read(ExtHost)
+		let ExtHostText = Hosted::File::Read(ExtHost)
 			.map_err(|Error| format!("{}: {}", ExtHost.display(), Error))?;
 
 		let Methods = Parse_ExtHost(&ExtHostText, ExtHost)?;
@@ -249,7 +249,7 @@ pub mod Parse {
 	}
 }
 
-/// Parses the VS Code schema and writes `<Out>/schema.json`.
+/// Parses the VS Code schema and writes `<Out>/Schema.json`.
 ///
 /// The `vscode.d.ts` path is derived from `ExtHost`'s standard location
 /// (`<Editor>/src/vs/workbench/api/common/extHost.api.impl.ts` ->
@@ -261,7 +261,7 @@ pub mod Parse {
 ///
 /// Returns an `Err` when the `vscode.d.ts` path cannot be derived, a source
 /// file is missing or unparsable, a required interface or object is missing or
-/// duplicated, or `<Out>/schema.json` cannot be written.
+/// duplicated, or `<Out>/Schema.json` cannot be written.
 pub fn Fn(
 	LanguageFeatures:&Path,
 
@@ -275,7 +275,7 @@ pub fn Fn(
 }
 
 /// Parses the VS Code schema with an explicit `vscode.d.ts` path and writes
-/// `<Out>/schema.json`.
+/// `<Out>/Schema.json`.
 ///
 /// Returns the number of extracted language-feature declarations (interface
 /// fields + interface methods + `languages` methods); API functions are stored
@@ -284,7 +284,7 @@ pub fn Fn(
 /// # Errors
 ///
 /// Returns an `Err` when a source file is missing or unparsable, a required
-/// interface or object is missing or duplicated, or `<Out>/schema.json` cannot
+/// interface or object is missing or duplicated, or `<Out>/Schema.json` cannot
 /// be written.
 pub fn Fn_With_API(
 	LanguageFeatures:&Path,
@@ -297,9 +297,9 @@ pub fn Fn_With_API(
 ) -> Result<usize, String> {
 	let Model = Parse::Fn_With_API(LanguageFeatures, ExtHost, VscodeDts)?;
 
-	crate::File::Ensure(Out)?;
+	Hosted::File::Ensure(Out)?;
 
-	crate::JSON::Write(&Out.join("schema.json"), &Model)?;
+	Hosted::JSON::Write(&Out.join("Schema.json"), &Model)?;
 
 	let Count = Model
 		.Interfaces

@@ -6,7 +6,7 @@
 //!   fields/methods union dictionary surfaces, emitted map rows and generated
 //!   artifacts, observed normalized events (`Harness`/root) or tile receipts,
 //!   sorted gap lists, deterministic output, and Editor parsing through
-//!   `Schema` when `schema.json` is absent.
+//!   `Schema` when `Schema.json` is absent.
 //! - `MUST` fail when a count, list, ordering or output byte drifts between
 //!   runs (mechanism: `assert_eq!`/`assert!` panics).
 //!
@@ -82,20 +82,20 @@ fn Model() -> Model {
 	}
 }
 
-/// Writes a typed `schema.json` into `Dir`.
+/// Writes a typed `Schema.json` into `Dir`.
 fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(&Dir.join("schema.json"), &Model()).expect("write schema.json");
+	JSON::Write(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
 }
 
-/// Writes `<Dir>/dictionary.json` with exact surfaces (one duplicate to prove
+/// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
 /// deduplication).
 fn Write_Dictionary(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write(
-		&Dir.join("dictionary.json"),
+		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/tasks/registerTaskProvider",
@@ -104,7 +104,7 @@ fn Write_Dictionary(Dir:&Path) {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 }
 
 /// Writes a `Map/Mountain.json` with exact, fuzzy and none rows.
@@ -178,11 +178,11 @@ fn Write_Events(Dir:&Path, Ports:&[&str]) {
 		})
 		.collect();
 
-	JSON::Write(&Dir.join("events.json"), &json!(Items))
-		.expect("write events.json");
+	JSON::Write(&Dir.join("Events.json"), &json!(Items))
+		.expect("write Events.json");
 }
 
-/// Writes `<Dir>/Harness/events.json` in the drained shape
+/// Writes `<Dir>/Harness/Events.json` in the drained shape
 /// `{events, drained, targets}`.
 fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 	let Items:Vec<serde_json::Value> = Ports
@@ -200,7 +200,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 		})
 		.collect();
 
-	let Path = Dir.join("Harness").join("events.json");
+	let Path = Dir.join("Harness").join("Events.json");
 
 	std::fs::create_dir_all(Path.parent().expect("harness parent"))
 		.expect("create harness dir");
@@ -214,7 +214,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 			"targets": ["ws://127.0.0.1:9231/test"]
 		}),
 	)
-	.expect("write Harness events.json");
+	.expect("write Harness Events.json");
 }
 
 /// Reads a JSON pointer array into a vector of strings.
@@ -233,7 +233,7 @@ fn Sorted(Items:&[String]) -> bool {
 	Items.windows(2).all(|Pair| Pair[0] <= Pair[1])
 }
 
-/// Checks counts, gap lists, sorted output and the written `coverage.json`.
+/// Checks counts, gap lists, sorted output and the written `Coverage.json`.
 #[test]
 fn Counts_And_Gaps_With_Events() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -373,12 +373,12 @@ fn Counts_And_Gaps_With_Events() {
 	}
 
 	let Written =
-		JSON::Read(&Dir.join("coverage.json")).expect("coverage.json parses");
+		JSON::Read(&Dir.join("Coverage.json")).expect("Coverage.json parses");
 
 	assert_eq!(Written, Value);
 }
 
-/// Checks that `Harness/events.json` wins over root `events.json` and that
+/// Checks that `Harness/Events.json` wins over root `Events.json` and that
 /// unmatched ports are kept.
 #[test]
 fn Harness_Drained_Events_Preferred_And_Normalized() {
@@ -464,7 +464,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	Write_Schema(&Dir);
 
 	JSON::Write(
-		&Dir.join("dictionary.json"),
+		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/languages/registerHoverProvider",
@@ -472,7 +472,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 
 	Write_Map(&Dir);
 
@@ -679,12 +679,12 @@ fn Deterministic_Output_Across_Runs() {
 		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("first run");
 
 	let FirstText =
-		std::fs::read_to_string(Dir.join("coverage.json")).expect("first file");
+		std::fs::read_to_string(Dir.join("Coverage.json")).expect("first file");
 
 	let Second =
 		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("second run");
 
-	let SecondText = std::fs::read_to_string(Dir.join("coverage.json"))
+	let SecondText = std::fs::read_to_string(Dir.join("Coverage.json"))
 		.expect("second file");
 
 	assert_eq!(First, Second);
@@ -694,7 +694,7 @@ fn Deterministic_Output_Across_Runs() {
 	assert!(!FirstText.is_empty());
 }
 
-/// Checks that a missing `schema.json` falls back to parsing the Editor via
+/// Checks that a missing `Schema.json` falls back to parsing the Editor via
 /// `Schema`.
 #[test]
 fn Parses_Editor_When_Schema_Json_Is_Absent() {
@@ -808,17 +808,17 @@ fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
 	Write_Map(&Dir);
 
 	// Events malformed.
-	std::fs::write(Dir.join("events.json"), "{ not json")
+	std::fs::write(Dir.join("Events.json"), "{ not json")
 		.expect("write bad events");
 
 	let Error = Coverage::Fn(&Dir, &Root.path().join("Missing"))
 		.expect_err("bad events");
 
-	assert!(Error.contains("events.json"), "unexpected error: {Error}");
+	assert!(Error.contains("Events.json"), "unexpected error: {Error}");
 
-	std::fs::remove_file(Dir.join("events.json")).expect("remove bad events");
+	std::fs::remove_file(Dir.join("Events.json")).expect("remove bad events");
 
-	// No schema.json and no Editor sources.
+	// No Schema.json and no Editor sources.
 	let Bare = Root.path().join("Bare");
 
 	std::fs::create_dir_all(&Bare).expect("create bare water dir");

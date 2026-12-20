@@ -1,9 +1,9 @@
-//! # Core::Input::Dictionary: dictionary.json surface reader
+//! # Core::Input::Dictionary: Dictionary.json surface reader
 //!
 //! ## Contract
 //!
 //! - `Fn(<WaterDir>) -> Result<BTreeSet<String>, String>`: reads
-//!   `<WaterDir>/dictionary.json` `surfaces` into exact deduplicated names via
+//!   `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names via
 //!   `Surface::Dictionary_Checked`.
 //! - Refuses a missing, unreadable, malformed or empty dictionary
 //!   (`Dictionary_Missing` or a path-prefixed parse error; mechanism:
@@ -15,14 +15,14 @@
 
 use std::{collections::BTreeSet, path::Path};
 
-/// Reads `<WaterDir>/dictionary.json` `surfaces` into exact deduplicated names.
+/// Reads `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names.
 ///
 /// # Errors
 ///
 /// Returns `Dictionary_Missing` when the file is absent, unreadable or has no
 /// surfaces, and a path-prefixed error when the JSON is malformed.
 pub fn Fn(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
-	let Path = WaterDir.join("dictionary.json");
+	let Path = WaterDir.join("Dictionary.json");
 
 	let Out = Hosted::Dictionary::Read_Checked(&Path).map_err(|Error| {
 		match &Error {

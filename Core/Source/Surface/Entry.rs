@@ -41,6 +41,6 @@ pub struct Entry {
 	/// Whether the identity is declared by the schema.
 	pub Declared:bool,
 
-	/// Whether the identity appears in `dictionary.json`.
+	/// Whether the identity appears in `Dictionary.json`.
 	pub Observed:bool,
 }

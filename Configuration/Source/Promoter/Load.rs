@@ -1,4 +1,4 @@
-//! # Water::Promoter::Load: read promoter.json or fall back to defaults
+//! # Water::Promoter::Load: read Promoter.json or fall back to defaults
 //!
 //! ## Contract
 //!
@@ -9,10 +9,11 @@
 //! - `Defaults() -> Vec<crate::Promoter::Rule::Struct>`: returns `Base()` plus
 //!   `VSCodeAPI/window/show*` mechanical `discard-noop` nullack.
 //! - `Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct>`: reads
-//!   `<Root>/promoter.json` via `crate::JSON::Read_Optional`, takes the `rules`
-//!   array, and parses each object with string `match` and `class` fields
-//!   (optional `template` and `parity` default to empty); returns `Defaults()`
-//!   when the file or `rules` array is missing, or when no valid rule parsed.
+//!   `<Root>/Promoter.json` via `Hosted::JSON::Read_Optional`, takes the
+//!   `rules` array, and parses each object with string `match` and `class`
+//!   fields (optional `template` and `parity` default to empty); returns
+//!   `Defaults()` when the file or `rules` array is missing, or when no valid
+//!   rule parsed.
 //! - Refuses nothing: never returns an error; malformed entries are skipped
 //!   with `continue` and an empty result falls back to `Defaults()` (mechanism:
 //!   `Option`/`match`).
@@ -76,9 +77,9 @@ pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 	Rules
 }
 
-/// Loads `promoter.json` from `Root`, or returns the defaults.
+/// Loads `Promoter.json` from `Root`, or returns the defaults.
 pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
-	let Some(Value) = crate::JSON::Read_Optional(&Root.join("promoter.json"))
+	let Some(Value) = Hosted::JSON::Read_Optional(&Root.join("Promoter.json"))
 	else {
 		return Defaults();
 	};

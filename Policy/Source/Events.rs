@@ -1,9 +1,9 @@
-//! # Policy::Events: observed stack evidence from `Harness/events.json`
+//! # Policy::Events: observed stack evidence from `Harness/Events.json`
 //!
 //! ## Contract
 //!
 //! - `Apply(<Graph>, <WaterDir>) -> Result<Observed_Summary, String>`: applies
-//!   `<WaterDir>/Harness/events.json` when present.
+//!   `<WaterDir>/Harness/Events.json` when present.
 //! - `Apply_Path(<Graph>, <Path>, <Display_Path>) -> Result<Observed_Summary,
 //!   String>`: applies events from an explicit path; a missing file resets
 //!   `Observed` to default and returns `Ok`.
@@ -38,7 +38,7 @@ use crate::{
 	Model::{Graph, Observed_Row, Observed_Summary},
 };
 
-/// Applies observed events from `<WaterDir>/Harness/events.json` to `Graph`.
+/// Applies observed events from `<WaterDir>/Harness/Events.json` to `Graph`.
 ///
 /// # Errors
 ///
@@ -49,9 +49,9 @@ pub fn Apply(
 
 	WaterDir:&Path,
 ) -> Result<Observed_Summary, String> {
-	let Path = WaterDir.join("Harness").join("events.json");
+	let Path = WaterDir.join("Harness").join("Events.json");
 
-	Apply_Path(Graph, &Path, Some("Harness/events.json"))
+	Apply_Path(Graph, &Path, Some("Harness/Events.json"))
 }
 
 /// Applies observed events from an explicit path.
@@ -161,7 +161,7 @@ pub fn Read(Path:&Path) -> Result<Vec<Observed_Row>, String> {
 	Parse_Rows(&Text, Path)
 }
 
-/// Parses `events.json` text into normalized event rows.
+/// Parses `Events.json` text into normalized event rows.
 ///
 /// # Errors
 ///

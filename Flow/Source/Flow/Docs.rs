@@ -28,18 +28,18 @@ use sha2::Digest as _;
 ///
 /// # Errors
 ///
-/// Returns an error naming the ledger when `flow.json` is unreadable or
+/// Returns an error naming the ledger when `Flow.json` is unreadable or
 /// malformed.
 pub fn Text(WaterDir:&Path) -> Result<String, String> {
-	let FlowPath = WaterDir.join("flow.json");
+	let FlowPath = WaterDir.join("Flow.json");
 
 	let Flow = Hosted::JSON::Read(&FlowPath)
 		.map_err(|Error| format!("{}: {Error}", FlowPath.display()))?;
 
-	let Coverage = Hosted::JSON::Read_Optional(&WaterDir.join("coverage.json"))
+	let Coverage = Hosted::JSON::Read_Optional(&WaterDir.join("Coverage.json"))
 		.unwrap_or_else(|| json!({}));
 
-	let Parity = Hosted::JSON::Read_Optional(&WaterDir.join("parity.json"))
+	let Parity = Hosted::JSON::Read_Optional(&WaterDir.join("Parity.json"))
 		.unwrap_or_else(|| json!({}));
 
 	let Receipt = Hosted::JSON::Read_Optional(

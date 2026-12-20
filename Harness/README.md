@@ -24,7 +24,7 @@ Harness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, 
    printed; set `WATER_REBUILD=1` to force `Rest::Server::Fn` (prints
    `server built`). A build runs as a library (no Rest CLI) from `Element/Rest`
    under a serialised working-directory guard.
-4. **Synthetic** (`Harness::Synthetic`): when `<WaterDir>/schema.json` exists,
+4. **Synthetic** (`Harness::Synthetic`): when `<WaterDir>/Schema.json` exists,
    builds `Extension::Build::Synthetic::Fn` into
    `<server-root>/extensions/water-probe` before launch; otherwise a no-op.
 5. **Launch** (`Harness::Launch`): spawns

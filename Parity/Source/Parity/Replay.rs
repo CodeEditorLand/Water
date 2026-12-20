@@ -221,7 +221,7 @@ pub fn Surfaces_Of(
 		return Ok((BTreeMap::new(), BTreeMap::new()));
 	}
 
-	let Text = crate::File::Read(&Path)
+	let Text = Hosted::File::Read(&Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let File = syn::parse_file(&Text)

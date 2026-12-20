@@ -50,7 +50,7 @@ pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
 		}
 	}
 
-	crate::File::Ensure(Root)?;
+	Hosted::File::Ensure(Root)?;
 
 	let Shared = Arc::new(
 		Database::create(Root.join("Water.redb"))

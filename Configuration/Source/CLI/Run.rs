@@ -233,7 +233,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			match Schema::Schema::Fn(&LanguageFeatures, &ExtHost, &WaterDir) {
 				Ok(Count) => {
 					println!(
-						"schema {} declaration(s) -> {}/schema.json",
+						"schema {} declaration(s) -> {}/Schema.json",
 						Count,
 						WaterDir.display()
 					);
@@ -260,7 +260,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					println!(
 						"coverage declared={} emitted={} observed={} gap={} \
-						 -> {}/coverage.json",
+						 -> {}/Coverage.json",
 						Field("declared"),
 						Field("emitted"),
 						Field("observed"),
@@ -291,7 +291,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 					println!(
 						"reverse declared={} observed={} emitted={} \
 						 declared_only={} unmatched={} artifacts={} -> \
-						 {}/reverse.json",
+						 {}/Reverse.json",
 						Field("declared"),
 						Field("observed"),
 						Field("emitted"),
@@ -323,7 +323,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					println!(
 						"parity declared={} observed={} unexercised={} \
-						 match={} mismatch={} expected={} -> {}/parity.json",
+						 match={} mismatch={} expected={} -> {}/Parity.json",
 						Field("declared"),
 						Field("observed"),
 						Field("unexercised"),
@@ -368,7 +368,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					println!(
 						"flow stable={} passes={} max_passes={} live={} \
-						 digest={} -> {}/flow.json",
+						 digest={} -> {}/Flow.json",
 						Stable,
 						Passes.len(),
 						MaxPasses,
@@ -453,7 +453,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						.unwrap_or_default();
 
 					println!(
-						"selfcheck ok={} checks={} -> {}/selfcheck.json",
+						"selfcheck ok={} checks={} -> {}/Selfcheck.json",
 						Ok_Flag,
 						Checks.len(),
 						WaterDir.display()
@@ -570,7 +570,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						.and_then(|Item| Item.as_str())
 						.unwrap_or("");
 
-					let Path = WaterDir.join("Harness").join("events.json");
+					let Path = WaterDir.join("Harness").join("Events.json");
 
 					match Hosted::JSON::Write(&Path, &Value) {
 						Ok(()) => {
@@ -640,7 +640,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					println!(
 						"policy {} surface(s) effects={} strategies={} -> \
-						 {}/policy.json",
+						 {}/Policy.json",
 						Total,
 						Effects,
 						Strategies,

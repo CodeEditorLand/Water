@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String>`: computes the
-//!   coverage ledger, writes `<WaterDir>/coverage.json` and returns the written
+//!   coverage ledger, writes `<WaterDir>/Coverage.json` and returns the written
 //!   JSON value.
 //! - `MUST` define `declared` as `Core::Surface::Union_Declared_All` (schema
 //!   declared surfaces union every dictionary surface), `emitted` as exact
 //!   `Map/Mountain.json` row fields (`candidate`/`surface`/`tile`) plus JSON
 //!   keys, string values and `.rs` stems under `<WaterDir>/Generated/Water/**`,
-//!   and `observed` as normalized ports from `Harness/events.json` else
-//!   `events.json`, otherwise tile receipt `Surface` values under `Tile/`.
+//!   and `observed` as normalized ports from `Harness/Events.json` else
+//!   `Events.json`, otherwise tile receipt `Surface` values under `Tile/`.
 //! - `MUST` normalize observed ports schema-first: an exact schema symbol or
 //!   final `/` segment equal to one, then the same against dictionary surfaces;
 //!   unmatched ports stay verbatim in `unmatched`.
@@ -22,8 +22,8 @@
 //!   delegates to `Core::Surface::Normalize`.
 //! - `Normalize_Preferred(Port, Schema, Dictionary) -> Option<String>`:
 //!   delegates to `Core::Surface::Normalize_Preferred`.
-//! - Refuses a missing, unreadable or malformed `schema.json`, a missing or
-//!   empty `dictionary.json` (`Dictionary_Missing`), or an Editor missing the
+//! - Refuses a missing, unreadable or malformed `Schema.json`, a missing or
+//!   empty `Dictionary.json` (`Dictionary_Missing`), or an Editor missing the
 //!   two schema TypeScript sources (mechanism: `Result`).
 //! - Refuses a missing `Map/Mountain.json` (`Map_Missing`) or a map without a
 //!   `files` array (mechanism: `Result`).
@@ -45,7 +45,7 @@ use std::{
 use serde_json::{Value, json};
 use Schema::Schema::Model;
 
-/// Computes the coverage ledger, writes `<WaterDir>/coverage.json`, and
+/// Computes the coverage ledger, writes `<WaterDir>/Coverage.json`, and
 /// returns the written JSON value.
 pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 	let Model = Load_Schema(WaterDir, Editor)?;
@@ -115,15 +115,15 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
 	});
 
-	crate::JSON::Write(&WaterDir.join("coverage.json"), &Value)?;
+	Hosted::JSON::Write(&WaterDir.join("Coverage.json"), &Value)?;
 
 	Ok(Value)
 }
 
-/// Reads `<WaterDir>/schema.json` when present, otherwise parses the Editor's
+/// Reads `<WaterDir>/Schema.json` when present, otherwise parses the Editor's
 /// vendored `languageFeatures.ts` and `extHost.api.impl.ts` via `Schema`.
 fn Load_Schema(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
-	let SchemaPath = WaterDir.join("schema.json");
+	let SchemaPath = WaterDir.join("Schema.json");
 
 	if SchemaPath.is_file() {
 		return Core::Input::Schema::Fn(WaterDir);
@@ -217,10 +217,10 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	let Generated = WaterDir.join("Generated").join("Water");
 
 	if Generated.is_dir() {
-		for File in crate::Walk::Files(&Generated, None) {
+		for File in Hosted::Walk::Files(&Generated, None) {
 			match File.extension().and_then(|Item| Item.to_str()) {
 				Some("json") => {
-					let Value = crate::JSON::Read(&File).map_err(|Error| {
+					let Value = Hosted::JSON::Read(&File).map_err(|Error| {
 						format!("{}: {}", File.display(), Error)
 					})?;
 
@@ -253,7 +253,7 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BTreeSet<String>, String> {
 	Ok(Out)
 }
 
-/// Observed normalized surfaces from `Harness/events.json` or `events.json`
+/// Observed normalized surfaces from `Harness/Events.json` or `Events.json`
 /// when present, otherwise tile receipt surfaces under `Tile/`. Unmatched
 /// ports are kept verbatim. The flag reports whether an observation source was
 /// present.
@@ -269,10 +269,10 @@ fn Observed_Of(
 	let mut Unmatched:BTreeSet<String> = BTreeSet::new();
 
 	if let Some(EventsPath) = Core::Input::Events::Fn(WaterDir).ok() {
-		let Text = crate::File::Read(&EventsPath)
+		let Text = Hosted::File::Read(&EventsPath)
 			.map_err(|Error| format!("{}: {}", EventsPath.display(), Error))?;
 
-		let Value = crate::JSON::Parse(&Text)
+		let Value = Hosted::JSON::Parse(&Text)
 			.map_err(|Error| format!("{}: {}", EventsPath.display(), Error))?;
 
 		let Rows = Core::Input::Rows::Fn(&EventsPath, &Value)?;
@@ -306,10 +306,10 @@ fn Observed_Of(
 	let TilesDir = WaterDir.join("Tile");
 
 	if TilesDir.is_dir() {
-		let Files = crate::Walk::Files(&TilesDir, Some("json"));
+		let Files = Hosted::Walk::Files(&TilesDir, Some("json"));
 
 		for File in Files.iter() {
-			let Value = crate::JSON::Read(File)
+			let Value = Hosted::JSON::Read(File)
 				.map_err(|Error| format!("{}: {}", File.display(), Error))?;
 
 			let Surface = Value

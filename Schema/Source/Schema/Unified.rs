@@ -58,7 +58,7 @@ pub mod Parse {
 			VscodeDts,
 		)?;
 
-		let Text = crate::File::Read(ProtocolPath).map_err(|Error| {
+		let Text = Hosted::File::Read(ProtocolPath).map_err(|Error| {
 			format!("{}: {}", ProtocolPath.display(), Error)
 		})?;
 

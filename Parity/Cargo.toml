@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 license = "CC0-1.0"
 publish = false
-description = "Parity - replay parity classification (parity.json) and receipts"
+description = "Parity - replay parity classification (Parity.json) and receipts"
 
 [lib]
 name = "Parity"

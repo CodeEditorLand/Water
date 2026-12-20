@@ -45,7 +45,7 @@ use crate::{
 	Parse::Module::{Command_Registration, Module as Parsed_Module},
 };
 
-/// Parser/rules version pinned in `policy.json`.
+/// Parser/rules version pinned in `Policy.json`.
 pub const Parser_Version:&str = "Policy/0.1.0/oxc-0.163";
 
 /// Parses the Editor and builds the static call graph (no observed events).

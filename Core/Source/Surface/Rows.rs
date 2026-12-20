@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Model, Dictionary) -> Vec<Entry>` returns the deterministic sorted
 //!   union of schema-declared surfaces (`Metadata`), exported `Model.API`
-//!   functions keyed `Namespace.Name`, and every `dictionary.json` surface.
+//!   functions keyed `Namespace.Name`, and every `Dictionary.json` surface.
 //! - Dictionary paths whose final `/` segment names a schema callable resolve
 //!   `Surface` to that callable method (`Core::Surface::Aliases`); dictionary
 //!   paths naming a schema field keep `Kind::Field`.

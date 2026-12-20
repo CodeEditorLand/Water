@@ -30,7 +30,7 @@ pub enum Enum {
 	/// Build the extension package
 	#[command(name = "Build")]
 	Build {
-		/// The water directory holding `dictionary.json` and `policy.json`
+		/// The water directory holding `Dictionary.json` and `Policy.json`
 		#[arg(long = "WaterDir")]
 		WaterDir:PathBuf,
 

@@ -7,9 +7,9 @@
 //! - `Classify` computes each surface's callee closure, matches reachable host
 //!   channels against protocol signatures using rules as data, applies the
 //!   fire-and-forget `Interactive` to `Notify` downgrade, and builds
-//!   `policy.json`.
+//!   `Policy.json`.
 //! - `Policy::Fn(<Editor>, <Out>) -> Result<Value, String>`: parses, applies
-//!   observed events when present, classifies, writes `<Out>/policy.json` and
+//!   observed events when present, classifies, writes `<Out>/Policy.json` and
 //!   returns the document.
 //! - `MUST` sort every list and map before output so repeated runs agree.
 //! - Refuses missing or unparsable source files and missing protocol shape
@@ -38,8 +38,6 @@
 	clippy::too_many_arguments,
 	clippy::type_complexity
 )]
-
-pub use Hosted::{File, JSON};
 
 /// Computes surface closures and policy classification.
 pub mod Classify;

@@ -418,7 +418,7 @@ fn Probe_Candidates_Include_Land_Target_Debug_Probe() {
 	assert!(Candidates[2].ends_with("Target/debug/probe.node"));
 }
 
-/// Proves `Synthetic::Prepare` is a no-op without `schema.json` and refuses a
+/// Proves `Synthetic::Prepare` is a no-op without `Schema.json` and refuses a
 /// missing dictionary as `Dictionary_Missing`.
 #[test]
 fn Synthetic_Is_Noop_Without_Schema_And_Refuses_Missing_Dictionary() {
@@ -430,7 +430,7 @@ fn Synthetic_Is_Noop_Without_Schema_And_Refuses_Missing_Dictionary() {
 		Synthetic::Prepare(Water.path(), ServerRoot.path()).unwrap().is_none()
 	);
 
-	std::fs::write(Water.path().join("schema.json"), "{}").unwrap();
+	std::fs::write(Water.path().join("Schema.json"), "{}").unwrap();
 
 	assert_eq!(
 		Synthetic::Prepare(Water.path(), ServerRoot.path()).unwrap_err(),
@@ -556,7 +556,7 @@ fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
 
 	std::fs::write(Vsda.join("index.js"), "console.log('hello')\n").unwrap();
 
-	ExtHost::Disable_Stub_Vsda(Root.path()).unwrap();
+	ExtHost::Vsda::Disable_Stub_Vsda(Root.path()).unwrap();
 
 	assert!(!Vsda.exists());
 
@@ -574,7 +574,7 @@ fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
 	)
 	.unwrap();
 
-	ExtHost::Disable_Stub_Vsda(Real.path()).unwrap();
+	ExtHost::Vsda::Disable_Stub_Vsda(Real.path()).unwrap();
 
 	assert!(RealVsda.is_dir());
 }
@@ -583,7 +583,7 @@ fn ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module() {
 /// and body.
 #[test]
 fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
-	let Frame = ExtHost::Frame(2, b"hi");
+	let Frame = ExtHost::Frame::Frame(2, b"hi");
 
 	assert_eq!(Frame.len(), 13 + 2);
 
@@ -598,7 +598,7 @@ fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 
 	assert_eq!(&Frame[13..], b"hi");
 
-	let Control = ExtHost::Control_Frame(r#"{"type":"auth"}"#);
+	let Control = ExtHost::Frame::Control_Frame(r#"{"type":"auth"}"#);
 
 	assert_eq!(Control[0], 2);
 

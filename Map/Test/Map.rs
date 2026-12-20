@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Setup(Dictionary) -> (TempDir, PathBuf)`: builds a `WaterDir` holding an
-//!   optional `dictionary.json`.
+//!   optional `Dictionary.json`.
 //! - `Map_Path(WaterDir) -> PathBuf`: `<WaterDir>/Map/Mountain.json`.
-//! - Proves a missing, malformed or empty-`surfaces` `dictionary.json` is
+//! - Proves a missing, malformed or empty-`surfaces` `Dictionary.json` is
 //!   refused with `Dictionary_Missing` and writes no map.
 //! - Proves a valid dictionary yields sorted unique exact rows with `surface`,
 //!   `candidate`, `tile`, `match` and `score` only, no file or manual
@@ -35,7 +35,7 @@ use std::{
 use tempfile::TempDir;
 use ::Map::{JSON, Map};
 
-/// Builds a temporary `WaterDir` with an optional `dictionary.json`.
+/// Builds a temporary `WaterDir` with an optional `Dictionary.json`.
 fn Setup(Dictionary:Option<&str>) -> (TempDir, PathBuf) {
 	let Root = tempfile::tempdir().expect("temp dir");
 
@@ -44,7 +44,7 @@ fn Setup(Dictionary:Option<&str>) -> (TempDir, PathBuf) {
 	std::fs::create_dir_all(&WaterDir).expect("create WaterDir");
 
 	if let Some(Text) = Dictionary {
-		std::fs::write(WaterDir.join("dictionary.json"), Text)
+		std::fs::write(WaterDir.join("Dictionary.json"), Text)
 			.expect("write dictionary");
 	}
 
@@ -87,7 +87,7 @@ fn Fn_Refuses_Empty_Surfaces() {
 	drop(Root);
 }
 
-/// Proves malformed `dictionary.json` text is refused as `Dictionary_Missing`.
+/// Proves malformed `Dictionary.json` text is refused as `Dictionary_Missing`.
 #[test]
 fn Fn_Refuses_Malformed_Dictionary() {
 	let (Root, WaterDir) = Setup(Some("not json"));

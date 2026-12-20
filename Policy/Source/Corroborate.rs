@@ -53,7 +53,7 @@ const Interactive:[&str; 10] = [
 	"showSaveDialog",
 ];
 
-/// One test corroboration row written to `policy.json`.
+/// One test corroboration row written to `Policy.json`.
 #[derive(
 	Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
 )]

@@ -14,9 +14,9 @@
 //!   (`ui/*`, `VSCodeAPI/window/*`, `webview` surfaces) and `InProcess`
 //!   otherwise.
 //! - `MUST` report the renderer and CDP variants from the recorded targets and
-//!   `port` metadata: targets matching the inspector port are the CDP
-//!   variant, all other targets are the renderer/stream variant; missing
-//!   metadata yields empty target lists and zero counts.
+//!   `port` metadata: targets matching the inspector port are the CDP variant,
+//!   all other targets are the renderer/stream variant; missing metadata yields
+//!   empty target lists and zero counts.
 //! - `MUST` stay deterministic: sorted keys, lists and no timestamps.
 //! - Refuses a malformed events file (mechanism: `Result` naming the path).
 //!
@@ -42,12 +42,13 @@ use serde_json::{Value, json};
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
-	let EventsValue = crate::JSON::Read(&EventsPath)
+	let EventsValue = Hosted::JSON::Read(&EventsPath)
 		.map_err(|Error| format!("{}: {Error}", EventsPath.display()))?;
 
 	let Rows = Core::Input::Rows::Fn(&EventsPath, &EventsValue)?;
 
-	let Port_Meta = EventsValue.get("port").and_then(Value::as_u64).unwrap_or(0);
+	let Port_Meta =
+		EventsValue.get("port").and_then(Value::as_u64).unwrap_or(0);
 
 	let Targets = Targets_Of(&EventsValue);
 
@@ -145,13 +146,17 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Cdp_Targets:Vec<String> = Targets
 		.iter()
-		.filter(|Target| Port_Meta > 0 && Target_Port(Target) == Some(Port_Meta))
+		.filter(|Target| {
+			Port_Meta > 0 && Target_Port(Target) == Some(Port_Meta)
+		})
 		.cloned()
 		.collect();
 
 	let Renderer_Targets:Vec<String> = Targets
 		.iter()
-		.filter(|Target| Port_Meta == 0 || Target_Port(Target) != Some(Port_Meta))
+		.filter(|Target| {
+			Port_Meta == 0 || Target_Port(Target) != Some(Port_Meta)
+		})
 		.cloned()
 		.collect();
 
@@ -191,7 +196,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		},
 	});
 
-	crate::JSON::Write(&WaterDir.join("receipts").join("CrossProcess.json"), &Value)?;
+	Hosted::JSON::Write(
+		&WaterDir.join("receipts").join("CrossProcess.json"),
+		&Value,
+	)?;
 
 	Ok(Value)
 }
@@ -217,7 +225,9 @@ fn Kind_Of(Port:&str, Flow:&str) -> &'static str {
 		return "MessagePort";
 	}
 
-	if Port.starts_with("CDP/") || Port.starts_with("Shock/") || Flow.contains("cdp/")
+	if Port.starts_with("CDP/")
+		|| Port.starts_with("Shock/")
+		|| Flow.contains("cdp/")
 	{
 		return "CDP";
 	}
@@ -278,7 +288,7 @@ fn Target_Port(Target:&str) -> Option<u64> {
 
 /// Lowercase SHA-256 hex digest of a file's raw bytes.
 fn Digest(Path:&Path) -> Result<String, String> {
-	let Bytes = crate::File::Bytes(Path)
+	let Bytes = Hosted::File::Bytes(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	use sha2::Digest as _;

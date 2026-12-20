@@ -12,12 +12,12 @@
 //!   counts and `match`/`expected`/`mismatch`/`unexercised` classification.
 //! - `Deterministic_Output_Across_Runs`, `Receipts_*` and
 //!   `Prefers_Harness_Events_And_Falls_Back_To_Root_Events` prove deterministic
-//!   `parity.json` and receipts, present-file digests (including `policy.json`
+//!   `Parity.json` and receipts, present-file digests (including `Policy.json`
 //!   when present) and events fallback.
 //! - `Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts`,
 //!   `Replay_Handles_Native_Miss_And_Ambiguity` and
 //!   `Shortcuts_Propose_Pure_Deterministic_Surfaces` prove bounded
-//!   `Args`/`Result` loading, replay counts/diffs and `shortcuts.json`
+//!   `Args`/`Result` loading, replay counts/diffs and `Shortcuts.json`
 //!   proposals.
 //! - `Refuses_Missing_Inputs_And_Invalid_Artifacts` proves missing schema,
 //!   dictionary, events or reverse artifacts and malformed inputs/stubs return
@@ -29,7 +29,7 @@
 //!
 //! - Fixtures use synthetic schema, dictionary and reverse stubs, not a real
 //!   Editor or generated Reverse tree.
-//! - Only the `parity.json` and `receipts/Parity.json` surfaces are asserted.
+//! - Only the `Parity.json` and `receipts/Parity.json` surfaces are asserted.
 
 #![allow(
 	non_snake_case,
@@ -46,7 +46,8 @@ use std::{collections::BTreeSet, path::Path};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Parity::{JSON, Parity};
+use ::Parity::Parity;
+use Hosted::JSON;
 use ::Schema::Schema::{Field, Interface, Method, Model};
 
 /// Exact schema-declared surface names used by the fixture model.
@@ -111,20 +112,20 @@ fn Model() -> Model {
 	}
 }
 
-/// Writes a typed `schema.json` into `Dir`.
+/// Writes a typed `Schema.json` into `Dir`.
 fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(&Dir.join("schema.json"), &Model()).expect("write schema.json");
+	JSON::Write(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
 }
 
-/// Writes `<Dir>/dictionary.json` with exact surfaces (one duplicate to prove
+/// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
 /// deduplication).
 fn Write_Dictionary(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write(
-		&Dir.join("dictionary.json"),
+		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/languages/registerHoverProvider",
@@ -134,7 +135,7 @@ fn Write_Dictionary(Dir:&Path) {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 }
 
 /// Writes one Reverse stub per schema-declared surface plus the module
@@ -249,12 +250,15 @@ fn Write_Native(Dir:&Path, Rows:&[(&str, &str, &str, &str)]) {
 	let mut Text = Hosted::Text::Builder::New();
 
 	Text.Text(&Base);
+
 	Text.Line("");
+
 	Text.Line("pub const NATIVE: &[Handler] = &[");
 
 	for (Surface, Kind, Args, Result) in Rows {
 		Text.Line(&format!(
-			"	Handler {{ Surface: \"{Surface}\", Kind: \"{Kind}\", Args: \"{Args}\", Result: \"{Result}\" }},"
+			"	Handler {{ Surface: \"{Surface}\", Kind: \"{Kind}\", Args: \
+			 \"{Args}\", Result: \"{Result}\" }},"
 		));
 	}
 
@@ -264,10 +268,10 @@ fn Write_Native(Dir:&Path, Rows:&[(&str, &str, &str, &str)]) {
 		.expect("write Surfaces.rs Native table");
 }
 
-/// Writes `<Dir>/Harness/events.json` in the drained shape
+/// Writes `<Dir>/Harness/Events.json` in the drained shape
 /// `{events, drained, targets}`.
 fn Write_Events_Harness(Dir:&Path, Items:&[Value]) {
-	let Path = Dir.join("Harness").join("events.json");
+	let Path = Dir.join("Harness").join("Events.json");
 
 	std::fs::create_dir_all(Path.parent().expect("harness parent"))
 		.expect("create harness dir");
@@ -280,7 +284,7 @@ fn Write_Events_Harness(Dir:&Path, Items:&[Value]) {
 			"targets": ["ws://127.0.0.1:9231/test"]
 		}),
 	)
-	.expect("write Harness events.json");
+	.expect("write Harness Events.json");
 }
 
 /// Writes the optional map, reverse and coverage files.
@@ -293,11 +297,11 @@ fn Write_Optional(Dir:&Path) {
 	JSON::Write(&Map, &json!({ "files": [], "route": "Mountain" }))
 		.expect("write map");
 
-	JSON::Write(&Dir.join("reverse.json"), &json!({ "counts": {} }))
-		.expect("write reverse.json");
+	JSON::Write(&Dir.join("Reverse.json"), &json!({ "counts": {} }))
+		.expect("write Reverse.json");
 
-	JSON::Write(&Dir.join("coverage.json"), &json!({ "counts": {} }))
-		.expect("write coverage.json");
+	JSON::Write(&Dir.join("Coverage.json"), &json!({ "counts": {} }))
+		.expect("write Coverage.json");
 }
 
 /// Base fixture: schema, dictionary and reverse stubs, no events.
@@ -379,7 +383,7 @@ fn Receipts(Dir:&Path) -> Vec<(String, String)> {
 }
 
 /// Proves declared/alias/field counts and match/mismatch/unexercised
-/// classification, plus the `parity.json` top-level and count key sets.
+/// classification, plus the `Parity.json` top-level and count key sets.
 #[test]
 fn Classifies_Match_Mismatch_And_Unexercised() {
 	let Root = Fixture();
@@ -490,7 +494,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 	);
 
 	let Written =
-		JSON::Read(&Dir.join("parity.json")).expect("parity.json parses");
+		JSON::Read(&Dir.join("Parity.json")).expect("Parity.json parses");
 
 	assert_eq!(Written, Value);
 }
@@ -563,7 +567,7 @@ fn Dictionary_Aliases_Are_Excluded_From_Declared() {
 	let Dir = Root.path().join("Water");
 
 	JSON::Write(
-		&Dir.join("dictionary.json"),
+		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				// Alias of the schema callable method registerHoverProvider.
@@ -579,7 +583,7 @@ fn Dictionary_Aliases_Are_Excluded_From_Declared() {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 
 	Write_Events_Harness(
 		&Dir,
@@ -710,7 +714,7 @@ fn Expected_Failures_Are_Classified_Separately() {
 	);
 }
 
-/// Proves `parity.json`, `receipts/Parity.json` and all receipts are
+/// Proves `Parity.json`, `receipts/Parity.json` and all receipts are
 /// byte-identical across repeated runs.
 #[test]
 fn Deterministic_Output_Across_Runs() {
@@ -732,7 +736,7 @@ fn Deterministic_Output_Across_Runs() {
 
 	let First = Parity::Fn(&Dir).expect("first run");
 
-	let FirstText = std::fs::read_to_string(Dir.join("parity.json"))
+	let FirstText = std::fs::read_to_string(Dir.join("Parity.json"))
 		.expect("first parity file");
 
 	let FirstReceipt =
@@ -743,7 +747,7 @@ fn Deterministic_Output_Across_Runs() {
 
 	let Second = Parity::Fn(&Dir).expect("second run");
 
-	let SecondText = std::fs::read_to_string(Dir.join("parity.json"))
+	let SecondText = std::fs::read_to_string(Dir.join("Parity.json"))
 		.expect("second parity file");
 
 	let SecondReceipt =
@@ -797,12 +801,12 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 	assert_eq!(
 		Keys,
 		BTreeSet::from([
-			"Harness/events.json",
-			"coverage.json",
-			"dictionary.json",
+			"Harness/Events.json",
+			"Coverage.json",
+			"Dictionary.json",
 			"Map/Mountain.json",
-			"reverse.json",
-			"schema.json"
+			"Reverse.json",
+			"Schema.json"
 		])
 	);
 
@@ -853,14 +857,14 @@ fn Receipts_Only_Include_Present_Files() {
 	assert_eq!(
 		Keys,
 		BTreeSet::from([
-			"Harness/events.json",
-			"dictionary.json",
-			"schema.json"
+			"Harness/Events.json",
+			"Dictionary.json",
+			"Schema.json"
 		])
 	);
 }
 
-/// Proves `Harness/events.json` takes precedence over root `events.json` and
+/// Proves `Harness/Events.json` takes precedence over root `Events.json` and
 /// the receipt digests only the file used.
 #[test]
 fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
@@ -874,7 +878,7 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	);
 
 	JSON::Write(
-		&Dir.join("events.json"),
+		&Dir.join("Events.json"),
 		&json!([Event("setNotebookTypeResolver", 2, 4, false)]),
 	)
 	.expect("write root events");
@@ -886,11 +890,11 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
-	assert!(Receipt.pointer("/digests/Harness~1events.json").is_some());
+	assert!(Receipt.pointer("/digests/Harness~1Events.json").is_some());
 
-	assert!(Receipt.pointer("/digests/events.json").is_none());
+	assert!(Receipt.pointer("/digests/Events.json").is_none());
 
-	std::fs::remove_file(Dir.join("Harness").join("events.json"))
+	std::fs::remove_file(Dir.join("Harness").join("Events.json"))
 		.expect("remove harness events");
 
 	let Value = Parity::Fn(&Dir).expect("root run");
@@ -900,9 +904,9 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
-	assert!(Receipt.pointer("/digests/events.json").is_some());
+	assert!(Receipt.pointer("/digests/Events.json").is_some());
 
-	assert!(Receipt.pointer("/digests/Harness~1events.json").is_none());
+	assert!(Receipt.pointer("/digests/Harness~1Events.json").is_none());
 }
 
 /// Proves missing schema, dictionary, events or reverse artifacts and
@@ -917,7 +921,7 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 
 	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
 
-	std::fs::remove_file(Dir.join("schema.json")).expect("remove schema");
+	std::fs::remove_file(Dir.join("Schema.json")).expect("remove schema");
 
 	let Error = Parity::Fn(&Dir).expect_err("missing schema");
 
@@ -930,7 +934,7 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 
 	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
 
-	std::fs::remove_file(Dir.join("dictionary.json"))
+	std::fs::remove_file(Dir.join("Dictionary.json"))
 		.expect("remove dictionary");
 
 	let Error = Parity::Fn(&Dir).expect_err("missing dictionary");
@@ -966,12 +970,12 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 
 	std::fs::create_dir_all(Dir.join("Harness")).expect("create harness dir");
 
-	std::fs::write(Dir.join("Harness/events.json"), "{ not json")
+	std::fs::write(Dir.join("Harness/Events.json"), "{ not json")
 		.expect("write bad events");
 
 	let Error = Parity::Fn(&Dir).expect_err("bad events");
 
-	assert!(Error.contains("events.json"), "unexpected error: {Error}");
+	assert!(Error.contains("Events.json"), "unexpected error: {Error}");
 
 	// Malformed schema.
 	let Root = Fixture();
@@ -980,12 +984,12 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 
 	Write_Events_Harness(&Dir, &[Event("completionProvider", 4, 8, false)]);
 
-	std::fs::write(Dir.join("schema.json"), "{ not json")
+	std::fs::write(Dir.join("Schema.json"), "{ not json")
 		.expect("write bad schema");
 
 	let Error = Parity::Fn(&Dir).expect_err("bad schema");
 
-	assert!(Error.contains("schema.json"), "unexpected error: {Error}");
+	assert!(Error.contains("Schema.json"), "unexpected error: {Error}");
 
 	// Event without a string Port.
 	let Root = Fixture();
@@ -1072,7 +1076,7 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 }
 
 /// Proves bounded `Args`/`Result` samples load into replay and every provider
-/// outcome is counted and diffed, while `shortcuts.json` is written.
+/// outcome is counted and diffed, while `Shortcuts.json` is written.
 #[test]
 fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 	let Root = Fixture();
@@ -1182,7 +1186,7 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 	assert_eq!(Receipt.get("replay"), Some(Replay));
 
 	let Shortcuts =
-		JSON::Read(&Dir.join("shortcuts.json")).expect("shortcuts parses");
+		JSON::Read(&Dir.join("Shortcuts.json")).expect("shortcuts parses");
 
 	assert_eq!(
 		Shortcuts.pointer("/counts/proposed").and_then(Value::as_u64),
@@ -1278,7 +1282,7 @@ fn Replay_Consults_Generated_Native_Table() {
 
 	let Dir = Root.path().join("Water");
 
-	let Dictionary = Dir.join("dictionary.json");
+	let Dictionary = Dir.join("Dictionary.json");
 
 	let mut Dictionary_Value =
 		JSON::Read(&Dictionary).expect("dictionary parses");
@@ -1346,8 +1350,8 @@ fn Replay_Consults_Generated_Native_Table() {
 	assert_eq!(Replayed, vec!["r1", "Err:Native_Ambiguous", "Err:Native_Miss"]);
 }
 
-/// Proves `shortcuts.json` proposes only `Pure` surfaces with deterministic
-/// sampled calls, assigns namespace kinds and digests `policy.json`.
+/// Proves `Shortcuts.json` proposes only `Pure` surfaces with deterministic
+/// sampled calls, assigns namespace kinds and digests `Policy.json`.
 #[test]
 fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 	let Root = Fixture();
@@ -1355,7 +1359,7 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 	let Dir = Root.path().join("Water");
 
 	JSON::Write(
-		&Dir.join("dictionary.json"),
+		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/commands/customCommand",
@@ -1367,10 +1371,10 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 			]
 		}),
 	)
-	.expect("write dictionary.json");
+	.expect("write Dictionary.json");
 
 	JSON::Write(
-		&Dir.join("policy.json"),
+		&Dir.join("Policy.json"),
 		&json!({
 			"surfaces": [
 				{ "Effect": "Pure", "Surface": "VSCodeAPI/commands/customCommand" },
@@ -1383,7 +1387,7 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 			]
 		}),
 	)
-	.expect("write policy.json");
+	.expect("write Policy.json");
 
 	let Items = vec![
 		Event_Sample(
@@ -1414,7 +1418,7 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 	let _ = Parity::Fn(&Dir).expect("parity");
 
 	let Shortcuts =
-		JSON::Read(&Dir.join("shortcuts.json")).expect("shortcuts parses");
+		JSON::Read(&Dir.join("Shortcuts.json")).expect("shortcuts parses");
 
 	assert_eq!(
 		Shortcuts.pointer("/counts/proposed").and_then(Value::as_u64),
@@ -1468,9 +1472,485 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
 	let PolicyDigest = Receipt
-		.pointer("/digests/policy.json")
+		.pointer("/digests/Policy.json")
 		.and_then(Value::as_str)
-		.expect("policy.json digest");
+		.expect("Policy.json digest");
 
-	assert_eq!(PolicyDigest, Digest_File(&Dir.join("policy.json")).as_str());
+	assert_eq!(PolicyDigest, Digest_File(&Dir.join("Policy.json")).as_str());
+}
+
+/// Proves the differential receipt records the fixed seeds, parity counts,
+/// policy counts, input digests and deterministic repeated output.
+#[test]
+fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	Write_Surfaces(
+		&Dir,
+		&[
+			("registerHoverProvider", "Native"),
+			("setNotebookTypeResolver", "Discard"),
+			("VSCodeAPI/tasks/fetchTasks", "Relay"),
+			("VSCodeAPI/tasks/registerTaskProvider", "Passthrough"),
+		],
+	);
+
+	JSON::Write(
+		&Dir.join("Policy.json"),
+		&json!({
+			"surfaces": [
+				{
+					"Effect": "Pure",
+					"Strategy": "Cache",
+					"Surface": "registerHoverProvider"
+				},
+				{
+					"Effect": "Read",
+					"Strategy": "Direct",
+					"Surface": "VSCodeAPI/tasks/fetchTasks"
+				}
+			]
+		}),
+	)
+	.expect("write Policy.json");
+
+	Write_Events_Harness(
+		&Dir,
+		&[
+			Event_Sample(
+				"VSCodeAPI/languages/registerHoverProvider",
+				false,
+				"a",
+				"r",
+			),
+			Event_Sample("setNotebookTypeResolver", false, "b", "r"),
+			Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "c", "r"),
+			Event_Sample(
+				"VSCodeAPI/tasks/registerTaskProvider",
+				false,
+				"d",
+				"r",
+			),
+		],
+	);
+
+	let Value = Parity::Fn(&Dir).expect("parity");
+
+	let Receipt = JSON::Read(&Dir.join("receipts/Differential.json"))
+		.expect("differential receipt parses");
+
+	assert_eq!(
+		Receipt.pointer("/counts/seeds").and_then(Value::as_u64),
+		Some(3)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/counts/events").and_then(Value::as_u64),
+		Some(4)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/counts/calls").and_then(Value::as_u64),
+		Some(12)
+	);
+
+	assert_eq!(Receipt.get("parity"), Value.get("counts"));
+
+	assert_eq!(
+		Receipt.pointer("/policy/present").and_then(Value::as_bool),
+		Some(true)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/policy/surfaces").and_then(Value::as_u64),
+		Some(2)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/policy/strategies/Cache").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/policy/effects/Pure").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	let Seeds =
+		Receipt.get("seeds").and_then(Value::as_array).expect("seeds array");
+
+	let Seed_Ids:Vec<u64> = Seeds
+		.iter()
+		.map(|Item| Item.get("seed").and_then(Value::as_u64).expect("seed"))
+		.collect();
+
+	assert_eq!(Seed_Ids, vec![459, 7, 20261220]);
+
+	let Digests = Receipt
+		.get("digests")
+		.and_then(Value::as_object)
+		.expect("digests object");
+
+	let Keys:BTreeSet<&str> = Digests.keys().map(|Key| Key.as_str()).collect();
+
+	assert_eq!(
+		Keys,
+		BTreeSet::from([
+			"Harness/Events.json",
+			"Parity.json",
+			"Policy.json",
+			"surfaces"
+		])
+	);
+
+	for (Key, Name) in [
+		("Harness/Events.json", "Harness/Events.json"),
+		("Parity.json", "Parity.json"),
+		("Policy.json", "Policy.json"),
+		("surfaces", "Mountain/Configuration/Generated/Surfaces.rs"),
+	] {
+		assert_eq!(
+			Digests.get(Key).and_then(Value::as_str),
+			Some(Digest_File(&Dir.join(Name)).as_str()),
+			"digest drifted for {Key}"
+		);
+	}
+
+	let First = std::fs::read_to_string(Dir.join("receipts/Differential.json"))
+		.expect("first differential receipt");
+
+	let _ = Parity::Fn(&Dir).expect("second parity");
+
+	let Second =
+		std::fs::read_to_string(Dir.join("receipts/Differential.json"))
+			.expect("second differential receipt");
+
+	assert_eq!(First, Second);
+}
+
+/// Proves the UI receipt derives scenarios from the water-probe package
+/// contributions and records `ui/ok` / `ui/fail` steps, flows, PIDs, failures
+/// and scenario coverage.
+#[test]
+fn UI_Receipt_Records_Scenarios_And_UI_Events() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	JSON::Write(
+		&Dir.join("Harness/Extension/package.json"),
+		&json!({
+			"contributes": {
+				"commands": [
+					{ "command": "water.hello", "title": "Water Hello" }
+				],
+				"menus": {
+					"view/title": [
+						{ "command": "water.hello", "when": "view == water" }
+					]
+				},
+				"views": {
+					"water": [
+						{ "id": "water.view", "name": "Water View" }
+					]
+				}
+			}
+		}),
+	)
+	.expect("write water-probe package.json");
+
+	Write_Events_Harness(
+		&Dir,
+		&[
+			json!({
+				"Args": "command:water.hello",
+				"ArgsBytes": 18,
+				"DurationMS": 1,
+				"Error": false,
+				"Flow": "ui/ok",
+				"PID": 42,
+				"Port": "VSCodeAPI/commands/executeCommand",
+				"Result": "ok",
+				"ResultBytes": 2,
+				"Stack": []
+			}),
+			json!({
+				"Args": "view:water:water.view",
+				"ArgsBytes": 21,
+				"DurationMS": 1,
+				"Error": true,
+				"Flow": "ui/fail",
+				"PID": 42,
+				"Port": "VSCodeAPI/window/showInformationMessage",
+				"Result": "boom",
+				"ResultBytes": 4,
+				"Stack": []
+			}),
+			Event("VSCodeAPI/tasks/fetchTasks", 1, 1, false),
+		],
+	);
+
+	let _ = Parity::Fn(&Dir).expect("parity");
+
+	let Receipt =
+		JSON::Read(&Dir.join("receipts/UI.json")).expect("UI receipt parses");
+
+	assert_eq!(Count(&Receipt, "ok"), Some(1));
+
+	assert_eq!(Count(&Receipt, "fail"), Some(1));
+
+	assert_eq!(Count(&Receipt, "scenarios"), Some(3));
+
+	assert_eq!(Count(&Receipt, "steps"), Some(2));
+
+	assert_eq!(Count(&Receipt, "observed"), Some(2));
+
+	assert_eq!(Count(&Receipt, "missing"), Some(1));
+
+	assert_eq!(Count(&Receipt, "surfaces"), Some(2));
+
+	assert_eq!(
+		Receipt.pointer("/flows/ui~1ok").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/flows/ui~1fail").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	let Pids:Vec<u64> = Receipt
+		.get("pids")
+		.and_then(Value::as_array)
+		.expect("pids array")
+		.iter()
+		.map(|Item| Item.as_u64().expect("pid"))
+		.collect();
+
+	assert_eq!(Pids, vec![42]);
+
+	assert_eq!(
+		Strings(&Receipt, "/observed"),
+		vec!["command:water.hello", "view:water:water.view"]
+	);
+
+	assert_eq!(
+		Strings(&Receipt, "/missing"),
+		vec!["menu:view/title:water.hello"]
+	);
+
+	assert!(Strings(&Receipt, "/extra").is_empty());
+
+	let Scenarios = Receipt
+		.get("scenarios")
+		.and_then(Value::as_array)
+		.expect("scenarios array");
+
+	let Scenario_Ids:Vec<&str> = Scenarios
+		.iter()
+		.map(|Item| Item.get("Id").and_then(Value::as_str).expect("id"))
+		.collect();
+
+	assert_eq!(
+		Scenario_Ids,
+		vec![
+			"command:water.hello",
+			"menu:view/title:water.hello",
+			"view:water:water.view"
+		]
+	);
+
+	let Failures = Receipt
+		.get("failures")
+		.and_then(Value::as_array)
+		.expect("failures array");
+
+	assert_eq!(Failures.len(), 1);
+
+	assert_eq!(
+		Failures[0].get("Step").and_then(Value::as_str),
+		Some("view:water:water.view")
+	);
+
+	assert_eq!(
+		Failures[0].get("Surface").and_then(Value::as_str),
+		Some("VSCodeAPI/window/showInformationMessage")
+	);
+
+	assert_eq!(
+		Failures[0].get("Flow").and_then(Value::as_str),
+		Some("ui/fail")
+	);
+
+	assert_eq!(Failures[0].get("Error").and_then(Value::as_str), Some("boom"));
+
+	assert!(
+		Receipt
+			.get("source")
+			.and_then(Value::as_str)
+			.expect("source")
+			.ends_with("Harness/Extension/package.json")
+	);
+}
+
+/// Proves the cross-process receipt groups flows by PID, classifies process
+/// kinds and splits CDP versus renderer targets from run metadata.
+#[test]
+fn CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Row = |Port:&str, Flow:&str, Pid:u64| {
+		json!({
+			"ArgsBytes": 0,
+			"DurationMS": 0,
+			"Error": false,
+			"Flow": Flow,
+			"PID": Pid,
+			"Port": Port,
+			"ResultBytes": 0,
+			"Stack": []
+		})
+	};
+
+	let Items = vec![
+		Row("ExtHostRPC/ExtHostCommands", "rpc/1", 10),
+		Row("ExtHostRPC/ExtHostCommands", "rpc/1", 11),
+		Row("Node/child_process/spawn", "child/1", 10),
+		Row("Node/worker_threads/Worker", "worker/1", 12),
+		Row("MessagePort/postMessage", "port/1", 10),
+		Row("CDP/Runtime.evaluate", "cdp/1", 10),
+		Row("VSCodeAPI/window/showInformationMessage", "ui/ok", 12),
+		Row("Node/fs/readFileSync", "flow", 10),
+	];
+
+	let EventsPath = Dir.join("Harness/Events.json");
+
+	std::fs::create_dir_all(EventsPath.parent().expect("harness parent"))
+		.expect("create harness dir");
+
+	JSON::Write(
+		&EventsPath,
+		&json!({
+			"drained": [{
+				"events": Items.clone(),
+				"target": "ws://127.0.0.1:9231/a"
+			}],
+			"events": Items,
+			"port": 9231,
+			"targets": [
+				"ws://127.0.0.1:9231/a",
+				"ws://127.0.0.1:58403/b"
+			]
+		}),
+	)
+	.expect("write events metadata");
+
+	let _ = Parity::Fn(&Dir).expect("parity");
+
+	let Receipt = JSON::Read(&Dir.join("receipts/CrossProcess.json"))
+		.expect("cross-process receipt parses");
+
+	assert_eq!(Count(&Receipt, "events"), Some(8));
+
+	assert_eq!(Count(&Receipt, "flows"), Some(7));
+
+	assert_eq!(Count(&Receipt, "pids"), Some(3));
+
+	assert_eq!(Count(&Receipt, "crossProcessFlows"), Some(1));
+
+	assert_eq!(Count(&Receipt, "rpc"), Some(2));
+
+	assert_eq!(Count(&Receipt, "child"), Some(1));
+
+	assert_eq!(Count(&Receipt, "worker"), Some(1));
+
+	assert_eq!(Count(&Receipt, "messageport"), Some(1));
+
+	assert_eq!(Count(&Receipt, "cdp"), Some(1));
+
+	assert_eq!(Count(&Receipt, "renderer"), Some(1));
+
+	assert_eq!(Count(&Receipt, "inprocess"), Some(1));
+
+	assert_eq!(Count(&Receipt, "targets"), Some(2));
+
+	assert_eq!(Strings(&Receipt, "/crossProcessFlows"), vec!["rpc/1"]);
+
+	let Flows =
+		Receipt.get("flows").and_then(Value::as_array).expect("flows array");
+
+	assert_eq!(Flows.len(), 7);
+
+	let Rpc = Flows
+		.iter()
+		.find(|Item| Item.get("Flow").and_then(Value::as_str) == Some("rpc/1"))
+		.expect("rpc flow");
+
+	assert_eq!(Rpc.get("Events").and_then(Value::as_u64), Some(2));
+
+	assert_eq!(
+		Rpc.get("PIDs")
+			.and_then(Value::as_array)
+			.expect("flow pids")
+			.iter()
+			.filter_map(Value::as_u64)
+			.collect::<Vec<u64>>(),
+		vec![10, 11]
+	);
+
+	assert_eq!(
+		Rpc.get("Kinds")
+			.and_then(Value::as_array)
+			.expect("flow kinds")
+			.iter()
+			.filter_map(Value::as_str)
+			.collect::<Vec<&str>>(),
+		vec!["RPC"]
+	);
+
+	assert_eq!(
+		Rpc.get("Surfaces")
+			.and_then(Value::as_array)
+			.expect("flow surfaces")
+			.iter()
+			.filter_map(Value::as_str)
+			.collect::<Vec<&str>>(),
+		vec!["ExtHostRPC/ExtHostCommands"]
+	);
+
+	assert_eq!(
+		Receipt.pointer("/variants/CDP/port").and_then(Value::as_u64),
+		Some(9231)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/variants/CDP/events").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(
+		Strings(&Receipt, "/variants/CDP/targets"),
+		vec!["ws://127.0.0.1:9231/a"]
+	);
+
+	assert_eq!(
+		Receipt.pointer("/variants/Renderer/events").and_then(Value::as_u64),
+		Some(1)
+	);
+
+	assert_eq!(Strings(&Receipt, "/variants/Renderer/flows"), vec!["ui/ok"]);
+
+	assert_eq!(
+		Strings(&Receipt, "/variants/Renderer/targets"),
+		vec!["ws://127.0.0.1:58403/b"]
+	);
+
+	assert_eq!(
+		Receipt.pointer("/digests/events").and_then(Value::as_str),
+		Some(Digest_File(&EventsPath).as_str())
+	);
 }

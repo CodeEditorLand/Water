@@ -8,8 +8,9 @@
 //!   schema's `languages.register*Provider` names, no invented or
 //!   near-duplicate names.
 //! - Covers the fuzzer activation contract in the compiled `Extension.ts`:
-//!   strategy maps loaded from `FuzzSkip.json`, bounded concurrency, timeout
-//!   and total cap, guarded `executeCommand`, deterministic selection and exact
+//!   strategy maps loaded from `FuzzSkip.json`, sequential execution in
+//!   selection order without wall-clock timeouts, deadlines or concurrency,
+//!   guarded `executeCommand`, deterministic selection and exact
 //!   `Port`/`Flow`/error recording.
 //! - Covers policy parsing: malformed JSON, missing `surfaces`, non-boolean
 //!   `Skip`, missing `Surface` and unknown `Strategy` refuse with
@@ -114,23 +115,23 @@ fn Expected_Methods(Model:&Model) -> Vec<String> {
 		.collect()
 }
 
-/// Writes an empty-surface `dictionary.json` into `Dir` and returns its path.
+/// Writes an empty-surface `Dictionary.json` into `Dir` and returns its path.
 fn Write_Dictionary(Dir:&Path) -> PathBuf {
-	let Path = Dir.join("dictionary.json");
+	let Path = Dir.join("Dictionary.json");
 
 	std::fs::write(&Path, "{\"surfaces\":[]}\n").expect("write dictionary");
 
 	Path
 }
 
-/// Path to the fixture `policy.json`.
+/// Path to the fixture `Policy.json`.
 fn Fixture_Policy() -> PathBuf {
-	Repo().join("Element/Water/Extension/Test/Fixtures/policy.json")
+	Repo().join("Element/Water/Extension/Test/Fixtures/Policy.json")
 }
 
-/// Path to the fixture `schema.json`.
+/// Path to the fixture `Schema.json`.
 fn Fixture_Schema() -> PathBuf {
-	Repo().join("Element/Water/Extension/Test/Fixtures/schema.json")
+	Repo().join("Element/Water/Extension/Test/Fixtures/Schema.json")
 }
 
 /// Path to the `vscode` stub module the typed-args harness imports.
@@ -143,10 +144,10 @@ fn Fixture_Typed_Args_Harness() -> PathBuf {
 	Repo().join("Element/Water/Extension/Test/Fixtures/typed-args.cjs")
 }
 
-/// Reads the fixture `schema.json` into a schema model.
+/// Reads the fixture `Schema.json` into a schema model.
 fn Fixture_Schema_Model() -> Model {
-	let Value = ::Schema::JSON::Read(&Fixture_Schema())
-		.expect("read fixture schema.json");
+	let Value = Hosted::JSON::Read(&Fixture_Schema())
+		.expect("read fixture Schema.json");
 
 	serde_json::from_value(Value).expect("fixture schema model")
 }
@@ -179,9 +180,9 @@ fn Run_Typed_Args(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 	serde_json::from_str(Text.trim()).expect("typed args JSON")
 }
 
-/// Copies the fixture policy to `Dir/policy.json` and returns its path.
+/// Copies the fixture policy to `Dir/Policy.json` and returns its path.
 fn Write_Policy(Dir:&Path) -> PathBuf {
-	let Path = Dir.join("policy.json");
+	let Path = Dir.join("Policy.json");
 
 	std::fs::copy(Fixture_Policy(), &Path).expect("copy policy fixture");
 
@@ -561,9 +562,9 @@ fn Build_Synthetic_Reads_Schema_Json() {
 
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	let Schema = Dir.path().join("schema.json");
+	let Schema = Dir.path().join("Schema.json");
 
-	::Schema::JSON::Write(&Schema, &Model).expect("write schema.json");
+	Hosted::JSON::Write(&Schema, &Model).expect("write Schema.json");
 
 	let Dictionary = Write_Dictionary(Dir.path());
 
@@ -572,7 +573,7 @@ fn Build_Synthetic_Reads_Schema_Json() {
 	let Out = Dir.path().join("out");
 
 	let Count = Build::Synthetic::Fn(&Schema, &Dictionary, &Out)
-		.expect("synthetic build reads schema.json");
+		.expect("synthetic build reads Schema.json");
 
 	assert_eq!(Count, 4);
 
@@ -580,7 +581,7 @@ fn Build_Synthetic_Reads_Schema_Json() {
 
 	assert!(Out.join("package.json").is_file());
 
-	assert!(Out.join("dictionary.json").is_file());
+	assert!(Out.join("Dictionary.json").is_file());
 
 	assert!(Out.join("FuzzSkip.json").is_file());
 
@@ -677,13 +678,13 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 	);
 
 	assert_eq!(
-		std::fs::read_to_string(Out.join("dictionary.json")).unwrap(),
+		std::fs::read_to_string(Out.join("Dictionary.json")).unwrap(),
 		"{\"surfaces\":[]}\n"
 	);
 }
 
 #[test]
-fn FuzzAll_Runs_All_Surfaces_Bounded_And_Deterministic() {
+fn FuzzAll_Runs_All_Surfaces_Sequentially_And_Deterministic() {
 	let Text = Compiled::Text;
 
 	// Activation selects every safe dictionary surface, not a fixed 48 subset.
@@ -691,16 +692,29 @@ fn FuzzAll_Runs_All_Surfaces_Bounded_And_Deterministic() {
 
 	assert!(Text.contains("FuzzAll(0, \"\")"));
 
-	// Bounded execution: parallel workers, per-surface timeout, total cap.
-	assert!(Text.contains("const FuzzConcurrency = 12;"));
+	// Deterministic execution: surfaces run sequentially in selection order
+	// and settle without wall-clock timeouts, deadlines or concurrency.
+	assert!(!Text.contains("FuzzConcurrency"));
 
-	assert!(Text.contains("const FuzzTimeoutMS = 250;"));
+	assert!(!Text.contains("FuzzTimeoutMS"));
 
-	assert!(Text.contains("const FuzzTotalCapMS = 2e4;"));
+	assert!(!Text.contains("FuzzTotalCapMS"));
 
-	assert!(Text.contains("setTimeout(Resolve, FuzzTimeoutMS)"));
+	assert!(!Text.contains("MockTimeoutMS"));
 
-	assert!(Text.contains("Date.now() >= Deadline"));
+	assert!(!Text.contains("SandboxTimeoutMS"));
+
+	assert!(!Text.contains("setTimeout"));
+
+	assert!(!Text.contains("Promise.race"));
+
+	assert!(!Text.contains("Date.now() >= Deadline"));
+
+	assert!(Text.contains("for (const Surface of Selected)"));
+
+	assert!(Text.contains("await RunSurface(Surface, Native)"));
+
+	assert!(Text.contains("deferred: 0"));
 
 	assert!(Text.contains("deferred: Summary.deferred"));
 
@@ -762,7 +776,7 @@ fn Build_Refuses_Missing_Policy() {
 
 	let Out = Dir.path().join("out");
 
-	// `<WaterDir>/policy.json` missing: refuse, write nothing.
+	// `<WaterDir>/Policy.json` missing: refuse, write nothing.
 	assert_eq!(Build::Fn(&Water, &Out), Err("Policy_Missing".to_string()));
 
 	assert!(!Out.join("extension.js").exists());
@@ -770,7 +784,7 @@ fn Build_Refuses_Missing_Policy() {
 	assert!(!Out.join("FuzzSkip.json").exists());
 
 	// Explicit `--policy` path missing: same refusal.
-	let Missing = Dir.path().join("missing-policy.json");
+	let Missing = Dir.path().join("missing-Policy.json");
 
 	assert_eq!(
 		Build::With_Policy(&Water, &Missing, &Out),
@@ -780,19 +794,19 @@ fn Build_Refuses_Missing_Policy() {
 	// Synthetic path with WaterDir also refuses a missing policy.
 	let Model = Fixture_Model();
 
-	let Schema = Dir.path().join("schema.json");
+	let Schema = Dir.path().join("Schema.json");
 
-	::Schema::JSON::Write(&Schema, &Model).expect("write schema.json");
+	Hosted::JSON::Write(&Schema, &Model).expect("write Schema.json");
 
 	assert_eq!(
 		Build::Synthetic::With_WaterDir(&Schema, &Water, None, &Out),
 		Err("Policy_Missing".to_string())
 	);
 
-	// Legacy Synthetic path derives `<WaterDir>` from `dictionary.json`'s
+	// Legacy Synthetic path derives `<WaterDir>` from `Dictionary.json`'s
 	// parent.
 	assert_eq!(
-		Build::Synthetic::Fn(&Schema, &Water.join("dictionary.json"), &Out),
+		Build::Synthetic::Fn(&Schema, &Water.join("Dictionary.json"), &Out),
 		Err("Policy_Missing".to_string())
 	);
 }
@@ -864,8 +878,8 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 	assert_eq!(Fixture["Sandbox"][0]["Strategy"], serde_json::json!("Sandbox"));
 
 	// A different policy yields different generated strategy maps: the output
-	// is derived from policy.json, not a Rust-side constant.
-	let Custom = Dir.path().join("custom-policy.json");
+	// is derived from Policy.json, not a Rust-side constant.
+	let Custom = Dir.path().join("custom-Policy.json");
 
 	std::fs::write(
 		&Custom,
@@ -1116,7 +1130,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 			{
 				assert_eq!(
 					Entry[Field], Row[Field],
-					"{Key} {Field} is derived from policy.json"
+					"{Key} {Field} is derived from Policy.json"
 				);
 			}
 		}
@@ -1147,9 +1161,8 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 		"FuzzSurface(Surface, Native)",
 		"function MockSurface(",
 		"function SandboxSurface(",
-		"const MockTimeoutMS = 100;",
-		"const SandboxTimeoutMS = 250;",
-		"MockTimeoutMS",
+		"await Value.then(",
+		"SandboxIndex += 1;",
 		"function IsSafelyMockable(",
 		"function MinimalArgs(",
 		"workbench.action.closeQuickOpen",

@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir, Events) -> Result<Value, String>`: reads
-//!   `<WaterDir>/policy.json` (`surfaces[]` with `Surface` and `Effect`),
+//!   `<WaterDir>/Policy.json` (`surfaces[]` with `Surface` and `Effect`),
 //!   selects every surface whose policy `Effect` is `Pure` and whose recorded
 //!   non-error calls are deterministic (`Args` maps to exactly one `Result`, at
-//!   least one call carries both samples), writes `<WaterDir>/shortcuts.json`
+//!   least one call carries both samples), writes `<WaterDir>/Shortcuts.json`
 //!   as `{counts:{entries,proposed}, shortcuts:[{Entries:[{Args,Result}],Kind,
 //!   Provider:"Native",Surface}]}` sorted by `Surface`/`Args`, and returns the
 //!   written value.
@@ -14,9 +14,9 @@
 //!   `handler`, a `languages` segment is `grammar`, a `configuration` segment
 //!   is `default`, otherwise `pure`.
 //! - `MUST` propose nothing for a surface with no sampled calls, an error call,
-//!   or conflicting results for the same `Args`; a missing `policy.json` yields
+//!   or conflicting results for the same `Args`; a missing `Policy.json` yields
 //!   an empty proposal.
-//! - Refuses a malformed `policy.json` (mechanism: `Result` naming the path).
+//! - Refuses a malformed `Policy.json` (mechanism: `Result` naming the path).
 //!
 //! ## Limits
 //!
@@ -35,26 +35,26 @@ use serde_json::{Value, json};
 use super::Record::Struct;
 
 /// Proposes parity-proven `Provider: Native` shortcuts and writes
-/// `<WaterDir>/shortcuts.json`.
+/// `<WaterDir>/Shortcuts.json`.
 ///
 /// # Errors
 ///
-/// Returns a path-prefixed error when `policy.json` is malformed or when
-/// `shortcuts.json` cannot be written.
+/// Returns a path-prefixed error when `Policy.json` is malformed or when
+/// `Shortcuts.json` cannot be written.
 pub fn Fn(
 	WaterDir:&Path,
 
 	Events:&BTreeMap<String, Vec<Struct>>,
 ) -> Result<Value, String> {
-	let Policy_Path = WaterDir.join("policy.json");
+	let Policy_Path = WaterDir.join("Policy.json");
 
 	let mut Pure:BTreeSet<String> = BTreeSet::new();
 
 	if Policy_Path.is_file() {
-		let Text = crate::File::Read(&Policy_Path)
+		let Text = Hosted::File::Read(&Policy_Path)
 			.map_err(|Error| format!("{}: {Error}", Policy_Path.display()))?;
 
-		let Value = crate::JSON::Parse(&Text)
+		let Value = Hosted::JSON::Parse(&Text)
 			.map_err(|Error| format!("{}: {Error}", Policy_Path.display()))?;
 
 		let Surfaces = Value
@@ -148,7 +148,7 @@ pub fn Fn(
 		"shortcuts": Shortcuts,
 	});
 
-	crate::JSON::Write(&WaterDir.join("shortcuts.json"), &Value)?;
+	Hosted::JSON::Write(&WaterDir.join("Shortcuts.json"), &Value)?;
 
 	Ok(Value)
 }

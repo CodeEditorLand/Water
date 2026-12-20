@@ -48,14 +48,8 @@ pub mod Atom;
 /// The parser tree and the dispatch.
 pub mod CLI;
 
-pub use Hosted::{Code, File, JSON, Walk};
-
 /// Development mechanism unit (working row).
 pub mod Wafer;
-
-pub use Shock::Shock;
-pub use Emit::Emit;
-pub use Environment::Environment;
 
 /// One observed call.
 pub mod Event;
@@ -71,8 +65,6 @@ pub mod Gap;
 
 /// Middleware row over a tile.
 pub mod Layer;
-
-pub use Map::Map;
 
 /// Middleware kinds.
 pub mod LayerKind;
@@ -116,12 +108,8 @@ pub mod State;
 /// The preserved unit (what lands).
 pub mod Tile;
 
-pub use Surface::Surface;
-
 /// Tokenising and plural-tolerant token comparison.
 pub mod Token;
-
-pub use Typecheck::Typecheck;
 
 /// Splits a comma-separated target list.
 pub mod Target;

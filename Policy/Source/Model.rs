@@ -7,7 +7,7 @@
 //! - `Rule`/`Matcher` express classification rules as data.
 //! - `Graph` carries surfaces, symbols, adjacency, host signatures, aliases,
 //!   unresolved facts, pinned inputs, observed summary and command handlers.
-//! - `Output` is the serialized `policy.json` document; `Counts` aggregates
+//! - `Output` is the serialized `Policy.json` document; `Counts` aggregates
 //!   effect and strategy totals.
 //! - `MUST` apply `camelCase` serde renaming where the derive declares it.
 //!
@@ -194,7 +194,7 @@ pub struct Observed_Row {
 	pub Stack:Vec<String>,
 }
 
-/// Summary of observed-stack evidence written to `policy.json`.
+/// Summary of observed-stack evidence written to `Policy.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Observed_Summary {
@@ -256,7 +256,7 @@ pub struct Graph {
 	pub Editor_Commit:Option<String>,
 }
 
-/// Evidence for one API surface in `policy.json`.
+/// Evidence for one API surface in `Policy.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Surface_Evidence {
 	/// Surface root id (`VSCodeAPI/<ns>/<method>`).
@@ -302,7 +302,7 @@ pub struct Surface_Evidence {
 	pub ClosureDigest:String,
 }
 
-/// Aggregate counts written to `policy.json`.
+/// Aggregate counts written to `Policy.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Counts {
@@ -319,7 +319,7 @@ pub struct Counts {
 	pub Skip:usize,
 }
 
-/// The complete `policy.json` document.
+/// The complete `Policy.json` document.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Output {

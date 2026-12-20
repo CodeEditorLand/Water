@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir) -> Result<Value, String>`: replays the recorded harness
-//!   events against the declared surface set, writes `<WaterDir>/parity.json`
+//!   events against the declared surface set, writes `<WaterDir>/Parity.json`
 //!   and a deterministic receipt under `<WaterDir>/receipts/Parity.json`, and
 //!   returns the written parity JSON value.
 //! - `MUST` take the declared surface union as schema callable methods
@@ -29,22 +29,22 @@
 //!   containing `/fail`), or duplicate call records for the same surface and
 //!   `ArgsBytes` that disagree on `ResultBytes`; a surface with no real
 //!   mismatch but at least one expected failure is `expected`.
-//! - `MUST` emit `<WaterDir>/parity.json` as
+//! - `MUST` emit `<WaterDir>/Parity.json` as
 //!   `{counts:{declared,aliases,fields,observed,unexercised,match,expected,
 //!   mismatch}, aliases:[], match:[], expected:[], mismatch:[], unexercised:[],
 //!   replay:{counts,diffs}}` with every list sorted and unique, and the receipt
 //!   as `{counts, digests, replay}` where `digests` maps each present input
-//!   (schema.json, dictionary.json, Map/Mountain.json or maps/Mountain.json,
-//!   the events file, policy.json, reverse.json, coverage.json) to its
+//!   (Schema.json, Dictionary.json, Map/Mountain.json or maps/Mountain.json,
+//!   the events file, Policy.json, Reverse.json, Coverage.json) to its
 //!   lowercase SHA-256 hex digest; no timestamps, so two runs are
 //!   byte-identical.
 //! - `MUST` call `Replay::Fn` to replay the bounded `Args` samples against the
 //!   generated contract handlers and include its `{counts, diffs}` value as
-//!   `replay` in both `parity.json` and the receipt, and call `Shortcuts::Fn`
-//!   to write `<WaterDir>/shortcuts.json` with the parity-proven `Native`
+//!   `replay` in both `Parity.json` and the receipt, and call `Shortcuts::Fn`
+//!   to write `<WaterDir>/Shortcuts.json` with the parity-proven `Native`
 //!   proposals.
-//! - `MUST` read the events from `<WaterDir>/Harness/events.json` when present,
-//!   else `<WaterDir>/events.json`, accepting the drained shape (`{events,
+//! - `MUST` read the events from `<WaterDir>/Harness/Events.json` when present,
+//!   else `<WaterDir>/Events.json`, accepting the drained shape (`{events,
 //!   drained, targets}`), a plain array, or `drained[].events`.
 //! - `MUST` read each event row's `Port`, `ArgsBytes`, `ResultBytes`, `Error`,
 //!   `Flow` and bounded `Args`/`Result` text samples; a missing numeric or
@@ -81,6 +81,12 @@ pub mod Classification;
 #[path = "Parity/Classify.rs"]
 pub mod Classify;
 
+#[path = "Parity/CrossProcess.rs"]
+pub mod CrossProcess;
+
+#[path = "Parity/Differential.rs"]
+pub mod Differential;
+
 #[path = "Parity/Expected_Flow.rs"]
 pub mod Expected_Flow;
 
@@ -93,13 +99,16 @@ pub mod Replay;
 #[path = "Parity/Shortcuts.rs"]
 pub mod Shortcuts;
 
+#[path = "Parity/UI.rs"]
+pub mod UI;
+
 /// Reverse artifact directory relative to `WaterDir`.
 pub const GENERATED:&str = "Reverse/Mountain/Generated";
 
 /// Receipt file relative to `WaterDir`.
 pub const RECEIPT:&str = "receipts/Parity.json";
 
-/// Runs the parity pass, writes `<WaterDir>/parity.json` and the receipt, and
+/// Runs the parity pass, writes `<WaterDir>/Parity.json` and the receipt, and
 /// returns the written parity JSON value.
 ///
 /// # Errors
@@ -110,7 +119,7 @@ pub const RECEIPT:&str = "receipts/Parity.json";
 /// for an event row without a non-empty string `Port`, and the write error
 /// when either output cannot be written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-	let SchemaPath = WaterDir.join("schema.json");
+	let SchemaPath = WaterDir.join("Schema.json");
 
 	if !SchemaPath.is_file() {
 		return Err(format!("Schema_Missing: {}", SchemaPath.display()));
@@ -206,7 +215,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"unexercised": Unexercised.iter().collect::<Vec<&String>>(),
 	});
 
-	crate::JSON::Write(&WaterDir.join("parity.json"), &Value)?;
+	Hosted::JSON::Write(&WaterDir.join("Parity.json"), &Value)?;
 
 	let Digests = Digests_Of(WaterDir, &EventsPath)?;
 
@@ -216,7 +225,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"replay": Replay,
 	});
 
-	crate::JSON::Write(&WaterDir.join(RECEIPT), &Receipt)?;
+	Hosted::JSON::Write(&WaterDir.join(RECEIPT), &Receipt)?;
+
+	Differential::Fn(WaterDir, &Counts)?;
+
+	UI::Fn(WaterDir)?;
+
+	CrossProcess::Fn(WaterDir)?;
 
 	Ok(Value)
 }
@@ -240,7 +255,7 @@ fn Load_Stubs(
 
 	let mut Out:BTreeSet<String> = BTreeSet::new();
 
-	for File in crate::Walk::Files(&Dir, Some("rs")) {
+	for File in Hosted::Walk::Files(&Dir, Some("rs")) {
 		let Name =
 			File.file_name().and_then(|Item| Item.to_str()).unwrap_or("");
 
@@ -251,11 +266,11 @@ fn Load_Stubs(
 		let Stem =
 			File.file_stem().and_then(|Item| Item.to_str()).unwrap_or("");
 
-		let Text = crate::File::Read(&File)
+		let Text = Hosted::File::Read(&File)
 			.map_err(|Error| format!("{}: {}", File.display(), Error))?;
 
 		let Surface =
-			crate::Code::Const(&Text, "SURFACE").ok_or_else(|| {
+			Hosted::Code::Const(&Text, "SURFACE").ok_or_else(|| {
 				format!(
 					"Reverse_Stub_Invalid: {}: missing string const `SURFACE`",
 					File.display()
@@ -307,10 +322,10 @@ fn Load_Events(
 
 	Dictionary:&BTreeSet<String>,
 ) -> Result<BTreeMap<String, Vec<Record::Struct>>, String> {
-	let Text = crate::File::Read(Path)
+	let Text = Hosted::File::Read(Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Value = crate::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Rows = Core::Input::Rows::Fn(Path, &Value)?;
@@ -372,16 +387,16 @@ fn Load_Events(
 fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
 
-	for Name in ["schema.json", "dictionary.json"] {
+	for Name in ["Schema.json", "Dictionary.json"] {
 		Digests.insert(Name.to_string(), Digest(&WaterDir.join(Name))?);
 	}
 
 	for Name in [
 		"Map/Mountain.json",
 		"maps/Mountain.json",
-		"policy.json",
-		"reverse.json",
-		"coverage.json",
+		"Policy.json",
+		"Reverse.json",
+		"Coverage.json",
 	] {
 		let Path = WaterDir.join(Name);
 
@@ -402,7 +417,7 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 
 /// Lowercase SHA-256 hex digest of a file's raw bytes.
 fn Digest(Path:&Path) -> Result<String, String> {
-	let Bytes = crate::File::Bytes(Path)
+	let Bytes = Hosted::File::Bytes(Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	use sha2::Digest as _;

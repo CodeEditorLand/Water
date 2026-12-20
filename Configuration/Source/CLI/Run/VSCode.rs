@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Repo: &Path, Root: &Path) -> Result<(), String>`: parses the VS Code
-//!   repository (`VSCode::Parse::Fn`), ensures `Root`, writes `fabric.json`,
-//!   `dictionary.json`, `promoter.json` and `parameters.json`, and writes one
+//!   repository (`VSCode::Parse::Fn`), ensures `Root`, writes `Fabric.json`,
+//!   `Dictionary.json`, `Promoter.json` and `Parameters.json`, and writes one
 //!   tile into the repository.
 //! - Refuses a parse error (mechanism: `anyhow::Result`).
 //!
@@ -61,13 +61,13 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 	let FabricJSON = serde_json::json!({ "members": Report.Members, "namespaces": Report.Namespaces, "ports": Report.Fabric.Port.len(), "shapes": Report.Shapes, "weaves": Report.Fabric.Weave.len(), "wires": Report.Fabric.Wire.len() });
 
-	let _ = Hosted::JSON::Write(&Root.join("fabric.json"), &FabricJSON);
+	let _ = Hosted::JSON::Write(&Root.join("Fabric.json"), &FabricJSON);
 
-	let _ = Hosted::JSON::Write(&Root.join("dictionary.json"), &Dictionary);
+	let _ = Hosted::JSON::Write(&Root.join("Dictionary.json"), &Dictionary);
 
-	let _ = Hosted::JSON::Write(&Root.join("promoter.json"), &Promoter);
+	let _ = Hosted::JSON::Write(&Root.join("Promoter.json"), &Promoter);
 
-	let _ = Hosted::JSON::Write(&Root.join("parameters.json"), &Parameters);
+	let _ = Hosted::JSON::Write(&Root.join("Parameters.json"), &Parameters);
 
 	let SurfaceID = SurfaceRow
 		.iter()
@@ -94,7 +94,7 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 	}
 
 	println!(
-		"wrote {}/dictionary.json, promoter.json, parameters.json",
+		"wrote {}/Dictionary.json, Promoter.json, Parameters.json",
 		Root.display()
 	);
 

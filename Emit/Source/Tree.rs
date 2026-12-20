@@ -7,6 +7,9 @@
 //! - `Rows() -> &'static [Contract]`: the declared tree contracts sorted by
 //!   `Element`.
 //! - `For(<Element>) -> Option<&'static Contract>`: lookup by Element name.
+//! - `Generated(<Root>, <Element>) -> Option<PathBuf>` and `Override(<Root>,
+//!   <Element>) -> Option<PathBuf>`: resolve a declared tree root under the
+//!   Element's directory.
 //! - `Document() -> String`: renders the contract as a Markdown table for
 //!   documentation.
 //! - `MUST` name the owner, the Element-relative Generated/Override paths and
@@ -21,6 +24,8 @@
 //!   declared rows aligned with the Element features they name.
 //! - Lists only Elements Water writes into; other Elements own their own
 //!   generated trees.
+
+use std::path::{Path, PathBuf};
 
 /// One Element's Generated/Override tree contract.
 pub struct Contract {
@@ -45,16 +50,24 @@ pub fn Rows() -> &'static [Contract] {
 	&[
 		Contract {
 			Element:"Mountain",
+
 			Owner:"Water Emit",
+
 			Generated:"Configuration/Generated",
+
 			Override:"Configuration/Override",
+
 			Features:"Water_Generated, Water_Override",
 		},
 		Contract {
 			Element:"Vine",
+
 			Owner:"Water Emit",
+
 			Generated:"Configuration/Generated",
+
 			Override:"",
+
 			Features:"Water_Generated",
 		},
 	]
@@ -65,6 +78,18 @@ pub fn For(Element:&str) -> Option<&'static Contract> {
 	Rows().iter().find(|Row| Row.Element == Element)
 }
 
+/// The absolute Generated directory for `Element` under `Root`, when declared.
+pub fn Generated(Root:&Path, Element:&str) -> Option<PathBuf> {
+	For(Element).map(|Row| Root.join(Row.Generated))
+}
+
+/// The absolute Override directory for `Element` under `Root`, when declared.
+pub fn Override(Root:&Path, Element:&str) -> Option<PathBuf> {
+	For(Element)
+		.filter(|Row| !Row.Override.is_empty())
+		.map(|Row| Root.join(Row.Override))
+}
+
 /// Renders the contract as a Markdown table.
 pub fn Document() -> String {
 	let mut Out = String::from(
@@ -73,11 +98,7 @@ pub fn Document() -> String {
 	);
 
 	for Row in Rows() {
-		let Override = if Row.Override.is_empty() {
-			"-"
-		} else {
-			Row.Override
-		};
+		let Override = if Row.Override.is_empty() { "-" } else { Row.Override };
 
 		Out.push_str(&format!(
 			"| {} | {} | `{}` | `{}` | `{}` |\n",

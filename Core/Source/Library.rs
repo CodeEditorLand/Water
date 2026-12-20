@@ -25,14 +25,7 @@
 	clippy::single_match
 )]
 
-pub use Hosted::{Code, File, JSON, Walk};
-pub use Lexical::Token;
-
 pub mod Home;
 pub mod Input;
 pub mod Join;
 pub mod Surface;
-
-pub use Map::Map;
-pub use ::Surface::Surface as FeatureSurface;
-pub use Emit::Emit;

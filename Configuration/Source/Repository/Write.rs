@@ -163,7 +163,7 @@ pub fn Fn(
 		Write.commit().map_err(|Error| Error.to_string())?;
 	}
 
-	crate::File::Write(&File, &Text)?;
+	Hosted::File::Write(&File, &Text)?;
 
 	Ok("Written".into())
 }

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Record` carries `FileSHA` (sha256 over the four schema source files),
-//!   `ParserVersion`, `ModelRevision` (sha256 of `schema.json`), and a
+//!   `ParserVersion`, `ModelRevision` (sha256 of `Schema.json`), and a
 //!   `Surfaces` map of surface id -> fingerprint.
 //! - `Load(<WaterDir>) -> Option<Record>`: reads the last revision from
 //!   `<WaterDir>/revisions/latest.json`, returning `None` when absent or
@@ -52,7 +52,7 @@ pub struct Record {
 	/// Parser/rules version that produced the model.
 	pub Parser_Version:String,
 
-	/// sha256 of `schema.json`.
+	/// sha256 of `Schema.json`.
 	pub Model_Revision:String,
 
 	/// Surface id -> exact declaration fingerprint.
@@ -93,12 +93,12 @@ pub fn Save(WaterDir:&Path, Record:&Record) -> Result<(), String> {
 }
 
 /// Computes the current revision record from the Editor sources and the
-/// current `schema.json`.
+/// current `Schema.json`.
 ///
 /// # Errors
 ///
-/// Returns an error naming the path when a source or `schema.json` cannot be
-/// read, or when `schema.json` is malformed.
+/// Returns an error naming the path when a source or `Schema.json` cannot be
+/// read, or when `Schema.json` is malformed.
 pub fn Current(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
 	let (Features, ExtHost) = Sources(Editor)?;
 
@@ -111,7 +111,7 @@ pub fn Current(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
 
 	let File_SHA = File_SHA(&[Features, ExtHost, Protocol, Dts])?;
 
-	let SchemaPath = WaterDir.join("schema.json");
+	let SchemaPath = WaterDir.join("Schema.json");
 
 	let Schema_Bytes = Hosted::File::Bytes(&SchemaPath)
 		.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
@@ -136,7 +136,7 @@ pub fn Current(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
 ///
 /// # Errors
 ///
-/// Returns the `Current` refusal when sources or `schema.json` are unreadable.
+/// Returns the `Current` refusal when sources or `Schema.json` are unreadable.
 pub fn Check(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 	let Current = Current(Editor, WaterDir)?;
 

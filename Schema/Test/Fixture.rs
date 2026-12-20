@@ -57,8 +57,7 @@ const CODE_ACTIONS_SIGNATURE:&str = concat!(
 const MINIMAL_FEATURES:&str = include_str!("Assets/MinimalFeatures.ts");
 
 /// Expected `extHost.api.impl.ts` text for the minimal model.
-const MINIMAL_EXTHOST:&str =
-	"declare const vscode:any;\ndeclare const \
+const MINIMAL_EXTHOST:&str = "declare const vscode:any;\ndeclare const \
 	 extHostLanguageFeatures:any;\ndeclare const extension:any;\ndeclare \
 	 function checkSelector(selector: any):any;\n\nconst languages: typeof \
 	 vscode.languages = {\n\tregisterHoverProvider(selector: \

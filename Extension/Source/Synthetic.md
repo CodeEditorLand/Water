@@ -16,7 +16,7 @@
 - `Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
   `With_Policy(Model:&Model, Dictionary:&Path, WaterDir:&Path, Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`:
   write `extension.js` (base `Extension::Text` plus the generated section),
-  `dictionary.json`, `package.json`, `FuzzSkip.json` and `API.json`, and return
+  `Dictionary.json`, `package.json`, `FuzzSkip.json` and `API.json`, and return
   the number of generated call sites.
 - `MUST` keep every JavaScript helper in a real `.ts` file under
   `Extension/Synthetic/<Name>/<Name>.ts`, compiled at build time by
@@ -27,6 +27,11 @@
   exact `VSCodeAPI/languages/<method>` surface as `Port`, `synthetic/ok` or
   `synthetic/fail` in `Flow`, and the error flag set (mechanism: the
   `Synthetic/Run/Run.ts` template).
+- `MUST` run the fuzz pass, UI drive and synthetic runner sequentially in
+  deterministic selection order with failures swallowed and no wall-clock
+  timeouts, deadlines or concurrency; the runner is exposed as
+  `globalThis.__WaterSyntheticRun` and invoked by the base activation chain
+  (mechanism: `Extension.ts` and `Synthetic/Run/Run.ts`).
 - Refuses a schema with no `languages.register*Provider` method
   (`Schema_Has_No_Languages_Methods`), a signature with no parameter list or
   unbalanced parentheses, a parameter with no type or an empty name (error text

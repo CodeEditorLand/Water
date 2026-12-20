@@ -222,11 +222,11 @@ fn DeterminismByteIdentical() {
 
 	::Policy::Policy::Fn(&Editor(), Second.path()).expect("second policy");
 
-	let First_Bytes = std::fs::read(First.path().join("policy.json"))
-		.expect("first policy.json");
+	let First_Bytes = std::fs::read(First.path().join("Policy.json"))
+		.expect("first Policy.json");
 
-	let Second_Bytes = std::fs::read(Second.path().join("policy.json"))
-		.expect("second policy.json");
+	let Second_Bytes = std::fs::read(Second.path().join("Policy.json"))
+		.expect("second Policy.json");
 
 	assert_eq!(First_Bytes, Second_Bytes, "two runs must be byte-identical");
 }

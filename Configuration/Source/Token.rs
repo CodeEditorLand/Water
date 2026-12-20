@@ -10,5 +10,3 @@
 //!
 //! - This module defines no logic of its own; the implementation lives once in
 //!   the `Lexical` substrate crate.
-
-pub use Lexical::Token::{Key, Same, Tokens};

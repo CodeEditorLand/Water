@@ -5,10 +5,10 @@
 //! - Declares the `Identity` and `Reverse` modules and re-exports
 //!   `Hosted::{Code, File, JSON}`.
 //! - `MUST` build as a standalone crate: the reverse pass reads
-//!   `<WaterDir>/schema.json`, `<WaterDir>/dictionary.json` surfaces, the
-//!   drained events (`<WaterDir>/Harness/events.json`, else
-//!   `<WaterDir>/events.json`) and `<WaterDir>/Map/Mountain.json`, writes
-//!   `<WaterDir>/reverse.json` and emits Mountain-side stubs for schema
+//!   `<WaterDir>/Schema.json`, `<WaterDir>/Dictionary.json` surfaces, the
+//!   drained events (`<WaterDir>/Harness/Events.json`, else
+//!   `<WaterDir>/Events.json`) and `<WaterDir>/Map/Mountain.json`, writes
+//!   `<WaterDir>/Reverse.json` and emits Mountain-side stubs for schema
 //!   surfaces under `<WaterDir>/Reverse/Mountain/Generated/`.
 //!
 //! ## Limits
@@ -28,8 +28,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-pub use Hosted::{Code, File, JSON};
 
 /// Surface identity delegates over `Core::Surface`.
 pub mod Identity;

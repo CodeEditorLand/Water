@@ -69,11 +69,11 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 
 	crate::Schema::Check_Source(&ExtHost, &ExtHost_Path)?;
 
-	crate::File::Ensure(Out)?;
+	Hosted::File::Ensure(Out)?;
 
-	crate::File::Write(&Features_Path, &Features)?;
+	Hosted::File::Write(&Features_Path, &Features)?;
 
-	crate::File::Write(&ExtHost_Path, &ExtHost)?;
+	Hosted::File::Write(&ExtHost_Path, &ExtHost)?;
 
 	let Count = Model
 		.Interfaces

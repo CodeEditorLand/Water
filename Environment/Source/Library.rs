@@ -25,6 +25,4 @@
 	clippy::single_match
 )]
 
-pub use Hosted::{File, JSON, Walk};
-
 pub mod Environment;

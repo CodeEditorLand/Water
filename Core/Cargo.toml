@@ -12,6 +12,7 @@ name = "Core"
 path = "Source/Library.rs"
 
 [dependencies]
+Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Lexical = { workspace = true }
 Emit = { workspace = true }
