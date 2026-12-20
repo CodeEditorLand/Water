@@ -59,21 +59,21 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 
 	let Value = Flow::RouteRecord::Fn(&Dir).expect("routes");
 
-	assert_eq!(Count(&Value, "total"), 931);
+	assert_eq!(Count(&Value, "total"), 933);
 	assert_eq!(Count(&Value, "routes"), 43);
 	assert_eq!(Count(&Value, "combinations"), 840);
 	assert_eq!(Count(&Value, "combinationsValid"), 84);
 	assert_eq!(Count(&Value, "combinationsInvalid"), 756);
-	assert_eq!(Count(&Value, "profiles"), 35);
+	assert_eq!(Count(&Value, "profiles"), 37);
 	assert_eq!(Count(&Value, "overlays"), 13);
-	assert_eq!(Count(&Value, "valid"), 136);
+	assert_eq!(Count(&Value, "valid"), 138);
 	assert_eq!(Count(&Value, "invalid"), 757);
 	assert_eq!(Count(&Value, "gate"), 38);
 
 	let Rows = Value["rows"].as_array().expect("rows array");
 
-	assert_eq!(Rows.len(), 931);
-	assert_eq!(Value["routes"].as_array().expect("routes alias").len(), 931);
+	assert_eq!(Rows.len(), 933);
+	assert_eq!(Value["routes"].as_array().expect("routes alias").len(), 933);
 
 	let IDs:Vec<&str> =
 		Rows.iter().filter_map(|Row| Row["ID"].as_str()).collect();

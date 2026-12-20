@@ -43,7 +43,7 @@ pub const WORKBENCHES:[&str; 6] =
 
 /// Core extension-host dimension values (Variants §8).
 pub const EXTENSION_HOSTS:[&str; 5] =
-	["ServerNode", "CocoonNode", "GroveWasm", "ExtensionHostWorker", "None"];
+	["ServerNode", "CocoonNode", "GroveWasm", "WebWorker", "None"];
 
 /// Core transport dimension values (Variants §8).
 pub const TRANSPORTS:[&str; 7] = [
@@ -222,7 +222,7 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 
 /// Every existing and proposed build profile mapped onto a preset (mirrors
 /// `Route.rs` `PROFILES`; none discarded).
-pub const PROFILES:[(&str, &str); 35] = [
+pub const PROFILES:[(&str, &str); 37] = [
 	("bundler-preparation", "Bundled"),
 	("debug", "Sidecar"),
 	("debug-bundled-all", "Bundled"),
@@ -235,6 +235,8 @@ pub const PROFILES:[(&str, &str); 35] = [
 	("production", "Sidecar"),
 	("release", "Sidecar"),
 	("web-browser", "ServerBrowser"),
+	("oxc-bundle", "Bundled"),
+	("swc-bundle", "Bundled"),
 	("debug-bundled", "Bundled"),
 	("debug-embedded", "Embedded"),
 	("debug-headless", "Headless"),
@@ -313,7 +315,7 @@ fn Compile_For(
 		"Desktop" => "Desktop".to_string(),
 
 		"None" => {
-			if ExtensionHost == "ExtensionHostWorker" {
+			if ExtensionHost == "WebWorker" {
 				"ExtensionHostWorker".to_string()
 			} else {
 				"ExtensionHost".to_string()
@@ -323,7 +325,7 @@ fn Compile_For(
 		"Static" | "Bundled" | "Sky" => {
 			if ExtensionHost == "None" {
 				"Static".to_string()
-			} else if ExtensionHost == "ExtensionHostWorker" {
+			} else if ExtensionHost == "WebWorker" {
 				"Static,ExtensionHostWorker".to_string()
 			} else if ExtensionHost == "ServerNode" {
 				"Server".to_string()
@@ -700,7 +702,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"Static",
 
-			ExtensionHost:"ExtensionHostWorker",
+			ExtensionHost:"WebWorker",
 
 			Transport:"TauriIPC",
 
@@ -909,7 +911,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"Static",
 
-			ExtensionHost:"ExtensionHostWorker",
+			ExtensionHost:"WebWorker",
 
 			Transport:"TauriIPC",
 
@@ -928,7 +930,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"Bundled",
 
-			ExtensionHost:"ExtensionHostWorker",
+			ExtensionHost:"WebWorker",
 
 			Transport:"TauriIPC",
 
@@ -947,7 +949,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"Bundled",
 
-			ExtensionHost:"ExtensionHostWorker",
+			ExtensionHost:"WebWorker",
 
 			Transport:"None",
 
@@ -1156,7 +1158,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"None",
 
-			ExtensionHost:"ExtensionHostWorker",
+			ExtensionHost:"WebWorker",
 
 			Transport:"None",
 
@@ -1213,7 +1215,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"Static",
 
-			ExtensionHost:"ExtensionHostWorker",
+			ExtensionHost:"WebWorker",
 
 			Transport:"TauriIPC",
 
@@ -1270,7 +1272,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"Bundled",
 
-			ExtensionHost:"ExtensionHostWorker",
+			ExtensionHost:"WebWorker",
 
 			Transport:"None",
 

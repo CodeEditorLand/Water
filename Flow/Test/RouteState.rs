@@ -24,7 +24,7 @@
 //!   `routes` and the canonical `RouteRecord` fallback map valid named routes
 //!   to `ProductTile`, valid combinations/profiles/overlays to
 //!   `DriverCandidate`, and gated/invalid rows to `Classified`; `routeCounts`
-//!   records `4` / `132` / `795` of `931`; `Check` validates the route section;
+//!   records `4` / `132` / `795` of `933`; `Check` validates the route section;
 //!   and rebuilding preserves promoted surface `ProductTile` rows (including
 //!   the real `Target` ledger's `402` when present).
 //!
@@ -1578,7 +1578,7 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 	RouteState::Check(&Dir).expect("ledger check");
 }
 
-/// Proves the canonical `RouteRecord` fallback populates the full `931` route
+/// Proves the canonical `RouteRecord` fallback populates the full `933` route
 /// section with `4` `ProductTile`, `132` `DriverCandidate` and `795`
 /// `Classified` rows and that `Check` accepts it.
 #[test]
@@ -1593,11 +1593,11 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			"Classified": 795,
 			"DriverCandidate": 132,
 			"ProductTile": 4,
-			"total": 931,
+			"total": 933,
 		})
 	);
 
-	assert_eq!(Value["counts"]["routeTotal"], json!(931));
+	assert_eq!(Value["counts"]["routeTotal"], json!(933));
 
 	assert_eq!(Value["counts"]["routeProductTile"], json!(4));
 
@@ -1605,11 +1605,11 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 
 	assert_eq!(Value["counts"]["routeClassified"], json!(795));
 
-	assert_eq!(Value["inputs"]["Policy"]["routes"], json!(931));
+	assert_eq!(Value["inputs"]["Policy"]["routes"], json!(933));
 
 	let Routes = Value["routes"].as_array().expect("routes");
 
-	assert_eq!(Routes.len(), 931);
+	assert_eq!(Routes.len(), 933);
 
 	let IDs:Vec<&str> =
 		Routes.iter().filter_map(|Row| Row["ID"].as_str()).collect();
@@ -1720,7 +1720,7 @@ fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
 			"Classified": 795,
 			"DriverCandidate": 132,
 			"ProductTile": 4,
-			"total": 931,
+			"total": 933,
 		})
 	);
 
@@ -1849,11 +1849,11 @@ fn Real_Target_Keeps_Surface_ProductTile_402_And_Route_Counts() {
 			"Classified": 795,
 			"DriverCandidate": 132,
 			"ProductTile": 4,
-			"total": 931,
+			"total": 933,
 		})
 	);
 
-	assert_eq!(Value["routes"].as_array().expect("routes").len(), 931);
+	assert_eq!(Value["routes"].as_array().expect("routes").len(), 933);
 
 	RouteState::Check(&Target).expect("real ledger check");
 }

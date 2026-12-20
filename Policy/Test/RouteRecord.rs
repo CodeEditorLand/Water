@@ -60,7 +60,7 @@ fn Write_Dictionary(Out:&std::path::Path) {
 fn RouteRecord_Covers_All_Configurations() {
 	let Rows = Policy::RouteRecord::Rows();
 
-	assert_eq!(Rows.len(), 931);
+	assert_eq!(Rows.len(), 933);
 
 	assert!(
 		Rows.windows(2).all(|Pair| Pair[0].ID < Pair[1].ID),
@@ -111,7 +111,7 @@ fn RouteRecord_Covers_All_Configurations() {
 
 	let Policy_Rows = Policy::RouteRecord::Policy_Rows();
 
-	assert_eq!(Policy_Rows.len(), 931);
+	assert_eq!(Policy_Rows.len(), 933);
 
 	for Row in Policy_Rows {
 		assert!(!Row.Strategy.is_empty(), "missing strategy for {}", Row.ID);
@@ -150,7 +150,7 @@ fn Policy_Output_Includes_Routes() {
 
 	let Routes = Value["routes"].as_array().expect("routes array");
 
-	assert_eq!(Routes.len(), 931);
+	assert_eq!(Routes.len(), 933);
 
 	let IDs:Vec<&str> =
 		Routes.iter().filter_map(|Row| Row["ID"].as_str()).collect();
