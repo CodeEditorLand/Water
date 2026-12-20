@@ -97,13 +97,7 @@ pub fn Digest(Rows:&[Row]) -> String {
 		.collect::<Vec<_>>()
 		.join("\n");
 
-	let mut Hasher = <sha2::Sha256 as sha2::Digest>::new();
-
-	sha2::Digest::update(&mut Hasher, List.as_bytes());
-
-	let Bytes = sha2::Digest::finalize(Hasher);
-
-	Hosted::Hex::Fn(&Bytes)
+	Hosted::Digest::Bytes_Fn(List.as_bytes())
 }
 
 /// Renders the generated `RPC.rs` for one Element under its header asset.

@@ -1954,3 +1954,210 @@ fn CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets() {
 		Some(Digest_File(&EventsPath).as_str())
 	);
 }
+
+/// Proves the cross-process receipt merges `Harness/CDP.json` rows and targets,
+/// unions inspector ports from both event sources, and reports CDP flows and
+/// the CDP events digest.
+#[test]
+fn CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Row = |Port:&str, Flow:&str, Pid:u64| {
+		json!({
+			"ArgsBytes": 0,
+			"DurationMS": 0,
+			"Error": false,
+			"Flow": Flow,
+			"PID": Pid,
+			"Port": Port,
+			"ResultBytes": 0,
+			"Stack": []
+		})
+	};
+
+	let Items = vec![
+		Row("VSCodeAPI/window/showInformationMessage", "ui/ok", 10),
+		Row("ExtHostRPC/ExtHostCommands", "rpc/1", 10),
+		Row("CDP/switch", "cdp/shared", 10),
+	];
+
+	let EventsPath = Dir.join("Harness/Events.json");
+
+	std::fs::create_dir_all(EventsPath.parent().expect("harness parent"))
+		.expect("create harness dir");
+
+	JSON::Write(
+		&EventsPath,
+		&json!({
+			"drained": [{
+				"events": Items.clone(),
+				"target": "ws://127.0.0.1:9231/a"
+			}],
+			"events": Items,
+			"port": 9231,
+			"targets": [
+				"ws://127.0.0.1:9231/a",
+				"ws://127.0.0.1:58403/b"
+			]
+		}),
+	)
+	.expect("write events metadata");
+
+	let CDP_Path = Dir.join("Harness/CDP.json");
+
+	let CDP_Items = vec![
+		Row("CDP/Runtime.evaluate", "cdp/shared", 20),
+		Row("Shock/Drain", "cdp/2", 20),
+	];
+
+	JSON::Write(
+		&CDP_Path,
+		&json!({
+			"events": CDP_Items,
+			"port": 9222,
+			"targets": [
+				"ws://127.0.0.1:9222/cdp",
+				"ws://127.0.0.1:9231/a",
+				"ws://127.0.0.1:58403/b"
+			]
+		}),
+	)
+	.expect("write CDP metadata");
+
+	let _ = Parity::Fn(&Dir).expect("parity");
+
+	let Receipt = JSON::Read(&Dir.join("receipts/CrossProcess.json"))
+		.expect("cross-process receipt parses");
+
+	assert_eq!(Count(&Receipt, "events"), Some(5));
+
+	assert_eq!(Count(&Receipt, "flows"), Some(4));
+
+	assert_eq!(Count(&Receipt, "pids"), Some(2));
+
+	assert_eq!(Count(&Receipt, "crossProcessFlows"), Some(1));
+
+	assert_eq!(Count(&Receipt, "cdp"), Some(3));
+
+	assert_eq!(Count(&Receipt, "renderer"), Some(1));
+
+	assert_eq!(Count(&Receipt, "rpc"), Some(1));
+
+	assert_eq!(Count(&Receipt, "targets"), Some(3));
+
+	assert_eq!(Strings(&Receipt, "/crossProcessFlows"), vec!["cdp/shared"]);
+
+	assert_eq!(
+		Strings(&Receipt, "/variants/CDP/flows"),
+		vec!["cdp/2", "cdp/shared"]
+	);
+
+	assert_eq!(
+		Receipt.pointer("/variants/CDP/events").and_then(Value::as_u64),
+		Some(3)
+	);
+
+	assert_eq!(
+		Receipt.pointer("/variants/CDP/port").and_then(Value::as_u64),
+		Some(9231)
+	);
+
+	assert_eq!(
+		Strings(&Receipt, "/variants/CDP/targets"),
+		vec!["ws://127.0.0.1:9222/cdp", "ws://127.0.0.1:9231/a"]
+	);
+
+	assert_eq!(Strings(&Receipt, "/variants/Renderer/flows"), vec!["ui/ok"]);
+
+	assert_eq!(
+		Strings(&Receipt, "/variants/Renderer/targets"),
+		vec!["ws://127.0.0.1:58403/b"]
+	);
+
+	assert_eq!(
+		Receipt.pointer("/digests/cdpEvents").and_then(Value::as_str),
+		Some(Digest_File(&CDP_Path).as_str())
+	);
+
+	assert_eq!(
+		Receipt.pointer("/digests/events").and_then(Value::as_str),
+		Some(Digest_File(&EventsPath).as_str())
+	);
+}
+
+/// Proves the CDP variant falls back to the `Harness/CDP.json` port when the
+/// events metadata carries no inspector port.
+#[test]
+fn CrossProcess_CDP_Port_Falls_Back_To_CDP_Json() {
+	let Root = Fixture();
+
+	let Dir = Root.path().join("Water");
+
+	let Row = |Port:&str, Flow:&str, Pid:u64| {
+		json!({
+			"ArgsBytes": 0,
+			"DurationMS": 0,
+			"Error": false,
+			"Flow": Flow,
+			"PID": Pid,
+			"Port": Port,
+			"ResultBytes": 0,
+			"Stack": []
+		})
+	};
+
+	let EventsPath = Dir.join("Harness/Events.json");
+
+	std::fs::create_dir_all(EventsPath.parent().expect("harness parent"))
+		.expect("create harness dir");
+
+	JSON::Write(
+		&EventsPath,
+		&json!({
+			"events": [Row("Node/fs/readFileSync", "flow", 1)],
+			"targets": ["ws://127.0.0.1:58403/b"]
+		}),
+	)
+	.expect("write events metadata");
+
+	let CDP_Path = Dir.join("Harness/CDP.json");
+
+	JSON::Write(
+		&CDP_Path,
+		&json!({
+			"events": [Row("CDP/Runtime.evaluate", "cdp/1", 2)],
+			"port": 9222,
+			"targets": ["ws://127.0.0.1:9222/cdp"]
+		}),
+	)
+	.expect("write CDP metadata");
+
+	let _ = Parity::Fn(&Dir).expect("parity");
+
+	let Receipt = JSON::Read(&Dir.join("receipts/CrossProcess.json"))
+		.expect("cross-process receipt parses");
+
+	assert_eq!(
+		Receipt.pointer("/variants/CDP/port").and_then(Value::as_u64),
+		Some(9222)
+	);
+
+	assert_eq!(Strings(&Receipt, "/variants/CDP/flows"), vec!["cdp/1"]);
+
+	assert_eq!(
+		Strings(&Receipt, "/variants/CDP/targets"),
+		vec!["ws://127.0.0.1:9222/cdp"]
+	);
+
+	assert_eq!(
+		Strings(&Receipt, "/variants/Renderer/targets"),
+		vec!["ws://127.0.0.1:58403/b"]
+	);
+
+	assert_eq!(
+		Receipt.pointer("/digests/cdpEvents").and_then(Value::as_str),
+		Some(Digest_File(&CDP_Path).as_str())
+	);
+}

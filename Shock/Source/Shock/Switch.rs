@@ -6,7 +6,8 @@
 //!   and calls `Script::Switch::Text` with `<Mode>` through `Call::Fn`. When
 //!   `<Mode>` is `"on"` the compiled script also records one `CDP/switch` row
 //!   carrying the target `Flow`/`PID` so CDP-driven activation is evidenced in
-//!   the drained events.
+//!   the drained events; a record failure surfaces as a call failure instead of
+//!   being swallowed.
 //! - `Multi(<Target>, <Mode>) -> Result<Vec<(String, String)>, String>`: trims
 //!   and drops blank targets, switches every target concurrently, and returns
 //!   `(target, outcome)` pairs in target order.

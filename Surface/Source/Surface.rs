@@ -153,10 +153,7 @@ pub fn Fn(
 		}
 	};
 
-	let Snippet = Hosted::Code::Render(
-		Body,
-		&Hosted::Provenance::SlashWith("Water", "Surface::Fn"),
-	);
+	let Snippet = Hosted::Code::Render(Body, "");
 
 	let Generated = WaterDir.join("Generated").join("Water");
 
@@ -181,6 +178,7 @@ pub fn Fn(
 		&Generated.join(format!("{Artifact}.rs")),
 		&Snippet,
 		&Eliminate::Options::Struct::Default(),
+		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
 

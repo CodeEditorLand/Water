@@ -73,8 +73,8 @@ const CallSites_Note:&str = include_str!("../Assets/Synthetic/CallSites.md");
 ///
 /// Writes `extension.js` (Rest-compiled base + schema-derived calls),
 /// `package.json` (schema-derived contributes), `Dictionary.json`,
-/// `FuzzSkip.json` and `API.json`. Returns the number of generated schema
-/// method call sites.
+/// `UIScenarios.json` (from `WaterDir/UI.json` when present), `FuzzSkip.json`
+/// and `API.json`. Returns the number of generated schema method call sites.
 ///
 /// # Errors
 ///
@@ -123,6 +123,7 @@ pub fn With_Policy(
 		&Out.join("extension.js"),
 		&Combined,
 		&Eliminate::Options::Struct::Default(),
+		"Water Extension",
 	)
 	.map_err(|Each| Each.to_string())?;
 
@@ -130,10 +131,13 @@ pub fn With_Policy(
 		&Out.join("Dictionary.json"),
 		&Dictionary_Text,
 		&Eliminate::Options::Struct::Default(),
+		"Water Extension",
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	crate::Build::Copy_Table(WaterDir, Out)?;
+
+	crate::Build::Copy_UI(WaterDir, Out)?;
 
 	Hosted::JSON::Write(&Out.join("package.json"), &Package)?;
 

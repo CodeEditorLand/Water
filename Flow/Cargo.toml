@@ -14,6 +14,7 @@ name = "Flow"
 path = "Source/Library.rs"
 
 [dependencies]
+Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Core = { workspace = true }
 Coverage = { workspace = true }

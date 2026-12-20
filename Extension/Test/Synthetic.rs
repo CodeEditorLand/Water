@@ -627,7 +627,15 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
 		.expect("read extension.js");
 
-	assert_eq!(Extension_Text, Compiled::Text);
+	let Expected = Eliminate::Emit::Render(
+		&Out.join("extension.js"),
+		Compiled::Text,
+		&Eliminate::Options::Struct::Default(),
+		"Water Extension",
+	)
+	.expect("render extension.js");
+
+	assert_eq!(Extension_Text, Expected);
 
 	assert!(!Compiled::Text.is_empty());
 

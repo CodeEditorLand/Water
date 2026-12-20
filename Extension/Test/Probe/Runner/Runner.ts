@@ -213,7 +213,7 @@ if (ProbePath) {
 		};
 
 		Child.on("message", (Message: any) => {
-			if (Message && Message.__Water) Finish();
+			if (Message && Message.__WaterProbeChild) Finish();
 		});
 
 		Child.on("exit", Finish);

@@ -8,13 +8,15 @@
  * - `exports.activate(<Context>)`: registers `waterProbe.fuzz`, `waterProbe.find` and `waterProbe.ui`, then runs `FuzzAll(0, "")`, `UIDrive(...)` and any attached synthetic runner sequentially with failures swallowed.
  * - `exports.deactivate()`: no-op.
  * - `exports.__WaterTypedArgs(<Surface>) -> Promise<any[] | null>`: exposes typed argument synthesis.
+ * - `exports.__WaterUIDrive(Native) -> Promise<string[]>` and `exports.__WaterLoadUIScenarios() -> any[]`: runtime test hooks for the UI driver and scenario loader.
  * - `MUST` drive every non-skipped dictionary surface once, in deterministic order, by its policy strategy (`Fuzz`, `Mock`, `Sandbox`, `Skip`), awaiting each step to settlement without wall-clock timeouts, deadlines, concurrency or random inputs.
  * - `MUST` guard `commands.executeCommand` to the `waterProbe.find` probe command.
  * - `MUST` record each call through `__WaterNative.record` with the exact surface as the port.
+ * - `MUST` load generated UI scenarios from `UIScenarios.json` beside the compiled extension, dedupe and sort them by `Id`, drive at most `MaxUIScenarios` safe scenarios by `Kind` (`command`, `menu`, `view`) with `Step` equal to the scenario `Id`, and fall back to the fixed UI sequence when no scenario file or scenarios are present.
  *
  * ## Limits
  *
- * - Depends on generated `SurfaceTable.json`, `FuzzSkip.json`, `API.json` and `Dictionary.json` beside the compiled extension; missing files fall back to empty tables.
+ * - Depends on generated `SurfaceTable.json`, `FuzzSkip.json`, `API.json`, `UIScenarios.json` and `Dictionary.json` beside the compiled extension; missing files fall back to empty tables or the fixed UI sequence.
  * - Does not mock native open/save dialogs; `IsSafelyMockable` rejects them.
  * - Does not guarantee that fuzzed calls are free of side effects outside the guarded command.
  */
@@ -1128,7 +1130,124 @@ async function FuzzAll(Limit: number, Query: string): Promise<any> {
 	return Summary;
 }
 
-/** Drive the workbench UI through a fixed sequence of steps and record each. */
+/** Maximum number of generated UI scenarios driven in one pass. */
+const MaxUIScenarios: number = 32;
+
+/** Lower-case command fragments that are unsafe to drive from scenarios. */
+const UnsafeUICommand: string[] = [
+	"close",
+	"delete",
+	"exit",
+	"install",
+	"kill",
+	"openexternal",
+	"quit",
+	"reload",
+	"remove",
+	"restart",
+	"shutdown",
+	"terminate",
+	"uninstall",
+	"update",
+];
+
+/** Whether `Command` is a bounded, safe generated UI command. */
+function IsSafeUICommand(Command: string): boolean {
+	if (!Command || Command.length > 128) return false;
+
+	if (/[\s]/.test(Command)) return false;
+
+	const Lower: string = Command.toLowerCase();
+
+	for (const Word of UnsafeUICommand) {
+		if (Lower.indexOf(Word) >= 0) return false;
+	}
+
+	return true;
+}
+
+/** Resolve the command a scenario drives by its contribution kind. */
+function UICommandOf(Scenario: any): string {
+	const Kind: string = typeof Scenario.Kind === "string" ? Scenario.Kind : "";
+
+	const Command: string =
+		typeof Scenario.Command === "string" ? Scenario.Command : "";
+
+	if (Kind === "command" || Kind === "menu") return Command;
+
+	if (Kind === "view") {
+		const Container: string =
+			typeof Scenario.Container === "string" ? Scenario.Container : "";
+
+		return Command || (Container ? "workbench.view.extension." + Container : "");
+	}
+
+	return "";
+}
+
+/** Whether a scenario has a supported kind and a safe command to drive. */
+function IsDrivableUIScenario(Scenario: any): boolean {
+	const Kind: string = typeof Scenario.Kind === "string" ? Scenario.Kind : "";
+
+	if (Kind !== "command" && Kind !== "menu" && Kind !== "view")
+		return false;
+
+	return IsSafeUICommand(UICommandOf(Scenario));
+}
+
+/** Load generated scenarios from `UIScenarios.json`, deduped and sorted by `Id`. */
+function LoadUIScenarios(): any[] {
+	try {
+		const Raw: any = JSON.parse(
+			Fs.readFileSync(
+				require("path").join(__dirname, "UIScenarios.json"),
+
+				"utf8",
+			),
+		);
+
+		const Items: any[] = Array.isArray(Raw)
+			? Raw
+			: Raw && Array.isArray(Raw.scenarios)
+				? Raw.scenarios
+				: [];
+
+		const ByID: { [Key: string]: any } = {};
+
+		for (const Item of Items) {
+			if (!Item || typeof Item !== "object") continue;
+
+			const ID: string = typeof Item.Id === "string" ? Item.Id : "";
+
+			if (!ID || ByID[ID]) continue;
+
+			ByID[ID] = Item;
+		}
+
+		const IDs: string[] = Object.keys(ByID).sort();
+
+		const Out: any[] = [];
+
+		for (const ID of IDs) Out.push(ByID[ID]);
+
+		return Out;
+	} catch (Error) {
+		return [];
+	}
+}
+
+/** Execute one generated scenario by its contribution kind. */
+async function DriveUIScenario(Scenario: any): Promise<void> {
+	const Kind: string = typeof Scenario.Kind === "string" ? Scenario.Kind : "";
+
+	const Command: string = UICommandOf(Scenario);
+
+	if (Kind === "command" || Kind === "menu" || Kind === "view") {
+		await VSCode.commands.executeCommand(Command);
+	}
+}
+
+/** Drive the workbench UI through generated scenarios or a fixed fallback sequence. */
 async function UIDrive(Native: any): Promise<any> {
 	const Steps: string[] = [];
 
@@ -1209,6 +1328,37 @@ async function UIDrive(Native: any): Promise<any> {
 
 		Record(Step, Surfaces, Ok, Date.now() - Start, ErrorText);
 	};
+
+	const Scenarios: any[] = LoadUIScenarios();
+
+	if (Scenarios.length > 0) {
+		let Driven: number = 0;
+
+		for (const Scenario of Scenarios) {
+			if (Driven >= MaxUIScenarios) break;
+
+			if (!IsDrivableUIScenario(Scenario)) continue;
+
+			const ID: string = Scenario.Id;
+
+			Driven += 1;
+
+			await Run(ID, ["VSCodeAPI/commands/executeCommand"], async () => {
+				await DriveUIScenario(Scenario);
+			});
+		}
+
+		console.log(
+			"[WaterUI]",
+
+			JSON.stringify({
+				failed: Steps.filter((Item) => Item.endsWith(":fail")).length,
+				steps: Steps.length,
+			}),
+		);
+
+		return Steps;
+	}
 
 	const Scratch: any = VSCode.Uri.parse("untitled:water-ui-drive.ts");
 
@@ -1425,6 +1575,11 @@ async function UIDrive(Native: any): Promise<any> {
 
 /** Typed argument builder exposed for tests and the synthetic layer. */
 exports.__WaterTypedArgs = BuildTypedArgs;
+
+/** UI driver and scenario loader exposed for tests. */
+exports.__WaterUIDrive = UIDrive;
+
+exports.__WaterLoadUIScenarios = LoadUIScenarios;
 
 /** Register the probe commands and schedule the initial fuzz and UI drive. */
 exports.activate = function (Context: any): void {

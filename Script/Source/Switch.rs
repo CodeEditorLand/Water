@@ -4,7 +4,9 @@
 //!
 //! - `Text:&str`: compiled `Switch/Switch.ts` (Rest, build time); a function
 //!   expression taking `Mode` that calls `__WaterNative.arm(Mode === "on")`
-//!   when the addon exposes `arm` and returns `Mode`, else `'no-probe'`.
+//!   when the addon exposes `arm` and returns `Mode`, else `'no-probe'`. When
+//!   `Mode` is `"on"` it also records one `CDP/switch` row and lets a record
+//!   failure surface instead of swallowing it.
 //! - `MUST` be called via `Runtime.callFunctionOn` with `"on"` or `"off"`; any
 //!   other value disarms the probe.
 //! - Refuses a missing or uncompilable source (mechanism: `Compile::Probe!`

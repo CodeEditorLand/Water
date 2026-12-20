@@ -131,7 +131,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let (Scenario_Source, Scenarios) = Scenarios_Of(WaterDir, &EventsValue)?;
 
-	let Scenario_Ids:BTreeSet<String> = Scenarios
+	let Scenario_IDs:BTreeSet<String> = Scenarios
 		.iter()
 		.filter_map(|Item| {
 			Item.get("Id").and_then(Value::as_str).map(str::to_string)
@@ -140,15 +140,15 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Observed:BTreeSet<String> = Steps
 		.iter()
-		.filter(|Item| Scenario_Ids.contains(*Item))
+		.filter(|Item| Scenario_IDs.contains(*Item))
 		.cloned()
 		.collect();
 
 	let Missing:BTreeSet<String> =
-		Scenario_Ids.difference(&Observed).cloned().collect();
+		Scenario_IDs.difference(&Observed).cloned().collect();
 
 	let Extra:BTreeSet<String> =
-		Steps.difference(&Scenario_Ids).cloned().collect();
+		Steps.difference(&Scenario_IDs).cloned().collect();
 
 	let Value = json!({
 		"counts": {
@@ -193,21 +193,25 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 ///
 /// # Errors
 ///
-/// Returns the write error of `Hosted::JSON::Write`.
+/// Returns a path-prefixed parse error for a malformed extension
+/// `package.json`, or the write error of `Hosted::JSON::Write`.
 pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 	let Extensions = Repo.join("extensions");
 
-	let mut By_Id:BTreeMap<String, Value> = BTreeMap::new();
+	let mut By_ID:BTreeMap<String, Value> = BTreeMap::new();
 
 	for Entry in Hosted::Walk::Entries(&Extensions) {
 		let PackagePath = Entry.join("package.json");
 
-		let Some(Package) = Hosted::JSON::Read_Optional(&PackagePath) else {
+		if !PackagePath.is_file() {
 			continue;
-		};
+		}
+
+		let Package = Hosted::JSON::Read(&PackagePath)
+			.map_err(|Error| format!("{}: {Error}", PackagePath.display()))?;
 
 		for Scenario in Scenarios_From_Package(&Package) {
-			let Some(Id) = Scenario
+			let Some(ID) = Scenario
 				.get("Id")
 				.and_then(Value::as_str)
 				.map(str::to_string)
@@ -215,11 +219,11 @@ pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 				continue;
 			};
 
-			By_Id.entry(Id).or_insert(Scenario);
+			By_ID.entry(ID).or_insert(Scenario);
 		}
 	}
 
-	let Scenarios:Vec<Value> = By_Id.into_values().collect();
+	let Scenarios:Vec<Value> = By_ID.into_values().collect();
 
 	let mut Commands = 0u64;
 

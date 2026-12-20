@@ -8,9 +8,9 @@
 //!   `Environment_*`: prove path derivation, entry selection, probe resolution
 //!   and synthetic gating.
 //! - `Events_*`, `ExtHost_*`, `Ready_*`, `Activate_*`, `Child_*`, `Logs_*`:
-//!   prove event assembly, store merging and export, ext-host framing and vsda
-//!   stubbing, target filtering, activation payloads, child cleanup and log
-//!   capture.
+//!   prove event assembly, store merging and export, per-target switch-row
+//!   presence, ext-host framing and vsda stubbing, target filtering, activation
+//!   payloads, child cleanup and log capture.
 //! - `MUST` fail the test when any asserted rule does not hold.
 //!
 //! ## Limits
@@ -510,6 +510,71 @@ fn Events_Assemble_And_Flatten_Drain_Pairs() {
 	assert_eq!(Value["events"][2]["error"], "boom");
 
 	assert_eq!(Value["events"][3], "not-json");
+}
+
+/// Proves the main target has a non-zero count and every target carries the
+/// `CDP/switch` row recorded when the probe is switched on.
+#[test]
+fn Events_Main_Target_Records_Switch_Row_Per_Target() {
+	let Main = "ws://127.0.0.1:9229/devtools/page/1";
+
+	let ExtHost = "ws://127.0.0.1:9230/devtools/page/2";
+
+	let Context = Events::Context {
+		Editor:Path::new("/editor"),
+
+		Installed:0,
+
+		Port:9229,
+
+		ServerRoot:Path::new("/server"),
+
+		Synthetic:None,
+
+		WaterDir:Path::new("/water"),
+	};
+
+	let Target = vec![Main.to_string(), ExtHost.to_string()];
+
+	let Drained = vec![
+		(
+			Main.to_string(),
+			serde_json::to_string(&vec![EventRow("CDP/switch", 1)]).unwrap(),
+		),
+		(
+			ExtHost.to_string(),
+			serde_json::to_string(&vec![
+				EventRow("CDP/switch", 2),
+				EventRow("VSCodeAPI/commands/executeCommand", 2),
+			])
+			.unwrap(),
+		),
+	];
+
+	let Value = Events::Fn(&Context, &Target, &Drained);
+
+	assert!(
+		Value["counts"][Main].as_u64().unwrap_or(0) > 0,
+		"main target count was zero"
+	);
+
+	let DrainedRows = Value["drained"].as_array().unwrap();
+
+	assert_eq!(DrainedRows.len(), 2);
+
+	for Row in DrainedRows {
+		let Target = Row["target"].as_str().unwrap();
+
+		let RowEvents = Row["events"].as_array().unwrap();
+
+		assert!(
+			RowEvents
+				.iter()
+				.any(|Event| Event["Port"].as_str() == Some("CDP/switch")),
+			"target {} did not record CDP/switch",
+			Target
+		);
+	}
 }
 
 /// Proves `Events::Fn` records prepared synthetic extension methods and path.

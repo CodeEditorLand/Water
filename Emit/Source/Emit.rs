@@ -19,12 +19,13 @@
 //!   `COUNT`, `HANDLERS`, `Find` and `Known` under the fenced `RPC.md` header,
 //!   and index `pub mod RPC;` in `Module.rs`.
 //! - `MUST` write the sibling `<Mountain>/../Vine/Configuration/Generated/`
-//!   `RPC.rs`, `Module.rs` and `Water.proto` from the same rows and digest
-//!   when that Vine directory exists (mechanism: `Vine::Write_Vine`).
-//! - `MUST` write the sibling `<Mountain>/../<Element>/Configuration/Generated/`
-//!   typed `SurfaceTable.ts` and `Module.ts` from
-//!   `<WaterDir>/SurfaceTable.json` for each of `Wind` and `Sky` when that
-//!   Element directory exists (mechanism: `SurfaceTree::Write_Element`).
+//!   `RPC.rs`, `Module.rs` and `Water.proto` from the same rows and digest when
+//!   that Vine directory exists (mechanism: `Vine::Write_Vine`).
+//! - `MUST` write the sibling
+//!   `<Mountain>/../<Element>/Configuration/Generated/` typed `SurfaceTable.ts`
+//!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for each of `Wind` and
+//!   `Sky` when that Element directory exists (mechanism:
+//!   `SurfaceTree::Write_Element`).
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   rows to `Provider = "Native"`; authored override rows still win by
 //!   `Surface`, and the `NATIVE` table records each promoted shortcut's
@@ -551,11 +552,7 @@ pub fn Fn(
 					}
 				}
 			},
-			&format!(
-				"//! # {}\n{}",
-				Surface,
-				Hosted::Provenance::Doc("Water", "Map/Mountain.json")
-			),
+			&format!("//! # {}", Surface),
 		);
 
 		crate::Write::Fn(&Path, &Body)?;
@@ -676,7 +673,7 @@ pub fn Fn(
 				#(#NativeRows),*
 			];
 		},
-		&Hosted::Provenance::Line("Water"),
+		"",
 	);
 
 	crate::Write::Fn(&Out.join("Surfaces.rs"), &SurfacesFile)?;
@@ -761,7 +758,7 @@ pub fn Fn(
 				}
 			}
 		},
-		&Hosted::Provenance::Line("Water"),
+		"",
 	);
 
 	crate::Write::Fn(&Out.join("Contract.rs"), &ContractFile)?;
@@ -787,7 +784,7 @@ pub fn Fn(
 				#(#Matrix),*
 			];
 		},
-		&Hosted::Provenance::Line("Water"),
+		"",
 	);
 
 	crate::Write::Fn(&Out.join("Matrix.rs"), &MatrixFile)?;
@@ -810,7 +807,8 @@ pub fn Fn(
 			.map(|Parent| Parent.join(Element))
 			.filter(|Dir| Dir.is_dir())
 		{
-			Count += crate::SurfaceTree::Write_Element(&Dir, WaterDir, Element)?;
+			Count +=
+				crate::SurfaceTree::Write_Element(&Dir, WaterDir, Element)?;
 		}
 	}
 
@@ -851,7 +849,7 @@ pub fn Fn(
 		if !Readme.is_file() {
 			let Example = "VSCodeAPI/languages/registerHoverProvider";
 
-			let _ = Hosted::Markdown::Emit::Fn(
+			let _ = crate::Write::Fn(
 				&Readme,
 				&crate::Readme::Fn(
 					Example,
@@ -929,10 +927,7 @@ pub fn Fn(
 				&OverrideOut.join("Module.rs"),
 				&Hosted::Code::Pretty(
 					quote! { #(#OverrideModules)* },
-					&Hosted::Provenance::Note(
-						"Water",
-						"authored overrides of generated tiles.",
-					),
+					"",
 				),
 			);
 
@@ -944,10 +939,7 @@ pub fn Fn(
 							#(#OverrideRows),*
 						];
 					},
-					&Hosted::Provenance::Note(
-						"Water",
-						"override tile table (tile, surface, match).",
-					),
+					"",
 				),
 			);
 		}

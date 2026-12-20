@@ -311,6 +311,9 @@ fn Pass_Fn(
 			.map_err(|Error| format!("Flow emit: {Error}"))?;
 	}
 
+	Parity::Parity::UI::Generate(Editor, WaterDir)
+		.map_err(|Error| format!("Flow ui: {Error}"))?;
+
 	Coverage::Coverage::Fn(WaterDir, Editor)
 		.map_err(|Error| format!("Flow coverage: {Error}"))?;
 

@@ -16,7 +16,8 @@
 - `Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
   `With_Policy(Model:&Model, Dictionary:&Path, WaterDir:&Path, Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`:
   write `extension.js` (base `Extension::Text` plus the generated section),
-  `Dictionary.json`, `package.json`, `FuzzSkip.json` and `API.json`, and return
+  `Dictionary.json`, `package.json`, `UIScenarios.json` (copied from
+  `WaterDir/UI.json` when present), `FuzzSkip.json` and `API.json`, and return
   the number of generated call sites.
 - `MUST` keep every JavaScript helper in a real `.ts` file under
   `Extension/Synthetic/<Name>/<Name>.ts`, compiled at build time by

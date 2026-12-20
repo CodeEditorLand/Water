@@ -160,7 +160,26 @@ gated against `Dictionary.json` before anything is written.
 `Element/Mountain/Configuration/Generated/` is the full emitted tree (401
 `Generated` rows in `Surfaces.rs`, 407 `.rs` files across 409 files, documented
 `Module.rs` header). Regenerate through `Emit` rather than hand-editing either
-file.
+file. `Emit/Source/SurfaceTree.rs` (`Write_Element`) also emits the shared
+per-Element TS surface tree for `Wind` and `Sky`
+(`Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}`, 592
+identical rows, `SurfaceID`/`FindSurface` registry, plus
+`Configuration/Override/README.md`); `Emit/Source/Wind.rs` is a thin delegate
+and `Emit::Fn` loops both Elements. Both Elements carry authored
+`Configuration/Override/Module.ts` scaffolds (`FindOverride`,
+`ResolveSurface`) and `Test/GeneratedSurface.test.ts`; generated and override
+trees are tracked, while `Source/Configuration/` stays ignored.
+
+**Mountain Parity Receipt** - `ProviderLookup` resolves `ProviderType` through
+`Generated::ILanguageFeaturesService`, `Generated::Matrix::TILE` and
+`Generated::Index::Contract::Registry`, preferring `Override::Surfaces` under
+`Water_Override`; `cargo test -p Mountain --test ProviderLookup --features
+Water_Generated` passes 5/5 (`GeneratedTableMatchesMapAndDictionary`,
+`ParityReceiptCounts`, `OverrideAndNativeResolution`,
+`SchemaSymbolsResolveThroughGeneratedTableAndOverrides`,
+`MountainParityReceiptIsWrittenAndDeterministic`) and writes
+`receipts/Mountain.json` (`status: verified`). `cargo check -p Mountain
+--features Water_Generated` passes with `Error::Common as Error_Common`.
 
 **Probe Addon** - `Addon` is a napi-rs `cdylib` (`probe.node`) that compiles
 `Probe.ts` with `Compile::Probe!` at build time, supplies parameters and owns
@@ -291,6 +310,7 @@ JSON ledgers, not hand-tracked.
 | Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types); dictionary 434 surfaces; parameters 434; surface table 592 rows; fabric 254 members / 15 namespaces / 437 ports / 436 wires / 171 shapes / 1 weave                                                            |
 | Harness (`Harness/Events.json`)                | 462 events (163 ok / 299 error; fuzz/ok 102, fuzz/fail 292, synthetic/ok 33, ui/ok 20, ui/fail 4, flow 5, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 0, ext-host target 462; synthetic 35 methods; environment production installed 0 (reused)                                                                                                                   |
 | Selfcheck (`Selfcheck.json`)                   | ok true, 10 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (4 receipts)                                                                                                                                                                                                          |
+| Mountain (`receipts/Mountain.json`)            | status `verified`; dictionary 434 surfaces / 401 unique, map 401 exact rows, generated 401 rows (28 Native / 373 Passthrough) across 409 files / 407 `.rs`, 29 feature-map entries, 28 Native handlers, 28 shortcuts, 2 overrides; schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 3, unmappedSchemaSymbols 4; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`) |
 | Tests                                          | 206 `#[test]` in Water crates (187 in 18 `Test/*.rs` files + 19 inline) and 8 in `Substrate/Hosted`                                                                                                                                                                                                                                                                             |
 
 Receipts agree (2026-12-20): `Policy.json` records 462 observed events (digest
@@ -298,7 +318,10 @@ Receipts agree (2026-12-20): `Policy.json` records 462 observed events (digest
 `Flow.json` is stable (`stable: true`, both pass digests `71f6cfba...`, 462
 events per pass), `Target/Docs/GOALS.md` (digest `3c9afe97...`) and
 `Parity.json` agree on match 103 / expected 295, and `Selfcheck.json` records 10
-checks (4 receipts).
+checks (4 receipts). `receipts/Mountain.json` is `verified` and agrees with its
+inputs: `Map/Mountain.json` 401 exact rows, `Dictionary.json` 434 surfaces / 401
+unique, `Schema.json` 32 fields / 35 methods / 156 API and `Shortcuts.json` 28
+shortcuts; `ProviderLookup` passes 5/5 and writes it deterministically.
 
 ---
 
@@ -416,7 +439,7 @@ graph LR
 | Core            | `Core/` (`Core`)                              | Light generation core: `Home`, `Input` (`Schema`/`Dictionary`/`Events`/`Rows`), `Join`, `Surface` identity owner + `Surface::Table` (`Target/SurfaceTable.{json,rs,ts}`), plus `Map`, `Surface` (`FeatureSurface`), `Emit`, `Token`.        |
 | Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`; 401 exact rows, no fuzzy matching).                                                                                                                                                           |
 | Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` is the identity owner.                                                                                                                                        |
-| Emit            | `Emit/` (`Emit`)                              | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface) and `Override/Water` overlay.                                                                                                 |
+| Emit            | `Emit/` (`Emit`)                              | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface), `Override/Water` overlay and shared `SurfaceTree` for `Wind`/`Sky` (`SurfaceTable.ts`, `Module.ts`).                                          |
 | Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                            |
 | Environment     | `Environment/` (`Environment`)                | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                                   |
 | Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                                |
@@ -445,7 +468,7 @@ graph LR
 | `Core`                                | `Element/Water/Core`        | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity + `Surface::Table`; re-exports `Map`/`Surface`/`Emit`/`Token`. |
 | `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`; 401 exact rows).                                                                                   |
 | `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` owns identity.                                                     |
-| `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`) and `Override/Water` overlay.                     |
+| `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`), `Override/Water` overlay and shared `SurfaceTree` for `Wind`/`Sky`.                     |
 | `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                                                              |
 | `Environment`                         | `Element/Water/Environment` | Ephemeral, role-scoped pnpm environments.                                                                                                        |
 | `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                                                                 |
@@ -671,7 +694,7 @@ cargo run -p Water -- Drain --Target 127.0.0.1:9231,127.0.0.1:9232 --Dir <water-
 cargo run -p Water -- Map --WaterDir <water-dir>
 
 # Emit: generated tree Configuration/Generated/<VSCode surface>.rs + Module.rs + Matrix.rs,
-# then Override/Water/** overlaid on the same paths (Overrides win)
+# Wind/Sky Configuration/Generated/SurfaceTable.ts + Module.ts, then Override/Water/** overlaid
 cargo run -p Water -- Emit --Mountain <MountainRoot> --WaterDir <water-dir>
 
 # Environment: ephemeral pnpm environment for a role (wipes and re-provisions the out dir)

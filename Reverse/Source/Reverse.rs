@@ -296,6 +296,7 @@ fn Write_Artifacts(
 			&Out.join(format!("{Surface}.rs")),
 			&Body,
 			&Eliminate::Options::Struct::Default(),
+			"Water",
 		)
 		.map_err(|Each| Each.to_string())?;
 
@@ -322,16 +323,14 @@ fn Write_Artifacts(
 
 			#(#Modules)*
 		},
-		&format!(
-			"//! # Reverse::Mountain::Generated::Module\n{}",
-			Hosted::Provenance::DocWith("Water", "Reverse::Fn")
-		),
+		"//! # Reverse::Mountain::Generated::Module",
 	)?;
 
 	Eliminate::Emit::Fn(
 		&Out.join("Module.rs"),
 		&Module_Source,
 		&Eliminate::Options::Struct::Default(),
+		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
 
@@ -342,16 +341,14 @@ fn Write_Artifacts(
 			/// Surface status table: `(surface, status)`.
 			pub const MATRIX:&[(&str, &str)] = &[#(#Rows),*];
 		},
-		&format!(
-			"//! # Reverse::Mountain::Generated::Matrix\n{}",
-			Hosted::Provenance::DocWith("Water", "Reverse::Fn")
-		),
+		"//! # Reverse::Mountain::Generated::Matrix",
 	)?;
 
 	Eliminate::Emit::Fn(
 		&Out.join("Matrix.rs"),
 		&Matrix_Source,
 		&Eliminate::Options::Struct::Default(),
+		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
 
@@ -388,10 +385,7 @@ fn Surface_Source(Surface:&str, Status:&str) -> Result<String, String> {
 
 	Render(
 		Tokens,
-		&format!(
-			"//! # {Surface}\n{}",
-			Hosted::Provenance::DocWith("Water", "Reverse::Fn"),
-		),
+		&format!("//! # {Surface}"),
 	)
 }
 

@@ -34,3 +34,7 @@ tempfile = { workspace = true }
 [[test]]
 name = "Synthetic"
 path = "Test/Synthetic.rs"
+
+[[test]]
+name = "Probe"
+path = "Test/Probe.rs"

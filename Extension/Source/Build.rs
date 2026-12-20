@@ -6,9 +6,13 @@
 //!   `With_Policy(WaterDir:&Path, Policy:&Path, Out:&Path) -> Result<(),
 //!   String>`: write the base package into `Out`: `extension.js` from
 //!   `Extension::Text`, `Dictionary.json` copied from `WaterDir`,
+//!   `UIScenarios.json` copied from `WaterDir/UI.json` when present,
 //!   `FuzzSkip.json` from the policy, and `package.json` (name `water-probe`,
 //!   main `./extension.js`, activation `*`, commands `waterProbe.fuzz`,
 //!   `waterProbe.find`, `waterProbe.ui`, engines vscode `^1.80.0`).
+//! - `Copy_UI(WaterDir:&Path, Out:&Path) -> Result<(), String>`: copies
+//!   `WaterDir/UI.json` to `Out/UIScenarios.json` when the source exists, so
+//!   the extension driver consumes the generated scenario table.
 //! - `Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String>`: reads
 //!   the `surfaces` array; `Surface` is required and non-empty, `Effect`,
 //!   `Reason` and `Channel` are optional strings, `Strategy` must be `Fuzz`,
@@ -26,7 +30,8 @@
 //!   Policy:Option<&Path>, Out:&Path)` read `Schema.json` into
 //!   `Schema::Schema::Model` and delegate to `Extension::Synthetic`, returning
 //!   the number of schema method call sites; `Synthetic::From_Model` skips the
-//!   file read.
+//!   file read. The synthetic package also carries `UIScenarios.json` copied
+//!   from `WaterDir/UI.json` when present.
 //! - `MUST` write `FuzzSkip.json` and `package.json` on every path and
 //!   `API.json` on the synthetic path only (mechanism: `Write_API_Data` is
 //!   called only by `Extension::Synthetic::With_Policy`).
@@ -340,6 +345,22 @@ pub fn Copy_Table(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 	Ok(())
 }
 
+/// Copies the generated `WaterDir/UI.json` scenario table to
+/// `Out/UIScenarios.json` when present.
+///
+/// # Errors
+///
+/// Returns the copy error of `Hosted::File::Copy`.
+pub fn Copy_UI(WaterDir:&Path, Out:&Path) -> Result<(), String> {
+	let From = WaterDir.join("UI.json");
+
+	if From.is_file() {
+		Hosted::File::Copy(&From, &Out.join("UIScenarios.json"))?;
+	}
+
+	Ok(())
+}
+
 /// Shared base package writer: dictionary copy, Rest-compiled `extension.js`,
 /// generated `FuzzSkip.json`, and `package.json`.
 fn Build_Base(
@@ -362,6 +383,7 @@ fn Build_Base(
 		&Out.join("extension.js"),
 		crate::Extension::Text,
 		&Eliminate::Options::Struct::Default(),
+		"Water Extension",
 	)
 	.map_err(|Each| Each.to_string())?;
 
@@ -369,10 +391,13 @@ fn Build_Base(
 		&Out.join("Dictionary.json"),
 		&Text,
 		&Eliminate::Options::Struct::Default(),
+		"Water Extension",
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Copy_Table(WaterDir, Out)?;
+
+	Copy_UI(WaterDir, Out)?;
 
 	Write_Policy_Data(Out, &Surfaces)?;
 

@@ -4,17 +4,18 @@
 //!
 //! - `Write_Element(<Element>, <WaterDir>, <Name>) -> Result<usize, String>`
 //!   reads `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table`
-//!   identity rows) and writes `<Element>/Configuration/Generated/SurfaceTable.ts`
-//!   and `Module.ts`, returning the number of generated files emitted.
+//!   identity rows) and writes
+//!   `<Element>/Configuration/Generated/SurfaceTable.ts` and `Module.ts`,
+//!   returning the number of generated files emitted.
 //! - `MUST` emit `SurfaceTable.ts` with the exact shared `SURFACE_TABLE` rows,
-//!   a `SurfaceRow` interface, a literal `SurfaceId` union derived from the
+//!   a `SurfaceRow` interface, a literal `SurfaceID` union derived from the
 //!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface`.
 //! - `MUST` scaffold `<Element>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
-//! - Refuses a missing/malformed `SurfaceTable.json`, a duplicate row id, a
+//! - Refuses a missing/malformed `SurfaceTable.json`, a duplicate row ID, a
 //!   non-schema surface row shape, or a non-callable/non-field kind (mechanism:
 //!   `Result`).
 //!
@@ -41,7 +42,7 @@ const MANIFEST:&str = ".Water_Emit.json";
 /// One shared surface identity row read from `SurfaceTable.json`.
 struct Row {
 	/// Exact surface identity.
-	Id:String,
+	ID:String,
 
 	/// Canonical surface identity.
 	Surface:String,
@@ -95,7 +96,7 @@ fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 	let mut Rows:BTreeMap<String, Row> = BTreeMap::new();
 
 	for Item in List.iter() {
-		let Id = Field(Item, "id")?;
+		let ID = Field(Item, "id")?;
 
 		let Surface = Field(Item, "surface")?;
 
@@ -109,7 +110,7 @@ fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 
 		let Observed = Flag(Item, "observed")?;
 
-		if Id.is_empty() || Surface.is_empty() {
+		if ID.is_empty() || Surface.is_empty() {
 			return Err("SurfaceTable_Invalid:empty_id".into());
 		}
 
@@ -118,7 +119,7 @@ fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 		}
 
 		let Row = Row {
-			Id:Id.clone(),
+			ID:ID.clone(),
 			Surface,
 			Kind,
 			Namespace,
@@ -127,8 +128,8 @@ fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 			Observed,
 		};
 
-		if Rows.insert(Id.clone(), Row).is_some() {
-			return Err(format!("SurfaceTable_Duplicate:{}", Id));
+		if Rows.insert(ID.clone(), Row).is_some() {
+			return Err(format!("SurfaceTable_Duplicate:{}", ID));
 		}
 	}
 
@@ -140,7 +141,7 @@ fn Row_Text(Row:&Row) -> String {
 	format!(
 		"{{\"declared\":{},\"id\":{},\"kind\":{},\"name\":{},\"namespace\":{},\"observed\":{},\"surface\":{}}}",
 		Row.Declared,
-		Hosted::TS::Quote(&Row.Id),
+		Hosted::TS::Quote(&Row.ID),
 		Hosted::TS::Quote(&Row.Kind),
 		Hosted::TS::Quote(&Row.Name),
 		Hosted::TS::Quote(&Row.Namespace),
@@ -158,8 +159,6 @@ fn Surface_Source(Rows:&[Row]) -> String {
 		.join(",\n");
 
 	let mut Out = Hosted::Text::Builder::New();
-
-	Out.Line(&Hosted::Provenance::Line("Water Emit"));
 
 	Out.Line("");
 
@@ -194,7 +193,7 @@ fn Surface_Source(Rows:&[Row]) -> String {
 	Out.Line("");
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
-		"SurfaceId",
+		"SurfaceID",
 		"SurfaceEntry[\"id\"]",
 	)));
 
@@ -202,27 +201,27 @@ fn Surface_Source(Rows:&[Row]) -> String {
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SURFACE_IDS",
-		Some("readonly SurfaceId[]"),
+		Some("readonly SurfaceID[]"),
 		"SURFACE_TABLE.map((Row) => Row.id)",
 	)));
 
 	Out.Line("");
 
 	Out.Line(
-		"export const SURFACE_BY_ID: Readonly<Record<SurfaceId, SurfaceRow>> = Object.fromEntries(",
+		"export const SURFACE_BY_ID: Readonly<Record<SurfaceID, SurfaceRow>> = Object.fromEntries(",
 	);
 
-	Out.Line("\tSURFACE_TABLE.map((Row) => [Row.id, Row] as const),");
+	Out.Line("	SURFACE_TABLE.map((Row) => [Row.id, Row] as const),");
 
-	Out.Line(") as Readonly<Record<SurfaceId, SurfaceRow>>;");
+	Out.Line(") as Readonly<Record<SurfaceID, SurfaceRow>>;");
 
 	Out.Line("");
 
 	Out.Line(
-		"export function FindSurface(Id: SurfaceId): SurfaceRow | undefined {",
+		"export function FindSurface(ID: SurfaceID): SurfaceRow | undefined {",
 	);
 
-	Out.Line("\treturn SURFACE_BY_ID[Id];");
+	Out.Line("	return SURFACE_BY_ID[ID];");
 
 	Out.Line("}");
 
@@ -232,8 +231,6 @@ fn Surface_Source(Rows:&[Row]) -> String {
 /// Renders `Configuration/Generated/Module.ts`, the generated module index.
 fn Module_Source() -> String {
 	let mut Out = Hosted::Text::Builder::New();
-
-	Out.Line(&Hosted::Provenance::Line("Water Emit"));
 
 	Out.Line("");
 
@@ -259,7 +256,7 @@ fn Override_Readme(Name:&str) -> String {
 	));
 
 	Out.Line(
-		"the generated `SurfaceId`/`SurfaceRow` registry from `../Generated/SurfaceTable.js`",
+		"the generated `SurfaceID`/`SurfaceRow` registry from `../Generated/SurfaceTable.js`",
 	);
 
 	Out.Line(

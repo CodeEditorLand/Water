@@ -8,7 +8,7 @@
  * - The IIFE returns `globalThis.__WaterProbe` with `Native`, `Params`, `Record` and `Wrap`.
  * - `MUST` be idempotent: a second evaluation returns the existing `globalThis.__WaterProbe`.
  * - Reads `globalThis.__WaterParams` (`MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `PID`) and records events through `globalThis.__WaterNative.record`.
- * - Wraps `vscode` (Proxy), selected Node builtins, `child_process` methods, `MessagePort.prototype.postMessage` and `RPCProtocol`; tracks the call stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send` when an IPC channel exists.
+ * - Wraps `vscode` (Proxy), selected Node builtins in place (plus `syncBuiltinESMExports` so ESM imports see the wrappers), `child_process` methods, `MessagePort.prototype.postMessage` and `RPCProtocol` (CJS load plus an ESM loader hook); tracks the call stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send` when an IPC channel exists.
  * - `MUST NOT` throw from a wrapped call or a record failure; recording errors are swallowed.
  *
  * ## Limits
@@ -445,39 +445,76 @@
 		"fs/promises",
 	]);
 
-	const BuiltinCache = new WeakMap();
+	const PatchedModules = new WeakSet();
 
-	/** Proxy one Node builtin module so its functions are wrapped. */
-	const WrapBuiltin = (Key: string, Loaded: any): any => {
+	/** True when a function looks like a class constructor with prototype methods. */
+	const IsClass = (Value: any): boolean => {
+		try {
+			if (typeof Value !== "function" || !Value.prototype) return false;
+
+			return Reflect.ownKeys(Value.prototype).length > 1;
+		} catch (Error) {
+			return true;
+		}
+	};
+
+	/** Patch one Node builtin module in place so CJS and ESM see the wrappers. */
+	const PatchBuiltin = (Key: string, Loaded: any): any => {
 		if (
 			!Loaded ||
 			(typeof Loaded !== "object" && typeof Loaded !== "function")
 		)
 			return Loaded;
 
-		if (BuiltinCache.has(Loaded)) return BuiltinCache.get(Loaded);
+		if (PatchedModules.has(Loaded)) return Loaded;
+
+		PatchedModules.add(Loaded);
 
 		const Prefix: string = "Node/" + Key;
 
-		const Wrapped = new Proxy(Loaded, {
-			get(Target: any, Prop: any): any {
-				const Value = Reflect.get(Target, Prop, Target);
+		Object.keys(Loaded).forEach((Prop: string) => {
+			let Value: any;
 
-				if (typeof Prop !== "string") return Value;
+			try {
+				Value = Loaded[Prop];
+			} catch (Error) {
+				return;
+			}
 
-				if (typeof Value === "function")
-					return Wrap(Prefix + "/" + Prop, Value.bind(Target));
+			if (typeof Value !== "function" || Value.__WaterSurface) return;
 
-				if (Value && typeof Value === "object" && Prop === "promises")
-					return WrapBuiltin(Key + "/promises", Value);
+			if (IsClass(Value)) return;
 
-				return Value;
-			},
+			const Descriptor = Object.getOwnPropertyDescriptor(Loaded, Prop);
+
+			if (!Descriptor || (!Descriptor.writable && !Descriptor.set))
+				return;
+
+			const Wrapped = Wrap(Prefix + "/" + Prop, Value.bind(Loaded));
+
+			try {
+				Object.defineProperty(Loaded, Prop, {
+					configurable: Descriptor.configurable !== false,
+					enumerable: Descriptor.enumerable !== false,
+					value: Wrapped,
+					writable: true,
+				});
+			} catch (Error) {}
 		});
 
-		BuiltinCache.set(Loaded, Wrapped);
+		if (Key === "fs" && Loaded.promises && typeof Loaded.promises === "object")
+			PatchBuiltin("fs/promises", Loaded.promises);
 
-		return Wrapped;
+		return Loaded;
+	};
+
+	/** Resync builtin ESM named exports after in-place builtin patches. */
+	const SyncESM = (): void => {
+		if (Module && typeof Module.syncBuiltinESMExports === "function") {
+			try {
+				Module.syncBuiltinESMExports();
+			} catch (Error) {}
+		}
 	};
 
 	/** Patch `RPCProtocol` proxies and remote calls so extension RPC is recorded. */
@@ -582,6 +619,56 @@
 		}
 
 		RPCProtocol.prototype.__WaterHooked = true;
+	};
+
+	/** Install synchronous ESM loader hooks so ESM-loaded `RPCProtocol` is hooked. */
+	const RegisterESM = (): void => {
+		if ((globalThis as any).__WaterESMHooks) return;
+
+		if (!Module || typeof Module.registerHooks !== "function") return;
+
+		(globalThis as any).__WaterESMHooks = true;
+
+		(globalThis as any).__WaterHookRpc = (RPCProtocol: any): void => {
+			if (RPCProtocol) HookRpc(RPCProtocol);
+		};
+
+		try {
+			Module.registerHooks({
+				load(URL: string, Context: any, NextLoad: any): any {
+					const Result: any = NextLoad(URL, Context);
+
+					try {
+						if (
+							!Result ||
+							Result.format === "builtin" ||
+							!Result.source ||
+							typeof URL !== "string" ||
+							!/(^|\/)rpcProtocol\.js(?:\?|$)/.test(URL)
+						)
+							return Result;
+
+						const Source =
+							typeof Result.source === "string"
+								? Result.source
+								: Buffer.from(Result.source).toString("utf8");
+
+						if (!/\bclass\s+RPCProtocol\b/.test(Source))
+							return Result;
+
+						return {
+							...Result,
+							shortCircuit: true,
+							source:
+								Source +
+								'\n;if (typeof globalThis.__WaterHookRpc === "function" && typeof RPCProtocol !== "undefined") globalThis.__WaterHookRpc(RPCProtocol);\n',
+						};
+					} catch (Error) {
+						return Result;
+					}
+				},
+			});
+		} catch (Error) {}
 	};
 
 	/** Append the preload require flags to `NODE_OPTIONS` once. */
@@ -699,13 +786,7 @@
 					else Args.push(InjectEnv({}));
 				}
 
-				const Result: any = Wrap(
-					"Node/child_process/" + Name,
-
-					function (this: any): any {
-						return Original.apply(this, Args);
-					},
-				)();
+				const Result: any = Original.apply(this, Args);
 
 				if (Result && typeof Result.on === "function") {
 					try {
@@ -730,6 +811,29 @@
 		return ChildProcess;
 	};
 
+	/** Patch every configured builtin up front and resync ESM exports. */
+	const PatchBuiltins = (): void => {
+		Builtins.forEach((Key: string) => {
+			let Loaded: any;
+
+			try {
+				Loaded = process.getBuiltinModule("node:" + Key);
+			} catch (Error) {
+				Loaded = undefined;
+			}
+
+			if (!Loaded) return;
+
+			if (Key === "child_process") Loaded = PatchChildProcess(Loaded);
+
+			if (Key === "worker_threads") PatchMessagePort(Loaded.MessagePort);
+
+			PatchBuiltin(Key, Loaded);
+		});
+
+		SyncESM();
+	};
+
 	const OriginalLoad: any = globalThis.__WaterOriginalLoad || Module._load;
 
 	globalThis.__WaterOriginalLoad = OriginalLoad;
@@ -742,16 +846,34 @@
 		if (typeof Request === "string") {
 			const Key: string = Request.replace(/^node:/, "");
 
-			if (Key === "child_process")
-				return WrapBuiltin(Key, PatchChildProcess(Loaded));
+			if (Key === "child_process") {
+				const Patched = PatchBuiltin(
+					Key,
+					PatchChildProcess(Loaded),
+				);
+
+				SyncESM();
+
+				return Patched;
+			}
 
 			if (Key === "worker_threads") {
 				PatchMessagePort(Loaded.MessagePort);
 
-				return WrapBuiltin(Key, Loaded);
+				const Patched = PatchBuiltin(Key, Loaded);
+
+				SyncESM();
+
+				return Patched;
 			}
 
-			if (Builtins.has(Key)) return WrapBuiltin(Key, Loaded);
+			if (Builtins.has(Key)) {
+				const Patched = PatchBuiltin(Key, Loaded);
+
+				SyncESM();
+
+				return Patched;
+			}
 		}
 
 		if (Loaded && typeof Loaded === "object") {
@@ -765,6 +887,10 @@
 	};
 
 	PatchMessagePort((globalThis as any).MessagePort);
+
+	PatchBuiltins();
+
+	RegisterESM();
 
 	if (typeof process.on === "function") {
 		process.on("message", Ingest);

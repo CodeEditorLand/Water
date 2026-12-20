@@ -4,9 +4,11 @@
 //!
 //! - `Fn(Repo: &Path, Root: &Path) -> Result<(), String>`: parses the VS Code
 //!   repository (`VSCode::Parse::Fn`), ensures `Root`, writes `Fabric.json`,
-//!   `Dictionary.json`, `Promoter.json` and `Parameters.json`, and writes one
-//!   tile into the repository.
-//! - Refuses a parse error (mechanism: `anyhow::Result`).
+//!   `Dictionary.json`, `Promoter.json`, `Parameters.json` and `UI.json`
+//!   (`Parity::Parity::UI::Generate` from `<Repo>/extensions/*/package.json`),
+//!   and writes one tile into the repository.
+//! - Refuses a parse error (mechanism: `anyhow::Result`) and a malformed
+//!   extension package (`VSCode ui: <path>: <error>`).
 //!
 //! ## Limits
 //!
@@ -27,6 +29,9 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 	};
 
 	let _ = Hosted::File::Ensure(Root);
+
+	Parity::Parity::UI::Generate(Repo, Root)
+		.map_err(|Error| format!("VSCode ui: {Error}"))?;
 
 	let SurfaceRow:Vec<&str> = Report
 		.Fabric

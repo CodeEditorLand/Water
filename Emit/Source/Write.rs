@@ -23,7 +23,12 @@ use std::path::Path;
 ///
 /// Returns `Err` when the text does not parse or the write fails.
 pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
-	Eliminate::Emit::Fn(At, Text, &Eliminate::Options::Struct::Default())
+	Eliminate::Emit::Fn(
+		At,
+		Text,
+		&Eliminate::Options::Struct::Default(),
+		"Water",
+	)
 		.map(|_| ())
 		.map_err(|Each| format!("{}: {Each}", At.display()))
 }

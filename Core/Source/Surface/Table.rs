@@ -112,13 +112,14 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 			pub const SURFACE_TABLE:&[Entry] = &[#(#Entries),*];
 		},
-		&Hosted::Provenance::Line("Core::Surface::Table"),
+		"",
 	);
 
 	Eliminate::Emit::Fn(
 		&WaterDir.join("SurfaceTable.rs"),
 		&Rust,
 		&Eliminate::Options::Struct::Default(),
+		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;
 
@@ -126,10 +127,6 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		.map_err(|Error| format!("SurfaceTable_JSON: {Error}"))?;
 
 	let mut TypeScript = Hosted::Text::Builder::New();
-
-	TypeScript.Line(&Hosted::TS::Comment(&Hosted::Provenance::Bare(
-		"Core::Surface::Table",
-	)));
 
 	TypeScript.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SURFACE_TABLE",
@@ -141,6 +138,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		&WaterDir.join("SurfaceTable.ts"),
 		&TypeScript.Finish(),
 		&Eliminate::Options::Struct::Default(),
+		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;
 
