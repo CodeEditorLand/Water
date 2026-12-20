@@ -25,6 +25,8 @@
 
 	const Module: any = process.getBuiltinModule("node:module");
 
+	const Path: any = process.getBuiltinModule("node:path");
+
 	const AsyncHooks: any = process.getBuiltinModule("node:async_hooks");
 
 	const Store: any = new AsyncHooks.AsyncLocalStorage();
@@ -1106,6 +1108,101 @@
 
 		return Loaded;
 	};
+
+	/**
+	 * Resolve and synchronously require an already-evaluated ESM `rpcProtocol.js`
+	 * from the process entry (`out/bootstrap-fork.js`, `out/server-main.js` or
+	 * root `serve.js`) so the existing `Module._load` wrapper hooks its
+	 * `RPCProtocol` class after the extension host has loaded it.
+	 */
+	const RequireLoadedRpc = (): void => {
+		const Entry: string =
+			Array.isArray(process.argv) && typeof process.argv[1] === "string"
+				? process.argv[1]
+				: "";
+
+		if (
+			!Entry ||
+			!Module ||
+			typeof Module.createRequire !== "function" ||
+			!Path ||
+			typeof Path.resolve !== "function"
+		)
+			return;
+
+		let Base: string;
+
+		let Resolved: string;
+
+		try {
+			Resolved = Path.resolve(Entry);
+
+			Base = Path.dirname(Resolved);
+		} catch (Error) {
+			return;
+		}
+
+		let Require: any;
+
+		try {
+			Require = Module.createRequire(Resolved);
+		} catch (Error) {
+			return;
+		}
+
+		const Candidates: string[] = [
+			Path.join(
+				Base,
+
+				"vs",
+
+				"workbench",
+
+				"services",
+
+				"extensions",
+
+				"common",
+
+				"rpcProtocol.js",
+			),
+
+			Path.join(
+				Base,
+
+				"out",
+
+				"vs",
+
+				"workbench",
+
+				"services",
+
+				"extensions",
+
+				"common",
+
+				"rpcProtocol.js",
+			),
+		];
+
+		for (const Candidate of Candidates) {
+			try {
+				const Loaded: any = Require(Candidate);
+
+				if (Loaded && typeof Loaded === "object") {
+					if (Loaded.RPCProtocol) HookRpc(Loaded.RPCProtocol);
+
+					if (Loaded.default && Loaded.default.RPCProtocol)
+						HookRpc(Loaded.default.RPCProtocol);
+				}
+
+				return;
+			} catch (Error) {}
+		}
+	};
+
+	RequireLoadedRpc();
 
 	/** Record one bounded libuv handle snapshot through the addon. */
 	const Snapshot = (): number => {

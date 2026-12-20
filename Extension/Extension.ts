@@ -401,6 +401,10 @@ async function TypedSample(Type: string, Optional: boolean): Promise<any> {
 
 	if (Name === "Disposable") return { dispose: () => {} };
 
+	if (Name === "ChatRequestHandler") return async () => {};
+
+	if (Name === "ChatParticipant") return { dispose: () => {} };
+
 	if (Name === "string") return "water";
 
 	if (Name === "number") return 0;

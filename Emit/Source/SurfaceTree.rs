@@ -151,11 +151,17 @@ fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 
 		let Row = Row {
 			ID:ID.clone(),
+
 			Surface,
+
 			Kind,
+
 			Namespace,
+
 			Name,
+
 			Declared,
+
 			Observed,
 		};
 
@@ -349,7 +355,9 @@ fn Safe_Relative(Relative:&str) -> bool {
 /// emitted.
 pub fn Write_Element(
 	Element:&Path,
+
 	WaterDir:&Path,
+
 	Name:&str,
 ) -> Result<usize, String> {
 	let Rows = Read_Rows(WaterDir)?;

@@ -86,6 +86,19 @@
 				}
 			],
 			"returns": "Thenable<string | undefined>"
+		},
+		{
+			"namespace": "chat",
+			"name": "createChatParticipant",
+			"params": [
+				{ "name": "id", "type": "string", "optional": false },
+				{
+					"name": "handler",
+					"type": "ChatRequestHandler",
+					"optional": false
+				}
+			],
+			"returns": "ChatParticipant"
 		}
 	]
 }

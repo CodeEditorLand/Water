@@ -9,6 +9,8 @@ const Extension = require(ExtensionPath);
 function Normalize(Value) {
 	if (Value === undefined) return "__undefined__";
 
+	if (typeof Value === "function") return "__function__";
+
 	if (Array.isArray(Value)) return Value.map(Normalize);
 
 	if (Value && typeof Value === "object") {

@@ -382,9 +382,7 @@ fn Probe_Resolve_Prefers_Given_Then_Water_Dir_Then_Land_Fallback() {
 
 	assert_eq!(
 		Probe::Resolve_With(Root.path(), "", &LandProbe).unwrap(),
-		std::fs::canonicalize(&LandProbe)
-			.unwrap()
-			.to_string_lossy()
+		std::fs::canonicalize(&LandProbe).unwrap().to_string_lossy()
 	);
 
 	std::fs::write(Root.path().join("probe.node"), "x").unwrap();
@@ -436,9 +434,7 @@ fn Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir() {
 
 	assert_eq!(
 		Resolved,
-		std::fs::canonicalize(&ProbeFile)
-			.unwrap()
-			.to_string_lossy()
+		std::fs::canonicalize(&ProbeFile).unwrap().to_string_lossy()
 	);
 }
 

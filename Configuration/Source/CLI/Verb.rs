@@ -171,8 +171,8 @@ pub enum Enum {
 		WaterDir:PathBuf,
 	},
 
-	/// Run the hard route gate over Coverage.json (gap == 0, policyMissing == 0,
-	/// unmatched == 0)
+	/// Run the hard route gate over Coverage.json (gap == 0, policyMissing ==
+	/// 0, unmatched == 0)
 	#[command(name = "Route")]
 	Route {
 		/// The water directory holding Coverage.json

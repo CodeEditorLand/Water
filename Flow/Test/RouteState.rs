@@ -816,6 +816,7 @@ fn Corroboration_Requires_Independent_Observed_Sources() {
 				"Surface": "VSCodeAPI/observed",
 				"Witness": "policy row agrees but is not independent",
 			},
+
 			{
 				"Agree": true,
 				"Independent": true,
@@ -941,6 +942,7 @@ fn Malformed_Corroboration_Is_Refused() {
 					"Surface": "VSCodeAPI/observed",
 					"Witness": "first",
 				},
+
 				{
 					"Agree": true,
 					"Independent": true,

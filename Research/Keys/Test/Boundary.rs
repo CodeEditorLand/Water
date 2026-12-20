@@ -37,17 +37,11 @@ fn Land_Root() -> PathBuf {
 /// Proves the real product planes are separated from research keys.
 #[test]
 fn Product_Planes_Are_Separated() {
-	let Report = Boundary::Check(&Land_Root()).expect("boundary gate must pass");
+	let Report =
+		Boundary::Check(&Land_Root()).expect("boundary gate must pass");
 
-	for Name in [
-		"Mountain",
-		"Wind",
-		"Sky",
-		"Cocoon",
-		"Worker",
-		"Common",
-		"Air",
-	] {
+	for Name in ["Mountain", "Wind", "Sky", "Cocoon", "Worker", "Common", "Air"]
+	{
 		assert!(
 			Report.ProductCrates.iter().any(|Each| Each == Name),
 			"product crate {Name} must be scanned"
@@ -55,7 +49,9 @@ fn Product_Planes_Are_Separated() {
 	}
 
 	assert_eq!(Report.ProductCrates.len(), 15);
+
 	assert!(Report.Manifests > 0);
+
 	assert!(Report.Sources > 0);
 
 	assert_eq!(
@@ -87,15 +83,13 @@ fn Refuses_Product_Research_Dependency() {
 
 	std::fs::write(
 		Mountain.join("Cargo.toml"),
+
 		"[package]\nname = \"Mountain\"\n\n[dependencies]\nResearchKeys = { path = \"../Water/Research/Keys\" }\n",
 	)
 	.expect("write manifest");
 
 	std::fs::write(
-		Mountain
-			.join("Configuration")
-			.join("Source")
-			.join("Library.rs"),
+		Mountain.join("Configuration").join("Source").join("Library.rs"),
 		"use ResearchKeys::Row;\n",
 	)
 	.expect("write source");
@@ -108,7 +102,10 @@ fn Refuses_Product_Research_Dependency() {
 
 	assert!(Error.contains("Element/Mountain/Cargo.toml"), "{Error}");
 
-	assert!(Error.contains("Element/Mountain/Configuration/Source/Library.rs"), "{Error}");
+	assert!(
+		Error.contains("Element/Mountain/Configuration/Source/Library.rs"),
+		"{Error}"
+	);
 }
 
 /// Proves a `Keys.json` artifact under product `Generated` fails the gate.

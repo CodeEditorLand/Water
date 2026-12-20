@@ -87,40 +87,40 @@ fn Write_RouteState(WaterDir:&Path, Product:&[String]) {
 		.iter()
 		.map(|Surface| {
 			serde_json::json!({
-				"Surface": Surface,
-				"State": "ProductTile",
-				"From": "Corroborated",
 				"Classification": "Observed",
-				"Witness": serde_json::Value::Null,
 				"Corroborated": true,
+				"From": "Corroborated",
 				"Gate": true,
 				"Product": true,
+				"State": "ProductTile",
+				"Surface": Surface,
+				"Witness": serde_json::Value::Null,
 			})
 		})
 		.collect();
 
 	let Value = serde_json::json!({
-		"schema": "RouteState/0.1.0",
-		"states": {
-			"DriverCandidate": [],
-			"Observed": [],
-			"Classified": [],
-			"Corroborated": [],
-			"ProductTile": Names,
-			"Gap": [],
-		},
 		"counts": {
-			"total": Count,
-			"DriverCandidate": 0,
-			"Observed": 0,
 			"Classified": 0,
 			"Corroborated": 0,
-			"ProductTile": Count,
+			"DriverCandidate": 0,
 			"Gap": 0,
+			"Observed": 0,
+			"ProductTile": Count,
+			"total": Count,
+		},
+		"demotions": [],
+		"promotions": [],
+		"schema": "RouteState/0.1.0",
+		"states": {
+			"Classified": [],
+			"Corroborated": [],
+			"DriverCandidate": [],
+			"Gap": [],
+			"Observed": [],
+			"ProductTile": Names,
 		},
 		"surfaces": Rows,
-		"promotions": [],
-		"demotions": [],
 	});
 
 	let Text = serde_json::to_string_pretty(&Value).expect("route state json");
@@ -366,10 +366,7 @@ fn Fn_Refuses_Missing_RouteState_Before_Writing() {
 
 	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
-	assert!(
-		Error.contains("RouteState_Missing"),
-		"unexpected error: {Error}"
-	);
+	assert!(Error.contains("RouteState_Missing"), "unexpected error: {Error}");
 
 	assert!(
 		!Generated(&Mountain).exists(),
@@ -388,16 +385,16 @@ fn Fn_Refuses_Invalid_RouteState_Before_Writing() {
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
 	let Forged = serde_json::json!({
+		"counts": { "ProductTile": 1, "total": 1 },
 		"schema": "RouteState/0.1.0",
 		"states": { "ProductTile": [Surface] },
-		"counts": { "total": 1, "ProductTile": 1 },
 		"surfaces": [{
-			"Surface": Surface,
-			"State": "ProductTile",
-			"From": "Corroborated",
 			"Corroborated": true,
+			"From": "Corroborated",
 			"Gate": false,
 			"Product": true,
+			"State": "ProductTile",
+			"Surface": Surface,
 		}],
 	});
 
@@ -446,33 +443,33 @@ fn Fn_Refuses_Non_Product_Rows_And_Reports_Counts() {
 	);
 
 	let Ledger = serde_json::json!({
+		"counts": { "ProductTile": 1, "total": 3 },
 		"schema": "RouteState/0.1.0",
 		"states": { "ProductTile": [A] },
-		"counts": { "total": 3, "ProductTile": 1 },
 		"surfaces": [
 			{
-				"Surface": A,
-				"State": "ProductTile",
-				"From": "Corroborated",
 				"Corroborated": true,
+				"From": "Corroborated",
 				"Gate": true,
 				"Product": true,
+				"State": "ProductTile",
+				"Surface": A,
 			},
 			{
-				"Surface": B,
-				"State": "Observed",
+				"Corroborated": false,
 				"From": "DriverCandidate",
-				"Corroborated": false,
 				"Gate": false,
 				"Product": false,
+				"State": "Observed",
+				"Surface": B,
 			},
 			{
-				"Surface": C,
-				"State": "DriverCandidate",
-				"From": null,
 				"Corroborated": false,
+				"From": null,
 				"Gate": false,
 				"Product": false,
+				"State": "DriverCandidate",
+				"Surface": C,
 			},
 		],
 	});
@@ -513,8 +510,9 @@ fn Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture() {
 	let (Root, Mountain, WaterDir) =
 		Setup(&[Row(A, "exact"), Row(B, "exact")], Some(&[A, B]));
 
-	let Report = ::Emit::Gate::Require(&WaterDir, &[A.to_string(), B.to_string()])
-		.expect("gate must pass");
+	let Report =
+		::Emit::Gate::Require(&WaterDir, &[A.to_string(), B.to_string()])
+			.expect("gate must pass");
 
 	assert_eq!(Report.Total, 2);
 

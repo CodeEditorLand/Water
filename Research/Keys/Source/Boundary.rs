@@ -162,7 +162,9 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 
 			// The product-side boundary gate must name the forbidden
 			// artifacts to refuse them, so its own tokens are not a leak.
-			if !Is_Manifest && Relative_Text == "Configuration/Source/Boundary.rs" {
+			if !Is_Manifest
+				&& Relative_Text == "Configuration/Source/Boundary.rs"
+			{
 				continue;
 			}
 

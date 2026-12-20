@@ -506,7 +506,8 @@ pub fn Fn(
 
 	// Product-boundary gate: every row destined for Mountain, Vine or Wind
 	// must be a corroborated ProductTile in RouteState.json before any write.
-	let mut Gate_Surfaces:BBTreeSet<String> = Selected.keys().cloned().collect();
+	let mut Gate_Surfaces:BBTreeSet<String> =
+		Selected.keys().cloned().collect();
 
 	if let Some(Parent) = Mountain.parent() {
 		if Parent.join("Wind").is_dir() {

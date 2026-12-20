@@ -1393,6 +1393,7 @@ fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
 			"VSCodeAPI/languages/registerHoverProvider",
 			"VSCodeAPI/window/showTextDocument",
 			"VSCodeAPI/window/showQuickPick",
+			"VSCodeAPI/chat/createChatParticipant",
 			"VSCodeAPI/window/notInFixture",
 		],
 	);
@@ -1435,6 +1436,12 @@ fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
 	assert_eq!(
 		Results["VSCodeAPI/window/showQuickPick"],
 		serde_json::json!([[]])
+	);
+
+	// ChatRequestHandler -> real callable function, not undefined/null.
+	assert_eq!(
+		Results["VSCodeAPI/chat/createChatParticipant"],
+		serde_json::json!(["water", "__function__"])
 	);
 
 	// Method absent from the generated API map -> null so FuzzSurface falls

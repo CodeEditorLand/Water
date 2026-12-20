@@ -26,23 +26,20 @@
 	clippy::single_match
 )]
 
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::{
+	collections::BTreeMap,
+	path::{Path, PathBuf},
+};
 
-use ResearchKeys::Keys;
-use ResearchKeys::Row::Row;
+use ResearchKeys::{Keys, Row::Row};
 
 /// The Water `Target` directory holding the existing ledgers.
 fn Target() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../..")
-		.join("Target")
+	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").join("Target")
 }
 
 /// The research crate root where the checked-in fixture lives.
-fn Crate_Root() -> PathBuf {
-	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-}
+fn Crate_Root() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
 
 /// Counts rows by `Kind`.
 fn Kinds(Rows:&[Row]) -> BTreeMap<String, usize> {
@@ -97,8 +94,11 @@ fn Keys_Deterministic_And_Counts() {
 
 	for Row in &First {
 		assert_eq!(Row.Provenance, "source-key");
+
 		assert_eq!(Row.Gate, "Research/Keys");
+
 		assert!(Row.Source.starts_with("Target/"));
+
 		assert!(!Row.Proposed);
 	}
 }
@@ -117,9 +117,13 @@ fn Write_Matches_Checked_In_Fixture() {
 	let Second = Keys::Write(&Water, Second_Dir.path()).expect("write keys");
 
 	assert_eq!(First.Total, 3661);
+
 	assert_eq!(First.Total, Second.Total);
+
 	assert_eq!(First.Kinds, Second.Kinds);
+
 	assert_eq!(First.Sources, Second.Sources);
+
 	assert_eq!(First.Digest, Second.Digest);
 
 	let Json_First = Hosted::File::Bytes(&First_Dir.path().join("Keys.json"))
@@ -152,15 +156,9 @@ fn Write_Matches_Checked_In_Fixture() {
 	let Checked_Rust = Hosted::File::Bytes(&Crate_Root().join("Keys.rs"))
 		.expect("checked-in Keys.rs exists");
 
-	assert_eq!(
-		Json_First, Checked_Json,
-		"checked-in Keys.json must be fresh"
-	);
+	assert_eq!(Json_First, Checked_Json, "checked-in Keys.json must be fresh");
 
-	assert_eq!(
-		Rust_First, Checked_Rust,
-		"checked-in Keys.rs must be fresh"
-	);
+	assert_eq!(Rust_First, Checked_Rust, "checked-in Keys.rs must be fresh");
 }
 
 /// Proves a missing ledger is refused with `Ledger_Missing`.
@@ -189,11 +187,8 @@ fn Refuses_Malformed_Ledger() {
 
 	assert!(Error.contains("Protocol.json"), "{Error}");
 
-	std::fs::write(
-		Dir.path().join("Protocol.json"),
-		"{\"shapeNames\":[]}",
-	)
-	.expect("write missing field");
+	std::fs::write(Dir.path().join("Protocol.json"), "{\"shapeNames\":[]}")
+		.expect("write missing field");
 
 	let Error = Keys::Fn(Dir.path()).expect_err("missing field must refuse");
 
