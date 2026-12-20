@@ -237,16 +237,18 @@ until the digest repeats or the pass cap is reached (`Flow.json`); it records
 `Flow::Revision` (FileSHA, ParserVersion, ModelRevision, 159 surface
 fingerprints) in `revisions/Latest.json` + `<FileSHA>.json` and `Flow::Docs`
 writes `Target/Docs/GOALS.md` from flow/coverage/parity/receipt numbers.
-`Selfcheck` runs 10 gates in fixed order: `coverage`, `reverse` and
+`Selfcheck` runs 11 gates in fixed order: `coverage`, `reverse` and
 `reverse_determinism`, `parity` and `parity_determinism`, `naming`,
-`fixture_round_trip`, `fixture_determinism`, `policy` and `receipts`. It proves
-`reverse` and `parity` are byte-deterministic across two runs, gates emitted
-identifiers and exact map rows against `Schema.json`/`Dictionary.json`,
+`fixture_round_trip`, `fixture_determinism`, `policy`, `receipts` and `tests`. It
+proves `reverse` and `parity` are byte-deterministic across two runs, gates
+emitted identifiers and exact map rows against `Schema.json`/`Dictionary.json`,
 regenerates the TypeScript fixtures from the schema and reparses them, checks
-`Policy.json` and `receipts/`, and writes `Selfcheck.json`. The current on-disk
-receipt is `ok: true` with 10 checks (coverage, reverse, reverse_determinism,
-parity, parity_determinism, naming, fixture_round_trip, fixture_determinism,
-policy, receipts; 4 receipts). A failing gate is recorded as `ok: false` while
+`Policy.json` and `receipts/`, runs the Water crate test suites via cargo
+metadata (with a `WATER_SELFCHECK_TESTS` recursion guard), and writes
+`Selfcheck.json`. The current on-disk receipt is `ok: true` with 11 checks
+(coverage, reverse, reverse_determinism, parity, parity_determinism, naming,
+fixture_round_trip, fixture_determinism, policy, receipts, tests; 5 receipts;
+tests 236 passed, 0 failed across 68 suites). A failing gate is recorded as `ok: false` while
 the sweep continues; the CLI exits 0 when `ok` is true and 1 otherwise.
 
 **Incremental Revisions** - `Flow::Revision` records `FileSHA` (sha256 over the
@@ -309,16 +311,16 @@ JSON ledgers, not hand-tracked.
 | Policy (`Policy.json`)                         | total 370: pure 220, read 138, interactive 5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2, skip 1; corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) from 4 files; digest `74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392`; observed 462 events (digest `9243a4697bbee16f1492853301b9e88c0029de06681d00db17c9cf38f7e8189a`) |
 | Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types); dictionary 434 surfaces; parameters 434; surface table 592 rows; fabric 254 members / 15 namespaces / 437 ports / 436 wires / 171 shapes / 1 weave                                                            |
 | Harness (`Harness/Events.json`)                | 462 events (163 ok / 299 error; fuzz/ok 102, fuzz/fail 292, synthetic/ok 33, ui/ok 20, ui/fail 4, flow 5, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 0, ext-host target 462; synthetic 35 methods; environment production installed 0 (reused)                                                                                                                   |
-| Selfcheck (`Selfcheck.json`)                   | ok true, 10 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (4 receipts)                                                                                                                                                                                                          |
+| Selfcheck (`Selfcheck.json`)                   | ok true, 11 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (5 receipts), tests (236 passed, 0 failed across 68 suites)                                                                                                                                                              |
 | Mountain (`receipts/Mountain.json`)            | status `verified`; dictionary 434 surfaces / 401 unique, map 401 exact rows, generated 401 rows (28 Native / 373 Passthrough) across 409 files / 407 `.rs`, 29 feature-map entries, 28 Native handlers, 28 shortcuts, 2 overrides; schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 3, unmappedSchemaSymbols 4; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`) |
 | Tests                                          | 206 `#[test]` in Water crates (187 in 18 `Test/*.rs` files + 19 inline) and 8 in `Substrate/Hosted`                                                                                                                                                                                                                                                                             |
 
 Receipts agree (2026-12-20): `Policy.json` records 462 observed events (digest
 `9243a469...`), matching `Harness/Events.json` (462 events, `e34c28d4...`).
 `Flow.json` is stable (`stable: true`, both pass digests `71f6cfba...`, 462
-events per pass), `Target/Docs/GOALS.md` (digest `3c9afe97...`) and
-`Parity.json` agree on match 103 / expected 295, and `Selfcheck.json` records 10
-checks (4 receipts). `receipts/Mountain.json` is `verified` and agrees with its
+events per pass), `Target/Docs/GOALS.md` (digest `d2130dab...`) and
+`Parity.json` agree on match 103 / expected 295, and `Selfcheck.json` records 11
+checks (5 receipts; tests 236 passed, 0 failed across 68 suites). `receipts/Mountain.json` is `verified` and agrees with its
 inputs: `Map/Mountain.json` 401 exact rows, `Dictionary.json` 434 surfaces / 401
 unique, `Schema.json` 32 fields / 35 methods / 156 API and `Shortcuts.json` 28
 shortcuts; `ProviderLookup` passes 5/5 and writes it deterministically.
