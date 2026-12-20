@@ -312,7 +312,7 @@ fn RefusesMalformedEvents() {
 
 	let Editor = Editor(Root.path());
 
-	let Invalid_JSON = Root.path().join("InvalidJson");
+	let Invalid_JSON = Root.path().join("InvalidJSON");
 
 	Write_Events(&Invalid_JSON, "{ not json");
 

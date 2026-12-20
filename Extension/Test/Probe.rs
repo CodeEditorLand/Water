@@ -13,7 +13,7 @@
 //!   `flow/child` flow id.
 //! - `MUST` fail when a surface, flow id or child PID propagation is missing
 //!   (mechanism: `assert!`/`assert_eq!`).
-//! - Compiles `Test/UI/Runner/Runner.ts` and `Test/UI/Vscode/Vscode.ts` through
+//! - Compiles `Test/UI/Runner/Runner.ts` and `Test/UI/VSCode/VSCode.ts` through
 //!   `Compile::Probe!`, builds the extension with `Extension::Build::Fn` so
 //!   `UI.json` copies to `UIScenarios.json`, and runs `node Runner.js
 //!   <extension.js>`; proves the driver loads deduped/sorted scenarios, skips
@@ -46,13 +46,13 @@ use ::Extension::Build;
 const _UI_Runner_Source:&str = include_str!("UI/Runner/Runner.ts");
 
 /// Tracks the UI vscode stub source so cargo rebuilds when it changes.
-const _UI_Vscode_Source:&str = include_str!("UI/Vscode/Vscode.ts");
+const _UI_VSCode_Source:&str = include_str!("UI/VSCode/VSCode.ts");
 
 /// Compiled UI driver runner (Rest, build time).
 const UI_Runner_JS:&str = Compile::Probe!("Test/UI/Runner/Runner.ts");
 
 /// Compiled vscode stub for the UI driver test (Rest, build time).
-const UI_Vscode_JS:&str = Compile::Probe!("Test/UI/Vscode/Vscode.ts");
+const UI_VSCode_JS:&str = Compile::Probe!("Test/UI/VSCode/VSCode.ts");
 
 /// Tracks the probe source so cargo rebuilds when it changes.
 const _Probe_Source:&str = include_str!("../../Addon/Probe.ts");
@@ -320,7 +320,7 @@ fn Build_UI_Extension(
 
 	std::fs::create_dir_all(&Stub).expect("create vscode stub dir");
 
-	std::fs::write(Stub.join("index.js"), UI_Vscode_JS)
+	std::fs::write(Stub.join("index.js"), UI_VSCode_JS)
 		.expect("write vscode stub");
 
 	Out

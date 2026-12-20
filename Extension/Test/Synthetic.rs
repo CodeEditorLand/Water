@@ -136,7 +136,7 @@ fn Fixture_Schema() -> PathBuf {
 }
 
 /// Path to the `vscode` stub module the typed-args harness imports.
-fn Fixture_Vscode_Stub() -> PathBuf {
+fn Fixture_VSCode_Stub() -> PathBuf {
 	Repo().join("Element/Water/Extension/Test/Fixtures/vscode-stub.js")
 }
 
@@ -160,7 +160,7 @@ fn Run_Typed_Args(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 
 	std::fs::create_dir_all(&Stub).expect("create vscode stub dir");
 
-	std::fs::copy(Fixture_Vscode_Stub(), Stub.join("index.js"))
+	std::fs::copy(Fixture_VSCode_Stub(), Stub.join("index.js"))
 		.expect("copy vscode stub");
 
 	let Output = std::process::Command::new("node")
@@ -191,7 +191,7 @@ fn Write_Policy(Dir:&Path) -> PathBuf {
 }
 
 /// Reads and parses the generated `FuzzSkip.json` of `Out`.
-fn Policy_Json(Out:&Path) -> serde_json::Value {
+fn Policy_JSON(Out:&Path) -> serde_json::Value {
 	let Text = std::fs::read_to_string(Out.join("FuzzSkip.json"))
 		.expect("read FuzzSkip.json");
 
@@ -475,7 +475,7 @@ fn Fixture_Schema_Drives_Generated_Output() {
 
 	Assert_Js_Parses(&Extension_Text);
 
-	let FuzzSkip = Policy_Json(&Out);
+	let FuzzSkip = Policy_JSON(&Out);
 
 	assert_eq!(
 		FuzzSkip_Surfaces(&FuzzSkip),
@@ -558,7 +558,7 @@ fn Fixture_Schema_Drives_Generated_Output() {
 }
 
 #[test]
-fn Build_Synthetic_Reads_Schema_Json() {
+fn Build_Synthetic_Reads_Schema_JSON() {
 	let Model = Fixture_Model();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -608,7 +608,7 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 
 	Build::Fn(Water, &Out).expect("Rest-compiled base build writes");
 
-	let FuzzSkip = Policy_Json(&Out);
+	let FuzzSkip = Policy_JSON(&Out);
 
 	assert_eq!(FuzzSkip_Surfaces(&FuzzSkip).len(), 1);
 
@@ -835,7 +835,7 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 	Build::With_Policy(&Water, &Fixture_Policy(), &Out)
 		.expect("build with fixture policy path");
 
-	let Fixture = Policy_Json(&Out);
+	let Fixture = Policy_JSON(&Out);
 
 	assert_eq!(FuzzSkip_Surfaces(&Fixture), vec!["VSCodeAPI/env/openExternal"]);
 
@@ -944,7 +944,7 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 	Build::With_Policy(&Water, &Custom, &Custom_Out)
 		.expect("build with custom policy");
 
-	let Custom_Value = Policy_Json(&Custom_Out);
+	let Custom_Value = Policy_JSON(&Custom_Out);
 
 	assert_eq!(
 		FuzzSkip_Surfaces(&Custom_Value),
@@ -1057,7 +1057,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 	Build::With_Policy(&Water, &Fixture_Policy(), &Out)
 		.expect("build with fixture policy");
 
-	let Generated = Policy_Json(&Out);
+	let Generated = Policy_JSON(&Out);
 
 	let Policy_Text =
 		std::fs::read_to_string(Fixture_Policy()).expect("read fixture policy");
@@ -1205,7 +1205,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 }
 
 #[test]
-fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
+fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
 	let Model = Fixture_Schema_Model();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -1225,20 +1225,20 @@ fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
 
 	assert!(Out.join("FuzzSkip.json").is_file());
 
-	let Api_Text =
+	let API_Text =
 		std::fs::read_to_string(Out.join("API.json")).expect("read API.json");
 
-	let Api:serde_json::Value =
-		serde_json::from_str(&Api_Text).expect("API.json is valid JSON");
+	let API:serde_json::Value =
+		serde_json::from_str(&API_Text).expect("API.json is valid JSON");
 
 	// The emitted map is exactly the schema's first-overload parameter map
 	// derived from fixture facts (no hardcoded API list).
 	let Expected = serde_json::to_value(::Schema::Schema::API_Params(&Model))
 		.expect("API_Params serializes");
 
-	assert_eq!(Api, Expected);
+	assert_eq!(API, Expected);
 
-	let Show = Api["window.showInformationMessage"]
+	let Show = API["window.showInformationMessage"]
 		.as_array()
 		.expect("showInformationMessage params");
 
@@ -1257,7 +1257,7 @@ fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
 
 	assert_eq!(Show[1]["optional"], serde_json::json!(true));
 
-	let Open = Api["workspace.openTextDocument"]
+	let Open = API["workspace.openTextDocument"]
 		.as_array()
 		.expect("openTextDocument params");
 
@@ -1267,7 +1267,7 @@ fn Synthetic_Build_Emits_API_Json_From_Fixture_Schema() {
 
 	assert_eq!(Open[1]["optional"], serde_json::json!(true));
 
-	let Register = Api["languages.registerHoverProvider"]
+	let Register = API["languages.registerHoverProvider"]
 		.as_array()
 		.expect("registerHoverProvider params");
 

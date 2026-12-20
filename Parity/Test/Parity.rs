@@ -22,10 +22,10 @@
 //! - `Refuses_Missing_Inputs_And_Invalid_Artifacts` proves missing schema,
 //!   dictionary, events or reverse artifacts and malformed inputs/stubs return
 //!   `Err`.
-//! - `UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_Json`,
-//!   `UI_Generate_Refuses_Malformed_Package_Json`,
-//!   `UI_Receipt_Prefers_Generated_UI_Json_Over_Package_Fallback` and
-//!   `UI_Receipt_Refuses_Malformed_UI_Json` prove deterministic scenario
+//! - `UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_JSON`,
+//!   `UI_Generate_Refuses_Malformed_Package_JSON`,
+//!   `UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback` and
+//!   `UI_Receipt_Refuses_Malformed_UI_JSON` prove deterministic scenario
 //!   generation (dedupe/sort by `Id`, first package wins, counts) and the
 //!   generated `UI.json` preference and refusal in the receipt.
 //! - `MUST` fail the test when any count, list, ordering, digest or refusal
@@ -2488,7 +2488,7 @@ fn CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest() {
 /// Proves the CDP variant falls back to the `Harness/CDP.json` port when the
 /// events metadata carries no inspector port.
 #[test]
-fn CrossProcess_CDP_Port_Falls_Back_To_CDP_Json() {
+fn CrossProcess_CDP_Port_Falls_Back_To_CDP_JSON() {
 	let Root = Fixture();
 
 	let Dir = Root.path().join("Water");
@@ -2668,7 +2668,7 @@ fn CrossProcess_CDP_Rows_Already_In_Events_Are_Not_Double_Counted() {
 /// sorts scenarios by `Id`, counts kinds, and writes byte-identical `UI.json`
 /// across runs.
 #[test]
-fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_Json() {
+fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_JSON() {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("Repo");
@@ -2794,7 +2794,7 @@ fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_Json() {
 /// Proves `Parity::UI::Generate` refuses a malformed extension package with a
 /// path-prefixed error and writes no `UI.json`.
 #[test]
-fn UI_Generate_Refuses_Malformed_Package_Json() {
+fn UI_Generate_Refuses_Malformed_Package_JSON() {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("Repo");
@@ -2825,7 +2825,7 @@ fn UI_Generate_Refuses_Malformed_Package_Json() {
 /// Proves the UI receipt prefers a generated `<WaterDir>/UI.json` over the
 /// `Harness/Extension/package.json` fallback and reports coverage against it.
 #[test]
-fn UI_Receipt_Prefers_Generated_UI_Json_Over_Package_Fallback() {
+fn UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback() {
 	let Root = Fixture();
 
 	let Dir = Root.path().join("Water");
@@ -2912,7 +2912,7 @@ fn UI_Receipt_Prefers_Generated_UI_Json_Over_Package_Fallback() {
 /// Proves the UI receipt refuses a malformed generated `UI.json` with a
 /// path-prefixed error.
 #[test]
-fn UI_Receipt_Refuses_Malformed_UI_Json() {
+fn UI_Receipt_Refuses_Malformed_UI_JSON() {
 	let Root = Fixture();
 
 	let Dir = Root.path().join("Water");

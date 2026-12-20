@@ -5,7 +5,7 @@
 //! - `Frame(Type, Id, AckId, Body) -> Vec<u8>`: encodes one
 //!   `PersistentProtocol` frame (13-byte header: type, id, ack, length).
 //! - `Rpc_Request(Req, Proxy, Method, Args) -> Vec<u8>` and
-//!   `Rpc_Reply_Json(Req, Value) -> Vec<u8>`: encode `RPCProtocol` JSON-args
+//!   `Rpc_Reply_JSON(Req, Value) -> Vec<u8>`: encode `RPCProtocol` JSON-args
 //!   requests and `ReplyOKJSON` replies.
 //! - `Parse_Request(Body) -> Option<(u32, u8, String)>`: decodes the common
 //!   request header (`type`, request id, proxy id, method) from a JSON-args or
@@ -116,7 +116,7 @@ pub fn Rpc_Request(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
 }
 
 /// Encodes one `RPCProtocol` `ReplyOKJSON` body.
-pub fn Rpc_Reply_Json(Req:u32, Value:&Value) -> Vec<u8> {
+pub fn Rpc_Reply_JSON(Req:u32, Value:&Value) -> Vec<u8> {
 	let Text =
 		serde_json::to_string(Value).unwrap_or_else(|_| "null".to_string());
 

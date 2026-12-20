@@ -1269,16 +1269,16 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 
 	let Interface = "ExtHostRPC/IExtHostEditorTabsShape";
 
-	let Api = "VSCodeAPI/window/showInformationMessage";
+	let API = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
-			Row(Api, "exact"),
+			Row(API, "exact"),
 			Row(Main, "exact"),
 			Row(Host, "exact"),
 			Row(Interface, "exact"),
 		],
-		Some(&[Api, Main, Host, Interface]),
+		Some(&[API, Main, Host, Interface]),
 	);
 
 	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
@@ -1347,7 +1347,7 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 	);
 
 	assert!(
-		!Flat.contains(&Squash(&format!("Handler{{Surface:\"{Api}\""))),
+		!Flat.contains(&Squash(&format!("Handler{{Surface:\"{API}\""))),
 		"non-RPC surface must not appear in RPC.rs: {Text}"
 	);
 
@@ -1479,16 +1479,16 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	let Theming = "ExtHostRPC/MainThreadThemingShape";
 
-	let Api = "VSCodeAPI/window/showInformationMessage";
+	let API = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
-			Row(Api, "exact"),
+			Row(API, "exact"),
 			Row(Main, "exact"),
 			Row(Host, "exact"),
 			Row(Theming, "exact"),
 		],
-		Some(&[Api, Main, Host, Theming]),
+		Some(&[API, Main, Host, Theming]),
 	);
 
 	Emit::Fn(&Mountain, &WaterDir).expect("emit without protocol");
@@ -1852,11 +1852,11 @@ fn Fn_Emits_Mountain_RPC_Method_Dispatch_Lookups_Compile_And_Run() {
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
 
-	let Api = "VSCodeAPI/window/showInformationMessage";
+	let API = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(
-		&[Row(Api, "exact"), Row(Main, "exact"), Row(Host, "exact")],
-		Some(&[Api, Main, Host]),
+		&[Row(API, "exact"), Row(Main, "exact"), Row(Host, "exact")],
+		Some(&[API, Main, Host]),
 	);
 
 	Write_Protocol(
@@ -1937,11 +1937,11 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
 
-	let Api = "VSCodeAPI/window/showInformationMessage";
+	let API = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(
-		&[Row(Api, "exact"), Row(Main, "exact"), Row(Host, "exact")],
-		Some(&[Api, Main, Host]),
+		&[Row(API, "exact"), Row(Main, "exact"), Row(Host, "exact")],
+		Some(&[API, Main, Host]),
 	);
 
 	let Vine = Root.path().join("Element").join("Vine");
@@ -2019,14 +2019,14 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 	}
 
 	assert!(
-		!VineFlat.contains(&Squash(&format!("Handler{{Surface:\"{Api}\""))),
+		!VineFlat.contains(&Squash(&format!("Handler{{Surface:\"{API}\""))),
 		"Vine RPC.rs must carry only ExtHostRPC rows: {VineRPC}"
 	);
 
 	// Re-running with reordered rows stays byte-identical.
 	Write_Map(
 		&WaterDir,
-		&[Row(Host, "exact"), Row(Main, "exact"), Row(Api, "exact")],
+		&[Row(Host, "exact"), Row(Main, "exact"), Row(API, "exact")],
 	);
 
 	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
@@ -2073,16 +2073,16 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 
 	let Interface = "ExtHostRPC/IExtHostEditorTabsShape";
 
-	let Api = "VSCodeAPI/window/showInformationMessage";
+	let API = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
-			Row(Api, "exact"),
+			Row(API, "exact"),
 			Row(Main, "exact"),
 			Row(Host, "exact"),
 			Row(Interface, "exact"),
 		],
-		Some(&[Api, Main, Host, Interface]),
+		Some(&[API, Main, Host, Interface]),
 	);
 
 	let Vine = Root.path().join("Element").join("Vine");
@@ -2156,7 +2156,7 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 			Row(Host, "exact"),
 			Row(Interface, "exact"),
 			Row(Main, "exact"),
-			Row(Api, "exact"),
+			Row(API, "exact"),
 		],
 	);
 
@@ -2207,16 +2207,16 @@ fn Fn_Emits_Vine_Proto_Shape_Methods_From_Protocol_Source() {
 
 	let Theming = "ExtHostRPC/MainThreadThemingShape";
 
-	let Api = "VSCodeAPI/window/showInformationMessage";
+	let API = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
-			Row(Api, "exact"),
+			Row(API, "exact"),
 			Row(Main, "exact"),
 			Row(Host, "exact"),
 			Row(Theming, "exact"),
 		],
-		Some(&[Api, Main, Host, Theming]),
+		Some(&[API, Main, Host, Theming]),
 	);
 
 	let Protocol = Root
@@ -2300,7 +2300,7 @@ export interface MainThreadThemingShape {
 			Row(Theming, "exact"),
 			Row(Host, "exact"),
 			Row(Main, "exact"),
-			Row(Api, "exact"),
+			Row(API, "exact"),
 		],
 	);
 

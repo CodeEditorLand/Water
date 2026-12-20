@@ -367,7 +367,7 @@ mod Tests {
 	/// Asserts TS2322 is recorded with file, 1-based line/col, category and
 	/// message, the report is written, and `Fn` refuses with `tsrs:` status.
 	#[test]
-	fn Diagnostics_Are_Written_As_Structured_Json() {
+	fn Diagnostics_Are_Written_As_Structured_JSON() {
 		let _Guard = Lock.lock().unwrap_or_else(|Error| Error.into_inner());
 
 		let Root = Scratch("error");

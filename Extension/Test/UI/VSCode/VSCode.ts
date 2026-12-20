@@ -1,7 +1,7 @@
 /**
- * # Water/Extension/Test/UI/Vscode: minimal vscode stub for the UI driver test
+ * # Water/Extension/Test/UI/VSCode: minimal vscode stub for the UI driver test
  *
- * @module Water/Extension/Test/UI/Vscode
+ * @module Water/Extension/Test/UI/VSCode
  *
  * ## Contract
  *

@@ -5,6 +5,10 @@
 //! - `Fn(WaterDir) -> Result<Value, String>`: runs the gates in fixed order and
 //!   writes `<WaterDir>/Selfcheck.json`:
 //!   - `coverage`: `Coverage::Coverage::Fn(WaterDir, WaterDir)`.
+//!   - `route`: `Coverage::Coverage::Check(WaterDir)`; the hard route gate
+//!     requires `route/gap == 0` and `unmatched == 0` over the
+//!     `Coverage.json` partition (`declared = observed union policySkipped
+//!     union unobservable union control union gap`).
 //!   - `reverse` and `reverse_determinism`: `Reverse::Reverse::Fn` twice,
 //!     comparing the raw bytes of `Reverse.json`.
 //!   - `parity` and `parity_determinism`: `Parity::Parity::Fn` twice, comparing
@@ -79,6 +83,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		Ok(_) => Check(&mut Checks, "coverage", true, "Coverage.json"),
 
 		Err(Error) => Check(&mut Checks, "coverage", false, &Error),
+	}
+
+	// Route gate: probe-first partition, gap == 0 and unmatched == 0.
+	match Coverage::Coverage::Check(WaterDir) {
+		Ok(Detail) => Check(&mut Checks, "route", true, &Detail),
+
+		Err(Error) => Check(&mut Checks, "route", false, &Error),
 	}
 
 	// Reverse gate plus byte determinism across two runs.

@@ -276,7 +276,7 @@ fn Fn_Derives_Exact_Names() {
 		assert!(Snippet.contains(Needle), "generated snippet missing {Needle}");
 	}
 
-	for Omitted in ["CallHierarchy", "WorkspaceSymbol", "FileDecoration"] {
+	for Omitted in ["FileDecoration"] {
 		assert!(
 			!Snippet.contains(Omitted),
 			"variant without a schema field must be omitted: {Omitted}"

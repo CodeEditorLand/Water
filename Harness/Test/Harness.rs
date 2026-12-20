@@ -101,7 +101,7 @@ async fn Missing_Editor_Is_Refused() {
 /// Proves an Editor without `package.json` is refused as
 /// `Editor_Package_Missing`.
 #[tokio::test]
-async fn Editor_Without_Package_Json_Is_Refused() {
+async fn Editor_Without_Package_JSON_Is_Refused() {
 	let Editor = tempfile::tempdir().unwrap();
 
 	std::fs::create_dir_all(Editor.path().join("src")).unwrap();
@@ -913,7 +913,7 @@ fn Ready_Filter_Keeps_Node_Target_With_Debugger_Urls() {
 /// Proves `Ready::Target` fetches a JSON target list and filters it to node
 /// targets with URLs.
 #[tokio::test]
-async fn Ready_Target_Fetches_And_Filters_Json_List() {
+async fn Ready_Target_Fetches_And_Filters_JSON_List() {
 	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1011,7 +1011,7 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 
 	assert_eq!(Method, "$initializeWorkspace");
 
-	let Reply = Activate::Rpc_Reply_Json(4, &serde_json::json!(null));
+	let Reply = Activate::Rpc_Reply_JSON(4, &serde_json::json!(null));
 
 	assert_eq!(Reply[0], Activate::Reply);
 
@@ -1348,7 +1348,7 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 /// Proves `Events::From_Store` exports the same JSON shape and keys as
 /// `Events::Fn`.
 #[test]
-fn Events_Export_From_Store_Keeps_Events_Json_Shape() {
+fn Events_Export_From_Store_Keeps_Events_JSON_Shape() {
 	let Dir = tempfile::tempdir().unwrap();
 
 	let mut Store =

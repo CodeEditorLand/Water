@@ -188,7 +188,7 @@ pub(super) fn Sample_Arg(Param:&Param) -> String {
 	}
 
 	if Type.contains("Provider") {
-		return format!("__WaterSyntheticProvider({})", Json_String(Type));
+		return format!("__WaterSyntheticProvider({})", JSON_String(Type));
 	}
 
 	if Type.contains("string[]") {
@@ -228,6 +228,6 @@ pub(super) fn Sample_Arg(Param:&Param) -> String {
 
 /// JSON-encodes a string for generated JavaScript; falls back to `""` when
 /// encoding fails.
-pub(super) fn Json_String(Text:&str) -> String {
+pub(super) fn JSON_String(Text:&str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| r#""""#.to_string())
 }

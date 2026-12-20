@@ -623,7 +623,19 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	let (_Root, _Editor, Dir) = Tree();
 
-	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
+	let Skipped:Vec<Value> = Model()
+		.Methods
+		.iter()
+		.map(|Method| {
+			json!({
+				"Skip": true,
+				"Strategy": "Skip",
+				"Surface": format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name)
+			})
+		})
+		.collect();
+
+	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": Skipped }))
 		.expect("write Policy.json");
 
 	let Generated = Dir.join("Generated").join("Water");
@@ -654,6 +666,7 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 		Names,
 		vec![
 			"coverage",
+			"route",
 			"reverse",
 			"reverse_determinism",
 			"parity",

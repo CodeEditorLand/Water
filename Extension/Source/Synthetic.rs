@@ -192,7 +192,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 	}
 
 	let Method_Names:Vec<String> =
-		Methods.iter().map(|Each| Parse::Json_String(&Each.Name)).collect();
+		Methods.iter().map(|Each| Parse::JSON_String(&Each.Name)).collect();
 
 	let Methods_Section = TS::Const(
 		"__WaterSyntheticMethods",

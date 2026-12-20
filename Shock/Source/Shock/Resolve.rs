@@ -111,7 +111,7 @@ mod Tests {
 
 	/// Asserts the debugger URL is read from `<prefix>/json/list`.
 	#[tokio::test]
-	async fn Resolves_WebSocket_Debugger_Url_From_Json_List() {
+	async fn Resolves_WebSocket_Debugger_Url_From_JSON_List() {
 		let Listener =
 			tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
@@ -160,7 +160,7 @@ mod Tests {
 
 	/// Asserts an empty JSON list is refused with `No_Inspector_URL`.
 	#[tokio::test]
-	async fn Refuses_Json_List_Without_Debugger_Url() {
+	async fn Refuses_JSON_List_Without_Debugger_Url() {
 		let Listener =
 			tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 

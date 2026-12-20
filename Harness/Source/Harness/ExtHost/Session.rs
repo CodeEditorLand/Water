@@ -307,7 +307,7 @@ async fn Session_Loop(
 								let Reply = super::super::Activate::Reply_For(&Method);
 
 								let BodyOut =
-									super::super::Activate::Rpc_Reply_Json(Req, &Reply);
+									super::super::Activate::Rpc_Reply_JSON(Req, &Reply);
 
 								let Out = super::super::Activate::Frame(
 									super::super::Activate::Regular,

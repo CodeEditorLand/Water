@@ -275,6 +275,18 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			}
 		},
 
+		Some(Enum::Route { WaterDir }) => {
+			match Coverage::Coverage::Check(&WaterDir) {
+				Ok(Detail) => {
+					println!("{}", Detail);
+
+					Ok(())
+				},
+
+				Err(Error) => Err(format!("Route refused: {}", Error)),
+			}
+		},
+
 		Some(Enum::Reverse { WaterDir }) => {
 			match Reverse::Reverse::Fn(&WaterDir) {
 				Ok(Value) => {

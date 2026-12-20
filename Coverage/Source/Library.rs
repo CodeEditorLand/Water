@@ -8,14 +8,16 @@
 //!   parses the Editor via `Schema`) union `Dictionary.json`,
 //!   `Map/Mountain.json`, `Generated/Water/**`, optional observed events
 //!   (`Harness/Events.json` else `Events.json`) or tile receipts
-//!   (`Tile/**/*.json`), and writes `<WaterDir>/Coverage.json`.
+//!   (`Tile/**/*.json`), and writes `<WaterDir>/Coverage.json` with the legacy
+//!   ledger and the route partition; `Coverage::Check` gates the route
+//!   partition (`gap == 0`, `unmatched == 0`).
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `Coverage` owns the refusals
 //!   (missing schema source, missing dictionary/map, malformed JSON).
 //! - It is a standalone crate dependency; Water's Configuration binary calls it
-//!   as `Coverage::Coverage::Fn`.
+//!   as `Coverage::Coverage::Fn` and `Coverage::Coverage::Check`.
 
 #![allow(
 	non_snake_case,

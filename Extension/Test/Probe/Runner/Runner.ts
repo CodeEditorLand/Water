@@ -98,7 +98,7 @@ class FakeRPCProtocol {
 
 const RpcModule: any = { RPCProtocol: FakeRPCProtocol };
 
-const VscodeStub: any = {
+const VSCodeStub: any = {
 	commands: {
 		executeCommand(Name: string): string {
 			const Rpc: any = (globalThis as any).__TestRpc;
@@ -139,7 +139,7 @@ const RealLoad: any = Module._load;
 
 	IsMain: any,
 ): any {
-	if (Request === "vscode") return VscodeStub;
+	if (Request === "vscode") return VSCodeStub;
 
 	if (Request === "fake-rpc") return RpcModule;
 
@@ -153,9 +153,9 @@ if (ProbePath) {
 }
 
 (async () => {
-	const Vscode: any = require("vscode");
+	const VSCode: any = require("vscode");
 
-	Vscode.window.showInformationMessage("hello");
+	VSCode.window.showInformationMessage("hello");
 
 	const RpcMod: any = require("fake-rpc");
 
@@ -169,7 +169,7 @@ if (ProbePath) {
 
 	Protocol._remoteCall("MainThreadWindow", "notify", []);
 
-	Vscode.commands.executeCommand("waterProbe.find");
+	VSCode.commands.executeCommand("waterProbe.find");
 
 	const Channel: any = new (globalThis as any).MessageChannel();
 

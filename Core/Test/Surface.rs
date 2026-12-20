@@ -100,7 +100,7 @@ fn Model() -> Model {
 
 /// Checks the exact declared, callable, field, API and symbol sets.
 #[test]
-fn Declared_Callable_Fields_And_Api_Are_Exact() {
+fn Declared_Callable_Fields_And_API_Are_Exact() {
 	let Model = Model();
 
 	let Declared = Surface::Declared(&Model);
@@ -494,23 +494,23 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 
 	assert!(!Callable.Observed);
 
-	let Api = Rows
+	let API = Rows
 		.iter()
 		.find(|Row| Row.Id == "window.showInformationMessage")
 		.expect("API row");
 
-	assert_eq!(Api.Kind, Kind::Callable);
+	assert_eq!(API.Kind, Kind::Callable);
 
-	assert_eq!(Api.Namespace, "window");
+	assert_eq!(API.Namespace, "window");
 
-	assert!(Api.Declared);
+	assert!(API.Declared);
 }
 
 /// Checks that the shared table writes byte-identical JSON, Rust and
 /// TypeScript artifacts across repeated runs and that JSON rows round-trip
 /// through `Load::Fn`.
 #[test]
-fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
+fn Table_Writes_Deterministic_JSON_Rust_And_TypeScript() {
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
@@ -520,7 +520,7 @@ fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
 
 	let Count = Surface::Table::Fn(Dir.path()).expect("table");
 
-	let Json_First =
+	let JSON_First =
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
 			.expect("read SurfaceTable.json");
 
@@ -533,7 +533,7 @@ fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
 	assert_eq!(Count, Surface::Rows::Fn(&Model(), &Dictionary).len());
 
 	let Value:serde_json::Value =
-		serde_json::from_str(&Json_First).expect("valid SurfaceTable.json");
+		serde_json::from_str(&JSON_First).expect("valid SurfaceTable.json");
 
 	let Items = Value
 		.get("surfaces")
@@ -577,7 +577,7 @@ fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
 			.expect("read json again"),
-		Json_First
+		JSON_First
 	);
 
 	assert_eq!(
@@ -603,7 +603,7 @@ fn Table_Writes_Deterministic_Json_Rust_And_TypeScript() {
 /// Checks `Load::Fn` accepts valid table JSON and refuses every malformed
 /// shape with a path-naming error.
 #[test]
-fn Load_Validates_Table_Json() {
+fn Load_Validates_Table_JSON() {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Valid = Dir.path().join("SurfaceTable.json");

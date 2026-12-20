@@ -232,31 +232,42 @@ through `Runtime.evaluate`. One file per concept (`Resolve`, `Parse`, `Connect`,
 `SendText`, `SendPong`, `ReadText`, `Request`, `Evaluate`, `Call`, `Attach`,
 `Drain`, `Multi`, `MultiDrain`, `Switch`, `Failure`).
 
-**Two Kinds of Parity** - Structural / coverage / identity parity is automatic:
-the declared set equals the generated/registered set (exact VS Code names,
-aliases, fields, stubs, handlers, dispatch arms, impls and routes), proved by
-syntax-parsed two-way gates. Behavioural parity is not automatic: the same call
-and arguments produce the same result, error, chain and state as the pinned VS
-Code service, which needs an independent upstream oracle and a real candidate
-(emitted Rust or live consumer). The receipts below currently provide the first
-kind plus recorded/model evidence for the second; behaviourally proven surfaces
-are 0. `Coverage.json` is a name ledger (`emitted` is name-harvested, `observed`
-includes error rows; gap and unmatched are not gated); `Parity.json` `match 105`
-is recorded-event ledger consistency; `replay.match 28` is a round-trip through
-the generated `NATIVE` table built from the same recorded samples;
-`Differential.json` `match 11` compares recorded rows with the generated
-`Surfaces.rs` routing model; `Oracle.json` is test metadata plus a bounded
-mocha subset execution receipt (21 files / 43 suites / 234 tests), not the full
-suite.
-Full comparison: `.notes/plan/Splash-Water/Parity-Comparison.md`.
+**Two Kinds of Parity** - The single source for the route partition, the hard
+gate and the separation of parities is
+`.notes/standard/Water-Route/STANDARD.md`. Structural / coverage / identity
+parity is the `Coverage.json` route partition:
+`declared = observed union policySkipped union unobservable union control union
+gap`, with `gap == 0` and `unmatched == 0` enforced by `Coverage::Check`
+(`Water Route --WaterDir <dir>` and the `Selfcheck` `route` check). Behavioural
+parity is separate: the same call and arguments produce the same result, error,
+chain and state as the pinned VS Code service, which needs an independent
+reference (pinned VS Code) and candidate (emitted Rust or live consumer);
+receipts that cannot name their reference and candidate cannot claim parity.
+`Replay.json`, `Parity.json`, `Shortcuts.json`, `Differential` and `Oracle` are
+recorded/behavioural evidence, not the structural partition. Current route
+partition: declared 404, observed 399, policySkipped 1
+(`VSCodeAPI/env/openExternal`), unobservable 0, control 1 (`CDP/switch`), gap
+4, unmatched 0; the gate currently fails on the 4 gap rows until the route-gap
+lane closes them. Behaviourally proven surfaces remain 0. Full comparison:
+`.notes/plan/Splash-Water/Parity-Comparison.md`.
 
 **Coverage Ledger** - `Coverage` writes `Coverage.json` with sorted,
-deduplicated `declared` / `emitted` / `observed` / `gap` sets plus
+deduplicated legacy sets (`declared` / `emitted` / `observed` / `gap` plus
 `dictionaryDeclared`, `dictionaryObserved`, `schemaDeclared`, `schemaObserved`,
-`unmatched` and over-reporting lists. Current receipt: declared 469, emitted
-832, observed 398, gap 4, unmatched 208 raw (canonical Flow projection 1
-ignoring `Node/*` and `ExtHostRPC/*`). Every set is a `BTreeSet`, so the output
-is deterministic.
+`unmatched`, `policySkipped`, `unobservable`, `control`) and the `route`
+partition (`declared`, `observed`, `policySkipped`, `unobservable`, `control`,
+`gap`, `unmatched`, `counts`). Every route candidate appears exactly once;
+`Coverage::Check` is the hard gate (`route/gap == 0`, `unmatched == 0`),
+exposed as `Water Route --WaterDir <dir>` and the `Selfcheck` `route` check.
+Current receipt: legacy declared 469, emitted 832, observed 399, gap 4,
+policySkipped 1, control 1, unmatched 0; route declared 404 = observed 399 +
+policySkipped 1 + unobservable 0 + control 1 + gap 4, route gap 4
+(`ExtHostRPC/ExtHostChatAgentsShape2`,
+`VSCodeAPI/comments/createCommentController`,
+`VSCodeAPI/window/showOpenDialog`, `VSCodeAPI/window/showSaveDialog`),
+unmatched 0. The gate fails until those four rows are observed or classified.
+Standard: `.notes/standard/Water-Route/STANDARD.md`. Every set is a `BTreeSet`,
+so the output is deterministic.
 
 **Reverse Normalization** - `Reverse` normalizes every observed port 1:1 against
 schema declared names first and dictionary-only surfaces second, writes
@@ -370,20 +381,23 @@ until the digest repeats or the pass cap is reached (`Flow.json`); it records
 `Flow::Revision` (FileSHA, ParserVersion, ModelRevision, 159 surface
 fingerprints) in `revisions/Latest.json` + `<FileSHA>.json` and `Flow::Docs`
 writes `Target/Docs/GOALS.md` from flow/coverage/parity/receipt numbers.
-`Selfcheck` runs 11 gates in fixed order: `coverage`, `reverse` and
+`Selfcheck` runs 12 gates in fixed order: `coverage`, `route`, `reverse` and
 `reverse_determinism`, `parity` and `parity_determinism`, `naming`,
 `fixture_round_trip`, `fixture_determinism`, `policy`, `receipts` and `tests`.
-It proves `reverse` and `parity` are byte-deterministic across two runs, gates
-emitted identifiers and exact map rows against `Schema.json`/`Dictionary.json`,
-regenerates the TypeScript fixtures from the schema and reparses them, checks
-`Policy.json` and `receipts/`, runs the Water crate test suites via cargo
-metadata (with a `WATER_SELFCHECK_TESTS` recursion guard), and writes
-`Selfcheck.json`. The current on-disk receipt is `ok: true` with 11 checks
-(coverage, reverse, reverse_determinism, parity, parity_determinism, naming,
-fixture_round_trip, fixture_determinism, policy, receipts, tests; 6 receipts;
-tests 277 passed, 0 failed across 70 suites). A failing gate is recorded as
-`ok: false` while the sweep continues; the CLI exits 0 when `ok` is true and 1
-otherwise.
+`route` calls `Coverage::Coverage::Check(WaterDir)` and fails on `route/gap > 0`
+or `unmatched > 0`; the partition equation and counts live in
+`Coverage.json` under `route` (standard:
+`.notes/standard/Water-Route/STANDARD.md`). It proves `reverse` and `parity` are
+byte-deterministic across two runs, gates emitted identifiers and exact map rows
+against `Schema.json`/`Dictionary.json`, regenerates the TypeScript fixtures
+from the schema and reparses them, checks `Policy.json` and `receipts/`, runs
+the Water crate test suites via cargo metadata (with a `WATER_SELFCHECK_TESTS`
+recursion guard), and writes `Selfcheck.json`. The contract now has 12 checks
+(coverage, route, reverse, reverse_determinism, parity, parity_determinism,
+naming, fixture_round_trip, fixture_determinism, policy, receipts, tests); on
+the current `Target/Coverage.json` the `route` check fails with route gap 4 and
+unmatched 0. A failing gate is recorded as `ok: false` while the sweep
+continues; the CLI exits 0 when `ok` is true and 1 otherwise.
 
 **Incremental Revisions** - `Flow::Revision` records `FileSHA` (sha256 over the
 four schema source files), `ParserVersion` (`Schema/0.1.0/oxc-0.163`),
@@ -466,7 +480,7 @@ JSON ledgers, not hand-tracked.
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Flow (`Flow.json`)                             | maxPasses 2, passes 2, stable true, pass 1 and pass 2 digest `1f5988d20b130f66df2ff004f449d1ddd546be61de4a4aa1b22f43651a0160c8` (live; 1478 then 1460 events, exit ok, port 9231), resumed true, added/removed/changed 0; Policy input file digest `d127d171513bbc0176d86b1849fb320b59c375f778a6f6be9c5866330512aa68`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Revision (`revisions/Latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (217,158 chars for 108,579 bytes; not sha256), 159 surface fingerprints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Coverage (`Coverage.json`)                     | declared 469, emitted 832, observed 398, gap 4; dictionaryDeclared 401, dictionaryObserved 363, schemaDeclared 68, schemaObserved 35, unmatched 208 raw (canonical Flow projection 1 ignoring `Node/*` and `ExtHostRPC/*`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Coverage (`Coverage.json`)                     | legacy declared 469, emitted 832, observed 399, gap 4, policySkipped 1, control 1, unmatched 0; dictionaryDeclared 401, dictionaryObserved 364, schemaDeclared 68, schemaObserved 35; route declared 404 = observed 399 + policySkipped 1 (`VSCodeAPI/env/openExternal`) + unobservable 0 + control 1 (`CDP/switch`) + gap 4 (`ExtHostRPC/ExtHostChatAgentsShape2`, `VSCodeAPI/comments/createCommentController`, `VSCodeAPI/window/showOpenDialog`, `VSCodeAPI/window/showSaveDialog`), unmatched 0; `Coverage::Check` / `Water Route` fails on the 4 route gap rows |
 | Reverse (`Reverse.json`)                       | declared 434, observed 398, emitted 401, artifacts 70, declared_only 33, dictionary_only 366, unmatched 208 raw (canonical Flow projection 1), aliases 35                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Parity (`Parity.json`, `receipts/Parity.json`) | declared 402, observed 398, unexercised 4, match 105, mismatch 0, expected 293, aliases 35, fields 32; replay args 137 / match 28 / mismatch 109 / skipped 328 (295 error rows + 33 empty Args), expected 109; replay class `Provider_Passthrough` 109 across 77 surfaces (33 on `VSCodeAPI/commands/executeCommand`; no `Native`/`Relay`/`Discard` mismatches)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Differential (`receipts/Differential.json`)    | calls 288, cases 288, events 1460, match 11, mismatch 277, diffs 615 (result 248, error 194, chain 173), expected 54, seeds 3; mismatch classes `Missing_Surface` 498, `Expected_Failure` 54, `Provider_Passthrough` 56, `Chain_Stack_Head` 7 (no `Provider_Relay`/`Provider_Discard`/`Native_Mismatch`/`Provider_Unknown`); seeds `[459, 7, 20261220]`, primary 459, sample 96; `digests.cases` `1c302bcb00da5dd5922f1e06ffc255439a1b17db846aaab02e0a5b3f35e09153`; input digests Events `3083835c...`, Parity `d73f2d8e...`, Policy `d127d171...`, surfaces `66a9ce07...`; parity 402/398/4/105/0/293; policy 370 surfaces; gap `feasible: false` (recorded `Harness/Events.json` upstream, generated `Surfaces.rs` tile model not emitted Rust crate, stack head/tile route chains only, no live VS Code upstream replay) |
@@ -477,7 +491,7 @@ JSON ledgers, not hand-tracked.
 | Harness (`Harness/Events.json`)                | 1460 events (1161 ok / 299 error; fuzz/ok 102, fuzz/fail 292, synthetic/ok 33, ui/ok 32, flow 995, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 547, ext-host target 913; `CDP/switch` 2 total (1 per target); synthetic 35 methods; environment production installed 0 (reused)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | CDP (`Harness/CDP.json`)                       | 89 rows (2 `CDP` + 87 `Renderer`), port 9231, targets 2 sorted (`ws://127.0.0.1:63123/...`, `ws://127.0.0.1:9231/...`), events digest `de1f58a4735b4c00d33e4304e9cfd24ea46333ea8d1546bb31e7adc23e0c1e35`, file digest `4aa8c8b6538ee71fc12ffb740ebed1a7edfcd8590a259d05f3bc17101ce567b3`; sidecar built by `Harness::CDP::Write` from the 1460-row warm `Events.json`; `receipts/CrossProcess.json` merges 89 rows without double counting (events 1460, CDP 2, Renderer 87, targets 2) and records `digests.cdpEvents` `4aa8c8b6...`                                                                                                                                                                                                                                                                                                                         |
 | UI (`receipts/UI.json`)                        | scenarios 1232, observed 32, missing 1200, ok 32, fail 0, steps 32, surfaces 1, extra 0, failures 0, source `Target/UI.json`; flows `ui/ok` 32, PIDs 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Selfcheck (`Selfcheck.json`)                   | ok true, 11 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests (277 passed, 0 failed across 70 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Selfcheck (`Selfcheck.json`)                   | 12 checks: coverage, route, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests; `route` fails with route gap 4 / unmatched 0 (`ok: false` until the route-gap lane closes the four rows)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Mountain (`receipts/Mountain.json`)            | status `verified`; dictionary 434 surfaces / 401 unique, map 401 exact rows, generated 401 rows (28 Native / 373 Passthrough) across 409 files / 407 `.rs`, 29 feature-map entries, 28 Native handlers, 28 shortcuts, 2 overrides; schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 3, unmappedSchemaSymbols 4; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`)                                                                                                                                                                                                                                                                                                                                                                                              |
 | Tests                                          | 247 `#[test]` in Water crates (221 in 21 `Test/*.rs` files + 26 inline) and 11 in `Substrate/Hosted`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
@@ -491,12 +505,13 @@ port 9231) with `Policy.json` file digest `d127d171...` as its Policy input.
 `Parity.json` records match 105 / expected 293 (replay 137 / 28 / 109 / 328,
 expected 109, skipped 295 error + 33 empty Args, class `Provider_Passthrough`
 109 across 77 surfaces); `Target/Docs/GOALS.md` digest `5a42578c...` agrees with
-Parity and Coverage (469 / 832 / 398 / 4). Coverage/Reverse raw `unmatched` is
-208 (192 `ExtHostRPC/*` + 15 `Node/*` + 1 canonical); the Flow canonical
-projection ignores `Node/*` and `ExtHostRPC/*`, leaving 1. `Selfcheck.json` was
-refreshed after this lane (`ok: true`, 11 checks, 6 receipts, 277 passed / 0
-failed across 70 suites); `receipts/Differential.json` and
-`receipts/CrossProcess.json` were refreshed with the 1460-event warm run.
+Parity and Coverage (legacy 469 / 832 / 399 / 4; route 404 / 399 / 1 / 0 / 1 /
+4). `Coverage.json` now records `unmatched` 0 and the route partition; the old
+raw `unmatched` 208 projection is superseded. `Selfcheck` has 12 checks
+including `route`; on the current `Coverage.json` the route gate fails with
+route gap 4 / unmatched 0 until the route-gap lane closes the four rows;
+`receipts/Differential.json` and `receipts/CrossProcess.json` were refreshed
+with the 1460-event warm run.
 `Harness/CDP.json` is the filtered CDP/Renderer sidecar (`Harness::CDP::Write`)
 from that same warm run: 89 rows (2 `CDP` + 87 `Renderer`), port 9231, 2
 sorted targets, events digest
@@ -631,7 +646,7 @@ graph LR
 | Component       | Path                                          | Description                                                                                                                                                                                                                                    |
 | --------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Library Entry   | `Configuration/Source/Library.rs`             | Declares the Water modules and re-exports the generator/probe crates under `Water::*` names.                                                                                                                                                   |
-| CLI             | `Configuration/Source/Binary.rs`              | `Water` CLI: `demo`, `vscode`, `map`, `surface`, `emit`, `schema`, `coverage`, `reverse`, `parity`, `policy`, `oracle`, `flow`, `selfcheck`, `docs`, `environment`, `typecheck`, `shock`, `switch`, `drain`, `harness`, `node`, `node-build`.  |
+| CLI             | `Configuration/Source/Binary.rs`              | `Water` CLI: `demo`, `vscode`, `map`, `surface`, `emit`, `schema`, `coverage`, `route`, `reverse`, `parity`, `policy`, `oracle`, `flow`, `selfcheck`, `docs`, `environment`, `typecheck`, `shock`, `switch`, `drain`, `harness`, `node`, `node-build`.  |
 | Fabric Model    | `Configuration/Source/Fabric.rs`              | Ports, wires and weaves; `Legal`, `Enumerate`, `Strand`.                                                                                                                                                                                       |
 | Wafer / Tile    | `Configuration/Source/Wafer.rs`, `Tile.rs`    | Development working row and durable repository row; state machine transitions.                                                                                                                                                                 |
 | Splash          | `Configuration/Source/Splash.rs`              | `Diff`, `Promote` and one full `Run` pass.                                                                                                                                                                                                     |
@@ -915,8 +930,11 @@ cargo run -p Water -- Surface --Common <CommonRoot> --Mountain <MountainRoot> --
 # Schema: write Schema.json from the Editor's VS Code schema files
 cargo run -p Water -- Schema --Editor <Editor> --WaterDir <water-dir>
 
-# Coverage: compute the coverage ledger (declared/emitted/observed/gap)
+# Coverage: compute the coverage ledger (declared/emitted/observed/gap + route partition)
 cargo run -p Water -- Coverage --Editor <Editor> --WaterDir <water-dir>
+
+# Route: run the hard route gate over Coverage.json (gap == 0, unmatched == 0; exits non-zero on failure)
+cargo run -p Water -- Route --WaterDir <water-dir>
 
 # Reverse: reverse observed events into Mountain-side stubs (Reverse.json)
 cargo run -p Water -- Reverse --WaterDir <water-dir>

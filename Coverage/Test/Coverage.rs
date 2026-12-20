@@ -701,7 +701,7 @@ fn Deterministic_Output_Across_Runs() {
 /// Checks that a missing `Schema.json` falls back to parsing the Editor via
 /// `Schema`.
 #[test]
-fn Parses_Editor_When_Schema_Json_Is_Absent() {
+fn Parses_Editor_When_Schema_JSON_Is_Absent() {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");

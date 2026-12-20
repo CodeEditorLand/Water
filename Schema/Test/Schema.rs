@@ -323,7 +323,7 @@ fn Parse_Fixture_Near_Duplicates() {
 /// Asserts `Schema.json` carries the expected interfaces, methods and API
 /// entries.
 #[test]
-fn Write_Schema_Json() {
+fn Write_Schema_JSON() {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Count = Schema::Fn(&Real_Features(), &Real_ExtHost(), Dir.path())
@@ -816,7 +816,7 @@ fn Parse_VSCode_Dts_Types_Fixture() {
 /// Asserts the fixture `vscode.d.ts` preserves overloads, params and
 /// optionality.
 #[test]
-fn Parse_Vscode_Dts_Fixture() {
+fn Parse_VSCode_Dts_Fixture() {
 	let API = Schema::Parse::API(&Fixture("vscode.d.ts"))
 		.expect("fixture vscode.d.ts parses");
 
@@ -958,7 +958,7 @@ fn API_Params_Map() {
 
 /// Asserts a missing file and a non-vscode module block are refused.
 #[test]
-fn Missing_Vscode_Dts_Refused() {
+fn Missing_VSCode_Dts_Refused() {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Missing = Dir.path().join("missing.d.ts");

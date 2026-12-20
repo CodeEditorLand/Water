@@ -290,7 +290,7 @@ fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
 /// Asserts counts, surface lists, the exact top-level keys, the written file
 /// and the sorted artifact list for one reverse run.
 #[test]
-fn Normalizes_Observed_And_Writes_Reverse_Json() {
+fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -1088,7 +1088,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 /// Asserts every missing or malformed input and every bad `Port` returns the
 /// documented `Err`.
 #[test]
-fn Refuses_Missing_Inputs_And_Malformed_Json() {
+fn Refuses_Missing_Inputs_And_Malformed_JSON() {
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");

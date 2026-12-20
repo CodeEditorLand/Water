@@ -122,7 +122,7 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 	let Common = Editor.join("src/vs/workbench/api/common");
 
 	if !Common.is_dir() {
-		return Err(format!("Editor_ApiCommon_Missing: {}", Common.display()));
+		return Err(format!("Editor_APICommon_Missing: {}", Common.display()));
 	}
 
 	let API_Impl = Common.join("extHost.api.impl.ts");

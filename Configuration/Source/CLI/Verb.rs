@@ -4,9 +4,9 @@
 //!
 //! - `Enum`: the closed set of Water verbs, one variant per command spelling
 //!   (`Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Emit`,
-//!   `Environment`, `Typecheck`, `Surface`, `Schema`, `Coverage`, `Reverse`,
-//!   `Parity`, `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`,
-//!   `Policy`, `Oracle`).
+//!   `Environment`, `Typecheck`, `Surface`, `Schema`, `Coverage`, `Route`,
+//!   `Reverse`, `Parity`, `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`,
+//!   `NodeBuild`, `Policy`, `Oracle`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -167,6 +167,14 @@ pub enum Enum {
 		Editor:PathBuf,
 
 		/// The water directory
+		#[arg(long = "WaterDir")]
+		WaterDir:PathBuf,
+	},
+
+	/// Run the hard route gate over Coverage.json (gap == 0, unmatched == 0)
+	#[command(name = "Route")]
+	Route {
+		/// The water directory holding Coverage.json
 		#[arg(long = "WaterDir")]
 		WaterDir:PathBuf,
 	},
