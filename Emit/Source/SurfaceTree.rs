@@ -22,6 +22,9 @@
 //!   overwritten.
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
+//! - `MUST` gate every `SurfaceTable.json` surface and every optional policy /
+//!   shortcut table surface against `RouteState.json` (`Gate::Require`) before
+//!   any file is written.
 //! - Refuses a missing/malformed `SurfaceTable.json`, a duplicate row ID, a
 //!   non-schema surface row shape, a non-callable/non-field kind, or a
 //!   malformed optional table artifact (mechanism: `Result`).
@@ -50,6 +53,22 @@ const MANIFEST:&str = ".Water_Emit.json";
 /// `Wind` is the single owner; other Elements resolve the table from the
 /// `@codeeditorland/wind` package instead of receiving duplicate copies.
 pub fn Elements() -> &'static [&'static str] { &["Wind"] }
+
+/// Returns the sorted unique surface names from
+/// `<WaterDir>/SurfaceTable.json`.
+///
+/// # Errors
+///
+/// Returns `SurfaceTable_Missing` or `SurfaceTable_Invalid` when the shared
+/// table is absent or malformed.
+pub fn Surfaces(WaterDir:&Path) -> Result<Vec<String>, String> {
+	let Rows = Read_Rows(WaterDir)?;
+
+	let Out:BBTreeSet<String> =
+		Rows.into_iter().map(|Row| Row.Surface).collect();
+
+	Ok(Out.into_iter().collect())
+}
 
 /// One shared surface identity row read from `SurfaceTable.json`.
 struct Row {
@@ -336,6 +355,13 @@ pub fn Write_Element(
 	let Rows = Read_Rows(WaterDir)?;
 
 	let Tables = crate::Tables::Read(WaterDir)?;
+
+	let mut Gate_Surfaces:Vec<String> =
+		Rows.iter().map(|Row| Row.Surface.clone()).collect();
+
+	Gate_Surfaces.extend(Tables.Surfaces());
+
+	crate::Gate::Require(WaterDir, &Gate_Surfaces)?;
 
 	let Generated = Element.join("Configuration").join("Generated");
 

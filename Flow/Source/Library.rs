@@ -2,20 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Flow` crate's two owners: `Flow` (the two-way fixpoint over
-//!   a Water directory: each pass runs schema -> surface -> emit -> coverage ->
-//!   reverse -> parity -> optional live harness, then digests the present
-//!   `Schema.json`, `Policy.json`, `Coverage.json`, `Reverse.json`,
+//! - Declares the `Flow` crate's three owners: `Flow` (the two-way fixpoint
+//!   over a Water directory: each pass runs schema -> surface -> emit ->
+//!   coverage -> reverse -> parity -> optional live harness, then digests the
+//!   present `Schema.json`, `Policy.json`, `Coverage.json`, `Reverse.json`,
 //!   `Parity.json` and `Harness/Events.json`, stops when the digest repeats or
-//!   the pass cap is reached, and writes `<WaterDir>/Flow.json`) and
-//!   `Selfcheck` (the gate sweep that runs coverage, the hard route partition
-//!   gate, reverse/parity, proves reverse and parity are byte-deterministic
-//!   across two runs, gates emitted identifiers against the schema/dictionary,
-//!   proves fixture round-trip and determinism, checks `Policy.json` and
-//!   `receipts/` exist, and writes `<WaterDir>/Selfcheck.json`).
+//!   the pass cap is reached, and writes `<WaterDir>/Flow.json`), `RouteState`
+//!   (the R2P2 route-state ledger/switch that reads the `Coverage.json` route
+//!   partition, `Policy.json` and optional `Unobservable.json`, writes
+//!   deterministic `RouteState.json`, validates `Promote`/`Demote` transitions
+//!   and gates product rows) and `Selfcheck` (the gate sweep that runs
+//!   coverage, the hard route partition gate, reverse/parity, proves reverse
+//!   and parity are byte-deterministic across two runs, gates emitted
+//!   identifiers against the schema/dictionary, proves fixture round-trip and
+//!   determinism, checks `Policy.json` and `receipts/` exist, and writes
+//!   `<WaterDir>/Selfcheck.json`).
 //! - `MUST` keep the host helpers reachable at the crate root: re-exports
 //!   `Hosted::File`, `Hosted::JSON` and `Hosted::Walk`.
-//! - Refuses nothing at this level: `Flow` and `Selfcheck` own the refusals.
+//! - Refuses nothing at this level: `Flow`, `RouteState` and `Selfcheck` own
+//!   the refusals.
 //!
 //! ## Limits
 //!
@@ -34,5 +39,7 @@
 )]
 
 pub mod Flow;
+
+pub mod RouteState;
 
 pub mod Selfcheck;

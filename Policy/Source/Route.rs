@@ -24,8 +24,6 @@
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeSet;
-
 use crate::{
 	Classify,
 	Model::{Effect, Graph, Strategy, Surface_Evidence},
@@ -101,31 +99,4 @@ pub fn Rows(
 	Rows.sort_by(|Left, Right| Left.Surface.cmp(&Right.Surface));
 
 	Ok(Rows)
-}
-
-/// Collects the dictionary `Node/<builtin>` names, sorted.
-pub fn Node_Builtins(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
-
-	let Dictionary_Path = WaterDir.join("Dictionary.json");
-
-	if !Dictionary_Path.is_file() {
-		return Ok(Out);
-	}
-
-	let Value = Hosted::JSON::Read(&Dictionary_Path).map_err(|Error| {
-		format!(
-			"Dictionary_Invalid: {}: {}",
-			Dictionary_Path.display(),
-			Error
-		)
-	})?;
-
-	for Name in Hosted::Dictionary::Surfaces(&Value) {
-		if Name.starts_with("Node/") && Name.len() > "Node/".len() {
-			Out.insert(Name);
-		}
-	}
-
-	Ok(Out)
 }

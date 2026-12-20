@@ -64,7 +64,8 @@ const _Command_Source:&str = include_str!("../Synthetic/Command/Command.ts");
 const Command_Text:&str = Compile::Probe!("Synthetic/Command/Command.ts");
 
 /// Synthetic function name for the schema-derived comments controller call.
-const Comments_Function:&str = "__WaterSynthetic_CommentsCreateCommentController";
+const Comments_Function:&str =
+	"__WaterSynthetic_CommentsCreateCommentController";
 
 /// Exact recorded surface for the schema-derived comments controller call.
 const Comments_Surface:&str = "VSCodeAPI/comments/createCommentController";
@@ -200,8 +201,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 	let Comment_Controller = Package::Comment_Controller(Model);
 
 	if let Some(API) = Comment_Controller {
-		let Args:Vec<String> =
-			API.Params.iter().map(Parse::API_Arg).collect();
+		let Args:Vec<String> = API.Params.iter().map(Parse::API_Arg).collect();
 
 		let Call = Comments_Call_Site(&Args.join(", "));
 
@@ -235,13 +235,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 	Out.Line(&Calls_Section);
 
 	let Extra_Entries:Vec<String> = Comment_Controller
-		.map(|_| {
-			TS::Property(
-				&TS::Quote(Comments_Surface),
-
-				Comments_Function,
-			)
-		})
+		.map(|_| TS::Property(&TS::Quote(Comments_Surface), Comments_Function))
 		.into_iter()
 		.collect();
 

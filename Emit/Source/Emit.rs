@@ -58,12 +58,25 @@
 //!   (mechanism: `Result`).
 //! - Refuses a malformed `<WaterDir>/Protocol.json`
 //!   (`Protocol_Invalid:<reason>`) before writing (mechanism: `Result`).
+//! - `MUST` read the R2P2 ledger at `<WaterDir>/RouteState.json` (or
+//!   `<WaterDir>/Target/RouteState.json`) and gate every emitted row before
+//!   writing Mountain, Vine or Wind generated trees (`Gate::Require`): every
+//!   selected surface, every Wind `SurfaceTable.json` surface and every Wind
+//!   policy/shortcut table surface `MUST` be `ProductTile` with `Corroborated`
+//!   and `Gate`; a missing ledger refuses as `RouteState_Missing`, an invalid
+//!   one as `RouteState_Invalid:<reason>`, and any non-product row as `Emit
+//!   refused: Non_Product_Surface: total=<n> product=<n> refused=<n>
+//!   sample=<first five sorted surfaces>`.
 //!
 //! ## Limits
 //!
 //! - Validation covers `candidate`, non-empty `surface` and override `Surface`;
 //!   map rows with `match == "none"` or an empty candidate are skipped, not
 //!   refused.
+//! - The product gate reads `RouteState.json` schema `RouteState/0.1.0`
+//!   independently of `Flow::RouteState` (which depends on `Emit`); it never
+//!   promotes rows, so the current zero-`ProductTile` ledger refuses every
+//!   source-derived row until corroborated promotions land.
 //! - Manifest cleanup never removes files not recorded in a previous manifest.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
@@ -490,6 +503,22 @@ pub fn Fn(
 			})
 		})
 		.collect();
+
+	// Product-boundary gate: every row destined for Mountain, Vine or Wind
+	// must be a corroborated ProductTile in RouteState.json before any write.
+	let mut Gate_Surfaces:BBTreeSet<String> = Selected.keys().cloned().collect();
+
+	if let Some(Parent) = Mountain.parent() {
+		if Parent.join("Wind").is_dir() {
+			Gate_Surfaces.extend(crate::SurfaceTree::Surfaces(WaterDir)?);
+
+			Gate_Surfaces.extend(crate::Tables::Read(WaterDir)?.Surfaces());
+		}
+	}
+
+	let Gate_List:Vec<String> = Gate_Surfaces.into_iter().collect();
+
+	let _Report = crate::Gate::Require(WaterDir, &Gate_List)?;
 
 	let Out = match crate::Tree::Generated(Mountain, "Mountain") {
 		Some(Out) => Out,

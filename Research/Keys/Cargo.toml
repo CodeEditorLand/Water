@@ -1,0 +1,37 @@
+# Research-only Keys fixture crate. It is intentionally outside the Land
+# workspace (`[workspace]` opts this crate out) so no product build can include
+# it. It reads Water's existing Target ledgers and emits Keys.json / Keys.rs.
+
+[workspace]
+
+[package]
+name = "ResearchKeys"
+version = "0.1.0"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "Research-only source keys fixture generator and product/driver boundary gate"
+
+[lib]
+name = "ResearchKeys"
+path = "Source/Library.rs"
+
+[[bin]]
+name = "ResearchKeys"
+path = "Source/Binary.rs"
+
+[dependencies]
+Hosted = { path = "../../../../Substrate/Hosted" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[[test]]
+name = "Keys"
+path = "Test/Keys.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"

@@ -2,21 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Emit`, `Escape`, `Readme`, `RPC`, `SurfaceTree`, `Tree`, `Vine`,
-//!   `Wind` and `Write` and re-exports `Hosted::{Code, File, Walk}`.
+//! - Declares `Emit`, `Escape`, `Gate`, `Readme`, `RPC`, `SurfaceTree`, `Tree`,
+//!   `Vine`, `Wind` and `Write` and re-exports `Hosted::{Code, File, Walk}`.
 //! - `MUST` build as a standalone crate: `Emit::Fn` reads
-//!   `<WaterDir>/Map/Mountain.json` and writes Mountain's
-//!   `Configuration/Generated/` tree (`Surfaces.rs`, `Contract.rs`, `RPC.rs`
-//!   for `ExtHostRPC/*` handler rows plus `Protocol.json`-derived method and
-//!   `MainThread*Shape` dispatch rows, per-surface defaults and indexes) plus
-//!   the `Generated/Water` and `Override/Water` overlays, and writes Vine's
-//!   `Configuration/Generated/{RPC,Module}.rs` and `Water.proto` when a sibling
-//!   Vine tree exists.
+//!   `<WaterDir>/Map/Mountain.json`, gates every emitted row against
+//!   `RouteState.json` (`Gate::Require`) before any write, and writes
+//!   Mountain's `Configuration/Generated/` tree (`Surfaces.rs`, `Contract.rs`,
+//!   `RPC.rs` for `ExtHostRPC/*` handler rows plus `Protocol.json`-derived
+//!   method and `MainThread*Shape` dispatch rows, per-surface defaults and
+//!   indexes) plus the `Generated/Water` and `Override/Water` overlays, and
+//!   writes Vine's `Configuration/Generated/{RPC,Module}.rs` and `Water.proto`
+//!   when a sibling Vine tree exists.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `Emit` owns the refusals
-//!   (`Map_Missing`, `Dictionary_Missing`, `Non_Schema_Surface`).
+//!   (`Map_Missing`, `Dictionary_Missing`, `Non_Schema_Surface`) and `Gate`
+//!   owns `RouteState_Missing`, `RouteState_Invalid` and `Non_Product_Surface`.
 //! - Water's Configuration and Core crate roots re-export `Emit::Emit`.
 
 #![allow(
@@ -32,6 +34,7 @@
 
 pub mod Emit;
 pub mod Escape;
+pub mod Gate;
 pub mod Readme;
 pub mod RPC;
 pub mod SurfaceTree;

@@ -149,6 +149,29 @@ pub struct Tables {
 	UI:Option<UI>,
 }
 
+impl Tables {
+	/// Returns the sorted unique surface names carried by the optional policy
+	/// and shortcut tables; UI scenarios and protocol shapes are not surface
+	/// rows.
+	pub fn Surfaces(&self) -> Vec<String> {
+		let mut Out:BBTreeSet<String> = BBTreeSet::new();
+
+		if let Some(Rows) = &self.Policy {
+			for Row in Rows {
+				Out.insert(Row.Surface.clone());
+			}
+		}
+
+		if let Some(Rows) = &self.Shortcuts {
+			for Row in Rows {
+				Out.insert(Row.Surface.clone());
+			}
+		}
+
+		Out.into_iter().collect()
+	}
+}
+
 /// Reads an optional JSON artifact, parsing errors under `Prefix`.
 fn Read_Optional(
 	WaterDir:&Path,

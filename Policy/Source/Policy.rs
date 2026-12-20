@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Editor>, <Out>) -> Result<Value, String>`: parses the Editor, applies
-//!   `<Out>/Harness/Events.json` when present, classifies every surface, writes
-//!   `<Out>/Policy.json` and returns the document as a JSON value.
+//!   `<Out>/Harness/Events.json` when present, classifies every surface, adds
+//!   route rows for parsed protocol shapes and `<Out>/Dictionary.json` Node
+//!   builtins, assembles the sorted set, writes `<Out>/Policy.json` and returns
+//!   the document as a JSON value.
 //! - `Policy(<Editor>, <Out>) -> Result<Value, String>`: alias for `Fn`.
 //! - `MUST` write sorted surfaces, rules, counts, parser, editor commit, source
 //!   digest, observed summary and closure digest into the document.
@@ -22,7 +24,15 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::{Classify, Corroborate, Events, Model::Output, Parse, Rules};
+use crate::{
+	Classify,
+	Corroborate,
+	Events,
+	Model::Output,
+	Parse,
+	Route,
+	Rules,
+};
 
 /// Parses, classifies and writes `<Out>/Policy.json`; returns the document.
 ///
@@ -44,7 +54,13 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 
 	let Observed = Events::Apply(&mut Graph, Out)?;
 
-	let Classified = Classify::Fn(&Graph)?;
+	let mut Classified = Classify::Fn(&Graph)?;
+
+	let mut Surfaces = Classified.Surfaces;
+
+	Surfaces.extend(Route::Rows(&Graph, Out)?);
+
+	Classified = Classify::Assemble(Surfaces);
 
 	let Corroboration = Corroborate::Fn(Editor)?;
 

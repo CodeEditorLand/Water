@@ -1024,15 +1024,9 @@ fn Activate_Frame_Rpc_And_Parse_Round_Trip() {
 		serde_json::json!(null)
 	);
 
-	assert_eq!(
-		Activate::Reply_For("$showOpenDialog"),
-		serde_json::json!(null)
-	);
+	assert_eq!(Activate::Reply_For("$showOpenDialog"), serde_json::json!(null));
 
-	assert_eq!(
-		Activate::Reply_For("$showSaveDialog"),
-		serde_json::json!(null)
-	);
+	assert_eq!(Activate::Reply_For("$showSaveDialog"), serde_json::json!(null));
 
 	assert_eq!(Activate::Reply_For("$checkExists"), serde_json::json!(false));
 

@@ -26,19 +26,39 @@ fn Count(Map:&Value, Key:&str) -> u64 {
 		.unwrap_or_else(|| panic!("count missing: {} in {}", Key, Map))
 }
 
+/// Writes the seven route-declared Node builtins into `<Out>/Dictionary.json`.
+fn Write_Dictionary(Out:&Path) {
+	let Surfaces = [
+		"Node/fs",
+		"Node/os",
+		"Node/crypto",
+		"Node/child_process",
+		"Node/net",
+		"Node/http",
+		"Node/worker_threads",
+	];
+
+	let Value = serde_json::json!({ "surfaces": Surfaces });
+
+	std::fs::write(Out.join("Dictionary.json"), Value.to_string())
+		.expect("write Dictionary.json");
+}
+
 #[test]
 fn CountsMatchPolicy() {
 	let Out = tempfile::tempdir().expect("temp out");
+
+	Write_Dictionary(Out.path());
 
 	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
 
 	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");
 
-	assert_eq!(Surfaces.len(), 370, "total surfaces");
+	assert_eq!(Surfaces.len(), 550, "total surfaces");
 
 	let Counts = &Value["counts"];
 
-	assert_eq!(Count(Counts, "total"), 370);
+	assert_eq!(Count(Counts, "total"), 550);
 
 	assert_eq!(Count(Counts, "skip"), 1);
 
@@ -46,7 +66,7 @@ fn CountsMatchPolicy() {
 
 	assert_eq!(Count(Effects, "pure"), 220);
 
-	assert_eq!(Count(Effects, "read"), 138);
+	assert_eq!(Count(Effects, "read"), 318);
 
 	assert_eq!(Count(Effects, "mutating"), 2);
 
@@ -58,13 +78,101 @@ fn CountsMatchPolicy() {
 
 	let Strategies = &Counts["strategies"];
 
-	assert_eq!(Count(Strategies, "fuzz"), 362);
+	assert_eq!(Count(Strategies, "fuzz"), 542);
 
 	assert_eq!(Count(Strategies, "sandbox"), 2);
 
 	assert_eq!(Count(Strategies, "mock"), 5);
 
 	assert_eq!(Count(Strategies, "skip"), 1);
+}
+
+#[test]
+fn RouteRowsCoverShapesAndDictionaryNodes() {
+	let Out = tempfile::tempdir().expect("temp out");
+
+	Write_Dictionary(Out.path());
+
+	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
+
+	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");
+
+	let Names:Vec<&str> =
+		Surfaces.iter().filter_map(|Row| Row["Surface"].as_str()).collect();
+
+	assert!(Names.windows(2).all(|Pair| Pair[0] < Pair[1]));
+
+	let Shape = Surface(&Value, "ExtHostRPC/ExtHostAuthenticationShape");
+
+	assert_eq!(Shape["Effect"].as_str(), Some("Read"));
+
+	assert_eq!(Shape["Strategy"].as_str(), Some("Fuzz"));
+
+	assert_eq!(Shape["Skip"].as_bool(), Some(false));
+
+	assert_eq!(
+		Shape["Witness"],
+		serde_json::json!(["ExtHostRPC/ExtHostAuthenticationShape"])
+	);
+
+	let Node = Surface(&Value, "Node/fs");
+
+	assert_eq!(Node["Effect"].as_str(), Some("Read"));
+
+	assert_eq!(Node["Strategy"].as_str(), Some("Fuzz"));
+
+	assert_eq!(Node["Skip"].as_bool(), Some(false));
+
+	assert_eq!(Node["Witness"], serde_json::json!(["Node/fs"]));
+
+	assert!(
+		!Shape["Reason"].as_str().unwrap_or("").is_empty(),
+		"route row reason must be non-empty"
+	);
+
+	assert!(
+		!Node["Reason"].as_str().unwrap_or("").is_empty(),
+		"node row reason must be non-empty"
+	);
+}
+
+#[test]
+fn MissingDictionaryKeepsShapeRows() {
+	let Out = tempfile::tempdir().expect("temp out");
+
+	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
+
+	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");
+
+	assert_eq!(Surfaces.len(), 543, "370 surfaces + 173 shapes");
+
+	assert!(Surfaces.iter().any(|Row| {
+		Row["Surface"]
+			.as_str()
+			.is_some_and(|Name| Name.starts_with("ExtHostRPC/"))
+	}));
+
+	assert!(!Surfaces.iter().any(|Row| {
+		Row["Surface"].as_str().is_some_and(|Name| Name.starts_with("Node/"))
+	}));
+}
+
+#[test]
+fn RefusesMalformedDictionary() {
+	let Out = tempfile::tempdir().expect("temp out");
+
+	std::fs::write(Out.path().join("Dictionary.json"), "{ not json")
+		.expect("write malformed Dictionary.json");
+
+	let Error = ::Policy::Policy::Fn(&Editor(), Out.path())
+		.expect_err("malformed Dictionary.json must refuse");
+
+	assert!(
+		Error.contains("Dictionary_Invalid")
+			&& Error.contains("Dictionary.json"),
+		"unexpected refusal: {}",
+		Error
+	);
 }
 
 #[test]

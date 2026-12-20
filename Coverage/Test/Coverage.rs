@@ -246,10 +246,10 @@ fn Write_Policy(Dir:&Path, Surfaces:&[&str]) {
 		.iter()
 		.map(|Surface| {
 			json!({
-				"Surface": Surface,
 				"Effect": "Read",
+				"Skip": false,
 				"Strategy": "Fuzz",
-				"Skip": false
+				"Surface": Surface
 			})
 		})
 		.collect();
@@ -901,10 +901,7 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 
 	Write_Events(
 		&Dir,
-		&[
-			"completionProvider",
-			"VSCodeAPI/languages/registerHoverProvider",
-		],
+		&["completionProvider", "VSCodeAPI/languages/registerHoverProvider"],
 	);
 
 	Write_Unobservable(
@@ -932,15 +929,24 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 
 	assert_eq!(
 		Strings(&Value, "/unobservable"),
-		vec!["VSCodeAPI/tasks/fetchTasks", "VSCodeAPI/tasks/registerTaskProvider"]
+		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider"
+		]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/route/unobservable"),
-		vec!["VSCodeAPI/tasks/fetchTasks", "VSCodeAPI/tasks/registerTaskProvider"]
+		vec![
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider"
+		]
 	);
 
-	assert_eq!(Strings(&Value, "/route/gap"), vec!["VSCodeAPI/tasks/extraTask"]);
+	assert_eq!(
+		Strings(&Value, "/route/gap"),
+		vec!["VSCodeAPI/tasks/extraTask"]
+	);
 
 	assert!(Sorted(&Strings(&Value, "/route/unobservable")));
 

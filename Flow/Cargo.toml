@@ -38,3 +38,7 @@ tempfile = { workspace = true }
 [[test]]
 name = "Flow"
 path = "Test/Flow.rs"
+
+[[test]]
+name = "RouteState"
+path = "Test/RouteState.rs"

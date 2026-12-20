@@ -658,7 +658,7 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 
 	let Value = Selfcheck::Fn(&Dir).expect("selfcheck");
 
-	assert_eq!(Value.get("ok").and_then(Value::as_bool), Some(true), "selfcheck failed: {Value}");
+	assert_eq!(Value.get("ok").and_then(Value::as_bool), Some(true));
 
 	let Names:Vec<&str> = Value
 		.get("checks")

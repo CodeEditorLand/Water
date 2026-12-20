@@ -84,5 +84,8 @@ pub mod Policy;
 /// Provides the classification rule table.
 pub mod Rules;
 
+/// Builds explicit rows for route-declared ExtHostRPC and Node surfaces.
+pub mod Route;
+
 /// Slices source spans with collapsed whitespace.
 pub mod Slice;

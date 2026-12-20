@@ -30,9 +30,10 @@
   commands are emitted with `Hosted::TS` builders, and generated prose lives in
   `Extension/Assets/Synthetic/*.md`.
 - `MUST` record each synthetic call through `__WaterNative.record` with the
-  exact `VSCodeAPI/languages/<method>` or `VSCodeAPI/comments/createCommentController`
-  surface as `Port`, `synthetic/ok` or `synthetic/fail` in `Flow`, and the
-  error flag set (mechanism: the `Synthetic/Run/Run.ts` template).
+  exact `VSCodeAPI/languages/<method>` or
+  `VSCodeAPI/comments/createCommentController` surface as `Port`, `synthetic/ok`
+  or `synthetic/fail` in `Flow`, and the error flag set (mechanism: the
+  `Synthetic/Run/Run.ts` template).
 - `MUST` omit the comments call site and keep `__WaterSyntheticExtras` empty
   when the schema has no `comments.createCommentController` API entry.
 - `MUST` run the fuzz pass, UI drive and synthetic runner sequentially in

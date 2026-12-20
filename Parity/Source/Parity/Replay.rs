@@ -9,11 +9,10 @@
 //!   column; missing file or row defaults to `Passthrough`), compares the
 //!   replayed outcome with the recorded `Result`, and returns
 //!   `{basis:"recorded_samples_vs_generated_native_table",
-//!   counts:{args,match,mismatch,expected,skipped,skipped_args,
-//!   skipped_error}, classes:{Class:count},
-//!   diffs:[{Args,Class,Expected,Provider,Recorded, Replayed,Surface}]}` with
-//!   diffs sorted and unique. `Parity::Fn` writes this value as
-//!   `<WaterDir>/Replay.json`, separate from `Parity.json`.
+//!   counts:{args,match,mismatch,expected,skipped,skipped_args, skipped_error},
+//!   classes:{Class:count}, diffs:[{Args,Class,Expected,Provider,Recorded,
+//!   Replayed,Surface}]}` with diffs sorted and unique. `Parity::Fn` writes
+//!   this value as `<WaterDir>/Replay.json`, separate from `Parity.json`.
 //! - `MUST` replay `Native` through the generated `NATIVE` handler table in
 //!   `Surfaces.rs` keyed by `(Surface, Args)`: a single recorded result replays
 //!   to `Ok(result)`; an ambiguous entry (conflicting results) replays to

@@ -1318,8 +1318,10 @@ fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
 		!Extension_Text.contains("VSCode.comments.createCommentController")
 	);
 
-	assert!(!Extension_Text
-		.contains("\"VSCodeAPI/comments/createCommentController\""));
+	assert!(
+		!Extension_Text
+			.contains("\"VSCodeAPI/comments/createCommentController\"")
+	);
 
 	assert!(Extension_Text.contains("const __WaterSyntheticExtras = {};"));
 }
@@ -1328,9 +1330,7 @@ fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
 fn Synthetic_Emits_Comments_Controller_Call_Site_With_Disposal() {
 	let Model = ::Schema::Schema::Parse::Fn_With_API(
 		&Fixture_Features(),
-
 		&Fixture_ExtHost(),
-
 		&Fixture_VSCode_Dts(),
 	)
 	.expect("fixture schema with API parses");
@@ -1354,16 +1354,16 @@ fn Synthetic_Emits_Comments_Controller_Call_Site_With_Disposal() {
 	assert!(Extension_Text.contains("function __WaterSyntheticDispose("));
 
 	assert!(
-		Extension_Text.contains(
-			"VSCode.comments.createCommentController(\"\", \"\")"
-		),
+		Extension_Text
+			.contains("VSCode.comments.createCommentController(\"\", \"\")"),
 		"schema-derived comments call site missing"
 	);
 
 	assert!(Extension_Text.contains("__WaterSyntheticDispose(Controller);"));
 
 	assert!(
-		Extension_Text.contains("\"VSCodeAPI/comments/createCommentController\""),
+		Extension_Text
+			.contains("\"VSCodeAPI/comments/createCommentController\""),
 		"exact comments surface missing"
 	);
 

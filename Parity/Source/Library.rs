@@ -11,11 +11,11 @@
 //!   aliasing a schema callable method are excluded and counted as `aliases`;
 //!   interface fields are excluded and counted separately as `fields`) as
 //!   `match`, `expected` (expected probe failure), `mismatch` or `unexercised`,
-//!   writes `<WaterDir>/Parity.json` with comparison metadata
-//!   (`reference`, `candidate`, `independent`, `feasible`, `proven`, `status`),
-//!   writes the recorded replay as `<WaterDir>/Replay.json` and emits a
-//!   deterministic receipt with input digests, counts and comparison metadata
-//!   under `<WaterDir>/receipts/Parity.json`.
+//!   writes `<WaterDir>/Parity.json` with comparison metadata (`reference`,
+//!   `candidate`, `independent`, `feasible`, `proven`, `status`), writes the
+//!   recorded replay as `<WaterDir>/Replay.json` and emits a deterministic
+//!   receipt with input digests, counts and comparison metadata under
+//!   `<WaterDir>/receipts/Parity.json`.
 //!
 //! ## Limits
 //!
