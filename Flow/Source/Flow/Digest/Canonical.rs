@@ -7,19 +7,19 @@
 //!   unique non-empty string `VSCodeAPI/...` `Port` set plus a single `error`
 //!   presence flag - so duplicate calls, row order, volatile per-row fields
 //!   (`DurationMS`, `PID`, `Flow`, `Stack`, `Args`, `Result`, per-row `Error`)
-//!   and volatile runtime rows `Node/*` and `ExtHostRPC/*` whose set depends
-//!   on extension-host cold/warm activation timing do not break the fixpoint;
+//!   and volatile runtime rows `Node/*` and `ExtHostRPC/*` whose set depends on
+//!   extension-host cold/warm activation timing do not break the fixpoint;
 //!   every other port class stays detected: `VSCodeAPI/*`, `CDP/switch`,
 //!   `Command:*`, `Workbench/*`, plus the declared counts and error flag; for
-//!   `Parity.json` returns the parity
-//!   object without `replay` and with `match`/`expected` collapsed into one
-//!   sorted `classified` list and count, so sampled replay counts/diffs and the
-//!   timing-dependent match/expected split do not break the fixpoint; for
-//!   `Coverage.json` and `Reverse.json` returns only their `counts` object with
-//!   `unmatched` recomputed from the top-level `unmatched` array ignoring both
-//!   `Node/*` and `ExtHostRPC/*` runtime ports, so event-derived row lists and
-//!   cold-start activation noise do not break the fixpoint; for every other
-//!   name returns the file's raw bytes.
+//!   `Parity.json` returns the parity object without `replay` and with
+//!   `match`/`expected` collapsed into one sorted `classified` list and count,
+//!   so sampled replay counts/diffs and the timing-dependent match/expected
+//!   split do not break the fixpoint; for `Coverage.json` and `Reverse.json`
+//!   returns only their `counts` object with `unmatched` recomputed from the
+//!   top-level `unmatched` array ignoring both `Node/*` and `ExtHostRPC/*`
+//!   runtime ports, so event-derived row lists and cold-start activation noise
+//!   do not break the fixpoint; for every other name returns the file's raw
+//!   bytes.
 //! - `MUST` keep every emitted list sorted and unique so equal inputs yield
 //!   equal bytes (mechanism: `BBTreeSet`).
 //! - Refuses an unreadable or invalid JSON input as `Err` naming the path and
@@ -61,8 +61,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 				let Port = Row.get("Port").and_then(|Each| Each.as_str());
 
 				if Port.is_some_and(|Each| {
-					Each.starts_with("Node/")
-						|| Each.starts_with("ExtHostRPC/")
+					Each.starts_with("Node/") || Each.starts_with("ExtHostRPC/")
 				}) {
 					continue;
 				}

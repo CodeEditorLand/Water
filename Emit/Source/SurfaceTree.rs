@@ -35,7 +35,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
 /// Manifest file recording the relative paths this generator emitted.

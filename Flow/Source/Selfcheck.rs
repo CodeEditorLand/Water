@@ -60,7 +60,6 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 /// Monotonic suffix for fixture scratch directories.

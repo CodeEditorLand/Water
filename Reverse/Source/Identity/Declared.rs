@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Model>) -> BBTreeSet<String>`: delegates to `Core::Surface::Declared`,
-//!   returning exact interface field names, interface method names and
-//!   namespace method names.
+//! - `Fn(<Model>) -> BBTreeSet<String>`: delegates to
+//!   `Core::Surface::Declared`, returning exact interface field names,
+//!   interface method names and namespace method names.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 //!   `Core::Surface::Declared`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 /// Returns declared schema surfaces.

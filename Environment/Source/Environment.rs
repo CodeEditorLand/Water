@@ -38,7 +38,6 @@
 use std::{path::Path, process::Command};
 
 use bbtree::unsync::BBTreeMap;
-
 use Hosted::{File, JSON, Walk};
 
 /// Roles an environment can be provisioned for.

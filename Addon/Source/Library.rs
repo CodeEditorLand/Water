@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `MUST` expose the child modules `Arm`, `Array`, `Call`, `Check`, `DlInfo`,
-//!   `Drain`, `Exports`, `Flush`, `Install`, `Int`, `Ledger`, `NewObject`,
-//!   `Open`, `Path`, `Probe`, `Property`, `Record`, `Set`, and `Text`.
+//!   `Drain`, `Exports`, `Flush`, `Install`, `Int`, `Ledger`, `Libuv`,
+//!   `Native`, `NewObject`, `Open`, `Path`, `Probe`, `Property`, `Record`,
+//!   `Set`, and `Text`.
 //! - `MUST` compile as a `cdylib` napi-rs addon whose module exports hook is
 //!   `Exports::Fn`.
 //!
@@ -66,6 +67,12 @@ pub mod Int;
 
 /// Process-wide durable store handle.
 pub mod Ledger;
+
+/// Bounded libuv handle snapshot and native hook exports.
+pub mod Libuv;
+
+/// C-ABI native hook sink.
+pub mod Native;
 
 /// Creates a JS object value.
 pub mod NewObject;

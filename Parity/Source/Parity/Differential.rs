@@ -40,7 +40,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use super::{Expected_Flow, Record::Struct, Replay};
@@ -106,8 +105,7 @@ impl Case {
 
 		Kinds:Vec<String>,
 	) -> Result<Self, String> {
-		let ArgsDigest =
-			Hosted::Digest::Bytes_Fn(Call.Args.as_bytes());
+		let ArgsDigest = Hosted::Digest::Bytes_Fn(Call.Args.as_bytes());
 
 		let UpstreamDigest = Hosted::Digest::Bytes_Fn(
 			serde_json::to_string(&json!({
@@ -148,7 +146,7 @@ impl Case {
 
 		Ok(Self {
 			Seed,
-			Surface: Call.Surface.clone(),
+			Surface:Call.Surface.clone(),
 			ArgsDigest,
 			UpstreamDigest,
 			TileDigest,
@@ -722,13 +720,9 @@ fn Digests_Of(
 		let Path = WaterDir.join(Name);
 
 		if Path.is_file() {
-			Digests.insert(
-				Key.to_string(),
-				Hosted::Digest::File(&Path)?,
-			);
+			Digests.insert(Key.to_string(), Hosted::Digest::File(&Path)?);
 		}
 	}
 
 	serde_json::to_value(Digests).map_err(|Error| Error.to_string())
 }
-

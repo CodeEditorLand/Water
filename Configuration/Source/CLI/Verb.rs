@@ -287,7 +287,8 @@ pub enum Enum {
 		Out:PathBuf,
 	},
 
-	/// Run the bounded VS Code test-suite oracle and write Oracle.json + receipt
+	/// Run the bounded VS Code test-suite oracle and write Oracle.json +
+	/// receipt
 	#[command(name = "Oracle")]
 	Oracle {
 		/// The VS Code editor repository

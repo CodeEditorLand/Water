@@ -34,7 +34,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use super::Record::Struct;

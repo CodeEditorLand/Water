@@ -55,8 +55,8 @@
 //!   (mechanism: `Result`).
 //! - Refuses a malformed authored `Overrides.rs` (`Override_Invalid:<reason>`)
 //!   (mechanism: `Result`).
-//! - Refuses a malformed `<WaterDir>/Protocol.json` (`Protocol_Invalid:<reason>`)
-//!   before writing (mechanism: `Result`).
+//! - Refuses a malformed `<WaterDir>/Protocol.json`
+//!   (`Protocol_Invalid:<reason>`) before writing (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -66,7 +66,6 @@
 //! - Manifest cleanup never removes files not recorded in a previous manifest.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::TokenStream;
 use quote::quote;
 
@@ -939,10 +938,7 @@ pub fn Fn(
 
 			let _ = crate::Write::Fn(
 				&OverrideOut.join("Module.rs"),
-				&Hosted::Code::Pretty(
-					quote! { #(#OverrideModules)* },
-					"",
-				),
+				&Hosted::Code::Pretty(quote! { #(#OverrideModules)* }, ""),
 			);
 
 			let _ = crate::Write::Fn(

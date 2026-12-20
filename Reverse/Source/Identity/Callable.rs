@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Model>) -> BBTreeSet<String>`: delegates to `Core::Surface::Callable`,
-//!   returning interface methods and namespace methods (interface fields are
-//!   registry slots, not callable surfaces).
+//! - `Fn(<Model>) -> BBTreeSet<String>`: delegates to
+//!   `Core::Surface::Callable`, returning interface methods and namespace
+//!   methods (interface fields are registry slots, not callable surfaces).
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 //!   `Core::Surface::Callable`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 /// Returns schema callable surfaces.

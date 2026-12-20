@@ -382,14 +382,14 @@ fn Build_Base(
 	Eliminate::Emit::Write(
 		&Out.join("extension.js"),
 		crate::Extension::Text,
-		"Water Extension",
+		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Eliminate::Emit::Write(
 		&Out.join("Dictionary.json"),
 		&Text,
-		"Water Extension",
+		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
 

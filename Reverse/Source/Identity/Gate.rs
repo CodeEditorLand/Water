@@ -13,7 +13,6 @@
 //!   `Core::Surface::Gate_All`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 /// Checks emitted identifiers against the naming gate.

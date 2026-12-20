@@ -34,7 +34,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 /// Runs the cross-process evidence pass and writes the receipt.
@@ -99,7 +98,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let mut Flow_Kinds:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
-	let mut Flow_Surfaces:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Flow_Surfaces:BBTreeMap<String, BBTreeSet<String>> =
+		BBTreeMap::new();
 
 	let mut Pids:BBTreeSet<u64> = BBTreeSet::new();
 

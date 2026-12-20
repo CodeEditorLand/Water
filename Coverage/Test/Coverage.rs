@@ -29,7 +29,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
 use tempfile::TempDir;
 use ::Coverage::Coverage;

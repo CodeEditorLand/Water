@@ -256,10 +256,8 @@ pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
 		.and_then(|Item| Item.as_u64())
 		.unwrap_or(Rows_Total as u64);
 
-	let Ok_Flag = Report
-		.get("ok")
-		.and_then(|Item| Item.as_bool())
-		.unwrap_or(false);
+	let Ok_Flag =
+		Report.get("ok").and_then(|Item| Item.as_bool()).unwrap_or(false);
 
 	let Status = Report
 		.get("status")

@@ -55,7 +55,8 @@ fn Fixture(Source:&str) -> TempDir {
 
 	std::fs::create_dir_all(&Dir).expect("create test root");
 
-	std::fs::write(Dir.join("Sample.test.ts"), Source).expect("write test file");
+	std::fs::write(Dir.join("Sample.test.ts"), Source)
+		.expect("write test file");
 
 	Root
 }
@@ -131,15 +132,10 @@ test('concat' + 'x', () => {});
 			"unexpected span text: {Slice}"
 		);
 
-		let Prefix = Source
-			.get(..Row.Start as usize)
-			.expect("span start within source");
+		let Prefix =
+			Source.get(..Row.Start as usize).expect("span start within source");
 
-		assert_eq!(
-			Row.Line,
-			Prefix.matches('\n').count() + 1,
-			"line drifted"
-		);
+		assert_eq!(Row.Line, Prefix.matches('\n').count() + 1, "line drifted");
 
 		assert_eq!(
 			Row.Column,
@@ -259,14 +255,16 @@ fn Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text() {
 
 	assert_eq!(
 		Root,
-		Editor.join("src").join("vs").join("workbench").join("api").join("test")
+		Editor
+			.join("src")
+			.join("vs")
+			.join("workbench")
+			.join("api")
+			.join("test")
 	);
 
 	assert_eq!(
-		::Policy::Test_Source::Relative(
-			Editor,
-			&Root.join("Sample.test.ts")
-		),
+		::Policy::Test_Source::Relative(Editor, &Root.join("Sample.test.ts")),
 		"src/vs/workbench/api/test/Sample.test.ts"
 	);
 
@@ -276,8 +274,5 @@ fn Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text() {
 
 	assert_eq!(::Policy::Test_Source::Position("ab\ncd\n", 4), (2, 2));
 
-	assert_eq!(
-		::Policy::Test_Source::Collapsed(" a \n\t b ", 0, 8),
-		"a b"
-	);
+	assert_eq!(::Policy::Test_Source::Collapsed(" a \n\t b ", 0, 8), "a b");
 }

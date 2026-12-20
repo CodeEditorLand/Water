@@ -4,22 +4,23 @@
 //!
 //! - Compiles `Addon/Probe.ts` and the `Test/Probe` runner, preload and child
 //!   sources through `Compile::Probe!` (Rest at build time), writes them into a
-//!   temporary directory and runs `node Runner.js Probe.js Preload.js Child.js`.
-//! - `MUST` record the renderer (`VSCodeAPI/window/*`), RPC
-//!   (`ExtHostRPC/*`), `MessagePort/postMessage` and `Node/child_process/fork`
-//!   surfaces under the active `Flow`, propagate the renderer flow into nested
-//!   RPC calls, and forward child-process rows over IPC with the child's PID
-//!   under the same `flow/child` flow id.
+//!   temporary directory and runs `node Runner.js Probe.js Preload.js
+//!   Child.js`.
+//! - `MUST` record the renderer (`VSCodeAPI/window/*`), RPC (`ExtHostRPC/*`),
+//!   `MessagePort/postMessage` and `Node/child_process/fork` surfaces under the
+//!   active `Flow`, propagate the renderer flow into nested RPC calls, and
+//!   forward child-process rows over IPC with the child's PID under the same
+//!   `flow/child` flow id.
 //! - `MUST` fail when a surface, flow id or child PID propagation is missing
 //!   (mechanism: `assert!`/`assert_eq!`).
 //! - Compiles `Test/UI/Runner/Runner.ts` and `Test/UI/Vscode/Vscode.ts` through
 //!   `Compile::Probe!`, builds the extension with `Extension::Build::Fn` so
-//!   `UI.json` copies to `UIScenarios.json`, and runs
-//!   `node Runner.js <extension.js>`; proves the driver loads deduped/sorted
-//!   scenarios, skips unsafe commands and unknown kinds, drives at most 32
-//!   safe scenarios with `Step = Scenario.Id` (view `Container` fallback
-//!   included), records `ui/ok` rows on `VSCodeAPI/commands/executeCommand`,
-//!   and falls back to the fixed UI sequence when no scenario table exists.
+//!   `UI.json` copies to `UIScenarios.json`, and runs `node Runner.js
+//!   <extension.js>`; proves the driver loads deduped/sorted scenarios, skips
+//!   unsafe commands and unknown kinds, drives at most 32 safe scenarios with
+//!   `Step = Scenario.Id` (view `Container` fallback included), records `ui/ok`
+//!   rows on `VSCodeAPI/commands/executeCommand`, and falls back to the fixed
+//!   UI sequence when no scenario table exists.
 //!
 //! ## Limits
 //!
@@ -38,9 +39,7 @@
 )]
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use ::Extension::Build;
 
 /// Tracks the UI runner source so cargo rebuilds when it changes.
@@ -104,11 +103,7 @@ fn Stack(Event:&Value) -> Vec<String> {
 		.get("Stack")
 		.and_then(Value::as_array)
 		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(Value::as_str)
-				.map(str::to_string)
-				.collect()
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
 		})
 		.unwrap_or_default()
 }
@@ -164,7 +159,8 @@ fn Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows() {
 		.and_then(Value::as_array)
 		.expect("runner events array");
 
-	let Parent_Pid = Value.get("pid").and_then(Value::as_u64).expect("parent PID");
+	let Parent_Pid =
+		Value.get("pid").and_then(Value::as_u64).expect("parent PID");
 
 	// Renderer call under the active `flow/render` flow.
 	assert!(
@@ -199,7 +195,9 @@ fn Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows() {
 	)
 	.into_iter()
 	.find(|Each| {
-		Stack(Each).iter().any(|Frame| Frame == "VSCodeAPI/commands/executeCommand")
+		Stack(Each)
+			.iter()
+			.any(|Frame| Frame == "VSCodeAPI/commands/executeCommand")
 	});
 
 	assert!(Nested.is_some(), "nested RPC event missing renderer stack");
@@ -245,7 +243,8 @@ fn Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows() {
 	let Child_Events:Vec<&Value> = Events
 		.iter()
 		.filter(|Each| {
-			Each.get("PID").and_then(Value::as_u64)
+			Each.get("PID")
+				.and_then(Value::as_u64)
 				.is_some_and(|Pid| Pid != Parent_Pid)
 		})
 		.collect();
@@ -304,7 +303,6 @@ fn Build_UI_Extension(
 	std::fs::copy(
 		std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("Test/Fixtures/Policy.json"),
-
 		WaterDir.join("Policy.json"),
 	)
 	.expect("copy policy fixture");
@@ -450,10 +448,8 @@ fn UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps() {
 
 	let Result = Run_UI_Runner(Dir.path(), &Out);
 
-	let Loaded = Result
-		.get("loaded")
-		.and_then(Value::as_array)
-		.expect("loaded array");
+	let Loaded =
+		Result.get("loaded").and_then(Value::as_array).expect("loaded array");
 
 	let Ids:Vec<String> = Loaded
 		.iter()
@@ -525,10 +521,8 @@ fn UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps() {
 		"kind-based command resolution drives menu and view fallback"
 	);
 
-	let Events = Result
-		.get("events")
-		.and_then(Value::as_array)
-		.expect("events array");
+	let Events =
+		Result.get("events").and_then(Value::as_array).expect("events array");
 
 	assert_eq!(Events.len(), 32, "one row per driven scenario");
 
@@ -553,10 +547,8 @@ fn UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps() {
 			Some(Step.as_str())
 		);
 
-		let Stack = Event
-			.get("Stack")
-			.and_then(Value::as_array)
-			.expect("stack array");
+		let Stack =
+			Event.get("Stack").and_then(Value::as_array).expect("stack array");
 
 		assert_eq!(
 			Stack.first().and_then(Value::as_str),
@@ -588,17 +580,12 @@ fn UI_Driver_Falls_Back_To_Fixed_Sequence_Without_Scenarios() {
 
 	let Out = Build_UI_Extension(Dir.path(), None);
 
-	assert!(
-		!Out.join("UIScenarios.json").exists(),
-		"no scenario table copied"
-	);
+	assert!(!Out.join("UIScenarios.json").exists(), "no scenario table copied");
 
 	let Result = Run_UI_Runner(Dir.path(), &Out);
 
-	let Loaded = Result
-		.get("loaded")
-		.and_then(Value::as_array)
-		.expect("loaded array");
+	let Loaded =
+		Result.get("loaded").and_then(Value::as_array).expect("loaded array");
 
 	assert!(Loaded.is_empty(), "no scenarios loaded");
 

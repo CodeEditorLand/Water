@@ -1136,18 +1136,31 @@ const MaxUIScenarios: number = 32;
 /** Lower-case command fragments that are unsafe to drive from scenarios. */
 const UnsafeUICommand: string[] = [
 	"close",
+
 	"delete",
+
 	"exit",
+
 	"install",
+
 	"kill",
+
 	"openexternal",
+
 	"quit",
+
 	"reload",
+
 	"remove",
+
 	"restart",
+
 	"shutdown",
+
 	"terminate",
+
 	"uninstall",
+
 	"update",
 ];
 
@@ -1179,7 +1192,10 @@ function UICommandOf(Scenario: any): string {
 		const Container: string =
 			typeof Scenario.Container === "string" ? Scenario.Container : "";
 
-		return Command || (Container ? "workbench.view.extension." + Container : "");
+		return (
+			Command ||
+			(Container ? "workbench.view.extension." + Container : "")
+		);
 	}
 
 	return "";
@@ -1189,8 +1205,7 @@ function UICommandOf(Scenario: any): string {
 function IsDrivableUIScenario(Scenario: any): boolean {
 	const Kind: string = typeof Scenario.Kind === "string" ? Scenario.Kind : "";
 
-	if (Kind !== "command" && Kind !== "menu" && Kind !== "view")
-		return false;
+	if (Kind !== "command" && Kind !== "menu" && Kind !== "view") return false;
 
 	return IsSafeUICommand(UICommandOf(Scenario));
 }

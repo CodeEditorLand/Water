@@ -105,16 +105,16 @@ override row) is gated against the exact VS Code surfaces in
   `METHOD_DIGEST`, `METHOD_COUNT`, `METHODS`, `Find_Method` and `Method_Known`,
   plus one `Dispatch` row per `MainThread*Shape` method (`Surface`, `Shape`,
   `Method`) with `DISPATCH_DIGEST`, `DISPATCH_COUNT`, `DISPATCH`,
-  `Find_Dispatch` and `Dispatch_Method`. An absent `Protocol.json` yields
-  empty method/dispatch tables; malformed JSON refuses as `Protocol_Invalid`.
+  `Find_Dispatch` and `Dispatch_Method`. An absent `Protocol.json` yields empty
+  method/dispatch tables; malformed JSON refuses as `Protocol_Invalid`.
 
 When a sibling `<Mountain>/../Vine` directory exists, the same rows and digest
 are written to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and
 `Water.proto` under the fenced `Emit/Source/Vine.md`, `VineModule.md` and
 `VineProto.md` headers. `Water.proto` is a deterministic proto3 `ExtHostRPC`
-service with one method per `ExtHostRPC/<Shape>` row, named with the exact
-shape name and sorted by shape; Vine's tree is a row/lookup scaffold for proto
-and handler generation.
+service with one method per `ExtHostRPC/<Shape>` row, named with the exact shape
+name and sorted by shape; Vine's tree is a row/lookup scaffold for proto and
+handler generation.
 
 ## Per-Element Generated/Override tree contract
 
@@ -141,19 +141,19 @@ empty `Override`.
 
 `Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared TypeScript
 surface tree for each Element in `SurfaceTree::Elements()` (`Cocoon`, `Common`,
-`Sky`, `Wind`, `Worker`) when that Element directory exists; `Emit/Source/Wind.rs`
-is a thin delegate to it and `Emit::Fn` loops the list, skipping absent
-directories. Each tree is
+`Sky`, `Wind`, `Worker`) when that Element directory exists;
+`Emit/Source/Wind.rs` is a thin delegate to it and `Emit::Fn` loops the list,
+skipping absent directories. Each tree is
 `Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}` with the
 592 shared `Core::Surface::Table` rows (identical SHA-1
 `70167b594219ff51d990064d4c6871a6c8093a60`), `SurfaceRow`/`SurfaceID`/
 `SURFACE_IDS`/`SURFACE_BY_ID`/`FindSurface`, and a scaffolded
 `Configuration/Override/README.md`. Authored `Configuration/Override/Module.ts`
-files (`FindOverride`, `ResolveSurface`) are never overwritten; `.Water_Emit.json`
-removes stale generated files while preserving non-manifest files. Skipped
-Elements: `Output` has no directory, `Echo` has 0 TS files (tsconfig and package
-only), `Air`/`Mist` are Rust-only (0 TS files, no package), and `Rest` has no
-`tsconfig.json`.
+files (`FindOverride`, `ResolveSurface`) are never overwritten;
+`.Water_Emit.json` removes stale generated files while preserving non-manifest
+files. Skipped Elements: `Output` has no directory, `Echo` has 0 TS files
+(tsconfig and package only), `Air`/`Mist` are Rust-only (0 TS files, no
+package), and `Rest` has no `tsconfig.json`.
 
 Evidence: `cargo test -p Emit` 28/28; Wind/Sky `pnpm test` 2 files / 7 tests
 each and Wind `pnpm type-check` pass; Cocoon `pnpm test` 1 file / 2 tests;

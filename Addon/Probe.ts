@@ -9,12 +9,14 @@
  * - `MUST` be idempotent: a second evaluation returns the existing `globalThis.__WaterProbe`.
  * - Reads `globalThis.__WaterParams` (`MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `PID`) and records events through `globalThis.__WaterNative.record`.
  * - Wraps `vscode` (Proxy), selected Node builtins in place (plus `syncBuiltinESMExports` so ESM imports see the wrappers), `child_process` methods, `MessagePort.prototype.postMessage` and `RPCProtocol` (CJS load plus an ESM loader hook); tracks the call stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send` when an IPC channel exists.
+ * - When `Params.Hook` lists `libuv`, also wraps Node native bindings (`process.binding('fs')`, `spawn_sync`, `process_wrap`, `pipe_wrap`, `tcp_wrap`) as `Libuv/<binding>/<method>` and records one bounded libuv handle snapshot through `__WaterNative.uv_snapshot`.
  * - `MUST NOT` throw from a wrapped call or a record failure; recording errors are swallowed.
  *
  * ## Limits
  *
  * - Does not own the event store; `__WaterNative` owns `record` and `armed`.
  * - Does not enforce `MaxEvents`; the native store owns event limits.
+ * - Does not interpose libuv C functions; `Libuv/*` rows come from Node native-binding calls and the addon handle snapshot, and deep C++ hooks need `Node/Patch/Native.patch`.
  * - Does not write files or persist anything; text samples are truncated to 512 characters.
  * - Uses `Buffer`/`JSON.stringify` only to size and sample values.
  */
@@ -502,7 +504,11 @@
 			} catch (Error) {}
 		});
 
-		if (Key === "fs" && Loaded.promises && typeof Loaded.promises === "object")
+		if (
+			Key === "fs" &&
+			Loaded.promises &&
+			typeof Loaded.promises === "object"
+		)
 			PatchBuiltin("fs/promises", Loaded.promises);
 
 		return Loaded;
@@ -515,6 +521,216 @@
 				Module.syncBuiltinESMExports();
 			} catch (Error) {}
 		}
+	};
+
+	/** True when the `libuv` hook family is listed in the probe parameters. */
+	const LibuvEnabled = (): boolean =>
+		Array.isArray(Params.Hook) && Params.Hook.indexOf("libuv") !== -1;
+
+	const PatchedBindings = new WeakSet();
+
+	const PatchedClasses = new WeakSet();
+
+	/** Patch selected methods of one Node native binding in place. */
+	const PatchBinding = (ID: string, Methods: string[]): void => {
+		if (typeof process.binding !== "function") return;
+
+		let Loaded: any;
+
+		try {
+			Loaded = process.binding(ID);
+		} catch (Error) {
+			return;
+		}
+
+		if (
+			!Loaded ||
+			typeof Loaded !== "object" ||
+			PatchedBindings.has(Loaded)
+		)
+			return;
+
+		PatchedBindings.add(Loaded);
+
+		Methods.forEach((Prop: string) => {
+			let Value: any;
+
+			try {
+				Value = Loaded[Prop];
+			} catch (Error) {
+				return;
+			}
+
+			if (typeof Value !== "function" || Value.__WaterSurface) return;
+
+			const Descriptor = Object.getOwnPropertyDescriptor(Loaded, Prop);
+
+			if (!Descriptor || (!Descriptor.writable && !Descriptor.set))
+				return;
+
+			const Wrapped = Wrap(
+				"Libuv/" + ID + "/" + Prop,
+
+				Value.bind(Loaded),
+			);
+
+			try {
+				Object.defineProperty(Loaded, Prop, {
+					configurable: Descriptor.configurable !== false,
+					enumerable: Descriptor.enumerable !== false,
+					value: Wrapped,
+					writable: true,
+				});
+			} catch (Error) {}
+		});
+	};
+
+	/** Patch selected prototype methods of one Node native binding class. */
+	const PatchClass = (ID: string, Name: string, Methods: string[]): void => {
+		if (typeof process.binding !== "function") return;
+
+		let Loaded: any;
+
+		try {
+			Loaded = process.binding(ID);
+		} catch (Error) {
+			return;
+		}
+
+		const Class = Loaded && Loaded[Name];
+
+		if (!Class || !Class.prototype || PatchedClasses.has(Class)) return;
+
+		PatchedClasses.add(Class);
+
+		Methods.forEach((Prop: string) => {
+			const Descriptor = Object.getOwnPropertyDescriptor(
+				Class.prototype,
+
+				Prop,
+			);
+
+			if (
+				!Descriptor ||
+				typeof Descriptor.value !== "function" ||
+				Descriptor.value.__WaterSurface
+			)
+				return;
+
+			if (!Descriptor.writable && !Descriptor.set) return;
+
+			const Wrapped = Wrap(
+				"Libuv/" + ID + "/" + Name + "/" + Prop,
+
+				Descriptor.value,
+			);
+
+			try {
+				Object.defineProperty(Class.prototype, Prop, {
+					configurable: Descriptor.configurable !== false,
+					enumerable: Descriptor.enumerable !== false,
+					value: Wrapped,
+					writable: true,
+				});
+			} catch (Error) {}
+		});
+	};
+
+	/** Patch the bounded set of native bindings that back libuv fs/spawn/pipe. */
+	const PatchNativeBindings = (): void => {
+		PatchBinding("fs", [
+			"open",
+
+			"openFileHandle",
+
+			"readFileUtf8",
+
+			"read",
+
+			"readBuffers",
+
+			"writeBuffer",
+
+			"writeBuffers",
+
+			"writeString",
+
+			"writeFileUtf8",
+
+			"close",
+
+			"stat",
+
+			"lstat",
+
+			"fstat",
+
+			"rename",
+
+			"unlink",
+
+			"mkdir",
+
+			"rmdir",
+
+			"readdir",
+
+			"realpath",
+
+			"access",
+
+			"copyFile",
+
+			"chmod",
+
+			"fchmod",
+
+			"chown",
+
+			"fchown",
+
+			"utimes",
+
+			"futimes",
+
+			"link",
+
+			"symlink",
+
+			"readlink",
+
+			"mkdtemp",
+
+			"mkstemp",
+
+			"rmSync",
+
+			"existsSync",
+
+			"getFormatOfExtensionlessFile",
+
+			"internalModuleStat",
+		]);
+
+		PatchBinding("spawn_sync", ["spawn"]);
+
+		PatchClass("process_wrap", "Process", ["spawn", "kill"]);
+
+		PatchClass("pipe_wrap", "Pipe", ["open", "bind", "listen", "connect"]);
+
+		PatchClass("tcp_wrap", "TCP", [
+			"connect",
+
+			"connect6",
+
+			"bind",
+
+			"bind6",
+
+			"listen",
+
+			"open",
+		]);
 	};
 
 	/** Patch `RPCProtocol` proxies and remote calls so extension RPC is recorded. */
@@ -853,6 +1069,7 @@
 			if (Key === "child_process") {
 				const Patched = PatchBuiltin(
 					Key,
+
 					PatchChildProcess(Loaded),
 				);
 
@@ -890,9 +1107,25 @@
 		return Loaded;
 	};
 
+	/** Record one bounded libuv handle snapshot through the addon. */
+	const Snapshot = (): number => {
+		try {
+			if (Native && typeof Native.uv_snapshot === "function")
+				return Native.uv_snapshot();
+		} catch (Error) {}
+
+		return 0;
+	};
+
 	PatchMessagePort((globalThis as any).MessagePort);
 
 	PatchBuiltins();
+
+	if (LibuvEnabled()) {
+		PatchNativeBindings();
+
+		Snapshot();
+	}
 
 	RegisterESM();
 
@@ -912,6 +1145,7 @@
 		Native: Native,
 		Params: Params,
 		Record: Record,
+		Snapshot: Snapshot,
 		Wrap: Wrap,
 	};
 

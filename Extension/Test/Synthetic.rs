@@ -631,7 +631,7 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 	let Expected = Eliminate::Emit::Form(
 		&Out.join("extension.js"),
 		Compiled::Text,
-		"Water Extension",
+		::Extension::Producer,
 	)
 	.expect("render extension.js");
 
@@ -1397,7 +1397,6 @@ fn UI_Scenarios_Copy_From_Generated_Table() {
 
 	Hosted::JSON::Write(
 		&UI,
-
 		&serde_json::json!({
 			"counts": {
 				"commands": 1,

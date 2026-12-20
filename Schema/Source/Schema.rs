@@ -46,7 +46,6 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	ArrowFunctionExpression,

@@ -6,27 +6,29 @@
 //!   `Proto_Source_At(<Vine>, <Rows>) -> Result<String, String>`: render a
 //!   deterministic proto3 `Water.proto` with one `ExtHostRPC` service method
 //!   per `ExtHostRPC/<Shape>` row named with the exact shape name, sorted by
-//!   shape, plus one `<Shape>__<method-without-$>` method per `$method` of
-//!   that shape.
+//!   shape, plus one `<Shape>__<method-without-$>` method per `$method` of that
+//!   shape.
 //! - `Proto_Source` also parses explicit method rows
 //!   (`ExtHostRPC/<Shape>/$method`); `Proto_Source_At` additionally derives
 //!   each shape's `$` methods from `extHost.protocol.ts` via
-//!   `Schema::Schema::Inventory::Parse::Protocol`, locating the file by
-//!   walking ancestors of `<Vine>` for
-//!   `Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts`.
-//!   When that source is absent only shape-level methods are emitted.
+//!   `Schema::Schema::Inventory::Parse::Protocol`, locating the file by walking
+//!   ancestors of `<Vine>` for
+//!   `Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/
+//!   extHost.protocol.ts`. When that source is absent only shape-level methods
+//!   are emitted.
 //! - `Write_Vine(<Vine>, <Rows>) -> Result<usize, String>`: writes
-//!   `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and `Water.proto`
-//!   and returns the number of files written.
+//!   `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and `Water.proto` and
+//!   returns the number of files written.
 //! - Refuses an empty or invalid shape or method identifier as `Err(String)`
-//!   before writing (mechanism: `Result` from `Valid_Identifier`/`Valid_Method`).
+//!   before writing (mechanism: `Result` from
+//!   `Valid_Identifier`/`Valid_Method`).
 //!
 //! ## Limits
 //!
 //! - Rows are supplied by `Emit::Fn` from the resolved surface table; this
 //!   module never reads `Map/Mountain.json` or `Dictionary.json` itself.
-//! - Source-derived methods are only added for shapes that have a resolved
-//!   row; a shape absent from the rows contributes nothing.
+//! - Source-derived methods are only added for shapes that have a resolved row;
+//!   a shape absent from the rows contributes nothing.
 //! - Does not compile the `.proto`; `Vine`'s build script compiles
 //!   `Proto/Vine.proto` and, under `Water_Generated`,
 //!   `Configuration/Generated/Water.proto`.
@@ -41,8 +43,7 @@ use crate::RPC::Row;
 const PROTO_HEADER:&str = include_str!("VineProto.md");
 
 /// Relative location of the VS Code extension host protocol source.
-const PROTOCOL_RELATIVE:&str =
-	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts";
+const PROTOCOL_RELATIVE:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts";
 
 /// Whether `Text` is a proto identifier: leading letter/underscore, then
 /// alphanumerics/underscores.
@@ -104,21 +105,19 @@ fn Collect(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 		let Method = Parts.next();
 
 		if Parts.next().is_some() {
-			return Err(format!(
-				"Vine_Proto_Invalid:Surface:{}",
-				Row.Surface
-			));
+			return Err(format!("Vine_Proto_Invalid:Surface:{}", Row.Surface));
 		}
 
 		match Method {
 			None => {
-				let Entry = By_Shape
-					.entry(Shape.to_string())
-					.or_insert_with(|| ShapeEntry {
-						Surface:format!("ExtHostRPC/{}", Shape),
-						Shape:Shape.to_string(),
-						Side:Row.Side.clone(),
-						Methods:BBTreeSet::new(),
+				let Entry =
+					By_Shape.entry(Shape.to_string()).or_insert_with(|| {
+						ShapeEntry {
+							Surface:format!("ExtHostRPC/{}", Shape),
+							Shape:Shape.to_string(),
+							Side:Row.Side.clone(),
+							Methods:BBTreeSet::new(),
+						}
 					});
 
 				if Entry.Side.is_empty() {
@@ -134,13 +133,14 @@ fn Collect(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 					));
 				}
 
-				let Entry = By_Shape
-					.entry(Shape.to_string())
-					.or_insert_with(|| ShapeEntry {
-						Surface:format!("ExtHostRPC/{}", Shape),
-						Shape:Shape.to_string(),
-						Side:crate::RPC::Side_Of(Shape).to_string(),
-						Methods:BBTreeSet::new(),
+				let Entry =
+					By_Shape.entry(Shape.to_string()).or_insert_with(|| {
+						ShapeEntry {
+							Surface:format!("ExtHostRPC/{}", Shape),
+							Shape:Shape.to_string(),
+							Side:crate::RPC::Side_Of(Shape).to_string(),
+							Methods:BBTreeSet::new(),
+						}
 					});
 
 				Entry.Methods.insert(Method.to_string());
@@ -169,15 +169,16 @@ fn Protocol_Path(Vine:&Path) -> Option<PathBuf> {
 }
 
 /// Derives each shape's `$` methods from `extHost.protocol.ts` when present.
-fn Source_Methods(Vine:&Path) -> Result<BBTreeMap<String, Vec<String>>, String> {
+fn Source_Methods(
+	Vine:&Path,
+) -> Result<BBTreeMap<String, Vec<String>>, String> {
 	let Some(Path) = Protocol_Path(Vine) else {
 		return Ok(BBTreeMap::new());
 	};
 
 	let Text = Hosted::File::Read(&Path)?;
 
-	let Protocol =
-		Schema::Schema::Inventory::Parse::Protocol(&Text, &Path)?;
+	let Protocol = Schema::Schema::Inventory::Parse::Protocol(&Text, &Path)?;
 
 	Ok(Protocol.Shape_Methods)
 }
@@ -199,14 +200,21 @@ fn Render(
 	Out.push_str("\npackage Vine.Water;\n\n");
 
 	Out.push_str("message RPCRequest {\n");
+
 	Out.push_str("\tstring surface = 1;\n");
+
 	Out.push_str("\tstring shape = 2;\n");
+
 	Out.push_str("\tstring payload = 3;\n");
+
 	Out.push_str("}\n\n");
 
 	Out.push_str("message RPCResponse {\n");
+
 	Out.push_str("\tstring payload = 1;\n");
+
 	Out.push_str("\tstring error = 2;\n");
+
 	Out.push_str("}\n\n");
 
 	Out.push_str("service ExtHostRPC {\n");
@@ -285,7 +293,10 @@ pub fn Write_Vine(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
 
 	crate::Write::Fn(&Out.join("RPC.rs"), &crate::RPC::Vine_Source(Rows)?)?;
 
-	crate::Write::Fn(&Out.join("Module.rs"), &crate::RPC::Vine_Module_Source())?;
+	crate::Write::Fn(
+		&Out.join("Module.rs"),
+		&crate::RPC::Vine_Module_Source(),
+	)?;
 
 	crate::Write::Fn(&Out.join("Water.proto"), &Proto)?;
 

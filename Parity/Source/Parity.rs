@@ -70,7 +70,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 use Schema::Schema::Model;
 
@@ -406,10 +405,7 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 		let Path = WaterDir.join(Name);
 
 		if Path.is_file() {
-			Digests.insert(
-				Name.to_string(),
-				Hosted::Digest::File(&Path)?,
-			);
+			Digests.insert(Name.to_string(), Hosted::Digest::File(&Path)?);
 		}
 	}
 
@@ -422,4 +418,3 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 
 	serde_json::to_value(Digests).map_err(|Error| Error.to_string())
 }
-

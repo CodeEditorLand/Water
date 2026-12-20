@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(<Editor>, <WaterDir>) -> Result<Value, String>`: scans
-//!   `<Editor>/src/vs/workbench/api/test/**` for VS Code test scenario
-//!   metadata (`Policy::Scenario`), collects corroboration rows
-//!   (`Policy::Corroborate`), digests every test source file and reads the
-//!   optional `<WaterDir>/diagnostics.json` summary (`Typecheck::Summary`),
-//!   then writes the deterministic document to `<WaterDir>/Oracle.json` and
+//!   `<Editor>/src/vs/workbench/api/test/**` for VS Code test scenario metadata
+//!   (`Policy::Scenario`), collects corroboration rows (`Policy::Corroborate`),
+//!   digests every test source file and reads the optional
+//!   `<WaterDir>/diagnostics.json` summary (`Typecheck::Summary`), then writes
+//!   the deterministic document to `<WaterDir>/Oracle.json` and
 //!   `<WaterDir>/receipts/Oracle.json`.
 //! - `MUST` report `counts`, `sources`, `scenarios`, `corroboration`,
 //!   `diagnostics`, `digests` (diagnostics, policy and events when present) and
@@ -29,7 +29,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
 
 /// Receipt path relative to `WaterDir`.
@@ -53,7 +52,8 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 	let Files = ::Policy::Test_Source::Files(Editor);
 
-	let mut Per_File:BBTreeMap<String, (usize, usize, usize)> = BBTreeMap::new();
+	let mut Per_File:BBTreeMap<String, (usize, usize, usize)> =
+		BBTreeMap::new();
 
 	for Row in Scenarios.iter() {
 		let Entry = Per_File.entry(Row.File.clone()).or_default();
@@ -108,13 +108,10 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 	let Only = Scenarios.iter().filter(|Row| Row.Only).count();
 
-	let Interactive = Corroboration
-		.iter()
-		.filter(|Row| Row.Kind == "Interactive")
-		.count();
+	let Interactive =
+		Corroboration.iter().filter(|Row| Row.Kind == "Interactive").count();
 
-	let Mock =
-		Corroboration.iter().filter(|Row| Row.Kind == "Mock").count();
+	let Mock = Corroboration.iter().filter(|Row| Row.Kind == "Mock").count();
 
 	let Corroboration_Skip =
 		Corroboration.iter().filter(|Row| Row.Kind == "Skip").count();

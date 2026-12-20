@@ -52,7 +52,6 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use Water::{
 	Example,
 	Fabric,

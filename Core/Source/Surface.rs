@@ -37,7 +37,6 @@
 //! - `Dictionary` discards validation errors and returns an empty set.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 use Schema::Schema::Model;
 

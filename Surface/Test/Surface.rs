@@ -40,7 +40,6 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use tempfile::TempDir;
 use ::Schema::{
 	Fixture,

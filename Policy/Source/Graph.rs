@@ -24,7 +24,6 @@
 //! - `Build` currently never returns `Err`; the `Result` signature is reserved.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol::{Host_Method, Protocol};
 
 use crate::{

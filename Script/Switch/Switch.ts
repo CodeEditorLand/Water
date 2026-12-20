@@ -26,8 +26,7 @@
 
 			const Flow: string = Params.Flow || "flow";
 
-			const PID: number =
-				typeof Params.PID === "number" ? Params.PID : 0;
+			const PID: number = typeof Params.PID === "number" ? Params.PID : 0;
 
 			Native.record(
 				"CDP/switch",

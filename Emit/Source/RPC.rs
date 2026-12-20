@@ -49,7 +49,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::TokenStream;
 use quote::quote;
 
@@ -157,10 +156,7 @@ pub fn Protocol_Methods(
 
 		for Item in List {
 			let Some(Name) = Item.as_str() else {
-				return Err(format!(
-					"Protocol_Invalid:shapeMethods:{}",
-					Shape
-				));
+				return Err(format!("Protocol_Invalid:shapeMethods:{}", Shape));
 			};
 
 			Names.push(Name.to_string());
@@ -202,6 +198,7 @@ struct Dispatch_Row {
 /// Collects method rows for resolved shapes from rows and `shapeMethods`.
 fn Method_Rows(
 	Rows:&[Row],
+
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Vec<Method_Row> {
 	let Grouped =
@@ -259,10 +256,12 @@ fn Dispatch_Rows(Methods:&[Method_Row]) -> Vec<Dispatch_Row> {
 	Methods
 		.iter()
 		.filter(|Row| Row.Shape.starts_with("MainThread"))
-		.map(|Row| Dispatch_Row {
-			Surface:Row.Surface.clone(),
-			Shape:Row.Shape.clone(),
-			Method:Row.Method.clone(),
+		.map(|Row| {
+			Dispatch_Row {
+				Surface:Row.Surface.clone(),
+				Shape:Row.Shape.clone(),
+				Method:Row.Method.clone(),
+			}
 		})
 		.collect()
 }
@@ -272,10 +271,7 @@ fn Method_Digest(Rows:&[Method_Row]) -> String {
 	let List = Rows
 		.iter()
 		.map(|Row| {
-			format!(
-				"{}|{}|{}|{}",
-				Row.Surface, Row.Shape, Row.Method, Row.Side
-			)
+			format!("{}|{}|{}|{}", Row.Surface, Row.Shape, Row.Method, Row.Side)
 		})
 		.collect::<Vec<_>>()
 		.join("\n");
@@ -287,9 +283,7 @@ fn Method_Digest(Rows:&[Method_Row]) -> String {
 fn Dispatch_Digest(Rows:&[Dispatch_Row]) -> String {
 	let List = Rows
 		.iter()
-		.map(|Row| {
-			format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Method)
-		})
+		.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Method))
 		.collect::<Vec<_>>()
 		.join("\n");
 
@@ -388,12 +382,8 @@ fn Method_Tokens(Rows:&[Method_Row]) -> TokenStream {
 	let Entries:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let (Surface, Shape, Method_Name, Side) = (
-				&Row.Surface,
-				&Row.Shape,
-				&Row.Method,
-				&Row.Side,
-			);
+			let (Surface, Shape, Method_Name, Side) =
+				(&Row.Surface, &Row.Shape, &Row.Method, &Row.Side);
 
 			quote! {
 				Method {
@@ -506,6 +496,7 @@ fn Dispatch_Tokens(Rows:&[Dispatch_Row]) -> TokenStream {
 		/// Find the dispatch row for a `MainThread*Shape` method pair.
 		pub fn Dispatch_Method(
 			Shape:&str,
+
 			Method:&str,
 		) -> Option<&'static Dispatch> {
 			DISPATCH
@@ -535,6 +526,7 @@ pub fn Mountain_Source(Rows:&[Row]) -> Result<String, String> {
 /// Renders Mountain's `Configuration/Generated/RPC.rs` with shape methods.
 pub fn Mountain_Source_With(
 	Rows:&[Row],
+
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Result<String, String> {
 	let Header = Hosted::Markdown::Fence_Body(MOUNTAIN_HEADER);

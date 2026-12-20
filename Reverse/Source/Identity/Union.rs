@@ -13,7 +13,6 @@
 //!   `Core::Surface::Union_Declared`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 /// Returns the declared union for normalization.

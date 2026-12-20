@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Model:&Model, Declared:&BBTreeSet<Surface>,
-//!   Observed:&BBTreeSet<Surface>) -> Vec<Row>`: returns declared-left-join rows
-//!   with schema metadata from `Surface::Metadata(Model)` for kind, namespace
-//!   and leaf name.
+//!   Observed:&BBTreeSet<Surface>) -> Vec<Row>`: returns declared-left-join
+//!   rows with schema metadata from `Surface::Metadata(Model)` for kind,
+//!   namespace and leaf name.
 //! - `MUST` keep every non-empty declared surface and every unmatched observed
 //!   surface, sorted by identity.
 //!
@@ -15,7 +15,6 @@
 //!   fall back to derived namespace/name and `Kind::Callable`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 use crate::Surface::{Row, Surface};

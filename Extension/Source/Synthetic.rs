@@ -122,14 +122,14 @@ pub fn With_Policy(
 	Eliminate::Emit::Write(
 		&Out.join("extension.js"),
 		&Combined,
-		"Water Extension",
+		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Eliminate::Emit::Write(
 		&Out.join("Dictionary.json"),
 		&Dictionary_Text,
-		"Water Extension",
+		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
 

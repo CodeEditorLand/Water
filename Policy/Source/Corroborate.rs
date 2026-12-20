@@ -23,7 +23,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	CallExpression,

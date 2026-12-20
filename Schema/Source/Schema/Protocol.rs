@@ -29,7 +29,6 @@
 //! - Non-method interface members and unrecognized property values are skipped.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,

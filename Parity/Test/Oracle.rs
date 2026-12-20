@@ -13,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Synthetic Editor fixture only; the real Editor is exercised by the
-//!   `Water Oracle` verb, not this test.
+//! - Synthetic Editor fixture only; the real Editor is exercised by the `Water
+//!   Oracle` verb, not this test.
 //! - Metadata only: the oracle never executes the VS Code mocha suite.
 
 #![allow(
@@ -64,7 +64,8 @@ fn Fixture() -> (TempDir, PathBuf, PathBuf) {
 
 	std::fs::create_dir_all(&Test).expect("create test root");
 
-	std::fs::write(Test.join("Sample.test.ts"), SOURCE).expect("write test file");
+	std::fs::write(Test.join("Sample.test.ts"), SOURCE)
+		.expect("write test file");
 
 	let Water = Root.path().join("Water");
 
@@ -196,8 +197,9 @@ fn Oracle_Writes_Deterministic_Metadata_Receipt() {
 	let First = std::fs::read_to_string(Water.join("Oracle.json"))
 		.expect("first Oracle.json");
 
-	let First_Receipt = std::fs::read_to_string(Water.join("receipts/Oracle.json"))
-		.expect("first receipt");
+	let First_Receipt =
+		std::fs::read_to_string(Water.join("receipts/Oracle.json"))
+			.expect("first receipt");
 
 	let _ = Oracle::Fn(&Editor, &Water).expect("second oracle");
 
@@ -263,15 +265,9 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 
 	let Diagnostics = Value.get("diagnostics").expect("diagnostics object");
 
-	assert_eq!(
-		Diagnostics.get("present").and_then(Value::as_bool),
-		Some(true)
-	);
+	assert_eq!(Diagnostics.get("present").and_then(Value::as_bool), Some(true));
 
-	assert_eq!(
-		Diagnostics.get("rowsTotal").and_then(Value::as_u64),
-		Some(70)
-	);
+	assert_eq!(Diagnostics.get("rowsTotal").and_then(Value::as_u64), Some(70));
 
 	assert_eq!(
 		Diagnostics.get("truncated").and_then(Value::as_bool),
@@ -279,15 +275,13 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 	);
 
 	assert_eq!(
-		Diagnostics
-			.get("rows")
-			.and_then(Value::as_array)
-			.map(Vec::len),
+		Diagnostics.get("rows").and_then(Value::as_array).map(Vec::len),
 		Some(64)
 	);
 
 	let Diagnostics_Digest =
-		Hosted::Digest::File(&Water.join("diagnostics.json")).expect("diag digest");
+		Hosted::Digest::File(&Water.join("diagnostics.json"))
+			.expect("diag digest");
 
 	assert_eq!(
 		Diagnostics.get("digest").and_then(Value::as_str),
@@ -337,10 +331,7 @@ fn Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics() {
 
 	let Error = Oracle::Fn(&Editor, &Water).expect_err("bad diagnostics");
 
-	assert!(
-		Error.contains("diagnostics.json"),
-		"unexpected error: {Error}"
-	);
+	assert!(Error.contains("diagnostics.json"), "unexpected error: {Error}");
 
 	let _ = Path::new(&Error);
 }

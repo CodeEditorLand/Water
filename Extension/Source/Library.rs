@@ -29,6 +29,9 @@
 	clippy::single_match
 )]
 
+/// The provenance producer stamped on every generated extension file.
+pub const Producer:&str = "Water Extension";
+
 pub mod Build;
 
 /// The parser tree and the dispatch.

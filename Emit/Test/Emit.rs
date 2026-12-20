@@ -1229,9 +1229,7 @@ fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
 }
 
 /// Extracts the 64-hex `DIGEST` literal from generated source.
-fn Digest_Of(Text:&str) -> String {
-	Named_Digest(Text, "DIGEST")
-}
+fn Digest_Of(Text:&str) -> String { Named_Digest(Text, "DIGEST") }
 
 /// Extracts a named 64-hex digest literal from generated source.
 fn Named_Digest(Text:&str, Name:&str) -> String {
@@ -1528,13 +1526,9 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit with protocol");
 
-	assert_eq!(
-		Count, 9,
-		"4 surfaces + contract + module + matrix + rpc"
-	);
+	assert_eq!(Count, 9, "4 surfaces + contract + module + matrix + rpc");
 
-	let Text =
-		std::fs::read_to_string(Out.join("RPC.rs")).expect("read rpc");
+	let Text = std::fs::read_to_string(Out.join("RPC.rs")).expect("read rpc");
 
 	Parse("RPC.rs", &Text);
 
@@ -1567,6 +1561,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		Flat.contains(&Squash(
 			"Method{Surface:\"ExtHostRPC/ExtHostCommandsShape/$executeCommand\",Shape:\"ExtHostCommandsShape\",Method:\"$executeCommand\",Side:\"ExtHost\",}"
 		)),
+
 		"{Text}"
 	);
 
@@ -1574,6 +1569,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		Flat.contains(&Squash(
 			"Method{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\",Shape:\"MainThreadCommandsShape\",Method:\"$registerCommand\",Side:\"MainThread\",}"
 		)),
+
 		"{Text}"
 	);
 
@@ -1593,6 +1589,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		Flat.contains(&Squash(
 			"Dispatch{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\",Shape:\"MainThreadCommandsShape\",Method:\"$registerCommand\",}"
 		)),
+
 		"{Text}"
 	);
 
@@ -1628,7 +1625,9 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	let ExpectedMethods = [
 		"ExtHostRPC/ExtHostCommandsShape/$executeCommand|ExtHostCommandsShape|$executeCommand|ExtHost",
+
 		"ExtHostRPC/ExtHostCommandsShape/$registerCommand|ExtHostCommandsShape|$registerCommand|ExtHost",
+
 		"ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand|MainThread",
 	]
 	.join("\n");
@@ -1639,8 +1638,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		"METHOD_DIGEST must cover every method row"
 	);
 
-	let ExpectedDispatch =
-		"ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand";
+	let ExpectedDispatch = "ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand";
 
 	assert_eq!(
 		Named_Digest(&Text, "DISPATCH_DIGEST"),
@@ -1689,20 +1687,32 @@ fn RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows() {
 	let Rows = vec![
 		::Emit::RPC::Row {
 			Surface:Shape_Surface.clone(),
+
 			Shape:Shape.to_string(),
+
 			Side:"MainThread".to_string(),
+
 			Tile:format!("Mountain/{Shape_Surface}"),
+
 			Match:"exact".to_string(),
+
 			Provider:"Passthrough".to_string(),
+
 			State:"Generated".to_string(),
 		},
 		::Emit::RPC::Row {
 			Surface:Method_Surface.clone(),
+
 			Shape:format!("{Shape}/{Method}"),
+
 			Side:"MainThread".to_string(),
+
 			Tile:format!("Mountain/{Method_Surface}"),
+
 			Match:"exact".to_string(),
+
 			Provider:"Passthrough".to_string(),
+
 			State:"Generated".to_string(),
 		},
 	];
@@ -1715,6 +1725,7 @@ fn RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows() {
 		Flat.contains(&Squash(&format!(
 			"Method{{Surface:\"{Method_Surface}\",Shape:\"{Shape}\",Method:\"{Method}\",Side:\"MainThread\",}}"
 		))),
+
 		"{Text}"
 	);
 
@@ -1722,6 +1733,7 @@ fn RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows() {
 		Flat.contains(&Squash(&format!(
 			"Dispatch{{Surface:\"{Method_Surface}\",Shape:\"{Shape}\",Method:\"{Method}\",}}"
 		))),
+
 		"{Text}"
 	);
 
@@ -1778,10 +1790,7 @@ fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
 
 	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
-	assert!(
-		Error.contains("Protocol_Invalid:"),
-		"unexpected error: {Error}"
-	);
+	assert!(Error.contains("Protocol_Invalid:"), "unexpected error: {Error}");
 
 	assert!(
 		!Generated(&Mountain).exists(),
@@ -1880,9 +1889,7 @@ fn main() {
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
-	let Run = std::process::Command::new(&Binary)
-		.output()
-		.expect("run lookup");
+	let Run = std::process::Command::new(&Binary).output().expect("run lookup");
 
 	assert!(
 		Run.status.success(),
@@ -2290,20 +2297,32 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 	let Rows = vec![
 		::Emit::RPC::Row {
 			Surface:format!("ExtHostRPC/{Shape}"),
+
 			Shape:Shape.to_string(),
+
 			Side:"ExtHost".to_string(),
+
 			Tile:format!("Mountain/ExtHostRPC/{Shape}"),
+
 			Match:"exact".to_string(),
+
 			Provider:"Passthrough".to_string(),
+
 			State:"Generated".to_string(),
 		},
 		::Emit::RPC::Row {
 			Surface:format!("ExtHostRPC/{Shape}/{Method}"),
+
 			Shape:format!("{Shape}/{Method}"),
+
 			Side:"ExtHost".to_string(),
+
 			Tile:format!("Mountain/ExtHostRPC/{Shape}/{Method}"),
+
 			Match:"exact".to_string(),
+
 			Provider:"Passthrough".to_string(),
+
 			State:"Generated".to_string(),
 		},
 	];
@@ -2337,7 +2356,11 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 fn Tree_Contract_Declares_Element_Trees() {
 	let Rows = ::Emit::Tree::Rows();
 
-	assert_eq!(Rows.len(), 7, "Cocoon, Common, Mountain, Sky, Vine, Wind and Worker tree contracts");
+	assert_eq!(
+		Rows.len(),
+		7,
+		"Cocoon, Common, Mountain, Sky, Vine, Wind and Worker tree contracts"
+	);
 
 	let Mountain = ::Emit::Tree::For("Mountain").expect("Mountain contract");
 

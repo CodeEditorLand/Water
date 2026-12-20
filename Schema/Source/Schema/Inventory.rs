@@ -34,7 +34,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	BindingPattern,

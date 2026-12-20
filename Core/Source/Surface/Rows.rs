@@ -17,7 +17,6 @@
 //!   schema symbols, `Namespace.Name` API keys and dictionary paths appear.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Model;
 
 use crate::Surface::{Aliases, Entry::Entry, Fields, Kind, Metadata, Surface};

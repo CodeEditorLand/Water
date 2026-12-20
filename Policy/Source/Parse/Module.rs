@@ -41,7 +41,6 @@
 //!   arbitrary computed expressions.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
 	Argument,

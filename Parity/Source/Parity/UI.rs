@@ -7,10 +7,9 @@
 //!   `<WaterDir>/receipts/UI.json`.
 //! - `Generate(Repo, WaterDir) -> Result<Value, String>`: walks
 //!   `<Repo>/extensions/*/package.json` contribution manifests, derives one
-//!   scenario per unique `command`/`menu`/`view` id, sorts by `Id`, dedupes
-//!   by `Id`, and writes `<WaterDir>/UI.json` as `{counts, scenarios,
-//!   source}`; `counts` reports unique `commands`, `menus`, `views` and
-//!   `scenarios`.
+//!   scenario per unique `command`/`menu`/`view` id, sorts by `Id`, dedupes by
+//!   `Id`, and writes `<WaterDir>/UI.json` as `{counts, scenarios, source}`;
+//!   `counts` reports unique `commands`, `menus`, `views` and `scenarios`.
 //! - `MUST` derive the scenario plan from the generated `<WaterDir>/UI.json`
 //!   first, then a `UIScenarios.json` or `package.json` fallback (`commands`,
 //!   `menus` and `views`): `UI.json`, `UIScenarios.json`,
@@ -34,7 +33,6 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 /// Runs the UI receipt pass and writes `<WaterDir>/receipts/UI.json`.
@@ -210,10 +208,8 @@ pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 			.map_err(|Error| format!("{}: {Error}", PackagePath.display()))?;
 
 		for Scenario in Scenarios_From_Package(&Package) {
-			let Some(ID) = Scenario
-				.get("Id")
-				.and_then(Value::as_str)
-				.map(str::to_string)
+			let Some(ID) =
+				Scenario.get("Id").and_then(Value::as_str).map(str::to_string)
 			else {
 				continue;
 			};

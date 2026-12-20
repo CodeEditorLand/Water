@@ -12,7 +12,6 @@
 //!   `Core::Surface::Aliases`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 /// Returns dictionary aliases of schema callables.

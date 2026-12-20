@@ -51,7 +51,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Parity::Parity;
@@ -1224,7 +1223,6 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 #[test]
 fn Replay_Handles_Native_Miss_And_Ambiguity() {
 	use bbtree::unsync::BBTreeMap;
-
 	use ::Parity::Parity::{Record, Replay};
 
 	let Root = Fixture();
@@ -1851,8 +1849,10 @@ fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
 	let Seed_Digests:Vec<&str> = Seeds
 		.iter()
 		.map(|Item| {
-			let Digest =
-				Item.get("digest").and_then(Value::as_str).expect("seed digest");
+			let Digest = Item
+				.get("digest")
+				.and_then(Value::as_str)
+				.expect("seed digest");
 
 			Assert_Digest(Digest, "seed digest");
 
@@ -2475,7 +2475,6 @@ fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_Json() {
 
 	JSON::Write(
 		&Repo.join("extensions/beta/package.json"),
-
 		&json!({
 			"contributes": {
 				"commands": [
@@ -2497,7 +2496,6 @@ fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_Json() {
 
 	JSON::Write(
 		&Repo.join("extensions/alpha/package.json"),
-
 		&json!({
 			"contributes": {
 				"commands": [
@@ -2628,7 +2626,6 @@ fn UI_Receipt_Prefers_Generated_UI_Json_Over_Package_Fallback() {
 
 	JSON::Write(
 		&Repo.join("extensions/probe/package.json"),
-
 		&json!({
 			"contributes": {
 				"commands": [
@@ -2644,7 +2641,6 @@ fn UI_Receipt_Prefers_Generated_UI_Json_Over_Package_Fallback() {
 
 	JSON::Write(
 		&Dir.join("Harness/Extension/package.json"),
-
 		&json!({
 			"contributes": {
 				"commands": [
@@ -2692,10 +2688,7 @@ fn UI_Receipt_Prefers_Generated_UI_Json_Over_Package_Fallback() {
 
 	assert_eq!(Count(&Receipt, "missing"), Some(1));
 
-	assert_eq!(
-		Strings(&Receipt, "/observed"),
-		vec!["command:water.alpha"]
-	);
+	assert_eq!(Strings(&Receipt, "/observed"), vec!["command:water.alpha"]);
 
 	assert_eq!(Strings(&Receipt, "/missing"), vec!["command:water.beta"]);
 

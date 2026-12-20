@@ -30,7 +30,6 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use tempfile::TempDir;
 use ::Map::Map;
 use Hosted::JSON;
