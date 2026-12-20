@@ -135,7 +135,7 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 		.filter(|Row| Row["Kind"].as_str() == Some("Profile"))
 		.collect();
 
-	assert_eq!(Profiles.len(), 35);
+	assert_eq!(Profiles.len(), 37);
 
 	for (Name, _) in Policy::RouteRecord::PROFILES {
 		let ID = format!("Profile/{Name}");

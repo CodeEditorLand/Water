@@ -24,7 +24,7 @@
 //!   `routes` and the canonical `RouteRecord` fallback map valid named routes
 //!   to `ProductTile`, valid combinations/profiles/overlays to
 //!   `DriverCandidate`, and gated/invalid rows to `Classified`; `routeCounts`
-//!   records `4` / `132` / `795` of `933`; `Check` validates the route section;
+//!   records `4` / `134` / `795` of `933`; `Check` validates the route section;
 //!   and rebuilding preserves promoted surface `ProductTile` rows (including
 //!   the real `Target` ledger's `402` when present).
 //!
@@ -1579,7 +1579,7 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 }
 
 /// Proves the canonical `RouteRecord` fallback populates the full `933` route
-/// section with `4` `ProductTile`, `132` `DriverCandidate` and `795`
+/// section with `4` `ProductTile`, `134` `DriverCandidate` and `795`
 /// `Classified` rows and that `Check` accepts it.
 #[test]
 fn RouteState_Route_Section_Full_Coverage_Counts() {
@@ -1591,7 +1591,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 		Value["routeCounts"],
 		json!({
 			"Classified": 795,
-			"DriverCandidate": 132,
+			"DriverCandidate": 134,
 			"ProductTile": 4,
 			"total": 933,
 		})
@@ -1601,7 +1601,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 
 	assert_eq!(Value["counts"]["routeProductTile"], json!(4));
 
-	assert_eq!(Value["counts"]["routeDriverCandidate"], json!(132));
+	assert_eq!(Value["counts"]["routeDriverCandidate"], json!(134));
 
 	assert_eq!(Value["counts"]["routeClassified"], json!(795));
 
@@ -1632,7 +1632,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["State"].as_str() == Some("DriverCandidate"))
 			.count(),
-		132
+		134
 	);
 
 	assert_eq!(
@@ -1686,7 +1686,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["Kind"].as_str() == Some("Profile"))
 			.count(),
-		35
+		37
 	);
 
 	assert_eq!(
@@ -1718,7 +1718,7 @@ fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
 		Value["routeCounts"],
 		json!({
 			"Classified": 795,
-			"DriverCandidate": 132,
+			"DriverCandidate": 134,
 			"ProductTile": 4,
 			"total": 933,
 		})
@@ -1847,7 +1847,7 @@ fn Real_Target_Keeps_Surface_ProductTile_402_And_Route_Counts() {
 		Value["routeCounts"],
 		json!({
 			"Classified": 795,
-			"DriverCandidate": 132,
+			"DriverCandidate": 134,
 			"ProductTile": 4,
 			"total": 933,
 		})

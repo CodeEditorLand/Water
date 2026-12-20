@@ -88,7 +88,7 @@ fn RouteRecord_Covers_All_Configurations() {
 		756
 	);
 
-	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Profile").count(), 35);
+	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Profile").count(), 37);
 
 	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Overlay").count(), 13);
 
