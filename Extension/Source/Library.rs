@@ -31,6 +31,9 @@
 
 pub mod Build;
 
+/// The parser tree and the dispatch.
+pub mod CLI;
+
 pub mod Extension;
 
 pub mod Synthetic;

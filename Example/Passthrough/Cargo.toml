@@ -18,3 +18,4 @@ path = "Source/Binary.rs"
 
 [dependencies]
 Water = { workspace = true }
+clap = { workspace = true }

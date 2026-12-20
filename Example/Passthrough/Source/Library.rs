@@ -34,6 +34,9 @@
 
 pub mod Call;
 
+/// The parser tree and the dispatch.
+pub mod CLI;
+
 pub mod Pass;
 
 pub mod Run;
