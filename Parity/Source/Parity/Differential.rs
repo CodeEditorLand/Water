@@ -517,7 +517,7 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 		.map(|Item| Item.to_string_lossy().replace('\\', "/"))
 		.unwrap_or_else(|_| Events.to_string_lossy().to_string());
 
-	Digests.insert(Relative, Digest(Events)?);
+	Digests.insert(Relative, Hosted::Digest::File(Events)?);
 
 	for (Key, Name) in [
 		("Policy.json", "Policy.json"),
@@ -527,21 +527,13 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 		let Path = WaterDir.join(Name);
 
 		if Path.is_file() {
-			Digests.insert(Key.to_string(), Digest(&Path)?);
+			Digests.insert(
+				Key.to_string(),
+				Hosted::Digest::File(&Path)?,
+			);
 		}
 	}
 
 	serde_json::to_value(Digests).map_err(|Error| Error.to_string())
 }
 
-/// Lowercase SHA-256 hex digest of a file's raw bytes.
-fn Digest(Path:&Path) -> Result<String, String> {
-	let Bytes = Hosted::File::Bytes(Path)
-		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-	use sha2::Digest as _;
-
-	let Hash = sha2::Sha256::digest(&Bytes);
-
-	Ok(Hosted::Hex::Fn(&Hash))
-}

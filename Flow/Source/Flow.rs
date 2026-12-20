@@ -10,9 +10,10 @@
 //! - `MUST` run one forward pass in order: schema (`Schema::Schema::Fn`) ->
 //!   shared surface table (`Core::Surface::Table::Fn`) -> surface
 //!   (`Surface::Surface::Fn`) -> map (`Map::Map::Fn`) -> emit
-//!   (`Emit::Emit::Fn`) -> coverage -> reverse -> parity, then, when live, the
-//!   harness, a re-read of `<WaterDir>/Harness/Events.json` and coverage ->
-//!   reverse -> parity again (mechanism: `Pass_Fn`).
+//!   (`Emit::Emit::Fn`) -> UI scenarios (`Parity::Parity::UI::Generate`) ->
+//!   coverage -> reverse -> parity, then, when live, the harness, a re-read of
+//!   `<WaterDir>/Harness/Events.json` and coverage -> reverse -> parity again
+//!   (mechanism: `Pass_Fn`).
 //! - `MUST` digest each pass over the present `Files::Entries` files
 //!   (`Schema.json`, `Policy.json`, `Coverage.json`, `Reverse.json`,
 //!   `Parity.json`, `Harness/Events.json`) with `Digest::Digest_Fn::Fn`, record

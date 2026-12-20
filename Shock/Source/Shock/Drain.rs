@@ -36,4 +36,34 @@ mod Tests {
 
 		assert!(Script::Drain::Text.contains("drain"));
 	}
+
+	/// Asserts draining a target evaluates the compiled drain script over CDP
+	/// and returns the drained JSON array.
+	#[tokio::test]
+	async fn Sends_Compiled_Drain_Script_Over_CDP() {
+		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![
+			r#"{"id":1,"result":{"result":{"value":"[{\"Port\":\"CDP/switch\"}]"}}}"#.into(),
+		])
+		.await;
+
+		let Outcome = crate::Shock::Drain::Fn(&URL).await.unwrap();
+
+		assert_eq!(Outcome, "[{\"Port\":\"CDP/switch\"}]");
+
+		let Seen = Server.await.unwrap();
+
+		let Request = Tabular::JSON::Parse(&Seen[0]).unwrap();
+
+		assert_eq!(
+			Request.get("method").and_then(|Item| Item.as_str()),
+			Some("Runtime.evaluate")
+		);
+
+		assert_eq!(
+			Request
+				.pointer("/params/expression")
+				.and_then(|Item| Item.as_str()),
+			Some(Script::Drain::Text)
+		);
+	}
 }

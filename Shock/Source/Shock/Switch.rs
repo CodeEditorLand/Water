@@ -142,4 +142,54 @@ mod Tests {
 
 		assert!(Script::Switch::Text.contains("record"));
 	}
+
+	/// Asserts switching a target sends the compiled switch script and mode
+	/// over CDP so the target records `CDP/switch`.
+	#[tokio::test]
+	async fn Sends_Compiled_Script_And_Mode_Over_CDP() {
+		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![
+			r#"{"id":1,"result":{"result":{"objectId":"obj-1"}}}"#.into(),
+			r#"{"id":2,"result":{"result":{"value":"on"}}}"#.into(),
+		])
+		.await;
+
+		let Outcome = crate::Shock::Switch::Fn(&URL, "on").await.unwrap();
+
+		assert_eq!(Outcome, "on");
+
+		let Seen = Server.await.unwrap();
+
+		let First = Tabular::JSON::Parse(&Seen[0]).unwrap();
+
+		assert_eq!(
+			First.get("method").and_then(|Item| Item.as_str()),
+			Some("Runtime.evaluate")
+		);
+
+		assert_eq!(
+			First.pointer("/params/expression").and_then(|Item| Item.as_str()),
+			Some(Script::Switch::Text)
+		);
+
+		let Second = Tabular::JSON::Parse(&Seen[1]).unwrap();
+
+		assert_eq!(
+			Second.get("method").and_then(|Item| Item.as_str()),
+			Some("Runtime.callFunctionOn")
+		);
+
+		assert_eq!(
+			Second
+				.pointer("/params/functionDeclaration")
+				.and_then(|Item| Item.as_str()),
+			Some(Script::Call::Text)
+		);
+
+		assert_eq!(
+			Second
+				.pointer("/params/arguments/0/value")
+				.and_then(|Item| Item.as_str()),
+			Some("on")
+		);
+	}
 }

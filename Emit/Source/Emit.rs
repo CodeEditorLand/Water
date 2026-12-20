@@ -19,12 +19,12 @@
 //!   `COUNT`, `HANDLERS`, `Find` and `Known` under the fenced `RPC.md` header,
 //!   and index `pub mod RPC;` in `Module.rs`.
 //! - `MUST` write the sibling `<Mountain>/../Vine/Configuration/Generated/`
-//!   `RPC.rs` and `Module.rs` from the same rows and digest when that Vine
-//!   directory exists (mechanism: `RPC::Write_Vine`).
-//! - `MUST` write the sibling `<Mountain>/../Wind/Configuration/Generated/`
+//!   `RPC.rs`, `Module.rs` and `Water.proto` from the same rows and digest
+//!   when that Vine directory exists (mechanism: `Vine::Write_Vine`).
+//! - `MUST` write the sibling `<Mountain>/../<Element>/Configuration/Generated/`
 //!   typed `SurfaceTable.ts` and `Module.ts` from
-//!   `<WaterDir>/SurfaceTable.json` when that Wind directory exists (mechanism:
-//!   `Wind::Write_Wind`).
+//!   `<WaterDir>/SurfaceTable.json` for each of `Wind` and `Sky` when that
+//!   Element directory exists (mechanism: `SurfaceTree::Write_Element`).
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   rows to `Provider = "Native"`; authored override rows still win by
 //!   `Surface`, and the `NATIVE` table records each promoted shortcut's
@@ -801,15 +801,17 @@ pub fn Fn(
 		.map(|Parent| Parent.join("Vine"))
 		.filter(|Vine| Vine.is_dir())
 	{
-		Count += crate::RPC::Write_Vine(&Vine, &RPCRows)?;
+		Count += crate::Vine::Write_Vine(&Vine, &RPCRows)?;
 	}
 
-	if let Some(Wind) = Mountain
-		.parent()
-		.map(|Parent| Parent.join("Wind"))
-		.filter(|Wind| Wind.is_dir())
-	{
-		Count += crate::Wind::Write_Wind(&Wind, WaterDir)?;
+	for Element in ["Wind", "Sky"] {
+		if let Some(Dir) = Mountain
+			.parent()
+			.map(|Parent| Parent.join(Element))
+			.filter(|Dir| Dir.is_dir())
+		{
+			Count += crate::SurfaceTree::Write_Element(&Dir, WaterDir, Element)?;
+		}
 	}
 
 	let GeneratedRoot = WaterDir.join("Generated").join("Water");
@@ -849,7 +851,7 @@ pub fn Fn(
 		if !Readme.is_file() {
 			let Example = "VSCodeAPI/languages/registerHoverProvider";
 
-			let _ = crate::Write::Fn(
+			let _ = Hosted::Markdown::Emit::Fn(
 				&Readme,
 				&crate::Readme::Fn(
 					Example,

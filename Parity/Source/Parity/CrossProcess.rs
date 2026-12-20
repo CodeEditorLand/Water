@@ -19,6 +19,9 @@
 //!   `port` metadata (from both event sources): targets matching an inspector
 //!   port are the CDP variant, all other targets are the renderer/stream
 //!   variant; missing metadata yields empty target lists and zero counts.
+//! - `MUST` report `variants.CDP.flows` (sorted CDP flow ids) and
+//!   `digests.cdpEvents` (the `Harness/CDP.json` digest, or `null` when that
+//!   file is absent).
 //! - `MUST` stay deterministic: sorted keys, lists and no timestamps.
 //! - Refuses a malformed events file (mechanism: `Result` naming the path).
 //!
@@ -54,26 +57,26 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let mut Targets = Targets_Of(&EventsValue);
 
-	let CdpPath = WaterDir.join("Harness").join("CDP.json");
+	let CDPPath = WaterDir.join("Harness").join("CDP.json");
 
-	let (CdpValue, CdpDigest) = if CdpPath.is_file() {
-		let Value = Hosted::JSON::Read(&CdpPath)
-			.map_err(|Error| format!("{}: {Error}", CdpPath.display()))?;
+	let (CDPValue, CDPDigest) = if CDPPath.is_file() {
+		let Value = Hosted::JSON::Read(&CDPPath)
+			.map_err(|Error| format!("{}: {Error}", CDPPath.display()))?;
 
-		let CdpRows = Core::Input::Rows::Fn(&CdpPath, &Value)?;
+		let CDPRows = Core::Input::Rows::Fn(&CDPPath, &Value)?;
 
-		Rows.extend(CdpRows);
+		Rows.extend(CDPRows);
 
 		Targets.extend(Targets_Of(&Value));
 
-		Targets.sort();
-
-		Targets.dedup();
-
-		(Some(Value), Some(Digest(&CdpPath)?))
+		(Some(Value), Some(Hosted::Digest::File(&CDPPath)?))
 	} else {
 		(None, None)
 	};
+
+	Targets.sort();
+
+	Targets.dedup();
 
 	let mut Inspector_Ports:BTreeSet<u64> = BTreeSet::new();
 
@@ -81,7 +84,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		Inspector_Ports.insert(Port_Meta);
 	}
 
-	if let Some(Value) = CdpValue.as_ref() {
+	if let Some(Value) = CDPValue.as_ref() {
 		let Port = Value.get("port").and_then(Value::as_u64).unwrap_or(0);
 
 		if Port > 0 {
@@ -103,9 +106,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let mut Renderer_Flows:BTreeSet<String> = BTreeSet::new();
 
-	let mut Cdp_Flows:BTreeSet<String> = BTreeSet::new();
+	let mut CDP_Flows:BTreeSet<String> = BTreeSet::new();
 
-	let mut Cdp_Events = 0u64;
+	let mut CDP_Events = 0u64;
 
 	let mut Renderer_Events = 0u64;
 
@@ -147,13 +150,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		if Kind == "Renderer" {
 			Renderer_Events += 1;
 
-			Renderer_Flows.insert(Flow_Key);
+			Renderer_Flows.insert(Flow_Key.clone());
 		}
 
 		if Kind == "CDP" {
-			Cdp_Events += 1;
+			CDP_Events += 1;
 
-			Cdp_Flows.insert(Flow_Key);
+			CDP_Flows.insert(Flow_Key);
 		}
 	}
 
@@ -185,10 +188,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		})
 		.collect();
 
-	let Cdp_Targets:Vec<String> = Targets
+	let CDP_Targets:Vec<String> = Targets
 		.iter()
 		.filter(|Target| {
-			Port_Meta > 0 && Target_Port(Target) == Some(Port_Meta)
+			Target_Port(Target)
+				.is_some_and(|Port| Inspector_Ports.contains(&Port))
 		})
 		.cloned()
 		.collect();
@@ -196,10 +200,17 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Renderer_Targets:Vec<String> = Targets
 		.iter()
 		.filter(|Target| {
-			Port_Meta == 0 || Target_Port(Target) != Some(Port_Meta)
+			!Target_Port(Target)
+				.is_some_and(|Port| Inspector_Ports.contains(&Port))
 		})
 		.cloned()
 		.collect();
+
+	let CDP_Port = if Port_Meta > 0 {
+		Port_Meta
+	} else {
+		Inspector_Ports.iter().next().copied().unwrap_or(0)
+	};
 
 	let Counts = json!({
 		"cdp": Kinds.get("CDP").copied().unwrap_or(0),
@@ -220,14 +231,16 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"counts": Counts,
 		"crossProcessFlows": Cross_Process,
 		"digests": {
-			"events": Digest(&EventsPath)?,
+			"cdpEvents": CDPDigest,
+			"events": Hosted::Digest::File(&EventsPath)?,
 		},
 		"flows": Flows,
 		"variants": {
 			"CDP": {
-				"events": Cdp_Events,
-				"port": Port_Meta,
-				"targets": Cdp_Targets,
+				"events": CDP_Events,
+				"flows": CDP_Flows.iter().collect::<Vec<&String>>(),
+				"port": CDP_Port,
+				"targets": CDP_Targets,
 			},
 			"Renderer": {
 				"events": Renderer_Events,
@@ -325,16 +338,4 @@ fn Target_Port(Target:&str) -> Option<u64> {
 	let (_, Port) = Authority.rsplit_once(':')?;
 
 	Port.parse::<u64>().ok()
-}
-
-/// Lowercase SHA-256 hex digest of a file's raw bytes.
-fn Digest(Path:&Path) -> Result<String, String> {
-	let Bytes = Hosted::File::Bytes(Path)
-		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-	use sha2::Digest as _;
-
-	let Hash = sha2::Sha256::digest(&Bytes);
-
-	Ok(Hosted::Hex::Fn(&Hash))
 }

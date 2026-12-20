@@ -102,9 +102,12 @@ override row) is gated against the exact VS Code surfaces in
   fenced `Emit/Source/RPC.md` header.
 
 When a sibling `<Mountain>/../Vine` directory exists, the same rows and digest
-are written to `<Vine>/Configuration/Generated/RPC.rs` and `Module.rs` under the
-fenced `Emit/Source/Vine.md` and `VineModule.md` headers. Vine's tree is a
-deterministic row/lookup scaffold for proto and handler generation.
+are written to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and
+`Water.proto` under the fenced `Emit/Source/Vine.md`, `VineModule.md` and
+`VineProto.md` headers. `Water.proto` is a deterministic proto3 `ExtHostRPC`
+service with one method per `ExtHostRPC/<Shape>` row, named with the exact
+shape name and sorted by shape; Vine's tree is a row/lookup scaffold for proto
+and handler generation.
 
 ## Per-Element Generated/Override tree contract
 

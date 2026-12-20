@@ -1476,8 +1476,8 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	assert_eq!(
-		Count, 10,
-		"3 surfaces + contract + module + matrix + rpc + 2 vine files"
+		Count, 11,
+		"4 generated files + 3 surfaces + rpc + 3 vine files"
 	);
 
 	let VineOut = Vine.join("Configuration").join("Generated");
@@ -1587,12 +1587,150 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 	drop(Root);
 }
 
+/// Checks Vine's generated `Water.proto` carries one `ExtHostRPC` method per
+/// `ExtHostRPC/<Shape>` row, sorted, deterministic, and valid proto3.
+#[test]
+fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
+	let Main = "ExtHostRPC/MainThreadCommandsShape";
+
+	let Host = "ExtHostRPC/ExtHostCommandsShape";
+
+	let Interface = "ExtHostRPC/IExtHostEditorTabsShape";
+
+	let Api = "VSCodeAPI/window/showInformationMessage";
+
+	let (Root, Mountain, WaterDir) = Setup(
+		&[
+			Row(Api, "exact"),
+			Row(Main, "exact"),
+			Row(Host, "exact"),
+			Row(Interface, "exact"),
+		],
+		Some(&[Api, Main, Host, Interface]),
+	);
+
+	let Vine = Root.path().join("Element").join("Vine");
+
+	std::fs::create_dir_all(Vine.join("Configuration/Source"))
+		.expect("create Vine");
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	let VineOut = Vine.join("Configuration").join("Generated");
+
+	let ProtoPath = VineOut.join("Water.proto");
+
+	assert!(ProtoPath.is_file(), "Vine Water.proto must be emitted");
+
+	let Proto = std::fs::read_to_string(&ProtoPath).expect("read vine proto");
+
+	assert!(Proto.contains("syntax = \"proto3\";"), "{Proto}");
+
+	assert!(Proto.contains("package Vine.Water;"), "{Proto}");
+
+	assert!(Proto.contains("service ExtHostRPC {"), "{Proto}");
+
+	assert!(Proto.contains("message RPCRequest {"), "{Proto}");
+
+	assert!(Proto.contains("message RPCResponse {"), "{Proto}");
+
+	assert!(
+		!Proto.contains("```"),
+		"fence leaked into Water.proto: {Proto}"
+	);
+
+	assert!(
+		!Proto.contains("showInformationMessage"),
+		"non-RPC surface must not appear in Water.proto: {Proto}"
+	);
+
+	let VineRPC =
+		std::fs::read_to_string(VineOut.join("RPC.rs")).expect("read vine rpc");
+
+	let VineRPCFlat = Squash(&VineRPC);
+
+	let mut Methods = [
+		"ExtHostCommandsShape",
+		"IExtHostEditorTabsShape",
+		"MainThreadCommandsShape",
+	];
+
+	Methods.sort();
+
+	let mut Last = 0usize;
+
+	for Shape in Methods {
+		let Needle =
+			format!("rpc {Shape}(RPCRequest) returns (RPCResponse);");
+
+		let At = Proto
+			.find(&Needle)
+			.unwrap_or_else(|| panic!("missing {Needle}: {Proto}"));
+
+		assert!(At >= Last, "proto methods must be sorted by shape: {Proto}");
+
+		Last = At;
+
+		assert!(
+			VineRPCFlat.contains(&Squash(&format!("Shape:\"{Shape}\""))),
+			"handler row missing for {Shape}: {VineRPC}"
+		);
+	}
+
+	// Re-running with reordered rows stays byte-identical.
+	Write_Map(
+		&WaterDir,
+		&[
+			Row(Host, "exact"),
+			Row(Interface, "exact"),
+			Row(Main, "exact"),
+			Row(Api, "exact"),
+		],
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+
+	assert_eq!(
+		std::fs::read_to_string(&ProtoPath).expect("proto again"),
+		Proto,
+		"Vine Water.proto must be deterministic"
+	);
+
+	// Validate with protoc when the local toolchain provides it.
+	let Descriptor = Root.path().join("Water.desc");
+
+	match std::process::Command::new("protoc")
+		.args([
+			"--descriptor_set_out",
+			Descriptor.to_str().expect("descriptor path"),
+			"--proto_path",
+			VineOut.to_str().expect("vine out"),
+		])
+		.arg(&ProtoPath)
+		.output()
+	{
+		Ok(Output) => {
+			assert!(
+				Output.status.success(),
+				"generated Water.proto must compile:\n{}",
+				String::from_utf8_lossy(&Output.stderr)
+			);
+		},
+
+		Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {},
+
+		Err(Error) => panic!("protoc failed to run: {Error}"),
+	}
+
+	drop(Root);
+}
+
 /// Checks the declared per-Element Generated/Override tree contract.
 #[test]
 fn Tree_Contract_Declares_Element_Trees() {
 	let Rows = ::Emit::Tree::Rows();
 
-	assert_eq!(Rows.len(), 3, "Mountain, Vine and Wind tree contracts");
+	assert_eq!(Rows.len(), 4, "Mountain, Sky, Vine and Wind tree contracts");
 
 	let Mountain = ::Emit::Tree::For("Mountain").expect("Mountain contract");
 
@@ -1616,6 +1754,16 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	assert_eq!(Vine.Features, "Water_Generated");
 
+	let Sky = ::Emit::Tree::For("Sky").expect("Sky contract");
+
+	assert_eq!(Sky.Owner, "Water Emit");
+
+	assert_eq!(Sky.Generated, "Configuration/Generated");
+
+	assert_eq!(Sky.Override, "Configuration/Override");
+
+	assert_eq!(Sky.Features, "Water_Generated");
+
 	let Wind = ::Emit::Tree::For("Wind").expect("Wind contract");
 
 	assert_eq!(Wind.Owner, "Water Emit");
@@ -1636,6 +1784,8 @@ fn Tree_Contract_Declares_Element_Trees() {
 		 `Configuration/Override` | `Water_Generated, Water_Override` |",
 		"| Vine | Water Emit | `Configuration/Generated` | `-` | \
 		 `Water_Generated` |",
+		"| Sky | Water Emit | `Configuration/Generated` | \
+		 `Configuration/Override` | `Water_Generated` |",
 		"| Wind | Water Emit | `Configuration/Generated` | \
 		 `Configuration/Override` | `Water_Generated` |",
 	] {
@@ -1742,6 +1892,68 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 		std::fs::read_to_string(&ModulePath).expect("read module again"),
 		ModuleText,
 		"Wind Module.ts must be deterministic"
+	);
+}
+
+/// Checks Sky's typed generated surface tree is emitted through the shared
+/// `SurfaceTree` path with its own override scaffold and deterministic output.
+#[test]
+fn Fn_Emits_Sky_Typed_Surface_Tree_From_SurfaceTable() {
+	let Surface = "VSCodeAPI/languages/registerHoverProvider";
+
+	let (Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let Sky = Root.path().join("Element/Sky");
+
+	std::fs::create_dir_all(Sky.join("Source")).expect("create Sky");
+
+	let Table = format!(
+		r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
+	);
+
+	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
+		.expect("write surface table");
+
+	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	assert!(Count >= 2, "Sky tree files counted: {Count}");
+
+	let Out = Sky.join("Configuration/Generated");
+
+	let SurfacePath = Out.join("SurfaceTable.ts");
+
+	let ModulePath = Out.join("Module.ts");
+
+	assert!(SurfacePath.is_file(), "Sky SurfaceTable.ts must be emitted");
+
+	assert!(ModulePath.is_file(), "Sky Module.ts must be emitted");
+
+	let Readme = Sky.join("Configuration/Override/README.md");
+
+	assert!(Readme.is_file(), "Sky override scaffold README must be emitted");
+
+	let ReadmeText = std::fs::read_to_string(&Readme).expect("read readme");
+
+	assert!(
+		ReadmeText.starts_with("# Sky Override"),
+		"Sky README must name its Element: {ReadmeText}"
+	);
+
+	let SurfaceText =
+		std::fs::read_to_string(&SurfacePath).expect("read surface");
+
+	assert!(
+		SurfaceText.contains(Surface),
+		"surface id must be emitted: {SurfaceText}"
+	);
+
+	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+
+	assert_eq!(
+		std::fs::read_to_string(&SurfacePath).expect("read surface again"),
+		SurfaceText,
+		"Sky SurfaceTable.ts must be deterministic"
 	);
 }
 

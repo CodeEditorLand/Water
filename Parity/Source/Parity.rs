@@ -388,7 +388,10 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
 
 	for Name in ["Schema.json", "Dictionary.json"] {
-		Digests.insert(Name.to_string(), Digest(&WaterDir.join(Name))?);
+		Digests.insert(
+			Name.to_string(),
+			Hosted::Digest::File(&WaterDir.join(Name))?,
+		);
 	}
 
 	for Name in [
@@ -401,7 +404,10 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 		let Path = WaterDir.join(Name);
 
 		if Path.is_file() {
-			Digests.insert(Name.to_string(), Digest(&Path)?);
+			Digests.insert(
+				Name.to_string(),
+				Hosted::Digest::File(&Path)?,
+			);
 		}
 	}
 
@@ -410,19 +416,8 @@ fn Digests_Of(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 		.map(|Item| Item.to_string_lossy().replace('\\', "/"))
 		.unwrap_or_else(|_| Events.to_string_lossy().to_string());
 
-	Digests.insert(Relative, Digest(Events)?);
+	Digests.insert(Relative, Hosted::Digest::File(Events)?);
 
 	serde_json::to_value(Digests).map_err(|Error| Error.to_string())
 }
 
-/// Lowercase SHA-256 hex digest of a file's raw bytes.
-fn Digest(Path:&Path) -> Result<String, String> {
-	let Bytes = Hosted::File::Bytes(Path)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	use sha2::Digest as _;
-
-	let Hash = sha2::Sha256::digest(&Bytes);
-
-	Ok(Hosted::Hex::Fn(&Hash))
-}

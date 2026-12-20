@@ -60,6 +60,17 @@ pub fn Rows() -> &'static [Contract] {
 			Features:"Water_Generated, Water_Override",
 		},
 		Contract {
+			Element:"Sky",
+
+			Owner:"Water Emit",
+
+			Generated:"Configuration/Generated",
+
+			Override:"Configuration/Override",
+
+			Features:"Water_Generated",
+		},
+		Contract {
 			Element:"Vine",
 
 			Owner:"Water Emit",

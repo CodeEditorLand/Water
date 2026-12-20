@@ -5,12 +5,19 @@
 //! - `Fn(WaterDir) -> Result<Value, String>`: reads the recorded `ui/ok` and
 //!   `ui/fail` event rows and the generated UI scenario plan, and writes
 //!   `<WaterDir>/receipts/UI.json`.
-//! - `MUST` derive the scenario plan from workbench contributions when a
-//!   `UIScenarios.json` or `package.json` is found (`commands`, `menus` and
-//!   `views`): a `package.json` at `<WaterDir>/Harness/Extension/package.json`,
-//!   `<WaterDir>/UIScenarios.json`, or the recorded run's
-//!   `serverRoot/extensions/water-probe/package.json` is preferred in that
-//!   order.
+//! - `Generate(Repo, WaterDir) -> Result<Value, String>`: walks
+//!   `<Repo>/extensions/*/package.json` contribution manifests, derives one
+//!   scenario per unique `command`/`menu`/`view` id, sorts by `Id`, dedupes
+//!   by `Id`, and writes `<WaterDir>/UI.json` as `{counts, scenarios,
+//!   source}`; `counts` reports unique `commands`, `menus`, `views` and
+//!   `scenarios`.
+//! - `MUST` derive the scenario plan from the generated `<WaterDir>/UI.json`
+//!   first, then a `UIScenarios.json` or `package.json` fallback (`commands`,
+//!   `menus` and `views`): `UI.json`, `UIScenarios.json`,
+//!   `Harness/Extension/UIScenarios.json`, `Harness/UIScenarios.json`, then
+//!   `<WaterDir>/package.json`, `Harness/Extension/package.json`,
+//!   `Harness/package.json`, or the recorded run's
+//!   `serverRoot/extensions/water-probe/package.json` in that order.
 //! - `MUST` report observed UI steps, surfaces, flows, PIDs and failure details
 //!   sorted and unique, plus the generated scenario coverage (observed, missing
 //!   and extra steps).
@@ -178,7 +185,77 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	Ok(Value)
 }
 
-/// Loads generated scenarios from `UIScenarios.json` or a package's
+/// Generates deterministic UI scenarios from `<Repo>/extensions/*/package.json`
+/// contribution manifests and writes `<WaterDir>/UI.json`.
+///
+/// Scenarios are deduplicated by `Id` and sorted by `Id`; `counts` reports the
+/// unique `commands`, `menus`, `views` and total `scenarios`.
+///
+/// # Errors
+///
+/// Returns the write error of `Hosted::JSON::Write`.
+pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
+	let Extensions = Repo.join("extensions");
+
+	let mut By_Id:BTreeMap<String, Value> = BTreeMap::new();
+
+	for Entry in Hosted::Walk::Entries(&Extensions) {
+		let PackagePath = Entry.join("package.json");
+
+		let Some(Package) = Hosted::JSON::Read_Optional(&PackagePath) else {
+			continue;
+		};
+
+		for Scenario in Scenarios_From_Package(&Package) {
+			let Some(Id) = Scenario
+				.get("Id")
+				.and_then(Value::as_str)
+				.map(str::to_string)
+			else {
+				continue;
+			};
+
+			By_Id.entry(Id).or_insert(Scenario);
+		}
+	}
+
+	let Scenarios:Vec<Value> = By_Id.into_values().collect();
+
+	let mut Commands = 0u64;
+
+	let mut Menus = 0u64;
+
+	let mut Views = 0u64;
+
+	for Scenario in Scenarios.iter() {
+		match Scenario.get("Kind").and_then(Value::as_str).unwrap_or("") {
+			"command" => Commands += 1,
+
+			"menu" => Menus += 1,
+
+			"view" => Views += 1,
+
+			_ => {},
+		}
+	}
+
+	let Value = json!({
+		"counts": {
+			"commands": Commands,
+			"menus": Menus,
+			"scenarios": Scenarios.len(),
+			"views": Views,
+		},
+		"scenarios": Scenarios,
+		"source": Extensions.display().to_string(),
+	});
+
+	Hosted::JSON::Write(&WaterDir.join("UI.json"), &Value)?;
+
+	Ok(Value)
+}
+
+/// Loads generated scenarios from `UI.json`, `UIScenarios.json` or a package's
 /// `contributes` (`commands`, `menus`, `views`).
 fn Scenarios_Of(
 	WaterDir:&Path,
@@ -186,6 +263,7 @@ fn Scenarios_Of(
 	Events:&Value,
 ) -> Result<(String, Vec<Value>), String> {
 	for Candidate in [
+		WaterDir.join("UI.json"),
 		WaterDir.join("UIScenarios.json"),
 		WaterDir.join("Harness").join("Extension").join("UIScenarios.json"),
 		WaterDir.join("Harness").join("UIScenarios.json"),
