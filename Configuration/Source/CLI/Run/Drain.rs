@@ -18,7 +18,7 @@ use std::path::Path;
 
 /// Run `Drain`: drain the events from the targets and run Splash.
 pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
-	let Pairs = match crate::Shock::MultiDrain::Fn(Target).await {
+	let Pairs = match Shock::Shock::MultiDrain::Fn(Target).await {
 		Ok(Items) => Items,
 
 		Err(Error) => {
@@ -31,7 +31,7 @@ pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 	let mut PortRow:Vec<crate::Port::Struct> = Vec::new();
 
 	for (Target, JSONText) in Pairs.iter() {
-		let Ok(List) = crate::JSON::Parse(JSONText) else {
+		let Ok(List) = Hosted::JSON::Parse(JSONText) else {
 			return Err(format!("Drain refused: bad JSON from {}", Target));
 		};
 

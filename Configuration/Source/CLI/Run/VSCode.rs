@@ -26,7 +26,7 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 		},
 	};
 
-	let _ = crate::File::Ensure(Root);
+	let _ = Hosted::File::Ensure(Root);
 
 	let SurfaceRow:Vec<&str> = Report
 		.Fabric
@@ -61,13 +61,13 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 	let FabricJSON = serde_json::json!({ "members": Report.Members, "namespaces": Report.Namespaces, "ports": Report.Fabric.Port.len(), "shapes": Report.Shapes, "weaves": Report.Fabric.Weave.len(), "wires": Report.Fabric.Wire.len() });
 
-	let _ = crate::JSON::Write(&Root.join("fabric.json"), &FabricJSON);
+	let _ = Hosted::JSON::Write(&Root.join("fabric.json"), &FabricJSON);
 
-	let _ = crate::JSON::Write(&Root.join("dictionary.json"), &Dictionary);
+	let _ = Hosted::JSON::Write(&Root.join("dictionary.json"), &Dictionary);
 
-	let _ = crate::JSON::Write(&Root.join("promoter.json"), &Promoter);
+	let _ = Hosted::JSON::Write(&Root.join("promoter.json"), &Promoter);
 
-	let _ = crate::JSON::Write(&Root.join("parameters.json"), &Parameters);
+	let _ = Hosted::JSON::Write(&Root.join("parameters.json"), &Parameters);
 
 	let SurfaceID = SurfaceRow
 		.iter()

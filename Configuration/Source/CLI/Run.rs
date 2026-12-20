@@ -62,7 +62,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					println!("digest={}", Report.Digest);
 
-					let Files = crate::Walk::Files(&Root, None);
+					let Files = Hosted::Walk::Files(&Root, None);
 
 					for Item in Files {
 						println!(
@@ -83,7 +83,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Some(Enum::Shock { Target: TargetArg, Dir }) => {
 			let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
-			match crate::Shock::Multi::Fn(
+			match Shock::Shock::Multi::Fn(
 				&crate::Target::Fn(&TargetArg),
 				&Dir,
 				&Probe,
@@ -103,7 +103,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Switch { Target: TargetArg, Mode }) => {
-			match crate::Shock::Switch::Multi(
+			match Shock::Shock::Switch::Multi(
 				&crate::Target::Fn(&TargetArg),
 				&Mode,
 			)
@@ -126,7 +126,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Map { WaterDir }) => {
-			match crate::Map::Fn(&WaterDir) {
+			match Map::Map::Fn(&WaterDir) {
 				Ok(Count) => {
 					println!(
 						"mapped {} surface(s) -> {}/Map/Mountain.json",
@@ -142,7 +142,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Emit { Mountain, WaterDir }) => {
-			match crate::Emit::Fn(&Mountain, &WaterDir) {
+			match Emit::Emit::Fn(&Mountain, &WaterDir) {
 				Ok(Count) => {
 					println!(
 						"emitted {} file(s) -> {}/Configuration/Generated",
@@ -158,7 +158,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Environment { Editor, Out, Role }) => {
-			match crate::Environment::Fn(&Editor, &Out, &Role) {
+			match Environment::Environment::Fn(&Editor, &Out, &Role) {
 				Ok(Count) => {
 					println!(
 						"environment {} -> {} ({} packages)",
@@ -175,7 +175,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Typecheck { Path: Dir }) => {
-			match crate::Typecheck::Fn(&Dir) {
+			match Typecheck::Typecheck::Fn(&Dir) {
 				Ok(Output) => {
 					println!("typecheck ok: {}", Dir.display());
 
@@ -197,7 +197,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Surface { Common, Mountain, WaterDir }) => {
-			match crate::Surface::Fn(&Common, &Mountain, &WaterDir) {
+			match Surface::Surface::Fn(&Common, &Mountain, &WaterDir) {
 				Ok(Count) => {
 					println!(
 						"surface map {} variant(s) -> \
@@ -572,7 +572,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					let Path = WaterDir.join("Harness").join("events.json");
 
-					match crate::JSON::Write(&Path, &Value) {
+					match Hosted::JSON::Write(&Path, &Value) {
 						Ok(()) => {
 							let Summary = serde_json::json!({
 								"events": Count,
