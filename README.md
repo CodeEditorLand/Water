@@ -158,8 +158,9 @@ gated against `Dictionary.json` before anything is written.
 `Emit/Source/Module.md` is a fenced comment block stripped by
 `Hosted::Markdown::Fence_Body`, and the checked-in
 `Element/Mountain/Configuration/Generated/` is the full emitted tree (401
-`Generated` rows in `Surfaces.rs`, 407 `.rs` files across 409 files, documented `Module.rs`
-header). Regenerate through `Emit` rather than hand-editing either file.
+`Generated` rows in `Surfaces.rs`, 407 `.rs` files across 409 files, documented
+`Module.rs` header). Regenerate through `Emit` rather than hand-editing either
+file.
 
 **Probe Addon** - `Addon` is a napi-rs `cdylib` (`probe.node`) that compiles
 `Probe.ts` with `Compile::Probe!` at build time, supplies parameters and owns
@@ -206,10 +207,10 @@ closure digest. Current receipt: 370 surfaces (pure 220, read 138, interactive
 5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2,
 skip 1) plus 22 `Policy::Corroborate` rows (15 Interactive, 4 Mock, 3 Skip) from
 4 VS Code test files with exact byte/line/column spans. Digest
-`74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392`; the
-embedded observed snapshot records 462 events
-(`9243a4697bbee16f1492853301b9e88c0029de06681d00db17c9cf38f7e8189a`),
-matching `Harness/Events.json`.
+`74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392`; the embedded
+observed snapshot records 462 events
+(`9243a4697bbee16f1492853301b9e88c0029de06681d00db17c9cf38f7e8189a`), matching
+`Harness/Events.json`.
 
 **Fixpoint Flow and Gates** - `Flow` runs `Schema` → `Core::Surface::Table` →
 `Surface` → `Map` → `Emit` → `Coverage` → `Reverse` → `Parity` pass by pass
@@ -226,9 +227,8 @@ regenerates the TypeScript fixtures from the schema and reparses them, checks
 `Policy.json` and `receipts/`, and writes `Selfcheck.json`. The current on-disk
 receipt is `ok: true` with 10 checks (coverage, reverse, reverse_determinism,
 parity, parity_determinism, naming, fixture_round_trip, fixture_determinism,
-policy, receipts; 4 receipts). A failing gate is recorded
-as `ok: false` while the sweep continues; the CLI exits 0 when `ok` is true and
-1 otherwise.
+policy, receipts; 4 receipts). A failing gate is recorded as `ok: false` while
+the sweep continues; the CLI exits 0 when `ok` is true and 1 otherwise.
 
 **Incremental Revisions** - `Flow::Revision` records `FileSHA` (sha256 over the
 four schema source files), `ParserVersion` (`Schema/0.1.0/oxc-0.163`),
@@ -249,10 +249,10 @@ present).
 from `Extension.ts` (Rest-compiled), `Dictionary.json` and `Policy.json`:
 strategy maps (`FuzzSkip`, `Fuzzable`, `Mock`, `Sandbox`), generated argument
 samples from `API.json` (typed from schema `API_Params`: 320 params / 84 unique
-names / 143 types), schema-derived `languages.register*Provider` call sites
-for the synthetic path (35 methods in the latest run), and deterministic
-sequential fuzz, UI drive and synthetic execution in selection order with no
-wall-clock timeouts, deadlines or concurrency.
+names / 143 types), schema-derived `languages.register*Provider` call sites for
+the synthetic path (35 methods in the latest run), and deterministic sequential
+fuzz, UI drive and synthetic execution in selection order with no wall-clock
+timeouts, deadlines or concurrency.
 
 **Ephemeral Environments** - `Environment` provisions a throwaway, role-scoped
 **pnpm** environment (`development`, `production`, `extension`) from the
@@ -279,26 +279,26 @@ string literal - no build script, no separate step, no Rest binary.
 Snapshot from `Element/Water/Target/` (2026-12-20). Numbers are read from the
 JSON ledgers, not hand-tracked.
 
-| Ledger                                         | Current values                                                                                                                                                                                                                                                                                  |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flow (`Flow.json`)                             | maxPasses 2, passes 2, stable true, pass 1 and pass 2 digests identical `71f6cfbacac8e58fd179c630a4dca1beb6017e77a41e12c6b2ff6f1231b56dc7` (live; each pass 462 events, exit ok, port 9231), resumed true, added/removed/changed 0 |
-| Revision (`revisions/Latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (167,588 chars for 83,794 bytes; not sha256), 159 surface fingerprints                                                             |
-| Coverage (`Coverage.json`)                     | declared 469, emitted 832, observed 398, gap 4; dictionaryDeclared 401, dictionaryObserved 363, schemaDeclared 68, schemaObserved 35, unmatched 3                                                                                                                                               |
-| Reverse (`Reverse.json`)                       | declared 434, observed 398, emitted 401, artifacts 70, declared_only 33, dictionary_only 366, unmatched 3, aliases 35                                                                                                                                                                           |
-| Parity (`Parity.json`, `receipts/Parity.json`) | declared 402, observed 398, unexercised 4, match 103, mismatch 0, expected 295, aliases 35, fields 32; replay args 125 / match 28 / mismatch 97 / skipped 332                                                                                                                                   |
-| Shortcuts (`Shortcuts.json`)                   | proposed 28, entries 28 (25 `pure`, 3 `grammar`)                                                                                                                                                                                                                                                |
+| Ledger                                         | Current values                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flow (`Flow.json`)                             | maxPasses 2, passes 2, stable true, pass 1 and pass 2 digests identical `71f6cfbacac8e58fd179c630a4dca1beb6017e77a41e12c6b2ff6f1231b56dc7` (live; each pass 462 events, exit ok, port 9231), resumed true, added/removed/changed 0                                                                                                                                              |
+| Revision (`revisions/Latest.json`)             | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.1.0/oxc-0.163`, modelRevision hex of `Schema.json` bytes (167,588 chars for 83,794 bytes; not sha256), 159 surface fingerprints                                                                                                                                             |
+| Coverage (`Coverage.json`)                     | declared 469, emitted 832, observed 398, gap 4; dictionaryDeclared 401, dictionaryObserved 363, schemaDeclared 68, schemaObserved 35, unmatched 3                                                                                                                                                                                                                               |
+| Reverse (`Reverse.json`)                       | declared 434, observed 398, emitted 401, artifacts 70, declared_only 33, dictionary_only 366, unmatched 3, aliases 35                                                                                                                                                                                                                                                           |
+| Parity (`Parity.json`, `receipts/Parity.json`) | declared 402, observed 398, unexercised 4, match 103, mismatch 0, expected 295, aliases 35, fields 32; replay args 125 / match 28 / mismatch 97 / skipped 332                                                                                                                                                                                                                   |
+| Shortcuts (`Shortcuts.json`)                   | proposed 28, entries 28 (25 `pure`, 3 `grammar`)                                                                                                                                                                                                                                                                                                                                |
 | Policy (`Policy.json`)                         | total 370: pure 220, read 138, interactive 5, notify 4, mutating 2, external 1; strategies fuzz 362, mock 5, sandbox 2, skip 1; corroboration 22 rows (15 Interactive, 4 Mock, 3 Skip) from 4 files; digest `74e3628c48f05b15b831d74588e19188b347e034bcce377c5ec3c15123ed8392`; observed 462 events (digest `9243a4697bbee16f1492853301b9e88c0029de06681d00db17c9cf38f7e8189a`) |
-| Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types); dictionary 434 surfaces; parameters 434; surface table 592 rows; fabric 254 members / 15 namespaces / 437 ports / 436 wires / 171 shapes / 1 weave |
-| Harness (`Harness/Events.json`)                | 462 events (163 ok / 299 error; fuzz/ok 102, fuzz/fail 292, synthetic/ok 33, ui/ok 20, ui/fail 4, flow 5, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 0, ext-host target 462; synthetic 35 methods; environment production installed 0 (reused)                                   |
-| Selfcheck (`Selfcheck.json`)                   | ok true, 10 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (4 receipts)                                                                                                                         |
-| Tests                                          | 206 `#[test]` in Water crates (187 in 18 `Test/*.rs` files + 19 inline) and 8 in `Substrate/Hosted`                                                                                                                                                                                             |
+| Schema / dictionary / fabric                   | schema 1 interface `ILanguageFeaturesService` (32 fields, 1 method), 35 methods, 156 API functions across 16 namespaces (320 params, 84 unique names, 143 types); dictionary 434 surfaces; parameters 434; surface table 592 rows; fabric 254 members / 15 namespaces / 437 ports / 436 wires / 171 shapes / 1 weave                                                            |
+| Harness (`Harness/Events.json`)                | 462 events (163 ok / 299 error; fuzz/ok 102, fuzz/fail 292, synthetic/ok 33, ui/ok 20, ui/fail 4, flow 5, mock/ok 3, synthetic/fail 2, sandbox/fail 1); main target 0, ext-host target 462; synthetic 35 methods; environment production installed 0 (reused)                                                                                                                   |
+| Selfcheck (`Selfcheck.json`)                   | ok true, 10 checks: coverage, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (4 receipts)                                                                                                                                                                                                          |
+| Tests                                          | 206 `#[test]` in Water crates (187 in 18 `Test/*.rs` files + 19 inline) and 8 in `Substrate/Hosted`                                                                                                                                                                                                                                                                             |
 
-Receipts agree (2026-12-20): `Policy.json` records 462 observed events
-(digest `9243a469...`), matching `Harness/Events.json` (462 events,
-`e34c28d4...`). `Flow.json` is stable (`stable: true`, both pass digests
-`71f6cfba...`, 462 events per pass), `Target/Docs/GOALS.md` (digest
-`3c9afe97...`) and `Parity.json` agree on match 103 / expected 295, and
-`Selfcheck.json` records 10 checks (4 receipts).
+Receipts agree (2026-12-20): `Policy.json` records 462 observed events (digest
+`9243a469...`), matching `Harness/Events.json` (462 events, `e34c28d4...`).
+`Flow.json` is stable (`stable: true`, both pass digests `71f6cfba...`, 462
+events per pass), `Target/Docs/GOALS.md` (digest `3c9afe97...`) and
+`Parity.json` agree on match 103 / expected 295, and `Selfcheck.json` records 10
+checks (4 receipts).
 
 ---
 
@@ -566,15 +566,15 @@ ledger deterministic so the loop can converge.
 
 ### Integration 🔗
 
-| Consumer        | How Water is Used                                                                                                                                                                                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Consumer        | How Water is Used                                                                                                                                                                                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Depends on `Core` as a build-dependency; features `Water_Generated`/`Water_Override`; `Build.rs` calls `Core::Map`/`Core::FeatureSurface`/`Core::Emit`; compiles `Configuration/Generated/` (full emitted tree: 401 rows / 407 `.rs` files across 409 files) and `Override/Water`. |
-| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                       |
-| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                        |
-| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                |
-| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                                             |
-| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                         |
-| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                              |
+| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                        |
+| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                         |
+| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                                 |
+| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                                                              |
+| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                          |
+| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                               |
 
 ### Naming Authority 🧭
 

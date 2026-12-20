@@ -12,8 +12,8 @@
 //!   object without `replay` and with `match`/`expected` collapsed into one
 //!   sorted `classified` list and count, so sampled replay counts/diffs and the
 //!   timing-dependent match/expected split do not break the fixpoint; for
-//!   `Coverage.json` and `Reverse.json` returns only their `counts` object
-//!   with `unmatched` recomputed from the top-level `unmatched` array ignoring
+//!   `Coverage.json` and `Reverse.json` returns only their `counts` object with
+//!   `unmatched` recomputed from the top-level `unmatched` array ignoring
 //!   `Node/*` runtime ports, so event-derived row lists and cold-start noise do
 //!   not break the fixpoint; for every other name returns the file's raw bytes.
 //! - `MUST` keep every emitted list sorted and unique so equal inputs yield
@@ -24,8 +24,8 @@
 //! ## Limits
 //!
 //! - Events rows without a string `Port`, and every `Node/*` runtime row, are
-//!   dropped from the port set without notice; an absent or non-boolean
-//!   `Error` reads as `false`.
+//!   dropped from the port set without notice; an absent or non-boolean `Error`
+//!   reads as `false`.
 //! - The coverage/reverse `unmatched` override applies only when the top-level
 //!   `unmatched` array exists and `counts` is an object; otherwise the count is
 //!   kept verbatim.
@@ -55,8 +55,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 		if let Some(Rows) = Value.get("events").and_then(|Each| Each.as_array())
 		{
 			for Row in Rows.iter() {
-				let Port =
-					Row.get("Port").and_then(|Each| Each.as_str());
+				let Port = Row.get("Port").and_then(|Each| Each.as_str());
 
 				if Port.is_some_and(|Each| Each.starts_with("Node/")) {
 					continue;
@@ -148,9 +147,10 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 		let Value = Hosted::JSON::Read(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-		let mut Counts = Value.get("counts").cloned().unwrap_or_else(|| {
-			serde_json::json!({})
-		});
+		let mut Counts = Value
+			.get("counts")
+			.cloned()
+			.unwrap_or_else(|| serde_json::json!({}));
 
 		if let Some(Items) =
 			Value.get("unmatched").and_then(|Each| Each.as_array())
@@ -162,10 +162,8 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 				.count();
 
 			if let Some(Object) = Counts.as_object_mut() {
-				Object.insert(
-					"unmatched".to_string(),
-					serde_json::json!(Stable),
-				);
+				Object
+					.insert("unmatched".to_string(), serde_json::json!(Stable));
 			}
 		}
 

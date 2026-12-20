@@ -3,14 +3,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares the generated `Rpc` module (`Rpc.rs`) holding the
+//! - Declares the generated `RPC` module (`RPC.rs`) holding the
 //!   `ExtHostRPC/*` handler rows shared with Mountain.
 //! - `MUST NOT` be edited by hand: Water writes this index; the next
 //!   `Water Emit` overwrites it (mechanism: generated output).
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Rpc` owns the rows and lookup.
+//! - Nothing at this level: declaration file; `RPC` owns the rows and lookup.
 //!
 //! Schema index: this file declares its children and holds no definition of
 //! its own.

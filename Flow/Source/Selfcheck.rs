@@ -21,6 +21,11 @@
 //!     byte-identical.
 //!   - `policy`: `<WaterDir>/Policy.json` exists.
 //!   - `receipts`: `<WaterDir>/receipts/` exists and holds at least one file.
+//!   - `tests`: runs `cargo test --no-fail-fast` for every Water workspace
+//!     crate from the workspace root, sums the `test result:` pass/fail counts,
+//!     and reports them; skips with a passing detail when invoked from a nested
+//!     test/selfcheck (`WATER_SELFCHECK_TESTS` set or runtime
+//!     `CARGO_MANIFEST_DIR` equal to this crate's manifest directory).
 //! - `MUST` record a failing stage as `ok:false` with its error as `detail` and
 //!   continue, so every gate is reported; `ok` is true only when every check
 //!   passed.
@@ -44,6 +49,10 @@
 //!   fixture has no `API` section and `Parse::Fn` returns an empty `API`.
 //! - Fixture checks use a unique scratch directory under `std::env::temp_dir()`
 //!   and remove it before returning.
+//! - The `tests` gate discovers Water crates from `cargo metadata --no-deps`
+//!   (manifest path under `Element/Water`) and sets `WATER_SELFCHECK_TESTS=1`
+//!   on the child `cargo test`, so a test that calls `Selfcheck::Fn` does not
+//!   recurse.
 
 use std::{
 	collections::{BTreeMap, BTreeSet},
@@ -195,6 +204,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		Check(&mut Checks, "receipts", true, &format!("{Count} receipt(s)"));
 	} else {
 		Check(&mut Checks, "receipts", false, "receipts/ missing");
+	}
+
+	// Bounded Water test-suite gate.
+	match Tests() {
+		Ok(Detail) => Check(&mut Checks, "tests", true, &Detail),
+
+		Err(Error) => Check(&mut Checks, "tests", false, &Error),
 	}
 
 	let Passed = Checks
@@ -378,6 +394,158 @@ fn Fixture_Determinism(WaterDir:&Path) -> Result<String, String> {
 	}
 
 	Ok("byte-identical across two runs".to_string())
+}
+
+/// Runs `cargo test --no-fail-fast` for every Water workspace crate and sums
+/// the reported pass/fail counts. Skips when called from a nested test or
+/// selfcheck so the gate cannot recurse.
+fn Tests() -> Result<String, String> {
+	let Manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Nested = std::env::var_os("WATER_SELFCHECK_TESTS").is_some()
+		|| std::env::var_os("CARGO_MANIFEST_DIR")
+			.map(|Dir| Path::new(&Dir) == Manifest)
+			.unwrap_or(false);
+
+	if Nested {
+		return Ok("skipped: nested selfcheck".to_string());
+	}
+
+	let Workspace = Canonical(&Manifest.join("..").join("..").join(".."));
+
+	let Metadata = std::process::Command::new("cargo")
+		.args(["metadata", "--no-deps", "--format-version", "1"])
+		.current_dir(&Workspace)
+		.output()
+		.map_err(|Error| format!("tests metadata spawn failed: {Error}"))?;
+
+	if !Metadata.status.success() {
+		return Err(format!(
+			"tests metadata failed: {}",
+			Tail(&String::from_utf8_lossy(&Metadata.stderr))
+		));
+	}
+
+	let Parsed:Value = serde_json::from_slice(&Metadata.stdout)
+		.map_err(|Error| format!("tests metadata parse failed: {Error}"))?;
+
+	let WaterRoot = Canonical(&Workspace.join("Element").join("Water"));
+
+	let mut Crates:Vec<String> = Parsed
+		.get("packages")
+		.and_then(Value::as_array)
+		.into_iter()
+		.flatten()
+		.filter(|Package| {
+			Package
+				.get("manifest_path")
+				.and_then(Value::as_str)
+				.map(|Path_Text| Path::new(Path_Text).starts_with(&WaterRoot))
+				.unwrap_or(false)
+		})
+		.filter_map(|Package| {
+			Package.get("name").and_then(Value::as_str).map(String::from)
+		})
+		.collect();
+
+	Crates.sort();
+
+	if Crates.is_empty() {
+		return Err("tests refused: no Water crates in workspace".to_string());
+	}
+
+	let mut Command = std::process::Command::new("cargo");
+
+	Command.arg("test").arg("--no-fail-fast");
+
+	for Crate in &Crates {
+		Command.arg("-p").arg(Crate);
+	}
+
+	let Output = Command
+		.current_dir(&Workspace)
+		.env("WATER_SELFCHECK_TESTS", "1")
+		.output()
+		.map_err(|Error| format!("tests spawn failed: {Error}"))?;
+
+	let Stdout = String::from_utf8_lossy(&Output.stdout);
+
+	let Stderr = String::from_utf8_lossy(&Output.stderr);
+
+	let (Passed, Failed, Suites) = Counts(&Stdout);
+
+	let Detail =
+		format!("{Passed} passed, {Failed} failed across {Suites} suite(s)");
+
+	if Failed > 0 || !Output.status.success() {
+		if Failed > 0 {
+			return Err(Detail);
+		}
+
+		return Err(format!("tests failed to run: {}", Tail(&Stderr)));
+	}
+
+	Ok(Detail)
+}
+
+/// Sums `test result:` lines into passed, failed and suite counts.
+fn Counts(Text:&str) -> (usize, usize, usize) {
+	let mut Passed = 0usize;
+
+	let mut Failed = 0usize;
+
+	let mut Suites = 0usize;
+
+	for Line in Text.lines() {
+		if !Line.contains("test result:") {
+			continue;
+		}
+
+		let Tokens:Vec<&str> = Line.split_whitespace().collect();
+
+		let mut Line_Passed = None;
+
+		let mut Line_Failed = None;
+
+		for Pair in Tokens.windows(2) {
+			if Pair[1] == "passed;" {
+				Line_Passed = Pair[0].parse::<usize>().ok();
+			}
+
+			if Pair[1] == "failed;" {
+				Line_Failed = Pair[0].parse::<usize>().ok();
+			}
+		}
+
+		if let (Some(One), Some(Two)) = (Line_Passed, Line_Failed) {
+			Passed += One;
+
+			Failed += Two;
+
+			Suites += 1;
+		}
+	}
+
+	(Passed, Failed, Suites)
+}
+
+/// Last few non-empty lines of `Text`, for compact error details.
+fn Tail(Text:&str) -> String {
+	let mut Lines:Vec<&str> = Text
+		.lines()
+		.filter(|Line| !Line.trim().is_empty())
+		.rev()
+		.take(5)
+		.collect();
+
+	Lines.reverse();
+
+	Lines.join(" | ")
+}
+
+/// Canonicalises `Path` when possible, otherwise keeps it unchanged.
+fn Canonical(Path:&Path) -> PathBuf {
+	std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf())
 }
 
 /// Creates a unique scratch path under the system temporary directory; any

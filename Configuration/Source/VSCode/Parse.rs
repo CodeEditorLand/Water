@@ -5,8 +5,8 @@
 //! - `Fn(Repo:&Path) -> Result<Report::Struct, String>`: reads `vscode.d.ts`
 //!   (namespaces, declarations, members), `extHost.protocol.ts` (`*Shape`
 //!   interfaces, `$` methods, `$register*`, `createProxyIdentifier`),
-//!   `languageFeatures.ts` + `extHost.api.impl.ts` (schema `languages`
-//!   methods, including proposed-API methods not present in `vscode.d.ts`),
+//!   `languageFeatures.ts` + `extHost.api.impl.ts` (schema `languages` methods,
+//!   including proposed-API methods not present in `vscode.d.ts`),
 //!   `extensions/*/package.json` (manifests, contributions, activation events)
 //!   and counts feature directories under `src/vs/{workbench,editor}/contrib`
 //!   and `src/vs/platform`.

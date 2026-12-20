@@ -1244,10 +1244,10 @@ fn Digest_Of(Text:&str) -> String {
 	Digest
 }
 
-/// Checks Mountain's generated `Rpc.rs` handler rows, sorting, digest, module
+/// Checks Mountain's generated `RPC.rs` handler rows, sorting, digest, module
 /// index and standalone compilation.
 #[test]
-fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
+fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -1272,17 +1272,17 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 
 	let Out = Generated(&Mountain);
 
-	let RpcPath = Out.join("Rpc.rs");
+	let RPCPath = Out.join("RPC.rs");
 
-	assert!(RpcPath.is_file(), "Rpc.rs must be emitted");
+	assert!(RPCPath.is_file(), "RPC.rs must be emitted");
 
-	let Text = std::fs::read_to_string(&RpcPath).expect("read rpc");
+	let Text = std::fs::read_to_string(&RPCPath).expect("read rpc");
 
-	Parse("Rpc.rs", &Text);
+	Parse("RPC.rs", &Text);
 
-	assert!(Text.contains("//! # Generated::Rpc"), "{Text}");
+	assert!(Text.contains("//! # Generated::RPC"), "{Text}");
 
-	assert!(!Text.contains("```"), "fence leaked into Rpc.rs: {Text}");
+	assert!(!Text.contains("```"), "fence leaked into RPC.rs: {Text}");
 
 	let Flat = Squash(&Text);
 
@@ -1333,7 +1333,7 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 
 	assert!(
 		!Flat.contains(&Squash(&format!("Handler{{Surface:\"{Api}\""))),
-		"non-RPC surface must not appear in Rpc.rs: {Text}"
+		"non-RPC surface must not appear in RPC.rs: {Text}"
 	);
 
 	let HostAt = Flat
@@ -1360,11 +1360,11 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 
 	let ModuleFlat = Squash(&Module);
 
-	assert!(ModuleFlat.contains(&Squash("#[path = \"Rpc.rs\"]")), "{Module}");
+	assert!(ModuleFlat.contains(&Squash("#[path = \"RPC.rs\"]")), "{Module}");
 
-	assert!(ModuleFlat.contains("pubmodRpc;"), "{Module}");
+	assert!(ModuleFlat.contains("pubmodRPC;"), "{Module}");
 
-	let Rlib = Root.path().join("libGeneratedRpc.rlib");
+	let Rlib = Root.path().join("libGeneratedRPC.rlib");
 
 	let Output = std::process::Command::new("rustc")
 		.args([
@@ -1373,7 +1373,7 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 			"--crate-type",
 			"lib",
 			"--crate-name",
-			"GeneratedRpc",
+			"GeneratedRPC",
 		])
 		.arg("-o")
 		.arg(&Rlib)
@@ -1383,7 +1383,7 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 
 	assert!(
 		Output.status.success(),
-		"generated tree with Rpc.rs must compile:\n{}",
+		"generated tree with RPC.rs must compile:\n{}",
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -1393,7 +1393,7 @@ fn Fn_Emits_Mountain_Rpc_Handler_Rows() {
 /// Checks RPC row determinism across runs and that override rows update the
 /// RPC row and digest.
 #[test]
-fn Fn_Rpc_Rows_Are_Deterministic_And_Reflect_Overrides() {
+fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -1408,13 +1408,13 @@ fn Fn_Rpc_Rows_Are_Deterministic_And_Reflect_Overrides() {
 
 	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
 
-	let One = std::fs::read_to_string(Generated(&MountainOne).join("Rpc.rs"))
+	let One = std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
 		.expect("one rpc");
 
-	let Two = std::fs::read_to_string(Generated(&MountainTwo).join("Rpc.rs"))
+	let Two = std::fs::read_to_string(Generated(&MountainTwo).join("RPC.rs"))
 		.expect("two rpc");
 
-	assert_eq!(One, Two, "Rpc.rs must be deterministic across row order");
+	assert_eq!(One, Two, "RPC.rs must be deterministic across row order");
 
 	let Before = Digest_Of(&One);
 
@@ -1428,7 +1428,7 @@ fn Fn_Rpc_Rows_Are_Deterministic_And_Reflect_Overrides() {
 
 	Emit::Fn(&MountainOne, &WaterOne).expect("re-emit");
 
-	let After = std::fs::read_to_string(Generated(&MountainOne).join("Rpc.rs"))
+	let After = std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
 		.expect("after rpc");
 
 	let AfterFlat = Squash(&After);
@@ -1456,7 +1456,7 @@ fn Fn_Rpc_Rows_Are_Deterministic_And_Reflect_Overrides() {
 /// Checks the sibling Vine generated RPC tree is written from the same rows
 /// and digest, is deterministic, and compiles standalone.
 #[test]
-fn Fn_Emits_Vine_Rpc_Tree_From_Same_Rows() {
+fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -1482,23 +1482,23 @@ fn Fn_Emits_Vine_Rpc_Tree_From_Same_Rows() {
 
 	let VineOut = Vine.join("Configuration").join("Generated");
 
-	let VineRpcPath = VineOut.join("Rpc.rs");
+	let VineRPCPath = VineOut.join("RPC.rs");
 
 	let VineModulePath = VineOut.join("Module.rs");
 
-	assert!(VineRpcPath.is_file(), "Vine Rpc.rs must be emitted");
+	assert!(VineRPCPath.is_file(), "Vine RPC.rs must be emitted");
 
 	assert!(VineModulePath.is_file(), "Vine Module.rs must be emitted");
 
-	let VineRpc = std::fs::read_to_string(&VineRpcPath).expect("read vine rpc");
+	let VineRPC = std::fs::read_to_string(&VineRPCPath).expect("read vine rpc");
 
-	Parse("Vine/Rpc.rs", &VineRpc);
+	Parse("Vine/RPC.rs", &VineRPC);
 
-	assert!(VineRpc.contains("//! # Vine::Generated::Rpc"), "{VineRpc}");
+	assert!(VineRPC.contains("//! # Vine::Generated::RPC"), "{VineRPC}");
 
 	assert!(
-		!VineRpc.contains("```"),
-		"fence leaked into Vine Rpc.rs: {VineRpc}"
+		!VineRPC.contains("```"),
+		"fence leaked into Vine RPC.rs: {VineRPC}"
 	);
 
 	let VineModule =
@@ -1514,37 +1514,37 @@ fn Fn_Emits_Vine_Rpc_Tree_From_Same_Rows() {
 	let ModuleFlat = Squash(&VineModule);
 
 	assert!(
-		ModuleFlat.contains(&Squash("#[path = \"Rpc.rs\"]")),
+		ModuleFlat.contains(&Squash("#[path = \"RPC.rs\"]")),
 		"{VineModule}"
 	);
 
-	assert!(ModuleFlat.contains("pubmodRpc;"), "{VineModule}");
+	assert!(ModuleFlat.contains("pubmodRPC;"), "{VineModule}");
 
-	let MountainRpc =
-		std::fs::read_to_string(Generated(&Mountain).join("Rpc.rs"))
+	let MountainRPC =
+		std::fs::read_to_string(Generated(&Mountain).join("RPC.rs"))
 			.expect("read mountain rpc");
 
 	assert_eq!(
-		Digest_Of(&MountainRpc),
-		Digest_Of(&VineRpc),
+		Digest_Of(&MountainRPC),
+		Digest_Of(&VineRPC),
 		"Vine and Mountain must share the RPC row digest"
 	);
 
-	let MountainFlat = Squash(&MountainRpc);
+	let MountainFlat = Squash(&MountainRPC);
 
-	let VineFlat = Squash(&VineRpc);
+	let VineFlat = Squash(&VineRPC);
 
 	for Surface in [Main, Host] {
 		let Needle = Squash(&format!("Handler{{Surface:\"{Surface}\""));
 
-		assert!(MountainFlat.contains(&Needle), "{MountainRpc}");
+		assert!(MountainFlat.contains(&Needle), "{MountainRPC}");
 
-		assert!(VineFlat.contains(&Needle), "{VineRpc}");
+		assert!(VineFlat.contains(&Needle), "{VineRPC}");
 	}
 
 	assert!(
 		!VineFlat.contains(&Squash(&format!("Handler{{Surface:\"{Api}\""))),
-		"Vine Rpc.rs must carry only ExtHostRPC rows: {VineRpc}"
+		"Vine RPC.rs must carry only ExtHostRPC rows: {VineRPC}"
 	);
 
 	// Re-running with reordered rows stays byte-identical.
@@ -1556,9 +1556,9 @@ fn Fn_Emits_Vine_Rpc_Tree_From_Same_Rows() {
 	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
 
 	assert_eq!(
-		std::fs::read_to_string(&VineRpcPath).expect("vine rpc again"),
-		VineRpc,
-		"Vine Rpc.rs must be deterministic"
+		std::fs::read_to_string(&VineRPCPath).expect("vine rpc again"),
+		VineRPC,
+		"Vine RPC.rs must be deterministic"
 	);
 
 	let Rlib = Root.path().join("libVineGenerated.rlib");
@@ -1760,6 +1760,7 @@ fn Fn_Refuses_Malformed_Wind_Surface_Table() {
 
 	std::fs::write(
 		WaterDir.join("SurfaceTable.json"),
+
 		r#"{"surfaces":[{"id":"x","surface":"x","kind":"weird","namespace":"n","name":"x","declared":true,"observed":true}]}"#,
 	)
 	.expect("write surface table");

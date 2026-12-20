@@ -13,17 +13,18 @@
 //!   `Provider`/`State` and the `NATIVE` table), one `<Surface>.rs` default
 //!   module per surface, `Module.rs` (`#[path]` index) and `Matrix.rs` (tile
 //!   table).
-//! - `MUST` emit `Rpc.rs` when any resolved row is an `ExtHostRPC/<Shape>`
+//! - `MUST` emit `RPC.rs` when any resolved row is an `ExtHostRPC/<Shape>`
 //!   surface: one `Handler` per row sorted by `Surface` with `Shape`, derived
 //!   `Side`, `Tile`, `Match`, `Provider`, `State`, plus deterministic `DIGEST`,
-//!   `COUNT`, `HANDLERS`, `Find` and `Known` under the fenced `Rpc.md` header,
-//!   and index `pub mod Rpc;` in `Module.rs`.
+//!   `COUNT`, `HANDLERS`, `Find` and `Known` under the fenced `RPC.md` header,
+//!   and index `pub mod RPC;` in `Module.rs`.
 //! - `MUST` write the sibling `<Mountain>/../Vine/Configuration/Generated/`
-//!   `Rpc.rs` and `Module.rs` from the same rows and digest when that Vine
-//!   directory exists (mechanism: `Rpc::Write_Vine`).
+//!   `RPC.rs` and `Module.rs` from the same rows and digest when that Vine
+//!   directory exists (mechanism: `RPC::Write_Vine`).
 //! - `MUST` write the sibling `<Mountain>/../Wind/Configuration/Generated/`
-//!   typed `SurfaceTable.ts` and `Module.ts` from `<WaterDir>/SurfaceTable.json`
-//!   when that Wind directory exists (mechanism: `Wind::Write_Wind`).
+//!   typed `SurfaceTable.ts` and `Module.ts` from
+//!   `<WaterDir>/SurfaceTable.json` when that Wind directory exists (mechanism:
+//!   `Wind::Write_Wind`).
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   rows to `Provider = "Native"`; authored override rows still win by
 //!   `Surface`, and the `NATIVE` table records each promoted shortcut's
@@ -457,17 +458,17 @@ pub fn Fn(
 		}
 	}
 
-	// Resolve the ExtHostRPC/* rows once; Mountain's Generated/Rpc.rs and the
+	// Resolve the ExtHostRPC/* rows once; Mountain's Generated/RPC.rs and the
 	// sibling Vine tree consume the same sorted rows and digest.
-	let RpcRows:Vec<crate::Rpc::Row> = Selected
+	let RPCRows:Vec<crate::RPC::Row> = Selected
 		.iter()
 		.filter_map(|(Surface, Row)| {
 			let Shape = Surface.strip_prefix("ExtHostRPC/")?;
 
-			Some(crate::Rpc::Row {
+			Some(crate::RPC::Row {
 				Surface:Surface.clone(),
 				Shape:Shape.to_string(),
-				Side:crate::Rpc::Side_Of(Shape).to_string(),
+				Side:crate::RPC::Side_Of(Shape).to_string(),
 				Tile:Row.Tile.clone(),
 				Match:Row.Match.clone(),
 				Provider:Row.Provider.clone(),
@@ -582,17 +583,17 @@ pub fn Fn(
 		Count += 1;
 	}
 
-	if !RpcRows.is_empty() {
-		let RpcFile = crate::Rpc::Mountain_Source(&RpcRows)?;
+	if !RPCRows.is_empty() {
+		let RPCFile = crate::RPC::Mountain_Source(&RPCRows)?;
 
-		crate::Write::Fn(&Out.join("Rpc.rs"), &RpcFile)?;
+		crate::Write::Fn(&Out.join("RPC.rs"), &RPCFile)?;
 
-		Emitted.insert("Rpc.rs".into());
+		Emitted.insert("RPC.rs".into());
 
 		Modules.push(quote! {
 			/// Generated RPC handler rows for `ExtHostRPC/*` surfaces.
-			#[path = "Rpc.rs"]
-			pub mod Rpc;
+			#[path = "RPC.rs"]
+			pub mod RPC;
 		});
 
 		Count += 1;
@@ -800,7 +801,7 @@ pub fn Fn(
 		.map(|Parent| Parent.join("Vine"))
 		.filter(|Vine| Vine.is_dir())
 	{
-		Count += crate::Rpc::Write_Vine(&Vine, &RpcRows)?;
+		Count += crate::RPC::Write_Vine(&Vine, &RPCRows)?;
 	}
 
 	if let Some(Wind) = Mountain

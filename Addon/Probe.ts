@@ -380,6 +380,7 @@
 		if (typeof Original === "function") {
 			MessagePort.prototype.postMessage = Wrap(
 				"MessagePort/postMessage",
+
 				Original,
 			);
 		}

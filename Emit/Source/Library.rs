@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Emit`, `Escape`, `Readme`, `Rpc` and `Tree` and re-exports
+//! - Declares `Emit`, `Escape`, `Readme`, `RPC` and `Tree` and re-exports
 //!   `Hosted::{Code, File, Walk}`.
 //! - `MUST` build as a standalone crate: `Emit::Fn` reads
 //!   `<WaterDir>/Map/Mountain.json` and writes Mountain's
-//!   `Configuration/Generated/` tree (`Surfaces.rs`, `Contract.rs`, `Rpc.rs`
+//!   `Configuration/Generated/` tree (`Surfaces.rs`, `Contract.rs`, `RPC.rs`
 //!   for `ExtHostRPC/*` handler rows, per-surface defaults and indexes) plus
 //!   the `Generated/Water` and `Override/Water` overlays, and writes Vine's
-//!   `Configuration/Generated/{Rpc,Module}.rs` when a sibling Vine tree exists.
+//!   `Configuration/Generated/{RPC,Module}.rs` when a sibling Vine tree exists.
 //!
 //! ## Limits
 //!
@@ -31,7 +31,7 @@
 pub mod Emit;
 pub mod Escape;
 pub mod Readme;
-pub mod Rpc;
+pub mod RPC;
 pub mod Tree;
 pub mod Wind;
 pub mod Write;

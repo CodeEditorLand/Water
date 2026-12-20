@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Write_Wind(<Wind>, <WaterDir>) -> Result<usize, String>` reads
-//!   `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table`
-//!   identity rows) and writes `<Wind>/Configuration/Generated/SurfaceTable.ts`
-//!   and `Module.ts`, returning the number of generated files emitted.
+//!   `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table` identity
+//!   rows) and writes `<Wind>/Configuration/Generated/SurfaceTable.ts` and
+//!   `Module.ts`, returning the number of generated files emitted.
 //! - `MUST` emit `SurfaceTable.ts` with the exact shared `SURFACE_TABLE` rows,
 //!   a `SurfaceRow` interface, a literal `SurfaceId` union derived from the
 //!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface`.
@@ -15,8 +15,8 @@
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
 //! - Refuses a missing/malformed `SurfaceTable.json`, a duplicate row id, a
-//!   non-schema surface row shape, or a non-callable/non-field kind
-//!   (mechanism: `Result`).
+//!   non-schema surface row shape, or a non-callable/non-field kind (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -25,8 +25,10 @@
 //! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
 //!   verifies the generated tree.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
 
 use serde_json::Value;
 
@@ -213,7 +215,9 @@ fn Surface_Source(Rows:&[Row]) -> String {
 
 	Out.Line("");
 
-	Out.Line("export function FindSurface(Id: SurfaceId): SurfaceRow | undefined {");
+	Out.Line(
+		"export function FindSurface(Id: SurfaceId): SurfaceRow | undefined {",
+	);
 
 	Out.Line("\treturn SURFACE_BY_ID[Id];");
 
@@ -301,7 +305,8 @@ fn Safe_Relative(Relative:&str) -> bool {
 			.all(|Part| !Part.is_empty() && Part != "." && Part != "..")
 }
 
-/// Writes Wind's generated surface tree and returns the number of files emitted.
+/// Writes Wind's generated surface tree and returns the number of files
+/// emitted.
 pub fn Write_Wind(Wind:&Path, WaterDir:&Path) -> Result<usize, String> {
 	let Rows = Read_Rows(WaterDir)?;
 
@@ -313,7 +318,10 @@ pub fn Write_Wind(Wind:&Path, WaterDir:&Path) -> Result<usize, String> {
 
 	let mut Count = 0usize;
 
-	crate::Write::Fn(&Generated.join("SurfaceTable.ts"), &Surface_Source(&Rows))?;
+	crate::Write::Fn(
+		&Generated.join("SurfaceTable.ts"),
+		&Surface_Source(&Rows),
+	)?;
 
 	Emitted.insert("SurfaceTable.ts".into());
 

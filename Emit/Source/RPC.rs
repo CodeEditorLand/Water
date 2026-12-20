@@ -1,4 +1,4 @@
-//! # Emit::Rpc: Mountain and Vine RPC handler rows
+//! # Emit::RPC: Mountain and Vine RPC handler rows
 //!
 //! ## Contract
 //!
@@ -12,11 +12,11 @@
 //!   row's `|`-joined fields in row order.
 //! - `Mountain_Source(<Rows>) -> Result<String, String>` and
 //!   `Vine_Source(<Rows>) -> Result<String, String>`: render the generated
-//!   `Rpc.rs` for each Element under its fenced `.md` header asset (`Rpc.md`,
+//!   `RPC.rs` for each Element under its fenced `.md` header asset (`RPC.md`,
 //!   `Vine.md`), exposing `Handler`, `DIGEST`, `COUNT`, `HANDLERS`, `Find` and
 //!   `Known` with rows sorted by `Surface`.
 //! - `Write_Vine(<Vine>, <Rows>) -> Result<usize, String>`: writes
-//!   `<Vine>/Configuration/Generated/Rpc.rs` and `Module.rs` and returns the
+//!   `<Vine>/Configuration/Generated/RPC.rs` and `Module.rs` and returns the
 //!   number of files written.
 //! - Refuses generated source that does not parse as Rust (mechanism: `Result`
 //!   from `Code::Pretty`/`syn`).
@@ -33,10 +33,10 @@ use std::path::Path;
 use proc_macro2::TokenStream;
 use quote::quote;
 
-/// Documented header for Mountain's generated `Rpc.rs`.
-const MOUNTAIN_HEADER:&str = include_str!("Rpc.md");
+/// Documented header for Mountain's generated `RPC.rs`.
+const MOUNTAIN_HEADER:&str = include_str!("RPC.md");
 
-/// Documented header for Vine's generated `Rpc.rs`.
+/// Documented header for Vine's generated `RPC.rs`.
 const VINE_HEADER:&str = include_str!("Vine.md");
 
 /// Documented header for Vine's generated `Module.rs`.
@@ -106,7 +106,7 @@ pub fn Digest(Rows:&[Row]) -> String {
 	Hosted::Hex::Fn(&Bytes)
 }
 
-/// Renders the generated `Rpc.rs` for one Element under its header asset.
+/// Renders the generated `RPC.rs` for one Element under its header asset.
 fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
 	let Header = Hosted::Markdown::Fence_Body(Header_Asset);
 
@@ -193,12 +193,12 @@ fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
 	Ok(Hosted::Code::Pretty(Tokens, &Header))
 }
 
-/// Renders Mountain's `Configuration/Generated/Rpc.rs`.
+/// Renders Mountain's `Configuration/Generated/RPC.rs`.
 pub fn Mountain_Source(Rows:&[Row]) -> Result<String, String> {
 	Source(Rows, MOUNTAIN_HEADER)
 }
 
-/// Renders Vine's `Configuration/Generated/Rpc.rs`.
+/// Renders Vine's `Configuration/Generated/RPC.rs`.
 pub fn Vine_Source(Rows:&[Row]) -> Result<String, String> {
 	Source(Rows, VINE_HEADER)
 }
@@ -210,8 +210,8 @@ pub fn Vine_Module_Source() -> String {
 	Hosted::Code::Pretty(
 		quote! {
 			/// Generated RPC handler rows for the `ExtHostRPC/*` surfaces.
-			#[path = "Rpc.rs"]
-			pub mod Rpc;
+			#[path = "RPC.rs"]
+			pub mod RPC;
 		},
 		&Header,
 	)
@@ -231,7 +231,7 @@ pub fn Write_Vine(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
 
 	Hosted::File::Ensure(&Out)?;
 
-	crate::Write::Fn(&Out.join("Rpc.rs"), &Vine_Source(Rows)?)?;
+	crate::Write::Fn(&Out.join("RPC.rs"), &Vine_Source(Rows)?)?;
 
 	crate::Write::Fn(&Out.join("Module.rs"), &Vine_Module_Source())?;
 

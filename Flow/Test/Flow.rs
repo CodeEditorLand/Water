@@ -21,7 +21,8 @@
 //!   the gates and `Policy.json` hold, records `ok: false` checks while still
 //!   writing `Selfcheck.json` when `Policy.json` or all inputs are missing, and
 //!   fails the `naming` check when an emitted identifier is not in the schema
-//!   or dictionary.
+//!   or dictionary. The bounded `tests` gate is reported last and skips with a
+//!   passing detail while running inside this test binary.
 //!
 //! ## Limits
 //!
@@ -615,7 +616,8 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 			"fixture_round_trip",
 			"fixture_determinism",
 			"policy",
-			"receipts"
+			"receipts",
+			"tests"
 		]
 	);
 
@@ -675,6 +677,7 @@ fn Selfcheck_Fails_When_Policy_Is_Missing() {
 		"fixture_round_trip",
 		"fixture_determinism",
 		"receipts",
+		"tests",
 	] {
 		assert_eq!(
 			Check_Of(&Value, Name).get("ok").and_then(Value::as_bool),
@@ -687,7 +690,8 @@ fn Selfcheck_Fails_When_Policy_Is_Missing() {
 }
 
 /// Proves an empty directory fails every check, returns `ok: false` and still
-/// writes `Selfcheck.json`.
+/// writes `Selfcheck.json`; the bounded `tests` gate skips under the nested
+/// test run and reports a passing detail.
 #[test]
 fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -718,6 +722,19 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 			"check {Name} must fail on missing inputs"
 		);
 	}
+
+	let Tests = Check_Of(&Value, "tests");
+
+	assert_eq!(Tests.get("ok").and_then(Value::as_bool), Some(true));
+
+	assert!(
+		Tests
+			.get("detail")
+			.and_then(Value::as_str)
+			.unwrap_or("")
+			.contains("skipped"),
+		"nested tests gate must report skipped: {Tests}"
+	);
 
 	let Written =
 		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses");
@@ -771,6 +788,7 @@ fn Selfcheck_Fails_Naming_When_Emitted_Identifier_Is_Invented() {
 		"fixture_determinism",
 		"policy",
 		"receipts",
+		"tests",
 	] {
 		assert_eq!(
 			Check_Of(&Value, Name).get("ok").and_then(Value::as_bool),
