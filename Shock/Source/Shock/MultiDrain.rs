@@ -25,7 +25,7 @@ pub async fn Fn(Target:&[String]) -> Result<Vec<(String, String)>, String> {
 		.filter(|Target| !Target.is_empty())
 		.collect();
 
-	let Futures = Trimmed.iter().map(|Target| {
+	Ok(futures_util::future::join_all(Trimmed.iter().map(|Target| {
 		let Target = *Target;
 
 		async move {
@@ -37,9 +37,8 @@ pub async fn Fn(Target:&[String]) -> Result<Vec<(String, String)>, String> {
 
 			(Target.to_string(), Outcome)
 		}
-	});
-
-	Ok(futures_util::future::join_all(Futures).await)
+	}))
+	.await)
 }
 
 /// Checks that one failed target does not abort a batch.
@@ -61,10 +60,12 @@ mod Tests {
 		assert_eq!(Out[1].0, "127.0.0.1:2");
 
 		for (Target, JSONText) in Out.iter() {
-			let Value = Tabular::JSON::Parse(JSONText).unwrap();
-
 			assert!(
-				Value.get("error").and_then(|Item| Item.as_str()).is_some(),
+				Tabular::JSON::Parse(JSONText)
+					.unwrap()
+					.get("error")
+					.and_then(|Item| Item.as_str())
+					.is_some(),
 				"expected error object from {}: {}",
 				Target,
 				JSONText

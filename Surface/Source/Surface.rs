@@ -211,23 +211,33 @@ fn Generate(
 
 	Gate(&Map, Model, &Artifact)?;
 
-	let Provide:BBTreeMap<String, String> = Provide_Methods()
-		.iter()
-		.map(|(Variant, Method)| {
-			((*Variant).to_string(), (*Method).to_string())
-		})
-		.collect();
+	Gate_Protocol(
+		&{
+			let Eliminated:BBTreeMap<String, String> = Provide_Methods()
+				.iter()
+				.map(|(Variant, Method)| {
+					((*Variant).to_string(), (*Method).to_string())
+				})
+				.collect();
+			Eliminated
+		},
+		Shape_Methods,
+		"ExtHostLanguageFeaturesShape",
+	)?;
 
-	Gate_Protocol(&Provide, Shape_Methods, "ExtHostLanguageFeaturesShape")?;
-
-	let Prepare:BBTreeMap<String, String> = Prepare_Methods()
-		.iter()
-		.map(|(Operation, Method)| {
-			((*Operation).to_string(), (*Method).to_string())
-		})
-		.collect();
-
-	Gate_Protocol(&Prepare, Shape_Methods, "ExtHostLanguageFeaturesShape")?;
+	Gate_Protocol(
+		&{
+			let Eliminated:BBTreeMap<String, String> = Prepare_Methods()
+				.iter()
+				.map(|(Operation, Method)| {
+					((*Operation).to_string(), (*Method).to_string())
+				})
+				.collect();
+			Eliminated
+		},
+		Shape_Methods,
+		"ExtHostLanguageFeaturesShape",
+	)?;
 
 	let mut Arms:Vec<proc_macro2::TokenStream> = Vec::new();
 
@@ -285,33 +295,34 @@ fn Generate(
 
 	let Function = Hosted::Code::Ident(&Artifact);
 
-	let Body = quote::quote! {
-		#[cfg(feature = "Water_Generated")]
-		pub fn #Function(feature_type:ProviderType::Enum) -> Option<&'static str> {
-			match feature_type {
-				#(#Arms,)*
-				_ => None,
+	let Snippet = Hosted::Code::Render(
+		quote::quote! {
+			#[cfg(feature = "Water_Generated")]
+			pub fn #Function(feature_type:ProviderType::Enum) -> Option<&'static str> {
+				match feature_type {
+					#(#Arms,)*
+					_ => None,
+				}
 			}
-		}
 
-		#[cfg(feature = "Water_Generated")]
-		pub fn Provide_Method(feature_type:ProviderType::Enum) -> Option<&'static str> {
-			match feature_type {
-				#(#ProvideArms,)*
-				_ => None,
+			#[cfg(feature = "Water_Generated")]
+			pub fn Provide_Method(feature_type:ProviderType::Enum) -> Option<&'static str> {
+				match feature_type {
+					#(#ProvideArms,)*
+					_ => None,
+				}
 			}
-		}
 
-		#[cfg(feature = "Water_Generated")]
-		pub fn Prepare_Method(operation:&str) -> Option<&'static str> {
-			match operation {
-				#(#PrepareArms,)*
-				_ => None,
+			#[cfg(feature = "Water_Generated")]
+			pub fn Prepare_Method(operation:&str) -> Option<&'static str> {
+				match operation {
+					#(#PrepareArms,)*
+					_ => None,
+				}
 			}
-		}
-	};
-
-	let Snippet = Hosted::Code::Render(Body, "");
+		},
+		"",
+	);
 
 	let Generated = WaterDir.join("Generated").join("Water");
 
@@ -486,9 +497,10 @@ pub fn Map_With(
 
 		let Method = Resolve_Method(Field, &Model.Methods)?;
 
-		let Surface = format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name);
-
-		Map.insert(Field.Name.clone(), Surface);
+		Map.insert(
+			Field.Name.clone(),
+			format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name),
+		);
 	}
 
 	Ok(Map)
@@ -721,10 +733,9 @@ fn Land_Of(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
 	let FromCommon =
 		Common.parent().and_then(Path::parent).map(Path::to_path_buf);
 
-	let FromMountain =
-		Mountain.parent().and_then(Path::parent).map(Path::to_path_buf);
-
-	FromCommon.or(FromMountain).ok_or_else(|| "Source_Missing".to_string())
+	FromCommon
+		.or(Mountain.parent().and_then(Path::parent).map(Path::to_path_buf))
+		.ok_or_else(|| "Source_Missing".to_string())
 }
 
 /// The `ProviderType::Enum` variant names with explicit discriminants, parsed

@@ -242,9 +242,10 @@ fn Refuses_Red_Route_Gate() {
 
 	assert!(Error.contains("gap 1"), "{Error}");
 
-	let Value = JSON::Read(&Dir.join("RouteState.json")).expect("ledger");
-
-	assert_eq!(Value["counts"]["ProductTile"], json!(0));
+	assert_eq!(
+		JSON::Read(&Dir.join("RouteState.json")).expect("ledger")["counts"]["ProductTile"],
+		json!(0)
+	);
 }
 
 /// Proves a corroboration row for a `DriverCandidate` surface is refused
@@ -290,10 +291,11 @@ fn Refuses_DriverCandidate_Promotion() {
 		]),
 	);
 
-	let Value = RouteState::Fn(&Dir).expect("route state");
-
 	assert_eq!(
-		Row(&Value, "VSCodeAPI/policyCandidate")["State"],
+		Row(
+			&RouteState::Fn(&Dir).expect("route state"),
+			"VSCodeAPI/policyCandidate"
+		)["State"],
 		json!("DriverCandidate")
 	);
 
@@ -321,9 +323,10 @@ fn Refuses_Non_Independent_Corroboration() {
 		]),
 	);
 
-	let Value = RouteState::Fn(&Dir).expect("route state");
-
-	assert_eq!(Value["counts"]["Observed"], json!(1));
+	assert_eq!(
+		RouteState::Fn(&Dir).expect("route state")["counts"]["Observed"],
+		json!(1)
+	);
 
 	let Error = Promotion::Fn(&Dir).expect_err("non-independent");
 

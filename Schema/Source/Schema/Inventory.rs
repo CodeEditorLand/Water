@@ -126,9 +126,12 @@ pub mod Parse {
 	pub fn Fn(Text:&str, Path:&Path) -> Result<super::Dts, String> {
 		let Allocator = Allocator::default();
 
-		let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-		let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+		let Parsed = Parser::new(
+			&Allocator,
+			Text,
+			Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
+		)
+		.parse();
 
 		super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
 
@@ -157,9 +160,12 @@ pub mod Parse {
 	pub fn Protocol(Text:&str, Path:&Path) -> Result<super::Protocol, String> {
 		let Allocator = Allocator::default();
 
-		let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-		let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+		let Parsed = Parser::new(
+			&Allocator,
+			Text,
+			Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
+		)
+		.parse();
 
 		super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
 

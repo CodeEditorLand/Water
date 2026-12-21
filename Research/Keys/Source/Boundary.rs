@@ -145,12 +145,12 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 			let Is_Manifest = Relative_Text == "Cargo.toml"
 				|| Relative_Text == "package.json";
 
-			let Is_Source = Relative_Text.starts_with("Source/")
-				|| Relative_Text.starts_with("Configuration/Source/")
-				|| Relative_Text.starts_with("Configuration/Generated/")
-				|| Relative_Text.starts_with("Configuration/Override/");
-
-			if !Is_Manifest && !Is_Source {
+			if !Is_Manifest
+				&& !(Relative_Text.starts_with("Source/")
+					|| Relative_Text.starts_with("Configuration/Source/")
+					|| Relative_Text.starts_with("Configuration/Generated/")
+					|| Relative_Text.starts_with("Configuration/Override/"))
+			{
 				continue;
 			}
 
@@ -227,9 +227,7 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 
 	if ResearchRoot.is_dir() {
 		for Name in ["Keys.json", "Keys.rs"] {
-			let Path = ResearchRoot.join(Name);
-
-			if Path.is_file() {
+			if ResearchRoot.join(Name).is_file() {
 				ResearchArtifacts
 					.push(format!("Element/Water/Research/Keys/{Name}"));
 			} else {

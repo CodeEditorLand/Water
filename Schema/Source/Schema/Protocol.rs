@@ -202,9 +202,12 @@ pub struct Host_Method {
 pub fn Parse(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
+	)
+	.parse();
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
@@ -487,9 +490,7 @@ impl<'a> Protocol_Collector<'a> {
 fn Shape_Argument(Call:&CallExpression<'_>) -> Option<String> {
 	let Arguments = Call.type_arguments.as_ref()?;
 
-	let First = Arguments.params.first()?;
-
-	let TSType::TSTypeReference(Reference) = First else {
+	let TSType::TSTypeReference(Reference) = Arguments.params.first()? else {
 		return None;
 	};
 
@@ -499,9 +500,7 @@ fn Shape_Argument(Call:&CallExpression<'_>) -> Option<String> {
 /// Reads the first string literal argument from
 /// `createProxyIdentifier('Name')`.
 fn String_Argument(Call:&CallExpression<'_>) -> Option<String> {
-	let First = Call.arguments.first()?;
-
-	let Argument::StringLiteral(Literal) = First else {
+	let Argument::StringLiteral(Literal) = Call.arguments.first()? else {
 		return None;
 	};
 
@@ -636,13 +635,12 @@ fn Return_Signature(
 
 	let Text_Value = super::Slice(Text, Type.span());
 
-	let Optional_Thenable =
-		Thenable_Argument(Type).is_some_and(|Argument| Has_Undefined(Argument));
-
-	let Void =
-		Void_Like(Type) || Thenable_Argument(Type).is_some_and(Void_Like);
-
-	(Text_Value, Names, Optional_Thenable, Void)
+	(
+		Text_Value,
+		Names,
+		Thenable_Argument(Type).is_some_and(|Argument| Has_Undefined(Argument)),
+		Void_Like(Type) || Thenable_Argument(Type).is_some_and(Void_Like),
+	)
 }
 
 /// Returns the first type argument of `Thenable<T>` / `Promise<T>`.

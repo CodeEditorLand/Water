@@ -129,9 +129,6 @@ impl Struct {
 
 		let PID = Value.get("PID").and_then(|Item| Item.as_u64()).unwrap_or(0);
 
-		let Error =
-			Value.get("Error").and_then(|Item| Item.as_bool()).unwrap_or(false);
-
 		let Args = Value
 			.get("Args")
 			.and_then(|Item| Item.as_str())
@@ -148,7 +145,10 @@ impl Struct {
 			Args,
 			ArgsBytes,
 			DurationMS,
-			Error,
+			Error:Value
+				.get("Error")
+				.and_then(|Item| Item.as_bool())
+				.unwrap_or(false),
 			Flow,
 			PID,
 			Port,

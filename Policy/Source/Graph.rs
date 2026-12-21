@@ -491,15 +491,13 @@ fn Resolve_Call(
 
 			let Field_Name = Field.trim_start_matches('#');
 
-			let Field_Type = Class_Name.and_then(|Class_Name| {
+			if let Some(Type_Name) = Class_Name.and_then(|Class_Name| {
 				Module
 					.Classes
 					.get(Class_Name)
 					.and_then(|Class| Class.Field_Types.get(Field_Name))
 					.cloned()
-			});
-
-			if let Some(Type_Name) = Field_Type {
+			}) {
 				Resolve_Type_Member(
 					Module_Path,
 					&Type_Name,
@@ -522,12 +520,11 @@ fn Resolve_Call(
 			let Method = Segments[1];
 
 			if let Some(Class_Name) = Class_Name {
-				let Exists = Module
+				if Module
 					.Classes
 					.get(Class_Name)
-					.is_some_and(|Class| Class.Methods.contains_key(Method));
-
-				if Exists {
+					.is_some_and(|Class| Class.Methods.contains_key(Method))
+				{
 					Out.Edges.push((
 						format!("{}#{}.{}", Module_Path, Class_Name, Method),
 						Call.ReturnUsed,
@@ -642,9 +639,10 @@ fn Resolve_Call(
 
 			Some(Resolved_Type::Service(Interface)) => {
 				if let Some(Channel) = Rules::Service_Channel(&Interface) {
-					let Node = format!("Workbench/{}/{}", Channel, Method);
-
-					Out.Edges.push((Node, Call.ReturnUsed));
+					Out.Edges.push((
+						format!("Workbench/{}/{}", Channel, Method),
+						Call.ReturnUsed,
+					));
 
 					Out.Pseudo_Host = Some(Host_Method {
 						Channel:Channel.to_string(),

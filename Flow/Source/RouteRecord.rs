@@ -51,9 +51,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Document = Policy::RouteRecord::Document();
 
-	let Path = Target.join("Routes.json");
-
-	Hosted::JSON::Write(&Path, &Document)?;
+	Hosted::JSON::Write(&Target.join("Routes.json"), &Document)?;
 
 	Ok(Document)
 }

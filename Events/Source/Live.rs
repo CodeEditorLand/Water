@@ -42,15 +42,16 @@ pub fn Encode(
 
 	Row:&crate::Row::Struct,
 ) -> String {
-	let Value = serde_json::json!({
-		"parser": Meta.Parser,
-		"path": Meta.Path,
-		"pid": PID,
-		"revision": Meta.Revision,
-		"row": Row.To_Value()
-	});
-
-	format!("{}\n", Value)
+	format!(
+		"{}\n",
+		serde_json::json!({
+			"parser": Meta.Parser,
+			"path": Meta.Path,
+			"pid": PID,
+			"revision": Meta.Revision,
+			"row": Row.To_Value()
+		})
+	)
 }
 
 /// Decodes one live line into `(pid, meta, row)`.
@@ -66,29 +67,24 @@ pub fn Decode(
 	let Value:serde_json::Value =
 		serde_json::from_str(Line).map_err(|Error| Error.to_string())?;
 
-	let PID = Value
-		.get("pid")
-		.and_then(|Item| Item.as_u64())
-		.ok_or_else(|| "Live_PID_Missing".to_string())? as u32;
-
-	let Meta = crate::Durable::Meta::From_Value(&Value)?;
-
-	let Row_Value =
-		Value.get("row").ok_or_else(|| "Live_Row_Missing".to_string())?;
-
-	let Row = crate::Row::Struct::From_Value(Row_Value)?;
-
-	Ok((PID, Meta, Row))
+	Ok((
+		Value
+			.get("pid")
+			.and_then(|Item| Item.as_u64())
+			.ok_or_else(|| "Live_PID_Missing".to_string())? as u32,
+		crate::Durable::Meta::From_Value(&Value)?,
+		crate::Row::Struct::From_Value(
+			Value.get("row").ok_or_else(|| "Live_Row_Missing".to_string())?,
+		)?,
+	))
 }
 
 /// The session metadata a probe process announces on its live lines.
 pub fn Meta() -> crate::Durable::Meta {
-	let PID = std::process::id();
-
 	crate::Durable::Meta {
 		Parser:"probe".to_string(),
 
-		Path:format!("pid:{}", PID),
+		Path:format!("pid:{}", std::process::id()),
 
 		Revision:"1".to_string(),
 	}

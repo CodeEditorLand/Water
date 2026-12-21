@@ -199,10 +199,10 @@ fn Read_Optional(
 		return Ok(None);
 	};
 
-	let Value = Hosted::JSON::Parse(&Text)
-		.map_err(|Error| format!("{}:{}", Prefix, Error))?;
-
-	Ok(Some(Value))
+	Ok(Some(
+		Hosted::JSON::Parse(&Text)
+			.map_err(|Error| format!("{}:{}", Prefix, Error))?,
+	))
 }
 
 /// Reads a required string field.
@@ -336,23 +336,6 @@ fn Policy_Rows(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 
 /// Renders `Configuration/Generated/Policy.ts`.
 fn Policy_Source(Rows:&[PolicyRow]) -> String {
-	let Entries = Rows
-		.iter()
-		.map(|Row| {
-			format!(
-				"\t{}",
-				Row_Literal(&[
-					("channel", Hosted::TS::Quote(&Row.Channel)),
-					("effect", Hosted::TS::Quote(&Row.Effect)),
-					("skip", Bool_Text(Row.Skip)),
-					("strategy", Hosted::TS::Quote(&Row.Strategy)),
-					("surface", Hosted::TS::Quote(&Row.Surface)),
-				])
-			)
-		})
-		.collect::<Vec<_>>()
-		.join(",\n");
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line("");
@@ -390,7 +373,24 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"POLICY_TABLE",
 		None,
-		&format!("[\n{}\n] as const satisfies readonly PolicyRow[]", Entries),
+		&format!(
+			"[\n{}\n] as const satisfies readonly PolicyRow[]",
+			Rows.iter()
+				.map(|Row| {
+					format!(
+						"\t{}",
+						Row_Literal(&[
+							("channel", Hosted::TS::Quote(&Row.Channel)),
+							("effect", Hosted::TS::Quote(&Row.Effect)),
+							("skip", Bool_Text(Row.Skip)),
+							("strategy", Hosted::TS::Quote(&Row.Strategy)),
+							("surface", Hosted::TS::Quote(&Row.Surface)),
+						])
+					)
+				})
+				.collect::<Vec<_>>()
+				.join(",\n")
+		),
 	)));
 
 	Out.Line("");
@@ -493,8 +493,6 @@ fn Shortcut_Rows(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 				continue;
 			}
 
-			let Result = Text_Field(Entry, "Result", "Shortcuts_Invalid")?;
-
 			Rows.push(ShortcutRow {
 				Args,
 
@@ -502,7 +500,7 @@ fn Shortcut_Rows(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 
 				Provider:Provider.clone(),
 
-				Result,
+				Result:Text_Field(Entry, "Result", "Shortcuts_Invalid")?,
 
 				Surface:Surface.clone(),
 			});
@@ -531,23 +529,6 @@ fn Shortcut_Rows(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 
 /// Renders `Configuration/Generated/Shortcuts.ts`.
 fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
-	let Entries = Rows
-		.iter()
-		.map(|Row| {
-			format!(
-				"\t{}",
-				Row_Literal(&[
-					("args", Hosted::TS::Quote(&Row.Args)),
-					("kind", Hosted::TS::Quote(&Row.Kind)),
-					("provider", Hosted::TS::Quote(&Row.Provider)),
-					("result", Hosted::TS::Quote(&Row.Result)),
-					("surface", Hosted::TS::Quote(&Row.Surface)),
-				])
-			)
-		})
-		.collect::<Vec<_>>()
-		.join(",\n");
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line("");
@@ -572,7 +553,24 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SHORTCUT_TABLE",
 		None,
-		&format!("[\n{}\n] as const satisfies readonly ShortcutRow[]", Entries),
+		&format!(
+			"[\n{}\n] as const satisfies readonly ShortcutRow[]",
+			Rows.iter()
+				.map(|Row| {
+					format!(
+						"\t{}",
+						Row_Literal(&[
+							("args", Hosted::TS::Quote(&Row.Args)),
+							("kind", Hosted::TS::Quote(&Row.Kind)),
+							("provider", Hosted::TS::Quote(&Row.Provider)),
+							("result", Hosted::TS::Quote(&Row.Result)),
+							("surface", Hosted::TS::Quote(&Row.Surface)),
+						])
+					)
+				})
+				.collect::<Vec<_>>()
+				.join(",\n")
+		),
 	)));
 
 	Out.Line("");
@@ -1034,9 +1032,7 @@ pub fn Read(WaterDir:&Path) -> Result<Tables, String> {
 
 	let UI = UI_Rows(WaterDir)?;
 
-	let Protocol = Protocol_Rows(WaterDir)?;
-
-	Ok(Tables { Policy, Protocol, Shortcuts, UI })
+	Ok(Tables { Policy, Protocol:Protocol_Rows(WaterDir)?, Shortcuts, UI })
 }
 
 /// Writes every present typed table and records its filename.

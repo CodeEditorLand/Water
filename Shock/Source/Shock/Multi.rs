@@ -29,7 +29,7 @@ pub async fn Fn(
 		.filter(|Target| !Target.is_empty())
 		.collect();
 
-	let Futures = Trimmed.iter().map(|Target| {
+	Ok(futures_util::future::join_all(Trimmed.iter().map(|Target| {
 		let Target = *Target;
 
 		async move {
@@ -44,9 +44,8 @@ pub async fn Fn(
 
 			(Target.to_string(), Outcome)
 		}
-	});
-
-	Ok(futures_util::future::join_all(Futures).await)
+	}))
+	.await)
 }
 
 /// Checks that one failed target does not abort a batch.

@@ -57,7 +57,9 @@ pub fn Fn(
 ) -> Result<crate::Wafer::Struct, String> {
 	use crate::State::Enum as S;
 
-	let Next = match (Wafer.State, Event) {
+	let mut NextWafer = Wafer.clone();
+
+	NextWafer.State = match (Wafer.State, Event) {
 		(S::Unbound, "Admit") => S::Bound,
 
 		(S::Unbound, "Observe") => S::Observed,
@@ -122,10 +124,6 @@ pub fn Fn(
 			));
 		},
 	};
-
-	let mut NextWafer = Wafer.clone();
-
-	NextWafer.State = Next;
 
 	NextWafer.Evidence.push(format!("{}:{}", Event, Why));
 

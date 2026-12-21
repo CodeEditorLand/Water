@@ -50,11 +50,11 @@ fn Row(Candidate:&str, Match:&str) -> String {
 /// Writes `<WaterDir>/Map/Mountain.json` with the given row list and keeps the
 /// fixture ledger in sync with those rows as `ProductTile`.
 fn Write_Map(WaterDir:&Path, Rows:&[String]) {
-	let Body =
-		format!("{{\"files\":[{}],\"route\":\"Mountain\"}}", Rows.join(","));
-
-	std::fs::write(WaterDir.join("Map/Mountain.json"), Body)
-		.expect("write map");
+	std::fs::write(
+		WaterDir.join("Map/Mountain.json"),
+		format!("{{\"files\":[{}],\"route\":\"Mountain\"}}", Rows.join(",")),
+	)
+	.expect("write map");
 
 	Write_RouteState(WaterDir, &Row_Candidates(Rows));
 }
@@ -105,34 +105,34 @@ fn Write_RouteState(WaterDir:&Path, Product:&[String]) {
 		})
 		.collect();
 
-	let Value = serde_json::json!({
-		"counts": {
-			"Classified": 0,
-			"Corroborated": 0,
-			"DriverCandidate": 0,
-			"Gap": 0,
-			"Observed": 0,
-			"ProductTile": Count,
-			"total": Count,
-		},
-		"demotions": [],
-		"promotions": [],
-		"schema": "RouteState/0.0.1",
-		"states": {
-			"Classified": [],
-			"Corroborated": [],
-			"DriverCandidate": [],
-			"Gap": [],
-			"Observed": [],
-			"ProductTile": Names,
-		},
-		"surfaces": Rows,
-	});
-
-	let Text = serde_json::to_string_pretty(&Value).expect("route state json");
-
-	std::fs::write(WaterDir.join("RouteState.json"), Text)
-		.expect("write route state");
+	std::fs::write(
+		WaterDir.join("RouteState.json"),
+		serde_json::to_string_pretty(&serde_json::json!({
+			"counts": {
+				"Classified": 0,
+				"Corroborated": 0,
+				"DriverCandidate": 0,
+				"Gap": 0,
+				"Observed": 0,
+				"ProductTile": Count,
+				"total": Count,
+			},
+			"demotions": [],
+			"promotions": [],
+			"schema": "RouteState/0.0.1",
+			"states": {
+				"Classified": [],
+				"Corroborated": [],
+				"DriverCandidate": [],
+				"Gap": [],
+				"Observed": [],
+				"ProductTile": Names,
+			},
+			"surfaces": Rows,
+		}))
+		.expect("route state json"),
+	)
+	.expect("write route state");
 }
 
 /// Writes a valid R2P2 `RouteState.json` from `(Surface, State)` rows; only
@@ -182,38 +182,34 @@ fn Write_RouteState_Rows(WaterDir:&Path, Rows:&[(&str, &str)]) {
 
 	Product.dedup();
 
-	let Count = Surfaces.len();
-
-	let ProductCount = Product.len();
-
-	let Value = serde_json::json!({
-		"counts": {
-			"Classified": 0,
-			"Corroborated": 0,
-			"DriverCandidate": 0,
-			"Gap": 0,
-			"Observed": 0,
-			"ProductTile": ProductCount,
-			"total": Count,
-		},
-		"demotions": [],
-		"promotions": [],
-		"schema": "RouteState/0.0.1",
-		"states": {
-			"Classified": [],
-			"Corroborated": [],
-			"DriverCandidate": [],
-			"Gap": [],
-			"Observed": [],
-			"ProductTile": Product,
-		},
-		"surfaces": Surfaces,
-	});
-
-	let Text = serde_json::to_string_pretty(&Value).expect("route state json");
-
-	std::fs::write(WaterDir.join("RouteState.json"), Text)
-		.expect("write route state");
+	std::fs::write(
+		WaterDir.join("RouteState.json"),
+		serde_json::to_string_pretty(&serde_json::json!({
+			"counts": {
+				"Classified": 0,
+				"Corroborated": 0,
+				"DriverCandidate": 0,
+				"Gap": 0,
+				"Observed": 0,
+				"ProductTile": Product.len(),
+				"total": Surfaces.len(),
+			},
+			"demotions": [],
+			"promotions": [],
+			"schema": "RouteState/0.0.1",
+			"states": {
+				"Classified": [],
+				"Corroborated": [],
+				"DriverCandidate": [],
+				"Gap": [],
+				"Observed": [],
+				"ProductTile": Product,
+			},
+			"surfaces": Surfaces,
+		}))
+		.expect("route state json"),
+	)
+	.expect("write route state");
 }
 
 /// Creates the temporary Mountain/Water layout and optional dictionary.
@@ -339,12 +335,14 @@ fn Fn_Refuses_Non_Schema_Declared_Surface() {
 
 	let Text = std::fs::read_to_string(&MapPath).expect("read map");
 
-	let Patched = Text.replace(
-		"\"surface\": \"VSCodeAPI/languages/registerHoverProvider\"",
-		"\"surface\": \"BogusSurface\"",
-	);
-
-	std::fs::write(&MapPath, Patched).expect("write map");
+	std::fs::write(
+		&MapPath,
+		Text.replace(
+			"\"surface\": \"VSCodeAPI/languages/registerHoverProvider\"",
+			"\"surface\": \"BogusSurface\"",
+		),
+	)
+	.expect("write map");
 
 	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
@@ -414,9 +412,10 @@ fn Fn_Refuses_Missing_Dictionary() {
 	let (Root, Mountain, WaterDir) =
 		Setup(&[Row("VSCodeAPI/window/showInformationMessage", "exact")], None);
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
-
-	assert_eq!(Error, "Dictionary_Missing");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse"),
+		"Dictionary_Missing"
+	);
 
 	assert!(!Generated(&Mountain).exists());
 
@@ -431,9 +430,10 @@ fn Fn_Refuses_Empty_Dictionary() {
 		Some(&[]),
 	);
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
-
-	assert_eq!(Error, "Dictionary_Missing");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse"),
+		"Dictionary_Missing"
+	);
 
 	assert!(!Generated(&Mountain).exists());
 
@@ -471,23 +471,22 @@ fn Fn_Refuses_Invalid_RouteState_Before_Writing() {
 	let (Root, Mountain, WaterDir) =
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
-	let Forged = serde_json::json!({
-		"counts": { "ProductTile": 1, "total": 1 },
-		"schema": "RouteState/0.0.1",
-		"states": { "ProductTile": [Surface] },
-		"surfaces": [{
-			"Corroborated": true,
-			"From": "Corroborated",
-			"Gate": false,
-			"Product": true,
-			"State": "ProductTile",
-			"Surface": Surface,
-		}],
-	});
-
 	std::fs::write(
 		WaterDir.join("RouteState.json"),
-		serde_json::to_string_pretty(&Forged).expect("forged json"),
+		serde_json::to_string_pretty(&serde_json::json!({
+			"counts": { "ProductTile": 1, "total": 1 },
+			"schema": "RouteState/0.0.1",
+			"states": { "ProductTile": [Surface] },
+			"surfaces": [{
+				"Corroborated": true,
+				"From": "Corroborated",
+				"Gate": false,
+				"Product": true,
+				"State": "ProductTile",
+				"Surface": Surface,
+			}],
+		}))
+		.expect("forged json"),
 	)
 	.expect("write forged route state");
 
@@ -529,48 +528,46 @@ fn Fn_Excludes_Non_Product_Rows_Before_Writing() {
 		Some(&[A, B, C]),
 	);
 
-	let Ledger = serde_json::json!({
-		"counts": { "ProductTile": 1, "total": 3 },
-		"schema": "RouteState/0.0.1",
-		"states": { "ProductTile": [A] },
-		"surfaces": [
-			{
-				"Corroborated": true,
-				"From": "Corroborated",
-				"Gate": true,
-				"Product": true,
-				"State": "ProductTile",
-				"Surface": A,
-			},
-			{
-				"Corroborated": false,
-				"From": "DriverCandidate",
-				"Gate": false,
-				"Product": false,
-				"State": "Observed",
-				"Surface": B,
-			},
-			{
-				"Corroborated": false,
-				"From": null,
-				"Gate": false,
-				"Product": false,
-				"State": "DriverCandidate",
-				"Surface": C,
-			},
-		],
-	});
-
 	std::fs::write(
 		WaterDir.join("RouteState.json"),
-		serde_json::to_string_pretty(&Ledger).expect("ledger json"),
+		serde_json::to_string_pretty(&serde_json::json!({
+			"counts": { "ProductTile": 1, "total": 3 },
+			"schema": "RouteState/0.0.1",
+			"states": { "ProductTile": [A] },
+			"surfaces": [
+				{
+					"Corroborated": true,
+					"From": "Corroborated",
+					"Gate": true,
+					"Product": true,
+					"State": "ProductTile",
+					"Surface": A,
+				},
+				{
+					"Corroborated": false,
+					"From": "DriverCandidate",
+					"Gate": false,
+					"Product": false,
+					"State": "Observed",
+					"Surface": B,
+				},
+				{
+					"Corroborated": false,
+					"From": null,
+					"Gate": false,
+					"Product": false,
+					"State": "DriverCandidate",
+					"Surface": C,
+				},
+			],
+		}))
+		.expect("ledger json"),
 	)
 	.expect("write route state");
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit product rows");
-
 	assert_eq!(
-		Count, 5,
+		Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
+		5,
 		"one ProductTile surface + contract + module + matrix"
 	);
 
@@ -629,9 +626,11 @@ fn Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture() {
 
 	assert_eq!(Report.Ledger_ProductTile, 2);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
-	assert_eq!(Count, 6, "two surfaces + contract + module + matrix");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		6,
+		"two surfaces + contract + module + matrix"
+	);
 
 	let Out = Generated(&Mountain);
 
@@ -658,19 +657,16 @@ fn Fn_Excludes_Non_Product_Wind_Surface_Before_Writing() {
 	std::fs::create_dir_all(Wind.join("Configuration/Source"))
 		.expect("create Wind");
 
-	let Table = format!(
+	std::fs::write(WaterDir.join("SurfaceTable.json"), format!(
 		r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}},{{"declared":false,"id":"workspace.save","kind":"field","name":"save","namespace":"workspace","observed":true,"surface":"workspace.save"}}]}}"#
-	);
-
-	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
+	))
 		.expect("write surface table");
 
 	Write_RouteState(&WaterDir, &[Surface.to_string()]);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit product rows");
-
 	assert_eq!(
-		Count, 8,
+		Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
+		8,
 		"Mountain 5 + Wind SurfaceTable, Module and override README"
 	);
 
@@ -733,10 +729,9 @@ fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
 		],
 	);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit product rows");
-
 	assert_eq!(
-		Count, 5,
+		Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
+		5,
 		"one ProductTile surface + contract + module + matrix"
 	);
 
@@ -847,9 +842,7 @@ fn Fn_Reads_RouteState_From_Target_Subdirectory() {
 	)
 	.expect("move route state");
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
-	assert_eq!(Count, 5);
+	assert_eq!(Emit::Fn(&Mountain, &WaterDir).expect("emit"), 5);
 
 	assert!(Generated(&Mountain).join("Surfaces.rs").is_file());
 
@@ -864,9 +857,11 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 	let (Root, Mountain, WaterDir) =
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
-	assert_eq!(Count, 5, "surfaces + contract + module + matrix + per-surface");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		5,
+		"surfaces + contract + module + matrix + per-surface"
+	);
 
 	let Out = Generated(&Mountain);
 
@@ -883,9 +878,7 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 		assert!(Path.is_file(), "missing emitted {Name}");
 
-		let Text = std::fs::read_to_string(&Path).expect("read");
-
-		Parse(Name, &Text);
+		Parse(Name, &std::fs::read_to_string(&Path).expect("read"));
 	}
 
 	let SurfacesText =
@@ -1094,9 +1087,11 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 		),
 	);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
-	assert_eq!(Count, 6, "two surfaces + contract + module + matrix");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		6,
+		"two surfaces + contract + module + matrix"
+	);
 
 	let Out = Generated(&Mountain);
 
@@ -1134,15 +1129,15 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 		"{SurfacesText}"
 	);
 
-	let FirstAt = SurfacesFlat
-		.find(&Squash(&format!("Row{{Surface:\"{First}\"")))
-		.expect("first row");
-
-	let SecondAt = SurfacesFlat
-		.find(&Squash(&format!("Row{{Surface:\"{Second}\"")))
-		.expect("second row");
-
-	assert!(FirstAt < SecondAt, "rows must be sorted by Surface");
+	assert!(
+		SurfacesFlat
+			.find(&Squash(&format!("Row{{Surface:\"{First}\"")))
+			.expect("first row")
+			< SurfacesFlat
+				.find(&Squash(&format!("Row{{Surface:\"{Second}\"")))
+				.expect("second row"),
+		"rows must be sorted by Surface"
+	);
 
 	let OverrideOut = Mountain.join("Configuration").join("Override");
 
@@ -1176,10 +1171,9 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 	std::fs::write(Overlay.join("Overlay.md"), "overlay")
 		.expect("write overlay");
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("first emit");
-
 	assert_eq!(
-		Count, 6,
+		Emit::Fn(&Mountain, &WaterDir).expect("first emit"),
+		6,
 		"surfaces + contract + module + matrix + surface + overlay"
 	);
 
@@ -1200,9 +1194,11 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	Write_Map(&WaterDir, &[Row(Second, "exact")]);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("second emit");
-
-	assert_eq!(Count, 5, "surfaces + contract + module + matrix + surface");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect("second emit"),
+		5,
+		"surfaces + contract + module + matrix + surface"
+	);
 
 	assert!(
 		!Out.join(format!("{First}.rs")).exists(),
@@ -1275,11 +1271,11 @@ fn Fn_Output_Is_Deterministic() {
 	];
 
 	for Name in Names.iter() {
-		let One = std::fs::read_to_string(OutOne.join(Name)).expect("one");
-
-		let Two = std::fs::read_to_string(OutTwo.join(Name)).expect("two");
-
-		assert_eq!(One, Two, "nondeterministic output for {Name}");
+		assert_eq!(
+			std::fs::read_to_string(OutOne.join(Name)).expect("one"),
+			std::fs::read_to_string(OutTwo.join(Name)).expect("two"),
+			"nondeterministic output for {Name}"
+		);
 	}
 
 	let SurfacesOne =
@@ -1287,23 +1283,21 @@ fn Fn_Output_Is_Deterministic() {
 
 	let SurfacesFlat = Squash(&SurfacesOne);
 
-	let AAt = SurfacesFlat
-		.find(&Squash(&format!("Row{{Surface:\"{A}\"")))
-		.expect("A row");
+	assert!(
+		SurfacesFlat
+			.find(&Squash(&format!("Row{{Surface:\"{A}\"")))
+			.expect("A row")
+			< SurfacesFlat
+				.find(&Squash(&format!("Row{{Surface:\"{B}\"")))
+				.expect("B row"),
+		"table must be sorted by Surface"
+	);
 
-	let BAt = SurfacesFlat
-		.find(&Squash(&format!("Row{{Surface:\"{B}\"")))
-		.expect("B row");
-
-	assert!(AAt < BAt, "table must be sorted by Surface");
-
-	let ManifestOne =
-		std::fs::read_to_string(OutOne.join(".Water_Emit.json")).expect("m1");
-
-	let ManifestTwo =
-		std::fs::read_to_string(OutTwo.join(".Water_Emit.json")).expect("m2");
-
-	assert_eq!(ManifestOne, ManifestTwo, "nondeterministic manifest");
+	assert_eq!(
+		std::fs::read_to_string(OutOne.join(".Water_Emit.json")).expect("m1"),
+		std::fs::read_to_string(OutTwo.join(".Water_Emit.json")).expect("m2"),
+		"nondeterministic manifest"
+	);
 
 	// Re-running with reordered rows in the same directory stays identical.
 	let SurfacesBefore =
@@ -1349,9 +1343,8 @@ fn Fn_Generated_Tree_Compiles() {
 	let (Root, Mountain, WaterDir) =
 		Setup(&[Row(B, "exact"), Row(A, "exact")], Some(&[A, B]));
 
-	let OverrideRoot = Override_Root(&WaterDir);
-
-	std::fs::create_dir_all(&OverrideRoot).expect("create override root");
+	std::fs::create_dir_all(&Override_Root(&WaterDir))
+		.expect("create override root");
 
 	Write_Overrides(
 		&WaterDir,
@@ -1427,10 +1420,9 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 	)
 	.expect("write override");
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
 	assert_eq!(
-		Count, 6,
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		6,
 		"surfaces + contract + module + matrix + override copy"
 	);
 
@@ -1490,10 +1482,8 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 		std::fs::read_to_string(Generated(&Mountain).join("Surfaces.rs"))
 			.expect("surfaces");
 
-	let SurfacesFlat = Squash(&SurfacesText);
-
 	assert!(
-		SurfacesFlat.contains(&Squash(&format!(
+		Squash(&SurfacesText).contains(&Squash(&format!(
 			"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
 			 exact\",Provider:\"Native\",State:\"Override\""
 		))),
@@ -1545,9 +1535,11 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 		),
 	);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
-	assert_eq!(Count, 6, "two surfaces + contract + module + matrix");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		6,
+		"two surfaces + contract + module + matrix"
+	);
 
 	let Out = Generated(&Mountain);
 
@@ -1595,19 +1587,19 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 		"{SurfacesText}"
 	);
 
-	let FirstAt = SurfacesFlat
-		.find(&Squash(&format!(
-			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"a\\\"]\""
-		)))
-		.expect("first handler");
-
-	let LastAt = SurfacesFlat
-		.find(&Squash(&format!(
-			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\""
-		)))
-		.expect("last handler");
-
-	assert!(FirstAt < LastAt, "handler rows must sort by Args");
+	assert!(
+		SurfacesFlat
+			.find(&Squash(&format!(
+				"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"a\\\"]\""
+			)))
+			.expect("first handler")
+			< SurfacesFlat
+				.find(&Squash(&format!(
+					"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\""
+				)))
+				.expect("last handler"),
+		"handler rows must sort by Args"
+	);
 
 	assert!(
 		!SurfacesFlat.contains(&Squash(&format!("Row{{Surface:\"{C}\""))),
@@ -1758,12 +1750,15 @@ fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 
 	let Out = Generated(&Mountain);
 
-	let Before =
-		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");
-
-	assert!(Squash(&Before).contains(&Squash(&format!(
-		"Handler{{Surface:\"{A}\",Kind:\"pure\",Args:\"a\",Result:\"r\",}}"
-	))));
+	assert!(
+		Squash(
+			&std::fs::read_to_string(Out.join("Surfaces.rs"))
+				.expect("surfaces")
+		)
+		.contains(&Squash(&format!(
+			"Handler{{Surface:\"{A}\",Kind:\"pure\",Args:\"a\",Result:\"r\",}}"
+		)))
+	);
 
 	std::fs::remove_file(WaterDir.join("Shortcuts.json"))
 		.expect("remove shortcuts");
@@ -1802,9 +1797,9 @@ fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
 
 	Write_Shortcuts(&WaterDir, "{ not json");
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
-
-	assert!(!Error.is_empty());
+	assert!(
+		!Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse").is_empty()
+	);
 
 	assert!(
 		!Generated(&Mountain).exists(),
@@ -1867,9 +1862,11 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 		Some(&[API, Main, Host, Interface]),
 	);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
-	assert_eq!(Count, 9, "4 surfaces + contract + module + matrix + rpc");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		9,
+		"4 surfaces + contract + module + matrix + rpc"
+	);
 
 	let Out = Generated(&Mountain);
 
@@ -1945,12 +1942,12 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 		.find(&Squash(&format!("Handler{{Surface:\"{Interface}\"")))
 		.expect("interface row");
 
-	let MainAt = Flat
-		.find(&Squash(&format!("Handler{{Surface:\"{Main}\"")))
-		.expect("main row");
-
 	assert!(
-		HostAt < InterfaceAt && InterfaceAt < MainAt,
+		HostAt < InterfaceAt
+			&& InterfaceAt
+				< Flat
+					.find(&Squash(&format!("Handler{{Surface:\"{Main}\"")))
+					.expect("main row"),
 		"RPC rows must be sorted by Surface: {Text}"
 	);
 
@@ -2012,10 +2009,12 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 	let One = std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
 		.expect("one rpc");
 
-	let Two = std::fs::read_to_string(Generated(&MountainTwo).join("RPC.rs"))
-		.expect("two rpc");
-
-	assert_eq!(One, Two, "RPC.rs must be deterministic across row order");
+	assert_eq!(
+		One,
+		std::fs::read_to_string(Generated(&MountainTwo).join("RPC.rs"))
+			.expect("two rpc"),
+		"RPC.rs must be deterministic across row order"
+	);
 
 	let Before = Digest_Of(&One);
 
@@ -2032,10 +2031,8 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 	let After = std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
 		.expect("after rpc");
 
-	let AfterFlat = Squash(&After);
-
 	assert!(
-		AfterFlat.contains(&Squash(&format!(
+		Squash(&After).contains(&Squash(&format!(
 			"Handler{{Surface:\"{Main}\",Shape:\"MainThreadCommandsShape\",\
 			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"Override\",}}"
@@ -2110,9 +2107,11 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 }"#,
 	);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit with protocol");
-
-	assert_eq!(Count, 9, "4 surfaces + contract + module + matrix + rpc");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect("emit with protocol"),
+		9,
+		"4 surfaces + contract + module + matrix + rpc"
+	);
 
 	let Text = std::fs::read_to_string(Out.join("RPC.rs")).expect("read rpc");
 
@@ -2205,37 +2204,33 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		))
 		.expect("register row");
 
-	let MainAt = Flat
-		.find(&Squash(
-			"Method{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\"",
-		))
-		.expect("main row");
-
 	assert!(
-		ExecuteAt < RegisterAt && RegisterAt < MainAt,
+		ExecuteAt < RegisterAt
+			&& RegisterAt
+				< Flat
+					.find(&Squash(
+						"Method{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\"",
+					))
+					.expect("main row"),
 		"method rows must be sorted by Surface: {Text}"
 	);
 
-	let ExpectedMethods = [
+	assert_eq!(
+		Named_Digest(&Text, "METHOD_DIGEST"),
+		Hosted::Digest::Bytes_Fn([
 		"ExtHostRPC/ExtHostCommandsShape/$executeCommand|ExtHostCommandsShape|$executeCommand|ExtHost",
 
 		"ExtHostRPC/ExtHostCommandsShape/$registerCommand|ExtHostCommandsShape|$registerCommand|ExtHost",
 
 		"ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand|MainThread",
 	]
-	.join("\n");
-
-	assert_eq!(
-		Named_Digest(&Text, "METHOD_DIGEST"),
-		Hosted::Digest::Bytes_Fn(ExpectedMethods.as_bytes()),
+	.join("\n").as_bytes()),
 		"METHOD_DIGEST must cover every method row"
 	);
 
-	let ExpectedDispatch = "ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand";
-
 	assert_eq!(
 		Named_Digest(&Text, "DISPATCH_DIGEST"),
-		Hosted::Digest::Bytes_Fn(ExpectedDispatch.as_bytes()),
+		Hosted::Digest::Bytes_Fn("ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand".as_bytes()),
 		"DISPATCH_DIGEST must cover every MainThread method row"
 	);
 
@@ -2254,11 +2249,9 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		"zero-method MainThread shape must not get dispatch rows: {Text}"
 	);
 
-	let ExpectedGap = "ExtHostRPC/MainThreadThemingShape|MainThreadThemingShape|EmptyShapeMethods";
-
 	assert_eq!(
 		Named_Digest(&Text, "GAP_DIGEST"),
-		Hosted::Digest::Bytes_Fn(ExpectedGap.as_bytes()),
+		Hosted::Digest::Bytes_Fn("ExtHostRPC/MainThreadThemingShape|MainThreadThemingShape|EmptyShapeMethods".as_bytes()),
 		"GAP_DIGEST must cover every explicit gap row"
 	);
 
@@ -2388,14 +2381,11 @@ fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
 
 	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
 
-	let One = std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
-		.expect("one rpc");
-
-	let Two = std::fs::read_to_string(Generated(&MountainTwo).join("RPC.rs"))
-		.expect("two rpc");
-
 	assert_eq!(
-		One, Two,
+		std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
+			.expect("one rpc"),
+		std::fs::read_to_string(Generated(&MountainTwo).join("RPC.rs"))
+			.expect("two rpc"),
 		"RPC method/dispatch tables must be deterministic across input order"
 	);
 
@@ -2453,7 +2443,9 @@ fn Fn_Emits_Mountain_RPC_Method_Dispatch_Lookups_Compile_And_Run() {
 
 	Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
-	let MainSource = r#"
+	let SourcePath = Root.path().join("Lookup.rs");
+
+	std::fs::write(&SourcePath, r#"
 #[path = "Element/Mountain/Configuration/Generated/Module.rs"]
 mod Generated;
 
@@ -2483,11 +2475,7 @@ fn main() {
     assert!(Dispatch_Method("ExtHostCommandsShape", "$executeCommand").is_none());
     assert!(Find_Dispatch("ExtHostRPC/ExtHostCommandsShape/$executeCommand").is_none());
 }
-"#;
-
-	let SourcePath = Root.path().join("Lookup.rs");
-
-	std::fs::write(&SourcePath, MainSource).expect("write lookup source");
+"#).expect("write lookup source");
 
 	let Binary = Root.path().join("Lookup");
 
@@ -2536,10 +2524,9 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 	std::fs::create_dir_all(Vine.join("Configuration/Source"))
 		.expect("create Vine");
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
 	assert_eq!(
-		Count, 11,
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		11,
 		"4 generated files + 3 surfaces + rpc + 3 vine files"
 	);
 
@@ -2864,13 +2851,13 @@ export interface MainThreadThemingShape {
 		"non-RPC surface must not appear in Water.proto: {Proto}"
 	);
 
-	let ExtHostAt =
-		Proto.find("rpc ExtHostCommandsShape(").expect("ext host shape");
-
-	let MainAt =
-		Proto.find("rpc MainThreadCommandsShape(").expect("main thread shape");
-
-	assert!(ExtHostAt < MainAt, "shapes must be sorted: {Proto}");
+	assert!(
+		Proto.find("rpc ExtHostCommandsShape(").expect("ext host shape")
+			< Proto
+				.find("rpc MainThreadCommandsShape(")
+				.expect("main thread shape"),
+		"shapes must be sorted: {Proto}"
+	);
 
 	// Re-running with reordered rows stays byte-identical.
 	Write_Map(
@@ -2960,9 +2947,11 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 /// Checks the declared per-Element Generated/Override tree contract.
 #[test]
 fn Tree_Contract_Declares_Element_Trees() {
-	let Rows = ::Emit::Tree::Rows();
-
-	assert_eq!(Rows.len(), 4, "Cocoon, Mountain, Vine and Wind tree contracts");
+	assert_eq!(
+		::Emit::Tree::Rows().len(),
+		4,
+		"Cocoon, Mountain, Vine and Wind tree contracts"
+	);
 
 	let Cocoon = ::Emit::Tree::For("Cocoon").expect("Cocoon contract");
 
@@ -3045,11 +3034,9 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 	std::fs::create_dir_all(Wind.join("Configuration/Source"))
 		.expect("create Wind");
 
-	let Table = format!(
+	std::fs::write(WaterDir.join("SurfaceTable.json"), format!(
 		r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}},{{"declared":false,"id":"workspace.save","kind":"field","name":"save","namespace":"workspace","observed":true,"surface":"workspace.save"}}]}}"#
-	);
-
-	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
+	))
 		.expect("write surface table");
 
 	Write_RouteState(
@@ -3147,11 +3134,9 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 	let (Root, Mountain, WaterDir) =
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
-	let Table = format!(
+	std::fs::write(WaterDir.join("SurfaceTable.json"), format!(
 		r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
-	);
-
-	std::fs::write(WaterDir.join("SurfaceTable.json"), Table)
+	))
 		.expect("write surface table");
 
 	let Wind = Root.path().join("Element/Wind");
@@ -3280,11 +3265,9 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 	std::fs::create_dir_all(Wind.join("Configuration/Source"))
 		.expect("create Wind");
 
-	let Table = format!(
+	std::fs::write(WaterDir.join("SurfaceTable.json"), &format!(
 		r#"{{"surfaces":[{{"declared":true,"id":"{First}","kind":"callable","name":"showInformationMessage","namespace":"VSCodeAPI/window","observed":true,"surface":"{First}"}},{{"declared":true,"id":"{Second}","kind":"callable","name":"showWarningMessage","namespace":"VSCodeAPI/window","observed":true,"surface":"{Second}"}}]}}"#
-	);
-
-	std::fs::write(WaterDir.join("SurfaceTable.json"), &Table)
+	))
 		.expect("write surface table");
 
 	Emit::Fn(&Mountain, &WaterDir).expect("emit baseline");
@@ -3363,11 +3346,10 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 		assert!(Out.join(File).is_file(), "{File} must be emitted");
 	}
 
-	let Surface = std::fs::read_to_string(Out.join("SurfaceTable.ts"))
-		.expect("read surface");
-
 	assert_eq!(
-		Baseline, Surface,
+		Baseline,
+		std::fs::read_to_string(Out.join("SurfaceTable.ts"))
+			.expect("read surface"),
 		"SurfaceTable.ts must stay byte-identical when typed tables are added"
 	);
 
@@ -3502,10 +3484,11 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 	.iter()
 	.zip(Snapshot.iter())
 	{
-		let After =
-			std::fs::read_to_string(Out.join(File)).expect("read again");
-
-		assert_eq!(Before, &After, "{File} must be deterministic");
+		assert_eq!(
+			Before,
+			&std::fs::read_to_string(Out.join(File)).expect("read again"),
+			"{File} must be deterministic"
+		);
 	}
 }
 
@@ -3593,7 +3576,7 @@ fn Write_Element_Refuses_Malformed_Typed_Tables() {
 	)
 	.expect("write surface table");
 
-	let Cases = [
+	for (File, Text, Expected) in [
 		(
 			"Policy.json",
 			r#"{"surfaces":[{"Surface":"x","Effect":"Wrong","Strategy":"Fuzz","Skip":false,"Channel":""}]}"#,
@@ -3614,9 +3597,7 @@ fn Write_Element_Refuses_Malformed_Typed_Tables() {
 			r#"{"shapeMethods":[]}"#,
 			"Protocol_Invalid:shapeMethods",
 		),
-	];
-
-	for (File, Text, Expected) in Cases {
+	] {
 		for Each in
 			["Policy.json", "Shortcuts.json", "UI.json", "Protocol.json"]
 		{
@@ -3658,9 +3639,7 @@ fn emitted_tile_is_inlined_and_stable() {
 
 	Write::Fn(&At, Source).expect("again");
 
-	let Again = std::fs::read_to_string(&At).expect("read again");
-
-	assert_eq!(Written, Again);
+	assert_eq!(Written, std::fs::read_to_string(&At).expect("read again"));
 }
 
 /// Writes a valid R2P2 `RouteState.json` whose listed surfaces are
@@ -3696,34 +3675,34 @@ fn Write_Cocoon_RouteState(WaterDir:&Path, Product:&[String]) {
 		})
 		.collect();
 
-	let Value = serde_json::json!({
-		"counts": {
-			"Classified": 0,
-			"Corroborated": 0,
-			"DriverCandidate": 0,
-			"Gap": 0,
-			"Observed": 0,
-			"ProductTile": Count,
-			"total": Count,
-		},
-		"demotions": [],
-		"promotions": [],
-		"schema": "RouteState/0.0.1",
-		"states": {
-			"Classified": [],
-			"Corroborated": [],
-			"DriverCandidate": [],
-			"Gap": [],
-			"Observed": [],
-			"ProductTile": Names,
-		},
-		"surfaces": Rows,
-	});
-
-	let Text = serde_json::to_string_pretty(&Value).expect("route state json");
-
-	std::fs::write(WaterDir.join("RouteState.json"), Text)
-		.expect("write route state");
+	std::fs::write(
+		WaterDir.join("RouteState.json"),
+		serde_json::to_string_pretty(&serde_json::json!({
+			"counts": {
+				"Classified": 0,
+				"Corroborated": 0,
+				"DriverCandidate": 0,
+				"Gap": 0,
+				"Observed": 0,
+				"ProductTile": Count,
+				"total": Count,
+			},
+			"demotions": [],
+			"promotions": [],
+			"schema": "RouteState/0.0.1",
+			"states": {
+				"Classified": [],
+				"Corroborated": [],
+				"DriverCandidate": [],
+				"Gap": [],
+				"Observed": [],
+				"ProductTile": Names,
+			},
+			"surfaces": Rows,
+		}))
+		.expect("route state json"),
+	)
+	.expect("write route state");
 }
 
 /// Writes the minimal Cocoon emitter inputs (Protocol, Policy, Events and
@@ -3804,10 +3783,10 @@ fn Cocoon_Emits_MainContext_Table_And_Classification() {
 
 	Write_Cocoon_Fixture(&WaterDir);
 
-	let Count =
-		::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit cocoon");
-
-	assert_eq!(Count, 1);
+	assert_eq!(
+		::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit cocoon"),
+		1
+	);
 
 	let File = Cocoon.join("Configuration/Generated/MainContext.ts");
 
@@ -3843,9 +3822,7 @@ fn Cocoon_Emits_MainContext_Table_And_Classification() {
 
 	::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit again");
 
-	let Again = std::fs::read_to_string(&File).expect("read again");
-
-	assert_eq!(Text, Again);
+	assert_eq!(Text, std::fs::read_to_string(&File).expect("read again"));
 }
 
 /// Checks manifest cleanup removes stale generated files and keeps manual ones.
@@ -3906,10 +3883,12 @@ fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
 
 	let Original = std::fs::read_to_string(&Route).expect("read route");
 
-	let Mutated = Original
-		.replace("\"State\": \"ProductTile\"", "\"State\": \"Observed\"");
-
-	std::fs::write(&Route, Mutated).expect("write mutated route");
+	std::fs::write(
+		&Route,
+		Original
+			.replace("\"State\": \"ProductTile\"", "\"State\": \"Observed\""),
+	)
+	.expect("write mutated route");
 
 	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
 		.expect_err("must refuse non-product");
@@ -4027,16 +4006,16 @@ fn Cocoon_Reads_RouteState_From_Target_Subdirectory() {
 
 	Write_Cocoon_Fixture(&WaterDir);
 
-	let Direct = WaterDir.join("RouteState.json");
-
 	let Target = WaterDir.join("Target/RouteState.json");
 
-	std::fs::rename(&Direct, &Target).expect("move route state");
+	std::fs::rename(&WaterDir.join("RouteState.json"), &Target)
+		.expect("move route state");
 
-	let Count = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
-		.expect("emit cocoon from Target");
-
-	assert_eq!(Count, 1);
+	assert_eq!(
+		::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
+			.expect("emit cocoon from Target"),
+		1
+	);
 
 	let Text = std::fs::read_to_string(
 		Cocoon.join("Configuration/Generated/MainContext.ts"),
@@ -4321,11 +4300,12 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 
 	assert!(Error.contains("RouteState_Invalid:"), "unexpected error: {Error}");
 
-	let Without_Corroboration = Original_Route
-		.replace("\"Corroboration\": {", "\"Ignored_Corroboration\": {");
-
-	std::fs::write(&Route, Without_Corroboration)
-		.expect("write route without corroboration");
+	std::fs::write(
+		&Route,
+		Original_Route
+			.replace("\"Corroboration\": {", "\"Ignored_Corroboration\": {"),
+	)
+	.expect("write route without corroboration");
 
 	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
 		.expect_err("must refuse missing corroboration object");
@@ -4337,11 +4317,12 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 		"unexpected error: {Error}"
 	);
 
-	let Without_Witness = Original_Route
-		.replace("\"Witness\": \"fixture witness\"", "\"Witness\": \"\"");
-
-	std::fs::write(&Route, Without_Witness)
-		.expect("write route without witness");
+	std::fs::write(
+		&Route,
+		Original_Route
+			.replace("\"Witness\": \"fixture witness\"", "\"Witness\": \"\""),
+	)
+	.expect("write route without witness");
 
 	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
 		.expect_err("must refuse empty corroboration witness");
@@ -4353,11 +4334,12 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 		"unexpected error: {Error}"
 	);
 
-	let Not_Independent = Original_Route
-		.replace("\"Independent\": true", "\"Independent\": false");
-
-	std::fs::write(&Route, Not_Independent)
-		.expect("write route not independent");
+	std::fs::write(
+		&Route,
+		Original_Route
+			.replace("\"Independent\": true", "\"Independent\": false"),
+	)
+	.expect("write route not independent");
 
 	let Error = ::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
 		.expect_err("must refuse non-independent corroboration");

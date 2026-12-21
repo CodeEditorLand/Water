@@ -35,10 +35,9 @@ pub fn Fn(WaterDir:&std::path::Path) -> Result<usize, String> {
 		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("Dictionary.json"))
 			.map_err(|_| "Dictionary_Missing".to_string())?;
 
-	let Observed = Hosted::Coverage::Observed_In(WaterDir)
-		.map_err(|Error| format!("Coverage_Unreadable: {}", Error.Message()))?;
-
-	Dictionary.extend(Observed);
+	Dictionary.extend(Hosted::Coverage::Observed_In(WaterDir).map_err(
+		|Error| format!("Coverage_Unreadable: {}", Error.Message()),
+	)?);
 
 	Dictionary.retain(|Name| Hosted::Coverage::Canonical(Name));
 

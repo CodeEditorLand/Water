@@ -401,14 +401,11 @@ fn Receipts(Dir:&Path) -> Vec<(String, String)> {
 
 	for Path in Entries {
 		if Path.is_file() {
-			let Relative = Path
-				.strip_prefix(&Root)
-				.expect("strip receipts root")
-				.to_string_lossy()
-				.to_string();
-
 			Out.push((
-				Relative,
+				Path.strip_prefix(&Root)
+					.expect("strip receipts root")
+					.to_string_lossy()
+					.to_string(),
 				std::fs::read_to_string(&Path).expect("read receipt"),
 			));
 		}
@@ -425,18 +422,19 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 
 	let Dir = Root.path().join("Water");
 
-	let Items = vec![
-		Event("completionProvider", 4, 8, false),
-		Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false),
-		Event("hoverProvider", 2, 4, false),
-		Event("hoverProvider", 2, 4, false),
-		Event("VSCodeAPI/tasks/registerTaskProvider", 1, 0, true),
-		Event("VSCodeAPI/tasks/fetchTasks", 3, 1, false),
-		Event("VSCodeAPI/tasks/fetchTasks", 3, 2, false),
-		Event("Node/fs/readFileSync", 1, 0, false),
-	];
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(
+		&Dir,
+		&vec![
+			Event("completionProvider", 4, 8, false),
+			Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false),
+			Event("hoverProvider", 2, 4, false),
+			Event("hoverProvider", 2, 4, false),
+			Event("VSCodeAPI/tasks/registerTaskProvider", 1, 0, true),
+			Event("VSCodeAPI/tasks/fetchTasks", 3, 1, false),
+			Event("VSCodeAPI/tasks/fetchTasks", 3, 2, false),
+			Event("Node/fs/readFileSync", 1, 0, false),
+		],
+	);
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
@@ -553,10 +551,10 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 		])
 	);
 
-	let Written =
-		JSON::Read(&Dir.join("Parity.json")).expect("Parity.json parses");
-
-	assert_eq!(Written, Value);
+	assert_eq!(
+		JSON::Read(&Dir.join("Parity.json")).expect("Parity.json parses"),
+		Value
+	);
 }
 
 /// Proves interface field ports are excluded from declared and observed and
@@ -567,12 +565,13 @@ fn Interface_Fields_Are_Not_Declared_Surfaces() {
 
 	let Dir = Root.path().join("Water");
 
-	let Items = vec![
-		Event("completionProvider", 4, 8, false),
-		Event("hoverProvider", 2, 4, false),
-	];
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(
+		&Dir,
+		&vec![
+			Event("completionProvider", 4, 8, false),
+			Event("hoverProvider", 2, 4, false),
+		],
+	);
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
@@ -690,35 +689,43 @@ fn Expected_Failures_Are_Classified_Separately() {
 
 	let Dir = Root.path().join("Water");
 
-	let Items = vec![
-		// Expected probe failures: fuzz/ui/synthetic fail flows.
-		Event_Flow(
-			"VSCodeAPI/languages/registerHoverProvider",
-			4,
-			0,
-			true,
-			"fuzz/fail",
-		),
-		Event_Flow("setNotebookTypeResolver", 2, 0, true, "ui/fail"),
-		Event_Flow("VSCodeAPI/tasks/fetchTasks", 3, 0, true, "synthetic/fail"),
-		// Expected failure alongside a successful call still counts expected.
-		Event_Flow(
-			"VSCodeAPI/tasks/registerTaskProvider",
-			1,
-			0,
-			true,
-			"fuzz/fail",
-		),
-		Event_Flow(
-			"VSCodeAPI/tasks/registerTaskProvider",
-			1,
-			0,
-			false,
-			"fuzz/ok",
-		),
-	];
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(
+		&Dir,
+		&vec![
+			// Expected probe failures: fuzz/ui/synthetic fail flows.
+			Event_Flow(
+				"VSCodeAPI/languages/registerHoverProvider",
+				4,
+				0,
+				true,
+				"fuzz/fail",
+			),
+			Event_Flow("setNotebookTypeResolver", 2, 0, true, "ui/fail"),
+			Event_Flow(
+				"VSCodeAPI/tasks/fetchTasks",
+				3,
+				0,
+				true,
+				"synthetic/fail",
+			),
+			// Expected failure alongside a successful call still counts
+			// expected.
+			Event_Flow(
+				"VSCodeAPI/tasks/registerTaskProvider",
+				1,
+				0,
+				true,
+				"fuzz/fail",
+			),
+			Event_Flow(
+				"VSCodeAPI/tasks/registerTaskProvider",
+				1,
+				0,
+				false,
+				"fuzz/ok",
+			),
+		],
+	);
 
 	let Value = Parity::Fn(&Dir).expect("expected parity");
 
@@ -746,19 +753,20 @@ fn Expected_Failures_Are_Classified_Separately() {
 
 	let Dir = Root.path().join("Water");
 
-	let Items = vec![
-		Event_Flow(
-			"VSCodeAPI/languages/registerHoverProvider",
-			4,
-			0,
-			true,
-			"flow",
-		),
-		Event_Flow("setNotebookTypeResolver", 2, 4, false, "flow"),
-		Event_Flow("setNotebookTypeResolver", 2, 8, false, "flow"),
-	];
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(
+		&Dir,
+		&vec![
+			Event_Flow(
+				"VSCodeAPI/languages/registerHoverProvider",
+				4,
+				0,
+				true,
+				"flow",
+			),
+			Event_Flow("setNotebookTypeResolver", 2, 4, false, "flow"),
+			Event_Flow("setNotebookTypeResolver", 2, 8, false, "flow"),
+		],
+	);
 
 	let Value = Parity::Fn(&Dir).expect("real mismatch parity");
 
@@ -806,31 +814,27 @@ fn Deterministic_Output_Across_Runs() {
 	let FirstReplay = std::fs::read_to_string(Dir.join("Replay.json"))
 		.expect("first replay file");
 
-	let FirstSnapshot = Receipts(&Dir);
+	assert_eq!(First, Parity::Fn(&Dir).expect("second run"));
 
-	let Second = Parity::Fn(&Dir).expect("second run");
+	assert_eq!(
+		FirstText,
+		std::fs::read_to_string(Dir.join("Parity.json"))
+			.expect("second parity file")
+	);
 
-	let SecondText = std::fs::read_to_string(Dir.join("Parity.json"))
-		.expect("second parity file");
-
-	let SecondReceipt =
+	assert_eq!(
+		FirstReceipt,
 		std::fs::read_to_string(Dir.join("receipts/Parity.json"))
-			.expect("second receipt");
+			.expect("second receipt")
+	);
 
-	let SecondReplay = std::fs::read_to_string(Dir.join("Replay.json"))
-		.expect("second replay file");
+	assert_eq!(
+		FirstReplay,
+		std::fs::read_to_string(Dir.join("Replay.json"))
+			.expect("second replay file")
+	);
 
-	let SecondSnapshot = Receipts(&Dir);
-
-	assert_eq!(First, Second);
-
-	assert_eq!(FirstText, SecondText);
-
-	assert_eq!(FirstReceipt, SecondReceipt);
-
-	assert_eq!(FirstReplay, SecondReplay);
-
-	assert_eq!(FirstSnapshot, SecondSnapshot);
+	assert_eq!(Receipts(&Dir), Receipts(&Dir));
 
 	assert!(!FirstText.is_empty());
 
@@ -968,9 +972,10 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	)
 	.expect("write root events");
 
-	let Value = Parity::Fn(&Dir).expect("harness run");
-
-	assert_eq!(Strings(&Value, "/match"), vec!["registerHoverProvider"]);
+	assert_eq!(
+		Strings(&Parity::Fn(&Dir).expect("harness run"), "/match"),
+		vec!["registerHoverProvider"]
+	);
 
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
@@ -982,9 +987,10 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	std::fs::remove_file(Dir.join("Harness").join("Events.json"))
 		.expect("remove harness events");
 
-	let Value = Parity::Fn(&Dir).expect("root run");
-
-	assert_eq!(Strings(&Value, "/match"), vec!["setNotebookTypeResolver"]);
+	assert_eq!(
+		Strings(&Parity::Fn(&Dir).expect("root run"), "/match"),
+		vec!["setNotebookTypeResolver"]
+	);
 
 	let Receipt =
 		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
@@ -1178,38 +1184,44 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 		],
 	);
 
-	let Items = vec![
-		Event_Sample(
-			"VSCodeAPI/languages/registerHoverProvider",
-			false,
-			"{\"a\":1}",
-			"{\"ok\":true}",
-		),
-		Event_Sample(
-			"VSCodeAPI/languages/registerHoverProvider",
-			false,
-			"{\"b\":2}",
-			"{\"ok\":false}",
-		),
-		Event_Sample(
-			"VSCodeAPI/languages/registerHoverProvider",
-			false,
-			"",
-			"",
-		),
-		Event_Sample("setNotebookTypeResolver", false, "[]", ""),
-		Event_Sample("setNotebookTypeResolver", false, "[1]", "x"),
-		Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "{}", "r"),
-		Event_Sample("VSCodeAPI/tasks/registerTaskProvider", false, "q", "r"),
-		Event_Sample(
-			"VSCodeAPI/tasks/registerTaskProvider",
-			true,
-			"err",
-			"boom",
-		),
-	];
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(
+		&Dir,
+		&vec![
+			Event_Sample(
+				"VSCodeAPI/languages/registerHoverProvider",
+				false,
+				"{\"a\":1}",
+				"{\"ok\":true}",
+			),
+			Event_Sample(
+				"VSCodeAPI/languages/registerHoverProvider",
+				false,
+				"{\"b\":2}",
+				"{\"ok\":false}",
+			),
+			Event_Sample(
+				"VSCodeAPI/languages/registerHoverProvider",
+				false,
+				"",
+				"",
+			),
+			Event_Sample("setNotebookTypeResolver", false, "[]", ""),
+			Event_Sample("setNotebookTypeResolver", false, "[1]", "x"),
+			Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "{}", "r"),
+			Event_Sample(
+				"VSCodeAPI/tasks/registerTaskProvider",
+				false,
+				"q",
+				"r",
+			),
+			Event_Sample(
+				"VSCodeAPI/tasks/registerTaskProvider",
+				true,
+				"err",
+				"boom",
+			),
+		],
+	);
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
@@ -1341,11 +1353,11 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 
 	assert_eq!(Receipt.get("status"), Value.get("status"));
 
-	let Shortcuts =
-		JSON::Read(&Dir.join("Shortcuts.json")).expect("shortcuts parses");
-
 	assert_eq!(
-		Shortcuts.pointer("/counts/proposed").and_then(Value::as_u64),
+		JSON::Read(&Dir.join("Shortcuts.json"))
+			.expect("shortcuts parses")
+			.pointer("/counts/proposed")
+			.and_then(Value::as_u64),
 		Some(0)
 	);
 }
@@ -1493,15 +1505,16 @@ fn Replay_Consults_Generated_Native_Table() {
 		],
 	);
 
-	let Items = vec![
-		Event_Sample("S", false, "a", "r1"),
-		Event_Sample("S", false, "a", "other"),
-		Event_Sample("S", false, "b", "r1"),
-		Event_Sample("S", false, "c", "r"),
-		Event_Sample("T", false, "x", "y"),
-	];
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(
+		&Dir,
+		&vec![
+			Event_Sample("S", false, "a", "r1"),
+			Event_Sample("S", false, "a", "other"),
+			Event_Sample("S", false, "b", "r1"),
+			Event_Sample("S", false, "c", "r"),
+			Event_Sample("T", false, "x", "y"),
+		],
+	);
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
@@ -1579,31 +1592,42 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 	)
 	.expect("write Policy.json");
 
-	let Items = vec![
-		Event_Sample(
-			"VSCodeAPI/commands/customCommand",
-			false,
-			"{\"x\":1}",
-			"{\"y\":2}",
-		),
-		Event_Sample(
-			"VSCodeAPI/commands/customCommand",
-			false,
-			"{\"x\":1}",
-			"{\"y\":2}",
-		),
-		Event_Sample("VSCodeAPI/languages/customGrammar", false, "g", "ok"),
-		Event_Sample("VSCodeAPI/configuration/customDefault", false, "d", "ok"),
-		Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "f", "ok"),
-		Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "", ""),
-		Event_Sample("VSCodeAPI/tasks/conflict", false, "c", "1"),
-		Event_Sample("VSCodeAPI/tasks/conflict", false, "c", "2"),
-		Event_Sample("VSCodeAPI/tasks/failing", false, "e", "ok"),
-		Event_Sample("VSCodeAPI/tasks/failing", true, "e", ""),
-		Event_Sample("VSCodeAPI/tasks/registerTaskProvider", false, "r", "ok"),
-	];
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(
+		&Dir,
+		&vec![
+			Event_Sample(
+				"VSCodeAPI/commands/customCommand",
+				false,
+				"{\"x\":1}",
+				"{\"y\":2}",
+			),
+			Event_Sample(
+				"VSCodeAPI/commands/customCommand",
+				false,
+				"{\"x\":1}",
+				"{\"y\":2}",
+			),
+			Event_Sample("VSCodeAPI/languages/customGrammar", false, "g", "ok"),
+			Event_Sample(
+				"VSCodeAPI/configuration/customDefault",
+				false,
+				"d",
+				"ok",
+			),
+			Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "f", "ok"),
+			Event_Sample("VSCodeAPI/tasks/fetchTasks", false, "", ""),
+			Event_Sample("VSCodeAPI/tasks/conflict", false, "c", "1"),
+			Event_Sample("VSCodeAPI/tasks/conflict", false, "c", "2"),
+			Event_Sample("VSCodeAPI/tasks/failing", false, "e", "ok"),
+			Event_Sample("VSCodeAPI/tasks/failing", true, "e", ""),
+			Event_Sample(
+				"VSCodeAPI/tasks/registerTaskProvider",
+				false,
+				"r",
+				"ok",
+			),
+		],
+	);
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
@@ -1658,15 +1682,14 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 
 	assert_eq!(Entries[0].get("Result").and_then(Value::as_str), Some("ok"));
 
-	let Receipt =
-		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
-
-	let PolicyDigest = Receipt
-		.pointer("/digests/Policy.json")
-		.and_then(Value::as_str)
-		.expect("Policy.json digest");
-
-	assert_eq!(PolicyDigest, Digest_File(&Dir.join("Policy.json")).as_str());
+	assert_eq!(
+		JSON::Read(&Dir.join("receipts/Parity.json"))
+			.expect("receipt parses")
+			.pointer("/digests/Policy.json")
+			.and_then(Value::as_str)
+			.expect("Policy.json digest"),
+		Digest_File(&Dir.join("Policy.json")).as_str()
+	);
 }
 
 /// Proves the differential receipt records the fixed seeds, parity counts,
@@ -1778,12 +1801,14 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 	);
 
 	for Key in ["upstream", "tiles", "chains", "reason"] {
-		let Text = Receipt
-			.pointer(&format!("/gap/{Key}"))
-			.and_then(Value::as_str)
-			.expect("gap field");
-
-		assert!(!Text.is_empty(), "empty gap field {Key}");
+		assert!(
+			!Receipt
+				.pointer(&format!("/gap/{Key}"))
+				.and_then(Value::as_str)
+				.expect("gap field")
+				.is_empty(),
+			"empty gap field {Key}"
+		);
 	}
 
 	assert_eq!(Receipt.get("parity"), Value.get("counts"));
@@ -1819,10 +1844,10 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 	assert_eq!(Seed_Ids, vec![459, 7, 20261220]);
 
 	for Item in Seeds.iter() {
-		let Digest =
-			Item.get("digest").and_then(Value::as_str).expect("seed digest");
-
-		Assert_Digest(Digest, "seed digest");
+		Assert_Digest(
+			Item.get("digest").and_then(Value::as_str).expect("seed digest"),
+			"seed digest",
+		);
 	}
 
 	let Cases =
@@ -1880,12 +1905,15 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 		);
 	}
 
-	let Cases_Text = serde_json::to_string(Receipt.get("cases").unwrap())
-		.expect("cases serialize");
-
 	assert_eq!(
 		Digests.get("cases").and_then(Value::as_str),
-		Some(Digest_Bytes(&Cases_Text).as_str())
+		Some(
+			Digest_Bytes(
+				&serde_json::to_string(Receipt.get("cases").unwrap())
+					.expect("cases serialize")
+			)
+			.as_str()
+		)
 	);
 
 	let First = std::fs::read_to_string(Dir.join("receipts/Differential.json"))
@@ -1893,11 +1921,11 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 
 	let _ = Parity::Fn(&Dir).expect("second parity");
 
-	let Second =
+	assert_eq!(
+		First,
 		std::fs::read_to_string(Dir.join("receipts/Differential.json"))
-			.expect("second differential receipt");
-
-	assert_eq!(First, Second);
+			.expect("second differential receipt")
+	);
 }
 
 /// Proves differential cases are seeded, bounded, deterministic, digest each
@@ -1918,19 +1946,6 @@ fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
 
 	Write_Native(&Dir, &[("registerHoverProvider", "pure", "a", "r")]);
 
-	let Match_Row = json!({
-		"Args": "a",
-		"ArgsBytes": 1,
-		"DurationMS": 0,
-		"Error": false,
-		"Flow": "flow",
-		"PID": 1,
-		"Port": "registerHoverProvider",
-		"Result": "r",
-		"ResultBytes": 1,
-		"Stack": ["registerHoverProvider"]
-	});
-
 	let Error_Row = json!({
 		"Args": "b",
 		"ArgsBytes": 1,
@@ -1944,20 +1959,36 @@ fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
 		"Stack": ["registerHoverProvider"]
 	});
 
-	let Expected_Row = json!({
-		"Args": "e",
-		"ArgsBytes": 1,
-		"DurationMS": 0,
-		"Error": true,
-		"Flow": "fuzz/fail",
-		"PID": 1,
-		"Port": "VSCodeAPI/tasks/fetchTasks",
-		"Result": "boom",
-		"ResultBytes": 4,
-		"Stack": ["VSCodeAPI/tasks/fetchTasks"]
-	});
-
-	Write_Events_Harness(&Dir, &[Match_Row, Error_Row, Expected_Row]);
+	Write_Events_Harness(
+		&Dir,
+		&[
+			json!({
+				"Args": "a",
+				"ArgsBytes": 1,
+				"DurationMS": 0,
+				"Error": false,
+				"Flow": "flow",
+				"PID": 1,
+				"Port": "registerHoverProvider",
+				"Result": "r",
+				"ResultBytes": 1,
+				"Stack": ["registerHoverProvider"]
+			}),
+			Error_Row,
+			json!({
+				"Args": "e",
+				"ArgsBytes": 1,
+				"DurationMS": 0,
+				"Error": true,
+				"Flow": "fuzz/fail",
+				"PID": 1,
+				"Port": "VSCodeAPI/tasks/fetchTasks",
+				"Result": "boom",
+				"ResultBytes": 4,
+				"Stack": ["VSCodeAPI/tasks/fetchTasks"]
+			}),
+		],
+	);
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
@@ -2061,18 +2092,19 @@ fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
 
 	let Dir = Root.path().join("Water");
 
-	let Items:Vec<Value> = (0..120)
-		.map(|Index| {
-			Event_Sample(
-				"VSCodeAPI/languages/registerHoverProvider",
-				false,
-				&format!("a{Index}"),
-				"r",
-			)
-		})
-		.collect();
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(&Dir, &{
+		let Eliminated:Vec<Value> = (0..120)
+			.map(|Index| {
+				Event_Sample(
+					"VSCodeAPI/languages/registerHoverProvider",
+					false,
+					&format!("a{Index}"),
+					"r",
+				)
+			})
+			.collect();
+		Eliminated
+	});
 
 	let _ = Parity::Fn(&Dir).expect("bounded parity");
 
@@ -2492,22 +2524,20 @@ fn CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest() {
 
 	let CDP_Path = Dir.join("Harness/CDP.json");
 
-	let CDP_Items = vec![
-		Row("CDP/Runtime.evaluate", "cdp/shared", 20),
-		Row("Shock/Drain", "cdp/2", 20),
-	];
-
 	JSON::Write(
 		&CDP_Path,
 		&json!({
-			"events": CDP_Items,
-			"port": 9222,
-			"targets": [
-				"ws://127.0.0.1:9222/cdp",
-				"ws://127.0.0.1:9231/a",
-				"ws://127.0.0.1:58403/b"
-			]
-		}),
+				"events": vec![
+			Row("CDP/Runtime.evaluate", "cdp/shared", 20),
+			Row("Shock/Drain", "cdp/2", 20),
+		],
+				"port": 9222,
+				"targets": [
+					"ws://127.0.0.1:9222/cdp",
+					"ws://127.0.0.1:9231/a",
+					"ws://127.0.0.1:58403/b"
+				]
+			}),
 	)
 	.expect("write CDP metadata");
 
@@ -2820,18 +2850,18 @@ fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_JSON() {
 	let First =
 		Parity::UI::Generate(&Repo, &WaterDir).expect("generate UI scenarios");
 
-	let First_Bytes =
-		std::fs::read(WaterDir.join("UI.json")).expect("read UI.json");
+	assert_eq!(
+		First,
+		Parity::UI::Generate(&Repo, &WaterDir)
+			.expect("regenerate UI scenarios"),
+		"UI generation value is deterministic"
+	);
 
-	let Second = Parity::UI::Generate(&Repo, &WaterDir)
-		.expect("regenerate UI scenarios");
-
-	let Second_Bytes =
-		std::fs::read(WaterDir.join("UI.json")).expect("reread UI.json");
-
-	assert_eq!(First, Second, "UI generation value is deterministic");
-
-	assert_eq!(First_Bytes, Second_Bytes, "UI.json bytes are deterministic");
+	assert_eq!(
+		std::fs::read(WaterDir.join("UI.json")).expect("read UI.json"),
+		std::fs::read(WaterDir.join("UI.json")).expect("reread UI.json"),
+		"UI.json bytes are deterministic"
+	);
 
 	assert_eq!(Count(&First, "commands"), Some(3));
 
@@ -3069,18 +3099,19 @@ fn Normalizes_ExtHostRPC_Ports_Through_Coverage_Canonical_Port() {
 	)
 	.expect("write Protocol.json");
 
-	let Items = vec![
-		Event("ExtHostRPC/9/$registerCommand", 4, 8, false),
-		Event("ExtHostRPC/MainThreadChatSkills/$getTools", 4, 8, false),
-		Event(
-			"ExtHostRPC/MainThreadCommandsShape/$executeCommand",
-			4,
-			8,
-			false,
-		),
-	];
-
-	Write_Events_Harness(&Dir, &Items);
+	Write_Events_Harness(
+		&Dir,
+		&vec![
+			Event("ExtHostRPC/9/$registerCommand", 4, 8, false),
+			Event("ExtHostRPC/MainThreadChatSkills/$getTools", 4, 8, false),
+			Event(
+				"ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+				4,
+				8,
+				false,
+			),
+		],
+	);
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 

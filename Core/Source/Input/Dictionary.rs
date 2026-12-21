@@ -63,16 +63,13 @@ pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
 
 	let mut Out = Fn(WaterDir)?;
 
-	let Observed =
-		Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
-			format!(
-				"{}: {}",
-				WaterDir.join("Coverage.json").display(),
-				Error.Message()
-			)
-		})?;
-
-	Out.extend(Observed);
+	Out.extend(Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
+		format!(
+			"{}: {}",
+			WaterDir.join("Coverage.json").display(),
+			Error.Message()
+		)
+	})?);
 
 	Out.retain(|Name| Hosted::Coverage::Canonical(Name));
 

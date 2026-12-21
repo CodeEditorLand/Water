@@ -155,9 +155,9 @@ fn Commit(Dir:&Path, Files:&[(&str, &str)]) {
 
 		Index.write().expect("write index");
 
-		let TreeID = Index.write_tree().expect("write tree");
-
-		let Tree = Repo.find_tree(TreeID).expect("find tree");
+		let Tree = Repo
+			.find_tree(Index.write_tree().expect("write tree"))
+			.expect("find tree");
 
 		let Sig =
 			git2::Signature::now("Water", "water@editor.land").expect("sig");
@@ -249,9 +249,10 @@ fn Build_Refuses_Checkout_Without_Configure() {
 
 	let Prefix = Root.path().join("prefix");
 
-	let Result = Node::Build::Fn(Root.path(), &Patch(), &Prefix);
-
-	assert_eq!(Result, Err("Repo_Invalid".to_string()));
+	assert_eq!(
+		Node::Build::Fn(Root.path(), &Patch(), &Prefix),
+		Err("Repo_Invalid".to_string())
+	);
 }
 
 /// Proves `Node::Build::Fn` refuses a missing patch as `Patch_Missing` once
@@ -268,13 +269,14 @@ fn Build_Refuses_Missing_Patch_On_Configure_Fixture() {
 
 	Commit(&Repo, &[("configure", CONFIGURE)]);
 
-	let Missing = Root.path().join("missing.patch");
-
-	let Prefix = Root.path().join("prefix");
-
-	let Result = Node::Build::Fn(&Repo, &Missing, &Prefix);
-
-	assert_eq!(Result, Err("Patch_Missing".to_string()));
+	assert_eq!(
+		Node::Build::Fn(
+			&Repo,
+			&Root.path().join("missing.patch"),
+			&Root.path().join("prefix")
+		),
+		Err("Patch_Missing".to_string())
+	);
 }
 
 /// Proves the patch applies with git2, `Reset` leaves `lib/surveyor.js`
@@ -293,29 +295,27 @@ fn Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor() {
 
 	assert!(Surveyor.is_file(), "patch did not create lib/surveyor.js");
 
-	let PatchedRealm =
-		std::fs::read_to_string(Repo.join("lib/internal/bootstrap/realm.js"))
-			.expect("read patched realm");
-
 	assert!(
-		PatchedRealm.contains("['surveyor', true, null]"),
+		std::fs::read_to_string(Repo.join("lib/internal/bootstrap/realm.js"))
+			.expect("read patched realm")
+			.contains("['surveyor', true, null]"),
 		"realm entry missing after apply"
 	);
 
-	let PatchedExecution = std::fs::read_to_string(
-		Repo.join("lib/internal/process/pre_execution.js"),
-	)
-	.expect("read patched pre_execution");
-
 	assert!(
-		PatchedExecution.contains("setupSurveyor();"),
+		std::fs::read_to_string(
+			Repo.join("lib/internal/process/pre_execution.js"),
+		)
+		.expect("read patched pre_execution")
+		.contains("setupSurveyor();"),
 		"pre_execution call missing after apply"
 	);
 
-	let SurveyorText =
-		std::fs::read_to_string(&Surveyor).expect("read surveyor.js");
-
-	assert!(SurveyorText.contains("process.dlopen(module, probePath)"));
+	assert!(
+		std::fs::read_to_string(&Surveyor)
+			.expect("read surveyor.js")
+			.contains("process.dlopen(module, probePath)")
+	);
 
 	Water::Node::Reset(&Repo).expect("reset checkout");
 
@@ -353,11 +353,10 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 
 	let (Realm, Execution) = Fixture(&Repo, CONFIGURE);
 
-	let Prefix = Root.path().join("prefix");
-
-	let Result = Node::Build::Fn(&Repo, &Patch(), &Prefix);
-
-	assert_eq!(Result, Err("Configure_Failed".to_string()));
+	assert_eq!(
+		Node::Build::Fn(&Repo, &Patch(), &Root.path().join("prefix")),
+		Err("Configure_Failed".to_string())
+	);
 
 	assert!(
 		!Repo.join("lib/surveyor.js").is_file(),
@@ -384,17 +383,15 @@ fn Build_Failure_Resets_Checkout_And_Cleans_Untracked_File() {
 fn Native_Fixture(Dir:&Path) -> bool {
 	let Checkout = Node();
 
-	let Files = [
+	let mut Committed:Vec<(&str, String)> = Vec::new();
+
+	for Rel in [
 		"src/node_file.cc",
 		"src/process_wrap.cc",
 		"src/spawn_sync.cc",
 		"src/pipe_wrap.cc",
 		"src/tcp_wrap.cc",
-	];
-
-	let mut Committed:Vec<(&str, String)> = Vec::new();
-
-	for Rel in Files {
+	] {
 		let Source = Checkout.join(Rel);
 
 		if !Source.is_file() {
@@ -408,10 +405,11 @@ fn Native_Fixture(Dir:&Path) -> bool {
 		Committed.push((Rel, Text));
 	}
 
-	let Pairs:Vec<(&str, &str)> =
-		Committed.iter().map(|(Rel, Text)| (*Rel, Text.as_str())).collect();
-
-	Commit(Dir, &Pairs);
+	Commit(Dir, &{
+		let Eliminated:Vec<(&str, &str)> =
+			Committed.iter().map(|(Rel, Text)| (*Rel, Text.as_str())).collect();
+		Eliminated
+	});
 
 	true
 }
@@ -461,11 +459,9 @@ fn Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections() {
 		);
 	}
 
-	let Diffs =
-		Text.lines().filter(|Line| Line.starts_with("diff --git ")).count();
-
 	assert_eq!(
-		Diffs, 6,
+		Text.lines().filter(|Line| Line.starts_with("diff --git ")).count(),
+		6,
 		"native patch must have six diff sections (header + five call sites)"
 	);
 
@@ -493,11 +489,10 @@ fn Native_Patch_Applies_To_Scratch_Copy() {
 
 	Water::Node::Apply(&Repo, &Native_Patch()).expect("apply native patch");
 
-	let Header = std::fs::read_to_string(Repo.join("src/water_hook.h"))
-		.expect("read water_hook.h");
-
 	assert!(
-		Header.contains("WaterNativeRecord"),
+		std::fs::read_to_string(Repo.join("src/water_hook.h"))
+			.expect("read water_hook.h")
+			.contains("WaterNativeRecord"),
 		"water_hook.h does not call WaterNativeRecord"
 	);
 

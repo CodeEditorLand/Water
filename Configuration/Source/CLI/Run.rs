@@ -360,12 +360,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Some(Enum::Corroborate { WaterDir }) => {
 			match Flow::Corroboration::Fn(&WaterDir) {
 				Ok(Value) => {
-					let Count =
-						Value.as_array().map(|Items| Items.len()).unwrap_or(0);
-
 					println!(
 						"corroboration {} row(s) -> {}/Corroboration.json",
-						Count,
+						Value.as_array().map(|Items| Items.len()).unwrap_or(0),
 						WaterDir.display()
 					);
 
@@ -511,24 +508,17 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Flow { Editor, WaterDir, MaxPasses, Live }) => {
-			let Outcome = if Live {
+			match if Live {
 				Flow::Flow::Live(&Editor, &WaterDir, MaxPasses)
 			} else {
 				Flow::Flow::Fn(&Editor, &WaterDir, MaxPasses)
-			};
-
-			match Outcome {
+			} {
 				Ok(Value) => {
 					let Passes = Value
 						.get("passes")
 						.and_then(|Item| Item.as_array())
 						.cloned()
 						.unwrap_or_default();
-
-					let Stable = Value
-						.get("stable")
-						.and_then(|Item| Item.as_bool())
-						.unwrap_or(false);
 
 					let Digest = Passes
 						.last()
@@ -539,7 +529,10 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 					println!(
 						"flow stable={} passes={} max_passes={} live={} \
 						 digest={} -> {}/Flow.json",
-						Stable,
+						Value
+							.get("stable")
+							.and_then(|Item| Item.as_bool())
+							.unwrap_or(false),
 						Passes.len(),
 						MaxPasses,
 						Live,
@@ -587,8 +580,6 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						);
 
 						if let Some(Live_Item) = Item.get("live") {
-							let Events = Field(Live_Item, "events");
-
 							let Exit = Live_Item
 								.get("exit")
 								.and_then(|Item| Item.as_str())
@@ -596,7 +587,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 							println!(
 								"  pass {} live events={} exit={}",
-								Number, Events, Exit
+								Number,
+								Field(Live_Item, "events"),
+								Exit
 							);
 						}
 					}
@@ -635,11 +628,6 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							.and_then(|Item| Item.as_str())
 							.unwrap_or("");
 
-						let Passed = Item
-							.get("ok")
-							.and_then(|Item| Item.as_bool())
-							.unwrap_or(false);
-
 						let Detail = Item
 							.get("detail")
 							.and_then(|Item| Item.as_str())
@@ -647,7 +635,15 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 						println!(
 							"  [{}] {}: {}",
-							if Passed { "ok" } else { "fail" },
+							if Item
+								.get("ok")
+								.and_then(|Item| Item.as_bool())
+								.unwrap_or(false)
+							{
+								"ok"
+							} else {
+								"fail"
+							},
 							Name,
 							Detail
 						);
@@ -672,14 +668,12 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Some(Enum::Docs { WaterDir, DocsDir }) => {
 			match Flow::Flow::Docs::Fn(&WaterDir, &DocsDir) {
 				Ok(Value) => {
-					let Digest = Value
-						.get("digest")
-						.and_then(|Item| Item.as_str())
-						.unwrap_or("");
-
 					println!(
 						"docs digest={} -> {}/GOALS.md",
-						Digest,
+						Value
+							.get("digest")
+							.and_then(|Item| Item.as_str())
+							.unwrap_or(""),
 						DocsDir.display()
 					);
 
@@ -744,15 +738,16 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					match Hosted::JSON::Write(&Path, &Value) {
 						Ok(()) => {
-							let Summary = serde_json::json!({
-								"events": Count,
-								"eventsPath": Path.to_string_lossy(),
-								"port": Port,
-								"serverRoot": ServerRoot,
-								"targets": Target,
-							});
-
-							println!("{}", Summary);
+							println!(
+								"{}",
+								serde_json::json!({
+									"events": Count,
+									"eventsPath": Path.to_string_lossy(),
+									"port": Port,
+									"serverRoot": ServerRoot,
+									"targets": Target,
+								})
+							);
 
 							Ok(())
 						},
@@ -771,12 +766,11 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::NodeBuild { Repo, Patch, Prefix }) => {
-			let Outcome = tokio::task::spawn_blocking(move || {
+			match tokio::task::spawn_blocking(move || {
 				::Node::Build::Fn(&Repo, &Patch, &Prefix)
 			})
-			.await;
-
-			match Outcome {
+			.await
+			{
 				Ok(Ok(Binary)) => {
 					println!("node built: {}", Binary.display());
 
@@ -797,11 +791,6 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
 
-					let Total = Counts
-						.get("total")
-						.and_then(|Item| Item.as_u64())
-						.unwrap_or(0);
-
 					let Effects =
 						Counts.get("effects").cloned().unwrap_or_default();
 
@@ -811,7 +800,10 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 					println!(
 						"policy {} surface(s) effects={} strategies={} -> \
 						 {}/Policy.json",
-						Total,
+						Counts
+							.get("total")
+							.and_then(|Item| Item.as_u64())
+							.unwrap_or(0),
 						Effects,
 						Strategies,
 						Out.display()
@@ -899,11 +891,9 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 
 	let mut Diff:Vec<String> = Vec::new();
 
-	let Siblings = ["Mountain", "Vine", "Wind", "Cocoon"];
-
 	let Parent = Mountain.parent().map(|Each| Each.to_path_buf());
 
-	for Name in Siblings {
+	for Name in ["Mountain", "Vine", "Wind", "Cocoon"] {
 		let Real = match Parent.as_ref() {
 			Some(Parent) => Parent.join(Name).join("Configuration/Generated"),
 
@@ -926,14 +916,10 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	// Mountain/Configuration/Override; the directory also carries Mountain's
 	// own override files, so compare only when the Water overlay exists.
 	if WaterDir.join("Override/Water").is_dir() {
-		let Real_Override = Mountain.join("Configuration/Override");
-
-		let Fake_Override = TempMountain.join("Configuration/Override");
-
 		Compare_Tree(
 			"Mountain/Override",
-			&Fake_Override,
-			&Real_Override,
+			&TempMountain.join("Configuration/Override"),
+			&Mountain.join("Configuration/Override"),
 			&mut Diff,
 		)?;
 	}

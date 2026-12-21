@@ -29,8 +29,6 @@ pub fn Directory(WaterDir:&Path) -> PathBuf {
 ///
 /// Returns `Environment_Failed: <message>` when the provisioner fails.
 pub fn Provision(Editor:&Path, WaterDir:&Path) -> Result<usize, String> {
-	let Out = Directory(WaterDir);
-
-	Environment::Environment::Fn(Editor, &Out, "production")
+	Environment::Environment::Fn(Editor, &Directory(WaterDir), "production")
 		.map_err(|Error| format!("Environment_Failed: {}", Error))
 }

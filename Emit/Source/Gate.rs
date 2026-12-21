@@ -169,10 +169,9 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 
 		let Gate = Row.get("Gate").and_then(Value::as_bool).unwrap_or(false);
 
-		let Product =
-			Row.get("Product").and_then(Value::as_bool).unwrap_or(false);
-
-		if Product != (State == "ProductTile") {
+		if Row.get("Product").and_then(Value::as_bool).unwrap_or(false)
+			!= (State == "ProductTile")
+		{
 			return Err(format!(
 				"RouteState_Invalid:product_flag_mismatch:{}",
 				Surface
@@ -180,9 +179,9 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		}
 
 		if State == "ProductTile" {
-			let From = Row.get("From").and_then(Value::as_str).unwrap_or("");
-
-			if From == "DriverCandidate" {
+			if Row.get("From").and_then(Value::as_str).unwrap_or("")
+				== "DriverCandidate"
+			{
 				return Err(format!(
 					"RouteState_Invalid:driver_candidate_to_product_tile:{}",
 					Surface

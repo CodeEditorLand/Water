@@ -66,7 +66,7 @@ const ManifestFile = ManifestArg
 		? ManifestArg
 		: resolve(RepoRoot, ManifestArg)
 	: resolve(RepoRoot, "Target/Verify/Manifest.json");
-const LoadManifest = (file) => {
+const Manifest = ((file) => {
 	if (!existsSync(file)) {
 		if (ManifestArg) console.error(`warning: manifest not found: ${file}`);
 		return null;
@@ -78,12 +78,9 @@ const LoadManifest = (file) => {
 		console.error(`warning: manifest ${file} unreadable: ${e.message}`);
 		return null;
 	}
-};
-const Manifest = LoadManifest(ManifestFile);
+})(ManifestFile);
 
-const ManifestPreset =
-	typeof Manifest?.preset === "string" ? Manifest.preset : "";
-const EffectivePreset = Preset || ManifestPreset;
+const EffectivePreset = Preset || (typeof Manifest?.preset === "string" ? Manifest.preset : "");
 const RouteBannerFromManifest =
 	typeof Manifest?.routeBanner === "string" && Manifest.routeBanner
 		? Manifest.routeBanner
@@ -135,8 +132,7 @@ if (LaunchPath) {
 	let ready = false;
 	while (Date.now() < deadline) {
 		try {
-			const r = await fetch(`${Debug}/health`);
-			if (r.status === 200) {
+			if ((await fetch(`${Debug}/health`)).status === 200) {
 				ready = true;
 				break;
 			}
@@ -153,13 +149,9 @@ if (LaunchPath) {
 	let mounted = false;
 	while (Date.now() < pageDeadline) {
 		try {
-			const probe =
-				"JSON.stringify({rs:document.readyState,wb:!!document.querySelector('.monaco-workbench'),t:(document.body&&document.body.innerText||'').length})";
-			const r = await fetch(
-				`${Debug}/eval?js=${encodeURIComponent(probe)}`,
-			);
-			const j = await r.json();
-			const v = JSON.parse(j.result || "{}");
+			const v = JSON.parse((await (await fetch(
+				`${Debug}/eval?js=${encodeURIComponent("JSON.stringify({rs:document.readyState,wb:!!document.querySelector('.monaco-workbench'),t:(document.body&&document.body.innerText||'').length})")}`,
+			)).json()).result || "{}");
 			if (v.rs === "complete" && (v.wb || v.t > 0)) {
 				mounted = true;
 				break;
@@ -333,8 +325,7 @@ try {
 let snap = {};
 let graph = {};
 try {
-	const rawSnap = await EvalJS(SNAPSHOT);
-	snap = JSON.parse(rawSnap);
+	snap = JSON.parse(await EvalJS(SNAPSHOT));
 	add(
 		"document",
 		Boolean(snap.readyState) && Boolean(snap.title),
@@ -345,8 +336,7 @@ try {
 }
 
 try {
-	const rawGraph = await EvalJS(CRAWLER);
-	graph = JSON.parse(rawGraph);
+	graph = JSON.parse(await EvalJS(CRAWLER));
 	const nodes = Object.values(graph.nodes || {});
 	const jsBad = nodes.filter((n) => n.kind === "js" && n.looksHtml);
 	const cssBad = nodes.filter((n) => n.kind === "css" && n.looksHtml);
@@ -401,11 +391,9 @@ if (snap.workbench !== undefined) {
 	if (snap.workbench) {
 		const vw = snap.viewport.w,
 			vh = snap.viewport.h;
-		const cover =
-			snap.workbench.w >= vw * 0.9 && snap.workbench.h >= vh * 0.9;
 		add(
 			"dom.layout",
-			cover,
+			snap.workbench.w >= vw * 0.9 && snap.workbench.h >= vh * 0.9,
 			`pos=${snap.workbench.position} rect=${Math.round(snap.workbench.w)}x${Math.round(snap.workbench.h)} viewport=${vw}x${vh}`,
 		);
 	} else add("dom.layout", false, "no workbench");
@@ -431,15 +419,12 @@ if (snap.workbench !== undefined) {
 }
 
 try {
-	const r = await Get("/console");
-	const outer = JSON.parse(r.text);
+	const outer = JSON.parse((await Get("/console")).text);
 	const logs = JSON.parse(outer.logs || "[]");
 	const errors = logs.filter(
 		(e) => (e.level || "").toLowerCase() === "error",
 	);
-	const Fatal =
-		/Unexpected token '<'|Refused to create a TrustedTypePolicy|violates the following Content Security Policy|Failed to load resource|net::ERR|Uncaught|ERR_/i;
-	const fatal = logs.filter((e) => Fatal.test((e.messages || []).join(" ")));
+	const fatal = logs.filter((e) => /Unexpected token '<'|Refused to create a TrustedTypePolicy|violates the following Content Security Policy|Failed to load resource|net::ERR|Uncaught|ERR_/i.test((e.messages || []).join(" ")));
 	add(
 		"console.errors",
 		errors.length === 0,
@@ -460,18 +445,16 @@ if (EffectiveLog) {
 		const text = readFileSync(EffectiveLog, "utf8");
 		LogText = text;
 		if (RouteBanner) {
-			const bannerOk = RouteBannerFromManifest
+			add("route.banner", RouteBannerFromManifest
 				? text.includes(RouteBannerFromManifest)
-				: new RegExp(`Route=${EffectivePreset}\\b`).test(text);
-			add("route.banner", bannerOk, `looking for ${RouteBanner}`);
+				: new RegExp(`Route=${EffectivePreset}\\b`).test(text), `looking for ${RouteBanner}`);
 		}
 		const ipc = (text.match(/DEV:IPC/g) || []).length;
 		const ipcFailLines = text
 			.split("\n")
 			.filter((l) => l.includes("ok=false"))
 			.filter((l) => {
-				const name = (l.match(/done: (\S+) ok=false/) || [])[1] || "";
-				return !IpcAllowNoop.has(name);
+				return !IpcAllowNoop.has((l.match(/done: (\S+) ok=false/) || [])[1] || "");
 			});
 		const ipcFailNames = ipcFailLines.map(
 			(l) =>
@@ -524,10 +507,9 @@ if (EffectivePid && ExpectedSidecars) {
 		const hasNode = kids.some(
 			(c) => /(^|\/)node( |$)/.test(c) || /serve\.js/.test(c),
 		);
-		const ok = ExpectedSidecars === "node" ? hasNode : !hasNode;
 		add(
 			"sidecars",
-			ok,
+			ExpectedSidecars === "node" ? hasNode : !hasNode,
 			`expected=${ExpectedSidecars} children=${JSON.stringify(kids)}`,
 		);
 	} catch (e) {

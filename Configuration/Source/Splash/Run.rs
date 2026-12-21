@@ -200,9 +200,10 @@ pub fn Fn(
 	}
 
 	for Row in ReceiptRow.iter() {
-		let File = crate::Repository::Path::Receipt(&Repository.Root, &Row.ID);
-
-		Hosted::File::Write(&File, &format!("{}\n", Row.Digest))?;
+		Hosted::File::Write(
+			&crate::Repository::Path::Receipt(&Repository.Root, &Row.ID),
+			&format!("{}\n", Row.Digest),
+		)?;
 	}
 
 	let Active = WaferRow

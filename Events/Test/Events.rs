@@ -88,9 +88,10 @@ fn Append_Read_Cursor_Count_And_Export() {
 
 	assert_eq!(Second, 2);
 
-	let Seqs = Store.Append(First, &[Row("A", 1), Row("B", 1)]).unwrap();
-
-	assert_eq!(Seqs, vec![0, 1]);
+	assert_eq!(
+		Store.Append(First, &[Row("A", 1), Row("B", 1)]).unwrap(),
+		vec![0, 1]
+	);
 
 	Store.Append(First, &[Row("C", 1)]).unwrap();
 
@@ -118,9 +119,7 @@ fn Append_Read_Cursor_Count_And_Export() {
 
 	assert_eq!(Store.Cursor(First), 0);
 
-	let Drained = Store.Drain(First).unwrap();
-
-	assert_eq!(Drained.len(), 3);
+	assert_eq!(Store.Drain(First).unwrap().len(), 3);
 
 	assert_eq!(Store.Cursor(First), 3);
 
@@ -198,23 +197,24 @@ fn Deterministic_Export_Across_Reopen() {
 
 	let Reopened = Store::Open(&File).unwrap();
 
-	let Second_Text = serde_json::to_string(
-		&Reopened
-			.Export()
-			.unwrap()
-			.iter()
-			.map(|Event| {
-				serde_json::json!({
-					"row": Event.Row.To_Value(),
-					"seq": Event.Seq,
-					"session": Event.Session
+	assert_eq!(
+		First_Text,
+		serde_json::to_string(
+			&Reopened
+				.Export()
+				.unwrap()
+				.iter()
+				.map(|Event| {
+					serde_json::json!({
+						"row": Event.Row.To_Value(),
+						"seq": Event.Seq,
+						"session": Event.Session
+					})
 				})
-			})
-			.collect::<Vec<_>>(),
-	)
-	.unwrap();
-
-	assert_eq!(First_Text, Second_Text);
+				.collect::<Vec<_>>(),
+		)
+		.unwrap()
+	);
 
 	assert_eq!(Reopened.Count_All(), 3);
 
@@ -249,9 +249,7 @@ fn Reopen_Keeps_Session_Events_Cursor_And_Appends_Next_Seq() {
 
 	assert_eq!(Store.Cursor(Session), 2);
 
-	let Seqs = Store.Append(Session, &[Row("C", 7)]).unwrap();
-
-	assert_eq!(Seqs, vec![2]);
+	assert_eq!(Store.Append(Session, &[Row("C", 7)]).unwrap(), vec![2]);
 
 	let Drained = Store.Drain(Session).unwrap();
 
@@ -259,9 +257,7 @@ fn Reopen_Keeps_Session_Events_Cursor_And_Appends_Next_Seq() {
 
 	assert_eq!(Drained[0].Port, "C");
 
-	let New = Store.Register(&MakeMeta("pid:8")).unwrap();
-
-	assert_eq!(New, Session + 1);
+	assert_eq!(Store.Register(&MakeMeta("pid:8")).unwrap(), Session + 1);
 }
 
 #[test]

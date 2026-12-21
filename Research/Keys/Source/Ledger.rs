@@ -89,11 +89,15 @@ pub fn Strings(
 	let mut Out = Vec::with_capacity(Items.len());
 
 	for Item in Items {
-		let Text = Item.as_str().ok_or_else(|| {
-			format!("Ledger_Malformed: {Label}: `{Key}` must contain strings")
-		})?;
-
-		Out.push(Text.to_owned());
+		Out.push(
+			Item.as_str()
+				.ok_or_else(|| {
+					format!(
+						"Ledger_Malformed: {Label}: `{Key}` must contain strings"
+					)
+				})?
+				.to_owned(),
+		);
 	}
 
 	Ok(Out)

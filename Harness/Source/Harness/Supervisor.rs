@@ -120,9 +120,7 @@ pub async fn Fn(
 
 	drop(Session);
 
-	let Captured = Logs::Capture(WaterDir);
-
-	Finish(Outcome, Stopped, Captured)
+	Finish(Outcome, Stopped, Logs::Capture(WaterDir))
 }
 
 /// Opens the durable events ledger and returns its last mark.
@@ -227,14 +225,15 @@ async fn Run(
 
 	let ProbePath = Probe::Path(WaterDir)?;
 
-	let Attached =
-		Shock::Shock::Multi::Fn(&Target, WaterDir, &ProbePath).await?;
+	Check_Outcomes(
+		"Attach_Failed",
+		&Shock::Shock::Multi::Fn(&Target, WaterDir, &ProbePath).await?,
+	)?;
 
-	Check_Outcomes("Attach_Failed", &Attached)?;
-
-	let Switched = Shock::Shock::Switch::Multi(&Target, "on").await?;
-
-	Check_Outcomes("Switch_Failed", &Switched)?;
+	Check_Outcomes(
+		"Switch_Failed",
+		&Shock::Shock::Switch::Multi(&Target, "on").await?,
+	)?;
 
 	Session.Activate().await?;
 
@@ -322,9 +321,13 @@ async fn Drain_Until(
 			LastNew = Instant::now();
 		}
 
-		let Total:usize = Accum.iter().map(|(_, Items)| Items.len()).sum();
-
-		if Total > 0 && LastNew.elapsed() >= Quiet {
+		if {
+			let Eliminated:usize =
+				Accum.iter().map(|(_, Items)| Items.len()).sum();
+			Eliminated
+		} > 0
+			&& LastNew.elapsed() >= Quiet
+		{
 			break;
 		}
 
@@ -338,15 +341,17 @@ async fn Drain_Until(
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	for (Index, (Target, Items)) in Accum.into_iter().enumerate() {
-		let Text = if Items.is_empty() {
-			LastRaw[Index]
-				.take()
-				.unwrap_or_else(|| serde_json::to_string(&json!([])).unwrap())
-		} else {
-			serde_json::to_string(&Items).unwrap_or_else(|_| "[]".to_string())
-		};
-
-		Out.push((Target, Text));
+		Out.push((
+			Target,
+			if Items.is_empty() {
+				LastRaw[Index].take().unwrap_or_else(|| {
+					serde_json::to_string(&json!([])).unwrap()
+				})
+			} else {
+				serde_json::to_string(&Items)
+					.unwrap_or_else(|_| "[]".to_string())
+			},
+		));
 	}
 
 	Ok(Out)

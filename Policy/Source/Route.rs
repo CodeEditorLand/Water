@@ -46,16 +46,14 @@ pub fn Rows(
 	for Shape in &Graph.Shapes {
 		let Surface = format!("ExtHostRPC/{}", Shape);
 
-		let Reason = format!(
-			"route-declared ExtHostRPC shape {}; host RPC surface read/fuzz",
-			Shape
-		);
-
 		Rows.push(Classify::Declared_Row(
 			&Surface,
 			Effect::Read,
 			Strategy::Fuzz,
-			&Reason,
+			&format!(
+				"route-declared ExtHostRPC shape {}; host RPC surface read/fuzz",
+				Shape
+			),
 			"",
 			vec![Surface.clone()],
 		));

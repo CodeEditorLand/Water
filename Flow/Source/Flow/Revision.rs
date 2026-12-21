@@ -60,9 +60,7 @@ pub struct Record {
 
 /// Reads the last revision record, or `None` when absent or malformed.
 pub fn Load(WaterDir:&Path) -> Option<Record> {
-	let Path = Latest(WaterDir);
-
-	let Text = std::fs::read_to_string(Path).ok()?;
+	let Text = std::fs::read_to_string(Latest(WaterDir)).ok()?;
 
 	serde_json::from_str(&Text).ok()
 }

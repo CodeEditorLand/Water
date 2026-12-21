@@ -39,9 +39,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let Bytes = Canonical::Fn(Name, &Path)?;
 
-		let Hash = sha2::Sha256::digest(&Bytes);
-
-		Out.insert(Name.to_string(), Value::String(Hex::Fn(&Hash)));
+		Out.insert(
+			Name.to_string(),
+			Value::String(Hex::Fn(&sha2::Sha256::digest(&Bytes))),
+		);
 	}
 
 	Ok(Value::Object(Out))

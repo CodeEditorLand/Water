@@ -76,19 +76,21 @@ impl Meta {
 			.ok_or_else(|| "Session_Revision_Missing".to_string())?
 			.to_string();
 
-		let Parser = Value
-			.get("parser")
-			.and_then(|Item| Item.as_str())
-			.ok_or_else(|| "Session_Parser_Missing".to_string())?
-			.to_string();
-
 		let Path = Value
 			.get("path")
 			.and_then(|Item| Item.as_str())
 			.unwrap_or("")
 			.to_string();
 
-		Ok(Self { Parser, Path, Revision })
+		Ok(Self {
+			Parser:Value
+				.get("parser")
+				.and_then(|Item| Item.as_str())
+				.ok_or_else(|| "Session_Parser_Missing".to_string())?
+				.to_string(),
+			Path,
+			Revision,
+		})
 	}
 }
 
@@ -163,13 +165,14 @@ impl Store {
 			String::new()
 		};
 
-		let File =
-			OpenOptions::new().create(true).append(true).open(Path).map_err(
-				|Error| format!("Events_Store_Open_Failed: {}", Error),
-			)?;
-
 		let mut Store = Self {
-			File,
+			File:OpenOptions::new()
+				.create(true)
+				.append(true)
+				.open(Path)
+				.map_err(|Error| {
+					format!("Events_Store_Open_Failed: {}", Error)
+				})?,
 
 			Path:Path.to_path_buf(),
 
@@ -310,21 +313,17 @@ impl Store {
 	pub fn Register(&mut self, Meta:&Meta) -> Result<u64, String> {
 		let ID = self.NextSession;
 
-		let Line = serde_json::json!({
-			"id": ID,
-			"op": "session",
-			"parser": Meta.Parser,
-			"path": Meta.Path,
-			"revision": Meta.Revision
-		});
-
-		let Text = format!(
+		self.Commit(&format!(
 			"{}\n",
-			serde_json::to_string(&Line)
-				.map_err(|Error| format!("Events_Encode_Failed: {}", Error))?
-		);
-
-		self.Commit(&Text)?;
+			serde_json::to_string(&serde_json::json!({
+				"id": ID,
+				"op": "session",
+				"parser": Meta.Parser,
+				"path": Meta.Path,
+				"revision": Meta.Revision
+			}))
+			.map_err(|Error| format!("Events_Encode_Failed: {}", Error))?
+		))?;
 
 		self.Sessions.insert(ID, Meta.clone());
 
@@ -361,17 +360,14 @@ impl Store {
 		for Row in Rows {
 			let Text = Row.To_JSON();
 
-			let Line = serde_json::json!({
-				"op": "event",
-				"row": Row.To_Value(),
-				"seq": Seq,
-				"session": Session
-			});
-
 			Lines.push_str(
-				&serde_json::to_string(&Line).map_err(|Error| {
-					format!("Events_Encode_Failed: {}", Error)
-				})?,
+				&serde_json::to_string(&serde_json::json!({
+					"op": "event",
+					"row": Row.To_Value(),
+					"seq": Seq,
+					"session": Session
+				}))
+				.map_err(|Error| format!("Events_Encode_Failed: {}", Error))?,
 			);
 
 			Lines.push('\n');
@@ -407,12 +403,12 @@ impl Store {
 		for (_, Bytes) in
 			self.Events.range((Session, Cursor)..=(Session, u64::MAX))
 		{
-			let Text = String::from_utf8_lossy(Bytes.as_slice());
-
-			let Row = crate::Row::Struct::From_JSON(&Text)
-				.map_err(|Error| format!("Row_Decode_Failed: {}", Error))?;
-
-			Out.push(Row);
+			Out.push(
+				crate::Row::Struct::From_JSON(&String::from_utf8_lossy(
+					Bytes.as_slice(),
+				))
+				.map_err(|Error| format!("Row_Decode_Failed: {}", Error))?,
+			);
 		}
 
 		Ok(Out)
@@ -429,13 +425,13 @@ impl Store {
 	) -> Result<(Vec<crate::Row::Struct>, u64), String> {
 		let Rows = self.Rows_Since(Session, Cursor)?;
 
-		let Next = self
-			.Last_Seq(Session)
-			.map(|Seq| Seq + 1)
-			.unwrap_or(Cursor)
-			.max(Cursor);
-
-		Ok((Rows, Next))
+		Ok((
+			Rows,
+			self.Last_Seq(Session)
+				.map(|Seq| Seq + 1)
+				.unwrap_or(Cursor)
+				.max(Cursor),
+		))
 	}
 
 	/// The highest sequence stored for `Session`, if any.
@@ -459,19 +455,15 @@ impl Store {
 
 		Cursor:u64,
 	) -> Result<(), String> {
-		let Line = serde_json::json!({
-			"cursor": Cursor,
-			"op": "cursor",
-			"session": Session
-		});
-
-		let Text = format!(
+		self.Commit(&format!(
 			"{}\n",
-			serde_json::to_string(&Line)
-				.map_err(|Error| format!("Events_Encode_Failed: {}", Error))?
-		);
-
-		self.Commit(&Text)?;
+			serde_json::to_string(&serde_json::json!({
+				"cursor": Cursor,
+				"op": "cursor",
+				"session": Session
+			}))
+			.map_err(|Error| format!("Events_Encode_Failed: {}", Error))?
+		))?;
 
 		self.Cursors.insert(Session, Cursor);
 
@@ -529,12 +521,14 @@ impl Store {
 				}
 			}
 
-			let Text = String::from_utf8_lossy(Bytes.as_slice());
-
-			let Row = crate::Row::Struct::From_JSON(&Text)
-				.map_err(|Error| format!("Row_Decode_Failed: {}", Error))?;
-
-			Out.push(Event { Row, Seq:Key.1, Session:Key.0 });
+			Out.push(Event {
+				Row:crate::Row::Struct::From_JSON(&String::from_utf8_lossy(
+					Bytes.as_slice(),
+				))
+				.map_err(|Error| format!("Row_Decode_Failed: {}", Error))?,
+				Seq:Key.1,
+				Session:Key.0,
+			});
 		}
 
 		Ok(Out)

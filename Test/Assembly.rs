@@ -322,17 +322,14 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 /// conflicting digest.
 #[test]
 fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
-	let First = Repository::Merge::Fn(None, "row-a").unwrap();
+	assert!(Repository::Merge::Fn(None, "row-a").unwrap());
 
-	let Same = Repository::Merge::Fn(Some("row-a"), "row-a").unwrap();
+	assert!(!Repository::Merge::Fn(Some("row-a"), "row-a").unwrap());
 
-	let Conflict = Repository::Merge::Fn(Some("row-a"), "row-b");
-
-	assert!(First);
-
-	assert!(!Same);
-
-	assert_eq!(Conflict.unwrap_err(), "Digest_Conflict");
+	assert_eq!(
+		Repository::Merge::Fn(Some("row-a"), "row-b").unwrap_err(),
+		"Digest_Conflict"
+	);
 }
 
 /// Asserts the full Example loop reports expected counts and writes its tile
@@ -364,18 +361,17 @@ fn Example_Runs_Full_Loop() {
 
 	assert_eq!(Report.Digest.len(), 64);
 
-	let TileFile = Repository::Path::Fn(&Root, "R3", "Node/fs/readFileSync");
+	assert!(Repository::Path::Fn(&Root, "R3", "Node/fs/readFileSync").exists());
 
-	let CloneFile = Repository::Path::Clone(
-		&Root,
-		"R3",
-		"VSCodeAPI/workspace/openTextDocument",
-		1,
+	assert!(
+		Repository::Path::Clone(
+			&Root,
+			"R3",
+			"VSCodeAPI/workspace/openTextDocument",
+			1,
+		)
+		.exists()
 	);
-
-	assert!(TileFile.exists());
-
-	assert!(CloneFile.exists());
 
 	assert!(
 		Repository::Read::Fn(

@@ -344,9 +344,8 @@ fn Classify_Surface(
 
 		let mut Reason = Witness.Reason.clone();
 
-		let Flows = Return_Flows(Graph, &Witness.Path);
-
-		if Effect == Effect::Interactive && !Flows {
+		if Effect == Effect::Interactive && !Return_Flows(Graph, &Witness.Path)
+		{
 			Effect = Effect::Notify;
 
 			Strategy = Rules::Strategy_For(Effect);

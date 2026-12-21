@@ -35,14 +35,6 @@ pub fn Fn(
 
 	let Params = super::Params::Fn(Function, Text);
 
-	let Returns = Function
-		.return_type
-		.as_deref()
-		.map(|Annotation| {
-			super::super::Slice(Text, Annotation.type_annotation.span())
-		})
-		.unwrap_or_default();
-
 	Out.push(Struct {
 		Namespace:Namespace.to_string(),
 
@@ -50,6 +42,12 @@ pub fn Fn(
 
 		Params,
 
-		Returns,
+		Returns:Function
+			.return_type
+			.as_deref()
+			.map(|Annotation| {
+				super::super::Slice(Text, Annotation.type_annotation.span())
+			})
+			.unwrap_or_default(),
 	});
 }

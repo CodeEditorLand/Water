@@ -27,9 +27,7 @@ CommandsRegistry.registerCommand(
 	PICK_FIXTURE_COMMAND_ID,
 
 	async function (accessor) {
-		const quickInputService = accessor.get(IQuickInputService);
-
-		return quickInputService.pick([], {});
+		return accessor.get(IQuickInputService).pick([], {});
 	},
 );
 

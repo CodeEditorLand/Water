@@ -121,10 +121,12 @@ fn Up_To_Date(
 
 	Types:&[String],
 ) -> Option<usize> {
-	let Package:serde_json::Value =
-		JSON::Parse(&File::Read(&Out.join("package.json")).ok()?).ok()?;
-
-	if &Package != OutPackage {
+	if &{
+		let Eliminated:serde_json::Value =
+			JSON::Parse(&File::Read(&Out.join("package.json")).ok()?).ok()?;
+		Eliminated
+	} != OutPackage
+	{
 		return None;
 	}
 
@@ -148,16 +150,17 @@ fn Up_To_Date(
 	}
 
 	if Role == "development" {
-		let Stub_Text = File::Read(&Out.join("Stubs.d.ts")).ok()?;
-
-		if Stub_Text != Stubs() {
+		if File::Read(&Out.join("Stubs.d.ts")).ok()? != Stubs() {
 			return None;
 		}
 
-		let Config:serde_json::Value =
-			JSON::Parse(&File::Read(&Out.join("tsconfig.json")).ok()?).ok()?;
-
-		if Config != Development_Tsconfig(EditorAbs, Types) {
+		if {
+			let Eliminated:serde_json::Value =
+				JSON::Parse(&File::Read(&Out.join("tsconfig.json")).ok()?)
+					.ok()?;
+			Eliminated
+		} != Development_Tsconfig(EditorAbs, Types)
+		{
 			return None;
 		}
 	}
@@ -265,7 +268,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 	let mut Installed = 0usize;
 
 	if !Roots.is_empty() {
-		let Status = Command::new("pnpm")
+		if !Command::new("pnpm")
 			.arg("install")
 			.arg("--ignore-workspace")
 			.arg("--ignore-scripts")
@@ -273,9 +276,9 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			.arg("--prefer-offline")
 			.current_dir(Out)
 			.status()
-			.map_err(|Error| Error.to_string())?;
-
-		if !Status.success() {
+			.map_err(|Error| Error.to_string())?
+			.success()
+		{
 			return Err("Install_Failed".into());
 		}
 
@@ -447,15 +450,17 @@ mod Tests {
 				.any(|Each| Each.as_str() == Some("./node_modules/@types"))
 		);
 
-		let Exclude = Config["exclude"].as_array().unwrap();
-
-		assert!(Exclude.iter().any(|Each| {
+		assert!(Config["exclude"].as_array().unwrap().iter().any(|Each| {
 			Each.as_str().is_some_and(|Text| Text.contains("test"))
 		}));
 
-		let Include = Config["include"].as_array().unwrap();
-
-		assert!(Include.iter().any(|Each| Each.as_str() == Some("Stubs.d.ts")));
+		assert!(
+			Config["include"]
+				.as_array()
+				.unwrap()
+				.iter()
+				.any(|Each| Each.as_str() == Some("Stubs.d.ts"))
+		);
 
 		assert!(Stubs().contains("declare module \"electron\""));
 
@@ -517,16 +522,21 @@ mod Tests {
 			Some(2)
 		);
 
-		let Changed = serde_json::json!({
-			"dependencies": { "left-pad": "2.0.0" },
-			"devDependencies": {},
-			"name": "water-environment-production",
-			"private": true,
-			"version": "1.0.0"
-		});
-
 		assert_eq!(
-			Up_To_Date(&Out, &Changed, "production", &EditorAbs, &Roots, &[]),
+			Up_To_Date(
+				&Out,
+				&serde_json::json!({
+					"dependencies": { "left-pad": "2.0.0" },
+					"devDependencies": {},
+					"name": "water-environment-production",
+					"private": true,
+					"version": "1.0.0"
+				}),
+				"production",
+				&EditorAbs,
+				&Roots,
+				&[]
+			),
 			None
 		);
 

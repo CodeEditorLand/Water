@@ -148,9 +148,10 @@ test('concat' + 'x', () => {});
 		);
 	}
 
-	let Second = ::Policy::Scenario::Fn(&Editor).expect("second scenarios");
-
-	assert_eq!(Rows, Second);
+	assert_eq!(
+		Rows,
+		::Policy::Scenario::Fn(&Editor).expect("second scenarios")
+	);
 }
 
 /// Proves an unparsable test file is refused with its path.

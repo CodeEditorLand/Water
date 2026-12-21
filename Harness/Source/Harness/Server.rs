@@ -53,22 +53,16 @@ pub fn Target(RestRoot:&Path) -> PathBuf {
 /// True when `Tree` already holds a runnable server tree: `serve.js` or
 /// `out/server-main.js` plus `extensions.manifest.json`.
 pub fn Reusable_Tree(Tree:&Path) -> bool {
-	let Entry = Tree.join("serve.js").is_file()
-		|| Tree.join("out").join("server-main.js").is_file();
-
-	let Manifest = Tree.join("extensions.manifest.json").is_file();
-
-	Entry && Manifest
+	(Tree.join("serve.js").is_file()
+		|| Tree.join("out").join("server-main.js").is_file())
+		&& Tree.join("extensions.manifest.json").is_file()
 }
 
 /// True when the built server tree can be reused (`WATER_REBUILD=1` forces a
 /// rebuild).
 pub fn Reusable(RestRoot:&Path) -> bool {
-	let Force = std::env::var("WATER_REBUILD")
-		.map(|Value| Value == "1")
-		.unwrap_or(false);
-
-	if Force {
+	if std::env::var("WATER_REBUILD").map(|Value| Value == "1").unwrap_or(false)
+	{
 		return false;
 	}
 

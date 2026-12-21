@@ -20,10 +20,8 @@ use std::net::TcpListener;
 ///
 /// Returns `Port_Unavailable` when no local port can be bound or read.
 pub fn Free_Port() -> Result<u16, String> {
-	let Listener = TcpListener::bind("127.0.0.1:0")
-		.map_err(|_| "Port_Unavailable".to_string())?;
-
-	Listener
+	TcpListener::bind("127.0.0.1:0")
+		.map_err(|_| "Port_Unavailable".to_string())?
 		.local_addr()
 		.map(|Address| Address.port())
 		.map_err(|_| "Port_Unavailable".to_string())

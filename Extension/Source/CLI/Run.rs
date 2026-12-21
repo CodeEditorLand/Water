@@ -34,23 +34,27 @@ fn Build(
 
 	Policy:Option<&Path>,
 ) -> Result<(), String> {
-	let Outcome:Result<usize, String> = match Schema {
-		Some(Schema) => {
-			crate::Build::Synthetic::With_WaterDir(Schema, Water, Policy, Out)
-		},
+	match {
+		let Eliminated:Result<usize, String> = match Schema {
+			Some(Schema) => {
+				crate::Build::Synthetic::With_WaterDir(
+					Schema, Water, Policy, Out,
+				)
+			},
 
-		None => {
-			match Policy {
-				Some(Policy) => {
-					crate::Build::With_Policy(Water, Policy, Out).map(|()| 0)
-				},
+			None => {
+				match Policy {
+					Some(Policy) => {
+						crate::Build::With_Policy(Water, Policy, Out)
+							.map(|()| 0)
+					},
 
-				None => crate::Build::Fn(Water, Out).map(|()| 0),
-			}
-		},
-	};
-
-	match Outcome {
+					None => crate::Build::Fn(Water, Out).map(|()| 0),
+				}
+			},
+		};
+		Eliminated
+	} {
 		Ok(Count) => {
 			if Count > 0 {
 				println!(

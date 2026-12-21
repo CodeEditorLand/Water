@@ -221,15 +221,17 @@ pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 fn Event_Row(Event:&Value, Path:&Path) -> Result<Observed_Row, String> {
 	let Row =
 		::Events::Row::Struct::From_Value_Observed(Event).map_err(|Error| {
-			let Detail = match Error.as_str() {
-				"Row_Not_Object" => "event row is not an object",
+			format!(
+				"Events_Invalid: {}: {}",
+				Path.display(),
+				(match Error.as_str() {
+					"Row_Not_Object" => "event row is not an object",
 
-				"Row_Port_Not_String" => "event Port is not a string",
+					"Row_Port_Not_String" => "event Port is not a string",
 
-				_ => "event Stack is not an array",
-			};
-
-			format!("Events_Invalid: {}: {}", Path.display(), Detail)
+					_ => "event Stack is not an array",
+				})
+			)
 		})?;
 
 	Ok(Observed_Row { Port:Row.Port, Stack:Row.Stack })

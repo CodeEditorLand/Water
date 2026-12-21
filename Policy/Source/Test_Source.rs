@@ -50,15 +50,14 @@ pub fn Relative(Editor:&Path, Path:&Path) -> String {
 pub fn Position(Text:&str, Offset:usize) -> (usize, usize) {
 	let Prefix = Text.get(..Offset).unwrap_or("");
 
-	let Line = Prefix.matches('\n').count() + 1;
-
-	let Column = Prefix
-		.rsplit('\n')
-		.next()
-		.map(|Each| Each.chars().count() + 1)
-		.unwrap_or(1);
-
-	(Line, Column)
+	(
+		Prefix.matches('\n').count() + 1,
+		Prefix
+			.rsplit('\n')
+			.next()
+			.map(|Each| Each.chars().count() + 1)
+			.unwrap_or(1),
+	)
 }
 
 /// Collapses whitespace in a byte span of `Text`.

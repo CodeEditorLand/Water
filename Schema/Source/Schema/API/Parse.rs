@@ -34,9 +34,12 @@ use super::Struct;
 pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
+	)
+	.parse();
 
 	super::super::Check_Diagnostics(&Parsed.diagnostics, Path)?;
 

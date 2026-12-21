@@ -28,7 +28,9 @@ fn Count(Map:&Value, Key:&str) -> u64 {
 
 /// Writes the seven route-declared Node builtins into `<Out>/Dictionary.json`.
 fn Write_Dictionary(Out:&Path) {
-	let Surfaces = [
+	std::fs::write(
+		Out.join("Dictionary.json"),
+		serde_json::json!({ "surfaces": [
 		"Node/fs",
 		"Node/os",
 		"Node/crypto",
@@ -36,12 +38,10 @@ fn Write_Dictionary(Out:&Path) {
 		"Node/net",
 		"Node/http",
 		"Node/worker_threads",
-	];
-
-	let Value = serde_json::json!({ "surfaces": Surfaces });
-
-	std::fs::write(Out.join("Dictionary.json"), Value.to_string())
-		.expect("write Dictionary.json");
+	] })
+		.to_string(),
+	)
+	.expect("write Dictionary.json");
 }
 
 #[test]
@@ -52,9 +52,11 @@ fn CountsMatchPolicy() {
 
 	let Value = ::Policy::Policy::Fn(&Editor(), Out.path()).expect("policy");
 
-	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");
-
-	assert_eq!(Surfaces.len(), 550, "total surfaces");
+	assert_eq!(
+		Value["surfaces"].as_array().expect("surfaces array").len(),
+		550,
+		"total surfaces"
+	);
 
 	let Counts = &Value["counts"];
 
@@ -193,7 +195,7 @@ fn ExactClassifications() {
 		Skip:bool,
 	}
 
-	let Cases = [
+	for Case in [
 		Expected {
 			Surface:"VSCodeAPI/window/showInformationMessage",
 
@@ -285,9 +287,7 @@ fn ExactClassifications() {
 
 			Skip:false,
 		},
-	];
-
-	for Case in Cases {
+	] {
 		let Row = Surface(&Value, Case.Surface);
 
 		assert_eq!(
@@ -330,13 +330,13 @@ fn DeterminismByteIdentical() {
 
 	::Policy::Policy::Fn(&Editor(), Second.path()).expect("second policy");
 
-	let First_Bytes = std::fs::read(First.path().join("Policy.json"))
-		.expect("first Policy.json");
-
-	let Second_Bytes = std::fs::read(Second.path().join("Policy.json"))
-		.expect("second Policy.json");
-
-	assert_eq!(First_Bytes, Second_Bytes, "two runs must be byte-identical");
+	assert_eq!(
+		std::fs::read(First.path().join("Policy.json"))
+			.expect("first Policy.json"),
+		std::fs::read(Second.path().join("Policy.json"))
+			.expect("second Policy.json"),
+		"two runs must be byte-identical"
+	);
 }
 
 #[test]
@@ -373,22 +373,21 @@ fn CorroborationEvidenceFromEditorTests() {
 		.find(|Row| Row["kind"] == "Interactive")
 		.expect("interactive sample");
 
-	let File = Sample["file"].as_str().expect("sample file");
-
-	let Source = std::fs::read_to_string(Editor().join(File)).expect("source");
-
-	let Start = Sample["start"].as_u64().expect("start") as usize;
-
-	let End = Sample["end"].as_u64().expect("end") as usize;
-
-	let Slice = Source
-		.get(Start..End)
+	assert_eq!(
+		std::fs::read_to_string(
+			Editor().join(Sample["file"].as_str().expect("sample file"))
+		)
+		.expect("source")
+		.get(
+			(Sample["start"].as_u64().expect("start") as usize)
+				..Sample["end"].as_u64().expect("end") as usize
+		)
 		.expect("span within source")
 		.split_whitespace()
 		.collect::<Vec<_>>()
-		.join(" ");
-
-	assert_eq!(Slice, Sample["text"].as_str().expect("text"));
+		.join(" "),
+		Sample["text"].as_str().expect("text")
+	);
 }
 
 #[test]

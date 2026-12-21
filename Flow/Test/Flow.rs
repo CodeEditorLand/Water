@@ -519,10 +519,10 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 	let First =
 		Passes[0].get("digest").and_then(Value::as_str).expect("digest 1");
 
-	let Second =
-		Passes[1].get("digest").and_then(Value::as_str).expect("digest 2");
-
-	assert_eq!(First, Second);
+	assert_eq!(
+		First,
+		Passes[1].get("digest").and_then(Value::as_str).expect("digest 2")
+	);
 
 	assert_eq!(First.len(), 64);
 
@@ -567,9 +567,10 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 		);
 	}
 
-	let Written = JSON::Read(&Dir.join("Flow.json")).expect("Flow.json parses");
-
-	assert_eq!(Written, Value);
+	assert_eq!(
+		JSON::Read(&Dir.join("Flow.json")).expect("Flow.json parses"),
+		Value
+	);
 
 	assert!(Dir.join("Mountain/Configuration/Generated/Surfaces.rs").is_file());
 }
@@ -799,10 +800,10 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 
 	assert!(Dir.join("receipts/Parity.json").is_file());
 
-	let Written =
-		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses");
-
-	assert_eq!(Written, Value);
+	assert_eq!(
+		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses"),
+		Value
+	);
 }
 
 /// Proves a missing `Policy.json` fails only the `policy` check and still
@@ -897,10 +898,10 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 		"nested tests gate must report skipped: {Tests}"
 	);
 
-	let Written =
-		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses");
-
-	assert_eq!(Written, Value);
+	assert_eq!(
+		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses"),
+		Value
+	);
 }
 
 /// Proves an emitted identifier absent from the schema/dictionary fails only
@@ -980,10 +981,8 @@ fn Generated_Emits_Exact_Protocol_Methods() {
 		"$resolveRenameLocation",
 		"$provideInlineCompletions",
 	] {
-		let Quoted = format!("\"{Method}\"");
-
 		assert!(
-			Snippet.contains(&Quoted),
+			Snippet.contains(&format!("\"{Method}\"")),
 			"generated snippet missing exact method {Method}"
 		);
 	}
@@ -996,10 +995,8 @@ fn Generated_Emits_Exact_Protocol_Methods() {
 		"$provideInlineCompletion",
 		"$provideInlineCompletionItems",
 	] {
-		let Quoted = format!("\"{Drifted}\"");
-
 		assert!(
-			!Snippet.contains(&Quoted),
+			!Snippet.contains(&format!("\"{Drifted}\"")),
 			"generated snippet contains drifted method {Drifted}"
 		);
 	}
@@ -1019,12 +1016,6 @@ fn Revision_Resumes_And_Diffs_Surfaces() {
 
 	let First = JSON::Read(&Latest).expect("revision parses");
 
-	let First_SHA = First
-		.get("fileSha")
-		.and_then(Value::as_str)
-		.expect("fileSha")
-		.to_string();
-
 	let Second = Flow::Fn(&Editor, &Dir, 3).expect("second flow");
 
 	assert_eq!(
@@ -1035,7 +1026,14 @@ fn Revision_Resumes_And_Diffs_Surfaces() {
 
 	assert_eq!(
 		Second.pointer("/revision/fileSha").and_then(Value::as_str),
-		Some(First_SHA.as_str())
+		Some(
+			First
+				.get("fileSha")
+				.and_then(Value::as_str)
+				.expect("fileSha")
+				.to_string()
+				.as_str()
+		)
 	);
 
 	let Mutated = JSON::Read(&Latest).expect("revision parses");
@@ -1059,13 +1057,16 @@ fn Revision_Resumes_And_Diffs_Surfaces() {
 
 	let Check = Flow::Revision::Check(&Editor, &Dir).expect("revision check");
 
-	let Added =
-		Check.get("added").and_then(Value::as_array).expect("added array");
-
 	assert!(
-		Added.iter().any(|Item| {
-			Item.as_str() == Some("VSCodeAPI/languages/registerHoverProvider")
-		}),
+		Check
+			.get("added")
+			.and_then(Value::as_array)
+			.expect("added array")
+			.iter()
+			.any(|Item| {
+				Item.as_str()
+					== Some("VSCodeAPI/languages/registerHoverProvider")
+			}),
 		"removed surface must appear as added: {Check}"
 	);
 

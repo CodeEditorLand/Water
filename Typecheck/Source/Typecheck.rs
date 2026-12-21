@@ -235,13 +235,11 @@ pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
 	let Report = JSON::Parse(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let Diagnostics = Report
+	let mut Rows:Vec<serde_json::Value> = Report
 		.get("diagnostics")
 		.and_then(|Item| Item.as_array())
 		.cloned()
 		.unwrap_or_default();
-
-	let mut Rows:Vec<serde_json::Value> = Diagnostics;
 
 	Rows.sort_by_key(|Row| serde_json::to_string(Row).unwrap_or_default());
 
@@ -251,14 +249,6 @@ pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
 
 	Rows.truncate(SUMMARY_ROWS);
 
-	let Count = Report
-		.get("count")
-		.and_then(|Item| Item.as_u64())
-		.unwrap_or(Rows_Total as u64);
-
-	let Ok_Flag =
-		Report.get("ok").and_then(|Item| Item.as_bool()).unwrap_or(false);
-
 	let Status = Report
 		.get("status")
 		.and_then(|Item| Item.as_str())
@@ -266,9 +256,12 @@ pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
 		.to_string();
 
 	Ok(serde_json::json!({
-		"count": Count,
+		"count": Report
+		.get("count")
+		.and_then(|Item| Item.as_u64())
+		.unwrap_or(Rows_Total as u64),
 		"digest": Digest,
-		"ok": Ok_Flag,
+		"ok": Report.get("ok").and_then(|Item| Item.as_bool()).unwrap_or(false),
 		"present": true,
 		"rows": Rows,
 		"rowsTotal": Rows_Total,
@@ -289,14 +282,10 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 	if Report["ok"].as_bool().unwrap_or(false) {
 		Ok(String::new())
 	} else {
-		let Status = Report["status"].as_str().unwrap_or("Unknown");
-
-		let Count = Report["count"].as_u64().unwrap_or(0);
-
 		Err(format!(
 			"tsrs:{}:{}:{}",
-			Status,
-			Count,
+			Report["status"].as_str().unwrap_or("Unknown"),
+			Report["count"].as_u64().unwrap_or(0),
 			Dir.join("diagnostics.json").display()
 		))
 	}
@@ -416,9 +405,7 @@ mod Tests {
 				.is_some_and(|Message| !Message.is_empty())
 		);
 
-		let Refused = Fn(&Root).unwrap_err();
-
-		assert!(Refused.starts_with("tsrs:DiagnosticsPresent"));
+		assert!(Fn(&Root).unwrap_err().starts_with("tsrs:DiagnosticsPresent"));
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}

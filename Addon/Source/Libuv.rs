@@ -259,14 +259,17 @@ pub fn Snapshot_Fn() -> napi::Result<u32> {
 		"unavailable".to_string()
 	};
 
-	let Result = if Current.Available {
-		format!("alive={},now={}", i32::from(Current.Alive), Current.Now)
-	} else {
-		String::new()
-	};
-
-	crate::Native::Record("Libuv/handles", &Args, &Result, false)
-		.map_err(napi::Error::from_reason)?;
+	crate::Native::Record(
+		"Libuv/handles",
+		&Args,
+		&(if Current.Available {
+			format!("alive={},now={}", i32::from(Current.Alive), Current.Now)
+		} else {
+			String::new()
+		}),
+		false,
+	)
+	.map_err(napi::Error::from_reason)?;
 
 	Ok(Count)
 }
@@ -276,10 +279,14 @@ mod Tests {
 	/// Formatting sorts names and counts duplicates.
 	#[test]
 	fn Format_Counts_And_Sorts_Handles() {
-		let Handles =
-			vec!["pipe".to_string(), "tcp".to_string(), "pipe".to_string()];
-
-		assert_eq!(super::Format(&Handles), "pipe=2,tcp=1");
+		assert_eq!(
+			super::Format(&vec![
+				"pipe".to_string(),
+				"tcp".to_string(),
+				"pipe".to_string()
+			]),
+			"pipe=2,tcp=1"
+		);
 	}
 
 	/// An empty list formats as the empty string.
@@ -305,8 +312,6 @@ mod Tests {
 	fn Snapshot_When_Unarmed_Returns_Count() {
 		Events::Armed::Set(false);
 
-		let Count = super::Snapshot_Fn().expect("snapshot");
-
-		assert_eq!(Count, 0);
+		assert_eq!(super::Snapshot_Fn().expect("snapshot"), 0);
 	}
 }

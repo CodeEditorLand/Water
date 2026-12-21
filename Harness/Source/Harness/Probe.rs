@@ -82,13 +82,11 @@ pub fn Resolve_With(
 		return Ok(Given.to_string());
 	}
 
-	let Candidates = [
+	for Candidate in [
 		WaterDir.join("probe.node"),
 		WaterDir.join("debug").join("probe.node"),
 		Fallback.to_path_buf(),
-	];
-
-	for Candidate in Candidates {
+	] {
 		if Candidate.is_file() {
 			return Ok(Canonical(&Candidate).to_string_lossy().to_string());
 		}

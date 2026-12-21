@@ -32,26 +32,23 @@ pub fn Fn(Matcher:&Matcher, Method:&Host_Method) -> bool {
 	}
 
 	if !Matcher.ParamTypes.is_empty() {
-		let Hit = Matcher
+		if !Matcher
 			.ParamTypes
 			.iter()
-			.any(|Type| Method.Param_Types.contains(Type));
-
-		if !Hit {
+			.any(|Type| Method.Param_Types.contains(Type))
+		{
 			return false;
 		}
 	}
 
 	if let Some(Return) = &Matcher.Return {
-		let Hit = match Return.as_str() {
+		if !(match Return.as_str() {
 			"optionalThenable" => Method.Return_Optional_Thenable,
 
 			"void" => Method.Return_Void,
 
 			_ => false,
-		};
-
-		if !Hit {
+		}) {
 			return false;
 		}
 	}

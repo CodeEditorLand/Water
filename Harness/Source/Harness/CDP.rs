@@ -66,11 +66,12 @@ pub fn Fn(
 			})?;
 
 		for Row in Items.iter() {
-			let Port = Row.get("Port").and_then(Value::as_str).unwrap_or("");
-
 			let Flow = Row.get("Flow").and_then(Value::as_str).unwrap_or("");
 
-			match Hosted::ProcessKind::Fn(Port, Flow) {
+			match Hosted::ProcessKind::Fn(
+				Row.get("Port").and_then(Value::as_str).unwrap_or(""),
+				Flow,
+			) {
 				"CDP" => {
 					CDP_Count += 1;
 
@@ -91,20 +92,16 @@ pub fn Fn(
 	let Compact = serde_json::to_string(&Selected)
 		.map_err(|Error| format!("CDP_Digest_Failed: {Error}"))?;
 
-	let Digest = Hosted::Digest::Bytes_Fn(Compact.as_bytes());
-
-	let Targets = Core::Input::Targets::Fn(EventsValue);
-
 	Ok(json!({
 		"counts": {
 			"cdp": CDP_Count,
 			"events": Selected.len(),
 			"renderer": Renderer_Count
 		},
-		"digest": Digest,
+		"digest": Hosted::Digest::Bytes_Fn(Compact.as_bytes()),
 		"events": Selected,
 		"port": Context.Port,
-		"targets": Targets,
+		"targets": Core::Input::Targets::Fn(EventsValue),
 		"waterDir": Context.WaterDir.to_string_lossy().to_string()
 	}))
 }
@@ -122,9 +119,7 @@ pub fn Write(
 ) -> Result<Value, String> {
 	let Value = Fn(Context, EventsValue)?;
 
-	let File = Path(Context.WaterDir);
-
-	Hosted::JSON::Write(&File, &Value)
+	Hosted::JSON::Write(&Path(Context.WaterDir), &Value)
 		.map_err(|Error| format!("CDP_Write_Failed: {Error}"))?;
 
 	Ok(Value)

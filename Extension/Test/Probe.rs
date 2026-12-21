@@ -471,15 +471,16 @@ fn UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps() {
 
 	assert_eq!(IDs, Sorted, "loaded scenarios are deduped and sorted by Id");
 
-	let First = Loaded
-		.iter()
-		.find(|Item| {
-			Item.get("Id").and_then(Value::as_str) == Some("command:safe.00")
-		})
-		.expect("safe.00 loaded");
-
 	assert_eq!(
-		First.get("Title").and_then(Value::as_str),
+		Loaded
+			.iter()
+			.find(|Item| {
+				Item.get("Id").and_then(Value::as_str)
+					== Some("command:safe.00")
+			})
+			.expect("safe.00 loaded")
+			.get("Title")
+			.and_then(Value::as_str),
 		Some("Safe 00"),
 		"first occurrence wins a duplicate Id"
 	);
@@ -547,27 +548,25 @@ fn UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps() {
 			Some(Step.as_str())
 		);
 
-		let Stack =
-			Event.get("Stack").and_then(Value::as_array).expect("stack array");
-
 		assert_eq!(
-			Stack.first().and_then(Value::as_str),
+			Event
+				.get("Stack")
+				.and_then(Value::as_array)
+				.expect("stack array")
+				.first()
+				.and_then(Value::as_str),
 			Some(Step.as_str()),
 			"recorded stack carries the scenario Id"
 		);
 	}
 
-	let Menu_Event = &Events[30];
-
 	assert_eq!(
-		Menu_Event.get("ArgsText").and_then(Value::as_str),
+		(&Events[30]).get("ArgsText").and_then(Value::as_str),
 		Some("menu:view/title:safe.menu")
 	);
 
-	let View_Event = &Events[31];
-
 	assert_eq!(
-		View_Event.get("ArgsText").and_then(Value::as_str),
+		(&Events[31]).get("ArgsText").and_then(Value::as_str),
 		Some("view:water:panel")
 	);
 }
@@ -584,10 +583,14 @@ fn UI_Driver_Falls_Back_To_Fixed_Sequence_Without_Scenarios() {
 
 	let Result = Run_UI_Runner(Dir.path(), &Out);
 
-	let Loaded =
-		Result.get("loaded").and_then(Value::as_array).expect("loaded array");
-
-	assert!(Loaded.is_empty(), "no scenarios loaded");
+	assert!(
+		Result
+			.get("loaded")
+			.and_then(Value::as_array)
+			.expect("loaded array")
+			.is_empty(),
+		"no scenarios loaded"
+	);
 
 	let Steps:Vec<String> = Result
 		.get("steps")

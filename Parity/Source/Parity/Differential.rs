@@ -277,33 +277,32 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 			// generated handler outcome (error text when the handler refuses).
 			let Upstream_Result = Call.Result.clone();
 
-			let Result_Diff = match (&Replayed, Call.Error) {
+			if match (&Replayed, Call.Error) {
 				(Ok(Text), false) => Text != &Call.Result,
 
 				(Err(Error), true) => Error != &Call.Result,
 
 				(..) => true,
-			};
-
-			if Result_Diff {
+			} {
 				Differed = true;
 
 				Result_This += 1;
 
 				Kinds.push("Result".to_string());
 
-				let Key = (
-					"Result".to_string(),
-					Call.Surface.clone(),
-					Call.Args.clone(),
-					Upstream_Result,
-					Tile_Result.clone(),
-					Chain.clone(),
-					Call.Flow.clone(),
-					Expected_Flow::Fn(&Call.Flow),
-				);
-
-				Diffs.entry(Key).or_default().insert(Seed);
+				Diffs
+					.entry((
+						"Result".to_string(),
+						Call.Surface.clone(),
+						Call.Args.clone(),
+						Upstream_Result,
+						Tile_Result.clone(),
+						Chain.clone(),
+						Call.Flow.clone(),
+						Expected_Flow::Fn(&Call.Flow),
+					))
+					.or_default()
+					.insert(Seed);
 			}
 
 			// Error diff: recorded error flag versus generated handler error.
@@ -314,18 +313,19 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 				Kinds.push("Error".to_string());
 
-				let Key = (
-					"Error".to_string(),
-					Call.Surface.clone(),
-					Call.Args.clone(),
-					Call.Error.to_string(),
-					Tile_Error.to_string(),
-					Chain.clone(),
-					Call.Flow.clone(),
-					Expected_Flow::Fn(&Call.Flow),
-				);
-
-				Diffs.entry(Key).or_default().insert(Seed);
+				Diffs
+					.entry((
+						"Error".to_string(),
+						Call.Surface.clone(),
+						Call.Args.clone(),
+						Call.Error.to_string(),
+						Tile_Error.to_string(),
+						Chain.clone(),
+						Call.Flow.clone(),
+						Expected_Flow::Fn(&Call.Flow),
+					))
+					.or_default()
+					.insert(Seed);
 			}
 
 			// Chain diff: recorded stack head must name the surface and the
@@ -344,18 +344,19 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 				Kinds.push("Chain".to_string());
 
-				let Key = (
-					"Chain".to_string(),
-					Call.Surface.clone(),
-					Call.Args.clone(),
-					Call.Stack.join(">"),
-					Chain.clone(),
-					Chain.clone(),
-					Call.Flow.clone(),
-					Expected_Flow::Fn(&Call.Flow),
-				);
-
-				Diffs.entry(Key).or_default().insert(Seed);
+				Diffs
+					.entry((
+						"Chain".to_string(),
+						Call.Surface.clone(),
+						Call.Args.clone(),
+						Call.Stack.join(">"),
+						Chain.clone(),
+						Chain.clone(),
+						Call.Flow.clone(),
+						Expected_Flow::Fn(&Call.Flow),
+					))
+					.or_default()
+					.insert(Seed);
 			}
 
 			if Differed {
@@ -383,16 +384,14 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 		let Seed_Values:Vec<Value> =
 			Seed_Cases.iter().map(Case::Value).collect();
 
-		let Seed_Digest = Hosted::Digest::Bytes_Fn(
-			serde_json::to_string(&Seed_Values)
-				.map_err(|Error| Error.to_string())?
-				.as_bytes(),
-		);
-
 		Seed_Records.push(json!({
 			"calls": Calls_This,
 			"chain": Chain_This,
-			"digest": Seed_Digest,
+			"digest": Hosted::Digest::Bytes_Fn(
+			serde_json::to_string(&Seed_Values)
+				.map_err(|Error| Error.to_string())?
+				.as_bytes(),
+		),
 			"error": Error_This,
 			"match": Match_This,
 			"mismatch": Mismatch_This,
@@ -487,30 +486,26 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	let Digests = Digests_Of(WaterDir, &EventsPath, &Case_Values)?;
 
-	let Gap = json!({
-		"chains": "recorded stack head and generated tile route only; nested frames are not replayed",
-		"feasible": false,
-		"reason": "Water Parity has no live upstream VS Code process; the differential compares recorded upstream outcomes with the generated tile model",
-		"tiles": "generated Surfaces.rs dispatch model (not a call into the emitted Rust crate)",
-		"upstream": "recorded Harness/Events.json rows (no live VS Code upstream replay)",
-	});
-
-	let Seed_Meta = json!({
-		"fixed": SEEDS,
-		"primary": SEEDS[0],
-		"sample": SAMPLE,
-	});
-
 	let Value = json!({
 		"cases": Case_Values,
 		"classes": Classes,
 		"counts": Mut_Counts,
 		"diffs": Diff_Values,
 		"digests": Digests,
-		"gap": Gap,
+		"gap": json!({
+		"chains": "recorded stack head and generated tile route only; nested frames are not replayed",
+		"feasible": false,
+		"reason": "Water Parity has no live upstream VS Code process; the differential compares recorded upstream outcomes with the generated tile model",
+		"tiles": "generated Surfaces.rs dispatch model (not a call into the emitted Rust crate)",
+		"upstream": "recorded Harness/Events.json rows (no live VS Code upstream replay)",
+	}),
 		"parity": Parity_Counts,
 		"policy": Policy,
-		"seed": Seed_Meta,
+		"seed": json!({
+		"fixed": SEEDS,
+		"primary": SEEDS[0],
+		"sample": SAMPLE,
+	}),
 		"seeds": Seed_Records,
 	});
 
@@ -630,14 +625,10 @@ fn Order_Of(Length:usize, Seed:u64) -> Vec<usize> {
 	for Index in (1..Length).rev() {
 		let Bound = (Index as u64) + 1;
 
-		let Swap = (Next(&mut State) % Bound) as usize;
-
-		Indices.swap(Index, Swap);
+		Indices.swap(Index, (Next(&mut State) % Bound) as usize);
 	}
 
-	let Take = SAMPLE.min(Length);
-
-	Indices.truncate(Take);
+	Indices.truncate(SAMPLE.min(Length));
 
 	Indices
 }
@@ -714,13 +705,17 @@ fn Policy_Of(WaterDir:&Path) -> Result<Value, String> {
 	let mut Effects:BBTreeMap<String, u64> = BBTreeMap::new();
 
 	for Item in Surfaces.iter() {
-		let Strategy =
-			Item.get("Strategy").and_then(Value::as_str).unwrap_or("Unknown");
-
 		let Effect =
 			Item.get("Effect").and_then(Value::as_str).unwrap_or("Unknown");
 
-		*Strategies.entry(Strategy.to_string()).or_default() += 1;
+		*Strategies
+			.entry(
+				Item.get("Strategy")
+					.and_then(Value::as_str)
+					.unwrap_or("Unknown")
+					.to_string(),
+			)
+			.or_default() += 1;
 
 		*Effects.entry(Effect.to_string()).or_default() += 1;
 	}

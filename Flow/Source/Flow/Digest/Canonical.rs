@@ -80,23 +80,26 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			}
 		}
 
-		let Mutated:BBTreeMap<String, serde_json::Value> = BBTreeMap::from([
-			("error".to_string(), serde_json::json!(Any_Error)),
-			(
-				"ports".to_string(),
-				serde_json::json!(Ports.into_iter().collect::<Vec<String>>()),
-			),
-		]);
-
-		return serde_json::to_vec(&Mutated)
-			.map_err(|Error| format!("{}: {Error}", Path.display()));
+		return serde_json::to_vec(&{
+			let Eliminated:BBTreeMap<String, serde_json::Value> =
+				BBTreeMap::from([
+					("error".to_string(), serde_json::json!(Any_Error)),
+					(
+						"ports".to_string(),
+						serde_json::json!(
+							Ports.into_iter().collect::<Vec<String>>()
+						),
+					),
+				]);
+			Eliminated
+		})
+		.map_err(|Error| format!("{}: {Error}", Path.display()));
 	}
 
 	if Name == "Parity.json" {
-		let Value = Hosted::JSON::Read(Path)
-			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-		let mut Object = match Value {
+		let mut Object = match Hosted::JSON::Read(Path)
+			.map_err(|Error| format!("{}: {Error}", Path.display()))?
+		{
 			serde_json::Value::Object(Map) => Map,
 
 			_ => {
@@ -141,11 +144,12 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			serde_json::json!(Classified_List),
 		);
 
-		let Sorted:BBTreeMap<String, serde_json::Value> =
-			Object.into_iter().collect();
-
-		return serde_json::to_vec(&Sorted)
-			.map_err(|Error| format!("{}: {Error}", Path.display()));
+		return serde_json::to_vec(&{
+			let Eliminated:BBTreeMap<String, serde_json::Value> =
+				Object.into_iter().collect();
+			Eliminated
+		})
+		.map_err(|Error| format!("{}: {Error}", Path.display()));
 	}
 
 	if Name == "Coverage.json" || Name == "Reverse.json" {
@@ -175,11 +179,12 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			}
 		}
 
-		let Mutated:BBTreeMap<String, serde_json::Value> =
-			BBTreeMap::from([("counts".to_string(), Counts)]);
-
-		return serde_json::to_vec(&Mutated)
-			.map_err(|Error| format!("{}: {Error}", Path.display()));
+		return serde_json::to_vec(&{
+			let Eliminated:BBTreeMap<String, serde_json::Value> =
+				BBTreeMap::from([("counts".to_string(), Counts)]);
+			Eliminated
+		})
+		.map_err(|Error| format!("{}: {Error}", Path.display()));
 	}
 
 	Hosted::File::Bytes(Path)

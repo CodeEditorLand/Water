@@ -226,9 +226,7 @@ pub mod Parse {
 
 		let API = API(VSCodeDts)?;
 
-		let Types_Model = Types(VSCodeDts)?;
-
-		Ok(Model { Interfaces, Methods, API, Types:Types_Model })
+		Ok(Model { Interfaces, Methods, API, Types:Types(VSCodeDts)? })
 	}
 
 	/// Parse only the exported namespace functions from `vscode.d.ts`,
@@ -275,9 +273,7 @@ pub mod Parse {
 		let ExtHostText = Hosted::File::Read(ExtHost)
 			.map_err(|Error| format!("{}: {}", ExtHost.display(), Error))?;
 
-		let Methods = Parse_ExtHost(&ExtHostText, ExtHost)?;
-
-		Ok((vec![Features], Methods))
+		Ok((vec![Features], Parse_ExtHost(&ExtHostText, ExtHost)?))
 	}
 }
 
@@ -359,14 +355,12 @@ pub fn Fn_With_Model(Model:&Model, Out:&Path) -> Result<usize, String> {
 
 	Hosted::JSON::Write(&Out.join("Schema.json"), Model)?;
 
-	let Count = Model
+	Ok(Model
 		.Interfaces
 		.iter()
 		.map(|Each| Each.Fields.len() + Each.Methods.len())
 		.sum::<usize>()
-		+ Model.Methods.len();
-
-	Ok(Count)
+		+ Model.Methods.len())
 }
 
 /// Derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path.
@@ -382,9 +376,12 @@ fn VSCode_Dts(ExtHost:&Path) -> Result<PathBuf, String> {
 fn Parse_Features(Text:&str, Path:&Path) -> Result<Interface, String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
+	)
+	.parse();
 
 	Check_Diagnostics(&Parsed.diagnostics, Path)?;
 
@@ -417,9 +414,12 @@ fn Parse_Features(Text:&str, Path:&Path) -> Result<Interface, String> {
 fn Parse_ExtHost(Text:&str, Path:&Path) -> Result<Vec<Method>, String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
+	)
+	.parse();
 
 	Check_Diagnostics(&Parsed.diagnostics, Path)?;
 
@@ -487,9 +487,12 @@ fn Check_Diagnostics<T:std::fmt::Display>(
 pub(crate) fn Check_Source(Text:&str, Path:&Path) -> Result<(), String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
+	)
+	.parse();
 
 	Check_Diagnostics(&Parsed.diagnostics, Path)
 }

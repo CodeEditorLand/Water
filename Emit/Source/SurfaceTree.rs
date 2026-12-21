@@ -190,12 +190,6 @@ fn Row_Text(Row:&Row) -> String {
 
 /// Renders `Configuration/Generated/SurfaceTable.ts` from the rows.
 fn Surface_Source(Rows:&[Row]) -> String {
-	let Entries = Rows
-		.iter()
-		.map(|Row| format!("\t{}", Row_Text(Row)))
-		.collect::<Vec<_>>()
-		.join(",\n");
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line("");
@@ -218,7 +212,13 @@ fn Surface_Source(Rows:&[Row]) -> String {
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
 		"SURFACE_TABLE",
 		None,
-		&format!("[\n{}\n] as const satisfies readonly SurfaceRow[]", Entries),
+		&format!(
+			"[\n{}\n] as const satisfies readonly SurfaceRow[]",
+			Rows.iter()
+				.map(|Row| format!("\t{}", Row_Text(Row)))
+				.collect::<Vec<_>>()
+				.join(",\n")
+		),
 	)));
 
 	Out.Line("");
@@ -277,11 +277,12 @@ fn Module_Source(Emitted:&BBTreeSet<String>) -> String {
 			continue;
 		}
 
-		let Stem = File.strip_suffix(".ts").unwrap_or(File);
-
 		Out.Line(&format!(
 			"export * from {};",
-			Hosted::TS::Quote(&format!("./{}.js", Stem))
+			Hosted::TS::Quote(&format!(
+				"./{}.js",
+				File.strip_suffix(".ts").unwrap_or(File)
+			))
 		));
 	}
 

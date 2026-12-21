@@ -21,9 +21,7 @@ export function A(): Thenable<string | undefined> {
 
 /** Call `$showQuickPick` through the quick-open proxy. */
 export function B(): Thenable<string | undefined> {
-	const proxy = rpc.getProxy(MainContext.MainThreadQuickOpen);
-
-	return proxy.$showQuickPick({});
+	return rpc.getProxy(MainContext.MainThreadQuickOpen).$showQuickPick({});
 }
 
 /** Execute the registered fixture folder-pick command. */

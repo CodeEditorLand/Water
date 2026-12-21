@@ -152,10 +152,11 @@ fn Fixture_Typed_Args_Harness() -> PathBuf {
 
 /// Reads the fixture `Schema.json` into a schema model.
 fn Fixture_Schema_Model() -> Model {
-	let Value = Hosted::JSON::Read(&Fixture_Schema())
-		.expect("read fixture Schema.json");
-
-	serde_json::from_value(Value).expect("fixture schema model")
+	serde_json::from_value(
+		Hosted::JSON::Read(&Fixture_Schema())
+			.expect("read fixture Schema.json"),
+	)
+	.expect("fixture schema model")
 }
 
 /// Installs the `vscode` stub into `Out/node_modules`, runs the typed-args
@@ -317,10 +318,11 @@ fn Generates_Exact_Method_Names_From_Schema() {
 
 	let Out = Dir.path().join("out");
 
-	let Count = Synthetic::Fn(&Model, &Dictionary, &Out)
-		.expect("synthetic package writes");
-
-	assert_eq!(Count, Expected.len());
+	assert_eq!(
+		Synthetic::Fn(&Model, &Dictionary, &Out)
+			.expect("synthetic package writes"),
+		Expected.len()
+	);
 
 	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
 		.expect("read extension.js");
@@ -423,17 +425,15 @@ fn Generates_Exact_Method_Names_From_Schema() {
 	// method name (no invented or near-duplicate names).
 	let Expected_Set:BBTreeSet<String> = Expected.iter().cloned().collect();
 
-	let Extension_Tokens = Register_Provider_Tokens(&Extension_Text);
-
 	assert_eq!(
-		Extension_Tokens, Expected_Set,
+		Register_Provider_Tokens(&Extension_Text),
+		Expected_Set,
 		"extension.js emitted non-schema register*Provider names"
 	);
 
-	let Package_Tokens = Register_Provider_Tokens(&Package_Text);
-
 	assert_eq!(
-		Package_Tokens, Expected_Set,
+		Register_Provider_Tokens(&Package_Text),
+		Expected_Set,
 		"package.json emitted non-schema register*Provider names"
 	);
 
@@ -470,10 +470,11 @@ fn Fixture_Schema_Drives_Generated_Output() {
 
 	let Out = Dir.path().join("out");
 
-	let Count = Synthetic::Fn(&Model, &Dictionary, &Out)
-		.expect("fixture synthetic package writes");
-
-	assert_eq!(Count, 4);
+	assert_eq!(
+		Synthetic::Fn(&Model, &Dictionary, &Out)
+			.expect("fixture synthetic package writes"),
+		4
+	);
 
 	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
 		.expect("read extension.js");
@@ -578,10 +579,11 @@ fn Build_Synthetic_Reads_Schema_JSON() {
 
 	let Out = Dir.path().join("out");
 
-	let Count = Build::Synthetic::Fn(&Schema, &Dictionary, &Out)
-		.expect("synthetic build reads Schema.json");
-
-	assert_eq!(Count, 4);
+	assert_eq!(
+		Build::Synthetic::Fn(&Schema, &Dictionary, &Out)
+			.expect("synthetic build reads Schema.json"),
+		4
+	);
 
 	assert!(Out.join("extension.js").is_file());
 
@@ -591,10 +593,12 @@ fn Build_Synthetic_Reads_Schema_JSON() {
 
 	assert!(Out.join("FuzzSkip.json").is_file());
 
-	let Missing = Dir.path().join("missing.json");
-
 	assert_eq!(
-		Build::Synthetic::Fn(&Missing, &Dictionary, &Out),
+		Build::Synthetic::Fn(
+			&Dir.path().join("missing.json"),
+			&Dictionary,
+			&Out
+		),
 		Err("Schema_Missing".to_string())
 	);
 }
@@ -630,17 +634,16 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 
 	assert_eq!(Fuzzable_Surfaces(&FuzzSkip).len(), 2);
 
-	let Extension_Text = std::fs::read_to_string(Out.join("extension.js"))
-		.expect("read extension.js");
-
-	let Expected = Eliminate::Emit::Form(
-		&Out.join("extension.js"),
-		Compiled::Text,
-		::Extension::Producer,
-	)
-	.expect("render extension.js");
-
-	assert_eq!(Extension_Text, Expected);
+	assert_eq!(
+		std::fs::read_to_string(Out.join("extension.js"))
+			.expect("read extension.js"),
+		Eliminate::Emit::Form(
+			&Out.join("extension.js"),
+			Compiled::Text,
+			::Extension::Producer,
+		)
+		.expect("render extension.js")
+	);
 
 	assert!(!Compiled::Text.is_empty());
 
@@ -877,9 +880,10 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 	}
 
 	for Entry in Fixture["FuzzSkip"].as_array().expect("FuzzSkip array") {
-		let Reason = Entry["Reason"].as_str().expect("Reason string");
-
-		assert!(!Reason.is_empty(), "skip entry keeps its reason");
+		assert!(
+			!Entry["Reason"].as_str().expect("Reason string").is_empty(),
+			"skip entry keeps its reason"
+		);
 	}
 
 	assert_eq!(Fixture["Mock"][0]["Effect"], serde_json::json!("Interactive"));
@@ -1087,9 +1091,10 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 
 		let Effect = Row["Effect"].as_str().expect("Effect");
 
-		let Skip = Row["Skip"].as_bool().unwrap_or(false);
-
-		if Skip || Strategy == "Skip" || Effect == "External" {
+		if Row["Skip"].as_bool().unwrap_or(false)
+			|| Strategy == "Skip"
+			|| Effect == "External"
+		{
 			Expected_Skip.push(Row.clone());
 		} else if Strategy == "Fuzz" {
 			Expected_Fuzz.push(Surface);
@@ -1220,10 +1225,11 @@ fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
 
 	let Out = Dir.path().join("out");
 
-	let Count = Build::Synthetic::Fn(&Fixture_Schema(), &Dictionary, &Out)
-		.expect("synthetic build from fixture schema");
-
-	assert_eq!(Count, 1);
+	assert_eq!(
+		Build::Synthetic::Fn(&Fixture_Schema(), &Dictionary, &Out)
+			.expect("synthetic build from fixture schema"),
+		1
+	);
 
 	assert!(Out.join("API.json").is_file());
 

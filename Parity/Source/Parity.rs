@@ -260,11 +260,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Hosted::JSON::Write(&WaterDir.join("Parity.json"), &Value)?;
 
-	let Digests = Digests_Of(WaterDir, &EventsPath)?;
-
 	let mut Receipt = json!({
 		"counts": Counts,
-		"digests": Digests,
+		"digests": Digests_Of(WaterDir, &EventsPath)?,
 	});
 
 	Merge(&mut Receipt, &Comparison);

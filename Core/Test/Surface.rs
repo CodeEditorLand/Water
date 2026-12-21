@@ -108,10 +108,8 @@ fn Model() -> Model {
 fn Declared_Callable_Fields_And_API_Are_Exact() {
 	let Model = Model();
 
-	let Declared = Surface::Declared(&Model);
-
 	assert_eq!(
-		Declared.iter().cloned().collect::<Vec<_>>(),
+		Surface::Declared(&Model).iter().cloned().collect::<Vec<_>>(),
 		vec![
 			"completionProvider",
 			"hoverProvider",
@@ -153,17 +151,18 @@ fn Declared_Callable_Fields_And_API_Are_Exact() {
 /// Checks dictionary deduplication, empty-name skipping and refusal texts.
 #[test]
 fn Dictionary_Extracts_Deduplicates_And_Validates() {
-	let Value = json!({
-		"surfaces": [
-			"VSCodeAPI/tasks/fetchTasks",
-			"VSCodeAPI/tasks/fetchTasks",
-			"",
-			"VSCodeAPI/languages/registerHoverProvider"
-		]
-	});
-
 	assert_eq!(
-		Surface::Dictionary(&Value).iter().cloned().collect::<Vec<_>>(),
+		Surface::Dictionary(&json!({
+			"surfaces": [
+				"VSCodeAPI/tasks/fetchTasks",
+				"VSCodeAPI/tasks/fetchTasks",
+				"",
+				"VSCodeAPI/languages/registerHoverProvider"
+			]
+		}))
+		.iter()
+		.cloned()
+		.collect::<Vec<_>>(),
 		vec![
 			"VSCodeAPI/languages/registerHoverProvider",
 			"VSCodeAPI/tasks/fetchTasks"
@@ -194,10 +193,11 @@ fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
 		"registerHoverProvider".to_string(),
 	]);
 
-	let Aliases = Surface::Aliases(&Model, &Dictionary);
-
 	assert_eq!(
-		Aliases.iter().cloned().collect::<Vec<_>>(),
+		Surface::Aliases(&Model, &Dictionary)
+			.iter()
+			.cloned()
+			.collect::<Vec<_>>(),
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
@@ -575,9 +575,7 @@ fn Table_Writes_Deterministic_JSON_Rust_And_TypeScript() {
 
 	assert_eq!(Loaded[0].Kind.As_Str(), Items[0]["kind"].as_str().unwrap());
 
-	let Count_Again = Surface::Table::Fn(Dir.path()).expect("table again");
-
-	assert_eq!(Count_Again, Count);
+	assert_eq!(Surface::Table::Fn(Dir.path()).expect("table again"), Count);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
@@ -597,10 +595,9 @@ fn Table_Writes_Deterministic_JSON_Rust_And_TypeScript() {
 		Ts_First
 	);
 
-	let Missing = tempfile::tempdir().expect("empty dir");
-
 	assert!(
-		Surface::Table::Fn(Missing.path()).is_err(),
+		Surface::Table::Fn(tempfile::tempdir().expect("empty dir").path())
+			.is_err(),
 		"missing Schema.json must refuse"
 	);
 }
@@ -773,9 +770,7 @@ fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
 	)
 	.expect("write Coverage.json");
 
-	let Count = Input::Dictionary::Augment(Dir.path()).expect("augment");
-
-	assert_eq!(Count, 4);
+	assert_eq!(Input::Dictionary::Augment(Dir.path()).expect("augment"), 4);
 
 	let First = std::fs::read(&Path).expect("read dictionary bytes");
 

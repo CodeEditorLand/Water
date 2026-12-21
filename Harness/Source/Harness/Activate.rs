@@ -157,9 +157,11 @@ pub fn Parse_Request(Body:&[u8]) -> Option<(u32, u8, String)> {
 		return None;
 	}
 
-	let Method = String::from_utf8_lossy(&Body[7..7 + Length]).to_string();
-
-	Some((Req, Proxy, Method))
+	Some((
+		Req,
+		Proxy,
+		String::from_utf8_lossy(&Body[7..7 + Length]).to_string(),
+	))
 }
 
 /// Harmless reply for a `MainThread*` request the harness does not emulate.
@@ -249,17 +251,17 @@ pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
 		return Err("Synthetic_Manifest_Invalid".into());
 	};
 
-	let Publisher = Object
-		.get("publisher")
-		.and_then(Value::as_str)
-		.ok_or_else(|| "Synthetic_Manifest_Invalid".to_string())?;
-
-	let Name = Object
-		.get("name")
-		.and_then(Value::as_str)
-		.ok_or_else(|| "Synthetic_Manifest_Invalid".to_string())?;
-
-	let ID = format!("{}.{}", Publisher, Name);
+	let ID = format!(
+		"{}.{}",
+		Object
+			.get("publisher")
+			.and_then(Value::as_str)
+			.ok_or_else(|| "Synthetic_Manifest_Invalid".to_string())?,
+		Object
+			.get("name")
+			.and_then(Value::as_str)
+			.ok_or_else(|| "Synthetic_Manifest_Invalid".to_string())?
+	);
 
 	let mut Description = Object.clone();
 
@@ -313,13 +315,16 @@ pub fn Init_Data(
 			.unwrap_or_default()
 			.to_string();
 
-		let Events = Description
-			.get("activationEvents")
-			.and_then(Value::as_array)
-			.cloned()
-			.unwrap_or_else(|| vec![json!("*")]);
-
-		Activation.insert(ID.to_lowercase(), Value::Array(Events));
+		Activation.insert(
+			ID.to_lowercase(),
+			Value::Array(
+				Description
+					.get("activationEvents")
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_else(|| vec![json!("*")]),
+			),
+		);
 
 		My.push(ID);
 

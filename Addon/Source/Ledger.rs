@@ -196,9 +196,7 @@ mod Tests {
 
 		assert_eq!(First[1].Port, "Addon/B");
 
-		let Second = super::Drain().unwrap().expect("store open");
-
-		assert!(Second.is_empty());
+		assert!(super::Drain().unwrap().expect("store open").is_empty());
 
 		super::Record(Row("Addon/C")).unwrap();
 

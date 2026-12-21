@@ -75,14 +75,12 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 
 	Hosted::File::Write(&ExtHost_Path, &ExtHost)?;
 
-	let Count = Model
+	Ok(Model
 		.Interfaces
 		.iter()
 		.map(|Interface| Interface.Fields.len() + Interface.Methods.len())
 		.sum::<usize>()
-		+ Model.Methods.len();
-
-	Ok(Count)
+		+ Model.Methods.len())
 }
 
 /// Returns `(file name, text)` pairs for both generated fixtures without
@@ -93,13 +91,9 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 /// Returns an `Err` under the same model conditions as `Fn`, except the parse
 /// check and file writes.
 pub fn Texts(Model:&Model) -> Result<Vec<(&'static str, String)>, String> {
-	let Features = Language_Features(Model)?;
-
-	let ExtHost = Ext_Host(Model)?;
-
 	Ok(vec![
-		("languageFeatures.ts", Features),
-		("extHost.api.impl.ts", ExtHost),
+		("languageFeatures.ts", Language_Features(Model)?),
+		("extHost.api.impl.ts", Ext_Host(Model)?),
 	])
 }
 
@@ -184,9 +178,8 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 			},
 		};
 
-		let Body = TS::Block(&Statements);
-
-		Members.push(TS::Method(&Method.Signature, Some(&Body)));
+		Members
+			.push(TS::Method(&Method.Signature, Some(&TS::Block(&Statements))));
 	}
 
 	let Languages = TS::Const(

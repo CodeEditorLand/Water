@@ -14,8 +14,6 @@
 
 suite("corroborate-no-interactive", () => {
 	test.skip("skipped only", () => {
-		const shape = mock<MainThreadQuickOpenShape>();
-
-		return shape;
+		return mock<MainThreadQuickOpenShape>();
 	});
 });

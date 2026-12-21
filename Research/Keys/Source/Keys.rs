@@ -87,11 +87,9 @@ pub fn Write(WaterDir:&Path, OutDir:&Path) -> Result<Report, String> {
 
 	let Json_Path = OutDir.join("Keys.json");
 
-	let Rust_Path = OutDir.join("Keys.rs");
-
 	Hosted::JSON::Write(&Json_Path, &Rows)?;
 
-	Hosted::File::Write(&Rust_Path, &Rust_Text(&Rows))?;
+	Hosted::File::Write(&OutDir.join("Keys.rs"), &Rust_Text(&Rows))?;
 
 	let Bytes = Hosted::File::Bytes(&Json_Path)?;
 
@@ -197,16 +195,14 @@ fn Protocol(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 			let Signature =
 				Method_Signature(Method_Value, &Method, &Method_Label)?;
 
-			let Kind = if Register {
-				"RPC/Register"
-			} else if Event {
-				"RPC/Event"
-			} else {
-				"RPC/Method"
-			};
-
 			Rows.insert(Row_Of(
-				Kind,
+				if Register {
+					"RPC/Register"
+				} else if Event {
+					"RPC/Event"
+				} else {
+					"RPC/Method"
+				},
 				&Method,
 				"Target/Protocol.json#shapeSignatures",
 				Shape,
@@ -239,13 +235,11 @@ fn Schema(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 		})?;
 
 		for Item in Items {
-			let Name = Item.as_str().ok_or_else(|| {
-				format!("Ledger_Malformed: {Label}: must contain strings")
-			})?;
-
 			Rows.insert(Row_Of(
 				"API/Type",
-				Name,
+				Item.as_str().ok_or_else(|| {
+					format!("Ledger_Malformed: {Label}: must contain strings")
+				})?,
 				&format!("Target/Schema.json#types.{Family}"),
 				"",
 				"",
@@ -265,11 +259,9 @@ fn Schema(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 		let Signature = API_Signature(Item, &Name, &Returns, &Label)?;
 
-		let Key = format!("{Namespace}.{Name}");
-
 		Rows.insert(Row_Of(
 			"API/Function",
-			&Key,
+			&format!("{Namespace}.{Name}"),
 			"Target/Schema.json#api",
 			&Namespace,
 			&Name,
@@ -290,14 +282,12 @@ fn Schema(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 		let Key = format!("{Namespace}.{Name}");
 
-		let Kind = if Name.ends_with("Provider") {
-			"API/Provider"
-		} else {
-			"API/Method"
-		};
-
 		Rows.insert(Row_Of(
-			Kind,
+			if Name.ends_with("Provider") {
+				"API/Provider"
+			} else {
+				"API/Method"
+			},
 			&Key,
 			"Target/Schema.json#methods",
 			&Namespace,
@@ -386,9 +376,8 @@ fn Map(WaterDir:&Path, Rows:&mut BTreeSet<Row>) -> Result<(), String> {
 
 		let Surface = Ledger::Text(Item, "surface", &Label)?;
 
-		let Tile = Ledger::Text(Item, "tile", &Label)?;
-
-		if Surface.is_empty() || Tile.is_empty() {
+		if Surface.is_empty() || Ledger::Text(Item, "tile", &Label)?.is_empty()
+		{
 			return Err(format!(
 				"Ledger_Malformed: {Label}: `surface` and `tile` must be non-empty"
 			));
@@ -465,9 +454,8 @@ fn Method_Signature(
 
 		let Optional = Ledger::Bool(Param, "optional", &Param_Label)?;
 
-		let Rest = Ledger::Bool(Param, "rest", &Param_Label)?;
-
-		let Prefix = if Rest { "..." } else { "" };
+		let Prefix =
+			if Ledger::Bool(Param, "rest", &Param_Label)? { "..." } else { "" };
 
 		let Suffix = if Optional { "?" } else { "" };
 
@@ -498,9 +486,11 @@ fn API_Signature(
 
 		let Type = Ledger::Text(Param, "type", &Param_Label)?;
 
-		let Optional = Ledger::Bool(Param, "optional", &Param_Label)?;
-
-		let Suffix = if Optional { "?" } else { "" };
+		let Suffix = if Ledger::Bool(Param, "optional", &Param_Label)? {
+			"?"
+		} else {
+			""
+		};
 
 		Parts.push(format!("{Name}{Suffix}: {Type}"));
 	}

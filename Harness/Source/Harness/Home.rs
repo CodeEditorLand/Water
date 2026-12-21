@@ -24,10 +24,11 @@ pub fn Root() -> &'static Path { Path::new(env!("CARGO_MANIFEST_DIR")) }
 /// The `Element/Rest` directory: the owner of `Rest::Server::Fn` and its
 /// relative `Layout::Default` paths.
 pub fn Rest() -> PathBuf {
-	let Element =
-		Root().parent().and_then(Path::parent).unwrap_or(Path::new("."));
-
-	Element.join("Rest")
+	Root()
+		.parent()
+		.and_then(Path::parent)
+		.unwrap_or(Path::new("."))
+		.join("Rest")
 }
 
 /// The Land workspace root: `Core::Home::Root()` is `Element/Water`, so

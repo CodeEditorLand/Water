@@ -46,9 +46,10 @@ mod Tests {
 		])
 		.await;
 
-		let Outcome = crate::Shock::Drain::Fn(&URL).await.unwrap();
-
-		assert_eq!(Outcome, "[{\"Port\":\"CDP/switch\"}]");
+		assert_eq!(
+			crate::Shock::Drain::Fn(&URL).await.unwrap(),
+			"[{\"Port\":\"CDP/switch\"}]"
+		);
 
 		let Seen = Server.await.unwrap();
 

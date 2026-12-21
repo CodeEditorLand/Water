@@ -24,10 +24,6 @@
 		if (Mode === "on" && typeof Native.record === "function") {
 			const Params: any = (globalThis as any).__WaterParams || {};
 
-			const Flow: string = Params.Flow || "flow";
-
-			const PID: number = typeof Params.PID === "number" ? Params.PID : 0;
-
 			Native.record(
 				"CDP/switch",
 
@@ -39,11 +35,11 @@
 
 				false,
 
-				Flow,
+				(Params.Flow || "flow" satisfies string),
 
 				[],
 
-				PID,
+				(typeof Params.PID === "number" ? Params.PID : 0 satisfies number),
 
 				"",
 

@@ -257,9 +257,12 @@ pub enum Command_Handler {
 pub fn Parse(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(Relative_Path);
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(Relative_Path),
+	)
+	.parse();
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
@@ -298,9 +301,12 @@ pub fn Parse_Commands(
 ) -> Result<(Vec<Command_Registration>, Module), String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(Relative_Path);
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(Relative_Path),
+	)
+	.parse();
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
@@ -345,9 +351,12 @@ pub fn Parse_Protocol(
 ) -> Result<(Module, Schema::Schema::Protocol::Protocol), String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(Relative_Path);
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(Relative_Path),
+	)
+	.parse();
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
@@ -362,13 +371,14 @@ pub fn Parse_Protocol(
 
 	let Module = Parse_Module_Program(&Parsed.program, Text, Relative_Path);
 
-	let Protocol = Schema::Schema::Protocol::Parse_Program(
-		&Parsed.program,
-		Text,
-		std::path::Path::new(Relative_Path),
-	)?;
-
-	Ok((Module, Protocol))
+	Ok((
+		Module,
+		Schema::Schema::Protocol::Parse_Program(
+			&Parsed.program,
+			Text,
+			std::path::Path::new(Relative_Path),
+		)?,
+	))
 }
 
 /// Collects module structure facts from an already parsed program.
@@ -416,9 +426,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 				for Specifier in Specifiers {
 					match Specifier {
 						ImportDeclarationSpecifier::ImportSpecifier(Spec) => {
-							let Imported = Module_Export_Name(&Spec.imported);
 
-							let Local = Spec.local.name.to_string();
 
 							let Spec_Type_Only = Type_Only
 								|| matches!(
@@ -428,12 +436,12 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 								);
 
 							self.Module.Imports.insert(
-								Local,
+								Spec.local.name.to_string(),
 
 								Import {
 									Source: Source.clone(),
 
-									Imported,
+									Imported: Module_Export_Name(&Spec.imported),
 
 									Namespace: false,
 
@@ -443,10 +451,9 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 						},
 
 						ImportDeclarationSpecifier::ImportDefaultSpecifier(Spec) => {
-							let Local = Spec.local.name.to_string();
 
 							self.Module.Imports.insert(
-								Local,
+								Spec.local.name.to_string(),
 
 								Import {
 									Source: Source.clone(),
@@ -461,10 +468,9 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 						},
 
 						ImportDeclarationSpecifier::ImportNamespaceSpecifier(Spec) => {
-							let Local = Spec.local.name.to_string();
 
 							self.Module.Imports.insert(
-								Local,
+								Spec.local.name.to_string(),
 
 								Import {
 									Source: Source.clone(),
@@ -654,15 +660,15 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 
 		let Name = ID.name.to_string();
 
-		let Type_Query = It.type_annotation.as_deref().and_then(|Annotation| {
-			if let TSType::TSTypeQuery(Query) = &Annotation.type_annotation {
-				Type_Query_Name(Query)
-			} else {
-				None
-			}
-		});
-
-		if let Some(Namespace) = Type_Query {
+		if let Some(Namespace) =
+			It.type_annotation.as_deref().and_then(|Annotation| {
+				if let TSType::TSTypeQuery(Query) = &Annotation.type_annotation
+				{
+					Type_Query_Name(Query)
+				} else {
+					None
+				}
+			}) {
 			if let Some(Expression::ObjectExpression(Object)) = &It.init {
 				let Methods = Collect_Namespace_Object(Object, self.Text);
 
@@ -834,9 +840,7 @@ fn Collect_Function_Body<'a>(
 	}
 
 	if let Some(Expression) = Concise {
-		let Facts = Facts_Of_Expression(Expression);
-
-		Collector.Returns.push(Facts);
+		Collector.Returns.push(Facts_Of_Expression(Expression));
 
 		if let Some(Name) = New_Class_From_Expression(Expression) {
 			Collector.Returns_New = Some(Name);
@@ -1070,9 +1074,7 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 			let Name = ID.name.to_string();
 
 			if let Some(Init) = &It.init {
-				let Facts = Facts_Of_Expression(Init);
-
-				self.Var_Inits.insert(Name.clone(), Facts);
+				self.Var_Inits.insert(Name.clone(), Facts_Of_Expression(Init));
 
 				if let Some(Key) = Proxy_Key_From_Expression(Init) {
 					self.Proxy_Bindings.insert(Name.clone(), Key);
@@ -1252,11 +1254,9 @@ fn Service_Accessor_Interface(Object:&Expression<'_>) -> Option<String> {
 		return None;
 	}
 
-	let First = Call.arguments.first()?;
-
-	let Argument = Argument_Expression(First)?;
-
-	let Interface = match Unwrap_Expression(Argument) {
+	let Interface = match Unwrap_Expression(Argument_Expression(
+		Call.arguments.first()?,
+	)?) {
 		Expression::Identifier(ID) => ID.name.to_string(),
 
 		Other => {
@@ -1275,9 +1275,10 @@ pub fn Service_Accessor_Target(
 
 	match Expression {
 		Expression::StaticMemberExpression(Member) => {
-			let Interface = Service_Accessor_Interface(&Member.object)?;
-
-			Some((Interface, Member.property.name.to_string()))
+			Some((
+				Service_Accessor_Interface(&Member.object)?,
+				Member.property.name.to_string(),
+			))
 		},
 
 		Expression::ComputedMemberExpression(Member) => {
@@ -1289,9 +1290,7 @@ pub fn Service_Accessor_Target(
 
 			let Method = Literal.value.as_str()?.to_string();
 
-			let Interface = Service_Accessor_Interface(&Member.object)?;
-
-			Some((Interface, Method))
+			Some((Service_Accessor_Interface(&Member.object)?, Method))
 		},
 
 		_ => None,
@@ -1306,24 +1305,26 @@ pub fn Callee_Target(Expression:&Expression<'_>) -> Option<String> {
 		Expression::ThisExpression(_) => Some("this".to_string()),
 
 		Expression::StaticMemberExpression(Member) => {
-			let Object = Callee_Target(&Member.object)?;
-
-			Some(format!("{}.{}", Object, Member.property.name))
+			Some(format!(
+				"{}.{}",
+				Callee_Target(&Member.object)?,
+				Member.property.name
+			))
 		},
 
 		Expression::PrivateFieldExpression(Member) => {
-			let Object = Callee_Target(&Member.object)?;
-
-			Some(format!("{}.#{}", Object, Member.field.name))
+			Some(format!(
+				"{}.#{}",
+				Callee_Target(&Member.object)?,
+				Member.field.name
+			))
 		},
 
 		Expression::ComputedMemberExpression(Member) => {
 			let Object = Callee_Target(&Member.object)?;
 
 			if let Expression::StringLiteral(Literal) = &Member.expression {
-				let Name = Literal.value.as_str()?;
-
-				Some(format!("{}.{}", Object, Name))
+				Some(format!("{}.{}", Object, Literal.value.as_str()?))
 			} else {
 				None
 			}
@@ -1359,15 +1360,19 @@ fn Assignment_Target_Chain(Target:&AssignmentTarget<'_>) -> Option<String> {
 		},
 
 		AssignmentTarget::StaticMemberExpression(Member) => {
-			let Object = Callee_Target(&Member.object)?;
-
-			Some(format!("{}.{}", Object, Member.property.name))
+			Some(format!(
+				"{}.{}",
+				Callee_Target(&Member.object)?,
+				Member.property.name
+			))
 		},
 
 		AssignmentTarget::PrivateFieldExpression(Member) => {
-			let Object = Callee_Target(&Member.object)?;
-
-			Some(format!("{}.#{}", Object, Member.field.name))
+			Some(format!(
+				"{}.#{}",
+				Callee_Target(&Member.object)?,
+				Member.field.name
+			))
 		},
 
 		_ => None,
@@ -1380,17 +1385,11 @@ pub fn Proxy_Key_From_Expression(Expression:&Expression<'_>) -> Option<String> {
 		return None;
 	};
 
-	let Target = Callee_Target(&Call.callee)?;
-
-	if !Target.ends_with("getProxy") {
+	if !Callee_Target(&Call.callee)?.ends_with("getProxy") {
 		return None;
 	}
 
-	let First = Call.arguments.first()?;
-
-	let Argument = Argument_Expression(First)?;
-
-	let Chain = Callee_Target(Argument)?;
+	let Chain = Callee_Target(Argument_Expression(Call.arguments.first()?)?)?;
 
 	Some(Chain.rsplit('.').next().unwrap_or("").to_string())
 }
@@ -1401,9 +1400,7 @@ pub fn Infer_Var_Init(Expression:&Expression<'_>) -> Option<Var_Init> {
 
 	match Expression {
 		Expression::NewExpression(New) => {
-			let Class = Callee_Target(&New.callee)?;
-
-			Some(Var_Init::New(Class))
+			Some(Var_Init::New(Callee_Target(&New.callee)?))
 		},
 
 		Expression::CallExpression(Call) => {
@@ -1425,13 +1422,13 @@ pub fn Infer_Var_Init(Expression:&Expression<'_>) -> Option<Var_Init> {
 						}
 
 						if let Some(Chain) = Callee_Target(Argument) {
-							let Last = Chain
-								.rsplit('.')
-								.next()
-								.unwrap_or("")
-								.to_string();
-
-							return Some(Var_Init::Get(Last));
+							return Some(Var_Init::Get(
+								Chain
+									.rsplit('.')
+									.next()
+									.unwrap_or("")
+									.to_string(),
+							));
 						}
 					}
 				}
@@ -1534,13 +1531,15 @@ fn Type_Query_Name(Query:&TSTypeQuery<'_>) -> Option<String> {
 		return None;
 	};
 
-	let Right = Qualified.right.name.to_string();
-
 	let TSTypeName::IdentifierReference(Left) = &Qualified.left else {
 		return None;
 	};
 
-	if Left.name.as_str() == "vscode" { Some(Right) } else { None }
+	if Left.name.as_str() == "vscode" {
+		Some(Qualified.right.name.to_string())
+	} else {
+		None
+	}
 }
 
 /// Reads an import/export name.
@@ -1743,18 +1742,16 @@ impl<'a> Command_Collector<'a> {
 
 		match Expression {
 			Expression::ArrowFunctionExpression(Arrow) => {
-				let Function = Collect_Arrow_Function(
+				Some(Command_Handler::Inline(Collect_Arrow_Function(
 					&format!("Command:{}", ID),
 					None,
 					Arrow,
 					self.Text,
-				);
-
-				Some(Command_Handler::Inline(Function))
+				)))
 			},
 
 			Expression::FunctionExpression(Function) => {
-				let Collected = Collect_Function_Body(
+				Some(Command_Handler::Inline(Collect_Function_Body(
 					&format!("Command:{}", ID),
 					None,
 					&Function.params.items,
@@ -1763,9 +1760,7 @@ impl<'a> Command_Collector<'a> {
 					Function.r#async,
 					Function.span.start,
 					self.Text,
-				);
-
-				Some(Command_Handler::Inline(Collected))
+				)))
 			},
 
 			Expression::Identifier(Id_Ref) => {

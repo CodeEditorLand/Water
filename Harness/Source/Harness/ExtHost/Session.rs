@@ -186,10 +186,12 @@ pub async fn Start(
 
 	let (InitWatch, InitReceiver) = watch::channel(false);
 
-	let Task =
-		tokio::spawn(Session_Loop(Stream, InitData, Receiver, InitWatch));
-
-	Ok(Session { Commands, DebugPort, Initialized:InitReceiver, Task })
+	Ok(Session {
+		Commands,
+		DebugPort,
+		Initialized:InitReceiver,
+		Task:tokio::spawn(Session_Loop(Stream, InitData, Receiver, InitWatch)),
+	})
 }
 
 /// The extension-host connection loop: reads `PersistentProtocol` frames,

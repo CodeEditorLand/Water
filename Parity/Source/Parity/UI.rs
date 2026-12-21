@@ -116,13 +116,15 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		}
 
 		if Error || Flow.contains("/fail") {
-			let Text = Row
-				.get("Result")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
-
-			Failures.insert((Name, Port.to_string(), Flow.to_string(), Text));
+			Failures.insert((
+				Name,
+				Port.to_string(),
+				Flow.to_string(),
+				Row.get("Result")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+			));
 		}
 	}
 
@@ -339,17 +341,15 @@ pub fn Scenarios_From_Package(Package:&Value) -> Vec<Value> {
 				continue;
 			}
 
-			let Title = Item
-				.get("title")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
-
 			Out.push(json!({
 				"Command": Command,
 				"Id": format!("command:{Command}"),
 				"Kind": "command",
-				"Title": Title,
+				"Title": Item
+				.get("title")
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string(),
 			}));
 		}
 	}
@@ -398,10 +398,8 @@ pub fn Scenarios_From_Package(Package:&Value) -> Vec<Value> {
 					continue;
 				}
 
-				let Command = format!("workbench.view.extension.{Container}");
-
 				Out.push(json!({
-					"Command": Command,
+					"Command": format!("workbench.view.extension.{Container}"),
 					"Container": Container,
 					"Id": format!("view:{Container}:{ID}"),
 					"Kind": "view",

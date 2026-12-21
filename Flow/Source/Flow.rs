@@ -350,11 +350,9 @@ fn Pass_Fn(
 	// unset it resolves the same `<WaterDir>/debug/probe.node` fallback. The
 	// probe was already validated before the pass loop.
 
-	let Value = Harness_Fn(Editor, WaterDir, Port)?;
-
 	let Path = WaterDir.join("Harness").join("Events.json");
 
-	Hosted::JSON::Write(&Path, &Value)
+	Hosted::JSON::Write(&Path, &Harness_Fn(Editor, WaterDir, Port)?)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	// Re-read the written events so coverage/reverse/parity run against the
@@ -437,7 +435,7 @@ fn Harness_Fn(Editor:&Path, WaterDir:&Path, Port:u16) -> Result<Value, String> {
 
 	let WaterDir = WaterDir.to_path_buf();
 
-	let Outcome = std::thread::spawn(move || {
+	std::thread::spawn(move || {
 		let Runtime = tokio::runtime::Builder::new_multi_thread()
 			.enable_all()
 			.worker_threads(1)
@@ -447,9 +445,8 @@ fn Harness_Fn(Editor:&Path, WaterDir:&Path, Port:u16) -> Result<Value, String> {
 		Runtime.block_on(Harness::Harness::Fn(&Editor, &WaterDir, Port))
 	})
 	.join()
-	.map_err(|_| "Flow refused: Harness_Panicked".to_string())?;
-
-	Outcome.map_err(|Error| format!("Flow harness: {Error}"))
+	.map_err(|_| "Flow refused: Harness_Panicked".to_string())?
+	.map_err(|Error| format!("Flow harness: {Error}"))
 }
 
 /// Resolves the Editor's two schema TypeScript sources (repo root with `src/`,

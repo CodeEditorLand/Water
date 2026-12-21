@@ -36,12 +36,12 @@ fn main() {
 	let Args:Vec<String> = std::env::args().skip(1).collect();
 
 	if Args.first().map(String::as_str) == Some("boundary") {
-		let LandRoot = Args
-			.get(1)
-			.map(PathBuf::from)
-			.unwrap_or_else(|| Root.join("../../../.."));
-
-		match Boundary::Check(&LandRoot) {
+		match Boundary::Check(
+			&Args
+				.get(1)
+				.map(PathBuf::from)
+				.unwrap_or_else(|| Root.join("../../../..")),
+		) {
 			Ok(Report) => {
 				println!(
 					"boundary ok: crates={} manifests={} sources={} artifacts={}",
@@ -62,14 +62,15 @@ fn main() {
 		return;
 	}
 
-	let WaterDir = Args
-		.first()
-		.map(PathBuf::from)
-		.unwrap_or_else(|| Root.join("../..").join("Target"));
-
 	let OutDir = Args.get(1).map(PathBuf::from).unwrap_or_else(|| Root.clone());
 
-	match Keys::Write(&WaterDir, &OutDir) {
+	match Keys::Write(
+		&Args
+			.first()
+			.map(PathBuf::from)
+			.unwrap_or_else(|| Root.join("../..").join("Target")),
+		&OutDir,
+	) {
 		Ok(Report) => {
 			println!(
 				"keys ok: total={} kinds={} digest={}",

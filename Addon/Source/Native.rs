@@ -123,9 +123,12 @@ mod Tests {
 	fn Read_Handles_Null_And_CString() {
 		assert_eq!(unsafe { super::Read(std::ptr::null()) }, "");
 
-		let Text = CString::new("Libuv/fs/open").unwrap();
-
-		assert_eq!(unsafe { super::Read(Text.as_ptr()) }, "Libuv/fs/open");
+		assert_eq!(
+			unsafe {
+				super::Read(CString::new("Libuv/fs/open").unwrap().as_ptr())
+			},
+			"Libuv/fs/open"
+		);
 	}
 
 	/// The C-ABI entry accepts null pointers and an unarmed flag without

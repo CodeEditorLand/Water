@@ -34,11 +34,11 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 	let SchemaText = Hosted::File::Read(&SchemaPath)
 		.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
 
-	let SchemaValue = Hosted::JSON::Parse(&SchemaText)
-		.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
-
-	let Model:Model = serde_json::from_value(SchemaValue)
-		.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
+	let Model:Model = serde_json::from_value(
+		Hosted::JSON::Parse(&SchemaText)
+			.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?,
+	)
+	.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
 
 	let DictionaryPath = WaterDir.join("Dictionary.json");
 
@@ -115,26 +115,24 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		})
 		.collect();
 
-	let Rust = Hosted::Code::Pretty(
-		quote::quote! {
-			pub struct Entry {
-				pub ID:&'static str,
-				pub Surface:&'static str,
-				pub Kind:&'static str,
-				pub Namespace:&'static str,
-				pub Name:&'static str,
-				pub Declared:bool,
-				pub Observed:bool,
-			}
-
-			pub const SURFACE_TABLE:&[Entry] = &[#(#Entries),*];
-		},
-		"",
-	);
-
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.rs"),
-		&Rust,
+		&Hosted::Code::Pretty(
+			quote::quote! {
+				pub struct Entry {
+					pub ID:&'static str,
+					pub Surface:&'static str,
+					pub Kind:&'static str,
+					pub Namespace:&'static str,
+					pub Name:&'static str,
+					pub Declared:bool,
+					pub Observed:bool,
+				}
+
+				pub const SURFACE_TABLE:&[Entry] = &[#(#Entries),*];
+			},
+			"",
+		),
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;

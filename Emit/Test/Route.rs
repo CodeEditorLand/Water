@@ -138,11 +138,11 @@ fn Write_RouteState(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
 		Document["routes"] = json!(Routes);
 	}
 
-	let Text =
-		serde_json::to_string_pretty(&Document).expect("route state json");
-
-	std::fs::write(WaterDir.join("RouteState.json"), Text)
-		.expect("write route state");
+	std::fs::write(
+		WaterDir.join("RouteState.json"),
+		serde_json::to_string_pretty(&Document).expect("route state json"),
+	)
+	.expect("write route state");
 }
 
 /// Creates a temporary Mountain/Water layout with one dictionary surface and
@@ -290,16 +290,14 @@ fn Fixture_Routes() -> Vec<Value> {
 /// counts, digest, lookup and module index that compile.
 #[test]
 fn Fn_Emits_Route_Table_And_Module_Index() {
-	let Surface = "VSCodeAPI/window/showInformationMessage";
-
 	let Routes = Fixture_Routes();
 
-	let (Root, Mountain, WaterDir) = Setup(&[Surface], Some(&Routes));
-
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	let (Root, Mountain, WaterDir) =
+		Setup(&["VSCodeAPI/window/showInformationMessage"], Some(&Routes));
 
 	assert_eq!(
-		Count, 6,
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		6,
 		"1 surface + contract + module + matrix + route + surfaces"
 	);
 
@@ -403,12 +401,11 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 	let ProfileAt =
 		Flat.find(&Squash("Row{ID:\"Profile/debug\"")).expect("profile row");
 
-	let RouteAt = Flat.find(&Squash("Row{ID:\"R2\"")).expect("route row");
-
 	assert!(
 		CombinationAt < OverlayAt
 			&& OverlayAt < ProfileAt
-			&& ProfileAt < RouteAt,
+			&& ProfileAt
+				< Flat.find(&Squash("Row{ID:\"R2\"")).expect("route row"),
 		"route rows must be sorted by ID: {Text}"
 	);
 
@@ -453,13 +450,14 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 /// existing file count.
 #[test]
 fn Fn_Omits_Route_Table_When_Routes_Absent() {
-	let Surface = "VSCodeAPI/window/showInformationMessage";
+	let (Root, Mountain, WaterDir) =
+		Setup(&["VSCodeAPI/window/showInformationMessage"], None);
 
-	let (Root, Mountain, WaterDir) = Setup(&[Surface], None);
-
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
-
-	assert_eq!(Count, 5, "1 surface + contract + module + matrix + surfaces");
+	assert_eq!(
+		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		5,
+		"1 surface + contract + module + matrix + surfaces"
+	);
 
 	let Out = Generated(&Mountain);
 
@@ -480,8 +478,6 @@ fn Fn_Omits_Route_Table_When_Routes_Absent() {
 /// before any write.
 #[test]
 fn Fn_Refuses_Invalid_Product_Route_Before_Writing() {
-	let Surface = "VSCodeAPI/window/showInformationMessage";
-
 	let Routes = vec![Route_Row(
 		"R9",
 		"Route",
@@ -491,7 +487,8 @@ fn Fn_Refuses_Invalid_Product_Route_Before_Writing() {
 		"fixture",
 	)];
 
-	let (Root, Mountain, WaterDir) = Setup(&[Surface], Some(&Routes));
+	let (Root, Mountain, WaterDir) =
+		Setup(&["VSCodeAPI/window/showInformationMessage"], Some(&Routes));
 
 	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
@@ -600,8 +597,6 @@ fn Read_Refuses_Malformed_Route_Section() {
 /// writing.
 #[test]
 fn Fn_Refuses_Route_Section_Without_Product_Rows() {
-	let Surface = "VSCodeAPI/window/showInformationMessage";
-
 	let Routes = vec![Route_Row(
 		"R4",
 		"Route",
@@ -611,7 +606,8 @@ fn Fn_Refuses_Route_Section_Without_Product_Rows() {
 		"fixture",
 	)];
 
-	let (Root, Mountain, WaterDir) = Setup(&[Surface], Some(&Routes));
+	let (Root, Mountain, WaterDir) =
+		Setup(&["VSCodeAPI/window/showInformationMessage"], Some(&Routes));
 
 	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
@@ -653,12 +649,10 @@ fn Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence() {
 		std::fs::read_to_string(Generated(&Mountain_One).join("Route.rs"))
 			.expect("one route");
 
-	let Two =
-		std::fs::read_to_string(Generated(&Mountain_Two).join("Route.rs"))
-			.expect("two route");
-
 	assert_eq!(
-		One, Two,
+		One,
+		std::fs::read_to_string(Generated(&Mountain_Two).join("Route.rs"))
+			.expect("two route"),
 		"Route.rs must be deterministic across route row order"
 	);
 
@@ -673,13 +667,15 @@ fn Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence() {
 
 	Emit::Fn(&Mountain_Three, &Water_Three).expect("emit three");
 
-	let Three =
-		std::fs::read_to_string(Generated(&Mountain_Three).join("Route.rs"))
-			.expect("three route");
-
 	assert_ne!(
 		Before,
-		Named_Digest(&Three, "DIGEST"),
+		Named_Digest(
+			&std::fs::read_to_string(
+				Generated(&Mountain_Three).join("Route.rs")
+			)
+			.expect("three route"),
+			"DIGEST"
+		),
 		"evidence change must change the route digest"
 	);
 

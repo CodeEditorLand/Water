@@ -50,9 +50,12 @@ pub fn For_File(
 ) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
 	let Allocator = Allocator::default();
 
-	let Kind = Rest::Classify::SourceType::Fn(&Path.to_string_lossy());
-
-	let Parsed = Parser::new(&Allocator, Text, Kind).parse();
+	let Parsed = Parser::new(
+		&Allocator,
+		Text,
+		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
+	)
+	.parse();
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
@@ -106,9 +109,11 @@ pub fn Evidence(Editor:&Path) -> Result<Vec<Evidence>, String> {
 
 		let (_, Collected) = For_File(&Text, &Path)?;
 
-		let Relative = Test_Source::Relative(Editor, &Path);
-
-		Insert_Evidence(&Relative, Collected, &mut Out);
+		Insert_Evidence(
+			&Test_Source::Relative(Editor, &Path),
+			Collected,
+			&mut Out,
+		);
 	}
 
 	Ok(Deduped(Out.into_iter().collect()))
@@ -157,9 +162,7 @@ fn Collect_Both<'a>(
 ) -> (Vec<Scenario>, Vec<Evidence>) {
 	let Scenarios = Scenario_Module::Collect_Program(Text, Program);
 
-	let Evidence = Corroborate::Collect_Program(Text, Program);
-
-	(Scenarios, Evidence)
+	(Scenarios, Corroborate::Collect_Program(Text, Program))
 }
 
 /// Sorts scenario rows by file, span start, kind and name and drops equal

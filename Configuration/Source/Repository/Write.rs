@@ -61,35 +61,37 @@ struct Row<'a> {
 
 /// Renders a tile to canonical JSON text with a trailing newline.
 pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
-	let Row = Row {
-		ID:&Tile.ID,
+	format!(
+		"{}\n",
+		serde_json::to_string(&Row {
+			ID:&Tile.ID,
 
-		Route:&Tile.Route,
+			Route:&Tile.Route,
 
-		Surface:&Tile.Surface,
+			Surface:&Tile.Surface,
 
-		Provider:&Tile.Provider,
+			Provider:&Tile.Provider,
 
-		Handler:&Tile.Handler,
+			Handler:&Tile.Handler,
 
-		To:&Tile.To,
+			To:&Tile.To,
 
-		Via:&Tile.Via,
+			Via:&Tile.Via,
 
-		State:Tile.State.Str(),
+			State:Tile.State.Str(),
 
-		Parent:Tile.Parent.as_deref(),
+			Parent:Tile.Parent.as_deref(),
 
-		Depth:Tile.Depth,
+			Depth:Tile.Depth,
 
-		Flow:&Tile.Flow,
+			Flow:&Tile.Flow,
 
-		Owner:&Tile.Owner,
+			Owner:&Tile.Owner,
 
-		Digest:&Tile.Digest,
-	};
-
-	format!("{}\n", serde_json::to_string(&Row).unwrap_or_default())
+			Digest:&Tile.Digest,
+		})
+		.unwrap_or_default()
+	)
 }
 
 /// Writes a tile row, returning `Written`, `Unchanged` or a refusal.

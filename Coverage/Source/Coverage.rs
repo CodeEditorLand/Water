@@ -674,12 +674,10 @@ fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	};
 
 	for Row in Rows {
-		let Skip =
-			Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
-				|| Row.get("Strategy").and_then(|Item| Item.as_str())
-					== Some("Skip");
-
-		if !Skip {
+		if !(Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
+			|| Row.get("Strategy").and_then(|Item| Item.as_str())
+				== Some("Skip"))
+		{
 			continue;
 		}
 
@@ -752,9 +750,12 @@ fn Unobservable_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 				)
 			})?;
 
-		let Witness = Row.get("Witness").and_then(|Item| Item.as_str());
-
-		if Witness.map(|Item| Item.trim().is_empty()).unwrap_or(true) {
+		if Row
+			.get("Witness")
+			.and_then(|Item| Item.as_str())
+			.map(|Item| Item.trim().is_empty())
+			.unwrap_or(true)
+		{
 			return Err(format!(
 				"{}: unobservable row {} missing non-empty string `Witness`",
 				Path.display(),

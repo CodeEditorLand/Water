@@ -57,9 +57,11 @@ fn Keys_Deterministic_And_Counts() {
 
 	let First = Keys::Fn(&Water).expect("generate keys");
 
-	let Second = Keys::Fn(&Water).expect("regenerate keys");
-
-	assert_eq!(First, Second, "generator must be deterministic");
+	assert_eq!(
+		First,
+		Keys::Fn(&Water).expect("regenerate keys"),
+		"generator must be deterministic"
+	);
 
 	assert!(
 		First.windows(2).all(|Pair| Pair[0] <= Pair[1]),
@@ -127,18 +129,22 @@ fn Write_Matches_Checked_In_Fixture() {
 	let Json_First = Hosted::File::Bytes(&First_Dir.path().join("Keys.json"))
 		.expect("read Keys.json");
 
-	let Json_Second = Hosted::File::Bytes(&Second_Dir.path().join("Keys.json"))
-		.expect("read Keys.json");
-
-	assert_eq!(Json_First, Json_Second, "Keys.json must be deterministic");
+	assert_eq!(
+		Json_First,
+		Hosted::File::Bytes(&Second_Dir.path().join("Keys.json"))
+			.expect("read Keys.json"),
+		"Keys.json must be deterministic"
+	);
 
 	let Rust_First = Hosted::File::Bytes(&First_Dir.path().join("Keys.rs"))
 		.expect("read Keys.rs");
 
-	let Rust_Second = Hosted::File::Bytes(&Second_Dir.path().join("Keys.rs"))
-		.expect("read Keys.rs");
-
-	assert_eq!(Rust_First, Rust_Second, "Keys.rs must be deterministic");
+	assert_eq!(
+		Rust_First,
+		Hosted::File::Bytes(&Second_Dir.path().join("Keys.rs"))
+			.expect("read Keys.rs"),
+		"Keys.rs must be deterministic"
+	);
 
 	let Parsed:Vec<Row> = serde_json::from_value(
 		Hosted::JSON::Read(&First_Dir.path().join("Keys.json"))
@@ -148,15 +154,19 @@ fn Write_Matches_Checked_In_Fixture() {
 
 	assert_eq!(Parsed.len(), First.Total);
 
-	let Checked_Json = Hosted::File::Bytes(&Crate_Root().join("Keys.json"))
-		.expect("checked-in Keys.json exists");
+	assert_eq!(
+		Json_First,
+		Hosted::File::Bytes(&Crate_Root().join("Keys.json"))
+			.expect("checked-in Keys.json exists"),
+		"checked-in Keys.json must be fresh"
+	);
 
-	let Checked_Rust = Hosted::File::Bytes(&Crate_Root().join("Keys.rs"))
-		.expect("checked-in Keys.rs exists");
-
-	assert_eq!(Json_First, Checked_Json, "checked-in Keys.json must be fresh");
-
-	assert_eq!(Rust_First, Checked_Rust, "checked-in Keys.rs must be fresh");
+	assert_eq!(
+		Rust_First,
+		Hosted::File::Bytes(&Crate_Root().join("Keys.rs"))
+			.expect("checked-in Keys.rs exists"),
+		"checked-in Keys.rs must be fresh"
+	);
 }
 
 /// Proves a missing ledger is refused with `Ledger_Missing`.

@@ -161,11 +161,13 @@ fn Write_Generated(Dir:&Path) {
 	std::fs::create_dir_all(Path.parent().expect("generated parent"))
 		.expect("create generated dir");
 
-	let Map = json!({
-		"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
-	});
-
-	JSON::Write(&Path, &Map).expect("write generated artifact");
+	JSON::Write(
+		&Path,
+		&json!({
+			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
+		}),
+	)
+	.expect("write generated artifact");
 }
 
 /// Writes a plain events JSON array with `Port` keys.
@@ -413,10 +415,10 @@ fn Counts_And_Gaps_With_Events() {
 		assert!(Sorted(&Strings(&Value, Pointer)), "{Pointer} not sorted");
 	}
 
-	let Written =
-		JSON::Read(&Dir.join("Coverage.json")).expect("Coverage.json parses");
-
-	assert_eq!(Written, Value);
+	assert_eq!(
+		JSON::Read(&Dir.join("Coverage.json")).expect("Coverage.json parses"),
+		Value
+	);
 }
 
 /// Checks that `Harness/Events.json` wins over root `Events.json` and that
@@ -722,15 +724,16 @@ fn Deterministic_Output_Across_Runs() {
 	let FirstText =
 		std::fs::read_to_string(Dir.join("Coverage.json")).expect("first file");
 
-	let Second =
-		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("second run");
+	assert_eq!(
+		First,
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("second run")
+	);
 
-	let SecondText = std::fs::read_to_string(Dir.join("Coverage.json"))
-		.expect("second file");
-
-	assert_eq!(First, Second);
-
-	assert_eq!(FirstText, SecondText);
+	assert_eq!(
+		FirstText,
+		std::fs::read_to_string(Dir.join("Coverage.json"))
+			.expect("second file")
+	);
 
 	assert!(!FirstText.is_empty());
 }
@@ -952,10 +955,10 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 
 	assert!(Sorted(&Strings(&Value, "/route/gap")));
 
-	let Written =
-		JSON::Read(&Dir.join("Coverage.json")).expect("Coverage.json parses");
-
-	assert_eq!(Written, Value);
+	assert_eq!(
+		JSON::Read(&Dir.join("Coverage.json")).expect("Coverage.json parses"),
+		Value
+	);
 }
 
 /// Checks refusals for malformed `Unobservable.json` shapes and rows.

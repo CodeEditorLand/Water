@@ -653,9 +653,7 @@ fn Gap_Tokens(Rows:&[Gap_Row]) -> TokenStream {
 fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
 	let Header = Hosted::Markdown::Fence_Body(Header_Asset);
 
-	let Tokens = Shape_Tokens(Rows);
-
-	Ok(Hosted::Code::Pretty(Tokens, &Header))
+	Ok(Hosted::Code::Pretty(Shape_Tokens(Rows), &Header))
 }
 
 /// Renders Mountain's `Configuration/Generated/RPC.rs` with an empty
@@ -688,14 +686,15 @@ pub fn Mountain_Source_With(
 
 	let Gap_Table = Gap_Tokens(&Gaps);
 
-	let Tokens = quote! {
-		#Shape
-		#Method_Table
-		#Dispatch_Table
-		#Gap_Table
-	};
-
-	Ok(Hosted::Code::Pretty(Tokens, &Header))
+	Ok(Hosted::Code::Pretty(
+		quote! {
+			#Shape
+			#Method_Table
+			#Dispatch_Table
+			#Gap_Table
+		},
+		&Header,
+	))
 }
 
 /// Renders Vine's `Configuration/Generated/RPC.rs`.

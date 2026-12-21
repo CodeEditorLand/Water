@@ -168,11 +168,15 @@ fn Oracle_Writes_Deterministic_Metadata_Receipt() {
 		Some(SOURCE.len() as u64)
 	);
 
-	let TestFile = Editor.join("src/vs/workbench/api/test/Sample.test.ts");
-
 	assert_eq!(
 		Sources[0].get("digest").and_then(Value::as_str),
-		Some(Hosted::Digest::File(&TestFile).expect("source digest").as_str())
+		Some(
+			Hosted::Digest::File(
+				&Editor.join("src/vs/workbench/api/test/Sample.test.ts")
+			)
+			.expect("source digest")
+			.as_str()
+		)
 	);
 
 	assert_eq!(Sources[0].get("skipped").and_then(Value::as_u64), Some(1));
@@ -240,14 +244,15 @@ fn Oracle_Writes_Deterministic_Metadata_Receipt() {
 		);
 	}
 
-	let Written = JSON::Read(&Water.join("Oracle.json")).expect("Oracle.json");
+	assert_eq!(
+		JSON::Read(&Water.join("Oracle.json")).expect("Oracle.json"),
+		Value
+	);
 
-	let Receipt =
-		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt");
-
-	assert_eq!(Written, Value);
-
-	assert_eq!(Receipt, Value);
+	assert_eq!(
+		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt"),
+		Value
+	);
 
 	let First = std::fs::read_to_string(Water.join("Oracle.json"))
 		.expect("first Oracle.json");
@@ -258,16 +263,17 @@ fn Oracle_Writes_Deterministic_Metadata_Receipt() {
 
 	let _ = Oracle::Fn(&Editor, &Water).expect("second oracle");
 
-	let Second = std::fs::read_to_string(Water.join("Oracle.json"))
-		.expect("second Oracle.json");
+	assert_eq!(
+		First,
+		std::fs::read_to_string(Water.join("Oracle.json"))
+			.expect("second Oracle.json")
+	);
 
-	let Second_Receipt =
+	assert_eq!(
+		First_Receipt,
 		std::fs::read_to_string(Water.join("receipts/Oracle.json"))
-			.expect("second receipt");
-
-	assert_eq!(First, Second);
-
-	assert_eq!(First_Receipt, Second_Receipt);
+			.expect("second receipt")
+	);
 }
 
 /// Proves diagnostics are summarized to 64 rows and present input digests are
@@ -376,10 +382,10 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 		)
 	);
 
-	let Receipt =
-		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt");
-
-	assert_eq!(Receipt, Value);
+	assert_eq!(
+		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt"),
+		Value
+	);
 }
 
 /// Proves a missing Editor and malformed diagnostics refuse.
@@ -409,39 +415,40 @@ fn Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics() {
 fn Oracle_Records_Bounded_Execution_Receipt() {
 	let (_Root, Editor, Water) = Fixture();
 
-	let Receipt = json!({
-		"cases": [
-			{
-				"file": "src/vs/workbench/api/test/Sample.test.ts",
-				"status": "passed",
-				"suite": "Alpha",
-				"test": "one"
-			},
-			{
-				"file": "src/vs/workbench/api/test/Sample.test.ts",
-				"status": "skipped",
-				"suite": "Alpha",
-				"test": "two"
-			},
-			{
-				"file": "src/vs/workbench/api/test/Other.test.ts",
-				"status": "passed",
-				"suite": "Beta",
-				"test": "three"
-			}
-		],
-		"failed": 0,
-		"files": 2,
-		"passed": 2,
-		"runner": "mocha 12.0.3 / Node v24.22.3",
-		"skipped": 1,
-		"status": "bounded",
-		"suites": 2,
-		"tests": 3
-	});
-
-	JSON::Write(&Water.join("OracleExecution.json"), &Receipt)
-		.expect("write execution receipt");
+	JSON::Write(
+		&Water.join("OracleExecution.json"),
+		&json!({
+			"cases": [
+				{
+					"file": "src/vs/workbench/api/test/Sample.test.ts",
+					"status": "passed",
+					"suite": "Alpha",
+					"test": "one"
+				},
+				{
+					"file": "src/vs/workbench/api/test/Sample.test.ts",
+					"status": "skipped",
+					"suite": "Alpha",
+					"test": "two"
+				},
+				{
+					"file": "src/vs/workbench/api/test/Other.test.ts",
+					"status": "passed",
+					"suite": "Beta",
+					"test": "three"
+				}
+			],
+			"failed": 0,
+			"files": 2,
+			"passed": 2,
+			"runner": "mocha 12.0.3 / Node v24.22.3",
+			"skipped": 1,
+			"status": "bounded",
+			"suites": 2,
+			"tests": 3
+		}),
+	)
+	.expect("write execution receipt");
 
 	let Execution_Digest =
 		Hosted::Digest::File(&Water.join("OracleExecution.json"))
@@ -506,10 +513,12 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 		]
 	);
 
-	let Digests = Value.get("digests").expect("digests object");
-
 	assert_eq!(
-		Digests.get("execution").and_then(Value::as_str),
+		Value
+			.get("digests")
+			.expect("digests object")
+			.get("execution")
+			.and_then(Value::as_str),
 		Some(Execution_Digest.as_str())
 	);
 
@@ -546,10 +555,10 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 		"gap reason must keep the full-suite limitation"
 	);
 
-	let Receipt_Value =
-		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt");
-
-	assert_eq!(Receipt_Value, Value);
+	assert_eq!(
+		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt"),
+		Value
+	);
 }
 
 /// Proves a `status:full` receipt that does not cover every parsed file, suite
@@ -558,27 +567,28 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 fn Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete() {
 	let (_Root, Editor, Water) = Fixture();
 
-	let Receipt = json!({
-		"cases": [
-			{
-				"file": "src/vs/workbench/api/test/Sample.test.ts",
-				"status": "passed",
-				"suite": "Alpha",
-				"test": "one"
-			}
-		],
-		"failed": 0,
-		"files": 1,
-		"passed": 1,
-		"runner": "mocha 12.0.3 / Node v24.22.3",
-		"skipped": 0,
-		"status": "full",
-		"suites": 1,
-		"tests": 1
-	});
-
-	JSON::Write(&Water.join("OracleExecution.json"), &Receipt)
-		.expect("write incomplete full receipt");
+	JSON::Write(
+		&Water.join("OracleExecution.json"),
+		&json!({
+			"cases": [
+				{
+					"file": "src/vs/workbench/api/test/Sample.test.ts",
+					"status": "passed",
+					"suite": "Alpha",
+					"test": "one"
+				}
+			],
+			"failed": 0,
+			"files": 1,
+			"passed": 1,
+			"runner": "mocha 12.0.3 / Node v24.22.3",
+			"skipped": 0,
+			"status": "full",
+			"suites": 1,
+			"tests": 1
+		}),
+	)
+	.expect("write incomplete full receipt");
 
 	let Value = Oracle::Fn(&Editor, &Water).expect("oracle");
 
@@ -606,33 +616,34 @@ fn Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete() {
 fn Oracle_Accepts_Complete_Full_Suite_Receipt() {
 	let (_Root, Editor, Water) = Fixture();
 
-	let Receipt = json!({
-		"cases": [
-			{
-				"file": "src/vs/workbench/api/test/Sample.test.ts",
-				"status": "passed",
-				"suite": "Alpha",
-				"test": "one"
-			},
-			{
-				"file": "src/vs/workbench/api/test/Sample.test.ts",
-				"status": "skipped",
-				"suite": "Alpha",
-				"test": "two"
-			}
-		],
-		"failed": 0,
-		"files": 1,
-		"passed": 1,
-		"runner": "mocha 12.0.3 / Node v24.22.3",
-		"skipped": 1,
-		"status": "full",
-		"suites": 1,
-		"tests": 2
-	});
-
-	JSON::Write(&Water.join("OracleExecution.json"), &Receipt)
-		.expect("write complete full receipt");
+	JSON::Write(
+		&Water.join("OracleExecution.json"),
+		&json!({
+			"cases": [
+				{
+					"file": "src/vs/workbench/api/test/Sample.test.ts",
+					"status": "passed",
+					"suite": "Alpha",
+					"test": "one"
+				},
+				{
+					"file": "src/vs/workbench/api/test/Sample.test.ts",
+					"status": "skipped",
+					"suite": "Alpha",
+					"test": "two"
+				}
+			],
+			"failed": 0,
+			"files": 1,
+			"passed": 1,
+			"runner": "mocha 12.0.3 / Node v24.22.3",
+			"skipped": 1,
+			"status": "full",
+			"suites": 1,
+			"tests": 2
+		}),
+	)
+	.expect("write complete full receipt");
 
 	let Value = Oracle::Fn(&Editor, &Water).expect("oracle");
 
@@ -653,10 +664,12 @@ fn Oracle_Accepts_Complete_Full_Suite_Receipt() {
 		"complete full receipt must be reported as full"
 	);
 
-	let Policy = Value.get("policy").expect("policy object");
-
 	assert_eq!(
-		Policy.pointer("/fullSuite/supported").and_then(Value::as_bool),
+		Value
+			.get("policy")
+			.expect("policy object")
+			.pointer("/fullSuite/supported")
+			.and_then(Value::as_bool),
 		Some(false)
 	);
 }

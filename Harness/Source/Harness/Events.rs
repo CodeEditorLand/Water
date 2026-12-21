@@ -263,10 +263,11 @@ pub fn From_Store(
 	for Target in Target {
 		let Items = By_Path.get(Target).cloned().unwrap_or_default();
 
-		let Text = serde_json::to_string(&Items)
-			.map_err(|Error| format!("Events_Export_Failed: {}", Error))?;
-
-		Drained.push((Target.clone(), Text));
+		Drained.push((
+			Target.clone(),
+			serde_json::to_string(&Items)
+				.map_err(|Error| format!("Events_Export_Failed: {}", Error))?,
+		));
 
 		Used.insert(Target.clone(), ());
 	}
@@ -276,10 +277,11 @@ pub fn From_Store(
 			continue;
 		}
 
-		let Text = serde_json::to_string(Items)
-			.map_err(|Error| format!("Events_Export_Failed: {}", Error))?;
-
-		Drained.push((Path.clone(), Text));
+		Drained.push((
+			Path.clone(),
+			serde_json::to_string(Items)
+				.map_err(|Error| format!("Events_Export_Failed: {}", Error))?,
+		));
 	}
 
 	Ok(Fn(Context, Target, &Drained))

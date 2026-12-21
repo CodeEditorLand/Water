@@ -298,12 +298,13 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 							format!("{}: {Error}", File.display())
 						})?;
 
-					let Artifact = File
-						.file_stem()
-						.and_then(|Item| Item.to_str())
-						.unwrap_or("");
-
-					Surface::Surface::Gate(&Map, &Model, Artifact)?;
+					Surface::Surface::Gate(
+						&Map,
+						&Model,
+						File.file_stem()
+							.and_then(|Item| Item.to_str())
+							.unwrap_or(""),
+					)?;
 				},
 
 				_ => {},
@@ -413,12 +414,11 @@ fn Fixture_Determinism(WaterDir:&Path) -> Result<String, String> {
 fn Tests() -> Result<String, String> {
 	let Manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Nested = std::env::var_os("WATER_SELFCHECK_TESTS").is_some()
+	if std::env::var_os("WATER_SELFCHECK_TESTS").is_some()
 		|| std::env::var_os("CARGO_MANIFEST_DIR")
 			.map(|Dir| Path::new(&Dir) == Manifest)
-			.unwrap_or(false);
-
-	if Nested {
+			.unwrap_or(false)
+	{
 		return Ok("skipped: nested selfcheck".to_string());
 	}
 

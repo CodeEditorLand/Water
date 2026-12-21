@@ -79,11 +79,12 @@ fn EditorTree() -> tempfile::TempDir {
 async fn Port_Zero_Is_Refused_Before_Editor() {
 	let Water = tempfile::tempdir().unwrap();
 
-	let Missing = Water.path().join("no-editor-here");
-
-	let Error = Harness::Fn(&Missing, Water.path(), 0).await.unwrap_err();
-
-	assert_eq!(Error, "Port_Invalid");
+	assert_eq!(
+		Harness::Fn(&Water.path().join("no-editor-here"), Water.path(), 0)
+			.await
+			.unwrap_err(),
+		"Port_Invalid"
+	);
 }
 
 /// Proves a missing Editor directory is refused as `Editor_Missing`.
@@ -91,11 +92,12 @@ async fn Port_Zero_Is_Refused_Before_Editor() {
 async fn Missing_Editor_Is_Refused() {
 	let Water = tempfile::tempdir().unwrap();
 
-	let Missing = Water.path().join("no-editor-here");
-
-	let Error = Harness::Fn(&Missing, Water.path(), 9333).await.unwrap_err();
-
-	assert_eq!(Error, "Editor_Missing");
+	assert_eq!(
+		Harness::Fn(&Water.path().join("no-editor-here"), Water.path(), 9333)
+			.await
+			.unwrap_err(),
+		"Editor_Missing"
+	);
 }
 
 /// Proves an Editor without `package.json` is refused as
@@ -106,12 +108,12 @@ async fn Editor_Without_Package_JSON_Is_Refused() {
 
 	std::fs::create_dir_all(Editor.path().join("src")).unwrap();
 
-	let Water = tempfile::tempdir().unwrap();
-
-	let Error =
-		Harness::Fn(Editor.path(), Water.path(), 9333).await.unwrap_err();
-
-	assert_eq!(Error, "Editor_Package_Missing");
+	assert_eq!(
+		Harness::Fn(Editor.path(), tempfile::tempdir().unwrap().path(), 9333)
+			.await
+			.unwrap_err(),
+		"Editor_Package_Missing"
+	);
 }
 
 /// Proves an Editor without `src/` is refused as `Editor_Source_Missing`.
@@ -121,12 +123,12 @@ async fn Editor_Without_Source_Is_Refused() {
 
 	std::fs::write(Editor.path().join("package.json"), "{}").unwrap();
 
-	let Water = tempfile::tempdir().unwrap();
-
-	let Error =
-		Harness::Fn(Editor.path(), Water.path(), 9333).await.unwrap_err();
-
-	assert_eq!(Error, "Editor_Source_Missing");
+	assert_eq!(
+		Harness::Fn(Editor.path(), tempfile::tempdir().unwrap().path(), 9333)
+			.await
+			.unwrap_err(),
+		"Editor_Source_Missing"
+	);
 }
 
 /// Proves a file at the Water directory path is refused as `WaterDir_Invalid`.
@@ -140,9 +142,10 @@ async fn WaterDir_That_Is_A_File_Is_Refused() {
 
 	std::fs::write(&Water, "file").unwrap();
 
-	let Error = Harness::Fn(Editor.path(), &Water, 9333).await.unwrap_err();
-
-	assert_eq!(Error, "WaterDir_Invalid");
+	assert_eq!(
+		Harness::Fn(Editor.path(), &Water, 9333).await.unwrap_err(),
+		"WaterDir_Invalid"
+	);
 }
 
 /// Proves `Validate::Port` refuses `0` and accepts `1..=65535`.
@@ -276,17 +279,18 @@ fn Server_Entry_Prefers_Serve_Then_Server_Main() {
 /// `Server_Tree_Missing`.
 #[test]
 fn Server_Root_Refuses_Missing_Tree() {
-	let Rest = tempfile::tempdir().unwrap();
-
-	assert_eq!(Server::Root(Rest.path()).unwrap_err(), "Server_Tree_Missing");
+	assert_eq!(
+		Server::Root(tempfile::tempdir().unwrap().path()).unwrap_err(),
+		"Server_Tree_Missing"
+	);
 }
 
 /// Proves `Server::Target` ends in `Target/Microsoft/VSCode`.
 #[test]
 fn Server_Target_Uses_Rest_Default_Layout() {
-	let Target = Server::Target(Path::new("/rest"));
-
-	assert!(Target.ends_with("Target/Microsoft/VSCode"));
+	assert!(
+		Server::Target(Path::new("/rest")).ends_with("Target/Microsoft/VSCode")
+	);
 }
 
 /// Proves `Server::Reusable_Tree` requires both an entry and
@@ -424,11 +428,12 @@ fn Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir() {
 
 	std::fs::write(&ProbeFile, "x").unwrap();
 
-	let Relative = Root.path().strip_prefix(&Cwd).unwrap();
-
-	let Resolved =
-		Probe::Resolve_With(Relative, "", &Cwd.join("missing-probe.node"))
-			.unwrap();
+	let Resolved = Probe::Resolve_With(
+		Root.path().strip_prefix(&Cwd).unwrap(),
+		"",
+		&Cwd.join("missing-probe.node"),
+	)
+	.unwrap();
 
 	assert!(Path::new(&Resolved).is_absolute());
 
@@ -477,10 +482,8 @@ fn Synthetic_Is_Noop_Without_Schema_And_Refuses_Missing_Dictionary() {
 /// `<Water>/Harness/Environment/production`.
 #[test]
 fn Environment_Directory_Is_Under_Water_Dir() {
-	let Root = Path::new("/water");
-
 	assert_eq!(
-		Environment::Directory(Root),
+		Environment::Directory(Path::new("/water")),
 		PathBuf::from("/water/Harness/Environment/production")
 	);
 }
@@ -600,10 +603,10 @@ fn Events_Main_Target_Records_Switch_Row_Per_Target() {
 	for Row in DrainedRows {
 		let Target = Row["target"].as_str().unwrap();
 
-		let RowEvents = Row["events"].as_array().unwrap();
-
 		assert!(
-			RowEvents
+			Row["events"]
+				.as_array()
+				.unwrap()
 				.iter()
 				.any(|Event| Event["Port"].as_str() == Some("CDP/switch")),
 			"target {} did not record CDP/switch",
@@ -711,9 +714,10 @@ fn CDP_Splits_CDP_And_Renderer_Rows_With_Sorted_Targets_And_Digest() {
 
 	assert_eq!(Value["port"], 9231);
 
-	let Expected_WaterDir = Root.path().to_string_lossy().to_string();
-
-	assert_eq!(Value["waterDir"].as_str(), Some(Expected_WaterDir.as_str()));
+	assert_eq!(
+		Value["waterDir"].as_str(),
+		Some(Root.path().to_string_lossy().to_string().as_str())
+	);
 
 	assert_eq!(
 		Value["targets"],
@@ -730,11 +734,17 @@ fn CDP_Splits_CDP_And_Renderer_Rows_With_Sorted_Targets_And_Digest() {
 
 	assert_eq!(Items[2]["Port"], "Shock/Drain");
 
-	let Compact = serde_json::to_string(Items).expect("compact events");
-
-	let Digest = Hosted::Digest::Bytes_Fn(Compact.as_bytes());
-
-	assert_eq!(Value["digest"].as_str(), Some(Digest.as_str()));
+	assert_eq!(
+		Value["digest"].as_str(),
+		Some(
+			Hosted::Digest::Bytes_Fn(
+				serde_json::to_string(Items)
+					.expect("compact events")
+					.as_bytes()
+			)
+			.as_str()
+		)
+	);
 
 	assert_eq!(CDP::Fn(&Context, &Events).expect("repeat CDP split"), Value);
 }
@@ -793,15 +803,12 @@ fn CDP_Write_Writes_Deterministic_Sidecar_File() {
 
 	let Path = CDP::Path(Root.path());
 
-	let FirstBytes = std::fs::read(&Path).expect("sidecar bytes");
+	assert_eq!(First, CDP::Write(&Context, &Events).expect("second CDP write"));
 
-	let Second = CDP::Write(&Context, &Events).expect("second CDP write");
-
-	let SecondBytes = std::fs::read(&Path).expect("sidecar bytes");
-
-	assert_eq!(First, Second);
-
-	assert_eq!(FirstBytes, SecondBytes);
+	assert_eq!(
+		std::fs::read(&Path).expect("sidecar bytes"),
+		std::fs::read(&Path).expect("sidecar bytes")
+	);
 
 	assert_eq!(Hosted::JSON::Read(&Path).expect("sidecar parses"), First);
 
@@ -900,43 +907,41 @@ fn ExtHost_Frame_Encodes_Control_Header_And_Body() {
 /// URLs, drops page and URL-less entries, and deduplicates URLs.
 #[test]
 fn Ready_Filter_Keeps_Node_Target_With_Debugger_Urls() {
-	let Value = serde_json::json!([
-		{
-			"id":"1",
-			"title":"node /server/serve.js",
-			"type":"node",
-			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/1"
-		},
-
-		{
-			"id":"2",
-			"title":"page",
-			"type":"page",
-			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/2"
-		},
-
-		{
-			"id":"3",
-			"title":"node no url",
-			"type":"node"
-		},
-
-		{
-			"id":"4",
-			"title":"duplicate",
-			"type":"node",
-			"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/1"
-		},
-
-		{
-			"id":"5",
-			"title":"ext host",
-			"webSocketDebuggerUrl":"ws://127.0.0.1:9230/devtools/page/5"
-		}
-	]);
-
 	assert_eq!(
-		Ready::Filter(&Value),
+		Ready::Filter(&serde_json::json!([
+			{
+				"id":"1",
+				"title":"node /server/serve.js",
+				"type":"node",
+				"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/1"
+			},
+
+			{
+				"id":"2",
+				"title":"page",
+				"type":"page",
+				"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/2"
+			},
+
+			{
+				"id":"3",
+				"title":"node no url",
+				"type":"node"
+			},
+
+			{
+				"id":"4",
+				"title":"duplicate",
+				"type":"node",
+				"webSocketDebuggerUrl":"ws://127.0.0.1:9229/devtools/page/1"
+			},
+
+			{
+				"id":"5",
+				"title":"ext host",
+				"webSocketDebuggerUrl":"ws://127.0.0.1:9230/devtools/page/5"
+			}
+		])),
 		vec![
 			"ws://127.0.0.1:9229/devtools/page/1".to_string(),
 			"ws://127.0.0.1:9230/devtools/page/5".to_string()
@@ -952,9 +957,31 @@ async fn Ready_Target_Fetches_And_Filters_JSON_List() {
 
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
-	let Address = Listener.local_addr().unwrap();
+	assert_eq!(
+		(loop {
+			match Ready::Target(&Listener.local_addr().unwrap().to_string())
+				.await
+			{
+				Ok(URLs) => break URLs,
 
-	let Server = tokio::spawn(async move {
+				Err(Error)
+					if tokio::time::Instant::now()
+						< (tokio::time::Instant::now()
+							+ std::time::Duration::from_secs(15)) =>
+				{
+					let _ = Error;
+
+					tokio::time::sleep(std::time::Duration::from_millis(25))
+						.await;
+				},
+
+				Err(Error) => panic!("Ready_Target failed: {Error}"),
+			}
+		}),
+		vec!["ws://127.0.0.1:9999/devtools/page/1".to_string()]
+	);
+
+	tokio::spawn(async move {
 		loop {
 			let Ok((mut Socket, _)) = Listener.accept().await else {
 				break;
@@ -981,28 +1008,7 @@ async fn Ready_Target_Fetches_And_Filters_JSON_List() {
 			}
 			.await;
 		}
-	});
-
-	let Deadline =
-		tokio::time::Instant::now() + std::time::Duration::from_secs(15);
-
-	let URLs = loop {
-		match Ready::Target(&Address.to_string()).await {
-			Ok(URLs) => break URLs,
-
-			Err(Error) if tokio::time::Instant::now() < Deadline => {
-				let _ = Error;
-
-				tokio::time::sleep(std::time::Duration::from_millis(25)).await;
-			},
-
-			Err(Error) => panic!("Ready_Target failed: {Error}"),
-		}
-	};
-
-	assert_eq!(URLs, vec!["ws://127.0.0.1:9999/devtools/page/1".to_string()]);
-
-	Server.abort();
+	}).abort();
 }
 
 /// Proves `Activate` frame, RPC request/reply encoding and parsing, and default
@@ -1346,8 +1352,6 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 		)
 		.unwrap();
 
-	let Target = vec!["ws://target/1".to_string()];
-
 	let Drained = vec![(
 		"ws://target/1".to_string(),
 		serde_json::to_string(&vec![
@@ -1357,7 +1361,13 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 		.unwrap(),
 	)];
 
-	Events::Merge(&mut Store, None, &Target, &Drained).unwrap();
+	Events::Merge(
+		&mut Store,
+		None,
+		&vec!["ws://target/1".to_string()],
+		&Drained,
+	)
+	.unwrap();
 
 	assert_eq!(Store.Count_All(), 2);
 
@@ -1378,9 +1388,7 @@ fn Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target() {
 
 	assert_eq!(Store.Count(Sessions[1].0), 1);
 
-	let Reopened = ::Events::Durable::Store::Open(&File).unwrap();
-
-	assert_eq!(Reopened.Count_All(), 2);
+	assert_eq!(::Events::Durable::Store::Open(&File).unwrap().Count_All(), 2);
 }
 
 /// Proves `Events::From_Store` exports the same JSON shape and keys as
@@ -1454,15 +1462,21 @@ fn Events_Export_From_Store_Keeps_Events_JSON_Shape() {
 
 	assert_eq!(Value["targets"].as_array().unwrap().len(), 1);
 
-	let Drained = vec![(
-		"ws://target/1".to_string(),
-		serde_json::to_string(&vec![EventRow("A", 1), EventRow("B", 1)])
-			.unwrap(),
-	)];
-
-	let Direct = Events::Fn(&Context, &Target, &Drained);
-
-	assert_eq!(Value, Direct);
+	assert_eq!(
+		Value,
+		Events::Fn(
+			&Context,
+			&Target,
+			&vec![(
+				"ws://target/1".to_string(),
+				serde_json::to_string(&vec![
+					EventRow("A", 1),
+					EventRow("B", 1)
+				])
+				.unwrap(),
+			)]
+		)
+	);
 }
 
 /// Proves the live Unix-socket reader feeds rows into the durable store and
@@ -1515,9 +1529,7 @@ async fn Live_Socket_Reader_Feeds_Durable_Store() {
 
 	let Ledger = Store.lock().unwrap();
 
-	let Export = Ledger.Export().unwrap();
-
-	assert_eq!(Export[0].Row.Port, "Socket/A");
+	assert_eq!(Ledger.Export().unwrap()[0].Row.Port, "Socket/A");
 
 	assert_eq!(Ledger.Sessions()[0].1.Path, "pid:11");
 

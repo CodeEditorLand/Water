@@ -161,10 +161,10 @@ fn Fn_Derives_Exact_Names() {
 
 	let (_Root, Common, Mountain, WaterDir) = Tree(&Model);
 
-	let Count =
-		Surface::Fn(&Common, &Mountain, &WaterDir).expect("surface generated");
-
-	assert_eq!(Count, 14);
+	assert_eq!(
+		Surface::Fn(&Common, &Mountain, &WaterDir).expect("surface generated"),
+		14
+	);
 
 	let JSON = WaterDir
 		.join("Generated")
@@ -179,7 +179,7 @@ fn Fn_Derives_Exact_Names() {
 
 	assert_eq!(Object.len(), 14);
 
-	let Expected = [
+	for (Key, SurfacePath) in [
 		(
 			"completionProvider",
 			"VSCodeAPI/languages/registerCompletionItemProvider",
@@ -224,9 +224,7 @@ fn Fn_Derives_Exact_Names() {
 			"inlineCompletionsProvider",
 			"VSCodeAPI/languages/registerInlineCompletionItemProvider",
 		),
-	];
-
-	for (Key, SurfacePath) in Expected {
+	] {
 		assert_eq!(
 			Object.get(Key).and_then(|Value| Value.as_str()),
 			Some(SurfacePath),
@@ -354,52 +352,57 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 
 	let Shape_Methods = &Inventory.Shape_Methods;
 
-	let Exact = [
+	for (Variant, Method) in [
 		("LinkedEditingRange", "$provideLinkedEditingRanges"),
 		("WorkspaceSymbol", "$provideWorkspaceSymbols"),
 		("SemanticTokens", "$provideDocumentSemanticTokens"),
 		("InlineCompletion", "$provideInlineCompletions"),
-	];
-
-	for (Variant, Method) in Exact {
-		let Found = Surface::Provide_Methods()
-			.iter()
-			.find(|(Name, _)| *Name == Variant)
-			.map(|(_, Method)| *Method);
-
-		assert_eq!(Found, Some(Method), "wrong method for {Variant}");
+	] {
+		assert_eq!(
+			Surface::Provide_Methods()
+				.iter()
+				.find(|(Name, _)| *Name == Variant)
+				.map(|(_, Method)| *Method),
+			Some(Method),
+			"wrong method for {Variant}"
+		);
 	}
 
-	let Prepare = Surface::Prepare_Methods()
-		.iter()
-		.find(|(Name, _)| *Name == "PrepareRename")
-		.map(|(_, Method)| *Method);
-
-	assert_eq!(Prepare, Some("$resolveRenameLocation"));
-
-	let Provide:BBTreeMap<String, String> = Surface::Provide_Methods()
-		.iter()
-		.map(|(Variant, Method)| {
-			((*Variant).to_string(), (*Method).to_string())
-		})
-		.collect();
+	assert_eq!(
+		Surface::Prepare_Methods()
+			.iter()
+			.find(|(Name, _)| *Name == "PrepareRename")
+			.map(|(_, Method)| *Method),
+		Some("$resolveRenameLocation")
+	);
 
 	Surface::Gate_Protocol(
-		&Provide,
+		&{
+			let Eliminated:BBTreeMap<String, String> =
+				Surface::Provide_Methods()
+					.iter()
+					.map(|(Variant, Method)| {
+						((*Variant).to_string(), (*Method).to_string())
+					})
+					.collect();
+			Eliminated
+		},
 		Shape_Methods,
 		"ExtHostLanguageFeaturesShape",
 	)
 	.expect("exact provide methods pass");
 
-	let Prepare_Map:BBTreeMap<String, String> = Surface::Prepare_Methods()
-		.iter()
-		.map(|(Operation, Method)| {
-			((*Operation).to_string(), (*Method).to_string())
-		})
-		.collect();
-
 	Surface::Gate_Protocol(
-		&Prepare_Map,
+		&{
+			let Eliminated:BBTreeMap<String, String> =
+				Surface::Prepare_Methods()
+					.iter()
+					.map(|(Operation, Method)| {
+						((*Operation).to_string(), (*Method).to_string())
+					})
+					.collect();
+			Eliminated
+		},
 		Shape_Methods,
 		"ExtHostLanguageFeaturesShape",
 	)
@@ -478,14 +481,15 @@ fn Real_Repo_Derives_All_Mapped_Variants() {
 
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	let Count = Surface::Fn(
-		&Repo.join("Element/Common"),
-		&Repo.join("Element/Mountain"),
-		Dir.path(),
-	)
-	.expect("real surface generated");
-
-	assert_eq!(Count, 29);
+	assert_eq!(
+		Surface::Fn(
+			&Repo.join("Element/Common"),
+			&Repo.join("Element/Mountain"),
+			Dir.path(),
+		)
+		.expect("real surface generated"),
+		29
+	);
 
 	assert!(
 		Dir.path()

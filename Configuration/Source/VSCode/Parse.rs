@@ -89,9 +89,10 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 			.collect();
 
 		for Method in Model.Methods.iter() {
-			let ID = format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name);
-
-			if Known.insert(ID) {
+			if Known.insert(format!(
+				"VSCodeAPI/{}/{}",
+				Method.Namespace, Method.Name
+			)) {
 				Surface.push((Method.Namespace.clone(), Method.Name.clone()));
 			}
 		}

@@ -178,15 +178,15 @@ fn Read_Protocol(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
 				.ok_or_else(|| format!("Protocol_Invalid:methods:{}", Shape))?;
 
 			for Method in Items {
-				let Name = Method
-					.as_str()
-					.filter(|Item| Item.starts_with('$') && Item.len() > 1)
-					.ok_or_else(|| {
-						format!("Protocol_Invalid:method:{}", Shape)
-					})?
-					.to_string();
-
-				if !Names.insert(Name) {
+				if !Names.insert(
+					Method
+						.as_str()
+						.filter(|Item| Item.starts_with('$') && Item.len() > 1)
+						.ok_or_else(|| {
+							format!("Protocol_Invalid:method:{}", Shape)
+						})?
+						.to_string(),
+				) {
 					return Err(format!(
 						"Protocol_Invalid:duplicate_method:{}",
 						Shape
@@ -457,16 +457,13 @@ fn Read_Products(
 
 /// Renders one shape row object literal.
 fn Shape_Text(Row:&ShapeRow) -> String {
-	let Methods = Row
-		.Methods
-		.iter()
-		.map(|Method| Hosted::TS::Quote(Method))
-		.collect::<Vec<_>>()
-		.join(", ");
-
 	format!(
 		"{{ Corroborated: true, Methods: [{}], Product: true, Relay: {}, Shape: {}, State: {}, Surface: {}, Upstream: {} }}",
-		Methods,
+		Row.Methods
+			.iter()
+			.map(|Method| Hosted::TS::Quote(Method))
+			.collect::<Vec<_>>()
+			.join(", "),
 		Row.Relay,
 		Hosted::TS::Quote(&Row.Shape),
 		Hosted::TS::Quote(&Row.State),
@@ -499,18 +496,6 @@ fn MainContext_Source(
 
 	Upstream:usize,
 ) -> String {
-	let Shape_Entries = Shapes
-		.iter()
-		.map(|Row| format!("\t{}", Shape_Text(Row)))
-		.collect::<Vec<_>>()
-		.join(",\n");
-
-	let Method_Entries = Methods
-		.iter()
-		.map(|Row| format!("\t{}", Method_Text(Row)))
-		.collect::<Vec<_>>()
-		.join(",\n");
-
 	let mut Out = Hosted::Text::Builder::New();
 
 	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
@@ -547,7 +532,11 @@ fn MainContext_Source(
 		None,
 		&format!(
 			"[\n{}\n] as const satisfies readonly MainContextShapeRow[]",
-			Shape_Entries
+			Shapes
+				.iter()
+				.map(|Row| format!("\t{}", Shape_Text(Row)))
+				.collect::<Vec<_>>()
+				.join(",\n")
 		),
 	)));
 
@@ -558,7 +547,11 @@ fn MainContext_Source(
 		None,
 		&format!(
 			"[\n{}\n] as const satisfies readonly MainContextMethodRow[]",
-			Method_Entries
+			Methods
+				.iter()
+				.map(|Row| format!("\t{}", Method_Text(Row)))
+				.collect::<Vec<_>>()
+				.join(",\n")
 		),
 	)));
 

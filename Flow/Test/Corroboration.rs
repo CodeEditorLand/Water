@@ -217,21 +217,14 @@ fn Corroboration_Is_Deterministic() {
 
 	let First = Corroboration::Fn(&Dir_A).expect("first");
 
-	let Second = Corroboration::Fn(&Dir_A).expect("second");
+	assert_eq!(First, Corroboration::Fn(&Dir_A).expect("second"));
 
-	assert_eq!(First, Second);
+	assert_eq!(First, Corroboration::Fn(&Dir_B).expect("other"));
 
-	let Other = Corroboration::Fn(&Dir_B).expect("other");
-
-	assert_eq!(First, Other);
-
-	let Bytes_A =
-		std::fs::read(Dir_A.join("Corroboration.json")).expect("bytes");
-
-	let Bytes_B =
-		std::fs::read(Dir_B.join("Corroboration.json")).expect("bytes");
-
-	assert_eq!(Bytes_A, Bytes_B);
+	assert_eq!(
+		std::fs::read(Dir_A.join("Corroboration.json")).expect("bytes"),
+		std::fs::read(Dir_B.join("Corroboration.json")).expect("bytes")
+	);
 }
 
 /// Proves oracle derivation maps a normalized suite/test-file stem to a

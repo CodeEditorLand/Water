@@ -135,17 +135,18 @@ fn Collect(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 					));
 				}
 
-				let Entry =
-					By_Shape.entry(Shape.to_string()).or_insert_with(|| {
+				By_Shape
+					.entry(Shape.to_string())
+					.or_insert_with(|| {
 						ShapeEntry {
 							Surface:format!("ExtHostRPC/{}", Shape),
 							Shape:Shape.to_string(),
 							Side:crate::RPC::Side_Of(Shape).to_string(),
 							Methods:BBTreeSet::new(),
 						}
-					});
-
-				Entry.Methods.insert(Method.to_string());
+					})
+					.Methods
+					.insert(Method.to_string());
 			},
 		}
 	}

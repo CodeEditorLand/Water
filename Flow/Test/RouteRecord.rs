@@ -138,10 +138,10 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 	assert_eq!(Profiles.len(), 37);
 
 	for (Name, _) in Policy::RouteRecord::PROFILES {
-		let ID = format!("Profile/{Name}");
-
 		assert!(
-			Profiles.iter().any(|Row| Row["ID"].as_str() == Some(ID.as_str())),
+			Profiles.iter().any(|Row| {
+				Row["ID"].as_str() == Some(format!("Profile/{Name}").as_str())
+			}),
 			"missing profile {Name}"
 		);
 	}
@@ -154,10 +154,10 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 	assert_eq!(Overlays.len(), 13);
 
 	for (Name, _) in Policy::RouteRecord::OVERLAYS {
-		let ID = format!("Overlay/{Name}");
-
 		assert!(
-			Overlays.iter().any(|Row| Row["ID"].as_str() == Some(ID.as_str())),
+			Overlays.iter().any(|Row| {
+				Row["ID"].as_str() == Some(format!("Overlay/{Name}").as_str())
+			}),
 			"missing overlay {Name}"
 		);
 	}
@@ -174,19 +174,14 @@ fn Routes_Is_Deterministic() {
 
 	let First = Flow::RouteRecord::Fn(&Dir_A).expect("first");
 
-	let Second = Flow::RouteRecord::Fn(&Dir_A).expect("second");
+	assert_eq!(First, Flow::RouteRecord::Fn(&Dir_A).expect("second"));
 
-	assert_eq!(First, Second);
+	assert_eq!(First, Flow::RouteRecord::Fn(&Dir_B).expect("other"));
 
-	let Other = Flow::RouteRecord::Fn(&Dir_B).expect("other");
-
-	assert_eq!(First, Other);
-
-	let Bytes_A = std::fs::read(Dir_A.join("Routes.json")).expect("bytes A");
-
-	let Bytes_B = std::fs::read(Dir_B.join("Routes.json")).expect("bytes B");
-
-	assert_eq!(Bytes_A, Bytes_B);
+	assert_eq!(
+		std::fs::read(Dir_A.join("Routes.json")).expect("bytes A"),
+		std::fs::read(Dir_B.join("Routes.json")).expect("bytes B")
+	);
 }
 
 /// Proves the marker resolver writes `Target/Routes.json` when markers live in

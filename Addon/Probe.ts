@@ -27,9 +27,7 @@
 
 	const Path: any = process.getBuiltinModule("node:path");
 
-	const AsyncHooks: any = process.getBuiltinModule("node:async_hooks");
-
-	const Store: any = new AsyncHooks.AsyncLocalStorage();
+	const Store: any = new (process.getBuiltinModule("node:async_hooks") satisfies any).AsyncLocalStorage();
 
 	const Native: any = globalThis.__WaterNative;
 
@@ -794,9 +792,7 @@
 						if (typeof Prop !== "string") return Value;
 
 						if (typeof Value === "function") {
-							const Surface = "ExtHostRPC/" + Sid + "/" + Prop;
-
-							return Wrap(Surface, Value.bind(Target));
+							return Wrap("ExtHostRPC/" + Sid + "/" + Prop, Value.bind(Target));
 						}
 
 						return Value;
@@ -819,11 +815,9 @@
 
 				Args: any,
 			): any {
-				const Sid = typeof Proxy === "string" ? Proxy : Side(Proxy);
-
 				return Wrap(
 					"ExtHostRPC/" +
-						Sid +
+						(typeof Proxy === "string" ? Proxy : Side(Proxy)) +
 						"/" +
 						(typeof Method === "string"
 							? Method

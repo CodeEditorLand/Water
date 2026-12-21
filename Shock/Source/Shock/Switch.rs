@@ -66,7 +66,7 @@ pub async fn Multi(
 		.filter(|Target| !Target.is_empty())
 		.collect();
 
-	let Futures = Trimmed.iter().map(|Target| {
+	Ok(futures_util::future::join_all(Trimmed.iter().map(|Target| {
 		let Target = *Target;
 
 		async move {
@@ -78,9 +78,8 @@ pub async fn Multi(
 
 			(Target.to_string(), Outcome)
 		}
-	});
-
-	Ok(futures_util::future::join_all(Futures).await)
+	}))
+	.await)
 }
 
 /// Checks mode validation, per-target failure isolation and the compiled
@@ -154,9 +153,7 @@ mod Tests {
 		])
 		.await;
 
-		let Outcome = crate::Shock::Switch::Fn(&URL, "on").await.unwrap();
-
-		assert_eq!(Outcome, "on");
+		assert_eq!(crate::Shock::Switch::Fn(&URL, "on").await.unwrap(), "on");
 
 		let Seen = Server.await.unwrap();
 

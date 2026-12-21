@@ -77,17 +77,21 @@ pub(super) async fn Upgrade(
 
 	ServerPort:u16,
 ) -> Result<TcpStream, String> {
-	let Request = format!(
-		"GET /?skipWebSocketFrames=true HTTP/1.1\r\nHost: \
+	tokio::time::timeout(
+		StepTimeout,
+		Stream.write_all(
+			format!(
+				"GET /?skipWebSocketFrames=true HTTP/1.1\r\nHost: \
 		 127.0.0.1:{}\r\nUpgrade: websocket\r\nConnection: \
 		 Upgrade\r\nSec-WebSocket-Key: {}\r\nSec-WebSocket-Version: 13\r\n\r\n",
-		ServerPort, Key
-	);
-
-	tokio::time::timeout(StepTimeout, Stream.write_all(Request.as_bytes()))
-		.await
-		.map_err(|_| "ExtHost_Connect_Failed: upgrade timeout".to_string())?
-		.map_err(|Error| format!("ExtHost_Connect_Failed: {}", Error))?;
+				ServerPort, Key
+			)
+			.as_bytes(),
+		),
+	)
+	.await
+	.map_err(|_| "ExtHost_Connect_Failed: upgrade timeout".to_string())?
+	.map_err(|Error| format!("ExtHost_Connect_Failed: {}", Error))?;
 
 	let mut Buffer = Vec::new();
 
@@ -134,12 +138,13 @@ pub(super) async fn Send_Control(
 
 	Value:&Value,
 ) -> Result<(), String> {
-	let Frame = Control_Frame(&Value.to_string());
-
-	tokio::time::timeout(StepTimeout, Stream.write_all(&Frame))
-		.await
-		.map_err(|_| "ExtHost_Handshake_Failed: write timeout".to_string())?
-		.map_err(|Error| format!("ExtHost_Handshake_Failed: {}", Error))
+	tokio::time::timeout(
+		StepTimeout,
+		Stream.write_all(&Control_Frame(&Value.to_string())),
+	)
+	.await
+	.map_err(|_| "ExtHost_Handshake_Failed: write timeout".to_string())?
+	.map_err(|Error| format!("ExtHost_Handshake_Failed: {}", Error))
 }
 
 /// Reads frames until the next JSON `Control` message.
@@ -181,10 +186,8 @@ pub(super) async fn Read_Control(
 			continue;
 		}
 
-		let Value = serde_json::from_slice::<Value>(&Body).map_err(|_| {
+		return Ok(serde_json::from_slice::<Value>(&Body).map_err(|_| {
 			"ExtHost_Handshake_Failed: bad control JSON".to_string()
-		})?;
-
-		return Ok(Value);
+		})?);
 	}
 }

@@ -99,8 +99,6 @@ impl Settings {
 	) -> Self {
 		let Harness = WaterDir.join("Harness").join("Server");
 
-		let Socket = super::Live::Socket(WaterDir);
-
 		Self {
 			Entry:Entry.to_string(),
 
@@ -108,7 +106,7 @@ impl Settings {
 
 			Environment:vec![(
 				"WATER_EVENTS_SOCK".to_string(),
-				Socket.to_string_lossy().to_string(),
+				super::Live::Socket(WaterDir).to_string_lossy().to_string(),
 			)],
 
 			LogDir:WaterDir.join("Harness"),
@@ -197,7 +195,7 @@ pub fn Fn(
 		Process.process_group(0);
 	}
 
-	let Child = Process.spawn().map_err(|Error| {
+	Ok(super::Child::Guard::New(Process.spawn().map_err(|Error| {
 		match Error.kind() {
 			std::io::ErrorKind::NotFound => {
 				format!("Node_Missing: {}", Program)
@@ -205,7 +203,5 @@ pub fn Fn(
 
 			_ => format!("Node_Spawn_Failed: {}", Error),
 		}
-	})?;
-
-	Ok(super::Child::Guard::New(Child))
+	})?))
 }

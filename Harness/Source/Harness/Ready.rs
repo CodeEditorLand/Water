@@ -165,9 +165,7 @@ pub async fn Fn(
 			}
 		}
 
-		let Ready = Main.is_some() && (ExtAddress.is_none() || Ext.is_some());
-
-		if Ready {
+		if Main.is_some() && (ExtAddress.is_none() || Ext.is_some()) {
 			break;
 		}
 

@@ -149,15 +149,13 @@ pub fn Parse_Policy(Text:&str) -> Result<Vec<Policy_Surface>, String> {
 
 		let Reason = Optional_String(Object, "Reason", Index)?;
 
-		let Channel = Optional_String(Object, "Channel", Index)?;
-
 		Out.push(Policy_Surface {
 			Surface,
 			Effect,
 			Strategy,
 			Skip,
 			Reason,
-			Channel,
+			Channel:Optional_String(Object, "Channel", Index)?,
 		});
 	}
 
@@ -282,9 +280,8 @@ pub fn Write_Policy_Data(
 /// Renders the generated `API.json` value: the first-overload parameter map
 /// from `Schema.json`'s `api` section, keyed `Namespace.Name`.
 pub fn API_Value(Model:&Schema::Schema::Model) -> serde_json::Value {
-	let Map = Schema::Schema::API_Params(Model);
-
-	serde_json::to_value(Map).unwrap_or_else(|_| serde_json::json!({}))
+	serde_json::to_value(Schema::Schema::API_Params(Model))
+		.unwrap_or_else(|_| serde_json::json!({}))
 }
 
 /// Writes the generated `API.json` beside `extension.js` so the fuzzer can
@@ -492,11 +489,11 @@ pub mod Synthetic {
 			return Err("Schema_Missing".to_string());
 		}
 
-		let Value = Hosted::JSON::Read(Schema)
-			.map_err(|Error| format!("Schema_Invalid: {Error}"))?;
-
-		let Model:Model = serde_json::from_value(Value)
-			.map_err(|Error| format!("Schema_Invalid: {Error}"))?;
+		let Model:Model = serde_json::from_value(
+			Hosted::JSON::Read(Schema)
+				.map_err(|Error| format!("Schema_Invalid: {Error}"))?,
+		)
+		.map_err(|Error| format!("Schema_Invalid: {Error}"))?;
 
 		crate::Synthetic::With_Policy(&Model, Dictionary, WaterDir, Policy, Out)
 	}

@@ -170,9 +170,10 @@ fn Promoted() -> (TempDir, PathBuf) {
 
 	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
 
-	let Value = RouteState::Fn(&Dir).expect("route state");
-
-	assert_eq!(Value["counts"]["Corroborated"], json!(1));
+	assert_eq!(
+		RouteState::Fn(&Dir).expect("route state")["counts"]["Corroborated"],
+		json!(1)
+	);
 
 	let Summary = Promotion::Fn(&Dir).expect("promotion");
 
@@ -201,9 +202,11 @@ fn Assert_Corroboration_Lost(Mutate:impl Fn(&Path)) {
 
 	assert!(Error.contains("VSCodeAPI/observed"), "{Error}");
 
-	let After = std::fs::read(&Ledger_Path).expect("ledger bytes after");
-
-	assert_eq!(Before, After, "refusal must not rewrite the ledger");
+	assert_eq!(
+		Before,
+		std::fs::read(&Ledger_Path).expect("ledger bytes after"),
+		"refusal must not rewrite the ledger"
+	);
 }
 
 /// Finds one ledger row by surface.
@@ -495,19 +498,14 @@ fn RouteState_Is_Deterministic() {
 
 	let First = RouteState::Fn(&Dir_A).expect("first run");
 
-	let Second = RouteState::Fn(&Dir_A).expect("second run");
+	assert_eq!(First, RouteState::Fn(&Dir_A).expect("second run"));
 
-	assert_eq!(First, Second);
+	assert_eq!(First, RouteState::Fn(&Dir_B).expect("distinct directory run"));
 
-	let Other = RouteState::Fn(&Dir_B).expect("distinct directory run");
-
-	assert_eq!(First, Other);
-
-	let Bytes_A = std::fs::read(Dir_A.join("RouteState.json")).expect("bytes");
-
-	let Bytes_B = std::fs::read(Dir_B.join("RouteState.json")).expect("bytes");
-
-	assert_eq!(Bytes_A, Bytes_B);
+	assert_eq!(
+		std::fs::read(Dir_A.join("RouteState.json")).expect("bytes"),
+		std::fs::read(Dir_B.join("RouteState.json")).expect("bytes")
+	);
 }
 
 /// Proves `Check` accepts the generated ledger and refuses a `ProductTile` row
@@ -668,9 +666,10 @@ fn Resolves_Target_Subdirectory() {
 		}),
 	);
 
-	let Value = RouteState::Fn(Root).expect("ledger");
-
-	assert_eq!(Value["counts"]["Observed"], json!(1));
+	assert_eq!(
+		RouteState::Fn(Root).expect("ledger")["counts"]["Observed"],
+		json!(1)
+	);
 
 	assert!(Target.join("RouteState.json").is_file());
 
@@ -1031,17 +1030,13 @@ fn Check_Rejects_Invalid_Independence() {
 	let mut Value = JSON::Read(&Path).expect("read ledger");
 
 	{
-		let Rows = Value
+		Value
 			.get_mut("surfaces")
 			.and_then(|Item| Item.as_array_mut())
-			.expect("surfaces");
-
-		let Observed = Rows
+			.expect("surfaces")
 			.iter_mut()
 			.find(|Item| Item["Surface"].as_str() == Some("VSCodeAPI/observed"))
-			.expect("observed row");
-
-		Observed["Corroboration"]["Sources"] =
+			.expect("observed row")["Corroboration"]["Sources"] =
 			json!(["Policy.json", "Unobservable.json"]);
 	}
 
@@ -1206,17 +1201,13 @@ fn Check_Refuses_Corroboration_Violations() {
 	let mut Missing_Evidence = JSON::Read(&Path).expect("read ledger");
 
 	{
-		let Rows = Missing_Evidence
+		Missing_Evidence
 			.get_mut("surfaces")
 			.and_then(|Item| Item.as_array_mut())
-			.expect("surfaces");
-
-		let Observed = Rows
+			.expect("surfaces")
 			.iter_mut()
 			.find(|Item| Item["Surface"].as_str() == Some("VSCodeAPI/observed"))
-			.expect("observed row");
-
-		Observed["Corroboration"] = json!(null);
+			.expect("observed row")["Corroboration"] = json!(null);
 	}
 
 	JSON::Write(&Path, &Missing_Evidence).expect("write ledger");
@@ -1249,17 +1240,13 @@ fn Check_Refuses_Corroboration_Violations() {
 	let mut Disagreement = JSON::Read(&Path_B).expect("read ledger");
 
 	{
-		let Rows = Disagreement
+		Disagreement
 			.get_mut("surfaces")
 			.and_then(|Item| Item.as_array_mut())
-			.expect("surfaces");
-
-		let Observed = Rows
+			.expect("surfaces")
 			.iter_mut()
 			.find(|Item| Item["Surface"].as_str() == Some("VSCodeAPI/observed"))
-			.expect("observed row");
-
-		Observed["State"] = json!("Observed");
+			.expect("observed row")["State"] = json!("Observed");
 	}
 
 	JSON::Write(&Path_B, &Disagreement).expect("write ledger");
@@ -1294,19 +1281,14 @@ fn Corroboration_Is_Deterministic() {
 
 	let First = RouteState::Fn(&Dir_A).expect("first");
 
-	let Second = RouteState::Fn(&Dir_A).expect("second");
+	assert_eq!(First, RouteState::Fn(&Dir_A).expect("second"));
 
-	assert_eq!(First, Second);
+	assert_eq!(First, RouteState::Fn(&Dir_B).expect("other"));
 
-	let Other = RouteState::Fn(&Dir_B).expect("other");
-
-	assert_eq!(First, Other);
-
-	let Bytes_A = std::fs::read(Dir_A.join("RouteState.json")).expect("bytes");
-
-	let Bytes_B = std::fs::read(Dir_B.join("RouteState.json")).expect("bytes");
-
-	assert_eq!(Bytes_A, Bytes_B);
+	assert_eq!(
+		std::fs::read(Dir_A.join("RouteState.json")).expect("bytes"),
+		std::fs::read(Dir_B.join("RouteState.json")).expect("bytes")
+	);
 
 	assert_eq!(
 		Row(&First, "VSCodeAPI/observed")["Corroboration"]["Sources"],
@@ -1386,9 +1368,7 @@ fn RouteState_Preserves_Promoted_ProductTile_On_Rerun() {
 
 	RouteState::Check(&Dir).expect("ledger check");
 
-	let Second = RouteState::Fn(&Dir).expect("second rerun");
-
-	assert_eq!(Rerun, Second);
+	assert_eq!(Rerun, RouteState::Fn(&Dir).expect("second rerun"));
 }
 
 /// Proves a previously promoted `ProductTile` whose corroboration is removed,
@@ -1651,25 +1631,27 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 
 	assert_eq!(Route_Entry(&Value, "R17")["State"], json!("Classified"));
 
-	let Valid_Combinations = Routes
-		.iter()
-		.filter(|Row| {
-			Row["Kind"].as_str() == Some("Combination")
-				&& Row["Status"].as_str() == Some("Valid")
-		})
-		.count();
+	assert_eq!(
+		Routes
+			.iter()
+			.filter(|Row| {
+				Row["Kind"].as_str() == Some("Combination")
+					&& Row["Status"].as_str() == Some("Valid")
+			})
+			.count(),
+		84
+	);
 
-	assert_eq!(Valid_Combinations, 84);
-
-	let Invalid_Combinations = Routes
-		.iter()
-		.filter(|Row| {
-			Row["Kind"].as_str() == Some("Combination")
-				&& Row["Status"].as_str() == Some("Invalid")
-		})
-		.count();
-
-	assert_eq!(Invalid_Combinations, 756);
+	assert_eq!(
+		Routes
+			.iter()
+			.filter(|Row| {
+				Row["Kind"].as_str() == Some("Combination")
+					&& Row["Status"].as_str() == Some("Invalid")
+			})
+			.count(),
+		756
+	);
 
 	for Row in Routes.iter().filter(|Row| {
 		Row["Kind"].as_str() == Some("Combination")

@@ -225,13 +225,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let CDP_Port = if Port_Meta > 0 {
-		Port_Meta
-	} else {
-		Inspector_Ports.iter().next().copied().unwrap_or(0)
-	};
-
-	let Counts = json!({
+	let Value = json!({
+		"counts": json!({
 		"cdp": Kinds.get("CDP").copied().unwrap_or(0),
 		"child": Kinds.get("Child").copied().unwrap_or(0),
 		"crossProcessFlows": Cross_Process.len(),
@@ -244,10 +239,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"rpc": Kinds.get("RPC").copied().unwrap_or(0),
 		"targets": Targets.len(),
 		"worker": Kinds.get("Worker").copied().unwrap_or(0),
-	});
-
-	let Value = json!({
-		"counts": Counts,
+	}),
 		"crossProcessFlows": Cross_Process,
 		"digests": {
 			"cdpEvents": CDPDigest,
@@ -258,7 +250,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			"CDP": {
 				"events": CDP_Events,
 				"flows": CDP_Flows.iter().collect::<Vec<&String>>(),
-				"port": CDP_Port,
+				"port": (if Port_Meta > 0 {
+		Port_Meta
+	} else {
+		Inspector_Ports.iter().next().copied().unwrap_or(0)
+	}),
 				"targets": CDP_Targets,
 			},
 			"Renderer": {

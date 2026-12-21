@@ -28,8 +28,7 @@ const Arg = (name, fallback) => {
 };
 const Has = (name) => process.argv.includes(`--${name}`);
 
-const ScriptDir = dirname(fileURLToPath(import.meta.url));
-const RepoRoot = resolve(ScriptDir, "../../../..");
+const RepoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const BundleArg = Arg("bundle", "");
 const CargoArg = Arg("cargo", "");
 const Strict = Has("strict");
@@ -111,9 +110,8 @@ const ParseDefaultFeatures = (toml) => {
 	if (end < 0) return { features: [], found: false };
 	const inner = body.slice(start, end);
 	const features = [];
-	const re = /"([^"]*)"/g;
 	let m;
-	while ((m = re.exec(inner))) features.push(m[1]);
+	while ((m = /"([^"]*)"/g.exec(inner))) features.push(m[1]);
 	return { features, found: true };
 };
 

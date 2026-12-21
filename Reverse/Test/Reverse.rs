@@ -264,14 +264,11 @@ fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
 			if Path.is_dir() {
 				Visit(Base, &Path, Out);
 			} else {
-				let Relative = Path
-					.strip_prefix(Base)
-					.expect("strip base")
-					.to_string_lossy()
-					.to_string();
-
 				Out.push((
-					Relative,
+					Path.strip_prefix(Base)
+						.expect("strip base")
+						.to_string_lossy()
+						.to_string(),
 					std::fs::read_to_string(&Path).expect("read artifact"),
 				));
 			}
@@ -375,10 +372,10 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 		])
 	);
 
-	let Written =
-		JSON::Read(&Dir.join("Reverse.json")).expect("Reverse.json parses");
-
-	assert_eq!(Written, Value);
+	assert_eq!(
+		JSON::Read(&Dir.join("Reverse.json")).expect("Reverse.json parses"),
+		Value
+	);
 
 	// Every declared surface plus Module.rs and Matrix.rs is on disk.
 	for Surface in [
@@ -778,9 +775,10 @@ fn Prefers_Harness_Events_Over_Root_Events() {
 
 	Write_Events_Root(&Dir, &["completionProvider"]);
 
-	let Value = Reverse::Fn(&Dir).expect("reverse");
-
-	assert_eq!(Strings(&Value, "/observed"), vec!["registerHoverProvider"]);
+	assert_eq!(
+		Strings(&Reverse::Fn(&Dir).expect("reverse"), "/observed"),
+		vec!["registerHoverProvider"]
+	);
 }
 
 /// Asserts repeated runs produce identical JSON, bytes and artifact snapshots.
@@ -812,18 +810,14 @@ fn Deterministic_Output_Across_Runs() {
 
 	let FirstSnapshot = Snapshot(&Dir);
 
-	let Second = Reverse::Fn(&Dir).expect("second run");
+	assert_eq!(First, Reverse::Fn(&Dir).expect("second run"));
 
-	let SecondText =
-		std::fs::read_to_string(Dir.join("Reverse.json")).expect("second file");
+	assert_eq!(
+		FirstText,
+		std::fs::read_to_string(Dir.join("Reverse.json")).expect("second file")
+	);
 
-	let SecondSnapshot = Snapshot(&Dir);
-
-	assert_eq!(First, Second);
-
-	assert_eq!(FirstText, SecondText);
-
-	assert_eq!(FirstSnapshot, SecondSnapshot);
+	assert_eq!(FirstSnapshot, Snapshot(&Dir));
 
 	assert!(!FirstText.is_empty());
 
@@ -1009,34 +1003,42 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 
 		let File = syn::parse_file(&Text).expect("stub parses as Rust");
 
-		let Trait = File.items.iter().find_map(|Item| {
-			match Item {
-				syn::Item::Trait(Trait) => Some(Trait.ident.to_string()),
-
-				_ => None,
-			}
-		});
-
 		assert_eq!(
-			Trait.as_deref(),
+			File.items
+				.iter()
+				.find_map(|Item| {
+					match Item {
+						syn::Item::Trait(Trait) => {
+							Some(Trait.ident.to_string())
+						},
+
+						_ => None,
+					}
+				})
+				.as_deref(),
 			Some(Surface),
 			"trait not keyed by exact surface name for {Surface}"
 		);
 
-		let Impl = File.items.iter().find_map(|Item| {
-			match Item {
-				syn::Item::Impl(Impl) => {
-					Impl.trait_.as_ref().map(|(Path, _)| {
-						Path.segments.last().expect("segment").ident.to_string()
-					})
-				},
-
-				_ => None,
-			}
-		});
-
 		assert_eq!(
-			Impl.as_deref(),
+			File.items
+				.iter()
+				.find_map(|Item| {
+					match Item {
+						syn::Item::Impl(Impl) => {
+							Impl.trait_.as_ref().map(|(Path, _)| {
+								Path.segments
+									.last()
+									.expect("segment")
+									.ident
+									.to_string()
+							})
+						},
+
+						_ => None,
+					}
+				})
+				.as_deref(),
 			Some(Surface),
 			"impl not keyed by exact surface name for {Surface}"
 		);

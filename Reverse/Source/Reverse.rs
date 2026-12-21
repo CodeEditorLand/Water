@@ -315,32 +315,36 @@ fn Write_Artifacts(
 		Rows.push(quote! { (#Surface, #Status) });
 	}
 
-	let Module_Source = Render(
-		quote! {
-			/// Shared Mountain-side stub target implemented by every surface
-			/// trait.
-			pub struct Surface;
+	Eliminate::Emit::Write(
+		&Out.join("Module.rs"),
+		&Render(
+			quote! {
+				/// Shared Mountain-side stub target implemented by every surface
+				/// trait.
+				pub struct Surface;
 
-			#(#Modules)*
-		},
-		"//! # Reverse::Mountain::Generated::Module",
-	)?;
-
-	Eliminate::Emit::Write(&Out.join("Module.rs"), &Module_Source, "Water")
-		.map_err(|Each| Each.to_string())?;
+				#(#Modules)*
+			},
+			"//! # Reverse::Mountain::Generated::Module",
+		)?,
+		"Water",
+	)
+	.map_err(|Each| Each.to_string())?;
 
 	Paths.push(format!("{GENERATED}/Module.rs"));
 
-	let Matrix_Source = Render(
-		quote! {
-			/// Surface status table: `(surface, status)`.
-			pub const MATRIX:&[(&str, &str)] = &[#(#Rows),*];
-		},
-		"//! # Reverse::Mountain::Generated::Matrix",
-	)?;
-
-	Eliminate::Emit::Write(&Out.join("Matrix.rs"), &Matrix_Source, "Water")
-		.map_err(|Each| Each.to_string())?;
+	Eliminate::Emit::Write(
+		&Out.join("Matrix.rs"),
+		&Render(
+			quote! {
+				/// Surface status table: `(surface, status)`.
+				pub const MATRIX:&[(&str, &str)] = &[#(#Rows),*];
+			},
+			"//! # Reverse::Mountain::Generated::Matrix",
+		)?,
+		"Water",
+	)
+	.map_err(|Each| Each.to_string())?;
 
 	Paths.push(format!("{GENERATED}/Matrix.rs"));
 
@@ -354,26 +358,27 @@ fn Write_Artifacts(
 fn Surface_Source(Surface:&str, Status:&str) -> Result<String, String> {
 	let Trait = Hosted::Code::Ident(Surface);
 
-	let Tokens = quote! {
-		/// Exact schema surface name.
-		pub const SURFACE:&str = #Surface;
-
-		/// Reverse status (`observed`, `emitted` or `declared_only`).
-		pub const STATUS:&str = #Status;
-
-		/// Mountain-side stub trait keyed by the exact surface name.
-		#[allow(non_camel_case_types)]
-		pub trait #Trait {
+	Render(
+		quote! {
 			/// Exact schema surface name.
-			fn Surface(&self) -> &'static str {
-				SURFACE
+			pub const SURFACE:&str = #Surface;
+
+			/// Reverse status (`observed`, `emitted` or `declared_only`).
+			pub const STATUS:&str = #Status;
+
+			/// Mountain-side stub trait keyed by the exact surface name.
+			#[allow(non_camel_case_types)]
+			pub trait #Trait {
+				/// Exact schema surface name.
+				fn Surface(&self) -> &'static str {
+					SURFACE
+				}
 			}
-		}
 
-		impl #Trait for super::Surface {}
-	};
-
-	Render(Tokens, &format!("//! # {Surface}"))
+			impl #Trait for super::Surface {}
+		},
+		&format!("//! # {Surface}"),
+	)
 }
 
 /// Parses generated tokens with `syn` and formats them with `prettyplease`

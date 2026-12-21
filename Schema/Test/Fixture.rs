@@ -119,9 +119,10 @@ fn Round_Trip_Real_Model() {
 
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	let Count = Fixture::Fn(&Model, Dir.path()).expect("fixture generated");
-
-	assert_eq!(Count, 32 + 1 + 35);
+	assert_eq!(
+		Fixture::Fn(&Model, Dir.path()).expect("fixture generated"),
+		32 + 1 + 35
+	);
 
 	let Features = Dir.path().join("languageFeatures.ts");
 
@@ -183,25 +184,25 @@ fn Round_Trip_Real_Model() {
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
-	let InlineCompletions = Reparsed
-		.Methods
-		.iter()
-		.find(|Method| Method.Name == "registerInlineCompletionItemProvider")
-		.expect("registerInlineCompletionItemProvider method");
-
 	assert_eq!(
-		InlineCompletions.Target,
+		Reparsed
+			.Methods
+			.iter()
+			.find(|Method| {
+				Method.Name == "registerInlineCompletionItemProvider"
+			})
+			.expect("registerInlineCompletionItemProvider method")
+			.Target,
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
-	let DocumentDrop = Reparsed
-		.Methods
-		.iter()
-		.find(|Method| Method.Name == "registerDocumentDropEditProvider")
-		.expect("registerDocumentDropEditProvider method");
-
 	assert_eq!(
-		DocumentDrop.Target,
+		Reparsed
+			.Methods
+			.iter()
+			.find(|Method| Method.Name == "registerDocumentDropEditProvider")
+			.expect("registerDocumentDropEditProvider method")
+			.Target,
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 }
@@ -224,10 +225,12 @@ fn Golden_Output_Deterministic() {
 		let A =
 			std::fs::read(First.path().join(Name)).expect("first fixture file");
 
-		let B = std::fs::read(Second.path().join(Name))
-			.expect("second fixture file");
-
-		assert_eq!(A, B, "fixture output drifted for {Name}");
+		assert_eq!(
+			A,
+			std::fs::read(Second.path().join(Name))
+				.expect("second fixture file"),
+			"fixture output drifted for {Name}"
+		);
 
 		assert!(
 			!String::from_utf8_lossy(&A).contains("@ts-nocheck"),
@@ -328,11 +331,11 @@ fn Golden_Output_Deterministic() {
 		Types:Default::default(),
 	};
 
-	let Generated =
-		Fixture::Language_Features(&Minimal).expect("minimal features");
-
 	assert!(
-		Same_Program(&Generated, MINIMAL_FEATURES),
+		Same_Program(
+			&Fixture::Language_Features(&Minimal).expect("minimal features"),
+			MINIMAL_FEATURES
+		),
 		"minimal features fixture AST drifted"
 	);
 
@@ -361,10 +364,10 @@ fn Filtered_Variant_Drops_Field() {
 
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	let Count =
-		Fixture::Fn(&Filtered, Dir.path()).expect("filtered fixture generated");
-
-	assert_eq!(Count, 31 + 1 + 35);
+	assert_eq!(
+		Fixture::Fn(&Filtered, Dir.path()).expect("filtered fixture generated"),
+		31 + 1 + 35
+	);
 
 	let Features = Dir.path().join("languageFeatures.ts");
 

@@ -67,10 +67,13 @@ pub fn Fn(
 				.and_then(|Item| Item.as_str())
 				.unwrap_or("");
 
-			let Effect =
-				Item.get("Effect").and_then(|Item| Item.as_str()).unwrap_or("");
-
-			if !Surface.is_empty() && Effect == "Pure" {
+			if !Surface.is_empty()
+				&& Item
+					.get("Effect")
+					.and_then(|Item| Item.as_str())
+					.unwrap_or("")
+					== "Pure"
+			{
 				Pure.insert(Surface.to_string());
 			}
 		}

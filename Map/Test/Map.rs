@@ -74,9 +74,10 @@ fn Write_Coverage(WaterDir:&Path, Observed:&[&str]) {
 fn Fn_Refuses_Missing_Dictionary() {
 	let (Root, WaterDir) = Setup(None);
 
-	let Error = Map::Fn(&WaterDir).expect_err("must refuse");
-
-	assert_eq!(Error, "Dictionary_Missing");
+	assert_eq!(
+		Map::Fn(&WaterDir).expect_err("must refuse"),
+		"Dictionary_Missing"
+	);
 
 	assert!(
 		!Map_Path(&WaterDir).exists(),
@@ -91,9 +92,10 @@ fn Fn_Refuses_Missing_Dictionary() {
 fn Fn_Refuses_Empty_Surfaces() {
 	let (Root, WaterDir) = Setup(Some("{\"surfaces\":[]}"));
 
-	let Error = Map::Fn(&WaterDir).expect_err("must refuse");
-
-	assert_eq!(Error, "Dictionary_Missing");
+	assert_eq!(
+		Map::Fn(&WaterDir).expect_err("must refuse"),
+		"Dictionary_Missing"
+	);
 
 	assert!(!Map_Path(&WaterDir).exists());
 
@@ -105,9 +107,10 @@ fn Fn_Refuses_Empty_Surfaces() {
 fn Fn_Refuses_Malformed_Dictionary() {
 	let (Root, WaterDir) = Setup(Some("not json"));
 
-	let Error = Map::Fn(&WaterDir).expect_err("must refuse");
-
-	assert_eq!(Error, "Dictionary_Missing");
+	assert_eq!(
+		Map::Fn(&WaterDir).expect_err("must refuse"),
+		"Dictionary_Missing"
+	);
 
 	assert!(!Map_Path(&WaterDir).exists());
 
@@ -127,9 +130,7 @@ fn Fn_Writes_Schema_Derived_Exact_Rows() {
 
 	let (Root, WaterDir) = Setup(Some(&Dictionary));
 
-	let Count = Map::Fn(&WaterDir).expect("map written");
-
-	assert_eq!(Count, 2);
+	assert_eq!(Map::Fn(&WaterDir).expect("map written"), 2);
 
 	let Value = JSON::Read(&Map_Path(&WaterDir)).expect("map parses");
 
@@ -195,18 +196,16 @@ fn Fn_Augments_Candidates_With_Observed_Surfaces() {
 
 	let Second = "VSCodeAPI/comments/createCommentController";
 
-	let Dictionary = "{\"surfaces\":[\"VSCodeAPI/env/openExternal\",\"registerHoverProvider\"]}";
-
-	let (Root, WaterDir) = Setup(Some(Dictionary));
+	let (Root, WaterDir) = Setup(Some(
+		"{\"surfaces\":[\"VSCodeAPI/env/openExternal\",\"registerHoverProvider\"]}",
+	));
 
 	Write_Coverage(
 		&WaterDir,
 		&[Second, First, "registerHoverProvider", Second],
 	);
 
-	let Count = Map::Fn(&WaterDir).expect("map written");
-
-	assert_eq!(Count, 3);
+	assert_eq!(Map::Fn(&WaterDir).expect("map written"), 3);
 
 	let Bytes = std::fs::read(Map_Path(&WaterDir)).expect("read map bytes");
 

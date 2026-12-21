@@ -24,9 +24,9 @@ use Schema::Schema::Model;
 pub fn Fn(WaterDir:&Path) -> Result<Model, String> {
 	let Path = WaterDir.join("Schema.json");
 
-	let Value = Hosted::JSON::Read(&Path)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
-
-	serde_json::from_value::<Model>(Value)
-		.map_err(|Error| format!("{}: {}", Path.display(), Error))
+	serde_json::from_value::<Model>(
+		Hosted::JSON::Read(&Path)
+			.map_err(|Error| format!("{}: {}", Path.display(), Error))?,
+	)
+	.map_err(|Error| format!("{}: {}", Path.display(), Error))
 }

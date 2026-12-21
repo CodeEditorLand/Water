@@ -62,8 +62,9 @@ pub mod Parse {
 			format!("{}: {}", ProtocolPath.display(), Error)
 		})?;
 
-		let Protocol = crate::Schema::Protocol::Parse(&Text, ProtocolPath)?;
-
-		Ok(Struct { Model, Protocol })
+		Ok(Struct {
+			Model,
+			Protocol:crate::Schema::Protocol::Parse(&Text, ProtocolPath)?,
+		})
 	}
 }

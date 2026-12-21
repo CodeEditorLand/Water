@@ -190,66 +190,76 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 			}
 		}
 
-		let Args:Vec<String> =
-			Params.iter().map(Parse::Sample_Arg).collect::<Vec<String>>();
-
-		let Call = Call_Site(&Method.Name, &Args.join(", "));
-
-		Out.Line(&Call);
+		Out.Line(&Call_Site(
+			&Method.Name,
+			&{
+				let Eliminated:Vec<String> = Params
+					.iter()
+					.map(Parse::Sample_Arg)
+					.collect::<Vec<String>>();
+				Eliminated
+			}
+			.join(", "),
+		));
 	}
 
 	let Comment_Controller = Package::Comment_Controller(Model);
 
 	if let Some(API) = Comment_Controller {
-		let Args:Vec<String> = API.Params.iter().map(Parse::API_Arg).collect();
-
-		let Call = Comments_Call_Site(&Args.join(", "));
-
-		Out.Line(&Call);
+		Out.Line(&Comments_Call_Site(
+			&{
+				let Eliminated:Vec<String> =
+					API.Params.iter().map(Parse::API_Arg).collect();
+				Eliminated
+			}
+			.join(", "),
+		));
 	}
 
 	let Method_Names:Vec<String> =
 		Methods.iter().map(|Each| Parse::JSON_String(&Each.Name)).collect();
 
-	let Methods_Section = TS::Const(
+	Out.Line(&TS::Const(
 		"__WaterSyntheticMethods",
 		None,
 		&format!("[{}]", Method_Names.join(", ")),
-	);
+	));
 
-	Out.Line(&Methods_Section);
-
-	let Call_Entries:Vec<String> = Methods
-		.iter()
-		.map(|Each| {
-			TS::Property(&Each.Name, &format!("__WaterSynthetic_{}", Each.Name))
-		})
-		.collect();
-
-	let Calls_Section = TS::Const(
+	Out.Line(&TS::Const(
 		"__WaterSyntheticCalls",
 		None,
-		&TS::InlineObject(&Call_Entries),
-	);
+		&TS::InlineObject(&{
+			let Eliminated:Vec<String> = Methods
+				.iter()
+				.map(|Each| {
+					TS::Property(
+						&Each.Name,
+						&format!("__WaterSynthetic_{}", Each.Name),
+					)
+				})
+				.collect();
+			Eliminated
+		}),
+	));
 
-	Out.Line(&Calls_Section);
-
-	let Extra_Entries:Vec<String> = Comment_Controller
-		.map(|_| TS::Property(&TS::Quote(Comments_Surface), Comments_Function))
-		.into_iter()
-		.collect();
-
-	let Extras_Section = TS::Const(
+	Out.Line(&TS::Const(
 		"__WaterSyntheticExtras",
 		None,
-		&TS::InlineObject(&Extra_Entries),
-	);
+		&TS::InlineObject(&{
+			let Eliminated:Vec<String> = Comment_Controller
+				.map(|_| {
+					TS::Property(
+						&TS::Quote(Comments_Surface),
+						Comments_Function,
+					)
+				})
+				.into_iter()
+				.collect();
+			Eliminated
+		}),
+	));
 
-	Out.Line(&Extras_Section);
-
-	let Commands_Section = Commands_Function(&Methods);
-
-	Out.Line(&Commands_Section);
+	Out.Line(&Commands_Function(&Methods));
 
 	Out.Text(Run_Text);
 

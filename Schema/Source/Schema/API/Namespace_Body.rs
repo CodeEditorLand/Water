@@ -39,9 +39,12 @@ pub fn Fn(
 		},
 
 		TSNamespaceDeclarationBody::TSNamespaceDeclaration(Nested) => {
-			let Dotted = format!("{Namespace}.{}", Nested.id.name);
-
-			super::Namespace_Body::Fn(&Dotted, &Nested.body, Text, Out);
+			super::Namespace_Body::Fn(
+				&format!("{Namespace}.{}", Nested.id.name),
+				&Nested.body,
+				Text,
+				Out,
+			);
 		},
 	}
 }

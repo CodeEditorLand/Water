@@ -178,9 +178,7 @@ fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 		Configure.arg("--ninja");
 	}
 
-	let Configure = Configure.status().map_err(|Error| Error.to_string())?;
-
-	if !Configure.success() {
+	if !Configure.status().map_err(|Error| Error.to_string())?.success() {
 		return Err("Configure_Failed".into());
 	}
 
@@ -188,7 +186,7 @@ fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 		.map(|Count| Count.get())
 		.unwrap_or(1);
 
-	let Compile = match Ninja {
+	if !(match Ninja {
 		true => {
 			let mut Build = Command::new("ninja");
 
@@ -217,19 +215,18 @@ fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 
 			Build.status().map_err(|Error| Error.to_string())?
 		},
-	};
-
-	if !Compile.success() {
+	})
+	.success()
+	{
 		return Err("Build_Failed".into());
 	}
-
-	let Built = Repo.join("out").join("Release").join("node");
 
 	let Target = Prefix.join("bin").join("node");
 
 	Ensure(&Prefix.join("bin"))?;
 
-	std::fs::copy(&Built, &Target).map_err(|Error| Error.to_string())?;
+	std::fs::copy(&Repo.join("out").join("Release").join("node"), &Target)
+		.map_err(|Error| Error.to_string())?;
 
 	#[cfg(unix)]
 	{

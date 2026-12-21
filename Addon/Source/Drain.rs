@@ -21,17 +21,18 @@ use napi_derive::napi;
 /// Drains events since the cursor (or the whole ring) as a JSON array string.
 #[napi(js_name = "drain")]
 pub fn Fn() -> napi::Result<String> {
-	let Rows = match crate::Ledger::Drain().map_err(|Error| {
-		napi::Error::from_reason(format!("Events_Drain_Failed: {}", Error))
-	})? {
-		Some(Rows) => {
-			let _ = Events::Take::Fn();
+	Events::Serialize::Fn(
+		&(match crate::Ledger::Drain().map_err(|Error| {
+			napi::Error::from_reason(format!("Events_Drain_Failed: {}", Error))
+		})? {
+			Some(Rows) => {
+				let _ = Events::Take::Fn();
 
-			Rows
-		},
+				Rows
+			},
 
-		None => Events::Take::Fn().map_err(napi::Error::from_reason)?,
-	};
-
-	Events::Serialize::Fn(&Rows).map_err(napi::Error::from_reason)
+			None => Events::Take::Fn().map_err(napi::Error::from_reason)?,
+		}),
+	)
+	.map_err(napi::Error::from_reason)
 }

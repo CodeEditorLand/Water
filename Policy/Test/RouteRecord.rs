@@ -39,7 +39,9 @@ fn Editor() -> PathBuf {
 
 /// Writes the seven route-declared Node builtins into `<Out>/Dictionary.json`.
 fn Write_Dictionary(Out:&std::path::Path) {
-	let Surfaces = [
+	std::fs::write(
+		Out.join("Dictionary.json"),
+		serde_json::json!({ "surfaces": [
 		"Node/fs",
 		"Node/os",
 		"Node/crypto",
@@ -47,12 +49,10 @@ fn Write_Dictionary(Out:&std::path::Path) {
 		"Node/net",
 		"Node/http",
 		"Node/worker_threads",
-	];
-
-	let Value = serde_json::json!({ "surfaces": Surfaces });
-
-	std::fs::write(Out.join("Dictionary.json"), Value.to_string())
-		.expect("write Dictionary.json");
+	] })
+		.to_string(),
+	)
+	.expect("write Dictionary.json");
 }
 
 /// Proves pure route/variant coverage and Policy row fields.
@@ -114,12 +114,14 @@ fn RouteRecord_Covers_All_Configurations() {
 		("R31", "Gate"),
 		("R33", "Gate"),
 	] {
-		let Row = Rows
-			.iter()
-			.find(|Row| Row.ID == ID && Row.Kind == "Route")
-			.unwrap_or_else(|| panic!("missing variant route {ID}"));
-
-		assert_eq!(Row.Status, Expected, "variant route {ID} status");
+		assert_eq!(
+			Rows.iter()
+				.find(|Row| Row.ID == ID && Row.Kind == "Route")
+				.unwrap_or_else(|| panic!("missing variant route {ID}"))
+				.Status,
+			Expected,
+			"variant route {ID} status"
+		);
 	}
 
 	for Profile in [

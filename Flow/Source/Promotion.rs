@@ -96,14 +96,17 @@ fn Recompute(Ledger:&mut Value) -> Result<(usize, usize), String> {
 				|| format!("Promotion refused: State_Missing: {Surface}"),
 			)?;
 
-		let State = RouteState::State_Parse(State_Text).ok_or_else(|| {
-			format!(
-				"Promotion refused: Unknown_State: {Surface} = {State_Text}"
-			)
-		})?;
-
 		Lists
-			.entry(RouteState::State_Name(State).to_string())
+			.entry(
+				RouteState::State_Name(
+					RouteState::State_Parse(State_Text).ok_or_else(|| {
+						format!(
+							"Promotion refused: Unknown_State: {Surface} = {State_Text}"
+						)
+					})?,
+				)
+				.to_string(),
+			)
 			.or_default()
 			.push(Surface.to_string());
 
@@ -117,16 +120,16 @@ fn Recompute(Ledger:&mut Value) -> Result<(usize, usize), String> {
 				.and_then(|Item| Item.as_bool())
 				.unwrap_or(false);
 
-			let Independent = Evidence
-				.get("Independent")
-				.and_then(|Item| Item.as_bool())
-				.unwrap_or(false);
-
 			if !Agree {
 				Corroboration_Disagreements += 1;
 			}
 
-			if Agree && !Independent {
+			if Agree
+				&& !Evidence
+					.get("Independent")
+					.and_then(|Item| Item.as_bool())
+					.unwrap_or(false)
+			{
 				Corroboration_Not_Independent += 1;
 			}
 		}
@@ -286,22 +289,19 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				})?;
 
 			if State == State::ProductTile {
-				let Corroborated = Row
+				if !(Row
 					.get("Corroborated")
 					.and_then(|Item| Item.as_bool())
-					.unwrap_or(false);
-
-				let Gate_Flag = Row
-					.get("Gate")
-					.and_then(|Item| Item.as_bool())
-					.unwrap_or(false);
-
-				let Product = Row
-					.get("Product")
-					.and_then(|Item| Item.as_bool())
-					.unwrap_or(false);
-
-				if !(Corroborated && Gate_Flag && Product) {
+					.unwrap_or(false)
+					&& Row
+						.get("Gate")
+						.and_then(|Item| Item.as_bool())
+						.unwrap_or(false)
+					&& Row
+						.get("Product")
+						.and_then(|Item| Item.as_bool())
+						.unwrap_or(false))
+				{
 					return Err(format!(
 						"Promotion refused: ProductTile_Invalid: {Surface}"
 					));

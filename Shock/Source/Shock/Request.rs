@@ -54,9 +54,9 @@ pub async fn Fn(
 		.await?;
 
 		for _ in 0..128 {
-			let Text = crate::Shock::ReadText::Fn(Stream).await?;
-
-			if let Ok(Value) = Tabular::JSON::Parse(&Text) {
+			if let Ok(Value) =
+				Tabular::JSON::Parse(&crate::Shock::ReadText::Fn(Stream).await?)
+			{
 				if Value.get("id").and_then(|Item| Item.as_u64()) == Some(ID) {
 					if let Some(Error) = Value.get("error") {
 						return Err(format!("Inspector_Error:{}", Error));
@@ -100,29 +100,31 @@ pub mod TestSupport {
 
 		let Addr = Listener.local_addr().unwrap();
 
-		let Handle = tokio::spawn(async move {
-			let (Socket, _) = Listener.accept().await.unwrap();
+		(
+			format!("ws://{}/", Addr),
+			tokio::spawn(async move {
+				let (Socket, _) = Listener.accept().await.unwrap();
 
-			let mut Ws = tokio_tungstenite::accept_async(Socket).await.unwrap();
+				let mut Ws =
+					tokio_tungstenite::accept_async(Socket).await.unwrap();
 
-			let mut Seen:Vec<String> = Vec::new();
+				let mut Seen:Vec<String> = Vec::new();
 
-			for Reply in Replies {
-				let Some(Ok(Message::Text(Text))) = Ws.next().await else {
-					break;
-				};
+				for Reply in Replies {
+					let Some(Ok(Message::Text(Text))) = Ws.next().await else {
+						break;
+					};
 
-				Seen.push(Text.to_string());
+					Seen.push(Text.to_string());
 
-				Ws.send(Message::Text(Reply.into())).await.unwrap();
-			}
+					Ws.send(Message::Text(Reply.into())).await.unwrap();
+				}
 
-			let _ = Ws.close(None).await;
+				let _ = Ws.close(None).await;
 
-			Seen
-		});
-
-		(format!("ws://{}/", Addr), Handle)
+				Seen
+			}),
+		)
 	}
 }
 
@@ -156,9 +158,10 @@ mod Tests {
 			Error
 		);
 
-		let Seen = Server.await.unwrap();
-
-		assert!(Seen[0].contains("\"method\":\"Runtime.evaluate\""));
+		assert!(
+			Server.await.unwrap()[0]
+				.contains("\"method\":\"Runtime.evaluate\"")
+		);
 	}
 
 	/// Asserts an inspector error is refused with the `Inspector_Error:`

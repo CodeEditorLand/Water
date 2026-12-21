@@ -84,9 +84,7 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 
 	let Stable = Flow.get("stable").and_then(Value::as_bool).unwrap_or(false);
 
-	let Mut = false;
-
-	let _ = Mut;
+	let _ = false;
 
 	let Flow_Items:Vec<String> = vec![
 		format!("stable: {Stable}"),
@@ -184,10 +182,8 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 
 	let Digest = sha2::Sha256::digest(Body.as_bytes());
 
-	let Digest_Hex = crate::Flow::Digest::Hex::Fn(&Digest);
-
 	Ok(
-		json!({ "digest": Digest_Hex, "path": Path.display().to_string(), "text": Body }),
+		json!({ "digest": crate::Flow::Digest::Hex::Fn(&Digest), "path": Path.display().to_string(), "text": Body }),
 	)
 }
 

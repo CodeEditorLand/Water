@@ -178,36 +178,35 @@ fn Parse_Real_VSCode_Files() {
 
 	assert!(!MethodNames.contains(&"registerDocumentOnDropEditProvider"));
 
-	let CodeActions = Model
-		.Methods
-		.iter()
-		.find(|Method| Method.Name == "registerCodeActionsProvider")
-		.expect("registerCodeActionsProvider method");
-
 	assert_eq!(
-		CodeActions.Target,
+		Model
+			.Methods
+			.iter()
+			.find(|Method| Method.Name == "registerCodeActionsProvider")
+			.expect("registerCodeActionsProvider method")
+			.Target,
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
-	let InlineCompletions = Model
-		.Methods
-		.iter()
-		.find(|Method| Method.Name == "registerInlineCompletionItemProvider")
-		.expect("registerInlineCompletionItemProvider method");
-
 	assert_eq!(
-		InlineCompletions.Target,
+		Model
+			.Methods
+			.iter()
+			.find(|Method| {
+				Method.Name == "registerInlineCompletionItemProvider"
+			})
+			.expect("registerInlineCompletionItemProvider method")
+			.Target,
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
-	let DocumentDrop = Model
-		.Methods
-		.iter()
-		.find(|Method| Method.Name == "registerDocumentDropEditProvider")
-		.expect("registerDocumentDropEditProvider method");
-
 	assert_eq!(
-		DocumentDrop.Target,
+		Model
+			.Methods
+			.iter()
+			.find(|Method| Method.Name == "registerDocumentDropEditProvider")
+			.expect("registerDocumentDropEditProvider method")
+			.Target,
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 
@@ -326,10 +325,11 @@ fn Parse_Fixture_Near_Duplicates() {
 fn Write_Schema_JSON() {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	let Count = Schema::Fn(&Real_Features(), &Real_ExtHost(), Dir.path())
-		.expect("Schema.json written");
-
-	assert_eq!(Count, 32 + 1 + 35);
+	assert_eq!(
+		Schema::Fn(&Real_Features(), &Real_ExtHost(), Dir.path())
+			.expect("Schema.json written"),
+		32 + 1 + 35
+	);
 
 	let Written = Dir.path().join("Schema.json");
 
@@ -1079,13 +1079,15 @@ fn Parse_Real_Protocol_Channels() {
 
 	assert!(Execute.Param_Types.contains("SerializableObjectWithBuffers"));
 
-	let Clipboard = Protocol
-		.Channels
-		.get("MainThreadClipboard")
-		.expect("MainThreadClipboard channel");
-
 	assert!(
-		Clipboard.Methods.get("$writeText").expect("$writeText").Return_Void
+		Protocol
+			.Channels
+			.get("MainThreadClipboard")
+			.expect("MainThreadClipboard channel")
+			.Methods
+			.get("$writeText")
+			.expect("$writeText")
+			.Return_Void
 	);
 
 	// Every distinct context key and canonical identifier is an alias.

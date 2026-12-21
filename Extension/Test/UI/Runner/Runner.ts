@@ -86,11 +86,9 @@ const Native: any = {
 		console.log = Log;
 	}
 
-	const Commands: string[] = (globalThis as any).__WaterUICommands || [];
-
 	console.log(
 		JSON.stringify({
-			commands: Commands,
+			commands: ((globalThis as any).__WaterUICommands || [] satisfies string[]),
 
 			events: Events,
 

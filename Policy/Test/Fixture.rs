@@ -297,13 +297,17 @@ fn ObservedPermutationInvariance() {
 		"counts must be permutation invariant"
 	);
 
-	let First_Row = Surface(&First_Value, "VSCodeAPI/workspace/observed");
+	assert_eq!(
+		Surface(&First_Value, "VSCodeAPI/workspace/observed")["Effect"]
+			.as_str(),
+		Some("Mutating")
+	);
 
-	assert_eq!(First_Row["Effect"].as_str(), Some("Mutating"));
-
-	let Second_Row = Surface(&Second_Value, "VSCodeAPI/workspace/observed");
-
-	assert_eq!(Second_Row["Effect"].as_str(), Some("Mutating"));
+	assert_eq!(
+		Surface(&Second_Value, "VSCodeAPI/workspace/observed")["Effect"]
+			.as_str(),
+		Some("Mutating")
+	);
 }
 
 #[test]
@@ -454,9 +458,10 @@ fn Policy_Writes_Corroboration_Evidence() {
 	let Corroboration =
 		Value["corroboration"].as_array().expect("corroboration array");
 
-	let Rows = ::Policy::Corroborate::Fn(&Editor).expect("corroboration");
-
-	assert_eq!(Corroboration.len(), Rows.len());
+	assert_eq!(
+		Corroboration.len(),
+		::Policy::Corroborate::Fn(&Editor).expect("corroboration").len()
+	);
 
 	for Row in Corroboration {
 		for Key in
@@ -475,8 +480,9 @@ fn Policy_Writes_Corroboration_Evidence() {
 		}));
 	}
 
-	let Written = Hosted::JSON::Read(&Out.join("Policy.json"))
-		.expect("Policy.json valid");
-
-	assert_eq!(Written["corroboration"], Value["corroboration"]);
+	assert_eq!(
+		Hosted::JSON::Read(&Out.join("Policy.json"))
+			.expect("Policy.json valid")["corroboration"],
+		Value["corroboration"]
+	);
 }

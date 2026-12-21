@@ -130,8 +130,6 @@ const VSCodeStub: any = {
 	ProbePath: PreloadPath,
 };
 
-const RealLoad: any = Module._load;
-
 (globalThis as any).__WaterOriginalLoad = function (
 	Request: any,
 
@@ -143,7 +141,7 @@ const RealLoad: any = Module._load;
 
 	if (Request === "fake-rpc") return RPCModule;
 
-	return RealLoad.apply(this, arguments);
+	return (Module._load satisfies any).apply(this, arguments);
 };
 
 if (ProbePath) {
@@ -157,9 +155,7 @@ if (ProbePath) {
 
 	VSCode.window.showInformationMessage("hello");
 
-	const RPCMod: any = require("fake-rpc");
-
-	const Protocol: any = new RPCMod.RPCProtocol();
+	const Protocol: any = new (require("fake-rpc") satisfies any).RPCProtocol();
 
 	const ProxyObj: any = Protocol.getProxy({ sid: "ExtHostCommands" });
 
@@ -179,17 +175,13 @@ if (ProbePath) {
 
 	Channel.port2.close();
 
-	const Params: any = (globalThis as any).__WaterParams;
-
-	Params.Flow = "flow/child";
+	((globalThis as any).__WaterParams satisfies any).Flow = "flow/child";
 
 	process.env.WATER_PROBE_JS = ProbePath;
 
 	process.env.WATER_PRELOAD_PATH = PreloadPath;
 
-	const Cp: any = require("node:child_process");
-
-	const Child: any = Cp.fork(ChildPath, [], {
+	const Child: any = (require("node:child_process") satisfies any).fork(ChildPath, [], {
 		stdio: ["ignore", "ignore", "ignore", "ipc"],
 	});
 

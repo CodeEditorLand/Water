@@ -46,11 +46,12 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 	let Parsed =
 		url::Url::parse(&Base).map_err(|_| "No_Inspector_URL".to_string())?;
 
-	let Prefix = Parsed.path().trim_end_matches('/').to_string();
-
 	let mut List = Parsed.clone();
 
-	List.set_path(&format!("{}/json/list", Prefix));
+	List.set_path(&format!(
+		"{}/json/list",
+		Parsed.path().trim_end_matches('/').to_string()
+	));
 
 	let Response = reqwest::Client::new()
 		.get(List.as_str())
@@ -128,26 +129,31 @@ mod Tests {
 
 			let Body = r#"[{"id":"1","webSocketDebuggerUrl":"ws://127.0.0.1:9999/devtools/page/1"}]"#;
 
-			let Response = format!(
-				"HTTP/1.1 200 OK\r\nContent-Type: \
+			Socket
+				.write_all(
+					format!(
+						"HTTP/1.1 200 OK\r\nContent-Type: \
 				 application/json\r\nContent-Length: {}\r\nConnection: \
 				 close\r\n\r\n{}",
-				Body.len(),
-				Body
-			);
-
-			Socket.write_all(Response.as_bytes()).await.unwrap();
+						Body.len(),
+						Body
+					)
+					.as_bytes(),
+				)
+				.await
+				.unwrap();
 
 			Socket.shutdown().await.unwrap();
 
 			Request
 		});
 
-		let URL = crate::Shock::Resolve::Fn(&format!("http://{}/prefix", Addr))
-			.await
-			.unwrap();
-
-		assert_eq!(URL, "ws://127.0.0.1:9999/devtools/page/1");
+		assert_eq!(
+			crate::Shock::Resolve::Fn(&format!("http://{}/prefix", Addr))
+				.await
+				.unwrap(),
+			"ws://127.0.0.1:9999/devtools/page/1"
+		);
 
 		let Request = Server.await.unwrap();
 
@@ -164,9 +170,17 @@ mod Tests {
 		let Listener =
 			tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
-		let Addr = Listener.local_addr().unwrap();
+		assert_eq!(
+			crate::Shock::Resolve::Fn(&format!(
+				"http://{}",
+				Listener.local_addr().unwrap()
+			))
+			.await
+			.unwrap_err(),
+			"No_Inspector_URL"
+		);
 
-		let Server = tokio::spawn(async move {
+		tokio::spawn(async move {
 			let (mut Socket, _) = Listener.accept().await.unwrap();
 
 			let mut Buffer = [0u8; 1024];
@@ -175,26 +189,23 @@ mod Tests {
 
 			let Body = "[]";
 
-			let Response = format!(
-				"HTTP/1.1 200 OK\r\nContent-Type: \
+			Socket
+				.write_all(
+					format!(
+						"HTTP/1.1 200 OK\r\nContent-Type: \
 				 application/json\r\nContent-Length: {}\r\nConnection: \
 				 close\r\n\r\n{}",
-				Body.len(),
-				Body
-			);
-
-			Socket.write_all(Response.as_bytes()).await.unwrap();
+						Body.len(),
+						Body
+					)
+					.as_bytes(),
+				)
+				.await
+				.unwrap();
 
 			Socket.shutdown().await.unwrap();
-		});
-
-		assert_eq!(
-			crate::Shock::Resolve::Fn(&format!("http://{}", Addr))
-				.await
-				.unwrap_err(),
-			"No_Inspector_URL"
-		);
-
-		Server.await.unwrap();
+		})
+		.await
+		.unwrap();
 	}
 }

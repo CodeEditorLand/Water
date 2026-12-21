@@ -241,8 +241,6 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 			"status": Execution_Status
 		})
 	} else if Execution_Present {
-		let Incomplete_Full = Execution_Status == "full";
-
 		json!({
 			"bounded": true,
 			"execution": format!(
@@ -270,7 +268,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 			),
 			"feasible": true,
 			"fullSuite": false,
-			"reason": if Incomplete_Full {
+			"reason": if (Execution_Status == "full") {
 				format!(
 					"A receipt claimed status full but executed counts do not cover all parsed files/suites/tests or failed is non-zero ({}); treated as a bounded subset. Full VS Code test-suite execution requires Editor node_modules, pnpm and the mocha/electron harness.",
 
@@ -421,11 +419,9 @@ pub fn Execution_Summary(Path:&Path) -> Result<Value, String> {
 
 		let Test = Required_Text(Case, "test", Path)?;
 
-		let Case_Status = Required_Text(Case, "status", Path)?;
-
 		Rows.push(json!({
 			"file": File,
-			"status": Case_Status,
+			"status": Required_Text(Case, "status", Path)?,
 			"suite": Suite,
 			"test": Test
 		}));

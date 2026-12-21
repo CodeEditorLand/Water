@@ -96,29 +96,30 @@ mod Tests {
 	/// Asserts a non-empty given path wins and is trimmed.
 	#[test]
 	fn Uses_Given_Probe_Path() {
-		let Path =
+		assert_eq!(
 			super::ResolveProbe(std::path::Path::new("."), " /abs/probe.node ")
-				.unwrap();
-
-		assert_eq!(Path, "/abs/probe.node");
+				.unwrap(),
+			"/abs/probe.node"
+		);
 	}
 
 	/// Asserts an empty path, unset environment and missing candidate refuse
 	/// with `No_Probe_Path`.
 	#[test]
 	fn Refuses_When_No_Source_Names_Addon() {
-		let FromEnv = std::env::var("WATER_PROBE_PATH")
+		if std::env::var("WATER_PROBE_PATH")
 			.map(|Item| !Item.trim().is_empty())
-			.unwrap_or(false);
-
-		if FromEnv {
+			.unwrap_or(false)
+		{
 			return;
 		}
 
-		let Missing = std::path::Path::new("/nonexistent-water-dir-xyz");
-
 		assert_eq!(
-			super::ResolveProbe(Missing, "  ").unwrap_err(),
+			super::ResolveProbe(
+				std::path::Path::new("/nonexistent-water-dir-xyz"),
+				"  "
+			)
+			.unwrap_err(),
 			"No_Probe_Path"
 		);
 	}

@@ -186,9 +186,9 @@ fn Oracle_Surfaces(
 		if let Some(File) = Case.get("file").and_then(|Item| Item.as_str()) {
 			let Leaf = File.rsplit('/').next().unwrap_or(File);
 
-			let Stem = Leaf.strip_suffix(".test.ts").unwrap_or(Leaf);
-
-			Tokens.insert(Normalize_Oracle(Stem));
+			Tokens.insert(Normalize_Oracle(
+				Leaf.strip_suffix(".test.ts").unwrap_or(Leaf),
+			));
 		}
 
 		if let Some(Suite) = Case.get("suite").and_then(|Item| Item.as_str()) {
@@ -197,9 +197,9 @@ fn Oracle_Surfaces(
 	}
 
 	for Surface in Observed.iter() {
-		let Leaf = Surface.rsplit('/').next().unwrap_or(Surface.as_str());
-
-		if Tokens.contains(&Normalize_Oracle(Leaf)) {
+		if Tokens.contains(&Normalize_Oracle(
+			Surface.rsplit('/').next().unwrap_or(Surface.as_str()),
+		)) {
 			Out.insert(Surface.clone());
 		}
 	}
@@ -298,33 +298,32 @@ fn Unobservable_Witnesses(
 	};
 
 	for (Index, Row) in Rows.iter().enumerate() {
-		let Surface = Row
-			.get("Surface")
-			.and_then(|Item| Item.as_str())
-			.filter(|Item| !Item.trim().is_empty())
-			.ok_or_else(|| {
-				format!(
-					"Corroboration refused: {}: unobservable row {} missing \
+		Out.insert(
+			Row.get("Surface")
+				.and_then(|Item| Item.as_str())
+				.filter(|Item| !Item.trim().is_empty())
+				.ok_or_else(|| {
+					format!(
+						"Corroboration refused: {}: unobservable row {} missing \
 					 non-empty string `Surface`",
-					Path.display(),
-					Index
-				)
-			})?;
-
-		let Witness = Row
-			.get("Witness")
-			.and_then(|Item| Item.as_str())
-			.filter(|Item| !Item.trim().is_empty())
-			.ok_or_else(|| {
-				format!(
-					"Corroboration refused: {}: unobservable row {} missing \
+						Path.display(),
+						Index
+					)
+				})?
+				.to_string(),
+			Row.get("Witness")
+				.and_then(|Item| Item.as_str())
+				.filter(|Item| !Item.trim().is_empty())
+				.ok_or_else(|| {
+					format!(
+						"Corroboration refused: {}: unobservable row {} missing \
 					 non-empty string `Witness`",
-					Path.display(),
-					Index
-				)
-			})?;
-
-		Out.insert(Surface.to_string(), Witness.to_string());
+						Path.display(),
+						Index
+					)
+				})?
+				.to_string(),
+		);
 	}
 
 	Ok(Out)
@@ -398,19 +397,20 @@ pub fn Rows_Of(
 		let mut Sources:BBTreeSet<String> = BBTreeSet::new();
 
 		for Source in Source_Rows {
-			let Name = Source
-				.as_str()
-				.filter(|Item| !Item.trim().is_empty())
-				.ok_or_else(|| {
-				format!(
-					"Corroboration refused: {}: corroboration row {} \
+			Sources.insert(
+				Source
+					.as_str()
+					.filter(|Item| !Item.trim().is_empty())
+					.ok_or_else(|| {
+						format!(
+							"Corroboration refused: {}: corroboration row {} \
 						 `Sources` must contain non-empty strings",
-					Path.display(),
-					Index
-				)
-			})?;
-
-			Sources.insert(Name.to_string());
+							Path.display(),
+							Index
+						)
+					})?
+					.to_string(),
+			);
 		}
 
 		if Sources.is_empty() {
@@ -477,9 +477,10 @@ pub fn Rows_Of(
 		}
 
 		if Independent {
-			let Source_Names:Vec<String> = Sources.iter().cloned().collect();
-
-			if !Hosted::SourceFamily::Independent(&Source_Names) {
+			if !Hosted::SourceFamily::Independent(&{
+				let Eliminated:Vec<String> = Sources.iter().cloned().collect();
+				Eliminated
+			}) {
 				return Err(format!(
 					"Corroboration refused: {}: corroboration row {}: \
 					 Independent_Requires_Two_Families",
