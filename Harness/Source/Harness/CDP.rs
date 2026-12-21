@@ -24,6 +24,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use super::Events;
 
 /// Sidecar path under the harness output root.
