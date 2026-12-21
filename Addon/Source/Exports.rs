@@ -11,6 +11,11 @@
 //!
 //! - Does not register individual exports; `#[napi]` exports are registered
 //!   before this hook runs.
+//! - `#[module_exports]` still generates `JsObject` (deprecated in napi 3) and
+//!   passes it to `Fn`, so the module allows `deprecated` until the macro hands
+//!   `bindgen_prelude::Object` instead.
+
+#![allow(deprecated)]
 
 use napi::NapiRaw;
 use napi_derive::module_exports;
