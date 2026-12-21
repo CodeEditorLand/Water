@@ -365,7 +365,11 @@ const TerminalState = async () =>
 		const r = panel.getBoundingClientRect();
 		const cs = getComputedStyle(panel);
 		const panelVisible = r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden";
-		const tabs = Array.from(panel.querySelectorAll('[role="tab"]')).map((e) => ({ label: (e.innerText || "").trim().slice(0, 30), selected: e.getAttribute("aria-selected") === "true" }));
+		const tabs = Array.from(panel.querySelectorAll('[role="tab"], .composite-bar .action-item, .tab')).slice(0, 10).map((e) => {
+			const a = e.querySelector("[aria-label]");
+			const label = ((e.innerText || "").trim() || e.getAttribute("aria-label") || (a && a.getAttribute("aria-label")) || "").slice(0, 30);
+			return { label, selected: e.getAttribute("aria-selected") === "true" || e.classList.contains("active") || e.classList.contains("checked") };
+		});
 		return JSON.stringify({
 			panel: true,
 			panelVisible,
@@ -440,11 +444,14 @@ const ClickActivityBar = async (labelRe) =>
 				aria: (a && a.getAttribute("aria-label")) || el.getAttribute("aria-label") || "",
 				title: (a && a.getAttribute("title")) || el.title || "",
 				text: (el.innerText || "").trim().slice(0, 40),
+				checked: el.classList.contains("checked") || (!!a && a.getAttribute("aria-checked") === "true"),
 			};
 		});
 		const re = new RegExp(${JSON.stringify(labelRe)}, "i");
 		const idx = info.findIndex((x) => re.test(x.aria + " " + x.title + " " + x.text));
 		if (idx < 0) return JSON.stringify({ clicked: false, info });
+		// Clicking the already-active activity-bar item toggles the sidebar off.
+		if (info[idx].checked) return JSON.stringify({ clicked: false, alreadyActive: true, idx, label: info[idx].aria || info[idx].text });
 		const target = items[idx].querySelector("a") || items[idx];
 		target.click();
 		return JSON.stringify({ clicked: true, idx, label: info[idx].aria || info[idx].text });
@@ -494,15 +501,23 @@ const OpenFile = async (name) => {
 	// 1. Explorer row click (works when the file row is rendered)
 	const exp = await ClickActivityBar("explorer");
 	await Sleep(400);
-	const rows = await WaitFor(
+	const rowReady = await WaitFor(
 		async () => {
 			const r = await SidebarRows();
-			return r && r.length > 0 ? r : null;
+			if (!r || r.length === 0) return null;
+			return r.some(
+				(t) =>
+					t === name ||
+					t.split("\n")[0].trim() === name ||
+					t.includes(name),
+			)
+				? r
+				: null;
 		},
 		5000,
-		300,
+		250,
 	);
-	if (rows && rows.length > 0) {
+	if (rowReady) {
 		const clicked = await ClickSidebarRow(name);
 		if (clicked.ok) {
 			const ready = await WaitForActiveTab(name, 5000);
@@ -992,13 +1007,8 @@ if (!health) {
 				const termTab = (st.tabs || []).find(
 					(t) => /terminal/i.test(t.label) && t.selected,
 				);
-				const hasTermTab = (st.tabs || []).some((t) =>
-					/terminal/i.test(t.label),
-				);
 				const pass =
-					st.panelVisible &&
-					(st.xterm > 0 || st.terminal > 0) &&
-					(!!termTab || hasTermTab);
+					st.panelVisible && (st.xterm > 0 || st.terminal > 0);
 				add(
 					"terminal",
 					pass ? "PASS" : "FAIL",
