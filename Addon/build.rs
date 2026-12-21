@@ -4,9 +4,10 @@
 //!
 //! - Runs `napi_build::setup()` and emits `cargo:rerun-if-changed` for
 //!   `Probe.ts` and `Source/Library.rs`.
-//! - Links the built `libAddon.dylib` / `libAddon.so` / `Addon.dll` to
-//!   `<profile>/probe.node` so Node can load the addon without a copy step.
-//! - Ignores link/unlink failures; the build continues either way.
+//! - Copies the built `libAddon.dylib` / `libAddon.so` / `Addon.dll` to
+//!   `<profile>/probe.node` so Node can load the addon without a manual copy
+//!   step. No symlink: the `.node` file is a real file beside the library.
+//! - Ignores copy failures; the build continues either way.
 //!
 //! ## Limits
 //!
@@ -41,9 +42,10 @@ fn main() {
 
 	println!("cargo:rerun-if-changed=Source/Library.rs");
 
-	// cargo emits libAddon.dylib / libAddon.so / Addon.dll; link
-	// `<profile>/probe.node` to it so `probe.node` exists after the build with
-	// no copy step (Node requires the .node extension to load an addon).
+	// cargo emits libAddon.dylib / libAddon.so / Addon.dll; copy it to
+	// `<profile>/probe.node` so `probe.node` exists after the build with no
+	// manual step (Node requires the .node extension to load an addon). A
+	// real file, not a symlink.
 	if let Ok(Out) = std::env::var("OUT_DIR") {
 		if let Some(Profile) = PathBuf::from(Out).ancestors().find(|Item| {
 			Item.join("build").is_dir()
@@ -61,15 +63,7 @@ fn main() {
 
 			let _ = std::fs::remove_file(&Link);
 
-			#[cfg(unix)]
-			{
-				let _ = std::os::unix::fs::symlink(Target, &Link);
-			}
-
-			#[cfg(windows)]
-			{
-				let _ = std::fs::copy(Profile.join(Target), &Link);
-			}
+			let _ = std::fs::copy(Profile.join(Target), &Link);
 		}
 	}
 }
