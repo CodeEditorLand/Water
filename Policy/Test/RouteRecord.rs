@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Proves `RouteRecord::Rows` enumerates `R1`-`R43`, all `840` four-dimension
-//!   combinations (`84` valid, `756` invalid), all `35` profiles and all `13`
+//!   combinations (`84` valid, `756` invalid), all `37` profiles and all `13`
 //!   overlays, sorted by `ID`.
 //! - Proves `RouteRecord::Policy_Rows` gives every row a non-empty `Strategy`,
 //!   `Reason`, `Witness`, `Evidence` and a 64-hex `Digest`.
