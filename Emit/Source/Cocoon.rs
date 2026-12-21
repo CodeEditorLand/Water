@@ -457,11 +457,8 @@ fn Read_Products(
 
 /// Renders one shape row object literal.
 fn Shape_Text(Row:&ShapeRow) -> String {
-	let Methods:Vec<String> = Row
-		.Methods
-		.iter()
-		.map(|Method| Hosted::TS::Quote(Method))
-		.collect();
+	let Methods:Vec<String> =
+		Row.Methods.iter().map(|Method| Hosted::TS::Quote(Method)).collect();
 
 	Hosted::TS::InlineObject(&[
 		Hosted::TS::Property("Corroborated", &Hosted::TS::Bool(true)),
@@ -506,10 +503,7 @@ fn MainContext_Source(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&[
-				"string".to_string(),
-				"MainContextShapeRow".to_string(),
-			],
+			&["string".to_string(), "MainContextShapeRow".to_string()],
 		)],
 	);
 
@@ -517,10 +511,7 @@ fn MainContext_Source(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&[
-				"string".to_string(),
-				"MainContextMethodRow".to_string(),
-			],
+			&["string".to_string(), "MainContextMethodRow".to_string()],
 		)],
 	);
 
@@ -646,7 +637,10 @@ fn MainContext_Source(
 		Hosted::TS::Export(&Hosted::TS::Const(
 			"MAIN_CONTEXT_BY_SURFACE",
 			Some(&ShapeMapType),
-			&Hosted::TS::As(&Hosted::TS::As(&ShapeMap, "unknown"), &ShapeMapType),
+			&Hosted::TS::As(
+				&Hosted::TS::As(&ShapeMap, "unknown"),
+				&ShapeMapType,
+			),
 		)),
 		Hosted::TS::Export(&Hosted::TS::Function(
 			"Find_Shape",

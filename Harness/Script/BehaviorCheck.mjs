@@ -49,7 +49,7 @@ const FolderPath = FolderArg
 	? isAbsolute(FolderArg)
 		? FolderArg
 		: resolve(RepoRoot, FolderArg)
-		: RepoRoot;
+	: RepoRoot;
 const JsonOut = Has("json");
 
 const Sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -147,7 +147,11 @@ while (Date.now() < healthDeadline) {
 }
 
 if (!health) {
-	add("workbench.ready", "FAIL", `debug server never answered /health (${healthDetail})`);
+	add(
+		"workbench.ready",
+		"FAIL",
+		`debug server never answered /health (${healthDetail})`,
+	);
 	add("folder.open", "SKIP", "app not reachable");
 	add("editor.content", "SKIP", "app not reachable");
 	add("builtin.extensions", "SKIP", "app not reachable");
@@ -157,16 +161,14 @@ if (!health) {
 	// ---------- wait for workbench ----------
 	const mounted = await WaitFor(
 		async () =>
-			await EvalJS(
-				`!!document.querySelector('.monaco-workbench')`,
-			),
+			await EvalJS(`!!document.querySelector('.monaco-workbench')`),
 		30000,
 		700,
 	);
 	await Sleep(800);
 
 	// ---------- 1. workbench.ready ----------
-	let startup = { tabs: 0, tabLabels: [], welcome: false };
+	let startup = { tabLabels: [], tabs: 0, welcome: false };
 	let wbReady = false;
 	try {
 		const res = await WaitFor(
@@ -284,7 +286,11 @@ if (!health) {
 	let clickedRow = "";
 	try {
 		if (!folderRowsClicked) {
-			add("editor.content", "FAIL", "no Explorer rows to click (folder.open failed)");
+			add(
+				"editor.content",
+				"FAIL",
+				"no Explorer rows to click (folder.open failed)",
+			);
 		} else {
 			const pick = await EvalJSON(`(() => {
 				const rows = Array.from(document.querySelectorAll('.part.sidebar .monaco-list-row')).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
@@ -356,7 +362,9 @@ if (!health) {
 		logText = readFileSync(LogPath, "utf8");
 	} catch (e) {}
 	const extInvokes = (logText.match(/extensions:[A-Za-z_]+/g) || []).length;
-	const extInstalled = (logText.match(/extensions:getInstalled[A-Za-z_]*/g) || []).length;
+	const extInstalled = (
+		logText.match(/extensions:getInstalled[A-Za-z_]*/g) || []
+	).length;
 	let ipcInfo = {};
 	try {
 		ipcInfo = await EvalJSON(`(() => {
@@ -365,7 +373,8 @@ if (!health) {
 			return JSON.stringify(out);
 		})()`);
 	} catch (e) {}
-	const extHostStarted = /\[DEV:EXTHOST\] extensionHostStarter:start pid=\d+/.test(logText);
+	const extHostStarted =
+		/\[DEV:EXTHOST\] extensionHostStarter:start pid=\d+/.test(logText);
 	let builtinCount = 0;
 	let extViewDetail = "";
 	{
@@ -446,7 +455,11 @@ if (!health) {
 			return JSON.stringify({ ok: true, labels, clicked: (view.getAttribute('aria-label') || view.innerText || '').trim() });
 		})()`);
 		if (!menu.ok) {
-			add("command.palette", "SKIP", `${menu.reason}; menubar=${JSON.stringify(menu.labels)}`);
+			add(
+				"command.palette",
+				"SKIP",
+				`${menu.reason}; menubar=${JSON.stringify(menu.labels)}`,
+			);
 		} else {
 			await Sleep(600);
 			const menuState = await EvalJSON(`(() => {
@@ -465,10 +478,16 @@ if (!health) {
 				return JSON.stringify({ widget: !!w, visible: vis, input: !!box });
 			})()`);
 			if (palette.visible && palette.input) {
-				add("command.palette", "PASS", `menubar=${JSON.stringify(menu.clicked)} menus=${menuState.menus} clicked=${JSON.stringify(menuState.clickedItem)} widgetVisible=true input=true`);
+				add(
+					"command.palette",
+					"PASS",
+					`menubar=${JSON.stringify(menu.clicked)} menus=${menuState.menus} clicked=${JSON.stringify(menuState.clickedItem)} widgetVisible=true input=true`,
+				);
 				// close the palette
 				try {
-					await EvalJS(`(() => { const b = document.querySelector('.quick-input-widget .codicon-close'); if (b) b.click(); return 'ok'; })()`);
+					await EvalJS(
+						`(() => { const b = document.querySelector('.quick-input-widget .codicon-close'); if (b) b.click(); return 'ok'; })()`,
+					);
 				} catch (e) {}
 			} else {
 				add(
@@ -487,7 +506,8 @@ if (!health) {
 		const outer = JSON.parse((await Get("/console")).text);
 		let logs = [];
 		if (Array.isArray(outer.logs)) logs = outer.logs;
-		else if (typeof outer.logs === "string") logs = JSON.parse(outer.logs || "[]");
+		else if (typeof outer.logs === "string")
+			logs = JSON.parse(outer.logs || "[]");
 		else if (Array.isArray(outer)) logs = outer;
 		const errors = logs.filter(
 			(e) => String(e.level || "").toLowerCase() === "error",
@@ -496,12 +516,14 @@ if (!health) {
 		const ignored = [];
 		for (const e of errors) {
 			const msg = (e.messages || []).join(" ");
-			const isMissingAssetPattern = /SyntaxError: Unexpected token '<'/.test(msg);
+			const isMissingAssetPattern =
+				/SyntaxError: Unexpected token '<'/.test(msg);
 			let confirmedMissing = false;
 			if (isMissingAssetPattern) {
-				const urlMatch = `${msg} ${e.url || ""} ${e.source || ""}`.match(
-					/((?:https?|tauri|asset):\/\/[^\s"')]+|\/[A-Za-z0-9_./-]+\.(?:js|mjs|css|json|html?))/,
-				);
+				const urlMatch =
+					`${msg} ${e.url || ""} ${e.source || ""}`.match(
+						/((?:https?|tauri|asset):\/\/[^\s"')]+|\/[A-Za-z0-9_./-]+\.(?:js|mjs|css|json|html?))/,
+					);
 				if (urlMatch) {
 					const u = urlMatch[1];
 					try {
@@ -525,9 +547,9 @@ if (!health) {
 				ignored.push(msg.slice(0, 160));
 			else
 				kept.push({
-					msg: msg.slice(0, 300),
-					level: e.level,
 					keys: Object.keys(e),
+					level: e.level,
+					msg: msg.slice(0, 300),
 					raw: JSON.stringify(e).slice(0, 500),
 				});
 		}
@@ -567,11 +589,11 @@ if (JsonOut) {
 	);
 } else {
 	console.log(`Behavior check - ${LaunchPath}`);
-	console.log(`               - debug=${Debug} folder=${FolderPath} log=${LogPath}`);
+	console.log(
+		`               - debug=${Debug} folder=${FolderPath} log=${LogPath}`,
+	);
 	for (const c of checks)
-		console.log(
-			`${c.status.padEnd(4)}  ${c.name.padEnd(22)} ${c.detail}`,
-		);
+		console.log(`${c.status.padEnd(4)}  ${c.name.padEnd(22)} ${c.detail}`);
 	console.log(
 		`\n${failed.length === 0 ? "ALL CHECKS PASS" : `${failed.length} CHECK(S) FAILED`}${skipped.length ? ` (${skipped.length} skipped)` : ""}`,
 	);

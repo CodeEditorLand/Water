@@ -348,10 +348,7 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&[
-				"PolicySurface".to_string(),
-				"PolicyRow".to_string(),
-			],
+			&["PolicySurface".to_string(), "PolicyRow".to_string()],
 		)],
 	);
 
@@ -614,19 +611,21 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 			"FindShortcuts",
 			&[Hosted::TS::Param("Surface", "ShortcutSurface")],
 			Some("readonly ShortcutRow[]"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Invoke_Function(
-				&Hosted::TS::Member("SHORTCUT_TABLE", "filter"),
-				&Hosted::TS::Arrow(
-					None,
-					&["Row".to_string()],
-					None,
-					&Hosted::TS::Binary(
-						&Hosted::TS::Member("Row", "surface"),
-						"===",
-						"Surface",
+			&Hosted::TS::Block(&[Hosted::TS::Return(
+				&Hosted::TS::Invoke_Function(
+					&Hosted::TS::Member("SHORTCUT_TABLE", "filter"),
+					&Hosted::TS::Arrow(
+						None,
+						&["Row".to_string()],
+						None,
+						&Hosted::TS::Binary(
+							&Hosted::TS::Member("Row", "surface"),
+							"===",
+							"Surface",
+						),
 					),
 				),
-			))]),
+			)]),
 		)),
 	]);
 
@@ -806,8 +805,7 @@ fn UI_Source(UI:&UI) -> String {
 			&[Hosted::TS::Param("ID", "string")],
 			Some("UIRow | undefined"),
 			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
-				"UI_BY_ID",
-				"ID",
+				"UI_BY_ID", "ID",
 			))]),
 		)),
 	]);
@@ -956,8 +954,14 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	let Counts = Row_Literal(&[
 		("dollarMethods", Hosted::TS::Number(Protocol.Counts.DollarMethods)),
-		("proxyIdentifiers", Hosted::TS::Number(Protocol.Counts.ProxyIdentifiers)),
-		("registerMethods", Hosted::TS::Number(Protocol.Counts.RegisterMethods)),
+		(
+			"proxyIdentifiers",
+			Hosted::TS::Number(Protocol.Counts.ProxyIdentifiers),
+		),
+		(
+			"registerMethods",
+			Hosted::TS::Number(Protocol.Counts.RegisterMethods),
+		),
 		("shapeMethods", Hosted::TS::Number(Protocol.Counts.ShapeMethods)),
 		("shapeNames", Hosted::TS::Number(Protocol.Counts.ShapeNames)),
 		("shapes", Hosted::TS::Number(Protocol.Counts.Shapes)),
@@ -967,10 +971,7 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&[
-				"ProtocolShapeName".to_string(),
-				"ProtocolShapeRow".to_string(),
-			],
+			&["ProtocolShapeName".to_string(), "ProtocolShapeRow".to_string()],
 		)],
 	);
 

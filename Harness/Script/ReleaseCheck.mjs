@@ -185,14 +185,13 @@ const ParseDependencies = (toml) => {
 			section !== "dev-dependencies"
 		)
 			continue;
-		const m = line.match(
-			/^[ \t]*("?[A-Za-z0-9_-]+"?)[ \t]*=[ \t]*(.*)$/,
-		);
+		const m = line.match(/^[ \t]*("?[A-Za-z0-9_-]+"?)[ \t]*=[ \t]*(.*)$/);
 		if (!m) continue;
 		deps.push({
 			name: m[1].replace(/"/g, ""),
-			optional:
-				/(?:^|[{,[ ])[ \t]*optional[ \t]*=[ \t]*true\b/.test(m[2]),
+			optional: /(?:^|[{,[ ])[ \t]*optional[ \t]*=[ \t]*true\b/.test(
+				m[2],
+			),
 			section,
 		});
 	}
@@ -208,8 +207,8 @@ const ParseLockPackages = (text) => {
 		const name = nameMatch[1];
 		const depsMatch = block.match(/^dependencies = \[([\s\S]*?)\]/m);
 		const deps = depsMatch
-			? [...depsMatch[1].matchAll(/"([^"]+)"/g)].map((m) =>
-					m[1].split(" ")[0],
+			? [...depsMatch[1].matchAll(/"([^"]+)"/g)].map(
+					(m) => m[1].split(" ")[0],
 				)
 			: [];
 		if (!packages.has(name)) packages.set(name, new Set());
@@ -432,8 +431,7 @@ const bundlePathFailed = checks.some(
 const bundleStringFailed = checks.some(
 	(c) =>
 		!c.pass &&
-		(c.name.startsWith("bundle.rust") ||
-			c.name.startsWith("bundle.asset")),
+		(c.name.startsWith("bundle.rust") || c.name.startsWith("bundle.asset")),
 );
 
 console.log(`Release check - ${CargoPath}`);

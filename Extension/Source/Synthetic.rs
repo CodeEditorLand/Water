@@ -298,11 +298,8 @@ fn Comments_Call_Site(Args:&str) -> String {
 
 /// Renders the command-registration function with one push per method.
 fn Commands_Function(Methods:&[&Method]) -> String {
-	let mut Statements:Vec<String> = vec![TS::Const(
-		"Commands",
-		None,
-		&TS::InlineArray(&[]),
-	)];
+	let mut Statements:Vec<String> =
+		vec![TS::Const("Commands", None, &TS::InlineArray(&[]))];
 
 	for Method in Methods {
 		Statements.push(Command_Push(&Method.Name));
@@ -310,12 +307,7 @@ fn Commands_Function(Methods:&[&Method]) -> String {
 
 	Statements.push(TS::Return("Commands"));
 
-	TS::Function(
-		"__WaterSyntheticCommands",
-		&[],
-		None,
-		&TS::Block(&Statements),
-	)
+	TS::Function("__WaterSyntheticCommands", &[], None, &TS::Block(&Statements))
 }
 
 /// Renders one command push for a schema method.
@@ -330,10 +322,7 @@ fn Command_Push(Name:&str) -> String {
 		None,
 		&TS::Invoke_Function(
 			"__WaterSyntheticCall",
-			&TS::Args(&[
-				Surface,
-				TS::Member("__WaterSyntheticCalls", Name),
-			]),
+			&TS::Args(&[Surface, TS::Member("__WaterSyntheticCalls", Name)]),
 		),
 	);
 

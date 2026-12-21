@@ -183,7 +183,9 @@ if (ProbePath) {
 
 	const Child: any = (require("node:child_process") satisfies any).fork(
 		ChildPath,
+
 		[],
+
 		{
 			stdio: ["ignore", "ignore", "ignore", "ipc"],
 		},

@@ -796,6 +796,7 @@
 						if (typeof Value === "function") {
 							return Wrap(
 								"ExtHostRPC/" + Sid + "/" + Prop,
+
 								Value.bind(Target),
 							);
 						}
