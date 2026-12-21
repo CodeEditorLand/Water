@@ -7,8 +7,8 @@
 //!   `<WaterDir>/receipts/UI.json`.
 //! - `Generate(Repo, WaterDir) -> Result<Value, String>`: walks
 //!   `<Repo>/extensions/*/package.json` contribution manifests, derives one
-//!   scenario per unique `command`/`menu`/`view` id, sorts by `Id`, dedupes by
-//!   `Id`, and writes `<WaterDir>/UI.json` as `{counts, scenarios, source}`;
+//!   scenario per unique `command`/`menu`/`view` id, sorts by `ID`, dedupes by
+//!   `ID`, and writes `<WaterDir>/UI.json` as `{counts, scenarios, source}`;
 //!   `counts` reports unique `commands`, `menus`, `views` and `scenarios`.
 //! - `MUST` derive the scenario plan from the generated `<WaterDir>/UI.json`
 //!   first, then a `UIScenarios.json` or `package.json` fallback (`commands`,
@@ -185,7 +185,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 /// Generates deterministic UI scenarios from `<Repo>/extensions/*/package.json`
 /// contribution manifests and writes `<WaterDir>/UI.json`.
 ///
-/// Scenarios are deduplicated by `Id` and sorted by `Id`; `counts` reports the
+/// Scenarios are deduplicated by `ID` and sorted by `ID`; `counts` reports the
 /// unique `commands`, `menus`, `views` and total `scenarios`.
 ///
 /// # Errors
@@ -392,9 +392,9 @@ pub fn Scenarios_From_Package(Package:&Value) -> Vec<Value> {
 			};
 
 			for Item in Items.iter() {
-				let Id = Item.get("id").and_then(Value::as_str).unwrap_or("");
+				let ID = Item.get("id").and_then(Value::as_str).unwrap_or("");
 
-				if Id.is_empty() {
+				if ID.is_empty() {
 					continue;
 				}
 
@@ -403,10 +403,10 @@ pub fn Scenarios_From_Package(Package:&Value) -> Vec<Value> {
 				Out.push(json!({
 					"Command": Command,
 					"Container": Container,
-					"Id": format!("view:{Container}:{Id}"),
+					"Id": format!("view:{Container}:{ID}"),
 					"Kind": "view",
 					"Title": Item.get("name").and_then(Value::as_str).unwrap_or(""),
-					"View": Id,
+					"View": ID,
 				}));
 			}
 		}

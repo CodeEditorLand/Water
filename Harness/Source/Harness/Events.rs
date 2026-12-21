@@ -241,8 +241,8 @@ pub fn From_Store(
 ) -> Result<Value, String> {
 	let mut Path_By:BBTreeMap<u64, String> = BBTreeMap::new();
 
-	for (Id, Meta) in Store.Sessions() {
-		Path_By.insert(Id, Meta.Path);
+	for (ID, Meta) in Store.Sessions() {
+		Path_By.insert(ID, Meta.Path);
 	}
 
 	let mut By_Path:BBTreeMap<String, Vec<Value>> = BBTreeMap::new();

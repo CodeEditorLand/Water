@@ -229,7 +229,7 @@ pub struct Module {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Command_Registration {
 	/// Registered command id.
-	pub Id:String,
+	pub ID:String,
 
 	/// Module path containing the registration.
 	pub Module:String,
@@ -509,9 +509,9 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 	/// Records top-level function declarations and walks nested functions.
 	fn visit_function(&mut self, It:&Oxc_Function<'a>, Flags:ScopeFlags) {
 		if It.r#type == FunctionType::FunctionDeclaration {
-			if let Some(Id) = &It.id {
+			if let Some(ID) = &It.id {
 				if let Some(Body) = &It.body {
-					let Name = Id.name.to_string();
+					let Name = ID.name.to_string();
 
 					let Function = Collect_Function_Body(
 						&Name,
@@ -535,7 +535,7 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 	/// Pushes a named class and records it before walking its body.
 	fn visit_class(&mut self, It:&Oxc_Class<'a>) {
 		let Name =
-			It.id.as_ref().map(|Id| Id.name.to_string()).unwrap_or_default();
+			It.id.as_ref().map(|ID| ID.name.to_string()).unwrap_or_default();
 
 		if Name.is_empty() {
 			walk::walk_class(self, It);
@@ -646,13 +646,13 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 	/// Records namespace objects, const strings, proxy bindings and variable
 	/// initializer shapes.
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
-		let BindingPattern::BindingIdentifier(Id) = &It.id else {
+		let BindingPattern::BindingIdentifier(ID) = &It.id else {
 			walk::walk_variable_declarator(self, It);
 
 			return;
 		};
 
-		let Name = Id.name.to_string();
+		let Name = ID.name.to_string();
 
 		let Type_Query = It.type_annotation.as_deref().and_then(|Annotation| {
 			if let TSType::TSTypeQuery(Query) = &Annotation.type_annotation {
@@ -1066,8 +1066,8 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 
 	/// Records local variable facts, proxy bindings and initializer shapes.
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
-		if let BindingPattern::BindingIdentifier(Id) = &It.id {
-			let Name = Id.name.to_string();
+		if let BindingPattern::BindingIdentifier(ID) = &It.id {
+			let Name = ID.name.to_string();
 
 			if let Some(Init) = &It.init {
 				let Facts = Facts_Of_Expression(Init);
@@ -1257,7 +1257,7 @@ fn Service_Accessor_Interface(Object:&Expression<'_>) -> Option<String> {
 	let Argument = Argument_Expression(First)?;
 
 	let Interface = match Unwrap_Expression(Argument) {
-		Expression::Identifier(Id) => Id.name.to_string(),
+		Expression::Identifier(ID) => ID.name.to_string(),
 
 		Other => {
 			Callee_Target(Other)?.rsplit('.').next().unwrap_or("").to_string()
@@ -1301,7 +1301,7 @@ pub fn Service_Accessor_Target(
 /// Extracts a call target chain from a callee expression.
 pub fn Callee_Target(Expression:&Expression<'_>) -> Option<String> {
 	match Expression {
-		Expression::Identifier(Id) => Some(Id.name.to_string()),
+		Expression::Identifier(ID) => Some(ID.name.to_string()),
 
 		Expression::ThisExpression(_) => Some("this".to_string()),
 
@@ -1354,8 +1354,8 @@ pub fn Callee_Target(Expression:&Expression<'_>) -> Option<String> {
 /// Extracts an assignment target chain.
 fn Assignment_Target_Chain(Target:&AssignmentTarget<'_>) -> Option<String> {
 	match Target {
-		AssignmentTarget::AssignmentTargetIdentifier(Id) => {
-			Some(Id.name.to_string())
+		AssignmentTarget::AssignmentTargetIdentifier(ID) => {
+			Some(ID.name.to_string())
 		},
 
 		AssignmentTarget::StaticMemberExpression(Member) => {
@@ -1418,10 +1418,10 @@ pub fn Infer_Var_Init(Expression:&Expression<'_>) -> Option<Var_Init> {
 			if Target.ends_with(".get") {
 				if let Some(First) = Call.arguments.first() {
 					if let Some(Argument) = Argument_Expression(First) {
-						if let Expression::Identifier(Id) =
+						if let Expression::Identifier(ID) =
 							Unwrap_Expression(Argument)
 						{
-							return Some(Var_Init::Get(Id.name.to_string()));
+							return Some(Var_Init::Get(ID.name.to_string()));
 						}
 
 						if let Some(Chain) = Callee_Target(Argument) {
@@ -1546,12 +1546,12 @@ fn Type_Query_Name(Query:&TSTypeQuery<'_>) -> Option<String> {
 /// Reads an import/export name.
 fn Module_Export_Name(Name:&oxc_ast::ast::ModuleExportName<'_>) -> String {
 	match Name {
-		oxc_ast::ast::ModuleExportName::IdentifierName(Id) => {
-			Id.name.to_string()
+		oxc_ast::ast::ModuleExportName::IdentifierName(ID) => {
+			ID.name.to_string()
 		},
 
-		oxc_ast::ast::ModuleExportName::IdentifierReference(Id) => {
-			Id.name.to_string()
+		oxc_ast::ast::ModuleExportName::IdentifierReference(ID) => {
+			ID.name.to_string()
 		},
 
 		oxc_ast::ast::ModuleExportName::StringLiteral(Literal) => {
@@ -1567,7 +1567,7 @@ fn Module_Export_Name(Name:&oxc_ast::ast::ModuleExportName<'_>) -> String {
 /// Reads a formal parameter's bound name.
 fn Param_Name(Param:&FormalParameter<'_>) -> String {
 	match &Param.pattern {
-		BindingPattern::BindingIdentifier(Id) => Id.name.to_string(),
+		BindingPattern::BindingIdentifier(ID) => ID.name.to_string(),
 
 		_ => String::new(),
 	}
@@ -1606,9 +1606,9 @@ impl<'a> Command_Collector<'a> {
 
 		// Two-argument form: registerCommand(id, handler)
 		if Call.arguments.len() >= 2 {
-			let Id = self.Command_Id(First);
+			let ID = self.Command_Id(First);
 
-			let Some(Id) = Id else {
+			let Some(ID) = ID else {
 				return;
 			};
 
@@ -1616,9 +1616,9 @@ impl<'a> Command_Collector<'a> {
 				return;
 			};
 
-			if let Some(Handler) = self.Handler(Handler_Arg, &Id) {
+			if let Some(Handler) = self.Handler(Handler_Arg, &ID) {
 				self.Registrations.push(Command_Registration {
-					Id,
+					ID,
 
 					Module:self.Path.clone(),
 
@@ -1639,7 +1639,7 @@ impl<'a> Command_Collector<'a> {
 			return;
 		};
 
-		let mut Id:Option<String> = None;
+		let mut ID:Option<String> = None;
 
 		let mut Handler:Option<Command_Handler> = None;
 
@@ -1653,18 +1653,18 @@ impl<'a> Command_Collector<'a> {
 			};
 
 			if Key == "id" {
-				Id = self.Expression_Command_Id(&Property.value);
+				ID = self.Expression_Command_Id(&Property.value);
 			} else if Key == "handler" {
 				Handler = self.Expression_Handler(&Property.value, "");
 			}
 		}
 
-		if let (Some(Id), Some(Handler)) = (Id, Handler) {
+		if let (Some(ID), Some(Handler)) = (ID, Handler) {
 			let Handler = match Handler {
 				Command_Handler::Inline(Function) => {
 					let mut Function = Function;
 
-					Function.Name = format!("Command:{}", Id);
+					Function.Name = format!("Command:{}", ID);
 
 					Command_Handler::Inline(Function)
 				},
@@ -1673,7 +1673,7 @@ impl<'a> Command_Collector<'a> {
 			};
 
 			self.Registrations.push(Command_Registration {
-				Id,
+				ID,
 
 				Module:self.Path.clone(),
 
@@ -1708,8 +1708,8 @@ impl<'a> Command_Collector<'a> {
 				Literal.value.as_str().map(|Each| Each.to_string())
 			},
 
-			Expression::Identifier(Id) => {
-				self.Const_Strings.get(Id.name.as_str()).cloned()
+			Expression::Identifier(ID) => {
+				self.Const_Strings.get(ID.name.as_str()).cloned()
 			},
 
 			_ => None,
@@ -1722,10 +1722,10 @@ impl<'a> Command_Collector<'a> {
 
 		Argument:&Argument<'a>,
 
-		Id:&str,
+		ID:&str,
 	) -> Option<Command_Handler> {
 		if let Some(Expression) = Argument_Expression(Argument) {
-			return self.Expression_Handler(Expression, Id);
+			return self.Expression_Handler(Expression, ID);
 		}
 
 		None
@@ -1737,14 +1737,14 @@ impl<'a> Command_Collector<'a> {
 
 		Expression:&Expression<'a>,
 
-		Id:&str,
+		ID:&str,
 	) -> Option<Command_Handler> {
 		let Expression = Unwrap_Expression(Expression);
 
 		match Expression {
 			Expression::ArrowFunctionExpression(Arrow) => {
 				let Function = Collect_Arrow_Function(
-					&format!("Command:{}", Id),
+					&format!("Command:{}", ID),
 					None,
 					Arrow,
 					self.Text,
@@ -1755,7 +1755,7 @@ impl<'a> Command_Collector<'a> {
 
 			Expression::FunctionExpression(Function) => {
 				let Collected = Collect_Function_Body(
-					&format!("Command:{}", Id),
+					&format!("Command:{}", ID),
 					None,
 					&Function.params.items,
 					Function.body.as_deref(),

@@ -610,13 +610,13 @@ struct Languages_Collector<'a> {
 
 impl<'a> Visit<'a> for Languages_Collector<'a> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
-		let BindingPattern::BindingIdentifier(Id) = &It.id else {
+		let BindingPattern::BindingIdentifier(ID) = &It.id else {
 			walk::walk_variable_declarator(self, It);
 
 			return;
 		};
 
-		if Id.name.as_str() != "languages" {
+		if ID.name.as_str() != "languages" {
 			walk::walk_variable_declarator(self, It);
 
 			return;

@@ -96,14 +96,14 @@ class FakeRPCProtocol {
 	}
 }
 
-const RpcModule: any = { RPCProtocol: FakeRPCProtocol };
+const RPCModule: any = { RPCProtocol: FakeRPCProtocol };
 
 const VSCodeStub: any = {
 	commands: {
 		executeCommand(Name: string): string {
-			const Rpc: any = (globalThis as any).__TestRpc;
+			const RPC: any = (globalThis as any).__TestRpc;
 
-			if (Rpc && typeof Rpc.ping === "function") Rpc.ping("nested");
+			if (RPC && typeof RPC.ping === "function") RPC.ping("nested");
 
 			return "ran:" + Name;
 		},
@@ -141,7 +141,7 @@ const RealLoad: any = Module._load;
 ): any {
 	if (Request === "vscode") return VSCodeStub;
 
-	if (Request === "fake-rpc") return RpcModule;
+	if (Request === "fake-rpc") return RPCModule;
 
 	return RealLoad.apply(this, arguments);
 };
@@ -157,9 +157,9 @@ if (ProbePath) {
 
 	VSCode.window.showInformationMessage("hello");
 
-	const RpcMod: any = require("fake-rpc");
+	const RPCMod: any = require("fake-rpc");
 
-	const Protocol: any = new RpcMod.RPCProtocol();
+	const Protocol: any = new RPCMod.RPCProtocol();
 
 	const ProxyObj: any = Protocol.getProxy({ sid: "ExtHostCommands" });
 

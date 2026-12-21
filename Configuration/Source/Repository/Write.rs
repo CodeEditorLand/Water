@@ -32,7 +32,7 @@ use serde::Serialize;
 /// Serialization view of a `Tile` row; field order defines JSON key order.
 #[derive(Serialize)]
 struct Row<'a> {
-	Id:&'a str,
+	ID:&'a str,
 
 	Route:&'a str,
 
@@ -62,7 +62,7 @@ struct Row<'a> {
 /// Renders a tile to canonical JSON text with a trailing newline.
 pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 	let Row = Row {
-		Id:&Tile.ID,
+		ID:&Tile.ID,
 
 		Route:&Tile.Route,
 
@@ -120,11 +120,11 @@ pub fn Fn(
 
 	let Text = Canonical(Tile);
 
-	let Db = crate::Repository::Database::Fn(&Repository.Root)?;
+	let DB = crate::Repository::Database::Fn(&Repository.Root)?;
 
 	if !crate::Repository::Merge::Fn(
 		({
-			match Db
+			match DB
 				.begin_read()
 				.map_err(|Error| Error.to_string())?
 				.open_table(crate::Repository::Table::Tile)
@@ -148,7 +148,7 @@ pub fn Fn(
 	}
 
 	{
-		let Write = Db.begin_write().map_err(|Error| Error.to_string())?;
+		let Write = DB.begin_write().map_err(|Error| Error.to_string())?;
 
 		{
 			let mut Table = Write

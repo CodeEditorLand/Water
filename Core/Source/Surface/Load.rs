@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Path) -> Result<Vec<Entry>, String>` reads `SurfaceTable.json` and
-//!   returns rows sorted by `Id`; every entry MUST carry a non-empty string
+//!   returns rows sorted by `ID`; every entry MUST carry a non-empty string
 //!   `id`, `surface`, `kind` (`callable` or `field`), `namespace` and `name`
 //!   plus boolean `declared`/`observed` (mechanism: `Result`).
 //! - Refuses a missing/unreadable file, malformed JSON, a missing `surfaces`
@@ -78,7 +78,7 @@ pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
 		};
 
 		Out.push(Entry {
-			Id:Text("id")?,
+			ID:Text("id")?,
 
 			Surface:Text("surface")?,
 

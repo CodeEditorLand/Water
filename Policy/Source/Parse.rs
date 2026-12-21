@@ -201,8 +201,8 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 
 		for Call in All_Calls(&Module) {
 			if Call.Method == "executeCommand" {
-				if let Some(Id) = &Call.First_Arg_String {
-					Needed_Commands.insert(Id.clone());
+				if let Some(ID) = &Call.First_Arg_String {
+					Needed_Commands.insert(ID.clone());
 				}
 			}
 		}
@@ -251,8 +251,8 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 	Inputs.dedup_by(|Left, Right| Left.Path == Right.Path);
 
 	Commands.sort_by(|Left, Right| {
-		(Left.Id.as_str(), Left.Module.as_str())
-			.cmp(&(Right.Id.as_str(), Right.Module.as_str()))
+		(Left.ID.as_str(), Left.Module.as_str())
+			.cmp(&(Right.ID.as_str(), Right.Module.as_str()))
 	});
 
 	let Source_Digest = Digest::Inputs(&Inputs);
@@ -307,7 +307,7 @@ fn Discover_Command_Files(
 			continue;
 		}
 
-		if Needed.iter().any(|Id| Text.contains(Id)) {
+		if Needed.iter().any(|ID| Text.contains(ID)) {
 			Out.push(Path);
 		}
 	}

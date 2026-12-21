@@ -32,7 +32,7 @@
 //!   `UI_Receipt_Refuses_Malformed_UI_JSON` prove deterministic scenario
 //!   generation (dedupe/sort by `Id`, first package wins, counts) and the
 //!   generated `UI.json` preference and refusal in the receipt.
-//! - `Normalizes_ExtHostRpc_Ports_Through_Coverage_Canonical_Port` proves
+//! - `Normalizes_ExtHostRPC_Ports_Through_Coverage_Canonical_Port` proves
 //!   observed gRPC ports (`ExtHostRPC/<numeric id>/$method`,
 //!   `ExtHostRPC/<context>/$method`, `ExtHostRPC/<Shape>/$method`) normalize
 //!   through the Coverage canonical-port mapping (`Protocol.json` `proxyOrder`
@@ -2370,15 +2370,15 @@ fn CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets() {
 
 	assert_eq!(Flows.len(), 7);
 
-	let Rpc = Flows
+	let RPC = Flows
 		.iter()
 		.find(|Item| Item.get("Flow").and_then(Value::as_str) == Some("rpc/1"))
 		.expect("rpc flow");
 
-	assert_eq!(Rpc.get("Events").and_then(Value::as_u64), Some(2));
+	assert_eq!(RPC.get("Events").and_then(Value::as_u64), Some(2));
 
 	assert_eq!(
-		Rpc.get("PIDs")
+		RPC.get("PIDs")
 			.and_then(Value::as_array)
 			.expect("flow pids")
 			.iter()
@@ -2388,7 +2388,7 @@ fn CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets() {
 	);
 
 	assert_eq!(
-		Rpc.get("Kinds")
+		RPC.get("Kinds")
 			.and_then(Value::as_array)
 			.expect("flow kinds")
 			.iter()
@@ -2398,7 +2398,7 @@ fn CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets() {
 	);
 
 	assert_eq!(
-		Rpc.get("Surfaces")
+		RPC.get("Surfaces")
 			.and_then(Value::as_array)
 			.expect("flow surfaces")
 			.iter()
@@ -2846,13 +2846,13 @@ fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_JSON() {
 		.and_then(Value::as_array)
 		.expect("scenarios array");
 
-	let Ids:Vec<&str> = Scenarios
+	let IDs:Vec<&str> = Scenarios
 		.iter()
 		.map(|Item| Item.get("Id").and_then(Value::as_str).expect("id"))
 		.collect();
 
 	assert_eq!(
-		Ids,
+		IDs,
 		vec![
 			"command:alpha.run",
 			"command:middle.run",
@@ -3032,7 +3032,7 @@ fn UI_Receipt_Refuses_Malformed_UI_JSON() {
 }
 
 #[test]
-fn Normalizes_ExtHostRpc_Ports_Through_Coverage_Canonical_Port() {
+fn Normalizes_ExtHostRPC_Ports_Through_Coverage_Canonical_Port() {
 	let Root = Fixture();
 
 	let Dir = Root.path().join("Water");

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Free_Port` binds `127.0.0.1:0` and returns the assigned port.
-//! - `Distinct_Port` retries up to sixteen draws until a port not in `Avoid`
-//!   is found.
+//! - `Distinct_Port` retries up to sixteen draws until a port not in `Avoid` is
+//!   found.
 //! - Refuses an unbindable or unreadable port as `Port_Unavailable`.
 //!
 //! ## Limits

@@ -155,9 +155,9 @@ fn Commit(Dir:&Path, Files:&[(&str, &str)]) {
 
 		Index.write().expect("write index");
 
-		let TreeId = Index.write_tree().expect("write tree");
+		let TreeID = Index.write_tree().expect("write tree");
 
-		let Tree = Repo.find_tree(TreeId).expect("find tree");
+		let Tree = Repo.find_tree(TreeID).expect("find tree");
 
 		let Sig =
 			git2::Signature::now("Water", "water@editor.land").expect("sig");

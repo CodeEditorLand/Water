@@ -138,8 +138,8 @@ pub mod Parse {
 						},
 
 						Declaration::ClassDeclaration(Class) => {
-							if let Some(Id) = &Class.id {
-								Out.Classes.push(Id.name.to_string());
+							if let Some(ID) = &Class.id {
+								Out.Classes.push(ID.name.to_string());
 							}
 						},
 
@@ -162,8 +162,8 @@ pub mod Parse {
 						},
 
 						Declaration::FunctionDeclaration(Function) => {
-							if let Some(Id) = &Function.id {
-								Out.Functions.push(Id.name.to_string());
+							if let Some(ID) = &Function.id {
+								Out.Functions.push(ID.name.to_string());
 							}
 						},
 
@@ -206,8 +206,8 @@ pub mod Parse {
 				},
 
 				Declaration::FunctionDeclaration(Function) => {
-					if let Some(Id) = &Function.id {
-						Out.Functions.push(Id.name.to_string());
+					if let Some(ID) = &Function.id {
+						Out.Functions.push(ID.name.to_string());
 					}
 				},
 

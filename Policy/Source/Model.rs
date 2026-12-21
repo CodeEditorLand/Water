@@ -170,7 +170,7 @@ pub struct Edge {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Symbol {
 	/// Node id used in the graph.
-	pub Id:String,
+	pub ID:String,
 
 	/// Module path relative to the Editor root.
 	pub Module:String,

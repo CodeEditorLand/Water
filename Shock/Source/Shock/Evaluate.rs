@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Stream>, <Id>, <Expression>) -> Result<String, String>`: sends
+//! - `Fn(<Stream>, <ID>, <Expression>) -> Result<String, String>`: sends
 //!   `Runtime.evaluate` with `returnByValue: true`, `awaitPromise: false` and
-//!   the given `Id` through `Request::Fn`, and returns the value string.
+//!   the given `ID` through `Request::Fn`, and returns the value string.
 //! - Refuses an inspector error, an evaluation exception, a missing response or
 //!   a timeout (`Inspector_Error`, `Evaluate_Exception`, `No_Response`,
 //!   `Timeout`; mechanism: `Result`).
@@ -23,13 +23,13 @@
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 
-	Id:u64,
+	ID:u64,
 
 	Expression:&str,
 ) -> Result<String, String> {
 	let Value = crate::Shock::Request::Fn(
 		Stream,
-		Id,
+		ID,
 		"Runtime.evaluate",
 		serde_json::json!({
 			"awaitPromise": false,

@@ -209,7 +209,7 @@ impl Store {
 
 			match Value.get("op").and_then(|Item| Item.as_str()) {
 				Some("session") => {
-					let Some(Id) =
+					let Some(ID) =
 						Value.get("id").and_then(|Item| Item.as_u64())
 					else {
 						continue;
@@ -219,11 +219,11 @@ impl Store {
 						continue;
 					};
 
-					if Id >= self.NextSession {
-						self.NextSession = Id + 1;
+					if ID >= self.NextSession {
+						self.NextSession = ID + 1;
 					}
 
-					self.Sessions.insert(Id, Meta);
+					self.Sessions.insert(ID, Meta);
 				},
 
 				Some("event") => {
@@ -308,10 +308,10 @@ impl Store {
 
 	/// Registers a session and returns its id (1-based, increasing).
 	pub fn Register(&mut self, Meta:&Meta) -> Result<u64, String> {
-		let Id = self.NextSession;
+		let ID = self.NextSession;
 
 		let Line = serde_json::json!({
-			"id": Id,
+			"id": ID,
 			"op": "session",
 			"parser": Meta.Parser,
 			"path": Meta.Path,
@@ -326,11 +326,11 @@ impl Store {
 
 		self.Commit(&Text)?;
 
-		self.Sessions.insert(Id, Meta.clone());
+		self.Sessions.insert(ID, Meta.clone());
 
-		self.NextSession = Id + 1;
+		self.NextSession = ID + 1;
 
-		Ok(Id)
+		Ok(ID)
 	}
 
 	/// Appends a batch of rows to `Session` in one journal write; returns the
@@ -506,7 +506,7 @@ impl Store {
 
 	/// Session metadata in session-id order.
 	pub fn Sessions(&self) -> Vec<(u64, Meta)> {
-		self.Sessions.iter().map(|(Id, Meta)| (*Id, Meta.clone())).collect()
+		self.Sessions.iter().map(|(ID, Meta)| (*ID, Meta.clone())).collect()
 	}
 
 	/// All events in deterministic `(session, seq)` order.

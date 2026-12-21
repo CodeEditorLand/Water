@@ -429,23 +429,23 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 
 	assert_eq!(Rows, Surface::Rows::Fn(&Model, &Dictionary));
 
-	let Ids:Vec<&str> = Rows.iter().map(|Row| Row.Id.as_str()).collect();
+	let IDs:Vec<&str> = Rows.iter().map(|Row| Row.ID.as_str()).collect();
 
-	let mut Sorted = Ids.clone();
+	let mut Sorted = IDs.clone();
 
 	Sorted.sort();
 
-	assert_eq!(Ids, Sorted, "rows must be sorted by Id");
+	assert_eq!(IDs, Sorted, "rows must be sorted by Id");
 
 	assert_eq!(
-		Ids.len(),
-		Ids.iter().collect::<BBTreeSet<_>>().len(),
+		IDs.len(),
+		IDs.iter().collect::<BBTreeSet<_>>().len(),
 		"each exact Id must appear once"
 	);
 
 	let Alias = Rows
 		.iter()
-		.find(|Row| Row.Id == "VSCodeAPI/languages/registerHoverProvider")
+		.find(|Row| Row.ID == "VSCodeAPI/languages/registerHoverProvider")
 		.expect("alias row");
 
 	assert_eq!(Alias.Surface, "registerHoverProvider");
@@ -462,7 +462,7 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 
 	let Field = Rows
 		.iter()
-		.find(|Row| Row.Id == "VSCodeAPI/languages/hoverProvider")
+		.find(|Row| Row.ID == "VSCodeAPI/languages/hoverProvider")
 		.expect("field path row");
 
 	assert_eq!(Field.Surface, "VSCodeAPI/languages/hoverProvider");
@@ -477,7 +477,7 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 
 	let Unknown = Rows
 		.iter()
-		.find(|Row| Row.Id == "VSCodeAPI/tasks/fetchTasks")
+		.find(|Row| Row.ID == "VSCodeAPI/tasks/fetchTasks")
 		.expect("unknown path row");
 
 	assert_eq!(Unknown.Surface, "VSCodeAPI/tasks/fetchTasks");
@@ -490,7 +490,7 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 
 	let Callable = Rows
 		.iter()
-		.find(|Row| Row.Id == "registerHoverProvider")
+		.find(|Row| Row.ID == "registerHoverProvider")
 		.expect("declared callable row");
 
 	assert_eq!(Callable.Surface, "registerHoverProvider");
@@ -501,7 +501,7 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 
 	let API = Rows
 		.iter()
-		.find(|Row| Row.Id == "window.showInformationMessage")
+		.find(|Row| Row.ID == "window.showInformationMessage")
 		.expect("API row");
 
 	assert_eq!(API.Kind, Kind::Callable);
@@ -547,16 +547,16 @@ fn Table_Writes_Deterministic_JSON_Rust_And_TypeScript() {
 
 	assert_eq!(Items.len(), Count);
 
-	let Ids:Vec<&str> = Items
+	let IDs:Vec<&str> = Items
 		.iter()
 		.map(|Item| Item.get("id").and_then(|Each| Each.as_str()).unwrap())
 		.collect();
 
-	let mut Sorted = Ids.clone();
+	let mut Sorted = IDs.clone();
 
 	Sorted.sort();
 
-	assert_eq!(Ids, Sorted, "table rows must be sorted by id");
+	assert_eq!(IDs, Sorted, "table rows must be sorted by id");
 
 	assert!(Rs_First.contains("SURFACE_TABLE"));
 
@@ -571,7 +571,7 @@ fn Table_Writes_Deterministic_JSON_Rust_And_TypeScript() {
 
 	assert_eq!(Loaded.len(), Count);
 
-	assert_eq!(Loaded[0].Id, Ids[0]);
+	assert_eq!(Loaded[0].ID, IDs[0]);
 
 	assert_eq!(Loaded[0].Kind.As_Str(), Items[0]["kind"].as_str().unwrap());
 
@@ -644,9 +644,9 @@ fn Load_Validates_Table_JSON() {
 
 	assert_eq!(Rows.len(), 2);
 
-	assert_eq!(Rows[0].Id, "VSCodeAPI/tasks/fetchTasks");
+	assert_eq!(Rows[0].ID, "VSCodeAPI/tasks/fetchTasks");
 
-	assert_eq!(Rows[1].Id, "window.showInformationMessage");
+	assert_eq!(Rows[1].ID, "window.showInformationMessage");
 
 	assert_eq!(Rows[0].Kind, Kind::Callable);
 
@@ -919,22 +919,22 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 
 	assert!(
 		!Items.iter().any(|Item| {
-			let Id = Item.get("id").and_then(|Each| Each.as_str());
+			let ID = Item.get("id").and_then(|Each| Each.as_str());
 
 			let Observed = Item.get("observed").and_then(|Each| Each.as_bool());
 
-			Id == Some("registerHoverProvider") && Observed == Some(true)
+			ID == Some("registerHoverProvider") && Observed == Some(true)
 		}),
 		"bare schema symbol must not be observed or dictionary-derived"
 	);
 
 	assert!(
 		!Items.iter().any(|Item| {
-			let Id = Item.get("id").and_then(|Each| Each.as_str());
+			let ID = Item.get("id").and_then(|Each| Each.as_str());
 
 			let Declared = Item.get("declared").and_then(|Each| Each.as_bool());
 
-			Declared == Some(false) && !Id.unwrap_or("").contains('/')
+			Declared == Some(false) && !ID.unwrap_or("").contains('/')
 		}),
 		"no dictionary-derived bare row may reach the surface table"
 	);

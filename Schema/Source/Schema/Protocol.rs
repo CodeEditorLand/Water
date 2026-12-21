@@ -424,13 +424,13 @@ impl<'a> Visit<'a> for Protocol_Collector<'a> {
 
 	/// Finds the `MainContext` object and collects its proxy identifiers.
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
-		let BindingPattern::BindingIdentifier(Id) = &It.id else {
+		let BindingPattern::BindingIdentifier(ID) = &It.id else {
 			walk::walk_variable_declarator(self, It);
 
 			return;
 		};
 
-		if Id.name.as_str() != "MainContext" {
+		if ID.name.as_str() != "MainContext" {
 			walk::walk_variable_declarator(self, It);
 
 			return;
@@ -693,7 +693,7 @@ fn Void_Like(Type:&TSType<'_>) -> bool {
 /// Reads a type name from an identifier or qualified name (last segment).
 pub fn Type_Name(Name:&TSTypeName<'_>) -> Option<String> {
 	match Name {
-		TSTypeName::IdentifierReference(Id) => Some(Id.name.to_string()),
+		TSTypeName::IdentifierReference(ID) => Some(ID.name.to_string()),
 
 		TSTypeName::QualifiedName(Qualified) => {
 			Some(Qualified.right.name.to_string())

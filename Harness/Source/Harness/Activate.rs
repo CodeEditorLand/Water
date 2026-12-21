@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Frame(Type, Id, AckId, Body) -> Vec<u8>`: encodes one
+//! - `Frame(Type, ID, AckID, Body) -> Vec<u8>`: encodes one
 //!   `PersistentProtocol` frame (13-byte header: type, id, ack, length).
 //! - `Rpc_Request(Req, Proxy, Method, Args) -> Vec<u8>` and
 //!   `Rpc_Reply_JSON(Req, Value) -> Vec<u8>`: encode `RPCProtocol` JSON-args
@@ -72,14 +72,14 @@ pub const ExtHostConfiguration:u8 = 92;
 pub const ExtHostWorkspace:u8 = 119;
 
 /// Encodes one `PersistentProtocol` frame.
-pub fn Frame(Type:u8, Id:u32, AckId:u32, Body:&[u8]) -> Vec<u8> {
+pub fn Frame(Type:u8, ID:u32, AckID:u32, Body:&[u8]) -> Vec<u8> {
 	let mut Out = Vec::with_capacity(13 + Body.len());
 
 	Out.push(Type);
 
-	Out.extend_from_slice(&Id.to_be_bytes());
+	Out.extend_from_slice(&ID.to_be_bytes());
 
-	Out.extend_from_slice(&AckId.to_be_bytes());
+	Out.extend_from_slice(&AckID.to_be_bytes());
 
 	Out.extend_from_slice(&(Body.len() as u32).to_be_bytes());
 
@@ -259,15 +259,15 @@ pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
 		.and_then(Value::as_str)
 		.ok_or_else(|| "Synthetic_Manifest_Invalid".to_string())?;
 
-	let Id = format!("{}.{}", Publisher, Name);
+	let ID = format!("{}.{}", Publisher, Name);
 
 	let mut Description = Object.clone();
 
-	Description.insert("id".to_string(), json!(Id));
+	Description.insert("id".to_string(), json!(ID));
 
 	Description.insert(
 		"identifier".to_string(),
-		json!({ "_lower": Id.to_lowercase(), "value": Id }),
+		json!({ "_lower": ID.to_lowercase(), "value": ID }),
 	);
 
 	Description.insert("isBuiltin".to_string(), json!(false));
@@ -307,7 +307,7 @@ pub fn Init_Data(
 	if let Some(Prepared) = Prepared {
 		let Description = Extension_Description(&Prepared.Path)?;
 
-		let Id = Description
+		let ID = Description
 			.get("id")
 			.and_then(Value::as_str)
 			.unwrap_or_default()
@@ -319,9 +319,9 @@ pub fn Init_Data(
 			.cloned()
 			.unwrap_or_else(|| vec![json!("*")]);
 
-		Activation.insert(Id.to_lowercase(), Value::Array(Events));
+		Activation.insert(ID.to_lowercase(), Value::Array(Events));
 
-		My.push(Id);
+		My.push(ID);
 
 		All.push(Description);
 	}

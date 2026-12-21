@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Entry` is the single row shape emitted to Rust, TypeScript and JSON: `Id`
+//! - `Entry` is the single row shape emitted to Rust, TypeScript and JSON: `ID`
 //!   is the exact observed/declared surface identity, `Surface` is its
 //!   canonical identity (dictionary aliases resolve to the callable method),
 //!   `Kind` is callable or field, `Namespace`/`Name` split the identity, and
@@ -23,10 +23,10 @@ use crate::Surface::Kind;
 pub struct Entry {
 	/// Exact surface identity (schema symbol, API `Namespace.Name` or
 	/// dictionary path).
-	pub Id:String,
+	pub ID:String,
 
 	/// Canonical surface identity (dictionary alias resolved to its callable
-	/// method, otherwise equal to `Id`).
+	/// method, otherwise equal to `ID`).
 	pub Surface:String,
 
 	/// Callable or field.

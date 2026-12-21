@@ -17,12 +17,12 @@
 (function (): void {
 	const Fs: any = require("node:fs");
 
-	const Os: any = require("node:os");
+	const OS: any = require("node:os");
 
 	try {
 		Fs.readFileSync(__filename, "utf8");
 
-		Os.platform();
+		OS.platform();
 	} catch (Error) {}
 
 	if (typeof process.send === "function") {

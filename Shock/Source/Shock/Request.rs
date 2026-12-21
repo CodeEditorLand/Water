@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Stream>, <Id>, <Method>, <Params>, <Exception>) ->
+//! - `Fn(<Stream>, <ID>, <Method>, <Params>, <Exception>) ->
 //!   Result<serde_json::Value, String>`: sends `{ id, method, params }` as a
 //!   text frame and reads up to 128 frames until the JSON response with `id ==
-//!   <Id>`, returning the whole response value.
+//!   <ID>`, returning the whole response value.
 //! - `MUST` label an inspector `error` as `Inspector_Error:<error>` and
 //!   `/result/exceptionDetails` as `<Exception>:<details>`.
 //! - Refuses an inspector error, an exception (labelled with `<Exception>`), no
@@ -33,7 +33,7 @@ const Timeout:std::time::Duration = std::time::Duration::from_secs(10);
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 
-	Id:u64,
+	ID:u64,
 
 	Method:&str,
 
@@ -45,7 +45,7 @@ pub async fn Fn(
 		crate::Shock::SendText::Fn(
 			Stream,
 			&serde_json::json!({
-				"id": Id,
+				"id": ID,
 				"method": Method,
 				"params": Params
 			})
@@ -57,7 +57,7 @@ pub async fn Fn(
 			let Text = crate::Shock::ReadText::Fn(Stream).await?;
 
 			if let Ok(Value) = Tabular::JSON::Parse(&Text) {
-				if Value.get("id").and_then(|Item| Item.as_u64()) == Some(Id) {
+				if Value.get("id").and_then(|Item| Item.as_u64()) == Some(ID) {
 					if let Some(Error) = Value.get("error") {
 						return Err(format!("Inspector_Error:{}", Error));
 					}

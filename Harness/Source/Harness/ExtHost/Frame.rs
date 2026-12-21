@@ -52,7 +52,7 @@ pub(super) fn Take_Frames(
 
 		let Type = Buffer[0];
 
-		let Id =
+		let ID =
 			u32::from_be_bytes([Buffer[1], Buffer[2], Buffer[3], Buffer[4]]);
 
 		let Length =
@@ -71,7 +71,7 @@ pub(super) fn Take_Frames(
 
 		Buffer.drain(..HeaderLength + Length);
 
-		Out.push((Type, Id, Body));
+		Out.push((Type, ID, Body));
 	}
 
 	Ok(Out)

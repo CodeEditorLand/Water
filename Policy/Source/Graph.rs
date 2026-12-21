@@ -150,18 +150,18 @@ impl Builder {
 
 			// Top-level/helper functions.
 			for (Name, Function) in &Module.Functions {
-				let Id = format!("{}#{}", Path, Name);
+				let ID = format!("{}#{}", Path, Name);
 
-				self.All_Functions.insert(Id.clone(), Function.clone());
+				self.All_Functions.insert(ID.clone(), Function.clone());
 
-				self.Node_Module.insert(Id.clone(), Path.clone());
+				self.Node_Module.insert(ID.clone(), Path.clone());
 
-				self.Node_Class.insert(Id.clone(), None);
+				self.Node_Class.insert(ID.clone(), None);
 
 				self.Graph.Symbols.insert(
-					Id.clone(),
+					ID.clone(),
 					Symbol {
-						Id,
+						ID,
 						Module:Path.clone(),
 						Name:Name.clone(),
 						Class:None,
@@ -172,19 +172,19 @@ impl Builder {
 			// Class methods.
 			for (Class_Name, Class) in &Module.Classes {
 				for (Method_Name, Function) in &Class.Methods {
-					let Id = format!("{}#{}.{}", Path, Class_Name, Method_Name);
+					let ID = format!("{}#{}.{}", Path, Class_Name, Method_Name);
 
-					self.All_Functions.insert(Id.clone(), Function.clone());
+					self.All_Functions.insert(ID.clone(), Function.clone());
 
-					self.Node_Module.insert(Id.clone(), Path.clone());
+					self.Node_Module.insert(ID.clone(), Path.clone());
 
 					self.Node_Class
-						.insert(Id.clone(), Some(Class_Name.clone()));
+						.insert(ID.clone(), Some(Class_Name.clone()));
 
 					self.Graph.Symbols.insert(
-						Id.clone(),
+						ID.clone(),
 						Symbol {
-							Id,
+							ID,
 							Module:Path.clone(),
 							Name:Method_Name.clone(),
 							Class:Some(Class_Name.clone()),
@@ -220,7 +220,7 @@ impl Builder {
 					self.Graph.Symbols.insert(
 						Surface.clone(),
 						Symbol {
-							Id:Surface.clone(),
+							ID:Surface.clone(),
 							Module:Path.clone(),
 							Name:Method_Name.clone(),
 							Class:Some(Namespace.clone()),
@@ -264,14 +264,14 @@ impl Builder {
 		let Commands = self.Commands.clone();
 
 		for Registration in Commands {
-			let Command_Node = format!("Command:{}", Registration.Id);
+			let Command_Node = format!("Command:{}", Registration.ID);
 
 			self.Graph.Symbols.insert(
 				Command_Node.clone(),
 				Symbol {
-					Id:Command_Node.clone(),
+					ID:Command_Node.clone(),
 					Module:Registration.Module.clone(),
-					Name:format!("Command:{}", Registration.Id),
+					Name:format!("Command:{}", Registration.ID),
 					Class:None,
 				},
 			);
@@ -283,40 +283,40 @@ impl Builder {
 
 			let Handler_Node = match Registration.Handler {
 				Command_Handler::Inline(Function) => {
-					let Id = format!(
+					let ID = format!(
 						"{}#Command:{}",
-						Registration.Module, Registration.Id
+						Registration.Module, Registration.ID
 					);
 
 					let mut Function = Function;
 
-					Function.Name = format!("Command:{}", Registration.Id);
+					Function.Name = format!("Command:{}", Registration.ID);
 
-					self.All_Functions.insert(Id.clone(), Function);
+					self.All_Functions.insert(ID.clone(), Function);
 
 					self.Node_Module
-						.insert(Id.clone(), Registration.Module.clone());
+						.insert(ID.clone(), Registration.Module.clone());
 
-					self.Node_Class.insert(Id.clone(), None);
+					self.Node_Class.insert(ID.clone(), None);
 
 					self.Graph.Symbols.insert(
-						Id.clone(),
+						ID.clone(),
 						Symbol {
-							Id:Id.clone(),
+							ID:ID.clone(),
 							Module:Registration.Module.clone(),
-							Name:format!("Command:{}", Registration.Id),
+							Name:format!("Command:{}", Registration.ID),
 							Class:None,
 						},
 					);
 
-					Some(Id)
+					Some(ID)
 				},
 
 				Command_Handler::Named(Name) => {
-					let Id = format!("{}#{}", Registration.Module, Name);
+					let ID = format!("{}#{}", Registration.Module, Name);
 
-					if self.All_Functions.contains_key(&Id) {
-						Some(Id)
+					if self.All_Functions.contains_key(&ID) {
+						Some(ID)
 					} else {
 						self.Graph
 							.Unresolved
@@ -324,7 +324,7 @@ impl Builder {
 							.or_default()
 							.insert(format!(
 								"Command_Handler_Missing: {} -> {}",
-								Registration.Id, Name
+								Registration.ID, Name
 							));
 
 						None
@@ -335,7 +335,7 @@ impl Builder {
 			if let Some(Handler_Node) = Handler_Node {
 				self.Graph
 					.Command_Handlers
-					.insert(Registration.Id.clone(), Handler_Node.clone());
+					.insert(Registration.ID.clone(), Handler_Node.clone());
 
 				self.Add_Edge(&Command_Node, &Handler_Node, true, "Static");
 			}

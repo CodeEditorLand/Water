@@ -4,8 +4,8 @@
 //!
 //! - `Params` parses a method signature into top-level parameters, tracking
 //!   nested `<>`, `()`, `[]` and `{}` depth.
-//! - `Sample_Arg` and `API_Arg` derive JS sample expressions from schema
-//!   types, falling back to `undefined`.
+//! - `Sample_Arg` and `API_Arg` derive JS sample expressions from schema types,
+//!   falling back to `undefined`.
 //! - `JSON_String` JSON-encodes text, falling back to `""`.
 //!
 //! ## Limits

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Start` runs the connect/upgrade/auth/connectionType handshake and
-//!   returns a `Session` whose background loop owns the socket.
+//! - `Start` runs the connect/upgrade/auth/connectionType handshake and returns
+//!   a `Session` whose background loop owns the socket.
 //! - `Session::Activate` waits for `Initialized` (30 s) and sends
 //!   `$initializeWorkspace`.
 //! - The loop acknowledges every incoming frame, answers `MainThread*` RPC
@@ -236,13 +236,13 @@ async fn Session_Loop(
 							Err(()) => break,
 						};
 
-						for (Type, Id, Body) in Frames {
+						for (Type, ID, Body) in Frames {
 							if Type != super::super::Activate::Regular {
 								continue;
 							}
 
-							if Id > LastIncoming {
-								LastIncoming = Id;
+							if ID > LastIncoming {
+								LastIncoming = ID;
 							}
 
 							let AckFrame = super::super::Activate::Frame(

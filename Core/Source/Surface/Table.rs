@@ -69,7 +69,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		.map(|Row| {
 			json!({
 				"declared": Row.Declared,
-				"id": Row.Id,
+				"id": Row.ID,
 				"kind": Row.Kind.As_Str(),
 				"name": Row.Name,
 				"namespace": Row.Namespace,
@@ -87,7 +87,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 	let Entries:Vec<proc_macro2::TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Id = &Row.Id;
+			let ID = &Row.ID;
 
 			let Surface = &Row.Surface;
 
@@ -103,7 +103,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 			quote::quote! {
 				Entry {
-					Id: #Id,
+					ID: #ID,
 					Surface: #Surface,
 					Kind: #Kind,
 					Namespace: #Namespace,
@@ -118,7 +118,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 	let Rust = Hosted::Code::Pretty(
 		quote::quote! {
 			pub struct Entry {
-				pub Id:&'static str,
+				pub ID:&'static str,
 				pub Surface:&'static str,
 				pub Kind:&'static str,
 				pub Namespace:&'static str,

@@ -265,10 +265,10 @@ let ProbeDocumentPromise: Promise<any> | undefined;
 function ProbeDocument(): Promise<any> {
 	if (!ProbeDocumentPromise) {
 		try {
-			const Uri: any = VSCode.Uri.parse("untitled:water-probe.ts");
+			const URI: any = VSCode.Uri.parse("untitled:water-probe.ts");
 
 			ProbeDocumentPromise = Promise.resolve(
-				VSCode.workspace.openTextDocument(Uri),
+				VSCode.workspace.openTextDocument(URI),
 			).catch(() => undefined);
 		} catch (Error) {
 			ProbeDocumentPromise = Promise.resolve(undefined);
@@ -899,21 +899,21 @@ async function MockSurface(Surface: string, Native: any): Promise<any> {
 }
 
 /** Whether the document (or URI) uses the `untitled` scheme. */
-function IsUntitled(Doc: any, Uri: any): boolean {
-	const Value: any = Doc && Doc.uri ? Doc.uri : Uri;
+function IsUntitled(Doc: any, URI: any): boolean {
+	const Value: any = Doc && Doc.uri ? Doc.uri : URI;
 
 	return !!Value && Value.scheme === "untitled";
 }
 
 /** Build a `WorkspaceEdit` inserting a comment at the start of the scratch URI. */
-function SandboxEdit(ScratchUri: any): any {
+function SandboxEdit(ScratchURI: any): any {
 	if (typeof VSCode.WorkspaceEdit === "function") {
 		const Edit: any = new VSCode.WorkspaceEdit();
 
 		if (typeof Edit.insert === "function" && VSCode.Position) {
 			try {
 				Edit.insert(
-					ScratchUri,
+					ScratchURI,
 
 					new VSCode.Position(0, 0),
 
@@ -934,17 +934,17 @@ function SandboxArg(
 
 	Index: number,
 
-	ScratchUri: any,
+	ScratchURI: any,
 
 	Doc: any,
 ): any {
 	const Lower = Member.toLowerCase();
 
-	if (Lower.indexOf("edit") >= 0) return SandboxEdit(ScratchUri);
+	if (Lower.indexOf("edit") >= 0) return SandboxEdit(ScratchURI);
 
-	if (Lower.indexOf("document") >= 0) return Doc || ScratchUri;
+	if (Lower.indexOf("document") >= 0) return Doc || ScratchURI;
 
-	if (Lower.indexOf("uri") >= 0) return ScratchUri;
+	if (Lower.indexOf("uri") >= 0) return ScratchURI;
 
 	return SampleFor(Member, Index);
 }
@@ -975,16 +975,16 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 
 	let Returned: any = undefined;
 
-	const ScratchUri: any = VSCode.Uri.parse(
+	const ScratchURI: any = VSCode.Uri.parse(
 		"untitled:water-sandbox-" + SandboxIndex + ".ts",
 	);
 
 	SandboxIndex += 1;
 
 	try {
-		const Doc: any = await VSCode.workspace.openTextDocument(ScratchUri);
+		const Doc: any = await VSCode.workspace.openTextDocument(ScratchURI);
 
-		if (!IsUntitled(Doc, ScratchUri)) {
+		if (!IsUntitled(Doc, ScratchURI)) {
 			Result.Error = "not-untitled";
 		} else if (typeof Fn !== "function") {
 			Result.Error = "not-callable";
@@ -992,7 +992,7 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 			const Arity: number = Math.min(Math.max(Fn.length || 0, 1), 3);
 
 			for (let Index = 0; Index < Arity; Index += 1)
-				Args.push(SandboxArg(Member, Index, ScratchUri, Doc));
+				Args.push(SandboxArg(Member, Index, ScratchURI, Doc));
 
 			const Start: number = Date.now();
 

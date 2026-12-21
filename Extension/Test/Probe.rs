@@ -451,7 +451,7 @@ fn UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps() {
 	let Loaded =
 		Result.get("loaded").and_then(Value::as_array).expect("loaded array");
 
-	let Ids:Vec<String> = Loaded
+	let IDs:Vec<String> = Loaded
 		.iter()
 		.map(|Item| {
 			Item.get("Id")
@@ -461,15 +461,15 @@ fn UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps() {
 		})
 		.collect();
 
-	assert_eq!(Ids.len(), 36, "unique scenarios loaded: {Ids:?}");
+	assert_eq!(IDs.len(), 36, "unique scenarios loaded: {IDs:?}");
 
-	let mut Sorted = Ids.clone();
+	let mut Sorted = IDs.clone();
 
 	Sorted.sort();
 
 	Sorted.dedup();
 
-	assert_eq!(Ids, Sorted, "loaded scenarios are deduped and sorted by Id");
+	assert_eq!(IDs, Sorted, "loaded scenarios are deduped and sorted by Id");
 
 	let First = Loaded
 		.iter()

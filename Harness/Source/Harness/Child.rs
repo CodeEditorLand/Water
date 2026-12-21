@@ -40,7 +40,7 @@ impl Guard {
 	pub fn New(Child:std::process::Child) -> Self { Self { Inner:Some(Child) } }
 
 	/// The child's process id while still owned.
-	pub fn Id(&self) -> Option<u32> {
+	pub fn ID(&self) -> Option<u32> {
 		self.Inner.as_ref().map(|Child| Child.id())
 	}
 

@@ -43,7 +43,7 @@ pub const WORKBENCHES:[&str; 6] =
 
 /// Core extension-host dimension values (Variants §8).
 pub const EXTENSION_HOSTS:[&str; 5] =
-	["ServerNode", "CocoonNode", "GroveWasm", "WebWorker", "None"];
+	["ServerNode", "CocoonNode", "GroveWASM", "WebWorker", "None"];
 
 /// Core transport dimension values (Variants §8).
 pub const TRANSPORTS:[&str; 7] = [
@@ -64,7 +64,7 @@ pub const INVARIANTS:[&str; 6] = [
 	"Workbench=Desktop requires Shell=Electron, Transport=ElectronIPC, \
 	 ExtensionHost=ServerNode, CocoonNode or None and Compile=Desktop",
 	"Workbench=None requires Shell=Node, ExtensionHost=CocoonNode, \
-	 ExtensionHostWorker, GroveWasm or None and Transport=WebSocketDirect or \
+	 ExtensionHostWorker, GroveWASM or None and Transport=WebSocketDirect or \
 	 None",
 	"Workbench=Static, Bundled or Sky requires ExtensionHost not ServerNode; \
 	 Shell=Electron is invalid",
@@ -186,7 +186,7 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 		"WebSocketDirect",
 		"ExtensionHost",
 	),
-	("Ipc", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
+	("IPC", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
 	("Minimal", "Tauri", "Embedded", "None", "TauriIPC", "Static"),
 	("Remote", "Tauri", "RemoteWeb", "ServerNode", "ServerWS", "Static"),
 	("Server", "Tauri", "Server", "ServerNode", "ServerWS", "Server"),
@@ -240,7 +240,7 @@ pub const PROFILES:[(&str, &str); 37] = [
 	("debug-bundled", "Bundled"),
 	("debug-embedded", "Embedded"),
 	("debug-headless", "Headless"),
-	("debug-ipc", "Ipc"),
+	("debug-ipc", "IPC"),
 	("debug-minimal", "Minimal"),
 	("debug-remote", "Remote"),
 	("debug-server", "Server"),
@@ -251,7 +251,7 @@ pub const PROFILES:[(&str, &str); 37] = [
 	("production-bundled", "Bundled"),
 	("production-embedded", "Embedded"),
 	("production-headless", "Headless"),
-	("production-ipc", "Ipc"),
+	("production-ipc", "IPC"),
 	("production-minimal", "Minimal"),
 	("production-remote", "Remote"),
 	("production-server", "Server"),
@@ -259,7 +259,7 @@ pub const PROFILES:[(&str, &str); 37] = [
 	("production-sky", "Sky"),
 	("production-worker", "Worker"),
 	("release-embedded", "Embedded"),
-	("release-ipc", "Ipc"),
+	("release-ipc", "IPC"),
 ];
 
 /// Every `.env.Land.*` overlay (mirrors `Route.rs` `OVERLAYS`; route-relevant
@@ -419,7 +419,7 @@ fn Validate_Combination(
 		if ExtensionHost == "ServerNode" {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=None requires \
-				 ExtensionHost=CocoonNode, ExtensionHostWorker, GroveWasm or \
+				 ExtensionHost=CocoonNode, ExtensionHostWorker, GroveWASM or \
 				 None",
 				ExtensionHost
 			));
@@ -626,7 +626,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"Static",
 
-			ExtensionHost:"GroveWasm",
+			ExtensionHost:"GroveWASM",
 
 			Transport:"TauriIPC",
 
@@ -854,7 +854,7 @@ fn Named_Rows() -> Vec<Row> {
 
 			Workbench:"Static",
 
-			ExtensionHost:"GroveWasm",
+			ExtensionHost:"GroveWASM",
 
 			Transport:"TauriIPC",
 
@@ -1607,7 +1607,7 @@ pub fn Document() -> Value {
 			"Transport": TRANSPORTS,
 			"Workbench": WORKBENCHES,
 			"finer": {
-				"ExtensionHost": ["CocoonInProcess", "WebWorker", "Wasm"],
+				"ExtensionHost": ["CocoonInProcess", "WebWorker", "WASM"],
 				"Transport": ["MessagePort"],
 				"Workbench": ["Embedded", "RemoteWeb"],
 			},

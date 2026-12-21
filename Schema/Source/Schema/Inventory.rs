@@ -311,7 +311,7 @@ pub mod Parse {
 	fn Decl_Name(Declaration:&Declaration<'_>) -> Option<String> {
 		match Declaration {
 			Declaration::FunctionDeclaration(Function) => {
-				Function.id.as_ref().map(|Id| Id.name.to_string())
+				Function.id.as_ref().map(|ID| ID.name.to_string())
 			},
 
 			Declaration::ClassDeclaration(Class) => {
@@ -338,8 +338,8 @@ pub mod Parse {
 				let First = Variable.declarations.first()?;
 
 				match &First.id {
-					BindingPattern::BindingIdentifier(Id) => {
-						Some(Id.name.to_string())
+					BindingPattern::BindingIdentifier(ID) => {
+						Some(ID.name.to_string())
 					},
 
 					_ => None,
@@ -357,8 +357,8 @@ pub mod Parse {
 
 	impl<'a> Visit<'a> for Proxy_Collector {
 		fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-			if let Expression::Identifier(Id) = &It.callee {
-				if Id.name.as_str() == "createProxyIdentifier" {
+			if let Expression::Identifier(ID) = &It.callee {
+				if ID.name.as_str() == "createProxyIdentifier" {
 					self.Count += 1;
 				}
 			}

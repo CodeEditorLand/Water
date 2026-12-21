@@ -8,7 +8,7 @@
 //! - Dictionary paths whose final `/` segment names a schema callable resolve
 //!   `Surface` to that callable method (`Core::Surface::Aliases`); dictionary
 //!   paths naming a schema field keep `Kind::Field`.
-//! - `MUST` emit each exact `Id` once, sorted by `Id`, with `Declared` true for
+//! - `MUST` emit each exact `ID` once, sorted by `ID`, with `Declared` true for
 //!   schema identities and `Observed` true for dictionary identities.
 //!
 //! ## Limits
@@ -32,7 +32,7 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
 		Map.insert(
 			Name.clone(),
 			Entry {
-				Id:Name.clone(),
+				ID:Name.clone(),
 
 				Surface:Name,
 
@@ -54,13 +54,13 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
 			continue;
 		}
 
-		let Id = format!("{}.{}", API.Namespace, API.Name);
+		let ID = format!("{}.{}", API.Namespace, API.Name);
 
-		Map.entry(Id.clone()).or_insert_with(|| {
+		Map.entry(ID.clone()).or_insert_with(|| {
 			Entry {
-				Id:Id.clone(),
+				ID:ID.clone(),
 
-				Surface:Id.clone(),
+				Surface:ID.clone(),
 
 				Kind:Kind::Callable,
 
@@ -70,7 +70,7 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
 
 				Declared:true,
 
-				Observed:Dictionary.contains(&Id),
+				Observed:Dictionary.contains(&ID),
 			}
 		});
 	}
@@ -105,7 +105,7 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface>) -> Vec<Entry> {
 		Map.insert(
 			Name.clone(),
 			Entry {
-				Id:Name.clone(),
+				ID:Name.clone(),
 
 				Surface:Canonical,
 

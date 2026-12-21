@@ -44,9 +44,9 @@ pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
 		.lock()
 		.map_err(|_| "Database_Cache_Poisoned".to_string())?;
 
-	if let Some((Cached, Db)) = Guard.as_ref() {
+	if let Some((Cached, DB)) = Guard.as_ref() {
 		if Cached == Root {
-			return Ok(Arc::clone(Db));
+			return Ok(Arc::clone(DB));
 		}
 	}
 

@@ -1210,13 +1210,13 @@ fn Child_Stop_Kills_And_Reaps_Process() {
 
 	let mut Guard = Child::Guard::New(Spawned);
 
-	assert_eq!(Guard.Id(), Some(PID));
+	assert_eq!(Guard.ID(), Some(PID));
 
 	assert!(Guard.Try_Wait().unwrap().is_none());
 
 	Guard.Stop().unwrap();
 
-	assert_eq!(Guard.Id(), None);
+	assert_eq!(Guard.ID(), None);
 
 	assert!(
 		!Command::new("kill")

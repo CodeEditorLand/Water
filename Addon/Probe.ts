@@ -736,7 +736,7 @@
 	};
 
 	/** Patch `RPCProtocol` proxies and remote calls so extension RPC is recorded. */
-	const HookRpc = (RPCProtocol: any): void => {
+	const HookRPC = (RPCProtocol: any): void => {
 		if (
 			!RPCProtocol ||
 			!RPCProtocol.prototype ||
@@ -848,7 +848,7 @@
 		(globalThis as any).__WaterESMHooks = true;
 
 		(globalThis as any).__WaterHookRpc = (RPCProtocol: any): void => {
-			if (RPCProtocol) HookRpc(RPCProtocol);
+			if (RPCProtocol) HookRPC(RPCProtocol);
 		};
 
 		try {
@@ -1100,10 +1100,10 @@
 		}
 
 		if (Loaded && typeof Loaded === "object") {
-			if (Loaded.RPCProtocol) HookRpc(Loaded.RPCProtocol);
+			if (Loaded.RPCProtocol) HookRPC(Loaded.RPCProtocol);
 
 			if (Loaded.default && Loaded.default.RPCProtocol)
-				HookRpc(Loaded.default.RPCProtocol);
+				HookRPC(Loaded.default.RPCProtocol);
 		}
 
 		return Loaded;
@@ -1115,7 +1115,7 @@
 	 * root `serve.js`) so the existing `Module._load` wrapper hooks its
 	 * `RPCProtocol` class after the extension host has loaded it.
 	 */
-	const RequireLoadedRpc = (): void => {
+	const RequireLoadedRPC = (): void => {
 		const Entry: string =
 			Array.isArray(process.argv) && typeof process.argv[1] === "string"
 				? process.argv[1]
@@ -1191,10 +1191,10 @@
 				const Loaded: any = Require(Candidate);
 
 				if (Loaded && typeof Loaded === "object") {
-					if (Loaded.RPCProtocol) HookRpc(Loaded.RPCProtocol);
+					if (Loaded.RPCProtocol) HookRPC(Loaded.RPCProtocol);
 
 					if (Loaded.default && Loaded.default.RPCProtocol)
-						HookRpc(Loaded.default.RPCProtocol);
+						HookRPC(Loaded.default.RPCProtocol);
 				}
 
 				return;
@@ -1202,7 +1202,7 @@
 		}
 	};
 
-	RequireLoadedRpc();
+	RequireLoadedRPC();
 
 	/** Record one bounded libuv handle snapshot through the addon. */
 	const Snapshot = (): number => {

@@ -194,7 +194,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 /// Reads the final callee name from an identifier or member expression.
 fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
 	match Callee {
-		Expression::Identifier(Id) => Some(Id.name.to_string()),
+		Expression::Identifier(ID) => Some(ID.name.to_string()),
 
 		Expression::StaticMemberExpression(Member) => {
 			Some(Member.property.name.to_string())
