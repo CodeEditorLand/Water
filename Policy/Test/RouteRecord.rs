@@ -101,6 +101,50 @@ fn RouteRecord_Covers_All_Configurations() {
 		);
 	}
 
+	// Non-debug-mountain variant routes stay in the model with their expected
+	// status: R2 is Valid; the other eight are Gate until wired.
+	for (ID, Expected) in [
+		("R2", "Valid"),
+		("R4", "Gate"),
+		("R5", "Gate"),
+		("R7", "Gate"),
+		("R10", "Gate"),
+		("R12", "Gate"),
+		("R30", "Gate"),
+		("R31", "Gate"),
+		("R33", "Gate"),
+	] {
+		let Row = Rows
+			.iter()
+			.find(|Row| Row.ID == ID && Row.Kind == "Route")
+			.unwrap_or_else(|| panic!("missing variant route {ID}"));
+
+		assert_eq!(Row.Status, Expected, "variant route {ID} status");
+	}
+
+	for Profile in [
+		"Profile/production-server",
+		"Profile/debug-server",
+		"Profile/production-ipc",
+		"Profile/debug-ipc",
+		"Profile/production-embedded",
+		"Profile/debug-embedded",
+		"Profile/production-minimal",
+		"Profile/debug-minimal",
+		"Profile/production-headless",
+		"Profile/debug-headless",
+		"Profile/production-worker",
+		"Profile/debug-worker",
+		"Profile/production-remote",
+		"Profile/debug-remote",
+		"Profile/debug-electron",
+	] {
+		assert!(
+			Rows.iter().any(|Row| Row.Kind == "Profile" && Row.ID == Profile),
+			"missing variant profile {Profile}"
+		);
+	}
+
 	for Row in Rows.iter().filter(|Row| Row.Status == "Invalid") {
 		assert!(
 			Row.Reason.starts_with("Invalid_Route: "),
