@@ -121,8 +121,9 @@ const ParseDefaultFeatures = (toml) => {
 	if (end < 0) return { features: [], found: false };
 	const inner = body.slice(start, end);
 	const features = [];
+	const re = /"([^"]*)"/g;
 	let m;
-	while ((m = /"([^"]*)"/g.exec(inner))) features.push(m[1]);
+	while ((m = re.exec(inner))) features.push(m[1]);
 	return { features, found: true };
 };
 

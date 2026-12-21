@@ -365,25 +365,65 @@ if (!health) {
 			return JSON.stringify(out);
 		})()`);
 	} catch (e) {}
+	const extHostStarted = /\[DEV:EXTHOST\] extensionHostStarter:start pid=\d+/.test(logText);
 	let builtinCount = 0;
 	let extViewDetail = "";
-	if (extInvokes === 0) {
-		// Try opening the Extensions view and reading the list.
+	{
+		// Open the Extensions view (the aria-label lives on the descendant anchor,
+		// not on the .action-item wrapper) and count listed extensions.
 		try {
-			await EvalJS(`(() => {
+			const act = await EvalJSON(`(() => {
 				const items = Array.from(document.querySelectorAll('.activitybar .action-item'));
-				const ext = items.find((el) => /extension/i.test(el.getAttribute('aria-label') || el.title || el.innerText || ''));
-				if (ext) { ext.click(); return 'clicked'; }
-				return 'none';
+				const info = items.map((el) => {
+					const a = el.querySelector('[aria-label]');
+					return {
+						aria: (a && a.getAttribute('aria-label')) || el.getAttribute('aria-label') || '',
+						title: (a && a.getAttribute('title')) || el.title || '',
+						text: (el.innerText || '').trim().slice(0, 40),
+					};
+				});
+				const idx = info.findIndex((x) => /extension/i.test(x.aria + ' ' + x.title + ' ' + x.text));
+				if (idx < 0) return JSON.stringify({ clicked: false, idx, info });
+				const target = items[idx].querySelector('a') || items[idx];
+				target.click();
+				return JSON.stringify({ clicked: true, idx, info });
 			})()`);
-			await Sleep(1500);
-			const v = await EvalJSON(`(() => {
-				const rows = Array.from(document.querySelectorAll('.part.sidebar .monaco-list-row'));
-				const text = (document.querySelector('.part.sidebar') && document.querySelector('.part.sidebar').innerText) || '';
-				return JSON.stringify({ rows: rows.length, text: text.slice(0, 300), sample: rows.slice(0, 6).map((r) => (r.innerText || '').trim().slice(0, 60)) });
-			})()`);
-			builtinCount = v.rows;
-			extViewDetail = `extViewRows=${v.rows} text=${JSON.stringify(v.text.slice(0, 160))} sample=${JSON.stringify(v.sample)}`;
+			if (act.clicked) {
+				const v = await WaitFor(
+					async () => {
+						const v = await EvalJSON(`(() => {
+							const sidebar = document.querySelector('.part.sidebar');
+							const rows = sidebar ? Array.from(sidebar.querySelectorAll('.monaco-list-row')).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) : [];
+							const text = (sidebar && sidebar.innerText) || '';
+							const titleEl = sidebar && sidebar.querySelector('.composite.title, .pane-header, .title-label');
+							return JSON.stringify({
+								rows: rows.length,
+								title: titleEl ? (titleEl.innerText || '').trim().slice(0, 80) : '',
+								text: text.slice(0, 240),
+								sample: rows.slice(0, 8).map((r) => (r.innerText || '').trim().slice(0, 60)),
+								looksExtensions: /extensions?/i.test(text.slice(0, 120)) || /built-in|installed/i.test(text),
+							});
+						})()`);
+						return v.looksExtensions && v.rows > 0 ? v : null;
+					},
+					5000,
+					500,
+				);
+				if (v) {
+					builtinCount = v.rows;
+					extViewDetail = `extView=true rows=${v.rows} title=${JSON.stringify(v.title)} sample=${JSON.stringify(v.sample)}`;
+				} else {
+					const v2 = await EvalJSON(`(() => {
+						const sidebar = document.querySelector('.part.sidebar');
+						const rows = sidebar ? Array.from(sidebar.querySelectorAll('.monaco-list-row')).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) : [];
+						const text = (sidebar && sidebar.innerText) || '';
+						return JSON.stringify({ rows: rows.length, text: text.slice(0, 200), sample: rows.slice(0, 6).map((r) => (r.innerText || '').trim().slice(0, 60)) });
+					})()`);
+					extViewDetail = `extView=false activitybarIdx=${act.idx} rows=${v2.rows} sidebarText=${JSON.stringify(v2.text.slice(0, 120))} sample=${JSON.stringify(v2.sample)}`;
+				}
+			} else {
+				extViewDetail = `extView=false no Extensions activitybar item; labels=${JSON.stringify(act.info)}`;
+			}
 		} catch (e) {
 			extViewDetail = `extView error: ${e}`;
 		}
@@ -392,7 +432,7 @@ if (!health) {
 	add(
 		"builtin.extensions",
 		extPass ? "PASS" : "FAIL",
-		`logExtensionsInvokes=${extInvokes} getInstalled=${extInstalled} ${extViewDetail} renderer=${JSON.stringify(ipcInfo)} log=${LogPath}`,
+		`logExtensionsInvokes=${extInvokes} getInstalled=${extInstalled} extHostStarted=${extHostStarted} ${extViewDetail} renderer=${JSON.stringify(ipcInfo)} log=${LogPath}`,
 	);
 
 	// ---------- 6. command.palette (before draining console; non-fatal SKIP) ----------
@@ -483,14 +523,31 @@ if (!health) {
 			}
 			if (isMissingAssetPattern && confirmedMissing)
 				ignored.push(msg.slice(0, 160));
-			else kept.push({ msg: msg.slice(0, 300), url: e.url || e.source || "", level: e.level });
+			else
+				kept.push({
+					msg: msg.slice(0, 300),
+					level: e.level,
+					keys: Object.keys(e),
+					raw: JSON.stringify(e).slice(0, 500),
+				});
+		}
+		const unique = [];
+		const seen = new Map();
+		for (const k of kept) {
+			const key = k.msg;
+			if (seen.has(key)) seen.get(key).count++;
+			else {
+				const entry = { count: 1, msg: key.slice(0, 220) };
+				seen.set(key, entry);
+				unique.push(entry);
+			}
 		}
 		add(
 			"console.clean",
 			kept.length === 0 ? "PASS" : "FAIL",
 			kept.length === 0
 				? `0 error(s) of ${logs.length} log(s)${ignored.length ? `; ignored known-missing-asset error(s): ${JSON.stringify(ignored)}` : ""}`
-				: `${kept.length} error(s) of ${logs.length} log(s): ${JSON.stringify(kept.slice(0, 8))}${ignored.length ? `; ignored: ${JSON.stringify(ignored)}` : ""}`,
+				: `${kept.length} error(s) of ${logs.length} log(s); unique=${unique.length}: ${JSON.stringify(unique.slice(0, 10))}${ignored.length ? `; ignored: ${JSON.stringify(ignored)}` : ""}`,
 		);
 	} catch (e) {
 		add("console.clean", "FAIL", `console drain failed: ${e}`);
