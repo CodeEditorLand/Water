@@ -1,32 +1,40 @@
-[lints]
-workspace = true
+# Surface - the generated FeatureSurface map (ProviderType to VS Code surface).
 
 [package]
+authors.workspace = true
+description = "Surface 🎭 - The generated FeatureSurface map (ProviderType to VS Code surface)."
+edition.workspace = true
+license.workspace = true
 name = "Surface"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Surface - the generated FeatureSurface map (ProviderType -> VS Code surface)"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Surface"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Lexical = { workspace = true }
+Schema = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
 syn = { workspace = true }
-Schema = { workspace = true }
-
-bbtree = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Surface"
 path = "Test/Surface.rs"

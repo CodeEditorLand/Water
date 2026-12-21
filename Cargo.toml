@@ -1,19 +1,20 @@
-[lints]
-workspace = true
+# Water - the Splash repository: fabric, tiles, layers, seeps, profiles and the Splash loop.
 
 [package]
-build = "Configuration/Build.rs"
-authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
+authors.workspace = true
 autobenches = false
 autobins = false
 autoexamples = false
 autotests = false
-description = "Water 💧 - the Splash repository: fabric, tiles, layers, seeps, profiles, and the Splash loop"
-edition = "2024"
-license = "CC0-1.0"
+build = "Configuration/Build.rs"
+description = "Water 💧 - The Splash repository: fabric, tiles, layers, seeps, profiles and the Splash loop."
+edition.workspace = true
+license.workspace = true
 name = "Water"
-publish = false
-version = "0.1.0"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
 
 [package.metadata.docs.rs]
 all-features = true
@@ -24,45 +25,54 @@ targets = [
 	"aarch64-apple-darwin",
 ]
 
+[lints]
+workspace = true
+
 [lib]
+crate-type = ["rlib"]
 name = "Water"
 path = "Configuration/Source/Library.rs"
-crate-type = ["rlib"]
 
 [[bin]]
 name = "Water"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
-Hosted = { workspace = true }
-Lexical = { workspace = true }
-Spatial = { workspace = true }
-Tabular = { workspace = true }
+# --- Workspace crates ---
 Core = { workspace = true }
 Coverage = { workspace = true }
 Emit = { workspace = true }
 Environment = { workspace = true }
 Flow = { workspace = true }
 Harness = { workspace = true }
+Hosted = { workspace = true }
+Lexical = { workspace = true }
 Map = { workspace = true }
 Node = { workspace = true }
 Parity = { workspace = true }
 Policy = { workspace = true }
 Reverse = { workspace = true }
-Shock = { workspace = true }
-Surface = { workspace = true }
 Schema = { workspace = true }
+Shock = { workspace = true }
+Spatial = { workspace = true }
+Surface = { workspace = true }
+Tabular = { workspace = true }
 Typecheck = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 clap = { workspace = true }
+git2 = { workspace = true }
 redb = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
-git2 = { workspace = true }
 tokio = { workspace = true }
 
+[build-dependencies]
+Identity = { workspace = true }
+
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
@@ -70,6 +80,3 @@ path = "Test/Assembly.rs"
 [[test]]
 name = "CLI"
 path = "Test/CLI.rs"
-
-[build-dependencies]
-Identity = { workspace = true }

@@ -1,20 +1,28 @@
-[lints]
-workspace = true
+# Typecheck - enhanced type-checking with tsrs as a library.
 
 [package]
+authors.workspace = true
+description = "Typecheck 🔍 - Enhanced type-checking with tsrs as a library."
+edition.workspace = true
+license.workspace = true
 name = "Typecheck"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Typecheck - enhanced type-checking with tsrs as a library"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Typecheck"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Hosted = { workspace = true }
+
+# --- External crates ---
 serde_json = { workspace = true }
 tsrs_ast = { workspace = true }
 tsrs_core = { workspace = true }

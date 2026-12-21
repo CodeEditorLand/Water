@@ -1,25 +1,32 @@
-[lints]
-workspace = true
+# Node - apply, build and provision the patched Node.
 
 [package]
+authors.workspace = true
+description = "Node 🟢 - Apply, build and provision the patched Node."
+edition.workspace = true
+license.workspace = true
 name = "Node"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Node - apply, build and provision the patched Node"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Node"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- External crates ---
 git2 = { workspace = true }
 
 [dev-dependencies]
 Water = { workspace = true }
 tempfile = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Build"
 path = "Test/Build.rs"

@@ -1,29 +1,38 @@
-[lints]
-workspace = true
+# Map - the schema surface name map (surface to Tile).
 
 [package]
+authors.workspace = true
+description = "Map 🔀 - The schema surface name map (surface to Tile)."
+edition.workspace = true
+license.workspace = true
 name = "Map"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Map - the schema surface name map (surface <-> Tile)"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Map"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Hosted = { workspace = true }
 Lexical = { workspace = true }
 Spatial = { workspace = true }
 Tabular = { workspace = true }
+
+# --- External crates ---
 serde_json = { workspace = true }
 
 [dev-dependencies]
 bbtree = { workspace = true }
 tempfile = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Map"
 path = "Test/Map.rs"

@@ -1,21 +1,28 @@
-[lints]
-workspace = true
+# Environment - ephemeral, role-scoped pnpm environments.
 
 [package]
+authors.workspace = true
+description = "Environment 🧪 - Ephemeral, role-scoped pnpm environments."
+edition.workspace = true
+license.workspace = true
 name = "Environment"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Environment - ephemeral, role-scoped pnpm environments"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Environment"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Hosted = { workspace = true }
 Tabular = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 serde_json = { workspace = true }

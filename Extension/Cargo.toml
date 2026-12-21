@@ -1,13 +1,19 @@
-[lints]
-workspace = true
+# Extension - the procedural reverse-probe VS Code extension.
 
 [package]
+authors.workspace = true
 build = "Configuration/Build.rs"
+description = "Extension 🧩 - The procedural reverse-probe VS Code extension."
+edition.workspace = true
+license.workspace = true
 name = "Extension"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Extension"
@@ -18,13 +24,19 @@ name = "Extension"
 path = "Source/Binary.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Compile = { workspace = true }
 Core = { workspace = true }
 Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Schema = { workspace = true }
+
+# --- External crates ---
 clap = { workspace = true }
 serde_json = { workspace = true }
+
+[build-dependencies]
+Identity = { workspace = true }
 
 [dev-dependencies]
 bbtree = { workspace = true }
@@ -33,13 +45,11 @@ oxc_parser = { workspace = true }
 oxc_span = { workspace = true }
 tempfile = { workspace = true }
 
-[[test]]
-name = "Synthetic"
-path = "Test/Synthetic.rs"
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Probe"
 path = "Test/Probe.rs"
 
-[build-dependencies]
-Identity = { workspace = true }
+[[test]]
+name = "Synthetic"
+path = "Test/Synthetic.rs"

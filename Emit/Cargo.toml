@@ -1,25 +1,32 @@
-[lints]
-workspace = true
+# Emit - write Mountain's Generated tree from the name map.
 
 [package]
+authors.workspace = true
+description = "Emit 📤 - Write Mountain's Generated tree from the name map."
+edition.workspace = true
+license.workspace = true
 name = "Emit"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Emit - write Mountain's Generated tree from the name map"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Emit"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Schema = { workspace = true }
 Spatial = { workspace = true }
 Tabular = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
@@ -30,6 +37,7 @@ syn = { workspace = true }
 [dev-dependencies]
 tempfile = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Emit"
 path = "Test/Emit.rs"

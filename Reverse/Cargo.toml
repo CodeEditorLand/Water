@@ -1,24 +1,31 @@
-[lints]
-workspace = true
+# Reverse - observed-to-schema normalization, Reverse.json and Mountain-side stubs.
 
 [package]
+authors.workspace = true
+description = "Reverse ↩️ - Observed-to-schema normalization, Reverse.json and Mountain-side stub artifacts."
+edition.workspace = true
+license.workspace = true
 name = "Reverse"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Reverse - observed-to-schema normalization, Reverse.json, and Mountain-side stub artifacts"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Reverse"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
+Core = { workspace = true }
 Eliminate = { workspace = true }
 Hosted = { workspace = true }
-Core = { workspace = true }
 Schema = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
@@ -29,6 +36,7 @@ syn = { workspace = true }
 [dev-dependencies]
 tempfile = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Reverse"
 path = "Test/Reverse.rs"

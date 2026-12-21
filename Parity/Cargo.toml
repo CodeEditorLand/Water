@@ -1,28 +1,35 @@
-[lints]
-workspace = true
+# Parity - replay parity classification (Parity.json) and receipts.
 
 [package]
+authors.workspace = true
+description = "Parity ⚖️ - Replay parity classification (Parity.json) and receipts."
+edition.workspace = true
+license.workspace = true
 name = "Parity"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Parity - replay parity classification (Parity.json) and receipts"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Parity"
 path = "Source/Library.rs"
 
 [dependencies]
-Events = { workspace = true }
-Hosted = { workspace = true }
+# --- Workspace crates ---
 Core = { workspace = true }
 Coverage = { workspace = true }
+Events = { workspace = true }
+Hosted = { workspace = true }
 Policy = { workspace = true }
 Reverse = { workspace = true }
 Schema = { workspace = true }
 Typecheck = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
@@ -31,10 +38,11 @@ syn = { workspace = true }
 [dev-dependencies]
 tempfile = { workspace = true }
 
-[[test]]
-name = "Parity"
-path = "Test/Parity.rs"
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Oracle"
 path = "Test/Oracle.rs"
+
+[[test]]
+name = "Parity"
+path = "Test/Parity.rs"

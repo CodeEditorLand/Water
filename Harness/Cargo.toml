@@ -1,38 +1,46 @@
-[lints]
-workspace = true
+# Harness - the end-to-end live VS Code server harness.
 
 [package]
+authors.workspace = true
+description = "Harness 🚀 - The end-to-end live VS Code server harness: env, Rest server, node --inspect, Shock and cleanup."
+edition.workspace = true
+license.workspace = true
 name = "Harness"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Harness - end-to-end live VS Code server harness (env, Rest server, node --inspect, Shock, cleanup)"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Harness"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
+Core = { workspace = true }
+Environment = { workspace = true }
 Events = { workspace = true }
 Extension = { path = "../Extension" }
 Hosted = { workspace = true }
 Rest = { workspace = true }
-Core = { workspace = true }
-Environment = { workspace = true }
 Shock = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 reqwest = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
 
-[target."cfg(unix)".dependencies]
-libc = { workspace = true }
-
 [dev-dependencies]
 tempfile = { workspace = true }
 
+[target."cfg(unix)".dependencies]
+libc = { workspace = true }
+
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Harness"
 path = "Test/Harness.rs"

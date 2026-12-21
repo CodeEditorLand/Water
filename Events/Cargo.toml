@@ -1,24 +1,32 @@
-[lints]
-workspace = true
+# Events - the probe's in-memory event store and environment-derived parameters.
 
 [package]
+authors.workspace = true
+description = "Events 🔔 - The probe's in-memory event store and environment-derived parameters."
+edition.workspace = true
+license.workspace = true
 name = "Events"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Events"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- External crates ---
 bbtree = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Events"
 path = "Test/Events.rs"

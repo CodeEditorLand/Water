@@ -1,13 +1,19 @@
-[lints]
-workspace = true
+# ExamplePassthrough - record then pass through (and mock).
 
 [package]
+authors.workspace = true
 build = "Configuration/Build.rs"
+description = "ExamplePassthrough ➡️ - Record then pass through (and mock) in the smallest self-observing example."
+edition.workspace = true
+license.workspace = true
 name = "ExamplePassthrough"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "ExamplePassthrough"
@@ -18,8 +24,11 @@ name = "ExamplePassthrough"
 path = "Source/Binary.rs"
 
 [dependencies]
-Water = { workspace = true }
+# --- Workspace crates ---
 Hosted = { workspace = true }
+Water = { workspace = true }
+
+# --- External crates ---
 clap = { workspace = true }
 
 [build-dependencies]

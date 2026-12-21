@@ -5,12 +5,15 @@
 [workspace]
 
 [package]
-name = "ResearchKeys"
-version = "0.1.0"
+authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
+description = "ResearchKeys 🔬 - Research-only source keys fixture generator and product/driver boundary gate."
 edition = "2024"
 license = "CC0-1.0"
+name = "ResearchKeys"
 publish = false
-description = "Research-only source keys fixture generator and product/driver boundary gate"
+repository = "https://github.com/Editor-Land/Land"
+rust-version = "1.85"
+version = "0.1.0"
 
 [lib]
 name = "ResearchKeys"
@@ -21,18 +24,26 @@ name = "ResearchKeys"
 path = "Source/Binary.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Hosted = { path = "../../../../Substrate/Hosted" }
+
+# --- External crates ---
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 
 [dev-dependencies]
+# --- Workspace crates ---
+# The vendored ordered map, beside the tree it is built from.
 bbtree = { path = "../../../../Dependency/Development/Dependency/bbtree/bbtree" }
+
+# --- External crates ---
 tempfile = "3.27.0"
+
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"
 
 [[test]]
 name = "Keys"
 path = "Test/Keys.rs"
-
-[[test]]
-name = "Boundary"
-path = "Test/Boundary.rs"

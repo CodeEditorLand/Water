@@ -1,29 +1,37 @@
-[lints]
-workspace = true
+# Coverage - the declared/emitted/observed/gap coverage ledger (Coverage.json).
 
 [package]
+authors.workspace = true
+description = "Coverage 📈 - The declared/emitted/observed/gap coverage ledger (Coverage.json)."
+edition.workspace = true
+license.workspace = true
 name = "Coverage"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Coverage - the declared/emitted/observed/gap coverage ledger (Coverage.json)"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Coverage"
 path = "Source/Library.rs"
 
 [dependencies]
-Hosted = { workspace = true }
+# --- Workspace crates ---
 Core = { workspace = true }
+Hosted = { workspace = true }
 Schema = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Coverage"
 path = "Test/Coverage.rs"

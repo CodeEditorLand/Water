@@ -1,13 +1,19 @@
-[lints]
-workspace = true
+# ExampleRecord - a recording probe with one single struct.
 
 [package]
+authors.workspace = true
 build = "Configuration/Build.rs"
+description = "ExampleRecord ⏺️ - A recording probe with one single struct and one observed call."
+edition.workspace = true
+license.workspace = true
 name = "ExampleRecord"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "ExampleRecord"
@@ -18,9 +24,11 @@ name = "ExampleRecord"
 path = "Source/Binary.rs"
 
 [dependencies]
-Water = { workspace = true }
+# --- Workspace crates ---
 Hosted = { workspace = true }
+Water = { workspace = true }
 
+# --- External crates ---
 clap = { workspace = true }
 
 [build-dependencies]

@@ -1,22 +1,29 @@
-[lints]
-workspace = true
+# Schema - the VS Code TypeScript schema parser (languageFeatures.ts + extHost.api.impl.ts).
 
 [package]
+authors.workspace = true
+description = "Schema 📜 - The VS Code TypeScript schema parser (languageFeatures.ts + extHost.api.impl.ts)."
+edition.workspace = true
+license.workspace = true
 name = "Schema"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Schema - the VS Code TypeScript schema parser (languageFeatures.ts + extHost.api.impl.ts)"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Schema"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Hosted = { workspace = true }
 Rest = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 oxc_allocator = { workspace = true }
 oxc_ast = { workspace = true }
@@ -29,10 +36,11 @@ serde = { workspace = true }
 oxc_codegen = { workspace = true }
 tempfile = { workspace = true }
 
-[[test]]
-name = "Schema"
-path = "Test/Schema.rs"
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Fixture"
 path = "Test/Fixture.rs"
+
+[[test]]
+name = "Schema"
+path = "Test/Schema.rs"

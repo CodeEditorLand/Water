@@ -1,16 +1,23 @@
-[lints]
-workspace = true
+# Script - the injected scripts, separate .ts files compiled by Rest.
 
 [package]
+authors.workspace = true
+description = "Script ✍️ - The injected scripts, separate .ts files compiled by Rest."
+edition.workspace = true
+license.workspace = true
 name = "Script"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Script"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Compile = { workspace = true }

@@ -1,25 +1,31 @@
-[lints]
-workspace = true
+# Flow - two-way fixpoint flow and selfcheck.
 
 [package]
+authors.workspace = true
+description = "Flow 🔄 - Two-way fixpoint flow (schema to surface to map to emit to coverage to reverse to parity to digest) and selfcheck."
+edition.workspace = true
+license.workspace = true
 name = "Flow"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Flow - two-way fixpoint flow (schema -> surface -> map -> emit -> coverage -> reverse -> parity -> digest) and selfcheck"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Flow"
 path = "Source/Library.rs"
 
 [dependencies]
-Eliminate = { workspace = true }
-Hosted = { workspace = true }
+# --- Workspace crates ---
 Core = { workspace = true }
 Coverage = { workspace = true }
+Eliminate = { workspace = true }
 Emit = { workspace = true }
 Harness = { workspace = true }
+Hosted = { workspace = true }
 Map = { workspace = true }
 Parity = { workspace = true }
 Policy = { workspace = true }
@@ -27,6 +33,7 @@ Reverse = { workspace = true }
 Schema = { workspace = true }
 Surface = { workspace = true }
 
+# --- External crates ---
 bbtree = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -36,6 +43,7 @@ tokio = { workspace = true }
 [dev-dependencies]
 tempfile = { workspace = true }
 
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Corroboration"
 path = "Test/Corroboration.rs"

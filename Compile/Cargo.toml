@@ -1,12 +1,18 @@
-[lints]
-workspace = true
+# Compile - Water's own proc macro.
 
 [package]
+authors.workspace = true
+description = "Compile 🔨 - Water's own proc macro that compiles a TypeScript probe at build time."
+edition.workspace = true
+license.workspace = true
 name = "Compile"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Compile"
@@ -14,8 +20,10 @@ path = "Source/Library.rs"
 proc-macro = true
 
 [dependencies]
+# --- Workspace crates ---
 Rest = { workspace = true }
 
+# --- External crates ---
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
 syn = { workspace = true }

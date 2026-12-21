@@ -1,21 +1,29 @@
-[lints]
-workspace = true
+# Shock - the probe from the outside.
 
 [package]
+authors.workspace = true
+description = "Shock ⚡ - The probe from the outside: inspector attach, call and drain."
+edition.workspace = true
+license.workspace = true
 name = "Shock"
-version = "0.1.0"
-edition = "2024"
-license = "CC0-1.0"
-publish = false
-description = "Shock - the probe from the outside (inspector attach, call, drain)"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Shock"
 path = "Source/Library.rs"
 
 [dependencies]
+# --- Workspace crates ---
 Script = { workspace = true }
 Tabular = { workspace = true }
+
+# --- External crates ---
 futures-util = { workspace = true }
 reqwest = { workspace = true }
 serde_json = { workspace = true }
