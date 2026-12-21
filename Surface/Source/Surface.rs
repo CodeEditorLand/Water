@@ -219,6 +219,7 @@ fn Generate(
 					((*Variant).to_string(), (*Method).to_string())
 				})
 				.collect();
+
 			Eliminated
 		},
 		Shape_Methods,
@@ -233,6 +234,7 @@ fn Generate(
 					((*Operation).to_string(), (*Method).to_string())
 				})
 				.collect();
+
 			Eliminated
 		},
 		Shape_Methods,

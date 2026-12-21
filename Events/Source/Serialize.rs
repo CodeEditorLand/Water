@@ -25,6 +25,7 @@ pub fn Fn(Rows:&[crate::Row::Struct]) -> Result<String, String> {
 	serde_json::to_string(&{
 		let Eliminated:Vec<serde_json::Value> =
 			Rows.iter().map(|Row| Row.To_Value()).collect();
+
 		Eliminated
 	})
 	.map_err(|Error| Error.to_string())

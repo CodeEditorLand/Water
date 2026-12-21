@@ -35,12 +35,12 @@
 
 				false,
 
-				(Params.Flow || "flow" satisfies string),
-
+				Params.Flow || ("flow" satisfies string),
 				[],
 
-				(typeof Params.PID === "number" ? Params.PID : 0 satisfies number),
-
+				typeof Params.PID === "number"
+					? Params.PID
+					: (0 satisfies number),
 				"",
 
 				"",

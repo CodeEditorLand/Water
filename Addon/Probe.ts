@@ -27,7 +27,9 @@
 
 	const Path: any = process.getBuiltinModule("node:path");
 
-	const Store: any = new (process.getBuiltinModule("node:async_hooks") satisfies any).AsyncLocalStorage();
+	const Store: any = new (
+		process.getBuiltinModule("node:async_hooks") satisfies any
+	).AsyncLocalStorage();
 
 	const Native: any = globalThis.__WaterNative;
 
@@ -792,7 +794,10 @@
 						if (typeof Prop !== "string") return Value;
 
 						if (typeof Value === "function") {
-							return Wrap("ExtHostRPC/" + Sid + "/" + Prop, Value.bind(Target));
+							return Wrap(
+								"ExtHostRPC/" + Sid + "/" + Prop,
+								Value.bind(Target),
+							);
 						}
 
 						return Value;

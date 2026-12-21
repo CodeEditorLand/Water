@@ -2217,6 +2217,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	assert_eq!(
 		Named_Digest(&Text, "METHOD_DIGEST"),
+
 		Hosted::Digest::Bytes_Fn([
 		"ExtHostRPC/ExtHostCommandsShape/$executeCommand|ExtHostCommandsShape|$executeCommand|ExtHost",
 
@@ -2225,12 +2226,15 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		"ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand|MainThread",
 	]
 	.join("\n").as_bytes()),
+
 		"METHOD_DIGEST must cover every method row"
 	);
 
 	assert_eq!(
 		Named_Digest(&Text, "DISPATCH_DIGEST"),
+
 		Hosted::Digest::Bytes_Fn("ExtHostRPC/MainThreadCommandsShape/$registerCommand|MainThreadCommandsShape|$registerCommand".as_bytes()),
+
 		"DISPATCH_DIGEST must cover every MainThread method row"
 	);
 
@@ -2251,7 +2255,9 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	assert_eq!(
 		Named_Digest(&Text, "GAP_DIGEST"),
+
 		Hosted::Digest::Bytes_Fn("ExtHostRPC/MainThreadThemingShape|MainThreadThemingShape|EmptyShapeMethods".as_bytes()),
+
 		"GAP_DIGEST must cover every explicit gap row"
 	);
 

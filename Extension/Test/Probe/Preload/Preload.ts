@@ -28,7 +28,7 @@
 
 	const Events: any[] = [];
 
-	(globalThis as any).__WaterNative = ({
+	(globalThis as any).__WaterNative = {
 		armed() {
 			return true;
 		},
@@ -73,7 +73,7 @@
 				Stack,
 			});
 		},
-	} satisfies any);
+	} satisfies any;
 
 	(globalThis as any).__WaterParams = {
 		Flow: process.env.WATER_FLOW || "flow/child",

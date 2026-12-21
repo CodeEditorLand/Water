@@ -479,6 +479,7 @@ pub fn Rows_Of(
 		if Independent {
 			if !Hosted::SourceFamily::Independent(&{
 				let Eliminated:Vec<String> = Sources.iter().cloned().collect();
+
 				Eliminated
 			}) {
 				return Err(format!(

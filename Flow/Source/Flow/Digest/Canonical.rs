@@ -91,6 +91,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 						),
 					),
 				]);
+
 			Eliminated
 		})
 		.map_err(|Error| format!("{}: {Error}", Path.display()));
@@ -147,6 +148,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 		return serde_json::to_vec(&{
 			let Eliminated:BBTreeMap<String, serde_json::Value> =
 				Object.into_iter().collect();
+
 			Eliminated
 		})
 		.map_err(|Error| format!("{}: {Error}", Path.display()));
@@ -182,6 +184,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 		return serde_json::to_vec(&{
 			let Eliminated:BBTreeMap<String, serde_json::Value> =
 				BBTreeMap::from([("counts".to_string(), Counts)]);
+
 			Eliminated
 		})
 		.map_err(|Error| format!("{}: {Error}", Path.display()));

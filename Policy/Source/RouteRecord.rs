@@ -1344,6 +1344,7 @@ fn Named_Rows() -> Vec<Row> {
 				Evidence:"Variants-2026-12-18.md §3 R43",
 			},
 		];
+
 		Eliminated
 	}
 	.iter()

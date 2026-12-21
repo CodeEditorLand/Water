@@ -197,6 +197,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 					.iter()
 					.map(Parse::Sample_Arg)
 					.collect::<Vec<String>>();
+
 				Eliminated
 			}
 			.join(", "),
@@ -210,6 +211,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 			&{
 				let Eliminated:Vec<String> =
 					API.Params.iter().map(Parse::API_Arg).collect();
+
 				Eliminated
 			}
 			.join(", "),
@@ -238,6 +240,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 					)
 				})
 				.collect();
+
 			Eliminated
 		}),
 	));
@@ -255,6 +258,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 				})
 				.into_iter()
 				.collect();
+
 			Eliminated
 		}),
 	));

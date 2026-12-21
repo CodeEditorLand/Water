@@ -124,6 +124,7 @@ fn Up_To_Date(
 	if &{
 		let Eliminated:serde_json::Value =
 			JSON::Parse(&File::Read(&Out.join("package.json")).ok()?).ok()?;
+
 		Eliminated
 	} != OutPackage
 	{
@@ -158,6 +159,7 @@ fn Up_To_Date(
 			let Eliminated:serde_json::Value =
 				JSON::Parse(&File::Read(&Out.join("tsconfig.json")).ok()?)
 					.ok()?;
+
 			Eliminated
 		} != Development_Tsconfig(EditorAbs, Types)
 		{

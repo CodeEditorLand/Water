@@ -80,7 +80,8 @@ const Manifest = ((file) => {
 	}
 })(ManifestFile);
 
-const EffectivePreset = Preset || (typeof Manifest?.preset === "string" ? Manifest.preset : "");
+const EffectivePreset =
+	Preset || (typeof Manifest?.preset === "string" ? Manifest.preset : "");
 const RouteBannerFromManifest =
 	typeof Manifest?.routeBanner === "string" && Manifest.routeBanner
 		? Manifest.routeBanner
@@ -149,9 +150,15 @@ if (LaunchPath) {
 	let mounted = false;
 	while (Date.now() < pageDeadline) {
 		try {
-			const v = JSON.parse((await (await fetch(
-				`${Debug}/eval?js=${encodeURIComponent("JSON.stringify({rs:document.readyState,wb:!!document.querySelector('.monaco-workbench'),t:(document.body&&document.body.innerText||'').length})")}`,
-			)).json()).result || "{}");
+			const v = JSON.parse(
+				(
+					await (
+						await fetch(
+							`${Debug}/eval?js=${encodeURIComponent("JSON.stringify({rs:document.readyState,wb:!!document.querySelector('.monaco-workbench'),t:(document.body&&document.body.innerText||'').length})")}`,
+						)
+					).json()
+				).result || "{}",
+			);
 			if (v.rs === "complete" && (v.wb || v.t > 0)) {
 				mounted = true;
 				break;
@@ -424,7 +431,11 @@ try {
 	const errors = logs.filter(
 		(e) => (e.level || "").toLowerCase() === "error",
 	);
-	const fatal = logs.filter((e) => /Unexpected token '<'|Refused to create a TrustedTypePolicy|violates the following Content Security Policy|Failed to load resource|net::ERR|Uncaught|ERR_/i.test((e.messages || []).join(" ")));
+	const fatal = logs.filter((e) =>
+		/Unexpected token '<'|Refused to create a TrustedTypePolicy|violates the following Content Security Policy|Failed to load resource|net::ERR|Uncaught|ERR_/i.test(
+			(e.messages || []).join(" "),
+		),
+	);
 	add(
 		"console.errors",
 		errors.length === 0,
@@ -445,16 +456,22 @@ if (EffectiveLog) {
 		const text = readFileSync(EffectiveLog, "utf8");
 		LogText = text;
 		if (RouteBanner) {
-			add("route.banner", RouteBannerFromManifest
-				? text.includes(RouteBannerFromManifest)
-				: new RegExp(`Route=${EffectivePreset}\\b`).test(text), `looking for ${RouteBanner}`);
+			add(
+				"route.banner",
+				RouteBannerFromManifest
+					? text.includes(RouteBannerFromManifest)
+					: new RegExp(`Route=${EffectivePreset}\\b`).test(text),
+				`looking for ${RouteBanner}`,
+			);
 		}
 		const ipc = (text.match(/DEV:IPC/g) || []).length;
 		const ipcFailLines = text
 			.split("\n")
 			.filter((l) => l.includes("ok=false"))
 			.filter((l) => {
-				return !IpcAllowNoop.has((l.match(/done: (\S+) ok=false/) || [])[1] || "");
+				return !IpcAllowNoop.has(
+					(l.match(/done: (\S+) ok=false/) || [])[1] || "",
+				);
 			});
 		const ipcFailNames = ipcFailLines.map(
 			(l) =>

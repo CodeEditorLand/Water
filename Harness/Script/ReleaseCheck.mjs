@@ -28,7 +28,10 @@ const Arg = (name, fallback) => {
 };
 const Has = (name) => process.argv.includes(`--${name}`);
 
-const RepoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+const RepoRoot = resolve(
+	dirname(fileURLToPath(import.meta.url)),
+	"../../../..",
+);
 const BundleArg = Arg("bundle", "");
 const CargoArg = Arg("cargo", "");
 const Strict = Has("strict");

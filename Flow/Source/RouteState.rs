@@ -569,6 +569,7 @@ fn Corroboration_Of(
 		if Independent {
 			if !Hosted::SourceFamily::Independent(&{
 				let Eliminated:Vec<String> = Sources.iter().cloned().collect();
+
 				Eliminated
 			}) {
 				return Err(format!(
@@ -1723,6 +1724,7 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 		if {
 			let Eliminated:Vec<&str> =
 				Listed.iter().filter_map(|Item| Item.as_str()).collect();
+
 			Eliminated
 		} != Expected_Names
 		{

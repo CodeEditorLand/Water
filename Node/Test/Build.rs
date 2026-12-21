@@ -408,6 +408,7 @@ fn Native_Fixture(Dir:&Path) -> bool {
 	Commit(Dir, &{
 		let Eliminated:Vec<(&str, &str)> =
 			Committed.iter().map(|(Rel, Text)| (*Rel, Text.as_str())).collect();
+
 		Eliminated
 	});
 

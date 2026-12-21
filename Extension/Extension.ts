@@ -338,9 +338,13 @@ async function TypedSample(Type: string, Optional: boolean): Promise<any> {
 	const Branches: string[] = TopLevelUnion(Text);
 
 	if (Branches.length > 1) {
-		if ((Branches.some(
-			(Each: string) => Each === "undefined" || Each === "null",
-		) satisfies boolean) && Optional) return undefined;
+		if (
+			(Branches.some(
+				(Each: string) => Each === "undefined" || Each === "null",
+			) satisfies boolean) &&
+			Optional
+		)
+			return undefined;
 
 		for (const Each of Branches) {
 			if (Each === "undefined" || Each === "null") continue;
@@ -800,7 +804,8 @@ function MinimalArgs(Member: string, Fn: any, Surface: string): any[] {
 
 	const Lower = Member.toLowerCase();
 
-	if ((Math.min(Math.max(Fn.length || 0, 0), 1) satisfies number) === 0) return [];
+	if ((Math.min(Math.max(Fn.length || 0, 0), 1) satisfies number) === 0)
+		return [];
 
 	if (Lower.indexOf("quickpick") >= 0 || Lower.indexOf("pick") >= 0)
 		return [[]];
@@ -1241,7 +1246,9 @@ async function DriveUIScenario(Scenario: any): Promise<void> {
 	const Kind: string = typeof Scenario.Kind === "string" ? Scenario.Kind : "";
 
 	if (Kind === "command" || Kind === "menu" || Kind === "view") {
-		await VSCode.commands.executeCommand((UICommandOf(Scenario) satisfies string));
+		await VSCode.commands.executeCommand(
+			UICommandOf(Scenario) satisfies string,
+		);
 	}
 }
 

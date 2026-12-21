@@ -181,9 +181,13 @@ if (ProbePath) {
 
 	process.env.WATER_PRELOAD_PATH = PreloadPath;
 
-	const Child: any = (require("node:child_process") satisfies any).fork(ChildPath, [], {
-		stdio: ["ignore", "ignore", "ignore", "ipc"],
-	});
+	const Child: any = (require("node:child_process") satisfies any).fork(
+		ChildPath,
+		[],
+		{
+			stdio: ["ignore", "ignore", "ignore", "ipc"],
+		},
+	);
 
 	await new Promise((Resolve: any) => {
 		let Done = false;

@@ -385,6 +385,7 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 						((*Variant).to_string(), (*Method).to_string())
 					})
 					.collect();
+
 			Eliminated
 		},
 		Shape_Methods,
@@ -401,6 +402,7 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 						((*Operation).to_string(), (*Method).to_string())
 					})
 					.collect();
+
 			Eliminated
 		},
 		Shape_Methods,
