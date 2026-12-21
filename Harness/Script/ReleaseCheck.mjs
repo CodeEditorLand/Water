@@ -218,14 +218,19 @@ if (!existsSync(BundlePath)) {
 // ---------- report ----------
 const failed = checks.filter((c) => !c.pass);
 const defaultFailed = checks.some((c) => !c.pass && c.name.startsWith("cargo."));
-const bundleFailed = checks.some((c) => !c.pass && c.name.startsWith("bundle."));
+const bundlePathFailed = checks.some(
+	(c) => !c.pass && (c.name === "bundle.path" || c.detail.startsWith("not scanned")),
+);
+const bundleStringFailed = checks.some(
+	(c) => !c.pass && c.name.startsWith("bundle.") && c.name !== "bundle.path",
+);
 
 console.log(`Release check - ${CargoPath}`);
 console.log(`             - ${BundlePath}${Strict ? " (strict)" : ""}`);
 for (const c of checks)
 	console.log(`${c.pass ? "PASS" : "FAIL"}  ${c.name.padEnd(28)} ${c.detail}`);
 
-const exitFailure = defaultFailed || (Strict && bundleFailed);
+const exitFailure = defaultFailed || bundlePathFailed || (Strict && bundleStringFailed);
 if (failed.length === 0) {
 	console.log("\nALL CHECKS PASS");
 } else if (exitFailure) {
