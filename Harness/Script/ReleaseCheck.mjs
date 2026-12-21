@@ -14,7 +14,7 @@
 //   --strict  exit non-zero when forbidden strings are found in the binary;
 //             without it, binary findings are reported but do not fail the run
 //             (a debug build is expected to carry them).
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -65,7 +65,7 @@ const ForbiddenStrings = [
 
 const checks = [];
 const add = (name, pass, detail) => {
-	checks.push({ name, pass, detail });
+	checks.push({ detail, name, pass });
 };
 
 // ---------- 1. Cargo.toml default features ----------
@@ -88,12 +88,12 @@ const StripComments = (text) =>
 const ParseDefaultFeatures = (toml) => {
 	const clean = StripComments(toml);
 	const header = clean.match(/^[ 	]*\[features\][ 	]*$/m);
-	if (!header) return { found: false, features: [] };
+	if (!header) return { features: [], found: false };
 	const rest = clean.slice(header.index + header[0].length);
 	const nextHeader = rest.search(/^[ 	]*\[[^\]]+\][ 	]*$/m);
 	const body = nextHeader < 0 ? rest : rest.slice(0, nextHeader);
 	const defaultMatch = body.match(/(?:^|\n)[ \t]*default[ \t]*=[ \t]*\[/);
-	if (!defaultMatch) return { found: false, features: [] };
+	if (!defaultMatch) return { features: [], found: false };
 	const start = defaultMatch.index + defaultMatch[0].length;
 	let depth = 1;
 	let end = -1;
@@ -108,13 +108,13 @@ const ParseDefaultFeatures = (toml) => {
 			}
 		}
 	}
-	if (end < 0) return { found: false, features: [] };
+	if (end < 0) return { features: [], found: false };
 	const inner = body.slice(start, end);
 	const features = [];
 	const re = /"([^"]*)"/g;
 	let m;
 	while ((m = re.exec(inner))) features.push(m[1]);
-	return { found: true, features };
+	return { features, found: true };
 };
 
 if (!existsSync(CargoPath)) {
@@ -125,9 +125,15 @@ if (!existsSync(CargoPath)) {
 			readFileSync(CargoPath, "utf8"),
 		);
 		if (!found) {
-			add("cargo.default", false, `no [features] default array in ${CargoPath}`);
+			add(
+				"cargo.default",
+				false,
+				`no [features] default array in ${CargoPath}`,
+			);
 		} else {
-			const present = ForbiddenFeatures.filter((f) => features.includes(f));
+			const present = ForbiddenFeatures.filter((f) =>
+				features.includes(f),
+			);
 			add(
 				"cargo.default",
 				present.length === 0,
@@ -195,7 +201,9 @@ if (!existsSync(BundlePath)) {
 					? BundlePath
 					: `${files.length} file(s) under ${BundlePath}`,
 			);
-			const totals = Object.fromEntries(ForbiddenStrings.map((s) => [s, 0]));
+			const totals = Object.fromEntries(
+				ForbiddenStrings.map((s) => [s, 0]),
+			);
 			for (const file of files) {
 				const buf = readFileSync(file);
 				for (const s of ForbiddenStrings)
@@ -217,9 +225,13 @@ if (!existsSync(BundlePath)) {
 
 // ---------- report ----------
 const failed = checks.filter((c) => !c.pass);
-const defaultFailed = checks.some((c) => !c.pass && c.name.startsWith("cargo."));
+const defaultFailed = checks.some(
+	(c) => !c.pass && c.name.startsWith("cargo."),
+);
 const bundlePathFailed = checks.some(
-	(c) => !c.pass && (c.name === "bundle.path" || c.detail.startsWith("not scanned")),
+	(c) =>
+		!c.pass &&
+		(c.name === "bundle.path" || c.detail.startsWith("not scanned")),
 );
 const bundleStringFailed = checks.some(
 	(c) => !c.pass && c.name.startsWith("bundle.") && c.name !== "bundle.path",
@@ -228,9 +240,12 @@ const bundleStringFailed = checks.some(
 console.log(`Release check - ${CargoPath}`);
 console.log(`             - ${BundlePath}${Strict ? " (strict)" : ""}`);
 for (const c of checks)
-	console.log(`${c.pass ? "PASS" : "FAIL"}  ${c.name.padEnd(28)} ${c.detail}`);
+	console.log(
+		`${c.pass ? "PASS" : "FAIL"}  ${c.name.padEnd(28)} ${c.detail}`,
+	);
 
-const exitFailure = defaultFailed || bundlePathFailed || (Strict && bundleStringFailed);
+const exitFailure =
+	defaultFailed || bundlePathFailed || (Strict && bundleStringFailed);
 if (failed.length === 0) {
 	console.log("\nALL CHECKS PASS");
 } else if (exitFailure) {
