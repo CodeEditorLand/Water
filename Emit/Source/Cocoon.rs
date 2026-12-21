@@ -457,31 +457,33 @@ fn Read_Products(
 
 /// Renders one shape row object literal.
 fn Shape_Text(Row:&ShapeRow) -> String {
-	format!(
-		"{{ Corroborated: true, Methods: [{}], Product: true, Relay: {}, Shape: {}, State: {}, Surface: {}, Upstream: {} }}",
-		Row.Methods
-			.iter()
-			.map(|Method| Hosted::TS::Quote(Method))
-			.collect::<Vec<_>>()
-			.join(", "),
-		Row.Relay,
-		Hosted::TS::Quote(&Row.Shape),
-		Hosted::TS::Quote(&Row.State),
-		Hosted::TS::Quote(&Row.Surface),
-		Row.Upstream
-	)
+	let Methods:Vec<String> = Row
+		.Methods
+		.iter()
+		.map(|Method| Hosted::TS::Quote(Method))
+		.collect();
+
+	Hosted::TS::InlineObject(&[
+		Hosted::TS::Property("Corroborated", &Hosted::TS::Bool(true)),
+		Hosted::TS::Property("Methods", &Hosted::TS::InlineArray(&Methods)),
+		Hosted::TS::Property("Product", &Hosted::TS::Bool(true)),
+		Hosted::TS::Property("Relay", &Hosted::TS::Number(Row.Relay)),
+		Hosted::TS::Property("Shape", &Hosted::TS::Quote(&Row.Shape)),
+		Hosted::TS::Property("State", &Hosted::TS::Quote(&Row.State)),
+		Hosted::TS::Property("Surface", &Hosted::TS::Quote(&Row.Surface)),
+		Hosted::TS::Property("Upstream", &Hosted::TS::Number(Row.Upstream)),
+	])
 }
 
 /// Renders one method row object literal.
 fn Method_Text(Row:&MethodRow) -> String {
-	format!(
-		"{{ Evidence: {}, Kind: {}, Method: {}, Shape: {}, Surface: {} }}",
-		Hosted::TS::Quote(&Row.Evidence),
-		Hosted::TS::Quote(&Row.Kind),
-		Hosted::TS::Quote(&Row.Method),
-		Hosted::TS::Quote(&Row.Shape),
-		Hosted::TS::Quote(&Row.Surface)
-	)
+	Hosted::TS::InlineObject(&[
+		Hosted::TS::Property("Evidence", &Hosted::TS::Quote(&Row.Evidence)),
+		Hosted::TS::Property("Kind", &Hosted::TS::Quote(&Row.Kind)),
+		Hosted::TS::Property("Method", &Hosted::TS::Quote(&Row.Method)),
+		Hosted::TS::Property("Shape", &Hosted::TS::Quote(&Row.Shape)),
+		Hosted::TS::Property("Surface", &Hosted::TS::Quote(&Row.Surface)),
+	])
 }
 
 /// Renders `Configuration/Generated/MainContext.ts`.
@@ -496,162 +498,191 @@ fn MainContext_Source(
 
 	Upstream:usize,
 ) -> String {
-	let mut Out = Hosted::Text::Builder::New();
+	let ShapeItems:Vec<String> = Shapes.iter().map(Shape_Text).collect();
 
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
-		"MainContextShapeRow",
+	let MethodItems:Vec<String> = Methods.iter().map(Method_Text).collect();
+
+	let ShapeMapType = Hosted::TS::Generic(
+		"Readonly",
+		&[Hosted::TS::Generic(
+			"Record",
+			&[
+				"string".to_string(),
+				"MainContextShapeRow".to_string(),
+			],
+		)],
+	);
+
+	let MethodMapType = Hosted::TS::Generic(
+		"Readonly",
+		&[Hosted::TS::Generic(
+			"Record",
+			&[
+				"string".to_string(),
+				"MainContextMethodRow".to_string(),
+			],
+		)],
+	);
+
+	let ShapeMap = Hosted::TS::Invoke_Lines(
+		"Object",
+		"fromEntries",
+		&[Hosted::TS::Invoke_Function(
+			&Hosted::TS::Member("MAIN_CONTEXT_ROWS", "map"),
+			&Hosted::TS::Arrow(
+				None,
+				&["Row".to_string()],
+				None,
+				&Hosted::TS::InlineArray(&[
+					Hosted::TS::Member("Row", "Surface"),
+					"Row".to_string(),
+				]),
+			),
+		)],
+	);
+
+	let MethodKey = Hosted::TS::Template(
+		&["", "/", ""],
 		&[
-			Hosted::TS::Field("Corroborated", "boolean", true),
-			Hosted::TS::Field("Methods", "readonly string[]", true),
-			Hosted::TS::Field("Product", "boolean", true),
-			Hosted::TS::Field("Relay", "number", true),
-			Hosted::TS::Field("Shape", "string", true),
-			Hosted::TS::Field("State", "string", true),
-			Hosted::TS::Field("Surface", "string", true),
-			Hosted::TS::Field("Upstream", "number", true),
+			Hosted::TS::Member("Row", "Surface"),
+			Hosted::TS::Member("Row", "Method"),
 		],
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Interface(
-		"MainContextMethodRow",
-		&[
-			Hosted::TS::Field("Evidence", "string", true),
-			Hosted::TS::Field("Kind", "\"Relay\" | \"Upstream\"", true),
-			Hosted::TS::Field("Method", "string", true),
-			Hosted::TS::Field("Shape", "string", true),
-			Hosted::TS::Field("Surface", "string", true),
-		],
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"MAIN_CONTEXT_ROWS",
-		None,
-		&format!(
-			"[\n{}\n] as const satisfies readonly MainContextShapeRow[]",
-			Shapes
-				.iter()
-				.map(|Row| format!("\t{}", Shape_Text(Row)))
-				.collect::<Vec<_>>()
-				.join(",\n")
-		),
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"MAIN_CONTEXT_METHODS",
-		None,
-		&format!(
-			"[\n{}\n] as const satisfies readonly MainContextMethodRow[]",
-			Methods
-				.iter()
-				.map(|Row| format!("\t{}", Method_Text(Row)))
-				.collect::<Vec<_>>()
-				.join(",\n")
-		),
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"MAIN_CONTEXT_COUNT",
-		None,
-		&Shapes.len().to_string(),
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"METHOD_COUNT",
-		None,
-		&Methods.len().to_string(),
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"RELAY_COUNT",
-		None,
-		&Relay.to_string(),
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"UPSTREAM_COUNT",
-		None,
-		&Upstream.to_string(),
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::Const(
-		"DIGEST",
-		None,
-		&Hosted::TS::Quote(Digest),
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
-		"MainContextShape",
-		"(typeof MAIN_CONTEXT_ROWS)[number]",
-	)));
-
-	Out.Line("");
-
-	Out.Line(&Hosted::TS::Export(&Hosted::TS::TypeAlias(
-		"MainContextMethod",
-		"(typeof MAIN_CONTEXT_METHODS)[number]",
-	)));
-
-	Out.Line("");
-
-	Out.Line(
-		"export const MAIN_CONTEXT_BY_SURFACE: Readonly<Record<string, MainContextShapeRow>> = Object.fromEntries(",
 	);
 
-	Out.Line("\tMAIN_CONTEXT_ROWS.map((Row) => [Row.Surface, Row]),");
-
-	Out.Line(") as unknown as Readonly<Record<string, MainContextShapeRow>>;");
-
-	Out.Line("");
-
-	Out.Line(
-		"export function Find_Shape(Surface: string): MainContextShapeRow | undefined {",
+	let MethodMap = Hosted::TS::Invoke_Lines(
+		"Object",
+		"fromEntries",
+		&[Hosted::TS::Invoke_Function(
+			&Hosted::TS::Member("MAIN_CONTEXT_METHODS", "map"),
+			&Hosted::TS::Arrow(
+				None,
+				&["Row".to_string()],
+				None,
+				&Hosted::TS::InlineArray(&[MethodKey, "Row".to_string()]),
+			),
+		)],
 	);
 
-	Out.Line("\treturn MAIN_CONTEXT_BY_SURFACE[Surface];");
+	let Rendered = Hosted::TS::Document(&[
+		Hosted::TS::Export(&Hosted::TS::Interface(
+			"MainContextShapeRow",
+			&[
+				Hosted::TS::Field("Corroborated", "boolean", true),
+				Hosted::TS::Field("Methods", "readonly string[]", true),
+				Hosted::TS::Field("Product", "boolean", true),
+				Hosted::TS::Field("Relay", "number", true),
+				Hosted::TS::Field("Shape", "string", true),
+				Hosted::TS::Field("State", "string", true),
+				Hosted::TS::Field("Surface", "string", true),
+				Hosted::TS::Field("Upstream", "number", true),
+			],
+		)),
+		Hosted::TS::Export(&Hosted::TS::Interface(
+			"MainContextMethodRow",
+			&[
+				Hosted::TS::Field("Evidence", "string", true),
+				Hosted::TS::Field(
+					"Kind",
+					&Hosted::TS::Union(&[
+						Hosted::TS::Quote("Relay"),
+						Hosted::TS::Quote("Upstream"),
+					]),
+					true,
+				),
+				Hosted::TS::Field("Method", "string", true),
+				Hosted::TS::Field("Shape", "string", true),
+				Hosted::TS::Field("Surface", "string", true),
+			],
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"MAIN_CONTEXT_ROWS",
+			None,
+			&Hosted::TS::Const_Satisfies(
+				&Hosted::TS::Array(&ShapeItems),
+				"readonly MainContextShapeRow[]",
+			),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"MAIN_CONTEXT_METHODS",
+			None,
+			&Hosted::TS::Const_Satisfies(
+				&Hosted::TS::Array(&MethodItems),
+				"readonly MainContextMethodRow[]",
+			),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"MAIN_CONTEXT_COUNT",
+			None,
+			&Hosted::TS::Number(Shapes.len()),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"METHOD_COUNT",
+			None,
+			&Hosted::TS::Number(Methods.len()),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"RELAY_COUNT",
+			None,
+			&Hosted::TS::Number(Relay),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"UPSTREAM_COUNT",
+			None,
+			&Hosted::TS::Number(Upstream),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"DIGEST",
+			None,
+			&Hosted::TS::Quote(Digest),
+		)),
+		Hosted::TS::Export(&Hosted::TS::TypeAlias(
+			"MainContextShape",
+			"(typeof MAIN_CONTEXT_ROWS)[number]",
+		)),
+		Hosted::TS::Export(&Hosted::TS::TypeAlias(
+			"MainContextMethod",
+			"(typeof MAIN_CONTEXT_METHODS)[number]",
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"MAIN_CONTEXT_BY_SURFACE",
+			Some(&ShapeMapType),
+			&Hosted::TS::As(&Hosted::TS::As(&ShapeMap, "unknown"), &ShapeMapType),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Function(
+			"Find_Shape",
+			&[Hosted::TS::Param("Surface", "string")],
+			Some("MainContextShapeRow | undefined"),
+			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
+				"MAIN_CONTEXT_BY_SURFACE",
+				"Surface",
+			))]),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Const(
+			"MAIN_CONTEXT_METHOD_BY_KEY",
+			Some(&MethodMapType),
+			&Hosted::TS::As(
+				&Hosted::TS::As(&MethodMap, "unknown"),
+				&MethodMapType,
+			),
+		)),
+		Hosted::TS::Export(&Hosted::TS::Function(
+			"Find_Method",
+			&[
+				Hosted::TS::Param("Surface", "string"),
+				Hosted::TS::Param("Method", "string"),
+			],
+			Some("MainContextMethodRow | undefined"),
+			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
+				"MAIN_CONTEXT_METHOD_BY_KEY",
+				&Hosted::TS::Template(
+					&["", "/", ""],
+					&["Surface".to_string(), "Method".to_string()],
+				),
+			))]),
+		)),
+	]);
 
-	Out.Line("}");
-
-	Out.Line("");
-
-	Out.Line(
-		"export const MAIN_CONTEXT_METHOD_BY_KEY: Readonly<Record<string, MainContextMethodRow>> = Object.fromEntries(",
-	);
-
-	Out.Line(
-		"\tMAIN_CONTEXT_METHODS.map((Row) => [`${Row.Surface}/${Row.Method}`, Row]),",
-	);
-
-	Out.Line(") as unknown as Readonly<Record<string, MainContextMethodRow>>;");
-
-	Out.Line("");
-
-	Out.Line(
-		"export function Find_Method(Surface: string, Method: string): MainContextMethodRow | undefined {",
-	);
-
-	Out.Line("\treturn MAIN_CONTEXT_METHOD_BY_KEY[`${Surface}/${Method}`];");
-
-	Out.Line("}");
-
-	Out.Finish()
+	Rendered
 }
 
 /// Returns the sorted `ExtHostRPC/<Shape>` surfaces declared by

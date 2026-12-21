@@ -224,7 +224,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 	Out.Line(&TS::Const(
 		"__WaterSyntheticMethods",
 		None,
-		&format!("[{}]", Method_Names.join(", ")),
+		&TS::InlineArray(&Method_Names),
 	));
 
 	Out.Line(&TS::Const(
@@ -276,7 +276,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 fn Call_Site(Name:&str, Args:&str) -> String {
 	let Body = TS::Block(&[TS::Call("VSCode.languages", Name, Args, true)]);
 
-	TS::Method(&format!("function __WaterSynthetic_{Name}()"), Some(&Body))
+	TS::Function(&format!("__WaterSynthetic_{Name}"), &[], None, &Body)
 }
 
 /// Renders the schema-derived `comments.createCommentController` call site,
@@ -293,12 +293,16 @@ fn Comments_Call_Site(Args:&str) -> String {
 
 	let Body = TS::Block(&[Create, Dispose, TS::Return("Controller")]);
 
-	TS::Method(&format!("function {Comments_Function}()"), Some(&Body))
+	TS::Function(Comments_Function, &[], None, &Body)
 }
 
 /// Renders the command-registration function with one push per method.
 fn Commands_Function(Methods:&[&Method]) -> String {
-	let mut Statements:Vec<String> = vec![TS::Const("Commands", None, "[]")];
+	let mut Statements:Vec<String> = vec![TS::Const(
+		"Commands",
+		None,
+		&TS::InlineArray(&[]),
+	)];
 
 	for Method in Methods {
 		Statements.push(Command_Push(&Method.Name));
@@ -306,9 +310,11 @@ fn Commands_Function(Methods:&[&Method]) -> String {
 
 	Statements.push(TS::Return("Commands"));
 
-	TS::Method(
-		"function __WaterSyntheticCommands()",
-		Some(&TS::Block(&Statements)),
+	TS::Function(
+		"__WaterSyntheticCommands",
+		&[],
+		None,
+		&TS::Block(&Statements),
 	)
 }
 
@@ -318,14 +324,23 @@ fn Command_Push(Name:&str) -> String {
 
 	let Surface = TS::Quote(&format!("VSCodeAPI/languages/{Name}"));
 
-	let Handler = format!(
-		"() => __WaterSyntheticCall({Surface}, __WaterSyntheticCalls.{Name})"
+	let Handler = TS::Arrow(
+		None,
+		&[],
+		None,
+		&TS::Invoke_Function(
+			"__WaterSyntheticCall",
+			&TS::Args(&[
+				Surface,
+				TS::Member("__WaterSyntheticCalls", Name),
+			]),
+		),
 	);
 
 	let Registered = TS::Invoke(
 		"VSCode.commands",
 		"registerCommand",
-		&format!("{Command}, {Handler}"),
+		&TS::Args(&[Command, Handler]),
 	);
 
 	TS::Call("Commands", "push", &Registered, false)

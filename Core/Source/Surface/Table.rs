@@ -140,17 +140,15 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 	let Array = serde_json::to_string(&Values)
 		.map_err(|Error| format!("SurfaceTable_JSON: {Error}"))?;
 
-	let mut TypeScript = Hosted::Text::Builder::New();
-
-	TypeScript.Line(&Hosted::TS::Export(&Hosted::TS::Const(
+	let TypeScript = Hosted::TS::Document(&[Hosted::TS::Export(&Hosted::TS::Const(
 		"SURFACE_TABLE",
 		None,
-		&format!("{Array} as const"),
-	)));
+		&Hosted::TS::As(&Array, "const"),
+	))]);
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.ts"),
-		&TypeScript.Finish(),
+		&TypeScript,
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;
