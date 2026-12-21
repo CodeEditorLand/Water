@@ -451,7 +451,11 @@ if (!health) {
 			const labels = buttons.map((b) => b.getAttribute('aria-label') || b.innerText.trim()).slice(0, 12);
 			const view = buttons.find((b) => /view/i.test(b.getAttribute('aria-label') || b.innerText || ''));
 			if (!view) return JSON.stringify({ ok: false, reason: 'no View menubar button', labels });
-			view.click();
+			// The workbench menubar opens on mousedown/mouseup (vs/base/browser/ui/menu/menubar.ts
+			// listens to MOUSE_DOWN/MOUSE_UP; a bare .click() only fires a "click" event).
+			const press = { bubbles: true, cancelable: true, view: window, button: 0, buttons: 1, detail: 1 };
+			view.dispatchEvent(new MouseEvent('mousedown', press));
+			view.dispatchEvent(new MouseEvent('mouseup', { ...press, buttons: 0 }));
 			return JSON.stringify({ ok: true, labels, clicked: (view.getAttribute('aria-label') || view.innerText || '').trim() });
 		})()`);
 		if (!menu.ok) {
@@ -466,8 +470,13 @@ if (!health) {
 				const menus = document.querySelectorAll('.monaco-menu');
 				const items = Array.from(document.querySelectorAll('.monaco-menu .action-item, .monaco-menu .monaco-action-bar .action-item'));
 				const labels = items.map((el) => (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 60));
-				const cp = items.find((el) => /command palette/i.test(el.innerText || el.getAttribute('aria-label') || ''));
-				if (cp) cp.click();
+				const cp = items.find((el) => !el.querySelector('.action-item') && /command palette/i.test(el.innerText || el.getAttribute('aria-label') || ''));
+				if (cp) {
+					// Menu items run on mousedown+mouseup (BaseActionViewItem skips click when isMenu).
+					const press = { bubbles: true, cancelable: true, view: window, button: 0, buttons: 1, detail: 1 };
+					cp.dispatchEvent(new MouseEvent('mousedown', press));
+					cp.dispatchEvent(new MouseEvent('mouseup', { ...press, buttons: 0 }));
+				}
 				return JSON.stringify({ menus: menus.length, items: items.length, labels: labels.slice(0, 15), clickedItem: cp ? (cp.innerText || cp.getAttribute('aria-label') || '').trim().slice(0, 60) : null });
 			})()`);
 			await Sleep(1200);
