@@ -291,7 +291,7 @@ fn Target_Dir(WaterDir:&Path) -> PathBuf {
 
 /// Reads string arrays from a JSON object; missing or non-array values are
 /// empty, and empty strings are ignored.
-fn Strings_Of(Value:&Value, Key:&str) -> BBTreeSet<String> {
+pub(crate) fn Strings_Of(Value:&Value, Key:&str) -> BBTreeSet<String> {
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Some(Rows) = Value.get(Key).and_then(|Item| Item.as_array()) else {

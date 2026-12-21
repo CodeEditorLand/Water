@@ -43,6 +43,8 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
+use super::Route::Ledger_Path;
+
 /// Ledger schema version this gate understands.
 const SCHEMA:&str = "RouteState/0.1.0";
 
@@ -75,20 +77,6 @@ pub struct Report {
 
 	/// Number of `ProductTile` rows in the ledger.
 	pub Ledger_ProductTile:usize,
-}
-
-/// Resolves the ledger path: `<WaterDir>/RouteState.json`, else
-/// `<WaterDir>/Target/RouteState.json`.
-fn Ledger_Path(WaterDir:&Path) -> Option<PathBuf> {
-	let Direct = WaterDir.join("RouteState.json");
-
-	if Direct.is_file() {
-		return Some(Direct);
-	}
-
-	let Target = WaterDir.join("Target").join("RouteState.json");
-
-	if Target.is_file() { Some(Target) } else { None }
 }
 
 /// Reads one required non-empty string field from a ledger row.

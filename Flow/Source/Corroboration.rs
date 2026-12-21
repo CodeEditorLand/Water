@@ -59,6 +59,8 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
 
+use super::RouteState::Strings_Of;
+
 /// One validated `Corroboration.json` row, reduced to the fields consumers
 /// need.
 #[derive(Debug)]
@@ -84,25 +86,6 @@ fn Target_Dir(WaterDir:&Path) -> PathBuf {
 		"Target",
 		&["Coverage.json", "RouteState.json", "Corroboration.json"],
 	)
-}
-
-/// Reads non-empty string entries from a JSON array field.
-fn Strings_Of(Value:&Value, Key:&str) -> BBTreeSet<String> {
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
-
-	let Some(Rows) = Value.get(Key).and_then(|Item| Item.as_array()) else {
-		return Out;
-	};
-
-	for Row in Rows {
-		if let Some(Name) = Row.as_str() {
-			if !Name.is_empty() {
-				Out.insert(Name.to_string());
-			}
-		}
-	}
-
-	Out
 }
 
 /// Chooses the Policy witness: non-empty `Reason`, else the first non-empty

@@ -91,7 +91,7 @@ pub struct Selection {
 
 /// Resolves the R2P2 ledger path: `<WaterDir>/RouteState.json`, else
 /// `<WaterDir>/Target/RouteState.json`.
-fn Ledger_Path(WaterDir:&Path) -> Option<PathBuf> {
+pub(crate) fn Ledger_Path(WaterDir:&Path) -> Option<PathBuf> {
 	let Direct = WaterDir.join("RouteState.json");
 
 	if Direct.is_file() {
