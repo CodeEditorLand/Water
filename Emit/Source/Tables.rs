@@ -10,8 +10,10 @@
 //! - `Write(<Generated>, <Tables>, <Emitted>) -> Result<usize, String>`:
 //!   renders `Policy.ts` (surface -> effect/strategy/channel), `Shortcuts.ts`
 //!   (shortcut entry rows), `UI.ts` (scenario rows + counts) and `Protocol.ts`
-//!   (shape/method rows + counts) as typed TypeScript via `Hosted::TS`, records
-//!   each emitted filename in `Emitted`, and returns the file count.
+//!   (shape/method rows + counts) as typed TypeScript through their sibling
+//!   `Policy.ts`/`Shortcuts.ts`/`UI.ts`/`Protocol.ts` templates compiled by
+//!   `Compile::Template!`, records each emitted filename in `Emitted`, and
+//!   returns the file count.
 //! - `MUST` refuse malformed artifacts before writing any table
 //!   (`Policy_Invalid`, `Shortcuts_Invalid`, `UI_Invalid`, `Protocol_Invalid`).
 //! - `MUST` sort every table deterministically and keep duplicate keys out.
@@ -30,6 +32,30 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
+
+/// Tracks the Policy.ts template so cargo rebuilds when it changes.
+const _Policy_Template_Source:&str = include_str!("Policy.ts");
+
+/// Compiled `Policy.ts` template (Rest, build time).
+const Policy_Template:&str = Compile::Template!("Source/Policy.ts");
+
+/// Tracks the Shortcuts.ts template so cargo rebuilds when it changes.
+const _Shortcuts_Template_Source:&str = include_str!("Shortcuts.ts");
+
+/// Compiled `Shortcuts.ts` template (Rest, build time).
+const Shortcuts_Template:&str = Compile::Template!("Source/Shortcuts.ts");
+
+/// Tracks the UI.ts template so cargo rebuilds when it changes.
+const _UI_Template_Source:&str = include_str!("UI.ts");
+
+/// Compiled `UI.ts` template (Rest, build time).
+const UI_Template:&str = Compile::Template!("Source/UI.ts");
+
+/// Tracks the Protocol.ts template so cargo rebuilds when it changes.
+const _Protocol_Template_Source:&str = include_str!("Protocol.ts");
+
+/// Compiled `Protocol.ts` template (Rest, build time).
+const Protocol_Template:&str = Compile::Template!("Source/Protocol.ts");
 
 /// One policy row: a surface classified by effect, strategy and channel.
 struct PolicyRow {
@@ -344,7 +370,22 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 		})
 		.collect();
 
-	let MapType = Hosted::TS::Generic(
+	let Table_Text = Hosted::TS::Const_Satisfies(
+		&Hosted::TS::Array(&RowItems),
+		"readonly PolicyRow[]",
+	);
+
+	let Surfaces_Text = Hosted::TS::Invoke_Function(
+		&Hosted::TS::Member("POLICY_TABLE", "map"),
+		&Hosted::TS::Arrow(
+			None,
+			&["Row".to_string()],
+			None,
+			&Hosted::TS::Member("Row", "surface"),
+		),
+	);
+
+	let Map_Type = Hosted::TS::Generic(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
@@ -352,7 +393,7 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 		)],
 	);
 
-	let Map = Hosted::TS::Invoke_Lines(
+	let Map_Expr = Hosted::TS::Invoke_Lines(
 		"Object",
 		"fromEntries",
 		&[Hosted::TS::Invoke_Function(
@@ -369,83 +410,13 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 		)],
 	);
 
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"PolicyRow",
-			&[
-				Hosted::TS::Field("channel", "string", true),
-				Hosted::TS::Field(
-					"effect",
-					&Hosted::TS::Union(&[
-						Hosted::TS::Quote("External"),
-						Hosted::TS::Quote("Interactive"),
-						Hosted::TS::Quote("Mutating"),
-						Hosted::TS::Quote("Notify"),
-						Hosted::TS::Quote("Pure"),
-						Hosted::TS::Quote("Read"),
-					]),
-					true,
-				),
-				Hosted::TS::Field("skip", "boolean", true),
-				Hosted::TS::Field(
-					"strategy",
-					&Hosted::TS::Union(&[
-						Hosted::TS::Quote("Fuzz"),
-						Hosted::TS::Quote("Mock"),
-						Hosted::TS::Quote("Sandbox"),
-						Hosted::TS::Quote("Skip"),
-					]),
-					true,
-				),
-				Hosted::TS::Field("surface", "string", true),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"POLICY_TABLE",
-			None,
-			&Hosted::TS::Const_Satisfies(
-				&Hosted::TS::Array(&RowItems),
-				"readonly PolicyRow[]",
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"PolicyEntry",
-			"(typeof POLICY_TABLE)[number]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"PolicySurface",
-			"PolicyEntry[\"surface\"]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"POLICY_SURFACES",
-			Some("readonly PolicySurface[]"),
-			&Hosted::TS::Invoke_Function(
-				&Hosted::TS::Member("POLICY_TABLE", "map"),
-				&Hosted::TS::Arrow(
-					None,
-					&["Row".to_string()],
-					None,
-					&Hosted::TS::Member("Row", "surface"),
-				),
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"POLICY_BY_SURFACE",
-			Some(&MapType),
-			&Hosted::TS::As(&Hosted::TS::As(&Map, "unknown"), &MapType),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Function(
-			"FindPolicy",
-			&[Hosted::TS::Param("Surface", "PolicySurface")],
-			Some("PolicyRow | undefined"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
-				"POLICY_BY_SURFACE",
-				"Surface",
-			))]),
-		)),
-	]);
+	let Map_Text = Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
 
-	Rendered
+	Hosted::Template::Apply(Policy_Template, &[
+		("__TABLE__", &Table_Text),
+		("__SURFACES__", &Surfaces_Text),
+		("__MAP__", &Map_Text),
+	])
 }
 
 /// Reads and validates `<WaterDir>/Shortcuts.json` into entry rows.
@@ -552,84 +523,31 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 		})
 		.collect();
 
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"ShortcutRow",
-			&[
-				Hosted::TS::Field("args", "string", true),
-				Hosted::TS::Field(
-					"kind",
-					&Hosted::TS::Union(&[
-						Hosted::TS::Quote("default"),
-						Hosted::TS::Quote("grammar"),
-						Hosted::TS::Quote("handler"),
-						Hosted::TS::Quote("pure"),
-					]),
-					true,
-				),
-				Hosted::TS::Field("provider", "string", true),
-				Hosted::TS::Field("result", "string", true),
-				Hosted::TS::Field("surface", "string", true),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"SHORTCUT_TABLE",
-			None,
-			&Hosted::TS::Const_Satisfies(
-				&Hosted::TS::Array(&RowItems),
-				"readonly ShortcutRow[]",
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"ShortcutEntry",
-			"(typeof SHORTCUT_TABLE)[number]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"ShortcutSurface",
-			"ShortcutEntry[\"surface\"]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"SHORTCUT_SURFACES",
-			Some("readonly ShortcutSurface[]"),
-			&Hosted::TS::Invoke_Function(
-				"Array.from",
-				&Hosted::TS::New(
-					"Set",
-					&Hosted::TS::Invoke_Function(
-						&Hosted::TS::Member("SHORTCUT_TABLE", "map"),
-						&Hosted::TS::Arrow(
-							None,
-							&["Row".to_string()],
-							None,
-							&Hosted::TS::Member("Row", "surface"),
-						),
-					),
-				),
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Function(
-			"FindShortcuts",
-			&[Hosted::TS::Param("Surface", "ShortcutSurface")],
-			Some("readonly ShortcutRow[]"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(
-				&Hosted::TS::Invoke_Function(
-					&Hosted::TS::Member("SHORTCUT_TABLE", "filter"),
-					&Hosted::TS::Arrow(
-						None,
-						&["Row".to_string()],
-						None,
-						&Hosted::TS::Binary(
-							&Hosted::TS::Member("Row", "surface"),
-							"===",
-							"Surface",
-						),
-					),
-				),
-			)]),
-		)),
-	]);
+	let Table_Text = Hosted::TS::Const_Satisfies(
+		&Hosted::TS::Array(&RowItems),
+		"readonly ShortcutRow[]",
+	);
 
-	Rendered
+	let Surfaces_Text = Hosted::TS::Invoke_Function(
+		"Array.from",
+		&Hosted::TS::New(
+			"Set",
+			&Hosted::TS::Invoke_Function(
+				&Hosted::TS::Member("SHORTCUT_TABLE", "map"),
+				&Hosted::TS::Arrow(
+					None,
+					&["Row".to_string()],
+					None,
+					&Hosted::TS::Member("Row", "surface"),
+				),
+			),
+		),
+	);
+
+	Hosted::Template::Apply(Shortcuts_Template, &[
+		("__TABLE__", &Table_Text),
+		("__SURFACES__", &Surfaces_Text),
+	])
 }
 
 /// Reads and validates `<WaterDir>/UI.json` into sorted scenario rows.
@@ -732,7 +650,14 @@ fn UI_Source(UI:&UI) -> String {
 		("views", Hosted::TS::Number(Views)),
 	]);
 
-	let MapType = Hosted::TS::Generic(
+	let Table_Text = Hosted::TS::Const_Satisfies(
+		&Hosted::TS::Array(&Entries),
+		"readonly UIRow[]",
+	);
+
+	let Counts_Text = Hosted::TS::As(&Counts, "const");
+
+	let Map_Type = Hosted::TS::Generic(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
@@ -740,7 +665,7 @@ fn UI_Source(UI:&UI) -> String {
 		)],
 	);
 
-	let Map = Hosted::TS::Invoke_Lines(
+	let Map_Expr = Hosted::TS::Invoke_Lines(
 		"Object",
 		"fromEntries",
 		&[Hosted::TS::Invoke_Function(
@@ -757,60 +682,13 @@ fn UI_Source(UI:&UI) -> String {
 		)],
 	);
 
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"UIRow",
-			&[
-				Hosted::TS::Field("command", "string", true),
-				Hosted::TS::Field("container?", "string", true),
-				Hosted::TS::Field("id", "string", true),
-				Hosted::TS::Field(
-					"kind",
-					&Hosted::TS::Union(&[
-						Hosted::TS::Quote("command"),
-						Hosted::TS::Quote("menu"),
-						Hosted::TS::Quote("view"),
-					]),
-					true,
-				),
-				Hosted::TS::Field("menu?", "string", true),
-				Hosted::TS::Field("title?", "string", true),
-				Hosted::TS::Field("view?", "string", true),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"UI_SCENARIOS",
-			None,
-			&Hosted::TS::Const_Satisfies(
-				&Hosted::TS::Array(&Entries),
-				"readonly UIRow[]",
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"UI_COUNTS",
-			None,
-			&Hosted::TS::As(&Counts, "const"),
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"UIScenario",
-			"(typeof UI_SCENARIOS)[number]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"UI_BY_ID",
-			Some(&MapType),
-			&Hosted::TS::As(&Hosted::TS::As(&Map, "unknown"), &MapType),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Function(
-			"FindScenario",
-			&[Hosted::TS::Param("ID", "string")],
-			Some("UIRow | undefined"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
-				"UI_BY_ID", "ID",
-			))]),
-		)),
-	]);
+	let Map_Text = Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
 
-	Rendered
+	Hosted::Template::Apply(UI_Template, &[
+		("__TABLE__", &Table_Text),
+		("__COUNTS__", &Counts_Text),
+		("__MAP__", &Map_Text),
+	])
 }
 
 /// Reads and validates `<WaterDir>/Protocol.json` into shapes and counts.
@@ -954,28 +832,37 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	let Counts = Row_Literal(&[
 		("dollarMethods", Hosted::TS::Number(Protocol.Counts.DollarMethods)),
-		(
-			"proxyIdentifiers",
-			Hosted::TS::Number(Protocol.Counts.ProxyIdentifiers),
-		),
-		(
-			"registerMethods",
-			Hosted::TS::Number(Protocol.Counts.RegisterMethods),
-		),
+		("proxyIdentifiers", Hosted::TS::Number(Protocol.Counts.ProxyIdentifiers)),
+		("registerMethods", Hosted::TS::Number(Protocol.Counts.RegisterMethods)),
 		("shapeMethods", Hosted::TS::Number(Protocol.Counts.ShapeMethods)),
 		("shapeNames", Hosted::TS::Number(Protocol.Counts.ShapeNames)),
 		("shapes", Hosted::TS::Number(Protocol.Counts.Shapes)),
 	]);
 
-	let MapType = Hosted::TS::Generic(
+	let Shapes_Text = Hosted::TS::Const_Satisfies(
+		&Hosted::TS::Array(&ShapeEntries),
+		"readonly ProtocolShapeRow[]",
+	);
+
+	let Methods_Text = Hosted::TS::Const_Satisfies(
+		&Hosted::TS::Array(&MethodEntries),
+		"readonly ProtocolMethodRow[]",
+	);
+
+	let Counts_Text = Hosted::TS::As(&Counts, "const");
+
+	let Map_Type = Hosted::TS::Generic(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&["ProtocolShapeName".to_string(), "ProtocolShapeRow".to_string()],
+			&[
+				"ProtocolShapeName".to_string(),
+				"ProtocolShapeRow".to_string(),
+			],
 		)],
 	);
 
-	let Map = Hosted::TS::Invoke_Lines(
+	let Map_Expr = Hosted::TS::Invoke_Lines(
 		"Object",
 		"fromEntries",
 		&[Hosted::TS::Invoke_Function(
@@ -992,68 +879,14 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 		)],
 	);
 
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"ProtocolShapeRow",
-			&[
-				Hosted::TS::Field("methodCount", "number", true),
-				Hosted::TS::Field("methods", "readonly string[]", true),
-				Hosted::TS::Field("name", "string", true),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"ProtocolMethodRow",
-			&[
-				Hosted::TS::Field("method", "string", true),
-				Hosted::TS::Field("shape", "string", true),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"PROTOCOL_SHAPES",
-			None,
-			&Hosted::TS::Const_Satisfies(
-				&Hosted::TS::Array(&ShapeEntries),
-				"readonly ProtocolShapeRow[]",
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"PROTOCOL_METHODS",
-			None,
-			&Hosted::TS::Const_Satisfies(
-				&Hosted::TS::Array(&MethodEntries),
-				"readonly ProtocolMethodRow[]",
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"PROTOCOL_COUNTS",
-			None,
-			&Hosted::TS::As(&Counts, "const"),
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"ProtocolShape",
-			"(typeof PROTOCOL_SHAPES)[number]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"ProtocolShapeName",
-			"ProtocolShape[\"name\"]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"PROTOCOL_SHAPE_BY_NAME",
-			Some(&MapType),
-			&Hosted::TS::As(&Hosted::TS::As(&Map, "unknown"), &MapType),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Function(
-			"FindShape",
-			&[Hosted::TS::Param("Name", "ProtocolShapeName")],
-			Some("ProtocolShapeRow | undefined"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
-				"PROTOCOL_SHAPE_BY_NAME",
-				"Name",
-			))]),
-		)),
-	]);
+	let Map_Text = Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
 
-	Rendered
+	Hosted::Template::Apply(Protocol_Template, &[
+		("__SHAPES__", &Shapes_Text),
+		("__METHODS__", &Methods_Text),
+		("__COUNTS__", &Counts_Text),
+		("__MAP__", &Map_Text),
+	])
 }
 
 /// Reads every optional table artifact before any file is written.

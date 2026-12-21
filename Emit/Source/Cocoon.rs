@@ -31,7 +31,9 @@
 //!   `MAIN_CONTEXT_METHODS` (sorted by `Surface` then `Method`),
 //!   `MAIN_CONTEXT_COUNT`, `METHOD_COUNT`, `RELAY_COUNT`, `UPSTREAM_COUNT`,
 //!   `DIGEST` (SHA-256 of the canonical method rows `Surface\tMethod\tKind\t
-//!   Evidence\n`), `Find_Shape(Surface)` and `Find_Method(Surface, Method)`.
+//!   Evidence\n`), `Find_Shape(Surface)` and `Find_Method(Surface, Method)`
+//!   through the sibling `MainContext.ts` template compiled by
+//!   `Compile::Template!`.
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
 //! - Refuses a missing/malformed `Protocol.json`, `Policy.json`,
@@ -55,6 +57,12 @@ use serde_json::Value;
 
 /// Manifest file recording the relative paths this generator emitted.
 const MANIFEST:&str = ".Water_Emit.json";
+
+/// Tracks the MainContext.ts template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("MainContext.ts");
+
+/// Compiled `MainContext.ts` template (Rest, build time).
+const Template:&str = Compile::Template!("Source/MainContext.ts");
 
 /// One `MainContext` shape row.
 struct ShapeRow {
@@ -499,23 +507,39 @@ fn MainContext_Source(
 
 	let MethodItems:Vec<String> = Methods.iter().map(Method_Text).collect();
 
-	let ShapeMapType = Hosted::TS::Generic(
+	let Shapes_Text = Hosted::TS::Const_Satisfies(
+		&Hosted::TS::Array(&ShapeItems),
+		"readonly MainContextShapeRow[]",
+	);
+
+	let Methods_Text = Hosted::TS::Const_Satisfies(
+		&Hosted::TS::Array(&MethodItems),
+		"readonly MainContextMethodRow[]",
+	);
+
+	let ShapeMap_Type = Hosted::TS::Generic(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&["string".to_string(), "MainContextShapeRow".to_string()],
+			&[
+				"string".to_string(),
+				"MainContextShapeRow".to_string(),
+			],
 		)],
 	);
 
-	let MethodMapType = Hosted::TS::Generic(
+	let MethodMap_Type = Hosted::TS::Generic(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&["string".to_string(), "MainContextMethodRow".to_string()],
+			&[
+				"string".to_string(),
+				"MainContextMethodRow".to_string(),
+			],
 		)],
 	);
 
-	let ShapeMap = Hosted::TS::Invoke_Lines(
+	let ShapeMap_Expr = Hosted::TS::Invoke_Lines(
 		"Object",
 		"fromEntries",
 		&[Hosted::TS::Invoke_Function(
@@ -532,6 +556,9 @@ fn MainContext_Source(
 		)],
 	);
 
+	let ShapeMap_Text =
+		Hosted::TS::As(&Hosted::TS::As(&ShapeMap_Expr, "unknown"), &ShapeMap_Type);
+
 	let MethodKey = Hosted::TS::Template(
 		&["", "/", ""],
 		&[
@@ -540,7 +567,7 @@ fn MainContext_Source(
 		],
 	);
 
-	let MethodMap = Hosted::TS::Invoke_Lines(
+	let MethodMap_Expr = Hosted::TS::Invoke_Lines(
 		"Object",
 		"fromEntries",
 		&[Hosted::TS::Invoke_Function(
@@ -554,129 +581,20 @@ fn MainContext_Source(
 		)],
 	);
 
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"MainContextShapeRow",
-			&[
-				Hosted::TS::Field("Corroborated", "boolean", true),
-				Hosted::TS::Field("Methods", "readonly string[]", true),
-				Hosted::TS::Field("Product", "boolean", true),
-				Hosted::TS::Field("Relay", "number", true),
-				Hosted::TS::Field("Shape", "string", true),
-				Hosted::TS::Field("State", "string", true),
-				Hosted::TS::Field("Surface", "string", true),
-				Hosted::TS::Field("Upstream", "number", true),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"MainContextMethodRow",
-			&[
-				Hosted::TS::Field("Evidence", "string", true),
-				Hosted::TS::Field(
-					"Kind",
-					&Hosted::TS::Union(&[
-						Hosted::TS::Quote("Relay"),
-						Hosted::TS::Quote("Upstream"),
-					]),
-					true,
-				),
-				Hosted::TS::Field("Method", "string", true),
-				Hosted::TS::Field("Shape", "string", true),
-				Hosted::TS::Field("Surface", "string", true),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"MAIN_CONTEXT_ROWS",
-			None,
-			&Hosted::TS::Const_Satisfies(
-				&Hosted::TS::Array(&ShapeItems),
-				"readonly MainContextShapeRow[]",
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"MAIN_CONTEXT_METHODS",
-			None,
-			&Hosted::TS::Const_Satisfies(
-				&Hosted::TS::Array(&MethodItems),
-				"readonly MainContextMethodRow[]",
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"MAIN_CONTEXT_COUNT",
-			None,
-			&Hosted::TS::Number(Shapes.len()),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"METHOD_COUNT",
-			None,
-			&Hosted::TS::Number(Methods.len()),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"RELAY_COUNT",
-			None,
-			&Hosted::TS::Number(Relay),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"UPSTREAM_COUNT",
-			None,
-			&Hosted::TS::Number(Upstream),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"DIGEST",
-			None,
-			&Hosted::TS::Quote(Digest),
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"MainContextShape",
-			"(typeof MAIN_CONTEXT_ROWS)[number]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"MainContextMethod",
-			"(typeof MAIN_CONTEXT_METHODS)[number]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"MAIN_CONTEXT_BY_SURFACE",
-			Some(&ShapeMapType),
-			&Hosted::TS::As(
-				&Hosted::TS::As(&ShapeMap, "unknown"),
-				&ShapeMapType,
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Function(
-			"Find_Shape",
-			&[Hosted::TS::Param("Surface", "string")],
-			Some("MainContextShapeRow | undefined"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
-				"MAIN_CONTEXT_BY_SURFACE",
-				"Surface",
-			))]),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"MAIN_CONTEXT_METHOD_BY_KEY",
-			Some(&MethodMapType),
-			&Hosted::TS::As(
-				&Hosted::TS::As(&MethodMap, "unknown"),
-				&MethodMapType,
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Function(
-			"Find_Method",
-			&[
-				Hosted::TS::Param("Surface", "string"),
-				Hosted::TS::Param("Method", "string"),
-			],
-			Some("MainContextMethodRow | undefined"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
-				"MAIN_CONTEXT_METHOD_BY_KEY",
-				&Hosted::TS::Template(
-					&["", "/", ""],
-					&["Surface".to_string(), "Method".to_string()],
-				),
-			))]),
-		)),
-	]);
+	let MethodMap_Text =
+		Hosted::TS::As(&Hosted::TS::As(&MethodMap_Expr, "unknown"), &MethodMap_Type);
 
-	Rendered
+	Hosted::Template::Apply(Template, &[
+		("__SHAPES__", &Shapes_Text),
+		("__METHODS__", &Methods_Text),
+		("__SHAPE_COUNT__", &Hosted::TS::Number(Shapes.len())),
+		("__METHOD_COUNT__", &Hosted::TS::Number(Methods.len())),
+		("__RELAY_COUNT__", &Hosted::TS::Number(Relay)),
+		("__UPSTREAM_COUNT__", &Hosted::TS::Number(Upstream)),
+		("__DIGEST__", &Hosted::TS::Quote(Digest)),
+		("__SHAPE_MAP__", &ShapeMap_Text),
+		("__METHOD_MAP__", &MethodMap_Text),
+	])
 }
 
 /// Returns the sorted `ExtHostRPC/<Shape>` surfaces declared by

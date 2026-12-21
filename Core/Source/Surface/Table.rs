@@ -12,7 +12,9 @@
 //!   count.
 //! - The JSON `surfaces` array, the Rust `SURFACE_TABLE` const and the
 //!   TypeScript `SURFACE_TABLE` const carry identical `id`/`surface`/`kind`/
-//!   `namespace`/`name`/`declared`/`observed` values in sorted `id` order.
+//!   `namespace`/`name`/`declared`/`observed` values in sorted `id` order; the
+//!   TypeScript table is rendered through the sibling `SurfaceTable.ts`
+//!   template compiled by `Compile::Template!`.
 //! - `MUST` refuse a missing or malformed schema or dictionary, malformed
 //!   coverage, or an unwritable output directory (mechanism: `Result`).
 //!
@@ -26,6 +28,12 @@ use serde_json::json;
 use Schema::Schema::Model;
 
 use crate::Surface::Rows;
+
+/// Tracks the SurfaceTable.ts template so cargo rebuilds when it changes.
+const _Template_Source:&str = include_str!("SurfaceTable.ts");
+
+/// Compiled `SurfaceTable.ts` template (Rest, build time).
+const Template:&str = Compile::Template!("Source/Surface/SurfaceTable.ts");
 
 /// Writes the shared Rust, TypeScript and JSON identity table into `WaterDir`.
 pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
@@ -140,12 +148,10 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 	let Array = serde_json::to_string(&Values)
 		.map_err(|Error| format!("SurfaceTable_JSON: {Error}"))?;
 
+	let Table_Text = Hosted::TS::As(&Array, "const");
+
 	let TypeScript =
-		Hosted::TS::Document(&[Hosted::TS::Export(&Hosted::TS::Const(
-			"SURFACE_TABLE",
-			None,
-			&Hosted::TS::As(&Array, "const"),
-		))]);
+		Hosted::Template::Apply(Template, &[("__TABLE__", &Table_Text)]);
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.ts"),

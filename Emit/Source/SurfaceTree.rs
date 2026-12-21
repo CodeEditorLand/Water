@@ -14,7 +14,9 @@
 //!   returning the number of generated files emitted.
 //! - `MUST` emit `SurfaceTable.ts` with the exact shared `SURFACE_TABLE` rows,
 //!   a `SurfaceRow` interface, a literal `SurfaceID` union derived from the
-//!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface`.
+//!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` through
+//!   the sibling `SurfaceTable.ts` template compiled by `Compile::Template!`
+//!   (substituting `__TABLE__`).
 //! - `MUST` emit the present typed tables from `Emit::Tables` and re-export
 //!   every emitted module from `Module.ts` in sorted order.
 //! - `MUST` scaffold `<Element>/Configuration/Override/README.md` when the
@@ -48,6 +50,13 @@ use serde_json::Value;
 
 /// Manifest file recording the relative paths this generator emitted.
 const MANIFEST:&str = ".Water_Emit.json";
+
+/// Tracks the SurfaceTable.ts template so cargo rebuilds when it changes.
+const _SurfaceTable_Source:&str = include_str!("SurfaceTable.ts");
+
+/// Compiled `SurfaceTable.ts` template (Rest, build time).
+const SurfaceTable_Template:&str =
+	Compile::Template!("Source/SurfaceTable.ts");
 
 /// Sorted Element names that consume the shared TypeScript surface tree.
 ///
@@ -192,92 +201,12 @@ fn Row_Text(Row:&Row) -> String {
 fn Surface_Source(Rows:&[Row]) -> String {
 	let RowItems:Vec<String> = Rows.iter().map(Row_Text).collect();
 
-	let RowRecord = Hosted::TS::Generic(
-		"Record",
-		&["SurfaceID".to_string(), "SurfaceRow".to_string()],
+	let Table_Text = Hosted::TS::Const_Satisfies(
+		&Hosted::TS::Array(&RowItems),
+		"readonly SurfaceRow[]",
 	);
 
-	let MapType = Hosted::TS::Generic("Readonly", &[RowRecord]);
-
-	let Map = Hosted::TS::Invoke_Lines(
-		"Object",
-		"fromEntries",
-		&[Hosted::TS::Invoke_Function(
-			&Hosted::TS::Member("SURFACE_TABLE", "map"),
-			&Hosted::TS::Arrow(
-				None,
-				&["Row".to_string()],
-				None,
-				&Hosted::TS::As(
-					&Hosted::TS::InlineArray(&[
-						Hosted::TS::Member("Row", "id"),
-						"Row".to_string(),
-					]),
-					"const",
-				),
-			),
-		)],
-	);
-
-	let Rendered = Hosted::TS::Document(&[
-		Hosted::TS::Export(&Hosted::TS::Interface(
-			"SurfaceRow",
-			&[
-				Hosted::TS::Field("declared", "boolean", true),
-				Hosted::TS::Field("id", "string", true),
-				Hosted::TS::Field("kind", "\"callable\" | \"field\"", true),
-				Hosted::TS::Field("name", "string", true),
-				Hosted::TS::Field("namespace", "string", true),
-				Hosted::TS::Field("observed", "boolean", true),
-				Hosted::TS::Field("surface", "string", true),
-			],
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"SURFACE_TABLE",
-			None,
-			&Hosted::TS::Const_Satisfies(
-				&Hosted::TS::Array(&RowItems),
-				"readonly SurfaceRow[]",
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"SurfaceEntry",
-			"(typeof SURFACE_TABLE)[number]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::TypeAlias(
-			"SurfaceID",
-			"SurfaceEntry[\"id\"]",
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"SURFACE_IDS",
-			Some("readonly SurfaceID[]"),
-			&Hosted::TS::Invoke_Function(
-				&Hosted::TS::Member("SURFACE_TABLE", "map"),
-				&Hosted::TS::Arrow(
-					None,
-					&["Row".to_string()],
-					None,
-					&Hosted::TS::Member("Row", "id"),
-				),
-			),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Const(
-			"SURFACE_BY_ID",
-			Some(&MapType),
-			&Hosted::TS::As(&Map, &MapType),
-		)),
-		Hosted::TS::Export(&Hosted::TS::Function(
-			"FindSurface",
-			&[Hosted::TS::Param("ID", "SurfaceID")],
-			Some("SurfaceRow | undefined"),
-			&Hosted::TS::Block(&[Hosted::TS::Return(&Hosted::TS::Index(
-				"SURFACE_BY_ID",
-				"ID",
-			))]),
-		)),
-	]);
-
-	Rendered
+	Hosted::Template::Apply(SurfaceTable_Template, &[("__TABLE__", &Table_Text)])
 }
 
 /// Renders `Configuration/Generated/Module.ts`, the generated module index.
