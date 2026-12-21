@@ -122,7 +122,7 @@ const CleanupScratch = () => {
 	} catch (e) {}
 	if (TempFolder) {
 		try {
-			rmSync(TempFolder, { recursive: true, force: true });
+			rmSync(TempFolder, { force: true, recursive: true });
 		} catch (e) {}
 	}
 };
@@ -526,9 +526,9 @@ const OpenFile = async (name) => {
 			const ready = await WaitForActiveTab(name, 5000);
 			if (ready)
 				return {
-					via: "explorer",
 					label: clicked.label,
 					tabCount: ready.tab.count,
+					via: "explorer",
 				};
 		}
 	}
@@ -548,9 +548,9 @@ const OpenFile = async (name) => {
 	);
 	if (!q)
 		return {
-			via: "none",
 			error: "quick input did not open",
 			explorer: exp,
+			via: "none",
 		};
 	await SetQuickInputValue(name);
 	await Sleep(900);
@@ -563,10 +563,10 @@ const OpenFile = async (name) => {
 	await PressEnterOnQuickInput();
 	const ready = await WaitForActiveTab(name, 6000);
 	return {
-		via: "quick-open",
 		quickRows: pick.rows.slice(0, 3),
 		ready: !!ready,
 		tabCount: ready ? ready.tab.count : 0,
+		via: "quick-open",
 	};
 };
 
@@ -682,7 +682,7 @@ if (!health) {
 		try {
 			scratchOpened = await OpenFile(ScratchName);
 		} catch (e) {
-			scratchOpened = { via: "error", error: String(e) };
+			scratchOpened = { error: String(e), via: "error" };
 		}
 	}
 	const tabsAfterFirst = await TabState().catch(() => ({
@@ -739,7 +739,7 @@ if (!health) {
 			try {
 				secondOpened = await OpenFile(SecondName);
 			} catch (e) {
-				secondOpened = { via: "error", error: String(e) };
+				secondOpened = { error: String(e), via: "error" };
 			}
 			const st = await TabState();
 			const hasFirst = st.labels.some((l) => l.includes(ScratchName));
@@ -1158,7 +1158,7 @@ if (JsonOut) {
 				folder: FolderPath,
 				launch: LaunchPath,
 				log: LogPath,
-				scratch: { second: SecondPath, scratch: ScratchPath },
+				scratch: { scratch: ScratchPath, second: SecondPath },
 			},
 			null,
 			2,

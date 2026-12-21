@@ -33,7 +33,7 @@ const JsonOut = Has("json");
 const Sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const add = (name, status, detail) =>
-	checks.push({ name, status, detail: detail || "" });
+	checks.push({ detail: detail || "", name, status });
 const Get = async (p, t = 8000) => {
 	const r = await fetch(`${Debug}${p}`, { signal: AbortSignal.timeout(t) });
 	return { status: r.status, text: await r.text() };
