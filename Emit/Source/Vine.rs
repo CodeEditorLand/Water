@@ -303,19 +303,7 @@ pub fn Write_Vine(
 
 	Emitted.insert("Water.proto".into());
 
-	let ManifestPath = Out.join(crate::Emit::MANIFEST);
-
-	let Previous = crate::Emit::Previous_Manifest(&ManifestPath);
-
-	for Stale in Previous.iter() {
-		if Emitted.contains(Stale) || !crate::Emit::Safe_Relative(Stale) {
-			continue;
-		}
-
-		let _ = std::fs::remove_file(Out.join(Stale));
-	}
-
-	crate::Write::Fn(&ManifestPath, &crate::Emit::Manifest_Text(&Emitted))?;
+	crate::Emit::Write_Manifest(&Out, &Emitted)?;
 
 	Ok(3)
 }

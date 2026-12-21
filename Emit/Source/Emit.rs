@@ -178,6 +178,29 @@ pub(crate) fn Safe_Relative(Relative:&str) -> bool {
 			.all(|Part| !Part.is_empty() && Part != "." && Part != "..")
 }
 
+/// Remove stale files recorded in the previous manifest that are not in
+/// `Emitted` and write the new manifest; never touches files that were not in
+/// the manifest.
+pub(crate) fn Write_Manifest(
+	Out:&std::path::Path,
+
+	Emitted:&BBTreeSet<String>,
+) -> Result<(), String> {
+	let ManifestPath = Out.join(MANIFEST);
+
+	let Previous = Previous_Manifest(&ManifestPath);
+
+	for Stale in Previous.iter() {
+		if Emitted.contains(Stale) || !Safe_Relative(Stale) {
+			continue;
+		}
+
+		let _ = std::fs::remove_file(Out.join(Stale));
+	}
+
+	crate::Write::Fn(&ManifestPath, &Manifest_Text(Emitted))
+}
+
 /// Extracts a string literal from an override row field expression.
 fn Expr_String(Expr:&syn::Expr) -> Option<String> {
 	match Expr {
@@ -1054,21 +1077,7 @@ pub fn Fn(
 
 	// Remove stale files recorded in the previous manifest that are not in the
 	// new set; never touch files that were not in the manifest.
-	let ManifestPath = Out.join(MANIFEST);
-
-	let Previous = Previous_Manifest(&ManifestPath);
-
-	for Stale in Previous.iter() {
-		if Emitted.contains(Stale) || !Safe_Relative(Stale) {
-			continue;
-		}
-
-		let StalePath = Out.join(Stale);
-
-		let _ = std::fs::remove_file(&StalePath);
-	}
-
-	crate::Write::Fn(&ManifestPath, &Manifest_Text(&Emitted))?;
+	Write_Manifest(&Out, &Emitted)?;
 
 	Ok(Count)
 }

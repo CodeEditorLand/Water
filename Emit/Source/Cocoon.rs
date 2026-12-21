@@ -661,40 +661,6 @@ fn MainContext_Source(
 	Out.Finish()
 }
 
-/// Renders the sorted manifest JSON for the emitted file list.
-fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
-	let Value = serde_json::json!({ "files": Files });
-
-	let mut Out = serde_json::to_string_pretty(&Value)
-		.unwrap_or_else(|_| String::from("{}"));
-
-	Out.push('\n');
-
-	Out
-}
-
-/// Reads the previous manifest's relative paths; empty when absent/malformed.
-fn Previous_Manifest(Path:&Path) -> BBTreeSet<String> {
-	let Some(Text) = Hosted::File::Read_Optional(Path) else {
-		return BBTreeSet::new();
-	};
-
-	let Ok(Value) = Tabular::JSON::Parse(&Text) else {
-		return BBTreeSet::new();
-	};
-
-	Tabular::JSON::Strings(&Value, "files").into_iter().collect()
-}
-
-/// Whether `Relative` is a safe in-tree relative path (no escape or absolute).
-fn Safe_Relative(Relative:&str) -> bool {
-	!Relative.is_empty()
-		&& !Relative.starts_with('/')
-		&& Relative
-			.split('/')
-			.all(|Part| !Part.is_empty() && Part != "." && Part != "..")
-}
-
 /// Returns the sorted `ExtHostRPC/<Shape>` surfaces declared by
 /// `<WaterDir>/Protocol.json` so `Emit::Fn` can gate them before any write.
 ///
@@ -838,19 +804,7 @@ pub fn Write_Cocoon(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 
 	Emitted.insert("MainContext.ts".into());
 
-	let ManifestPath = Generated.join(MANIFEST);
-
-	let Previous = Previous_Manifest(&ManifestPath);
-
-	for Stale in Previous.iter() {
-		if Emitted.contains(Stale) || !Safe_Relative(Stale) {
-			continue;
-		}
-
-		let _ = std::fs::remove_file(Generated.join(Stale));
-	}
-
-	crate::Write::Fn(&ManifestPath, &Manifest_Text(&Emitted))?;
+	crate::Emit::Write_Manifest(&Generated, &Emitted)?;
 
 	Ok(Emitted.len())
 }
