@@ -410,13 +410,17 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 		)],
 	);
 
-	let Map_Text = Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
+	let Map_Text =
+		Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
 
-	Hosted::Template::Apply(Policy_Template, &[
-		("__TABLE__", &Table_Text),
-		("__SURFACES__", &Surfaces_Text),
-		("__MAP__", &Map_Text),
-	])
+	Hosted::Template::Apply(
+		Policy_Template,
+		&[
+			("__TABLE__", &Table_Text),
+			("__SURFACES__", &Surfaces_Text),
+			("__MAP__", &Map_Text),
+		],
+	)
 }
 
 /// Reads and validates `<WaterDir>/Shortcuts.json` into entry rows.
@@ -544,10 +548,10 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 		),
 	);
 
-	Hosted::Template::Apply(Shortcuts_Template, &[
-		("__TABLE__", &Table_Text),
-		("__SURFACES__", &Surfaces_Text),
-	])
+	Hosted::Template::Apply(
+		Shortcuts_Template,
+		&[("__TABLE__", &Table_Text), ("__SURFACES__", &Surfaces_Text)],
+	)
 }
 
 /// Reads and validates `<WaterDir>/UI.json` into sorted scenario rows.
@@ -682,13 +686,17 @@ fn UI_Source(UI:&UI) -> String {
 		)],
 	);
 
-	let Map_Text = Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
+	let Map_Text =
+		Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
 
-	Hosted::Template::Apply(UI_Template, &[
-		("__TABLE__", &Table_Text),
-		("__COUNTS__", &Counts_Text),
-		("__MAP__", &Map_Text),
-	])
+	Hosted::Template::Apply(
+		UI_Template,
+		&[
+			("__TABLE__", &Table_Text),
+			("__COUNTS__", &Counts_Text),
+			("__MAP__", &Map_Text),
+		],
+	)
 }
 
 /// Reads and validates `<WaterDir>/Protocol.json` into shapes and counts.
@@ -832,8 +840,14 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 
 	let Counts = Row_Literal(&[
 		("dollarMethods", Hosted::TS::Number(Protocol.Counts.DollarMethods)),
-		("proxyIdentifiers", Hosted::TS::Number(Protocol.Counts.ProxyIdentifiers)),
-		("registerMethods", Hosted::TS::Number(Protocol.Counts.RegisterMethods)),
+		(
+			"proxyIdentifiers",
+			Hosted::TS::Number(Protocol.Counts.ProxyIdentifiers),
+		),
+		(
+			"registerMethods",
+			Hosted::TS::Number(Protocol.Counts.RegisterMethods),
+		),
 		("shapeMethods", Hosted::TS::Number(Protocol.Counts.ShapeMethods)),
 		("shapeNames", Hosted::TS::Number(Protocol.Counts.ShapeNames)),
 		("shapes", Hosted::TS::Number(Protocol.Counts.Shapes)),
@@ -855,10 +869,7 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&[
-				"ProtocolShapeName".to_string(),
-				"ProtocolShapeRow".to_string(),
-			],
+			&["ProtocolShapeName".to_string(), "ProtocolShapeRow".to_string()],
 		)],
 	);
 
@@ -879,14 +890,18 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 		)],
 	);
 
-	let Map_Text = Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
+	let Map_Text =
+		Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
 
-	Hosted::Template::Apply(Protocol_Template, &[
-		("__SHAPES__", &Shapes_Text),
-		("__METHODS__", &Methods_Text),
-		("__COUNTS__", &Counts_Text),
-		("__MAP__", &Map_Text),
-	])
+	Hosted::Template::Apply(
+		Protocol_Template,
+		&[
+			("__SHAPES__", &Shapes_Text),
+			("__METHODS__", &Methods_Text),
+			("__COUNTS__", &Counts_Text),
+			("__MAP__", &Map_Text),
+		],
+	)
 }
 
 /// Reads every optional table artifact before any file is written.

@@ -78,11 +78,7 @@ fn Resolve(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
 
 /// Compiles `Source` with Rest through a local tokio runtime and returns the
 /// emitted JavaScript text.
-fn Compile(
-	Source:&Path,
-
-	Literal:&syn::LitStr,
-) -> Result<String, syn::Error> {
+fn Compile(Source:&Path, Literal:&syn::LitStr) -> Result<String, syn::Error> {
 	let Dir = Source
 		.parent()
 		.map(|Item| Item.to_path_buf())
@@ -123,13 +119,11 @@ fn Compile(
 		.enable_all()
 		.build()
 		.map_err(|Error| {
-			syn::Error::new(
-				Literal.span(),
-				format!("tokio runtime: {}", Error),
-			)
+			syn::Error::new(Literal.span(), format!("tokio runtime: {}", Error))
 		})?;
 
-	if let Err(Error) = Runtime.block_on(Rest::Compiler::Run::Fn(Options, false))
+	if let Err(Error) =
+		Runtime.block_on(Rest::Compiler::Run::Fn(Options, false))
 	{
 		return Err(syn::Error::new(
 			Literal.span(),
@@ -200,7 +194,11 @@ pub fn Template(Input:TokenStream) -> TokenStream {
 		Err(Error) => {
 			return syn::Error::new(
 				Literal.span(),
-				format!("Probe source unreadable: {}: {}", Source.display(), Error),
+				format!(
+					"Probe source unreadable: {}: {}",
+					Source.display(),
+					Error
+				),
 			)
 			.to_compile_error()
 			.into();

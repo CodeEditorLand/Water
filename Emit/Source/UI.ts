@@ -1,10 +1,16 @@
 export interface UIRow {
 	readonly command: string;
+
 	readonly container?: string;
+
 	readonly id: string;
+
 	readonly kind: "command" | "menu" | "view";
+
 	readonly menu?: string;
+
 	readonly title?: string;
+
 	readonly view?: string;
 }
 

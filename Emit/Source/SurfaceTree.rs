@@ -55,8 +55,7 @@ const MANIFEST:&str = ".Water_Emit.json";
 const _SurfaceTable_Source:&str = include_str!("SurfaceTable.ts");
 
 /// Compiled `SurfaceTable.ts` template (Rest, build time).
-const SurfaceTable_Template:&str =
-	Compile::Template!("Source/SurfaceTable.ts");
+const SurfaceTable_Template:&str = Compile::Template!("Source/SurfaceTable.ts");
 
 /// Sorted Element names that consume the shared TypeScript surface tree.
 ///
@@ -206,7 +205,10 @@ fn Surface_Source(Rows:&[Row]) -> String {
 		"readonly SurfaceRow[]",
 	);
 
-	Hosted::Template::Apply(SurfaceTable_Template, &[("__TABLE__", &Table_Text)])
+	Hosted::Template::Apply(
+		SurfaceTable_Template,
+		&[("__TABLE__", &Table_Text)],
+	)
 }
 
 /// Renders `Configuration/Generated/Module.ts`, the generated module index.

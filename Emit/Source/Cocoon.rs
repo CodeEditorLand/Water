@@ -521,10 +521,7 @@ fn MainContext_Source(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&[
-				"string".to_string(),
-				"MainContextShapeRow".to_string(),
-			],
+			&["string".to_string(), "MainContextShapeRow".to_string()],
 		)],
 	);
 
@@ -532,10 +529,7 @@ fn MainContext_Source(
 		"Readonly",
 		&[Hosted::TS::Generic(
 			"Record",
-			&[
-				"string".to_string(),
-				"MainContextMethodRow".to_string(),
-			],
+			&["string".to_string(), "MainContextMethodRow".to_string()],
 		)],
 	);
 
@@ -556,8 +550,10 @@ fn MainContext_Source(
 		)],
 	);
 
-	let ShapeMap_Text =
-		Hosted::TS::As(&Hosted::TS::As(&ShapeMap_Expr, "unknown"), &ShapeMap_Type);
+	let ShapeMap_Text = Hosted::TS::As(
+		&Hosted::TS::As(&ShapeMap_Expr, "unknown"),
+		&ShapeMap_Type,
+	);
 
 	let MethodKey = Hosted::TS::Template(
 		&["", "/", ""],
@@ -581,20 +577,25 @@ fn MainContext_Source(
 		)],
 	);
 
-	let MethodMap_Text =
-		Hosted::TS::As(&Hosted::TS::As(&MethodMap_Expr, "unknown"), &MethodMap_Type);
+	let MethodMap_Text = Hosted::TS::As(
+		&Hosted::TS::As(&MethodMap_Expr, "unknown"),
+		&MethodMap_Type,
+	);
 
-	Hosted::Template::Apply(Template, &[
-		("__SHAPES__", &Shapes_Text),
-		("__METHODS__", &Methods_Text),
-		("__SHAPE_COUNT__", &Hosted::TS::Number(Shapes.len())),
-		("__METHOD_COUNT__", &Hosted::TS::Number(Methods.len())),
-		("__RELAY_COUNT__", &Hosted::TS::Number(Relay)),
-		("__UPSTREAM_COUNT__", &Hosted::TS::Number(Upstream)),
-		("__DIGEST__", &Hosted::TS::Quote(Digest)),
-		("__SHAPE_MAP__", &ShapeMap_Text),
-		("__METHOD_MAP__", &MethodMap_Text),
-	])
+	Hosted::Template::Apply(
+		Template,
+		&[
+			("__SHAPES__", &Shapes_Text),
+			("__METHODS__", &Methods_Text),
+			("__SHAPE_COUNT__", &Hosted::TS::Number(Shapes.len())),
+			("__METHOD_COUNT__", &Hosted::TS::Number(Methods.len())),
+			("__RELAY_COUNT__", &Hosted::TS::Number(Relay)),
+			("__UPSTREAM_COUNT__", &Hosted::TS::Number(Upstream)),
+			("__DIGEST__", &Hosted::TS::Quote(Digest)),
+			("__SHAPE_MAP__", &ShapeMap_Text),
+			("__METHOD_MAP__", &MethodMap_Text),
+		],
+	)
 }
 
 /// Returns the sorted `ExtHostRPC/<Shape>` surfaces declared by

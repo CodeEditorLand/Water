@@ -1,8 +1,12 @@
 export interface ShortcutRow {
 	readonly args: string;
+
 	readonly kind: "default" | "grammar" | "handler" | "pure";
+
 	readonly provider: string;
+
 	readonly result: string;
+
 	readonly surface: string;
 }
 
@@ -14,6 +18,8 @@ export type ShortcutSurface = ShortcutEntry["surface"];
 
 export const SHORTCUT_SURFACES: readonly ShortcutSurface[] = __SURFACES__;
 
-export function FindShortcuts(Surface: ShortcutSurface): readonly ShortcutRow[] {
+export function FindShortcuts(
+	Surface: ShortcutSurface,
+): readonly ShortcutRow[] {
 	return SHORTCUT_TABLE.filter((Row) => Row.surface === Surface);
 }
