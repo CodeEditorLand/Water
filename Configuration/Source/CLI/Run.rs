@@ -877,9 +877,13 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 
 	let TempMountain = Temp.join("Mountain");
 
-	std::fs::create_dir_all(TempMountain.join("Configuration")).map_err(
-		|Cause| format!("emit check temp dir: {Cause}"),
-	)?;
+	// Sibling trees Emit writes when their element directory exists: create
+	// empty siblings so the sandbox receives them too and each is compared.
+	for Name in ["Mountain", "Vine", "Wind", "Cocoon"] {
+		std::fs::create_dir_all(Temp.join(Name).join("Configuration")).map_err(
+			|Cause| format!("emit check temp dir {Name}: {Cause}"),
+		)?;
+	}
 
 	let Emitted = Emit::Emit::Fn(&TempMountain, WaterDir)
 		.map_err(|Error| format!("Emit refused: {}", Error));
@@ -894,29 +898,41 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 		},
 	};
 
-	let Left = TempMountain.join("Configuration/Generated");
-
-	let Right = Mountain.join("Configuration/Generated");
-
 	let mut Diff:Vec<String> = Vec::new();
 
-	Collect(&Left, &Left, &mut |Relative, Bytes| match std::fs::read(
-		Right.join(&Relative),
-	) {
-		Ok(Other) => {
-			if Other != Bytes {
-				Diff.push(format!("changed:{Relative}"));
-			}
-		},
+	let Siblings = ["Mountain", "Vine", "Wind", "Cocoon"];
 
-		Err(_) => Diff.push(format!("missing:{Relative}")),
-	})?;
+	let Parent = Mountain.parent().map(|Each| Each.to_path_buf());
 
-	Collect(&Right, &Right, &mut |Relative, _Bytes| {
-		if !Left.join(&Relative).is_file() {
-			Diff.push(format!("extra:{Relative}"));
+	for Name in Siblings {
+		let Real = match Parent.as_ref() {
+			Some(Parent) => Parent.join(Name).join("Configuration/Generated"),
+
+			None => continue,
+		};
+
+		let Fake = Temp.join(Name).join("Configuration/Generated");
+
+		// Compare only trees the repository actually carries: Wind deleted
+		// its Configuration/Generated (its tables moved/retired), so an
+		// absent real tree is not a difference.
+		if !Real.is_dir() {
+			continue;
 		}
-	})?;
+
+		Compare_Tree(Name, &Fake, &Real, &mut Diff)?;
+	}
+
+	// The Override overlay is copied from <WaterDir>/Override/Water into
+	// Mountain/Configuration/Override; the directory also carries Mountain's
+	// own override files, so compare only when the Water overlay exists.
+	if WaterDir.join("Override/Water").is_dir() {
+		let Real_Override = Mountain.join("Configuration/Override");
+
+		let Fake_Override = TempMountain.join("Configuration/Override");
+
+		Compare_Tree("Mountain/Override", &Fake_Override, &Real_Override, &mut Diff)?;
+	}
 
 	let _ = std::fs::remove_dir_all(&Temp);
 
@@ -927,8 +943,7 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	match Diff.is_empty() {
 		true => {
 			println!(
-				"emit check ok: {Emitted} file(s) match {}",
-				Right.display()
+				"emit check ok: {Emitted} file(s) match the committed trees"
 			);
 
 			Ok(())
@@ -940,6 +955,35 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 			Diff.join(", ")
 		)),
 	}
+}
+
+/// Compare one emitted tree (`Left`, in the sandbox) with the committed one
+/// (`Right`); push `changed:`/`missing:`/`extra:` rows prefixed by `Name`.
+fn Compare_Tree(
+	Name:&str,
+	Left:&Path,
+	Right:&Path,
+	Diff:&mut Vec<String>,
+) -> Result<(), String> {
+	Collect(Left, Left, &mut |Relative, Bytes| {
+		match std::fs::read(Right.join(&Relative)) {
+			Ok(Other) => {
+				if Other != Bytes {
+					Diff.push(format!("{Name}:changed:{Relative}"));
+				}
+			},
+
+			Err(_) => Diff.push(format!("{Name}:missing:{Relative}")),
+		}
+	})?;
+
+	Collect(Right, Right, &mut |Relative, _Bytes| {
+		if !Left.join(&Relative).is_file() {
+			Diff.push(format!("{Name}:extra:{Relative}"));
+		}
+	})?;
+
+	Ok(())
 }
 
 /// Walk `Dir` recursively and call `Each` with the path relative to `Root` and
