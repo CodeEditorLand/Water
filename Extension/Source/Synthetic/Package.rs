@@ -1,4 +1,18 @@
 //! # Extension::Synthetic::Package: schema-derived package.json
+//!
+//! ## Contract
+//!
+//! - `Languages_Methods` returns the exact `languages.register*Provider`
+//!   methods in schema order.
+//! - `Comment_Controller` returns the `comments.createCommentController` API
+//!   entry when present.
+//! - `Package_Of` builds the generated `package.json` value and refuses a
+//!   schema with no language methods (`Schema_Has_No_Languages_Methods`).
+//!
+//! ## Limits
+//!
+//! - Reads the schema model only; it does not write the file.
+//! - The generated `package.json` is a fixed shape; no extension metadata.
 
 use Schema::Schema::{API, Method, Model};
 

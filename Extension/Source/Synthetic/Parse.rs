@@ -1,4 +1,17 @@
 //! # Extension::Synthetic::Parse: method signature and sample arguments
+//!
+//! ## Contract
+//!
+//! - `Params` parses a method signature into top-level parameters, tracking
+//!   nested `<>`, `()`, `[]` and `{}` depth.
+//! - `Sample_Arg` and `API_Arg` derive JS sample expressions from schema
+//!   types, falling back to `undefined`.
+//! - `JSON_String` JSON-encodes text, falling back to `""`.
+//!
+//! ## Limits
+//!
+//! - Type matching is substring-based, not a full TypeScript parser.
+//! - Only top-level parameters are parsed; nested signatures stay as type text.
 
 use Schema::Schema::{API_Param, Method};
 

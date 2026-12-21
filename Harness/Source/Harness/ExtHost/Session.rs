@@ -1,4 +1,21 @@
 //! # Harness::Harness::ExtHost::Session: the live extension-host connection
+//!
+//! ## Contract
+//!
+//! - `Start` runs the connect/upgrade/auth/connectionType handshake and
+//!   returns a `Session` whose background loop owns the socket.
+//! - `Session::Activate` waits for `Initialized` (30 s) and sends
+//!   `$initializeWorkspace`.
+//! - The loop acknowledges every incoming frame, answers `MainThread*` RPC
+//!   requests with defaults, sends init data on `Ready` and configuration on
+//!   `Initialized`.
+//!
+//! ## Limits
+//!
+//! - Keeps the connection alive only for the session's lifetime; dropping the
+//!   `Session` aborts the task.
+//! - Sends no further RPC beyond `$initializeWorkspace`; probe traffic goes
+//!   through the inspector connection.
 
 use std::time::Duration;
 

@@ -1,4 +1,17 @@
 //! # Harness::Harness::ExtHost::Frame: VS Code IPC protocol frames
+//!
+//! ## Contract
+//!
+//! - `Frame` encodes the 13-byte `PersistentProtocol` header (type, id, ack,
+//!   length) followed by the body; `Control_Frame` uses type `2`.
+//! - `Take_Frames` drains every complete frame from `Buffer` and refuses a
+//!   frame over 16 MiB.
+//! - Incomplete headers or bodies stay in the buffer for the next read.
+//!
+//! ## Limits
+//!
+//! - Encodes and splits frames only; it does not interpret message payloads.
+//! - No length prefix beyond the protocol's own 32-bit field.
 
 /// VS Code IPC `ProtocolMessageType::Control`.
 pub(super) const Control:u8 = 2;

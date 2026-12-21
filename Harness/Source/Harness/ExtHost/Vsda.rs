@@ -1,4 +1,17 @@
 //! # Harness::Harness::ExtHost::Vsda: neutralise a stub vsda module
+//!
+//! ## Contract
+//!
+//! - `Disable_Stub_Vsda` renames a placeholder `node_modules/vsda` to
+//!   `vsda.disabled` so the server takes its no-vsda path.
+//! - A real module whose `index.js` mentions `validator` and `signer` is left
+//!   untouched.
+//! - Refuses a failed removal or rename as `ExtHost_Prepare_Failed: <message>`.
+//!
+//! ## Limits
+//!
+//! - Only inspects the module text; it does not load or validate the module.
+//! - Leaves a pre-existing `vsda.disabled` directory only after removing it.
 
 use std::path::Path;
 
