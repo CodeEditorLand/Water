@@ -2,6 +2,7 @@
 workspace = true
 
 [package]
+build = "Configuration/Build.rs"
 name = "ExampleRecord"
 version = "0.1.0"
 edition = "2024"
@@ -21,3 +22,7 @@ Water = { workspace = true }
 Hosted = { workspace = true }
 
 clap = { workspace = true }
+
+[build-dependencies]
+Compositional = { workspace = true }
+Identity = { workspace = true }

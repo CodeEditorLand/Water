@@ -2,6 +2,7 @@
 workspace = true
 
 [package]
+build = "Configuration/Build.rs"
 name = "ExamplePassthrough"
 version = "0.1.0"
 edition = "2024"
@@ -20,3 +21,7 @@ path = "Source/Binary.rs"
 Water = { workspace = true }
 Hosted = { workspace = true }
 clap = { workspace = true }
+
+[build-dependencies]
+Compositional = { workspace = true }
+Identity = { workspace = true }

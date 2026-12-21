@@ -2,6 +2,7 @@
 workspace = true
 
 [package]
+build = "Configuration/Build.rs"
 authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
 autobenches = false
 autobins = false
@@ -69,3 +70,7 @@ path = "Test/Assembly.rs"
 [[test]]
 name = "CLI"
 path = "Test/CLI.rs"
+
+[build-dependencies]
+Compositional = { workspace = true }
+Identity = { workspace = true }

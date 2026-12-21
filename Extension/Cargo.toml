@@ -2,6 +2,7 @@
 workspace = true
 
 [package]
+build = "Configuration/Build.rs"
 name = "Extension"
 version = "0.1.0"
 edition = "2024"
@@ -39,3 +40,7 @@ path = "Test/Synthetic.rs"
 [[test]]
 name = "Probe"
 path = "Test/Probe.rs"
+
+[build-dependencies]
+Compositional = { workspace = true }
+Identity = { workspace = true }
