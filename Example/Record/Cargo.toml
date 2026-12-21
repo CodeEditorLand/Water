@@ -24,5 +24,4 @@ Hosted = { workspace = true }
 clap = { workspace = true }
 
 [build-dependencies]
-Compositional = { workspace = true }
 Identity = { workspace = true }

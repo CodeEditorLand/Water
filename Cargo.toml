@@ -72,5 +72,4 @@ name = "CLI"
 path = "Test/CLI.rs"
 
 [build-dependencies]
-Compositional = { workspace = true }
 Identity = { workspace = true }

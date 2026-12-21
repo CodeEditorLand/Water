@@ -42,5 +42,4 @@ name = "Probe"
 path = "Test/Probe.rs"
 
 [build-dependencies]
-Compositional = { workspace = true }
 Identity = { workspace = true }
