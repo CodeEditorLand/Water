@@ -68,8 +68,7 @@ const ManifestFile = ManifestArg
 	: resolve(RepoRoot, "Target/Verify/Manifest.json");
 const LoadManifest = (file) => {
 	if (!existsSync(file)) {
-		if (ManifestArg)
-			console.error(`warning: manifest not found: ${file}`);
+		if (ManifestArg) console.error(`warning: manifest not found: ${file}`);
 		return null;
 	}
 	try {
@@ -95,9 +94,7 @@ const RouteBanner = RouteBannerFromManifest
 		? `Route=${EffectivePreset}`
 		: "";
 const DocumentMarker =
-	typeof Manifest?.documentMarker === "string"
-		? Manifest.documentMarker
-		: "";
+	typeof Manifest?.documentMarker === "string" ? Manifest.documentMarker : "";
 const ExpectedSidecars =
 	typeof Manifest?.sidecars === "string" && Manifest.sidecars
 		? Manifest.sidecars
