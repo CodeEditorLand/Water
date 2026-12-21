@@ -1,0 +1,66 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "Land/Element/Water/Harness/Script/Manifest.schema.json",
+	"title": "Land verification manifest",
+	"description": "Manifest-driven expectations for Element/Water/Harness/Script/App.mjs. Read from Target/Verify/Manifest.json (relative to repo root) or passed with --manifest <path>. When absent, the harness falls back to its built-in CLI-derived literals.",
+	"type": "object",
+	"additionalProperties": true,
+	"properties": {
+		"profile": {
+			"type": "string",
+			"description": "Verification profile label (e.g. release, debug)."
+		},
+		"preset": {
+			"type": "string",
+			"description": "Route preset used as fallback when --preset is not passed."
+		},
+		"variant": {
+			"type": "string",
+			"description": "Build variant label (e.g. production, development)."
+		},
+		"product": {
+			"type": "string",
+			"description": "Product name (e.g. Land)."
+		},
+		"routeBanner": {
+			"type": "string",
+			"description": "Exact substring expected in the app log for the route.banner check. Defaults to Route=<preset>."
+		},
+		"documentMarker": {
+			"type": "string",
+			"description": "Token expected in document.title or the app log for the document.marker check. Omit to skip the check."
+		},
+		"resources": {
+			"type": "object",
+			"additionalProperties": true,
+			"properties": {
+				"min": {
+					"type": "integer",
+					"minimum": 0,
+					"description": "Minimum number of crawled resource nodes for resources.min. 0 or absent disables the check."
+				},
+				"required": {
+					"type": "array",
+					"items": { "type": "string" },
+					"description": "URL substrings that must appear in the crawled resource graph for resources.required. Empty or absent disables the check."
+				}
+			}
+		},
+		"sidecars": {
+			"type": "string",
+			"enum": ["none", "node"],
+			"description": "Expected sidecar mode; fallback for --sidecars."
+		},
+		"ipc": {
+			"type": "object",
+			"additionalProperties": true,
+			"properties": {
+				"allowNoop": {
+					"type": "array",
+					"items": { "type": "string" },
+					"description": "DEV:IPC done names allowed to log ok=false without failing ipc.activity."
+				}
+			}
+		}
+	}
+}

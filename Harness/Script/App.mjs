@@ -3,9 +3,11 @@
 //
 // Usage: node Script/Verify/App.mjs [--launch <binary>] [--debug http://127.0.0.1:9933]
 //        [--log <file>] [--preset <Minimal|Static|Server|...>] [--pid <n>]
-//        [--sidecars none|node] [--json]
+//        [--sidecars none|node] [--manifest <path>] [--json]
 import { execSync, spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, isAbsolute, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const Arg = (name, fallback) => {
 	const i = process.argv.indexOf(`--${name}`);
@@ -24,6 +26,99 @@ const Pid = Arg("pid", "");
 const Sidecars = Arg("sidecars", "");
 const LaunchPath = Arg("launch", "");
 const JsonOut = Has("json");
+
+// ---------- verification manifest loader (Target/Verify/Manifest.json) ----------
+// Optional manifest-driven expectations. When the manifest is absent every
+// field falls back to the CLI-derived literals the harness used before
+// manifests existed, so PASS/FAIL behaviour is unchanged without one.
+//
+// Schema (see Manifest.schema.json):
+//   {
+//     "profile":        string,   // verification profile label (e.g. "release")
+//     "preset":         string,   // fallback for --preset (route preset)
+//     "variant":        string,   // build variant label (e.g. "production")
+//     "product":        string,   // product name (e.g. "Land")
+//     "routeBanner":    string,   // exact substring expected in the app log
+//                                 //   for route.banner; default `Route=<preset>`
+//     "documentMarker": string,   // token expected in document.title or app log
+//                                 //   (document.marker check); omit to skip
+//     "resources": {
+//       "min":          number,   // minimum crawled resource node count
+//                                 //   (resources.min check); 0/absent skips
+//       "required":     string[]  // URL substrings that must appear in the
+//                                 //   crawled graph (resources.required)
+//     },
+//     "sidecars":       string,   // "none" | "node"; fallback for --sidecars
+//     "ipc": {
+//       "allowNoop":    string[]  // DEV:IPC done names allowed to log ok=false
+//                                 //   without failing ipc.activity
+//     }
+//   }
+//
+// Resolution: `--manifest <path>` when given (relative paths resolve against
+// the repo root); otherwise `Target/Verify/Manifest.json` relative to the repo
+// root (four levels above this script). Missing/unparsable => null => fallback.
+const ScriptDir = dirname(fileURLToPath(import.meta.url));
+const RepoRoot = resolve(ScriptDir, "../../../..");
+const ManifestArg = Arg("manifest", "");
+const ManifestFile = ManifestArg
+	? isAbsolute(ManifestArg)
+		? ManifestArg
+		: resolve(RepoRoot, ManifestArg)
+	: resolve(RepoRoot, "Target/Verify/Manifest.json");
+const LoadManifest = (file) => {
+	if (!existsSync(file)) {
+		if (ManifestArg)
+			console.error(`warning: manifest not found: ${file}`);
+		return null;
+	}
+	try {
+		const raw = JSON.parse(readFileSync(file, "utf8"));
+		return raw && typeof raw === "object" ? raw : null;
+	} catch (e) {
+		console.error(`warning: manifest ${file} unreadable: ${e.message}`);
+		return null;
+	}
+};
+const Manifest = LoadManifest(ManifestFile);
+
+const ManifestPreset =
+	typeof Manifest?.preset === "string" ? Manifest.preset : "";
+const EffectivePreset = Preset || ManifestPreset;
+const RouteBannerFromManifest =
+	typeof Manifest?.routeBanner === "string" && Manifest.routeBanner
+		? Manifest.routeBanner
+		: "";
+const RouteBanner = RouteBannerFromManifest
+	? RouteBannerFromManifest
+	: EffectivePreset
+		? `Route=${EffectivePreset}`
+		: "";
+const DocumentMarker =
+	typeof Manifest?.documentMarker === "string"
+		? Manifest.documentMarker
+		: "";
+const ExpectedSidecars =
+	typeof Manifest?.sidecars === "string" && Manifest.sidecars
+		? Manifest.sidecars
+		: Sidecars;
+const ResourcesExpected =
+	Manifest?.resources && typeof Manifest.resources === "object"
+		? Manifest.resources
+		: {};
+const ExpectedResourceMin = Number.isFinite(ResourcesExpected.min)
+	? ResourcesExpected.min
+	: 0;
+const ExpectedResourceRequired = Array.isArray(ResourcesExpected.required)
+	? ResourcesExpected.required.filter(
+			(s) => typeof s === "string" && s.length > 0,
+		)
+	: [];
+const IpcAllowNoop = new Set(
+	Array.isArray(Manifest?.ipc?.allowNoop)
+		? Manifest.ipc.allowNoop.filter((s) => typeof s === "string")
+		: [],
+);
 
 // `--launch <binary>`: the harness owns the app process: starts it with the
 // debug facility, waits for `/health`, and kills it on exit.
@@ -278,6 +373,24 @@ try {
 		cssBad.length === 0,
 		`cssBad=${JSON.stringify(cssBad.slice(0, 8).map((n) => n.url || n))}`,
 	);
+	if (ExpectedResourceMin > 0) {
+		add(
+			"resources.min",
+			nodes.length >= ExpectedResourceMin,
+			`nodes=${nodes.length} min=${ExpectedResourceMin}`,
+		);
+	}
+	if (ExpectedResourceRequired.length > 0) {
+		const urls = nodes.map((n) => n.url || "");
+		const missing = ExpectedResourceRequired.filter(
+			(r) => !urls.some((u) => u.includes(r)),
+		);
+		add(
+			"resources.required",
+			missing.length === 0,
+			`required=${ExpectedResourceRequired.length} missing=${JSON.stringify(missing.slice(0, 8))}`,
+		);
+	}
 } catch (e) {
 	add("resources.fetched", false, String(e));
 }
@@ -344,17 +457,25 @@ try {
 	add("console.errors", false, String(e));
 }
 
+let LogText = "";
 if (EffectiveLog) {
 	try {
 		const text = readFileSync(EffectiveLog, "utf8");
-		if (Preset) {
-			const re = new RegExp(`Route=${Preset}\\b`);
-			add("route.banner", re.test(text), `looking for Route=${Preset}`);
+		LogText = text;
+		if (RouteBanner) {
+			const bannerOk = RouteBannerFromManifest
+				? text.includes(RouteBannerFromManifest)
+				: new RegExp(`Route=${EffectivePreset}\\b`).test(text);
+			add("route.banner", bannerOk, `looking for ${RouteBanner}`);
 		}
 		const ipc = (text.match(/DEV:IPC/g) || []).length;
 		const ipcFailLines = text
 			.split("\n")
-			.filter((l) => l.includes("ok=false"));
+			.filter((l) => l.includes("ok=false"))
+			.filter((l) => {
+				const name = (l.match(/done: (\S+) ok=false/) || [])[1] || "";
+				return !IpcAllowNoop.has(name);
+			});
 		const ipcFailNames = ipcFailLines.map(
 			(l) =>
 				(l.match(/done: (\S+) ok=false/) || [])[1] ||
@@ -370,7 +491,17 @@ if (EffectiveLog) {
 	}
 }
 
-if (EffectivePid && Sidecars) {
+if (DocumentMarker) {
+	const inTitle = String(snap.title || "").includes(DocumentMarker);
+	const inLog = LogText.includes(DocumentMarker);
+	add(
+		"document.marker",
+		inTitle || inLog,
+		`marker=${JSON.stringify(DocumentMarker)} title=${JSON.stringify(snap.title || "")} log=${LogText ? (inLog ? "hit" : "miss") : "n/a"}`,
+	);
+}
+
+if (EffectivePid && ExpectedSidecars) {
 	try {
 		let out = "";
 		try {
@@ -396,11 +527,11 @@ if (EffectivePid && Sidecars) {
 		const hasNode = kids.some(
 			(c) => /(^|\/)node( |$)/.test(c) || /serve\.js/.test(c),
 		);
-		const ok = Sidecars === "node" ? hasNode : !hasNode;
+		const ok = ExpectedSidecars === "node" ? hasNode : !hasNode;
 		add(
 			"sidecars",
 			ok,
-			`expected=${Sidecars} children=${JSON.stringify(kids)}`,
+			`expected=${ExpectedSidecars} children=${JSON.stringify(kids)}`,
 		);
 	} catch (e) {
 		add("sidecars", false, String(e));
