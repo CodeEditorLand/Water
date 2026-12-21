@@ -478,7 +478,10 @@ const ClickSidebarRow = async (name) =>
 			return t === name || t.split("\\n")[0].trim() === name || t.includes(name);
 		});
 		if (!row) return JSON.stringify({ ok: false, labels: rows.map((el) => (el.innerText || "").trim().slice(0, 50)).slice(0, 20) });
+		// Single click opens a preview tab; double-click pins it so the next file
+		// gets its own tab (VS Code preview-tab behaviour).
 		row.click();
+		row.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, view: window }));
 		return JSON.stringify({ ok: true, label: (row.innerText || "").trim().slice(0, 80) });
 	})()`);
 
@@ -998,9 +1001,11 @@ if (!health) {
 			const st = await WaitFor(
 				async () => {
 					const s = await TerminalState();
-					return s.panelVisible ? s : null;
+					return s.panelVisible && (s.xterm > 0 || s.terminal > 0)
+						? s
+						: null;
 				},
-				4500,
+				7000,
 				350,
 			);
 			if (st) {
