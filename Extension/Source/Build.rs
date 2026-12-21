@@ -416,7 +416,7 @@ fn Build_Base(
 			"main": "./extension.js",
 			"name": "water-probe",
 			"publisher": "water",
-			"version": "0.1.0"
+			"version": "0.0.1"
 		}),
 	)?;
 

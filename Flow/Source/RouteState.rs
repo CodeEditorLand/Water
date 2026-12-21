@@ -1345,7 +1345,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			"total": Routes.len(),
 		},
 		"routes": Routes,
-		"schema": "RouteState/0.1.0",
+		"schema": "RouteState/0.0.1",
 		"states": States,
 		"surfaces": Surfaces,
 		"unmatched": Route_Unmatched.iter().collect::<Vec<&String>>(),

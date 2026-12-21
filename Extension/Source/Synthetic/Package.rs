@@ -91,6 +91,6 @@ pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
 		"main": "./extension.js",
 		"name": "water-probe",
 		"publisher": "water",
-		"version": "0.1.0"
+		"version": "0.0.1"
 	}))
 }

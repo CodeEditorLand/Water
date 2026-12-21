@@ -13,7 +13,7 @@ name = "ResearchKeys"
 publish = false
 repository = "https://github.com/Editor-Land/Land"
 rust-version = "1.85"
-version = "0.1.0"
+version = "0.0.1"
 
 [lib]
 name = "ResearchKeys"

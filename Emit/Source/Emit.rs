@@ -82,7 +82,7 @@
 //! - Validation covers `candidate`, non-empty `surface` and override `Surface`;
 //!   map rows with `match == "none"` or an empty candidate are skipped, not
 //!   refused.
-//! - The product gate reads `RouteState.json` schema `RouteState/0.1.0`
+//! - The product gate reads `RouteState.json` schema `RouteState/0.0.1`
 //!   independently of `Flow::RouteState` (which depends on `Emit`); it never
 //!   promotes rows. Emit filters source-derived rows to the ledger's
 //!   `ProductTile` set so `DriverCandidate`, `Classified`, `Observed` and

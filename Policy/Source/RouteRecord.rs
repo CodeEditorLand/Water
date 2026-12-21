@@ -1615,6 +1615,6 @@ pub fn Document() -> Value {
 		"invariants": INVARIANTS,
 		"routes": Rows_Value,
 		"rows": Rows_Value.clone(),
-		"schema": "Routes/0.1.0",
+		"schema": "Routes/0.0.1",
 	})
 }

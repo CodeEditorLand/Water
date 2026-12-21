@@ -37,7 +37,7 @@ use sha2::Digest as _;
 use Schema::Schema::Model;
 
 /// Parser/rules version pinned in revision records.
-pub const Parser_Version:&str = "Schema/0.1.0/oxc-0.163";
+pub const Parser_Version:&str = "Schema/0.0.1/oxc-0.163";
 
 /// One incremental analysis revision.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]

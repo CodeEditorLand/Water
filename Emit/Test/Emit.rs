@@ -117,7 +117,7 @@ fn Write_RouteState(WaterDir:&Path, Product:&[String]) {
 		},
 		"demotions": [],
 		"promotions": [],
-		"schema": "RouteState/0.1.0",
+		"schema": "RouteState/0.0.1",
 		"states": {
 			"Classified": [],
 			"Corroborated": [],
@@ -198,7 +198,7 @@ fn Write_RouteState_Rows(WaterDir:&Path, Rows:&[(&str, &str)]) {
 		},
 		"demotions": [],
 		"promotions": [],
-		"schema": "RouteState/0.1.0",
+		"schema": "RouteState/0.0.1",
 		"states": {
 			"Classified": [],
 			"Corroborated": [],
@@ -473,7 +473,7 @@ fn Fn_Refuses_Invalid_RouteState_Before_Writing() {
 
 	let Forged = serde_json::json!({
 		"counts": { "ProductTile": 1, "total": 1 },
-		"schema": "RouteState/0.1.0",
+		"schema": "RouteState/0.0.1",
 		"states": { "ProductTile": [Surface] },
 		"surfaces": [{
 			"Corroborated": true,
@@ -531,7 +531,7 @@ fn Fn_Excludes_Non_Product_Rows_Before_Writing() {
 
 	let Ledger = serde_json::json!({
 		"counts": { "ProductTile": 1, "total": 3 },
-		"schema": "RouteState/0.1.0",
+		"schema": "RouteState/0.0.1",
 		"states": { "ProductTile": [A] },
 		"surfaces": [
 			{
@@ -3708,7 +3708,7 @@ fn Write_Cocoon_RouteState(WaterDir:&Path, Product:&[String]) {
 		},
 		"demotions": [],
 		"promotions": [],
-		"schema": "RouteState/0.1.0",
+		"schema": "RouteState/0.0.1",
 		"states": {
 			"Classified": [],
 			"Corroborated": [],

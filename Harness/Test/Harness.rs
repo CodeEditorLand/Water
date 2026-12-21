@@ -1108,7 +1108,7 @@ fn Activate_Init_Data_Carries_Synthetic_Extension_And_Activation() {
 	std::fs::write(
 		Extension.join("package.json"),
 
-		r#"{"name":"water-probe","publisher":"water","main":"./extension.js","activationEvents":["*"],"version":"0.1.0"}"#,
+		r#"{"name":"water-probe","publisher":"water","main":"./extension.js","activationEvents":["*"],"version":"0.0.1"}"#,
 	)
 	.unwrap();
 

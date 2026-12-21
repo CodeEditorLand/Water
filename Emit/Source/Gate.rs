@@ -7,7 +7,7 @@
 //!   `<WaterDir>/Target/RouteState.json`), validates its product boundary, and
 //!   refuses any requested surface that is not `ProductTile` before any
 //!   generated tree is written.
-//! - `MUST` require `schema = "RouteState/0.1.0"`, `states.ProductTile` (sorted
+//! - `MUST` require `schema = "RouteState/0.0.1"`, `states.ProductTile` (sorted
 //!   unique surface list) and `surfaces[]` rows with `Surface`, `State`,
 //!   `From`, `Corroborated`, `Gate` and `Product`; a `ProductTile` row `MUST`
 //!   have `Product: true`, `Corroborated: true`, `Gate: true` and `From` other
@@ -29,7 +29,7 @@
 //!
 //! - Reads the ledger independently instead of depending on `Flow::RouteState`
 //!   because `Flow` already depends on `Emit`; the accepted shape mirrors
-//!   `Flow::RouteState` (`schema: RouteState/0.1.0`).
+//!   `Flow::RouteState` (`schema: RouteState/0.0.1`).
 //! - Does not promote or demote rows; promotion requires corroboration and the
 //!   route gate in `Flow::RouteState`. `Require` still refuses any requested
 //!   surface that is not `ProductTile`; emitters filter rows to `Product_Tiles`
@@ -46,7 +46,7 @@ use serde_json::Value;
 use super::Route::Ledger_Path;
 
 /// Ledger schema version this gate understands.
-const SCHEMA:&str = "RouteState/0.1.0";
+const SCHEMA:&str = "RouteState/0.0.1";
 
 /// Accepted R2P2 states; only `ProductTile` may emit product rows.
 const STATES:&[&str] = &[

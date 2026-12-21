@@ -122,7 +122,7 @@ fn Write_RouteState(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
 		},
 		"demotions": [],
 		"promotions": [],
-		"schema": "RouteState/0.1.0",
+		"schema": "RouteState/0.0.1",
 		"states": {
 			"Classified": [],
 			"Corroborated": [],
@@ -517,7 +517,7 @@ fn Read_Refuses_Malformed_Route_Section() {
 	let Dir = Root.path();
 
 	let Base = json!({
-		"schema": "RouteState/0.1.0",
+		"schema": "RouteState/0.0.1",
 		"states": { "ProductTile": [] },
 		"surfaces": [],
 	});
@@ -525,7 +525,7 @@ fn Read_Refuses_Malformed_Route_Section() {
 	let Cases:Vec<(Value, &str)> = vec![
 		(
 			json!({
-				"schema": "RouteState/0.1.0",
+				"schema": "RouteState/0.0.1",
 				"states": { "ProductTile": [] },
 				"surfaces": [],
 				"routes": "not-an-array",
@@ -534,7 +534,7 @@ fn Read_Refuses_Malformed_Route_Section() {
 		),
 		(
 			json!({
-				"schema": "RouteState/0.1.0",
+				"schema": "RouteState/0.0.1",
 				"states": { "ProductTile": [] },
 				"surfaces": [],
 				"routes": [{
@@ -549,7 +549,7 @@ fn Read_Refuses_Malformed_Route_Section() {
 		),
 		(
 			json!({
-				"schema": "RouteState/0.1.0",
+				"schema": "RouteState/0.0.1",
 				"states": { "ProductTile": [] },
 				"surfaces": [],
 				"routes": [{

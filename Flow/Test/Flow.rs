@@ -247,7 +247,7 @@ fn Write_RouteState(WaterDir:&Path, Product:&[String]) {
 			},
 			"policyMissing": [],
 			"promotions": [],
-			"schema": "RouteState/0.1.0",
+			"schema": "RouteState/0.0.1",
 			"states": {
 				"Classified": [],
 				"Corroborated": [],
