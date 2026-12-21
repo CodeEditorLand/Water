@@ -179,18 +179,20 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			match Check {
 				true => Emit_Check(&Mountain, &WaterDir),
 
-				false => match Emit::Emit::Fn(&Mountain, &WaterDir) {
-					Ok(Count) => {
-						println!(
-							"emitted {} file(s) -> {}/Configuration/Generated",
-							Count,
-							Mountain.display()
-						);
+				false => {
+					match Emit::Emit::Fn(&Mountain, &WaterDir) {
+						Ok(Count) => {
+							println!(
+								"emitted {} file(s) -> {}/Configuration/Generated",
+								Count,
+								Mountain.display()
+							);
 
-						Ok(())
-					},
+							Ok(())
+						},
 
-					Err(Error) => Err(format!("Emit refused: {}", Error)),
+						Err(Error) => Err(format!("Emit refused: {}", Error)),
+					}
 				},
 			}
 		},
@@ -868,10 +870,8 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 /// Emit into a temporary Mountain tree and compare `Configuration/Generated`
 /// with the committed one (R22 gate): every emitted file must match the tree.
 fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
-	let Temp = std::env::temp_dir().join(format!(
-		"water-emit-check-{}",
-		std::process::id()
-	));
+	let Temp = std::env::temp_dir()
+		.join(format!("water-emit-check-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Temp);
 
@@ -880,9 +880,8 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	// Sibling trees Emit writes when their element directory exists: create
 	// empty siblings so the sandbox receives them too and each is compared.
 	for Name in ["Mountain", "Vine", "Wind", "Cocoon"] {
-		std::fs::create_dir_all(Temp.join(Name).join("Configuration")).map_err(
-			|Cause| format!("emit check temp dir {Name}: {Cause}"),
-		)?;
+		std::fs::create_dir_all(Temp.join(Name).join("Configuration"))
+			.map_err(|Cause| format!("emit check temp dir {Name}: {Cause}"))?;
 	}
 
 	let Emitted = Emit::Emit::Fn(&TempMountain, WaterDir)
@@ -931,7 +930,12 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 
 		let Fake_Override = TempMountain.join("Configuration/Override");
 
-		Compare_Tree("Mountain/Override", &Fake_Override, &Real_Override, &mut Diff)?;
+		Compare_Tree(
+			"Mountain/Override",
+			&Fake_Override,
+			&Real_Override,
+			&mut Diff,
+		)?;
 	}
 
 	let _ = std::fs::remove_dir_all(&Temp);
@@ -949,11 +953,13 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 			Ok(())
 		},
 
-		false => Err(format!(
-			"emit tree differs from the generator ({}): {}",
-			Diff.len(),
-			Diff.join(", ")
-		)),
+		false => {
+			Err(format!(
+				"emit tree differs from the generator ({}): {}",
+				Diff.len(),
+				Diff.join(", ")
+			))
+		},
 	}
 }
 
@@ -961,8 +967,11 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 /// (`Right`); push `changed:`/`missing:`/`extra:` rows prefixed by `Name`.
 fn Compare_Tree(
 	Name:&str,
+
 	Left:&Path,
+
 	Right:&Path,
+
 	Diff:&mut Vec<String>,
 ) -> Result<(), String> {
 	Collect(Left, Left, &mut |Relative, Bytes| {
@@ -990,7 +999,9 @@ fn Compare_Tree(
 /// the file bytes.
 fn Collect(
 	Root:&Path,
+
 	Dir:&Path,
+
 	Each:&mut impl FnMut(String, Vec<u8>),
 ) -> Result<(), String> {
 	let Entries = match std::fs::read_dir(Dir) {
@@ -1012,11 +1023,8 @@ fn Collect(
 			continue;
 		}
 
-		let Relative = At
-			.strip_prefix(Root)
-			.unwrap_or(&At)
-			.to_string_lossy()
-			.into_owned();
+		let Relative =
+			At.strip_prefix(Root).unwrap_or(&At).to_string_lossy().into_owned();
 
 		if let Ok(Bytes) = std::fs::read(&At) {
 			Each(Relative, Bytes);
