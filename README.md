@@ -95,9 +95,12 @@ runs one full loop pass. `Core::Input` owns the shared readers (`Schema`,
 and `Core::Surface::Table` writes the shared Rust/TypeScript/JSON identity table
 (`Target/SurfaceTable.*`). Water owns the `FeatureSurface` map and emits
 Mountain's `Configuration/Generated/` tree; for the TypeScript surface tables
-(`SurfaceTable.ts` / `Module.ts`) the current direction is **Wind as sole
-owner**, with Sky resolving them through its `@codeeditorland/wind` dependency
-instead of keeping a local copy.
+(`SurfaceTable.ts` / `Module.ts`) Wind was the sole owner, but Wind `056bbbc4`
+deleted `Wind/Configuration/Generated`; the 6 Wind tables are dead output
+pending Water Emit dropping the Wind target. Wind reads
+`Source/Configuration/{Route,RouteCatalog}.ts`, and Sky resolves Wind's route
+catalog through its `@codeeditorland/wind` dependency instead of keeping a local
+copy.
 
 **Water is engineered to:**
 
@@ -1033,9 +1036,11 @@ The map is schema-derived only and carries no Mountain file paths. Generated and
 FeatureSurface artifacts are owned by Mountain (`Configuration/Generated/`,
 overlaid from `Override/Water/`); Water keeps its data map (`Map/Mountain.json`)
 and `Target/` outputs, including the shared identity table
-`Target/SurfaceTable.{json,rs,ts}`. Wind is the sole owner of the generated
-TypeScript `SurfaceTable.ts`/`Module.ts`; Sky resolves them through its
-`@codeeditorland/wind` dependency.
+`Target/SurfaceTable.{json,rs,ts}`. Wind `056bbbc4` deleted its
+`Configuration/Generated` tree; the 6 Wind tables are dead output pending Water
+Emit dropping the Wind target. Wind reads
+`Source/Configuration/{Route,RouteCatalog}.ts`; Sky resolves Wind's route
+catalog through its `@codeeditorland/wind` dependency.
 
 ### The Rest Rule 📏
 
@@ -1118,7 +1123,7 @@ cargo run -p Water -- Drain --Target 127.0.0.1:9231,127.0.0.1:9232 --Dir <water-
 cargo run -p Water -- Map --WaterDir <water-dir>
 
 # Emit: generated tree Configuration/Generated/<VSCode surface>.rs + Module.rs + Matrix.rs,
-# Wind's Configuration/Generated/SurfaceTable.ts + Module.ts (sole owner; Sky resolves via @codeeditorland/wind), then Override/Water/** overlaid
+# Wind's Configuration/Generated/SurfaceTable.ts + Module.ts (dead output after Wind 056bbbc4 deleted the tree; pending Water Emit dropping the Wind target; Wind reads Source/Configuration/{Route,RouteCatalog}.ts), then Override/Water/** overlaid
 cargo run -p Water -- Emit --Mountain <MountainRoot> --WaterDir <water-dir>
 
 # Environment: ephemeral pnpm environment for a role (wipes and re-provisions the out dir)
