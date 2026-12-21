@@ -23,9 +23,7 @@
 
 use std::path::{Path, PathBuf};
 
-use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
-
 use super::Events;
 
 /// Sidecar path under the harness output root.
@@ -94,7 +92,7 @@ pub fn Fn(
 
 	let Digest = Hosted::Digest::Bytes_Fn(Compact.as_bytes());
 
-	let Targets = Targets_Of(EventsValue);
+	let Targets = Core::Input::Targets::Fn(EventsValue);
 
 	Ok(json!({
 		"counts": {
@@ -129,33 +127,4 @@ pub fn Write(
 		.map_err(|Error| format!("CDP_Write_Failed: {Error}"))?;
 
 	Ok(Value)
-}
-
-/// Sorted, deduplicated target URLs from the events metadata.
-fn Targets_Of(Value:&Value) -> Vec<String> {
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
-
-	if let Some(Targets) = Value.get("targets").and_then(Value::as_array) {
-		for Item in Targets.iter() {
-			if let Some(Text) = Item.as_str() {
-				if !Text.is_empty() {
-					Out.insert(Text.to_string());
-				}
-			}
-		}
-	}
-
-	if Out.is_empty() {
-		if let Some(Drained) = Value.get("drained").and_then(Value::as_array) {
-			for Item in Drained.iter() {
-				if let Some(Text) = Item.get("target").and_then(Value::as_str) {
-					if !Text.is_empty() {
-						Out.insert(Text.to_string());
-					}
-				}
-			}
-		}
-	}
-
-	Out.into_iter().collect()
 }

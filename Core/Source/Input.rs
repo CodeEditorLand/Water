@@ -13,6 +13,8 @@
 //! - `Rows::Fn(<Path>, <Value>) -> Result<Vec<Value>, String>`: extracts event
 //!   rows from the drained shape (`{events, drained, targets}`), a plain array,
 //!   or `drained[].events` when the flat `events` key is absent.
+//! - `Targets::Fn(<Value>) -> Vec<String>`: sorted, deduplicated non-empty
+//!   target URLs from `targets`, else `drained[].target`.
 //! - `MUST` keep the error strings identical across Reverse, Parity and
 //!   Coverage so their ledgers and receipts do not change.
 //!
@@ -34,3 +36,6 @@ pub mod Events;
 
 /// Extracts event rows from a parsed events document.
 pub mod Rows;
+
+/// Sorted, deduplicated target URLs from an events document.
+pub mod Targets;

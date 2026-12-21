@@ -53,7 +53,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Port_Meta =
 		EventsValue.get("port").and_then(Value::as_u64).unwrap_or(0);
 
-	let mut Targets = Targets_Of(&EventsValue);
+	let mut Targets = Core::Input::Targets::Fn(&EventsValue);
 
 	let CDPPath = WaterDir.join("Harness").join("CDP.json");
 
@@ -85,7 +85,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			}
 		}
 
-		Targets.extend(Targets_Of(&Value));
+		Targets.extend(Core::Input::Targets::Fn(&Value));
 
 		(Some(Value), Some(Hosted::Digest::File(&CDPPath)?))
 	} else {
@@ -275,35 +275,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	)?;
 
 	Ok(Value)
-}
-
-/// Sorted target URLs from the drained events metadata.
-fn Targets_Of(Value:&Value) -> Vec<String> {
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
-
-	if let Some(Targets) = Value.get("targets").and_then(Value::as_array) {
-		for Item in Targets.iter() {
-			if let Some(Text) = Item.as_str() {
-				if !Text.is_empty() {
-					Out.insert(Text.to_string());
-				}
-			}
-		}
-	}
-
-	if Out.is_empty() {
-		if let Some(Drained) = Value.get("drained").and_then(Value::as_array) {
-			for Item in Drained.iter() {
-				if let Some(Text) = Item.get("target").and_then(Value::as_str) {
-					if !Text.is_empty() {
-						Out.insert(Text.to_string());
-					}
-				}
-			}
-		}
-	}
-
-	Out.into_iter().collect()
 }
 
 /// Extracts the TCP port from a `ws://host:port/path` target URL.
