@@ -122,6 +122,11 @@ pub enum Enum {
 		/// The water directory holding the override overlay
 		#[arg(long = "WaterDir")]
 		WaterDir:PathBuf,
+
+		/// Emit into a temporary tree and compare with the committed
+		/// `Configuration/Generated` instead of writing (R22 gate)
+		#[arg(long = "Check")]
+		Check:bool,
 	},
 
 	/// Provision an ephemeral pnpm environment

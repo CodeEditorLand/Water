@@ -175,19 +175,23 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			}
 		},
 
-		Some(Enum::Emit { Mountain, WaterDir }) => {
-			match Emit::Emit::Fn(&Mountain, &WaterDir) {
-				Ok(Count) => {
-					println!(
-						"emitted {} file(s) -> {}/Configuration/Generated",
-						Count,
-						Mountain.display()
-					);
+		Some(Enum::Emit { Mountain, WaterDir, Check }) => {
+			match Check {
+				true => Emit_Check(&Mountain, &WaterDir),
 
-					Ok(())
+				false => match Emit::Emit::Fn(&Mountain, &WaterDir) {
+					Ok(Count) => {
+						println!(
+							"emitted {} file(s) -> {}/Configuration/Generated",
+							Count,
+							Mountain.display()
+						);
+
+						Ok(())
+					},
+
+					Err(Error) => Err(format!("Emit refused: {}", Error)),
 				},
-
-				Err(Error) => Err(format!("Emit refused: {}", Error)),
 			}
 		},
 
@@ -859,4 +863,121 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 		None => Ok(()),
 	}
+}
+
+/// Emit into a temporary Mountain tree and compare `Configuration/Generated`
+/// with the committed one (R22 gate): every emitted file must match the tree.
+fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
+	let Temp = std::env::temp_dir().join(format!(
+		"water-emit-check-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Temp);
+
+	let TempMountain = Temp.join("Mountain");
+
+	std::fs::create_dir_all(TempMountain.join("Configuration")).map_err(
+		|Cause| format!("emit check temp dir: {Cause}"),
+	)?;
+
+	let Emitted = Emit::Emit::Fn(&TempMountain, WaterDir)
+		.map_err(|Error| format!("Emit refused: {}", Error));
+
+	let Emitted = match Emitted {
+		Ok(Count) => Count,
+
+		Err(Error) => {
+			let _ = std::fs::remove_dir_all(&Temp);
+
+			return Err(Error);
+		},
+	};
+
+	let Left = TempMountain.join("Configuration/Generated");
+
+	let Right = Mountain.join("Configuration/Generated");
+
+	let mut Diff:Vec<String> = Vec::new();
+
+	Collect(&Left, &Left, &mut |Relative, Bytes| match std::fs::read(
+		Right.join(&Relative),
+	) {
+		Ok(Other) => {
+			if Other != Bytes {
+				Diff.push(format!("changed:{Relative}"));
+			}
+		},
+
+		Err(_) => Diff.push(format!("missing:{Relative}")),
+	})?;
+
+	Collect(&Right, &Right, &mut |Relative, _Bytes| {
+		if !Left.join(&Relative).is_file() {
+			Diff.push(format!("extra:{Relative}"));
+		}
+	})?;
+
+	let _ = std::fs::remove_dir_all(&Temp);
+
+	Diff.sort();
+
+	Diff.dedup();
+
+	match Diff.is_empty() {
+		true => {
+			println!(
+				"emit check ok: {Emitted} file(s) match {}",
+				Right.display()
+			);
+
+			Ok(())
+		},
+
+		false => Err(format!(
+			"emit tree differs from the generator ({}): {}",
+			Diff.len(),
+			Diff.join(", ")
+		)),
+	}
+}
+
+/// Walk `Dir` recursively and call `Each` with the path relative to `Root` and
+/// the file bytes.
+fn Collect(
+	Root:&Path,
+	Dir:&Path,
+	Each:&mut impl FnMut(String, Vec<u8>),
+) -> Result<(), String> {
+	let Entries = match std::fs::read_dir(Dir) {
+		Ok(Entries) => Entries,
+
+		Err(_) => return Ok(()),
+	};
+
+	for Entry in Entries.flatten() {
+		let At = Entry.path();
+
+		let Ok(File_Type) = Entry.file_type() else {
+			continue;
+		};
+
+		if File_Type.is_dir() {
+			Collect(Root, &At, Each)?;
+
+			continue;
+		}
+
+		let Relative = At
+			.strip_prefix(Root)
+			.unwrap_or(&At)
+			.to_string_lossy()
+			.into_owned();
+
+		if let Ok(Bytes) = std::fs::read(&At) {
+			Each(Relative, Bytes);
+		}
+	}
+
+	Ok(())
 }
