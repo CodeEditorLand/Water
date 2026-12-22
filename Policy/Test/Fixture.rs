@@ -481,7 +481,7 @@ fn Policy_Writes_Corroboration_Evidence() {
 	}
 
 	assert_eq!(
-		Hosted::JSON::Read(&Out.join("Policy.json"))
+		Hosted::JSON::Read::Fn(&Out.join("Policy.json"))
 			.expect("Policy.json valid")["corroboration"],
 		Value["corroboration"]
 	);
