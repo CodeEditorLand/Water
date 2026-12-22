@@ -208,7 +208,7 @@ pub fn Read_Policy(
 	let Path = Policy_Path(WaterDir, Explicit);
 
 	let Text =
-		Hosted::File::Read(&Path).map_err(|_| "Policy_Missing".to_string())?;
+		Hosted::File::Read::Fn(&Path).map_err(|_| "Policy_Missing".to_string())?;
 
 	Parse_Policy(&Text)
 }
@@ -274,7 +274,7 @@ pub fn Write_Policy_Data(
 
 	Surfaces:&[Policy_Surface],
 ) -> Result<(), String> {
-	Hosted::JSON::Write(&Out.join("FuzzSkip.json"), &Policy_Value(Surfaces))
+	Hosted::JSON::Write::Fn(&Out.join("FuzzSkip.json"), &Policy_Value(Surfaces))
 }
 
 /// Renders the generated `API.json` value: the first-overload parameter map
@@ -295,7 +295,7 @@ pub fn Write_API_Data(
 
 	Model:&Schema::Schema::Model,
 ) -> Result<(), String> {
-	Hosted::JSON::Write(&Out.join("API.json"), &API_Value(Model))
+	Hosted::JSON::Write::Fn(&Out.join("API.json"), &API_Value(Model))
 }
 
 /// Writes the base extension package into `Out` from `WaterDir`.
@@ -335,7 +335,7 @@ pub fn Copy_Table(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 		let From = WaterDir.join(Name);
 
 		if From.is_file() {
-			Hosted::File::Copy(&From, &Out.join(Name))?;
+			Hosted::File::Copy::Fn(&From, &Out.join(Name))?;
 		}
 	}
 
@@ -352,7 +352,7 @@ pub fn Copy_UI(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 	let From = WaterDir.join("UI.json");
 
 	if From.is_file() {
-		Hosted::File::Copy(&From, &Out.join("UIScenarios.json"))?;
+		Hosted::File::Copy::Fn(&From, &Out.join("UIScenarios.json"))?;
 	}
 
 	Ok(())
@@ -369,12 +369,12 @@ fn Build_Base(
 ) -> Result<(), String> {
 	let Dictionary = WaterDir.join("Dictionary.json");
 
-	let Text = Hosted::File::Read(&Dictionary)
+	let Text = Hosted::File::Read::Fn(&Dictionary)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	let Surfaces = Read_Policy(WaterDir, Policy)?;
 
-	Hosted::File::Ensure(Out)?;
+	Hosted::File::Ensure::Fn(Out)?;
 
 	Eliminate::Emit::Write(
 		&Out.join("extension.js"),
@@ -396,7 +396,7 @@ fn Build_Base(
 
 	Write_Policy_Data(Out, &Surfaces)?;
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&Out.join("package.json"),
 		&serde_json::json!({
 			"activationEvents": ["*"],
@@ -490,7 +490,7 @@ pub mod Synthetic {
 		}
 
 		let Model:Model = serde_json::from_value(
-			Hosted::JSON::Read(Schema)
+			Hosted::JSON::Read::Fn(Schema)
 				.map_err(|Error| format!("Schema_Invalid: {Error}"))?,
 		)
 		.map_err(|Error| format!("Schema_Invalid: {Error}"))?;
