@@ -62,7 +62,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					println!("digest={}", Report.Digest);
 
-					let Files = Hosted::Walk::Files(&Root, None);
+					let Files = Hosted::Walk::Files::Fn(&Root, None);
 
 					for Item in Files {
 						println!(
@@ -736,7 +736,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					let Path = WaterDir.join("Harness").join("Events.json");
 
-					match Hosted::JSON::Write(&Path, &Value) {
+					match Hosted::JSON::Write::Fn(&Path, &Value) {
 						Ok(()) => {
 							println!(
 								"{}",
