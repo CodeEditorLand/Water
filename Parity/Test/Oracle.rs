@@ -245,12 +245,12 @@ fn Oracle_Writes_Deterministic_Metadata_Receipt() {
 	}
 
 	assert_eq!(
-		JSON::Read(&Water.join("Oracle.json")).expect("Oracle.json"),
+		JSON::Read::Fn(&Water.join("Oracle.json")).expect("Oracle.json"),
 		Value
 	);
 
 	assert_eq!(
-		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt"),
+		JSON::Read::Fn(&Water.join("receipts/Oracle.json")).expect("receipt"),
 		Value
 	);
 
@@ -296,7 +296,7 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 		})
 		.collect();
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Water.join("diagnostics.json"),
 		&json!({
 			"count": 70,
@@ -309,15 +309,15 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 	)
 	.expect("write diagnostics");
 
-	JSON::Write(&Water.join("Policy.json"), &json!({ "surfaces": [] }))
+	JSON::Write::Fn(&Water.join("Policy.json"), &json!({ "surfaces": [] }))
 		.expect("write Policy.json");
 
-	JSON::Write(&Water.join("Parity.json"), &json!({ "status": "Not_Proven" }))
+	JSON::Write::Fn(&Water.join("Parity.json"), &json!({ "status": "Not_Proven" }))
 		.expect("write Parity.json");
 
 	let Events = Water.join("Harness").join("Events.json");
 
-	JSON::Write(&Events, &json!({ "events": [] })).expect("write Events.json");
+	JSON::Write::Fn(&Events, &json!({ "events": [] })).expect("write Events.json");
 
 	let Value = Oracle::Fn(&Editor, &Water).expect("oracle");
 
@@ -383,7 +383,7 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 	);
 
 	assert_eq!(
-		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt"),
+		JSON::Read::Fn(&Water.join("receipts/Oracle.json")).expect("receipt"),
 		Value
 	);
 }
@@ -415,7 +415,7 @@ fn Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics() {
 fn Oracle_Records_Bounded_Execution_Receipt() {
 	let (_Root, Editor, Water) = Fixture();
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Water.join("OracleExecution.json"),
 		&json!({
 			"cases": [
@@ -556,7 +556,7 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 	);
 
 	assert_eq!(
-		JSON::Read(&Water.join("receipts/Oracle.json")).expect("receipt"),
+		JSON::Read::Fn(&Water.join("receipts/Oracle.json")).expect("receipt"),
 		Value
 	);
 }
@@ -567,7 +567,7 @@ fn Oracle_Records_Bounded_Execution_Receipt() {
 fn Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete() {
 	let (_Root, Editor, Water) = Fixture();
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Water.join("OracleExecution.json"),
 		&json!({
 			"cases": [
@@ -616,7 +616,7 @@ fn Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete() {
 fn Oracle_Accepts_Complete_Full_Suite_Receipt() {
 	let (_Root, Editor, Water) = Fixture();
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Water.join("OracleExecution.json"),
 		&json!({
 			"cases": [
@@ -703,7 +703,7 @@ fn Oracle_Refuses_Malformed_Execution_Receipt() {
 
 	assert!(Error.contains("status"), "unexpected error: {Error}");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Path,
 		&json!({
 			"cases": [],

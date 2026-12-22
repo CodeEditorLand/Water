@@ -134,7 +134,7 @@ fn Model() -> Model {
 fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
+	JSON::Write::Fn(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
 }
 
 /// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
@@ -142,7 +142,7 @@ fn Write_Schema(Dir:&Path) {
 fn Write_Dictionary(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -294,7 +294,7 @@ fn Write_Events_Harness(Dir:&Path, Items:&[Value]) {
 	std::fs::create_dir_all(Path.parent().expect("harness parent"))
 		.expect("create harness dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Path,
 		&json!({
 			"drained": [{ "events": Items, "target": "ws://127.0.0.1:9231/test" }],
@@ -312,13 +312,13 @@ fn Write_Optional(Dir:&Path) {
 	std::fs::create_dir_all(Map.parent().expect("Map parent"))
 		.expect("create Map dir");
 
-	JSON::Write(&Map, &json!({ "files": [], "route": "Mountain" }))
+	JSON::Write::Fn(&Map, &json!({ "files": [], "route": "Mountain" }))
 		.expect("write map");
 
-	JSON::Write(&Dir.join("Reverse.json"), &json!({ "counts": {} }))
+	JSON::Write::Fn(&Dir.join("Reverse.json"), &json!({ "counts": {} }))
 		.expect("write Reverse.json");
 
-	JSON::Write(&Dir.join("Coverage.json"), &json!({ "counts": {} }))
+	JSON::Write::Fn(&Dir.join("Coverage.json"), &json!({ "counts": {} }))
 		.expect("write Coverage.json");
 }
 
@@ -552,7 +552,7 @@ fn Classifies_Match_Mismatch_And_Unexercised() {
 	);
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Parity.json")).expect("Parity.json parses"),
+		JSON::Read::Fn(&Dir.join("Parity.json")).expect("Parity.json parses"),
 		Value
 	);
 }
@@ -625,7 +625,7 @@ fn Dictionary_Aliases_Are_Excluded_From_Declared() {
 
 	let Dir = Root.path().join("Water");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -861,7 +861,7 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 	let Value = Parity::Fn(&Dir).expect("parity");
 
 	let Receipt =
-		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
 	assert_eq!(Receipt.get("counts"), Value.get("counts"));
 
@@ -934,7 +934,7 @@ fn Receipts_Only_Include_Present_Files() {
 	let _ = Parity::Fn(&Dir).expect("parity");
 
 	let Receipt =
-		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
 	let Digests = Receipt
 		.get("digests")
@@ -966,7 +966,7 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 		&[Event("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
 	);
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Events.json"),
 		&json!([Event("setNotebookTypeResolver", 2, 4, false)]),
 	)
@@ -978,7 +978,7 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	);
 
 	let Receipt =
-		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
 	assert!(Receipt.pointer("/digests/Harness~1Events.json").is_some());
 
@@ -993,7 +993,7 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 	);
 
 	let Receipt =
-		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
 	assert!(Receipt.pointer("/digests/Events.json").is_some());
 
@@ -1228,7 +1228,7 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 	assert!(Value.get("replay").is_none(), "Parity.json must not carry replay");
 
 	let Replay =
-		JSON::Read(&Dir.join("Replay.json")).expect("Replay.json parses");
+		JSON::Read::Fn(&Dir.join("Replay.json")).expect("Replay.json parses");
 
 	assert_eq!(
 		Replay.get("basis").and_then(Value::as_str),
@@ -1337,7 +1337,7 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 	);
 
 	let Receipt =
-		JSON::Read(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
 
 	assert!(Receipt.get("replay").is_none(), "receipt must not carry replay");
 
@@ -1354,7 +1354,7 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 	assert_eq!(Receipt.get("status"), Value.get("status"));
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Shortcuts.json"))
+		JSON::Read::Fn(&Dir.join("Shortcuts.json"))
 			.expect("shortcuts parses")
 			.pointer("/counts/proposed")
 			.and_then(Value::as_u64),
@@ -1484,7 +1484,7 @@ fn Replay_Consults_Generated_Native_Table() {
 	let Dictionary = Dir.join("Dictionary.json");
 
 	let mut Dictionary_Value =
-		JSON::Read(&Dictionary).expect("dictionary parses");
+		JSON::Read::Fn(&Dictionary).expect("dictionary parses");
 
 	Dictionary_Value
 		.get_mut("surfaces")
@@ -1492,7 +1492,7 @@ fn Replay_Consults_Generated_Native_Table() {
 		.expect("dictionary surfaces")
 		.extend([json!("S"), json!("T")]);
 
-	JSON::Write(&Dictionary, &Dictionary_Value).expect("write dictionary");
+	JSON::Write::Fn(&Dictionary, &Dictionary_Value).expect("write dictionary");
 
 	Write_Surfaces(&Dir, &[("S", "Native"), ("T", "Native")]);
 
@@ -1521,7 +1521,7 @@ fn Replay_Consults_Generated_Native_Table() {
 	assert!(Value.get("replay").is_none(), "Parity.json must not carry replay");
 
 	let Replay =
-		JSON::Read(&Dir.join("Replay.json")).expect("Replay.json parses");
+		JSON::Read::Fn(&Dir.join("Replay.json")).expect("Replay.json parses");
 
 	assert_eq!(Replay.pointer("/counts/args").and_then(Value::as_u64), Some(5));
 
@@ -1561,7 +1561,7 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 
 	let Dir = Root.path().join("Water");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -1576,7 +1576,7 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 	)
 	.expect("write Dictionary.json");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Policy.json"),
 		&json!({
 			"surfaces": [
@@ -1632,7 +1632,7 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 	let _ = Parity::Fn(&Dir).expect("parity");
 
 	let Shortcuts =
-		JSON::Read(&Dir.join("Shortcuts.json")).expect("shortcuts parses");
+		JSON::Read::Fn(&Dir.join("Shortcuts.json")).expect("shortcuts parses");
 
 	assert_eq!(
 		Shortcuts.pointer("/counts/proposed").and_then(Value::as_u64),
@@ -1683,7 +1683,7 @@ fn Shortcuts_Propose_Pure_Deterministic_Surfaces() {
 	assert_eq!(Entries[0].get("Result").and_then(Value::as_str), Some("ok"));
 
 	assert_eq!(
-		JSON::Read(&Dir.join("receipts/Parity.json"))
+		JSON::Read::Fn(&Dir.join("receipts/Parity.json"))
 			.expect("receipt parses")
 			.pointer("/digests/Policy.json")
 			.and_then(Value::as_str)
@@ -1710,7 +1710,7 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 		],
 	);
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Policy.json"),
 		&json!({
 			"surfaces": [
@@ -1751,7 +1751,7 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt = JSON::Read(&Dir.join("receipts/Differential.json"))
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Differential.json"))
 		.expect("differential receipt parses");
 
 	assert_eq!(
@@ -1992,7 +1992,7 @@ fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt = JSON::Read(&Dir.join("receipts/Differential.json"))
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Differential.json"))
 		.expect("differential receipt parses");
 
 	assert_eq!(Count(&Receipt, "events"), Some(3));
@@ -2109,7 +2109,7 @@ fn Differential_Samples_Bounded_Seeded_Cases_And_Classifies_Diffs() {
 
 	let _ = Parity::Fn(&Dir).expect("bounded parity");
 
-	let Receipt = JSON::Read(&Dir.join("receipts/Differential.json"))
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Differential.json"))
 		.expect("bounded differential receipt parses");
 
 	assert_eq!(Count(&Receipt, "events"), Some(120));
@@ -2157,7 +2157,7 @@ fn UI_Receipt_Records_Scenarios_And_UI_Events() {
 
 	let Dir = Root.path().join("Water");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Harness/Extension/package.json"),
 		&json!({
 			"contributes": {
@@ -2213,7 +2213,7 @@ fn UI_Receipt_Records_Scenarios_And_UI_Events() {
 	let _ = Parity::Fn(&Dir).expect("parity");
 
 	let Receipt =
-		JSON::Read(&Dir.join("receipts/UI.json")).expect("UI receipt parses");
+		JSON::Read::Fn(&Dir.join("receipts/UI.json")).expect("UI receipt parses");
 
 	assert_eq!(Count(&Receipt, "ok"), Some(1));
 
@@ -2350,7 +2350,7 @@ fn CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets() {
 	std::fs::create_dir_all(EventsPath.parent().expect("harness parent"))
 		.expect("create harness dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&EventsPath,
 		&json!({
 			"drained": [{
@@ -2369,7 +2369,7 @@ fn CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets() {
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt = JSON::Read(&Dir.join("receipts/CrossProcess.json"))
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/CrossProcess.json"))
 		.expect("cross-process receipt parses");
 
 	assert_eq!(Count(&Receipt, "events"), Some(8));
@@ -2506,7 +2506,7 @@ fn CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest() {
 	std::fs::create_dir_all(EventsPath.parent().expect("harness parent"))
 		.expect("create harness dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&EventsPath,
 		&json!({
 			"drained": [{
@@ -2525,7 +2525,7 @@ fn CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest() {
 
 	let CDP_Path = Dir.join("Harness/CDP.json");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&CDP_Path,
 		&json!({
 				"events": vec![
@@ -2544,7 +2544,7 @@ fn CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest() {
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt = JSON::Read(&Dir.join("receipts/CrossProcess.json"))
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/CrossProcess.json"))
 		.expect("cross-process receipt parses");
 
 	assert_eq!(Count(&Receipt, "events"), Some(5));
@@ -2629,7 +2629,7 @@ fn CrossProcess_CDP_Port_Falls_Back_To_CDP_JSON() {
 	std::fs::create_dir_all(EventsPath.parent().expect("harness parent"))
 		.expect("create harness dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&EventsPath,
 		&json!({
 			"events": [Row("Node/fs/readFileSync", "flow", 1)],
@@ -2640,7 +2640,7 @@ fn CrossProcess_CDP_Port_Falls_Back_To_CDP_JSON() {
 
 	let CDP_Path = Dir.join("Harness/CDP.json");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&CDP_Path,
 		&json!({
 			"events": [Row("CDP/Runtime.evaluate", "cdp/1", 2)],
@@ -2652,7 +2652,7 @@ fn CrossProcess_CDP_Port_Falls_Back_To_CDP_JSON() {
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt = JSON::Read(&Dir.join("receipts/CrossProcess.json"))
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/CrossProcess.json"))
 		.expect("cross-process receipt parses");
 
 	assert_eq!(
@@ -2711,7 +2711,7 @@ fn CrossProcess_CDP_Rows_Already_In_Events_Are_Not_Double_Counted() {
 	std::fs::create_dir_all(EventsPath.parent().expect("harness parent"))
 		.expect("create harness dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&EventsPath,
 		&json!({
 			"drained": [{
@@ -2730,7 +2730,7 @@ fn CrossProcess_CDP_Rows_Already_In_Events_Are_Not_Double_Counted() {
 
 	let CDP_Path = Dir.join("Harness/CDP.json");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&CDP_Path,
 		&json!({
 			"events": [
@@ -2749,7 +2749,7 @@ fn CrossProcess_CDP_Rows_Already_In_Events_Are_Not_Double_Counted() {
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt = JSON::Read(&Dir.join("receipts/CrossProcess.json"))
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/CrossProcess.json"))
 		.expect("cross-process receipt parses");
 
 	assert_eq!(Count(&Receipt, "events"), Some(4));
@@ -2802,7 +2802,7 @@ fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_JSON() {
 	std::fs::create_dir_all(Repo.join("extensions/empty"))
 		.expect("create empty extension");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Repo.join("extensions/beta/package.json"),
 		&json!({
 			"contributes": {
@@ -2823,7 +2823,7 @@ fn UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_JSON() {
 	)
 	.expect("write beta package");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Repo.join("extensions/alpha/package.json"),
 		&json!({
 			"contributes": {
@@ -2953,7 +2953,7 @@ fn UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback() {
 	std::fs::create_dir_all(Repo.join("extensions/probe"))
 		.expect("create probe extension");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Repo.join("extensions/probe/package.json"),
 		&json!({
 			"contributes": {
@@ -2968,7 +2968,7 @@ fn UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback() {
 
 	Parity::UI::Generate(&Repo, &Dir).expect("generate UI scenarios");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Harness/Extension/package.json"),
 		&json!({
 			"contributes": {
@@ -3007,7 +3007,7 @@ fn UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback() {
 	let _ = Parity::Fn(&Dir).expect("parity");
 
 	let Receipt =
-		JSON::Read(&Dir.join("receipts/UI.json")).expect("UI receipt parses");
+		JSON::Read::Fn(&Dir.join("receipts/UI.json")).expect("UI receipt parses");
 
 	assert_eq!(Count(&Receipt, "scenarios"), Some(2));
 
@@ -3068,7 +3068,7 @@ fn Normalizes_ExtHostRPC_Ports_Through_Coverage_Canonical_Port() {
 
 	let Dir = Root.path().join("Water");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -3079,7 +3079,7 @@ fn Normalizes_ExtHostRPC_Ports_Through_Coverage_Canonical_Port() {
 	)
 	.expect("write Dictionary.json");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Protocol.json"),
 		&json!({
 			"proxyOrder": [
