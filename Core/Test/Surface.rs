@@ -399,12 +399,12 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 fn Table_Dir(Dictionary:&BBTreeSet<String>) -> tempfile::TempDir {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	Hosted::JSON::Write(&Dir.path().join("Schema.json"), &Model())
+	Hosted::JSON::Write::Fn(&Dir.path().join("Schema.json"), &Model())
 		.expect("write Schema.json");
 
 	let Surfaces:Vec<String> = Dictionary.iter().cloned().collect();
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&Dir.path().join("Dictionary.json"),
 		&json!({ "surfaces": Surfaces }),
 	)
@@ -610,7 +610,7 @@ fn Load_Validates_Table_JSON() {
 
 	let Valid = Dir.path().join("SurfaceTable.json");
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&Valid,
 		&json!({
 			"surfaces": [
@@ -665,7 +665,7 @@ fn Load_Validates_Table_JSON() {
 
 	let No_Surfaces = Dir.path().join("no-surfaces.json");
 
-	Hosted::JSON::Write(&No_Surfaces, &json!({})).expect("write no surfaces");
+	Hosted::JSON::Write::Fn(&No_Surfaces, &json!({})).expect("write no surfaces");
 
 	let Error =
 		Surface::Load::Fn(&No_Surfaces).expect_err("missing surfaces array");
@@ -726,7 +726,7 @@ fn Load_Validates_Table_JSON() {
 	for (Name, Item) in Cases {
 		let Path = Dir.path().join(format!("{Name}.json"));
 
-		Hosted::JSON::Write(&Path, &json!({ "surfaces": [Item] }))
+		Hosted::JSON::Write::Fn(&Path, &json!({ "surfaces": [Item] }))
 			.expect("write invalid table");
 
 		let Error =
@@ -744,7 +744,7 @@ fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
 
 	let Path = Dir.path().join("Dictionary.json");
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&Path,
 		&json!({
 			"surfaces": [
@@ -757,7 +757,7 @@ fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
 	)
 	.expect("write Dictionary.json");
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&Dir.path().join("Coverage.json"),
 		&json!({
 			"observed": [
@@ -774,7 +774,7 @@ fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
 
 	let First = std::fs::read(&Path).expect("read dictionary bytes");
 
-	let Value = Hosted::JSON::Read(&Path).expect("read dictionary");
+	let Value = Hosted::JSON::Read::Fn(&Path).expect("read dictionary");
 
 	let Surfaces:Vec<&str> = Value
 		.get("surfaces")
@@ -818,7 +818,7 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 
 	let Dir = Table_Dir(&Dictionary);
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&Dir.path().join("Coverage.json"),
 		&json!({
 			"observed": [
