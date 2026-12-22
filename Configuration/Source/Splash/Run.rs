@@ -200,7 +200,7 @@ pub fn Fn(
 	}
 
 	for Row in ReceiptRow.iter() {
-		Hosted::File::Write(
+		Hosted::File::Write::Fn(
 			&crate::Repository::Path::Receipt(&Repository.Root, &Row.ID),
 			&format!("{}\n", Row.Digest),
 		)?;
