@@ -6,7 +6,7 @@
 //!   `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names via
 //!   `Surface::Dictionary_Checked`.
 //! - `Augment(<WaterDir>) -> Result<usize, String>`: reads `Dictionary.json`,
-//!   unions every observed surface from `Hosted::Coverage::Observed_In`
+//!   unions every observed surface from `Hosted::Coverage::ObservedIn::Fn`
 //!   (`<WaterDir>/Coverage.json`, else `<WaterDir>/Target/Coverage.json`),
 //!   drops every non-canonical bare name (keeping only `Hosted::Coverage::
 //!   Canonical` path surfaces containing `/`), writes the sorted unique
@@ -34,9 +34,9 @@ use bbtree::unsync::BBTreeSet;
 pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	let Path = WaterDir.join("Dictionary.json");
 
-	let Out = Hosted::Dictionary::Read_Checked(&Path).map_err(|Error| {
+	let Out = Hosted::Dictionary::ReadChecked::Fn(&Path).map_err(|Error| {
 		match &Error {
-			Hosted::Dictionary::Error::Read(_) => {
+			Hosted::Dictionary::Error::Enum::Read(_) => {
 				format!("Dictionary_Missing: {}", Path.display())
 			},
 
@@ -63,7 +63,7 @@ pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
 
 	let mut Out = Fn(WaterDir)?;
 
-	Out.extend(Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
+	Out.extend(Hosted::Coverage::ObservedIn::Fn(WaterDir).map_err(|Error| {
 		format!(
 			"{}: {}",
 			WaterDir.join("Coverage.json").display(),
@@ -71,11 +71,11 @@ pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
 		)
 	})?);
 
-	Out.retain(|Name| Hosted::Coverage::Canonical(Name));
+	Out.retain(|Name| Hosted::Coverage::Canonical::Fn(Name));
 
 	let Surfaces:Vec<&String> = Out.iter().collect();
 
-	Hosted::JSON::Write(&Path, &serde_json::json!({ "surfaces": Surfaces }))?;
+	Hosted::JSON::Write::Fn(&Path, &serde_json::json!({ "surfaces": Surfaces }))?;
 
 	Ok(Out.len())
 }
