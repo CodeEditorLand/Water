@@ -195,7 +195,7 @@ pub fn Check(Dir:&Path) -> Result<serde_json::Value, String> {
 		"tsconfig": Config.to_string_lossy()
 	});
 
-	JSON::Write(&Dir.join("diagnostics.json"), &Report)?;
+	JSON::Write::Fn(&Dir.join("diagnostics.json"), &Report)?;
 
 	Ok(Report)
 }
@@ -224,7 +224,7 @@ pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
 		}));
 	}
 
-	let Bytes = Hosted::File::Bytes(Path)
+	let Bytes = Hosted::File::Bytes::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let Digest = Hosted::Digest::Bytes_Fn(&Bytes);
@@ -232,7 +232,7 @@ pub fn Summary(Path:&Path) -> Result<serde_json::Value, String> {
 	let Text = String::from_utf8(Bytes)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let Report = JSON::Parse(&Text)
+	let Report = JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let mut Rows:Vec<serde_json::Value> = Report
@@ -322,7 +322,7 @@ mod Tests {
 
 	/// Writes a minimal strict `tsconfig.json` and `Main.ts` into `Root`.
 	fn Project(Root:&std::path::Path, Source:&str) {
-		JSON::Write(
+		JSON::Write::Fn(
 			&Root.join("tsconfig.json"),
 			&serde_json::json!({
 				"compilerOptions": {
@@ -338,7 +338,7 @@ mod Tests {
 		)
 		.unwrap();
 
-		Hosted::File::Write(&Root.join("Main.ts"), Source).unwrap();
+		Hosted::File::Write::Fn(&Root.join("Main.ts"), Source).unwrap();
 	}
 
 	/// Asserts a missing `tsconfig.json` returns `Config_Missing:`.
@@ -374,7 +374,7 @@ mod Tests {
 		);
 
 		let Written:serde_json::Value =
-			JSON::Read(&Root.join("diagnostics.json")).unwrap();
+			JSON::Read::Fn(&Root.join("diagnostics.json")).unwrap();
 
 		assert_eq!(Written, Report);
 
@@ -423,7 +423,7 @@ mod Tests {
 		assert_eq!(Fn(&Root), Ok(String::new()));
 
 		let Written:serde_json::Value =
-			JSON::Read(&Root.join("diagnostics.json")).unwrap();
+			JSON::Read::Fn(&Root.join("diagnostics.json")).unwrap();
 
 		assert_eq!(Written["ok"].as_bool(), Some(true));
 
