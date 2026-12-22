@@ -123,7 +123,7 @@ fn Model() -> Model {
 fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
+	JSON::Write::Fn(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
 }
 
 /// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
@@ -131,7 +131,7 @@ fn Write_Schema(Dir:&Path) {
 fn Write_Dictionary(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -185,7 +185,7 @@ fn Write_Map(Dir:&Path) {
 	std::fs::create_dir_all(Path.parent().expect("Map parent"))
 		.expect("create Map dir");
 
-	JSON::Write(&Path, &Map).expect("write Mountain map");
+	JSON::Write::Fn(&Path, &Map).expect("write Mountain map");
 }
 
 /// One drained event row.
@@ -206,7 +206,7 @@ fn Row(Port:&str) -> Value {
 fn Write_Events_Root(Dir:&Path, Ports:&[&str]) {
 	let Items:Vec<Value> = Ports.iter().map(|Port| Row(Port)).collect();
 
-	JSON::Write(&Dir.join("Events.json"), &json!(Items))
+	JSON::Write::Fn(&Dir.join("Events.json"), &json!(Items))
 		.expect("write Events.json");
 }
 
@@ -220,7 +220,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 	std::fs::create_dir_all(Path.parent().expect("harness parent"))
 		.expect("create harness dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Path,
 
 		&json!({
@@ -373,7 +373,7 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 	);
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Reverse.json")).expect("Reverse.json parses"),
+		JSON::Read::Fn(&Dir.join("Reverse.json")).expect("Reverse.json parses"),
 		Value
 	);
 
@@ -469,7 +469,7 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 	// Per-surface status: observed wins over emitted, emitted is map-only,
 	// declared_only is neither.
 	assert_eq!(
-		Code::Const(
+		Code::Const::Fn(
 			&std::fs::read_to_string(
 				Dir.join("Reverse/Mountain/Generated/registerHoverProvider.rs")
 			)
@@ -481,7 +481,7 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 	);
 
 	assert_eq!(
-		Code::Const(
+		Code::Const::Fn(
 			&std::fs::read_to_string(Dir.join(
 				"Reverse/Mountain/Generated/registerDefinitionProvider.rs"
 			))
@@ -493,7 +493,7 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 	);
 
 	assert_eq!(
-		Code::Const(
+		Code::Const::Fn(
 			&std::fs::read_to_string(
 				Dir.join("Reverse/Mountain/Generated/hoverProvider.rs")
 			)
@@ -577,7 +577,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	Write_Schema(&Dir);
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -635,7 +635,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 	// The schema artifact reflects the schema-scoped observed status even
 	// though the full path is also a dictionary surface.
 	assert_eq!(
-		Code::Const(
+		Code::Const::Fn(
 			&std::fs::read_to_string(
 				Dir.join("Reverse/Mountain/Generated/registerHoverProvider.rs")
 			)
@@ -684,7 +684,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	Write_Schema(&Dir);
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -996,7 +996,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 				.expect("read stub");
 
 		assert_eq!(
-			Code::Const(&Text, "SURFACE").as_deref(),
+			Code::Const::Fn(&Text, "SURFACE").as_deref(),
 			Some(Surface),
 			"SURFACE const drifted for {Surface}"
 		);
@@ -1129,7 +1129,7 @@ fn Refuses_Missing_Inputs_And_Malformed_JSON() {
 	// Event row without a string Port.
 	Write_Events_Root(&Dir, &["hoverProvider"]);
 
-	JSON::Write(&Dir.join("Events.json"), &json!([{ "Flow": "flow" }]))
+	JSON::Write::Fn(&Dir.join("Events.json"), &json!([{ "Flow": "flow" }]))
 		.expect("write portless event");
 
 	let Error = Reverse::Fn(&Dir).expect_err("portless event");
