@@ -6,7 +6,8 @@
 //!   loop: argument validation, ephemeral environment, Rest server cache
 //!   build/reuse, synthetic extension preparation, inspector ports, launch,
 //!   extension-host handshake, probe install/attach/switch, activation, drain,
-//!   store merge/export, process-group cleanup and log capture.
+//!   durable store merge and full-ledger export (`Events::From_Store`),
+//!   process-group cleanup and log capture.
 //! - `Store_Open(WaterDir) -> Result<(Arc<Mutex<Store>>, Option<(u64, u64)>),
 //!   String>`: opens the durable events ledger and returns its last mark.
 //! - `MUST` keep the same refusal labels as `Harness::Fn` and always reach
@@ -21,6 +22,9 @@
 //! - Orchestration only; `Activate`, `CDP`, `Child`, `Environment`, `Events`,
 //!   `ExtHost`, `Home`, `Launch`, `Live`, `Logs`, `Probe`, `Ready`, `Server`,
 //!   `Synthetic` and `Validate` own their stages.
+//! - The returned events JSON is the full durable ledger (live-socket and
+//!   drain sessions), not only the current drain, so repeated harness runs on
+//!   one `WaterDir` accumulate observations instead of replacing them.
 
 use std::{
 	path::Path,
@@ -260,7 +264,16 @@ async fn Run(
 		WaterDir,
 	};
 
-	let Value = Events::Fn(&Context, &Target, &Drained);
+	// Export the durable ledger rather than only this drain: the live socket
+	// and earlier runs accumulate observations in the same store, and the
+	// `observed:Harness/Events.json` evidence must cover every recorded row.
+	let Value = {
+		let Ledger = Store
+			.lock()
+			.map_err(|_| "Events_Store_Poisoned".to_string())?;
+
+		Events::From_Store(&Context, &Target, &Ledger)?
+	};
 
 	CDP::Write(&Context, &Value)?;
 
