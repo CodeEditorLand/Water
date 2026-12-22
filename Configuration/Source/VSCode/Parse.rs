@@ -31,7 +31,7 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Counts the directories directly under `Path` via `Walk::Directories`.
-fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories(Path) }
+fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories::Fn(Path) }
 
 /// Parses the repository at `Repo` into a report + Fabric.
 ///
@@ -42,7 +42,7 @@ fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories(Path) }
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	let DtsPath = Repo.join("src/vscode-dts/vscode.d.ts");
 
-	let DtsText = Hosted::File::Read(&DtsPath)
+	let DtsText = Hosted::File::Read::Fn(&DtsPath)
 		.map_err(|Error| format!("vscode.d.ts: {}", Error))?;
 
 	let Dts = Schema::Schema::Inventory::Parse::Fn(&DtsText, &DtsPath)?;
@@ -101,7 +101,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	let ProtocolPath =
 		Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
 
-	let ProtocolText = Hosted::File::Read(&ProtocolPath)
+	let ProtocolText = Hosted::File::Read::Fn(&ProtocolPath)
 		.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
 
 	let Protocol = Schema::Schema::Inventory::Parse::Protocol(
@@ -135,9 +135,9 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 	let mut ActivationEvents = 0usize;
 
-	for Entry in Hosted::Walk::Entries(&Repo.join("extensions")) {
+	for Entry in Hosted::Walk::Entries::Fn(&Repo.join("extensions")) {
 		let Some(Value) =
-			Hosted::JSON::Read_Optional(&Entry.join("package.json"))
+			Hosted::JSON::ReadOptional::Fn(&Entry.join("package.json"))
 		else {
 			continue;
 		};
