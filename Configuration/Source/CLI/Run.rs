@@ -912,10 +912,10 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 		Compare_Tree(Name, &Fake, &Real, &mut Diff)?;
 	}
 
-	// The Override overlay is copied from <WaterDir>/Override/Water into
+	// The Override overlay is copied from the resolved override source into
 	// Mountain/Configuration/Override; the directory also carries Mountain's
 	// own override files, so compare only when the Water overlay exists.
-	if WaterDir.join("Override/Water").is_dir() {
+	if Emit::Emit::Override_Root(WaterDir).is_dir() {
 		Compare_Tree(
 			"Mountain/Override",
 			&TempMountain.join("Configuration/Override"),
