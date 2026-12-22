@@ -87,11 +87,11 @@ pub fn Write(WaterDir:&Path, OutDir:&Path) -> Result<Report, String> {
 
 	let Json_Path = OutDir.join("Keys.json");
 
-	Hosted::JSON::Write(&Json_Path, &Rows)?;
+	Hosted::JSON::Write::Fn(&Json_Path, &Rows)?;
 
-	Hosted::File::Write(&OutDir.join("Keys.rs"), &Rust_Text(&Rows))?;
+	Hosted::File::Write::Fn(&OutDir.join("Keys.rs"), &Rust_Text(&Rows))?;
 
-	let Bytes = Hosted::File::Bytes(&Json_Path)?;
+	let Bytes = Hosted::File::Bytes::Fn(&Json_Path)?;
 
 	let Digest = Hosted::Digest::Bytes_Fn(&Bytes);
 
@@ -551,5 +551,5 @@ fn Rust_Text(Rows:&[Row]) -> String {
 
 /// Renders one escaped Rust string literal.
 fn Literal(Text:&str) -> String {
-	format!("\"{}\"", Hosted::Escape::Rust(Text))
+	format!("\"{}\"", Hosted::Escape::Rust::Fn(Text))
 }

@@ -32,7 +32,7 @@ pub fn Read(WaterDir:&Path, Relative:&str) -> Result<Value, String> {
 		return Err(format!("Ledger_Missing: {}", Path.display()));
 	}
 
-	Hosted::JSON::Read(&Path).map_err(|Error| {
+	Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("Ledger_Malformed: {}: {Error}", Path.display())
 	})
 }

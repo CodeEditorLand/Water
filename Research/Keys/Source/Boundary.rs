@@ -118,7 +118,7 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 
 		ProductCrates.push((*Crate).to_owned());
 
-		let Files = Walk::Files_Any_Skipping(&Dir, &[], SKIP);
+		let Files = Walk::FilesAnySkipping::Fn(&Dir, &[], SKIP);
 
 		for File in Files {
 			let Relative = File.strip_prefix(&Dir).unwrap_or(&File);
@@ -172,7 +172,7 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 				continue;
 			}
 
-			let Text = match Hosted::File::Read(&File) {
+			let Text = match Hosted::File::Read::Fn(&File) {
 				Ok(Text) => Text,
 
 				Err(_) => continue,
@@ -207,7 +207,7 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 	let Workspace = LandRoot.join("Cargo.toml");
 
 	if Workspace.is_file() {
-		let Text = Hosted::File::Read(&Workspace).unwrap_or_default();
+		let Text = Hosted::File::Read::Fn(&Workspace).unwrap_or_default();
 
 		for (Index, Line) in Text.lines().enumerate() {
 			let Trim = Line.trim();
