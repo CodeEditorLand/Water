@@ -33,16 +33,16 @@ use sha2::Digest as _;
 pub fn Text(WaterDir:&Path) -> Result<String, String> {
 	let FlowPath = WaterDir.join("Flow.json");
 
-	let Flow = Hosted::JSON::Read(&FlowPath)
+	let Flow = Hosted::JSON::Read::Fn(&FlowPath)
 		.map_err(|Error| format!("{}: {Error}", FlowPath.display()))?;
 
-	let Coverage = Hosted::JSON::Read_Optional(&WaterDir.join("Coverage.json"))
+	let Coverage = Hosted::JSON::ReadOptional::Fn(&WaterDir.join("Coverage.json"))
 		.unwrap_or_else(|| json!({}));
 
-	let Parity = Hosted::JSON::Read_Optional(&WaterDir.join("Parity.json"))
+	let Parity = Hosted::JSON::ReadOptional::Fn(&WaterDir.join("Parity.json"))
 		.unwrap_or_else(|| json!({}));
 
-	let Receipt = Hosted::JSON::Read_Optional(
+	let Receipt = Hosted::JSON::ReadOptional::Fn(
 		&WaterDir.join("receipts").join("Parity.json"),
 	);
 
@@ -152,15 +152,15 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 	let Parity_Bullets:Vec<&str> =
 		Parity_Items.iter().map(String::as_str).collect();
 
-	Ok(Markdown::Document(&[
-		Markdown::Heading(1, "Water GOALS"),
-		Markdown::Paragraph("Generated from receipts; do not edit."),
-		Markdown::Heading(2, "Flow"),
-		Markdown::Bullet(&Flow_Bullets),
-		Markdown::Heading(2, "Coverage"),
-		Markdown::Bullet(&Coverage_Bullets),
-		Markdown::Heading(2, "Parity"),
-		Markdown::Bullet(&Parity_Bullets),
+	Ok(Markdown::Document::Fn(&[
+		Markdown::Heading::Fn(1, "Water GOALS"),
+		Markdown::Paragraph::Fn("Generated from receipts; do not edit."),
+		Markdown::Heading::Fn(2, "Flow"),
+		Markdown::Bullet::Fn(&Flow_Bullets),
+		Markdown::Heading::Fn(2, "Coverage"),
+		Markdown::Bullet::Fn(&Coverage_Bullets),
+		Markdown::Heading::Fn(2, "Parity"),
+		Markdown::Bullet::Fn(&Parity_Bullets),
 	]))
 }
 
@@ -171,14 +171,14 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 /// Returns an error when the ledgers are unreadable or the output cannot be
 /// written.
 pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
-	Hosted::File::Ensure(DocsDir)?;
+	Hosted::File::Ensure::Fn(DocsDir)?;
 
 	let Path = DocsDir.join("GOALS.md");
 
 	let Body = Eliminate::Emit::Form(&Path, &Text(WaterDir)?, "Water Flow")
 		.map_err(|Each| Each.to_string())?;
 
-	Hosted::File::Write_Changed(&Path, &Body)?;
+	Hosted::File::WriteChanged::Fn(&Path, &Body)?;
 
 	let Digest = sha2::Sha256::digest(Body.as_bytes());
 

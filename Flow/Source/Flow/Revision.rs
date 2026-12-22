@@ -74,12 +74,12 @@ pub fn Load(WaterDir:&Path) -> Option<Record> {
 pub fn Save(WaterDir:&Path, Record:&Record) -> Result<(), String> {
 	let Dir = WaterDir.join("revisions");
 
-	Hosted::File::Ensure(&Dir)?;
+	Hosted::File::Ensure::Fn(&Dir)?;
 
-	Hosted::JSON::Write(&Dir.join("Latest.json"), Record)?;
+	Hosted::JSON::Write::Fn(&Dir.join("Latest.json"), Record)?;
 
 	if !Record.File_SHA.is_empty() {
-		Hosted::JSON::Write(
+		Hosted::JSON::Write::Fn(
 			&Dir.join(format!("{}.json", Record.File_SHA)),
 			Record,
 		)?;
@@ -109,7 +109,7 @@ pub fn Current(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
 
 	let SchemaPath = WaterDir.join("Schema.json");
 
-	let Schema_Bytes = Hosted::File::Bytes(&SchemaPath)
+	let Schema_Bytes = Hosted::File::Bytes::Fn(&SchemaPath)
 		.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
 
 	let Model_Revision = crate::Flow::Digest::Hex::Fn(&Schema_Bytes);
@@ -305,7 +305,7 @@ fn File_SHA(Paths:&[PathBuf]) -> Result<String, String> {
 			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 		let Bytes =
-			Hosted::File::Bytes(Path).unwrap_or_else(|_| b"<missing>".to_vec());
+			Hosted::File::Bytes::Fn(Path).unwrap_or_else(|_| b"<missing>".to_vec());
 
 		Hasher.update(Name.as_bytes());
 
