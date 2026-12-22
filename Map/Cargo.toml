@@ -21,9 +21,6 @@ path = "Source/Library.rs"
 [dependencies]
 # --- Workspace crates ---
 Hosted = { workspace = true }
-Lexical = { workspace = true }
-Spatial = { workspace = true }
-Tabular = { workspace = true }
 
 # --- External crates ---
 serde_json = { workspace = true }

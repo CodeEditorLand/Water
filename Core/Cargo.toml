@@ -24,7 +24,6 @@ Compile = { workspace = true }
 Eliminate = { workspace = true }
 Emit = { workspace = true }
 Hosted = { workspace = true }
-Lexical = { workspace = true }
 Map = { workspace = true }
 Schema = { workspace = true }
 Surface = { workspace = true }
