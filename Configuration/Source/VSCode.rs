@@ -1,4 +1,4 @@
-//! # Water::VSCode: VS Code repository adapter (class D)
+//! # LibraryWater::VSCode: VS Code repository adapter (class D)
 //!
 //! ## Contract
 //!

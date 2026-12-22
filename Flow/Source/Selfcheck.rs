@@ -554,9 +554,27 @@ fn Tail(Text:&str) -> String {
 	Lines.join(" | ")
 }
 
-/// Canonicalises `Path` when possible, otherwise keeps it unchanged.
+/// Canonicalises `Path` when possible, otherwise keeps it unchanged. On
+/// Windows the `\\?\` verbatim prefix is removed so the result matches the
+/// plain absolute paths `cargo metadata` reports for the crate filter.
 fn Canonical(Path:&Path) -> PathBuf {
-	std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf())
+	let Resolved =
+		std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf());
+
+	#[cfg(windows)]
+	{
+		let Text = Resolved.to_string_lossy();
+
+		if let Some(Rest) = Text.strip_prefix(r"\\?\UNC\") {
+			return PathBuf::from(format!(r"\\{}", Rest));
+		}
+
+		if let Some(Rest) = Text.strip_prefix(r"\\?\") {
+			return PathBuf::from(Rest.to_string());
+		}
+	}
+
+	Resolved
 }
 
 /// Creates a unique scratch path under the system temporary directory; any

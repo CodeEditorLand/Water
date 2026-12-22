@@ -1,4 +1,4 @@
-//! # Water::Seal: sha256 digest helper
+//! # LibraryWater::Seal: sha256 digest helper
 //!
 //! ## Contract
 //!

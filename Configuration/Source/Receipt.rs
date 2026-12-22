@@ -1,4 +1,4 @@
-//! # Water::Receipt: evidence row of a transition
+//! # LibraryWater::Receipt: evidence row of a transition
 //!
 //! ## Contract
 //!

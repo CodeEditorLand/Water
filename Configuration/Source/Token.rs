@@ -1,4 +1,4 @@
-//! # Water::Token: tokenising and plural-tolerant token comparison
+//! # LibraryWater::Token: tokenising and plural-tolerant token comparison
 //!
 //! ## Contract
 //!

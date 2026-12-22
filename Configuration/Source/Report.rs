@@ -1,4 +1,4 @@
-//! # Water::Report: one loop pass summary
+//! # LibraryWater::Report: one loop pass summary
 //!
 //! ## Contract
 //!

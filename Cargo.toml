@@ -30,7 +30,7 @@ workspace = true
 
 [lib]
 crate-type = ["rlib"]
-name = "Water"
+name = "LibraryWater"
 path = "Configuration/Source/Library.rs"
 
 [[bin]]

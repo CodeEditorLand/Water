@@ -1,4 +1,4 @@
-//! # Water::Weave: one technology assignment per port
+//! # LibraryWater::Weave: one technology assignment per port
 //!
 //! ## Contract
 //!

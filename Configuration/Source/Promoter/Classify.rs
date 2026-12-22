@@ -1,4 +1,4 @@
-//! # Water::Promoter::Classify: match a port against the rules
+//! # LibraryWater::Promoter::Classify: match a port against the rules
 //!
 //! ## Contract
 //!

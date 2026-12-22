@@ -1,4 +1,4 @@
-//! # Extension::Binary: the binary entry point
+//! # LibraryExtension::Binary: the binary entry point
 //!
 //! ## Contract
 //!
@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Extension::CLI;
+use LibraryExtension::CLI;
 
 Hosted::CLI_Main!(CLI);

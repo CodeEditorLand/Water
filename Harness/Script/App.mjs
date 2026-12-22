@@ -6,7 +6,8 @@
 //        [--sidecars none|node] [--manifest <path>] [--json]
 import { execSync, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, isAbsolute, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const Arg = (name, fallback) => {
@@ -121,7 +122,8 @@ let Launched = null;
 let EffectiveLog = LogPath;
 let EffectivePid = Pid;
 if (LaunchPath) {
-	EffectiveLog = LogPath || `/tmp/app-verify-${Date.now()}.log`;
+	EffectiveLog =
+		LogPath || join(tmpdir(), `app-verify-${Date.now()}.log`);
 	const out = (await import("node:fs")).openSync(EffectiveLog, "w");
 	Launched = spawn(LaunchPath, [], {
 		detached: false,

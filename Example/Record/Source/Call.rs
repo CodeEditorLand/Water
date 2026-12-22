@@ -1,4 +1,4 @@
-//! # ExampleRecord::Call: the call the example observes
+//! # LibraryExampleRecord::Call: the call the example observes
 //!
 //! ## Contract
 //!

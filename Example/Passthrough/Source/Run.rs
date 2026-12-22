@@ -1,4 +1,4 @@
-//! # ExamplePassthrough::Run: real upstream, mock upstream, self-observation
+//! # LibraryExamplePassthrough::Run: real upstream, mock upstream, self-observation
 //!
 //! ## Contract
 //!

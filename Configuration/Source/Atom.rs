@@ -1,4 +1,4 @@
-//! # Water::Atom: the unit of information
+//! # LibraryWater::Atom: the unit of information
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Water::Profile: measured in/out per port
+//! # LibraryWater::Profile: measured in/out per port
 //!
 //! ## Contract
 //!

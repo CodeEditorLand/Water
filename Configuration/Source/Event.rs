@@ -1,4 +1,4 @@
-//! # Water::Event: one observed call
+//! # LibraryWater::Event: one observed call
 //!
 //! ## Contract
 //!

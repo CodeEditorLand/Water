@@ -1,4 +1,4 @@
-//! # Extension::Extension: the compiled extension driver
+//! # LibraryExtension::Extension: the compiled extension driver
 //!
 //! ## Contract
 //!

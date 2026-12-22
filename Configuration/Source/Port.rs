@@ -1,4 +1,4 @@
-//! # Water::Port: in/out point of the Fabric
+//! # LibraryWater::Port: in/out point of the Fabric
 //!
 //! ## Contract
 //!

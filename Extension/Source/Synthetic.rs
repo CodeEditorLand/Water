@@ -122,7 +122,7 @@ pub fn With_Policy(
 
 	let Surfaces = crate::Build::Read_Policy(WaterDir, Policy)?;
 
-	let Combined = format!("{}\n\n{}\n", crate::Extension::Text, Synthetic);
+    let Combined = format!("{}\n\n{}\n", crate::Extension::Text, Synthetic);
 
 	Hosted::File::Ensure::Fn(Out)?;
 

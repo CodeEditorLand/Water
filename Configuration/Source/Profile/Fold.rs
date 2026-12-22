@@ -1,4 +1,4 @@
-//! # Water::Profile::Fold: aggregate events into profile rows
+//! # LibraryWater::Profile::Fold: aggregate events into profile rows
 //!
 //! ## Contract
 //!

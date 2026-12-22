@@ -1,4 +1,4 @@
-//! # Water::Repository::Merge: the CRDT write rule
+//! # LibraryWater::Repository::Merge: the CRDT write rule
 //!
 //! ## Contract
 //!

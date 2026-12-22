@@ -1,4 +1,4 @@
-//! # Water::Test::Assembly: Element assembly tests
+//! # LibraryWater::Test::Assembly: Element assembly tests
 //!
 //! ## Contract
 //!
@@ -52,7 +52,7 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-use Water::{
+use LibraryWater::{
 	Example,
 	Fabric,
 	Layer,

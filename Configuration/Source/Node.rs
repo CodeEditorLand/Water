@@ -1,4 +1,4 @@
-//! # Water::Node: apply the Node patch with git2 (no shell commands)
+//! # LibraryWater::Node: apply the Node patch with git2 (no shell commands)
 //!
 //! ## Contract
 //!

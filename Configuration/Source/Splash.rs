@@ -1,4 +1,4 @@
-//! # Water::Splash: the repository-agnostic process
+//! # LibraryWater::Splash: the repository-agnostic process
 //!
 //! ## Contract
 //!

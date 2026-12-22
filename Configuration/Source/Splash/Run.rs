@@ -1,4 +1,4 @@
-//! # Water::Splash::Run: one full loop pass
+//! # LibraryWater::Splash::Run: one full loop pass
 //!
 //! ## Contract
 //!

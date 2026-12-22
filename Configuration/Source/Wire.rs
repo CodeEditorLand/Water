@@ -1,4 +1,4 @@
-//! # Water::Wire: directed edge between ports
+//! # LibraryWater::Wire: directed edge between ports
 //!
 //! ## Contract
 //!

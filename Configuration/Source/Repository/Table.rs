@@ -1,4 +1,4 @@
-//! # Water::Repository::Table: the redb table definitions
+//! # LibraryWater::Repository::Table: the redb table definitions
 //!
 //! ## Contract
 //!

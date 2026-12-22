@@ -1,4 +1,4 @@
-//! # ExampleRecord::Binary: the binary entry point
+//! # LibraryExampleRecord::Binary: the binary entry point
 //!
 //! ## Contract
 //!
@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use ExampleRecord::CLI;
+use LibraryExampleRecord::CLI;
 
 Hosted::CLI_Main!(CLI);

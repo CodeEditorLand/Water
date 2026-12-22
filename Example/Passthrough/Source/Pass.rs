@@ -1,4 +1,4 @@
-//! # ExamplePassthrough::Pass: record then pass through
+//! # LibraryExamplePassthrough::Pass: record then pass through
 //!
 //! ## Contract
 //!

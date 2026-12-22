@@ -1,4 +1,4 @@
-//! # Water::Gap: one gap row
+//! # LibraryWater::Gap: one gap row
 //!
 //! ## Contract
 //!

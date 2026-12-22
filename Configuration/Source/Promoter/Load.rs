@@ -1,4 +1,4 @@
-//! # Water::Promoter::Load: read Promoter.json or fall back to defaults
+//! # LibraryWater::Promoter::Load: read Promoter.json or fall back to defaults
 //!
 //! ## Contract
 //!

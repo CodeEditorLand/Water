@@ -1,4 +1,4 @@
-//! # Extension::Synthetic::Parse: method signature and sample arguments
+//! # LibraryExtension::Synthetic::Parse: method signature and sample arguments
 //!
 //! ## Contract
 //!

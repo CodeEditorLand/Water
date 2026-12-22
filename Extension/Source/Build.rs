@@ -1,11 +1,11 @@
-//! # Extension::Build: write the extension package
+//! # LibraryExtension::Build: write the extension package
 //!
 //! ## Contract
 //!
 //! - `Fn(WaterDir:&Path, Out:&Path) -> Result<(), String>` and
 //!   `With_Policy(WaterDir:&Path, Policy:&Path, Out:&Path) -> Result<(),
 //!   String>`: write the base package into `Out`: `extension.js` from
-//!   `Extension::Text`, `Dictionary.json` copied from `WaterDir`,
+//!   `LibraryExtension::Text`, `Dictionary.json` copied from `WaterDir`,
 //!   `UIScenarios.json` copied from `WaterDir/UI.json` when present,
 //!   `FuzzSkip.json` from the policy, and `package.json` (name `water-probe`,
 //!   main `./extension.js`, activation `*`, commands `waterProbe.fuzz`,
@@ -28,13 +28,13 @@
 //! - `Synthetic::Fn(Schema:&Path, Dictionary:&Path, Out:&Path)` and
 //!   `Synthetic::With_WaterDir(Schema:&Path, WaterDir:&Path,
 //!   Policy:Option<&Path>, Out:&Path)` read `Schema.json` into
-//!   `Schema::Schema::Model` and delegate to `Extension::Synthetic`, returning
+//!   `Schema::Schema::Model` and delegate to `LibraryExtension::Synthetic`, returning
 //!   the number of schema method call sites; `Synthetic::From_Model` skips the
 //!   file read. The synthetic package also carries `UIScenarios.json` copied
 //!   from `WaterDir/UI.json` when present.
 //! - `MUST` write `FuzzSkip.json` and `package.json` on every path and
 //!   `API.json` on the synthetic path only (mechanism: `Write_API_Data` is
-//!   called only by `Extension::Synthetic::With_Policy`).
+//!   called only by `LibraryExtension::Synthetic::With_Policy`).
 //! - Refuses a missing dictionary (`Dictionary_Missing`), a missing policy
 //!   (`Policy_Missing`), a malformed policy (`Policy_Invalid: <reason>`), a
 //!   missing schema (`Schema_Missing`) and an invalid schema (`Schema_Invalid:
@@ -378,7 +378,7 @@ fn Build_Base(
 
 	Eliminate::Emit::Write(
 		&Out.join("extension.js"),
-		crate::Extension::Text,
+        crate::Extension::Text,
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;

@@ -16,7 +16,7 @@ version.workspace = true
 workspace = true
 
 [lib]
-name = "ExampleRecord"
+name = "LibraryExampleRecord"
 path = "Source/Library.rs"
 
 [[bin]]

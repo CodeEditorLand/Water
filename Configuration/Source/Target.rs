@@ -1,4 +1,4 @@
-//! # Water::Target: split a comma-separated target list
+//! # LibraryWater::Target: split a comma-separated target list
 //!
 //! ## Contract
 //!

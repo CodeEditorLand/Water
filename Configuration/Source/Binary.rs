@@ -1,4 +1,4 @@
-//! # Water::Binary: the binary entry point
+//! # LibraryWater::Binary: the binary entry point
 //!
 //! ## Contract
 //!
@@ -36,7 +36,7 @@
 )]
 
 use clap::Parser;
-use Water::CLI;
+use LibraryWater::CLI;
 
 #[tokio::main]
 async fn main() {

@@ -1,4 +1,4 @@
-//! # Water::LayerKind: middleware kinds
+//! # LibraryWater::LayerKind: middleware kinds
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # ExampleRecord::Run: one call, one Tile
+//! # LibraryExampleRecord::Run: one call, one Tile
 //!
 //! ## Contract
 //!

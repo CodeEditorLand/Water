@@ -1,4 +1,4 @@
-//! # Extension::Synthetic::Package: schema-derived package.json
+//! # LibraryExtension::Synthetic::Package: schema-derived package.json
 //!
 //! ## Contract
 //!

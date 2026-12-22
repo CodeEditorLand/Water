@@ -1,4 +1,4 @@
-//! # Water::Seep: one traversal of a wire
+//! # LibraryWater::Seep: one traversal of a wire
 //!
 //! ## Contract
 //!

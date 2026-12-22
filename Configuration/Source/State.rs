@@ -1,4 +1,4 @@
-//! # Water::State: tile state machine states
+//! # LibraryWater::State: tile state machine states
 //!
 //! ## Contract
 //!

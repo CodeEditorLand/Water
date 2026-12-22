@@ -1,4 +1,4 @@
-//! # Water::Repository::Read: read a tile row
+//! # LibraryWater::Repository::Read: read a tile row
 //!
 //! ## Contract
 //!

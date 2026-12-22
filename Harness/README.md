@@ -13,74 +13,82 @@ Harness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, 
 
 ## Pipeline
 
-1. **Validate** (`Harness::Validate`): non-zero port, editor checkout with
-   `package.json` and `src/`, usable `WaterDir`.
-2. **Environment** (`Harness::Environment`): provisions `production` via
+1. **Validate** (`Harness::Validate`): checks a non-zero port, an editor
+   checkout with `package.json` and `src/`, and a usable `WaterDir`.
+2. **Environment** (`Harness::Environment`): provisions `production` through
    `Environment::Environment::Fn` into
    `<WaterDir>/Harness/Environment/production`.
-3. **Server build / reuse** (`Harness::Server`): when Rest's `Layout::Default`
-   target already has `serve.js` (or `out/server-main.js`) and
-   `extensions.manifest.json`, the build is skipped and `server reused` is
-   printed; set `WATER_REBUILD=1` to force `Rest::Server::Fn` (prints
-   `server built`). A build runs as a library (no Rest CLI) from `Element/Rest`
-   under a serialised working-directory guard.
+3. **Server build / reuse** (`Harness::Server`): the build is skipped when
+   Rest's `Layout::Default` target already has `serve.js` (or
+   `out/server-main.js`) and `extensions.manifest.json`. The harness prints
+   `server reused` in that case. Set `WATER_REBUILD=1` to force
+   `Rest::Server::Fn`, which prints `server built`. A build runs as a library,
+   not through the Rest CLI, from `Element/Rest` under a serialised
+   working-directory guard.
 4. **Synthetic** (`Harness::Synthetic`): when `<WaterDir>/Schema.json` exists,
-   builds `Extension::Build::Synthetic::Fn` into
-   `<server-root>/extensions/water-probe` before launch; otherwise a no-op.
+   the harness builds `Extension::Build::Synthetic::Fn` into
+   `<server-root>/extensions/water-probe` before launch. Otherwise the stage is
+   a no-op. A schema without `<WaterDir>/Dictionary.json` refuses as
+   `Dictionary_Missing`.
 5. **Launch** (`Harness::Launch`): spawns
-   `node --inspect=127.0.0.1:<Port> <entry>` in the server root with the VS Code
-   server flags `--host 127.0.0.1`, `--extensions-dir <server-root>/extensions`
-   (so the server scans `extensions/water-probe` as a user extension),
-   `--port <ServerPort>`, `--without-connection-token`,
+   `node --inspect=127.0.0.1:<Port> <entry>` in the server root. The VS Code
+   server flags are `--host 127.0.0.1`,
+   `--extensions-dir <server-root>/extensions`, `--port <ServerPort>`,
+   `--without-connection-token`,
    `--user-data-dir <WaterDir>/Harness/Server/User` and
-   `--server-data-dir <WaterDir>/Harness/Server/Data`. `WATER_NODE` overrides
-   the node binary. `--extensionDevelopmentPath` and `--inspect-extensions` are
-   **not** in the server's option table, so the harness does not pass them. On
-   Unix the child is spawned with `process_group(0)` so the server and the
-   extension host it forks form one process group.
+   `--server-data-dir <WaterDir>/Harness/Server/Data`. The extensions directory
+   lets the server scan `extensions/water-probe` as a user extension.
+   `WATER_NODE` overrides the node binary. `--extensionDevelopmentPath` and
+   `--inspect-extensions` are **not** in the server's option table, so the
+   harness does not pass them. On Unix the child is spawned with
+   `process_group(0)` so the server and the extension host it forks form one
+   process group.
 6. **Extension host** (`Harness::ExtHost`): the VS Code server only forks an
    extension host when a client opens an `ExtensionHost` connection. This stage
-   waits for the server port, performs the raw WebSocket upgrade with
-   `skipWebSocketFrames=true`, sends the `auth` / `sign` / `connectionType`
+   waits for the server port and performs the raw WebSocket upgrade with
+   `skipWebSocketFrames=true`. It sends the `auth` / `sign` / `connectionType`
    control messages (`desiredConnectionType: 2`, `args: { language, port }`),
    reads the server's `{ debugPort }`, and keeps the socket alive for the run.
    The server's `ExtensionHostConnection.start` then forks the extension host
    with `--inspect=<debugPort>`. Before launch, a placeholder
    `node_modules/vsda` module without `validator`/`signer` exports is renamed to
-   `vsda.disabled`, because the server crashes every WebSocket upgrade when that
+   `vsda.disabled`. The server crashes every WebSocket upgrade when that
    directory exists as a stub. After the handshake the socket carries the
-   extension host's `PersistentProtocol` stream; `ExtHost::Session` acknowledges
+   extension host's `PersistentProtocol` stream. `ExtHost::Session` acknowledges
    frames, answers `MainThread*` RPC requests with harmless defaults, sends the
    `ExtensionHostInitData` JSON on `Ready`, sends `$initializeConfiguration` on
    `Initialized`, and exposes `Activate()` to send `$initializeWorkspace`.
 7. **Ready / resolve** (`Harness::Ready`): polls `127.0.0.1:<Port>` and the
-   extension-host inspector port (checking the child for early exit), fetches
-   `/json/list` from each, filters to `node` targets with a
-   `webSocketDebuggerUrl`, and returns the main target followed by the
-   extension-host target. If the extension-host inspector does not appear before
-   the deadline, the main target is still returned.
-8. **Attach / switch** (`Harness::Fn`): resolves the probe path (explicit
+   extension-host inspector port, checking the child for early exit. It fetches
+   `/json/list` from each and filters to targets whose type is absent or `node`
+   and whose `webSocketDebuggerUrl` is non-empty. It returns the main target
+   followed by the extension-host target. If the extension-host inspector does
+   not appear before the deadline, the main target is still returned.
+8. **Attach / switch** (`Harness::Fn`): resolves the probe path from explicit
    `WATER_PROBE_PATH`, `<WaterDir>/probe.node`, `<WaterDir>/debug/probe.node`,
-   then `<Land>/Target/debug/probe.node`), attaches via
-   `Shock::Shock::Multi::Fn` to every resolved target, switches on via
-   `Shock::Shock::Switch::Multi` (`"on"`), and refuses any per-target `Error:`
-   outcome.
+   then `<Land>/Target/debug/probe.node`. It attaches through
+   `Shock::Shock::Multi::Fn` to every resolved target and switches on through
+   `Shock::Shock::Switch::Multi` (`"on"`). Any per-target `Error:` outcome is
+   refused.
 9. **Activate** (`Harness::Activate`): after attach/switch, sends
-   `$initializeWorkspace` to `ExtHostWorkspace` so `_startExtensionHost` runs
-   eager `*` activation and `water-probe` activates against the armed probe. The
-   init data carries the synthetic extension's `package.json` as its
-   `ExtensionDescription` (`identifier` with `_lower`, file `extensionLocation`)
-   and maps its id to `["*"]` in `extensions.activationEvents`.
+   `$initializeWorkspace` to `ExtHostWorkspace`. This makes
+   `_startExtensionHost` run eager `*` activation, so `water-probe` activates
+   against the armed probe. The init data carries the synthetic extension's
+   `package.json` as its `ExtensionDescription` (`identifier` with `_lower`,
+   file `extensionLocation`). It maps the extension id to its activation events
+   (default `["*"]`) in `extensions.activationEvents`.
 10. **Drain** (`Harness::Events`): polls `Shock::Shock::MultiDrain::Fn` every
-    500 ms (the probe store clears on drain) and accumulates batches until
-    events arrive and then stay quiet for 2 s (25 s cap), then assembles JSON
-    (`events` flattened, `drained` per target, plus `environment`, `synthetic`,
+    500 ms and accumulates batches, because the probe store clears on drain. It
+    stops once events arrive and then stay quiet for 2 s, with a 25 s cap. The
+    drained batches are merged into the durable events ledger and assembled as
+    JSON. The result has `events` flattened, `drained` per target with `count`,
+    per-target `counts`, and the run context (`environment`, `synthetic`,
     `targets`, `port`, `editor`, `waterDir`, `serverRoot`).
 11. **Cleanup** (`Harness::Child` + `ExtHost::Session`): `Stop` kills the whole
     process group with `SIGTERM` then `SIGKILL` and reaps the server child on
-    success and on every error path, so the forked extension host
-    (`bootstrap-fork`) does not outlive the harness; `Session::drop` closes the
-    extension-host connection; `Child::Guard::drop` is the safety net.
+    success and on every error path. This keeps the forked extension host
+    (`bootstrap-fork`) from outliving the harness. `Session::drop` closes the
+    extension-host connection. `Child::Guard::drop` is the safety net.
 
 ## Commands
 
@@ -111,10 +119,10 @@ editor checkout, a built `probe.node`, and a working node inspector. Call
 those in place.
 
 The extension-host connection starts the ext host process and exposes its
-inspector target; `Harness::Activate` sends the minimal workbench handshake on
-that connection (init data, configuration init, workspace init) so the server
+inspector target. `Harness::Activate` sends the minimal workbench handshake on
+that connection (init data, configuration init, workspace init), so the server
 activates the synthetic extension's `*` activation event. The harness attaches
-the probe to both the main and extension host targets so events produced in
+the probe to both the main and extension host targets, so events produced in
 either process are drained.
 
 ## Error labels
@@ -127,15 +135,19 @@ either process are drained.
 `Node_Missing: ...`, `Node_Spawn_Failed: ...`, `Server_Exited: ...`,
 `Inspector_Timeout`, `Child_Status_Failed`, `Probe_Missing`,
 `Attach_Failed: ...`, `Switch_Failed: ...`, `Child_Stop_Failed`,
-`Port_Unavailable`, `Server_Listen_Timeout`, `ExtHost_Prepare_Failed: ...`,
+`Port_Unavailable`, `Server_Listen_Timeout`, `No_Inspector_URL`,
+`connect:<message>`, `ExtHost_Prepare_Failed: ...`,
 `ExtHost_Connect_Failed: ...`, `ExtHost_Handshake_Failed: ...`,
 `ExtHost_Start_Failed: ...`, `ExtHost_Init_Timeout`, `ExtHost_Init_Failed`,
 `ExtHost_Activate_Failed`, `Synthetic_Manifest_Missing`,
-`Synthetic_Manifest_Invalid`.
+`Synthetic_Manifest_Invalid`, `Events_Store_Failed: ...`,
+`Events_Store_Poisoned`, `Events_Live_Bind_Failed: ...`,
+`Events_Export_Failed: ...`, `Logs_Capture_Failed: ...`,
+`CDP_Digest_Failed: ...`, `CDP_Write_Failed: ...`.
 
 ## Rule
 
 Every `.ts`/`.js` that is included, parsed, read, ingested or run from Rust must
-be compiled by Rest and live beside the `.rs` file that uses it; this crate
-builds no JavaScript in Rust and shells out only to `node` (the external runtime
-the harness exists to drive).
+be compiled by Rest and live beside the `.rs` file that uses it. This crate
+builds no JavaScript in Rust and shells out only to `node`, the external runtime
+the harness exists to drive.

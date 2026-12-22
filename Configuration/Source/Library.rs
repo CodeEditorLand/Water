@@ -1,4 +1,4 @@
-//! # Water::Library: Water Element crate root
+//! # LibraryWater::Library: Water Element crate root
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!   `Weave`, `Fabric`), unit (`Tile`, `State`, `Layer`, `LayerKind`, `Seep`),
 //!   repository (`Repository`), process (`Splash`), profile (`Event`,
 //!   `Profile`) and demo (`Example`).
-//! - Re-exports the generator and probe crates under their `Water::*` names:
+//! - Re-exports the generator and probe crates under their `LibraryWater::*` names:
 //!   `Map::Map`, `Surface::Surface`, `Emit::Emit`, `Shock::Shock`,
 //!   `Environment::Environment`, `Typecheck::Typecheck`, and `Hosted::{Code,
 //!   File, JSON, Walk}`.

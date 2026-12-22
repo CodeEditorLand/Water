@@ -1,4 +1,4 @@
-//! # Water::Repository::Write: write a tile row (redb + projection)
+//! # LibraryWater::Repository::Write: write a tile row (redb + projection)
 //!
 //! ## Contract
 //!

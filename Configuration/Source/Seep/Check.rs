@@ -1,4 +1,4 @@
-//! # Water::Seep::Check: validate a hop against the hop matrix
+//! # LibraryWater::Seep::Check: validate a hop against the hop matrix
 //!
 //! ## Contract
 //!

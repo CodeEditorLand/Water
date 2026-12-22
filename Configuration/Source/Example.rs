@@ -1,4 +1,4 @@
-//! # Water::Example: a miniature VS Code-like fabric and one loop pass
+//! # LibraryWater::Example: a miniature VS Code-like fabric and one loop pass
 //!
 //! ## Contract
 //!

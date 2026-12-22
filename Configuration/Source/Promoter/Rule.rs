@@ -1,4 +1,4 @@
-//! # Water::Promoter::Rule: one promoter rule row
+//! # LibraryWater::Promoter::Rule: one promoter rule row
 //!
 //! ## Contract
 //!

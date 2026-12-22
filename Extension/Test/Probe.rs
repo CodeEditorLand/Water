@@ -1,4 +1,4 @@
-//! # Extension::Test::Probe: probe runner renderer, RPC, MessagePort and child contract
+//! # LibraryExtension::Test::Probe: probe runner renderer, RPC, MessagePort and child contract
 //!
 //! ## Contract
 //!
@@ -14,7 +14,7 @@
 //! - `MUST` fail when a surface, flow id or child PID propagation is missing
 //!   (mechanism: `assert!`/`assert_eq!`).
 //! - Compiles `Test/UI/Runner/Runner.ts` and `Test/UI/VSCode/VSCode.ts` through
-//!   `Compile::Probe!`, builds the extension with `Extension::Build::Fn` so
+//!   `Compile::Probe!`, builds the extension with `LibraryExtension::Build::Fn` so
 //!   `UI.json` copies to `UIScenarios.json`, and runs `node Runner.js
 //!   <extension.js>`; proves the driver loads deduped/sorted scenarios, skips
 //!   unsafe commands and unknown kinds, drives at most 32 safe scenarios with
@@ -40,7 +40,7 @@
 
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
-use ::Extension::Build;
+use ::LibraryExtension::Build;
 
 /// Tracks the UI runner source so cargo rebuilds when it changes.
 const _UI_Runner_Source:&str = include_str!("UI/Runner/Runner.ts");

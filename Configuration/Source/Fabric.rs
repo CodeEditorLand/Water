@@ -1,4 +1,4 @@
-//! # Water::Fabric: parsed, technology-agnostic graph
+//! # LibraryWater::Fabric: parsed, technology-agnostic graph
 //!
 //! ## Contract
 //!

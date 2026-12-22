@@ -1,4 +1,4 @@
-//! # Water::Repository: the files + git repository
+//! # LibraryWater::Repository: the files + git repository
 //!
 //! ## Contract
 //!

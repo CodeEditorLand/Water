@@ -1,4 +1,4 @@
-//! # Water::Splash::Diff: the gap
+//! # LibraryWater::Splash::Diff: the gap
 //!
 //! ## Contract
 //!

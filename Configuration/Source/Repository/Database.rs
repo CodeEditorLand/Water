@@ -1,4 +1,4 @@
-//! # Water::Repository::Database: the redb database of Water
+//! # LibraryWater::Repository::Database: the redb database of Water
 //!
 //! ## Contract
 //!

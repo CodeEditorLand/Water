@@ -1,4 +1,4 @@
-//! # Water::Splash::Promote: move a tile to Active with a receipt
+//! # LibraryWater::Splash::Promote: move a tile to Active with a receipt
 //!
 //! ## Contract
 //!

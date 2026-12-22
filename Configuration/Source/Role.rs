@@ -1,4 +1,4 @@
-//! # Water::Role: port roles
+//! # LibraryWater::Role: port roles
 //!
 //! ## Contract
 //!

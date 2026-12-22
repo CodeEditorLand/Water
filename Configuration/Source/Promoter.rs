@@ -1,4 +1,4 @@
-//! # Water::Promoter: rules-as-data for mechanical promotion
+//! # LibraryWater::Promoter: rules-as-data for mechanical promotion
 //!
 //! ## Contract
 //!

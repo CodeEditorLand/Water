@@ -1,4 +1,4 @@
-//! # Water::Wafer: the development mechanism unit (working row)
+//! # LibraryWater::Wafer: the development mechanism unit (working row)
 //!
 //! ## Contract
 //!

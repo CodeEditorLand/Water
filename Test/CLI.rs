@@ -45,7 +45,7 @@
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-use Water::CLI::{Root, Verb};
+use LibraryWater::CLI::{Root, Verb};
 
 /// Every verb the enum declares is named in `--help`.
 #[test]

@@ -1,4 +1,4 @@
-//! # Water::Layer::Chain: order the chain and trace the onion
+//! # LibraryWater::Layer::Chain: order the chain and trace the onion
 //!
 //! ## Contract
 //!

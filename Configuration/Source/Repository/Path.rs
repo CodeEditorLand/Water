@@ -1,4 +1,4 @@
-//! # Water::Repository::Path: row key to file path
+//! # LibraryWater::Repository::Path: row key to file path
 //!
 //! ## Contract
 //!

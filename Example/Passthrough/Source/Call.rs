@@ -1,4 +1,4 @@
-//! # ExamplePassthrough::Call: the call the example carries
+//! # LibraryExamplePassthrough::Call: the call the example carries
 //!
 //! ## Contract
 //!

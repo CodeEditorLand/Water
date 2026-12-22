@@ -23,7 +23,7 @@ path = "Source/Library.rs"
 Core = { workspace = true }
 Environment = { workspace = true }
 Events = { workspace = true }
-Extension = { path = "../Extension" }
+Extension = { package = "Extension", path = "../Extension" }
 Hosted = { workspace = true }
 Rest = { workspace = true }
 Shock = { workspace = true }

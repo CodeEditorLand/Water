@@ -1,4 +1,4 @@
-//! # Water::Layer: middleware row over a tile
+//! # LibraryWater::Layer: middleware row over a tile
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Extension::Test::Synthetic: schema-driven generation and policy contract
+//! # LibraryExtension::Test::Synthetic: schema-driven generation and policy contract
 //!
 //! ## Contract
 //!
@@ -49,7 +49,7 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-use ::Extension::{Build, Extension as Compiled, Synthetic};
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
 use ::Schema::Schema::Model;
 
 /// Repository root above the crate (`../../..` from the manifest directory).
@@ -640,7 +640,7 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 		Eliminate::Emit::Form(
 			&Out.join("extension.js"),
 			Compiled::Text,
-			::Extension::Producer,
+			::LibraryExtension::Producer,
 		)
 		.expect("render extension.js")
 	);

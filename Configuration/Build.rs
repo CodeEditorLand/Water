@@ -1,4 +1,4 @@
-//! # Water::Build: emit the package version and build identity
+//! # LibraryWater::Build: emit the package version and build identity
 //!
 //! ## Contract
 //!

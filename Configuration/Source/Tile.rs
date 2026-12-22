@@ -1,4 +1,4 @@
-//! # Water::Tile: the preserved port row (what lands)
+//! # LibraryWater::Tile: the preserved port row (what lands)
 //!
 //! ## Contract
 //!

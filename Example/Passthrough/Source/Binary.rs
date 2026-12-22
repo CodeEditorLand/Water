@@ -1,4 +1,4 @@
-//! # ExamplePassthrough::Binary: the binary entry point
+//! # LibraryExamplePassthrough::Binary: the binary entry point
 //!
 //! ## Contract
 //!
@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use ExamplePassthrough::CLI;
+use LibraryExamplePassthrough::CLI;
 
 Hosted::CLI_Main!(CLI);
