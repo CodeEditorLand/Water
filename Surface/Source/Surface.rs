@@ -162,7 +162,7 @@ fn Protocol_Shape_Methods(
 		.join("common")
 		.join("extHost.protocol.ts");
 
-	let Text = Hosted::File::Read(&Protocol)
+	let Text = Hosted::File::Read::Fn(&Protocol)
 		.map_err(|_| format!("Source_Missing: {}", Protocol.display()))?;
 
 	let Inventory =
@@ -180,7 +180,7 @@ fn Variants_From(Common:&Path) -> Result<Vec<String>, String> {
 		.join("DTO")
 		.join("ProviderType.rs");
 
-	let Text = Hosted::File::Read(&ProviderType)
+	let Text = Hosted::File::Read::Fn(&ProviderType)
 		.map_err(|_| "Source_Missing".to_string())?;
 
 	let Variants = Variants_Of(&Text);
@@ -254,7 +254,7 @@ fn Generate(
 			continue;
 		};
 
-		let VariantIdent = Hosted::Code::Ident(Variant);
+		let VariantIdent = Hosted::Code::Ident::Fn(Variant);
 
 		let Surface = Surface.as_str();
 
@@ -273,7 +273,7 @@ fn Generate(
 			continue;
 		};
 
-		let VariantIdent = Hosted::Code::Ident(Variant);
+		let VariantIdent = Hosted::Code::Ident::Fn(Variant);
 
 		let Method = *Method;
 
@@ -295,9 +295,9 @@ fn Generate(
 		})
 		.collect();
 
-	let Function = Hosted::Code::Ident(&Artifact);
+	let Function = Hosted::Code::Ident::Fn(&Artifact);
 
-	let Snippet = Hosted::Code::Render(
+	let Snippet = Hosted::Code::Render::Fn(
 		quote::quote! {
 			#[cfg(feature = "Water_Generated")]
 			pub fn #Function(feature_type:ProviderType::Enum) -> Option<&'static str> {
@@ -328,7 +328,7 @@ fn Generate(
 
 	let Generated = WaterDir.join("Generated").join("Water");
 
-	Hosted::File::Ensure(&Generated)?;
+	Hosted::File::Ensure::Fn(&Generated)?;
 
 	// Generated/Water is owned by this generator: drop previous outputs before
 	// writing so a renamed artifact cannot leave a stale overlay behind.
@@ -352,7 +352,7 @@ fn Generate(
 	)
 	.map_err(|Each| Each.to_string())?;
 
-	Hosted::JSON::Write(&Generated.join(format!("{Artifact}.json")), &Map)?;
+	Hosted::JSON::Write::Fn(&Generated.join(format!("{Artifact}.json")), &Map)?;
 
 	Ok(Map.len())
 }
@@ -728,9 +728,9 @@ fn Type_Argument(Type:&str) -> Option<&str> {
 
 /// The Land root, derived from the Common (or Mountain) element directory.
 fn Land_Of(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
-	let Common = Hosted::File::Canonical(Common);
+	let Common = Hosted::File::Canonical::Fn(Common);
 
-	let Mountain = Hosted::File::Canonical(Mountain);
+	let Mountain = Hosted::File::Canonical::Fn(Mountain);
 
 	let FromCommon =
 		Common.parent().and_then(Path::parent).map(Path::to_path_buf);
