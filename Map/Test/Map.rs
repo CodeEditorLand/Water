@@ -62,7 +62,7 @@ fn Map_Path(WaterDir:&Path) -> PathBuf {
 
 /// Writes `<WaterDir>/Coverage.json` with a top-level `observed` array.
 fn Write_Coverage(WaterDir:&Path, Observed:&[&str]) {
-	JSON::Write(
+	JSON::Write::Fn(
 		&WaterDir.join("Coverage.json"),
 		&serde_json::json!({ "observed": Observed }),
 	)
@@ -132,7 +132,7 @@ fn Fn_Writes_Schema_Derived_Exact_Rows() {
 
 	assert_eq!(Map::Fn(&WaterDir).expect("map written"), 2);
 
-	let Value = JSON::Read(&Map_Path(&WaterDir)).expect("map parses");
+	let Value = JSON::Read::Fn(&Map_Path(&WaterDir)).expect("map parses");
 
 	let Rows = Value
 		.get("files")
@@ -209,7 +209,7 @@ fn Fn_Augments_Candidates_With_Observed_Surfaces() {
 
 	let Bytes = std::fs::read(Map_Path(&WaterDir)).expect("read map bytes");
 
-	let Value = JSON::Read(&Map_Path(&WaterDir)).expect("map parses");
+	let Value = JSON::Read::Fn(&Map_Path(&WaterDir)).expect("map parses");
 
 	let Rows = Value
 		.get("files")
