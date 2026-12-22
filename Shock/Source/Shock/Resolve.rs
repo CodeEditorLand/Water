@@ -33,6 +33,7 @@ const Timeout:std::time::Duration = std::time::Duration::from_secs(5);
 /// `webSocketDebuggerUrl` exists, `Timeout` when the request times out, or
 /// `connect:<error>` for another request failure.
 pub async fn Fn(Target:&str) -> Result<String, String> {
+
 	if Target.starts_with("ws://") {
 		return Ok(Target.to_string());
 	}
@@ -50,6 +51,7 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 
 	List.set_path(&format!(
 		"{}/json/list",
+
 		Parsed.path().trim_end_matches('/').to_string()
 	));
 
@@ -106,6 +108,7 @@ mod Tests {
 	async fn Refuses_Unparsable_Target() {
 		assert_eq!(
 			crate::Shock::Resolve::Fn("http://[::1").await.unwrap_err(),
+
 			"No_Inspector_URL"
 		);
 	}
@@ -136,6 +139,7 @@ mod Tests {
 				 application/json\r\nContent-Length: {}\r\nConnection: \
 				 close\r\n\r\n{}",
 						Body.len(),
+
 						Body
 					)
 					.as_bytes(),
@@ -152,6 +156,7 @@ mod Tests {
 			crate::Shock::Resolve::Fn(&format!("http://{}/prefix", Addr))
 				.await
 				.unwrap(),
+
 			"ws://127.0.0.1:9999/devtools/page/1"
 		);
 
@@ -159,7 +164,9 @@ mod Tests {
 
 		assert!(
 			Request.starts_with("GET /prefix/json/list HTTP/1.1"),
+
 			"unexpected request: {}",
+
 			Request
 		);
 	}
@@ -173,10 +180,12 @@ mod Tests {
 		assert_eq!(
 			crate::Shock::Resolve::Fn(&format!(
 				"http://{}",
+
 				Listener.local_addr().unwrap()
 			))
 			.await
 			.unwrap_err(),
+
 			"No_Inspector_URL"
 		);
 
@@ -196,6 +205,7 @@ mod Tests {
 				 application/json\r\nContent-Length: {}\r\nConnection: \
 				 close\r\n\r\n{}",
 						Body.len(),
+
 						Body
 					)
 					.as_bytes(),

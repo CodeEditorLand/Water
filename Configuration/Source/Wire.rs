@@ -14,6 +14,7 @@
 /// Directed edge between two ports.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Source port id.
 	pub From:String,
 

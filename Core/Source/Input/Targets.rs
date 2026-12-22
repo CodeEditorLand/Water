@@ -11,10 +11,12 @@
 //! - Reads only the `targets` and `drained[].target` keys; no other metadata.
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
 
 /// Sorted, deduplicated target URLs from the events metadata.
 pub fn Fn(Value:&Value) -> Vec<String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Some(Targets) = Value.get("targets").and_then(Value::as_array) {

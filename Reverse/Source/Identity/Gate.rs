@@ -13,6 +13,7 @@
 //!   `Core::Surface::Gate_All`.
 
 use bbtree::unsync::BBTreeSet;
+
 use Schema::Schema::Model;
 
 /// Checks emitted identifiers against the naming gate.
@@ -27,5 +28,6 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<(), String> {
+
 	Core::Surface::Gate_All(Surfaces, Model, Dictionary)
 }

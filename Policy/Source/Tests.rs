@@ -26,8 +26,11 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Program;
+
 use oxc_parser::Parser;
 
 use crate::{
@@ -48,11 +51,14 @@ pub fn For_File(
 
 	Path:&Path,
 ) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(
 		&Allocator,
+
 		Text,
+
 		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
 	)
 	.parse();
@@ -63,7 +69,9 @@ pub fn For_File(
 
 		return Err(format!(
 			"{}: parse errors: {}",
+
 			Path.display(),
+
 			Errors.join("; ")
 		));
 	}
@@ -77,6 +85,7 @@ pub fn For_File(
 ///
 /// Returns an error naming the file when a test file cannot be read or parsed.
 pub fn Scenarios(Editor:&Path) -> Result<Vec<Scenario>, String> {
+
 	let mut Out:Vec<Scenario> = Vec::new();
 
 	for Path in Test_Source::Files(Editor) {
@@ -102,6 +111,7 @@ pub fn Scenarios(Editor:&Path) -> Result<Vec<Scenario>, String> {
 ///
 /// Returns an error naming the file when a test file cannot be read or parsed.
 pub fn Evidence(Editor:&Path) -> Result<Vec<Evidence>, String> {
+
 	let mut Out:BBTreeSet<Evidence> = BBTreeSet::new();
 
 	for Path in Test_Source::Files(Editor) {
@@ -111,7 +121,9 @@ pub fn Evidence(Editor:&Path) -> Result<Vec<Evidence>, String> {
 
 		Insert_Evidence(
 			&Test_Source::Relative(Editor, &Path),
+
 			Collected,
+
 			&mut Out,
 		);
 	}
@@ -125,6 +137,7 @@ pub fn Evidence(Editor:&Path) -> Result<Vec<Evidence>, String> {
 ///
 /// Returns an error naming the file when a test file cannot be read or parsed.
 pub fn Both(Editor:&Path) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
+
 	let mut Scenarios_Out:Vec<Scenario> = Vec::new();
 
 	let mut Evidence_Out:BBTreeSet<Evidence> = BBTreeSet::new();
@@ -150,6 +163,7 @@ pub fn Both(Editor:&Path) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
 
 /// Reads one test file, naming the path on failure.
 fn Read(Path:&Path) -> Result<String, String> {
+
 	std::fs::read_to_string(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))
 }
@@ -160,6 +174,7 @@ fn Collect_Both<'a>(
 
 	Program:&Program<'a>,
 ) -> (Vec<Scenario>, Vec<Evidence>) {
+
 	let Scenarios = Scenario_Module::Collect_Program(Text, Program);
 
 	(Scenarios, Corroborate::Collect_Program(Text, Program))
@@ -168,11 +183,15 @@ fn Collect_Both<'a>(
 /// Sorts scenario rows by file, span start, kind and name and drops equal
 /// rows.
 fn Sort_Scenarios(Rows:&mut Vec<Scenario>) {
+
 	Rows.sort_by(|Left, Right| {
 		(&Left.File, Left.Start, &Left.Kind, &Left.Name).cmp(&(
 			&Right.File,
+
 			Right.Start,
+
 			&Right.Kind,
+
 			&Right.Name,
 		))
 	});
@@ -194,6 +213,7 @@ fn Insert_Evidence(
 
 	Out:&mut BBTreeSet<Evidence>,
 ) {
+
 	let Has_Interactive = Collected.iter().any(|Row| Row.Kind == "Interactive");
 
 	for Row in Collected {
@@ -208,6 +228,7 @@ fn Insert_Evidence(
 /// Removes rows sharing file, span start, kind and name, keeping the first in
 /// sorted order.
 fn Deduped(Rows:Vec<Evidence>) -> Vec<Evidence> {
+
 	let mut Out:Vec<Evidence> = Vec::with_capacity(Rows.len());
 
 	for Row in Rows {

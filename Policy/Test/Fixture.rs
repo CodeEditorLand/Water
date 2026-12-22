@@ -9,6 +9,7 @@ use std::{
 use serde_json::Value;
 
 fn Fixture(Name:&str) -> String {
+
 	let Path =
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures").join(Name);
 
@@ -17,6 +18,7 @@ fn Fixture(Name:&str) -> String {
 }
 
 fn Editor(Root:&Path) -> PathBuf {
+
 	let Editor = Root.join("Editor");
 
 	let Common = Editor.join("src/vs/workbench/api/common");
@@ -25,6 +27,7 @@ fn Editor(Root:&Path) -> PathBuf {
 
 	fs::write(
 		Common.join("extHost.protocol.ts"),
+
 		Fixture("extHost.protocol.ts"),
 	)
 	.expect("protocol");
@@ -34,6 +37,7 @@ fn Editor(Root:&Path) -> PathBuf {
 
 	fs::write(
 		Common.join("extHost.api.impl.ts"),
+
 		Fixture("extHost.api.impl.ts"),
 	)
 	.expect("api impl");
@@ -44,6 +48,7 @@ fn Editor(Root:&Path) -> PathBuf {
 
 	fs::write(
 		Actions.join("workspaceCommands.ts"),
+
 		Fixture("workspaceCommands.ts"),
 	)
 	.expect("workbench commands");
@@ -52,6 +57,7 @@ fn Editor(Root:&Path) -> PathBuf {
 }
 
 fn Write_Events(Out:&Path, Text:&str) {
+
 	let Harness = Out.join("Harness");
 
 	fs::create_dir_all(&Harness).expect("harness dir");
@@ -60,6 +66,7 @@ fn Write_Events(Out:&Path, Text:&str) {
 }
 
 fn Surface<'a>(Value:&'a Value, Name:&str) -> &'a Value {
+
 	Value["surfaces"]
 		.as_array()
 		.expect("surfaces array")
@@ -70,6 +77,7 @@ fn Surface<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 
 #[test]
 fn WrapperChainAtoBtoHostIsInteractiveMock() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Editor(Root.path());
@@ -108,6 +116,7 @@ fn WrapperChainAtoBtoHostIsInteractiveMock() {
 
 #[test]
 fn CommandHandlerToPickerChannelIsInteractiveMock() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Editor(Root.path());
@@ -118,8 +127,10 @@ fn CommandHandlerToPickerChannelIsInteractiveMock() {
 
 	for (Surface_Name, Command_Id) in [
 		("VSCodeAPI/workspace/pickFolder", "_workbench.pickFixtureFolder"),
+
 		(
 			"VSCodeAPI/workspace/pickChainedFolder",
+
 			"_workbench.pickFixtureChainedFolder",
 		),
 	] {
@@ -140,8 +151,11 @@ fn CommandHandlerToPickerChannelIsInteractiveMock() {
 
 		assert_eq!(
 			Witness.len(),
+
 			5,
+
 			"surface -> helper -> command -> handler -> channel: {:?}",
+
 			Witness
 		);
 
@@ -171,11 +185,15 @@ fn CommandHandlerToPickerChannelIsInteractiveMock() {
 					"Command:{} -> {}#Command:{} -> \
 					 Workbench/WorkbenchQuickInput/pick",
 					Command_Id,
+
 					"src/vs/workbench/browser/actions/workspaceCommands.ts",
+
 					Command_Id
 				))
 			}),
+
 			"evidence must record command -> handler -> channel: {:?}",
+
 			Evidence
 		);
 	}
@@ -195,13 +213,16 @@ fn CommandHandlerToPickerChannelIsInteractiveMock() {
 		Unresolved.iter().any(|Fact| {
 			Fact.contains("Command_Missing: _workbench.notRegistered")
 		}),
+
 		"unregistered command must stay unresolved: {:?}",
+
 		Unresolved
 	);
 }
 
 #[test]
 fn PureSurfaceWithoutObservedEvidence() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Editor(Root.path());
@@ -223,6 +244,7 @@ fn PureSurfaceWithoutObservedEvidence() {
 
 #[test]
 fn ObservedStackEdgeChangesClassification() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Editor(Root.path());
@@ -231,6 +253,7 @@ fn ObservedStackEdgeChangesClassification() {
 
 	Write_Events(
 		&Out,
+
 		r#"{"events":[{"Port":"ExtHostRPC/MainThreadBulkEdits/$tryApplyWorkspaceEdit","Stack":["VSCodeAPI/workspace/observed","ExtHostRPC/MainThreadBulkEdits/$tryApplyWorkspaceEdit"]}]}"#,
 	);
 
@@ -252,13 +275,16 @@ fn ObservedStackEdgeChangesClassification() {
 
 	assert!(
 		Value["observed"]["edges"].as_u64().unwrap_or(0) >= 1,
+
 		"observed edges: {}",
+
 		Value["observed"]
 	);
 }
 
 #[test]
 fn ObservedPermutationInvariance() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Editor(Root.path());
@@ -271,6 +297,7 @@ fn ObservedPermutationInvariance() {
 
 	Write_Events(
 		&First,
+
 		&format!(r#"{{"events":[{},{}]}}"#, Event_Pick, Event_Observed),
 	);
 
@@ -278,6 +305,7 @@ fn ObservedPermutationInvariance() {
 
 	Write_Events(
 		&Second,
+
 		&format!(r#"{{"events":[{},{}]}}"#, Event_Observed, Event_Pick),
 	);
 
@@ -289,29 +317,34 @@ fn ObservedPermutationInvariance() {
 
 	assert_eq!(
 		First_Value["surfaces"], Second_Value["surfaces"],
+
 		"surface classifications must be permutation invariant"
 	);
 
 	assert_eq!(
 		First_Value["counts"], Second_Value["counts"],
+
 		"counts must be permutation invariant"
 	);
 
 	assert_eq!(
 		Surface(&First_Value, "VSCodeAPI/workspace/observed")["Effect"]
 			.as_str(),
+
 		Some("Mutating")
 	);
 
 	assert_eq!(
 		Surface(&Second_Value, "VSCodeAPI/workspace/observed")["Effect"]
 			.as_str(),
+
 		Some("Mutating")
 	);
 }
 
 #[test]
 fn RefusesMalformedEvents() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Editor(Root.path());
@@ -334,7 +367,9 @@ fn RefusesMalformedEvents() {
 
 	assert!(
 		Error.contains("Events_Invalid") && Error.contains("not an object"),
+
 		"unexpected refusal: {}",
+
 		Error
 	);
 
@@ -342,6 +377,7 @@ fn RefusesMalformedEvents() {
 
 	Write_Events(
 		&Invalid_Stack,
+
 		r#"{"events":[{"Port":"VSCodeAPI/workspace/pick","Stack":"bad"}]}"#,
 	);
 
@@ -351,13 +387,16 @@ fn RefusesMalformedEvents() {
 	assert!(
 		Error.contains("Events_Invalid")
 			&& Error.contains("Stack is not an array"),
+
 		"unexpected refusal: {}",
+
 		Error
 	);
 }
 
 /// Adds fixture test files under a synthetic Editor test tree.
 fn Editor_With_Tests(Root:&Path) -> PathBuf {
+
 	let Editor = Editor(Root);
 
 	let Tests = Editor.join("src/vs/workbench/api/test");
@@ -377,6 +416,7 @@ fn Editor_With_Tests(Root:&Path) -> PathBuf {
 /// interactive files and drops mock rows from files without interactive APIs.
 #[test]
 fn Corroborate_Collects_Sorted_Spanned_Evidence() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Editor_With_Tests(Root.path());
@@ -447,6 +487,7 @@ fn Corroborate_Collects_Sorted_Spanned_Evidence() {
 /// Proves `Policy.json` carries the corroboration rows with camelCase keys.
 #[test]
 fn Policy_Writes_Corroboration_Evidence() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = Editor_With_Tests(Root.path());
@@ -460,6 +501,7 @@ fn Policy_Writes_Corroboration_Evidence() {
 
 	assert_eq!(
 		Corroboration.len(),
+
 		::Policy::Corroborate::Fn(&Editor).expect("corroboration").len()
 	);
 
@@ -469,6 +511,7 @@ fn Policy_Writes_Corroboration_Evidence() {
 		{
 			assert!(
 				Row.get(Key).is_some(),
+
 				"missing corroboration key {Key} in {Row}"
 			);
 		}
@@ -483,6 +526,7 @@ fn Policy_Writes_Corroboration_Evidence() {
 	assert_eq!(
 		Hosted::JSON::Read::Fn(&Out.join("Policy.json"))
 			.expect("Policy.json valid")["corroboration"],
+
 		Value["corroboration"]
 	);
 }

@@ -28,6 +28,7 @@ pub fn Fn(
 
 	MaxDepth:usize,
 ) -> Vec<Vec<String>> {
+
 	let mut Out:Vec<Vec<String>> = Vec::new();
 
 	let mut Path = vec![From.to_string()];
@@ -54,11 +55,13 @@ fn Walk(
 
 	Out:&mut Vec<Vec<String>>,
 ) {
+
 	if Remaining == 0 {
 		return;
 	}
 
 	for Wire in Fabric.Wire.iter().filter(|Item| Item.From.as_str() == Current)
+
 	{
 		if Path.iter().any(|Seen| Seen == &Wire.To) {
 			continue;

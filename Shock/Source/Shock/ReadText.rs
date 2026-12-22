@@ -16,6 +16,7 @@
 //! - Binary and pong frames are skipped without surfacing their payload.
 
 use futures_util::StreamExt;
+
 use tokio_tungstenite::tungstenite::Message;
 
 /// Reads the next text frame payload.
@@ -27,6 +28,7 @@ use tokio_tungstenite::tungstenite::Message;
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream,
 ) -> Result<String, String> {
+
 	loop {
 		match Stream.next().await {
 			None => return Err("Closed".into()),

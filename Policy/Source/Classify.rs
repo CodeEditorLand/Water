@@ -29,6 +29,7 @@
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{
@@ -49,6 +50,7 @@ use crate::{
 /// Classification result before the document is assembled.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Classified {
+
 	/// Per-surface evidence rows, sorted by surface id.
 	pub Surfaces:Vec<Surface_Evidence>,
 
@@ -65,6 +67,7 @@ pub struct Classified {
 ///
 /// Never returns `Err` today; the `Result` signature is reserved.
 pub fn Fn(Graph:&Graph) -> Result<Classified, String> {
+
 	let Rules = Rules::Default();
 
 	let mut Surfaces:Vec<Surface_Evidence> = Vec::new();
@@ -78,6 +81,7 @@ pub fn Fn(Graph:&Graph) -> Result<Classified, String> {
 
 /// Sorts, counts and digests a complete surface row set.
 pub fn Assemble(mut Surfaces:Vec<Surface_Evidence>) -> Classified {
+
 	Surfaces.sort_by(|Left, Right| Left.Surface.cmp(&Right.Surface));
 
 	let Counts = Count(&Surfaces);
@@ -103,6 +107,7 @@ pub fn Declared_Row(
 
 	Witness:Vec<String>,
 ) -> Surface_Evidence {
+
 	let ClosureDigest = Digest::Text(&format!("node:{}\n", Surface));
 
 	let mut Row = Surface_Evidence {
@@ -133,9 +138,13 @@ pub fn Declared_Row(
 		} else {
 			vec![format!(
 				"{} => {} [{}] ({})",
+
 				Witness.join(" -> "),
+
 				Effect.Key(),
+
 				Strategy.Key(),
+
 				Reason
 			)]
 		},
@@ -156,6 +165,7 @@ pub fn Declared_Row(
 
 /// Closure and shortest-path facts for one surface.
 struct Closure {
+
 	/// Sorted reachable nodes (includes the root).
 	Nodes:Vec<String>,
 
@@ -168,6 +178,7 @@ struct Closure {
 
 /// Sorted BFS over `Graph::Adjacency` with cycle guard.
 fn Compute_Closure(Graph:&Graph, Root:&str) -> Closure {
+
 	let mut Paths:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	let mut Distance:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -215,6 +226,7 @@ fn Compute_Closure(Graph:&Graph, Root:&str) -> Closure {
 
 /// One matched host target.
 struct Target {
+
 	Node:String,
 
 	Path:Vec<String>,
@@ -238,6 +250,7 @@ fn Classify_Surface(
 
 	Surface:&str,
 ) -> Surface_Evidence {
+
 	let Closure = Compute_Closure(Graph, Surface);
 
 	let mut Target:Vec<Target> = Vec::new();
@@ -281,9 +294,13 @@ fn Classify_Surface(
 	for Target in &Target {
 		Evidence.push(format!(
 			"{} => {} [{}] ({})",
+
 			Target.Path.join(" -> "),
+
 			Target.Effect.Key(),
+
 			Target.Strategy.Key(),
+
 			Target.Reason
 		));
 	}
@@ -345,6 +362,7 @@ fn Classify_Surface(
 		let mut Reason = Witness.Reason.clone();
 
 		if Effect == Effect::Interactive && !Return_Flows(Graph, &Witness.Path)
+
 		{
 			Effect = Effect::Notify;
 
@@ -379,11 +397,13 @@ fn Classify_Surface(
 
 /// Returns whether every edge on the witness path carries the call result.
 fn Return_Flows(Graph:&Graph, Path:&[String]) -> bool {
+
 	for Pair in Path.windows(2) {
 		let Some(Edge) = Graph
 			.Adjacency
 			.get(&Pair[0])
 			.and_then(|Neighbors| Neighbors.get(&Pair[1]))
+
 		else {
 			return false;
 		};
@@ -398,6 +418,7 @@ fn Return_Flows(Graph:&Graph, Path:&[String]) -> bool {
 
 /// Evidence labels for the edges of the witness path.
 fn Witness_Evidence(Graph:&Graph, Path:&[String]) -> Vec<String> {
+
 	let mut Out = Vec::new();
 
 	for Pair in Path.windows(2) {
@@ -405,6 +426,7 @@ fn Witness_Evidence(Graph:&Graph, Path:&[String]) -> Vec<String> {
 			.Adjacency
 			.get(&Pair[0])
 			.and_then(|Neighbors| Neighbors.get(&Pair[1]))
+
 		else {
 			continue;
 		};
@@ -417,19 +439,25 @@ fn Witness_Evidence(Graph:&Graph, Path:&[String]) -> Vec<String> {
 
 /// Formats one edge label with its provenance sources and return flag.
 fn Edge_Label(From:&str, To:&str, Edge:&Edge) -> String {
+
 	let Sources:Vec<&str> = Edge.Sources.iter().map(String::as_str).collect();
 
 	format!(
 		"{} -> {} [{}; returnUsed={}]",
+
 		From,
+
 		To,
+
 		if Sources.is_empty() { "none".to_string() } else { Sources.join(",") },
+
 		Edge.ReturnUsed
 	)
 }
 
 /// Unresolved facts of every node in the closure, sorted and deduped.
 fn Aggregate_Unresolved(Graph:&Graph, Nodes:&[String]) -> Vec<String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Node in Nodes {
@@ -445,6 +473,7 @@ fn Aggregate_Unresolved(Graph:&Graph, Nodes:&[String]) -> Vec<String> {
 
 /// Digest over the sorted closure nodes and their internal edges.
 fn Closure_Digest(Graph:&Graph, Closure:&Closure) -> String {
+
 	let Reachable:BBTreeSet<&String> = Closure.Nodes.iter().collect();
 
 	let mut Body = String::new();
@@ -476,6 +505,7 @@ fn Closure_Digest(Graph:&Graph, Closure:&Closure) -> String {
 
 /// Digest over one surface row (excluding the digest fields themselves).
 fn Row_Digest(Row:&Surface_Evidence) -> String {
+
 	let Value = json!({
 		"Callees": Row.Callees,
 		"Channel": Row.Channel,
@@ -497,16 +527,22 @@ fn Row_Digest(Row:&Surface_Evidence) -> String {
 
 /// Aggregate counts over all surfaces.
 fn Count(Surfaces:&[Surface_Evidence]) -> Counts {
+
 	let mut Effects:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Strategies:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Effect in [
 		Effect::Pure,
+
 		Effect::Read,
+
 		Effect::Notify,
+
 		Effect::Interactive,
+
 		Effect::Mutating,
+
 		Effect::External,
 	] {
 		Effects.insert(Effect.Key().to_string(), 0);
@@ -535,6 +571,7 @@ fn Count(Surfaces:&[Surface_Evidence]) -> Counts {
 
 /// Digest over the sorted surfaces and counts.
 fn Document_Digest(Surfaces:&[Surface_Evidence], Counts:&Counts) -> String {
+
 	let Value = json!({ "Counts": Counts, "Surfaces": Surfaces });
 
 	Digest::Text(&Value.to_string())

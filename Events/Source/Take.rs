@@ -25,6 +25,7 @@ use bbtree::BBTreeMap;
 ///
 /// Returns `Store_Poisoned` when the mutex is poisoned.
 pub fn Fn() -> Result<Vec<crate::Row::Struct>, String> {
+
 	let mut Guard =
 		crate::Store::Fn().lock().map_err(|_| "Store_Poisoned".to_string())?;
 

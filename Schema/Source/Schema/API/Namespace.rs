@@ -21,10 +21,14 @@ pub fn Fn(
 
 	Out:&mut Vec<Struct>,
 ) {
+
 	super::Namespace_Body::Fn(
 		&Namespace.id.name.to_string(),
+
 		&Namespace.body,
+
 		Text,
+
 		Out,
 	);
 }

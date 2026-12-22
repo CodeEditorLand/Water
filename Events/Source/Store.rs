@@ -24,6 +24,7 @@ use bbtree::BBTreeMap;
 
 /// The store state: ordered rows, next sequence, current count.
 pub struct State {
+
 	/// Rows keyed by sequence.
 	pub Map:BBTreeMap<u64, crate::Row::Struct>,
 
@@ -39,6 +40,7 @@ static Store:OnceLock<Mutex<State>> = OnceLock::new();
 
 /// Returns the process-wide event store.
 pub fn Fn() -> &'static Mutex<State> {
+
 	Store.get_or_init(|| {
 		Mutex::new(State { Count:0, Map:BBTreeMap::new(), Next:0 })
 	})

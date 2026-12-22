@@ -9,7 +9,7 @@
 //! - Proves `Gate` accepts valid schema names and refuses an invented map key,
 //!   surface method or artifact name (`Naming gate refused`).
 //! - Proves `Fn` refuses a mapped variant whose schema field is missing
-//!   (`hoverProvider`) and resolves all 29 mapped variants on the real repo.
+//!   (`hoverProvider`) and resolves all 32 mapped variants on the real repo.
 //! - `MUST` fail when a key or method is not verbatim in the parsed VS Code
 //!   schema or an artifact is named by hand (mechanism: `assert!` /
 //!   `assert_eq!` panics).
@@ -227,18 +227,26 @@ fn Fn_Derives_Exact_Names() {
 	] {
 		assert_eq!(
 			Object.get(Key).and_then(|Value| Value.as_str()),
+
 			Some(SurfacePath),
+
 			"wrong surface for field {Key}"
 		);
 	}
 
 	for Key in [
 		"Hover",
+
 		"Completion",
+
 		"hover",
+
 		"CallHierarchy",
+
 		"WorkspaceSymbol",
+
 		"FileDecoration",
+
 		"FeatureSurface",
 	] {
 		assert!(!Object.contains_key(Key), "unexpected non-schema key {Key}");
@@ -256,19 +264,33 @@ fn Fn_Derives_Exact_Names() {
 
 	for Needle in [
 		"Enum :: Hover",
+
 		"VSCodeAPI/languages/registerHoverProvider",
+
 		"Enum :: Completion",
+
 		"VSCodeAPI/languages/registerCompletionItemProvider",
+
 		"Enum :: CodeAction",
+
 		"VSCodeAPI/languages/registerCodeActionsProvider",
+
 		"Enum :: InlineCompletion",
+
 		"VSCodeAPI/languages/registerInlineCompletionItemProvider",
+
 		"Enum :: DocumentLink",
+
 		"VSCodeAPI/languages/registerDocumentLinkProvider",
+
 		"$provideInlineCompletions",
+
 		"$provideDocumentSemanticTokens",
+
 		"$provideWorkspaceSymbols",
+
 		"$resolveRenameLocation",
+
 		"_ => None",
 	] {
 		assert!(Snippet.contains(Needle), "generated snippet missing {Needle}");
@@ -277,6 +299,7 @@ fn Fn_Derives_Exact_Names() {
 	for Omitted in ["FileDecoration"] {
 		assert!(
 			!Snippet.contains(Omitted),
+
 			"variant without a schema field must be omitted: {Omitted}"
 		);
 	}
@@ -286,6 +309,7 @@ fn Fn_Derives_Exact_Names() {
 /// key, method and artifact name.
 #[test]
 fn Gate_Refuses_Invented_Name() {
+
 	let Model = Real_Model();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -294,6 +318,7 @@ fn Gate_Refuses_Invented_Name() {
 
 	let Generated = Schema::Parse::Fn(
 		&Dir.path().join("languageFeatures.ts"),
+
 		&Dir.path().join("extHost.api.impl.ts"),
 	)
 	.expect("generated fixture schema parses");
@@ -304,6 +329,7 @@ fn Gate_Refuses_Invented_Name() {
 
 	Map.insert(
 		"hoverProvider".to_string(),
+
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 	);
 
@@ -314,6 +340,7 @@ fn Gate_Refuses_Invented_Name() {
 
 	Bad.insert(
 		"inventedProvider".to_string(),
+
 		"VSCodeAPI/languages/registerInventedProvider".to_string(),
 	);
 
@@ -336,10 +363,12 @@ fn Gate_Refuses_Invented_Name() {
 /// `ExtHostLanguageFeaturesShape` methods and drifted spellings are refused.
 #[test]
 fn Protocol_Gate_Requires_Exact_Methods() {
+
 	let Repo = Repo();
 
 	let ProtocolPath = Repo.join(concat!(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/",
+
 		"api/common/extHost.protocol.ts"
 	));
 
@@ -354,8 +383,11 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 
 	for (Variant, Method) in [
 		("LinkedEditingRange", "$provideLinkedEditingRanges"),
+
 		("WorkspaceSymbol", "$provideWorkspaceSymbols"),
+
 		("SemanticTokens", "$provideDocumentSemanticTokens"),
+
 		("InlineCompletion", "$provideInlineCompletions"),
 	] {
 		assert_eq!(
@@ -363,7 +395,9 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 				.iter()
 				.find(|(Name, _)| *Name == Variant)
 				.map(|(_, Method)| *Method),
+
 			Some(Method),
+
 			"wrong method for {Variant}"
 		);
 	}
@@ -373,6 +407,7 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 			.iter()
 			.find(|(Name, _)| *Name == "PrepareRename")
 			.map(|(_, Method)| *Method),
+
 		Some("$resolveRenameLocation")
 	);
 
@@ -388,7 +423,9 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 
 			Eliminated
 		},
+
 		Shape_Methods,
+
 		"ExtHostLanguageFeaturesShape",
 	)
 	.expect("exact provide methods pass");
@@ -405,18 +442,26 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 
 			Eliminated
 		},
+
 		Shape_Methods,
+
 		"ExtHostLanguageFeaturesShape",
 	)
 	.expect("exact prepare methods pass");
 
 	for (Key, Method) in [
 		("LinkedEditingRange", "$provideLinkedEditingRange"),
+
 		("WorkspaceSymbol", "$provideWorkspaceSymbol"),
+
 		("SemanticTokens", "$provideSemanticTokens"),
+
 		("Rename", "$provideRename"),
+
 		("InlineCompletion", "$provideInlineCompletion"),
+
 		("InlineCompletion", "$provideInlineCompletionItems"),
+
 		("PrepareRename", "$provideRename"),
 	] {
 		let mut Bad = BBTreeMap::new();
@@ -425,7 +470,9 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 
 		let Error = Surface::Gate_Protocol(
 			&Bad,
+
 			Shape_Methods,
+
 			"ExtHostLanguageFeaturesShape",
 		)
 		.expect_err("drifted method must be refused");
@@ -440,6 +487,7 @@ fn Protocol_Gate_Requires_Exact_Methods() {
 /// field name.
 #[test]
 fn Fn_Refuses_Missing_Schema_Field() {
+
 	let Model = Fixture::Without_Field(&Real_Model(), "hoverProvider");
 
 	let (_Root, Common, Mountain, WaterDir) = Tree(&Model);
@@ -450,9 +498,10 @@ fn Fn_Refuses_Missing_Schema_Field() {
 	assert!(Error.contains("hoverProvider"), "{Error}");
 }
 
-/// Asserts all 29 mapped variants resolve and pass the gate on the real repo.
+/// Asserts all 32 mapped variants resolve and pass the gate on the real repo.
 #[test]
 fn Real_Repo_Derives_All_Mapped_Variants() {
+
 	let Repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
 
 	let Features = Repo.join(
@@ -476,7 +525,35 @@ fn Real_Repo_Derives_All_Mapped_Variants() {
 	let Map = Surface::Map_Of(&Model, &Variants)
 		.expect("all mapped variants resolve");
 
-	assert_eq!(Map.len(), 29);
+	assert_eq!(Map.len(), 32);
+
+	for (Field, SurfacePath) in [
+		(
+			"documentRangeSemanticTokensProvider",
+
+			"VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
+		),
+
+		(
+			"newSymbolNamesProvider",
+
+			"VSCodeAPI/languages/registerNewSymbolNamesProvider",
+		),
+
+		(
+			"structuralDiffProvider",
+
+			"VSCodeAPI/languages/registerStructuralDiffProvider",
+		),
+	] {
+		assert_eq!(
+			Map.get(Field).map(String::as_str),
+
+			Some(SurfacePath),
+
+			"missing mapped schema field {Field}"
+		);
+	}
 
 	Surface::Gate(&Map, &Model, "ILanguageFeaturesService")
 		.expect("gate passes on real schema");
@@ -486,11 +563,14 @@ fn Real_Repo_Derives_All_Mapped_Variants() {
 	assert_eq!(
 		Surface::Fn(
 			&Repo.join("Element/Common"),
+
 			&Repo.join("Element/Mountain"),
+
 			Dir.path(),
 		)
 		.expect("real surface generated"),
-		29
+
+		32
 	);
 
 	assert!(

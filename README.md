@@ -165,7 +165,11 @@ copy.
     `Map` derives one exact row per `Dictionary.json` surface
     (`Map/Mountain.json`, 403 exact rows; no fuzzy matching). `Surface` derives
     the language-feature table 1:1 from `ProviderType::Enum` and the parsed
-    `VS Code` schema. `Core::Surface` is the single identity owner (`Declared`,
+    `VS Code` schema; `Variant_Fields` maps all 32 provider variants, including
+    `DocumentRangeSemanticTokens`, `NewSymbolNames` and `StructuralDiff` for the
+    `documentRangeSemanticTokensProvider`, `newSymbolNamesProvider` and
+    `structuralDiffProvider` schema fields. `Core::Surface` is the single
+    identity owner (`Declared`,
     `Callable`, `Fields`, `API`, `Dictionary`, `Aliases`, `Union`, `Normalize`,
     `Gate`, `Metadata`). `Core::Surface::Table` writes
     `Target/SurfaceTable.{json,rs,ts}` with identical rows for Rust and
@@ -388,11 +392,13 @@ copy.
     ParserVersion, ModelRevision, surface fingerprints) in
     `revisions/Latest.json` + `<FileSHA>.json`. `Flow::Docs` writes
     `Target/Docs/GOALS.md` from flow/coverage/parity/receipt numbers.
-    `Selfcheck` runs 12 gates in fixed order: `coverage`, `route`, `reverse` and
-    `reverse_determinism`, `parity` and `parity_determinism`, `naming`,
-    `fixture_round_trip`, `fixture_determinism`, `policy`, `receipts` and
-    `tests`. `route` calls `Coverage::Coverage::Check(WaterDir)` and fails on
-    `route/gap > 0`, `route/policyMissing > 0` or `unmatched > 0`. It proves
+    `Selfcheck` runs 13 gates in fixed order: `coverage`, `route`, `route_state`,
+    `reverse` and `reverse_determinism`, `parity` and `parity_determinism`,
+    `naming`, `fixture_round_trip`, `fixture_determinism`, `policy`, `receipts`
+    and `tests`. `route` calls `Coverage::Coverage::Check(WaterDir)` and fails on
+    `route/gap > 0`, `route/policyMissing > 0` or `unmatched > 0`. `route_state`
+    calls `Flow::RouteState::Check(WaterDir)` and validates the R2P2 ledger
+    invariants, corroboration evidence and product boundary. It proves
     `reverse` and `parity` are byte-deterministic across two runs, gates emitted
     identifiers and exact map rows against `Schema.json`/`Dictionary.json`,
     regenerates the TypeScript fixtures from the schema and reparses them,
@@ -497,7 +503,7 @@ JSON ledgers, not hand-tracked.
 | Harness (`Harness/Events.json`)                               | 1118 events (810 ok / 308 error; flow 637 ok / 13 error, fuzz/ok 102, fuzz/fail 292, synthetic/ok 34, ui/ok 32, mock/ok 5, synthetic/fail 2, sandbox/fail 1); main target 1115, ext-host target 3; `CDP/switch` 2 total (1 per target); synthetic 35 methods; environment production installed 0 (reused)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | CDP (`Harness/CDP.json`)                                      | 91 rows (2 `CDP` + 89 `Renderer`), port 9231, targets 2 sorted (`ws://127.0.0.1:52212/...`, `ws://127.0.0.1:9231/...`), events digest `84befd6c...`, file digest `f04a57560c1fcd99b03b45b5cfed102744bc38dcfb59ba7b70661319db86c3ff`; sidecar built by `Harness::CDP::Write` from the 1118-row warm `Events.json`; `receipts/CrossProcess.json` merges 91 rows without double counting (events 1118, CDP 2, Renderer 89, targets 2) and records `digests.cdpEvents` `f04a5756...`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | UI (`receipts/UI.json`)                                       | scenarios 1232, observed 32, missing 1200, ok 32, fail 0, steps 32, surfaces 1, extra 0, failures 0, source `Target/UI.json`; flows `ui/ok` 32, PIDs 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Selfcheck (`Selfcheck.json`)                                  | 12 checks: coverage, route, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests; `Selfcheck.json` is regenerated and green (`ok: true`, route declared 404 observed 402 policySkipped 1 unobservable 1 control 1 gap 0 policyMissing 0 unmatched 0; tests 380 passed / 0 failed across 76 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Selfcheck (`Selfcheck.json`)                                  | 13 checks: coverage, route, route_state, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests; `Selfcheck.json` is regenerated and green (`ok: true`, route declared 404 observed 402 policySkipped 1 unobservable 1 control 1 gap 0 policyMissing 0 unmatched 0; tests 380 passed / 0 failed across 76 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Mountain (`receipts/Mountain.json`)                           | status `verified`; dictionary 403 surfaces / 403 unique, map 403 exact rows, generated 402 rows (28 Native / 374 Passthrough) across 410 files / 408 `.rs`, 29 feature-map entries, 28 Native handlers, 28 shortcuts, 2 overrides; schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 3, unmappedSchemaSymbols 4; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`); `RPC_Route_Gate` 7/7 pass (565/565 dispatch, 3/3 gaps, 374 unclassified Passthrough, Silent 0, `Gate::Check` refusal)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Tests                                                         | 247 `#[test]` in Water crates (221 in 21 `Test/*.rs` files + 26 inline) and 11 in `Substrate/Hosted`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
@@ -527,7 +533,7 @@ legacy 471 / 836 / 402 / 4; route 404 / 402 / 1 / 1 / 1 / 0; Parity 404 / 401 /
 3 / 108). `Coverage.json` records `unmatched` 0, policyMissing 0 and the route
 partition (declared 404, observed 402, policySkipped 1, unobservable 1, control
 1, gap 0); the old raw `unmatched` 208 projection is superseded. `Selfcheck` has
-12 checks including `route`; `Selfcheck.json` is regenerated and green
+13 checks including `route` and `route_state`; `Selfcheck.json` is regenerated and green
 (`ok: true`, route declared 404 observed 402 policySkipped 1 unobservable 1
 control 1 gap 0 policyMissing 0 unmatched 0, tests 380 passed / 0 failed across
 76 suites, 6 receipts). `receipts/Differential.json` and
@@ -641,7 +647,7 @@ Standard: `.notes/standard/Water-Route/CODEBASE-BOUNDARY.md`; full report:
   `NativeHandlers` is a hand-authored reply table (temporary override); 11
   Elements lack Element-local boundary tests (shared gates cover them);
   `Maintain::Test::Boundary` 8/8 pass covering `Elements`/`Check_Elements`;
-  `Selfcheck.json` is regenerated green (12 checks, tests 380 passed / 0 failed
+   `Selfcheck.json` is regenerated green (13 checks, tests 380 passed / 0 failed
   across 76 suites); no CI.
 
 ---
@@ -730,10 +736,10 @@ graph LR
 
 **Connection paths:**
 
-| Path                           | Protocol / Mechanism                 | Use Case                                                     |
-| ------------------------------ | ------------------------------------ | ------------------------------------------------------------ |
+| Path                         | Protocol / Mechanism                 | Use Case                                                     |
+| ---------------------------- | ------------------------------------ | ------------------------------------------------------------ |
 | Editor 📄 → Water 💧 (forward) | Source parse + Rest library          | Schema, surface map, policy and generated tree               |
-| Water 💧 → Mountain ⛰️         | `Configuration/Generated/` + Overlay | Generated row table, contract runtime and authored overrides |
+| Water 💧 → Mountain ⛰️        | `Configuration/Generated/` + Overlay | Generated row table, contract runtime and authored overrides |
 | Harness 💧 → Rest 🌊           | In-process library call              | Server build or reuse for the live run                       |
 | Harness 💧 → Node 💻           | `node --inspect` + inspector         | Launch the server and extension host under the inspector     |
 | Shock 💧 → Addon 🔌            | CDP `Runtime.evaluate`               | Load `probe.node`, switch, call and drain events             |
@@ -914,12 +920,12 @@ ledger deterministic so the loop can converge.
 | Consumer        | How Water is Used                                                                                                                                                                                                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Depends on `Core` as a build-dependency; features `Water_Generated`/`Water_Override`; `Build.rs` calls `Core::Map`/`Core::FeatureSurface`/`Core::Emit`; compiles `Configuration/Generated/` (full emitted tree: 402 rows / 408 `.rs` files across 410 files) and `Override/Water`. |
-| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                        |
-| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                         |
-| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                                 |
-| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                                                              |
-| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                          |
-| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                               |
+| **Rest** 🌊      | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                        |
+| **Common** 🧩    | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                         |
+| **Cocoon** 🦋    | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                                 |
+| **Sky** 🌌       | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                                                              |
+| **SideCar** 🚃   | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                          |
+| **Air** 🪁       | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                               |
 
 ### Naming Authority 🧭
 
@@ -1133,12 +1139,12 @@ Water is designed to be compatible with:
 | Target          | Integration                                                                                      |
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | **Mountain** ⛰️ | Consumes `Core` as a build-dependency and compiles the generated tree and `Override/Water` rows. |
-| **Rest** 🌊     | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.     |
-| **Common** 🧩   | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                |
-| **Cocoon** 🦋   | Extension host under test; hosts the synthetic `water-probe` extension.                          |
-| **Sky** 🌌      | Workbench whose `vscode` API is wrapped by the probe.                                            |
-| **SideCar** 🚃  | Receives the patched Node binary from `Node`.                                                    |
-| **Air** 🪁      | Shares workspace crate conventions and substrate dependencies.                                   |
+| **Rest** 🌊      | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.     |
+| **Common** 🧩    | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                |
+| **Cocoon** 🦋    | Extension host under test; hosts the synthetic `water-probe` extension.                          |
+| **Sky** 🌌       | Workbench whose `vscode` API is wrapped by the probe.                                            |
+| **SideCar** 🚃   | Receives the patched Node binary from `Node`.                                                    |
+| **Air** 🪁       | Shares workspace crate conventions and substrate dependencies.                                   |
 
 ---
 

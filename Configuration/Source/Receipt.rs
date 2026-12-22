@@ -15,6 +15,7 @@
 /// One transition receipt.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Receipt id.
 	pub ID:String,
 

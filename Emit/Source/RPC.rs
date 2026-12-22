@@ -52,7 +52,9 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 /// Documented header for Mountain's generated `RPC.rs`.
@@ -67,6 +69,7 @@ const VINE_MODULE_HEADER:&str = include_str!("VineModule.md");
 /// One resolved `ExtHostRPC/*` surface row shared by both Element trees.
 #[derive(Clone)]
 pub struct Row {
+
 	/// Exact surface name (`ExtHostRPC/<Shape>`).
 	pub Surface:String,
 
@@ -91,6 +94,7 @@ pub struct Row {
 
 /// Derives the side from a shape name prefix.
 pub fn Side_Of(Shape:&str) -> &'static str {
+
 	if Shape.starts_with("MainThread") {
 		"MainThread"
 	} else if Shape.starts_with("ExtHost") || Shape.starts_with("IExtHost") {
@@ -102,17 +106,25 @@ pub fn Side_Of(Shape:&str) -> &'static str {
 
 /// Deterministic SHA-256 hex digest over the sorted rows.
 pub fn Digest(Rows:&[Row]) -> String {
+
 	let List = Rows
 		.iter()
 		.map(|Row| {
 			format!(
 				"{}|{}|{}|{}|{}|{}|{}",
+
 				Row.Surface,
+
 				Row.Shape,
+
 				Row.Side,
+
 				Row.Tile,
+
 				Row.Match,
+
 				Row.Provider,
+
 				Row.State
 			)
 		})
@@ -131,6 +143,7 @@ pub fn Digest(Rows:&[Row]) -> String {
 pub fn Protocol_Methods(
 	WaterDir:&Path,
 ) -> Result<BBTreeMap<String, Vec<String>>, String> {
+
 	let Path = WaterDir.join("Protocol.json");
 
 	let Some(Text) = Hosted::File::ReadOptional::Fn(&Path) else {
@@ -173,6 +186,7 @@ pub fn Protocol_Methods(
 
 /// One resolved `ExtHostRPC/<Shape>/$<method>` row.
 struct Method_Row {
+
 	/// Exact method surface name.
 	Surface:String,
 
@@ -188,6 +202,7 @@ struct Method_Row {
 
 /// One resolved `MainThread*Shape` dispatch row.
 struct Dispatch_Row {
+
 	/// Exact method surface name.
 	Surface:String,
 
@@ -200,6 +215,7 @@ struct Dispatch_Row {
 
 /// One explicit `MainThread*Shape` gap row with no dispatch rows.
 struct Gap_Row {
+
 	/// Exact shape surface name (`ExtHostRPC/<Shape>`).
 	Surface:String,
 
@@ -217,6 +233,7 @@ fn Method_Rows(
 
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Vec<Method_Row> {
+
 	let Grouped = Hosted::ExtHostRPC::Group::Fn(
 		Rows.iter().map(|Row| Row.Surface.as_str()),
 	);
@@ -255,6 +272,7 @@ fn Method_Rows(
 
 			By_Surface.insert(
 				Surface.clone(),
+
 				Method_Row {
 					Surface,
 					Shape:Shape.clone(),
@@ -270,6 +288,7 @@ fn Method_Rows(
 
 /// Filters method rows to `MainThread*Shape` dispatch rows.
 fn Dispatch_Rows(Methods:&[Method_Row]) -> Vec<Dispatch_Row> {
+
 	Methods
 		.iter()
 		.filter(|Row| Row.Shape.starts_with("MainThread"))
@@ -292,6 +311,7 @@ fn Gap_Rows(
 
 	Dispatch:&[Dispatch_Row],
 ) -> Vec<Gap_Row> {
+
 	let Dispatched:BBTreeSet<&str> =
 		Dispatch.iter().map(|Row| Row.Shape.as_str()).collect();
 
@@ -299,13 +319,17 @@ fn Gap_Rows(
 
 	for Row in Rows {
 		let Some((Shape, Method)) = Hosted::ExtHostRPC::Split::Fn(&Row.Surface)
+
 		else {
 			continue;
 		};
 
 		if Method.is_some()
+
 			|| !Shape.starts_with("MainThread")
+
 			|| Dispatched.contains(Shape.as_str())
+
 		{
 			continue;
 		}
@@ -320,6 +344,7 @@ fn Gap_Rows(
 
 		By_Surface.insert(
 			Row.Surface.clone(),
+
 			Gap_Row {
 				Surface:Row.Surface.clone(),
 				Shape,
@@ -333,6 +358,7 @@ fn Gap_Rows(
 
 /// Deterministic SHA-256 hex digest over the method rows.
 fn Method_Digest(Rows:&[Method_Row]) -> String {
+
 	let List = Rows
 		.iter()
 		.map(|Row| {
@@ -346,6 +372,7 @@ fn Method_Digest(Rows:&[Method_Row]) -> String {
 
 /// Deterministic SHA-256 hex digest over the dispatch rows.
 fn Dispatch_Digest(Rows:&[Dispatch_Row]) -> String {
+
 	let List = Rows
 		.iter()
 		.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Method))
@@ -357,6 +384,7 @@ fn Dispatch_Digest(Rows:&[Dispatch_Row]) -> String {
 
 /// Deterministic SHA-256 hex digest over the gap rows.
 fn Gap_Digest(Rows:&[Gap_Row]) -> String {
+
 	let List = Rows
 		.iter()
 		.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Reason))
@@ -368,6 +396,7 @@ fn Gap_Digest(Rows:&[Gap_Row]) -> String {
 
 /// Builds the shape `Handler` table tokens shared by Mountain and Vine.
 fn Shape_Tokens(Rows:&[Row]) -> TokenStream {
+
 	let Digest = Digest(Rows);
 
 	let Count = Rows.len();
@@ -377,11 +406,17 @@ fn Shape_Tokens(Rows:&[Row]) -> TokenStream {
 		.map(|Row| {
 			let (Surface, Shape, Side, Tile, Match, Provider, State) = (
 				&Row.Surface,
+
 				&Row.Shape,
+
 				&Row.Side,
+
 				&Row.Tile,
+
 				&Row.Match,
+
 				&Row.Provider,
+
 				&Row.State,
 			);
 
@@ -451,6 +486,7 @@ fn Shape_Tokens(Rows:&[Row]) -> TokenStream {
 
 /// Builds the method `Method` table tokens for Mountain.
 fn Method_Tokens(Rows:&[Method_Row]) -> TokenStream {
+
 	let Digest = Method_Digest(Rows);
 
 	let Count = Rows.len();
@@ -517,6 +553,7 @@ fn Method_Tokens(Rows:&[Method_Row]) -> TokenStream {
 
 /// Builds the `MainThread*Shape` dispatch table tokens for Mountain.
 fn Dispatch_Tokens(Rows:&[Dispatch_Row]) -> TokenStream {
+
 	let Digest = Dispatch_Digest(Rows);
 
 	let Count = Rows.len();
@@ -584,6 +621,7 @@ fn Dispatch_Tokens(Rows:&[Dispatch_Row]) -> TokenStream {
 
 /// Builds the explicit `MainThread*Shape` gap table tokens for Mountain.
 fn Gap_Tokens(Rows:&[Gap_Row]) -> TokenStream {
+
 	let Digest = Gap_Digest(Rows);
 
 	let Count = Rows.len();
@@ -652,6 +690,7 @@ fn Gap_Tokens(Rows:&[Gap_Row]) -> TokenStream {
 
 /// Renders the generated `RPC.rs` for one Element under its header asset.
 fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
+
 	let Header = Hosted::Markdown::FenceBody::Fn(Header_Asset);
 
 	Ok(Hosted::Code::Pretty::Fn(Shape_Tokens(Rows), &Header))
@@ -660,6 +699,7 @@ fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
 /// Renders Mountain's `Configuration/Generated/RPC.rs` with an empty
 /// shape-method map.
 pub fn Mountain_Source(Rows:&[Row]) -> Result<String, String> {
+
 	let Shape_Methods:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	Mountain_Source_With(Rows, &Shape_Methods)
@@ -671,6 +711,7 @@ pub fn Mountain_Source_With(
 
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Result<String, String> {
+
 	let Header = Hosted::Markdown::FenceBody::Fn(MOUNTAIN_HEADER);
 
 	let Shape = Shape_Tokens(Rows);
@@ -694,17 +735,20 @@ pub fn Mountain_Source_With(
 			#Dispatch_Table
 			#Gap_Table
 		},
+
 		&Header,
 	))
 }
 
 /// Renders Vine's `Configuration/Generated/RPC.rs`.
 pub fn Vine_Source(Rows:&[Row]) -> Result<String, String> {
+
 	Source(Rows, VINE_HEADER)
 }
 
 /// Renders Vine's `Configuration/Generated/Module.rs`.
 pub fn Vine_Module_Source() -> String {
+
 	let Header = Hosted::Markdown::FenceBody::Fn(VINE_MODULE_HEADER);
 
 	Hosted::Code::Pretty::Fn(
@@ -713,12 +757,14 @@ pub fn Vine_Module_Source() -> String {
 			#[path = "RPC.rs"]
 			pub mod RPC;
 		},
+
 		&Header,
 	)
 }
 
 /// Writes Vine's generated RPC tree and returns the number of files written.
 pub fn Write_Vine(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
+
 	let Out = match crate::Tree::Generated(Vine, "Vine") {
 		Some(Out) => Out,
 

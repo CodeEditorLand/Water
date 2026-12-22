@@ -29,6 +29,7 @@ use std::path::Path;
 
 /// Returns the three base built-in promoter rules.
 pub fn Base() -> Vec<crate::Promoter::Rule::Struct> {
+
 	vec![
 		crate::Promoter::Rule::Struct {
 			Match:"Node/*".into(),
@@ -39,6 +40,7 @@ pub fn Base() -> Vec<crate::Promoter::Rule::Struct> {
 
 			Parity:"recorded".into(),
 		},
+
 		crate::Promoter::Rule::Struct {
 			Match:"ExtHostRPC/*".into(),
 
@@ -48,6 +50,7 @@ pub fn Base() -> Vec<crate::Promoter::Rule::Struct> {
 
 			Parity:"passthrough".into(),
 		},
+
 		crate::Promoter::Rule::Struct {
 			Match:"Example/*".into(),
 
@@ -62,6 +65,7 @@ pub fn Base() -> Vec<crate::Promoter::Rule::Struct> {
 
 /// Returns the built-in promoter rules.
 pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
+
 	let mut Rules = Base();
 
 	Rules.push(crate::Promoter::Rule::Struct {
@@ -79,8 +83,10 @@ pub fn Defaults() -> Vec<crate::Promoter::Rule::Struct> {
 
 /// Loads `Promoter.json` from `Root`, or returns the defaults.
 pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
+
 	let Some(Value) =
 		Hosted::JSON::ReadOptional::Fn(&Root.join("Promoter.json"))
+
 	else {
 		return Defaults();
 	};

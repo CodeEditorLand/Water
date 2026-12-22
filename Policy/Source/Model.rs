@@ -18,6 +18,7 @@
 //! - `Graph`, `Host_Method`, `Symbol` and `Edge` are not serialized directly.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde::{Deserialize, Serialize};
 
 /// Capability lattice ordered from least to most consequential.

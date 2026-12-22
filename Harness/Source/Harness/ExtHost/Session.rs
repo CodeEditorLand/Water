@@ -20,6 +20,7 @@
 use std::time::Duration;
 
 use serde_json::{Value, json};
+
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	net::TcpStream,
@@ -34,12 +35,14 @@ use super::{
 
 /// A request the harness sends over the extension-host connection.
 enum Command {
+
 	/// An `RPCProtocol` request to `Proxy` calling `Method` with JSON `Args`.
 	Request { Proxy:u8, Method:String, Args:Value },
 }
 
 /// The live extension-host connection; keeps the socket open until dropped.
 pub struct Session {
+
 	/// The actual extension-host inspector port reported by the server.
 	pub DebugPort:u16,
 
@@ -51,6 +54,7 @@ pub struct Session {
 }
 
 impl Session {
+
 	/// Waits for the extension host to finish `Initialized`, then sends
 	/// `$initializeWorkspace` to start extension activation.
 	///
@@ -91,13 +95,17 @@ impl Session {
 }
 
 impl Drop for Session {
+
 	fn drop(&mut self) { self.Task.abort(); }
 }
 
 fn Nonce() -> String {
+
 	format!(
 		"{:x}-{:x}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.unwrap_or_default()
@@ -122,12 +130,14 @@ pub async fn Start(
 
 	InitData:Value,
 ) -> Result<Session, String> {
+
 	let Stream = Connect(ServerPort, Process).await?;
 
 	let mut Stream = Upgrade(Stream, ServerPort).await?;
 
 	Send_Control(
 		&mut Stream,
+
 		&json!({
 			"auth":"00000000000000000000",
 			"data":Nonce(),
@@ -146,6 +156,7 @@ pub async fn Start(
 		if Value["type"] == "error" {
 			return Err(format!(
 				"ExtHost_Handshake_Failed: {}",
+
 				Value["reason"].as_str().unwrap_or("auth")
 			));
 		}
@@ -153,6 +164,7 @@ pub async fn Start(
 
 	Send_Control(
 		&mut Stream,
+
 		&json!({
 			"args":{
 				"language":"en",
@@ -177,6 +189,7 @@ pub async fn Start(
 		if Value["type"] == "error" {
 			return Err(format!(
 				"ExtHost_Start_Failed: {}",
+
 				Value["reason"].as_str().unwrap_or("connection refused")
 			));
 		}
@@ -206,6 +219,7 @@ async fn Session_Loop(
 
 	InitWatch:watch::Sender<bool>,
 ) {
+
 	let InitBytes =
 		serde_json::to_vec(&InitData).unwrap_or_else(|_| b"{}".to_vec());
 

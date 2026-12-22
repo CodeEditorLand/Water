@@ -23,6 +23,7 @@ pub fn Fn(
 
 	Transport:&str,
 ) -> bool {
+
 	let Some(A) = Fabric.Find(From) else {
 		return false;
 	};
@@ -32,5 +33,6 @@ pub fn Fn(
 	};
 
 	A.Transports.iter().any(|Item| Item == Transport)
+
 		&& B.Transports.iter().any(|Item| Item == Transport)
 }

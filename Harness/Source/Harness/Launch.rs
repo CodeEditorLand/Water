@@ -51,6 +51,7 @@ pub const Host:&str = "127.0.0.1";
 /// The server launch settings.
 #[derive(Debug, Clone)]
 pub struct Settings {
+
 	/// Entry file relative to `ServerRoot` (`serve.js` or
 	/// `out/server-main.js`).
 	pub Entry:String,
@@ -85,6 +86,7 @@ pub struct Settings {
 }
 
 impl Settings {
+
 	/// Builds the server launch settings for one harness run.
 	pub fn New(
 		ServerRoot:&Path,
@@ -106,6 +108,7 @@ impl Settings {
 
 			Environment:vec![(
 				"WATER_EVENTS_SOCK".to_string(),
+
 				super::Live::Socket(WaterDir).to_string_lossy().to_string(),
 			)],
 
@@ -127,17 +130,29 @@ impl Settings {
 	pub fn Arguments(&self) -> Vec<String> {
 		vec![
 			format!("--inspect={}:{}", Host, self.Port),
+
 			self.Entry.clone(),
+
 			"--host".to_string(),
+
 			Host.to_string(),
+
 			"--extensions-dir".to_string(),
+
 			self.ExtensionsDir.to_string_lossy().to_string(),
+
 			"--port".to_string(),
+
 			self.ServerPort.to_string(),
+
 			"--without-connection-token".to_string(),
+
 			"--user-data-dir".to_string(),
+
 			self.UserDataDir.to_string_lossy().to_string(),
+
 			"--server-data-dir".to_string(),
+
 			self.ServerDataDir.to_string_lossy().to_string(),
 		]
 	}
@@ -154,6 +169,7 @@ pub fn Fn(
 
 	Settings:&Settings,
 ) -> Result<super::Child::Guard, String> {
+
 	let Program = std::env::var("WATER_NODE")
 		.ok()
 		.filter(|Value| !Value.trim().is_empty())

@@ -22,11 +22,11 @@
 //!   `RouteState::Promote(..., ProductTile, true, true)`, writes
 //!   `Product:true`/`Gate:true`/`From` and rewrites/validates
 //!   `RouteState.json`), plus `Selfcheck` (the gate sweep that runs coverage,
-//!   the hard route partition gate, reverse/parity, proves reverse and parity
-//!   are byte-deterministic across two runs, gates emitted identifiers against
-//!   the schema/dictionary, proves fixture round-trip and determinism, checks
-//!   `Policy.json` and `receipts/` exist, and writes
-//!   `<WaterDir>/Selfcheck.json`).
+//!   the hard route partition gate, the `RouteState::Check` ledger gate,
+//!   reverse/parity, proves reverse and parity are byte-deterministic across
+//!   two runs, gates emitted identifiers against the schema/dictionary, proves
+//!   fixture round-trip and determinism, checks `Policy.json` and `receipts/`
+//!   exist, and writes `<WaterDir>/Selfcheck.json`).
 //! - `MUST` keep the host helpers reachable at the crate root: re-exports
 //!   `Hosted::File`, `Hosted::JSON` and `Hosted::Walk`.
 //! - Refuses nothing at this level: `Flow`, `RouteState` and `Selfcheck` own

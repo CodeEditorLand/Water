@@ -28,11 +28,13 @@ pub fn Fn(
 
 	Surface:&str,
 ) -> Option<String> {
+
 	if let Ok(DB) = crate::Repository::Database::Fn(&Repository.Root) {
 		if let Ok(Read) = DB.begin_read() {
 			if let Ok(Table) = Read.open_table(crate::Repository::Table::Tile) {
 				if let Ok(Some(Item)) =
 					Table.get(format!("{}/{}", Route, Surface).as_str())
+
 				{
 					return Some(Item.value().to_string());
 				}
@@ -42,7 +44,9 @@ pub fn Fn(
 
 	Hosted::File::ReadOptional::Fn(&crate::Repository::Path::Fn(
 		&Repository.Root,
+
 		Route,
+
 		Surface,
 	))
 }

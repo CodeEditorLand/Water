@@ -27,6 +27,7 @@ use super::{Canonical, Files, Hex};
 ///
 /// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
+
 	use sha2::Digest as _;
 
 	let mut Hasher = sha2::Sha256::new();

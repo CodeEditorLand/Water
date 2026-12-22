@@ -21,6 +21,7 @@
 /// Implementation detail: splits a comma-separated environment variable into
 /// trimmed non-empty items; an unset variable yields an empty list.
 fn List(Name:&str) -> Vec<String> {
+
 	std::env::var(Name)
 		.map(|Item| {
 			Item.split(',')
@@ -33,6 +34,7 @@ fn List(Name:&str) -> Vec<String> {
 
 /// Builds the parameters from the environment and the addon path.
 pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
+
 	let Hook = List("WATER_HOOKS");
 
 	crate::Parameters::Struct {
@@ -41,8 +43,11 @@ pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
 		Hook:if Hook.is_empty() {
 			vec![
 				"vscode".into(),
+
 				"builtins".into(),
+
 				"rpc".into(),
+
 				"child_process".into(),
 			]
 		} else {

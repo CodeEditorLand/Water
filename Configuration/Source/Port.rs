@@ -18,6 +18,7 @@
 /// In/out point of the Fabric.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Stable port id, e.g. `VSCodeAPI/workspace/openTextDocument`.
 	pub ID:String,
 

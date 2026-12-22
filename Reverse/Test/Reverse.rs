@@ -99,6 +99,7 @@ fn Model() -> Model {
 
 				Target:vec!["registerHoverProvider".into()],
 			},
+
 			Method {
 				Name:"registerDefinitionProvider".into(),
 
@@ -121,6 +122,7 @@ fn Model() -> Model {
 
 /// Writes a typed `Schema.json` into `Dir`.
 fn Write_Schema(Dir:&Path) {
+
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write::Fn(&Dir.join("Schema.json"), &Model())
@@ -130,10 +132,12 @@ fn Write_Schema(Dir:&Path) {
 /// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
 /// deduplication).
 fn Write_Dictionary(Dir:&Path) {
+
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
+
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/tasks/registerTaskProvider",
@@ -147,6 +151,7 @@ fn Write_Dictionary(Dir:&Path) {
 
 /// Writes `Map/Mountain.json` with exact, fuzzy and none rows.
 fn Write_Map(Dir:&Path) {
+
 	let Map = json!({
 		"files": [
 			{
@@ -191,6 +196,7 @@ fn Write_Map(Dir:&Path) {
 
 /// One drained event row.
 fn Row(Port:&str) -> Value {
+
 	json!({
 		"ArgsBytes": 0,
 		"DurationMS": 0,
@@ -205,6 +211,7 @@ fn Row(Port:&str) -> Value {
 
 /// Writes `<Dir>/Events.json` as a plain event array.
 fn Write_Events_Root(Dir:&Path, Ports:&[&str]) {
+
 	let Items:Vec<Value> = Ports.iter().map(|Port| Row(Port)).collect();
 
 	JSON::Write::Fn(&Dir.join("Events.json"), &json!(Items))
@@ -214,6 +221,7 @@ fn Write_Events_Root(Dir:&Path, Ports:&[&str]) {
 /// Writes `<Dir>/Harness/Events.json` in the drained shape
 /// `{events, drained, targets}`.
 fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
+
 	let Items:Vec<Value> = Ports.iter().map(|Port| Row(Port)).collect();
 
 	let Path = Dir.join("Harness").join("Events.json");
@@ -235,6 +243,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 
 /// Reads a string array from a JSON pointer.
 fn Strings(Value:&Value, Pointer:&str) -> Vec<String> {
+
 	Value
 		.pointer(Pointer)
 		.and_then(|Item| Item.as_array())
@@ -246,11 +255,13 @@ fn Strings(Value:&Value, Pointer:&str) -> Vec<String> {
 
 /// Reads a numeric count from `/counts/<Name>`.
 fn Count(Value:&Value, Name:&str) -> Option<u64> {
+
 	Value.pointer(&format!("/counts/{Name}")).and_then(|Item| Item.as_u64())
 }
 
 /// Sorted snapshot of every file under `<Dir>/Reverse` (relative path, bytes).
 fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
+
 	/// Walks `Dir` recursively, pushing `(relative path, text)` pairs.
 	fn Visit(Base:&Path, Dir:&Path, Out:&mut Vec<(String, String)>) {
 		let mut Entries:Vec<_> = std::fs::read_dir(Dir)
@@ -270,6 +281,7 @@ fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
 						.expect("strip base")
 						.to_string_lossy()
 						.to_string(),
+
 					std::fs::read_to_string(&Path).expect("read artifact"),
 				));
 			}
@@ -289,6 +301,7 @@ fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
 /// and the sorted artifact list for one reverse run.
 #[test]
 fn Normalizes_Observed_And_Writes_Reverse_JSON() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -301,6 +314,7 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 
 	Write_Events_Root(
 		&Dir,
+
 		&["VSCodeAPI/languages/registerHoverProvider", "completionProvider"],
 	);
 
@@ -330,18 +344,22 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
+
 		vec!["completionProvider", "registerHoverProvider"]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/declared_only"),
+
 		vec!["hoverProvider", "setNotebookTypeResolver"]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/dictionary_only"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider"
 		]
 	);
@@ -362,34 +380,47 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 
 	assert_eq!(
 		Keys,
+
 		BBTreeSet::from([
 			"counts",
+
 			"aliases",
+
 			"observed",
+
 			"unmatched",
+
 			"declared_only",
+
 			"dictionary_only",
+
 			"artifacts"
 		])
 	);
 
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Reverse.json")).expect("Reverse.json parses"),
+
 		Value
 	);
 
 	// Every declared surface plus Module.rs and Matrix.rs is on disk.
 	for Surface in [
 		"completionProvider",
+
 		"hoverProvider",
+
 		"registerDefinitionProvider",
+
 		"registerHoverProvider",
+
 		"setNotebookTypeResolver",
 	] {
 		assert!(
 			Dir.join("Reverse/Mountain/Generated")
 				.join(format!("{Surface}.rs"))
 				.is_file(),
+
 			"missing stub for {Surface}"
 		);
 	}
@@ -414,6 +445,7 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 /// `STATUS` is `observed`, `emitted` or `declared_only`.
 #[test]
 fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -426,11 +458,16 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 
 	Write_Events_Harness(
 		&Dir,
+
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"completionProvider",
+
 			"VSCodeAPI/languages/registerTotallyUnknownProvider",
+
 			"hoverProviderExtra",
+
 			"notASurface",
 		],
 	);
@@ -443,6 +480,7 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
+
 		vec!["completionProvider", "registerHoverProvider"]
 	);
 
@@ -450,9 +488,12 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 	// verbatim and sorted.
 	assert_eq!(
 		Strings(&Value, "/unmatched"),
+
 		vec![
 			"VSCodeAPI/languages/registerTotallyUnknownProvider",
+
 			"hoverProviderExtra",
+
 			"notASurface"
 		]
 	);
@@ -463,6 +504,7 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 			!Dir.join("Reverse/Mountain/Generated")
 				.join(format!("{Name}.rs"))
 				.is_file(),
+
 			"unmatched port emitted an artifact: {Name}"
 		);
 	}
@@ -475,9 +517,11 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 				Dir.join("Reverse/Mountain/Generated/registerHoverProvider.rs")
 			)
 			.expect("hover stub"),
+
 			"STATUS"
 		)
 		.as_deref(),
+
 		Some("observed")
 	);
 
@@ -487,9 +531,11 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 				"Reverse/Mountain/Generated/registerDefinitionProvider.rs"
 			))
 			.expect("definition stub"),
+
 			"STATUS"
 		)
 		.as_deref(),
+
 		Some("emitted")
 	);
 
@@ -499,9 +545,11 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 				Dir.join("Reverse/Mountain/Generated/hoverProvider.rs")
 			)
 			.expect("field stub"),
+
 			"STATUS"
 		)
 		.as_deref(),
+
 		Some("declared_only")
 	);
 }
@@ -510,6 +558,7 @@ fn Harness_Events_Shape_And_Unmatched_Gap_Rows() {
 /// stub.
 #[test]
 fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -522,10 +571,14 @@ fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 
 	Write_Events_Harness(
 		&Dir,
+
 		&[
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"Node/fs/readFileSync",
 		],
 	);
@@ -546,9 +599,12 @@ fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"registerHoverProvider"
 		]
 	);
@@ -563,6 +619,7 @@ fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 			!Dir.join("Reverse/Mountain/Generated")
 				.join(format!("{Name}.rs"))
 				.is_file(),
+
 			"dictionary-only surface emitted an artifact: {Name}"
 		);
 	}
@@ -572,6 +629,7 @@ fn Dictionary_Surfaces_Normalize_Without_Artifacts() {
 /// are reported separately.
 #[test]
 fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -580,6 +638,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
+
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/languages/registerHoverProvider",
@@ -594,9 +653,12 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	Write_Events_Harness(
 		&Dir,
+
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/fetchTasksExtra",
 		],
 	);
@@ -620,16 +682,19 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	assert_eq!(
 		Strings(&Value, "/aliases"),
+
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
+
 		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/unmatched"),
+
 		vec!["VSCodeAPI/tasks/fetchTasksExtra"]
 	);
 
@@ -641,9 +706,11 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 				Dir.join("Reverse/Mountain/Generated/registerHoverProvider.rs")
 			)
 			.expect("hover stub"),
+
 			"STATUS"
 		)
 		.as_deref(),
+
 		Some("observed")
 	);
 
@@ -651,26 +718,33 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
+
 		"fetchTasks".to_string(),
 	]);
 
 	assert_eq!(
 		Preferred::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			&Schema,
+
 			&Dictionary
 		),
+
 		Some("registerHoverProvider".to_string())
 	);
 
 	assert_eq!(
 		Preferred::Fn("VSCodeAPI/tasks/fetchTasks", &Schema, &Dictionary),
+
 		Some("VSCodeAPI/tasks/fetchTasks".to_string())
 	);
 
 	assert_eq!(
 		Preferred::Fn("Other/fetchTasks", &Schema, &Dictionary),
+
 		Some("fetchTasks".to_string())
 	);
 }
@@ -679,6 +753,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 /// field-named dictionary paths stay distinct.
 #[test]
 fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -687,6 +762,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
+
 		&json!({
 			"surfaces": [
 				// Alias of schema callable method registerHoverProvider.
@@ -723,11 +799,13 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	assert_eq!(
 		Strings(&Value, "/aliases"),
+
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/dictionary_only"),
+
 		vec!["VSCodeAPI/languages/hoverProvider", "VSCodeAPI/tasks/fetchTasks"]
 	);
 
@@ -737,12 +815,15 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+
 		"VSCodeAPI/languages/hoverProvider".to_string(),
+
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
 	assert_eq!(
 		Aliases::Fn(&Model(), &Dictionary),
+
 		BBTreeSet::from([
 			"VSCodeAPI/languages/registerHoverProvider".to_string()
 		])
@@ -762,6 +843,7 @@ fn Dictionary_Aliases_Are_Deduplicated_From_Declared() {
 /// Asserts `Harness/Events.json` wins over the root `Events.json`.
 #[test]
 fn Prefers_Harness_Events_Over_Root_Events() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -778,6 +860,7 @@ fn Prefers_Harness_Events_Over_Root_Events() {
 
 	assert_eq!(
 		Strings(&Reverse::Fn(&Dir).expect("reverse"), "/observed"),
+
 		vec!["registerHoverProvider"]
 	);
 }
@@ -785,6 +868,7 @@ fn Prefers_Harness_Events_Over_Root_Events() {
 /// Asserts repeated runs produce identical JSON, bytes and artifact snapshots.
 #[test]
 fn Deterministic_Output_Across_Runs() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -797,9 +881,12 @@ fn Deterministic_Output_Across_Runs() {
 
 	Write_Events_Harness(
 		&Dir,
+
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"completionProvider",
+
 			"VSCodeAPI/languages/registerTotallyUnknownProvider",
 		],
 	);
@@ -815,6 +902,7 @@ fn Deterministic_Output_Across_Runs() {
 
 	assert_eq!(
 		FirstText,
+
 		std::fs::read_to_string(Dir.join("Reverse.json")).expect("second file")
 	);
 
@@ -828,6 +916,7 @@ fn Deterministic_Output_Across_Runs() {
 /// Asserts a pre-existing stub in `Generated` is removed by the run.
 #[test]
 fn Clears_Stale_Artifacts() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -860,12 +949,14 @@ fn Clears_Stale_Artifacts() {
 /// without case folding or token overlap.
 #[test]
 fn Naming_Gate_Refuses_Unknown_Identifier() {
+
 	let Model = Model();
 
 	let Symbols = Symbols::Fn(&Model);
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
+
 		"fetchTasks".to_string(),
 	]);
 
@@ -894,17 +985,20 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	assert!(
 		Error.contains("not a valid Rust identifier"),
+
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!Error.contains("not a declared surface"),
+
 		"unexpected error: {Error}"
 	);
 
 	// Normalization is exact: no case folding, no token overlap.
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/languages/registerHoverProvider", &Symbols),
+
 		Some("registerHoverProvider".to_string())
 	);
 
@@ -912,34 +1006,41 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/tasks/fetchTasks", &Union),
+
 		Some("VSCodeAPI/tasks/fetchTasks".to_string())
 	);
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/languages/registerHoverProvider", &Union),
+
 		Some("registerHoverProvider".to_string())
 	);
 
 	assert_eq!(
 		Normalize::Fn("hoverProvider", &Symbols),
+
 		Some("hoverProvider".into())
 	);
 
 	assert_eq!(
 		Normalize::Fn(
 			"VSCodeAPI/languages/registerHoverProviderExtra",
+
 			&Symbols
 		),
+
 		None
 	);
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/languages/registerhoverprovider", &Symbols),
+
 		None
 	);
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/window/registerHoverProvider", &Symbols),
+
 		Some("registerHoverProvider".to_string())
 	);
 
@@ -967,6 +1068,7 @@ fn Naming_Gate_Refuses_Unknown_Identifier() {
 /// agrees with `Module.rs` and `Matrix.rs`.
 #[test]
 fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -985,9 +1087,13 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 
 	let Surfaces = [
 		"completionProvider",
+
 		"hoverProvider",
+
 		"registerDefinitionProvider",
+
 		"registerHoverProvider",
+
 		"setNotebookTypeResolver",
 	];
 
@@ -998,7 +1104,9 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 
 		assert_eq!(
 			Code::Const::Fn(&Text, "SURFACE").as_deref(),
+
 			Some(Surface),
+
 			"SURFACE const drifted for {Surface}"
 		);
 
@@ -1017,7 +1125,9 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 					}
 				})
 				.as_deref(),
+
 			Some(Surface),
+
 			"trait not keyed by exact surface name for {Surface}"
 		);
 
@@ -1040,7 +1150,9 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 					}
 				})
 				.as_deref(),
+
 			Some(Surface),
+
 			"impl not keyed by exact surface name for {Surface}"
 		);
 	}
@@ -1065,6 +1177,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 
 	assert_eq!(
 		Modules,
+
 		Surfaces
 			.iter()
 			.map(|Name| Name.to_string())
@@ -1074,6 +1187,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 	for Surface in Surfaces {
 		assert!(
 			Module_Text.contains(&format!("#[path = \"{Surface}.rs\"]")),
+
 			"Module.rs missing #[path] for {Surface}"
 		);
 	}
@@ -1092,6 +1206,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 /// documented `Err`.
 #[test]
 fn Refuses_Missing_Inputs_And_Malformed_JSON() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -1137,6 +1252,7 @@ fn Refuses_Missing_Inputs_And_Malformed_JSON() {
 
 	assert!(
 		Error.contains("missing string `Port`"),
+
 		"unexpected error: {Error}"
 	);
 

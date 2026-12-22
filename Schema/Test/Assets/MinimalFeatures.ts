@@ -21,6 +21,7 @@ type HoverProvider = unknown;
 
 /** Minimal language-features service surface. */
 interface ILanguageFeaturesService {
+
 	readonly hoverProvider: LanguageFeatureRegistry<HoverProvider>;
 
 	setNotebookTypeResolver(resolver: NotebookInfoResolver | undefined): void;

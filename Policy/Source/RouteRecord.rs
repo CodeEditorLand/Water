@@ -32,6 +32,7 @@
 //!   runtime; the explicit tables mirror them and are pinned by tests.
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 /// Core shell dimension values (Variants §8).
@@ -48,11 +49,17 @@ pub const EXTENSION_HOSTS:[&str; 5] =
 /// Core transport dimension values (Variants §8).
 pub const TRANSPORTS:[&str; 7] = [
 	"ServerWS",
+
 	"TauriIPC",
+
 	"TauriChannel",
+
 	"TauriEvents",
+
 	"WebSocketDirect",
+
 	"ElectronIPC",
+
 	"None",
 ];
 
@@ -78,6 +85,7 @@ pub const INVARIANTS:[&str; 6] = [
 /// One route/variant coverage record row.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Row {
+
 	/// Stable row identifier (`R1`-`R43`, `Combination/...`, `Profile/...`,
 	/// `Overlay/...`).
 	pub ID:String,
@@ -116,6 +124,7 @@ pub struct Row {
 /// One `Policy.json` route/variant row.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Policy_Row {
+
 	/// Stable row identifier.
 	pub ID:String,
 
@@ -163,59 +172,103 @@ pub struct Policy_Row {
 pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 	(
 		"Bundled",
+
 		"Tauri",
+
 		"Bundled",
+
 		"CocoonNode",
+
 		"TauriIPC",
+
 		"Static,ExtensionHost",
 	),
+
 	("Electron", "Electron", "Desktop", "ServerNode", "ElectronIPC", "Desktop"),
+
 	(
 		"Embedded",
+
 		"Tauri",
+
 		"Embedded",
+
 		"CocoonNode",
+
 		"TauriIPC",
+
 		"Static,ExtensionHost",
 	),
+
 	(
 		"Headless",
+
 		"Node",
+
 		"None",
+
 		"CocoonNode",
+
 		"WebSocketDirect",
+
 		"ExtensionHost",
 	),
+
 	("IPC", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
+
 	("Minimal", "Tauri", "Embedded", "None", "TauriIPC", "Static"),
+
 	("Remote", "Tauri", "RemoteWeb", "ServerNode", "ServerWS", "Static"),
+
 	("Server", "Tauri", "Server", "ServerNode", "ServerWS", "Server"),
+
 	("ServerBrowser", "Browser", "Server", "ServerNode", "ServerWS", "Server"),
+
 	("ServerNode", "Node", "Server", "ServerNode", "ServerWS", "Server"),
+
 	(
 		"Sidecar",
+
 		"Tauri",
+
 		"Static",
+
 		"CocoonNode",
+
 		"TauriIPC",
+
 		"Static,ExtensionHost",
 	),
+
 	("Sky", "Tauri", "Sky", "CocoonNode", "TauriIPC", "Static,ExtensionHost"),
+
 	("Static", "Tauri", "Static", "None", "TauriIPC", "Static"),
+
 	(
 		"Worker",
+
 		"Tauri",
+
 		"Static",
+
 		"WebWorker",
+
 		"TauriIPC",
+
 		"Static,ExtensionHostWorker",
 	),
+
 	(
 		"WorkerBrowser",
+
 		"Browser",
+
 		"Bundled",
+
 		"WebWorker",
+
 		"WebSocketDirect",
+
 		"Static,ExtensionHostWorker",
 	),
 ];
@@ -224,41 +277,77 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 /// `Route.rs` `PROFILES`; none discarded).
 pub const PROFILES:[(&str, &str); 37] = [
 	("bundler-preparation", "Bundled"),
+
 	("debug", "Sidecar"),
+
 	("debug-bundled-all", "Bundled"),
+
 	("debug-browser-bundled", "WorkerBrowser"),
+
 	("debug-electron", "Electron"),
+
 	("debug-electron-bundled", "Electron"),
+
 	("debug-mountain", "Sidecar"),
+
 	("debug-sessions-bundled", "Bundled"),
+
 	("debug-workbench-bundled", "Bundled"),
+
 	("production", "Sidecar"),
+
 	("release", "Sidecar"),
+
 	("web-browser", "ServerBrowser"),
+
 	("oxc-bundle", "Bundled"),
+
 	("swc-bundle", "Bundled"),
+
 	("debug-bundled", "Bundled"),
+
 	("debug-embedded", "Embedded"),
+
 	("debug-headless", "Headless"),
+
 	("debug-ipc", "IPC"),
+
 	("debug-minimal", "Minimal"),
+
 	("debug-remote", "Remote"),
+
 	("debug-server", "Server"),
+
 	("debug-sidecar", "Sidecar"),
+
 	("debug-sky", "Sky"),
+
 	("debug-static", "Static"),
+
 	("debug-worker", "Worker"),
+
 	("production-bundled", "Bundled"),
+
 	("production-embedded", "Embedded"),
+
 	("production-headless", "Headless"),
+
 	("production-ipc", "IPC"),
+
 	("production-minimal", "Minimal"),
+
 	("production-remote", "Remote"),
+
 	("production-server", "Server"),
+
 	("production-sidecar", "Sidecar"),
+
 	("production-sky", "Sky"),
+
 	("production-worker", "Worker"),
+
 	("release-embedded", "Embedded"),
+
 	("release-ipc", "IPC"),
 ];
 
@@ -266,17 +355,29 @@ pub const PROFILES:[(&str, &str); 37] = [
 /// maps to a preset, tier-only leaves the route unchanged).
 pub const OVERLAYS:[(&str, Option<&str>); 13] = [
 	("Bundled", Some("Bundled")),
+
 	("Diagnostics", None),
+
 	("Extensions", None),
+
 	("Full", None),
+
 	("Node", None),
+
 	("NodeFirst", None),
+
 	("PostHog", None),
+
 	("Production", None),
+
 	("Production.Node", None),
+
 	("Production.Shim", None),
+
 	("RustOnly", None),
+
 	("Shim", None),
+
 	("Telemetry", None),
 ];
 
@@ -288,11 +389,16 @@ fn Preset(
 	Name:&str,
 ) -> Option<(
 	&'static str,
+
 	&'static str,
+
 	&'static str,
+
 	&'static str,
+
 	&'static str,
 )> {
+
 	PRESETS
 		.iter()
 		.find(|Row| Row.0 == Name)
@@ -309,6 +415,7 @@ fn Compile_For(
 
 	Transport:&str,
 ) -> String {
+
 	match Workbench {
 		"Server" => "Server".to_string(),
 
@@ -351,6 +458,7 @@ fn Validate_Combination(
 
 	Transport:&str,
 ) -> Result<(), String> {
+
 	if Workbench == "Server" {
 		if ExtensionHost != "ServerNode" {
 			return Err(format!(
@@ -440,6 +548,7 @@ fn Validate_Combination(
 		if Shell == "Electron" {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench={} cannot use Shell=Electron",
+
 				Shell, Workbench
 			));
 		}
@@ -454,6 +563,7 @@ fn Validate_Combination(
 
 		if Shell == "Tauri" {
 			if !matches!(Transport, "TauriIPC" | "TauriChannel" | "TauriEvents")
+
 			{
 				return Err(format!(
 					"Invalid_Route: Transport={}: Shell=Tauri requires \
@@ -496,12 +606,14 @@ fn Validate_Combination(
 
 	Err(format!(
 		"Invalid_Route: Shell={}: Workbench={} has no valid route",
+
 		Shell, Workbench
 	))
 }
 
 /// Named `R1`-`R43` routes with explicit status, reason and evidence.
 fn Named_Rows() -> Vec<Row> {
+
 	struct Named {
 		ID:&'static str,
 
@@ -543,6 +655,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R1, §8 verified",
 			},
+
 			Named {
 				ID:"R2",
 
@@ -562,6 +675,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R2, §8 verified",
 			},
+
 			Named {
 				ID:"R3",
 
@@ -582,6 +696,7 @@ fn Named_Rows() -> Vec<Row> {
 			 preserved)",
 				Evidence:"Route-Matrix-2026-12-18.md §2 R3, §8 verified",
 			},
+
 			Named {
 				ID:"R4",
 
@@ -601,6 +716,7 @@ fn Named_Rows() -> Vec<Row> {
 			 not wired in Mountain",
 				Evidence:"Route-Matrix-2026-12-18.md §2 R4, §8",
 			},
+
 			Named {
 				ID:"R5",
 
@@ -620,6 +736,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R5, §8",
 			},
+
 			Named {
 				ID:"R6",
 
@@ -639,6 +756,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R6",
 			},
+
 			Named {
 				ID:"R7",
 
@@ -658,6 +776,7 @@ fn Named_Rows() -> Vec<Row> {
 			 target",
 				Evidence:"Route-Matrix-2026-12-18.md §2 R7, §8",
 			},
+
 			Named {
 				ID:"R8",
 
@@ -677,6 +796,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R8",
 			},
+
 			Named {
 				ID:"R9",
 
@@ -696,6 +816,7 @@ fn Named_Rows() -> Vec<Row> {
 			 isolation",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R9",
 			},
+
 			Named {
 				ID:"R10",
 
@@ -715,6 +836,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §6 R10, §8",
 			},
+
 			Named {
 				ID:"R11",
 
@@ -734,6 +856,7 @@ fn Named_Rows() -> Vec<Row> {
 			 not wired",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R11",
 			},
+
 			Named {
 				ID:"R12",
 
@@ -753,6 +876,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §6 R12, §8",
 			},
+
 			Named {
 				ID:"R13",
 
@@ -772,6 +896,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §6 R13",
 			},
+
 			Named {
 				ID:"R14",
 
@@ -791,6 +916,7 @@ fn Named_Rows() -> Vec<Row> {
 			 not implemented",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R14",
 			},
+
 			Named {
 				ID:"R15",
 
@@ -810,6 +936,7 @@ fn Named_Rows() -> Vec<Row> {
 			 legacy WS direct",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R15, §8",
 			},
+
 			Named {
 				ID:"R16",
 
@@ -829,6 +956,7 @@ fn Named_Rows() -> Vec<Row> {
 			 not wired",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R16",
 			},
+
 			Named {
 				ID:"R17",
 
@@ -848,6 +976,7 @@ fn Named_Rows() -> Vec<Row> {
 			 Transport=ServerWS",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R17; §4 invariants",
 			},
+
 			Named {
 				ID:"R18",
 
@@ -867,6 +996,7 @@ fn Named_Rows() -> Vec<Row> {
 			 unfinished",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R18",
 			},
+
 			Named {
 				ID:"R19",
 
@@ -886,6 +1016,7 @@ fn Named_Rows() -> Vec<Row> {
 			 docs/preview/disabled mode",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R19, §8",
 			},
+
 			Named {
 				ID:"R20",
 
@@ -905,6 +1036,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §6 R20, §8",
 			},
+
 			Named {
 				ID:"R21",
 
@@ -924,6 +1056,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R21",
 			},
+
 			Named {
 				ID:"R22",
 
@@ -943,6 +1076,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R22",
 			},
+
 			Named {
 				ID:"R23",
 
@@ -962,6 +1096,7 @@ fn Named_Rows() -> Vec<Row> {
 			 not wired",
 				Evidence:"Variants-2026-12-18.md §3 R23",
 			},
+
 			Named {
 				ID:"R24",
 
@@ -981,6 +1116,7 @@ fn Named_Rows() -> Vec<Row> {
 			 hop variants; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R24",
 			},
+
 			Named {
 				ID:"R25",
 
@@ -1000,6 +1136,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R25",
 			},
+
 			Named {
 				ID:"R26",
 
@@ -1019,6 +1156,7 @@ fn Named_Rows() -> Vec<Row> {
 			 IMainProcessService/ChannelClient framing; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R26",
 			},
+
 			Named {
 				ID:"R27",
 
@@ -1038,6 +1176,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R27",
 			},
+
 			Named {
 				ID:"R28",
 
@@ -1057,6 +1196,7 @@ fn Named_Rows() -> Vec<Row> {
 			 wired",
 				Evidence:"Variants-2026-12-18.md §3 R28",
 			},
+
 			Named {
 				ID:"R29",
 
@@ -1076,6 +1216,7 @@ fn Named_Rows() -> Vec<Row> {
 			 simultaneously; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R29",
 			},
+
 			Named {
 				ID:"R30",
 
@@ -1095,6 +1236,7 @@ fn Named_Rows() -> Vec<Row> {
 			 Cocoon; embedded incomplete",
 				Evidence:"Variants-2026-12-18.md §3 R30; Monitor-Build-Organization.md",
 			},
+
 			Named {
 				ID:"R31",
 
@@ -1114,6 +1256,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R31",
 			},
+
 			Named {
 				ID:"R32",
 
@@ -1133,6 +1276,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R32",
 			},
+
 			Named {
 				ID:"R33",
 
@@ -1152,6 +1296,7 @@ fn Named_Rows() -> Vec<Row> {
 			 or shell; route smoke gate pending",
 				Evidence:"Variants-2026-12-18.md §3 R33",
 			},
+
 			Named {
 				ID:"R34",
 
@@ -1171,6 +1316,7 @@ fn Named_Rows() -> Vec<Row> {
 			 not wired",
 				Evidence:"Variants-2026-12-18.md §3 R34",
 			},
+
 			Named {
 				ID:"R35",
 
@@ -1190,6 +1336,7 @@ fn Named_Rows() -> Vec<Row> {
 			 server/Cocoon/Mountain; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R35",
 			},
+
 			Named {
 				ID:"R36",
 
@@ -1209,6 +1356,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R36",
 			},
+
 			Named {
 				ID:"R37",
 
@@ -1228,6 +1376,7 @@ fn Named_Rows() -> Vec<Row> {
 			 concurrently; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R37",
 			},
+
 			Named {
 				ID:"R38",
 
@@ -1247,6 +1396,7 @@ fn Named_Rows() -> Vec<Row> {
 			 local Mountain only shell",
 				Evidence:"Variants-2026-12-18.md §3 R38",
 			},
+
 			Named {
 				ID:"R39",
 
@@ -1266,6 +1416,7 @@ fn Named_Rows() -> Vec<Row> {
 			 Tauri embedded payload; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R39",
 			},
+
 			Named {
 				ID:"R40",
 
@@ -1285,6 +1436,7 @@ fn Named_Rows() -> Vec<Row> {
 			 ExtensionHostWorker; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R40",
 			},
+
 			Named {
 				ID:"R41",
 
@@ -1304,6 +1456,7 @@ fn Named_Rows() -> Vec<Row> {
 			 Mountain reload; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R41",
 			},
+
 			Named {
 				ID:"R42",
 
@@ -1324,6 +1477,7 @@ fn Named_Rows() -> Vec<Row> {
 				Evidence:"Route-Matrix-2026-12-18.md §8 R3 shim verified with \
 			 fixture; Variants R42",
 			},
+
 			Named {
 				ID:"R43",
 
@@ -1368,6 +1522,7 @@ fn Named_Rows() -> Vec<Row> {
 
 /// All route/variant coverage rows, sorted by `ID`.
 pub fn Rows() -> Vec<Row> {
+
 	let mut Out:Vec<Row> = Named_Rows();
 
 	for Shell in SHELLS {
@@ -1380,12 +1535,16 @@ pub fn Rows() -> Vec<Row> {
 					let (Status, Reason) =
 						match Validate_Combination(
 							Shell,
+
 							Workbench,
+
 							ExtensionHost,
+
 							Transport,
 						) {
 							Ok(()) => (
 								"Valid".to_string(),
+
 								"valid route combination under Route-Matrix \
 								 invariants"
 									.to_string(),
@@ -1397,6 +1556,7 @@ pub fn Rows() -> Vec<Row> {
 					Out.push(Row {
 						ID:format!(
 							"Combination/{}/{}/{}/{}",
+
 							Shell, Workbench, ExtensionHost, Transport
 						),
 						Kind:"Combination".to_string(),
@@ -1443,23 +1603,36 @@ pub fn Rows() -> Vec<Row> {
 	for (Name, Implied) in OVERLAYS {
 		let (
 			Route,
+
 			Shell,
+
 			Workbench,
+
 			ExtensionHost,
+
 			Transport,
+
 			Compile,
+
 			Reason,
 		) = match Implied.and_then(Preset) {
 			Some((Shell, Workbench, ExtensionHost, Transport, Compile)) => {
 				(
 					Implied.unwrap_or("Unchanged").to_string(),
+
 					Shell.to_string(),
+
 					Workbench.to_string(),
+
 					ExtensionHost.to_string(),
+
 					Transport.to_string(),
+
 					Compile.to_string(),
+
 					format!(
 						"route-relevant overlay maps to preset {}; preserved",
+
 						Implied.unwrap_or("")
 					),
 				)
@@ -1468,11 +1641,17 @@ pub fn Rows() -> Vec<Row> {
 			None => {
 				(
 					"Unchanged".to_string(),
+
 					String::new(),
+
 					String::new(),
+
 					String::new(),
+
 					String::new(),
+
 					String::new(),
+
 					"tier-only overlay; route unchanged; preserved".to_string(),
 				)
 			},
@@ -1501,6 +1680,7 @@ pub fn Rows() -> Vec<Row> {
 /// Projects every record row into a Policy route row with strategy, witness,
 /// evidence and digest.
 pub fn Policy_Rows() -> Vec<Policy_Row> {
+
 	let mut Out:Vec<Policy_Row> = Rows()
 		.into_iter()
 		.map(|Row| {
@@ -1559,6 +1739,7 @@ pub fn Policy_Rows() -> Vec<Policy_Row> {
 
 /// Renders the deterministic `Routes.json` document.
 pub fn Document() -> Value {
+
 	let Rows = Rows();
 
 	let Route_Count = Rows.iter().filter(|Row| Row.Kind == "Route").count();

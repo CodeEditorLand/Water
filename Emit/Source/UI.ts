@@ -1,4 +1,5 @@
 export interface UIRow {
+
 	readonly command: string;
 
 	readonly container?: string;
@@ -23,5 +24,6 @@ export type UIScenario = (typeof UI_SCENARIOS)[number];
 export const UI_BY_ID: Readonly<Record<string, UIRow>> = __MAP__;
 
 export function FindScenario(ID: string): UIRow | undefined {
+
 	return UI_BY_ID[ID];
 }

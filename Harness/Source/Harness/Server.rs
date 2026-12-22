@@ -38,30 +38,37 @@ static Cwd:Mutex<()> = Mutex::const_new(());
 
 /// Restores the working directory when the build scope ends.
 struct CwdGuard {
+
 	Previous:PathBuf,
 }
 
 impl Drop for CwdGuard {
+
 	fn drop(&mut self) { let _ = std::env::set_current_dir(&self.Previous); }
 }
 
 /// Rest's `Layout::Default` target tree for `RestRoot` (unresolved).
 pub fn Target(RestRoot:&Path) -> PathBuf {
+
 	RestRoot.join(Rest::Layout::Default::Fn().Target)
 }
 
 /// True when `Tree` already holds a runnable server tree: `serve.js` or
 /// `out/server-main.js` plus `extensions.manifest.json`.
 pub fn Reusable_Tree(Tree:&Path) -> bool {
+
 	(Tree.join("serve.js").is_file()
 		|| Tree.join("out").join("server-main.js").is_file())
+
 		&& Tree.join("extensions.manifest.json").is_file()
 }
 
 /// True when the built server tree can be reused (`WATER_REBUILD=1` forces a
 /// rebuild).
 pub fn Reusable(RestRoot:&Path) -> bool {
+
 	if std::env::var("WATER_REBUILD").map(|Value| Value == "1").unwrap_or(false)
+
 	{
 		return false;
 	}
@@ -79,6 +86,7 @@ pub fn Reusable(RestRoot:&Path) -> bool {
 /// another product, `Cwd_Unavailable` when the current directory cannot be
 /// read, and `Server_Build_Failed: <message>` when `Rest::Server::Fn` fails.
 pub async fn Build(RestRoot:&Path) -> Result<(), String> {
+
 	if !RestRoot.is_dir() {
 		return Err("Rest_Directory_Missing".into());
 	}
@@ -120,6 +128,7 @@ pub async fn Build(RestRoot:&Path) -> Result<(), String> {
 ///
 /// Returns `Server_Tree_Missing` when the resolved target is not a directory.
 pub fn Root(RestRoot:&Path) -> Result<PathBuf, String> {
+
 	let Paths = Rest::Layout::Default::Fn();
 
 	let Target = Hosted::File::Canonical::Fn(&RestRoot.join(Paths.Target));
@@ -138,6 +147,7 @@ pub fn Root(RestRoot:&Path) -> Result<PathBuf, String> {
 /// Returns `Server_Entry_Missing` when neither `serve.js` nor
 /// `out/server-main.js` is a file.
 pub fn Entry(ServerRoot:&Path) -> Result<String, String> {
+
 	for Relative in ["serve.js", "out/server-main.js"] {
 		if ServerRoot.join(Relative).is_file() {
 			return Ok(Relative.to_string());

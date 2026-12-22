@@ -15,5 +15,6 @@ use oxc_ast::ast::PropertyKey;
 
 /// Reads an exact static property key name, or `None` when computed.
 pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
+
 	Schema::Schema::Key_Name(Key)
 }

@@ -19,6 +19,7 @@
 
 /// Runs the recording example into `Root`.
 pub fn Fn(Root:&std::path::Path) -> Result<Water::Report::Struct, String> {
+
 	let Call = crate::Call::Struct { Value:"hello".into() };
 
 	let Port = "Example/Record/call";
@@ -41,7 +42,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<Water::Report::Struct, String> {
 			Weave:Vec::new(),
 			Wire:Vec::new(),
 		},
+
 		&Water::Repository::Struct::New(Root),
+
 		&vec![Water::Event::Struct {
 			Port:Port.into(),
 

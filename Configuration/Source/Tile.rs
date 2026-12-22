@@ -20,6 +20,7 @@ pub mod From;
 /// A preserved port row (what lands).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Key: `<Route>/<Surface>` (clone: `<base>@<depth>`).
 	pub ID:String,
 

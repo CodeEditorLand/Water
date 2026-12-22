@@ -13,9 +13,11 @@
 //!   `Core::Surface::Union_Declared`.
 
 use bbtree::unsync::BBTreeSet;
+
 use Schema::Schema::Model;
 
 /// Returns the declared union for normalization.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<String>) -> BBTreeSet<String> {
+
 	Core::Surface::Union_Declared(Model, Dictionary)
 }

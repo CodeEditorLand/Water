@@ -22,6 +22,7 @@ use Schema::Schema::Model;
 /// Returns a path-prefixed error when `Schema.json` is missing, unreadable or
 /// malformed.
 pub fn Fn(WaterDir:&Path) -> Result<Model, String> {
+
 	let Path = WaterDir.join("Schema.json");
 
 	serde_json::from_value::<Model>(

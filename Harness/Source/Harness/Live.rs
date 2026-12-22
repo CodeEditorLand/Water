@@ -32,10 +32,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::watch;
 
 /// The running reader; `Stop` ends it and removes the socket.
 pub struct Guard {
+
 	Sender:Option<watch::Sender<bool>>,
 
 	Task:Option<tokio::task::JoinHandle<()>>,
@@ -44,6 +46,7 @@ pub struct Guard {
 }
 
 impl Guard {
+
 	/// A guard that owns no socket (non-unix or tests).
 	pub fn Empty() -> Self { Self { Sender:None, Task:None, Socket:None } }
 
@@ -64,12 +67,14 @@ impl Guard {
 }
 
 impl Drop for Guard {
+
 	fn drop(&mut self) { self.Stop(); }
 }
 
 /// The socket path for one harness run (short deterministic path under the
 /// temp dir so `sockaddr_un` stays below `SUN_LEN` on macOS).
 pub fn Socket(WaterDir:&Path) -> PathBuf {
+
 	let Text = WaterDir.to_string_lossy();
 
 	let mut Hash:u64 = 0xCBF29CE484222325;
@@ -95,6 +100,7 @@ pub fn Start(
 
 	Store:Arc<Mutex<::Events::Durable::Store>>,
 ) -> Result<Guard, String> {
+
 	#[cfg(not(unix))]
 	{
 		let _ = (WaterDir, Store);
@@ -114,6 +120,7 @@ fn Start_Unix(
 
 	Store:Arc<Mutex<::Events::Durable::Store>>,
 ) -> Result<Guard, String> {
+
 	use tokio::{
 		io::{AsyncBufReadExt, BufReader},
 		net::UnixListener,

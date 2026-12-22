@@ -22,6 +22,7 @@ use crate::Surface::{Entry::Entry, Kind};
 
 /// Reads and validates a generated `SurfaceTable.json`.
 pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
+
 	let Text = Hosted::File::Read::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
@@ -49,6 +50,7 @@ pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
 				.ok_or_else(|| {
 					format!(
 						"{}: surfaces[{Index}].{Key} is not a non-empty string",
+
 						Path.display()
 					)
 				})
@@ -58,6 +60,7 @@ pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
 			Object.get(Key).and_then(|Each| Each.as_bool()).ok_or_else(|| {
 				format!(
 					"{}: surfaces[{Index}].{Key} is not a boolean",
+
 					Path.display()
 				)
 			})

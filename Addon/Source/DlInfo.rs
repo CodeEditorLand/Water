@@ -20,6 +20,7 @@ use std::os::raw::{c_char, c_void};
 #[cfg(unix)]
 #[repr(C)]
 struct Struct {
+
 	/// Pathname of the shared object containing the address.
 	dli_fname:*const c_char,
 
@@ -43,23 +44,29 @@ unsafe extern "C" {
 
 #[cfg(windows)]
 unsafe extern "system" {
+
 	/// Fills `module` with the loaded module that contains `address`.
 	fn GetModuleHandleExW(
 		flags:u32,
+
 		address:*const u16,
+
 		module:*mut *mut c_void,
 	) -> i32;
 
 	/// Writes the full path of `module` into `filename`.
 	fn GetModuleFileNameW(
 		module:*mut c_void,
+
 		filename:*mut u16,
+
 		size:u32,
 	) -> u32;
 }
 
 /// Returns the file path for `Anchor`, or an empty string.
 pub fn Fn(Anchor:*const c_void) -> String {
+
 	#[cfg(unix)]
 	{
 		let mut Info = Struct {
@@ -74,6 +81,7 @@ pub fn Fn(Anchor:*const c_void) -> String {
 
 		if unsafe { dladdr(Anchor, &mut Info) } != 0
 			&& !Info.dli_fname.is_null()
+
 		{
 			return unsafe { std::ffi::CStr::from_ptr(Info.dli_fname) }
 				.to_string_lossy()
@@ -96,7 +104,9 @@ pub fn Fn(Anchor:*const c_void) -> String {
 		let Found = unsafe {
 			GetModuleHandleExW(
 				FROM_ADDRESS | UNCHANGED_REFCOUNT,
+
 				Anchor as *const u16,
+
 				&mut Module,
 			)
 		};
@@ -110,7 +120,9 @@ pub fn Fn(Anchor:*const c_void) -> String {
 		let Length = unsafe {
 			GetModuleFileNameW(
 				Module,
+
 				Buffer.as_mut_ptr(),
+
 				Buffer.len() as u32,
 			)
 		};

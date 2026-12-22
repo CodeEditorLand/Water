@@ -26,6 +26,7 @@ pub mod Strand;
 /// Parsed graph of ports, wires and weaves.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Port in the Fabric.
 	pub Port:Vec<crate::Port::Struct>,
 
@@ -37,6 +38,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Finds a port by id.
 	pub fn Find(&self, ID:&str) -> Option<&crate::Port::Struct> {
 		self.Port.iter().find(|Port| Port.ID == ID)

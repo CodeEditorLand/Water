@@ -67,6 +67,7 @@ fn Product_Planes_Are_Separated() {
 			.ResearchArtifacts
 			.iter()
 			.all(|Each| Each.starts_with("Element/Water/Research/Keys/")),
+
 		"research artifacts must stay under Research/Keys"
 	);
 }
@@ -74,6 +75,7 @@ fn Product_Planes_Are_Separated() {
 /// Proves a product manifest dependency on `ResearchKeys` fails the gate.
 #[test]
 fn Refuses_Product_Research_Dependency() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Mountain = Root.path().join("Element").join("Mountain");
@@ -90,6 +92,7 @@ fn Refuses_Product_Research_Dependency() {
 
 	std::fs::write(
 		Mountain.join("Configuration").join("Source").join("Library.rs"),
+
 		"use ResearchKeys::Row;\n",
 	)
 	.expect("write source");
@@ -104,6 +107,7 @@ fn Refuses_Product_Research_Dependency() {
 
 	assert!(
 		Error.contains("Element/Mountain/Configuration/Source/Library.rs"),
+
 		"{Error}"
 	);
 }
@@ -111,6 +115,7 @@ fn Refuses_Product_Research_Dependency() {
 /// Proves a `Keys.json` artifact under product `Generated` fails the gate.
 #[test]
 fn Refuses_Product_Keys_Artifact() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Generated = Root
@@ -130,6 +135,7 @@ fn Refuses_Product_Keys_Artifact() {
 
 	assert!(
 		Error.contains("Element/Sky/Configuration/Generated/Keys.json"),
+
 		"{Error}"
 	);
 }

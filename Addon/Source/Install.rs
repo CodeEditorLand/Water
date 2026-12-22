@@ -29,6 +29,7 @@ use napi::Env;
 /// Installs the native surface, opens the durable store, and runs the probe
 /// bootstrap.
 pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
+
 	Events::Armed::Set(
 		std::env::var("WATER_ARMED").map(|Item| Item == "1").unwrap_or(false),
 	);
@@ -52,8 +53,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe {
 		crate::Set::Fn(
 			Raw,
+
 			Object,
+
 			"MaxDepth",
+
 			crate::Int::Fn(Raw, Params.MaxDepth)?,
 		)?
 	};
@@ -61,8 +65,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe {
 		crate::Set::Fn(
 			Raw,
+
 			Object,
+
 			"MaxEvents",
+
 			crate::Int::Fn(Raw, Params.MaxEvents)?,
 		)?
 	};
@@ -70,8 +77,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe {
 		crate::Set::Fn(
 			Raw,
+
 			Object,
+
 			"Flow",
+
 			crate::Text::Fn(Raw, &Params.Flow)?,
 		)?
 	};
@@ -79,8 +89,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe {
 		crate::Set::Fn(
 			Raw,
+
 			Object,
+
 			"ProbePath",
+
 			crate::Text::Fn(Raw, &Params.ProbePath)?,
 		)?
 	};
@@ -92,8 +105,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe {
 		crate::Set::Fn(
 			Raw,
+
 			Object,
+
 			"Surface",
+
 			crate::Array::Fn(Raw, &Params.Surface)?,
 		)?
 	};
@@ -101,8 +117,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe {
 		crate::Set::Fn(
 			Raw,
+
 			Object,
+
 			"Hook",
+
 			crate::Array::Fn(Raw, &Params.Hook)?,
 		)?
 	};
@@ -110,8 +129,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe {
 		crate::Set::Fn(
 			Raw,
+
 			Object,
+
 			"Weave",
+
 			crate::Text::Fn(Raw, &Params.Weave)?,
 		)?
 	};
@@ -123,8 +145,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	unsafe {
 		crate::Set::Fn(
 			Raw,
+
 			Global,
+
 			"__WATER_PROBE_PATH__",
+
 			crate::Text::Fn(Raw, &PathText)?,
 		)?
 	};
@@ -137,8 +162,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 	let Vm = unsafe {
 		crate::Call::Fn(
 			Raw,
+
 			Process,
+
 			GetBuiltin,
+
 			&[crate::Text::Fn(Raw, "vm")?],
 		)?
 	};

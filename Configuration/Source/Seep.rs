@@ -20,6 +20,7 @@ pub mod Check;
 /// One traversal of a wire.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Seep id, e.g. `seep:<from>/<to>`.
 	pub ID:String,
 

@@ -49,11 +49,13 @@
 			if (Value === undefined || Value === null) return 0;
 
 			if (Buffer.isBuffer(Value) || Value instanceof Uint8Array)
+
 				return Value.byteLength;
 
 			if (typeof Value === "string") return Buffer.byteLength(Value);
 
 			if (typeof Value === "number" || typeof Value === "boolean")
+
 				return 8;
 
 			const Text = JSON.stringify(Value);
@@ -377,6 +379,7 @@
 			Ports.has(MessagePort) ||
 			MessagePort.prototype.__WaterPortPatched
 		)
+
 			return;
 
 		const Original = MessagePort.prototype.postMessage;
@@ -402,6 +405,7 @@
 	/** Recursively proxy a VS Code API object so each method is wrapped. */
 	const WrapVSCode = (API: any, Prefix: string): any => {
 		if (!API || (typeof API !== "object" && typeof API !== "function"))
+
 			return API;
 
 		if (Proxies.has(API)) return Proxies.get(API);
@@ -415,9 +419,11 @@
 				const NextPrefix: string = Prefix ? Prefix + "/" + Prop : Prop;
 
 				if (typeof Value === "function")
+
 					return Wrap("VSCodeAPI/" + NextPrefix, Value.bind(Target));
 
 				if (Value && typeof Value === "object")
+
 					return WrapVSCode(Value, NextPrefix);
 
 				return Value;
@@ -468,6 +474,7 @@
 			!Loaded ||
 			(typeof Loaded !== "object" && typeof Loaded !== "function")
 		)
+
 			return Loaded;
 
 		if (PatchedModules.has(Loaded)) return Loaded;
@@ -492,6 +499,7 @@
 			const Descriptor = Object.getOwnPropertyDescriptor(Loaded, Prop);
 
 			if (!Descriptor || (!Descriptor.writable && !Descriptor.set))
+
 				return;
 
 			const Wrapped = Wrap(Prefix + "/" + Prop, Value.bind(Loaded));
@@ -511,6 +519,7 @@
 			Loaded.promises &&
 			typeof Loaded.promises === "object"
 		)
+
 			PatchBuiltin("fs/promises", Loaded.promises);
 
 		return Loaded;
@@ -550,6 +559,7 @@
 			typeof Loaded !== "object" ||
 			PatchedBindings.has(Loaded)
 		)
+
 			return;
 
 		PatchedBindings.add(Loaded);
@@ -568,6 +578,7 @@
 			const Descriptor = Object.getOwnPropertyDescriptor(Loaded, Prop);
 
 			if (!Descriptor || (!Descriptor.writable && !Descriptor.set))
+
 				return;
 
 			const Wrapped = Wrap(
@@ -617,6 +628,7 @@
 				typeof Descriptor.value !== "function" ||
 				Descriptor.value.__WaterSurface
 			)
+
 				return;
 
 			if (!Descriptor.writable && !Descriptor.set) return;
@@ -742,6 +754,7 @@
 			!RPCProtocol.prototype ||
 			RPCProtocol.prototype.__WaterHooked
 		)
+
 			return;
 
 		const OriginalGetProxy = RPCProtocol.prototype.getProxy;
@@ -864,6 +877,7 @@
 							typeof URL !== "string" ||
 							!/(^|\/)rpcProtocol\.js(?:\?|$)/.test(URL)
 						)
+
 							return Result;
 
 						const Source =
@@ -872,6 +886,7 @@
 								: Buffer.from(Result.source).toString("utf8");
 
 						if (!/\bclass\s+RPCProtocol\b/.test(Source))
+
 							return Result;
 
 						return {
@@ -928,7 +943,9 @@
 
 		try {
 			if (Native && typeof Native.armed === "function" && Native.armed())
+
 				Env.WATER_ARMED = "1";
+
 			else delete Env.WATER_ARMED;
 		} catch (Error) {}
 
@@ -939,11 +956,13 @@
 		const SourceArgs = Given
 			? Next.execArgv
 			: Array.isArray(process.execArgv)
+
 				? process.execArgv
 				: [];
 
 		const Filtered = Given
 			? SourceArgs.slice()
+
 			: SourceArgs.filter((Arg: string) => !Arg.startsWith("--inspect"));
 
 		if (PreloadPath && Filtered.indexOf(PreloadPath) === -1) {
@@ -986,25 +1005,39 @@
 
 				if (Name === "exec") {
 					if (LooksLikeOptions(1)) Args[1] = InjectEnv(Args[1]);
+
 					else if (typeof Args[1] === "function")
+
 						Args.splice(1, 0, InjectEnv({}));
+
 					else Args[1] = InjectEnv(Args[1]);
 				} else if (Name === "fork") {
 					if (LooksLikeOptions(2)) Args[2] = InjectEnv(Args[2]);
+
 					else if (LooksLikeOptions(1))
+
 						Args.splice(2, 0, InjectEnv({}));
+
 					else Args.push(InjectEnv({}));
 				} else if (Name === "execFile") {
 					if (LooksLikeOptions(2)) Args[2] = InjectEnv(Args[2]);
+
 					else if (LooksLikeOptions(1))
+
 						Args.splice(2, 0, InjectEnv({}));
+
 					else if (typeof Args[2] === "function")
+
 						Args.splice(2, 0, InjectEnv({}));
+
 					else Args.push(InjectEnv({}));
 				} else {
 					if (LooksLikeOptions(2)) Args[2] = InjectEnv(Args[2]);
+
 					else if (LooksLikeOptions(1))
+
 						Args.splice(2, 0, InjectEnv({}));
+
 					else Args.push(InjectEnv({}));
 				}
 
@@ -1103,6 +1136,7 @@
 			if (Loaded.RPCProtocol) HookRPC(Loaded.RPCProtocol);
 
 			if (Loaded.default && Loaded.default.RPCProtocol)
+
 				HookRPC(Loaded.default.RPCProtocol);
 		}
 
@@ -1128,6 +1162,7 @@
 			!Path ||
 			typeof Path.resolve !== "function"
 		)
+
 			return;
 
 		let Base: string;
@@ -1194,6 +1229,7 @@
 					if (Loaded.RPCProtocol) HookRPC(Loaded.RPCProtocol);
 
 					if (Loaded.default && Loaded.default.RPCProtocol)
+
 						HookRPC(Loaded.default.RPCProtocol);
 				}
 
@@ -1208,6 +1244,7 @@
 	const Snapshot = (): number => {
 		try {
 			if (Native && typeof Native.uv_snapshot === "function")
+
 				return Native.uv_snapshot();
 		} catch (Error) {}
 

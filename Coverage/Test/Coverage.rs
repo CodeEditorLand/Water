@@ -91,6 +91,7 @@ fn Model() -> Model {
 
 /// Writes a typed `Schema.json` into `Dir`.
 fn Write_Schema(Dir:&Path) {
+
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write::Fn(&Dir.join("Schema.json"), &Model())
@@ -100,10 +101,12 @@ fn Write_Schema(Dir:&Path) {
 /// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
 /// deduplication).
 fn Write_Dictionary(Dir:&Path) {
+
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
+
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/tasks/registerTaskProvider",
@@ -117,6 +120,7 @@ fn Write_Dictionary(Dir:&Path) {
 
 /// Writes a `Map/Mountain.json` with exact, fuzzy and none rows.
 fn Write_Map(Dir:&Path) {
+
 	let Map = json!({
 		"files": [
 			{
@@ -154,6 +158,7 @@ fn Write_Map(Dir:&Path) {
 
 /// Writes the generated Water artifact whose keys are schema fields.
 fn Write_Generated(Dir:&Path) {
+
 	let Path = Dir
 		.join("Generated")
 		.join("Water")
@@ -164,6 +169,7 @@ fn Write_Generated(Dir:&Path) {
 
 	JSON::Write::Fn(
 		&Path,
+
 		&json!({
 			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
 		}),
@@ -173,6 +179,7 @@ fn Write_Generated(Dir:&Path) {
 
 /// Writes a plain events JSON array with `Port` keys.
 fn Write_Events(Dir:&Path, Ports:&[&str]) {
+
 	let Items:Vec<serde_json::Value> = Ports
 		.iter()
 		.map(|Port| {
@@ -195,6 +202,7 @@ fn Write_Events(Dir:&Path, Ports:&[&str]) {
 /// Writes `<Dir>/Harness/Events.json` in the drained shape
 /// `{events, drained, targets}`.
 fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
+
 	let Items:Vec<serde_json::Value> = Ports
 		.iter()
 		.map(|Port| {
@@ -229,6 +237,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 
 /// Writes `<Dir>/Unobservable.json` rows `{Surface, Witness}`.
 fn Write_Unobservable(Dir:&Path, Rows:&[(&str, &str)]) {
+
 	let Items:Vec<serde_json::Value> = Rows
 		.iter()
 		.map(|(Surface, Witness)| {
@@ -245,6 +254,7 @@ fn Write_Unobservable(Dir:&Path, Rows:&[(&str, &str)]) {
 
 /// Writes `<Dir>/Policy.json` rows with `Surface` names.
 fn Write_Policy(Dir:&Path, Surfaces:&[&str]) {
+
 	let Rows:Vec<serde_json::Value> = Surfaces
 		.iter()
 		.map(|Surface| {
@@ -263,6 +273,7 @@ fn Write_Policy(Dir:&Path, Surfaces:&[&str]) {
 
 /// Reads a JSON pointer array into a vector of strings.
 fn Strings(Value:&serde_json::Value, Pointer:&str) -> Vec<String> {
+
 	Value
 		.pointer(Pointer)
 		.and_then(|Item| Item.as_array())
@@ -274,12 +285,14 @@ fn Strings(Value:&serde_json::Value, Pointer:&str) -> Vec<String> {
 
 /// Whether `Items` is in non-decreasing order.
 fn Sorted(Items:&[String]) -> bool {
+
 	Items.windows(2).all(|Pair| Pair[0] <= Pair[1])
 }
 
 /// Checks counts, gap lists, sorted output and the written `Coverage.json`.
 #[test]
 fn Counts_And_Gaps_With_Events() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -294,6 +307,7 @@ fn Counts_And_Gaps_With_Events() {
 
 	Write_Events(
 		&Dir,
+
 		&["completionProvider", "VSCodeAPI/languages/registerHoverProvider"],
 	);
 
@@ -302,11 +316,13 @@ fn Counts_And_Gaps_With_Events() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()),
+
 		Some(4)
 	);
 
@@ -314,21 +330,25 @@ fn Counts_And_Gaps_With_Events() {
 		Value
 			.pointer("/counts/dictionaryDeclared")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
+
 		Some(4)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
@@ -336,27 +356,36 @@ fn Counts_And_Gaps_With_Events() {
 		Value
 			.pointer("/counts/dictionaryObserved")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
+
 		Some(3)
 	);
 
 	assert_eq!(
 		Strings(&Value, "/declared"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"completionProvider",
+
 			"hoverProvider",
+
 			"registerHoverProvider",
+
 			"setNotebookTypeResolver"
 		]
 	);
@@ -364,10 +393,14 @@ fn Counts_And_Gaps_With_Events() {
 	// Fuzzy/none map rows and the ungenerated completion surface stay out.
 	assert_eq!(
 		Strings(&Value, "/emitted"),
+
 		vec![
 			"Mountain/registerHoverProvider",
+
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"hoverProvider",
+
 			"registerHoverProvider"
 		]
 	);
@@ -375,11 +408,13 @@ fn Counts_And_Gaps_With_Events() {
 	// Observed ports normalize to the declared union (final segment match).
 	assert_eq!(
 		Strings(&Value, "/observed"),
+
 		vec!["completionProvider", "registerHoverProvider"]
 	);
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+
 		Some(true)
 	);
 
@@ -388,17 +423,22 @@ fn Counts_And_Gaps_With_Events() {
 	// Gap = declared - emitted - observed.
 	assert_eq!(
 		Strings(&Value, "/gap/declared"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"setNotebookTypeResolver"
 		]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/gap/emitted"),
+
 		vec![
 			"Mountain/registerHoverProvider",
+
 			"VSCodeAPI/languages/registerHoverProvider"
 		]
 	);
@@ -407,10 +447,15 @@ fn Counts_And_Gaps_With_Events() {
 
 	for Pointer in [
 		"/declared",
+
 		"/emitted",
+
 		"/observed",
+
 		"/gap/declared",
+
 		"/gap/emitted",
+
 		"/gap/observed",
 	] {
 		assert!(Sorted(&Strings(&Value, Pointer)), "{Pointer} not sorted");
@@ -419,6 +464,7 @@ fn Counts_And_Gaps_With_Events() {
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Coverage.json"))
 			.expect("Coverage.json parses"),
+
 		Value
 	);
 }
@@ -427,6 +473,7 @@ fn Counts_And_Gaps_With_Events() {
 /// unmatched ports are kept.
 #[test]
 fn Harness_Drained_Events_Preferred_And_Normalized() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -448,9 +495,12 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 
 	Write_Events_Harness(
 		&Dir,
+
 		&[
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"Node/fs/readFileSync",
 		],
 	);
@@ -460,16 +510,19 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
@@ -477,16 +530,19 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 		Value
 			.pointer("/counts/dictionaryObserved")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
+
 		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
 	);
 
@@ -494,6 +550,7 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+
 		Some(true)
 	);
 }
@@ -502,6 +559,7 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 /// observed counts.
 #[test]
 fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -510,6 +568,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
+
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/languages/registerHoverProvider",
@@ -523,9 +582,12 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	Write_Events(
 		&Dir,
+
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/fetchTasksExtra",
 		],
 	);
@@ -535,11 +597,13 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()),
+
 		Some(4)
 	);
 
@@ -547,21 +611,25 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 		Value
 			.pointer("/counts/dictionaryDeclared")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
@@ -569,26 +637,31 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 		Value
 			.pointer("/counts/dictionaryObserved")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
+
 		Some(4)
 	);
 
 	assert_eq!(
 		Strings(&Value, "/observed"),
+
 		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/unmatched"),
+
 		vec!["VSCodeAPI/tasks/fetchTasksExtra"]
 	);
 
@@ -597,30 +670,39 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
+
 		"fetchTasks".to_string(),
 	]);
 
 	assert_eq!(
 		Coverage::Normalize_Preferred(
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			&Schema,
+
 			&Dictionary
 		),
+
 		Some("registerHoverProvider".to_string())
 	);
 
 	assert_eq!(
 		Coverage::Normalize_Preferred(
 			"VSCodeAPI/tasks/fetchTasks",
+
 			&Schema,
+
 			&Dictionary
 		),
+
 		Some("VSCodeAPI/tasks/fetchTasks".to_string())
 	);
 
 	assert_eq!(
 		Coverage::Normalize_Preferred("Other/fetchTasks", &Schema, &Dictionary),
+
 		Some("fetchTasks".to_string())
 	);
 }
@@ -628,6 +710,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 /// Checks observation from `Tile/**/*.json` when no events file exists.
 #[test]
 fn Observed_From_Tile_Receipts_When_No_Events() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -652,6 +735,7 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 
 	JSON::Write::Fn(
 		&TilePath,
+
 		&json!({
 			"Id": "R3/hoverProvider",
 			"Route": "R3",
@@ -666,21 +750,25 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
+
 		Some(5)
 	);
 
@@ -688,16 +776,22 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+
 		Some(true)
 	);
 
 	assert_eq!(
 		Strings(&Value, "/gap/declared"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"completionProvider",
+
 			"registerHoverProvider",
+
 			"setNotebookTypeResolver"
 		]
 	);
@@ -706,6 +800,7 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 /// Checks that repeated runs produce identical values and output bytes.
 #[test]
 fn Deterministic_Output_Across_Runs() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -728,11 +823,13 @@ fn Deterministic_Output_Across_Runs() {
 
 	assert_eq!(
 		First,
+
 		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("second run")
 	);
 
 	assert_eq!(
 		FirstText,
+
 		std::fs::read_to_string(Dir.join("Coverage.json"))
 			.expect("second file")
 	);
@@ -744,6 +841,7 @@ fn Deterministic_Output_Across_Runs() {
 /// `Schema`.
 #[test]
 fn Parses_Editor_When_Schema_JSON_Is_Absent() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -780,12 +878,14 @@ fn Parses_Editor_When_Schema_JSON_Is_Absent() {
 
 	std::fs::copy(
 		Staging.join("languageFeatures.ts"),
+
 		FeaturesDir.join("languageFeatures.ts"),
 	)
 	.expect("copy languageFeatures.ts");
 
 	std::fs::copy(
 		Staging.join("extHost.api.impl.ts"),
+
 		ExtHostDir.join("extHost.api.impl.ts"),
 	)
 	.expect("copy extHost.api.impl.ts");
@@ -794,11 +894,13 @@ fn Parses_Editor_When_Schema_JSON_Is_Absent() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()),
+
 		Some(4)
 	);
 
@@ -806,23 +908,31 @@ fn Parses_Editor_When_Schema_JSON_Is_Absent() {
 		Value
 			.pointer("/counts/dictionaryDeclared")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Strings(&Value, "/declared"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"completionProvider",
+
 			"hoverProvider",
+
 			"registerHoverProvider",
+
 			"setNotebookTypeResolver"
 		]
 	);
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+
 		Some(false)
 	);
 }
@@ -831,6 +941,7 @@ fn Parses_Editor_When_Schema_JSON_Is_Absent() {
 /// Editor without schema sources.
 #[test]
 fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -876,6 +987,7 @@ fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
 
 	assert!(
 		Error.contains("schema sources not found"),
+
 		"unexpected error: {Error}"
 	);
 }
@@ -884,6 +996,7 @@ fn Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events() {
 /// of `route/gap`, and stay sorted and deterministic.
 #[test]
 fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -892,6 +1005,7 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
+
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/tasks/fetchTasks",
@@ -906,13 +1020,16 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 
 	Write_Events(
 		&Dir,
+
 		&["completionProvider", "VSCodeAPI/languages/registerHoverProvider"],
 	);
 
 	Write_Unobservable(
 		&Dir,
+
 		&[
 			("VSCodeAPI/tasks/registerTaskProvider", "witness b"),
+
 			("VSCodeAPI/tasks/fetchTasks", "witness a"),
 		],
 	);
@@ -922,6 +1039,7 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 
 	assert_eq!(
 		Value.pointer("/counts/unobservable").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
@@ -929,27 +1047,33 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 		Value
 			.pointer("/route/counts/unobservable")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Strings(&Value, "/unobservable"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider"
 		]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/route/unobservable"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider"
 		]
 	);
 
 	assert_eq!(
 		Strings(&Value, "/route/gap"),
+
 		vec!["VSCodeAPI/tasks/extraTask"]
 	);
 
@@ -960,6 +1084,7 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Coverage.json"))
 			.expect("Coverage.json parses"),
+
 		Value
 	);
 }
@@ -967,6 +1092,7 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 /// Checks refusals for malformed `Unobservable.json` shapes and rows.
 #[test]
 fn Refuses_Malformed_Unobservable_Rows() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -989,6 +1115,7 @@ fn Refuses_Malformed_Unobservable_Rows() {
 	// Non-array top-level shape.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!({
 			"Surface": "VSCodeAPI/tasks/fetchTasks",
 			"Witness": "witness"
@@ -1001,12 +1128,14 @@ fn Refuses_Malformed_Unobservable_Rows() {
 
 	assert!(
 		Error.contains("expected an array of unobservable rows"),
+
 		"unexpected error: {Error}"
 	);
 
 	// Row missing Surface.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Witness": "witness" }]),
 	)
 	.expect("write missing Surface row");
@@ -1019,6 +1148,7 @@ fn Refuses_Malformed_Unobservable_Rows() {
 	// Row with non-string Surface.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": 1, "Witness": "witness" }]),
 	)
 	.expect("write non-string Surface row");
@@ -1031,6 +1161,7 @@ fn Refuses_Malformed_Unobservable_Rows() {
 	// Row with empty Surface.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "   ", "Witness": "witness" }]),
 	)
 	.expect("write empty Surface row");
@@ -1044,6 +1175,7 @@ fn Refuses_Malformed_Unobservable_Rows() {
 /// Checks refusals for missing, non-string or empty `Witness` rows.
 #[test]
 fn Refuses_Empty_Unobservable_Witness() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -1057,6 +1189,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 	// Row missing Witness.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks" }]),
 	)
 	.expect("write missing Witness row");
@@ -1069,6 +1202,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 	// Row with empty Witness.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": "" }]),
 	)
 	.expect("write empty Witness row");
@@ -1081,6 +1215,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 	// Row with whitespace-only Witness.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": "   " }]),
 	)
 	.expect("write whitespace Witness row");
@@ -1093,6 +1228,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 	// Row with non-string Witness.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": 1 }]),
 	)
 	.expect("write non-string Witness row");
@@ -1106,6 +1242,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 /// Writes the minimal Water fixture whose route partition is closed: every
 /// route-declared surface is observed, with zero gap and zero unmatched.
 fn Write_Closed_Route(Dir:&Path) {
+
 	Write_Schema(Dir);
 
 	Write_Dictionary(Dir);
@@ -1114,9 +1251,12 @@ fn Write_Closed_Route(Dir:&Path) {
 
 	Write_Events(
 		Dir,
+
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
 		],
 	);
@@ -1126,6 +1266,7 @@ fn Write_Closed_Route(Dir:&Path) {
 /// `route/policyMissing` and fails `Coverage::Check` with a sample.
 #[test]
 fn Policy_Missing_Fails_Route_Check() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -1134,6 +1275,7 @@ fn Policy_Missing_Fails_Route_Check() {
 
 	Write_Policy(
 		&Dir,
+
 		&["VSCodeAPI/tasks/fetchTasks", "VSCodeAPI/tasks/registerTaskProvider"],
 	);
 
@@ -1144,11 +1286,13 @@ fn Policy_Missing_Fails_Route_Check() {
 		Value
 			.pointer("/route/counts/policyMissing")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Strings(&Value, "/route/policyMissing"),
+
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
@@ -1158,6 +1302,7 @@ fn Policy_Missing_Fails_Route_Check() {
 
 	assert!(
 		Error.contains("VSCodeAPI/languages/registerHoverProvider"),
+
 		"unexpected error: {Error}"
 	);
 }
@@ -1166,6 +1311,7 @@ fn Policy_Missing_Fails_Route_Check() {
 /// `policyMissing == 0` and pass `Coverage::Check`.
 #[test]
 fn Policy_Complete_Passes_Route_Check() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -1174,9 +1320,12 @@ fn Policy_Complete_Passes_Route_Check() {
 
 	Write_Policy(
 		&Dir,
+
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
 		],
 	);
@@ -1188,6 +1337,7 @@ fn Policy_Complete_Passes_Route_Check() {
 		Value
 			.pointer("/route/counts/policyMissing")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(0)
 	);
 
@@ -1197,6 +1347,7 @@ fn Policy_Complete_Passes_Route_Check() {
 
 	assert!(
 		Detail.contains("gap 0 policyMissing 0 unmatched 0"),
+
 		"unexpected detail: {Detail}"
 	);
 }

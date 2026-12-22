@@ -27,6 +27,7 @@ use clap::Subcommand;
 /// The ExampleRecord verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
+
 	/// Run the recording example
 	#[command(name = "Run")]
 	Run {

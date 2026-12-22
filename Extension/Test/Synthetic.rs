@@ -473,6 +473,7 @@ fn Fixture_Schema_Drives_Generated_Output() {
 	assert_eq!(
 		Synthetic::Fn(&Model, &Dictionary, &Out)
 			.expect("fixture synthetic package writes"),
+
 		4
 	);
 
@@ -485,30 +486,39 @@ fn Fixture_Schema_Drives_Generated_Output() {
 
 	assert_eq!(
 		FuzzSkip_Surfaces(&FuzzSkip),
+
 		vec!["VSCodeAPI/env/openExternal"]
 	);
 
 	assert_eq!(
 		Fuzzable_Surfaces(&FuzzSkip),
+
 		vec![
 			"VSCodeAPI/commands/executeCommand",
+
 			"VSCodeAPI/window/activeTextEditor"
 		]
 	);
 
 	assert_eq!(
 		Strategy_Entry_Surfaces(&FuzzSkip, "Mock"),
+
 		vec![
 			"VSCodeAPI/window/showInputBox",
+
 			"VSCodeAPI/window/showOpenDialog",
+
 			"VSCodeAPI/window/showQuickPick",
+
 			"VSCodeAPI/window/showSaveDialog",
+
 			"VSCodeAPI/window/showWorkspaceFolderPick"
 		]
 	);
 
 	assert_eq!(
 		Strategy_Entry_Surfaces(&FuzzSkip, "Sandbox"),
+
 		vec!["VSCodeAPI/workspace/applyEdit"]
 	);
 
@@ -538,17 +548,22 @@ fn Fixture_Schema_Drives_Generated_Output() {
 	// Near-duplicate names absent from the fixture must not be invented.
 	for Absent in [
 		"registerCodeActionProvider",
+
 		"registerInlineCompletionsProvider",
+
 		"registerDocumentOnDropEditProvider",
+
 		"registerHoverProvider",
 	] {
 		assert!(
 			!Register_Provider_Tokens(&Extension_Text).contains(Absent),
+
 			"extension.js invented {Absent}"
 		);
 
 		assert!(
 			!Register_Provider_Tokens(&Package_Text).contains(Absent),
+
 			"package.json invented {Absent}"
 		);
 	}
@@ -565,6 +580,7 @@ fn Fixture_Schema_Drives_Generated_Output() {
 
 #[test]
 fn Build_Synthetic_Reads_Schema_JSON() {
+
 	let Model = Fixture_Model();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -582,6 +598,7 @@ fn Build_Synthetic_Reads_Schema_JSON() {
 	assert_eq!(
 		Build::Synthetic::Fn(&Schema, &Dictionary, &Out)
 			.expect("synthetic build reads Schema.json"),
+
 		4
 	);
 
@@ -596,15 +613,19 @@ fn Build_Synthetic_Reads_Schema_JSON() {
 	assert_eq!(
 		Build::Synthetic::Fn(
 			&Dir.path().join("missing.json"),
+
 			&Dictionary,
+
 			&Out
 		),
+
 		Err("Schema_Missing".to_string())
 	);
 }
 
 #[test]
 fn Rest_Compiled_Base_Build_Still_Works() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Water = Dir.path();
@@ -623,6 +644,7 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 
 	assert_eq!(
 		FuzzSkip["FuzzSkip"][0]["Reason"],
+
 		serde_json::json!("opens an external application")
 	);
 
@@ -637,9 +659,12 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 	assert_eq!(
 		std::fs::read_to_string(Out.join("extension.js"))
 			.expect("read extension.js"),
+
 		Eliminate::Emit::Form(
 			&Out.join("extension.js"),
+
 			Compiled::Text,
+
 			::LibraryExtension::Producer,
 		)
 		.expect("render extension.js")
@@ -665,12 +690,16 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 
 	for Surface in [
 		"VSCodeAPI/commands/executeCommand",
+
 		"VSCodeAPI/workspace/openTextDocument",
+
 		"VSCodeAPI/window/showTextDocument",
+
 		"VSCodeAPI/window/activeTextEditor",
 	] {
 		assert!(
 			Compiled::Text.contains(&format!("\"{Surface}\"")),
+
 			"compiled extension missing exact surface {Surface}"
 		);
 	}
@@ -690,17 +719,20 @@ fn Rest_Compiled_Base_Build_Still_Works() {
 
 	assert!(
 		Commands.iter().all(|Each| !Each.starts_with("waterProbe.call.")),
+
 		"base build has no schema-derived commands"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Out.join("Dictionary.json")).unwrap(),
+
 		"{\"surfaces\":[]}\n"
 	);
 }
 
 #[test]
 fn FuzzAll_Runs_All_Surfaces_Sequentially_And_Deterministic() {
+
 	let Text = Compiled::Text;
 
 	// Activation selects every safe dictionary surface, not a fixed 48 subset.
@@ -739,15 +771,22 @@ fn FuzzAll_Runs_All_Surfaces_Sequentially_And_Deterministic() {
 	// Skip surfaces are loaded from generated FuzzSkip.json, not hardcoded.
 	for Surface in [
 		"VSCodeAPI/env/openExternal",
+
 		"VSCodeAPI/window/showInputBox",
+
 		"VSCodeAPI/window/showOpenDialog",
+
 		"VSCodeAPI/window/showQuickPick",
+
 		"VSCodeAPI/window/showSaveDialog",
+
 		"VSCodeAPI/window/showWorkspaceFolderPick",
+
 		"VSCodeAPI/workspace/applyEdit",
 	] {
 		assert!(
 			!Text.contains(&format!("\"{Surface}\"")),
+
 			"hardcoded skip surface {Surface} remains in compiled extension"
 		);
 	}
@@ -782,6 +821,7 @@ fn FuzzAll_Runs_All_Surfaces_Sequentially_And_Deterministic() {
 
 #[test]
 fn Build_Refuses_Missing_Policy() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Water = Dir.path().join("water");
@@ -804,6 +844,7 @@ fn Build_Refuses_Missing_Policy() {
 
 	assert_eq!(
 		Build::With_Policy(&Water, &Missing, &Out),
+
 		Err("Policy_Missing".to_string())
 	);
 
@@ -816,6 +857,7 @@ fn Build_Refuses_Missing_Policy() {
 
 	assert_eq!(
 		Build::Synthetic::With_WaterDir(&Schema, &Water, None, &Out),
+
 		Err("Policy_Missing".to_string())
 	);
 
@@ -823,12 +865,14 @@ fn Build_Refuses_Missing_Policy() {
 	// parent.
 	assert_eq!(
 		Build::Synthetic::Fn(&Schema, &Water.join("Dictionary.json"), &Out),
+
 		Err("Policy_Missing".to_string())
 	);
 }
 
 #[test]
 fn Build_Derives_FuzzSkip_From_Policy_Data() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Water = Dir.path().join("water");
@@ -849,31 +893,40 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	assert_eq!(
 		Fuzzable_Surfaces(&Fixture),
+
 		vec![
 			"VSCodeAPI/commands/executeCommand",
+
 			"VSCodeAPI/window/activeTextEditor"
 		]
 	);
 
 	assert_eq!(
 		Strategy_Entry_Surfaces(&Fixture, "Mock"),
+
 		vec![
 			"VSCodeAPI/window/showInputBox",
+
 			"VSCodeAPI/window/showOpenDialog",
+
 			"VSCodeAPI/window/showQuickPick",
+
 			"VSCodeAPI/window/showSaveDialog",
+
 			"VSCodeAPI/window/showWorkspaceFolderPick"
 		]
 	);
 
 	assert_eq!(
 		Strategy_Entry_Surfaces(&Fixture, "Sandbox"),
+
 		vec!["VSCodeAPI/workspace/applyEdit"]
 	);
 
 	for Key in ["FuzzSkip", "Mock", "Sandbox"] {
 		for Entry in
 			Fixture[Key].as_array().unwrap_or_else(|| panic!("{Key} array"))
+
 		{
 			Assert_Entry_Fields(Entry);
 		}
@@ -882,6 +935,7 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 	for Entry in Fixture["FuzzSkip"].as_array().expect("FuzzSkip array") {
 		assert!(
 			!Entry["Reason"].as_str().expect("Reason string").is_empty(),
+
 			"skip entry keeps its reason"
 		);
 	}
@@ -900,6 +954,7 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	std::fs::write(
 		&Custom,
+
 		serde_json::json!({
 			"surfaces": [
 				{
@@ -957,11 +1012,13 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	assert_eq!(
 		FuzzSkip_Surfaces(&Custom_Value),
+
 		vec!["VSCodeAPI/custom/skip", "VSCodeAPI/custom/external"]
 	);
 
 	assert_eq!(
 		Custom_Value["FuzzSkip"][0]["Reason"],
+
 		serde_json::json!("custom skip reason")
 	);
 
@@ -970,11 +1027,13 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	assert_eq!(
 		Strategy_Entry_Surfaces(&Custom_Value, "Mock"),
+
 		vec!["VSCodeAPI/custom/mock"]
 	);
 
 	assert_eq!(
 		Strategy_Entry_Surfaces(&Custom_Value, "Sandbox"),
+
 		vec!["VSCodeAPI/custom/sandbox"]
 	);
 
@@ -982,6 +1041,7 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 	assert_eq!(
 		Custom_Value["Sandbox"][0]["Strategy"],
+
 		serde_json::json!("Sandbox")
 	);
 
@@ -993,8 +1053,10 @@ fn Build_Derives_FuzzSkip_From_Policy_Data() {
 
 #[test]
 fn Policy_Parse_Rejects_Malformed_Input() {
+
 	assert_eq!(
 		Build::Parse_Policy("{\"surfaces\":[]}").expect("empty policy parses"),
+
 		Vec::new()
 	);
 
@@ -1053,6 +1115,7 @@ fn Policy_Parse_Rejects_Malformed_Input() {
 
 #[test]
 fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Water = Dir.path().join("water");
@@ -1092,6 +1155,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 		let Effect = Row["Effect"].as_str().expect("Effect");
 
 		if Row["Skip"].as_bool().unwrap_or(false)
+
 			|| Strategy == "Skip"
 			|| Effect == "External"
 		{
@@ -1107,6 +1171,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 
 	assert_eq!(
 		FuzzSkip_Surfaces(&Generated),
+
 		Expected_Skip
 			.iter()
 			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
@@ -1117,6 +1182,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 
 	assert_eq!(
 		Strategy_Entry_Surfaces(&Generated, "Mock"),
+
 		Expected_Mock
 			.iter()
 			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
@@ -1125,6 +1191,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 
 	assert_eq!(
 		Strategy_Entry_Surfaces(&Generated, "Sandbox"),
+
 		Expected_Sandbox
 			.iter()
 			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
@@ -1133,7 +1200,9 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 
 	for (Key, Expected) in [
 		("FuzzSkip", &Expected_Skip),
+
 		("Mock", &Expected_Mock),
+
 		("Sandbox", &Expected_Sandbox),
 	] {
 		let Actual =
@@ -1148,6 +1217,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 			{
 				assert_eq!(
 					Entry[Field], Row[Field],
+
 					"{Key} {Field} is derived from Policy.json"
 				);
 			}
@@ -1159,39 +1229,70 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 	// Strategy maps and per-surface dispatch are loaded from FuzzSkip.json.
 	for Needle in [
 		"function LoadFuzzSkipData(",
+
 		"Array.isArray(Raw.Fuzzable)",
+
 		"Array.isArray(Raw.Mock)",
+
 		"Array.isArray(Raw.Sandbox)",
+
 		"const StrategyBySurface",
+
 		"function RegisterStrategy(",
+
 		"RegisterStrategy(FuzzableEntries, \"Fuzz\")",
+
 		"RegisterStrategy(MockEntries, \"Mock\")",
+
 		"RegisterStrategy(SandboxEntries, \"Sandbox\")",
+
 		"RegisterStrategy(FuzzSkipEntries, \"Skip\")",
+
 		"function StrategyFor(",
+
 		"StrategyFor(Surface) !== \"Skip\"",
+
 		"function RunSurface(",
+
 		"Strategy === \"Skip\"",
+
 		"Strategy === \"Mock\"",
+
 		"Strategy === \"Sandbox\"",
+
 		"MockSurface(Surface, Native)",
+
 		"SandboxSurface(Surface, Native)",
+
 		"FuzzSurface(Surface, Native)",
+
 		"function MockSurface(",
+
 		"function SandboxSurface(",
+
 		"await Value.then(",
+
 		"SandboxIndex += 1;",
+
 		"function MinimalArgs(",
+
 		"workbench.action.closeQuickOpen",
+
 		"function IsUntitled(",
+
 		"untitled:water-sandbox-",
+
 		"Value.scheme === \"untitled\"",
+
 		"\"mock/\" + (Result.Ok ? \"ok\" : \"fail\")",
+
 		"\"sandbox/\" + (Result.Ok ? \"ok\" : \"fail\")",
+
 		"\"fuzz/\" + (Result.Ok ? \"ok\" : \"fail\")",
 	] {
 		assert!(
 			Text.contains(Needle),
+
 			"compiled extension missing strategy logic: {Needle}"
 		);
 	}
@@ -1207,6 +1308,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 
 		assert!(
 			!Text.contains(&format!("\"{Surface}\"")),
+
 			"hardcoded non-Fuzz surface {Surface} remains in compiled \
 			 extension"
 		);
@@ -1215,6 +1317,7 @@ fn Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware() {
 
 #[test]
 fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
+
 	let Model = Fixture_Schema_Model();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -1228,6 +1331,7 @@ fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
 	assert_eq!(
 		Build::Synthetic::Fn(&Fixture_Schema(), &Dictionary, &Out)
 			.expect("synthetic build from fixture schema"),
+
 		1
 	);
 
@@ -1296,25 +1400,37 @@ fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
 
 	for Needle in [
 		"\"API.json\"",
+
 		"function LoadAPIParams(",
+
 		"function BuildTypedArgs(",
+
 		"function TypedSample(",
+
 		"function SurfaceMethodKey(",
+
 		"VSCode.Uri.file(\"/tmp/water-probe\")",
+
 		"new VSCode.Position(0, 0)",
+
 		"new VSCode.Range(0, 0, 0, 0)",
+
 		"CancellationTokenSource",
+
 		"Typed !== null",
+
 		"SampleFor(Member, Index)",
 	] {
 		assert!(
 			Extension_Text.contains(Needle),
+
 			"generated extension missing typed-args logic: {Needle}"
 		);
 	}
 
 	assert!(
 		!Extension_Text.contains("\"window.showInformationMessage\""),
+
 		"API method list must not be hardcoded in extension.js"
 	);
 
@@ -1334,9 +1450,12 @@ fn Synthetic_Build_Emits_API_JSON_From_Fixture_Schema() {
 
 #[test]
 fn Synthetic_Emits_Comments_Controller_Call_Site_With_Disposal() {
+
 	let Model = ::Schema::Schema::Parse::Fn_With_API(
 		&Fixture_Features(),
+
 		&Fixture_ExtHost(),
+
 		&Fixture_VSCode_Dts(),
 	)
 	.expect("fixture schema with API parses");
@@ -1362,6 +1481,7 @@ fn Synthetic_Emits_Comments_Controller_Call_Site_With_Disposal() {
 	assert!(
 		Extension_Text
 			.contains("VSCode.comments.createCommentController(\"\", \"\")"),
+
 		"schema-derived comments call site missing"
 	);
 
@@ -1370,6 +1490,7 @@ fn Synthetic_Emits_Comments_Controller_Call_Site_With_Disposal() {
 	assert!(
 		Extension_Text
 			.contains("\"VSCodeAPI/comments/createCommentController\""),
+
 		"exact comments surface missing"
 	);
 
@@ -1380,6 +1501,7 @@ fn Synthetic_Emits_Comments_Controller_Call_Site_With_Disposal() {
 
 #[test]
 fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Dictionary = Write_Dictionary(Dir.path());
@@ -1393,13 +1515,20 @@ fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
 
 	let Results = Run_Typed_Args(
 		&Out,
+
 		&[
 			"VSCodeAPI/window/showInformationMessage",
+
 			"VSCodeAPI/workspace/openTextDocument",
+
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"VSCodeAPI/window/showTextDocument",
+
 			"VSCodeAPI/window/showQuickPick",
+
 			"VSCodeAPI/chat/createChatParticipant",
+
 			"VSCodeAPI/window/notInFixture",
 		],
 	);
@@ -1407,12 +1536,14 @@ fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
 	// string -> "water"; trailing optional ...items omitted.
 	assert_eq!(
 		Results["VSCodeAPI/window/showInformationMessage"],
+
 		serde_json::json!(["water"])
 	);
 
 	// Uri -> vscode.Uri.file("/tmp/water-probe"); optional options omitted.
 	assert_eq!(
 		Results["VSCodeAPI/workspace/openTextDocument"],
+
 		serde_json::json!([{
 			"fsPath": "/tmp/water-probe",
 			"path": "/tmp/water-probe",
@@ -1423,12 +1554,14 @@ fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
 	// DocumentSelector -> "*"; provider object -> {}.
 	assert_eq!(
 		Results["VSCodeAPI/languages/registerHoverProvider"],
+
 		serde_json::json!(["*", {}])
 	);
 
 	// TextDocument -> opened untitled probe document; optional column omitted.
 	assert_eq!(
 		Results["VSCodeAPI/window/showTextDocument"],
+
 		serde_json::json!([{
 			"kind": "TextDocument",
 			"uri": {
@@ -1441,12 +1574,14 @@ fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
 	// string[] -> []; optional options omitted.
 	assert_eq!(
 		Results["VSCodeAPI/window/showQuickPick"],
+
 		serde_json::json!([[]])
 	);
 
 	// ChatRequestHandler -> real callable function, not undefined/null.
 	assert_eq!(
 		Results["VSCodeAPI/chat/createChatParticipant"],
+
 		serde_json::json!(["water", "__function__"])
 	);
 
@@ -1454,6 +1589,7 @@ fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
 	// back to fuzzy samples.
 	assert_eq!(
 		Results["VSCodeAPI/window/notInFixture"],
+
 		serde_json::Value::Null
 	);
 }
@@ -1463,6 +1599,7 @@ fn Typed_Args_Are_Synthesized_From_Fixture_API_Map() {
 /// generated table is absent.
 #[test]
 fn UI_Scenarios_Copy_From_Generated_Table() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Dictionary = Write_Dictionary(Dir.path());
@@ -1473,6 +1610,7 @@ fn UI_Scenarios_Copy_From_Generated_Table() {
 
 	Hosted::JSON::Write::Fn(
 		&UI,
+
 		&serde_json::json!({
 			"counts": {
 				"commands": 1,
@@ -1505,6 +1643,7 @@ fn UI_Scenarios_Copy_From_Generated_Table() {
 	assert_eq!(
 		std::fs::read(Copy_Out.join("UIScenarios.json"))
 			.expect("read copied scenarios"),
+
 		Expected
 	);
 
@@ -1516,6 +1655,7 @@ fn UI_Scenarios_Copy_From_Generated_Table() {
 	assert_eq!(
 		std::fs::read(Base_Out.join("UIScenarios.json"))
 			.expect("read base scenarios"),
+
 		Expected
 	);
 
@@ -1528,6 +1668,7 @@ fn UI_Scenarios_Copy_From_Generated_Table() {
 	assert_eq!(
 		std::fs::read(Synthetic_Out.join("UIScenarios.json"))
 			.expect("read synthetic scenarios"),
+
 		Expected
 	);
 
@@ -1542,6 +1683,7 @@ fn UI_Scenarios_Copy_From_Generated_Table() {
 
 	assert!(
 		!Missing_Out.join("UIScenarios.json").exists(),
+
 		"absent UI.json copies nothing"
 	);
 
@@ -1551,6 +1693,7 @@ fn UI_Scenarios_Copy_From_Generated_Table() {
 
 	assert!(
 		!Missing_Base.join("UIScenarios.json").exists(),
+
 		"base build without UI.json copies nothing"
 	);
 }

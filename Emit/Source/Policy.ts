@@ -1,4 +1,5 @@
 export interface PolicyRow {
+
 	readonly channel: string;
 
 	readonly effect:
@@ -23,5 +24,6 @@ export const POLICY_BY_SURFACE: Readonly<Record<PolicySurface, PolicyRow>> =
 	__MAP__;
 
 export function FindPolicy(Surface: PolicySurface): PolicyRow | undefined {
+
 	return POLICY_BY_SURFACE[Surface];
 }

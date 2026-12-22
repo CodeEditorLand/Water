@@ -9,6 +9,9 @@
 //!     requires `route/gap == 0` and `unmatched == 0` over the `Coverage.json`
 //!     partition (`declared = observed union policySkipped union unobservable
 //!     union control union gap`).
+//!   - `route_state`: `Flow::RouteState::Check(WaterDir)` validates the R2P2
+//!     ledger (`RouteState.json` or `Target/RouteState.json`), its switch
+//!     invariants, corroboration evidence and product boundary.
 //!   - `reverse` and `reverse_determinism`: `Reverse::Reverse::Fn` twice,
 //!     comparing the raw bytes of `Reverse.json`.
 //!   - `parity` and `parity_determinism`: `Parity::Parity::Fn` twice, comparing
@@ -64,6 +67,7 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 /// Monotonic suffix for fixture scratch directories.
@@ -76,6 +80,7 @@ static Counter:AtomicUsize = AtomicUsize::new(0);
 ///
 /// Returns the write error when `<WaterDir>/Selfcheck.json` cannot be written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
+
 	let mut Checks:Vec<Value> = Vec::new();
 
 	// Coverage gate.
@@ -92,6 +97,14 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		Err(Error) => Check(&mut Checks, "route", false, &Error),
 	}
 
+	// Route-state gate: validates the R2P2 switch invariants and product
+	// boundary before the remaining stages.
+	match crate::RouteState::Check(WaterDir) {
+		Ok(Detail) => Check(&mut Checks, "route_state", true, &Detail),
+
+		Err(Error) => Check(&mut Checks, "route_state", false, &Error),
+	}
+
 	// Reverse gate plus byte determinism across two runs.
 	let Reverse = Reverse::Reverse::Fn(WaterDir);
 
@@ -103,9 +116,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 					Determinism(
 						&mut Checks,
+
 						"reverse_determinism",
+
 						&First,
+
 						Reverse::Reverse::Fn(WaterDir),
+
 						&WaterDir.join("Reverse.json"),
 					);
 				},
@@ -115,8 +132,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 					Check(
 						&mut Checks,
+
 						"reverse_determinism",
+
 						false,
+
 						"Reverse.json unreadable",
 					);
 				},
@@ -141,9 +161,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 					Determinism(
 						&mut Checks,
+
 						"parity_determinism",
+
 						&First,
+
 						Parity::Parity::Fn(WaterDir),
+
 						&WaterDir.join("Parity.json"),
 					);
 				},
@@ -153,8 +177,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 					Check(
 						&mut Checks,
+
 						"parity_determinism",
+
 						false,
+
 						"Parity.json unreadable",
 					);
 				},
@@ -238,6 +265,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 /// Naming gate: every emitted identifier is present in the schema symbols or
 /// dictionary surfaces, and every exact map row names a declared surface.
 fn Naming(WaterDir:&Path) -> Result<String, String> {
+
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
 	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
@@ -273,6 +301,7 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 				Some("rs") => {
 					if let Some(Stem) =
 						File.file_stem().and_then(|Item| Item.to_str())
+
 					{
 						if !Stem.is_empty() {
 							Emitted.insert(Stem.to_string());
@@ -300,7 +329,9 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 
 					Surface::Surface::Gate(
 						&Map,
+
 						&Model,
+
 						File.file_stem()
 							.and_then(|Item| Item.to_str())
 							.unwrap_or(""),
@@ -357,6 +388,7 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 /// Regenerates the TypeScript fixtures from `Schema.json` and proves they
 /// reparse to the same interfaces and methods.
 fn Fixture_Round_Trip(WaterDir:&Path) -> Result<String, String> {
+
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
 	let Temp = Scratch_Dir("round-trip");
@@ -366,6 +398,7 @@ fn Fixture_Round_Trip(WaterDir:&Path) -> Result<String, String> {
 
 		let Reparsed = Schema::Schema::Parse::Fn(
 			&Temp.join("languageFeatures.ts"),
+
 			&Temp.join("extHost.api.impl.ts"),
 		)?;
 
@@ -387,6 +420,7 @@ fn Fixture_Round_Trip(WaterDir:&Path) -> Result<String, String> {
 
 /// Generates the TypeScript fixture texts twice and compares their bytes.
 fn Fixture_Determinism(WaterDir:&Path) -> Result<String, String> {
+
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
 	let First = Schema::Fixture::Texts(&Model)?;
@@ -412,12 +446,15 @@ fn Fixture_Determinism(WaterDir:&Path) -> Result<String, String> {
 /// the reported pass/fail counts. Skips when called from a nested test or
 /// selfcheck so the gate cannot recurse.
 fn Tests() -> Result<String, String> {
+
 	let Manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	if std::env::var_os("WATER_SELFCHECK_TESTS").is_some()
+
 		|| std::env::var_os("CARGO_MANIFEST_DIR")
 			.map(|Dir| Path::new(&Dir) == Manifest)
 			.unwrap_or(false)
+
 	{
 		return Ok("skipped: nested selfcheck".to_string());
 	}
@@ -433,6 +470,7 @@ fn Tests() -> Result<String, String> {
 	if !Metadata.status.success() {
 		return Err(format!(
 			"tests metadata failed: {}",
+
 			Tail(&String::from_utf8_lossy(&Metadata.stderr))
 		));
 	}
@@ -501,6 +539,7 @@ fn Tests() -> Result<String, String> {
 
 /// Sums `test result:` lines into passed, failed and suite counts.
 fn Counts(Text:&str) -> (usize, usize, usize) {
+
 	let mut Passed = 0usize;
 
 	let mut Failed = 0usize;
@@ -542,6 +581,7 @@ fn Counts(Text:&str) -> (usize, usize, usize) {
 
 /// Last few non-empty lines of `Text`, for compact error details.
 fn Tail(Text:&str) -> String {
+
 	let mut Lines:Vec<&str> = Text
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
@@ -558,6 +598,7 @@ fn Tail(Text:&str) -> String {
 /// Windows the `\\?\` verbatim prefix is removed so the result matches the
 /// plain absolute paths `cargo metadata` reports for the crate filter.
 fn Canonical(Path:&Path) -> PathBuf {
+
 	let Resolved =
 		std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf());
 
@@ -580,10 +621,14 @@ fn Canonical(Path:&Path) -> PathBuf {
 /// Creates a unique scratch path under the system temporary directory; any
 /// stale directory at that path is removed first.
 fn Scratch_Dir(Name:&str) -> PathBuf {
+
 	let Dir = std::env::temp_dir().join(format!(
 		"WaterSelfcheck-{}-{}-{}",
+
 		std::process::id(),
+
 		Name,
+
 		Counter.fetch_add(1, Ordering::SeqCst)
 	));
 
@@ -594,6 +639,7 @@ fn Scratch_Dir(Name:&str) -> PathBuf {
 
 /// Appends one check record.
 fn Check(Checks:&mut Vec<Value>, Name:&str, Passed:bool, Detail:&str) {
+
 	Checks.push(json!({ "detail": Detail, "name": Name, "ok": Passed }));
 }
 
@@ -610,6 +656,7 @@ fn Determinism(
 
 	Path:&Path,
 ) {
+
 	match Second {
 		Ok(_) => {
 			match Hosted::File::Bytes::Fn(Path) {

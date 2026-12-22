@@ -16,6 +16,7 @@ use napi_derive::napi;
 /// Sets the probe switch.
 #[napi(js_name = "arm")]
 pub fn Fn(Enabled:bool) -> napi::Result<()> {
+
 	Events::Armed::Set(Enabled);
 
 	Ok(())

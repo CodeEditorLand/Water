@@ -34,6 +34,7 @@ use super::Home;
 ///
 /// Returns `Probe_Missing` when no candidate is a file.
 pub fn Path(WaterDir:&Path) -> Result<String, String> {
+
 	let Given = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
 	Resolve(WaterDir, &Given)
@@ -41,9 +42,12 @@ pub fn Path(WaterDir:&Path) -> Result<String, String> {
 
 /// Candidate addon paths in priority order, including the Land default.
 pub fn Candidates(WaterDir:&Path) -> Vec<PathBuf> {
+
 	vec![
 		WaterDir.join("probe.node"),
+
 		WaterDir.join("debug").join("probe.node"),
+
 		Home::Probe(),
 	]
 }
@@ -54,6 +58,7 @@ pub fn Candidates(WaterDir:&Path) -> Vec<PathBuf> {
 ///
 /// Returns `Probe_Missing` when no candidate is a file.
 pub fn Resolve(WaterDir:&Path, Given:&str) -> Result<String, String> {
+
 	Resolve_With(WaterDir, Given, &Home::Probe())
 }
 
@@ -70,6 +75,7 @@ pub fn Resolve_With(
 
 	Fallback:&Path,
 ) -> Result<String, String> {
+
 	let Given = Given.trim();
 
 	if !Given.is_empty() {
@@ -84,7 +90,9 @@ pub fn Resolve_With(
 
 	for Candidate in [
 		WaterDir.join("probe.node"),
+
 		WaterDir.join("debug").join("probe.node"),
+
 		Fallback.to_path_buf(),
 	] {
 		if Candidate.is_file() {
@@ -98,5 +106,6 @@ pub fn Resolve_With(
 /// Resolves an existing path to an absolute canonical path, falling back to
 /// the input unchanged when canonicalization fails.
 fn Canonical(Path:&Path) -> PathBuf {
+
 	std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf())
 }

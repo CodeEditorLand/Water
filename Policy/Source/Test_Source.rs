@@ -22,11 +22,13 @@ use std::path::{Path, PathBuf};
 
 /// Root directory of the VS Code API test files.
 pub fn Root(Editor:&Path) -> PathBuf {
+
 	Editor.join("src").join("vs").join("workbench").join("api").join("test")
 }
 
 /// Sorted `.ts` files under the VS Code API test root.
 pub fn Files(Editor:&Path) -> Vec<PathBuf> {
+
 	let Root = Root(Editor);
 
 	if !Root.is_dir() {
@@ -38,6 +40,7 @@ pub fn Files(Editor:&Path) -> Vec<PathBuf> {
 
 /// Path relative to the Editor root with forward slashes.
 pub fn Relative(Editor:&Path, Path:&Path) -> String {
+
 	Path.strip_prefix(Editor)
 		.unwrap_or(Path)
 		.components()
@@ -48,10 +51,12 @@ pub fn Relative(Editor:&Path, Path:&Path) -> String {
 
 /// Computes 1-based line and column for a byte offset.
 pub fn Position(Text:&str, Offset:usize) -> (usize, usize) {
+
 	let Prefix = Text.get(..Offset).unwrap_or("");
 
 	(
 		Prefix.matches('\n').count() + 1,
+
 		Prefix
 			.rsplit('\n')
 			.next()
@@ -62,6 +67,7 @@ pub fn Position(Text:&str, Offset:usize) -> (usize, usize) {
 
 /// Collapses whitespace in a byte span of `Text`.
 pub fn Collapsed(Text:&str, Start:usize, End:usize) -> String {
+
 	let Start = Start.min(Text.len());
 
 	let End = End.min(Text.len());

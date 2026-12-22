@@ -16,16 +16,19 @@
 
 /** Shape of the main-thread quick-open proxy. */
 export interface MainThreadQuickOpenShape {
+
 	$showQuickPick(options: QuickPickOptions): Thenable<string | undefined>;
 }
 
 /** Shape of the main-thread bulk-edits proxy. */
 export interface MainThreadBulkEditsShape {
+
 	$tryApplyWorkspaceEdit(edit: WorkspaceEdit): Thenable<boolean>;
 }
 
 /** Proxy identifiers used by the ext-host fixtures. */
 export const MainContext = {
+
 	MainThreadBulkEdits: createProxyIdentifier<MainThreadBulkEditsShape>(
 		"MainThreadBulkEdits",
 	),

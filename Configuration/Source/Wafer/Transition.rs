@@ -32,17 +32,28 @@
 
 /// Seals a Wafer row over its identity, routing, state, owner and depth.
 pub fn Digest_Of(Wafer:&crate::Wafer::Struct) -> String {
+
 	crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
+
 		Wafer.ID,
+
 		Wafer.Route,
+
 		Wafer.Surface,
+
 		Wafer.Provider,
+
 		Wafer.Handler,
+
 		Wafer.To,
+
 		Wafer.Via,
+
 		Wafer.State.Str(),
+
 		Wafer.Owner,
+
 		Wafer.Depth
 	))
 }
@@ -55,6 +66,7 @@ pub fn Fn(
 
 	Why:&str,
 ) -> Result<crate::Wafer::Struct, String> {
+
 	use crate::State::Enum as S;
 
 	let mut NextWafer = Wafer.clone();
@@ -119,7 +131,9 @@ pub fn Fn(
 		_ => {
 			return Err(format!(
 				"Refused: {} --{}-->",
+
 				Wafer.State.Str(),
+
 				Event
 			));
 		},

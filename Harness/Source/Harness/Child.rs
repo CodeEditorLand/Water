@@ -32,10 +32,12 @@ const Poll:Duration = Duration::from_millis(25);
 
 /// Owns one spawned server child.
 pub struct Guard {
+
 	Inner:Option<std::process::Child>,
 }
 
 impl Guard {
+
 	/// Takes ownership of a spawned child.
 	pub fn New(Child:std::process::Child) -> Self { Self { Inner:Some(Child) } }
 
@@ -136,5 +138,6 @@ impl Guard {
 }
 
 impl Drop for Guard {
+
 	fn drop(&mut self) { let _ = self.Stop(); }
 }

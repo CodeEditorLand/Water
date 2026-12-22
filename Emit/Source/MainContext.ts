@@ -1,4 +1,5 @@
 export interface MainContextShapeRow {
+
 	readonly Corroborated: boolean;
 
 	readonly Methods: readonly string[];
@@ -17,6 +18,7 @@ export interface MainContextShapeRow {
 }
 
 export interface MainContextMethodRow {
+
 	readonly Evidence: string;
 
 	readonly Kind: "Relay" | "Upstream";
@@ -51,6 +53,7 @@ export const MAIN_CONTEXT_BY_SURFACE: Readonly<
 > = __SHAPE_MAP__;
 
 export function Find_Shape(Surface: string): MainContextShapeRow | undefined {
+
 	return MAIN_CONTEXT_BY_SURFACE[Surface];
 }
 
@@ -63,5 +66,6 @@ export function Find_Method(
 
 	Method: string,
 ): MainContextMethodRow | undefined {
+
 	return MAIN_CONTEXT_METHOD_BY_KEY[`${Surface}/${Method}`];
 }

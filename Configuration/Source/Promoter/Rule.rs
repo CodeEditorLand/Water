@@ -18,6 +18,7 @@
 /// One promoter rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Pattern: exact port id or prefix ending in `*`.
 	pub Match:String,
 
@@ -32,6 +33,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// The wire object for this rule (the shape `Promoter.json` stores).
 	pub fn To_Value(&self) -> serde_json::Value {
 		serde_json::json!({
