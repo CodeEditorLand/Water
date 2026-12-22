@@ -38,7 +38,7 @@ use ::Flow::{Corroboration, Promotion, RouteState};
 
 /// Writes a fixture JSON file through the shared host owner.
 fn Write(Dir:&Path, Name:&str, Value:&Value) {
-	JSON::Write(&Dir.join(Name), Value).expect("fixture write");
+	JSON::Write::Fn(&Dir.join(Name), Value).expect("fixture write");
 }
 
 /// Builds a green-route target fixture with one observed surface backed by a
@@ -141,7 +141,7 @@ fn Promotes_Corroborated_Rows_To_ProductTile() {
 
 	assert!(Summary["gate"].as_str().expect("gate").contains("gap 0"));
 
-	let Value = JSON::Read(&Dir.join("RouteState.json")).expect("ledger");
+	let Value = JSON::Read::Fn(&Dir.join("RouteState.json")).expect("ledger");
 
 	assert_eq!(Value["counts"]["ProductTile"], json!(1));
 
@@ -204,7 +204,7 @@ fn Promotion_Is_Idempotent() {
 
 	assert_eq!(Second["productTile"], json!(1));
 
-	let Value = JSON::Read(&Dir.join("RouteState.json")).expect("ledger");
+	let Value = JSON::Read::Fn(&Dir.join("RouteState.json")).expect("ledger");
 
 	assert_eq!(Value["counts"]["ProductTile"], json!(1));
 
@@ -230,11 +230,11 @@ fn Refuses_Red_Route_Gate() {
 
 	let Path = Dir.join("Coverage.json");
 
-	let mut Coverage = JSON::Read(&Path).expect("coverage");
+	let mut Coverage = JSON::Read::Fn(&Path).expect("coverage");
 
 	Coverage["route"]["gap"] = json!(["VSCodeAPI/gap"]);
 
-	JSON::Write(&Path, &Coverage).expect("write coverage");
+	JSON::Write::Fn(&Path, &Coverage).expect("write coverage");
 
 	let Error = Promotion::Fn(&Dir).expect_err("red gate");
 
@@ -243,7 +243,7 @@ fn Refuses_Red_Route_Gate() {
 	assert!(Error.contains("gap 1"), "{Error}");
 
 	assert_eq!(
-		JSON::Read(&Dir.join("RouteState.json")).expect("ledger")["counts"]["ProductTile"],
+		JSON::Read::Fn(&Dir.join("RouteState.json")).expect("ledger")["counts"]["ProductTile"],
 		json!(0)
 	);
 }

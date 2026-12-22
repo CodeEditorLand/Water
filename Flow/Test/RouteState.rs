@@ -53,7 +53,7 @@ use ::Flow::{Promotion, RouteState, RouteState::State};
 
 /// Writes a fixture JSON file through the shared host owner.
 fn Write(Dir:&Path, Name:&str, Value:&Value) {
-	JSON::Write(&Dir.join(Name), Value).expect("fixture write");
+	JSON::Write::Fn(&Dir.join(Name), Value).expect("fixture write");
 }
 
 /// A small target fixture with one observed row, one policy-skipped row, one
@@ -162,13 +162,13 @@ fn Promoted() -> (TempDir, PathBuf) {
 
 	let Coverage_Path = Dir.join("Coverage.json");
 
-	let mut Coverage = JSON::Read(&Coverage_Path).expect("coverage");
+	let mut Coverage = JSON::Read::Fn(&Coverage_Path).expect("coverage");
 
 	Coverage["route"]["gap"] = json!([]);
 
 	Coverage["route"]["counts"]["gap"] = json!(0);
 
-	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
+	JSON::Write::Fn(&Coverage_Path, &Coverage).expect("write coverage");
 
 	assert_eq!(
 		RouteState::Fn(&Dir).expect("route state")["counts"]["Corroborated"],
@@ -520,7 +520,7 @@ fn Check_Refuses_ProductTile_Without_Evidence() {
 
 	let Path = Dir.join("RouteState.json");
 
-	let mut Value = JSON::Read(&Path).expect("read ledger");
+	let mut Value = JSON::Read::Fn(&Path).expect("read ledger");
 
 	{
 		let Rows = Value
@@ -544,7 +544,7 @@ fn Check_Refuses_ProductTile_Without_Evidence() {
 		Observed["Product"] = json!(true);
 	}
 
-	JSON::Write(&Path, &Value).expect("write ledger");
+	JSON::Write::Fn(&Path, &Value).expect("write ledger");
 
 	let Error = RouteState::Check(&Dir).expect_err("must refuse product");
 
@@ -564,7 +564,7 @@ fn Check_Refuses_DriverCandidate_To_ProductTile_Jump() {
 
 	let Path = Dir.join("RouteState.json");
 
-	let mut Value = JSON::Read(&Path).expect("read ledger");
+	let mut Value = JSON::Read::Fn(&Path).expect("read ledger");
 
 	{
 		let Rows = Value
@@ -590,7 +590,7 @@ fn Check_Refuses_DriverCandidate_To_ProductTile_Jump() {
 		Candidate["Product"] = json!(true);
 	}
 
-	JSON::Write(&Path, &Value).expect("write ledger");
+	JSON::Write::Fn(&Path, &Value).expect("write ledger");
 
 	let Error = RouteState::Check(&Dir).expect_err("must refuse jump");
 
@@ -1027,7 +1027,7 @@ fn Check_Rejects_Invalid_Independence() {
 
 	let Path = Dir.join("RouteState.json");
 
-	let mut Value = JSON::Read(&Path).expect("read ledger");
+	let mut Value = JSON::Read::Fn(&Path).expect("read ledger");
 
 	{
 		Value
@@ -1040,7 +1040,7 @@ fn Check_Rejects_Invalid_Independence() {
 			json!(["Policy.json", "Unobservable.json"]);
 	}
 
-	JSON::Write(&Path, &Value).expect("write ledger");
+	JSON::Write::Fn(&Path, &Value).expect("write ledger");
 
 	let Error = RouteState::Check(&Dir).expect_err("must refuse same family");
 
@@ -1063,7 +1063,7 @@ fn Check_Rejects_Invalid_Independence() {
 		Observed["Corroboration"]["Agree"] = json!(false);
 	}
 
-	JSON::Write(&Path, &Value).expect("write ledger");
+	JSON::Write::Fn(&Path, &Value).expect("write ledger");
 
 	let Error = RouteState::Check(&Dir)
 		.expect_err("must refuse independent without agreement");
@@ -1198,7 +1198,7 @@ fn Check_Refuses_Corroboration_Violations() {
 
 	let Path = Dir.join("RouteState.json");
 
-	let mut Missing_Evidence = JSON::Read(&Path).expect("read ledger");
+	let mut Missing_Evidence = JSON::Read::Fn(&Path).expect("read ledger");
 
 	{
 		Missing_Evidence
@@ -1210,7 +1210,7 @@ fn Check_Refuses_Corroboration_Violations() {
 			.expect("observed row")["Corroboration"] = json!(null);
 	}
 
-	JSON::Write(&Path, &Missing_Evidence).expect("write ledger");
+	JSON::Write::Fn(&Path, &Missing_Evidence).expect("write ledger");
 
 	let Error =
 		RouteState::Check(&Dir).expect_err("must refuse missing evidence");
@@ -1237,7 +1237,7 @@ fn Check_Refuses_Corroboration_Violations() {
 
 	let Path_B = Dir_B.join("RouteState.json");
 
-	let mut Disagreement = JSON::Read(&Path_B).expect("read ledger");
+	let mut Disagreement = JSON::Read::Fn(&Path_B).expect("read ledger");
 
 	{
 		Disagreement
@@ -1249,7 +1249,7 @@ fn Check_Refuses_Corroboration_Violations() {
 			.expect("observed row")["State"] = json!("Observed");
 	}
 
-	JSON::Write(&Path_B, &Disagreement).expect("write ledger");
+	JSON::Write::Fn(&Path_B, &Disagreement).expect("write ledger");
 
 	let Error = RouteState::Check(&Dir_B)
 		.expect_err("must refuse disagreement outside gap");
@@ -1304,7 +1304,7 @@ fn RouteState_Preserves_Promoted_ProductTile_On_Rerun() {
 	let (_Temp, Dir) = Promoted();
 
 	let Promoted_Ledger =
-		JSON::Read(&Dir.join("RouteState.json")).expect("promoted ledger");
+		JSON::Read::Fn(&Dir.join("RouteState.json")).expect("promoted ledger");
 
 	assert_eq!(Promoted_Ledger["counts"]["ProductTile"], json!(1));
 
@@ -1415,11 +1415,11 @@ fn RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost() {
 	Assert_Corroboration_Lost(|Dir| {
 		let Path = Dir.join("Coverage.json");
 
-		let mut Coverage = JSON::Read(&Path).expect("coverage");
+		let mut Coverage = JSON::Read::Fn(&Path).expect("coverage");
 
 		Coverage["route"]["gap"] = json!(["VSCodeAPI/observed"]);
 
-		JSON::Write(&Path, &Coverage).expect("write coverage");
+		JSON::Write::Fn(&Path, &Coverage).expect("write coverage");
 	});
 }
 
@@ -1441,7 +1441,7 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 
 	let Policy_Path = Dir.join("Policy.json");
 
-	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
+	let mut Policy = JSON::Read::Fn(&Policy_Path).expect("policy");
 
 	let Wanted = [
 		"R2",
@@ -1463,7 +1463,7 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 
 	Policy["routes"] = json!(Rows);
 
-	JSON::Write(&Policy_Path, &Policy).expect("write policy");
+	JSON::Write::Fn(&Policy_Path, &Policy).expect("write policy");
 
 	let Value = RouteState::Fn(&Dir).expect("route state");
 
@@ -1797,11 +1797,11 @@ fn Check_Refuses_Invalid_Route_Section() {
 
 		let Path = Dir.join("RouteState.json");
 
-		let mut Value = JSON::Read(&Path).expect("read ledger");
+		let mut Value = JSON::Read::Fn(&Path).expect("read ledger");
 
 		Mutate(&mut Value);
 
-		JSON::Write(&Path, &Value).expect("write ledger");
+		JSON::Write::Fn(&Path, &Value).expect("write ledger");
 
 		let Error = RouteState::Check(&Dir).expect_err("must refuse");
 
@@ -1821,7 +1821,7 @@ fn Real_Target_Keeps_Surface_ProductTile_402_And_Route_Counts() {
 		return;
 	}
 
-	let Value = JSON::Read(&Ledger).expect("read real ledger");
+	let Value = JSON::Read::Fn(&Ledger).expect("read real ledger");
 
 	assert_eq!(Value["counts"]["ProductTile"], json!(402));
 

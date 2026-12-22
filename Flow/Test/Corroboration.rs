@@ -40,7 +40,7 @@ use ::Flow::{Corroboration, RouteState};
 
 /// Writes a fixture JSON file through the shared host owner.
 fn Write(Dir:&Path, Name:&str, Value:&Value) {
-	JSON::Write(&Dir.join(Name), Value).expect("fixture write");
+	JSON::Write::Fn(&Dir.join(Name), Value).expect("fixture write");
 }
 
 /// Builds a target fixture with one policy-backed observed surface, one
@@ -142,7 +142,7 @@ fn Generates_Rows_For_Observed_Surfaces_With_Policy() {
 	assert_eq!(Rows[0]["Witness"], json!("observed via probe"));
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Corroboration.json")).expect("read"),
+		JSON::Read::Fn(&Dir.join("Corroboration.json")).expect("read"),
 		Value
 	);
 }
@@ -235,7 +235,7 @@ fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
 
 	let Coverage_Path = Dir.join("Coverage.json");
 
-	let mut Coverage = JSON::Read(&Coverage_Path).expect("coverage");
+	let mut Coverage = JSON::Read::Fn(&Coverage_Path).expect("coverage");
 
 	Coverage["route"]["declared"] = json!([
 		"VSCodeAPI/noPolicy",
@@ -249,11 +249,11 @@ fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
 		"ExtHostRPC/ExtHostCommentsShape",
 	]);
 
-	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
+	JSON::Write::Fn(&Coverage_Path, &Coverage).expect("write coverage");
 
 	let Policy_Path = Dir.join("Policy.json");
 
-	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
+	let mut Policy = JSON::Read::Fn(&Policy_Path).expect("policy");
 
 	Policy["surfaces"].as_array_mut().expect("surfaces").push(json!({
 		"Effect": "Read",
@@ -263,7 +263,7 @@ fn Derives_Oracle_Source_From_Normalized_Test_Stem() {
 		"Surface": "ExtHostRPC/ExtHostCommentsShape",
 	}));
 
-	JSON::Write(&Policy_Path, &Policy).expect("write policy");
+	JSON::Write::Fn(&Policy_Path, &Policy).expect("write policy");
 
 	Write(
 		&Dir,
@@ -307,7 +307,7 @@ fn Derives_Replay_Source_From_Diff_Surface() {
 
 	let Coverage_Path = Dir.join("Coverage.json");
 
-	let mut Coverage = JSON::Read(&Coverage_Path).expect("coverage");
+	let mut Coverage = JSON::Read::Fn(&Coverage_Path).expect("coverage");
 
 	Coverage["route"]["declared"] = json!([
 		"VSCodeAPI/noPolicy",
@@ -321,11 +321,11 @@ fn Derives_Replay_Source_From_Diff_Surface() {
 		"ExtHostRPC/MainThreadChatAgentsShape2",
 	]);
 
-	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
+	JSON::Write::Fn(&Coverage_Path, &Coverage).expect("write coverage");
 
 	let Policy_Path = Dir.join("Policy.json");
 
-	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
+	let mut Policy = JSON::Read::Fn(&Policy_Path).expect("policy");
 
 	Policy["surfaces"].as_array_mut().expect("surfaces").push(json!({
 		"Effect": "Read",
@@ -335,7 +335,7 @@ fn Derives_Replay_Source_From_Diff_Surface() {
 		"Surface": "ExtHostRPC/MainThreadChatAgentsShape2",
 	}));
 
-	JSON::Write(&Policy_Path, &Policy).expect("write policy");
+	JSON::Write::Fn(&Policy_Path, &Policy).expect("write policy");
 
 	Write(
 		&Dir,
@@ -377,7 +377,7 @@ fn Same_Family_Sources_Are_Not_Independent() {
 
 	let Coverage_Path = Dir.join("Coverage.json");
 
-	let mut Coverage = JSON::Read(&Coverage_Path).expect("coverage");
+	let mut Coverage = JSON::Read::Fn(&Coverage_Path).expect("coverage");
 
 	Coverage["route"]["declared"] = json!([
 		"ExtHostRPC/HarnessReplayShape",
@@ -389,11 +389,11 @@ fn Same_Family_Sources_Are_Not_Independent() {
 		"ExtHostRPC/PolicyUnobservableShape",
 	]);
 
-	JSON::Write(&Coverage_Path, &Coverage).expect("write coverage");
+	JSON::Write::Fn(&Coverage_Path, &Coverage).expect("write coverage");
 
 	let Policy_Path = Dir.join("Policy.json");
 
-	let mut Policy = JSON::Read(&Policy_Path).expect("policy");
+	let mut Policy = JSON::Read::Fn(&Policy_Path).expect("policy");
 
 	Policy["surfaces"] = json!([
 		{
@@ -405,7 +405,7 @@ fn Same_Family_Sources_Are_Not_Independent() {
 		},
 	]);
 
-	JSON::Write(&Policy_Path, &Policy).expect("write policy");
+	JSON::Write::Fn(&Policy_Path, &Policy).expect("write policy");
 
 	Write(
 		&Dir,

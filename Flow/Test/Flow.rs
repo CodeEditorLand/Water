@@ -206,7 +206,7 @@ fn Write_RouteState(WaterDir:&Path, Product:&[String]) {
 		})
 		.collect();
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&WaterDir.join("RouteState.json"),
 		&json!({
 			"basis": "fixture RouteState ledger",
@@ -392,10 +392,10 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 	)
 	.expect("write vscode.d.ts fixture");
 
-	JSON::Write(&WaterDir.join("Schema.json"), &Model())
+	JSON::Write::Fn(&WaterDir.join("Schema.json"), &Model())
 		.expect("write Schema.json");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&WaterDir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -410,7 +410,7 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 
 	std::fs::create_dir_all(&MapDir).expect("create Map dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&MapDir.join("Mountain.json"),
 		&json!({
 			"files": [
@@ -461,7 +461,7 @@ fn Tree() -> (TempDir, PathBuf, PathBuf) {
 		}),
 	];
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&EventsDir.join("Events.json"),
 		&json!({
 			"drained": [{ "events": Events, "target": "ws://127.0.0.1:9231/test" }],
@@ -568,7 +568,7 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 	}
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Flow.json")).expect("Flow.json parses"),
+		JSON::Read::Fn(&Dir.join("Flow.json")).expect("Flow.json parses"),
 		Value
 	);
 
@@ -667,7 +667,7 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 		.expect("first digest")
 		.to_string();
 
-	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
+	JSON::Write::Fn(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
 		.expect("write Policy.json");
 
 	let Second = Flow::Fn(&Editor, &Dir, 3).expect("second flow");
@@ -689,7 +689,7 @@ fn Changed_Digest_Tracks_Policy_Changes() {
 		"policy-bearing flow still reaches a fixpoint"
 	);
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Policy.json"),
 		&json!({ "surfaces": [{ "Surface": "VSCodeAPI/tasks/fetchTasks" }] }),
 	)
@@ -738,14 +738,14 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 		"Surface": "VSCodeAPI/tasks/fetchTasks"
 	}));
 
-	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": Skipped }))
+	JSON::Write::Fn(&Dir.join("Policy.json"), &json!({ "surfaces": Skipped }))
 		.expect("write Policy.json");
 
 	let Generated = Dir.join("Generated").join("Water");
 
 	std::fs::create_dir_all(&Generated).expect("create Generated/Water");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Generated.join("ILanguageFeaturesService.json"),
 		&json!({
 			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
@@ -801,7 +801,7 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	assert!(Dir.join("receipts/Parity.json").is_file());
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses"),
+		JSON::Read::Fn(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses"),
 		Value
 	);
 }
@@ -899,7 +899,7 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 	);
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses"),
+		JSON::Read::Fn(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses"),
 		Value
 	);
 }
@@ -910,14 +910,14 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 fn Selfcheck_Fails_Naming_When_Emitted_Identifier_Is_Invented() {
 	let (_Root, _Editor, Dir) = Tree();
 
-	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
+	JSON::Write::Fn(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
 		.expect("write Policy.json");
 
 	let Generated = Dir.join("Generated").join("Water");
 
 	std::fs::create_dir_all(&Generated).expect("create Generated/Water");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Generated.join("ILanguageFeaturesService.json"),
 		&json!({
 			"inventedProvider": "VSCodeAPI/languages/registerInventedProvider"
@@ -1014,7 +1014,7 @@ fn Revision_Resumes_And_Diffs_Surfaces() {
 
 	assert!(Latest.is_file(), "revision record missing");
 
-	let First = JSON::Read(&Latest).expect("revision parses");
+	let First = JSON::Read::Fn(&Latest).expect("revision parses");
 
 	let Second = Flow::Fn(&Editor, &Dir, 3).expect("second flow");
 
@@ -1036,7 +1036,7 @@ fn Revision_Resumes_And_Diffs_Surfaces() {
 		)
 	);
 
-	let Mutated = JSON::Read(&Latest).expect("revision parses");
+	let Mutated = JSON::Read::Fn(&Latest).expect("revision parses");
 
 	let mut Map = Mutated.get("surfaces").cloned().expect("surfaces");
 
@@ -1044,7 +1044,7 @@ fn Revision_Resumes_And_Diffs_Surfaces() {
 		.expect("surfaces object")
 		.remove("VSCodeAPI/languages/registerHoverProvider");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Latest,
 		&json!({
 			"fileSha": Mutated.get("fileSha").cloned().unwrap_or_default(),
@@ -1109,7 +1109,7 @@ fn Docs_Generates_Numbers_Without_Pointers() {
 	);
 
 	assert_eq!(
-		JSON::Read(&DocsDir.join("GOALS.md")).ok().and_then(|_| Some(())),
+		JSON::Read::Fn(&DocsDir.join("GOALS.md")).ok().and_then(|_| Some(())),
 		None,
 		"GOALS.md is Markdown, not JSON"
 	);
