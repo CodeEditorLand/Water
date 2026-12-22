@@ -304,8 +304,8 @@ fn File_SHA(Paths:&[PathBuf]) -> Result<String, String> {
 		let Name =
 			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
-		let Bytes =
-			Hosted::File::Bytes::Fn(Path).unwrap_or_else(|_| b"<missing>".to_vec());
+		let Bytes = Hosted::File::Bytes::Fn(Path)
+			.unwrap_or_else(|_| b"<missing>".to_vec());
 
 		Hasher.update(Name.as_bytes());
 

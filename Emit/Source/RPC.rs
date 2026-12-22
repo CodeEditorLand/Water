@@ -217,8 +217,9 @@ fn Method_Rows(
 
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Vec<Method_Row> {
-	let Grouped =
-		Hosted::ExtHostRPC::Group::Fn(Rows.iter().map(|Row| Row.Surface.as_str()));
+	let Grouped = Hosted::ExtHostRPC::Group::Fn(
+		Rows.iter().map(|Row| Row.Surface.as_str()),
+	);
 
 	let mut By_Surface:BBTreeMap<String, Method_Row> = BBTreeMap::new();
 

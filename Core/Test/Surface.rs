@@ -665,7 +665,8 @@ fn Load_Validates_Table_JSON() {
 
 	let No_Surfaces = Dir.path().join("no-surfaces.json");
 
-	Hosted::JSON::Write::Fn(&No_Surfaces, &json!({})).expect("write no surfaces");
+	Hosted::JSON::Write::Fn(&No_Surfaces, &json!({}))
+		.expect("write no surfaces");
 
 	let Error =
 		Surface::Load::Fn(&No_Surfaces).expect_err("missing surfaces array");

@@ -372,21 +372,26 @@ pub fn Fn(
 
 	WaterDir:&std::path::Path,
 ) -> Result<usize, String> {
-	let Value = Hosted::Map::Read::Fn(&WaterDir.join("Map").join("Mountain.json"))
-		.map_err(|Error| {
-			match Error {
-				Hosted::Map::Error::Enum::Read(_) => "Map_Missing".to_string(),
+	let Value =
+		Hosted::Map::Read::Fn(&WaterDir.join("Map").join("Mountain.json"))
+			.map_err(|Error| {
+				match Error {
+					Hosted::Map::Error::Enum::Read(_) => {
+						"Map_Missing".to_string()
+					},
 
-				Hosted::Map::Error::Enum::Parse(Message) => Message,
-			}
-		})?;
+					Hosted::Map::Error::Enum::Parse(Message) => Message,
+				}
+			})?;
 
-	let Rows:Vec<serde_json::Value> =
-		Hosted::Map::Rows::Fn(&Value).map(|Rows| Rows.to_vec()).unwrap_or_default();
+	let Rows:Vec<serde_json::Value> = Hosted::Map::Rows::Fn(&Value)
+		.map(|Rows| Rows.to_vec())
+		.unwrap_or_default();
 
-	let Surfaces =
-		Hosted::Dictionary::ReadUnchecked::Fn(&WaterDir.join("Dictionary.json"))
-			.map_err(|_| "Dictionary_Missing".to_string())?;
+	let Surfaces = Hosted::Dictionary::ReadUnchecked::Fn(
+		&WaterDir.join("Dictionary.json"),
+	)
+	.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	if Surfaces.is_empty() {
 		return Err("Dictionary_Missing".into());

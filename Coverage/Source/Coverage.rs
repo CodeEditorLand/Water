@@ -328,9 +328,10 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 		for File in Hosted::Walk::Files::Fn(&Generated, None) {
 			match File.extension().and_then(|Item| Item.to_str()) {
 				Some("json") => {
-					let Value = Hosted::JSON::Read::Fn(&File).map_err(|Error| {
-						format!("{}: {}", File.display(), Error)
-					})?;
+					let Value =
+						Hosted::JSON::Read::Fn(&File).map_err(|Error| {
+							format!("{}: {}", File.display(), Error)
+						})?;
 
 					let Object = Value.as_object().ok_or_else(|| {
 						format!("{}: expected a JSON object", File.display())

@@ -465,29 +465,47 @@ fn Read_Products(
 
 /// Renders one shape row object literal.
 fn Shape_Text(Row:&ShapeRow) -> String {
-	let Methods:Vec<String> =
-		Row.Methods.iter().map(|Method| Hosted::TS::Quote::Fn(Method)).collect();
+	let Methods:Vec<String> = Row
+		.Methods
+		.iter()
+		.map(|Method| Hosted::TS::Quote::Fn(Method))
+		.collect();
 
 	Hosted::TS::InlineObject::Fn(&[
 		Hosted::TS::Property::Fn("Corroborated", &Hosted::TS::Bool::Fn(true)),
-		Hosted::TS::Property::Fn("Methods", &Hosted::TS::InlineArray::Fn(&Methods)),
+		Hosted::TS::Property::Fn(
+			"Methods",
+			&Hosted::TS::InlineArray::Fn(&Methods),
+		),
 		Hosted::TS::Property::Fn("Product", &Hosted::TS::Bool::Fn(true)),
 		Hosted::TS::Property::Fn("Relay", &Hosted::TS::Number::Fn(Row.Relay)),
 		Hosted::TS::Property::Fn("Shape", &Hosted::TS::Quote::Fn(&Row.Shape)),
 		Hosted::TS::Property::Fn("State", &Hosted::TS::Quote::Fn(&Row.State)),
-		Hosted::TS::Property::Fn("Surface", &Hosted::TS::Quote::Fn(&Row.Surface)),
-		Hosted::TS::Property::Fn("Upstream", &Hosted::TS::Number::Fn(Row.Upstream)),
+		Hosted::TS::Property::Fn(
+			"Surface",
+			&Hosted::TS::Quote::Fn(&Row.Surface),
+		),
+		Hosted::TS::Property::Fn(
+			"Upstream",
+			&Hosted::TS::Number::Fn(Row.Upstream),
+		),
 	])
 }
 
 /// Renders one method row object literal.
 fn Method_Text(Row:&MethodRow) -> String {
 	Hosted::TS::InlineObject::Fn(&[
-		Hosted::TS::Property::Fn("Evidence", &Hosted::TS::Quote::Fn(&Row.Evidence)),
+		Hosted::TS::Property::Fn(
+			"Evidence",
+			&Hosted::TS::Quote::Fn(&Row.Evidence),
+		),
 		Hosted::TS::Property::Fn("Kind", &Hosted::TS::Quote::Fn(&Row.Kind)),
 		Hosted::TS::Property::Fn("Method", &Hosted::TS::Quote::Fn(&Row.Method)),
 		Hosted::TS::Property::Fn("Shape", &Hosted::TS::Quote::Fn(&Row.Shape)),
-		Hosted::TS::Property::Fn("Surface", &Hosted::TS::Quote::Fn(&Row.Surface)),
+		Hosted::TS::Property::Fn(
+			"Surface",
+			&Hosted::TS::Quote::Fn(&Row.Surface),
+		),
 	])
 }
 

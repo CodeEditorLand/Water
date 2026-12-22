@@ -123,7 +123,8 @@ fn Up_To_Date(
 ) -> Option<usize> {
 	if &{
 		let Eliminated:serde_json::Value =
-			JSON::Parse::Fn(&File::Read::Fn(&Out.join("package.json")).ok()?).ok()?;
+			JSON::Parse::Fn(&File::Read::Fn(&Out.join("package.json")).ok()?)
+				.ok()?;
 
 		Eliminated
 	} != OutPackage
@@ -132,7 +133,8 @@ fn Up_To_Date(
 	}
 
 	let Manifest:serde_json::Value =
-		JSON::Parse::Fn(&File::Read::Fn(&Out.join("Manifest.json")).ok()?).ok()?;
+		JSON::Parse::Fn(&File::Read::Fn(&Out.join("Manifest.json")).ok()?)
+			.ok()?;
 
 	if Manifest["role"].as_str()? != Role {
 		return None;
@@ -156,9 +158,10 @@ fn Up_To_Date(
 		}
 
 		if {
-			let Eliminated:serde_json::Value =
-				JSON::Parse::Fn(&File::Read::Fn(&Out.join("tsconfig.json")).ok()?)
-					.ok()?;
+			let Eliminated:serde_json::Value = JSON::Parse::Fn(
+				&File::Read::Fn(&Out.join("tsconfig.json")).ok()?,
+			)
+			.ok()?;
 
 			Eliminated
 		} != Development_Tsconfig(EditorAbs, Types)
@@ -200,13 +203,14 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			Roots.insert(Name.clone(), Version.clone());
 		}
 	} else if Role == "development" {
-		Types = JSON::ReadOptional::Fn(&Editor.join("src").join("tsconfig.json"))
-			.and_then(|Value| {
-				Value
-					.pointer("/compilerOptions/types")
-					.map(Tabular::JSON::Strings_Of)
-			})
-			.unwrap_or_default();
+		Types =
+			JSON::ReadOptional::Fn(&Editor.join("src").join("tsconfig.json"))
+				.and_then(|Value| {
+					Value
+						.pointer("/compilerOptions/types")
+						.map(Tabular::JSON::Strings_Of)
+				})
+				.unwrap_or_default();
 
 		let mut Want:Vec<String> = Types
 			.iter()

@@ -63,19 +63,24 @@ pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
 
 	let mut Out = Fn(WaterDir)?;
 
-	Out.extend(Hosted::Coverage::ObservedIn::Fn(WaterDir).map_err(|Error| {
-		format!(
-			"{}: {}",
-			WaterDir.join("Coverage.json").display(),
-			Error.Message()
-		)
-	})?);
+	Out.extend(Hosted::Coverage::ObservedIn::Fn(WaterDir).map_err(
+		|Error| {
+			format!(
+				"{}: {}",
+				WaterDir.join("Coverage.json").display(),
+				Error.Message()
+			)
+		},
+	)?);
 
 	Out.retain(|Name| Hosted::Coverage::Canonical::Fn(Name));
 
 	let Surfaces:Vec<&String> = Out.iter().collect();
 
-	Hosted::JSON::Write::Fn(&Path, &serde_json::json!({ "surfaces": Surfaces }))?;
+	Hosted::JSON::Write::Fn(
+		&Path,
+		&serde_json::json!({ "surfaces": Surfaces }),
+	)?;
 
 	Ok(Out.len())
 }

@@ -312,12 +312,16 @@ fn Oracle_Summarizes_Diagnostics_And_Optional_Digests() {
 	JSON::Write::Fn(&Water.join("Policy.json"), &json!({ "surfaces": [] }))
 		.expect("write Policy.json");
 
-	JSON::Write::Fn(&Water.join("Parity.json"), &json!({ "status": "Not_Proven" }))
-		.expect("write Parity.json");
+	JSON::Write::Fn(
+		&Water.join("Parity.json"),
+		&json!({ "status": "Not_Proven" }),
+	)
+	.expect("write Parity.json");
 
 	let Events = Water.join("Harness").join("Events.json");
 
-	JSON::Write::Fn(&Events, &json!({ "events": [] })).expect("write Events.json");
+	JSON::Write::Fn(&Events, &json!({ "events": [] }))
+		.expect("write Events.json");
 
 	let Value = Oracle::Fn(&Editor, &Water).expect("oracle");
 

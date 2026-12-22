@@ -801,7 +801,8 @@ fn Selfcheck_Passes_When_Gates_And_Policy_Hold() {
 	assert!(Dir.join("receipts/Parity.json").is_file());
 
 	assert_eq!(
-		JSON::Read::Fn(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses"),
+		JSON::Read::Fn(&Dir.join("Selfcheck.json"))
+			.expect("Selfcheck.json parses"),
 		Value
 	);
 }
@@ -899,7 +900,8 @@ fn Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing() {
 	);
 
 	assert_eq!(
-		JSON::Read::Fn(&Dir.join("Selfcheck.json")).expect("Selfcheck.json parses"),
+		JSON::Read::Fn(&Dir.join("Selfcheck.json"))
+			.expect("Selfcheck.json parses"),
 		Value
 	);
 }

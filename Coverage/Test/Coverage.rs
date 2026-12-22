@@ -93,7 +93,8 @@ fn Model() -> Model {
 fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write::Fn(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
+	JSON::Write::Fn(&Dir.join("Schema.json"), &Model())
+		.expect("write Schema.json");
 }
 
 /// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
@@ -416,7 +417,8 @@ fn Counts_And_Gaps_With_Events() {
 	}
 
 	assert_eq!(
-		JSON::Read::Fn(&Dir.join("Coverage.json")).expect("Coverage.json parses"),
+		JSON::Read::Fn(&Dir.join("Coverage.json"))
+			.expect("Coverage.json parses"),
 		Value
 	);
 }
@@ -956,7 +958,8 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 	assert!(Sorted(&Strings(&Value, "/route/gap")));
 
 	assert_eq!(
-		JSON::Read::Fn(&Dir.join("Coverage.json")).expect("Coverage.json parses"),
+		JSON::Read::Fn(&Dir.join("Coverage.json"))
+			.expect("Coverage.json parses"),
 		Value
 	);
 }

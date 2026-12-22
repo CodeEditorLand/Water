@@ -1047,7 +1047,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				Some(Row)
 					if Row.Independent
 						&& Row.Agree
-						&& Hosted::SourceFamily::Independent::Fn(&Row.Sources) =>
+						&& Hosted::SourceFamily::Independent::Fn(
+							&Row.Sources,
+						) =>
 				{
 					(State::Corroborated, "Observed")
 				},

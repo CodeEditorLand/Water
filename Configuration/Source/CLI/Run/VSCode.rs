@@ -72,7 +72,8 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 	let _ = Hosted::JSON::Write::Fn(&Root.join("Dictionary.json"), &Dictionary);
 
-	let _ = Hosted::JSON::Write::Fn(&Root.join("Protocol.json"), &Report.Protocol);
+	let _ =
+		Hosted::JSON::Write::Fn(&Root.join("Protocol.json"), &Report.Protocol);
 
 	let _ = Hosted::JSON::Write::Fn(&Root.join("Promoter.json"), &Promoter);
 

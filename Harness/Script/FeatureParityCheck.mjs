@@ -511,7 +511,9 @@ const OpenFile = async (name) => {
 	await WaitFor(
 		async () => {
 			try {
-				const v = await EvalJS("!!document.querySelector('.monaco-workbench')");
+				const v = await EvalJS(
+					"!!document.querySelector('.monaco-workbench')",
+				);
 				return v === true || v === "true";
 			} catch (e) {
 				return false;

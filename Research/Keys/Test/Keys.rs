@@ -126,8 +126,9 @@ fn Write_Matches_Checked_In_Fixture() {
 
 	assert_eq!(First.Digest, Second.Digest);
 
-	let Json_First = Hosted::File::Bytes::Fn(&First_Dir.path().join("Keys.json"))
-		.expect("read Keys.json");
+	let Json_First =
+		Hosted::File::Bytes::Fn(&First_Dir.path().join("Keys.json"))
+			.expect("read Keys.json");
 
 	assert_eq!(
 		Json_First,

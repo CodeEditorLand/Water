@@ -243,7 +243,8 @@ fn Refuses_Red_Route_Gate() {
 	assert!(Error.contains("gap 1"), "{Error}");
 
 	assert_eq!(
-		JSON::Read::Fn(&Dir.join("RouteState.json")).expect("ledger")["counts"]["ProductTile"],
+		JSON::Read::Fn(&Dir.join("RouteState.json")).expect("ledger")["counts"]
+			["ProductTile"],
 		json!(0)
 	);
 }

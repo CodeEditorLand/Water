@@ -179,7 +179,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"surfaces": Surfaces.iter().collect::<Vec<&String>>(),
 	});
 
-	Hosted::JSON::Write::Fn(&WaterDir.join("receipts").join("UI.json"), &Value)?;
+	Hosted::JSON::Write::Fn(
+		&WaterDir.join("receipts").join("UI.json"),
+		&Value,
+	)?;
 
 	Ok(Value)
 }

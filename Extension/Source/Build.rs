@@ -207,8 +207,8 @@ pub fn Read_Policy(
 ) -> Result<Vec<Policy_Surface>, String> {
 	let Path = Policy_Path(WaterDir, Explicit);
 
-	let Text =
-		Hosted::File::Read::Fn(&Path).map_err(|_| "Policy_Missing".to_string())?;
+	let Text = Hosted::File::Read::Fn(&Path)
+		.map_err(|_| "Policy_Missing".to_string())?;
 
 	Parse_Policy(&Text)
 }

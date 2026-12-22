@@ -132,7 +132,11 @@ pub fn Language_Features(Model:&Model) -> Result<String, String> {
 		let mut Members:Vec<String> = Vec::new();
 
 		for Field in &Interface.Fields {
-			Members.push(TS::Field::Fn(&Field.Name, &Field.Type, Field.Readonly));
+			Members.push(TS::Field::Fn(
+				&Field.Name,
+				&Field.Type,
+				Field.Readonly,
+			));
 		}
 
 		for Method in &Interface.Methods {
@@ -178,8 +182,10 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 			},
 		};
 
-		Members
-			.push(TS::Method::Fn(&Method.Signature, Some(&TS::Block::Fn(&Statements))));
+		Members.push(TS::Method::Fn(
+			&Method.Signature,
+			Some(&TS::Block::Fn(&Statements)),
+		));
 	}
 
 	let Languages = TS::Const::Fn(

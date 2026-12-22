@@ -22,9 +22,9 @@
 //!   has a non-empty `Witness`.
 //! - `MUST` set `Agree` to `true` and `Independent` to `true` only when `Agree`
 //!   is true and `Sources` span at least two distinct known lineages
-//!   (`Hosted::SourceFamily::Independent::Fn`); same-family `Harness/Events.json` +
-//!   `Replay.json` and `Policy.json` + `Unobservable.json` are never
-//!   independent.
+//!   (`Hosted::SourceFamily::Independent::Fn`); same-family
+//!   `Harness/Events.json` + `Replay.json` and `Policy.json` +
+//!   `Unobservable.json` are never independent.
 //! - `MUST` emit one row for every route-observed surface with at least one
 //!   known source and omit observed surfaces with no source; `Witness` is the
 //!   Policy `Reason` (or first `Evidence` entry), else the Unobservable
@@ -593,7 +593,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let Agree = true;
 
-		let Independent = Agree && Hosted::SourceFamily::Independent::Fn(&Sources);
+		let Independent =
+			Agree && Hosted::SourceFamily::Independent::Fn(&Sources);
 
 		let Witness = Policy
 			.get(Surface)

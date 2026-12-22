@@ -52,8 +52,8 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	let mut Dictionary = Hosted::Dictionary::ReadChecked::Fn(&DictionaryPath)
 		.map_err(|Error| {
-			format!("{}: {}", DictionaryPath.display(), Error.Message())
-		})?;
+		format!("{}: {}", DictionaryPath.display(), Error.Message())
+	})?;
 
 	let Observed =
 		Hosted::Coverage::ObservedIn::Fn(WaterDir).map_err(|Error| {

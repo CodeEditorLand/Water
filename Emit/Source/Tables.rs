@@ -410,8 +410,10 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 		)],
 	);
 
-	let Map_Text =
-		Hosted::TS::As::Fn(&Hosted::TS::As::Fn(&Map_Expr, "unknown"), &Map_Type);
+	let Map_Text = Hosted::TS::As::Fn(
+		&Hosted::TS::As::Fn(&Map_Expr, "unknown"),
+		&Map_Type,
+	);
 
 	Hosted::Template::Apply::Fn(
 		Policy_Template,
@@ -686,8 +688,10 @@ fn UI_Source(UI:&UI) -> String {
 		)],
 	);
 
-	let Map_Text =
-		Hosted::TS::As::Fn(&Hosted::TS::As::Fn(&Map_Expr, "unknown"), &Map_Type);
+	let Map_Text = Hosted::TS::As::Fn(
+		&Hosted::TS::As::Fn(&Map_Expr, "unknown"),
+		&Map_Type,
+	);
 
 	Hosted::Template::Apply::Fn(
 		UI_Template,
@@ -839,7 +843,10 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 		.collect();
 
 	let Counts = Row_Literal(&[
-		("dollarMethods", Hosted::TS::Number::Fn(Protocol.Counts.DollarMethods)),
+		(
+			"dollarMethods",
+			Hosted::TS::Number::Fn(Protocol.Counts.DollarMethods),
+		),
 		(
 			"proxyIdentifiers",
 			Hosted::TS::Number::Fn(Protocol.Counts.ProxyIdentifiers),
@@ -890,8 +897,10 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 		)],
 	);
 
-	let Map_Text =
-		Hosted::TS::As::Fn(&Hosted::TS::As::Fn(&Map_Expr, "unknown"), &Map_Type);
+	let Map_Text = Hosted::TS::As::Fn(
+		&Hosted::TS::As::Fn(&Map_Expr, "unknown"),
+		&Map_Type,
+	);
 
 	Hosted::Template::Apply::Fn(
 		Protocol_Template,

@@ -134,7 +134,8 @@ fn Model() -> Model {
 fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write::Fn(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
+	JSON::Write::Fn(&Dir.join("Schema.json"), &Model())
+		.expect("write Schema.json");
 }
 
 /// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
@@ -860,8 +861,8 @@ fn Receipts_Record_Present_Digests_And_Counts() {
 
 	let Value = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt =
-		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Parity.json"))
+		.expect("receipt parses");
 
 	assert_eq!(Receipt.get("counts"), Value.get("counts"));
 
@@ -933,8 +934,8 @@ fn Receipts_Only_Include_Present_Files() {
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt =
-		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Parity.json"))
+		.expect("receipt parses");
 
 	let Digests = Receipt
 		.get("digests")
@@ -977,8 +978,8 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 		vec!["registerHoverProvider"]
 	);
 
-	let Receipt =
-		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Parity.json"))
+		.expect("receipt parses");
 
 	assert!(Receipt.pointer("/digests/Harness~1Events.json").is_some());
 
@@ -992,8 +993,8 @@ fn Prefers_Harness_Events_And_Falls_Back_To_Root_Events() {
 		vec!["setNotebookTypeResolver"]
 	);
 
-	let Receipt =
-		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Parity.json"))
+		.expect("receipt parses");
 
 	assert!(Receipt.pointer("/digests/Events.json").is_some());
 
@@ -1336,8 +1337,8 @@ fn Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts() {
 		Some(1)
 	);
 
-	let Receipt =
-		JSON::Read::Fn(&Dir.join("receipts/Parity.json")).expect("receipt parses");
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Parity.json"))
+		.expect("receipt parses");
 
 	assert!(Receipt.get("replay").is_none(), "receipt must not carry replay");
 
@@ -2212,8 +2213,8 @@ fn UI_Receipt_Records_Scenarios_And_UI_Events() {
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt =
-		JSON::Read::Fn(&Dir.join("receipts/UI.json")).expect("UI receipt parses");
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/UI.json"))
+		.expect("UI receipt parses");
 
 	assert_eq!(Count(&Receipt, "ok"), Some(1));
 
@@ -3006,8 +3007,8 @@ fn UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback() {
 
 	let _ = Parity::Fn(&Dir).expect("parity");
 
-	let Receipt =
-		JSON::Read::Fn(&Dir.join("receipts/UI.json")).expect("UI receipt parses");
+	let Receipt = JSON::Read::Fn(&Dir.join("receipts/UI.json"))
+		.expect("UI receipt parses");
 
 	assert_eq!(Count(&Receipt, "scenarios"), Some(2));
 

@@ -169,9 +169,13 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 	let mut Out = Hosted::Text::Builder::New();
 
-	Out.Line(&TS::Comment::Fn(Hosted::Markdown::FenceBody::Fn(Generated_Note).trim()));
+	Out.Line(&TS::Comment::Fn(
+		Hosted::Markdown::FenceBody::Fn(Generated_Note).trim(),
+	));
 
-	Out.Line(&TS::Comment::Fn(Hosted::Markdown::FenceBody::Fn(CallSites_Note).trim()));
+	Out.Line(&TS::Comment::Fn(
+		Hosted::Markdown::FenceBody::Fn(CallSites_Note).trim(),
+	));
 
 	Out.Line("");
 
@@ -274,7 +278,8 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 /// Renders one schema-derived call site function.
 fn Call_Site(Name:&str, Args:&str) -> String {
-	let Body = TS::Block::Fn(&[TS::Call::Fn("VSCode.languages", Name, Args, true)]);
+	let Body =
+		TS::Block::Fn(&[TS::Call::Fn("VSCode.languages", Name, Args, true)]);
 
 	TS::Function::Fn(&format!("__WaterSynthetic_{Name}"), &[], None, &Body)
 }
@@ -307,7 +312,12 @@ fn Commands_Function(Methods:&[&Method]) -> String {
 
 	Statements.push(TS::Return::Fn("Commands"));
 
-	TS::Function::Fn("__WaterSyntheticCommands", &[], None, &TS::Block::Fn(&Statements))
+	TS::Function::Fn(
+		"__WaterSyntheticCommands",
+		&[],
+		None,
+		&TS::Block::Fn(&Statements),
+	)
 }
 
 /// Renders one command push for a schema method.
@@ -322,7 +332,10 @@ fn Command_Push(Name:&str) -> String {
 		None,
 		&TS::Invoke_Function::Fn(
 			"__WaterSyntheticCall",
-			&TS::Args::Fn(&[Surface, TS::Member::Fn("__WaterSyntheticCalls", Name)]),
+			&TS::Args::Fn(&[
+				Surface,
+				TS::Member::Fn("__WaterSyntheticCalls", Name),
+			]),
 		),
 	);
 

@@ -36,8 +36,9 @@ pub fn Text(WaterDir:&Path) -> Result<String, String> {
 	let Flow = Hosted::JSON::Read::Fn(&FlowPath)
 		.map_err(|Error| format!("{}: {Error}", FlowPath.display()))?;
 
-	let Coverage = Hosted::JSON::ReadOptional::Fn(&WaterDir.join("Coverage.json"))
-		.unwrap_or_else(|| json!({}));
+	let Coverage =
+		Hosted::JSON::ReadOptional::Fn(&WaterDir.join("Coverage.json"))
+			.unwrap_or_else(|| json!({}));
 
 	let Parity = Hosted::JSON::ReadOptional::Fn(&WaterDir.join("Parity.json"))
 		.unwrap_or_else(|| json!({}));
