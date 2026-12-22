@@ -4,7 +4,7 @@
 //!
 //! - Proves `RouteRecord::Fn` writes `Routes.json` with all `R1`-`R43` named
 //!   routes, the full `840` four-dimension combination grid (`84` valid, `756`
-//!   invalid with exact `Invalid_Route: <Field>=...` reasons), all `35`
+//!   invalid with exact `Invalid_Route: <Field>=...` reasons), all `37`
 //!   Mountain profiles and all `13` overlays; no configuration is dropped.
 //! - Proves rows are sorted by `ID`, unique, and deterministic across repeated
 //!   calls and distinct directories.
