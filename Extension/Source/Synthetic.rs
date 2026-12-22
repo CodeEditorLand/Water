@@ -222,13 +222,16 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 		));
 	}
 
-	let Method_Names:Vec<String> =
-		Methods.iter().map(|Each| Parse::JSON_String(&Each.Name)).collect();
-
 	Out.Line(&TS::Const::Fn(
 		"__WaterSyntheticMethods",
 		None,
-		&TS::InlineArray::Fn(&Method_Names),
+		&TS::InlineArray::Fn(&{
+			let Eliminated:Vec<String> = Methods
+				.iter()
+				.map(|Each| Parse::JSON_String(&Each.Name))
+				.collect();
+			Eliminated
+		}),
 	));
 
 	Out.Line(&TS::Const::Fn(

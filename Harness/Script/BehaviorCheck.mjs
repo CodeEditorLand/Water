@@ -30,8 +30,10 @@ const Arg = (name, fallback) => {
 };
 const Has = (name) => process.argv.includes(`--${name}`);
 
-const ScriptDir = dirname(fileURLToPath(import.meta.url));
-const RepoRoot = resolve(ScriptDir, "../../../..");
+const RepoRoot = resolve(
+	dirname(fileURLToPath(import.meta.url)),
+	"../../../..",
+);
 
 const Debug = Arg("debug", "http://127.0.0.1:9933").replace(/\/$/, "");
 const LaunchArg = Arg("launch", "");
@@ -309,7 +311,7 @@ if (!health) {
 				add("editor.content", "FAIL", "no visible file row to click");
 			} else {
 				await Sleep(4000);
-				const ed = await WaitFor(
+				let v = await WaitFor(
 					async () => {
 						const v = await EvalJSON(`(() => {
 							const editor = document.querySelector('.editor-group-container .monaco-editor');
@@ -329,7 +331,6 @@ if (!health) {
 					8000,
 					700,
 				);
-				let v = ed;
 				if (!v) {
 					v = await EvalJSON(`(() => {
 						const editor = document.querySelector('.editor-group-container .monaco-editor');
@@ -437,10 +438,9 @@ if (!health) {
 			extViewDetail = `extView error: ${e}`;
 		}
 	}
-	const extPass = extInvokes > 0 || builtinCount > 0;
 	add(
 		"builtin.extensions",
-		extPass ? "PASS" : "FAIL",
+		extInvokes > 0 || builtinCount > 0 ? "PASS" : "FAIL",
 		`logExtensionsInvokes=${extInvokes} getInstalled=${extInstalled} extHostStarted=${extHostStarted} ${extViewDetail} renderer=${JSON.stringify(ipcInfo)} log=${LogPath}`,
 	);
 
@@ -534,12 +534,11 @@ if (!health) {
 						/((?:https?|tauri|asset):\/\/[^\s"')]+|\/[A-Za-z0-9_./-]+\.(?:js|mjs|css|json|html?))/,
 					);
 				if (urlMatch) {
-					const u = urlMatch[1];
 					try {
 						const probe = await EvalJSON(`(() => {
 							try {
 								const x = new XMLHttpRequest();
-								x.open('GET', ${JSON.stringify(u)}, false);
+								x.open('GET', ${JSON.stringify(urlMatch[1])}, false);
 								x.send();
 								const t = (x.responseText || '').trimStart().slice(0, 60);
 								return JSON.stringify({ status: x.status, head: t });

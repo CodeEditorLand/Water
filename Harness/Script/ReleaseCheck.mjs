@@ -121,9 +121,8 @@ const ParseDefaultFeatures = (toml) => {
 	if (end < 0) return { features: [], found: false };
 	const inner = body.slice(start, end);
 	const features = [];
-	const re = /"([^"]*)"/g;
 	let m;
-	while ((m = re.exec(inner))) features.push(m[1]);
+	while ((m = /"([^"]*)"/g.exec(inner))) features.push(m[1]);
 	return { features, found: true };
 };
 
@@ -233,10 +232,9 @@ const ReachablePackages = (packages, root) => {
 
 if (existsSync(CargoPath)) {
 	try {
-		const toml = readFileSync(CargoPath, "utf8");
-		const otelDeps = ParseDependencies(toml).filter((d) =>
-			d.name.toLowerCase().includes("opentelemetry"),
-		);
+		const otelDeps = ParseDependencies(
+			readFileSync(CargoPath, "utf8"),
+		).filter((d) => d.name.toLowerCase().includes("opentelemetry"));
 		const nonOptional = otelDeps.filter((d) => !d.optional);
 		const lockCandidates = [
 			resolve(RepoRoot, "Cargo.lock"),
@@ -245,13 +243,12 @@ if (existsSync(CargoPath)) {
 		const lockPath = lockCandidates.find((p) => existsSync(p));
 		let lockReachable = null;
 		if (lockPath) {
-			const reachable = ReachablePackages(
-				ParseLockPackages(readFileSync(lockPath, "utf8")),
-				"Mountain",
-			);
-			lockReachable = [...reachable].filter((n) =>
-				n.toLowerCase().includes("opentelemetry"),
-			);
+			lockReachable = [
+				...ReachablePackages(
+					ParseLockPackages(readFileSync(lockPath, "utf8")),
+					"Mountain",
+				),
+			].filter((n) => n.toLowerCase().includes("opentelemetry"));
 		}
 		const problems = [];
 		if (nonOptional.length > 0)
@@ -306,9 +303,8 @@ const IsFrontendAssetPath = (buf, index, length) => {
 		end++;
 	}
 	const token = buf.slice(start, end).toString("latin1");
-	const re = /\/Static\/\S*\.(?:js|ts)(?:[?#]\S*)?/g;
 	let m;
-	while ((m = re.exec(token))) {
+	while ((m = /\/Static\/\S*\.(?:js|ts)(?:[?#]\S*)?/g.exec(token))) {
 		const a = start + m.index;
 		const b = a + m[0].length;
 		if (index >= a && index + length <= b) return true;

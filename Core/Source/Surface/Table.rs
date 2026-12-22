@@ -145,17 +145,20 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 	)
 	.map_err(|Each| Each.to_string())?;
 
-	let Array = serde_json::to_string(&Values)
-		.map_err(|Error| format!("SurfaceTable_JSON: {Error}"))?;
-
-	let Table_Text = Hosted::TS::As::Fn(&Array, "const");
-
-	let TypeScript =
-		Hosted::Template::Apply::Fn(Template, &[("__TABLE__", &Table_Text)]);
-
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.ts"),
-		&TypeScript,
+		&Hosted::Template::Apply::Fn(
+			Template,
+			&[(
+				"__TABLE__",
+				&Hosted::TS::As::Fn(
+					&serde_json::to_string(&Values).map_err(|Error| {
+						format!("SurfaceTable_JSON: {Error}")
+					})?,
+					"const",
+				),
+			)],
+		),
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;

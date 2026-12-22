@@ -15,8 +15,10 @@ const Arg = (n, d) => {
 		: d;
 };
 const Has = (n) => process.argv.includes(`--${n}`);
-const ScriptDir = dirname(fileURLToPath(import.meta.url));
-const RepoRoot = resolve(ScriptDir, "../../../..");
+const RepoRoot = resolve(
+	dirname(fileURLToPath(import.meta.url)),
+	"../../../..",
+);
 const Port = Number(Arg("port", "9933"));
 const Debug = `http://127.0.0.1:${Port}`;
 const LaunchArg = Arg("launch", "");
@@ -231,11 +233,11 @@ if (!health) {
 	} catch (e) {
 		dom = { error: String(e) };
 	}
-	const rendered =
-		dom.xterm && (dom.rows > 0 || dom.canvases > 0 || dom.aria);
 	add(
 		"terminal.xterm",
-		rendered ? "PASS" : "FAIL",
+		dom.xterm && (dom.rows > 0 || dom.canvases > 0 || dom.aria)
+			? "PASS"
+			: "FAIL",
 		`xterm=${dom.xterm} rowsChars=${dom.rows} canvases=${dom.canvases} aria=${JSON.stringify(dom.aria)} screenChildren=${JSON.stringify(dom.screenChildren)} tabs=${JSON.stringify(dom.tabs)} celServices=${dom.celServices} terminalService=${dom.terminalService}`,
 	);
 	add(
@@ -271,13 +273,10 @@ if (!health) {
 		.map((l) => l.slice(0, 220));
 	const hasCreate = /localPty:createProcess ok=true/.test(logText);
 	const hasSpawn = /localPty:spawn OK/.test(logText);
-	const hasStart = /localPty:start ok=true/.test(logText);
-	const hasResize = /localPty:resize/.test(logText);
-	const hasInput = /localPty:input|localPty:processBinary/.test(logText);
 	add(
 		"pty.channel",
 		hasCreate && hasSpawn ? "PASS" : "FAIL",
-		`createProcessOk=${hasCreate} spawnOk=${hasSpawn} startOk=${hasStart} resize=${hasResize} input=${hasInput} log=${LogPath}`,
+		`createProcessOk=${hasCreate} spawnOk=${hasSpawn} startOk=${/localPty:start ok=true/.test(logText)} resize=${/localPty:resize/.test(logText)} input=${/localPty:input|localPty:processBinary/.test(logText)} log=${LogPath}`,
 	);
 	if (JsonOut)
 		console.log(

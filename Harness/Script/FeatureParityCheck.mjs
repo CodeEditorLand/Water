@@ -48,8 +48,10 @@ const Arg = (name, fallback) => {
 };
 const Has = (name) => process.argv.includes(`--${name}`);
 
-const ScriptDir = dirname(fileURLToPath(import.meta.url));
-const RepoRoot = resolve(ScriptDir, "../../../..");
+const RepoRoot = resolve(
+	dirname(fileURLToPath(import.meta.url)),
+	"../../../..",
+);
 
 const Debug = Arg("debug", "http://127.0.0.1:9933").replace(/\/$/, "");
 const LaunchArg = Arg("launch", "");
@@ -81,8 +83,6 @@ const ScratchContent = [
 	'console.log(hello("world"), value);',
 	"",
 ].join("\n");
-const SecondContent = "export const second: boolean = true;\n";
-
 let FolderPath;
 let TempFolder = null;
 if (FolderArg) {
@@ -101,7 +101,7 @@ const SecondPath = join(FolderPath, SecondName);
 let ScratchWritten = false;
 try {
 	writeFileSync(ScratchPath, ScratchContent);
-	writeFileSync(SecondPath, SecondContent);
+	writeFileSync(SecondPath, "export const second: boolean = true;\n");
 	ScratchWritten = true;
 } catch (e) {
 	console.error(
@@ -185,8 +185,7 @@ const AppAlive = async () => {
 	const deadline = Date.now() + 5000;
 	while (Date.now() < deadline) {
 		try {
-			const r = await Get("/health", 1500);
-			if (r.status === 200) return true;
+			if ((await Get("/health", 1500)).status === 200) return true;
 		} catch (e) {}
 		await Sleep(300);
 	}
@@ -195,20 +194,19 @@ const AppAlive = async () => {
 
 // ---------- keyboard dispatch (synthetic KeyboardEvent on an Element) ----------
 const DispatchKey = async (spec, type) => {
-	const init = {
-		altKey: !!spec.altKey,
-		bubbles: true,
-		cancelable: true,
-		code: spec.code,
-		ctrlKey: !!spec.ctrlKey,
-		key: spec.key,
-		keyCode: spec.keyCode,
-		metaKey: !!spec.metaKey,
-		shiftKey: !!spec.shiftKey,
-		which: spec.keyCode,
-	};
 	return await EvalJSON(`(() => {
-		const init = ${JSON.stringify(init)};
+		const init = ${JSON.stringify({
+			altKey: !!spec.altKey,
+			bubbles: true,
+			cancelable: true,
+			code: spec.code,
+			ctrlKey: !!spec.ctrlKey,
+			key: spec.key,
+			keyCode: spec.keyCode,
+			metaKey: !!spec.metaKey,
+			shiftKey: !!spec.shiftKey,
+			which: spec.keyCode,
+		})};
 		const active = document.activeElement;
 		const target = active && typeof active.hasAttribute === "function" ? active : document.body;
 		const e = new KeyboardEvent(${JSON.stringify(type)}, init);
@@ -253,8 +251,7 @@ const QuickInputState = async () =>
 
 const CloseQuickInput = async () => {
 	try {
-		const st = await QuickInputState();
-		if (st.visible) {
+		if ((await QuickInputState()).visible) {
 			await PressKey(KeyEscape);
 			await Sleep(250);
 		}
@@ -525,23 +522,24 @@ const OpenFile = async (name) => {
 	// 1. Explorer row click (works when the file row is rendered)
 	const exp = await ClickActivityBar("explorer");
 	await Sleep(400);
-	const rowReady = await WaitFor(
-		async () => {
-			const r = await SidebarRows();
-			if (!r || r.length === 0) return null;
-			return r.some(
-				(t) =>
-					t === name ||
-					t.split("\n")[0].trim() === name ||
-					t.includes(name),
-			)
-				? r
-				: null;
-		},
-		5000,
-		250,
-	);
-	if (rowReady) {
+	if (
+		await WaitFor(
+			async () => {
+				const r = await SidebarRows();
+				if (!r || r.length === 0) return null;
+				return r.some(
+					(t) =>
+						t === name ||
+						t.split("\n")[0].trim() === name ||
+						t.includes(name),
+				)
+					? r
+					: null;
+			},
+			5000,
+			250,
+		)
+	) {
 		const clicked = await ClickSidebarRow(name);
 		if (clicked.ok) {
 			const ready = await WaitForActiveTab(name, 5000);
@@ -556,18 +554,21 @@ const OpenFile = async (name) => {
 	// 2. Quick Open fallback (type the file name into Ctrl+P)
 	await CloseQuickInput();
 	await PressKey({ ...KeyP, ctrlKey: true });
-	const q = await WaitFor(
-		async () => {
-			const st = await QuickInputState();
-			return st.visible &&
-				/search files by name|go to file/i.test(st.placeholder || "")
-				? st
-				: null;
-		},
-		4000,
-		300,
-	);
-	if (!q)
+	if (
+		!(await WaitFor(
+			async () => {
+				const st = await QuickInputState();
+				return st.visible &&
+					/search files by name|go to file/i.test(
+						st.placeholder || "",
+					)
+					? st
+					: null;
+			},
+			4000,
+			300,
+		))
+	)
 		return {
 			error: "quick input did not open",
 			explorer: exp,
@@ -748,12 +749,12 @@ if (!health) {
 				const nonPlain = Object.keys(classes).filter(
 					(c) => c !== "mtk1",
 				);
-				const pass =
-					ed.mtkSpans > 0 &&
-					(ed.distinctTokenClasses > 1 || nonPlain.length > 0);
 				add(
 					"syntax",
-					pass ? "PASS" : "FAIL",
+					ed.mtkSpans > 0 &&
+						(ed.distinctTokenClasses > 1 || nonPlain.length > 0)
+						? "PASS"
+						: "FAIL",
 					`file=${ScratchName} language=${JSON.stringify(ed.language)} viewLines=${ed.viewLines} mtkSpans=${ed.mtkSpans} tokenClasses=${JSON.stringify(classes)} nonPlainClasses=${JSON.stringify(nonPlain)} sample=${JSON.stringify(ed.lineSample)} statusRight=${JSON.stringify(ed.statusRight)}`,
 				);
 			}
@@ -772,16 +773,14 @@ if (!health) {
 				secondOpened = { error: String(e), via: "error" };
 			}
 			const st = await TabState();
-			const hasFirst = st.labels.some((l) => l.includes(ScratchName));
-			const hasSecond = st.labels.some((l) => l.includes(SecondName));
-			const pass =
-				hasFirst &&
-				hasSecond &&
-				st.count > tabsAfterFirst.count &&
-				st.active.includes(SecondName);
 			add(
 				"tabs",
-				pass ? "PASS" : "FAIL",
+				st.labels.some((l) => l.includes(ScratchName)) &&
+					st.labels.some((l) => l.includes(SecondName)) &&
+					st.count > tabsAfterFirst.count &&
+					st.active.includes(SecondName)
+					? "PASS"
+					: "FAIL",
 				`first=${ScratchName} second=${SecondName} tabsBefore=${tabsAfterFirst.count} tabsAfter=${st.count} labelsBefore=${JSON.stringify(tabsAfterFirst.labels)} labelsAfter=${JSON.stringify(st.labels)} active=${JSON.stringify(st.active)} openedFirst=${JSON.stringify(scratchOpened)} openedSecond=${JSON.stringify(secondOpened)}`,
 			);
 		} catch (e) {
@@ -922,14 +921,15 @@ if (!health) {
 				300,
 			);
 			if (q) {
-				const isQuickOpen =
+				add(
+					"quick.open",
 					/search files by name|go to file/i.test(
 						q.placeholder || "",
 					) ||
-					(q.value === "" && !/command/i.test(q.placeholder || ""));
-				add(
-					"quick.open",
-					isQuickOpen ? "PASS" : "FAIL",
+						(q.value === "" &&
+							!/command/i.test(q.placeholder || ""))
+						? "PASS"
+						: "FAIL",
 					`key=${JSON.stringify(keyRes)} widgetVisible=true placeholder=${JSON.stringify(q.placeholder)} value=${JSON.stringify(q.value)} rows=${q.rows}`,
 				);
 			} else {
@@ -964,12 +964,12 @@ if (!health) {
 				300,
 			);
 			if (q) {
-				const pass =
-					(q.value || "").startsWith(">") ||
-					/command/i.test(q.placeholder || "");
 				add(
 					"command.palette",
-					pass ? "PASS" : "FAIL",
+					(q.value || "").startsWith(">") ||
+						/command/i.test(q.placeholder || "")
+						? "PASS"
+						: "FAIL",
 					`key=${JSON.stringify(keyRes)} widgetVisible=true value=${JSON.stringify(q.value)} placeholder=${JSON.stringify(q.placeholder)} rows=${q.rows}`,
 				);
 			} else {
@@ -1004,11 +1004,11 @@ if (!health) {
 				350,
 			);
 			if (st) {
-				const pass =
-					st.viewVisible && (st.inputVisible || st.boxVisible);
 				add(
 					"search",
-					pass ? "PASS" : "FAIL",
+					st.viewVisible && (st.inputVisible || st.boxVisible)
+						? "PASS"
+						: "FAIL",
 					`key=${JSON.stringify(keyRes)} title=${JSON.stringify(st.title)} viewVisible=${st.viewVisible} inputVisible=${st.inputVisible} boxVisible=${st.boxVisible} inputAria=${JSON.stringify(st.inputAria)} inputPlaceholder=${JSON.stringify(st.inputPlaceholder)}`,
 				);
 			} else {
@@ -1042,11 +1042,11 @@ if (!health) {
 				const termTab = (st.tabs || []).find(
 					(t) => /terminal/i.test(t.label) && t.selected,
 				);
-				const pass =
-					st.panelVisible && (st.xterm > 0 || st.terminal > 0);
 				add(
 					"terminal",
-					pass ? "PASS" : "FAIL",
+					st.panelVisible && (st.xterm > 0 || st.terminal > 0)
+						? "PASS"
+						: "FAIL",
 					`key=${JSON.stringify(keyRes)} panelVisible=${st.panelVisible} rect=${JSON.stringify(st.rect)} terminalTabSelected=${!!termTab} tabs=${JSON.stringify(st.tabs)} xterm=${st.xterm} terminal=${st.terminal} xtermScreen=${st.xtermScreen}`,
 				);
 			} else {
@@ -1059,8 +1059,7 @@ if (!health) {
 			}
 			// leave the panel closed again (best effort)
 			try {
-				const cur = await TerminalState();
-				if (cur.panelVisible) {
+				if ((await TerminalState()).panelVisible) {
 					await PressKey({ ...KeyBackquote, ctrlKey: true });
 					await Sleep(400);
 				}
@@ -1088,13 +1087,13 @@ if (!health) {
 				400,
 			);
 			if (st) {
-				const pass =
-					st.rows > 0 &&
-					(/extensions?/i.test(st.title || "") ||
-						st.mentionsExtensions);
 				add(
 					"extensions.view",
-					pass ? "PASS" : "FAIL",
+					st.rows > 0 &&
+						(/extensions?/i.test(st.title || "") ||
+							st.mentionsExtensions)
+						? "PASS"
+						: "FAIL",
 					`key=${JSON.stringify(keyRes)} title=${JSON.stringify(st.title)} rows=${st.rows} sample=${JSON.stringify(st.sample)} textHead=${JSON.stringify(st.textHead)}`,
 				);
 			} else {

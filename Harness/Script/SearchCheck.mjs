@@ -24,8 +24,10 @@ const Arg = (name, fallback) => {
 };
 const Has = (name) => process.argv.includes(`--${name}`);
 
-const ScriptDir = dirname(fileURLToPath(import.meta.url));
-const RepoRoot = resolve(ScriptDir, "../../../..");
+const RepoRoot = resolve(
+	dirname(fileURLToPath(import.meta.url)),
+	"../../../..",
+);
 const Debug = Arg("debug", "http://127.0.0.1:9933").replace(/\/$/, "");
 const LaunchArg = Arg("launch", "");
 const LaunchPath = LaunchArg
