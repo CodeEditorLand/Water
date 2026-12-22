@@ -42,7 +42,7 @@ use crate::RouteState::{self, State};
 /// Resolves the directory holding `Coverage.json` / `RouteState.json` /
 /// `Corroboration.json` through the shared Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-	Hosted::File::Resolve_Marked(
+	Hosted::File::ResolveMarked::Fn(
 		WaterDir,
 		"Target",
 		&["Coverage.json", "RouteState.json", "Corroboration.json"],
@@ -232,7 +232,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Path = Target.join("RouteState.json");
 
-	let mut Ledger = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let mut Ledger = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("Promotion refused: Ledger_Unreadable: {Error}")
 	})?;
 
@@ -394,7 +394,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Ledger["promotions"] = Value::Array(Promotions);
 
-	Hosted::JSON::Write(&Path, &Ledger)?;
+	Hosted::JSON::Write::Fn(&Path, &Ledger)?;
 
 	RouteState::Check(&Target).map_err(|Error| {
 		format!("Promotion refused: Ledger_Invalid: {Error}")

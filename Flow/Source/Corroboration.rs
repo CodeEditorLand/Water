@@ -22,7 +22,7 @@
 //!   has a non-empty `Witness`.
 //! - `MUST` set `Agree` to `true` and `Independent` to `true` only when `Agree`
 //!   is true and `Sources` span at least two distinct known lineages
-//!   (`Hosted::SourceFamily::Independent`); same-family `Harness/Events.json` +
+//!   (`Hosted::SourceFamily::Independent::Fn`); same-family `Harness/Events.json` +
 //!   `Replay.json` and `Policy.json` + `Unobservable.json` are never
 //!   independent.
 //! - `MUST` emit one row for every route-observed surface with at least one
@@ -81,7 +81,7 @@ pub struct Row {
 /// Resolves the directory holding `Coverage.json` / `RouteState.json` /
 /// `Corroboration.json` through the shared Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-	Hosted::File::Resolve_Marked(
+	Hosted::File::ResolveMarked::Fn(
 		WaterDir,
 		"Target",
 		&["Coverage.json", "RouteState.json", "Corroboration.json"],
@@ -124,7 +124,7 @@ fn Policy_Witnesses(Target:&Path) -> Result<BBTreeMap<String, String>, String> {
 		return Ok(Out);
 	}
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("Corroboration refused: Policy_Unreadable: {Error}")
 	})?;
 
@@ -171,7 +171,7 @@ fn Oracle_Surfaces(
 		return Ok(Out);
 	}
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("Corroboration refused: OracleExecution_Unreadable: {Error}")
 	})?;
 
@@ -218,7 +218,7 @@ fn Replay_Surfaces(Target:&Path) -> Result<BBTreeSet<String>, String> {
 		return Ok(Out);
 	}
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("Corroboration refused: Replay_Unreadable: {Error}")
 	})?;
 
@@ -246,7 +246,7 @@ fn Probe_Ports(Target:&Path) -> Result<BBTreeSet<String>, String> {
 	let Events_Path = Core::Input::Events::Fn(Target)
 		.map_err(|Error| format!("Corroboration refused: {Error}"))?;
 
-	let Value = Hosted::JSON::Read(&Events_Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Events_Path).map_err(|Error| {
 		format!(
 			"Corroboration refused: Events_Unreadable: {}: {Error}",
 			Events_Path.display()
@@ -286,7 +286,7 @@ fn Unobservable_Witnesses(
 		return Ok(Out);
 	}
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("Corroboration refused: Unobservable_Unreadable: {Error}")
 	})?;
 
@@ -358,7 +358,7 @@ pub fn Rows_Of(
 		return Ok((Out, false));
 	};
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("Corroboration refused: Corroboration_Unreadable: {Error}")
 	})?;
 
@@ -477,7 +477,7 @@ pub fn Rows_Of(
 		}
 
 		if Independent {
-			if !Hosted::SourceFamily::Independent(&{
+			if !Hosted::SourceFamily::Independent::Fn(&{
 				let Eliminated:Vec<String> = Sources.iter().cloned().collect();
 
 				Eliminated
@@ -524,7 +524,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Coverage_Path = Target.join("Coverage.json");
 
-	let Coverage = Hosted::JSON::Read(&Coverage_Path).map_err(|Error| {
+	let Coverage = Hosted::JSON::Read::Fn(&Coverage_Path).map_err(|Error| {
 		format!(
 			"Corroboration refused: Coverage_Unreadable: {}: {Error}",
 			Coverage_Path.display()
@@ -593,7 +593,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let Agree = true;
 
-		let Independent = Agree && Hosted::SourceFamily::Independent(&Sources);
+		let Independent = Agree && Hosted::SourceFamily::Independent::Fn(&Sources);
 
 		let Witness = Policy
 			.get(Surface)
@@ -614,7 +614,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Value = Value::Array(Rows);
 
-	Hosted::JSON::Write(&Target.join("Corroboration.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&Target.join("Corroboration.json"), &Value)?;
 
 	Ok(Value)
 }

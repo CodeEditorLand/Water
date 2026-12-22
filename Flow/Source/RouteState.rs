@@ -282,7 +282,7 @@ struct Corroboration_Row {
 /// Resolves the directory holding `Coverage.json` / `RouteState.json`
 /// through the shared Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-	Hosted::File::Resolve_Marked(
+	Hosted::File::ResolveMarked::Fn(
 		WaterDir,
 		"Target",
 		&["Coverage.json", "RouteState.json"],
@@ -322,7 +322,7 @@ fn Policy_Of(
 		return Ok((Out, false));
 	}
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("RouteState refused: Policy_Unreadable: {Error}")
 	})?;
 
@@ -382,7 +382,7 @@ fn Unobservable_Of(
 		return Ok((Out, false));
 	}
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("RouteState refused: Unobservable_Unreadable: {Error}")
 	})?;
 
@@ -448,7 +448,7 @@ fn Corroboration_Of(
 		return Ok((Out, false));
 	};
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("RouteState refused: Corroboration_Unreadable: {Error}")
 	})?;
 
@@ -567,7 +567,7 @@ fn Corroboration_Of(
 		}
 
 		if Independent {
-			if !Hosted::SourceFamily::Independent(&{
+			if !Hosted::SourceFamily::Independent::Fn(&{
 				let Eliminated:Vec<String> = Sources.iter().cloned().collect();
 
 				Eliminated
@@ -612,7 +612,7 @@ fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
 	let mut From_Policy = false;
 
 	if Policy_Path.is_file() {
-		if let Some(Routes_Value) = Hosted::JSON::Read(&Policy_Path)
+		if let Some(Routes_Value) = Hosted::JSON::Read::Fn(&Policy_Path)
 			.map_err(|Error| {
 				format!("RouteState refused: Policy_Unreadable: {Error}")
 			})?
@@ -788,7 +788,7 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 		return Ok(None);
 	}
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!("RouteState refused: Existing_Unreadable: {Error}")
 	})?;
 
@@ -918,7 +918,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Coverage_Path = Target.join("Coverage.json");
 
-	let Coverage = Hosted::JSON::Read(&Coverage_Path).map_err(|Error| {
+	let Coverage = Hosted::JSON::Read::Fn(&Coverage_Path).map_err(|Error| {
 		format!(
 			"RouteState refused: Coverage_Unreadable: {}: {Error}",
 			Coverage_Path.display()
@@ -1047,7 +1047,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				Some(Row)
 					if Row.Independent
 						&& Row.Agree
-						&& Hosted::SourceFamily::Independent(&Row.Sources) =>
+						&& Hosted::SourceFamily::Independent::Fn(&Row.Sources) =>
 				{
 					(State::Corroborated, "Observed")
 				},
@@ -1145,7 +1145,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				&& Corroboration.is_some_and(|Item| {
 					Item.Independent
 						&& Item.Agree
-						&& Hosted::SourceFamily::Independent(&Item.Sources)
+						&& Hosted::SourceFamily::Independent::Fn(&Item.Sources)
 				})) {
 				return Err(format!(
 					"RouteState refused: ProductTile_Corroboration_Lost: \
@@ -1346,7 +1346,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	),
 	});
 
-	Hosted::JSON::Write(&Target.join("RouteState.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&Target.join("RouteState.json"), &Value)?;
 
 	Check(&Target).map_err(|Error| {
 		format!("RouteState refused: Ledger_Invalid: {Error}")
@@ -1371,7 +1371,7 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 	let Path = Target.join("RouteState.json");
 
-	let Value = Hosted::JSON::Read(&Path).map_err(|Error| {
+	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!(
 			"RouteState refused: Ledger_Unreadable: {}: {Error}",
 			Path.display()
@@ -1485,7 +1485,7 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			.unwrap_or_default();
 
 		let Corroboration_Family_Independent =
-			Hosted::SourceFamily::Independent(&Corroboration_Sources);
+			Hosted::SourceFamily::Independent::Fn(&Corroboration_Sources);
 
 		if let Some(Evidence) = Corroboration {
 			let Witness_Ok = Evidence

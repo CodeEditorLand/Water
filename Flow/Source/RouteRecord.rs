@@ -33,7 +33,7 @@ use serde_json::Value;
 /// Resolves the directory holding the Water ledgers through the shared
 /// Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-	Hosted::File::Resolve_Marked(
+	Hosted::File::ResolveMarked::Fn(
 		WaterDir,
 		"Target",
 		&["Coverage.json", "RouteState.json", "Routes.json", "Policy.json"],
@@ -51,7 +51,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Document = Policy::RouteRecord::Document();
 
-	Hosted::JSON::Write(&Target.join("Routes.json"), &Document)?;
+	Hosted::JSON::Write::Fn(&Target.join("Routes.json"), &Document)?;
 
 	Ok(Document)
 }

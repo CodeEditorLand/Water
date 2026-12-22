@@ -145,11 +145,11 @@ fn Run(
 		return Err("Flow refused: MaxPasses_Must_Be_Positive".into());
 	}
 
-	Hosted::File::Ensure(WaterDir).map_err(|Error| {
+	Hosted::File::Ensure::Fn(WaterDir).map_err(|Error| {
 		format!("Flow refused: WaterDir_Unwritable: {Error}")
 	})?;
 
-	let WaterDir = Hosted::File::Canonical(WaterDir);
+	let WaterDir = Hosted::File::Canonical::Fn(WaterDir);
 
 	let Common = Common_Of(&WaterDir)?;
 
@@ -277,7 +277,7 @@ fn Run(
 		"stable": Stable,
 	});
 
-	Hosted::JSON::Write(&WaterDir.join("Flow.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("Flow.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -352,12 +352,12 @@ fn Pass_Fn(
 
 	let Path = WaterDir.join("Harness").join("Events.json");
 
-	Hosted::JSON::Write(&Path, &Harness_Fn(Editor, WaterDir, Port)?)
+	Hosted::JSON::Write::Fn(&Path, &Harness_Fn(Editor, WaterDir, Port)?)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	// Re-read the written events so coverage/reverse/parity run against the
 	// fresh ledger.
-	let Events = Hosted::JSON::Read(&Path)
+	let Events = Hosted::JSON::Read::Fn(&Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let Count = Events_Count(&Events);
@@ -509,7 +509,7 @@ fn Common_Of(WaterDir:&Path) -> Result<PathBuf, String> {
 
 /// Reads the `counts` object of a JSON ledger.
 fn Counts_Of(Path:&Path) -> Result<Value, String> {
-	let Value = Hosted::JSON::Read(Path)
+	let Value = Hosted::JSON::Read::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	Ok(Value.get("counts").cloned().unwrap_or_else(|| json!({})))

@@ -97,7 +97,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	match Reverse {
 		Ok(_) => {
-			match Hosted::File::Bytes(&WaterDir.join("Reverse.json")) {
+			match Hosted::File::Bytes::Fn(&WaterDir.join("Reverse.json")) {
 				Ok(First) => {
 					Check(&mut Checks, "reverse", true, "Reverse.json");
 
@@ -135,7 +135,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	match Parity {
 		Ok(_) => {
-			match Hosted::File::Bytes(&WaterDir.join("Parity.json")) {
+			match Hosted::File::Bytes::Fn(&WaterDir.join("Parity.json")) {
 				Ok(First) => {
 					Check(&mut Checks, "parity", true, "Parity.json");
 
@@ -230,7 +230,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Value = json!({ "checks": Checks, "ok": Passed });
 
-	Hosted::JSON::Write(&WaterDir.join("Selfcheck.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("Selfcheck.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -250,7 +250,7 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 		return Err(format!("Reverse_Missing: {}", ReverseDir.display()));
 	}
 
-	for File in Hosted::Walk::Files(&ReverseDir, Some("rs")) {
+	for File in Hosted::Walk::Files::Fn(&ReverseDir, Some("rs")) {
 		let Name =
 			File.file_name().and_then(|Item| Item.to_str()).unwrap_or("");
 
@@ -268,7 +268,7 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 	let Generated = WaterDir.join("Generated").join("Water");
 
 	if Generated.is_dir() {
-		for File in Hosted::Walk::Files(&Generated, None) {
+		for File in Hosted::Walk::Files::Fn(&Generated, None) {
 			match File.extension().and_then(|Item| Item.to_str()) {
 				Some("rs") => {
 					if let Some(Stem) =
@@ -281,7 +281,7 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 				},
 
 				Some("json") => {
-					let Value = Hosted::JSON::Read(&File)?;
+					let Value = Hosted::JSON::Read::Fn(&File)?;
 
 					let Object = Value.as_object().ok_or_else(|| {
 						format!("{}: expected a JSON object", File.display())
@@ -314,19 +314,19 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 
 	let MapPath = WaterDir.join("Map").join("Mountain.json");
 
-	let MapValue = Hosted::Map::Read(&MapPath).map_err(|Error| {
+	let MapValue = Hosted::Map::Read::Fn(&MapPath).map_err(|Error| {
 		match &Error {
-			Hosted::Map::Error::Read(_) => {
+			Hosted::Map::Error::Enum::Read(_) => {
 				format!("Map_Missing: {}", MapPath.display())
 			},
 
-			Hosted::Map::Error::Parse(Message) => {
+			Hosted::Map::Error::Enum::Parse(Message) => {
 				format!("{}: {}", MapPath.display(), Message)
 			},
 		}
 	})?;
 
-	let Rows = Hosted::Map::Rows(&MapValue).ok_or_else(|| {
+	let Rows = Hosted::Map::Rows::Fn(&MapValue).ok_or_else(|| {
 		format!("{}: missing `files` array", MapPath.display())
 	})?;
 
@@ -336,9 +336,9 @@ fn Naming(WaterDir:&Path) -> Result<String, String> {
 
 	Allowed.extend(Dictionary.iter().cloned());
 
-	for Row in Hosted::Map::Exact(Rows) {
+	for Row in Hosted::Map::Exact::Fn(Rows) {
 		for Key in ["candidate", "surface"] {
-			if let Some(Name) = Hosted::Map::Field(Row, Key) {
+			if let Some(Name) = Hosted::Map::Field::Fn(Row, Key) {
 				if !Name.is_empty() && !Allowed.contains(Name) {
 					return Err(format!(
 						"Naming gate refused: map {Key} `{Name}` is not a \
@@ -594,7 +594,7 @@ fn Determinism(
 ) {
 	match Second {
 		Ok(_) => {
-			match Hosted::File::Bytes(Path) {
+			match Hosted::File::Bytes::Fn(Path) {
 				Ok(Bytes) if Bytes == First => {
 					Check(Checks, Name, true, "byte-identical across two runs");
 				},
