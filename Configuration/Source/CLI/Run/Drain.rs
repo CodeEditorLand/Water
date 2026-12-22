@@ -31,7 +31,7 @@ pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 	let mut PortRow:Vec<crate::Port::Struct> = Vec::new();
 
 	for (Target, JSONText) in Pairs.iter() {
-		let Ok(List) = Hosted::JSON::Parse(JSONText) else {
+		let Ok(List) = Hosted::JSON::Parse::Fn(JSONText) else {
 			return Err(format!("Drain refused: bad JSON from {}", Target));
 		};
 

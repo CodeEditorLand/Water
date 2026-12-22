@@ -30,7 +30,7 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 		},
 	};
 
-	let _ = Hosted::File::Ensure(Root);
+	let _ = Hosted::File::Ensure::Fn(Root);
 
 	Parity::Parity::UI::Generate(Repo, Root)
 		.map_err(|Error| format!("VSCode ui: {Error}"))?;
@@ -68,15 +68,15 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 	let FabricJSON = serde_json::json!({ "members": Report.Members, "namespaces": Report.Namespaces, "ports": Report.Fabric.Port.len(), "shapes": Report.Shapes, "weaves": Report.Fabric.Weave.len(), "wires": Report.Fabric.Wire.len() });
 
-	let _ = Hosted::JSON::Write(&Root.join("Fabric.json"), &FabricJSON);
+	let _ = Hosted::JSON::Write::Fn(&Root.join("Fabric.json"), &FabricJSON);
 
-	let _ = Hosted::JSON::Write(&Root.join("Dictionary.json"), &Dictionary);
+	let _ = Hosted::JSON::Write::Fn(&Root.join("Dictionary.json"), &Dictionary);
 
-	let _ = Hosted::JSON::Write(&Root.join("Protocol.json"), &Report.Protocol);
+	let _ = Hosted::JSON::Write::Fn(&Root.join("Protocol.json"), &Report.Protocol);
 
-	let _ = Hosted::JSON::Write(&Root.join("Promoter.json"), &Promoter);
+	let _ = Hosted::JSON::Write::Fn(&Root.join("Promoter.json"), &Promoter);
 
-	let _ = Hosted::JSON::Write(&Root.join("Parameters.json"), &Parameters);
+	let _ = Hosted::JSON::Write::Fn(&Root.join("Parameters.json"), &Parameters);
 
 	let SurfaceID = SurfaceRow
 		.iter()
