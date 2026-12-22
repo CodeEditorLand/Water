@@ -48,7 +48,7 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 /// input is not valid JSON.
 pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 	if Name == "Harness/Events.json" {
-		let Value = Hosted::JSON::Read(Path)
+		let Value = Hosted::JSON::Read::Fn(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 		let mut Ports:BBTreeSet<String> = BBTreeSet::new();
@@ -98,7 +98,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 	}
 
 	if Name == "Parity.json" {
-		let mut Object = match Hosted::JSON::Read(Path)
+		let mut Object = match Hosted::JSON::Read::Fn(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?
 		{
 			serde_json::Value::Object(Map) => Map,
@@ -155,7 +155,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 	}
 
 	if Name == "Coverage.json" || Name == "Reverse.json" {
-		let Value = Hosted::JSON::Read(Path)
+		let Value = Hosted::JSON::Read::Fn(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 		let mut Counts = Value
@@ -190,6 +190,6 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 		.map_err(|Error| format!("{}: {Error}", Path.display()));
 	}
 
-	Hosted::File::Bytes(Path)
+	Hosted::File::Bytes::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))
 }
