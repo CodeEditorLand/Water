@@ -62,7 +62,7 @@ pub fn Rows(
 	let Dictionary_Path = WaterDir.join("Dictionary.json");
 
 	if Dictionary_Path.is_file() {
-		let Value = Hosted::JSON::Read(&Dictionary_Path).map_err(|Error| {
+		let Value = Hosted::JSON::Read::Fn(&Dictionary_Path).map_err(|Error| {
 			format!(
 				"Dictionary_Invalid: {}: {}",
 				Dictionary_Path.display(),
@@ -70,7 +70,7 @@ pub fn Rows(
 			)
 		})?;
 
-		let Surfaces = Hosted::Dictionary::Surfaces(&Value);
+		let Surfaces = Hosted::Dictionary::Surfaces::Fn(&Value);
 
 		for Name in Surfaces {
 			if !Name.starts_with("Node/") || Name.len() <= "Node/".len() {

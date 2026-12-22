@@ -33,7 +33,7 @@ pub fn Files(Editor:&Path) -> Vec<PathBuf> {
 		return Vec::new();
 	}
 
-	Hosted::Walk::Files_Any_Skipping(&Root, &["ts"], &[])
+	Hosted::Walk::FilesAnySkipping::Fn(&Root, &["ts"], &[])
 }
 
 /// Path relative to the Editor root with forward slashes.

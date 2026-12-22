@@ -142,7 +142,7 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 
 	let mut Files:Vec<PathBuf> = Vec::new();
 
-	for Entry in Hosted::Walk::Entries(&Common) {
+	for Entry in Hosted::Walk::Entries::Fn(&Common) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
 		else {
 			continue;
@@ -290,7 +290,7 @@ fn Discover_Command_Files(
 		return Ok(Vec::new());
 	}
 
-	let Candidates = Hosted::Walk::Files_Any_Skipping(
+	let Candidates = Hosted::Walk::FilesAnySkipping::Fn(
 		&Workbench,
 		&["ts"],
 		&["test", "node_modules", "target"],

@@ -90,13 +90,13 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 		Routes:RouteRecord::Policy_Rows(),
 	};
 
-	Hosted::File::Ensure(Out).map_err(|Error| {
+	Hosted::File::Ensure::Fn(Out).map_err(|Error| {
 		format!("Output_Unwritable: {}: {}", Out.display(), Error)
 	})?;
 
 	let Path = Out.join("Policy.json");
 
-	Hosted::JSON::Write(&Path, &Document).map_err(|Error| {
+	Hosted::JSON::Write::Fn(&Path, &Document).map_err(|Error| {
 		format!("Policy_Unwritable: {}: {}", Path.display(), Error)
 	})?;
 
