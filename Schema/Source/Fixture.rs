@@ -69,11 +69,11 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 
 	crate::Schema::Check_Source(&ExtHost, &ExtHost_Path)?;
 
-	Hosted::File::Ensure(Out)?;
+	Hosted::File::Ensure::Fn(Out)?;
 
-	Hosted::File::Write(&Features_Path, &Features)?;
+	Hosted::File::Write::Fn(&Features_Path, &Features)?;
 
-	Hosted::File::Write(&ExtHost_Path, &ExtHost)?;
+	Hosted::File::Write::Fn(&ExtHost_Path, &ExtHost)?;
 
 	Ok(Model
 		.Interfaces
@@ -120,10 +120,10 @@ pub fn Language_Features(Model:&Model) -> Result<String, String> {
 	}
 
 	let mut Header:Vec<String> =
-		vec![TS::TypeAlias("LanguageFeatureRegistry<T>", "unknown")];
+		vec![TS::TypeAlias::Fn("LanguageFeatureRegistry<T>", "unknown")];
 
 	for Provider in Provider_Types(Model)? {
-		Header.push(TS::TypeAlias(&Provider, "unknown"));
+		Header.push(TS::TypeAlias::Fn(&Provider, "unknown"));
 	}
 
 	let mut Interfaces:Vec<String> = Vec::new();
@@ -132,15 +132,15 @@ pub fn Language_Features(Model:&Model) -> Result<String, String> {
 		let mut Members:Vec<String> = Vec::new();
 
 		for Field in &Interface.Fields {
-			Members.push(TS::Field(&Field.Name, &Field.Type, Field.Readonly));
+			Members.push(TS::Field::Fn(&Field.Name, &Field.Type, Field.Readonly));
 		}
 
 		for Method in &Interface.Methods {
-			Members.push(TS::Method(&Method.Signature, None));
+			Members.push(TS::Method::Fn(&Method.Signature, None));
 		}
 
 		Interfaces
-			.push(TS::Interface(&Interface.Name, &[Members.join("\n\n")]));
+			.push(TS::Interface::Fn(&Interface.Name, &[Members.join("\n\n")]));
 	}
 
 	Ok(format!("{}\n\n{}\n", Header.join("\n\n"), Interfaces.join("\n\n")))
@@ -149,10 +149,10 @@ pub fn Language_Features(Model:&Model) -> Result<String, String> {
 /// Builds the `extHost.api.impl.ts` fixture text from `Model.Methods`.
 pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 	let Declares = [
-		TS::Declare("const", "vscode:any"),
-		TS::Declare("const", "extHostLanguageFeatures:any"),
-		TS::Declare("const", "extension:any"),
-		TS::Declare("function", "checkSelector(selector: any):any"),
+		TS::Declare::Fn("const", "vscode:any"),
+		TS::Declare::Fn("const", "extHostLanguageFeatures:any"),
+		TS::Declare::Fn("const", "extension:any"),
+		TS::Declare::Fn("function", "checkSelector(selector: any):any"),
 	]
 	.join("\n");
 
@@ -160,14 +160,14 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 
 	for Method in &Model.Methods {
 		let Statements:Vec<String> = match Method.Target.as_slice() {
-			[] => vec![TS::Return("undefined")],
+			[] => vec![TS::Return::Fn("undefined")],
 
 			Target => {
 				Target
 					.iter()
 					.enumerate()
 					.map(|(Index, Each)| {
-						TS::Call(
+						TS::Call::Fn(
 							"extHostLanguageFeatures",
 							Each,
 							"",
@@ -179,13 +179,13 @@ pub fn Ext_Host(Model:&Model) -> Result<String, String> {
 		};
 
 		Members
-			.push(TS::Method(&Method.Signature, Some(&TS::Block(&Statements))));
+			.push(TS::Method::Fn(&Method.Signature, Some(&TS::Block::Fn(&Statements))));
 	}
 
-	let Languages = TS::Const(
+	let Languages = TS::Const::Fn(
 		"languages",
 		Some("typeof vscode.languages"),
-		&TS::Object(&Members),
+		&TS::Object::Fn(&Members),
 	);
 
 	Ok(format!("{Declares}\n\n{Languages}\n"))
@@ -224,7 +224,7 @@ fn Provider_Types(Model:&Model) -> Result<Vec<String>, String> {
 /// Extracts `T` from `LanguageFeatureRegistry<T>` by parsing the type with
 /// OXC and slicing the type argument AST span.
 fn Type_Argument(Type:&str) -> Result<Option<String>, String> {
-	let Text = TS::TypeAlias("_", Type);
+	let Text = TS::TypeAlias::Fn("_", Type);
 
 	let Allocator = Allocator::default();
 

@@ -237,7 +237,7 @@ pub mod Parse {
 	/// Returns an `Err` naming the path when the file is missing or unparsable,
 	/// or when no `declare module 'vscode'` block exists.
 	pub fn API(VSCodeDts:&Path) -> Result<Vec<super::API::Struct>, String> {
-		let Text = Hosted::File::Read(VSCodeDts)
+		let Text = Hosted::File::Read::Fn(VSCodeDts)
 			.map_err(|Error| format!("{}: {}", VSCodeDts.display(), Error))?;
 
 		super::API::Parse::Fn(&Text, VSCodeDts)
@@ -250,7 +250,7 @@ pub mod Parse {
 	/// Returns an `Err` naming the path when the file is missing or unparsable,
 	/// or when no `declare module 'vscode'` block exists.
 	pub fn Types(VSCodeDts:&Path) -> Result<super::Types::Types, String> {
-		let Text = Hosted::File::Read(VSCodeDts)
+		let Text = Hosted::File::Read::Fn(VSCodeDts)
 			.map_err(|Error| format!("{}: {}", VSCodeDts.display(), Error))?;
 
 		super::Types::Parse::Fn(&Text, VSCodeDts)
@@ -264,13 +264,13 @@ pub mod Parse {
 		ExtHost:&Path,
 	) -> Result<(Vec<Interface>, Vec<Method>), String> {
 		let FeaturesText =
-			Hosted::File::Read(LanguageFeatures).map_err(|Error| {
+			Hosted::File::Read::Fn(LanguageFeatures).map_err(|Error| {
 				format!("{}: {}", LanguageFeatures.display(), Error)
 			})?;
 
 		let Features = Parse_Features(&FeaturesText, LanguageFeatures)?;
 
-		let ExtHostText = Hosted::File::Read(ExtHost)
+		let ExtHostText = Hosted::File::Read::Fn(ExtHost)
 			.map_err(|Error| format!("{}: {}", ExtHost.display(), Error))?;
 
 		Ok((vec![Features], Parse_ExtHost(&ExtHostText, ExtHost)?))
@@ -351,9 +351,9 @@ pub fn Model_Fn(
 ///
 /// Returns an `Err` when `<Out>/Schema.json` cannot be written.
 pub fn Fn_With_Model(Model:&Model, Out:&Path) -> Result<usize, String> {
-	Hosted::File::Ensure(Out)?;
+	Hosted::File::Ensure::Fn(Out)?;
 
-	Hosted::JSON::Write(&Out.join("Schema.json"), Model)?;
+	Hosted::JSON::Write::Fn(&Out.join("Schema.json"), Model)?;
 
 	Ok(Model
 		.Interfaces
