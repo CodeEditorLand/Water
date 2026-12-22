@@ -173,7 +173,7 @@ fn Fn_Derives_Exact_Names() {
 
 	assert!(JSON.is_file(), "schema-derived artifact JSON missing");
 
-	let Value = JSON::Read(&JSON).expect("generated JSON parses");
+	let Value = JSON::Read::Fn(&JSON).expect("generated JSON parses");
 
 	let Object = Value.as_object().expect("generated map is an object");
 
