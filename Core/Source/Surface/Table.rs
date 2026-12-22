@@ -4,9 +4,9 @@
 //!
 //! - `Fn(WaterDir) -> Result<usize, String>` reads `<WaterDir>/Schema.json` and
 //!   `<WaterDir>/Dictionary.json`, unions every observed surface from
-//!   `Hosted::Coverage::Observed_In` (`<WaterDir>/Coverage.json`, else
+//!   `Hosted::Coverage::ObservedIn::Fn` (`<WaterDir>/Coverage.json`, else
 //!   `<WaterDir>/Target/Coverage.json`) into the candidate dictionary, drops
-//!   non-canonical bare names (`Hosted::Coverage::Canonical`), and writes
+//!   non-canonical bare names (`Hosted::Coverage::Canonical::Fn`), and writes
 //!   `<WaterDir>/SurfaceTable.json`, `<WaterDir>/SurfaceTable.rs` and
 //!   `<WaterDir>/SurfaceTable.ts` from one `Rows::Fn` call, returning the row
 //!   count.
@@ -39,24 +39,24 @@ const Template:&str = Compile::Template!("Source/Surface/SurfaceTable.ts");
 pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 	let SchemaPath = WaterDir.join("Schema.json");
 
-	let SchemaText = Hosted::File::Read(&SchemaPath)
+	let SchemaText = Hosted::File::Read::Fn(&SchemaPath)
 		.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
 
 	let Model:Model = serde_json::from_value(
-		Hosted::JSON::Parse(&SchemaText)
+		Hosted::JSON::Parse::Fn(&SchemaText)
 			.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?,
 	)
 	.map_err(|Error| format!("{}: {Error}", SchemaPath.display()))?;
 
 	let DictionaryPath = WaterDir.join("Dictionary.json");
 
-	let mut Dictionary = Hosted::Dictionary::Read_Checked(&DictionaryPath)
+	let mut Dictionary = Hosted::Dictionary::ReadChecked::Fn(&DictionaryPath)
 		.map_err(|Error| {
 			format!("{}: {}", DictionaryPath.display(), Error.Message())
 		})?;
 
 	let Observed =
-		Hosted::Coverage::Observed_In(WaterDir).map_err(|Error| {
+		Hosted::Coverage::ObservedIn::Fn(WaterDir).map_err(|Error| {
 			format!(
 				"{}: {}",
 				WaterDir.join("Coverage.json").display(),
@@ -66,11 +66,11 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Dictionary.extend(Observed);
 
-	Dictionary.retain(|Name| Hosted::Coverage::Canonical(Name));
+	Dictionary.retain(|Name| Hosted::Coverage::Canonical::Fn(Name));
 
 	let Rows = Rows::Fn(&Model, &Dictionary);
 
-	Hosted::File::Ensure(WaterDir)?;
+	Hosted::File::Ensure::Fn(WaterDir)?;
 
 	let Values:Vec<serde_json::Value> = Rows
 		.iter()
@@ -87,7 +87,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		})
 		.collect();
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&WaterDir.join("SurfaceTable.json"),
 		&json!({ "surfaces": Values }),
 	)?;
@@ -125,7 +125,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.rs"),
-		&Hosted::Code::Pretty(
+		&Hosted::Code::Pretty::Fn(
 			quote::quote! {
 				pub struct Entry {
 					pub ID:&'static str,
@@ -148,10 +148,10 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 	let Array = serde_json::to_string(&Values)
 		.map_err(|Error| format!("SurfaceTable_JSON: {Error}"))?;
 
-	let Table_Text = Hosted::TS::As(&Array, "const");
+	let Table_Text = Hosted::TS::As::Fn(&Array, "const");
 
 	let TypeScript =
-		Hosted::Template::Apply(Template, &[("__TABLE__", &Table_Text)]);
+		Hosted::Template::Apply::Fn(Template, &[("__TABLE__", &Table_Text)]);
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.ts"),

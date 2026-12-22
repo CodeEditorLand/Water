@@ -22,10 +22,10 @@ use crate::Surface::{Entry::Entry, Kind};
 
 /// Reads and validates a generated `SurfaceTable.json`.
 pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
-	let Text = Hosted::File::Read(Path)
+	let Text = Hosted::File::Read::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let Value:Value = Hosted::JSON::Parse(&Text)
+	let Value:Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let Items =
