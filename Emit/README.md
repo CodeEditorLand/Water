@@ -199,12 +199,10 @@ type-check commands.
 
 Authored override `.rs` files under `<WaterDir>/Override/Water/**` are copied
 into `Configuration/Override/` and win over Generated at runtime. The primary
-mechanism is rows in
-`<WaterDir>/Override/Water/Overrides.rs`:
-
-The override source is resolved as `<WaterDir>/Override/Water` when that
-directory exists, else the sibling `<WaterDir>/../Override/Water` (the `Target`
-output layout beside the Water source tree), via `Emit::Override_Root`.
+mechanism is rows in `<WaterDir>/Override/Water/Overrides.rs`. The override
+source is resolved as `<WaterDir>/Override/Water` when that directory exists,
+else the sibling `<WaterDir>/../Override/Water` (the `Target` output layout
+beside the Water source tree), via `Emit::Override_Root`.
 
 ```rust
 use crate::Generated::Surfaces::Row;

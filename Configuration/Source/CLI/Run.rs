@@ -860,7 +860,8 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 }
 
 /// Emit into a temporary Mountain tree and compare `Configuration/Generated`
-/// with the committed one (R22 gate): every emitted file must match the tree.
+/// (and the `Configuration/Override` tree when a Water overlay exists) with the
+/// committed one (R22 gate): every emitted file must match the tree.
 fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	let Temp = std::env::temp_dir()
 		.join(format!("water-emit-check-{}", std::process::id()));
@@ -874,6 +875,37 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	for Name in ["Mountain", "Vine", "Wind", "Cocoon"] {
 		std::fs::create_dir_all(Temp.join(Name).join("Configuration"))
 			.map_err(|Cause| format!("emit check temp dir {Name}: {Cause}"))?;
+	}
+
+	// Authored override modules already present in the committed Mountain
+	// override tree are inputs to the generated Module/Matrix index (Emit
+	// never deletes or overwrites them), so seed them into the sandbox.
+	let RealOverride = Mountain.join("Configuration").join("Override");
+
+	if RealOverride.is_dir() {
+		for Item in Hosted::Walk::Files::Fn(&RealOverride, Some("rs")) {
+			let Ok(Relative) = Item.strip_prefix(&RealOverride) else {
+				continue;
+			};
+
+			let RelativeText = Spatial::Path::Relative_Or(&RealOverride, &Item);
+
+			if RelativeText == "Module.rs"
+				|| RelativeText == "Matrix.rs"
+				|| RelativeText == "Surfaces.rs"
+				|| RelativeText == "Overrides.rs"
+			{
+				continue;
+			}
+
+			let Dest = TempMountain
+				.join("Configuration")
+				.join("Override")
+				.join(Relative);
+
+			Hosted::File::Copy::Fn(&Item, &Dest)
+				.map_err(|Error| format!("emit check seed override: {Error}"))?;
+		}
 	}
 
 	let Emitted = Emit::Emit::Fn(&TempMountain, WaterDir)

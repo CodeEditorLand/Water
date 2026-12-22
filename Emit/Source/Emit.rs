@@ -1117,7 +1117,6 @@ pub fn Fn(
 			let SurfacesFile = Hosted::Code::Pretty::Fn(
 				quote! {
 					/// One emitted surface row.
-					#[allow(non_snake_case)]
 					pub struct Row {
 						/// Surface name.
 						pub Surface:&'static str,
@@ -1220,7 +1219,7 @@ pub fn Fn(
 				continue;
 			};
 
-			let RelativeText = Spatial::Path::Relative_Or(&OverrideOut, Item);
+			let RelativeText = Spatial::Path::Relative_Or(&OverrideOut, &Item);
 
 			if RelativeText == "Module.rs"
 				|| RelativeText == "Matrix.rs"
@@ -1241,7 +1240,7 @@ pub fn Fn(
 				pub mod #Module;
 			});
 
-			let Text = Hosted::File::Read::Fn(Item).unwrap_or_default();
+			let Text = Hosted::File::Read::Fn(&Item).unwrap_or_default();
 
 			let Tile =
 				Hosted::Code::Const::Fn(&Text, "TILE").unwrap_or_else(|| {

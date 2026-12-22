@@ -16,7 +16,7 @@
 //!   `<Element>/Configuration/Generated/SurfaceTable.ts`, `Module.ts` and the
 //!   present typed tables `Policy.ts`/`Shortcuts.ts`/`UI.ts`/ `Protocol.ts`,
 //!   returning the number of generated files emitted.
-//! - `MUST` emit `SurfaceTable.ts` with the exact shared `SURFACE_TABLE` rows,
+//! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows,
 //!   a `SurfaceRow` interface, a literal `SurfaceID` union derived from the
 //!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` through
 //!   the sibling `SurfaceTable.ts` template compiled by `Compile::Template!`
