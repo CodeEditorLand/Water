@@ -225,7 +225,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Replay = Replay::Fn(WaterDir, &Events)?;
 
-	Hosted::JSON::Write(&WaterDir.join(REPLAY), &Replay)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join(REPLAY), &Replay)?;
 
 	Shortcuts::Fn(WaterDir, &Events)?;
 
@@ -258,7 +258,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Merge(&mut Value, &Comparison);
 
-	Hosted::JSON::Write(&WaterDir.join("Parity.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("Parity.json"), &Value)?;
 
 	let mut Receipt = json!({
 		"counts": Counts,
@@ -267,7 +267,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Merge(&mut Receipt, &Comparison);
 
-	Hosted::JSON::Write(&WaterDir.join(RECEIPT), &Receipt)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join(RECEIPT), &Receipt)?;
 
 	Differential::Fn(WaterDir, &Counts)?;
 
@@ -297,7 +297,7 @@ fn Load_Stubs(
 
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
-	for File in Hosted::Walk::Files(&Dir, Some("rs")) {
+	for File in Hosted::Walk::Files::Fn(&Dir, Some("rs")) {
 		let Name =
 			File.file_name().and_then(|Item| Item.to_str()).unwrap_or("");
 
@@ -308,11 +308,11 @@ fn Load_Stubs(
 		let Stem =
 			File.file_stem().and_then(|Item| Item.to_str()).unwrap_or("");
 
-		let Text = Hosted::File::Read(&File)
+		let Text = Hosted::File::Read::Fn(&File)
 			.map_err(|Error| format!("{}: {}", File.display(), Error))?;
 
 		let Surface =
-			Hosted::Code::Const(&Text, "SURFACE").ok_or_else(|| {
+			Hosted::Code::Const::Fn(&Text, "SURFACE").ok_or_else(|| {
 				format!(
 					"Reverse_Stub_Invalid: {}: missing string const `SURFACE`",
 					File.display()
@@ -409,10 +409,10 @@ fn Load_Events(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<BBTreeMap<String, Vec<Record::Struct>>, String> {
-	let Text = Hosted::File::Read(Path)
+	let Text = Hosted::File::Read::Fn(Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Value = Hosted::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Rows = Core::Input::Rows::Fn(Path, &Value)?;
