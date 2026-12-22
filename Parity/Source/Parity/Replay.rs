@@ -296,7 +296,7 @@ pub fn Surfaces_Of(
 		return Ok((BBTreeMap::new(), BBTreeMap::new()));
 	}
 
-	let Text = Hosted::File::Read(&Path)
+	let Text = Hosted::File::Read::Fn(&Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let File = syn::parse_file(&Text)

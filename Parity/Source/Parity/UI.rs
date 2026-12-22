@@ -44,7 +44,7 @@ use serde_json::{Value, json};
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
-	let EventsValue = Hosted::JSON::Read(&EventsPath)
+	let EventsValue = Hosted::JSON::Read::Fn(&EventsPath)
 		.map_err(|Error| format!("{}: {Error}", EventsPath.display()))?;
 
 	let Rows = Core::Input::Rows::Fn(&EventsPath, &EventsValue)?;
@@ -179,7 +179,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"surfaces": Surfaces.iter().collect::<Vec<&String>>(),
 	});
 
-	Hosted::JSON::Write(&WaterDir.join("receipts").join("UI.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("receipts").join("UI.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -199,14 +199,14 @@ pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 	let mut By_ID:BBTreeMap<String, Value> = BBTreeMap::new();
 
-	for Entry in Hosted::Walk::Entries(&Extensions) {
+	for Entry in Hosted::Walk::Entries::Fn(&Extensions) {
 		let PackagePath = Entry.join("package.json");
 
 		if !PackagePath.is_file() {
 			continue;
 		}
 
-		let Package = Hosted::JSON::Read(&PackagePath)
+		let Package = Hosted::JSON::Read::Fn(&PackagePath)
 			.map_err(|Error| format!("{}: {Error}", PackagePath.display()))?;
 
 		for Scenario in Scenarios_From_Package(&Package) {
@@ -251,7 +251,7 @@ pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 		"source": Extensions.display().to_string(),
 	});
 
-	Hosted::JSON::Write(&WaterDir.join("UI.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("UI.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -270,7 +270,7 @@ fn Scenarios_Of(
 		WaterDir.join("Harness").join("UIScenarios.json"),
 	] {
 		if Candidate.is_file() {
-			let Value = Hosted::JSON::Read(&Candidate)
+			let Value = Hosted::JSON::Read::Fn(&Candidate)
 				.map_err(|Error| format!("{}: {Error}", Candidate.display()))?;
 
 			let Items = Value
@@ -307,7 +307,7 @@ fn Scenarios_Of(
 			continue;
 		}
 
-		let Value = Hosted::JSON::Read(&Candidate)
+		let Value = Hosted::JSON::Read::Fn(&Candidate)
 			.map_err(|Error| format!("{}: {Error}", Candidate.display()))?;
 
 		return Ok((

@@ -49,10 +49,10 @@ pub fn Fn(
 	let mut Pure:BBTreeSet<String> = BBTreeSet::new();
 
 	if Policy_Path.is_file() {
-		let Text = Hosted::File::Read(&Policy_Path)
+		let Text = Hosted::File::Read::Fn(&Policy_Path)
 			.map_err(|Error| format!("{}: {Error}", Policy_Path.display()))?;
 
-		let Value = Hosted::JSON::Parse(&Text)
+		let Value = Hosted::JSON::Parse::Fn(&Text)
 			.map_err(|Error| format!("{}: {Error}", Policy_Path.display()))?;
 
 		let Surfaces = Value
@@ -149,7 +149,7 @@ pub fn Fn(
 		"shortcuts": Shortcuts,
 	});
 
-	Hosted::JSON::Write(&WaterDir.join("Shortcuts.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("Shortcuts.json"), &Value)?;
 
 	Ok(Value)
 }

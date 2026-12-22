@@ -45,7 +45,7 @@ use serde_json::{Value, json};
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
-	let EventsValue = Hosted::JSON::Read(&EventsPath)
+	let EventsValue = Hosted::JSON::Read::Fn(&EventsPath)
 		.map_err(|Error| format!("{}: {Error}", EventsPath.display()))?;
 
 	let mut Rows = Core::Input::Rows::Fn(&EventsPath, &EventsValue)?;
@@ -58,7 +58,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let CDPPath = WaterDir.join("Harness").join("CDP.json");
 
 	let (CDPValue, CDPDigest) = if CDPPath.is_file() {
-		let Value = Hosted::JSON::Read(&CDPPath)
+		let Value = Hosted::JSON::Read::Fn(&CDPPath)
 			.map_err(|Error| format!("{}: {Error}", CDPPath.display()))?;
 
 		let CDPRows = Core::Input::Rows::Fn(&CDPPath, &Value)?;
@@ -265,7 +265,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		},
 	});
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&WaterDir.join("receipts").join("CrossProcess.json"),
 		&Value,
 	)?;

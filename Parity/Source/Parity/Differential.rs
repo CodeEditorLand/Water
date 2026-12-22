@@ -186,7 +186,7 @@ impl Case {
 pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
-	let EventsValue = Hosted::JSON::Read(&EventsPath)
+	let EventsValue = Hosted::JSON::Read::Fn(&EventsPath)
 		.map_err(|Error| format!("{}: {Error}", EventsPath.display()))?;
 
 	let Calls = Load_Calls(&EventsPath, &EventsValue)?;
@@ -509,7 +509,7 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 		"seeds": Seed_Records,
 	});
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&WaterDir.join("receipts").join("Differential.json"),
 		&Value,
 	)?;
@@ -688,10 +688,10 @@ fn Policy_Of(WaterDir:&Path) -> Result<Value, String> {
 		}));
 	}
 
-	let Text = Hosted::File::Read(&Path)
+	let Text = Hosted::File::Read::Fn(&Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let Value = Hosted::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let Surfaces = Value

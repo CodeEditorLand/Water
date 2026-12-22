@@ -128,7 +128,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 	let mut Sources:Vec<Value> = Vec::with_capacity(Files.len());
 
 	for Path in Files.iter() {
-		let Bytes = Hosted::File::Bytes(Path)
+		let Bytes = Hosted::File::Bytes::Fn(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 		let Relative = ::Policy::Test_Source::Relative(Editor, Path);
@@ -268,7 +268,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 			),
 			"feasible": true,
 			"fullSuite": false,
-			"reason": if (Execution_Status == "full") {
+			"reason": if Execution_Status == "full" {
 				format!(
 					"A receipt claimed status full but executed counts do not cover all parsed files/suites/tests or failed is non-zero ({}); treated as a bounded subset. Full VS Code test-suite execution requires Editor node_modules, pnpm and the mocha/electron harness.",
 
@@ -331,9 +331,9 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 		"sources": Sources
 	});
 
-	Hosted::JSON::Write(&WaterDir.join("Oracle.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("Oracle.json"), &Value)?;
 
-	Hosted::JSON::Write(&WaterDir.join(RECEIPT), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join(RECEIPT), &Value)?;
 
 	Ok(Value)
 }
@@ -370,7 +370,7 @@ pub fn Execution_Summary(Path:&Path) -> Result<Value, String> {
 		}));
 	}
 
-	let Bytes = Hosted::File::Bytes(Path)
+	let Bytes = Hosted::File::Bytes::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let Digest = Hosted::Digest::Bytes_Fn(&Bytes);
@@ -378,7 +378,7 @@ pub fn Execution_Summary(Path:&Path) -> Result<Value, String> {
 	let Text = String::from_utf8(Bytes)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let Report = Hosted::JSON::Parse(&Text)
+	let Report = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	let Runner = Required_Text(&Report, "runner", Path)?;
