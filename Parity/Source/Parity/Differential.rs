@@ -6,15 +6,17 @@
 //!   deterministic, seeded sample of the recorded event rows against both the
 //!   upstream recorded outcome (`Result`, `Error`, `Stack`, `Flow`) and the
 //!   generated tile dispatch model in
-//!   `<WaterDir>/Mountain/Configuration/Generated/Surfaces.rs`, diffs results,
-//!   errors and chains, and writes `<WaterDir>/receipts/Differential.json`.
+//!   `<WaterDir>/Mountain/Configuration/Generated/Surfaces.rs` overlaid with
+//!   `<WaterDir>/Mountain/Configuration/Override/Surfaces.rs` provider rows
+//!   (override wins by `Surface`), diffs results, errors and chains, and
+//!   writes `<WaterDir>/receipts/Differential.json`.
 //! - `MUST` use the fixed deterministic seed set `SEEDS` and a deterministic
 //!   xorshift sampler so two runs are byte-identical and no timestamps are
 //!   emitted.
 //! - `MUST` include the policy strategy/effect counts when `Policy.json` is
 //!   present and the parity counts supplied by `Parity::Fn`, plus the SHA-256
-//!   digests of the events, policy, generated `Surfaces.rs` and `Parity.json`
-//!   inputs that exist.
+//!   digests of the events, policy, generated `Surfaces.rs`, override
+//!   `Surfaces.rs` and `Parity.json` inputs that exist.
 //! - `MUST` emit `seed` metadata (`fixed`, `primary`, `sample`), sorted
 //!   per-seed `seeds` records with a SHA-256 `digest` of that seed's sampled
 //!   cases, and sorted `cases` records `{ArgsDigest,Digest,Kinds,Match,Seed,
@@ -22,7 +24,8 @@
 //!   `digests.cases` (SHA-256 of the canonical `cases` JSON).
 //! - `MUST` record the exact `gap` (`feasible: false`) when the live
 //!   upstream-vs-tiles run is not performed: upstream is the recorded events
-//!   file and tiles are the generated `Surfaces.rs` dispatch model.
+//!   file and tiles are the generated `Surfaces.rs` dispatch model with
+//!   `Override/Surfaces.rs` provider rows overlaid.
 //! - `MUST` classify each diff as expected when its `Flow` is an expected probe
 //!   failure (`Expected_Flow::Fn`), and record `Class` as `Expected_Failure`
 //!   for an expected diff, `Missing_Surface` when `Surfaces.rs` has no row for
@@ -496,7 +499,7 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 		"chains": "recorded stack head and generated tile route only; nested frames are not replayed",
 		"feasible": false,
 		"reason": "Water Parity has no live upstream VS Code process; the differential compares recorded upstream outcomes with the generated tile model",
-		"tiles": "generated Surfaces.rs dispatch model (not a call into the emitted Rust crate)",
+		"tiles": "generated Surfaces.rs dispatch model with Override/Surfaces.rs providers overlaid (not a call into the emitted Rust crate)",
 		"upstream": "recorded Harness/Events.json rows (no live VS Code upstream replay)",
 	}),
 		"parity": Parity_Counts,
@@ -757,6 +760,10 @@ fn Digests_Of(
 	for (Key, Name) in [
 		("Policy.json", "Policy.json"),
 		("Parity.json", "Parity.json"),
+		(
+			"overrideSurfaces",
+			"Mountain/Configuration/Override/Surfaces.rs",
+		),
 		("surfaces", "Mountain/Configuration/Generated/Surfaces.rs"),
 	] {
 		let Path = WaterDir.join(Name);

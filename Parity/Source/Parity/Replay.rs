@@ -6,7 +6,10 @@
 //!   non-error call that carries a non-empty `Args` sample through the
 //!   generated contract handler selected by
 //!   `<WaterDir>/Mountain/Configuration/Generated/Surfaces.rs` (`Provider`
-//!   column; missing file or row defaults to `Passthrough`), compares the
+//!   column; missing file or row defaults to `Passthrough`) overlaid by
+//!   `<WaterDir>/Mountain/Configuration/Override/Surfaces.rs` (`SURFACES` rows
+//!   win by `Surface`, mirroring Mountain's `Water_Override` precedence; the
+//!   `NATIVE` handler table comes from Generated), compares the
 //!   replayed outcome with the recorded `Result`, and returns
 //!   `{basis:"recorded_samples_vs_generated_native_table",
 //!   counts:{args,match,mismatch,expected,skipped,skipped_args, skipped_error},
@@ -23,6 +26,10 @@
 //!   `Discard` replays to `Ok("")`. `Relay` replays to
 //!   `Err("Relay:<Surface>")`. `Passthrough` and any other provider replay to
 //!   `Err("Passthrough:<Surface>")`.
+//! - `MUST` overlay the authored `Override/Surfaces.rs` provider rows on the
+//!   generated provider map (override wins by `Surface`) so replay matches
+//!   Mountain's `Water_Override` dispatch; `NATIVE` entries are read only from
+//!   the generated table.
 //! - `MUST` count rows without `Args` and recorded error rows as `skipped`, and
 //!   count replayed rows as `args` = `match` + `mismatch`. `skipped_error` and
 //!   `skipped_args` split `skipped` into recorded error rows and rows with an
@@ -272,11 +279,13 @@ pub fn Diff_Expected(Class:&str) -> bool {
 }
 
 /// Reads the generated `Surfaces.rs` provider column and `NATIVE` handler
-/// table, defaulting to empty maps when the generated tree is absent.
+/// table, then overlays the authored `Override/Surfaces.rs` provider rows
+/// (override wins by `Surface`, mirroring Mountain's `Water_Override`
+/// precedence). Missing trees yield empty maps.
 ///
 /// # Errors
 ///
-/// Returns a path-prefixed error when `Surfaces.rs` does not parse.
+/// Returns a path-prefixed error when a present `Surfaces.rs` does not parse.
 pub fn Surfaces_Of(
 	WaterDir:&Path,
 ) -> Result<
@@ -286,26 +295,55 @@ pub fn Surfaces_Of(
 	),
 	String,
 > {
-	let Path = WaterDir
-		.join("Mountain")
-		.join("Configuration")
-		.join("Generated")
-		.join("Surfaces.rs");
+	let Root = WaterDir.join("Mountain").join("Configuration");
 
-	if !Path.is_file() {
-		return Ok((BBTreeMap::new(), BBTreeMap::new()));
-	}
+	let Generated = Root.join("Generated").join("Surfaces.rs");
 
-	let Text = Hosted::File::Read::Fn(&Path)
-		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
-
-	let File = syn::parse_file(&Text)
-		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+	let Override = Root.join("Override").join("Surfaces.rs");
 
 	let mut Providers:BBTreeMap<String, Row> = BBTreeMap::new();
 
 	let mut Native:BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>> =
 		BBTreeMap::new();
+
+	if Generated.is_file() {
+		Read_Surfaces(&Generated, &mut Providers, &mut Native)?;
+	}
+
+	// The authored override table wins by `Surface` at runtime under
+	// `Water_Override`; replay the same precedence.
+	if Override.is_file() {
+		let mut Override_Providers:BBTreeMap<String, Row> = BBTreeMap::new();
+
+		let mut Override_Native:BBTreeMap<
+			String,
+			BBTreeMap<String, BBTreeSet<String>>,
+		> = BBTreeMap::new();
+
+		Read_Surfaces(&Override, &mut Override_Providers, &mut Override_Native)?;
+
+		for (Surface, Row) in Override_Providers {
+			Providers.insert(Surface, Row);
+		}
+	}
+
+	Ok((Providers, Native))
+}
+
+/// Parses one `Surfaces.rs` file's `SURFACES` and `NATIVE` tables into the
+/// supplied maps.
+fn Read_Surfaces(
+	Path:&Path,
+
+	Providers:&mut BBTreeMap<String, Row>,
+
+	Native:&mut BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>>,
+) -> Result<(), String> {
+	let Text = Hosted::File::Read::Fn(Path)
+		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+	let File = syn::parse_file(&Text)
+		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
 	for Item in File.items {
 		let syn::Item::Const(Const) = Item else {
@@ -388,7 +426,7 @@ pub fn Surfaces_Of(
 		}
 	}
 
-	Ok((Providers, Native))
+	Ok(())
 }
 
 /// Extracts a string literal from an expression.
