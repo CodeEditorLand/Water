@@ -221,12 +221,12 @@ fn Read_Optional(
 ) -> Result<Option<Value>, String> {
 	let Path = WaterDir.join(Name);
 
-	let Some(Text) = Hosted::File::Read_Optional(&Path) else {
+	let Some(Text) = Hosted::File::ReadOptional::Fn(&Path) else {
 		return Ok(None);
 	};
 
 	Ok(Some(
-		Hosted::JSON::Parse(&Text)
+		Hosted::JSON::Parse::Fn(&Text)
 			.map_err(|Error| format!("{}:{}", Prefix, Error))?,
 	))
 }
@@ -290,10 +290,10 @@ fn Count_Field(
 fn Row_Literal(Fields:&[(&str, String)]) -> String {
 	let Members = Fields
 		.iter()
-		.map(|(Name, Value)| Hosted::TS::Property(Name, Value))
+		.map(|(Name, Value)| Hosted::TS::Property::Fn(Name, Value))
 		.collect::<Vec<_>>();
 
-	Hosted::TS::InlineObject(&Members)
+	Hosted::TS::InlineObject::Fn(&Members)
 }
 
 /// Reads and validates `<WaterDir>/Policy.json`.
@@ -361,49 +361,49 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 		.iter()
 		.map(|Row| {
 			Row_Literal(&[
-				("channel", Hosted::TS::Quote(&Row.Channel)),
-				("effect", Hosted::TS::Quote(&Row.Effect)),
-				("skip", Hosted::TS::Bool(Row.Skip)),
-				("strategy", Hosted::TS::Quote(&Row.Strategy)),
-				("surface", Hosted::TS::Quote(&Row.Surface)),
+				("channel", Hosted::TS::Quote::Fn(&Row.Channel)),
+				("effect", Hosted::TS::Quote::Fn(&Row.Effect)),
+				("skip", Hosted::TS::Bool::Fn(Row.Skip)),
+				("strategy", Hosted::TS::Quote::Fn(&Row.Strategy)),
+				("surface", Hosted::TS::Quote::Fn(&Row.Surface)),
 			])
 		})
 		.collect();
 
-	let Table_Text = Hosted::TS::Const_Satisfies(
-		&Hosted::TS::Array(&RowItems),
+	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Array::Fn(&RowItems),
 		"readonly PolicyRow[]",
 	);
 
-	let Surfaces_Text = Hosted::TS::Invoke_Function(
-		&Hosted::TS::Member("POLICY_TABLE", "map"),
-		&Hosted::TS::Arrow(
+	let Surfaces_Text = Hosted::TS::Invoke_Function::Fn(
+		&Hosted::TS::Member::Fn("POLICY_TABLE", "map"),
+		&Hosted::TS::Arrow::Fn(
 			None,
 			&["Row".to_string()],
 			None,
-			&Hosted::TS::Member("Row", "surface"),
+			&Hosted::TS::Member::Fn("Row", "surface"),
 		),
 	);
 
-	let Map_Type = Hosted::TS::Generic(
+	let Map_Type = Hosted::TS::Generic::Fn(
 		"Readonly",
-		&[Hosted::TS::Generic(
+		&[Hosted::TS::Generic::Fn(
 			"Record",
 			&["PolicySurface".to_string(), "PolicyRow".to_string()],
 		)],
 	);
 
-	let Map_Expr = Hosted::TS::Invoke_Lines(
+	let Map_Expr = Hosted::TS::Invoke_Lines::Fn(
 		"Object",
 		"fromEntries",
-		&[Hosted::TS::Invoke_Function(
-			&Hosted::TS::Member("POLICY_TABLE", "map"),
-			&Hosted::TS::Arrow(
+		&[Hosted::TS::Invoke_Function::Fn(
+			&Hosted::TS::Member::Fn("POLICY_TABLE", "map"),
+			&Hosted::TS::Arrow::Fn(
 				None,
 				&["Row".to_string()],
 				None,
-				&Hosted::TS::InlineArray(&[
-					Hosted::TS::Member("Row", "surface"),
+				&Hosted::TS::InlineArray::Fn(&[
+					Hosted::TS::Member::Fn("Row", "surface"),
 					"Row".to_string(),
 				]),
 			),
@@ -411,9 +411,9 @@ fn Policy_Source(Rows:&[PolicyRow]) -> String {
 	);
 
 	let Map_Text =
-		Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
+		Hosted::TS::As::Fn(&Hosted::TS::As::Fn(&Map_Expr, "unknown"), &Map_Type);
 
-	Hosted::Template::Apply(
+	Hosted::Template::Apply::Fn(
 		Policy_Template,
 		&[
 			("__TABLE__", &Table_Text),
@@ -518,37 +518,37 @@ fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
 		.iter()
 		.map(|Row| {
 			Row_Literal(&[
-				("args", Hosted::TS::Quote(&Row.Args)),
-				("kind", Hosted::TS::Quote(&Row.Kind)),
-				("provider", Hosted::TS::Quote(&Row.Provider)),
-				("result", Hosted::TS::Quote(&Row.Result)),
-				("surface", Hosted::TS::Quote(&Row.Surface)),
+				("args", Hosted::TS::Quote::Fn(&Row.Args)),
+				("kind", Hosted::TS::Quote::Fn(&Row.Kind)),
+				("provider", Hosted::TS::Quote::Fn(&Row.Provider)),
+				("result", Hosted::TS::Quote::Fn(&Row.Result)),
+				("surface", Hosted::TS::Quote::Fn(&Row.Surface)),
 			])
 		})
 		.collect();
 
-	let Table_Text = Hosted::TS::Const_Satisfies(
-		&Hosted::TS::Array(&RowItems),
+	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Array::Fn(&RowItems),
 		"readonly ShortcutRow[]",
 	);
 
-	let Surfaces_Text = Hosted::TS::Invoke_Function(
+	let Surfaces_Text = Hosted::TS::Invoke_Function::Fn(
 		"Array.from",
-		&Hosted::TS::New(
+		&Hosted::TS::New::Fn(
 			"Set",
-			&Hosted::TS::Invoke_Function(
-				&Hosted::TS::Member("SHORTCUT_TABLE", "map"),
-				&Hosted::TS::Arrow(
+			&Hosted::TS::Invoke_Function::Fn(
+				&Hosted::TS::Member::Fn("SHORTCUT_TABLE", "map"),
+				&Hosted::TS::Arrow::Fn(
 					None,
 					&["Row".to_string()],
 					None,
-					&Hosted::TS::Member("Row", "surface"),
+					&Hosted::TS::Member::Fn("Row", "surface"),
 				),
 			),
 		),
 	);
 
-	Hosted::Template::Apply(
+	Hosted::Template::Apply::Fn(
 		Shortcuts_Template,
 		&[("__TABLE__", &Table_Text), ("__SURFACES__", &Surfaces_Text)],
 	)
@@ -615,26 +615,26 @@ fn UI_Source(UI:&UI) -> String {
 		.iter()
 		.map(|Row| {
 			let mut Fields:Vec<(&str, String)> =
-				vec![("command", Hosted::TS::Quote(&Row.Command))];
+				vec![("command", Hosted::TS::Quote::Fn(&Row.Command))];
 
 			if let Some(Container) = &Row.Container {
-				Fields.push(("container", Hosted::TS::Quote(Container)));
+				Fields.push(("container", Hosted::TS::Quote::Fn(Container)));
 			}
 
-			Fields.push(("id", Hosted::TS::Quote(&Row.ID)));
+			Fields.push(("id", Hosted::TS::Quote::Fn(&Row.ID)));
 
-			Fields.push(("kind", Hosted::TS::Quote(&Row.Kind)));
+			Fields.push(("kind", Hosted::TS::Quote::Fn(&Row.Kind)));
 
 			if let Some(Menu) = &Row.Menu {
-				Fields.push(("menu", Hosted::TS::Quote(Menu)));
+				Fields.push(("menu", Hosted::TS::Quote::Fn(Menu)));
 			}
 
 			if let Some(Title) = &Row.Title {
-				Fields.push(("title", Hosted::TS::Quote(Title)));
+				Fields.push(("title", Hosted::TS::Quote::Fn(Title)));
 			}
 
 			if let Some(View) = &Row.View {
-				Fields.push(("view", Hosted::TS::Quote(View)));
+				Fields.push(("view", Hosted::TS::Quote::Fn(View)));
 			}
 
 			Row_Literal(&Fields)
@@ -648,38 +648,38 @@ fn UI_Source(UI:&UI) -> String {
 	let Views = UI.Rows.iter().filter(|Row| Row.Kind == "view").count();
 
 	let Counts = Row_Literal(&[
-		("commands", Hosted::TS::Number(Commands)),
-		("menus", Hosted::TS::Number(Menus)),
-		("scenarios", Hosted::TS::Number(UI.Rows.len())),
-		("views", Hosted::TS::Number(Views)),
+		("commands", Hosted::TS::Number::Fn(Commands)),
+		("menus", Hosted::TS::Number::Fn(Menus)),
+		("scenarios", Hosted::TS::Number::Fn(UI.Rows.len())),
+		("views", Hosted::TS::Number::Fn(Views)),
 	]);
 
-	let Table_Text = Hosted::TS::Const_Satisfies(
-		&Hosted::TS::Array(&Entries),
+	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Array::Fn(&Entries),
 		"readonly UIRow[]",
 	);
 
-	let Counts_Text = Hosted::TS::As(&Counts, "const");
+	let Counts_Text = Hosted::TS::As::Fn(&Counts, "const");
 
-	let Map_Type = Hosted::TS::Generic(
+	let Map_Type = Hosted::TS::Generic::Fn(
 		"Readonly",
-		&[Hosted::TS::Generic(
+		&[Hosted::TS::Generic::Fn(
 			"Record",
 			&["string".to_string(), "UIRow".to_string()],
 		)],
 	);
 
-	let Map_Expr = Hosted::TS::Invoke_Lines(
+	let Map_Expr = Hosted::TS::Invoke_Lines::Fn(
 		"Object",
 		"fromEntries",
-		&[Hosted::TS::Invoke_Function(
-			&Hosted::TS::Member("UI_SCENARIOS", "map"),
-			&Hosted::TS::Arrow(
+		&[Hosted::TS::Invoke_Function::Fn(
+			&Hosted::TS::Member::Fn("UI_SCENARIOS", "map"),
+			&Hosted::TS::Arrow::Fn(
 				None,
 				&["Row".to_string()],
 				None,
-				&Hosted::TS::InlineArray(&[
-					Hosted::TS::Member("Row", "id"),
+				&Hosted::TS::InlineArray::Fn(&[
+					Hosted::TS::Member::Fn("Row", "id"),
 					"Row".to_string(),
 				]),
 			),
@@ -687,9 +687,9 @@ fn UI_Source(UI:&UI) -> String {
 	);
 
 	let Map_Text =
-		Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
+		Hosted::TS::As::Fn(&Hosted::TS::As::Fn(&Map_Expr, "unknown"), &Map_Type);
 
-	Hosted::Template::Apply(
+	Hosted::Template::Apply::Fn(
 		UI_Template,
 		&[
 			("__TABLE__", &Table_Text),
@@ -814,13 +814,13 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 			let Methods = Shape
 				.Methods
 				.iter()
-				.map(|Method| Hosted::TS::Quote(Method))
+				.map(|Method| Hosted::TS::Quote::Fn(Method))
 				.collect::<Vec<_>>();
 
 			Row_Literal(&[
-				("methodCount", Hosted::TS::Number(Shape.Methods.len())),
-				("methods", Hosted::TS::InlineArray(&Methods)),
-				("name", Hosted::TS::Quote(&Shape.Name)),
+				("methodCount", Hosted::TS::Number::Fn(Shape.Methods.len())),
+				("methods", Hosted::TS::InlineArray::Fn(&Methods)),
+				("name", Hosted::TS::Quote::Fn(&Shape.Name)),
 			])
 		})
 		.collect();
@@ -831,59 +831,59 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 		.flat_map(|Shape| {
 			Shape.Methods.iter().map(move |Method| {
 				Row_Literal(&[
-					("method", Hosted::TS::Quote(Method)),
-					("shape", Hosted::TS::Quote(&Shape.Name)),
+					("method", Hosted::TS::Quote::Fn(Method)),
+					("shape", Hosted::TS::Quote::Fn(&Shape.Name)),
 				])
 			})
 		})
 		.collect();
 
 	let Counts = Row_Literal(&[
-		("dollarMethods", Hosted::TS::Number(Protocol.Counts.DollarMethods)),
+		("dollarMethods", Hosted::TS::Number::Fn(Protocol.Counts.DollarMethods)),
 		(
 			"proxyIdentifiers",
-			Hosted::TS::Number(Protocol.Counts.ProxyIdentifiers),
+			Hosted::TS::Number::Fn(Protocol.Counts.ProxyIdentifiers),
 		),
 		(
 			"registerMethods",
-			Hosted::TS::Number(Protocol.Counts.RegisterMethods),
+			Hosted::TS::Number::Fn(Protocol.Counts.RegisterMethods),
 		),
-		("shapeMethods", Hosted::TS::Number(Protocol.Counts.ShapeMethods)),
-		("shapeNames", Hosted::TS::Number(Protocol.Counts.ShapeNames)),
-		("shapes", Hosted::TS::Number(Protocol.Counts.Shapes)),
+		("shapeMethods", Hosted::TS::Number::Fn(Protocol.Counts.ShapeMethods)),
+		("shapeNames", Hosted::TS::Number::Fn(Protocol.Counts.ShapeNames)),
+		("shapes", Hosted::TS::Number::Fn(Protocol.Counts.Shapes)),
 	]);
 
-	let Shapes_Text = Hosted::TS::Const_Satisfies(
-		&Hosted::TS::Array(&ShapeEntries),
+	let Shapes_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Array::Fn(&ShapeEntries),
 		"readonly ProtocolShapeRow[]",
 	);
 
-	let Methods_Text = Hosted::TS::Const_Satisfies(
-		&Hosted::TS::Array(&MethodEntries),
+	let Methods_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Array::Fn(&MethodEntries),
 		"readonly ProtocolMethodRow[]",
 	);
 
-	let Counts_Text = Hosted::TS::As(&Counts, "const");
+	let Counts_Text = Hosted::TS::As::Fn(&Counts, "const");
 
-	let Map_Type = Hosted::TS::Generic(
+	let Map_Type = Hosted::TS::Generic::Fn(
 		"Readonly",
-		&[Hosted::TS::Generic(
+		&[Hosted::TS::Generic::Fn(
 			"Record",
 			&["ProtocolShapeName".to_string(), "ProtocolShapeRow".to_string()],
 		)],
 	);
 
-	let Map_Expr = Hosted::TS::Invoke_Lines(
+	let Map_Expr = Hosted::TS::Invoke_Lines::Fn(
 		"Object",
 		"fromEntries",
-		&[Hosted::TS::Invoke_Function(
-			&Hosted::TS::Member("PROTOCOL_SHAPES", "map"),
-			&Hosted::TS::Arrow(
+		&[Hosted::TS::Invoke_Function::Fn(
+			&Hosted::TS::Member::Fn("PROTOCOL_SHAPES", "map"),
+			&Hosted::TS::Arrow::Fn(
 				None,
 				&["Row".to_string()],
 				None,
-				&Hosted::TS::InlineArray(&[
-					Hosted::TS::Member("Row", "name"),
+				&Hosted::TS::InlineArray::Fn(&[
+					Hosted::TS::Member::Fn("Row", "name"),
 					"Row".to_string(),
 				]),
 			),
@@ -891,9 +891,9 @@ fn Protocol_Source(Protocol:&Protocol) -> String {
 	);
 
 	let Map_Text =
-		Hosted::TS::As(&Hosted::TS::As(&Map_Expr, "unknown"), &Map_Type);
+		Hosted::TS::As::Fn(&Hosted::TS::As::Fn(&Map_Expr, "unknown"), &Map_Type);
 
-	Hosted::Template::Apply(
+	Hosted::Template::Apply::Fn(
 		Protocol_Template,
 		&[
 			("__SHAPES__", &Shapes_Text),

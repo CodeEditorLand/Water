@@ -158,7 +158,7 @@ pub(crate) fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
 
 /// Reads the previous manifest's relative paths; empty when absent/malformed.
 pub(crate) fn Previous_Manifest(Path:&std::path::Path) -> BBTreeSet<String> {
-	let Some(Text) = Hosted::File::Read_Optional(Path) else {
+	let Some(Text) = Hosted::File::ReadOptional::Fn(Path) else {
 		return BBTreeSet::new();
 	};
 
@@ -302,7 +302,7 @@ fn Shortcuts_Of(
 ) -> Result<BBTreeMap<String, ShortcutRow>, String> {
 	let Path = WaterDir.join("Shortcuts.json");
 
-	let Some(Text) = Hosted::File::Read_Optional(&Path) else {
+	let Some(Text) = Hosted::File::ReadOptional::Fn(&Path) else {
 		return Ok(BBTreeMap::new());
 	};
 
@@ -372,20 +372,20 @@ pub fn Fn(
 
 	WaterDir:&std::path::Path,
 ) -> Result<usize, String> {
-	let Value = Hosted::Map::Read(&WaterDir.join("Map").join("Mountain.json"))
+	let Value = Hosted::Map::Read::Fn(&WaterDir.join("Map").join("Mountain.json"))
 		.map_err(|Error| {
 			match Error {
-				Hosted::Map::Error::Read(_) => "Map_Missing".to_string(),
+				Hosted::Map::Error::Enum::Read(_) => "Map_Missing".to_string(),
 
-				Hosted::Map::Error::Parse(Message) => Message,
+				Hosted::Map::Error::Enum::Parse(Message) => Message,
 			}
 		})?;
 
 	let Rows:Vec<serde_json::Value> =
-		Hosted::Map::Rows(&Value).map(|Rows| Rows.to_vec()).unwrap_or_default();
+		Hosted::Map::Rows::Fn(&Value).map(|Rows| Rows.to_vec()).unwrap_or_default();
 
 	let Surfaces =
-		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("Dictionary.json"))
+		Hosted::Dictionary::ReadUnchecked::Fn(&WaterDir.join("Dictionary.json"))
 			.map_err(|_| "Dictionary_Missing".to_string())?;
 
 	if Surfaces.is_empty() {
@@ -397,9 +397,9 @@ pub fn Fn(
 	let mut Selected:BBTreeMap<String, RowData> = BBTreeMap::new();
 
 	for Row in Rows.iter() {
-		let Match = Hosted::Map::Match(Row);
+		let Match = Hosted::Map::Match::Fn(Row);
 
-		let Candidate = Hosted::Map::Field(Row, "candidate").unwrap_or("");
+		let Candidate = Hosted::Map::Field::Fn(Row, "candidate").unwrap_or("");
 
 		if Match == "none" || Candidate.is_empty() {
 			continue;
@@ -412,7 +412,7 @@ pub fn Fn(
 			));
 		}
 
-		if let Some(Declared) = Hosted::Map::Field(Row, "surface") {
+		if let Some(Declared) = Hosted::Map::Field::Fn(Row, "surface") {
 			if !Declared.is_empty() && !Surfaces.contains(Declared) {
 				return Err(format!(
 					"Emit refused: Non_Schema_Surface:{}",
@@ -421,17 +421,17 @@ pub fn Fn(
 			}
 		}
 
-		let Tile = Hosted::Map::Field(Row, "tile")
+		let Tile = Hosted::Map::Field::Fn(Row, "tile")
 			.filter(|Item| !Item.is_empty())
 			.map(|Item| Item.to_string())
 			.unwrap_or_else(|| format!("Mountain/{}", Candidate));
 
-		let Provider = Hosted::Map::Field(Row, "provider")
+		let Provider = Hosted::Map::Field::Fn(Row, "provider")
 			.filter(|Item| !Item.is_empty())
 			.unwrap_or("Passthrough")
 			.to_string();
 
-		let State = Hosted::Map::Field(Row, "state")
+		let State = Hosted::Map::Field::Fn(Row, "state")
 			.filter(|Item| !Item.is_empty())
 			.unwrap_or("ProductTile")
 			.to_string();
@@ -466,7 +466,7 @@ pub fn Fn(
 	let OverrideRowsPath = OverrideRoot.join("Overrides.rs");
 
 	if OverrideRowsPath.is_file() {
-		let OverrideText = Hosted::File::Read(&OverrideRowsPath)?;
+		let OverrideText = Hosted::File::Read::Fn(&OverrideRowsPath)?;
 
 		for Override in Parse_Overrides(&OverrideText)? {
 			let Surface = Override
@@ -600,7 +600,7 @@ pub fn Fn(
 		},
 	};
 
-	Hosted::File::Ensure(&Out)?;
+	Hosted::File::Ensure::Fn(&Out)?;
 
 	let mut Modules:Vec<TokenStream> = vec![
 		quote! {
@@ -636,9 +636,9 @@ pub fn Fn(
 
 		let ModuleName = Surface.replace('/', "_");
 
-		let Module = Hosted::Code::Ident(&ModuleName);
+		let Module = Hosted::Code::Ident::Fn(&ModuleName);
 
-		let Body = Hosted::Code::Pretty(
+		let Body = Hosted::Code::Pretty::Fn(
 			quote! {
 				use super::Contract::Surface;
 
@@ -734,7 +734,7 @@ pub fn Fn(
 		}
 	}
 
-	let SurfacesFile = Hosted::Code::Pretty(
+	let SurfacesFile = Hosted::Code::Pretty::Fn(
 		quote! {
 			/// One generated surface row: dispatch metadata for a surface.
 			#[allow(non_snake_case)]
@@ -795,7 +795,7 @@ pub fn Fn(
 
 	Count += 1;
 
-	let ContractFile = Hosted::Code::Pretty(
+	let ContractFile = Hosted::Code::Pretty::Fn(
 		quote! {
 			/// Generic surface contract implemented by every generated tile
 			/// and authored override.
@@ -896,9 +896,9 @@ pub fn Fn(
 		Count += 1;
 	}
 
-	let ModuleFile = Hosted::Code::Pretty(
+	let ModuleFile = Hosted::Code::Pretty::Fn(
 		quote! { #(#Modules)* },
-		&Hosted::Markdown::Fence_Body(include_str!("Module.md")),
+		&Hosted::Markdown::FenceBody::Fn(include_str!("Module.md")),
 	);
 
 	crate::Write::Fn(&Out.join("Module.rs"), &ModuleFile)?;
@@ -907,7 +907,7 @@ pub fn Fn(
 
 	Count += 1;
 
-	let MatrixFile = Hosted::Code::Pretty(
+	let MatrixFile = Hosted::Code::Pretty::Fn(
 		quote! {
 			pub const TILE:&[(&str, &str, &str)] = &[
 				#(#Matrix),*
@@ -948,13 +948,13 @@ pub fn Fn(
 	let GeneratedRoot = WaterDir.join("Generated").join("Water");
 
 	if GeneratedRoot.is_dir() {
-		let Items = Hosted::Walk::Files(&GeneratedRoot, None);
+		let Items = Hosted::Walk::Files::Fn(&GeneratedRoot, None);
 
 		for Item in Items {
 			if let Ok(Relative) = Item.strip_prefix(&GeneratedRoot) {
 				let Dest = Out.join(Relative);
 
-				Hosted::File::Copy(&Item, &Dest)?;
+				Hosted::File::Copy::Fn(&Item, &Dest)?;
 
 				let RelativeText =
 					Spatial::Path::Relative_Or(&GeneratedRoot, &Item);
@@ -992,7 +992,7 @@ pub fn Fn(
 			);
 		}
 
-		let Overrides = Hosted::Walk::Files(&OverrideRoot, None);
+		let Overrides = Hosted::Walk::Files::Fn(&OverrideRoot, None);
 
 		let mut OverrideModules:Vec<TokenStream> = Vec::new();
 
@@ -1018,22 +1018,22 @@ pub fn Fn(
 
 			let Dest = OverrideOut.join(Relative);
 
-			Hosted::File::Copy(Item, &Dest)?;
+			Hosted::File::Copy::Fn(Item, &Dest)?;
 
 			let Flat = Spatial::Path::Strip_Suffix(&RelativeText, ".rs")
 				.replace('/', "_");
 
-			let Module = Hosted::Code::Ident(&Flat);
+			let Module = Hosted::Code::Ident::Fn(&Flat);
 
 			OverrideModules.push(quote! {
 				#[path = #RelativeText]
 				pub mod #Module;
 			});
 
-			let Text = Hosted::File::Read(Item).unwrap_or_default();
+			let Text = Hosted::File::Read::Fn(Item).unwrap_or_default();
 
 			let Tile =
-				Hosted::Code::Const(&Text, "TILE").unwrap_or_else(|| {
+				Hosted::Code::Const::Fn(&Text, "TILE").unwrap_or_else(|| {
 					format!(
 						"Mountain/{}",
 						Spatial::Path::Strip_Suffix(&RelativeText, ".rs")
@@ -1041,9 +1041,9 @@ pub fn Fn(
 				});
 
 			let Surface =
-				Hosted::Code::Const(&Text, "SURFACE").unwrap_or_default();
+				Hosted::Code::Const::Fn(&Text, "SURFACE").unwrap_or_default();
 
-			let Match = Hosted::Code::Const(&Text, "MATCH")
+			let Match = Hosted::Code::Const::Fn(&Text, "MATCH")
 				.unwrap_or_else(|| "override".into());
 
 			OverrideRows.push(quote! { (#Tile, #Surface, #Match) });
@@ -1054,16 +1054,16 @@ pub fn Fn(
 		}
 
 		if Authored > 0 {
-			Hosted::File::Ensure(&OverrideOut)?;
+			Hosted::File::Ensure::Fn(&OverrideOut)?;
 
 			let _ = crate::Write::Fn(
 				&OverrideOut.join("Module.rs"),
-				&Hosted::Code::Pretty(quote! { #(#OverrideModules)* }, ""),
+				&Hosted::Code::Pretty::Fn(quote! { #(#OverrideModules)* }, ""),
 			);
 
 			let _ = crate::Write::Fn(
 				&OverrideOut.join("Matrix.rs"),
-				&Hosted::Code::Pretty(
+				&Hosted::Code::Pretty::Fn(
 					quote! {
 						pub const TILE:&[(&str, &str, &str)] = &[
 							#(#OverrideRows),*

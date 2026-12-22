@@ -97,7 +97,7 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		)
 	})?;
 
-	let Text = Hosted::File::Read(&Path).map_err(|Error| {
+	let Text = Hosted::File::Read::Fn(&Path).map_err(|Error| {
 		format!("RouteState_Missing: {}: {Error}", Path.display())
 	})?;
 

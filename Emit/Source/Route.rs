@@ -126,7 +126,7 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 		)
 	})?;
 
-	let Text_Value = Hosted::File::Read(&Path).map_err(|Error| {
+	let Text_Value = Hosted::File::Read::Fn(&Path).map_err(|Error| {
 		format!("RouteState_Missing: {}: {Error}", Path.display())
 	})?;
 
@@ -367,7 +367,7 @@ pub fn Mountain_Source(Selection:&Selection) -> String {
 
 	let Digest = Digest(&Selection.Rows, &Selection.Invariants);
 
-	Hosted::Code::Pretty(
+	Hosted::Code::Pretty::Fn(
 		quote! {
 			/// One generated route record row.
 			#[allow(non_snake_case)]

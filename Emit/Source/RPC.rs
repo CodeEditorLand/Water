@@ -26,7 +26,7 @@
 //!   `GAP_COUNT`, `GAPS`, `Find_Gap`, `Gap_Shape`, `Gap_Known`) for resolved
 //!   `MainThread*Shape` rows with no dispatch rows (`EmptyShapeMethods`,
 //!   `MissingShapeMethods` or `NoDispatchRows`). Rows and methods are grouped
-//!   with `Hosted::ExtHostRPC::Group` and sorted by `Surface`;
+//!   with `Hosted::ExtHostRPC::Group::Fn` and sorted by `Surface`;
 //!   `Mountain_Source` passes an empty shape-method map.
 //! - `Vine_Source(<Rows>) -> Result<String, String>`: render Vine's generated
 //!   `RPC.rs` under its fenced `Vine.md` header with the unchanged shape
@@ -133,7 +133,7 @@ pub fn Protocol_Methods(
 ) -> Result<BBTreeMap<String, Vec<String>>, String> {
 	let Path = WaterDir.join("Protocol.json");
 
-	let Some(Text) = Hosted::File::Read_Optional(&Path) else {
+	let Some(Text) = Hosted::File::ReadOptional::Fn(&Path) else {
 		return Ok(BBTreeMap::new());
 	};
 
@@ -218,7 +218,7 @@ fn Method_Rows(
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Vec<Method_Row> {
 	let Grouped =
-		Hosted::ExtHostRPC::Group(Rows.iter().map(|Row| Row.Surface.as_str()));
+		Hosted::ExtHostRPC::Group::Fn(Rows.iter().map(|Row| Row.Surface.as_str()));
 
 	let mut By_Surface:BBTreeMap<String, Method_Row> = BBTreeMap::new();
 
@@ -227,7 +227,7 @@ fn Method_Rows(
 			.iter()
 			.find_map(|Row| {
 				let (Row_Shape, Row_Method) =
-					Hosted::ExtHostRPC::Split(&Row.Surface)?;
+					Hosted::ExtHostRPC::Split::Fn(&Row.Surface)?;
 
 				if Row_Shape == *Shape && Row_Method.is_none() {
 					Some(Row.Side.clone())
@@ -248,7 +248,7 @@ fn Method_Rows(
 		for Name in Names {
 			let Surface = format!("ExtHostRPC/{}/{}", Shape, Name);
 
-			if Hosted::ExtHostRPC::Split(&Surface).is_none() {
+			if Hosted::ExtHostRPC::Split::Fn(&Surface).is_none() {
 				continue;
 			}
 
@@ -297,7 +297,7 @@ fn Gap_Rows(
 	let mut By_Surface:BBTreeMap<String, Gap_Row> = BBTreeMap::new();
 
 	for Row in Rows {
-		let Some((Shape, Method)) = Hosted::ExtHostRPC::Split(&Row.Surface)
+		let Some((Shape, Method)) = Hosted::ExtHostRPC::Split::Fn(&Row.Surface)
 		else {
 			continue;
 		};
@@ -651,9 +651,9 @@ fn Gap_Tokens(Rows:&[Gap_Row]) -> TokenStream {
 
 /// Renders the generated `RPC.rs` for one Element under its header asset.
 fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
-	let Header = Hosted::Markdown::Fence_Body(Header_Asset);
+	let Header = Hosted::Markdown::FenceBody::Fn(Header_Asset);
 
-	Ok(Hosted::Code::Pretty(Shape_Tokens(Rows), &Header))
+	Ok(Hosted::Code::Pretty::Fn(Shape_Tokens(Rows), &Header))
 }
 
 /// Renders Mountain's `Configuration/Generated/RPC.rs` with an empty
@@ -670,7 +670,7 @@ pub fn Mountain_Source_With(
 
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Result<String, String> {
-	let Header = Hosted::Markdown::Fence_Body(MOUNTAIN_HEADER);
+	let Header = Hosted::Markdown::FenceBody::Fn(MOUNTAIN_HEADER);
 
 	let Shape = Shape_Tokens(Rows);
 
@@ -686,7 +686,7 @@ pub fn Mountain_Source_With(
 
 	let Gap_Table = Gap_Tokens(&Gaps);
 
-	Ok(Hosted::Code::Pretty(
+	Ok(Hosted::Code::Pretty::Fn(
 		quote! {
 			#Shape
 			#Method_Table
@@ -704,9 +704,9 @@ pub fn Vine_Source(Rows:&[Row]) -> Result<String, String> {
 
 /// Renders Vine's `Configuration/Generated/Module.rs`.
 pub fn Vine_Module_Source() -> String {
-	let Header = Hosted::Markdown::Fence_Body(VINE_MODULE_HEADER);
+	let Header = Hosted::Markdown::FenceBody::Fn(VINE_MODULE_HEADER);
 
-	Hosted::Code::Pretty(
+	Hosted::Code::Pretty::Fn(
 		quote! {
 			/// Generated RPC handler rows for the `ExtHostRPC/*` surfaces.
 			#[path = "RPC.rs"]
@@ -728,7 +728,7 @@ pub fn Write_Vine(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
 		},
 	};
 
-	Hosted::File::Ensure(&Out)?;
+	Hosted::File::Ensure::Fn(&Out)?;
 
 	crate::Write::Fn(&Out.join("RPC.rs"), &Vine_Source(Rows)?)?;
 

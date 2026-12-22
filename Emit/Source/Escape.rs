@@ -12,4 +12,4 @@
 //!   line separators.
 
 /// Escapes `Text` into the body of a Rust string literal.
-pub fn Fn(Text:&str) -> String { Hosted::Escape::Rust(Text) }
+pub fn Fn(Text:&str) -> String { Hosted::Escape::Rust::Fn(Text) }

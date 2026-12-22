@@ -105,7 +105,7 @@ struct MethodRow {
 
 /// Reads and parses one required JSON artifact at `Path`.
 fn Parse_Json(Path:&Path, Prefix:&str) -> Result<Value, String> {
-	let Some(Text) = Hosted::File::Read_Optional(Path) else {
+	let Some(Text) = Hosted::File::ReadOptional::Fn(Path) else {
 		return Err(format!("{}_Missing: {}", Prefix, Path.display()));
 	};
 
@@ -466,28 +466,28 @@ fn Read_Products(
 /// Renders one shape row object literal.
 fn Shape_Text(Row:&ShapeRow) -> String {
 	let Methods:Vec<String> =
-		Row.Methods.iter().map(|Method| Hosted::TS::Quote(Method)).collect();
+		Row.Methods.iter().map(|Method| Hosted::TS::Quote::Fn(Method)).collect();
 
-	Hosted::TS::InlineObject(&[
-		Hosted::TS::Property("Corroborated", &Hosted::TS::Bool(true)),
-		Hosted::TS::Property("Methods", &Hosted::TS::InlineArray(&Methods)),
-		Hosted::TS::Property("Product", &Hosted::TS::Bool(true)),
-		Hosted::TS::Property("Relay", &Hosted::TS::Number(Row.Relay)),
-		Hosted::TS::Property("Shape", &Hosted::TS::Quote(&Row.Shape)),
-		Hosted::TS::Property("State", &Hosted::TS::Quote(&Row.State)),
-		Hosted::TS::Property("Surface", &Hosted::TS::Quote(&Row.Surface)),
-		Hosted::TS::Property("Upstream", &Hosted::TS::Number(Row.Upstream)),
+	Hosted::TS::InlineObject::Fn(&[
+		Hosted::TS::Property::Fn("Corroborated", &Hosted::TS::Bool::Fn(true)),
+		Hosted::TS::Property::Fn("Methods", &Hosted::TS::InlineArray::Fn(&Methods)),
+		Hosted::TS::Property::Fn("Product", &Hosted::TS::Bool::Fn(true)),
+		Hosted::TS::Property::Fn("Relay", &Hosted::TS::Number::Fn(Row.Relay)),
+		Hosted::TS::Property::Fn("Shape", &Hosted::TS::Quote::Fn(&Row.Shape)),
+		Hosted::TS::Property::Fn("State", &Hosted::TS::Quote::Fn(&Row.State)),
+		Hosted::TS::Property::Fn("Surface", &Hosted::TS::Quote::Fn(&Row.Surface)),
+		Hosted::TS::Property::Fn("Upstream", &Hosted::TS::Number::Fn(Row.Upstream)),
 	])
 }
 
 /// Renders one method row object literal.
 fn Method_Text(Row:&MethodRow) -> String {
-	Hosted::TS::InlineObject(&[
-		Hosted::TS::Property("Evidence", &Hosted::TS::Quote(&Row.Evidence)),
-		Hosted::TS::Property("Kind", &Hosted::TS::Quote(&Row.Kind)),
-		Hosted::TS::Property("Method", &Hosted::TS::Quote(&Row.Method)),
-		Hosted::TS::Property("Shape", &Hosted::TS::Quote(&Row.Shape)),
-		Hosted::TS::Property("Surface", &Hosted::TS::Quote(&Row.Surface)),
+	Hosted::TS::InlineObject::Fn(&[
+		Hosted::TS::Property::Fn("Evidence", &Hosted::TS::Quote::Fn(&Row.Evidence)),
+		Hosted::TS::Property::Fn("Kind", &Hosted::TS::Quote::Fn(&Row.Kind)),
+		Hosted::TS::Property::Fn("Method", &Hosted::TS::Quote::Fn(&Row.Method)),
+		Hosted::TS::Property::Fn("Shape", &Hosted::TS::Quote::Fn(&Row.Shape)),
+		Hosted::TS::Property::Fn("Surface", &Hosted::TS::Quote::Fn(&Row.Surface)),
 	])
 }
 
@@ -507,91 +507,91 @@ fn MainContext_Source(
 
 	let MethodItems:Vec<String> = Methods.iter().map(Method_Text).collect();
 
-	let Shapes_Text = Hosted::TS::Const_Satisfies(
-		&Hosted::TS::Array(&ShapeItems),
+	let Shapes_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Array::Fn(&ShapeItems),
 		"readonly MainContextShapeRow[]",
 	);
 
-	let Methods_Text = Hosted::TS::Const_Satisfies(
-		&Hosted::TS::Array(&MethodItems),
+	let Methods_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Array::Fn(&MethodItems),
 		"readonly MainContextMethodRow[]",
 	);
 
-	let ShapeMap_Type = Hosted::TS::Generic(
+	let ShapeMap_Type = Hosted::TS::Generic::Fn(
 		"Readonly",
-		&[Hosted::TS::Generic(
+		&[Hosted::TS::Generic::Fn(
 			"Record",
 			&["string".to_string(), "MainContextShapeRow".to_string()],
 		)],
 	);
 
-	let MethodMap_Type = Hosted::TS::Generic(
+	let MethodMap_Type = Hosted::TS::Generic::Fn(
 		"Readonly",
-		&[Hosted::TS::Generic(
+		&[Hosted::TS::Generic::Fn(
 			"Record",
 			&["string".to_string(), "MainContextMethodRow".to_string()],
 		)],
 	);
 
-	let ShapeMap_Expr = Hosted::TS::Invoke_Lines(
+	let ShapeMap_Expr = Hosted::TS::Invoke_Lines::Fn(
 		"Object",
 		"fromEntries",
-		&[Hosted::TS::Invoke_Function(
-			&Hosted::TS::Member("MAIN_CONTEXT_ROWS", "map"),
-			&Hosted::TS::Arrow(
+		&[Hosted::TS::Invoke_Function::Fn(
+			&Hosted::TS::Member::Fn("MAIN_CONTEXT_ROWS", "map"),
+			&Hosted::TS::Arrow::Fn(
 				None,
 				&["Row".to_string()],
 				None,
-				&Hosted::TS::InlineArray(&[
-					Hosted::TS::Member("Row", "Surface"),
+				&Hosted::TS::InlineArray::Fn(&[
+					Hosted::TS::Member::Fn("Row", "Surface"),
 					"Row".to_string(),
 				]),
 			),
 		)],
 	);
 
-	let ShapeMap_Text = Hosted::TS::As(
-		&Hosted::TS::As(&ShapeMap_Expr, "unknown"),
+	let ShapeMap_Text = Hosted::TS::As::Fn(
+		&Hosted::TS::As::Fn(&ShapeMap_Expr, "unknown"),
 		&ShapeMap_Type,
 	);
 
-	let MethodKey = Hosted::TS::Template(
+	let MethodKey = Hosted::TS::Template::Fn(
 		&["", "/", ""],
 		&[
-			Hosted::TS::Member("Row", "Surface"),
-			Hosted::TS::Member("Row", "Method"),
+			Hosted::TS::Member::Fn("Row", "Surface"),
+			Hosted::TS::Member::Fn("Row", "Method"),
 		],
 	);
 
-	let MethodMap_Expr = Hosted::TS::Invoke_Lines(
+	let MethodMap_Expr = Hosted::TS::Invoke_Lines::Fn(
 		"Object",
 		"fromEntries",
-		&[Hosted::TS::Invoke_Function(
-			&Hosted::TS::Member("MAIN_CONTEXT_METHODS", "map"),
-			&Hosted::TS::Arrow(
+		&[Hosted::TS::Invoke_Function::Fn(
+			&Hosted::TS::Member::Fn("MAIN_CONTEXT_METHODS", "map"),
+			&Hosted::TS::Arrow::Fn(
 				None,
 				&["Row".to_string()],
 				None,
-				&Hosted::TS::InlineArray(&[MethodKey, "Row".to_string()]),
+				&Hosted::TS::InlineArray::Fn(&[MethodKey, "Row".to_string()]),
 			),
 		)],
 	);
 
-	let MethodMap_Text = Hosted::TS::As(
-		&Hosted::TS::As(&MethodMap_Expr, "unknown"),
+	let MethodMap_Text = Hosted::TS::As::Fn(
+		&Hosted::TS::As::Fn(&MethodMap_Expr, "unknown"),
 		&MethodMap_Type,
 	);
 
-	Hosted::Template::Apply(
+	Hosted::Template::Apply::Fn(
 		Template,
 		&[
 			("__SHAPES__", &Shapes_Text),
 			("__METHODS__", &Methods_Text),
-			("__SHAPE_COUNT__", &Hosted::TS::Number(Shapes.len())),
-			("__METHOD_COUNT__", &Hosted::TS::Number(Methods.len())),
-			("__RELAY_COUNT__", &Hosted::TS::Number(Relay)),
-			("__UPSTREAM_COUNT__", &Hosted::TS::Number(Upstream)),
-			("__DIGEST__", &Hosted::TS::Quote(Digest)),
+			("__SHAPE_COUNT__", &Hosted::TS::Number::Fn(Shapes.len())),
+			("__METHOD_COUNT__", &Hosted::TS::Number::Fn(Methods.len())),
+			("__RELAY_COUNT__", &Hosted::TS::Number::Fn(Relay)),
+			("__UPSTREAM_COUNT__", &Hosted::TS::Number::Fn(Upstream)),
+			("__DIGEST__", &Hosted::TS::Quote::Fn(Digest)),
 			("__SHAPE_MAP__", &ShapeMap_Text),
 			("__METHOD_MAP__", &MethodMap_Text),
 		],
@@ -733,7 +733,7 @@ pub fn Write_Cocoon(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 		},
 	};
 
-	Hosted::File::Ensure(&Generated)?;
+	Hosted::File::Ensure::Fn(&Generated)?;
 
 	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 

@@ -182,7 +182,7 @@ fn Source_Methods(
 		return crate::RPC::Protocol_Methods(WaterDir);
 	};
 
-	let Text = Hosted::File::Read(&Path)?;
+	let Text = Hosted::File::Read::Fn(&Path)?;
 
 	let Protocol = Schema::Schema::Inventory::Parse::Protocol(&Text, &Path)?;
 
@@ -195,7 +195,7 @@ fn Render(
 
 	Source:&BBTreeMap<String, Vec<String>>,
 ) -> String {
-	let Header = Hosted::Markdown::Fence_Body(PROTO_HEADER);
+	let Header = Hosted::Markdown::FenceBody::Fn(PROTO_HEADER);
 
 	let mut Out = String::new();
 
@@ -285,7 +285,7 @@ pub fn Write_Vine(
 
 	let Proto = Proto_Source_At(Vine, Rows, WaterDir)?;
 
-	Hosted::File::Ensure(&Out)?;
+	Hosted::File::Ensure::Fn(&Out)?;
 
 	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 

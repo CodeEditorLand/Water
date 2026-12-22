@@ -122,10 +122,10 @@ fn Flag(Row:&Value, Name:&str) -> Result<bool, String> {
 fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 	let Path = WaterDir.join("SurfaceTable.json");
 
-	let Text = Hosted::File::Read(&Path)
+	let Text = Hosted::File::Read::Fn(&Path)
 		.map_err(|_| format!("SurfaceTable_Missing:{}", Path.display()))?;
 
-	let Value = Hosted::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("SurfaceTable_Invalid:{}", Error))?;
 
 	let List = Value
@@ -200,12 +200,12 @@ fn Row_Text(Row:&Row) -> String {
 fn Surface_Source(Rows:&[Row]) -> String {
 	let RowItems:Vec<String> = Rows.iter().map(Row_Text).collect();
 
-	let Table_Text = Hosted::TS::Const_Satisfies(
-		&Hosted::TS::Array(&RowItems),
+	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
+		&Hosted::TS::Array::Fn(&RowItems),
 		"readonly SurfaceRow[]",
 	);
 
-	Hosted::Template::Apply(
+	Hosted::Template::Apply::Fn(
 		SurfaceTable_Template,
 		&[("__TABLE__", &Table_Text)],
 	)
@@ -217,14 +217,14 @@ fn Module_Source(Emitted:&BBTreeSet<String>) -> String {
 		.iter()
 		.filter(|File| *File != "Module.ts" && File.ends_with(".ts"))
 		.map(|File| {
-			Hosted::TS::Export_From(&format!(
+			Hosted::TS::Export_From::Fn(&format!(
 				"./{}.js",
 				File.strip_suffix(".ts").unwrap_or(File)
 			))
 		})
 		.collect();
 
-	Hosted::TS::Lines(&Items)
+	Hosted::TS::Lines::Fn(&Items)
 }
 
 /// Renders the override scaffold README for `Name`.
@@ -285,7 +285,7 @@ pub fn Write_Element(
 
 	let Generated = Element.join("Configuration").join("Generated");
 
-	Hosted::File::Ensure(&Generated)?;
+	Hosted::File::Ensure::Fn(&Generated)?;
 
 	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 
@@ -310,7 +310,7 @@ pub fn Write_Element(
 
 	let Override = Element.join("Configuration").join("Override");
 
-	Hosted::File::Ensure(&Override)?;
+	Hosted::File::Ensure::Fn(&Override)?;
 
 	let Readme = Override.join("README.md");
 
