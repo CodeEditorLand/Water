@@ -4,9 +4,9 @@
 //!
 //! - `Fn(WaterDir) -> Result<usize, String>`: reads the deduplicated sorted
 //!   surfaces from `<WaterDir>/Dictionary.json`, unions every observed surface
-//!   from `Hosted::Coverage::Observed_In` (`<WaterDir>/Coverage.json`, else
+//!   from `Hosted::Coverage::ObservedIn::Fn` (`<WaterDir>/Coverage.json`, else
 //!   `<WaterDir>/Target/Coverage.json`), drops non-canonical bare names
-//!   (`Hosted::Coverage::Canonical`), writes one exact row per surface to
+//!   (`Hosted::Coverage::Canonical::Fn`), writes one exact row per surface to
 //!   `<WaterDir>/Map/Mountain.json` with `candidate` and `surface` equal to the
 //!   surface, `tile` as `Mountain/<surface>`, `match` as `exact` and `score` as
 //!   `1`, and returns the row count.
@@ -32,14 +32,14 @@
 /// written.
 pub fn Fn(WaterDir:&std::path::Path) -> Result<usize, String> {
 	let mut Dictionary =
-		Hosted::Dictionary::Read_Unchecked(&WaterDir.join("Dictionary.json"))
+		Hosted::Dictionary::ReadUnchecked::Fn(&WaterDir.join("Dictionary.json"))
 			.map_err(|_| "Dictionary_Missing".to_string())?;
 
-	Dictionary.extend(Hosted::Coverage::Observed_In(WaterDir).map_err(
+	Dictionary.extend(Hosted::Coverage::ObservedIn::Fn(WaterDir).map_err(
 		|Error| format!("Coverage_Unreadable: {}", Error.Message()),
 	)?);
 
-	Dictionary.retain(|Name| Hosted::Coverage::Canonical(Name));
+	Dictionary.retain(|Name| Hosted::Coverage::Canonical::Fn(Name));
 
 	if Dictionary.is_empty() {
 		return Err("Dictionary_Missing".into());
@@ -61,9 +61,9 @@ pub fn Fn(WaterDir:&std::path::Path) -> Result<usize, String> {
 
 	let Out = WaterDir.join("Map");
 
-	Hosted::File::Ensure(&Out)?;
+	Hosted::File::Ensure::Fn(&Out)?;
 
-	Hosted::JSON::Write(&Out.join("Mountain.json"), &Map)?;
+	Hosted::JSON::Write::Fn(&Out.join("Mountain.json"), &Map)?;
 
 	Ok(Rows.len())
 }
