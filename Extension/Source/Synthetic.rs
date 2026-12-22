@@ -230,6 +230,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 				.iter()
 				.map(|Each| Parse::JSON_String(&Each.Name))
 				.collect();
+
 			Eliminated
 		}),
 	));
