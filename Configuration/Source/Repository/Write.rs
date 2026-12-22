@@ -165,7 +165,7 @@ pub fn Fn(
 		Write.commit().map_err(|Error| Error.to_string())?;
 	}
 
-	Hosted::File::Write(&File, &Text)?;
+	Hosted::File::Write::Fn(&File, &Text)?;
 
 	Ok("Written".into())
 }
