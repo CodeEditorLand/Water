@@ -225,7 +225,7 @@ pub fn Dictionary(Value:&Value) -> BBTreeSet<Surface> {
 /// Validated dictionary surfaces with canonical error text: a missing
 /// `surfaces` array or a non-string entry refuses.
 pub fn Dictionary_Checked(Value:&Value) -> Result<BBTreeSet<Surface>, String> {
-	Hosted::Dictionary::Checked(Value)
+	Hosted::Dictionary::Checked::Fn(Value)
 }
 
 /// Dictionary surfaces that alias a schema callable method: a dictionary
