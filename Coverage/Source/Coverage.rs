@@ -223,7 +223,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		"unobservable": Route_Unobservable.iter().collect::<Vec<&String>>(),
 	});
 
-	Hosted::JSON::Write(&WaterDir.join("Coverage.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("Coverage.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -302,9 +302,9 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	let MapPath = WaterDir.join("Map").join("Mountain.json");
 
-	let Map = Hosted::Map::Read(&MapPath).map_err(|Error| {
+	let Map = Hosted::Map::Read::Fn(&MapPath).map_err(|Error| {
 		match &Error {
-			Hosted::Map::Error::Read(_) => {
+			Hosted::Map::Error::Enum::Read(_) => {
 				format!("Map_Missing: {}", MapPath.display())
 			},
 
@@ -312,12 +312,12 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 		}
 	})?;
 
-	let Rows = Hosted::Map::Rows(&Map).ok_or_else(|| {
+	let Rows = Hosted::Map::Rows::Fn(&Map).ok_or_else(|| {
 		format!("{}: missing `files` array", MapPath.display())
 	})?;
 
-	for Row in Hosted::Map::Exact(Rows) {
-		for Name in Hosted::Map::Fields(Row) {
+	for Row in Hosted::Map::Exact::Fn(Rows) {
+		for Name in Hosted::Map::Fields::Fn(Row) {
 			Insert(&mut Out, Name);
 		}
 	}
@@ -325,10 +325,10 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	let Generated = WaterDir.join("Generated").join("Water");
 
 	if Generated.is_dir() {
-		for File in Hosted::Walk::Files(&Generated, None) {
+		for File in Hosted::Walk::Files::Fn(&Generated, None) {
 			match File.extension().and_then(|Item| Item.to_str()) {
 				Some("json") => {
-					let Value = Hosted::JSON::Read(&File).map_err(|Error| {
+					let Value = Hosted::JSON::Read::Fn(&File).map_err(|Error| {
 						format!("{}: {}", File.display(), Error)
 					})?;
 
@@ -388,10 +388,10 @@ fn Observed_Of(
 	let mut Control:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Some(EventsPath) = Core::Input::Events::Fn(WaterDir).ok() {
-		let Text = Hosted::File::Read(&EventsPath)
+		let Text = Hosted::File::Read::Fn(&EventsPath)
 			.map_err(|Error| format!("{}: {}", EventsPath.display(), Error))?;
 
-		let Value = Hosted::JSON::Parse(&Text)
+		let Value = Hosted::JSON::Parse::Fn(&Text)
 			.map_err(|Error| format!("{}: {}", EventsPath.display(), Error))?;
 
 		let Rows = Core::Input::Rows::Fn(&EventsPath, &Value)?;
@@ -434,10 +434,10 @@ fn Observed_Of(
 	let TilesDir = WaterDir.join("Tile");
 
 	if TilesDir.is_dir() {
-		let Files = Hosted::Walk::Files(&TilesDir, Some("json"));
+		let Files = Hosted::Walk::Files::Fn(&TilesDir, Some("json"));
 
 		for File in Files.iter() {
-			let Value = Hosted::JSON::Read(File)
+			let Value = Hosted::JSON::Read::Fn(File)
 				.map_err(|Error| format!("{}: {}", File.display(), Error))?;
 
 			let Surface = Value
@@ -606,11 +606,11 @@ pub fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 
 	let Path = WaterDir.join("Protocol.json");
 
-	let Ok(Text) = Hosted::File::Read(&Path) else {
+	let Ok(Text) = Hosted::File::Read::Fn(&Path) else {
 		return Out;
 	};
 
-	let Ok(Value) = Hosted::JSON::Parse(&Text) else {
+	let Ok(Value) = Hosted::JSON::Parse::Fn(&Text) else {
 		return Out;
 	};
 
@@ -636,11 +636,11 @@ pub fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 pub fn Proxy_Order_Of(WaterDir:&Path) -> Vec<String> {
 	let Path = WaterDir.join("Protocol.json");
 
-	let Ok(Text) = Hosted::File::Read(&Path) else {
+	let Ok(Text) = Hosted::File::Read::Fn(&Path) else {
 		return Vec::new();
 	};
 
-	let Ok(Value) = Hosted::JSON::Parse(&Text) else {
+	let Ok(Value) = Hosted::JSON::Parse::Fn(&Text) else {
 		return Vec::new();
 	};
 
@@ -661,11 +661,11 @@ fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	let Path = WaterDir.join("Policy.json");
 
-	let Ok(Text) = Hosted::File::Read(&Path) else {
+	let Ok(Text) = Hosted::File::Read::Fn(&Path) else {
 		return Ok(Out);
 	};
 
-	let Value = Hosted::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
@@ -695,11 +695,11 @@ fn Policy_Surfaces_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	let Path = WaterDir.join("Policy.json");
 
-	let Ok(Text) = Hosted::File::Read(&Path) else {
+	let Ok(Text) = Hosted::File::Read::Fn(&Path) else {
 		return Ok(Out);
 	};
 
-	let Value = Hosted::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
@@ -727,10 +727,10 @@ fn Unobservable_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 		return Ok(Out);
 	}
 
-	let Text = Hosted::File::Read(&Path)
+	let Text = Hosted::File::Read::Fn(&Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Value = Hosted::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Rows = Value.as_array().ok_or_else(|| {
@@ -782,8 +782,8 @@ fn Route_Declared_Of(
 
 	let Protocol_Path = WaterDir.join("Protocol.json");
 
-	if let Ok(Text) = Hosted::File::Read(&Protocol_Path) {
-		if let Ok(Value) = Hosted::JSON::Parse(&Text) {
+	if let Ok(Text) = Hosted::File::Read::Fn(&Protocol_Path) {
+		if let Ok(Value) = Hosted::JSON::Parse::Fn(&Text) {
 			if let Some(Shapes) =
 				Value.get("shapeSignatures").and_then(|Item| Item.as_object())
 			{
@@ -820,7 +820,7 @@ fn Route_Declared_Of(
 pub fn Check(WaterDir:&Path) -> Result<String, String> {
 	let Path = WaterDir.join("Coverage.json");
 
-	let Value = Hosted::JSON::Read(&Path)
+	let Value = Hosted::JSON::Read::Fn(&Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Gap = Value
