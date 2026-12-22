@@ -810,7 +810,7 @@ fn CDP_Write_Writes_Deterministic_Sidecar_File() {
 		std::fs::read(&Path).expect("sidecar bytes")
 	);
 
-	assert_eq!(Hosted::JSON::Read(&Path).expect("sidecar parses"), First);
+	assert_eq!(Hosted::JSON::Read::Fn(&Path).expect("sidecar parses"), First);
 
 	assert_eq!(First["counts"]["cdp"], 1);
 
