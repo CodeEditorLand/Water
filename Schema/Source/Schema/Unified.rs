@@ -58,7 +58,7 @@ pub mod Parse {
 			VSCodeDts,
 		)?;
 
-		let Text = Hosted::File::Read(ProtocolPath).map_err(|Error| {
+		let Text = Hosted::File::Read::Fn(ProtocolPath).map_err(|Error| {
 			format!("{}: {}", ProtocolPath.display(), Error)
 		})?;
 
