@@ -6,9 +6,11 @@
 //!   and override rows whose candidate/surface is absent from `Dictionary.json`
 //!   before writing; the emitted tree has one `Surfaces.rs` row table, one
 //!   generic `Contract.rs` runtime, thin per-surface default modules and
-//!   `Module.rs`/`Matrix.rs` indexes; authored `Overrides.rs` rows merge by
-//!   `Surface`; manifest-based cleanup removes stale generated files while
-//!   preserving non-manifest files; output is deterministic across runs/orders.
+//!   `Module.rs`/`Matrix.rs` indexes; authored `Overrides.rs` rows emit into
+//!   the separate `Override/Surfaces.rs` mirror by `Surface` and never rewrite
+//!   generated rows; manifest-based cleanup removes stale generated files
+//!   while preserving non-manifest files; output is deterministic across
+//!   runs/orders.
 //! - `MUST` fail on any emitted non-schema surface, missing table/per-surface
 //!   artifact, stale file left behind, deleted manual file, or nondeterministic
 //!   output (mechanism: `assert!`/`assert_eq!` panics).
@@ -771,8 +773,8 @@ fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
 	drop(Root);
 }
 
-/// Checks default map rows emit `State: "ProductTile"` while authored
-/// overrides keep `State: "Override"`.
+/// Checks default map rows emit `State: "ProductTile"` and authored overrides
+/// land in the separate override mirror with `State: "Override"`.
 #[test]
 fn Fn_Emits_ProductTile_State_For_Default_Rows() {
 	let Default = "VSCodeAPI/window/showInformationMessage";
@@ -811,7 +813,7 @@ fn Fn_Emits_ProductTile_State_For_Default_Rows() {
 	assert!(
 		SurfacesFlat.contains(&Squash(&format!(
 			"Row{{Surface:\"{Overridden}\",Tile:\"Mountain/{Overridden}\",Match:\
-			 \"exact\",Provider:\"Native\",State:\"Override\""
+			 \"exact\",Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
 		"{SurfacesText}"
 	);
@@ -819,6 +821,26 @@ fn Fn_Emits_ProductTile_State_For_Default_Rows() {
 	assert!(
 		!SurfacesFlat.contains("State:\"Generated\""),
 		"no row may carry the retired Generated state: {SurfacesText}"
+	);
+
+	let OverrideText = std::fs::read_to_string(
+		Mountain.join("Configuration").join("Override").join("Surfaces.rs"),
+	)
+	.expect("override surfaces");
+
+	assert!(
+		Squash(&OverrideText).contains(&Squash(&format!(
+			"Row{{Surface:\"{Overridden}\",Tile:\"Mountain/{Overridden}\",Match:\
+			 \"exact\",Provider:\"Native\",State:\"Override\""
+		))),
+		"{OverrideText}"
+	);
+
+	assert!(
+		!Squash(&OverrideText).contains(&Squash(&format!(
+			"Surface:\"{Default}\""
+		))),
+		"an un-authored surface must not enter the override mirror: {OverrideText}"
 	);
 
 	drop(Root);
@@ -1066,7 +1088,8 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 	drop(Root);
 }
 
-/// Checks override row merging by `Surface`, sorting and override output rules.
+/// Checks override rows emit into the override mirror by `Surface`, stay
+/// sorted, and never rewrite generated rows.
 #[test]
 fn Fn_Merges_Override_Rows_Into_Surfaces() {
 	let First = "VSCodeAPI/window/showInformationMessage";
@@ -1090,14 +1113,18 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
 		6,
-		"two surfaces + contract + module + matrix"
+		"one generated surface + contract + module + matrix + surfaces + \
+		 override mirror"
 	);
 
 	let Out = Generated(&Mountain);
 
 	assert!(Out.join(format!("{First}.rs")).is_file());
 
-	assert!(Out.join(format!("{Second}.rs")).is_file());
+	assert!(
+		!Out.join(format!("{Second}.rs")).exists(),
+		"an override-only surface is not emitted as a generated module"
+	);
 
 	let SurfacesText =
 		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");
@@ -1107,7 +1134,7 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 	assert_eq!(
 		SurfacesFlat.matches(&Squash(&format!("Surface:\"{First}\""))).count(),
 		1,
-		"override row must replace, not duplicate, the map row: {SurfacesText}"
+		"generated row must appear once: {SurfacesText}"
 	);
 
 	assert!(
@@ -1115,31 +1142,53 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 			r#"Row{{Surface:"{First}",
 			Tile:"Mountain/{First}",
 			Match:"exact",
-			Provider:"Native",
-			State:"Override""#
+			Provider:"Passthrough",
+			State:"ProductTile""#
 		))),
 		"{SurfacesText}"
 	);
 
 	assert!(
-		SurfacesFlat.contains(&Squash(&format!(
-			"Row{{Surface:\"{Second}\",Tile:\"Mountain/{Second}\",Match:\"\
-			 exact\",Provider:\"Discard\",State:\"Override\""
-		))),
+		!SurfacesFlat.contains(&Squash(&format!("Surface:\"{Second}\""))),
 		"{SurfacesText}"
-	);
-
-	assert!(
-		SurfacesFlat
-			.find(&Squash(&format!("Row{{Surface:\"{First}\"")))
-			.expect("first row")
-			< SurfacesFlat
-				.find(&Squash(&format!("Row{{Surface:\"{Second}\"")))
-				.expect("second row"),
-		"rows must be sorted by Surface"
 	);
 
 	let OverrideOut = Mountain.join("Configuration").join("Override");
+
+	let OverrideText =
+		std::fs::read_to_string(OverrideOut.join("Surfaces.rs"))
+			.expect("override surfaces");
+
+	let OverrideFlat = Squash(&OverrideText);
+
+	assert!(
+		OverrideFlat.contains(&Squash(&format!(
+			r#"Row{{Surface:"{First}",
+			Tile:"Mountain/{First}",
+			Match:"exact",
+			Provider:"Native",
+			State:"Override""#
+		))),
+		"{OverrideText}"
+	);
+
+	assert!(
+		OverrideFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{Second}\",Tile:\"Mountain/{Second}\",Match:\"\
+			 exact\",Provider:\"Discard\",State:\"Override\""
+		))),
+		"{OverrideText}"
+	);
+
+	assert!(
+		OverrideFlat
+			.find(&Squash(&format!("Row{{Surface:\"{First}\"")))
+			.expect("first row")
+			< OverrideFlat
+				.find(&Squash(&format!("Row{{Surface:\"{Second}\"")))
+				.expect("second row"),
+		"override rows must be sorted by Surface"
+	);
 
 	assert!(
 		!OverrideOut.join("Overrides.rs").exists(),
@@ -1147,8 +1196,15 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 	);
 
 	assert!(
-		!OverrideOut.join("Module.rs").exists(),
-		"no override index without authored override modules"
+		OverrideOut.join("Module.rs").is_file(),
+		"the override index is always emitted with the mirror"
+	);
+
+	assert!(
+		std::fs::read_to_string(OverrideOut.join("Module.rs"))
+			.expect("override module")
+			.contains("pub mod Surfaces;"),
+		"the override index declares the mirror"
 	);
 
 	drop(Root);
@@ -1422,8 +1478,9 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-		6,
-		"surfaces + contract + module + matrix + override copy"
+		7,
+		"surface + surfaces + contract + module + matrix + override copy + \
+		 override mirror"
 	);
 
 	let Readme = OverrideRoot.join("README.md");
@@ -1485,9 +1542,22 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 	assert!(
 		Squash(&SurfacesText).contains(&Squash(&format!(
 			"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
-			 exact\",Provider:\"Native\",State:\"Override\""
+			 exact\",Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
 		"{SurfacesText}"
+	);
+
+	let OverrideText = std::fs::read_to_string(
+		Mountain.join("Configuration").join("Override").join("Surfaces.rs"),
+	)
+	.expect("override surfaces");
+
+	assert!(
+		Squash(&OverrideText).contains(&Squash(&format!(
+			"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
+			 exact\",Provider:\"Native\",State:\"Override\""
+		))),
+		"{OverrideText}"
 	);
 
 	drop(Root);
@@ -1639,8 +1709,9 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 	drop(Root);
 }
 
-/// Checks that authored override rows still win over shortcut promotion,
-/// while an override without a `Provider` inherits the shortcut `Native`.
+/// Checks that shortcut promotion stays in the generated table while authored
+/// overrides land in the override mirror, and an override without a `Provider`
+/// inherits the shortcut `Native`.
 #[test]
 fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 	let A = "VSCodeAPI/window/showInformationMessage";
@@ -1693,7 +1764,7 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 	assert!(
 		SurfacesFlat.contains(&Squash(&format!(
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
-			 Provider:\"Discard\",State:\"Override\""
+			 Provider:\"Native\",State:\"ProductTile\""
 		))),
 		"{SurfacesText}"
 	);
@@ -1701,14 +1772,16 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 	assert!(
 		SurfacesFlat.contains(&Squash(&format!(
 			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
-			 Provider:\"Native\",State:\"Override\""
+			 Provider:\"Native\",State:\"ProductTile\""
 		))),
 		"{SurfacesText}"
 	);
 
 	assert!(
-		!SurfacesFlat.contains(&Squash(&format!("Handler{{Surface:\"{A}\""))),
-		"override provider must suppress Native handler rows: {SurfacesText}"
+		SurfacesFlat.contains(&Squash(&format!(
+			"Handler{{Surface:\"{A}\",Kind:\"pure\",Args:\"a\",Result:\"r\",}}"
+		))),
+		"shortcut promotion keeps the Native handler: {SurfacesText}"
 	);
 
 	assert!(
@@ -1716,6 +1789,29 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"b\",Result:\"s\",}}"
 		))),
 		"{SurfacesText}"
+	);
+
+	let OverrideText = std::fs::read_to_string(
+		Mountain.join("Configuration").join("Override").join("Surfaces.rs"),
+	)
+	.expect("override surfaces");
+
+	let OverrideFlat = Squash(&OverrideText);
+
+	assert!(
+		OverrideFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
+			 Provider:\"Discard\",State:\"Override\""
+		))),
+		"{OverrideText}"
+	);
+
+	assert!(
+		OverrideFlat.contains(&Squash(&format!(
+			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
+			 Provider:\"Native\",State:\"Override\""
+		))),
+		"{OverrideText}"
 	);
 
 	drop(Root);
@@ -1988,8 +2084,8 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 	drop(Root);
 }
 
-/// Checks RPC row determinism across runs and that override rows update the
-/// RPC row and digest.
+/// Checks RPC row determinism across runs and that override rows stay in the
+/// override mirror instead of rewriting the generated RPC table.
 #[test]
 fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
@@ -2031,19 +2127,32 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 	let After = std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
 		.expect("after rpc");
 
+	assert_eq!(
+		Before,
+		Digest_Of(&After),
+		"override change must not rewrite the generated RPC digest"
+	);
+
 	assert!(
 		Squash(&After).contains(&Squash(&format!(
 			"Handler{{Surface:\"{Main}\",Shape:\"MainThreadCommandsShape\",\
 			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
-			 Provider:\"Native\",State:\"Override\",}}"
+			 Provider:\"Passthrough\",State:\"ProductTile\",}}"
 		))),
 		"{After}"
 	);
 
-	assert_ne!(
-		Before,
-		Digest_Of(&After),
-		"override change must change the RPC digest"
+	let OverrideText = std::fs::read_to_string(
+		MountainOne.join("Configuration").join("Override").join("Surfaces.rs"),
+	)
+	.expect("override surfaces");
+
+	assert!(
+		Squash(&OverrideText).contains(&Squash(&format!(
+			"Row{{Surface:\"{Main}\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
+			 Provider:\"Native\",State:\"Override\""
+		))),
+		"{OverrideText}"
 	);
 
 	drop(RootOne);

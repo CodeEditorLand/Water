@@ -39,7 +39,8 @@
 //!   (`Provider_Passthrough`, `Provider_Relay`, `Provider_Discard`,
 //!   `Native_Mismatch`, `Native_Miss`, `Native_Ambiguous`) to its mismatch
 //!   count. Mismatches are never promoted to matches.
-//! - Refuses a malformed `Surfaces.rs` (mechanism: `Result` naming the path).
+//! - Refuses a malformed generated or override `Surfaces.rs` (mechanism:
+//!   `Result` naming the path).
 //!
 //! ## Limits
 //!
@@ -68,7 +69,7 @@ pub struct Row {
 	/// Tile id the row routes to.
 	pub Tile:String,
 
-	/// Row state (`Generated` or `Override`).
+	/// Row state (`ProductTile` or `Override`).
 	pub State:String,
 }
 

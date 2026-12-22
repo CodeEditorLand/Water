@@ -34,8 +34,8 @@
 //!   `Provider_Relay`, `Provider_Discard`, `Native_Mismatch` or
 //!   `Provider_Unknown`). `classes` maps each `Class` to its diff count; a diff
 //!   is never promoted to a match.
-//! - Refuses a malformed events file, policy file or `Surfaces.rs` (mechanism:
-//!   `Result` naming the path).
+//! - Refuses a malformed events file, policy file, generated `Surfaces.rs` or
+//!   override `Surfaces.rs` (mechanism: `Result` naming the path).
 //!
 //! ## Limits
 //!
@@ -184,8 +184,9 @@ impl Case {
 ///
 /// # Errors
 ///
-/// Returns a path-prefixed parse error when the events file, policy file or
-/// generated `Surfaces.rs` is malformed, or the receipt write error.
+/// Returns a path-prefixed parse error when the events file, policy file,
+/// generated `Surfaces.rs` or override `Surfaces.rs` is malformed, or the
+/// receipt write error.
 pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 

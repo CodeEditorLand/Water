@@ -62,7 +62,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-/// Runs the full live harness and returns the drained events JSON.
+/// Runs the full live harness and returns the events JSON (the durable ledger
+/// export).
 ///
 /// `Editor` is the VS Code checkout, `WaterDir` is the harness output root
 /// (normally `Element/Water/Target`), and `Port` is the node inspector port

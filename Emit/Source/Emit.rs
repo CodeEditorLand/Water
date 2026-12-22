@@ -49,9 +49,9 @@
 //!   runtime through the separate override mirror.
 //! - `MUST` overlay `<WaterDir>/Generated/Water/**` into Generated, copy
 //!   authored override `.rs` files from the resolved override source into
-//!   `<Mountain>/Configuration/Override/`, parse `Override/Water/Overrides.rs`
-//!   (`pub const OVERRIDES:&[Row] = &[...]`) with `syn`, validate every row
-//!   surface against the dictionary,
+//!   `<Mountain>/Configuration/Override/`, parse `Overrides.rs` from the
+//!   resolved override source (`pub const OVERRIDES:&[Row] = &[...]`) with
+//!   `syn`, validate every row surface against the dictionary,
 //!   and emit the rows as the sorted `<Mountain>/Configuration/Override/
 //!   Surfaces.rs` mirror (`Row` + `SURFACES`, default `State = "Override"`),
 //!   winning over generated rows at runtime under `Water_Override`.
@@ -111,6 +111,10 @@
 //!   `ProductTile` set so `DriverCandidate`, `Classified`, `Observed` and
 //!   unobservable/policy-skipped surfaces are excluded from the product tree.
 //! - Manifest cleanup never removes files not recorded in a previous manifest.
+//! - The returned file count covers every generated-tree file, the emitted
+//!   `Override/Surfaces.rs` mirror, authored override copies and sibling
+//!   Element trees; the override `Module.rs`, `Matrix.rs` and `README.md`
+//!   index/docs writes are not counted.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream;
@@ -1139,8 +1143,8 @@ pub fn Fn(
 						#(#OverrideSurfaceRows),*
 					];
 				},
-				"//! # Surfaces\n//! Authored override surface table (surface, tile, \
-				 match, provider, state) mirrored from \
+				"//! # Surfaces\n//! Authored override surface table (surface, \
+				 tile, match, provider, state)\n//! mirrored from \
 				 `Water/Override/Water/Overrides.rs`; rows sorted by surface.",
 			);
 
@@ -1154,6 +1158,8 @@ pub fn Fn(
 				#[path = "Surfaces.rs"]
 				pub mod Surfaces;
 			});
+
+			Count += 1;
 		}
 
 		for Item in Overrides.iter() {

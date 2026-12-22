@@ -9,6 +9,7 @@
  * - `MUST` be idempotent: a second evaluation returns the existing `globalThis.__WaterProbe`.
  * - Reads `globalThis.__WaterParams` (`MaxDepth`, `MaxEvents`, `Flow`, `ProbePath`, `PID`) and records events through `globalThis.__WaterNative.record`.
  * - Wraps `vscode` (Proxy), selected Node builtins in place (plus `syncBuiltinESMExports` so ESM imports see the wrappers), `child_process` methods, `MessagePort.prototype.postMessage` and `RPCProtocol` (CJS load plus an ESM loader hook); tracks the call stack with `AsyncLocalStorage`, records re-entry and forwards child events over `process.send` when an IPC channel exists.
+ * - `getProxy` records each proxy's string `sid` by runtime `nid`; `_remoteCall` records the string `sid` when that mapping is known (falling back to the runtime id), so RPC events normalize by exact proxy identifier instead of a numeric id.
  * - When `Params.Hook` lists `libuv`, also wraps Node native bindings (`process.binding('fs')`, `spawn_sync`, `process_wrap`, `pipe_wrap`, `tcp_wrap`) as `Libuv/<binding>/<method>` and records one bounded libuv handle snapshot through `__WaterNative.uv_snapshot`.
  * - `MUST NOT` throw from a wrapped call or a record failure; recording errors are swallowed.
  *
@@ -792,6 +793,14 @@
 
 				this.__WaterRpcSides.set(Sid, true);
 
+				if (!this.__WaterRpcSidesById) {
+					this.__WaterRpcSidesById = new Map();
+				}
+
+				if (Identifier && typeof Identifier.nid === "number") {
+					this.__WaterRpcSidesById.set(Identifier.nid, Sid);
+				}
+
 				if (typeof this.__WaterRpcProxies === "undefined") {
 					this.__WaterRpcProxies = new WeakMap();
 				}
@@ -834,9 +843,15 @@
 
 				Args: any,
 			): any {
+				const Mapped =
+					this.__WaterRpcSidesById &&
+					typeof Proxy === "number" &&
+					this.__WaterRpcSidesById.get(Proxy);
+
 				return Wrap(
 					"ExtHostRPC/" +
-						(typeof Proxy === "string" ? Proxy : Side(Proxy)) +
+						(Mapped ||
+							(typeof Proxy === "string" ? Proxy : Side(Proxy))) +
 						"/" +
 						(typeof Method === "string"
 							? Method
