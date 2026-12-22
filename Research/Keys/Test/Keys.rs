@@ -126,28 +126,28 @@ fn Write_Matches_Checked_In_Fixture() {
 
 	assert_eq!(First.Digest, Second.Digest);
 
-	let Json_First = Hosted::File::Bytes(&First_Dir.path().join("Keys.json"))
+	let Json_First = Hosted::File::Bytes::Fn(&First_Dir.path().join("Keys.json"))
 		.expect("read Keys.json");
 
 	assert_eq!(
 		Json_First,
-		Hosted::File::Bytes(&Second_Dir.path().join("Keys.json"))
+		Hosted::File::Bytes::Fn(&Second_Dir.path().join("Keys.json"))
 			.expect("read Keys.json"),
 		"Keys.json must be deterministic"
 	);
 
-	let Rust_First = Hosted::File::Bytes(&First_Dir.path().join("Keys.rs"))
+	let Rust_First = Hosted::File::Bytes::Fn(&First_Dir.path().join("Keys.rs"))
 		.expect("read Keys.rs");
 
 	assert_eq!(
 		Rust_First,
-		Hosted::File::Bytes(&Second_Dir.path().join("Keys.rs"))
+		Hosted::File::Bytes::Fn(&Second_Dir.path().join("Keys.rs"))
 			.expect("read Keys.rs"),
 		"Keys.rs must be deterministic"
 	);
 
 	let Parsed:Vec<Row> = serde_json::from_value(
-		Hosted::JSON::Read(&First_Dir.path().join("Keys.json"))
+		Hosted::JSON::Read::Fn(&First_Dir.path().join("Keys.json"))
 			.expect("parse Keys.json"),
 	)
 	.expect("decode rows");
@@ -156,14 +156,14 @@ fn Write_Matches_Checked_In_Fixture() {
 
 	assert_eq!(
 		Json_First,
-		Hosted::File::Bytes(&Crate_Root().join("Keys.json"))
+		Hosted::File::Bytes::Fn(&Crate_Root().join("Keys.json"))
 			.expect("checked-in Keys.json exists"),
 		"checked-in Keys.json must be fresh"
 	);
 
 	assert_eq!(
 		Rust_First,
-		Hosted::File::Bytes(&Crate_Root().join("Keys.rs"))
+		Hosted::File::Bytes::Fn(&Crate_Root().join("Keys.rs"))
 			.expect("checked-in Keys.rs exists"),
 		"checked-in Keys.rs must be fresh"
 	);
