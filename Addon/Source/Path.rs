@@ -6,8 +6,8 @@
 //!   when it already ends in `.node`, otherwise returns the sibling
 //!   `probe.node` path when that file exists, and falls back to the resolved
 //!   path.
-//! - Refuses nothing at this level: an unresolved `dladdr` path is returned as
-//!   the empty string (mechanism: fallback `String`).
+//! - Refuses nothing at this level: an unresolved loaded-image path is
+//!   returned as the empty string (mechanism: fallback `String`).
 //!
 //! ## Limits
 //!

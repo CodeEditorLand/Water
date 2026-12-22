@@ -14,6 +14,9 @@
 //!   writes a minimal `package.json`, `Manifest.json`, and for `development`
 //!   also `Stubs.d.ts` and `tsconfig.json`; returns the installed package
 //!   count.
+//! - `MUST` resolve the `pnpm` executable through `PATH` (honouring `PATHEXT`
+//!   on Windows, where npm installs `pnpm` as a `.cmd` shim) so the child is
+//!   found on every host.
 //! - `MUST` derive roots from `<Editor>/package.json`: `production` takes
 //!   `dependencies` and `optionalDependencies`; `development` takes `electron`,
 //!   `@types/minimist`, `minimist` and the `types` entries from
@@ -36,7 +39,10 @@
 //! - A pnpm spawn failure or a JSON/file error is returned as its error text,
 //!   not wrapped in a code.
 
-use std::{path::Path, process::Command};
+use std::{
+	path::{Path, PathBuf},
+	process::Command,
+};
 
 use bbtree::unsync::BBTreeMap;
 use Hosted::{File, JSON, Walk};
@@ -173,6 +179,75 @@ fn Up_To_Date(
 	Manifest["installed"].as_u64().map(|Count| Count as usize)
 }
 
+/// Resolves the `pnpm` program: a bare name on POSIX, and on Windows the first
+/// `pnpm<ext>` on `PATH` for the `PATHEXT` suffixes (a `.cmd` shim is not
+/// found from the bare name). Falls back to the bare name.
+fn Pnpm_Program() -> std::ffi::OsString {
+	#[cfg(windows)]
+	{
+		if let Some(Path) = std::env::var_os("PATH") {
+			let Raw = std::env::var("PATHEXT")
+				.unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".to_string());
+
+			let mut Suffixes:Vec<String> = Raw
+				.split(';')
+				.map(|Each| Each.trim())
+				.filter(|Each| !Each.is_empty())
+				.map(|Each| {
+					if Each.starts_with('.') {
+						Each.to_string()
+					} else {
+						format!(".{Each}")
+					}
+				})
+				.collect();
+
+			if Suffixes.is_empty() {
+				Suffixes = [".COM", ".EXE", ".BAT", ".CMD"]
+					.iter()
+					.map(|Each| (*Each).to_string())
+					.collect();
+			}
+
+			for Directory in std::env::split_paths(&Path) {
+				if Directory.as_os_str().is_empty() {
+					continue;
+				}
+
+				for Suffix in &Suffixes {
+					let Candidate = Directory.join(format!("pnpm{Suffix}"));
+
+					if Candidate.is_file() {
+						return Candidate.into_os_string();
+					}
+				}
+			}
+		}
+	}
+
+	std::ffi::OsString::from("pnpm")
+}
+
+/// Removes a Windows verbatim `\\?\` prefix so the generated `tsconfig.json`
+/// and `Manifest.json` carry plain absolute paths that TypeScript and pnpm
+/// accept. On other hosts the path is unchanged.
+fn Simplify(Path:PathBuf) -> PathBuf {
+	#[cfg(windows)]
+	{
+		let Text = Path.to_string_lossy();
+
+		if let Some(Rest) = Text.strip_prefix(r"\\?\UNC\") {
+			return PathBuf::from(format!(r"\\{}", Rest));
+		}
+
+		if let Some(Rest) = Text.strip_prefix(r"\\?\") {
+			return PathBuf::from(Rest.to_string());
+		}
+	}
+
+	Path
+}
+
 /// Wipes `Out`, provisions `Role` there with pnpm, returns installed count.
 pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 	if !Roles.contains(&Role) {
@@ -250,7 +325,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 		}
 	}
 
-	let EditorAbs = File::Canonical::Fn(Editor);
+	let EditorAbs = Simplify(File::Canonical::Fn(Editor));
 
 	let OutPackage = serde_json::json!({
 		"dependencies": if Role == "development" { serde_json::json!({}) } else { serde_json::to_value(&Roots).unwrap_or_default() },
@@ -274,7 +349,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 	let mut Installed = 0usize;
 
 	if !Roots.is_empty() {
-		if !Command::new("pnpm")
+		if !Command::new(Pnpm_Program())
 			.arg("install")
 			.arg("--ignore-workspace")
 			.arg("--ignore-scripts")

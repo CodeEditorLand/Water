@@ -1009,8 +1009,10 @@ fn Collect(
 			continue;
 		}
 
-		let Relative =
-			At.strip_prefix(Root).unwrap_or(&At).to_string_lossy().into_owned();
+		// Slash-normalised so the diff rows read the same on every host.
+		let Relative = Spatial::Path::Slash(
+			&At.strip_prefix(Root).unwrap_or(&At).to_string_lossy(),
+		);
 
 		if let Ok(Bytes) = std::fs::read(&At) {
 			Each(Relative, Bytes);

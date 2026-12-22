@@ -19,7 +19,10 @@
 //! - `Workspace_Args() -> Value`: the arguments for
 //!   `ExtHostWorkspace.$initializeWorkspace` - empty workspace, default
 //!   workbench mode, trusted.
-//! - `File_Uri(Path) -> Value`: one file URI in the shape `URI.revive` accepts.
+//! - `File_Uri(Path) -> Value`: one file URI in the shape `URI.revive` accepts:
+//!   `path` is a forward-slash URI path (a Windows drive gains the leading `/`
+//!   and a UNC server moves to `authority`) and `external` is the encoded
+//!   `file://` URL, so the same value is valid on every host.
 //! - `Extension_Description(Path) -> Result<Value, String>`: builds the
 //!   `ExtensionDescription` from the extension's `package.json`.
 //! - `Init_Data(ServerRoot, WaterDir, Prepared) -> Result<Value, String>`:
@@ -215,14 +218,58 @@ pub fn Config_Data() -> Value {
 /// default workbench mode, trusted.
 pub fn Workspace_Args() -> Value { json!([null, 0, true]) }
 
+/// Splits `Path` into the URI `authority` and forward-slash `path` that
+/// `URI.revive` expects. POSIX paths are already URI paths; on Windows a drive
+/// path gains a leading `/` (`C:\x` -> `/C:/x`) and a UNC path moves its server
+/// into the authority (`\\server\share\x` -> `server`, `/share/x`).
+fn Uri_Components(Path:&Path) -> (String, String) {
+	#[cfg(windows)]
+	{
+		let Raw = Path.to_string_lossy().to_string();
+
+		// `std::fs::canonicalize` returns a verbatim `\\?\` path on Windows;
+		// strip it so the drive or UNC server is recognised below.
+		let Plain = match Raw.strip_prefix(r"\\?\UNC\") {
+			Some(Rest) => format!(r"\\{}", Rest),
+
+			None => Raw.strip_prefix(r"\\?\").unwrap_or(&Raw).to_string(),
+		};
+
+		let Slashed = Plain.replace('\\', "/");
+
+		if let Some(Rest) = Slashed.strip_prefix("//") {
+			match Rest.split_once('/') {
+				Some((Authority, Tail)) => {
+					(Authority.to_string(), format!("/{}", Tail))
+				},
+
+				None => (Rest.to_string(), "/".to_string()),
+			}
+		} else if Slashed.starts_with('/') {
+			(String::new(), Slashed)
+		} else {
+			(String::new(), format!("/{}", Slashed))
+		}
+	}
+
+	#[cfg(not(windows))]
+	{
+		(String::new(), Path.to_string_lossy().to_string())
+	}
+}
+
 /// One file URI in the shape `URI.revive` accepts.
 pub fn File_Uri(Path:&Path) -> Value {
-	let Text = Path.to_string_lossy().to_string();
+	let (Authority, Text) = Uri_Components(Path);
+
+	let External = reqwest::Url::from_file_path(Path)
+		.map(|Url| Url.to_string())
+		.unwrap_or_else(|_| format!("file://{}{}", Authority, Text));
 
 	json!({
 		"$mid": 1,
-		"authority": "",
-		"external": format!("file://{}", Text),
+		"authority": Authority,
+		"external": External,
 		"fragment": "",
 		"path": Text,
 		"query": "",

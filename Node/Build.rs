@@ -178,7 +178,13 @@ fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 		Configure.arg("--ninja");
 	}
 
-	if !Configure.status().map_err(|Error| Error.to_string())?.success() {
+	// A spawn failure (for example `./configure` on a host that cannot execute
+	// it) is a failed configure step, not an unlabelled OS error.
+	if !Configure
+		.status()
+		.map_err(|_| "Configure_Failed".to_string())?
+		.success()
+	{
 		return Err("Configure_Failed".into());
 	}
 
@@ -198,7 +204,7 @@ fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 				.env("CXX", &CXX)
 				.current_dir(Repo);
 
-			Build.status().map_err(|Error| Error.to_string())?
+			Build.status().map_err(|_| "Build_Failed".to_string())?
 		},
 
 		false => {
@@ -213,7 +219,7 @@ fn Build(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 				.env("CXX", &CXX)
 				.current_dir(Repo);
 
-			Build.status().map_err(|Error| Error.to_string())?
+			Build.status().map_err(|_| "Build_Failed".to_string())?
 		},
 	})
 	.success()

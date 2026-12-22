@@ -55,7 +55,9 @@
 //!   `Module.rs`/`Matrix.rs` when any exist.
 //! - `MUST` write the sorted manifest `.Water_Emit.json` and delete stale files
 //!   recorded in the previous manifest that are absent from the new set, while
-//!   leaving non-manifest files alone.
+//!   leaving non-manifest files alone; a recorded path is only removed when
+//!   every host path component is normal (no `..`, root or drive prefix, and
+//!   backslashes are separators on Windows).
 //! - Refuses a missing map (`Map_Missing`) or missing/empty dictionary
 //!   (`Dictionary_Missing`) (mechanism: `Result`).
 //! - Refuses a map or override row whose candidate/surface is not in the
@@ -169,13 +171,15 @@ pub(crate) fn Previous_Manifest(Path:&std::path::Path) -> BBTreeSet<String> {
 	Tabular::JSON::Strings(&Value, "files").into_iter().collect()
 }
 
-/// Whether `Relative` is a safe in-tree relative path (no escape or absolute).
+/// Whether `Relative` is a safe in-tree relative path: every host path
+/// component is normal, so `..`, an absolute path or a drive/UNC prefix is
+/// refused. On Windows a backslash is a separator and is checked as one; on
+/// POSIX it is an ordinary filename character.
 pub(crate) fn Safe_Relative(Relative:&str) -> bool {
 	!Relative.is_empty()
-		&& !Relative.starts_with('/')
-		&& Relative
-			.split('/')
-			.all(|Part| !Part.is_empty() && Part != "." && Part != "..")
+		&& std::path::Path::new(Relative)
+			.components()
+			.all(|Part| matches!(Part, std::path::Component::Normal(_)))
 }
 
 /// Remove stale files recorded in the previous manifest that are not in

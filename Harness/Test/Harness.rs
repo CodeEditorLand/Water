@@ -1179,6 +1179,47 @@ fn Activate_Init_Data_Is_Empty_Without_Synthetic_Extension() {
 	assert_eq!(Data["extensions"]["activationEvents"], serde_json::json!({}));
 }
 
+/// Proves `Activate::File_Uri` emits URI-shaped components on every host: a
+/// rooted forward-slash `path` and a `file://` `external` URL.
+#[test]
+fn Activate_File_Uri_Emits_Forward_Slash_Uri_Components() {
+	let Root = tempfile::tempdir().unwrap();
+
+	let Dir = Root.path().join("Harness").join("Server");
+
+	std::fs::create_dir_all(&Dir).unwrap();
+
+	let Uri = Activate::File_Uri(&Dir);
+
+	let Path_Text = Uri["path"].as_str().expect("path");
+
+	let External = Uri["external"].as_str().expect("external");
+
+	assert_eq!(Uri["scheme"], "file");
+
+	assert_eq!(Uri["$mid"], 1);
+
+	assert!(
+		Path_Text.starts_with('/'),
+		"URI path must be rooted: {Path_Text}"
+	);
+
+	assert!(
+		!Path_Text.contains('\\'),
+		"URI path must use forward slashes: {Path_Text}"
+	);
+
+	assert!(
+		External.starts_with("file://"),
+		"external must be a file URL: {External}"
+	);
+
+	assert!(
+		!External.contains('\\'),
+		"external must use forward slashes: {External}"
+	);
+}
+
 /// Proves `Activate::Extension_Description` refuses a missing manifest as
 /// `Synthetic_Manifest_Missing` and invalid JSON as
 /// `Synthetic_Manifest_Invalid`.

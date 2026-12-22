@@ -21,6 +21,8 @@
 //!   sorted and unique, plus the generated scenario coverage (observed, missing
 //!   and extra steps).
 //! - `MUST` stay deterministic: no timestamps and sorted lists.
+//! - `MUST` serialise `source` with forward slashes so the same tree yields the
+//!   same `UI.json` and receipt bytes on every host.
 //! - Refuses a malformed events, scenario or package file (mechanism: `Result`
 //!   naming the path).
 //!
@@ -34,6 +36,20 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
+
+/// A path as portable serialized text: a Windows verbatim `\\?\` prefix is
+/// dropped and separators are forward slashes on every host.
+fn Slashed(Path:&Path) -> String {
+	let Text = Path.to_string_lossy();
+
+	let Plain = match Text.strip_prefix(r"\\?\UNC\") {
+		Some(Rest) => format!(r"\\{}", Rest),
+
+		None => Text.strip_prefix(r"\\?\").unwrap_or(Text.as_ref()).to_string(),
+	};
+
+	Plain.replace('\\', "/")
+}
 
 /// Runs the UI receipt pass and writes `<WaterDir>/receipts/UI.json`.
 ///
@@ -251,7 +267,7 @@ pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 			"views": Views,
 		},
 		"scenarios": Scenarios,
-		"source": Extensions.display().to_string(),
+		"source": Slashed(&Extensions),
 	});
 
 	Hosted::JSON::Write::Fn(&WaterDir.join("UI.json"), &Value)?;
@@ -282,7 +298,7 @@ fn Scenarios_Of(
 				.cloned()
 				.unwrap_or_default();
 
-			return Ok((Candidate.display().to_string(), Items));
+			return Ok((Slashed(&Candidate), Items));
 		}
 	}
 
@@ -313,10 +329,7 @@ fn Scenarios_Of(
 		let Value = Hosted::JSON::Read::Fn(&Candidate)
 			.map_err(|Error| format!("{}: {Error}", Candidate.display()))?;
 
-		return Ok((
-			Candidate.display().to_string(),
-			Scenarios_From_Package(&Value),
-		));
+		return Ok((Slashed(&Candidate), Scenarios_From_Package(&Value)));
 	}
 
 	Ok(("none".to_string(), Vec::new()))

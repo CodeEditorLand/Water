@@ -3024,7 +3024,12 @@ fn UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback() {
 
 	assert_eq!(
 		Receipt.get("source").and_then(Value::as_str),
-		Some(Dir.join("UI.json").display().to_string().as_str())
+		Some(
+			Dir.join("UI.json")
+				.to_string_lossy()
+				.replace('\\', "/")
+				.as_str()
+		)
 	);
 }
 

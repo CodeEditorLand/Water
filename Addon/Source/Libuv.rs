@@ -5,9 +5,10 @@
 //! - `Collect() -> Snapshot`: resolves the host's libuv symbols
 //!   (`uv_default_loop`, `uv_walk`, `uv_handle_get_type`,
 //!   `uv_handle_type_name`, `uv_is_closing`, `uv_loop_alive`, `uv_now`) with
-//!   `dlopen(NULL)`/`dlsym`, walks the default loop and returns up to
+//!   `dlopen(NULL)`/`dlsym` on Unix, walks the default loop and returns up to
 //!   `MAX_HANDLES` (64) handle type names (closing handles suffixed
-//!   `:closing`), whether the loop is alive and `uv_now`.
+//!   `:closing`), whether the loop is alive and `uv_now`; off Unix the symbols
+//!   are unavailable and the snapshot degrades accordingly.
 //! - `Fn() -> napi::Result<Vec<String>>` (`uv_handles`): returns the collected
 //!   handle names, or an empty array when libuv symbols are unavailable.
 //! - `Snapshot() -> napi::Result<u32>` (`uv_snapshot`): records one
@@ -39,8 +40,10 @@ use napi_derive::napi;
 const MAX_HANDLES:usize = 64;
 
 /// `RTLD_NOW` value shared by macOS and Linux.
+#[cfg(unix)]
 const RTLD_NOW:c_int = 2;
 
+#[cfg(unix)]
 unsafe extern "C" {
 
 	/// Opens the main program handle when `Filename` is null.
@@ -110,6 +113,7 @@ struct WalkState {
 }
 
 /// Resolves one symbol from `Handle` as a `T` function pointer.
+#[cfg(unix)]
 unsafe fn Symbol<T>(Handle:*mut c_void, Name:&str) -> Option<T> {
 	let Name = CString::new(Name).ok()?;
 
@@ -127,27 +131,35 @@ fn Resolve() -> Option<Symbols> {
 	static Resolved:OnceLock<Option<Symbols>> = OnceLock::new();
 
 	*Resolved.get_or_init(|| {
-		let Handle = unsafe { dlopen(std::ptr::null(), RTLD_NOW) };
+		#[cfg(unix)]
+		{
+			let Handle = unsafe { dlopen(std::ptr::null(), RTLD_NOW) };
 
-		if Handle.is_null() {
-			return None;
+			if Handle.is_null() {
+				return None;
+			}
+
+			Some(Symbols {
+				DefaultLoop:unsafe { Symbol(Handle, "uv_default_loop") }?,
+
+				Walk:unsafe { Symbol(Handle, "uv_walk") }?,
+
+				GetType:unsafe { Symbol(Handle, "uv_handle_get_type") }?,
+
+				TypeName:unsafe { Symbol(Handle, "uv_handle_type_name") }?,
+
+				IsClosing:unsafe { Symbol(Handle, "uv_is_closing") }?,
+
+				LoopAlive:unsafe { Symbol(Handle, "uv_loop_alive") }?,
+
+				LoopNow:unsafe { Symbol(Handle, "uv_now") }?,
+			})
 		}
 
-		Some(Symbols {
-			DefaultLoop:unsafe { Symbol(Handle, "uv_default_loop") }?,
-
-			Walk:unsafe { Symbol(Handle, "uv_walk") }?,
-
-			GetType:unsafe { Symbol(Handle, "uv_handle_get_type") }?,
-
-			TypeName:unsafe { Symbol(Handle, "uv_handle_type_name") }?,
-
-			IsClosing:unsafe { Symbol(Handle, "uv_is_closing") }?,
-
-			LoopAlive:unsafe { Symbol(Handle, "uv_loop_alive") }?,
-
-			LoopNow:unsafe { Symbol(Handle, "uv_now") }?,
-		})
+		#[cfg(not(unix))]
+		{
+			None
+		}
 	})
 }
 

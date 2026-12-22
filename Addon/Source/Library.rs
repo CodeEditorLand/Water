@@ -47,7 +47,8 @@ pub mod Call;
 /// Translates a napi status into a result.
 pub mod Check;
 
-/// Resolves a symbol's loaded image path with `dladdr`.
+/// Resolves a symbol's loaded image path (`dladdr` on Unix, the module handle
+/// on Windows).
 pub mod DlInfo;
 
 /// Drains recorded events as JSON.
