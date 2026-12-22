@@ -26,9 +26,12 @@ file is written. Rows are also filtered to the `ProductTile` set in
     Map rows default to `Provider: "Passthrough"` and `State: "ProductTile"`.
     Provider values are `Native`, `Relay`, `Discard` or `Passthrough`.
 
-    `<WaterDir>/Shortcuts.json` promotes matching rows to `Provider: "Native"`.
-    Authored override rows still win by `Surface`. Shortcuts also contribute the
-    sorted `NATIVE` handler table:
+    `<WaterDir>/Shortcuts.json` promotes matching generated rows to
+    `Provider: "Native"`. Authored override rows are not merged into this table:
+    generated rows stay `State: "ProductTile"`, and override precedence lives in
+    `Configuration/Override/Surfaces.rs` (preferred at runtime under
+    `Water_Override`). Shortcuts also contribute the sorted `NATIVE` handler
+    table:
 
     ```rust
     pub struct Handler {
@@ -194,9 +197,14 @@ type-check commands.
 
 ## Authored overrides
 
-`<WaterDir>/Override/Water/**` is copied into `Configuration/Override/` and wins
-over Generated. The primary mechanism is rows in
+Authored override `.rs` files under `<WaterDir>/Override/Water/**` are copied
+into `Configuration/Override/` and win over Generated at runtime. The primary
+mechanism is rows in
 `<WaterDir>/Override/Water/Overrides.rs`:
+
+The override source is resolved as `<WaterDir>/Override/Water` when that
+directory exists, else the sibling `<WaterDir>/../Override/Water` (the `Target`
+output layout beside the Water source tree), via `Emit::Override_Root`.
 
 ```rust
 use crate::Generated::Surfaces::Row;
@@ -212,10 +220,19 @@ pub const OVERRIDES:&[Row] = &[
 ];
 ```
 
-Rows are parsed with `syn` and merged into `Surfaces.rs`, winning by `Surface`.
-Omitted fields inherit the map row when present. Authored override `.rs` impl
-files are still copied and indexed in `Override/Module.rs` and
-`Override/Matrix.rs` when present. `Overrides.rs` itself is row input and is not
-copied. When the override tree exists, the emitter writes
-`Override/Water/README.md` (if absent) documenting both mechanisms and the same
-`Contract::Surface` trait.
+Rows are parsed with `syn`, validated against `Dictionary.json`, and emitted as
+the sorted `Configuration/Override/Surfaces.rs` mirror (`Row` + `SURFACES`,
+default `State: "Override"`). They do not rewrite
+`Configuration/Generated/Surfaces.rs`, which keeps one `ProductTile` row per
+selected map row. Omitted fields inherit the generated map row when present;
+otherwise `Tile = "Mountain/<Surface>"`, `Match = "override"`,
+`Provider = "Passthrough"` (or `Native` when a shortcut exists) and
+`State = "Override"`. `Override/Module.rs` indexes `Surfaces` first plus one
+module per authored override `.rs` file, whether copied from the Water source
+or already present in `Configuration/Override/`; `Override/Matrix.rs` lists one
+`(Tile, Surface, Match)` row per authored override file. Pre-existing authored
+files are never deleted. `Overrides.rs` itself is row input and is not copied.
+When the override tree exists, the emitter
+writes the `Surfaces.rs` mirror (possibly empty), the `Module.rs`/`Matrix.rs`
+indexes and `Override/Water/README.md` (if absent) documenting both mechanisms
+and the same `Contract::Surface` trait.

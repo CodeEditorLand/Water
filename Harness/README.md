@@ -80,10 +80,12 @@ Harness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, 
 10. **Drain** (`Harness::Events`): polls `Shock::Shock::MultiDrain::Fn` every
     500 ms and accumulates batches, because the probe store clears on drain. It
     stops once events arrive and then stay quiet for 2 s, with a 25 s cap. The
-    drained batches are merged into the durable events ledger and assembled as
-    JSON. The result has `events` flattened, `drained` per target with `count`,
-    per-target `counts`, and the run context (`environment`, `synthetic`,
-    `targets`, `port`, `editor`, `waterDir`, `serverRoot`).
+    drained batches are merged into the durable events ledger, and the full
+    ledger is exported through `Events::From_Store` as JSON so live-socket and
+    earlier-run observations are retained. The result has `events` flattened,
+    `drained` per session/target with `count`, per-target `counts`, and the run
+    context (`environment`, `synthetic`, `targets`, `port`, `editor`,
+    `waterDir`, `serverRoot`).
 11. **Cleanup** (`Harness::Child` + `ExtHost::Session`): `Stop` kills the whole
     process group with `SIGTERM` then `SIGKILL` and reaps the server child on
     success and on every error path. This keeps the forked extension host
