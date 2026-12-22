@@ -66,7 +66,7 @@ pub fn Reusable(RestRoot:&Path) -> bool {
 		return false;
 	}
 
-	Reusable_Tree(&Hosted::File::Canonical(&Target(RestRoot)))
+	Reusable_Tree(&Hosted::File::Canonical::Fn(&Target(RestRoot)))
 }
 
 /// Compiles the server tree through the Rest library, or reuses the built
@@ -122,7 +122,7 @@ pub async fn Build(RestRoot:&Path) -> Result<(), String> {
 pub fn Root(RestRoot:&Path) -> Result<PathBuf, String> {
 	let Paths = Rest::Layout::Default::Fn();
 
-	let Target = Hosted::File::Canonical(&RestRoot.join(Paths.Target));
+	let Target = Hosted::File::Canonical::Fn(&RestRoot.join(Paths.Target));
 
 	if !Target.is_dir() {
 		return Err("Server_Tree_Missing".into());

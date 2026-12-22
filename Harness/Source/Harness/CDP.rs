@@ -119,7 +119,7 @@ pub fn Write(
 ) -> Result<Value, String> {
 	let Value = Fn(Context, EventsValue)?;
 
-	Hosted::JSON::Write(&Path(Context.WaterDir), &Value)
+	Hosted::JSON::Write::Fn(&Path(Context.WaterDir), &Value)
 		.map_err(|Error| format!("CDP_Write_Failed: {Error}"))?;
 
 	Ok(Value)

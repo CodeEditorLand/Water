@@ -66,7 +66,7 @@ pub async fn Fn(
 
 	Validate::WaterDir(WaterDir)?;
 
-	Hosted::File::Ensure(WaterDir)
+	Hosted::File::Ensure::Fn(WaterDir)
 		.map_err(|Error| format!("WaterDir_Unwritable: {}", Error))?;
 
 	let (Store, Mark) = Store_Open(WaterDir)?;
