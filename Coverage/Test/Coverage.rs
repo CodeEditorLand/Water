@@ -93,7 +93,7 @@ fn Model() -> Model {
 fn Write_Schema(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
+	JSON::Write::Fn(&Dir.join("Schema.json"), &Model()).expect("write Schema.json");
 }
 
 /// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
@@ -101,7 +101,7 @@ fn Write_Schema(Dir:&Path) {
 fn Write_Dictionary(Dir:&Path) {
 	std::fs::create_dir_all(Dir).expect("create water dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -148,7 +148,7 @@ fn Write_Map(Dir:&Path) {
 	std::fs::create_dir_all(Path.parent().expect("Map parent"))
 		.expect("create Map dir");
 
-	JSON::Write(&Path, &Map).expect("write Mountain map");
+	JSON::Write::Fn(&Path, &Map).expect("write Mountain map");
 }
 
 /// Writes the generated Water artifact whose keys are schema fields.
@@ -161,7 +161,7 @@ fn Write_Generated(Dir:&Path) {
 	std::fs::create_dir_all(Path.parent().expect("generated parent"))
 		.expect("create generated dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Path,
 		&json!({
 			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
@@ -187,7 +187,7 @@ fn Write_Events(Dir:&Path, Ports:&[&str]) {
 		})
 		.collect();
 
-	JSON::Write(&Dir.join("Events.json"), &json!(Items))
+	JSON::Write::Fn(&Dir.join("Events.json"), &json!(Items))
 		.expect("write Events.json");
 }
 
@@ -214,7 +214,7 @@ fn Write_Events_Harness(Dir:&Path, Ports:&[&str]) {
 	std::fs::create_dir_all(Path.parent().expect("harness parent"))
 		.expect("create harness dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Path,
 
 		&json!({
@@ -238,7 +238,7 @@ fn Write_Unobservable(Dir:&Path, Rows:&[(&str, &str)]) {
 		})
 		.collect();
 
-	JSON::Write(&Dir.join("Unobservable.json"), &json!(Items))
+	JSON::Write::Fn(&Dir.join("Unobservable.json"), &json!(Items))
 		.expect("write Unobservable.json");
 }
 
@@ -256,7 +256,7 @@ fn Write_Policy(Dir:&Path, Surfaces:&[&str]) {
 		})
 		.collect();
 
-	JSON::Write(&Dir.join("Policy.json"), &json!({ "surfaces": Rows }))
+	JSON::Write::Fn(&Dir.join("Policy.json"), &json!({ "surfaces": Rows }))
 		.expect("write Policy.json");
 }
 
@@ -416,7 +416,7 @@ fn Counts_And_Gaps_With_Events() {
 	}
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Coverage.json")).expect("Coverage.json parses"),
+		JSON::Read::Fn(&Dir.join("Coverage.json")).expect("Coverage.json parses"),
 		Value
 	);
 }
@@ -440,7 +440,7 @@ fn Harness_Drained_Events_Preferred_And_Normalized() {
 	std::fs::create_dir_all(MapPath.parent().expect("Map parent"))
 		.expect("create Map dir");
 
-	JSON::Write(&MapPath, &Map).expect("write map");
+	JSON::Write::Fn(&MapPath, &Map).expect("write map");
 
 	Write_Events(&Dir, &["completionProvider"]);
 
@@ -506,7 +506,7 @@ fn Prefers_Schema_Symbols_Over_Dictionary_Surfaces() {
 
 	Write_Schema(&Dir);
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -641,14 +641,14 @@ fn Observed_From_Tile_Receipts_When_No_Events() {
 	std::fs::create_dir_all(MapPath.parent().expect("Map parent"))
 		.expect("create Map dir");
 
-	JSON::Write(&MapPath, &Map).expect("write map");
+	JSON::Write::Fn(&MapPath, &Map).expect("write map");
 
 	let TilePath = Dir.join("Tile").join("R3").join("hover.json");
 
 	std::fs::create_dir_all(TilePath.parent().expect("tile parent"))
 		.expect("create Tile dir");
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&TilePath,
 		&json!({
 			"Id": "R3/hoverProvider",
@@ -888,7 +888,7 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 
 	Write_Schema(&Dir);
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
 		&json!({
 			"surfaces": [
@@ -956,7 +956,7 @@ fn Unobservable_Rows_Classify_And_Leave_Route_Gap() {
 	assert!(Sorted(&Strings(&Value, "/route/gap")));
 
 	assert_eq!(
-		JSON::Read(&Dir.join("Coverage.json")).expect("Coverage.json parses"),
+		JSON::Read::Fn(&Dir.join("Coverage.json")).expect("Coverage.json parses"),
 		Value
 	);
 }
@@ -984,7 +984,7 @@ fn Refuses_Malformed_Unobservable_Rows() {
 	assert!(Error.contains("Unobservable.json"), "unexpected error: {Error}");
 
 	// Non-array top-level shape.
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
 		&json!({
 			"Surface": "VSCodeAPI/tasks/fetchTasks",
@@ -1002,7 +1002,7 @@ fn Refuses_Malformed_Unobservable_Rows() {
 	);
 
 	// Row missing Surface.
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
 		&json!([{ "Witness": "witness" }]),
 	)
@@ -1014,7 +1014,7 @@ fn Refuses_Malformed_Unobservable_Rows() {
 	assert!(Error.contains("`Surface`"), "unexpected error: {Error}");
 
 	// Row with non-string Surface.
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
 		&json!([{ "Surface": 1, "Witness": "witness" }]),
 	)
@@ -1026,7 +1026,7 @@ fn Refuses_Malformed_Unobservable_Rows() {
 	assert!(Error.contains("`Surface`"), "unexpected error: {Error}");
 
 	// Row with empty Surface.
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
 		&json!([{ "Surface": "   ", "Witness": "witness" }]),
 	)
@@ -1052,7 +1052,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 	Write_Map(&Dir);
 
 	// Row missing Witness.
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks" }]),
 	)
@@ -1064,7 +1064,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 	assert!(Error.contains("`Witness`"), "unexpected error: {Error}");
 
 	// Row with empty Witness.
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": "" }]),
 	)
@@ -1076,7 +1076,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 	assert!(Error.contains("`Witness`"), "unexpected error: {Error}");
 
 	// Row with whitespace-only Witness.
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": "   " }]),
 	)
@@ -1088,7 +1088,7 @@ fn Refuses_Empty_Unobservable_Witness() {
 	assert!(Error.contains("`Witness`"), "unexpected error: {Error}");
 
 	// Row with non-string Witness.
-	JSON::Write(
+	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": 1 }]),
 	)
