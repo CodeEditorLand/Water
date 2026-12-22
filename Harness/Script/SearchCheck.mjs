@@ -144,7 +144,7 @@ if (!health) {
 	if (FolderPath) {
 		try {
 			await EvalJS(
-				`location.href='tauri://localhost/?folder='+encodeURIComponent(${JSON.stringify(FolderPath)}); 'navigating'`,
+				`location.href=location.origin+'/?folder='+encodeURIComponent(${JSON.stringify(FolderPath)}); 'navigating'`,
 			);
 		} catch (e) {}
 		await Sleep(1500);
@@ -169,13 +169,44 @@ if (!health) {
 		(s.querySelector('a') || s).click();
 		return JSON.stringify({ ok: true, info });
 	})()`);
-	await Sleep(1200);
-	const view = await EvalJSON(`(() => {
+	const ReadView = async () =>
+		await EvalJSON(`(() => {
 		const v = document.querySelector('.part.sidebar .search-view, #workbench\\.view\\.search .search-view');
 		const ta = document.querySelector('.part.sidebar .search-view textarea.input, #workbench\\.view\\.search textarea.input');
 		const vis = ta ? (() => { const r = ta.getBoundingClientRect(); return r.width > 0 && r.height > 0; })() : false;
 		return JSON.stringify({ view: !!v, input: !!ta, inputVisible: vis, text: (document.querySelector('.part.sidebar')?.innerText || '').slice(0, 200) });
 	})()`);
+	let view = await WaitFor(
+		async () => {
+			const Each = await ReadView();
+			return Each.input ? Each : null;
+		},
+		15000,
+		400,
+	);
+	if (!view) {
+		// Clicking the active activity-bar item collapses the sidebar; re-click
+		// to reopen, then wait for the lazily loaded view (the dev server
+		// serves each module over HTTP, so the first open can take a few
+		// seconds).
+		try {
+			await EvalJS(`(() => {
+				const items = Array.from(document.querySelectorAll('.activitybar .action-item'));
+				const s = items.find((el) => /search/i.test((el.querySelector('[aria-label]')?.getAttribute('aria-label') || el.innerText || '')));
+				if (s) (s.querySelector('a') || s).click();
+				return 'reclicked';
+			})()`);
+		} catch (e) {}
+		view = await WaitFor(
+			async () => {
+				const Each = await ReadView();
+				return Each.input ? Each : null;
+			},
+			15000,
+			400,
+		);
+	}
+	if (!view) view = await ReadView();
 	add(
 		"search.view",
 		opened.ok && view.input ? "PASS" : "FAIL",

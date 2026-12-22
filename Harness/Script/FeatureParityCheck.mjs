@@ -22,7 +22,7 @@
 // restores the scratch file content on disk after verifying the write.
 //
 // Usage: node FeatureParityCheck.mjs [--launch <binary>] [--debug http://127.0.0.1:9933]
-//        [--log <file>] [--folder <dir>] [--json]
+//        [--log <file>] [--folder <dir>] [--attach] [--json]
 import { execSync, spawn } from "node:child_process";
 import {
 	closeSync,
@@ -179,12 +179,18 @@ const WaitFor = async (fn, timeoutMs, intervalMs = 400) => {
 };
 
 const AppAlive = async () => {
-	try {
-		const r = await Get("/health", 1500);
-		return r.status === 200;
-	} catch (e) {
-		return false;
+	// A live-reload of the dev page (Rest Watch) can make the debug server
+	// briefly unreachable while WebKit swaps the WebContent; retry for a few
+	// seconds before declaring the app dead.
+	const deadline = Date.now() + 5000;
+	while (Date.now() < deadline) {
+		try {
+			const r = await Get("/health", 1500);
+			if (r.status === 200) return true;
+		} catch (e) {}
+		await Sleep(300);
 	}
+	return false;
 };
 
 // ---------- keyboard dispatch (synthetic KeyboardEvent on an Element) ----------
@@ -501,6 +507,19 @@ const WaitForActiveTab = async (name, timeoutMs = 6000) => {
 };
 
 const OpenFile = async (name) => {
+	// A live-reload can leave the workbench remounting; wait for it first.
+	await WaitFor(
+		async () => {
+			try {
+				const v = await EvalJS("!!document.querySelector('.monaco-workbench')");
+				return v === true || v === "true";
+			} catch (e) {
+				return false;
+			}
+		},
+		30000,
+		700,
+	);
 	// 1. Explorer row click (works when the file row is rendered)
 	const exp = await ClickActivityBar("explorer");
 	await Sleep(400);
@@ -571,31 +590,40 @@ const OpenFile = async (name) => {
 };
 
 // ---------- guard: never run two instances at once ----------
-let Existing = "";
-try {
-	Existing = execSync(
-		`pgrep -f 'Mountain.app/Contents/MacOS/Mountain' 2>/dev/null || true`,
-		{ encoding: "utf8" },
-	).trim();
-} catch (e) {}
-if (Existing) {
-	console.error(
-		`FeatureParityCheck: refusing to launch - Mountain already running (pid(s): ${Existing.replace(/\n/g, " ")}). Wait for it to exit first.`,
-	);
-	CleanupScratch();
-	process.exit(2);
+// With `--attach` the probe uses the already-running Mountain at `--debug`
+// (the live dev app) instead of launching its own.
+const Attach = Has("attach");
+
+let Launched = null;
+
+if (!Attach) {
+	let Existing = "";
+	try {
+		Existing = execSync(
+			`pgrep -f 'Mountain.app/Contents/MacOS/Mountain' 2>/dev/null || true`,
+			{ encoding: "utf8" },
+		).trim();
+	} catch (e) {}
+	if (Existing) {
+		console.error(
+			`FeatureParityCheck: refusing to launch - Mountain already running (pid(s): ${Existing.replace(/\n/g, " ")}). Pass --attach to use it.`,
+		);
+		CleanupScratch();
+		process.exit(2);
+	}
+
+	// ---------- launch ----------
+	const logFd = openSync(LogPath, "w");
+	Launched = spawn(LaunchPath, [], {
+		detached: false,
+		env: { ...process.env, DebugServer: "1", Inspect: "1", Trace: "all" },
+		stdio: ["ignore", logFd, logFd],
+	});
+	closeSync(logFd);
 }
 
-// ---------- launch ----------
-const logFd = openSync(LogPath, "w");
-const Launched = spawn(LaunchPath, [], {
-	detached: false,
-	env: { ...process.env, DebugServer: "1", Inspect: "1", Trace: "all" },
-	stdio: ["ignore", logFd, logFd],
-});
-closeSync(logFd);
-
 const StopLaunched = () => {
+	if (!Launched) return;
 	try {
 		process.kill(Launched.pid, "SIGTERM");
 	} catch (e) {}
@@ -663,7 +691,7 @@ if (!health) {
 	try {
 		try {
 			await EvalJS(
-				`location.href='tauri://localhost/?folder='+encodeURIComponent(${JSON.stringify(FolderPath)}); 'navigating'`,
+				`location.href=location.origin+'/?folder='+encodeURIComponent(${JSON.stringify(FolderPath)}); 'navigating'`,
 			);
 		} catch (e) {}
 		await Sleep(1200);

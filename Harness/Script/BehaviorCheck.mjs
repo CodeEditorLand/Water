@@ -224,7 +224,7 @@ if (!health) {
 		// Navigate with ?folder=<path>; the page reloads, so ignore errors from this eval.
 		try {
 			await EvalJS(
-				`location.href='tauri://localhost/?folder='+encodeURIComponent(${JSON.stringify(FolderPath)}); 'navigating'`,
+				`location.href=location.origin+'/?folder='+encodeURIComponent(${JSON.stringify(FolderPath)}); 'navigating'`,
 			);
 		} catch (e) {}
 		await Sleep(1200);
