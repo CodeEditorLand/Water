@@ -123,7 +123,7 @@ fn Up_To_Date(
 ) -> Option<usize> {
 	if &{
 		let Eliminated:serde_json::Value =
-			JSON::Parse(&File::Read(&Out.join("package.json")).ok()?).ok()?;
+			JSON::Parse::Fn(&File::Read::Fn(&Out.join("package.json")).ok()?).ok()?;
 
 		Eliminated
 	} != OutPackage
@@ -132,7 +132,7 @@ fn Up_To_Date(
 	}
 
 	let Manifest:serde_json::Value =
-		JSON::Parse(&File::Read(&Out.join("Manifest.json")).ok()?).ok()?;
+		JSON::Parse::Fn(&File::Read::Fn(&Out.join("Manifest.json")).ok()?).ok()?;
 
 	if Manifest["role"].as_str()? != Role {
 		return None;
@@ -151,13 +151,13 @@ fn Up_To_Date(
 	}
 
 	if Role == "development" {
-		if File::Read(&Out.join("Stubs.d.ts")).ok()? != Stubs() {
+		if File::Read::Fn(&Out.join("Stubs.d.ts")).ok()? != Stubs() {
 			return None;
 		}
 
 		if {
 			let Eliminated:serde_json::Value =
-				JSON::Parse(&File::Read(&Out.join("tsconfig.json")).ok()?)
+				JSON::Parse::Fn(&File::Read::Fn(&Out.join("tsconfig.json")).ok()?)
 					.ok()?;
 
 			Eliminated
@@ -176,10 +176,10 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 		return Err("Role_Unknown".into());
 	}
 
-	let Text = File::Read(&Editor.join("package.json"))
+	let Text = File::Read::Fn(&Editor.join("package.json"))
 		.map_err(|_| "Package_Missing".to_string())?;
 
-	let Package:serde_json::Value = JSON::Parse(&Text)?;
+	let Package:serde_json::Value = JSON::Parse::Fn(&Text)?;
 
 	let Object = |Key:&str| -> BBTreeMap<String, String> {
 		Tabular::JSON::String_Map(&Package, Key)
@@ -200,7 +200,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			Roots.insert(Name.clone(), Version.clone());
 		}
 	} else if Role == "development" {
-		Types = JSON::Read_Optional(&Editor.join("src").join("tsconfig.json"))
+		Types = JSON::ReadOptional::Fn(&Editor.join("src").join("tsconfig.json"))
 			.and_then(|Value| {
 				Value
 					.pointer("/compilerOptions/types")
@@ -246,7 +246,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 		}
 	}
 
-	let EditorAbs = File::Canonical(Editor);
+	let EditorAbs = File::Canonical::Fn(Editor);
 
 	let OutPackage = serde_json::json!({
 		"dependencies": if Role == "development" { serde_json::json!({}) } else { serde_json::to_value(&Roots).unwrap_or_default() },
@@ -263,9 +263,9 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 	}
 
 	// Ephemeral: always start from an empty directory when rebuilding.
-	File::Clear(Out)?;
+	File::Clear::Fn(Out)?;
 
-	JSON::Write(&Out.join("package.json"), &OutPackage)?;
+	JSON::Write::Fn(&Out.join("package.json"), &OutPackage)?;
 
 	let mut Installed = 0usize;
 
@@ -284,7 +284,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			return Err("Install_Failed".into());
 		}
 
-		for Item in Walk::Entries(&Out.join("node_modules")) {
+		for Item in Walk::Entries::Fn(&Out.join("node_modules")) {
 			let Name = Item
 				.file_name()
 				.map(|Each| Each.to_string_lossy().to_string())
@@ -295,7 +295,7 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			}
 
 			if Name.starts_with('@') {
-				Installed += Walk::Entries(&Item).len();
+				Installed += Walk::Entries::Fn(&Item).len();
 			} else {
 				Installed += 1;
 			}
@@ -303,15 +303,15 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 	}
 
 	if Role == "development" {
-		File::Write(&Out.join("Stubs.d.ts"), Stubs())?;
+		File::Write::Fn(&Out.join("Stubs.d.ts"), Stubs())?;
 
-		JSON::Write(
+		JSON::Write::Fn(
 			&Out.join("tsconfig.json"),
 			&Development_Tsconfig(&EditorAbs, &Types),
 		)?;
 	}
 
-	JSON::Write(
+	JSON::Write::Fn(
 		&Out.join("Manifest.json"),
 		&Manifest(&EditorAbs, Role, Installed, &Roots),
 	)?;
@@ -339,7 +339,7 @@ mod Tests {
 
 		let _ = std::fs::remove_dir_all(&Dir);
 
-		File::Ensure(&Dir).unwrap();
+		File::Ensure::Fn(&Dir).unwrap();
 
 		Dir
 	}
@@ -377,9 +377,9 @@ mod Tests {
 
 		let Editor = Root.join("Editor");
 
-		File::Ensure(&Editor).unwrap();
+		File::Ensure::Fn(&Editor).unwrap();
 
-		JSON::Write(
+		JSON::Write::Fn(
 			&Editor.join("package.json"),
 			&serde_json::json!({ "dependencies": { "minimist": "^1.2.8" } }),
 		)
@@ -390,7 +390,7 @@ mod Tests {
 		assert_eq!(Fn(&Editor, &Out, "extension"), Ok(0));
 
 		let Manifest:serde_json::Value =
-			JSON::Read(&Out.join("Manifest.json")).unwrap();
+			JSON::Read::Fn(&Out.join("Manifest.json")).unwrap();
 
 		assert_eq!(Manifest["role"].as_str(), Some("extension"));
 
@@ -419,9 +419,9 @@ mod Tests {
 
 		let Editor = Root.join("Editor");
 
-		File::Ensure(&Editor.join("src")).unwrap();
+		File::Ensure::Fn(&Editor.join("src")).unwrap();
 
-		let EditorAbs = File::Canonical(&Editor);
+		let EditorAbs = File::Canonical::Fn(&Editor);
 
 		let Config = Development_Tsconfig(&EditorAbs, &["node".to_string()]);
 
@@ -478,15 +478,15 @@ mod Tests {
 
 		let Editor = Root.join("Editor");
 
-		File::Ensure(&Editor).unwrap();
+		File::Ensure::Fn(&Editor).unwrap();
 
-		JSON::Write(
+		JSON::Write::Fn(
 			&Editor.join("package.json"),
 			&serde_json::json!({ "dependencies": { "left-pad": "1.0.0" } }),
 		)
 		.unwrap();
 
-		let EditorAbs = File::Canonical(&Editor);
+		let EditorAbs = File::Canonical::Fn(&Editor);
 
 		let Out = Root.join("Out");
 
@@ -503,17 +503,17 @@ mod Tests {
 			"version": "1.0.0"
 		});
 
-		JSON::Write(&Out.join("package.json"), &Package).unwrap();
+		JSON::Write::Fn(&Out.join("package.json"), &Package).unwrap();
 
-		JSON::Write(
+		JSON::Write::Fn(
 			&Out.join("Manifest.json"),
 			&Manifest(&EditorAbs, "production", 2, &Roots),
 		)
 		.unwrap();
 
-		File::Ensure(&Out.join("node_modules/left-pad")).unwrap();
+		File::Ensure::Fn(&Out.join("node_modules/left-pad")).unwrap();
 
-		File::Write(&Out.join("marker.txt"), "keep").unwrap();
+		File::Write::Fn(&Out.join("marker.txt"), "keep").unwrap();
 
 		assert_eq!(Fn(&Editor, &Out, "production"), Ok(2));
 
