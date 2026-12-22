@@ -153,7 +153,7 @@ fn Fixture_Typed_Args_Harness() -> PathBuf {
 /// Reads the fixture `Schema.json` into a schema model.
 fn Fixture_Schema_Model() -> Model {
 	serde_json::from_value(
-		Hosted::JSON::Read(&Fixture_Schema())
+		Hosted::JSON::Read::Fn(&Fixture_Schema())
 			.expect("read fixture Schema.json"),
 	)
 	.expect("fixture schema model")
@@ -571,7 +571,7 @@ fn Build_Synthetic_Reads_Schema_JSON() {
 
 	let Schema = Dir.path().join("Schema.json");
 
-	Hosted::JSON::Write(&Schema, &Model).expect("write Schema.json");
+	Hosted::JSON::Write::Fn(&Schema, &Model).expect("write Schema.json");
 
 	let Dictionary = Write_Dictionary(Dir.path());
 
@@ -812,7 +812,7 @@ fn Build_Refuses_Missing_Policy() {
 
 	let Schema = Dir.path().join("Schema.json");
 
-	Hosted::JSON::Write(&Schema, &Model).expect("write Schema.json");
+	Hosted::JSON::Write::Fn(&Schema, &Model).expect("write Schema.json");
 
 	assert_eq!(
 		Build::Synthetic::With_WaterDir(&Schema, &Water, None, &Out),
@@ -1471,7 +1471,7 @@ fn UI_Scenarios_Copy_From_Generated_Table() {
 
 	let UI = Dir.path().join("UI.json");
 
-	Hosted::JSON::Write(
+	Hosted::JSON::Write::Fn(
 		&UI,
 		&serde_json::json!({
 			"counts": {

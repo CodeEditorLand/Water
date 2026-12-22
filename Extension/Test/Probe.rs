@@ -308,7 +308,7 @@ fn Build_UI_Extension(
 	.expect("copy policy fixture");
 
 	if let Some(Value) = Scenarios {
-		Hosted::JSON::Write(&WaterDir.join("UI.json"), Value)
+		Hosted::JSON::Write::Fn(&WaterDir.join("UI.json"), Value)
 			.expect("write UI.json");
 	}
 
