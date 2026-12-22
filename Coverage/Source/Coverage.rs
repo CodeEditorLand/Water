@@ -19,12 +19,18 @@
 //!   `observedPresent`, `policySkipped`, `unobservable`, `control` and `gap`
 //!   (`declared - emitted - observed`, plus `emitted - declared` and `observed
 //!   - declared`).
+//! - `MUST` derive the route-declared set from `Dictionary.json` surfaces,
+//!   `Protocol.json` shapes (`shapeSignatures`, falling back to `shapeMethods`
+//!   keys) as `ExtHostRPC/<Shape>`, schema namespace methods and exported API
+//!   functions as `VSCodeAPI/<ns>/<name>` (mechanism: `Route_Declared_Of`).
 //! - `MUST` write the route partition under `route`: `declared`, `observed`,
 //!   `policySkipped`, `unobservable`, `control`, `gap`, `unmatched`,
-//!   `policyMissing` and `counts`, where every route candidate appears exactly
-//!   once (`declared = observed union policySkipped union unobservable union
-//!   control union gap`) and `unmatched` stays verbatim (mechanism:
-//!   `Route_Declared_Of`, `Route_Gap`).
+//!   `policyMissing` and `counts`, where every route-declared surface is
+//!   classified into exactly one of observed, policySkipped, unobservable,
+//!   control or gap (`declared = observed union policySkipped union
+//!   unobservable union control union gap`; a control surface is never also a
+//!   gap) and `unmatched` stays verbatim (mechanism: `Route_Declared_Of`,
+//!   `Route_Gap`).
 //! - `MUST` read `<WaterDir>/Policy.json` `surfaces[].Surface` as the Policy
 //!   coverage set and compute `route/policyMissing` as every route-declared
 //!   surface absent from it, excluding `control` and `policySkipped`
@@ -137,6 +143,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 			!Route_Observed.contains(*Item)
 				&& !Route_Policy.contains(*Item)
 				&& !Route_Unobservable.contains(*Item)
+				&& !Control.contains(*Item)
 		})
 		.cloned()
 		.collect();
@@ -785,9 +792,17 @@ fn Route_Declared_Of(
 
 	if let Ok(Text) = Hosted::File::Read::Fn(&Protocol_Path) {
 		if let Ok(Value) = Hosted::JSON::Parse::Fn(&Text) {
-			if let Some(Shapes) =
-				Value.get("shapeSignatures").and_then(|Item| Item.as_object())
-			{
+			// `shapeSignatures` covers every `*Shape` interface (including
+			// digit-suffixed shapes); `shapeMethods` is the fallback when a
+			// producer writes only the exact `$` method lists.
+			let Shapes = Value
+				.get("shapeSignatures")
+				.and_then(|Item| Item.as_object())
+				.or_else(|| {
+					Value.get("shapeMethods").and_then(|Item| Item.as_object())
+				});
+
+			if let Some(Shapes) = Shapes {
 				for Shape in Shapes.keys() {
 					Insert(&mut Out, &format!("ExtHostRPC/{Shape}"));
 				}
