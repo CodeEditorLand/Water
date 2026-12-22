@@ -166,7 +166,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"unmatched": Unmatched.iter().collect::<Vec<&String>>(),
 	});
 
-	Hosted::JSON::Write(&WaterDir.join("Reverse.json"), &Value)?;
+	Hosted::JSON::Write::Fn(&WaterDir.join("Reverse.json"), &Value)?;
 
 	Ok(Value)
 }
@@ -181,10 +181,10 @@ fn Observed_Of(
 ) -> Result<(BBTreeSet<String>, BBTreeSet<String>), String> {
 	let Path = Core::Input::Events::Fn(WaterDir)?;
 
-	let Text = Hosted::File::Read(&Path)
+	let Text = Hosted::File::Read::Fn(&Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Value = Hosted::JSON::Parse(&Text)
+	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Rows = Core::Input::Rows::Fn(&Path, &Value)?;
@@ -237,9 +237,9 @@ fn Emitted_Of(
 ) -> Result<BBTreeSet<String>, String> {
 	let Path = WaterDir.join("Map").join("Mountain.json");
 
-	let Map = Hosted::Map::Read(&Path).map_err(|Error| {
+	let Map = Hosted::Map::Read::Fn(&Path).map_err(|Error| {
 		match &Error {
-			Hosted::Map::Error::Read(_) => {
+			Hosted::Map::Error::Enum::Read(_) => {
 				format!("Map_Missing: {}", Path.display())
 			},
 
@@ -247,13 +247,13 @@ fn Emitted_Of(
 		}
 	})?;
 
-	let Rows = Hosted::Map::Rows(&Map)
+	let Rows = Hosted::Map::Rows::Fn(&Map)
 		.ok_or_else(|| format!("{}: missing `files` array", Path.display()))?;
 
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
-	for Row in Hosted::Map::Exact(Rows) {
-		for Name in Hosted::Map::Fields(Row) {
+	for Row in Hosted::Map::Exact::Fn(Rows) {
+		for Name in Hosted::Map::Fields::Fn(Row) {
 			if let Some(Symbol) =
 				crate::Identity::Preferred::Fn(Name, Schema, Dictionary)
 			{
@@ -280,7 +280,7 @@ fn Write_Artifacts(
 
 	// This directory is owned by the generator: drop previous outputs first so
 	// a renamed surface cannot leave a stale stub behind.
-	Hosted::File::Clear(&Out)?;
+	Hosted::File::Clear::Fn(&Out)?;
 
 	let mut Paths:Vec<String> = Vec::new();
 
@@ -302,7 +302,7 @@ fn Write_Artifacts(
 
 		Paths.push(format!("{GENERATED}/{Surface}.rs"));
 
-		let Module = Hosted::Code::Ident(Surface);
+		let Module = Hosted::Code::Ident::Fn(Surface);
 
 		let Relative = format!("{Surface}.rs");
 
@@ -356,7 +356,7 @@ fn Write_Artifacts(
 /// One surface stub: `SURFACE`/`STATUS` consts, a trait named by the exact
 /// surface name, and its impl for the shared `Surface` marker.
 fn Surface_Source(Surface:&str, Status:&str) -> Result<String, String> {
-	let Trait = Hosted::Code::Ident(Surface);
+	let Trait = Hosted::Code::Ident::Fn(Surface);
 
 	Render(
 		quote! {
