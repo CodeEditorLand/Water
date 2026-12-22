@@ -336,7 +336,7 @@ fn Write_Schema_JSON() {
 	assert!(Written.is_file());
 
 	let Value =
-		Hosted::JSON::Read(&Written).expect("Schema.json is valid JSON");
+		Hosted::JSON::Read::Fn(&Written).expect("Schema.json is valid JSON");
 
 	let Interfaces = Value
 		.get("interfaces")
