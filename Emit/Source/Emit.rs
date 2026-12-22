@@ -42,17 +42,28 @@
 //!   exists (mechanism: `Cocoon::Write_Cocoon`), and `MUST` include every
 //!   Cocoon protocol surface in the pre-write `Gate::Require` set.
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
-//!   rows to `Provider = "Native"`; authored override rows still win by
-//!   `Surface`, and the `NATIVE` table records each promoted shortcut's
-//!   `(Surface, Kind, Args, Result)` sorted by `Surface` then `Args`.
+//!   generated rows to `Provider = "Native"`; the `NATIVE` table records each
+//!   promoted shortcut's `(Surface, Kind, Args, Result)` sorted by `Surface`
+//!   then `Args`. Authored override rows never rewrite generated rows: the
+//!   generated table stays `ProductTile` and override precedence is applied at
+//!   runtime through the separate override mirror.
 //! - `MUST` overlay `<WaterDir>/Generated/Water/**` into Generated, copy
-//!   `<WaterDir>/Override/Water/**` into `<Mountain>/Configuration/Override/`,
-//!   parse `Override/Water/Overrides.rs` (`pub const OVERRIDES:&[Row] =
-//!   &[...]`) with `syn`, and merge those rows into `SURFACES` winning by
-//!   `Surface`.
+//!   authored override `.rs` files from the resolved override source into
+//!   `<Mountain>/Configuration/Override/`, parse `Override/Water/Overrides.rs`
+//!   (`pub const OVERRIDES:&[Row] = &[...]`) with `syn`, validate every row
+//!   surface against the dictionary,
+//!   and emit the rows as the sorted `<Mountain>/Configuration/Override/
+//!   Surfaces.rs` mirror (`Row` + `SURFACES`, default `State = "Override"`),
+//!   winning over generated rows at runtime under `Water_Override`.
+//! - `MUST` emit the override `Module.rs` with `pub mod Surfaces;` plus one
+//!   module per authored override `.rs` file, and emit the override `Matrix.rs`
+//!   with one `(Tile, Surface, Match)` row per authored override file,
+//!   whenever the override tree exists.
 //! - `MUST` copy authored override `.rs` files (excluding `Module.rs`,
-//!   `Matrix.rs`, `Overrides.rs` and `.json`) and index them in the override
-//!   `Module.rs`/`Matrix.rs` when any exist.
+//!   `Matrix.rs`, `Overrides.rs`, `Surfaces.rs` and `.json`) and index every
+//!   authored override `.rs` module present in the destination override tree
+//!   (source-copied or pre-existing) in the override `Module.rs`/`Matrix.rs`;
+//!   pre-existing authored files are never deleted.
 //! - `MUST` write the sorted manifest `.Water_Emit.json` and delete stale files
 //!   recorded in the previous manifest that are absent from the new set, while
 //!   leaving non-manifest files alone; a recorded path is only removed when
@@ -63,16 +74,22 @@
 //! - Refuses a map or override row whose candidate/surface is not in the
 //!   dictionary (`Emit refused: Non_Schema_Surface:<name>`) before writing
 //!   (mechanism: `Result`).
-//! - Refuses a malformed authored `Overrides.rs` (`Override_Invalid:<reason>`)
-//!   (mechanism: `Result`).
+//! - Refuses a malformed authored `Overrides.rs` (`Override_Invalid:<reason>`),
+//!   including a missing or duplicate `Surface`, an unknown `Provider` or a
+//!   `State` other than `Override` (mechanism: `Result`).
 //! - Refuses a malformed `<WaterDir>/Protocol.json`
 //!   (`Protocol_Invalid:<reason>`) before writing (mechanism: `Result`).
+//! - `Override_Root(<WaterDir>) -> PathBuf`: resolves the authored override
+//!   source as `<WaterDir>/Override/Water` when that directory exists, else
+//!   the sibling `<WaterDir>/../Override/Water` (the `Target` output layout
+//!   beside the Water source tree), else the direct path.
 //! - `MUST` read the R2P2 ledger at `<WaterDir>/RouteState.json` (or
 //!   `<WaterDir>/Target/RouteState.json`) and gate every emitted row before
 //!   writing Mountain, Vine, Wind or Cocoon generated trees (`Gate::Require`):
-//!   every selected surface, every Wind `SurfaceTable.json` surface and every
-//!   Wind policy/shortcut table surface is filtered to the ledger's
-//!   `ProductTile` set, while every Cocoon protocol surface is requested
+//!   every selected surface, every authored override row, every Wind
+//!   `SurfaceTable.json` surface and every Wind policy/shortcut table surface
+//!   is filtered to the ledger's `ProductTile` set, while every Cocoon
+//!   protocol surface is requested
 //!   unfiltered, then `MUST` be `ProductTile` with `Corroborated` and `Gate`; a
 //!   missing ledger refuses as `RouteState_Missing`, an invalid one as
 //!   `RouteState_Invalid:<reason>`, and any non-product requested surface as
@@ -84,6 +101,10 @@
 //! - Validation covers `candidate`, non-empty `surface` and override `Surface`;
 //!   map rows with `match == "none"` or an empty candidate are skipped, not
 //!   refused.
+//! - Authored override rows are emitted only into
+//!   `Configuration/Override/Surfaces.rs`; `Configuration/Generated/Surfaces.rs`
+//!   keeps one `ProductTile` row per selected map row and never carries
+//!   authored override state or provider reclassification.
 //! - The product gate reads `RouteState.json` schema `RouteState/0.0.1`
 //!   independently of `Flow::RouteState` (which depends on `Emit`); it never
 //!   promotes rows. Emit filters source-derived rows to the ledger's
@@ -98,7 +119,8 @@ use quote::quote;
 /// Manifest file recording the relative paths this generator emitted.
 pub(crate) const MANIFEST:&str = ".Water_Emit.json";
 
-/// One resolved surface row: map defaults with override rows applied.
+/// One resolved surface row: a generated map row or an authored override row
+/// emitted into the override mirror.
 #[derive(Clone)]
 struct RowData {
 	/// Matched surface name.
@@ -180,6 +202,27 @@ pub(crate) fn Safe_Relative(Relative:&str) -> bool {
 		&& std::path::Path::new(Relative)
 			.components()
 			.all(|Part| matches!(Part, std::path::Component::Normal(_)))
+}
+
+/// Resolves the authored override source: `<WaterDir>/Override/Water` when it
+/// exists, else the sibling `<WaterDir>/../Override/Water` (the `Target`
+/// output layout beside the Water source tree), else the direct path.
+pub fn Override_Root(WaterDir:&std::path::Path) -> std::path::PathBuf {
+	let Direct = WaterDir.join("Override").join("Water");
+
+	if Direct.is_dir() {
+		return Direct;
+	}
+
+	if let Some(Parent) = WaterDir.parent() {
+		let Sibling = Parent.join("Override").join("Water");
+
+		if Sibling.is_dir() {
+			return Sibling;
+		}
+	}
+
+	Direct
 }
 
 /// Remove stale files recorded in the previous manifest that are not in
@@ -460,19 +503,23 @@ pub fn Fn(
 	// Protocol.json yields no methods and malformed JSON refuses before writes.
 	let Shape_Methods = crate::RPC::Protocol_Methods(WaterDir)?;
 
-	// Parity-proven shortcuts promote matching map rows to Native before
-	// authored overrides merge, so overrides still win by Surface.
+	// Parity-proven shortcuts promote matching generated rows to Native.
 	for (Surface, _Shortcut) in Shortcuts.iter() {
 		if let Some(Row) = Selected.get_mut(Surface) {
 			Row.Provider = "Native".to_string();
 		}
 	}
 
-	let OverrideRoot = WaterDir.join("Override").join("Water");
+	let OverrideRoot = Override_Root(WaterDir);
 
-	// Authored override rows win by Surface over generated rows; validate
-	// them against the same dictionary before anything is written.
+	// Authored override rows are emitted as the separate override mirror, not
+	// merged into generated rows: the generated table stays `ProductTile` and
+	// runtime lookup prefers the override table under `Water_Override`.
+	// Validate every row against the same dictionary before anything is
+	// written.
 	let OverrideRowsPath = OverrideRoot.join("Overrides.rs");
+
+	let mut Overrides_Data:BBTreeMap<String, RowData> = BBTreeMap::new();
 
 	if OverrideRowsPath.is_file() {
 		let OverrideText = Hosted::File::Read::Fn(&OverrideRowsPath)?;
@@ -493,37 +540,60 @@ pub fn Fn(
 				));
 			}
 
-			let mut Row = Selected.remove(&Surface).unwrap_or_else(|| {
-				let Provider = if Shortcuts.contains_key(&Surface) {
-					"Native".to_string()
-				} else {
-					"Passthrough".to_string()
-				};
+			if Overrides_Data.contains_key(&Surface) {
+				return Err(format!(
+					"Override_Invalid:Duplicate_Surface:{}",
+					Surface
+				));
+			}
 
-				RowData {
-					Surface:Surface.clone(),
-					Tile:format!("Mountain/{}", Surface),
-					Match:"override".into(),
+			if let Some(Provider) = Override.Provider.as_deref() {
+				if !matches!(
 					Provider,
-					State:"Override".into(),
+					"Native" | "Relay" | "Discard" | "Passthrough"
+				) {
+					return Err(format!(
+						"Override_Invalid:Provider:{}",
+						Provider
+					));
 				}
-			});
-
-			if let Some(Value) = Override.Tile {
-				Row.Tile = Value;
 			}
 
-			if let Some(Value) = Override.Match {
-				Row.Match = Value;
+			if let Some(State) = Override.State.as_deref() {
+				if State != "Override" {
+					return Err(format!("Override_Invalid:State:{}", State));
+				}
 			}
 
-			if let Some(Value) = Override.Provider {
-				Row.Provider = Value;
-			}
+			let Base = Selected.get(&Surface);
 
-			Row.State = Override.State.unwrap_or_else(|| "Override".into());
+			let Tile = Override
+				.Tile
+				.or_else(|| Base.map(|Row| Row.Tile.clone()))
+				.unwrap_or_else(|| format!("Mountain/{}", Surface));
 
-			Selected.insert(Surface, Row);
+			let Match = Override
+				.Match
+				.or_else(|| Base.map(|Row| Row.Match.clone()))
+				.unwrap_or_else(|| "override".to_string());
+
+			let Provider = Override
+				.Provider
+				.or_else(|| Base.map(|Row| Row.Provider.clone()))
+				.unwrap_or_else(|| {
+					if Shortcuts.contains_key(&Surface) {
+						"Native".to_string()
+					} else {
+						"Passthrough".to_string()
+					}
+				});
+
+			let State = Override.State.unwrap_or_else(|| "Override".into());
+
+			Overrides_Data.insert(
+				Surface.clone(),
+				RowData { Surface, Tile, Match, Provider, State },
+			);
 		}
 	}
 
@@ -566,6 +636,10 @@ pub fn Fn(
 	// write.
 	let mut Gate_Surfaces:BBTreeSet<String> =
 		Selected.keys().cloned().collect();
+
+	// Authored override rows are emitted into Mountain's override tree, so
+	// they pass the same product boundary as generated rows.
+	Gate_Surfaces.extend(Overrides_Data.keys().cloned());
 
 	let Cocoon_Dir = Mountain
 		.parent()
@@ -1007,7 +1081,81 @@ pub fn Fn(
 
 		let mut OverrideRows:Vec<TokenStream> = Vec::new();
 
-		let mut Authored = 0usize;
+		let mut Indexed:BBTreeSet<String> = BBTreeSet::new();
+
+		// The authored `Overrides.rs` rows are the override mirror, emitted
+		// beside the copied override modules and indexed first in
+		// `Override/Module.rs`. They never rewrite generated rows. The mirror
+		// is always written for an override tree so `Override::Surfaces` is
+		// always declared, even when `Overrides.rs` is absent or empty.
+		{
+			Hosted::File::Ensure::Fn(&OverrideOut)?;
+
+			let OverrideSurfaceRows:Vec<TokenStream> = Overrides_Data
+				.iter()
+				.map(|(Surface, Row)| {
+					let Tile = &Row.Tile;
+
+					let Match = &Row.Match;
+
+					let Provider = &Row.Provider;
+
+					let State = &Row.State;
+
+					quote! {
+						Row {
+							Surface: #Surface,
+							Tile: #Tile,
+							Match: #Match,
+							Provider: #Provider,
+							State: #State,
+						}
+					}
+				})
+				.collect();
+
+			let SurfacesFile = Hosted::Code::Pretty::Fn(
+				quote! {
+					/// One emitted surface row.
+					#[allow(non_snake_case)]
+					pub struct Row {
+						/// Surface name.
+						pub Surface:&'static str,
+
+						/// Tile id.
+						pub Tile:&'static str,
+
+						/// Match kind.
+						pub Match:&'static str,
+
+						/// Provider kind.
+						pub Provider:&'static str,
+
+						/// Emission state.
+						pub State:&'static str,
+					}
+
+					/// Emitted surface rows, sorted by surface.
+					pub const SURFACES:&[Row] = &[
+						#(#OverrideSurfaceRows),*
+					];
+				},
+				"//! # Surfaces\n//! Authored override surface table (surface, tile, \
+				 match, provider, state) mirrored from \
+				 `Water/Override/Water/Overrides.rs`; rows sorted by surface.",
+			);
+
+			crate::Write::Fn(
+				&OverrideOut.join("Surfaces.rs"),
+				&SurfacesFile,
+			)?;
+
+			OverrideModules.push(quote! {
+				/// Authored override surface row table.
+				#[path = "Surfaces.rs"]
+				pub mod Surfaces;
+			});
+		}
 
 		for Item in Overrides.iter() {
 			let Ok(Relative) = Item.strip_prefix(&OverrideRoot) else {
@@ -1020,6 +1168,7 @@ pub fn Fn(
 				|| RelativeText == "Module.rs"
 				|| RelativeText == "Matrix.rs"
 				|| RelativeText == "Overrides.rs"
+				|| RelativeText == "Surfaces.rs"
 				|| RelativeText.ends_with(".json")
 			{
 				continue;
@@ -1028,6 +1177,8 @@ pub fn Fn(
 			let Dest = OverrideOut.join(Relative);
 
 			Hosted::File::Copy::Fn(Item, &Dest)?;
+
+			Indexed.insert(RelativeText.clone());
 
 			let Flat = Spatial::Path::Strip_Suffix(&RelativeText, ".rs")
 				.replace('/', "_");
@@ -1057,20 +1208,80 @@ pub fn Fn(
 
 			OverrideRows.push(quote! { (#Tile, #Surface, #Match) });
 
-			Authored += 1;
-
 			Count += 1;
 		}
 
-		if Authored > 0 {
+		// Pre-existing authored override modules in the destination tree are
+		// never deleted or overwritten by Emit; index them alongside the
+		// source-copied modules so a hand-authored override tile stays
+		// compiled and present in `Override::Matrix`.
+		for Item in Hosted::Walk::Files::Fn(&OverrideOut, Some("rs")) {
+			let Ok(Relative) = Item.strip_prefix(&OverrideOut) else {
+				continue;
+			};
+
+			let RelativeText = Spatial::Path::Relative_Or(&OverrideOut, Item);
+
+			if RelativeText == "Module.rs"
+				|| RelativeText == "Matrix.rs"
+				|| RelativeText == "Overrides.rs"
+				|| RelativeText == "Surfaces.rs"
+				|| Indexed.contains(&RelativeText)
+			{
+				continue;
+			}
+
+			let Flat = Spatial::Path::Strip_Suffix(&RelativeText, ".rs")
+				.replace('/', "_");
+
+			let Module = Hosted::Code::Ident::Fn(&Flat);
+
+			OverrideModules.push(quote! {
+				#[path = #RelativeText]
+				pub mod #Module;
+			});
+
+			let Text = Hosted::File::Read::Fn(Item).unwrap_or_default();
+
+			let Tile =
+				Hosted::Code::Const::Fn(&Text, "TILE").unwrap_or_else(|| {
+					format!(
+						"Mountain/{}",
+						Spatial::Path::Strip_Suffix(&RelativeText, ".rs")
+					)
+				});
+
+			let Surface =
+				Hosted::Code::Const::Fn(&Text, "SURFACE").unwrap_or_default();
+
+			let Match = Hosted::Code::Const::Fn(&Text, "MATCH")
+				.unwrap_or_else(|| "override".into());
+
+			OverrideRows.push(quote! { (#Tile, #Surface, #Match) });
+
+			Indexed.insert(RelativeText);
+		}
+
+		{
 			Hosted::File::Ensure::Fn(&OverrideOut)?;
 
-			let _ = crate::Write::Fn(
+			crate::Write::Fn(
 				&OverrideOut.join("Module.rs"),
-				&Hosted::Code::Pretty::Fn(quote! { #(#OverrideModules)* }, ""),
-			);
+				&Hosted::Code::Pretty::Fn(
+					quote! { #(#OverrideModules)* },
+					"// # Override::Module: the authored override module index\n//\n\
+					 // ## Contract\n//\n// - Declares `Surfaces` (the emitted \
+					 override row table) and one module per authored override \
+					 file under this tree.\n// - `MUST NOT` be edited by hand: \
+					 Water writes this index; the next `Water Emit` overwrites \
+					 it (mechanism: generated output).\n//\n// ## Limits\n//\n\
+					 // - Nothing at this level: declaration file; the child \
+					 modules own the override surface table and each override \
+					 tile.",
+				),
+			)?;
 
-			let _ = crate::Write::Fn(
+			crate::Write::Fn(
 				&OverrideOut.join("Matrix.rs"),
 				&Hosted::Code::Pretty::Fn(
 					quote! {
@@ -1078,9 +1289,17 @@ pub fn Fn(
 							#(#OverrideRows),*
 						];
 					},
-					"",
+					"// # Override::Matrix: the authored override tile table\n//\n\
+					 // ## Contract\n//\n// - `TILE`: rows of `(tile, surface, \
+					 match)` for each authored override `.rs` module; every row \
+					 names a surface present in `Override::Surfaces::SURFACES`.\n\
+					 // - `MUST NOT` be edited by hand: Water writes this file; \
+					 the next `Water Emit` overwrites it (mechanism: generated \
+					 output).\n//\n// ## Limits\n//\n// - Lists only authored \
+					 override `.rs` modules, not every `Overrides.rs` row; the \
+					 full override row table is `Override::Surfaces::SURFACES`.",
 				),
-			);
+			)?;
 		}
 	}
 

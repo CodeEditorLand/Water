@@ -2,6 +2,10 @@
 //!
 //! ## Contract
 //!
+//! - `Surfaces(<WaterDir>) -> Result<Vec<String>, String>`: the sorted unique
+//!   exact `id` and canonical `surface` identities from
+//!   `<WaterDir>/SurfaceTable.json` (dictionary aliases contribute both the
+//!   exact product `id` and the canonical schema symbol).
 //! - `Elements() -> &'static [&'static str]`: the sorted Element names that
 //!   consume the shared TypeScript surface tree (`Wind` only); `Emit::Fn` loops
 //!   this list and skips absent dirs.
@@ -25,9 +29,12 @@
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
 //! - `MUST` filter the `SurfaceTable.json` rows and optional policy/shortcut
-//!   table rows to the `ProductTile` set from `RouteState.json`, then gate
-//!   every remaining surface against `RouteState.json` (`Gate::Require`) before
-//!   any file is written.
+//!   table rows to the `ProductTile` set from `RouteState.json`: a row is
+//!   retained when its exact `id` or canonical `surface` is a `ProductTile`
+//!   (dictionary aliases keep their exact product `id` while their `surface`
+//!   names the canonical schema symbol), then gate each retained row's product
+//!   identity and every table surface against `RouteState.json`
+//!   (`Gate::Require`) before any file is written.
 //! - Refuses a missing/malformed `SurfaceTable.json`, a duplicate row ID, a
 //!   non-schema surface row shape, a non-callable/non-field kind, or a
 //!   malformed optional table artifact (mechanism: `Result`).
@@ -36,6 +43,9 @@
 //!
 //! - Optional typed tables are emitted only when their source JSON exists; an
 //!   absent source leaves no table and stale cleanup removes a previous copy.
+//! - Alias rows are retained by their exact product `id` even though their
+//!   canonical `surface` names a schema symbol that is not itself a
+//!   `ProductTile`.
 //! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
 //!   verifies the generated tree.
 //!
@@ -63,8 +73,8 @@ const SurfaceTable_Template:&str = Compile::Template!("Source/SurfaceTable.ts");
 /// `@codeeditorland/wind` package instead of receiving duplicate copies.
 pub fn Elements() -> &'static [&'static str] { &["Wind"] }
 
-/// Returns the sorted unique surface names from
-/// `<WaterDir>/SurfaceTable.json`.
+/// Returns the sorted unique exact `id` and canonical `surface` identities
+/// from `<WaterDir>/SurfaceTable.json`.
 ///
 /// # Errors
 ///
@@ -73,8 +83,13 @@ pub fn Elements() -> &'static [&'static str] { &["Wind"] }
 pub fn Surfaces(WaterDir:&Path) -> Result<Vec<String>, String> {
 	let Rows = Read_Rows(WaterDir)?;
 
-	let Out:BBTreeSet<String> =
-		Rows.into_iter().map(|Row| Row.Surface).collect();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+
+	for Row in Rows {
+		Out.insert(Row.ID);
+
+		Out.insert(Row.Surface);
+	}
 
 	Ok(Out.into_iter().collect())
 }
@@ -272,12 +287,27 @@ pub fn Write_Element(
 
 	let Product_Tiles = crate::Gate::Product_Tiles(WaterDir)?;
 
-	Rows.retain(|Row| Product_Tiles.contains(&Row.Surface));
+	// A shared identity row is product-relevant when its exact `id` or its
+	// canonical `surface` is a `ProductTile`. Dictionary aliases carry the
+	// exact product `id` and a canonical schema `surface`, so filtering on
+	// `surface` alone would drop them.
+	Rows.retain(|Row| {
+		Product_Tiles.contains(&Row.ID)
+			|| Product_Tiles.contains(&Row.Surface)
+	});
 
 	Tables.Retain_Product(&Product_Tiles);
 
-	let mut Gate_Surfaces:Vec<String> =
-		Rows.iter().map(|Row| Row.Surface.clone()).collect();
+	let mut Gate_Surfaces:Vec<String> = Rows
+		.iter()
+		.map(|Row| {
+			if Product_Tiles.contains(&Row.ID) {
+				Row.ID.clone()
+			} else {
+				Row.Surface.clone()
+			}
+		})
+		.collect();
 
 	Gate_Surfaces.extend(Tables.Surfaces());
 
