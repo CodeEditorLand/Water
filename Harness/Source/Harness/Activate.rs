@@ -20,9 +20,9 @@
 //!   `ExtHostWorkspace.$initializeWorkspace` - empty workspace, default
 //!   workbench mode, trusted.
 //! - `File_Uri(Path) -> Value`: one file URI in the shape `URI.revive` accepts:
-//!   `path` is a forward-slash URI path (a Windows drive gains the leading `/`
-//!   and a UNC server moves to `authority`) and `external` is the encoded
-//!   `file://` URL, so the same value is valid on every host.
+//!   `path` is a forward-slash URI path (a Windows drive gains the leading `/` and
+//!   a UNC server moves to `authority`) and `external` is the encoded `file://`
+//!   URL, so the same value is valid on every host.
 //! - `Extension_Description(Path) -> Result<Value, String>`: builds the
 //!   `ExtensionDescription` from the extension's `package.json`.
 //! - `Init_Data(ServerRoot, WaterDir, Prepared) -> Result<Value, String>`:
@@ -76,7 +76,6 @@ pub const ExtHostWorkspace:u8 = 119;
 
 /// Encodes one `PersistentProtocol` frame.
 pub fn Frame(Type:u8, ID:u32, AckID:u32, Body:&[u8]) -> Vec<u8> {
-
 	let mut Out = Vec::with_capacity(13 + Body.len());
 
 	Out.push(Type);
@@ -94,7 +93,6 @@ pub fn Frame(Type:u8, ID:u32, AckID:u32, Body:&[u8]) -> Vec<u8> {
 
 /// Encodes one `RPCProtocol` JSON-args request body.
 pub fn Rpc_Request(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
-
 	let ArgsText =
 		serde_json::to_string(Args).unwrap_or_else(|_| "[]".to_string());
 
@@ -123,7 +121,6 @@ pub fn Rpc_Request(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
 
 /// Encodes one `RPCProtocol` `ReplyOKJSON` body.
 pub fn Rpc_Reply_JSON(Req:u32, Value:&Value) -> Vec<u8> {
-
 	let Text =
 		serde_json::to_string(Value).unwrap_or_else(|_| "null".to_string());
 
@@ -143,7 +140,6 @@ pub fn Rpc_Reply_JSON(Req:u32, Value:&Value) -> Vec<u8> {
 /// Decodes the common request header (`type`, request id, proxy id, method)
 /// from a JSON-args or mixed-args request body.
 pub fn Parse_Request(Body:&[u8]) -> Option<(u32, u8, String)> {
-
 	if Body.len() < 7 {
 		return None;
 	}
@@ -166,16 +162,13 @@ pub fn Parse_Request(Body:&[u8]) -> Option<(u32, u8, String)> {
 
 	Some((
 		Req,
-
 		Proxy,
-
 		String::from_utf8_lossy(&Body[7..7 + Length]).to_string(),
 	))
 }
 
 /// Harmless reply for a `MainThread*` request the harness does not emulate.
 pub fn Reply_For(Method:&str) -> Value {
-
 	match Method {
 		"$initializeExtensionStorage"
 		| "$getPassword"
@@ -207,7 +200,6 @@ pub fn Reply_For(Method:&str) -> Value {
 /// The `Configuration` data `ExtHostConfiguration.$initializeConfiguration`
 /// parses: six empty models, no folders and no configuration scopes.
 pub fn Config_Data() -> Value {
-
 	let Model = || json!({ "contents": {}, "keys": [], "overrides": [] });
 
 	json!({
@@ -231,7 +223,6 @@ pub fn Workspace_Args() -> Value { json!([null, 0, true]) }
 /// path gains a leading `/` (`C:\x` -> `/C:/x`) and a UNC path moves its server
 /// into the authority (`\\server\share\x` -> `server`, `/share/x`).
 fn Uri_Components(Path:&Path) -> (String, String) {
-
 	#[cfg(windows)]
 	{
 		let Raw = Path.to_string_lossy().to_string();
@@ -269,7 +260,6 @@ fn Uri_Components(Path:&Path) -> (String, String) {
 
 /// One file URI in the shape `URI.revive` accepts.
 pub fn File_Uri(Path:&Path) -> Value {
-
 	let (Authority, Text) = Uri_Components(Path);
 
 	let External = reqwest::Url::from_file_path(Path)
@@ -296,7 +286,6 @@ pub fn File_Uri(Path:&Path) -> Value {
 /// `Synthetic_Manifest_Invalid` when it is not a JSON object with string
 /// `publisher` and `name` fields.
 pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
-
 	let ManifestPath = Path.join("package.json");
 
 	let Text = std::fs::read_to_string(&ManifestPath)
@@ -311,12 +300,10 @@ pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
 
 	let ID = format!(
 		"{}.{}",
-
 		Object
 			.get("publisher")
 			.and_then(Value::as_str)
 			.ok_or_else(|| "Synthetic_Manifest_Invalid".to_string())?,
-
 		Object
 			.get("name")
 			.and_then(Value::as_str)
@@ -329,7 +316,6 @@ pub fn Extension_Description(Path:&Path) -> Result<Value, String> {
 
 	Description.insert(
 		"identifier".to_string(),
-
 		json!({ "_lower": ID.to_lowercase(), "value": ID }),
 	);
 
@@ -359,7 +345,6 @@ pub fn Init_Data(
 
 	Prepared:Option<&super::Synthetic::Prepared>,
 ) -> Result<Value, String> {
-
 	let User = WaterDir.join("Harness").join("Server").join("User");
 
 	let mut All:Vec<Value> = Vec::new();
@@ -379,7 +364,6 @@ pub fn Init_Data(
 
 		Activation.insert(
 			ID.to_lowercase(),
-
 			Value::Array(
 				Description
 					.get("activationEvents")

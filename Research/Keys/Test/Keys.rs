@@ -87,9 +87,7 @@ fn Keys_Deterministic_And_Counts() {
 	] {
 		assert_eq!(
 			Counts.get(Kind).copied().unwrap_or(0),
-
 			Expected,
-
 			"kind {Kind}"
 		);
 	}
@@ -108,7 +106,6 @@ fn Keys_Deterministic_And_Counts() {
 /// Proves `Write` is deterministic and matches the checked-in fixture.
 #[test]
 fn Write_Matches_Checked_In_Fixture() {
-
 	let Water = Target();
 
 	let First_Dir = tempfile::tempdir().expect("temp dir");
@@ -135,10 +132,8 @@ fn Write_Matches_Checked_In_Fixture() {
 
 	assert_eq!(
 		Json_First,
-
 		Hosted::File::Bytes::Fn(&Second_Dir.path().join("Keys.json"))
 			.expect("read Keys.json"),
-
 		"Keys.json must be deterministic"
 	);
 
@@ -147,10 +142,8 @@ fn Write_Matches_Checked_In_Fixture() {
 
 	assert_eq!(
 		Rust_First,
-
 		Hosted::File::Bytes::Fn(&Second_Dir.path().join("Keys.rs"))
 			.expect("read Keys.rs"),
-
 		"Keys.rs must be deterministic"
 	);
 
@@ -164,19 +157,15 @@ fn Write_Matches_Checked_In_Fixture() {
 
 	assert_eq!(
 		Json_First,
-
 		Hosted::File::Bytes::Fn(&Crate_Root().join("Keys.json"))
 			.expect("checked-in Keys.json exists"),
-
 		"checked-in Keys.json must be fresh"
 	);
 
 	assert_eq!(
 		Rust_First,
-
 		Hosted::File::Bytes::Fn(&Crate_Root().join("Keys.rs"))
 			.expect("checked-in Keys.rs exists"),
-
 		"checked-in Keys.rs must be fresh"
 	);
 }
@@ -184,7 +173,6 @@ fn Write_Matches_Checked_In_Fixture() {
 /// Proves a missing ledger is refused with `Ledger_Missing`.
 #[test]
 fn Refuses_Missing_Ledger() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Error = Keys::Fn(Dir.path()).expect_err("missing ledgers must refuse");
@@ -197,7 +185,6 @@ fn Refuses_Missing_Ledger() {
 /// Proves malformed JSON and a missing field are refused.
 #[test]
 fn Refuses_Malformed_Ledger() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	std::fs::write(Dir.path().join("Protocol.json"), "not json")

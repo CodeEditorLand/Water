@@ -41,7 +41,6 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use super::Route::Ledger_Path;
@@ -52,21 +51,15 @@ const SCHEMA:&str = "RouteState/0.0.1";
 /// Accepted R2P2 states; only `ProductTile` may emit product rows.
 const STATES:&[&str] = &[
 	"DriverCandidate",
-
 	"Observed",
-
 	"Classified",
-
 	"Corroborated",
-
 	"ProductTile",
-
 	"Gap",
 ];
 
 /// Outcome of a passing product-boundary check.
 pub struct Report {
-
 	/// Number of unique requested surfaces.
 	pub Total:usize,
 
@@ -88,7 +81,6 @@ pub struct Report {
 
 /// Reads one required non-empty string field from a ledger row.
 fn Row_Text<'A>(Row:&'A Value, Name:&str) -> Result<&'A str, String> {
-
 	Row.get(Name)
 		.and_then(Value::as_str)
 		.filter(|Item| !Item.trim().is_empty())
@@ -98,11 +90,9 @@ fn Row_Text<'A>(Row:&'A Value, Name:&str) -> Result<&'A str, String> {
 /// Validates the ledger and returns its `ProductTile` surface set plus total
 /// ledger row count.
 fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
-
 	let Path = Ledger_Path(WaterDir).ok_or_else(|| {
 		format!(
 			"RouteState_Missing: {}",
-
 			WaterDir.join("RouteState.json").display()
 		)
 	})?;
@@ -144,7 +134,6 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		if !Listed_Product.insert(Surface.to_string()) {
 			return Err(format!(
 				"RouteState_Invalid:duplicate_product:{}",
-
 				Surface
 			));
 		}
@@ -171,7 +160,6 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		if !STATES.contains(&State) {
 			return Err(format!(
 				"RouteState_Invalid:unknown_state:{}:{}",
-
 				Surface, State
 			));
 		}
@@ -182,25 +170,20 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		let Gate = Row.get("Gate").and_then(Value::as_bool).unwrap_or(false);
 
 		if Row.get("Product").and_then(Value::as_bool).unwrap_or(false)
-
 			!= (State == "ProductTile")
-
 		{
 			return Err(format!(
 				"RouteState_Invalid:product_flag_mismatch:{}",
-
 				Surface
 			));
 		}
 
 		if State == "ProductTile" {
 			if Row.get("From").and_then(Value::as_str).unwrap_or("")
-
 				== "DriverCandidate"
 			{
 				return Err(format!(
 					"RouteState_Invalid:driver_candidate_to_product_tile:{}",
-
 					Surface
 				));
 			}
@@ -208,7 +191,6 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 			if !(Corroborated && Gate) {
 				return Err(format!(
 					"RouteState_Invalid:product_tile_requires_corroboration_and_gate:{}",
-
 					Surface
 				));
 			}
@@ -226,7 +208,6 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 			if Count as usize != Row_Product.len() {
 				return Err(format!(
 					"RouteState_Invalid:count_mismatch:ProductTile:{}",
-
 					Count
 				));
 			}
@@ -236,7 +217,6 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 			if Count as usize != Rows.len() {
 				return Err(format!(
 					"RouteState_Invalid:count_mismatch:total:{}",
-
 					Count
 				));
 			}
@@ -253,7 +233,6 @@ fn Read_Ledger(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 /// Returns `RouteState_Missing` or `RouteState_Invalid:<reason>` when the
 /// ledger is absent or malformed.
 pub fn Product_Tiles(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let (Tiles, _) = Read_Ledger(WaterDir)?;
 
 	Ok(Tiles)
@@ -267,7 +246,6 @@ pub fn Product_Tiles(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 /// `Emit refused: Non_Product_Surface: ...` when the ledger is absent, invalid
 /// or does not promote every requested surface to `ProductTile`.
 pub fn Require(WaterDir:&Path, Surfaces:&[String]) -> Result<Report, String> {
-
 	let (Product_Tiles, Ledger_Total) = Read_Ledger(WaterDir)?;
 
 	let Requested:BBTreeSet<String> = Surfaces
@@ -305,11 +283,8 @@ pub fn Require(WaterDir:&Path, Surfaces:&[String]) -> Result<Report, String> {
 			"Emit refused: Non_Product_Surface: total={} product={} refused={} \
 			 sample={}",
 			Report.Total,
-
 			Report.Product,
-
 			Report.Refused,
-
 			Report.Sample.join(",")
 		));
 	}

@@ -129,7 +129,6 @@ test('concat' + 'x', () => {});
 
 		assert!(
 			Slice.starts_with("suite") || Slice.starts_with("test"),
-
 			"unexpected span text: {Slice}"
 		);
 
@@ -140,20 +139,17 @@ test('concat' + 'x', () => {});
 
 		assert_eq!(
 			Row.Column,
-
 			Prefix
 				.rsplit('\n')
 				.next()
 				.map(|Each| Each.chars().count() + 1)
 				.unwrap_or(1),
-
 			"column drifted"
 		);
 	}
 
 	assert_eq!(
 		Rows,
-
 		::Policy::Scenario::Fn(&Editor).expect("second scenarios")
 	);
 }
@@ -161,7 +157,6 @@ test('concat' + 'x', () => {});
 /// Proves an unparsable test file is refused with its path.
 #[test]
 fn Refuses_Unparsable_Test_File() {
-
 	let Root = Fixture("suite('broken', () => {\n");
 
 	let Editor = Root.path().join("Editor");
@@ -176,7 +171,6 @@ fn Refuses_Unparsable_Test_File() {
 /// Proves an Editor without the API test root yields no scenarios.
 #[test]
 fn Missing_Test_Root_Is_Empty() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Editor = Root.path().join("Editor");
@@ -192,7 +186,6 @@ fn Missing_Test_Root_Is_Empty() {
 /// exact spans and valid positions.
 #[test]
 fn Real_Editor_Scenarios_Are_Sorted_And_Spanned() {
-
 	let Editor = Editor();
 
 	let Rows = ::Policy::Scenario::Fn(&Editor).expect("real scenarios");
@@ -210,11 +203,8 @@ fn Real_Editor_Scenarios_Are_Sorted_And_Spanned() {
 	Sorted.sort_by(|Left, Right| {
 		(&Left.File, Left.Start, &Left.Kind, &Left.Name).cmp(&(
 			&Right.File,
-
 			Right.Start,
-
 			&Right.Kind,
-
 			&Right.Name,
 		))
 	});
@@ -231,9 +221,7 @@ fn Real_Editor_Scenarios_Are_Sorted_And_Spanned() {
 	for Row in Rows.iter() {
 		assert!(
 			Row.File.starts_with("src/vs/workbench/api/test/"),
-
 			"unexpected file {}",
-
 			Row.File
 		);
 
@@ -252,9 +240,7 @@ fn Real_Editor_Scenarios_Are_Sorted_And_Spanned() {
 
 		assert!(
 			Slice.starts_with("suite") || Slice.starts_with("test"),
-
 			"unexpected span text in {}: {Slice}",
-
 			Row.File
 		);
 	}
@@ -264,14 +250,12 @@ fn Real_Editor_Scenarios_Are_Sorted_And_Spanned() {
 /// collapsed text.
 #[test]
 fn Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text() {
-
 	let Editor = Path::new("/tmp/Editor");
 
 	let Root = ::Policy::Test_Source::Root(Editor);
 
 	assert_eq!(
 		Root,
-
 		Editor
 			.join("src")
 			.join("vs")
@@ -282,7 +266,6 @@ fn Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text() {
 
 	assert_eq!(
 		::Policy::Test_Source::Relative(Editor, &Root.join("Sample.test.ts")),
-
 		"src/vs/workbench/api/test/Sample.test.ts"
 	);
 

@@ -567,9 +567,7 @@ fn Fn_Excludes_Non_Product_Rows_Before_Writing() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
-
 		5,
-
 		"one ProductTile surface + contract + module + matrix"
 	);
 
@@ -582,7 +580,6 @@ fn Fn_Excludes_Non_Product_Rows_Before_Writing() {
 
 	assert!(
 		SurfacesFlat.contains(&Squash(&format!("Row{{Surface:\"{A}\""))),
-
 		"{SurfacesText}"
 	);
 
@@ -590,13 +587,11 @@ fn Fn_Excludes_Non_Product_Rows_Before_Writing() {
 		assert!(
 			!SurfacesFlat
 				.contains(&Squash(&format!("Row{{Surface:\"{Excluded}\""))),
-
 			"non-product row must be excluded: {SurfacesText}"
 		);
 
 		assert!(
 			!Out.join(format!("{Excluded}.rs")).exists(),
-
 			"non-product module {Excluded} must not be written"
 		);
 	}
@@ -608,7 +603,6 @@ fn Fn_Excludes_Non_Product_Rows_Before_Writing() {
 /// counts.
 #[test]
 fn Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture() {
-
 	let A = "VSCodeAPI/window/showErrorMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -634,9 +628,7 @@ fn Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		6,
-
 		"two surfaces + contract + module + matrix"
 	);
 
@@ -655,7 +647,6 @@ fn Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture() {
 /// writing, so only `ProductTile` rows reach the Mountain and Wind trees.
 #[test]
 fn Fn_Excludes_Non_Product_Wind_Surface_Before_Writing() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) =
@@ -675,15 +666,12 @@ fn Fn_Excludes_Non_Product_Wind_Surface_Before_Writing() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
-
 		8,
-
 		"Mountain 5 + Wind SurfaceTable, Module and override README"
 	);
 
 	assert!(
 		Generated(&Mountain).exists(),
-
 		"Mountain tree must be written for ProductTile rows"
 	);
 
@@ -694,13 +682,11 @@ fn Fn_Excludes_Non_Product_Wind_Surface_Before_Writing() {
 
 	assert!(
 		WindSurface.contains(Surface),
-
 		"ProductTile Wind row must be emitted: {WindSurface}"
 	);
 
 	assert!(
 		!WindSurface.contains("workspace.save"),
-
 		"non-product Wind row must be excluded: {WindSurface}"
 	);
 
@@ -711,7 +697,6 @@ fn Fn_Excludes_Non_Product_Wind_Surface_Before_Writing() {
 /// excluded from the product tree while `ProductTile` rows emit.
 #[test]
 fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
-
 	let Keep = "VSCodeAPI/window/showInformationMessage";
 
 	let PolicySkipped = "VSCodeAPI/env/openExternal";
@@ -725,40 +710,28 @@ fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
 			Row(Keep, "exact"),
-
 			Row(PolicySkipped, "exact"),
-
 			Row(Unobservable, "exact"),
-
 			Row(Driver, "exact"),
-
 			Row(Control, "exact"),
 		],
-
 		Some(&[Keep, PolicySkipped, Unobservable, Driver, Control]),
 	);
 
 	Write_RouteState_Rows(
 		&WaterDir,
-
 		&[
 			(Keep, "ProductTile"),
-
 			(PolicySkipped, "Observed"),
-
 			(Unobservable, "Classified"),
-
 			(Driver, "DriverCandidate"),
-
 			(Control, "Classified"),
 		],
 	);
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
-
 		5,
-
 		"one ProductTile surface + contract + module + matrix"
 	);
 
@@ -774,7 +747,6 @@ fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
 			"Row{{Surface:\"{Keep}\",Tile:\"Mountain/{Keep}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -782,20 +754,17 @@ fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
 		assert!(
 			!SurfacesFlat
 				.contains(&Squash(&format!("Row{{Surface:\"{Excluded}\""))),
-
 			"non-product row must be excluded: {SurfacesText}"
 		);
 
 		assert!(
 			!Out.join(format!("{Excluded}.rs")).exists(),
-
 			"non-product module {Excluded} must not be written"
 		);
 	}
 
 	assert!(
 		!Out.join("RPC.rs").exists(),
-
 		"unobservable RPC row must not emit RPC.rs"
 	);
 
@@ -806,20 +775,17 @@ fn Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows() {
 /// overrides keep `State: "Override"`.
 #[test]
 fn Fn_Emits_ProductTile_State_For_Default_Rows() {
-
 	let Default = "VSCodeAPI/window/showInformationMessage";
 
 	let Overridden = "VSCodeAPI/window/showWarningMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(
 		&[Row(Default, "exact"), Row(Overridden, "exact")],
-
 		Some(&[Default, Overridden]),
 	);
 
 	Write_Overrides(
 		&WaterDir,
-
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{Overridden}\", \
 			 Provider: \"Native\", State: \"Override\" }}];"
@@ -839,7 +805,6 @@ fn Fn_Emits_ProductTile_State_For_Default_Rows() {
 			"Row{{Surface:\"{Default}\",Tile:\"Mountain/{Default}\",Match:\
 			 \"exact\",Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -848,13 +813,11 @@ fn Fn_Emits_ProductTile_State_For_Default_Rows() {
 			"Row{{Surface:\"{Overridden}\",Tile:\"Mountain/{Overridden}\",Match:\
 			 \"exact\",Provider:\"Native\",State:\"Override\""
 		))),
-
 		"{SurfacesText}"
 	);
 
 	assert!(
 		!SurfacesFlat.contains("State:\"Generated\""),
-
 		"no row may carry the retired Generated state: {SurfacesText}"
 	);
 
@@ -864,7 +827,6 @@ fn Fn_Emits_ProductTile_State_For_Default_Rows() {
 /// Checks the ledger is also accepted at `<WaterDir>/Target/RouteState.json`.
 #[test]
 fn Fn_Reads_RouteState_From_Target_Subdirectory() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) =
@@ -876,7 +838,6 @@ fn Fn_Reads_RouteState_From_Target_Subdirectory() {
 
 	std::fs::rename(
 		WaterDir.join("RouteState.json"),
-
 		Target.join("RouteState.json"),
 	)
 	.expect("move route state");
@@ -891,7 +852,6 @@ fn Fn_Reads_RouteState_From_Target_Subdirectory() {
 /// Checks the emitted files, row table, contract runtime and default module.
 #[test]
 fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) =
@@ -899,9 +859,7 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		5,
-
 		"surfaces + contract + module + matrix + per-surface"
 	);
 
@@ -911,13 +869,9 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	for Name in [
 		"Surfaces.rs",
-
 		"Contract.rs",
-
 		"Module.rs",
-
 		"Matrix.rs",
-
 		SurfaceFile.as_str(),
 	] {
 		let Path = Out.join(Name);
@@ -936,25 +890,19 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	for Field in [
 		"pubSurface:&'staticstr",
-
 		"pubTile:&'staticstr",
-
 		"pubMatch:&'staticstr",
-
 		"pubProvider:&'staticstr",
-
 		"pubState:&'staticstr",
 	] {
 		assert!(
 			SurfacesFlat.contains(Field),
-
 			"missing {Field}: {SurfacesText}"
 		);
 	}
 
 	assert!(
 		SurfacesFlat.contains("pubconstSURFACES:&[Row]=&["),
-
 		"{SurfacesText}"
 	);
 
@@ -963,7 +911,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 			"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
 			 exact\",Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -978,14 +925,12 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	assert!(
 		ContractFlat.contains("constSURFACE:&'staticstr"),
-
 		"{ContractText}"
 	);
 
 	assert!(
 		ContractFlat
 			.contains("fnHandle(&self,Args:&str)->Result<String,String>"),
-
 		"{ContractText}"
 	);
 
@@ -996,13 +941,11 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 			"pubconstTABLE:&'\
 			 static[super::Surfaces::Row]=super::Surfaces::SURFACES;"
 		),
-
 		"{ContractText}"
 	);
 
 	assert!(
 		ContractFlat.contains("match(Row.Provider,Row.State)"),
-
 		"{ContractText}"
 	);
 
@@ -1010,7 +953,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 		ContractFlat.contains(
 			"pubfnNative(Surface:&str,Args:&str)->Result<String,String>"
 		),
-
 		"{ContractText}"
 	);
 
@@ -1018,32 +960,27 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	assert!(
 		ContractFlat.contains("(\"Native\",_)=>Self::Native(Surface,Args)"),
-
 		"{ContractText}"
 	);
 
 	assert!(
 		ContractFlat
 			.contains("(\"Relay\",_)=>Err(format!(\"Relay:{}\",Surface))"),
-
 		"{ContractText}"
 	);
 
 	assert!(
 		ContractFlat.contains("(\"Discard\",_)=>Ok(String::new())"),
-
 		"{ContractText}"
 	);
 
 	assert!(
 		ContractFlat.contains("Err(format!(\"Passthrough:{}\",Surface))"),
-
 		"{ContractText}"
 	);
 
 	assert!(
 		ContractFlat.contains("Err(format!(\"Unknown_Surface:{}\",Surface))"),
-
 		"{ContractText}"
 	);
 
@@ -1068,7 +1005,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 		DefaultFlat.contains(&Squash(
 			"Err(format!(\"Passthrough:{}\", self::SURFACE))"
 		)),
-
 		"{Default}"
 	);
 
@@ -1077,7 +1013,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	assert!(
 		Module.contains("//! # Generated::Module: the generated module index"),
-
 		"{Module}"
 	);
 
@@ -1089,7 +1024,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	assert!(
 		ModuleFlat.contains(&Squash("#[path = \"Contract.rs\"]")),
-
 		"{Module}"
 	);
 
@@ -1097,7 +1031,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	assert!(
 		ModuleFlat.contains(&Squash("#[path = \"Surfaces.rs\"]")),
-
 		"{Module}"
 	);
 
@@ -1105,13 +1038,11 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	assert!(
 		ModuleFlat.contains(&Squash(&format!("#[path = \"{Surface}.rs\"]"))),
-
 		"{Module}"
 	);
 
 	assert!(
 		ModuleFlat.contains("pubmodVSCodeAPI_window_showInformationMessage;"),
-
 		"{Module}"
 	);
 
@@ -1122,7 +1053,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 
 	assert!(
 		MatrixFlat.contains("pubconstTILE:&[(&str,&str,&str)]=&["),
-
 		"{Matrix}"
 	);
 
@@ -1130,7 +1060,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 		MatrixFlat.contains(&Squash(&format!(
 			"(\"Mountain/{Surface}\", \"{Surface}\", \"exact\",)"
 		))),
-
 		"{Matrix}"
 	);
 
@@ -1140,7 +1069,6 @@ fn Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files() {
 /// Checks override row merging by `Surface`, sorting and override output rules.
 #[test]
 fn Fn_Merges_Override_Rows_Into_Surfaces() {
-
 	let First = "VSCodeAPI/window/showInformationMessage";
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
@@ -1150,7 +1078,6 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 
 	Write_Overrides(
 		&WaterDir,
-
 		&format!(
 			"use crate::Generated::Surfaces::Row;\npub const OVERRIDES:&[Row] \
 			 = &[\n\tRow {{ Surface: \"{First}\", Provider: \"Native\", \
@@ -1162,9 +1089,7 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		6,
-
 		"two surfaces + contract + module + matrix"
 	);
 
@@ -1181,9 +1106,7 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 
 	assert_eq!(
 		SurfacesFlat.matches(&Squash(&format!("Surface:\"{First}\""))).count(),
-
 		1,
-
 		"override row must replace, not duplicate, the map row: {SurfacesText}"
 	);
 
@@ -1195,7 +1118,6 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 			Provider:"Native",
 			State:"Override""#
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1204,7 +1126,6 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 			"Row{{Surface:\"{Second}\",Tile:\"Mountain/{Second}\",Match:\"\
 			 exact\",Provider:\"Discard\",State:\"Override\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1215,7 +1136,6 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 			< SurfacesFlat
 				.find(&Squash(&format!("Row{{Surface:\"{Second}\"")))
 				.expect("second row"),
-
 		"rows must be sorted by Surface"
 	);
 
@@ -1223,13 +1143,11 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 
 	assert!(
 		!OverrideOut.join("Overrides.rs").exists(),
-
 		"row source is input, not a copied override module"
 	);
 
 	assert!(
 		!OverrideOut.join("Module.rs").exists(),
-
 		"no override index without authored override modules"
 	);
 
@@ -1239,7 +1157,6 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 /// Checks manifest-driven stale cleanup and preservation of manual files.
 #[test]
 fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
-
 	let First = "VSCodeAPI/window/showInformationMessage";
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
@@ -1256,9 +1173,7 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("first emit"),
-
 		6,
-
 		"surfaces + contract + module + matrix + surface + overlay"
 	);
 
@@ -1281,21 +1196,17 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("second emit"),
-
 		5,
-
 		"surfaces + contract + module + matrix + surface"
 	);
 
 	assert!(
 		!Out.join(format!("{First}.rs")).exists(),
-
 		"stale per-surface file must be deleted"
 	);
 
 	assert!(
 		!Out.join("Overlay.md").exists(),
-
 		"stale copied overlay must be deleted"
 	);
 
@@ -1303,7 +1214,6 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	assert!(
 		Out.join("Manual.rs").is_file(),
-
 		"non-manifest file must be preserved"
 	);
 
@@ -1333,7 +1243,6 @@ fn Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 /// Checks byte-identical output across independent and reordered runs.
 #[test]
 fn Fn_Output_Is_Deterministic() {
-
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -1354,24 +1263,17 @@ fn Fn_Output_Is_Deterministic() {
 
 	let Names = [
 		"Surfaces.rs".to_string(),
-
 		"Contract.rs".to_string(),
-
 		"Module.rs".to_string(),
-
 		"Matrix.rs".to_string(),
-
 		format!("{A}.rs"),
-
 		format!("{B}.rs"),
 	];
 
 	for Name in Names.iter() {
 		assert_eq!(
 			std::fs::read_to_string(OutOne.join(Name)).expect("one"),
-
 			std::fs::read_to_string(OutTwo.join(Name)).expect("two"),
-
 			"nondeterministic output for {Name}"
 		);
 	}
@@ -1388,15 +1290,12 @@ fn Fn_Output_Is_Deterministic() {
 			< SurfacesFlat
 				.find(&Squash(&format!("Row{{Surface:\"{B}\"")))
 				.expect("B row"),
-
 		"table must be sorted by Surface"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(OutOne.join(".Water_Emit.json")).expect("m1"),
-
 		std::fs::read_to_string(OutTwo.join(".Water_Emit.json")).expect("m2"),
-
 		"nondeterministic manifest"
 	);
 
@@ -1416,19 +1315,16 @@ fn Fn_Output_Is_Deterministic() {
 
 	assert_eq!(
 		std::fs::read_to_string(OutOne.join("Surfaces.rs")).expect("surfaces"),
-
 		SurfacesBefore
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(OutOne.join("Module.rs")).expect("module"),
-
 		ModuleBefore
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(OutOne.join("Matrix.rs")).expect("matrix"),
-
 		MatrixBefore
 	);
 
@@ -1440,7 +1336,6 @@ fn Fn_Output_Is_Deterministic() {
 /// Checks that the emitted tree compiles with `rustc --edition 2024`.
 #[test]
 fn Fn_Generated_Tree_Compiles() {
-
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -1453,7 +1348,6 @@ fn Fn_Generated_Tree_Compiles() {
 
 	Write_Overrides(
 		&WaterDir,
-
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{A}\", \
 			 Provider: \"Native\", State: \"Override\" }}];"
@@ -1469,15 +1363,10 @@ fn Fn_Generated_Tree_Compiles() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"Generated",
 		])
 		.arg("-o")
@@ -1488,9 +1377,7 @@ fn Fn_Generated_Tree_Compiles() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated tree must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -1500,7 +1387,6 @@ fn Fn_Generated_Tree_Compiles() {
 /// Checks the override README example, copied override module and row merge.
 #[test]
 fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) =
@@ -1512,7 +1398,6 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 
 	Write_Overrides(
 		&WaterDir,
-
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{Surface}\", \
 			 Provider: \"Native\", State: \"Override\" }}];"
@@ -1527,7 +1412,6 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 
 	std::fs::write(
 		&OverrideFile,
-
 		format!(
 			"pub const TILE:&str = \"Mountain/{Surface}\";\npub const \
 			 SURFACE:&str = \"{Surface}\";\npub const MATCH:&str = \
@@ -1538,9 +1422,7 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		6,
-
 		"surfaces + contract + module + matrix + override copy"
 	);
 
@@ -1554,7 +1436,6 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 
 	assert!(
 		Text.contains("use crate::Generated::Contract::Surface;"),
-
 		"{Text}"
 	);
 
@@ -1566,19 +1447,16 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 
 	assert!(
 		OverrideOut.join(format!("{Surface}.rs")).is_file(),
-
 		"override file must be copied"
 	);
 
 	assert!(
 		!OverrideOut.join("README.md").exists(),
-
 		"README is docs, not a copied override"
 	);
 
 	assert!(
 		!OverrideOut.join("Overrides.rs").exists(),
-
 		"Overrides.rs is row input, not a copied override module"
 	);
 
@@ -1587,7 +1465,6 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 
 	assert!(
 		OverrideModule.contains("VSCodeAPI_window_showInformationMessage"),
-
 		"{OverrideModule}"
 	);
 
@@ -1598,7 +1475,6 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 		Squash(&OverrideMatrix).contains(&Squash(&format!(
 			"(\"Mountain/{Surface}\", \"{Surface}\", \"exact\",)"
 		))),
-
 		"{OverrideMatrix}"
 	);
 
@@ -1611,7 +1487,6 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 			"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
 			 exact\",Provider:\"Native\",State:\"Override\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1623,7 +1498,6 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 /// generated tree compilable.
 #[test]
 fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
-
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -1635,7 +1509,6 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 
 	Write_Shortcuts(
 		&WaterDir,
-
 		&format!(
 			r#"{{
   "counts": {{ "entries": 2, "proposed": 2 }},
@@ -1664,9 +1537,7 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		6,
-
 		"two surfaces + contract + module + matrix"
 	);
 
@@ -1682,7 +1553,6 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1691,7 +1561,6 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"ProductTile\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1699,7 +1568,6 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 
 	assert!(
 		SurfacesFlat.contains("pubconstNATIVE:&[Handler]=&["),
-
 		"{SurfacesText}"
 	);
 
@@ -1708,7 +1576,6 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"a\\\"]\",\
 			 Result:\"first\",}}"
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1717,7 +1584,6 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\",\
 			 Result:\"last\",}}"
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1732,20 +1598,17 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 					"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\""
 				)))
 				.expect("last handler"),
-
 		"handler rows must sort by Args"
 	);
 
 	assert!(
 		!SurfacesFlat.contains(&Squash(&format!("Row{{Surface:\"{C}\""))),
-
 		"shortcut surface absent from the map must not add a row: \
 		 {SurfacesText}"
 	);
 
 	assert!(
 		!SurfacesFlat.contains(&Squash(&format!("Handler{{Surface:\"{C}\""))),
-
 		"shortcut surface absent from the map must not add a handler: \
 		 {SurfacesText}"
 	);
@@ -1755,15 +1618,10 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"Generated",
 		])
 		.arg("-o")
@@ -1774,9 +1632,7 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated tree with Native handlers must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -1787,7 +1643,6 @@ fn Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table() {
 /// while an override without a `Provider` inherits the shortcut `Native`.
 #[test]
 fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
-
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -1797,7 +1652,6 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 
 	Write_Shortcuts(
 		&WaterDir,
-
 		&format!(
 			r#"{{
   "counts": {{ "entries": 2, "proposed": 2 }},
@@ -1821,7 +1675,6 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 
 	Write_Overrides(
 		&WaterDir,
-
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[\nRow {{ Surface: \"{A}\", \
 			 Provider: \"Discard\", State: \"Override\" }},\nRow {{ Surface: \
@@ -1842,7 +1695,6 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
 			 Provider:\"Discard\",State:\"Override\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1851,13 +1703,11 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"Override\""
 		))),
-
 		"{SurfacesText}"
 	);
 
 	assert!(
 		!SurfacesFlat.contains(&Squash(&format!("Handler{{Surface:\"{A}\""))),
-
 		"override provider must suppress Native handler rows: {SurfacesText}"
 	);
 
@@ -1865,7 +1715,6 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 		SurfacesFlat.contains(&Squash(&format!(
 			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"b\",Result:\"s\",}}"
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -1876,14 +1725,12 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 /// clears the `NATIVE` table on the next emit.
 #[test]
 fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
-
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(&[Row(A, "exact")], Some(&[A]));
 
 	Write_Shortcuts(
 		&WaterDir,
-
 		&format!(
 			r#"{{
   "counts": {{ "entries": 1, "proposed": 1 }},
@@ -1928,13 +1775,11 @@ fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
-
 		"{After}"
 	);
 
 	assert!(
 		!AfterFlat.contains(&Squash(&format!("Handler{{Surface:\"{A}\""))),
-
 		"removed shortcut must clear Native handler rows: {After}"
 	);
 
@@ -1946,7 +1791,6 @@ fn Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough() {
 /// Checks that malformed `Shortcuts.json` refuses before any write.
 #[test]
 fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
-
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(&[Row(A, "exact")], Some(&[A]));
@@ -1959,7 +1803,6 @@ fn Fn_Refuses_Malformed_Shortcuts_Before_Writing() {
 
 	assert!(
 		!Generated(&Mountain).exists(),
-
 		"nothing must be written when shortcuts are malformed"
 	);
 
@@ -1971,7 +1814,6 @@ fn Digest_Of(Text:&str) -> String { Named_Digest(Text, "DIGEST") }
 
 /// Extracts a named 64-hex digest literal from generated source.
 fn Named_Digest(Text:&str, Name:&str) -> String {
-
 	let Flat = Squash(Text);
 
 	let Marker = format!("pubconst{}:&str=\"", Name);
@@ -1986,15 +1828,12 @@ fn Named_Digest(Text:&str, Name:&str) -> String {
 
 	assert_eq!(
 		Digest.len(),
-
 		64,
-
 		"{Name} digest must be 64 hex chars: {Digest}"
 	);
 
 	assert!(
 		Digest.chars().all(|Each| Each.is_ascii_hexdigit()),
-
 		"{Name} digest must be hex: {Digest}"
 	);
 
@@ -2005,7 +1844,6 @@ fn Named_Digest(Text:&str, Name:&str) -> String {
 /// index and standalone compilation.
 #[test]
 fn Fn_Emits_Mountain_RPC_Handler_Rows() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -2017,22 +1855,16 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
 			Row(API, "exact"),
-
 			Row(Main, "exact"),
-
 			Row(Host, "exact"),
-
 			Row(Interface, "exact"),
 		],
-
 		Some(&[API, Main, Host, Interface]),
 	);
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		9,
-
 		"4 surfaces + contract + module + matrix + rpc"
 	);
 
@@ -2054,21 +1886,13 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 
 	for Field in [
 		"pubstructHandler",
-
 		"pubSurface:&'staticstr",
-
 		"pubShape:&'staticstr",
-
 		"pubSide:&'staticstr",
-
 		"pubconstDIGEST:&str",
-
 		"pubconstCOUNT:usize",
-
 		"pubconstHANDLERS:&[Handler]=&[",
-
 		"pubfnFind(Surface:&str)->Option<&'staticHandler>",
-
 		"pubfnKnown(Surface:&str)->bool",
 	] {
 		assert!(Flat.contains(Field), "missing {Field}: {Text}");
@@ -2080,7 +1904,6 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\",}}"
 		))),
-
 		"{Text}"
 	);
 
@@ -2088,13 +1911,10 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 		Flat.contains(&Squash(&format!(
 			concat!(
 				"Handler{{Surface:\"{Host}\",Shape:\"ExtHostCommandsShape\",",
-
 				"Side:\"ExtHost\""
 			),
-
 			Host = Host
 		))),
-
 		"{Text}"
 	);
 
@@ -2102,19 +1922,15 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 		Flat.contains(&Squash(&format!(
 			concat!(
 				"Handler{{Surface:\"{Interface}\",Shape:\"IExtHostEditorTabsShape\",",
-
 				"Side:\"ExtHost\""
 			),
-
 			Interface = Interface
 		))),
-
 		"{Text}"
 	);
 
 	assert!(
 		!Flat.contains(&Squash(&format!("Handler{{Surface:\"{API}\""))),
-
 		"non-RPC surface must not appear in RPC.rs: {Text}"
 	);
 
@@ -2132,7 +1948,6 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 				< Flat
 					.find(&Squash(&format!("Handler{{Surface:\"{Main}\"")))
 					.expect("main row"),
-
 		"RPC rows must be sorted by Surface: {Text}"
 	);
 
@@ -2152,15 +1967,10 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"GeneratedRPC",
 		])
 		.arg("-o")
@@ -2171,9 +1981,7 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated tree with RPC.rs must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -2184,7 +1992,6 @@ fn Fn_Emits_Mountain_RPC_Handler_Rows() {
 /// RPC row and digest.
 #[test]
 fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -2204,10 +2011,8 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 
 	assert_eq!(
 		One,
-
 		std::fs::read_to_string(Generated(&MountainTwo).join("RPC.rs"))
 			.expect("two rpc"),
-
 		"RPC.rs must be deterministic across row order"
 	);
 
@@ -2215,7 +2020,6 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 
 	Write_Overrides(
 		&WaterOne,
-
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{Main}\", \
 			 Provider: \"Native\", State: \"Override\" }}];"
@@ -2233,15 +2037,12 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"Override\",}}"
 		))),
-
 		"{After}"
 	);
 
 	assert_ne!(
 		Before,
-
 		Digest_Of(&After),
-
 		"override change must change the RPC digest"
 	);
 
@@ -2255,7 +2056,6 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 /// digest unchanged, and emit sorted rows with independent digests.
 #[test]
 fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -2267,14 +2067,10 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
 			Row(API, "exact"),
-
 			Row(Main, "exact"),
-
 			Row(Host, "exact"),
-
 			Row(Theming, "exact"),
 		],
-
 		Some(&[API, Main, Host, Theming]),
 	);
 
@@ -2291,19 +2087,16 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	assert!(
 		BaseFlat.contains("pubconstMETHOD_COUNT:usize=0usize;"),
-
 		"{BaseRPC}"
 	);
 
 	assert!(
 		BaseFlat.contains("pubconstDISPATCH_COUNT:usize=0usize;"),
-
 		"{BaseRPC}"
 	);
 
 	Write_Protocol(
 		&WaterDir,
-
 		r#"{
   "shapeMethods": {
     "ExtHostCommandsShape": ["$registerCommand", "$executeCommand"],
@@ -2316,9 +2109,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit with protocol"),
-
 		9,
-
 		"4 surfaces + contract + module + matrix + rpc"
 	);
 
@@ -2328,9 +2119,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	assert_eq!(
 		BaseDigest,
-
 		Digest_Of(&Text),
-
 		"shape Handler DIGEST must not change when methods arrive"
 	);
 
@@ -2338,41 +2127,23 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	for Field in [
 		"pubstructMethod",
-
 		"pubconstMETHOD_DIGEST:&str",
-
 		"pubconstMETHOD_COUNT:usize",
-
 		"pubconstMETHODS:&[Method]=&[",
-
 		"pubfnFind_Method(Surface:&str)->Option<&'staticMethod>",
-
 		"pubfnMethod_Known(Surface:&str)->bool",
-
 		"pubstructDispatch",
-
 		"pubconstDISPATCH_DIGEST:&str",
-
 		"pubconstDISPATCH_COUNT:usize",
-
 		"pubconstDISPATCH:&[Dispatch]=&[",
-
 		"pubfnFind_Dispatch(Surface:&str)->Option<&'staticDispatch>",
-
 		"pubfnDispatch_Method(Shape:&str,Method:&str)->Option<&'staticDispatch>",
-
 		"pubstructGap",
-
 		"pubconstGAP_DIGEST:&str",
-
 		"pubconstGAP_COUNT:usize",
-
 		"pubconstGAPS:&[Gap]=&[",
-
 		"pubfnFind_Gap(Surface:&str)->Option<&'staticGap>",
-
 		"pubfnGap_Shape(Shape:&str)->Option<&'staticGap>",
-
 		"pubfnGap_Known(Surface:&str)->bool",
 	] {
 		assert!(Flat.contains(Field), "missing {Field}: {Text}");
@@ -2398,13 +2169,11 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		!Flat.contains(&Squash(
 			"Method{Surface:\"ExtHostRPC/MainThreadThemingShape/$apply\""
 		)),
-
 		"zero-method shape must not get rows: {Text}"
 	);
 
 	assert!(
 		!Flat.contains(&Squash("Shape:\"UnrelatedShape\"")),
-
 		"unresolved shape methods must be ignored: {Text}"
 	);
 
@@ -2420,7 +2189,6 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		!Flat.contains(&Squash(
 			"Dispatch{Surface:\"ExtHostRPC/ExtHostCommandsShape/$executeCommand\""
 		)),
-
 		"ExtHost methods must not enter the MainThread dispatch table: {Text}"
 	);
 
@@ -2444,7 +2212,6 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 						"Method{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\"",
 					))
 					.expect("main row"),
-
 		"method rows must be sorted by Surface: {Text}"
 	);
 
@@ -2483,7 +2250,6 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 		!Flat.contains(&Squash(
 			"Dispatch{Surface:\"ExtHostRPC/MainThreadThemingShape"
 		)),
-
 		"zero-method MainThread shape must not get dispatch rows: {Text}"
 	);
 
@@ -2500,15 +2266,10 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"GeneratedMethods",
 		])
 		.arg("-o")
@@ -2519,9 +2280,7 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated tree with RPC method/dispatch rows must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -2532,7 +2291,6 @@ fn Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol() {
 /// `ExtHostRPC/<Shape>/$<method>` input rows without a protocol map.
 #[test]
 fn RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows() {
-
 	let Shape = "MainThreadThemingShape";
 
 	let Shape_Surface = format!("ExtHostRPC/{Shape}");
@@ -2557,7 +2315,6 @@ fn RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows() {
 
 			State:"Generated".to_string(),
 		},
-
 		::Emit::RPC::Row {
 			Surface:Method_Surface.clone(),
 
@@ -2597,9 +2354,7 @@ fn RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows() {
 
 	assert_eq!(
 		Text,
-
 		::Emit::RPC::Mountain_Source(&Rows).expect("again"),
-
 		"Mountain source must be deterministic"
 	);
 }
@@ -2608,7 +2363,6 @@ fn RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows() {
 /// `Protocol.json` order, and malformed protocol input refuses before writes.
 #[test]
 fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -2621,13 +2375,11 @@ fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
 
 	Write_Protocol(
 		&WaterOne,
-
 		r#"{"shapeMethods":{"ExtHostCommandsShape":["$registerCommand","$executeCommand"],"MainThreadCommandsShape":["$registerCommand"]}}"#,
 	);
 
 	Write_Protocol(
 		&WaterTwo,
-
 		r#"{"shapeMethods":{"MainThreadCommandsShape":["$registerCommand"],"ExtHostCommandsShape":["$executeCommand","$registerCommand"]}}"#,
 	);
 
@@ -2638,10 +2390,8 @@ fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
 	assert_eq!(
 		std::fs::read_to_string(Generated(&MountainOne).join("RPC.rs"))
 			.expect("one rpc"),
-
 		std::fs::read_to_string(Generated(&MountainTwo).join("RPC.rs"))
 			.expect("two rpc"),
-
 		"RPC method/dispatch tables must be deterministic across input order"
 	);
 
@@ -2656,7 +2406,6 @@ fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
 
 	assert!(
 		!Generated(&Mountain).exists(),
-
 		"nothing must be written when Protocol.json is malformed"
 	);
 
@@ -2666,7 +2415,6 @@ fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
 
 	assert!(
 		Error.contains("Protocol_Invalid:shapeMethods"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -2683,7 +2431,6 @@ fn Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol() {
 /// exact surface and by MainThread shape/method pair.
 #[test]
 fn Fn_Emits_Mountain_RPC_Method_Dispatch_Lookups_Compile_And_Run() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -2692,13 +2439,11 @@ fn Fn_Emits_Mountain_RPC_Method_Dispatch_Lookups_Compile_And_Run() {
 
 	let (Root, Mountain, WaterDir) = Setup(
 		&[Row(API, "exact"), Row(Main, "exact"), Row(Host, "exact")],
-
 		Some(&[API, Main, Host]),
 	);
 
 	Write_Protocol(
 		&WaterDir,
-
 		r#"{"shapeMethods":{"ExtHostCommandsShape":["$executeCommand"],"MainThreadCommandsShape":["$registerCommand"]}}"#,
 	);
 
@@ -2750,9 +2495,7 @@ fn main() {
 
 	assert!(
 		Output.status.success(),
-
 		"lookup harness must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -2760,9 +2503,7 @@ fn main() {
 
 	assert!(
 		Run.status.success(),
-
 		"lookup harness must pass:\n{}",
-
 		String::from_utf8_lossy(&Run.stderr)
 	);
 
@@ -2773,7 +2514,6 @@ fn main() {
 /// and digest, is deterministic, and compiles standalone.
 #[test]
 fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -2782,7 +2522,6 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	let (Root, Mountain, WaterDir) = Setup(
 		&[Row(API, "exact"), Row(Main, "exact"), Row(Host, "exact")],
-
 		Some(&[API, Main, Host]),
 	);
 
@@ -2793,9 +2532,7 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		11,
-
 		"4 generated files + 3 surfaces + rpc + 3 vine files"
 	);
 
@@ -2817,7 +2554,6 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	assert!(
 		!VineRPC.contains("```"),
-
 		"fence leaked into Vine RPC.rs: {VineRPC}"
 	);
 
@@ -2828,7 +2564,6 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	assert!(
 		VineModule.contains("//! # Vine::Generated::Module"),
-
 		"{VineModule}"
 	);
 
@@ -2836,7 +2571,6 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	assert!(
 		ModuleFlat.contains(&Squash("#[path = \"RPC.rs\"]")),
-
 		"{VineModule}"
 	);
 
@@ -2848,9 +2582,7 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	assert_eq!(
 		Digest_Of(&MountainRPC),
-
 		Digest_Of(&VineRPC),
-
 		"Vine and Mountain must share the RPC row digest"
 	);
 
@@ -2868,14 +2600,12 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	assert!(
 		!VineFlat.contains(&Squash(&format!("Handler{{Surface:\"{API}\""))),
-
 		"Vine RPC.rs must carry only ExtHostRPC rows: {VineRPC}"
 	);
 
 	// Re-running with reordered rows stays byte-identical.
 	Write_Map(
 		&WaterDir,
-
 		&[Row(Host, "exact"), Row(Main, "exact"), Row(API, "exact")],
 	);
 
@@ -2883,9 +2613,7 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	assert_eq!(
 		std::fs::read_to_string(&VineRPCPath).expect("vine rpc again"),
-
 		VineRPC,
-
 		"Vine RPC.rs must be deterministic"
 	);
 
@@ -2894,15 +2622,10 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"VineGenerated",
 		])
 		.arg("-o")
@@ -2913,9 +2636,7 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated Vine tree must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -2926,7 +2647,6 @@ fn Fn_Emits_Vine_RPC_Tree_From_Same_Rows() {
 /// `ExtHostRPC/<Shape>` row, sorted, deterministic, and valid proto3.
 #[test]
 fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -2938,14 +2658,10 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
 			Row(API, "exact"),
-
 			Row(Main, "exact"),
-
 			Row(Host, "exact"),
-
 			Row(Interface, "exact"),
 		],
-
 		Some(&[API, Main, Host, Interface]),
 	);
 
@@ -2978,7 +2694,6 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 
 	assert!(
 		!Proto.contains("showInformationMessage"),
-
 		"non-RPC surface must not appear in Water.proto: {Proto}"
 	);
 
@@ -2989,9 +2704,7 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 
 	let mut Methods = [
 		"ExtHostCommandsShape",
-
 		"IExtHostEditorTabsShape",
-
 		"MainThreadCommandsShape",
 	];
 
@@ -3012,7 +2725,6 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 
 		assert!(
 			VineRPCFlat.contains(&Squash(&format!("Shape:\"{Shape}\""))),
-
 			"handler row missing for {Shape}: {VineRPC}"
 		);
 	}
@@ -3020,14 +2732,10 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 	// Re-running with reordered rows stays byte-identical.
 	Write_Map(
 		&WaterDir,
-
 		&[
 			Row(Host, "exact"),
-
 			Row(Interface, "exact"),
-
 			Row(Main, "exact"),
-
 			Row(API, "exact"),
 		],
 	);
@@ -3036,9 +2744,7 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 
 	assert_eq!(
 		std::fs::read_to_string(&ProtoPath).expect("proto again"),
-
 		Proto,
-
 		"Vine Water.proto must be deterministic"
 	);
 
@@ -3048,23 +2754,17 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 	match std::process::Command::new("protoc")
 		.args([
 			"--descriptor_set_out",
-
 			Descriptor.to_str().expect("descriptor path"),
-
 			"--proto_path",
-
 			VineOut.to_str().expect("vine out"),
 		])
 		.arg(&ProtoPath)
 		.output()
-
 	{
 		Ok(Output) => {
 			assert!(
 				Output.status.success(),
-
 				"generated Water.proto must compile:\n{}",
-
 				String::from_utf8_lossy(&Output.stderr)
 			);
 		},
@@ -3081,7 +2781,6 @@ fn Fn_Emits_Vine_Proto_From_RPC_Rows() {
 /// `extHost.protocol.ts` and keeps zero-method shapes at shape level only.
 #[test]
 fn Fn_Emits_Vine_Proto_Shape_Methods_From_Protocol_Source() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -3093,14 +2792,10 @@ fn Fn_Emits_Vine_Proto_Shape_Methods_From_Protocol_Source() {
 	let (Root, Mountain, WaterDir) = Setup(
 		&[
 			Row(API, "exact"),
-
 			Row(Main, "exact"),
-
 			Row(Host, "exact"),
-
 			Row(Theming, "exact"),
 		],
-
 		Some(&[API, Main, Host, Theming]),
 	);
 
@@ -3114,7 +2809,6 @@ fn Fn_Emits_Vine_Proto_Shape_Methods_From_Protocol_Source() {
 
 	std::fs::write(
 		&Protocol,
-
 		r#"export interface ExtHostCommandsShape {
 	$executeCommand(commandId: string, ...args: any[]): Promise<unknown>;
 	$registerCommand(commandId: string): void;
@@ -3145,9 +2839,7 @@ export interface MainThreadThemingShape {
 
 	for Needle in [
 		"rpc MainThreadCommandsShape(RPCRequest) returns (RPCResponse);",
-
 		"rpc ExtHostCommandsShape(RPCRequest) returns (RPCResponse);",
-
 		"rpc MainThreadThemingShape(RPCRequest) returns (RPCResponse);",
 	] {
 		assert!(Proto.contains(Needle), "missing {Needle}: {Proto}");
@@ -3157,13 +2849,11 @@ export interface MainThreadThemingShape {
 		!Proto.lines().any(|Line| {
 			Line.trim_start().starts_with("rpc ") && Line.contains("__")
 		}),
-
 		"per-method rpcs are pruned; proto stays shape-level only: {Proto}"
 	);
 
 	assert!(
 		!Proto.contains("showInformationMessage"),
-
 		"non-RPC surface must not appear in Water.proto: {Proto}"
 	);
 
@@ -3172,21 +2862,16 @@ export interface MainThreadThemingShape {
 			< Proto
 				.find("rpc MainThreadCommandsShape(")
 				.expect("main thread shape"),
-
 		"shapes must be sorted: {Proto}"
 	);
 
 	// Re-running with reordered rows stays byte-identical.
 	Write_Map(
 		&WaterDir,
-
 		&[
 			Row(Theming, "exact"),
-
 			Row(Host, "exact"),
-
 			Row(Main, "exact"),
-
 			Row(API, "exact"),
 		],
 	);
@@ -3195,9 +2880,7 @@ export interface MainThreadThemingShape {
 
 	assert_eq!(
 		std::fs::read_to_string(&ProtoPath).expect("proto again"),
-
 		Proto,
-
 		"Vine Water.proto with source methods must be deterministic"
 	);
 
@@ -3208,7 +2891,6 @@ export interface MainThreadThemingShape {
 /// entries without the `$` prefix and without a source lookup.
 #[test]
 fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
-
 	let Shape = "ExtHostCommandsShape";
 
 	let Method = "$doThing";
@@ -3229,7 +2911,6 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 
 			State:"Generated".to_string(),
 		},
-
 		::Emit::RPC::Row {
 			Surface:format!("ExtHostRPC/{Shape}/{Method}"),
 
@@ -3253,13 +2934,11 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 		Proto.contains(&format!(
 			"rpc {Shape}(RPCRequest) returns (RPCResponse);"
 		)),
-
 		"{Proto}"
 	);
 
 	assert!(
 		!Proto.contains(&format!("rpc {Shape}__doThing(")),
-
 		"per-method rpcs are pruned: {Proto}"
 	);
 
@@ -3267,7 +2946,6 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 
 	assert!(
 		!Proto.contains(&format!("rpc {Shape}/{Method}(")),
-
 		"explicit method row must not become a bogus shape method: {Proto}"
 	);
 }
@@ -3275,12 +2953,9 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 /// Checks the declared per-Element Generated/Override tree contract.
 #[test]
 fn Tree_Contract_Declares_Element_Trees() {
-
 	assert_eq!(
 		::Emit::Tree::Rows().len(),
-
 		4,
-
 		"Cocoon, Mountain, Vine and Wind tree contracts"
 	);
 
@@ -3338,7 +3013,6 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	for Needle in [
 		"| Element | Owner | Generated | Override | Features |",
-
 		"| Cocoon | Water Emit | `Configuration/Generated` | `-` | \
 		 `Water_Generated` |",
 		"| Mountain | Water Emit | `Configuration/Generated` | \
@@ -3356,7 +3030,6 @@ fn Tree_Contract_Declares_Element_Trees() {
 /// emitted from the shared `SurfaceTable.json` and re-emit deterministically.
 #[test]
 fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) =
@@ -3374,7 +3047,6 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 
 	Write_RouteState(
 		&WaterDir,
-
 		&[Surface.to_string(), "workspace.save".to_string()],
 	);
 
@@ -3394,7 +3066,6 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 
 	assert!(
 		Wind.join("Configuration/Override/README.md").is_file(),
-
 		"Wind override scaffold README must be emitted"
 	);
 
@@ -3405,19 +3076,16 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 
 	assert!(
 		SurfaceText.contains("// Generated by Water; do not edit."),
-
 		"{SurfaceText}"
 	);
 
 	assert!(
 		SurfaceText.contains("export type SurfaceID = SurfaceEntry[\"id\"];"),
-
 		"{SurfaceText}"
 	);
 
 	assert!(
 		SurfaceText.contains("export const SURFACE_IDS: readonly SurfaceID[]"),
-
 		"{SurfaceText}"
 	);
 
@@ -3425,31 +3093,26 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 		SurfaceText.contains(
 			"export const SURFACE_BY_ID: Readonly<Record<SurfaceID, SurfaceRow>>"
 		),
-
 		"{SurfaceText}"
 	);
 
 	assert!(
 		SurfaceText.contains("export function FindSurface(ID: SurfaceID)"),
-
 		"{SurfaceText}"
 	);
 
 	assert!(
 		SurfaceText.contains(Surface),
-
 		"surface ID must be emitted: {SurfaceText}"
 	);
 
 	assert!(
 		SurfaceText.contains("workspace.save"),
-
 		"second row must be emitted: {SurfaceText}"
 	);
 
 	assert!(
 		ModuleText.contains("export * from \"./SurfaceTable.js\";"),
-
 		"{ModuleText}"
 	);
 
@@ -3457,17 +3120,13 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 
 	assert_eq!(
 		std::fs::read_to_string(&SurfacePath).expect("read surface again"),
-
 		SurfaceText,
-
 		"Wind SurfaceTable.ts must be deterministic"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&ModulePath).expect("read module again"),
-
 		ModuleText,
-
 		"Wind Module.ts must be deterministic"
 	);
 }
@@ -3476,7 +3135,6 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 /// TypeScript Elements are not emitted and resolve the table from Wind.
 #[test]
 fn Fn_Emits_Wind_Only_Surface_Tree() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) =
@@ -3505,14 +3163,10 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 
 	Write_Cocoon_RouteState(
 		&WaterDir,
-
 		&[
 			Surface.to_string(),
-
 			"ExtHostRPC/MainThreadCommandsShape".to_string(),
-
 			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
-
 			"ExtHostRPC/MainThreadThemingShape".to_string(),
 		],
 	);
@@ -3523,13 +3177,11 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 
 	assert!(
 		WindGenerated.join("SurfaceTable.ts").is_file(),
-
 		"Wind SurfaceTable.ts must be emitted"
 	);
 
 	assert!(
 		WindGenerated.join("Module.ts").is_file(),
-
 		"Wind Module.ts must be emitted"
 	);
 
@@ -3538,13 +3190,11 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 
 	assert!(
 		CocoonGenerated.join("MainContext.ts").is_file(),
-
 		"Cocoon MainContext.ts must be emitted"
 	);
 
 	assert!(
 		!CocoonGenerated.join("SurfaceTable.ts").exists(),
-
 		"Cocoon must not receive the shared SurfaceTable.ts"
 	);
 
@@ -3559,13 +3209,11 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 
 		assert!(
 			!Generated.join("SurfaceTable.ts").exists(),
-
 			"{Element} must not receive a duplicate SurfaceTable.ts"
 		);
 
 		assert!(
 			!Generated.join("Module.ts").exists(),
-
 			"{Element} must not receive a duplicate Module.ts"
 		);
 	}
@@ -3574,7 +3222,6 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 /// Checks Wind's generator refuses a malformed shared surface table.
 #[test]
 fn Fn_Refuses_Malformed_Wind_Surface_Table() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) =
@@ -3596,13 +3243,11 @@ fn Fn_Refuses_Malformed_Wind_Surface_Table() {
 
 	assert!(
 		Error.contains("SurfaceTable_Invalid:kind:weird"),
-
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!Wind.join("Configuration/Generated/SurfaceTable.ts").exists(),
-
 		"must not emit a malformed table"
 	);
 }
@@ -3612,14 +3257,12 @@ fn Fn_Refuses_Malformed_Wind_Surface_Table() {
 /// byte-identical, exports every module and is deterministic.
 #[test]
 fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
-
 	let First = "VSCodeAPI/window/showInformationMessage";
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
 
 	let (Root, Mountain, WaterDir) = Setup(
 		&[Row(First, "exact"), Row(Second, "exact")],
-
 		Some(&[First, Second]),
 	);
 
@@ -3656,7 +3299,6 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	Write_Shortcuts(
 		&WaterDir,
-
 		&format!(
 			r#"{{
   "shortcuts": [
@@ -3684,7 +3326,6 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	Write_Protocol(
 		&WaterDir,
-
 		r#"{
   "dollarMethods": 2,
   "proxyIdentifiers": 1,
@@ -3702,15 +3343,10 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	for File in [
 		"Policy.ts",
-
 		"Protocol.ts",
-
 		"Shortcuts.ts",
-
 		"SurfaceTable.ts",
-
 		"UI.ts",
-
 		"Module.ts",
 	] {
 		assert!(Out.join(File).is_file(), "{File} must be emitted");
@@ -3718,10 +3354,8 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	assert_eq!(
 		Baseline,
-
 		std::fs::read_to_string(Out.join("SurfaceTable.ts"))
 			.expect("read surface"),
-
 		"SurfaceTable.ts must stay byte-identical when typed tables are added"
 	);
 
@@ -3735,7 +3369,6 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 	assert!(
 		Policy.find(First).expect("first policy row")
 			< Policy.find(Second).expect("second policy row"),
-
 		"policy rows must be sorted by surface: {Policy}"
 	);
 
@@ -3748,14 +3381,12 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	assert!(
 		Shortcuts.contains("export const SHORTCUT_TABLE = ["),
-
 		"{Shortcuts}"
 	);
 
 	assert!(
 		Shortcuts.find(First).expect("first shortcut row")
 			< Shortcuts.find(Second).expect("second shortcut row"),
-
 		"shortcut rows must be sorted by surface: {Shortcuts}"
 	);
 
@@ -3776,7 +3407,6 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 	assert!(
 		UI.find("command:showInformationMessage").expect("command scenario")
 			< UI.find("menu:window:showWarningMessage").expect("menu scenario"),
-
 		"UI scenarios must be sorted by id: {UI}"
 	);
 
@@ -3787,13 +3417,11 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	assert!(
 		Protocol.contains("export const PROTOCOL_SHAPES = ["),
-
 		"{Protocol}"
 	);
 
 	assert!(
 		Protocol.contains("export const PROTOCOL_METHODS = ["),
-
 		"{Protocol}"
 	);
 
@@ -3802,14 +3430,12 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 			< Protocol
 				.find("MainThreadWindowShape")
 				.expect("main thread shape"),
-
 		"protocol shapes must be sorted by name: {Protocol}"
 	);
 
 	assert!(
 		Protocol.find("\"$showInformationMessage\"").expect("first method")
 			< Protocol.find("\"$showWarningMessage\"").expect("second method"),
-
 		"protocol methods must be sorted per shape: {Protocol}"
 	);
 
@@ -3824,13 +3450,9 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	for Line in [
 		"export * from \"./Policy.js\";",
-
 		"export * from \"./Protocol.js\";",
-
 		"export * from \"./Shortcuts.js\";",
-
 		"export * from \"./SurfaceTable.js\";",
-
 		"export * from \"./UI.js\";",
 	] {
 		assert!(Module.contains(Line), "{Module}");
@@ -3845,15 +3467,10 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	let Snapshot = [
 		"Policy.ts",
-
 		"Protocol.ts",
-
 		"Shortcuts.ts",
-
 		"SurfaceTable.ts",
-
 		"UI.ts",
-
 		"Module.ts",
 	]
 	.iter()
@@ -3864,26 +3481,18 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 
 	for (File, Before) in [
 		"Policy.ts",
-
 		"Protocol.ts",
-
 		"Shortcuts.ts",
-
 		"SurfaceTable.ts",
-
 		"UI.ts",
-
 		"Module.ts",
 	]
 	.iter()
 	.zip(Snapshot.iter())
-
 	{
 		assert_eq!(
 			Before,
-
 			&std::fs::read_to_string(Out.join(File)).expect("read again"),
-
 			"{File} must be deterministic"
 		);
 	}
@@ -3893,7 +3502,6 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 /// re-exporting it from `Module.ts`.
 #[test]
 fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) =
@@ -3939,7 +3547,6 @@ fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
 
 	assert!(
 		!Module.contains("Policy.js"),
-
 		"Module.ts must stop exporting Policy.js: {Module}"
 	);
 
@@ -3948,7 +3555,6 @@ fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
 
 	assert!(
 		!Manifest.contains("Policy.ts"),
-
 		"manifest must drop Policy.ts: {Manifest}"
 	);
 }
@@ -3957,7 +3563,6 @@ fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
 /// written.
 #[test]
 fn Write_Element_Refuses_Malformed_Typed_Tables() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, _Mountain, WaterDir) =
@@ -3980,33 +3585,22 @@ fn Write_Element_Refuses_Malformed_Typed_Tables() {
 	for (File, Text, Expected) in [
 		(
 			"Policy.json",
-
 			r#"{"surfaces":[{"Surface":"x","Effect":"Wrong","Strategy":"Fuzz","Skip":false,"Channel":""}]}"#,
-
 			"Policy_Invalid:effect:Wrong",
 		),
-
 		(
 			"Shortcuts.json",
-
 			r#"{"shortcuts":[{"Surface":"x","Provider":"Native","Kind":"wrong","Entries":[]}]}"#,
-
 			"Shortcuts_Invalid:kind:wrong",
 		),
-
 		(
 			"UI.json",
-
 			r#"{"scenarios":[{"Id":"x","Kind":"wrong","Command":"x"}]}"#,
-
 			"UI_Invalid:kind:wrong",
 		),
-
 		(
 			"Protocol.json",
-
 			r#"{"shapeMethods":[]}"#,
-
 			"Protocol_Invalid:shapeMethods",
 		),
 	] {
@@ -4026,7 +3620,6 @@ fn Write_Element_Refuses_Malformed_Typed_Tables() {
 
 		assert!(
 			!Wind.join("Configuration/Generated/SurfaceTable.ts").exists(),
-
 			"{File}: nothing must be written when a table is malformed"
 		);
 	}
@@ -4036,7 +3629,6 @@ fn Write_Element_Refuses_Malformed_Typed_Tables() {
 /// second write leaves the bytes unchanged.
 #[test]
 fn emitted_tile_is_inlined_and_stable() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let At = Root.path().join("Tile.rs");
@@ -4059,7 +3651,6 @@ fn emitted_tile_is_inlined_and_stable() {
 /// Writes a valid R2P2 `RouteState.json` whose listed surfaces are
 /// corroborated `ProductTile` rows with an explicit `Corroboration` object.
 fn Write_Cocoon_RouteState(WaterDir:&Path, Product:&[String]) {
-
 	let mut Names = Product.to_vec();
 
 	Names.sort();
@@ -4092,7 +3683,6 @@ fn Write_Cocoon_RouteState(WaterDir:&Path, Product:&[String]) {
 
 	std::fs::write(
 		WaterDir.join("RouteState.json"),
-
 		serde_json::to_string_pretty(&serde_json::json!({
 			"counts": {
 				"Classified": 0,
@@ -4124,12 +3714,10 @@ fn Write_Cocoon_RouteState(WaterDir:&Path, Product:&[String]) {
 /// Writes the minimal Cocoon emitter inputs (Protocol, Policy, Events and
 /// corroborated RouteState rows) for three fixture shapes.
 fn Write_Cocoon_Fixture(WaterDir:&Path) {
-
 	std::fs::create_dir_all(WaterDir.join("Harness")).expect("create Harness");
 
 	std::fs::write(
 		WaterDir.join("Protocol.json"),
-
 		r#"{
   "proxyOrder": [
     "MainThreadCommandsShape",
@@ -4164,7 +3752,6 @@ fn Write_Cocoon_Fixture(WaterDir:&Path) {
 
 	std::fs::write(
 		WaterDir.join("Harness/Events.json"),
-
 		r#"{
   "events": [
     {"Port":"ExtHostRPC/MainThreadCommandsShape/$executeCommand"},
@@ -4177,12 +3764,9 @@ fn Write_Cocoon_Fixture(WaterDir:&Path) {
 
 	Write_Cocoon_RouteState(
 		WaterDir,
-
 		&[
 			"ExtHostRPC/MainThreadCommandsShape".to_string(),
-
 			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
-
 			"ExtHostRPC/MainThreadThemingShape".to_string(),
 		],
 	);
@@ -4193,7 +3777,6 @@ fn Write_Cocoon_Fixture(WaterDir:&Path) {
 /// deterministic bytes.
 #[test]
 fn Cocoon_Emits_MainContext_Table_And_Classification() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -4208,7 +3791,6 @@ fn Cocoon_Emits_MainContext_Table_And_Classification() {
 
 	assert_eq!(
 		::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit cocoon"),
-
 		1
 	);
 
@@ -4218,35 +3800,20 @@ fn Cocoon_Emits_MainContext_Table_And_Classification() {
 
 	for Marker in [
 		"// Generated by Water; do not edit.",
-
 		"export interface MainContextShapeRow",
-
 		"export interface MainContextMethodRow",
-
 		"export const MAIN_CONTEXT_ROWS",
-
 		"export const MAIN_CONTEXT_METHODS",
-
 		"export const MAIN_CONTEXT_COUNT = 3;",
-
 		"export const METHOD_COUNT = 4;",
-
 		"export const RELAY_COUNT = 4;",
-
 		"export const UPSTREAM_COUNT = 0;",
-
 		"export const DIGEST =",
-
 		"export function Find_Shape(",
-
 		"export function Find_Method(",
-
 		"observed:Harness/Events.json:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
-
 		"observed:Harness/Events.json:ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools",
-
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$getCommands",
-
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$registerCommand",
 	] {
 		assert!(Text.contains(Marker), "missing {Marker} in:\n{Text}");
@@ -4269,7 +3836,6 @@ fn Cocoon_Emits_MainContext_Table_And_Classification() {
 /// `Rest:extHost.protocol:` evidence.
 #[test]
 fn Cocoon_Emits_Relay_When_Events_Missing() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -4287,7 +3853,6 @@ fn Cocoon_Emits_Relay_When_Events_Missing() {
 
 	assert_eq!(
 		::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir).expect("emit cocoon"),
-
 		1
 	);
 
@@ -4298,15 +3863,10 @@ fn Cocoon_Emits_Relay_When_Events_Missing() {
 
 	for Marker in [
 		"export const RELAY_COUNT = 4;",
-
 		"export const UPSTREAM_COUNT = 0;",
-
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
-
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools",
-
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$getCommands",
-
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$registerCommand",
 	] {
 		assert!(Text.contains(Marker), "missing {Marker} in:\n{Text}");
@@ -4314,7 +3874,6 @@ fn Cocoon_Emits_Relay_When_Events_Missing() {
 
 	assert!(
 		!Text.contains("observed:Harness/Events.json:"),
-
 		"missing Events.json must not produce observed evidence"
 	);
 }
@@ -4322,7 +3881,6 @@ fn Cocoon_Emits_Relay_When_Events_Missing() {
 /// Checks manifest cleanup removes stale generated files and keeps manual ones.
 #[test]
 fn Cocoon_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -4340,7 +3898,6 @@ fn Cocoon_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 
 	std::fs::write(
 		Generated.join(".Water_Emit.json"),
-
 		r#"{"files":["MainContext.ts","Old.ts"]}"#,
 	)
 	.expect("write old manifest");
@@ -4363,7 +3920,6 @@ fn Cocoon_Manifest_Cleans_Stale_And_Keeps_Manual_Files() {
 /// inputs before writing.
 #[test]
 fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -4382,7 +3938,6 @@ fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
 
 	std::fs::write(
 		&Route,
-
 		Original
 			.replace("\"State\": \"ProductTile\"", "\"State\": \"Observed\""),
 	)
@@ -4393,7 +3948,6 @@ fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
 
 	assert!(
 		Error.contains("RouteState_Invalid:non_product:"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4420,7 +3974,6 @@ fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
 		Error.contains(
 			"Policy_Missing:ExtHostRPC/MainThreadLanguageModelToolsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4447,7 +4000,6 @@ fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
 	assert!(
 		Error.contains("Protocol_Invalid:empty_proxyOrder")
 			|| Error.contains("Protocol_Invalid:shapeMethods"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4458,7 +4010,6 @@ fn Cocoon_Refuses_Non_Product_And_Missing_Inputs() {
 /// `MainContext.ts` when a Cocoon directory exists.
 #[test]
 fn Fn_Emits_Cocoon_MainContext_When_Sibling_Exists() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) =
@@ -4473,14 +4024,10 @@ fn Fn_Emits_Cocoon_MainContext_When_Sibling_Exists() {
 
 	Write_Cocoon_RouteState(
 		&WaterDir,
-
 		&[
 			Surface.to_string(),
-
 			"ExtHostRPC/MainThreadCommandsShape".to_string(),
-
 			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
-
 			"ExtHostRPC/MainThreadThemingShape".to_string(),
 		],
 	);
@@ -4500,7 +4047,6 @@ fn Fn_Emits_Cocoon_MainContext_When_Sibling_Exists() {
 /// subdirectory when the direct ledger is absent.
 #[test]
 fn Cocoon_Reads_RouteState_From_Target_Subdirectory() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -4521,7 +4067,6 @@ fn Cocoon_Reads_RouteState_From_Target_Subdirectory() {
 	assert_eq!(
 		::Emit::Cocoon::Write_Cocoon(&Cocoon, &WaterDir)
 			.expect("emit cocoon from Target"),
-
 		1
 	);
 
@@ -4539,7 +4084,6 @@ fn Cocoon_Reads_RouteState_From_Target_Subdirectory() {
 /// events and route rows arrive in a different order.
 #[test]
 fn Cocoon_Output_Is_Deterministic_Across_Input_Order() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -4565,7 +4109,6 @@ fn Cocoon_Output_Is_Deterministic_Across_Input_Order() {
 
 	std::fs::write(
 		WaterDir.join("Protocol.json"),
-
 		r#"{
   "proxyOrder": [
     "MainThreadThemingShape",
@@ -4600,7 +4143,6 @@ fn Cocoon_Output_Is_Deterministic_Across_Input_Order() {
 
 	std::fs::write(
 		WaterDir.join("Harness/Events.json"),
-
 		r#"{
   "events": [
     {"Port":"ExtHostRPC/MainThreadCommandsShape"},
@@ -4620,14 +4162,12 @@ fn Cocoon_Output_Is_Deterministic_Across_Input_Order() {
 
 	if let Some(Rows) =
 		Value.get_mut("surfaces").and_then(|Item| Item.as_array_mut())
-
 	{
 		Rows.reverse();
 	}
 
 	std::fs::write(
 		&Route,
-
 		serde_json::to_string_pretty(&Value).expect("serialize route"),
 	)
 	.expect("rewrite route");
@@ -4636,17 +4176,13 @@ fn Cocoon_Output_Is_Deterministic_Across_Input_Order() {
 
 	assert_eq!(
 		First,
-
 		std::fs::read_to_string(&File).expect("read MainContext again"),
-
 		"MainContext.ts must be deterministic across input order"
 	);
 
 	assert_eq!(
 		First_Manifest,
-
 		std::fs::read_to_string(&Manifest).expect("read manifest again"),
-
 		".Water_Emit.json must be deterministic across input order"
 	);
 }
@@ -4655,7 +4191,6 @@ fn Cocoon_Output_Is_Deterministic_Across_Input_Order() {
 /// before writing.
 #[test]
 fn Cocoon_Refuses_Malformed_Policy_And_Events() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -4694,7 +4229,6 @@ fn Cocoon_Refuses_Malformed_Policy_And_Events() {
 		Error.contains(
 			"Policy_Invalid:witness:ExtHostRPC/MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4720,7 +4254,6 @@ fn Cocoon_Refuses_Malformed_Policy_And_Events() {
 
 	assert!(
 		Error.contains("Events_Invalid:events"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4728,7 +4261,6 @@ fn Cocoon_Refuses_Malformed_Policy_And_Events() {
 
 	assert!(
 		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
-
 		"malformed inputs must not write MainContext.ts"
 	);
 }
@@ -4737,7 +4269,6 @@ fn Cocoon_Refuses_Malformed_Policy_And_Events() {
 /// artifacts, missing corroboration and duplicate rows before writing.
 #[test]
 fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -4774,7 +4305,6 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 
 	assert!(
 		Error.contains("Protocol_Invalid:duplicate:MainThreadCommandsShape"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4792,7 +4322,6 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 		Error.contains(
 			"Protocol_Invalid:duplicate_method:MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4808,7 +4337,6 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 
 	assert!(
 		Error.contains("Protocol_Invalid:method:MainThreadCommandsShape"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4827,7 +4355,6 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 
 	std::fs::write(
 		&Route,
-
 		Original_Route
 			.replace("\"Corroboration\": {", "\"Ignored_Corroboration\": {"),
 	)
@@ -4840,13 +4367,11 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 		Error.contains(
 			"RouteState_Invalid:corroboration:ExtHostRPC/MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
 	std::fs::write(
 		&Route,
-
 		Original_Route
 			.replace("\"Witness\": \"fixture witness\"", "\"Witness\": \"\""),
 	)
@@ -4859,13 +4384,11 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 		Error.contains(
 			"RouteState_Invalid:witness:ExtHostRPC/MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
 	std::fs::write(
 		&Route,
-
 		Original_Route
 			.replace("\"Independent\": true", "\"Independent\": false"),
 	)
@@ -4878,7 +4401,6 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 		Error.contains(
 			"RouteState_Invalid:non_product:ExtHostRPC/MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
@@ -4886,7 +4408,6 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 
 	assert!(
 		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
-
 		"malformed inputs must not write MainContext.ts"
 	);
 }
@@ -4895,7 +4416,6 @@ fn Cocoon_Refuses_Malformed_Protocol_And_RouteState() {
 /// writing Mountain or Cocoon trees.
 #[test]
 fn Fn_Refuses_Non_Product_Cocoon_Surface_Before_Writing() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) =
@@ -4909,14 +4429,10 @@ fn Fn_Refuses_Non_Product_Cocoon_Surface_Before_Writing() {
 
 	Write_RouteState_Rows(
 		&WaterDir,
-
 		&[
 			(Surface, "ProductTile"),
-
 			("ExtHostRPC/MainThreadCommandsShape", "ProductTile"),
-
 			("ExtHostRPC/MainThreadLanguageModelToolsShape", "ProductTile"),
-
 			("ExtHostRPC/MainThreadThemingShape", "Observed"),
 		],
 	);
@@ -4926,25 +4442,21 @@ fn Fn_Refuses_Non_Product_Cocoon_Surface_Before_Writing() {
 
 	assert!(
 		Error.contains("Emit refused: Non_Product_Surface:"),
-
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		Error.contains("ExtHostRPC/MainThreadThemingShape"),
-
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!Generated(&Mountain).join("Surfaces.rs").exists(),
-
 		"Mountain must not be written before the Cocoon gate passes"
 	);
 
 	assert!(
 		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
-
 		"Cocoon must not be written when the gate refuses"
 	);
 }

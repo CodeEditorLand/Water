@@ -5,9 +5,9 @@
 //! - `Fn(Anchor:*const c_void) -> String`: resolves `Anchor` to the loaded
 //!   image's file path, or an empty string: `dladdr` on Unix and
 //!   `GetModuleHandleExW` + `GetModuleFileNameW` on Windows.
-//! - Refuses a symbol outside a loaded image or a null `dli_fname` when
-//!   the lookup fails or yields no name (mechanism: fallback `String::new()`
-//!   after the check).
+//! - Refuses a symbol outside a loaded image or a null `dli_fname` when the
+//!   lookup fails or yields no name (mechanism: fallback `String::new()` after
+//!   the check).
 //!
 //! ## Limits
 //!
@@ -20,7 +20,6 @@ use std::os::raw::{c_char, c_void};
 #[cfg(unix)]
 #[repr(C)]
 struct Struct {
-
 	/// Pathname of the shared object containing the address.
 	dli_fname:*const c_char,
 
@@ -66,7 +65,6 @@ unsafe extern "system" {
 
 /// Returns the file path for `Anchor`, or an empty string.
 pub fn Fn(Anchor:*const c_void) -> String {
-
 	#[cfg(unix)]
 	{
 		let mut Info = Struct {
@@ -81,7 +79,6 @@ pub fn Fn(Anchor:*const c_void) -> String {
 
 		if unsafe { dladdr(Anchor, &mut Info) } != 0
 			&& !Info.dli_fname.is_null()
-
 		{
 			return unsafe { std::ffi::CStr::from_ptr(Info.dli_fname) }
 				.to_string_lossy()
@@ -104,9 +101,7 @@ pub fn Fn(Anchor:*const c_void) -> String {
 		let Found = unsafe {
 			GetModuleHandleExW(
 				FROM_ADDRESS | UNCHANGED_REFCOUNT,
-
 				Anchor as *const u16,
-
 				&mut Module,
 			)
 		};
@@ -118,13 +113,7 @@ pub fn Fn(Anchor:*const c_void) -> String {
 		let mut Buffer = vec![0u16; 32768];
 
 		let Length = unsafe {
-			GetModuleFileNameW(
-				Module,
-
-				Buffer.as_mut_ptr(),
-
-				Buffer.len() as u32,
-			)
+			GetModuleFileNameW(Module, Buffer.as_mut_ptr(), Buffer.len() as u32)
 		};
 
 		if Length == 0 {

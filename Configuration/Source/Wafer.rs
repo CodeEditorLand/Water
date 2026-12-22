@@ -23,7 +23,6 @@ pub mod Transition;
 /// A port resolved for one weave.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Key: `<Route>/<Surface>`.
 	pub ID:String,
 
@@ -69,7 +68,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Creates a new Wafer at `Unbound` with `Upstream`/`InProcess` defaults.
 	pub fn New(Route:&str, Surface:&str) -> Struct {
 		let mut Wafer = Struct {

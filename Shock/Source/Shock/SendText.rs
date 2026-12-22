@@ -11,7 +11,6 @@
 //! - `tungstenite` owns frame encoding and masking.
 
 use futures_util::SinkExt;
-
 use tokio_tungstenite::tungstenite::Message;
 
 /// Writes one text frame.
@@ -24,7 +23,6 @@ pub async fn Fn(
 
 	Text:&str,
 ) -> Result<(), String> {
-
 	Stream
 		.send(Message::Text(Text.into()))
 		.await

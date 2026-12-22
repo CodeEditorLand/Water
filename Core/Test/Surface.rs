@@ -106,38 +106,30 @@ fn Model() -> Model {
 /// Checks the exact declared, callable, field, API and symbol sets.
 #[test]
 fn Declared_Callable_Fields_And_API_Are_Exact() {
-
 	let Model = Model();
 
 	assert_eq!(
 		Surface::Declared(&Model).iter().cloned().collect::<Vec<_>>(),
-
 		vec![
 			"completionProvider",
-
 			"hoverProvider",
-
 			"registerHoverProvider",
-
 			"setNotebookTypeResolver"
 		]
 	);
 
 	assert_eq!(
 		Surface::Callable(&Model).iter().cloned().collect::<Vec<_>>(),
-
 		vec!["registerHoverProvider", "setNotebookTypeResolver"]
 	);
 
 	assert_eq!(
 		Surface::Fields(&Model).iter().cloned().collect::<Vec<_>>(),
-
 		vec!["completionProvider", "hoverProvider"]
 	);
 
 	assert_eq!(
 		Surface::API(&Model).iter().cloned().collect::<Vec<_>>(),
-
 		vec!["window.showInformationMessage"]
 	);
 
@@ -147,13 +139,11 @@ fn Declared_Callable_Fields_And_API_Are_Exact() {
 
 	assert!(
 		Surface::Symbols(&Model).contains("ILanguageFeaturesService"),
-
 		"symbols include interface names"
 	);
 
 	assert!(
 		Surface::Symbols(&Model).contains("registerHoverProvider"),
-
 		"symbols include method targets"
 	);
 }
@@ -161,7 +151,6 @@ fn Declared_Callable_Fields_And_API_Are_Exact() {
 /// Checks dictionary deduplication, empty-name skipping and refusal texts.
 #[test]
 fn Dictionary_Extracts_Deduplicates_And_Validates() {
-
 	assert_eq!(
 		Surface::Dictionary(&json!({
 			"surfaces": [
@@ -174,10 +163,8 @@ fn Dictionary_Extracts_Deduplicates_And_Validates() {
 		.iter()
 		.cloned()
 		.collect::<Vec<_>>(),
-
 		vec![
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/fetchTasks"
 		]
 	);
@@ -197,16 +184,12 @@ fn Dictionary_Extracts_Deduplicates_And_Validates() {
 /// union variants differ on aliases.
 #[test]
 fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
-
 	let Model = Model();
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
-
 		"VSCodeAPI/languages/hoverProvider".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
-
 		"registerHoverProvider".to_string(),
 	]);
 
@@ -215,7 +198,6 @@ fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
 			.iter()
 			.cloned()
 			.collect::<Vec<_>>(),
-
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
@@ -239,65 +221,51 @@ fn Aliases_Exclude_Callable_Paths_But_Not_Fields() {
 /// Checks exact normalization, schema-first preference and unmatched `None`.
 #[test]
 fn Normalize_Is_Exact_And_Schema_First() {
-
 	let Schema:BBTreeSet<String> =
 		BBTreeSet::from(["registerHoverProvider".to_string()]);
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
-
 		"fetchTasks".to_string(),
 	]);
 
 	assert_eq!(
 		Surface::Normalize_Preferred(
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			&Schema,
-
 			&Dictionary
 		),
-
 		Some("registerHoverProvider".to_string())
 	);
 
 	assert_eq!(
 		Surface::Normalize_Preferred(
 			"VSCodeAPI/tasks/fetchTasks",
-
 			&Schema,
-
 			&Dictionary
 		),
-
 		Some("VSCodeAPI/tasks/fetchTasks".to_string())
 	);
 
 	assert_eq!(
 		Surface::Normalize_Preferred("Other/fetchTasks", &Schema, &Dictionary),
-
 		Some("fetchTasks".to_string())
 	);
 
 	assert_eq!(
 		Surface::Normalize(
 			"VSCodeAPI/languages/registerhoverprovider",
-
 			&Schema
 		),
-
 		None
 	);
 
 	assert_eq!(
 		Surface::Normalize(
 			"VSCodeAPI/languages/registerHoverProviderExtra",
-
 			&Schema
 		),
-
 		None
 	);
 }
@@ -305,12 +273,10 @@ fn Normalize_Is_Exact_And_Schema_First() {
 /// Checks `Gate`/`Gate_All` acceptance and refusal messages.
 #[test]
 fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
-
 	let Model = Model();
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"fetchTasks".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
@@ -333,9 +299,7 @@ fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 
 	let Set:BBTreeSet<String> = BBTreeSet::from([
 		"registerHoverProvider".to_string(),
-
 		"notInSchema".to_string(),
-
 		"hover-provider".to_string(),
 	]);
 
@@ -352,16 +316,13 @@ fn Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones() {
 /// Checks deterministic sorted left-join rows and metadata kind mapping.
 #[test]
 fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
-
 	let Declared:BBTreeSet<String> = BBTreeSet::from([
 		"hoverProvider".to_string(),
-
 		"registerHoverProvider".to_string(),
 	]);
 
 	let Observed:BBTreeSet<String> = BBTreeSet::from([
 		"registerHoverProvider".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
@@ -369,23 +330,17 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 
 	assert_eq!(
 		Rows.iter().map(|Row| Row.Surface.as_str()).collect::<Vec<_>>(),
-
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"hoverProvider",
-
 			"registerHoverProvider"
 		],
-
 		"rows must be sorted by surface and keep both sides"
 	);
 
 	assert_eq!(
 		Rows,
-
 		Join::Plain::Fn(&Declared, &Observed),
-
 		"repeated joins must be byte-identical"
 	);
 
@@ -442,7 +397,6 @@ fn LeftJoin_Is_Deterministic_And_Keeps_Both_Sides() {
 
 /// Writes `Schema.json` and `Dictionary.json` for the shared table tests.
 fn Table_Dir(Dictionary:&BBTreeSet<String>) -> tempfile::TempDir {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	Hosted::JSON::Write::Fn(&Dir.path().join("Schema.json"), &Model())
@@ -452,7 +406,6 @@ fn Table_Dir(Dictionary:&BBTreeSet<String>) -> tempfile::TempDir {
 
 	Hosted::JSON::Write::Fn(
 		&Dir.path().join("Dictionary.json"),
-
 		&json!({ "surfaces": Surfaces }),
 	)
 	.expect("write Dictionary.json");
@@ -464,14 +417,11 @@ fn Table_Dir(Dictionary:&BBTreeSet<String>) -> tempfile::TempDir {
 /// alias resolution for callables and fields.
 #[test]
 fn Rows_Are_Deterministic_And_Resolve_Aliases() {
-
 	let Model = Model();
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
-
 		"VSCodeAPI/languages/hoverProvider".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
@@ -489,9 +439,7 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 
 	assert_eq!(
 		IDs.len(),
-
 		IDs.iter().collect::<BBTreeSet<_>>().len(),
-
 		"each exact Id must appear once"
 	);
 
@@ -568,10 +516,8 @@ fn Rows_Are_Deterministic_And_Resolve_Aliases() {
 /// through `Load::Fn`.
 #[test]
 fn Table_Writes_Deterministic_JSON_Rust_And_TypeScript() {
-
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
@@ -634,28 +580,24 @@ fn Table_Writes_Deterministic_JSON_Rust_And_TypeScript() {
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
 			.expect("read json again"),
-
 		JSON_First
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
 			.expect("read rs again"),
-
 		Rs_First
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
 			.expect("read ts again"),
-
 		Ts_First
 	);
 
 	assert!(
 		Surface::Table::Fn(tempfile::tempdir().expect("empty dir").path())
 			.is_err(),
-
 		"missing Schema.json must refuse"
 	);
 }
@@ -664,14 +606,12 @@ fn Table_Writes_Deterministic_JSON_Rust_And_TypeScript() {
 /// shape with a path-naming error.
 #[test]
 fn Load_Validates_Table_JSON() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Valid = Dir.path().join("SurfaceTable.json");
 
 	Hosted::JSON::Write::Fn(
 		&Valid,
-
 		&json!({
 			"surfaces": [
 				{
@@ -735,10 +675,8 @@ fn Load_Validates_Table_JSON() {
 
 	let Cases = [
 		("non-object", json!("bad")),
-
 		(
 			"missing-id",
-
 			json!({
 				"declared": true,
 				"kind": "callable",
@@ -748,10 +686,8 @@ fn Load_Validates_Table_JSON() {
 				"surface": "x"
 			}),
 		),
-
 		(
 			"empty-name",
-
 			json!({
 				"declared": true,
 				"id": "x",
@@ -762,10 +698,8 @@ fn Load_Validates_Table_JSON() {
 				"surface": "x"
 			}),
 		),
-
 		(
 			"bad-kind",
-
 			json!({
 				"declared": true,
 				"id": "x",
@@ -776,10 +710,8 @@ fn Load_Validates_Table_JSON() {
 				"surface": "x"
 			}),
 		),
-
 		(
 			"bad-declared",
-
 			json!({
 				"declared": "yes",
 				"id": "x",
@@ -809,14 +741,12 @@ fn Load_Validates_Table_JSON() {
 /// and deterministically, while bare schema symbols are pruned and ignored.
 #[test]
 fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Path = Dir.path().join("Dictionary.json");
 
 	Hosted::JSON::Write::Fn(
 		&Path,
-
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/tasks/fetchTasks",
@@ -830,7 +760,6 @@ fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
 
 	Hosted::JSON::Write::Fn(
 		&Dir.path().join("Coverage.json"),
-
 		&json!({
 			"observed": [
 				"VSCodeAPI/comments/createCommentController",
@@ -858,29 +787,22 @@ fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
 
 	assert_eq!(
 		Surfaces,
-
 		vec![
 			"ExtHostRPC/MainThreadChatAgentsShape2",
-
 			"VSCodeAPI/comments/createCommentController",
-
 			"VSCodeAPI/env/openExternal",
-
 			"VSCodeAPI/tasks/fetchTasks"
 		]
 	);
 
 	assert_eq!(
 		Input::Dictionary::Augment(Dir.path()).expect("augment again"),
-
 		4
 	);
 
 	assert_eq!(
 		std::fs::read(&Path).expect("read dictionary bytes again"),
-
 		First,
-
 		"repeated dictionary augmentation must be byte-identical"
 	);
 }
@@ -890,10 +812,8 @@ fn Dictionary_Augment_Adds_Observed_Surfaces_Deterministically() {
 /// bare rows unobserved, and writes byte-identical JSON, Rust and TypeScript.
 #[test]
 fn Table_Augments_Candidates_With_Observed_Surfaces() {
-
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/env/openExternal".to_string(),
-
 		"registerHoverProvider".to_string(),
 	]);
 
@@ -901,7 +821,6 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 
 	Hosted::JSON::Write::Fn(
 		&Dir.path().join("Coverage.json"),
-
 		&json!({
 			"observed": [
 				"VSCodeAPI/comments/createCommentController",
@@ -916,9 +835,7 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 
 	let Mutated:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/env/openExternal".to_string(),
-
 		"VSCodeAPI/comments/createCommentController".to_string(),
-
 		"ExtHostRPC/MainThreadChatAgentsShape2".to_string(),
 	]);
 
@@ -946,20 +863,17 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 		.iter()
 		.find(|Item| {
 			Item.get("id").and_then(|Each| Each.as_str())
-
 				== Some("ExtHostRPC/MainThreadChatAgentsShape2")
 		})
 		.expect("shape observed row");
 
 	assert_eq!(
 		Observed.get("observed").and_then(|Each| Each.as_bool()),
-
 		Some(true)
 	);
 
 	assert_eq!(
 		Observed.get("declared").and_then(|Each| Each.as_bool()),
-
 		Some(false)
 	);
 
@@ -967,20 +881,17 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 		.iter()
 		.find(|Item| {
 			Item.get("id").and_then(|Each| Each.as_str())
-
 				== Some("VSCodeAPI/comments/createCommentController")
 		})
 		.expect("comment observed row");
 
 	assert_eq!(
 		Comment.get("observed").and_then(|Each| Each.as_bool()),
-
 		Some(true)
 	);
 
 	assert_eq!(
 		Comment.get("surface").and_then(|Each| Each.as_str()),
-
 		Some("VSCodeAPI/comments/createCommentController")
 	);
 
@@ -988,20 +899,17 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 		.iter()
 		.find(|Item| {
 			Item.get("id").and_then(|Each| Each.as_str())
-
 				== Some("registerHoverProvider")
 		})
 		.expect("schema-declared bare row");
 
 	assert_eq!(
 		Bare.get("declared").and_then(|Each| Each.as_bool()),
-
 		Some(true)
 	);
 
 	assert_eq!(
 		Bare.get("observed").and_then(|Each| Each.as_bool()),
-
 		Some(false)
 	);
 
@@ -1013,7 +921,6 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 
 			ID == Some("registerHoverProvider") && Observed == Some(true)
 		}),
-
 		"bare schema symbol must not be observed or dictionary-derived"
 	);
 
@@ -1025,7 +932,6 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 
 			Declared == Some(false) && !ID.unwrap_or("").contains('/')
 		}),
-
 		"no dictionary-derived bare row may reach the surface table"
 	);
 
@@ -1034,21 +940,18 @@ fn Table_Augments_Candidates_With_Observed_Surfaces() {
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
 			.expect("read json again"),
-
 		JSON_First
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
 			.expect("read rs again"),
-
 		Rs_First
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
 			.expect("read ts again"),
-
 		Ts_First
 	);
 }

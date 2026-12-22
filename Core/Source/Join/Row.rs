@@ -24,7 +24,6 @@ pub fn Fn(
 
 	Meta:Option<&Meta>,
 ) -> Row {
-
 	let (Kind, Namespace, Name) = match Meta {
 		Some(Meta) => (Meta.Kind, Meta.Namespace.clone(), Meta.Name.clone()),
 

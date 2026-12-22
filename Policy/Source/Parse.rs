@@ -34,7 +34,6 @@ pub mod Module;
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol;
 
 use crate::{
@@ -54,7 +53,6 @@ pub const Parser_Version:&str = "Policy/0.0.1/oxc-0.163";
 /// Returns an `Err` naming the path when the Editor or a required source file
 /// is missing, unreadable, non-UTF-8 or unparsable.
 pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> {
-
 	let Parsed = Parse_Editor(Editor)?;
 
 	Graph::Build(Graph::Input {
@@ -90,7 +88,6 @@ pub fn Editor(Editor:&Path) -> Result<Graph_Model, String> { Fn(Editor) }
 
 /// All parsed source facts before graph resolution.
 pub struct Parsed {
-
 	/// Parsed modules keyed by path relative to the Editor root.
 	pub Modules:BBTreeMap<String, Parsed_Module>,
 
@@ -118,7 +115,6 @@ pub struct Parsed {
 /// implementation or protocol file is missing, or a source file is unreadable,
 /// non-UTF-8 or unparsable.
 pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
-
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}
@@ -140,7 +136,6 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 	if !Protocol_Path.is_file() {
 		return Err(format!(
 			"Source_Missing: {}",
-
 			Relative(Editor, &Protocol_Path)
 		));
 	}
@@ -149,17 +144,13 @@ pub fn Parse_Editor(Editor:&Path) -> Result<Parsed, String> {
 
 	for Entry in Hosted::Walk::Entries::Fn(&Common) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
 
 		if Entry.is_file()
-
 			&& Name.starts_with("extHost")
-
 			&& Name.ends_with(".ts")
-
 		{
 			Files.push(Entry);
 		}
@@ -289,7 +280,6 @@ fn Discover_Command_Files(
 
 	Needed:&BBTreeSet<String>,
 ) -> Result<Vec<PathBuf>, String> {
-
 	if Needed.is_empty() {
 		return Ok(Vec::new());
 	}
@@ -302,9 +292,7 @@ fn Discover_Command_Files(
 
 	let Candidates = Hosted::Walk::FilesAnySkipping::Fn(
 		&Workbench,
-
 		&["ts"],
-
 		&["test", "node_modules", "target"],
 	);
 
@@ -329,7 +317,6 @@ fn Discover_Command_Files(
 
 /// All calls in every function of a module.
 fn All_Calls(Module:&Parsed_Module) -> Vec<&crate::Parse::Module::Call> {
-
 	let mut Out = Vec::new();
 
 	for Function in Module.Functions.values() {
@@ -353,7 +340,6 @@ fn All_Calls(Module:&Parsed_Module) -> Vec<&crate::Parse::Module::Call> {
 
 /// Path relative to the Editor root with forward slashes.
 pub fn Relative(Editor:&Path, Path:&Path) -> String {
-
 	Path.strip_prefix(Editor)
 		.unwrap_or(Path)
 		.components()
@@ -364,7 +350,6 @@ pub fn Relative(Editor:&Path, Path:&Path) -> String {
 
 /// Reads the Editor's git HEAD commit when available.
 pub fn Editor_Commit(Editor:&Path) -> Option<String> {
-
 	let Git = Editor.join(".git");
 
 	let (Git_Dir, Head_Text) = if Git.is_dir() {
@@ -400,7 +385,6 @@ pub fn Editor_Commit(Editor:&Path) -> Option<String> {
 
 		// Packed refs fallback.
 		if let Ok(Packed) = std::fs::read_to_string(Git_Dir.join("packed-refs"))
-
 		{
 			for Line in Packed.lines() {
 				if Line.starts_with('#') || Line.starts_with('^') {
@@ -418,7 +402,6 @@ pub fn Editor_Commit(Editor:&Path) -> Option<String> {
 		None
 	} else if Head.len() >= 40
 		&& Head.chars().all(|Each| Each.is_ascii_hexdigit())
-
 	{
 		Some(Head.to_string())
 	} else {

@@ -40,7 +40,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
 
 /// Receipt path relative to `WaterDir`.
@@ -61,30 +60,22 @@ const FULL_SUITE_COMMAND:&str = "pnpm install && pnpm run compile && pnpm run el
 /// Prerequisites for a full-suite receipt.
 const FULL_SUITE_PREREQUISITES:&[&str] = &[
 	"Editor node_modules installed with pnpm (pnpm install)",
-
 	"Editor compiled output (pnpm run compile)",
-
 	"Electron unit-test harness downloaded (pnpm run electron)",
-
 	"mocha and electron resolved from Editor node_modules",
 ];
 
 /// Acceptance criteria before a supplied receipt may claim the full suite.
 const FULL_SUITE_ACCEPTANCE:&[&str] = &[
 	"OracleExecution.json status is full",
-
 	"executed files, suites and tests equal Oracle.json counts files, suites and tests",
-
 	"failed is 0 and passed + failed + skipped equals tests",
-
 	"Oracle.json gap.fullSuite is true and gap.bounded is false",
-
 	"Oracle.json and receipts/Oracle.json are byte-identical and Oracle tests plus Selfcheck pass",
 ];
 
 /// Encodes the bounded Oracle policy in the receipt.
 fn Policy() -> Value {
-
 	json!({
 		"fullSuite": {
 			"acceptance": FULL_SUITE_ACCEPTANCE,
@@ -109,7 +100,6 @@ fn Policy() -> Value {
 /// Returns `Editor_Missing`, a path-prefixed test-file, diagnostics or
 /// execution parse error, or an output write error.
 pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
-
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}
@@ -212,7 +202,6 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 	let Full_Suite = Execution_Present
 		&& Execution_Status == "full"
 		&& Executed_Files as usize == Sources.len()
-
 		&& Executed_Suites as usize == Suites
 		&& Executed_Tests as usize == Tests
 		&& Executed_Failed == 0;
@@ -351,7 +340,6 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 /// Reads a numeric field from an execution summary.
 fn Execution_Count(Execution:&Value, Name:&str) -> u64 {
-
 	Execution.get(Name).and_then(Value::as_u64).unwrap_or(0)
 }
 
@@ -364,7 +352,6 @@ fn Execution_Count(Execution:&Value, Name:&str) -> u64 {
 /// Returns a path-prefixed error when the report is unreadable, not UTF-8,
 /// malformed JSON, missing a required typed field or has inconsistent counts.
 pub fn Execution_Summary(Path:&Path) -> Result<Value, String> {
-
 	if !Path.is_file() {
 		return Ok(json!({
 			"cases": [],
@@ -413,9 +400,7 @@ pub fn Execution_Summary(Path:&Path) -> Result<Value, String> {
 	if Passed + Failed + Skipped != Tests {
 		return Err(format!(
 			"{}: passed+failed+skipped ({}) must equal tests ({Tests})",
-
 			Path.display(),
-
 			Passed + Failed + Skipped
 		));
 	}
@@ -475,7 +460,6 @@ fn Required_Text(
 
 	Path:&Path,
 ) -> Result<String, String> {
-
 	Value
 		.get(Name)
 		.and_then(Value::as_str)
@@ -486,7 +470,6 @@ fn Required_Text(
 
 /// Reads a required unsigned numeric field from an execution receipt.
 fn Required_Count(Value:&Value, Name:&str, Path:&Path) -> Result<u64, String> {
-
 	Value
 		.get(Name)
 		.and_then(Value::as_u64)
@@ -495,7 +478,6 @@ fn Required_Count(Value:&Value, Name:&str, Path:&Path) -> Result<u64, String> {
 
 /// Digest of `Path` when it is a file, else `null`.
 fn Optional_Digest(Path:&Path) -> Result<Value, String> {
-
 	if Path.is_file() {
 		return Ok(json!(Hosted::Digest::File(Path)?));
 	}

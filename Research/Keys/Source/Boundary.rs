@@ -30,85 +30,55 @@ use Hosted::Walk;
 /// Product build crates that must never depend on research keys.
 pub const PRODUCT_CRATES:&[&str] = &[
 	"Air",
-
 	"Cache",
-
 	"Cocoon",
-
 	"Common",
-
 	"Echo",
-
 	"Grove",
-
 	"Mist",
-
 	"Mountain",
-
 	"Mountain/Lower",
-
 	"Rest",
-
 	"SideCar",
-
 	"Sky",
-
 	"Vine",
-
 	"Wind",
-
 	"Worker",
 ];
 
 /// Forbidden tokens in product manifests and product source trees.
 pub const FORBIDDEN:&[&str] = &[
 	"Research/Keys",
-
 	"ResearchKeys",
-
 	"Keys.json",
-
 	"Keys.rs",
-
 	"@codeeditorland/research",
-
 	"@codeeditorland/keys",
-
 	"research-keys",
 ];
 
 /// Text extensions scanned under product source and generated/override trees.
 const TEXT_EXTENSIONS:&[&str] = &[
 	"rs", "ts", "tsx", "js", "jsx", "mjs", "cjs", "json", "toml", "astro",
-
 	"proto", "sh", "md",
 ];
 
 /// Directories skipped while scanning product crates.
 const SKIP:&[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	"Documentation",
-
 	".git",
-
 	"dist",
-
 	"build",
-
 	"coverage",
-
 	".next",
 ];
 
 /// Result of a passing boundary scan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
-
 	/// Product crate roots that exist and were scanned.
 	pub ProductCrates:Vec<String>,
 
@@ -129,7 +99,6 @@ pub struct Report {
 /// Returns `Boundary_Violation` listing every forbidden product reference or
 /// artifact when the two planes touch.
 pub fn Check(LandRoot:&Path) -> Result<Report, String> {
-
 	let Element = LandRoot.join("Element");
 
 	let mut Violations:Vec<String> = Vec::new();
@@ -181,7 +150,6 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 					|| Relative_Text.starts_with("Configuration/Source/")
 					|| Relative_Text.starts_with("Configuration/Generated/")
 					|| Relative_Text.starts_with("Configuration/Override/"))
-
 			{
 				continue;
 			}
@@ -224,13 +192,10 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 
 					if (Trim.starts_with("Research")
 						|| Trim.starts_with("Keys"))
-
 						&& Trim.contains('=')
-
 					{
 						Violations.push(format!(
 							"{Display}:{}: research dependency `{Trim}`",
-
 							Index + 1
 						));
 					}
@@ -250,7 +215,6 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 			if Trim.contains("Research") || Trim.contains("ResearchKeys") {
 				Violations.push(format!(
 					"Cargo.toml:{}: workspace includes research path `{Trim}`",
-
 					Index + 1
 				));
 			}
@@ -281,9 +245,7 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 
 		return Err(format!(
 			"Boundary_Violation: {} violation(s): {}",
-
 			Violations.len(),
-
 			Violations.join("; ")
 		));
 	}
@@ -293,7 +255,6 @@ pub fn Check(LandRoot:&Path) -> Result<Report, String> {
 
 /// Whether a product source file has a text extension we scan for tokens.
 fn Is_Text(Path:&PathBuf) -> bool {
-
 	Path.extension()
 		.and_then(|Each| Each.to_str())
 		.is_some_and(|Each| TEXT_EXTENSIONS.contains(&Each))

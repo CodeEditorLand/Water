@@ -22,7 +22,6 @@ pub unsafe fn Fn(
 
 	Value:i32,
 ) -> napi::Result<napi::sys::napi_value> {
-
 	let mut Result:napi::sys::napi_value = std::ptr::null_mut();
 
 	crate::Check::Fn(unsafe {

@@ -25,7 +25,6 @@
 use std::path::Path;
 
 use serde_json::json;
-
 use Schema::Schema::Model;
 
 use crate::Surface::Rows;
@@ -38,7 +37,6 @@ const Template:&str = Compile::Template!("Source/Surface/SurfaceTable.ts");
 
 /// Writes the shared Rust, TypeScript and JSON identity table into `WaterDir`.
 pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
-
 	let SchemaPath = WaterDir.join("Schema.json");
 
 	let SchemaText = Hosted::File::Read::Fn(&SchemaPath)
@@ -61,9 +59,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		Hosted::Coverage::ObservedIn::Fn(WaterDir).map_err(|Error| {
 			format!(
 				"{}: {}",
-
 				WaterDir.join("Coverage.json").display(),
-
 				Error.Message()
 			)
 		})?;
@@ -93,7 +89,6 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Hosted::JSON::Write::Fn(
 		&WaterDir.join("SurfaceTable.json"),
-
 		&json!({ "surfaces": Values }),
 	)?;
 
@@ -130,7 +125,6 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.rs"),
-
 		&Hosted::Code::Pretty::Fn(
 			quote::quote! {
 				pub struct Entry {
@@ -145,33 +139,26 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 				pub const SURFACE_TABLE:&[Entry] = &[#(#Entries),*];
 			},
-
 			"",
 		),
-
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.ts"),
-
 		&Hosted::Template::Apply::Fn(
 			Template,
-
 			&[(
 				"__TABLE__",
-
 				&Hosted::TS::As::Fn(
 					&serde_json::to_string(&Values).map_err(|Error| {
 						format!("SurfaceTable_JSON: {Error}")
 					})?,
-
 					"const",
 				),
 			)],
 		),
-
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;

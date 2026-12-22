@@ -26,7 +26,6 @@ use serde_json::{Map, Value};
 /// Returns `Ledger_Missing` when the file is absent or unreadable and
 /// `Ledger_Malformed` when the JSON does not parse.
 pub fn Read(WaterDir:&Path, Relative:&str) -> Result<Value, String> {
-
 	let Path = WaterDir.join(Relative);
 
 	if !Path.is_file() {
@@ -50,7 +49,6 @@ pub fn Object<'a>(
 
 	Label:&str,
 ) -> Result<&'a Map<String, Value>, String> {
-
 	Doc.get(Key).and_then(Value::as_object).ok_or_else(|| {
 		format!("Ledger_Malformed: {Label}: `{Key}` must be an object")
 	})
@@ -68,7 +66,6 @@ pub fn Array<'a>(
 
 	Label:&str,
 ) -> Result<&'a Vec<Value>, String> {
-
 	Doc.get(Key).and_then(Value::as_array).ok_or_else(|| {
 		format!("Ledger_Malformed: {Label}: `{Key}` must be an array")
 	})
@@ -87,7 +84,6 @@ pub fn Strings(
 
 	Label:&str,
 ) -> Result<Vec<String>, String> {
-
 	let Items = Array(Doc, Key, Label)?;
 
 	let mut Out = Vec::with_capacity(Items.len());
@@ -113,7 +109,6 @@ pub fn Strings(
 ///
 /// Returns `Ledger_Malformed` when `Key` is absent or not a string.
 pub fn Text(Doc:&Value, Key:&str, Label:&str) -> Result<String, String> {
-
 	Doc.get(Key).and_then(Value::as_str).map(str::to_owned).ok_or_else(|| {
 		format!("Ledger_Malformed: {Label}: `{Key}` must be a string")
 	})
@@ -125,7 +120,6 @@ pub fn Text(Doc:&Value, Key:&str, Label:&str) -> Result<String, String> {
 ///
 /// Returns `Ledger_Malformed` when `Key` is absent or not a boolean.
 pub fn Bool(Doc:&Value, Key:&str, Label:&str) -> Result<bool, String> {
-
 	Doc.get(Key).and_then(Value::as_bool).ok_or_else(|| {
 		format!("Ledger_Malformed: {Label}: `{Key}` must be a boolean")
 	})

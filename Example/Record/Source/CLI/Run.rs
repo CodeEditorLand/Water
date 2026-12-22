@@ -29,7 +29,6 @@ fn DefaultRoot() -> PathBuf { std::env::temp_dir().join("ExampleRecord") }
 ///
 /// Returns a message when `Run::Fn` fails.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
-
 	let Root = match Verb {
 		None => DefaultRoot(),
 
@@ -44,19 +43,12 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				"tiles={} active={} clones={} gap={} profiles={} events={} \
 				 receipts={} layers={}",
 				Report.Tile,
-
 				Report.Active,
-
 				Report.Clone,
-
 				Report.Gap,
-
 				Report.Profile,
-
 				Report.Events,
-
 				Report.Receipt,
-
 				Report.Layer
 			);
 

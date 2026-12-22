@@ -13,14 +13,12 @@
 //! - A rest parameter is always marked optional, regardless of its annotation.
 
 use oxc_ast::ast::Function;
-
 use oxc_span::GetSpan;
 
 use super::super::API_Param;
 
 /// Reads the parameters of one API function, including a rest parameter.
 pub fn Fn(Function:&Function<'_>, Text:&str) -> Vec<API_Param> {
-
 	let mut Params:Vec<API_Param> = Vec::new();
 
 	for Param in &Function.params.items {

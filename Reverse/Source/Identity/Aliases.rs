@@ -12,11 +12,9 @@
 //!   `Core::Surface::Aliases`.
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Model;
 
 /// Returns dictionary aliases of schema callables.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<String>) -> BBTreeSet<String> {
-
 	Core::Surface::Aliases(Model, Dictionary)
 }

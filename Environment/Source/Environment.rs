@@ -45,7 +45,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Hosted::{File, JSON, Walk};
 
 /// Roles an environment can be provisioned for.
@@ -53,7 +52,6 @@ pub const Roles:[&str; 3] = ["production", "development", "extension"];
 
 /// Type declarations stubbed for the `development` environment.
 fn Stubs() -> &'static str {
-
 	"declare module \"electron\";\ndeclare module \"original-fs\";\ndeclare \
 	 namespace Electron { type CrossProcessExports = any; }\n"
 }
@@ -63,7 +61,6 @@ fn Stubs() -> &'static str {
 /// `./node_modules` and `./node_modules/@types`, excludes tests, and includes
 /// the `Stubs.d.ts` declarations.
 fn Development_Tsconfig(EditorAbs:&Path, Types:&[String]) -> serde_json::Value {
-
 	let Source = EditorAbs.join("src");
 
 	serde_json::json!({
@@ -89,7 +86,6 @@ fn Manifest(
 
 	Roots:&BBTreeMap<String, String>,
 ) -> serde_json::Value {
-
 	serde_json::json!({
 		"editor": EditorAbs.to_string_lossy(),
 		"ephemeral": true,
@@ -104,7 +100,6 @@ fn Manifest(
 
 /// Whether the named root package exists under `Out/node_modules`.
 fn Root_Present(Out:&Path, Name:&str) -> bool {
-
 	let Modules = Out.join("node_modules");
 
 	let Path = match Name.split_once('/') {
@@ -132,7 +127,6 @@ fn Up_To_Date(
 
 	Types:&[String],
 ) -> Option<usize> {
-
 	if &{
 		let Eliminated:serde_json::Value =
 			JSON::Parse::Fn(&File::Read::Fn(&Out.join("package.json")).ok()?)
@@ -177,7 +171,6 @@ fn Up_To_Date(
 
 			Eliminated
 		} != Development_Tsconfig(EditorAbs, Types)
-
 		{
 			return None;
 		}
@@ -190,7 +183,6 @@ fn Up_To_Date(
 /// `pnpm<ext>` on `PATH` for the `PATHEXT` suffixes (a `.cmd` shim is not
 /// found from the bare name). Falls back to the bare name.
 fn Pnpm_Program() -> std::ffi::OsString {
-
 	#[cfg(windows)]
 	{
 		if let Some(Path) = std::env::var_os("PATH") {
@@ -240,7 +232,6 @@ fn Pnpm_Program() -> std::ffi::OsString {
 /// and `Manifest.json` carry plain absolute paths that TypeScript and pnpm
 /// accept. On other hosts the path is unchanged.
 fn Simplify(Path:PathBuf) -> PathBuf {
-
 	#[cfg(windows)]
 	{
 		let Text = Path.to_string_lossy();
@@ -259,7 +250,6 @@ fn Simplify(Path:PathBuf) -> PathBuf {
 
 /// Wipes `Out`, provisions `Role` there with pnpm, returns installed count.
 pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
-
 	if !Roles.contains(&Role) {
 		return Err("Role_Unknown".into());
 	}
@@ -347,7 +337,6 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 	if let Some(Installed) =
 		Up_To_Date(Out, &OutPackage, Role, &EditorAbs, &Roots, &Types)
-
 	{
 		return Ok(Installed);
 	}
@@ -370,7 +359,6 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 			.status()
 			.map_err(|Error| Error.to_string())?
 			.success()
-
 		{
 			return Err("Install_Failed".into());
 		}
@@ -398,14 +386,12 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 		JSON::Write::Fn(
 			&Out.join("tsconfig.json"),
-
 			&Development_Tsconfig(&EditorAbs, &Types),
 		)?;
 	}
 
 	JSON::Write::Fn(
 		&Out.join("Manifest.json"),
-
 		&Manifest(&EditorAbs, Role, Installed, &Roots),
 	)?;
 
@@ -425,11 +411,8 @@ mod Tests {
 	fn Scratch(Name:&str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir().join(format!(
 			"Environment-{}-{}-{}",
-
 			std::process::id(),
-
 			Name,
-
 			Counter.fetch_add(1, Ordering::SeqCst)
 		));
 
@@ -447,7 +430,6 @@ mod Tests {
 
 		assert_eq!(
 			Fn(&Root, &Root.join("Out"), "unknown"),
-
 			Err("Role_Unknown".into())
 		);
 
@@ -461,7 +443,6 @@ mod Tests {
 
 		assert_eq!(
 			Fn(&Root, &Root.join("Out"), "development"),
-
 			Err("Package_Missing".into())
 		);
 
@@ -479,7 +460,6 @@ mod Tests {
 
 		JSON::Write::Fn(
 			&Editor.join("package.json"),
-
 			&serde_json::json!({ "dependencies": { "minimist": "^1.2.8" } }),
 		)
 		.unwrap();
@@ -495,7 +475,6 @@ mod Tests {
 
 		assert_eq!(
 			Manifest["roles"],
-
 			serde_json::json!(["production", "development", "extension"])
 		);
 
@@ -529,13 +508,11 @@ mod Tests {
 
 		assert_eq!(
 			Config["extends"].as_str(),
-
 			Some(Expected.join("tsconfig.json").to_string_lossy().as_ref())
 		);
 
 		assert_eq!(
 			Config["compilerOptions"]["rootDir"].as_str(),
-
 			Some(Expected.to_string_lossy().as_ref())
 		);
 
@@ -584,7 +561,6 @@ mod Tests {
 
 		JSON::Write::Fn(
 			&Editor.join("package.json"),
-
 			&serde_json::json!({ "dependencies": { "left-pad": "1.0.0" } }),
 		)
 		.unwrap();
@@ -610,7 +586,6 @@ mod Tests {
 
 		JSON::Write::Fn(
 			&Out.join("Manifest.json"),
-
 			&Manifest(&EditorAbs, "production", 2, &Roots),
 		)
 		.unwrap();
@@ -625,14 +600,12 @@ mod Tests {
 
 		assert_eq!(
 			Up_To_Date(&Out, &Package, "production", &EditorAbs, &Roots, &[]),
-
 			Some(2)
 		);
 
 		assert_eq!(
 			Up_To_Date(
 				&Out,
-
 				&serde_json::json!({
 					"dependencies": { "left-pad": "2.0.0" },
 					"devDependencies": {},
@@ -640,16 +613,11 @@ mod Tests {
 					"private": true,
 					"version": "1.0.0"
 				}),
-
 				"production",
-
 				&EditorAbs,
-
 				&Roots,
-
 				&[]
 			),
-
 			None
 		);
 

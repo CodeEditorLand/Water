@@ -83,13 +83,11 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 /// Explicit R2P2 switch states. `Gap` is the demotion/refusal state.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum State {
-
 	DriverCandidate,
 
 	Observed,
@@ -105,7 +103,6 @@ pub enum State {
 
 /// Returns the ledger spelling of a state.
 pub fn State_Name(State:State) -> &'static str {
-
 	match State {
 		State::DriverCandidate => "DriverCandidate",
 
@@ -123,7 +120,6 @@ pub fn State_Name(State:State) -> &'static str {
 
 /// Parses a ledger state name; unknown names are `None`.
 pub fn State_Parse(Name:&str) -> Option<State> {
-
 	match Name {
 		"DriverCandidate" => Some(State::DriverCandidate),
 
@@ -143,7 +139,6 @@ pub fn State_Parse(Name:&str) -> Option<State> {
 
 /// True only for the state allowed to emit product rows.
 pub fn Emits_Product(State:State) -> bool {
-
 	matches!(State, State::ProductTile)
 }
 
@@ -159,7 +154,6 @@ pub fn Promote(
 
 	Gate:bool,
 ) -> Result<State, String> {
-
 	if From == To {
 		return Err(format!("RouteState refused: Already_{}", State_Name(To)));
 	}
@@ -201,7 +195,6 @@ pub fn Promote(
 		if !matches!(From, State::Observed | State::Corroborated) {
 			return Err(format!(
 				"RouteState refused: ProductTile_From_{}",
-
 				State_Name(From)
 			));
 		}
@@ -220,7 +213,6 @@ pub fn Promote(
 		if !matches!(From, State::Observed | State::Classified) {
 			return Err(format!(
 				"RouteState refused: Corroborated_From_{}",
-
 				State_Name(From)
 			));
 		}
@@ -232,7 +224,6 @@ pub fn Promote(
 		if From != State::DriverCandidate {
 			return Err(format!(
 				"RouteState refused: Observed_From_{}",
-
 				State_Name(From)
 			));
 		}
@@ -244,7 +235,6 @@ pub fn Promote(
 		if !matches!(From, State::DriverCandidate | State::Observed) {
 			return Err(format!(
 				"RouteState refused: Classified_From_{}",
-
 				State_Name(From)
 			));
 		}
@@ -254,9 +244,7 @@ pub fn Promote(
 
 	Err(format!(
 		"RouteState refused: Illegal_Transition: {} -> {}",
-
 		State_Name(From),
-
 		State_Name(To)
 	))
 }
@@ -264,7 +252,6 @@ pub fn Promote(
 /// Demotes a row back to `Gap` when its witness is stale; `Gap` itself is
 /// refused.
 pub fn Demote(From:State) -> Result<State, String> {
-
 	if From == State::Gap {
 		return Err("RouteState refused: Already_Gap".into());
 	}
@@ -274,7 +261,6 @@ pub fn Demote(From:State) -> Result<State, String> {
 
 /// A `Policy.json` surface row, reduced to the fields the switch needs.
 struct Policy_Row {
-
 	Strategy:Option<String>,
 
 	Effect:Option<String>,
@@ -286,7 +272,6 @@ struct Policy_Row {
 
 /// A `Corroboration.json` row, reduced to the fields the switch needs.
 struct Corroboration_Row {
-
 	Sources:Vec<String>,
 
 	Independent:bool,
@@ -299,12 +284,9 @@ struct Corroboration_Row {
 /// Resolves the directory holding `Coverage.json` / `RouteState.json`
 /// through the shared Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-
 	Hosted::File::ResolveMarked::Fn(
 		WaterDir,
-
 		"Target",
-
 		&["Coverage.json", "RouteState.json"],
 	)
 }
@@ -312,7 +294,6 @@ fn Target_Dir(WaterDir:&Path) -> PathBuf {
 /// Reads string arrays from a JSON object; missing or non-array values are
 /// empty, and empty strings are ignored.
 pub(crate) fn Strings_Of(Value:&Value, Key:&str) -> BBTreeSet<String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Some(Rows) = Value.get(Key).and_then(|Item| Item.as_array()) else {
@@ -335,7 +316,6 @@ pub(crate) fn Strings_Of(Value:&Value, Key:&str) -> BBTreeSet<String> {
 fn Policy_Of(
 	Target:&Path,
 ) -> Result<(BBTreeMap<String, Policy_Row>, bool), String> {
-
 	let mut Out:BBTreeMap<String, Policy_Row> = BBTreeMap::new();
 
 	let Path = Target.join("Policy.json");
@@ -349,7 +329,6 @@ fn Policy_Of(
 	})?;
 
 	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
-
 	else {
 		return Ok((Out, true));
 	};
@@ -359,7 +338,6 @@ fn Policy_Of(
 			.get("Surface")
 			.and_then(|Item| Item.as_str())
 			.filter(|Item| !Item.trim().is_empty())
-
 		else {
 			continue;
 		};
@@ -374,12 +352,10 @@ fn Policy_Of(
 
 		let Skip =
 			Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
-
 				|| Strategy.as_deref() == Some("Skip");
 
 		Out.insert(
 			Surface.to_string(),
-
 			Policy_Row {
 				Strategy,
 				Effect,
@@ -400,7 +376,6 @@ fn Policy_Of(
 fn Unobservable_Of(
 	Target:&Path,
 ) -> Result<(BBTreeMap<String, String>, bool), String> {
-
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Path = Target.join("Unobservable.json");
@@ -416,7 +391,6 @@ fn Unobservable_Of(
 	let Some(Rows) = Value.as_array() else {
 		return Err(format!(
 			"RouteState refused: {}: expected an array of unobservable rows",
-
 			Path.display()
 		));
 	};
@@ -431,12 +405,10 @@ fn Unobservable_Of(
 						"RouteState refused: {}: unobservable row {} missing \
 					 non-empty string `Surface`",
 						Path.display(),
-
 						Index
 					)
 				})?
 				.to_string(),
-
 			Row.get("Witness")
 				.and_then(|Item| Item.as_str())
 				.filter(|Item| !Item.trim().is_empty())
@@ -445,7 +417,6 @@ fn Unobservable_Of(
 						"RouteState refused: {}: unobservable row {} missing \
 					 non-empty string `Witness`",
 						Path.display(),
-
 						Index
 					)
 				})?
@@ -465,7 +436,6 @@ fn Corroboration_Of(
 
 	Target:&Path,
 ) -> Result<(BBTreeMap<String, Corroboration_Row>, bool), String> {
-
 	let mut Out:BBTreeMap<String, Corroboration_Row> = BBTreeMap::new();
 
 	let Target_Path = Target.join("Corroboration.json");
@@ -487,7 +457,6 @@ fn Corroboration_Of(
 	let Some(Rows) = Value.as_array() else {
 		return Err(format!(
 			"RouteState refused: {}: expected an array of corroboration rows",
-
 			Path.display()
 		));
 	};
@@ -502,20 +471,17 @@ fn Corroboration_Of(
 					"RouteState refused: {}: corroboration row {} missing \
 					 non-empty string `Surface`",
 					Path.display(),
-
 					Index
 				)
 			})?;
 
 		let Some(Source_Rows) =
 			Row.get("Sources").and_then(|Item| Item.as_array())
-
 		else {
 			return Err(format!(
 				"RouteState refused: {}: corroboration row {} missing array \
 				 `Sources`",
 				Path.display(),
-
 				Index
 			));
 		};
@@ -532,7 +498,6 @@ fn Corroboration_Of(
 							"RouteState refused: {}: corroboration row {} \
 						 `Sources` must contain non-empty strings",
 							Path.display(),
-
 							Index
 						)
 					})?
@@ -545,7 +510,6 @@ fn Corroboration_Of(
 				"RouteState refused: {}: corroboration row {} has empty \
 				 `Sources`",
 				Path.display(),
-
 				Index
 			));
 		}
@@ -558,7 +522,6 @@ fn Corroboration_Of(
 					"RouteState refused: {}: corroboration row {} missing \
 					 boolean `Independent`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -571,7 +534,6 @@ fn Corroboration_Of(
 					"RouteState refused: {}: corroboration row {} missing \
 					 boolean `Agree`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -585,7 +547,6 @@ fn Corroboration_Of(
 					"RouteState refused: {}: corroboration row {} missing \
 					 non-empty string `Witness`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -603,7 +564,6 @@ fn Corroboration_Of(
 				"RouteState refused: {}: corroboration row {}: \
 				 Independent_Requires_Agree",
 				Path.display(),
-
 				Index
 			));
 		}
@@ -618,7 +578,6 @@ fn Corroboration_Of(
 					"RouteState refused: {}: corroboration row {}: \
 					 Independent_Requires_Two_Families",
 					Path.display(),
-
 					Index
 				));
 			}
@@ -626,7 +585,6 @@ fn Corroboration_Of(
 
 		Out.insert(
 			Surface.to_string(),
-
 			Corroboration_Row {
 				Sources:Sources.into_iter().collect(),
 
@@ -649,7 +607,6 @@ fn Corroboration_Of(
 /// for gated or invalid rows). Never promotes surfaces or mutates existing
 /// promotions.
 fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
-
 	let Policy_Path = Target.join("Policy.json");
 
 	let mut Raw:Vec<Value> = Vec::new();
@@ -662,12 +619,10 @@ fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
 				format!("RouteState refused: Policy_Unreadable: {Error}")
 			})?
 			.get("routes")
-
 		{
 			let Some(Rows) = Routes_Value.as_array() else {
 				return Err(format!(
 					"RouteState refused: {}: `routes` must be an array",
-
 					Policy_Path.display()
 				));
 			};
@@ -679,7 +634,6 @@ fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
 						.and_then(Value::as_str)
 						.map(|Text| !Text.trim().is_empty())
 						.unwrap_or(false)
-
 					{
 						return Err(format!(
 							"RouteState refused: {}: route row {Index} \
@@ -750,7 +704,6 @@ fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
 			.and_then(Value::as_str)
 			.map(|Text| !Text.is_empty())
 			.unwrap_or(false)
-
 		{
 			Text("Strategy")
 		} else if Status == "Valid" {
@@ -812,14 +765,12 @@ fn Routes_Of(Target:&Path) -> Result<Vec<Value>, String> {
 
 /// An existing promoted `ProductTile` row carried forward from a prior ledger.
 struct Existing_Promoted_Row {
-
 	From:String,
 }
 
 /// Existing `RouteState.json` fields that survive a rebuild: promoted rows and
 /// the promotion/demotion history.
 struct Existing_Ledger {
-
 	Promoted:BBTreeMap<String, Existing_Promoted_Row>,
 
 	Promotions:Vec<Value>,
@@ -833,7 +784,6 @@ struct Existing_Ledger {
 /// and `demotions`. A missing ledger yields `None`; malformed JSON, malformed
 /// arrays or an invalid promoted row is refused.
 fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
-
 	let Path = Target.join("RouteState.json");
 
 	if !Path.is_file() {
@@ -847,7 +797,6 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 	if !Value.is_object() {
 		return Err(format!(
 			"RouteState refused: {}: expected a route-state object",
-
 			Path.display()
 		));
 	}
@@ -859,7 +808,6 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 		let Some(Rows) = Rows_Value.as_array() else {
 			return Err(format!(
 				"RouteState refused: {}: `surfaces` must be an array",
-
 				Path.display()
 			));
 		};
@@ -874,7 +822,6 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 						"RouteState refused: {}: existing row {} missing \
 						 non-empty string `Surface`",
 						Path.display(),
-
 						Index
 					)
 				})?;
@@ -885,12 +832,10 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 						"RouteState refused: {}: existing row {} missing \
 						 string `State`",
 						Path.display(),
-
 						Index
 					)
 				},
 			)? != State_Name(State::ProductTile)
-
 			{
 				continue;
 			}
@@ -913,9 +858,7 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 					.get("Product")
 					.and_then(|Item| Item.as_bool())
 					.unwrap_or(false))
-
 				|| !matches!(From, "Observed" | "Corroborated")
-
 			{
 				return Err(format!(
 					"RouteState refused: Existing_ProductTile_Invalid: \
@@ -932,7 +875,6 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 
 			Promoted.insert(
 				Surface.to_string(),
-
 				Existing_Promoted_Row { From:From.to_string() },
 			);
 		}
@@ -946,7 +888,6 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 				Item.as_array().cloned().ok_or_else(|| {
 					format!(
 						"RouteState refused: {}: `{Key}` must be an array",
-
 						Path.display()
 					)
 				})
@@ -975,7 +916,6 @@ fn Existing_Of(Target:&Path) -> Result<Option<Existing_Ledger>, String> {
 /// existing promoted `ProductTile` row is invalid or lost corroboration, or
 /// `RouteState.json` cannot be written or fails validation.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let Target = Target_Dir(WaterDir);
 
 	let Coverage_Path = Target.join("Coverage.json");
@@ -983,7 +923,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Coverage = Hosted::JSON::Read::Fn(&Coverage_Path).map_err(|Error| {
 		format!(
 			"RouteState refused: Coverage_Unreadable: {}: {Error}",
-
 			Coverage_Path.display()
 		)
 	})?;
@@ -994,7 +933,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.ok_or_else(|| {
 			format!(
 				"RouteState refused: Coverage_Route_Missing: {}",
-
 				Coverage_Path.display()
 			)
 		})?;
@@ -1056,15 +994,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	for Set in [
 		&Route_Declared,
-
 		&Route_Observed,
-
 		&Route_Policy_Skipped,
-
 		&Route_Unobservable,
-
 		&Route_Control,
-
 		&Route_Gap,
 	] {
 		for Item in Set.iter() {
@@ -1114,7 +1047,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				Some(Row) if !Row.Agree => (State::Gap, "Disagreement"),
 
 				Some(Row)
-
 					if Row.Independent
 						&& Row.Agree
 						&& Hosted::SourceFamily::Independent::Fn(
@@ -1211,7 +1143,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let Preserved = if let Some(Row) =
 			Existing.as_ref().and_then(|Ledger| Ledger.Promoted.get(Surface))
-
 		{
 			if !(State == State::Corroborated
 				&& !Route_Gap.contains(Surface)
@@ -1236,13 +1167,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				Some(Row) => {
 					(
 						State::ProductTile,
-
 						Some(Row.From.clone()),
-
 						true,
-
 						true,
-
 						true,
 					)
 				},
@@ -1250,13 +1177,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				None => {
 					(
 						State,
-
 						From.map(str::to_string),
-
 						State == State::Corroborated,
-
 						false,
-
 						Emits_Product(State),
 					)
 				},
@@ -1448,7 +1371,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 /// Returns `RouteState refused: ...` when the ledger is missing, malformed or
 /// violates a switch invariant.
 pub fn Check(WaterDir:&Path) -> Result<String, String> {
-
 	let Target = Target_Dir(WaterDir);
 
 	let Path = Target.join("RouteState.json");
@@ -1456,27 +1378,23 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!(
 			"RouteState refused: Ledger_Unreadable: {}: {Error}",
-
 			Path.display()
 		)
 	})?;
 
 	let Some(Surfaces) = Value.get("surfaces").and_then(|Item| Item.as_array())
-
 	else {
 		return Err("RouteState refused: Surfaces_Missing".into());
 	};
 
 	let Some(Counts_Value) =
 		Value.get("counts").and_then(|Item| Item.as_object())
-
 	else {
 		return Err("RouteState refused: Counts_Missing".into());
 	};
 
 	let Some(States_Value) =
 		Value.get("states").and_then(|Item| Item.as_object())
-
 	else {
 		return Err("RouteState refused: States_Missing".into());
 	};
@@ -1585,7 +1503,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 				.and_then(|Item| Item.as_array())
 				.map(|Items| {
 					!Items.is_empty()
-
 						&& Items.iter().all(|Item| {
 							Item.as_str()
 								.map(|Text| !Text.trim().is_empty())
@@ -1602,7 +1519,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 					.get("Agree")
 					.and_then(|Item| Item.as_bool())
 					.is_some())
-
 			{
 				return Err(format!(
 					"RouteState refused: Corroboration_Malformed: {Surface}"
@@ -1648,9 +1564,7 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 		if State == State::ProductTile {
 			if Row.get("From").and_then(|Item| Item.as_str()).unwrap_or("")
-
 				== State_Name(State::DriverCandidate)
-
 			{
 				return Err(format!(
 					"RouteState refused: DriverCandidate_To_ProductTile: \
@@ -1675,9 +1589,7 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 		if State == State::Corroborated {
 			if Row.get("From").and_then(|Item| Item.as_str()).unwrap_or("")
-
 				== State_Name(State::DriverCandidate)
-
 			{
 				return Err(format!(
 					"RouteState refused: \
@@ -1686,7 +1598,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			}
 
 			if Corroboration.is_none()
-
 				|| !Corroboration_Independent
 				|| !Corroboration_Agree
 			{
@@ -1708,7 +1619,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 		if State == State::Observed
 			&& Corroboration.is_some()
-
 			&& Corroboration_Independent
 			&& Corroboration_Agree
 			&& Corroboration_Family_Independent
@@ -1733,7 +1643,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 			if !matches!(
 				Classification,
-
 				"PolicySkipped" | "Unobservable" | "Control"
 			) {
 				return Err(format!(
@@ -1748,7 +1657,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 				.unwrap_or("")
 				.trim()
 				.is_empty()
-
 			{
 				return Err(format!(
 					"RouteState refused: Classified_Missing_Witness: {Surface}"
@@ -1760,7 +1668,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			.get("Classification")
 			.and_then(|Item| Item.as_str())
 			.unwrap_or("")
-
 			== "Disagreement"
 		{
 			if State != State::Gap {
@@ -1782,7 +1689,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 				.unwrap_or("")
 				.trim()
 				.is_empty()
-
 			{
 				return Err(format!(
 					"RouteState refused: Disagreement_Missing_Witness: \
@@ -1801,15 +1707,10 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 	for State in [
 		State::DriverCandidate,
-
 		State::Observed,
-
 		State::Classified,
-
 		State::Corroborated,
-
 		State::ProductTile,
-
 		State::Gap,
 	] {
 		let Key = State_Name(State);
@@ -1846,7 +1747,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 				"RouteState refused: Count_Mismatch: {Key} expected {} found \
 				 {}",
 				Expected_Names.len(),
-
 				Listed_Count
 			));
 		}
@@ -1860,9 +1760,7 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 	if Total != Surfaces.len() {
 		return Err(format!(
 			"RouteState refused: Count_Mismatch: total expected {} found {}",
-
 			Surfaces.len(),
-
 			Total
 		));
 	}
@@ -1895,7 +1793,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 	Check_Count(
 		"corroborationDisagreementGaps",
-
 		Corroboration_Disagreement_Gaps,
 	)?;
 
@@ -1955,7 +1852,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 
 			if !matches!(
 				Route_State,
-
 				"ProductTile" | "Classified" | "DriverCandidate"
 			) {
 				return Err(format!(
@@ -1977,7 +1873,6 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 					.unwrap_or("")
 					.trim()
 					.is_empty()
-
 				{
 					return Err(format!(
 						"RouteState refused: Route_Classified_Missing_Reason: \
@@ -2006,23 +1901,17 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 		"routeState total {} DriverCandidate {} Observed {} Classified {} \
 		 Corroborated {} ProductTile {} Gap {}",
 		Surfaces.len(),
-
 		Expected
 			.get(State_Name(State::DriverCandidate))
 			.map(Vec::len)
 			.unwrap_or(0),
-
 		Expected.get(State_Name(State::Observed)).map(Vec::len).unwrap_or(0),
-
 		Expected.get(State_Name(State::Classified)).map(Vec::len).unwrap_or(0),
-
 		Expected
 			.get(State_Name(State::Corroborated))
 			.map(Vec::len)
 			.unwrap_or(0),
-
 		Expected.get(State_Name(State::ProductTile)).map(Vec::len).unwrap_or(0),
-
 		Expected.get(State_Name(State::Gap)).map(Vec::len).unwrap_or(0),
 	))
 }

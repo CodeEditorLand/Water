@@ -3,7 +3,6 @@
 use std::path::Path;
 
 use Hosted::TS;
-
 use Schema::Schema::{Method, Model};
 
 pub mod Package;
@@ -90,7 +89,6 @@ const CallSites_Note:&str = include_str!("../Assets/Synthetic/CallSites.md");
 /// method-signature parse error, `Policy_Missing`, `Policy_Invalid: <reason>`,
 /// or a write error.
 pub fn Fn(Model:&Model, Dictionary:&Path, Out:&Path) -> Result<usize, String> {
-
 	let WaterDir = Dictionary.parent().unwrap_or(Path::new("."));
 
 	With_Policy(Model, Dictionary, WaterDir, None, Out)
@@ -115,7 +113,6 @@ pub fn With_Policy(
 
 	Out:&Path,
 ) -> Result<usize, String> {
-
 	let Dictionary_Text = Hosted::File::Read::Fn(Dictionary)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
@@ -125,24 +122,20 @@ pub fn With_Policy(
 
 	let Surfaces = crate::Build::Read_Policy(WaterDir, Policy)?;
 
-    let Combined = format!("{}\n\n{}\n", crate::Extension::Text, Synthetic);
+	let Combined = format!("{}\n\n{}\n", crate::Extension::Text, Synthetic);
 
 	Hosted::File::Ensure::Fn(Out)?;
 
 	Eliminate::Emit::Write(
 		&Out.join("extension.js"),
-
 		&Combined,
-
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Eliminate::Emit::Write(
 		&Out.join("Dictionary.json"),
-
 		&Dictionary_Text,
-
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -168,7 +161,6 @@ pub fn With_Policy(
 /// Returns `Schema_Has_No_Languages_Methods` or the `Params` parse error of a
 /// method signature.
 pub fn Text_Of(Model:&Model) -> Result<String, String> {
-
 	let Methods = Package::Languages_Methods(Model);
 
 	if Methods.is_empty() {
@@ -204,7 +196,6 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 		Out.Line(&Call_Site(
 			&Method.Name,
-
 			&{
 				let Eliminated:Vec<String> = Params
 					.iter()
@@ -233,9 +224,7 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 	Out.Line(&TS::Const::Fn(
 		"__WaterSyntheticMethods",
-
 		None,
-
 		&TS::InlineArray::Fn(&{
 			let Eliminated:Vec<String> = Methods
 				.iter()
@@ -248,16 +237,13 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 	Out.Line(&TS::Const::Fn(
 		"__WaterSyntheticCalls",
-
 		None,
-
 		&TS::InlineObject::Fn(&{
 			let Eliminated:Vec<String> = Methods
 				.iter()
 				.map(|Each| {
 					TS::Property::Fn(
 						&Each.Name,
-
 						&format!("__WaterSynthetic_{}", Each.Name),
 					)
 				})
@@ -269,15 +255,12 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 	Out.Line(&TS::Const::Fn(
 		"__WaterSyntheticExtras",
-
 		None,
-
 		&TS::InlineObject::Fn(&{
 			let Eliminated:Vec<String> = Comment_Controller
 				.map(|_| {
 					TS::Property::Fn(
 						&TS::Quote::Fn(Comments_Surface),
-
 						Comments_Function,
 					)
 				})
@@ -299,7 +282,6 @@ pub fn Text_Of(Model:&Model) -> Result<String, String> {
 
 /// Renders one schema-derived call site function.
 fn Call_Site(Name:&str, Args:&str) -> String {
-
 	let Body =
 		TS::Block::Fn(&[TS::Call::Fn("VSCode.languages", Name, Args, true)]);
 
@@ -309,12 +291,9 @@ fn Call_Site(Name:&str, Args:&str) -> String {
 /// Renders the schema-derived `comments.createCommentController` call site,
 /// disposing the returned controller through `__WaterSyntheticDispose`.
 fn Comments_Call_Site(Args:&str) -> String {
-
 	let Create = TS::Const::Fn(
 		"Controller",
-
 		None,
-
 		&TS::Invoke::Fn("VSCode.comments", "createCommentController", Args),
 	);
 
@@ -328,7 +307,6 @@ fn Comments_Call_Site(Args:&str) -> String {
 
 /// Renders the command-registration function with one push per method.
 fn Commands_Function(Methods:&[&Method]) -> String {
-
 	let mut Statements:Vec<String> =
 		vec![TS::Const::Fn("Commands", None, &TS::InlineArray::Fn(&[]))];
 
@@ -340,35 +318,26 @@ fn Commands_Function(Methods:&[&Method]) -> String {
 
 	TS::Function::Fn(
 		"__WaterSyntheticCommands",
-
 		&[],
-
 		None,
-
 		&TS::Block::Fn(&Statements),
 	)
 }
 
 /// Renders one command push for a schema method.
 fn Command_Push(Name:&str) -> String {
-
 	let Command = TS::Quote::Fn(&format!("waterProbe.call.{Name}"));
 
 	let Surface = TS::Quote::Fn(&format!("VSCodeAPI/languages/{Name}"));
 
 	let Handler = TS::Arrow::Fn(
 		None,
-
 		&[],
-
 		None,
-
 		&TS::Invoke_Function::Fn(
 			"__WaterSyntheticCall",
-
 			&TS::Args::Fn(&[
 				Surface,
-
 				TS::Member::Fn("__WaterSyntheticCalls", Name),
 			]),
 		),
@@ -376,9 +345,7 @@ fn Command_Push(Name:&str) -> String {
 
 	let Registered = TS::Invoke::Fn(
 		"VSCode.commands",
-
 		"registerCommand",
-
 		&TS::Args::Fn(&[Command, Handler]),
 	);
 

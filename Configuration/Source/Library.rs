@@ -6,8 +6,8 @@
 //!   `Weave`, `Fabric`), unit (`Tile`, `State`, `Layer`, `LayerKind`, `Seep`),
 //!   repository (`Repository`), process (`Splash`), profile (`Event`,
 //!   `Profile`) and demo (`Example`).
-//! - Re-exports the generator and probe crates under their `LibraryWater::*` names:
-//!   `Map::Map`, `Surface::Surface`, `Emit::Emit`, `Shock::Shock`,
+//! - Re-exports the generator and probe crates under their `LibraryWater::*`
+//!   names: `Map::Map`, `Surface::Surface`, `Emit::Emit`, `Shock::Shock`,
 //!   `Environment::Environment`, `Typecheck::Typecheck`, and `Hosted::{Code,
 //!   File, JSON, Walk}`.
 //! - `Version:&str`: `CARGO_PKG_VERSION` of the Water crate.

@@ -61,15 +61,12 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
-
 use Schema::Schema::Model;
 
 /// Computes the coverage ledger, writes `<WaterDir>/Coverage.json`, and
 /// returns the written JSON value.
 pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
-
 	let Model = Load_Schema(WaterDir, Editor)?;
 
 	let Schema_Declared = Core::Surface::Declared(&Model);
@@ -94,15 +91,10 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 
 	let (Observed, Unmatched, Control, Observed_Present) = Observed_Of(
 		WaterDir,
-
 		&Schema_Declared,
-
 		&Dictionary,
-
 		&Route_Declared,
-
 		&Shape_Of,
-
 		&Proxy_Order,
 	)?;
 
@@ -110,7 +102,6 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.iter()
 		.filter(|Item| {
 			Observed.contains(*Item)
-
 				|| Observed
 					.iter()
 					.any(|Name| Item.ends_with(&format!("/{Name}")))
@@ -128,9 +119,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.iter()
 		.filter(|Item| {
 			!Policy_Surfaces.contains(*Item)
-
 				&& !Control.contains(*Item)
-
 				&& !Route_Policy.contains(*Item)
 		})
 		.cloned()
@@ -146,9 +135,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.iter()
 		.filter(|Item| {
 			!Route_Observed.contains(*Item)
-
 				&& !Route_Policy.contains(*Item)
-
 				&& !Route_Unobservable.contains(*Item)
 		})
 		.cloned()
@@ -244,7 +231,6 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 /// Reads `<WaterDir>/Schema.json` when present, otherwise parses the Editor's
 /// vendored `languageFeatures.ts` and `extHost.api.impl.ts` via `Schema`.
 fn Load_Schema(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
-
 	let SchemaPath = WaterDir.join("Schema.json");
 
 	if SchemaPath.is_file() {
@@ -259,7 +245,6 @@ fn Load_Schema(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
 /// Resolves the two schema TypeScript sources under an Editor root (repo root
 /// with `src/`, or the `src/` directory itself).
 pub fn Editor_Paths(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
-
 	let Features = Path::new("vs")
 		.join("editor")
 		.join("common")
@@ -294,7 +279,6 @@ pub fn Editor_Paths(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (unmatched).
 pub fn Normalize(Port:&str, Declared:&BBTreeSet<String>) -> Option<String> {
-
 	Core::Surface::Normalize(Port, Declared)
 }
 
@@ -309,13 +293,11 @@ pub fn Normalize_Preferred(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Option<String> {
-
 	Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
 }
 
 /// Emitted surfaces from exact map rows and generated Water artifacts.
 fn Emitted_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let MapPath = WaterDir.join("Map").join("Mountain.json");
@@ -367,7 +349,6 @@ fn Emitted_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 				Some("rs") => {
 					if let Some(Stem) =
 						File.file_stem().and_then(|Item| Item.to_str())
-
 					{
 						Insert(&mut Out, Stem);
 					}
@@ -399,11 +380,8 @@ fn Observed_Of(
 	Proxy_Order:&[String],
 ) -> Result<
 	(BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>, bool),
-
 	String,
-
 > {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Unmatched:BBTreeSet<String> = BBTreeSet::new();
@@ -426,9 +404,7 @@ fn Observed_Of(
 				.ok_or_else(|| {
 					format!(
 						"{}: event {} missing string `Port`",
-
 						EventsPath.display(),
-
 						Index
 					)
 				})?;
@@ -441,15 +417,10 @@ fn Observed_Of(
 
 			if let Some(Name) = Normalize_Port(
 				Port,
-
 				Schema,
-
 				Dictionary,
-
 				Route,
-
 				Shape_Of,
-
 				Proxy_Order,
 			) {
 				Insert(&mut Out, &Name);
@@ -477,22 +448,16 @@ fn Observed_Of(
 				.ok_or_else(|| {
 					format!(
 						"{}: tile receipt missing string `Surface`",
-
 						File.display()
 					)
 				})?;
 
 			if let Some(Name) = Normalize_Port(
 				Surface,
-
 				Schema,
-
 				Dictionary,
-
 				Route,
-
 				Shape_Of,
-
 				Proxy_Order,
 			) {
 				Insert(&mut Out, &Name);
@@ -521,7 +486,6 @@ fn Normalize_Port(
 
 	Proxy_Order:&[String],
 ) -> Option<String> {
-
 	if let Some(Name) = Normalize_Preferred(Port, Schema, Dictionary) {
 		return Some(Name);
 	}
@@ -532,7 +496,6 @@ fn Normalize_Port(
 		}
 
 		if let Some(Name) = Normalize_Preferred(&Canonical, Schema, Dictionary)
-
 		{
 			return Some(Name);
 		}
@@ -544,7 +507,6 @@ fn Normalize_Port(
 		}
 
 		if let Some(Name) = Normalize_Preferred(&Canonical, Schema, Dictionary)
-
 		{
 			return Some(Name);
 		}
@@ -567,7 +529,6 @@ pub fn Canonical_Port_By_Method(
 
 	Shape_Of:&BBTreeMap<String, Vec<String>>,
 ) -> Option<String> {
-
 	let Parts:Vec<&str> = Port.split('/').collect();
 
 	if Parts.len() < 3 || Parts[0] != "ExtHostRPC" {
@@ -597,7 +558,6 @@ pub fn Canonical_Port(
 
 	Proxy_Order:&[String],
 ) -> Option<String> {
-
 	let Parts:Vec<&str> = Port.split('/').collect();
 
 	if Parts.len() >= 3 && Parts[0] == "ExtHostRPC" {
@@ -643,7 +603,6 @@ pub fn Canonical_Port(
 
 /// Reads `<WaterDir>/Protocol.json` `shapeMethods` as method -> shapes.
 pub fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
-
 	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	let Path = WaterDir.join("Protocol.json");
@@ -657,7 +616,6 @@ pub fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 	};
 
 	let Some(Map) = Value.get("shapeMethods").and_then(|Item| Item.as_object())
-
 	else {
 		return Out;
 	};
@@ -677,7 +635,6 @@ pub fn Shape_Of_Method(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 
 /// Reads `<WaterDir>/Protocol.json` `proxyOrder` in `MainContext` order.
 pub fn Proxy_Order_Of(WaterDir:&Path) -> Vec<String> {
-
 	let Path = WaterDir.join("Protocol.json");
 
 	let Ok(Text) = Hosted::File::Read::Fn(&Path) else {
@@ -701,7 +658,6 @@ pub fn Proxy_Order_Of(WaterDir:&Path) -> Vec<String> {
 
 /// Reads `<WaterDir>/Policy.json` rows marked `Skip`/`Strategy: Skip`.
 fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = WaterDir.join("Policy.json");
@@ -714,7 +670,6 @@ fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
-
 	else {
 		return Ok(Out);
 	};
@@ -723,7 +678,6 @@ fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 		if !(Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
 			|| Row.get("Strategy").and_then(|Item| Item.as_str())
 				== Some("Skip"))
-
 		{
 			continue;
 		}
@@ -738,7 +692,6 @@ fn Policy_Skipped_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 /// Reads `<WaterDir>/Policy.json` `surfaces[].Surface` names.
 fn Policy_Surfaces_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = WaterDir.join("Policy.json");
@@ -751,7 +704,6 @@ fn Policy_Surfaces_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
-
 	else {
 		return Ok(Out);
 	};
@@ -768,7 +720,6 @@ fn Policy_Surfaces_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 /// Reads optional `<WaterDir>/Unobservable.json` rows `{Surface, Witness}`
 /// (a JSON array) and returns the classified surfaces.
 fn Unobservable_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = WaterDir.join("Unobservable.json");
@@ -795,9 +746,7 @@ fn Unobservable_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 			.ok_or_else(|| {
 				format!(
 					"{}: unobservable row {} missing non-empty string `Surface`",
-
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -807,13 +756,10 @@ fn Unobservable_Of(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 			.and_then(|Item| Item.as_str())
 			.map(|Item| Item.trim().is_empty())
 			.unwrap_or(true)
-
 		{
 			return Err(format!(
 				"{}: unobservable row {} missing non-empty string `Witness`",
-
 				Path.display(),
-
 				Index
 			));
 		}
@@ -833,7 +779,6 @@ fn Route_Declared_Of(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> BBTreeSet<String> {
-
 	let mut Out = Dictionary.clone();
 
 	let Protocol_Path = WaterDir.join("Protocol.json");
@@ -842,7 +787,6 @@ fn Route_Declared_Of(
 		if let Ok(Value) = Hosted::JSON::Parse::Fn(&Text) {
 			if let Some(Shapes) =
 				Value.get("shapeSignatures").and_then(|Item| Item.as_object())
-
 			{
 				for Shape in Shapes.keys() {
 					Insert(&mut Out, &format!("ExtHostRPC/{Shape}"));
@@ -858,7 +802,6 @@ fn Route_Declared_Of(
 
 		Insert(
 			&mut Out,
-
 			&format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name),
 		);
 	}
@@ -876,7 +819,6 @@ fn Route_Declared_Of(
 
 /// Hard route gate: `gap == 0`, `policyMissing == 0` and `unmatched == 0`.
 pub fn Check(WaterDir:&Path) -> Result<String, String> {
-
 	let Path = WaterDir.join("Coverage.json");
 
 	let Value = Hosted::JSON::Read::Fn(&Path)
@@ -905,22 +847,17 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 			"route gap {} policyMissing {} unmatched {} (gap sample: {:?}; \
 			 policyMissing sample: {:?}; unmatched sample: {:?})",
 			Gap.len(),
-
 			Policy_Missing.len(),
-
 			Unmatched.len(),
-
 			Gap.iter()
 				.take(5)
 				.filter_map(|Item| Item.as_str())
 				.collect::<Vec<_>>(),
-
 			Policy_Missing
 				.iter()
 				.take(5)
 				.filter_map(|Item| Item.as_str())
 				.collect::<Vec<_>>(),
-
 			Unmatched
 				.iter()
 				.take(5)
@@ -935,20 +872,15 @@ pub fn Check(WaterDir:&Path) -> Result<String, String> {
 		"route declared {} observed {} policySkipped {} unobservable {} control \
 		 {} gap 0 policyMissing 0 unmatched 0",
 		Counts.get("declared").and_then(|Item| Item.as_u64()).unwrap_or(0),
-
 		Counts.get("observed").and_then(|Item| Item.as_u64()).unwrap_or(0),
-
 		Counts.get("policySkipped").and_then(|Item| Item.as_u64()).unwrap_or(0),
-
 		Counts.get("unobservable").and_then(|Item| Item.as_u64()).unwrap_or(0),
-
 		Counts.get("control").and_then(|Item| Item.as_u64()).unwrap_or(0),
 	))
 }
 
 /// Inserts a non-empty exact name verbatim.
 fn Insert(Set:&mut BBTreeSet<String>, Name:&str) {
-
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}

@@ -47,7 +47,6 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 /// Returns `<path>: <error>` when the file cannot be read or a canonicalized
 /// input is not valid JSON.
 pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
-
 	if Name == "Harness/Events.json" {
 		let Value = Hosted::JSON::Read::Fn(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
@@ -57,7 +56,6 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 		let mut Any_Error = false;
 
 		if let Some(Rows) = Value.get("events").and_then(|Each| Each.as_array())
-
 		{
 			for Row in Rows.iter() {
 				let Port = Row.get("Port").and_then(|Each| Each.as_str());
@@ -75,9 +73,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 				}
 
 				if Row.get("Error").and_then(|Each| Each.as_bool())
-
 					== Some(true)
-
 				{
 					Any_Error = true;
 				}
@@ -88,10 +84,8 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			let Eliminated:BBTreeMap<String, serde_json::Value> =
 				BBTreeMap::from([
 					("error".to_string(), serde_json::json!(Any_Error)),
-
 					(
 						"ports".to_string(),
-
 						serde_json::json!(
 							Ports.into_iter().collect::<Vec<String>>()
 						),
@@ -112,7 +106,6 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 			_ => {
 				return Err(format!(
 					"{}: Parity.json must be a JSON object",
-
 					Path.display()
 				));
 			},
@@ -136,7 +129,6 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 
 		if let Some(serde_json::Value::Object(Counts)) =
 			Object.get_mut("counts")
-
 		{
 			Counts.remove("match");
 
@@ -144,14 +136,12 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 
 			Counts.insert(
 				"classified".to_string(),
-
 				serde_json::json!(Classified_List.len()),
 			);
 		}
 
 		Object.insert(
 			"classified".to_string(),
-
 			serde_json::json!(Classified_List),
 		);
 
@@ -175,14 +165,12 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 
 		if let Some(Items) =
 			Value.get("unmatched").and_then(|Each| Each.as_array())
-
 		{
 			let Stable = Items
 				.iter()
 				.filter_map(|Each| Each.as_str())
 				.filter(|Each| {
 					!Each.starts_with("Node/")
-
 						&& !Each.starts_with("ExtHostRPC/")
 				})
 				.count();

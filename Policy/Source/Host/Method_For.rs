@@ -19,7 +19,6 @@ use crate::Model::Graph;
 
 /// Resolves a host node id to its protocol method, when present.
 pub fn Fn<'a>(Graph:&'a Graph, Node:&str) -> Option<&'a Host_Method> {
-
 	let (Channel, Method) = crate::Host::Parts::Fn(Node)?;
 
 	Graph.Host.get(&format!("{}.{}", Channel, Method))

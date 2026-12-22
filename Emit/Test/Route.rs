@@ -290,7 +290,6 @@ fn Fixture_Routes() -> Vec<Value> {
 /// counts, digest, lookup and module index that compile.
 #[test]
 fn Fn_Emits_Route_Table_And_Module_Index() {
-
 	let Routes = Fixture_Routes();
 
 	let (Root, Mountain, WaterDir) =
@@ -298,9 +297,7 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		6,
-
 		"1 surface + contract + module + matrix + route + surfaces"
 	);
 
@@ -318,19 +315,12 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 
 	for Field in [
 		"pubstructRow",
-
 		"pubconstROUTES:&[Row]=&[",
-
 		"pubconstINVARIANTS:&[&str]=&[",
-
 		"pubconstCOUNT:usize=4usize;",
-
 		"pubconstTOTAL_COUNT:usize=6usize;",
-
 		"pubconstINVALID_COUNT:usize=1usize;",
-
 		"pubconstDIGEST:&str",
-
 		"pubfnFind(ID:&str)->Option<&'staticRow>",
 	] {
 		assert!(Flat.contains(Field), "missing {Field}: {Text}");
@@ -345,7 +335,6 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 			 Reason:\"Tauri webview + vanilla Node server; verified HTTP 200\",\
 			 Evidence:\"Route-Matrix-2026-12-18.md §2 R2\",}"
 		)),
-
 		"{Text}"
 	);
 
@@ -370,7 +359,6 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 			 State:\"DriverCandidate\",Reason:\"profile maps Sidecar\",\
 			 Evidence:\"Route-Matrix-2026-12-18.md §5\",}"
 		)),
-
 		"{Text}"
 	);
 
@@ -382,19 +370,16 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 			 State:\"DriverCandidate\",Reason:\"overlay maps Bundled\",\
 			 Evidence:\"Variants-2026-12-18.md §6\",}"
 		)),
-
 		"{Text}"
 	);
 
 	assert!(
 		!Flat.contains(&Squash("Row{ID:\"R4\"")),
-
 		"gate route must not enter the product table: {Text}"
 	);
 
 	assert!(
 		!Flat.contains(&Squash("Row{ID:\"Combination/Electron")),
-
 		"invalid combination must not enter the product table: {Text}"
 	);
 
@@ -403,7 +388,6 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 			"\"Invalid_Route: Shell=Electron: Workbench=Static cannot use \
 			 Shell=Electron\""
 		)),
-
 		"invalid combination reason must be preserved in INVARIANTS: {Text}"
 	);
 
@@ -422,7 +406,6 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 			&& OverlayAt < ProfileAt
 			&& ProfileAt
 				< Flat.find(&Squash("Row{ID:\"R2\"")).expect("route row"),
-
 		"route rows must be sorted by ID: {Text}"
 	);
 
@@ -442,15 +425,10 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"GeneratedRoute",
 		])
 		.arg("-o")
@@ -461,9 +439,7 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated tree with Route.rs must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -474,15 +450,12 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 /// existing file count.
 #[test]
 fn Fn_Omits_Route_Table_When_Routes_Absent() {
-
 	let (Root, Mountain, WaterDir) =
 		Setup(&["VSCodeAPI/window/showInformationMessage"], None);
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		5,
-
 		"1 surface + contract + module + matrix + surfaces"
 	);
 
@@ -495,7 +468,6 @@ fn Fn_Omits_Route_Table_When_Routes_Absent() {
 
 	assert!(
 		!Squash(&Module).contains("pubmodRoute;"),
-
 		"Route must not be indexed: {Module}"
 	);
 
@@ -506,18 +478,12 @@ fn Fn_Omits_Route_Table_When_Routes_Absent() {
 /// before any write.
 #[test]
 fn Fn_Refuses_Invalid_Product_Route_Before_Writing() {
-
 	let Routes = vec![Route_Row(
 		"R9",
-
 		"Route",
-
 		"Gate",
-
 		"ProductTile",
-
 		"product route with gate status",
-
 		"fixture",
 	)];
 
@@ -528,13 +494,11 @@ fn Fn_Refuses_Invalid_Product_Route_Before_Writing() {
 
 	assert!(
 		Error.contains("RouteState_Invalid:route_product_invalid:R9"),
-
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!Generated(&Mountain).exists(),
-
 		"nothing must be written when a product route is invalid"
 	);
 
@@ -545,7 +509,6 @@ fn Fn_Refuses_Invalid_Product_Route_Before_Writing() {
 /// by `Route::Read`.
 #[test]
 fn Read_Refuses_Malformed_Route_Section() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path();
@@ -564,10 +527,8 @@ fn Read_Refuses_Malformed_Route_Section() {
 				"surfaces": [],
 				"routes": "not-an-array",
 			}),
-
 			"RouteState_Invalid:routes",
 		),
-
 		(
 			json!({
 				"schema": "RouteState/0.0.1",
@@ -581,10 +542,8 @@ fn Read_Refuses_Malformed_Route_Section() {
 					"Evidence": "fixture",
 				}],
 			}),
-
 			"RouteState_Invalid:route:0:Reason",
 		),
-
 		(
 			json!({
 				"schema": "RouteState/0.0.1",
@@ -599,7 +558,6 @@ fn Read_Refuses_Malformed_Route_Section() {
 					"Evidence": "fixture",
 				}],
 			}),
-
 			"RouteState_Invalid:route_kind:R1:Unknown",
 		),
 	];
@@ -607,7 +565,6 @@ fn Read_Refuses_Malformed_Route_Section() {
 	for (Document, Expected) in Cases {
 		std::fs::write(
 			Dir.join("RouteState.json"),
-
 			serde_json::to_string_pretty(&Document).expect("json"),
 		)
 		.expect("write ledger");
@@ -623,7 +580,6 @@ fn Read_Refuses_Malformed_Route_Section() {
 
 	std::fs::write(
 		Dir.join("RouteState.json"),
-
 		serde_json::to_string_pretty(&Base).expect("json"),
 	)
 	.expect("write base ledger");
@@ -641,18 +597,12 @@ fn Read_Refuses_Malformed_Route_Section() {
 /// writing.
 #[test]
 fn Fn_Refuses_Route_Section_Without_Product_Rows() {
-
 	let Routes = vec![Route_Row(
 		"R4",
-
 		"Route",
-
 		"Gate",
-
 		"Classified",
-
 		"gate route only",
-
 		"fixture",
 	)];
 
@@ -663,13 +613,11 @@ fn Fn_Refuses_Route_Section_Without_Product_Rows() {
 
 	assert!(
 		Error.contains("Emit refused: No_Valid_Route_Rows"),
-
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!Generated(&Mountain).exists(),
-
 		"nothing must be written without a product route row"
 	);
 
@@ -680,7 +628,6 @@ fn Fn_Refuses_Route_Section_Without_Product_Rows() {
 /// order and change when route evidence changes.
 #[test]
 fn Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let Routes = Fixture_Routes();
@@ -704,10 +651,8 @@ fn Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence() {
 
 	assert_eq!(
 		One,
-
 		std::fs::read_to_string(Generated(&Mountain_Two).join("Route.rs"))
 			.expect("two route"),
-
 		"Route.rs must be deterministic across route row order"
 	);
 
@@ -724,16 +669,13 @@ fn Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence() {
 
 	assert_ne!(
 		Before,
-
 		Named_Digest(
 			&std::fs::read_to_string(
 				Generated(&Mountain_Three).join("Route.rs")
 			)
 			.expect("three route"),
-
 			"DIGEST"
 		),
-
 		"evidence change must change the route digest"
 	);
 

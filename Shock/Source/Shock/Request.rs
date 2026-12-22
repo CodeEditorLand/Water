@@ -41,11 +41,9 @@ pub async fn Fn(
 
 	Exception:&str,
 ) -> Result<serde_json::Value, String> {
-
 	tokio::time::timeout(Timeout, async {
 		crate::Shock::SendText::Fn(
 			Stream,
-
 			&serde_json::json!({
 				"id": ID,
 				"method": Method,
@@ -58,7 +56,6 @@ pub async fn Fn(
 		for _ in 0..128 {
 			if let Ok(Value) =
 				Tabular::JSON::Parse(&crate::Shock::ReadText::Fn(Stream).await?)
-
 			{
 				if Value.get("id").and_then(|Item| Item.as_u64()) == Some(ID) {
 					if let Some(Error) = Value.get("error") {
@@ -67,7 +64,6 @@ pub async fn Fn(
 
 					if let Some(Details) =
 						Value.pointer("/result/exceptionDetails")
-
 					{
 						return Err(format!("{}:{}", Exception, Details));
 					}
@@ -87,7 +83,6 @@ pub async fn Fn(
 #[cfg(test)]
 pub mod TestSupport {
 	use futures_util::{SinkExt, StreamExt};
-
 	use tokio_tungstenite::tungstenite::Message;
 
 	/// Starts a one-connection WebSocket server that answers each client text
@@ -107,7 +102,6 @@ pub mod TestSupport {
 
 		(
 			format!("ws://{}/", Addr),
-
 			tokio::spawn(async move {
 				let (Socket, _) = Listener.accept().await.unwrap();
 
@@ -150,13 +144,9 @@ mod Tests {
 
 		let Error = crate::Shock::Request::Fn(
 			&mut Stream,
-
 			1,
-
 			"Runtime.evaluate",
-
 			serde_json::json!({}),
-
 			"Evaluate_Exception",
 		)
 		.await
@@ -164,9 +154,7 @@ mod Tests {
 
 		assert!(
 			Error.starts_with("Evaluate_Exception:"),
-
 			"unexpected: {}",
-
 			Error
 		);
 
@@ -189,13 +177,9 @@ mod Tests {
 
 		let Error = crate::Shock::Request::Fn(
 			&mut Stream,
-
 			1,
-
 			"Runtime.evaluate",
-
 			serde_json::json!({}),
-
 			"Evaluate_Exception",
 		)
 		.await

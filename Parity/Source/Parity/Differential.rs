@@ -46,7 +46,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use super::{Expected_Flow, Record::Struct, Replay};
@@ -60,7 +59,6 @@ pub const SAMPLE:usize = 96;
 
 /// One recorded call reduced for differential replay.
 struct Call {
-
 	Surface:String,
 
 	Args:String,
@@ -81,7 +79,6 @@ type Diff_Key = (String, String, String, String, String, String, String, bool);
 
 /// One deterministic sampled differential case reduced for receipt evidence.
 struct Case {
-
 	Seed:u64,
 
 	Surface:String,
@@ -100,7 +97,6 @@ struct Case {
 }
 
 impl Case {
-
 	/// Builds a case with a SHA-256 digest over its canonical fields.
 	fn New(
 		Seed:u64,
@@ -188,7 +184,6 @@ impl Case {
 /// Returns a path-prefixed parse error when the events file, policy file or
 /// generated `Surfaces.rs` is malformed, or the receipt write error.
 pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
-
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
 	let EventsValue = Hosted::JSON::Read::Fn(&EventsPath)
@@ -260,13 +255,9 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 			let Replayed = Replay::Replay_One(
 				&Provider,
-
 				&Call.Surface,
-
 				&Call.Args,
-
 				&Index,
-
 				&Native,
 			);
 
@@ -302,19 +293,12 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 				Diffs
 					.entry((
 						"Result".to_string(),
-
 						Call.Surface.clone(),
-
 						Call.Args.clone(),
-
 						Upstream_Result,
-
 						Tile_Result.clone(),
-
 						Chain.clone(),
-
 						Call.Flow.clone(),
-
 						Expected_Flow::Fn(&Call.Flow),
 					))
 					.or_default()
@@ -332,19 +316,12 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 				Diffs
 					.entry((
 						"Error".to_string(),
-
 						Call.Surface.clone(),
-
 						Call.Args.clone(),
-
 						Call.Error.to_string(),
-
 						Tile_Error.to_string(),
-
 						Chain.clone(),
-
 						Call.Flow.clone(),
-
 						Expected_Flow::Fn(&Call.Flow),
 					))
 					.or_default()
@@ -354,7 +331,6 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 			// Chain diff: recorded stack head must name the surface and the
 			// generated tile route must exist.
 			let Chain_Diff = Row.is_none()
-
 				|| Call
 					.Stack
 					.first()
@@ -371,19 +347,12 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 				Diffs
 					.entry((
 						"Chain".to_string(),
-
 						Call.Surface.clone(),
-
 						Call.Args.clone(),
-
 						Call.Stack.join(">"),
-
 						Chain.clone(),
-
 						Chain.clone(),
-
 						Call.Flow.clone(),
-
 						Expected_Flow::Fn(&Call.Flow),
 					))
 					.or_default()
@@ -398,15 +367,10 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 			Seed_Cases.push(Case::New(
 				Seed,
-
 				Call,
-
 				&Tile_Result,
-
 				Tile_Error,
-
 				&Chain,
-
 				Kinds,
 			)?);
 		}
@@ -441,28 +405,18 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 	Cases.sort_by(|Left, Right| {
 		(
 			Left.Seed,
-
 			&Left.Surface,
-
 			&Left.ArgsDigest,
-
 			&Left.UpstreamDigest,
-
 			&Left.TileDigest,
-
 			&Left.Digest,
 		)
 			.cmp(&(
 				Right.Seed,
-
 				&Right.Surface,
-
 				&Right.ArgsDigest,
-
 				&Right.UpstreamDigest,
-
 				&Right.TileDigest,
-
 				&Right.Digest,
 			))
 	});
@@ -557,7 +511,6 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	Hosted::JSON::Write::Fn(
 		&WaterDir.join("receipts").join("Differential.json"),
-
 		&Value,
 	)?;
 
@@ -566,7 +519,6 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 /// Reads the raw recorded event rows into deterministic call records.
 fn Load_Calls(Path:&Path, Value:&Value) -> Result<Vec<Call>, String> {
-
 	let Rows = Core::Input::Rows::Fn(Path, Value)?;
 
 	let mut Calls:Vec<Call> = Vec::new();
@@ -624,32 +576,20 @@ fn Load_Calls(Path:&Path, Value:&Value) -> Result<Vec<Call>, String> {
 	Calls.sort_by(|Left, Right| {
 		(
 			&Left.Surface,
-
 			&Left.Args,
-
 			&Left.Result,
-
 			Left.Error,
-
 			&Left.Flow,
-
 			&Left.Stack,
-
 			Left.PID,
 		)
 			.cmp(&(
 				&Right.Surface,
-
 				&Right.Args,
-
 				&Right.Result,
-
 				Right.Error,
-
 				&Right.Flow,
-
 				&Right.Stack,
-
 				Right.PID,
 			))
 	});
@@ -659,7 +599,6 @@ fn Load_Calls(Path:&Path, Value:&Value) -> Result<Vec<Call>, String> {
 
 /// Deterministic xorshift64* step.
 fn Next(State:&mut u64) -> u64 {
-
 	let mut X = *State;
 
 	X ^= X >> 12;
@@ -675,7 +614,6 @@ fn Next(State:&mut u64) -> u64 {
 
 /// Deterministic sample of call indices for one seed (Fisher-Yates prefix).
 fn Order_Of(Length:usize, Seed:u64) -> Vec<usize> {
-
 	if Length == 0 {
 		return Vec::new();
 	}
@@ -697,7 +635,6 @@ fn Order_Of(Length:usize, Seed:u64) -> Vec<usize> {
 
 /// Generated tile chain text for one surface row.
 fn Tile_Chain(Surface:&str, Row:Option<&Replay::Row>) -> String {
-
 	match Row {
 		Some(Item) => format!("{}>{}>{}", Surface, Item.Provider, Item.Tile),
 
@@ -713,7 +650,6 @@ fn Diff_Class(
 
 	Row:Option<&Replay::Row>,
 ) -> &'static str {
-
 	if Expected {
 		return "Expected_Failure";
 	}
@@ -741,7 +677,6 @@ fn Diff_Class(
 
 /// Reads policy strategy/effect counts when `Policy.json` is present.
 fn Policy_Of(WaterDir:&Path) -> Result<Value, String> {
-
 	let Path = WaterDir.join("Policy.json");
 
 	if !Path.is_file() {
@@ -801,7 +736,6 @@ fn Digests_Of(
 
 	Cases:&[Value],
 ) -> Result<Value, String> {
-
 	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Relative = Events
@@ -813,7 +747,6 @@ fn Digests_Of(
 
 	Digests.insert(
 		"cases".to_string(),
-
 		Hosted::Digest::Bytes_Fn(
 			serde_json::to_string(Cases)
 				.map_err(|Error| Error.to_string())?
@@ -823,9 +756,7 @@ fn Digests_Of(
 
 	for (Key, Name) in [
 		("Policy.json", "Policy.json"),
-
 		("Parity.json", "Parity.json"),
-
 		("surfaces", "Mountain/Configuration/Generated/Surfaces.rs"),
 	] {
 		let Path = WaterDir.join(Name);

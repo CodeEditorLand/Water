@@ -35,13 +35,11 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 /// A path as portable serialized text: a Windows verbatim `\\?\` prefix is
 /// dropped and separators are forward slashes on every host.
 fn Slashed(Path:&Path) -> String {
-
 	let Text = Path.to_string_lossy();
 
 	let Plain = match Text.strip_prefix(r"\\?\UNC\") {
@@ -60,7 +58,6 @@ fn Slashed(Path:&Path) -> String {
 /// Returns a path-prefixed parse error for malformed events, scenario or
 /// package JSON, or the receipt write error.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
 
 	let EventsValue = Hosted::JSON::Read::Fn(&EventsPath)
@@ -137,11 +134,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		if Error || Flow.contains("/fail") {
 			Failures.insert((
 				Name,
-
 				Port.to_string(),
-
 				Flow.to_string(),
-
 				Row.get("Result")
 					.and_then(Value::as_str)
 					.unwrap_or("")
@@ -203,7 +197,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Hosted::JSON::Write::Fn(
 		&WaterDir.join("receipts").join("UI.json"),
-
 		&Value,
 	)?;
 
@@ -221,7 +214,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 /// Returns a path-prefixed parse error for a malformed extension
 /// `package.json`, or the write error of `Hosted::JSON::Write`.
 pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
-
 	let Extensions = Repo.join("extensions");
 
 	let mut By_ID:BBTreeMap<String, Value> = BBTreeMap::new();
@@ -239,7 +231,6 @@ pub fn Generate(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 		for Scenario in Scenarios_From_Package(&Package) {
 			let Some(ID) =
 				Scenario.get("Id").and_then(Value::as_str).map(str::to_string)
-
 			else {
 				continue;
 			};
@@ -291,14 +282,10 @@ fn Scenarios_Of(
 
 	Events:&Value,
 ) -> Result<(String, Vec<Value>), String> {
-
 	for Candidate in [
 		WaterDir.join("UI.json"),
-
 		WaterDir.join("UIScenarios.json"),
-
 		WaterDir.join("Harness").join("Extension").join("UIScenarios.json"),
-
 		WaterDir.join("Harness").join("UIScenarios.json"),
 	] {
 		if Candidate.is_file() {
@@ -317,9 +304,7 @@ fn Scenarios_Of(
 
 	let mut Packages:Vec<PathBuf> = vec![
 		WaterDir.join("package.json"),
-
 		WaterDir.join("Harness").join("Extension").join("package.json"),
-
 		WaterDir.join("Harness").join("package.json"),
 	];
 
@@ -327,7 +312,6 @@ fn Scenarios_Of(
 		.get("serverRoot")
 		.and_then(Value::as_str)
 		.filter(|Item| !Item.is_empty())
-
 	{
 		Packages.push(
 			Path::new(ServerRoot)
@@ -354,7 +338,6 @@ fn Scenarios_Of(
 /// Builds deterministic scenarios from `contributes.commands`, `menus` and
 /// `views`.
 pub fn Scenarios_From_Package(Package:&Value) -> Vec<Value> {
-
 	let Contributes =
 		Package.get("contributes").cloned().unwrap_or_else(|| json!({}));
 
@@ -362,7 +345,6 @@ pub fn Scenarios_From_Package(Package:&Value) -> Vec<Value> {
 
 	if let Some(Commands) =
 		Contributes.get("commands").and_then(Value::as_array)
-
 	{
 		for Item in Commands.iter() {
 			let Command = Item

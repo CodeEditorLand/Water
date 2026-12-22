@@ -17,7 +17,6 @@ use napi_derive::napi;
 /// Syncs the durable event store.
 #[napi(js_name = "flush")]
 pub fn Fn() -> napi::Result<()> {
-
 	crate::Ledger::Flush().map_err(|Error| {
 		napi::Error::from_reason(format!("Events_Flush_Failed: {}", Error))
 	})

@@ -64,7 +64,6 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::{Field, Method, Model};
 
 /// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/`.
@@ -82,7 +81,6 @@ pub fn Fn(
 
 	WaterDir:&Path,
 ) -> Result<usize, String> {
-
 	let Variants = Variants_From(Common)?;
 
 	let Land = Land_Of(Common, Mountain)?;
@@ -131,7 +129,6 @@ pub fn Fn_With_Model(
 
 	Model:&Model,
 ) -> Result<usize, String> {
-
 	let Variants = Variants_From(Common)?;
 
 	let Land = Land_Of(Common, Common)?;
@@ -158,7 +155,6 @@ pub fn Fn_With_Model(
 fn Protocol_Shape_Methods(
 	Editor:&Path,
 ) -> Result<BBTreeMap<String, Vec<String>>, String> {
-
 	let Protocol = Editor
 		.join("vs")
 		.join("workbench")
@@ -177,7 +173,6 @@ fn Protocol_Shape_Methods(
 
 /// Reads the ProviderType variants, refusing a missing or empty file.
 fn Variants_From(Common:&Path) -> Result<Vec<String>, String> {
-
 	let ProviderType = Common
 		.join("Configuration")
 		.join("Source")
@@ -207,7 +202,6 @@ fn Generate(
 
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Result<usize, String> {
-
 	let Interface =
 		Model.Interfaces.first().ok_or("schema has no interface")?;
 
@@ -228,9 +222,7 @@ fn Generate(
 
 			Eliminated
 		},
-
 		Shape_Methods,
-
 		"ExtHostLanguageFeaturesShape",
 	)?;
 
@@ -245,9 +237,7 @@ fn Generate(
 
 			Eliminated
 		},
-
 		Shape_Methods,
-
 		"ExtHostLanguageFeaturesShape",
 	)?;
 
@@ -256,7 +246,6 @@ fn Generate(
 	for Variant in Variants.iter() {
 		let Some((_, FieldName)) =
 			Variant_Fields().iter().find(|(Name, _)| *Name == Variant.as_str())
-
 		else {
 			continue;
 		};
@@ -280,7 +269,6 @@ fn Generate(
 		let Some((_, Method)) = Provide_Methods()
 			.iter()
 			.find(|(Name, _)| *Name == Variant.as_str())
-
 		else {
 			continue;
 		};
@@ -335,7 +323,6 @@ fn Generate(
 				}
 			}
 		},
-
 		"",
 	);
 
@@ -351,7 +338,6 @@ fn Generate(
 
 			if matches!(
 				Path.extension().and_then(|Extension| Extension.to_str()),
-
 				Some("rs" | "json")
 			) {
 				let _ = std::fs::remove_file(Path);
@@ -361,9 +347,7 @@ fn Generate(
 
 	Eliminate::Emit::Write(
 		&Generated.join(format!("{Artifact}.rs")),
-
 		&Snippet,
-
 		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -377,70 +361,38 @@ fn Generate(
 /// field table. Variants absent here have no language-feature schema field and
 /// fall through to `_ => None`.
 pub fn Variant_Fields() -> &'static [(&'static str, &'static str)] {
-
 	&[
 		("Completion", "completionProvider"),
-
 		("Hover", "hoverProvider"),
-
 		("SignatureHelp", "signatureHelpProvider"),
-
 		("Definition", "definitionProvider"),
-
 		("TypeDefinition", "typeDefinitionProvider"),
-
 		("Implementation", "implementationProvider"),
-
 		("References", "referenceProvider"),
-
 		("DocumentHighlight", "documentHighlightProvider"),
-
 		("DocumentSymbol", "documentSymbolProvider"),
-
 		("CodeAction", "codeActionProvider"),
-
 		("CodeLens", "codeLensProvider"),
-
 		("DocumentFormatting", "documentFormattingEditProvider"),
-
 		("DocumentRangeFormatting", "documentRangeFormattingEditProvider"),
-
 		("OnTypeFormatting", "onTypeFormattingEditProvider"),
-
 		("Rename", "renameProvider"),
-
 		("DocumentLink", "linkProvider"),
-
 		("Color", "colorProvider"),
-
 		("FoldingRange", "foldingRangeProvider"),
-
 		("Declaration", "declarationProvider"),
-
 		("SelectionRange", "selectionRangeProvider"),
-
 		("InlayHint", "inlayHintsProvider"),
-
 		("SemanticTokens", "documentSemanticTokensProvider"),
-
 		("DocumentRangeSemanticTokens", "documentRangeSemanticTokensProvider"),
-
 		("LinkedEditingRange", "linkedEditingRangeProvider"),
-
 		("EvaluatableExpression", "evaluatableExpressionProvider"),
-
 		("InlineValues", "inlineValuesProvider"),
-
 		("DocumentPasteEdit", "documentPasteEditProvider"),
-
 		("DocumentDropEdit", "documentDropEditProvider"),
-
 		("InlineCompletion", "inlineCompletionsProvider"),
-
 		("MultiDocumentHighlight", "multiDocumentHighlightProvider"),
-
 		("NewSymbolNames", "newSymbolNamesProvider"),
-
 		("StructuralDiff", "structuralDiffProvider"),
 	]
 }
@@ -452,72 +404,39 @@ pub fn Variant_Fields() -> &'static [(&'static str, &'static str)] {
 /// traversal) or a non-language-feature shape are absent; callers use explicit
 /// protocol methods for those.
 pub fn Provide_Methods() -> &'static [(&'static str, &'static str)] {
-
 	&[
 		("Completion", "$provideCompletionItems"),
-
 		("Hover", "$provideHover"),
-
 		("SignatureHelp", "$provideSignatureHelp"),
-
 		("Definition", "$provideDefinition"),
-
 		("TypeDefinition", "$provideTypeDefinition"),
-
 		("Implementation", "$provideImplementation"),
-
 		("References", "$provideReferences"),
-
 		("DocumentHighlight", "$provideDocumentHighlights"),
-
 		("DocumentSymbol", "$provideDocumentSymbols"),
-
 		("WorkspaceSymbol", "$provideWorkspaceSymbols"),
-
 		("CodeAction", "$provideCodeActions"),
-
 		("CodeLens", "$provideCodeLenses"),
-
 		("DocumentFormatting", "$provideDocumentFormattingEdits"),
-
 		("DocumentRangeFormatting", "$provideDocumentRangeFormattingEdits"),
-
 		("OnTypeFormatting", "$provideOnTypeFormattingEdits"),
-
 		("Rename", "$provideRenameEdits"),
-
 		("DocumentLink", "$provideDocumentLinks"),
-
 		("Color", "$provideDocumentColors"),
-
 		("FoldingRange", "$provideFoldingRanges"),
-
 		("Declaration", "$provideDeclaration"),
-
 		("SelectionRange", "$provideSelectionRanges"),
-
 		("InlayHint", "$provideInlayHints"),
-
 		("SemanticTokens", "$provideDocumentSemanticTokens"),
-
 		("DocumentRangeSemanticTokens", "$provideDocumentRangeSemanticTokens"),
-
 		("LinkedEditingRange", "$provideLinkedEditingRanges"),
-
 		("EvaluatableExpression", "$provideEvaluatableExpression"),
-
 		("InlineValues", "$provideInlineValues"),
-
 		("DocumentPasteEdit", "$providePasteEdits"),
-
 		("DocumentDropEdit", "$provideDocumentOnDropEdits"),
-
 		("InlineCompletion", "$provideInlineCompletions"),
-
 		("MultiDocumentHighlight", "$provideMultiDocumentHighlights"),
-
 		("NewSymbolNames", "$provideNewSymbolNames"),
-
 		("StructuralDiff", "$provideStructuralDiff"),
 	]
 }
@@ -525,12 +444,9 @@ pub fn Provide_Methods() -> &'static [(&'static str, &'static str)] {
 /// The prepare operation -> exact `extHost.protocol.ts`
 /// `ExtHostLanguageFeaturesShape` method.
 pub fn Prepare_Methods() -> &'static [(&'static str, &'static str)] {
-
 	&[
 		("PrepareCallHierarchy", "$prepareCallHierarchy"),
-
 		("PrepareRename", "$resolveRenameLocation"),
-
 		("PrepareTypeHierarchy", "$prepareTypeHierarchy"),
 	]
 }
@@ -547,7 +463,6 @@ pub fn Map_Of(
 
 	Variants:&[String],
 ) -> Result<BBTreeMap<String, String>, String> {
-
 	Map_With(Model, Variants, Variant_Fields())
 }
 
@@ -565,7 +480,6 @@ pub fn Map_With(
 
 	Pairs:&[(&str, &str)],
 ) -> Result<BBTreeMap<String, String>, String> {
-
 	let Interface =
 		Model.Interfaces.first().ok_or("schema has no interface")?;
 
@@ -593,7 +507,6 @@ pub fn Map_With(
 
 		Map.insert(
 			Field.Name.clone(),
-
 			format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name),
 		);
 	}
@@ -616,7 +529,6 @@ pub fn Gate(
 
 	Artifact:&str,
 ) -> Result<(), String> {
-
 	let Interfaces:BBTreeSet<&str> = Model
 		.Interfaces
 		.iter()
@@ -685,7 +597,6 @@ pub fn Gate_Protocol(
 
 	Shape:&str,
 ) -> Result<(), String> {
-
 	let Some(Exact) = Shape_Methods.get(Shape) else {
 		return Err(format!(
 			"Naming gate refused: shape `{Shape}` is not in extHost.protocol.ts"
@@ -726,7 +637,6 @@ fn Resolve_Method<'a>(
 
 	Methods:&'a [Method],
 ) -> Result<&'a Method, String> {
-
 	let Exact = Register_Name(&Field.Name);
 
 	if let Some(Method) = Methods.iter().find(|Method| Method.Name == Exact) {
@@ -736,7 +646,6 @@ fn Resolve_Method<'a>(
 	if let Some(Method) = Methods
 		.iter()
 		.find(|Method| Method.Target.iter().any(|Target| Target == &Exact))
-
 	{
 		return Ok(Method);
 	}
@@ -744,7 +653,6 @@ fn Resolve_Method<'a>(
 	let Some(TypeArgument) = Type_Argument(&Field.Type) else {
 		return Err(format!(
 			"cannot derive provider type from schema field `{}` type `{}`",
-
 			Field.Name, Field.Type
 		));
 	};
@@ -762,7 +670,6 @@ fn Resolve_Method<'a>(
 		.iter()
 		.filter(|Method| {
 			Method.Name.ends_with(TypeArgument)
-
 				|| Method
 					.Target
 					.iter()
@@ -776,7 +683,6 @@ fn Resolve_Method<'a>(
 		0 => {
 			Err(format!(
 				"schema has no register method for field `{}` (type `{}`)",
-
 				Field.Name, Field.Type
 			))
 		},
@@ -786,9 +692,7 @@ fn Resolve_Method<'a>(
 				"schema has ambiguous register methods for field `{}` (type \
 				 `{}`): {}",
 				Field.Name,
-
 				Field.Type,
-
 				Matches
 					.iter()
 					.map(|Method| Method.Name.as_str())
@@ -801,7 +705,6 @@ fn Resolve_Method<'a>(
 
 /// `register` + the field name with its first character upper-cased.
 fn Register_Name(Field:&str) -> String {
-
 	let mut Chars = Field.chars();
 
 	match Chars.next() {
@@ -816,7 +719,6 @@ fn Register_Name(Field:&str) -> String {
 /// Extracts the trimmed generic argument between `<` and `>`, or `None` when
 /// absent or empty.
 fn Type_Argument(Type:&str) -> Option<&str> {
-
 	let Open = Type.find('<')?;
 
 	let Close = Type.rfind('>')?;
@@ -832,7 +734,6 @@ fn Type_Argument(Type:&str) -> Option<&str> {
 
 /// The Land root, derived from the Common (or Mountain) element directory.
 fn Land_Of(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
-
 	let Common = Hosted::File::Canonical::Fn(Common);
 
 	let Mountain = Hosted::File::Canonical::Fn(Mountain);
@@ -851,7 +752,6 @@ fn Land_Of(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
 /// Returns an empty list when the source does not parse or has no top-level
 /// `Enum` item.
 fn Variants_Of(Text:&str) -> Vec<String> {
-
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};

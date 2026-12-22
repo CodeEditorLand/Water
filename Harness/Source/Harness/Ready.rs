@@ -49,14 +49,12 @@ const ListTimeout:Duration = Duration::from_secs(5);
 
 /// The inspector address for `Port`.
 pub fn Address(Port:u16) -> String {
-
 	format!("{}:{}", super::Launch::Host, Port)
 }
 
 /// Keeps only `node` targets with a non-empty `webSocketDebuggerUrl`,
 /// de-duplicated in response order.
 pub fn Filter(Value:&Value) -> Vec<String> {
-
 	let Some(Items) = Value.as_array() else {
 		return Vec::new();
 	};
@@ -72,7 +70,6 @@ pub fn Filter(Value:&Value) -> Vec<String> {
 
 		let Some(URL) =
 			Item.get("webSocketDebuggerUrl").and_then(Value::as_str)
-
 		else {
 			continue;
 		};
@@ -94,7 +91,6 @@ pub fn Filter(Value:&Value) -> Vec<String> {
 /// Returns `connect:<message>` when the request fails and `No_Inspector_URL`
 /// when the body is not JSON or yields no debugger URL.
 pub async fn Target(Address:&str) -> Result<Vec<String>, String> {
-
 	let URL = format!("http://{}/json/list", Address);
 
 	let Response = reqwest::Client::new()
@@ -134,7 +130,6 @@ pub async fn Fn(
 
 	Process:&mut Child::Guard,
 ) -> Result<Vec<String>, String> {
-
 	let MainAddress = Address(Port);
 
 	let ExtAddress = ExtPort.map(Address);
@@ -153,9 +148,7 @@ pub async fn Fn(
 		}
 
 		if Main.is_none()
-
 			&& TcpStream::connect_timeout(&Socket, Connect).is_ok()
-
 		{
 			if let Ok(URLs) = Target(&MainAddress).await {
 				if !URLs.is_empty() {

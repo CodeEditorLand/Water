@@ -30,21 +30,13 @@ use crate::Model::{Effect, Matcher, Rule, Strategy};
 /// Parameter type names that mark a picker/options signature.
 pub const PICKER_TYPES:&[&str] = &[
 	"InputBoxOptions",
-
 	"IInputBoxOptions",
-
 	"QuickPickOptions",
-
 	"IPickOptions",
-
 	"OpenDialogOptions",
-
 	"SaveDialogOptions",
-
 	"WorkspaceFolderPickOptions",
-
 	"MainThreadDialogOpenOptions",
-
 	"MainThreadDialogSaveOptions",
 ];
 
@@ -58,17 +50,11 @@ pub const EDIT_TYPES:&[&str] =
 /// Channels whose methods are interactive pickers/dialogs.
 pub const INTERACTIVE_CHANNELS:&[&str] = &[
 	"MainThreadQuickOpen",
-
 	"MainThreadQuickPick",
-
 	"MainThreadDialogs",
-
 	"MainThreadDiaglogs",
-
 	"MainThreadDialogService",
-
 	"WorkbenchQuickInput",
-
 	"WorkbenchDialogService",
 ];
 
@@ -76,17 +62,13 @@ pub const INTERACTIVE_CHANNELS:&[&str] = &[
 /// when a resolved command handler calls them.
 pub const SERVICE_CHANNELS:&[(&str, &str)] = &[
 	("IQuickInputService", "WorkbenchQuickInput"),
-
 	("IFileDialogService", "WorkbenchDialogService"),
-
 	("ICommandService", "WorkbenchCommandService"),
-
 	("IWorkspaceEditingService", "WorkbenchWorkspaceEditing"),
 ];
 
 /// Returns the workbench capability channel for a service interface.
 pub fn Service_Channel(Interface:&str) -> Option<&'static str> {
-
 	SERVICE_CHANNELS
 		.iter()
 		.find(|(Name, _)| *Name == Interface)
@@ -99,7 +81,6 @@ pub const NOTIFY_CHANNELS:&[&str] =
 
 /// Builds the ordered rule table.
 pub fn Default() -> Vec<Rule> {
-
 	vec![
 		Rule {
 			Effect:Effect::Interactive,
@@ -112,29 +93,17 @@ pub fn Default() -> Vec<Rule> {
 
 			Any:vec![
 				Channel_Matcher("MainThreadQuickOpen"),
-
 				Channel_Matcher("MainThreadQuickPick"),
-
 				Channel_Matcher("MainThreadDialogs"),
-
 				Channel_Matcher("MainThreadDiaglogs"),
-
 				Channel_Matcher("MainThreadDialogService"),
-
 				Channel_Matcher("WorkbenchQuickInput"),
-
 				Channel_Matcher("WorkbenchDialogService"),
-
 				Method_Matcher("$showInputBox"),
-
 				Method_Matcher("$showQuickPick"),
-
 				Method_Matcher("$showOpenDialog"),
-
 				Method_Matcher("$showSaveDialog"),
-
 				Method_Matcher("$showWorkspaceFolderPick"),
-
 				Matcher {
 					Channel:None,
 
@@ -149,7 +118,6 @@ pub fn Default() -> Vec<Rule> {
 				},
 			],
 		},
-
 		Rule {
 			Effect:Effect::External,
 
@@ -171,7 +139,6 @@ pub fn Default() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:None,
 
@@ -184,7 +151,6 @@ pub fn Default() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:Some("MainThreadWindow".to_string()),
 
@@ -194,7 +160,6 @@ pub fn Default() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:Some("MainThreadUriOpeners".to_string()),
 
@@ -206,7 +171,6 @@ pub fn Default() -> Vec<Rule> {
 				},
 			],
 		},
-
 		Rule {
 			Effect:Effect::Mutating,
 
@@ -224,7 +188,6 @@ pub fn Default() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:Some("MainThreadBulkEdits".to_string()),
 
@@ -234,7 +197,6 @@ pub fn Default() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:None,
 
@@ -249,7 +211,6 @@ pub fn Default() -> Vec<Rule> {
 				},
 			],
 		},
-
 		Rule {
 			Effect:Effect::Notify,
 
@@ -259,11 +220,8 @@ pub fn Default() -> Vec<Rule> {
 
 			Any:vec![
 				Channel_Matcher("MainThreadMessageService"),
-
 				Channel_Matcher("MainThreadNotifications"),
-
 				Method_Matcher("$showMessage"),
-
 				Method_Matcher("$showNotification"),
 			],
 		},
@@ -272,7 +230,6 @@ pub fn Default() -> Vec<Rule> {
 
 /// Channel-only matcher.
 fn Channel_Matcher(Name:&str) -> Matcher {
-
 	Matcher {
 		Channel:Some(Name.to_string()),
 
@@ -286,7 +243,6 @@ fn Channel_Matcher(Name:&str) -> Matcher {
 
 /// Method-only matcher.
 fn Method_Matcher(Name:&str) -> Matcher {
-
 	Matcher {
 		Channel:None,
 
@@ -301,7 +257,6 @@ fn Method_Matcher(Name:&str) -> Matcher {
 /// Strategy for an effect (Interactive is Mock when result-dependent; a
 /// fire-and-forget Interactive call is downgraded to Notify/Fuzz before this).
 pub fn Strategy_For(Effect:Effect) -> Strategy {
-
 	match Effect {
 		Effect::Pure | Effect::Read | Effect::Notify => Strategy::Fuzz,
 

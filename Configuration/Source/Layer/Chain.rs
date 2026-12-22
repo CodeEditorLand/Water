@@ -26,7 +26,6 @@
 pub fn Fn(
 	Layer:&[crate::Layer::Struct],
 ) -> Result<Vec<crate::Layer::Struct>, String> {
-
 	let mut Sorted = Layer.to_vec();
 
 	Sorted.sort_by_key(|Item| Item.Precedence);
@@ -46,7 +45,6 @@ pub fn Fn(
 ///
 /// Returns `Precedence_Collision` when `Fn` refuses the layer chain.
 pub fn Trace(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
-
 	let Sorted = Fn(Layer)?;
 
 	let mut Out:Vec<String> = Vec::new();
@@ -54,11 +52,8 @@ pub fn Trace(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
 	for Item in Sorted.iter() {
 		Out.push(format!(
 			"enter:{}:{}:{}",
-
 			Item.Precedence,
-
 			Item.Kind.Str(),
-
 			Item.Handler
 		));
 	}
@@ -68,11 +63,8 @@ pub fn Trace(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
 	for Item in Sorted.iter().rev() {
 		Out.push(format!(
 			"exit:{}:{}:{}",
-
 			Item.Precedence,
-
 			Item.Kind.Str(),
-
 			Item.Handler
 		));
 	}

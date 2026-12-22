@@ -15,14 +15,9 @@
 /// The ordered digest inputs; absent files are skipped by the callers.
 pub const Entries:[&str; 6] = [
 	"Schema.json",
-
 	"Policy.json",
-
 	"Coverage.json",
-
 	"Reverse.json",
-
 	"Parity.json",
-
 	"Harness/Events.json",
 ];

@@ -37,7 +37,6 @@ use Events::Durable::{Meta, Store};
 
 /// Process-wide durable store state.
 struct Runtime {
-
 	/// Open store, when one is configured.
 	Store:Option<Store>,
 
@@ -54,7 +53,6 @@ static Runtime:OnceLock<Mutex<Runtime>> = OnceLock::new();
 /// Locks the process-wide runtime, returning `Ledger_Poisoned` if the mutex is
 /// poisoned.
 fn Lock() -> Result<MutexGuard<'static, Runtime>, String> {
-
 	Runtime
 		.get_or_init(|| {
 			Mutex::new(Runtime { Path:String::new(), Session:0, Store:None })
@@ -65,7 +63,6 @@ fn Lock() -> Result<MutexGuard<'static, Runtime>, String> {
 
 /// Opens the store from `WATER_EVENTS_STORE` when set and non-empty.
 pub fn Open_From_Env() -> Result<(), String> {
-
 	match Events::Durable::Env() {
 		Some(Path) => Open(&Path.to_string_lossy()),
 
@@ -76,7 +73,6 @@ pub fn Open_From_Env() -> Result<(), String> {
 /// Opens the durable store at `Path` and registers this process's session; an
 /// empty path or the already-open path is a no-op.
 pub fn Open(Path:&str) -> Result<(), String> {
-
 	let Path = Path.trim();
 
 	if Path.is_empty() {
@@ -116,7 +112,6 @@ pub fn Open(Path:&str) -> Result<(), String> {
 
 /// Appends one row to the durable store when one is open.
 pub fn Record(Row:Events::Row::Struct) -> Result<(), String> {
-
 	let mut Guard = Lock()?;
 
 	let Session = Guard.Session;
@@ -131,7 +126,6 @@ pub fn Record(Row:Events::Row::Struct) -> Result<(), String> {
 /// Drains rows since the session cursor when a store is open; `None` means
 /// no store is open and the caller should use the in-memory ring.
 pub fn Drain() -> Result<Option<Vec<Events::Row::Struct>>, String> {
-
 	let mut Guard = Lock()?;
 
 	let Session = Guard.Session;
@@ -145,7 +139,6 @@ pub fn Drain() -> Result<Option<Vec<Events::Row::Struct>>, String> {
 
 /// Syncs the journal when a store is open.
 pub fn Flush() -> Result<(), String> {
-
 	let mut Guard = Lock()?;
 
 	if let Some(Store) = Guard.Store.as_mut() {

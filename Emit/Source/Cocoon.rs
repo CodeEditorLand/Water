@@ -13,8 +13,7 @@
 //!   `ExtHostRPC/MainThread*` ports; a missing file means no observations) and
 //!   `<WaterDir>/RouteState.json` (or `<WaterDir>/Target/RouteState.json`;
 //!   per-surface `State`, `Corroborated`, `Product` and `Corroboration`), then
-//!   writes
-//!   `<Cocoon>/Configuration/Generated/MainContext.ts` and its
+//!   writes `<Cocoon>/Configuration/Generated/MainContext.ts` and its
 //!   `.Water_Emit.json` manifest, returning the number of files emitted.
 //! - `MUST` gate every `MainContext` surface through `Gate::Require`
 //!   (`ProductTile` only) before any write; a missing ledger refuses as
@@ -57,7 +56,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 /// Manifest file recording the relative paths this generator emitted.
@@ -71,7 +69,6 @@ const Template:&str = Compile::Template!("Source/MainContext.ts");
 
 /// One `MainContext` shape row.
 struct ShapeRow {
-
 	/// Sorted `$` methods declared on the shape.
 	Methods:Vec<String>,
 
@@ -93,7 +90,6 @@ struct ShapeRow {
 
 /// One `MainContext` method row.
 struct MethodRow {
-
 	/// Non-empty classification evidence.
 	Evidence:String,
 
@@ -112,7 +108,6 @@ struct MethodRow {
 
 /// Reads and parses one required JSON artifact at `Path`.
 fn Parse_Json(Path:&Path, Prefix:&str) -> Result<Value, String> {
-
 	let Some(Text) = Hosted::File::ReadOptional::Fn(Path) else {
 		return Err(format!("{}_Missing: {}", Prefix, Path.display()));
 	};
@@ -130,7 +125,6 @@ fn Read_Json(
 
 	Prefix:&str,
 ) -> Result<Value, String> {
-
 	let Path = WaterDir.join(Relative);
 
 	if Path.is_file() {
@@ -150,7 +144,6 @@ fn Read_Json(
 
 /// Reads a required non-empty string field.
 fn Text_Field(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String> {
-
 	Value
 		.get(Name)
 		.and_then(Value::as_str)
@@ -161,7 +154,6 @@ fn Text_Field(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String> {
 
 /// Reads `proxyOrder` shape names and `shapeMethods` method lists.
 fn Read_Protocol(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
-
 	let Value = Read_Json(WaterDir, "Protocol.json", "Protocol")?;
 
 	let Order = Value
@@ -208,7 +200,6 @@ fn Read_Protocol(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
 				) {
 					return Err(format!(
 						"Protocol_Invalid:duplicate_method:{}",
-
 						Shape
 					));
 				}
@@ -233,7 +224,6 @@ fn Read_Policy(
 
 	Surfaces:&BBTreeSet<String>,
 ) -> Result<Vec<String>, String> {
-
 	let Value = Read_Json(WaterDir, "Policy.json", "Policy")?;
 
 	let Rows = Value
@@ -284,10 +274,8 @@ fn Read_Policy(
 
 /// Resolves one observed `MainThread` port name to a declared shape.
 fn Resolve_Shape(Name:&str, Known:&BBTreeSet<String>) -> Option<String> {
-
 	if Name == "MainThreadChatSkills"
 		&& Known.contains("MainThreadLanguageModelToolsShape")
-
 	{
 		return Some("MainThreadLanguageModelToolsShape".to_string());
 	}
@@ -324,7 +312,6 @@ fn Read_Observed(
 
 	Shapes:&[(String, Vec<String>)],
 ) -> Result<BBTreeSet<String>, String> {
-
 	let Path = WaterDir.join("Harness/Events.json");
 
 	if !Path.is_file() {
@@ -392,7 +379,6 @@ const DEFAULT_KIND:&str = "Relay";
 /// Classifies one declared method: always `Relay`, with observation deciding
 /// only the evidence (`observed:...` when seen, else `Rest:...`).
 fn Classify_Method(Key:&str, Observed:&BBTreeSet<String>) -> (String, String) {
-
 	let Evidence = if Observed.contains(Key) {
 		format!("observed:Harness/Events.json:{}", Key)
 	} else {
@@ -404,7 +390,6 @@ fn Classify_Method(Key:&str, Observed:&BBTreeSet<String>) -> (String, String) {
 
 /// One validated `RouteState.json` product row.
 struct ProductRow {
-
 	/// Whether the row is corroborated (`true` required).
 	Corroborated:bool,
 
@@ -421,7 +406,6 @@ fn Read_Products(
 
 	Surfaces:&[String],
 ) -> Result<Vec<ProductRow>, String> {
-
 	let Value = Read_Json(WaterDir, "RouteState.json", "RouteState")?;
 
 	let Rows = Value
@@ -489,7 +473,6 @@ fn Read_Products(
 
 		By_Surface.push((
 			Surface.to_string(),
-
 			ProductRow { Corroborated, Product, State },
 		));
 	}
@@ -499,7 +482,6 @@ fn Read_Products(
 	for Surface in Surfaces {
 		let Some(Position) =
 			By_Surface.iter().position(|(Item, _)| Item == Surface)
-
 		else {
 			return Err(format!("RouteState_Invalid:missing:{}", Surface));
 		};
@@ -512,7 +494,6 @@ fn Read_Products(
 
 /// Renders one shape row object literal.
 fn Shape_Text(Row:&ShapeRow) -> String {
-
 	let Methods:Vec<String> = Row
 		.Methods
 		.iter()
@@ -521,30 +502,20 @@ fn Shape_Text(Row:&ShapeRow) -> String {
 
 	Hosted::TS::InlineObject::Fn(&[
 		Hosted::TS::Property::Fn("Corroborated", &Hosted::TS::Bool::Fn(true)),
-
 		Hosted::TS::Property::Fn(
 			"Methods",
-
 			&Hosted::TS::InlineArray::Fn(&Methods),
 		),
-
 		Hosted::TS::Property::Fn("Product", &Hosted::TS::Bool::Fn(true)),
-
 		Hosted::TS::Property::Fn("Relay", &Hosted::TS::Number::Fn(Row.Relay)),
-
 		Hosted::TS::Property::Fn("Shape", &Hosted::TS::Quote::Fn(&Row.Shape)),
-
 		Hosted::TS::Property::Fn("State", &Hosted::TS::Quote::Fn(&Row.State)),
-
 		Hosted::TS::Property::Fn(
 			"Surface",
-
 			&Hosted::TS::Quote::Fn(&Row.Surface),
 		),
-
 		Hosted::TS::Property::Fn(
 			"Upstream",
-
 			&Hosted::TS::Number::Fn(Row.Upstream),
 		),
 	])
@@ -552,23 +523,16 @@ fn Shape_Text(Row:&ShapeRow) -> String {
 
 /// Renders one method row object literal.
 fn Method_Text(Row:&MethodRow) -> String {
-
 	Hosted::TS::InlineObject::Fn(&[
 		Hosted::TS::Property::Fn(
 			"Evidence",
-
 			&Hosted::TS::Quote::Fn(&Row.Evidence),
 		),
-
 		Hosted::TS::Property::Fn("Kind", &Hosted::TS::Quote::Fn(&Row.Kind)),
-
 		Hosted::TS::Property::Fn("Method", &Hosted::TS::Quote::Fn(&Row.Method)),
-
 		Hosted::TS::Property::Fn("Shape", &Hosted::TS::Quote::Fn(&Row.Shape)),
-
 		Hosted::TS::Property::Fn(
 			"Surface",
-
 			&Hosted::TS::Quote::Fn(&Row.Surface),
 		),
 	])
@@ -586,61 +550,47 @@ fn MainContext_Source(
 
 	Upstream:usize,
 ) -> String {
-
 	let ShapeItems:Vec<String> = Shapes.iter().map(Shape_Text).collect();
 
 	let MethodItems:Vec<String> = Methods.iter().map(Method_Text).collect();
 
 	let Shapes_Text = Hosted::TS::Const_Satisfies::Fn(
 		&Hosted::TS::Array::Fn(&ShapeItems),
-
 		"readonly MainContextShapeRow[]",
 	);
 
 	let Methods_Text = Hosted::TS::Const_Satisfies::Fn(
 		&Hosted::TS::Array::Fn(&MethodItems),
-
 		"readonly MainContextMethodRow[]",
 	);
 
 	let ShapeMap_Type = Hosted::TS::Generic::Fn(
 		"Readonly",
-
 		&[Hosted::TS::Generic::Fn(
 			"Record",
-
 			&["string".to_string(), "MainContextShapeRow".to_string()],
 		)],
 	);
 
 	let MethodMap_Type = Hosted::TS::Generic::Fn(
 		"Readonly",
-
 		&[Hosted::TS::Generic::Fn(
 			"Record",
-
 			&["string".to_string(), "MainContextMethodRow".to_string()],
 		)],
 	);
 
 	let ShapeMap_Expr = Hosted::TS::Invoke_Lines::Fn(
 		"Object",
-
 		"fromEntries",
-
 		&[Hosted::TS::Invoke_Function::Fn(
 			&Hosted::TS::Member::Fn("MAIN_CONTEXT_ROWS", "map"),
-
 			&Hosted::TS::Arrow::Fn(
 				None,
-
 				&["Row".to_string()],
-
 				None,
-
 				&Hosted::TS::InlineArray::Fn(&[
 					Hosted::TS::Member::Fn("Row", "Surface"),
-
 					"Row".to_string(),
 				]),
 			),
@@ -649,35 +599,26 @@ fn MainContext_Source(
 
 	let ShapeMap_Text = Hosted::TS::As::Fn(
 		&Hosted::TS::As::Fn(&ShapeMap_Expr, "unknown"),
-
 		&ShapeMap_Type,
 	);
 
 	let MethodKey = Hosted::TS::Template::Fn(
 		&["", "/", ""],
-
 		&[
 			Hosted::TS::Member::Fn("Row", "Surface"),
-
 			Hosted::TS::Member::Fn("Row", "Method"),
 		],
 	);
 
 	let MethodMap_Expr = Hosted::TS::Invoke_Lines::Fn(
 		"Object",
-
 		"fromEntries",
-
 		&[Hosted::TS::Invoke_Function::Fn(
 			&Hosted::TS::Member::Fn("MAIN_CONTEXT_METHODS", "map"),
-
 			&Hosted::TS::Arrow::Fn(
 				None,
-
 				&["Row".to_string()],
-
 				None,
-
 				&Hosted::TS::InlineArray::Fn(&[MethodKey, "Row".to_string()]),
 			),
 		)],
@@ -685,30 +626,20 @@ fn MainContext_Source(
 
 	let MethodMap_Text = Hosted::TS::As::Fn(
 		&Hosted::TS::As::Fn(&MethodMap_Expr, "unknown"),
-
 		&MethodMap_Type,
 	);
 
 	Hosted::Template::Apply::Fn(
 		Template,
-
 		&[
 			("__SHAPES__", &Shapes_Text),
-
 			("__METHODS__", &Methods_Text),
-
 			("__SHAPE_COUNT__", &Hosted::TS::Number::Fn(Shapes.len())),
-
 			("__METHOD_COUNT__", &Hosted::TS::Number::Fn(Methods.len())),
-
 			("__RELAY_COUNT__", &Hosted::TS::Number::Fn(Relay)),
-
 			("__UPSTREAM_COUNT__", &Hosted::TS::Number::Fn(Upstream)),
-
 			("__DIGEST__", &Hosted::TS::Quote::Fn(Digest)),
-
 			("__SHAPE_MAP__", &ShapeMap_Text),
-
 			("__METHOD_MAP__", &MethodMap_Text),
 		],
 	)
@@ -722,7 +653,6 @@ fn MainContext_Source(
 /// Returns `Protocol_Missing` or `Protocol_Invalid:<reason>` when the protocol
 /// is absent or malformed.
 pub fn Surfaces(WaterDir:&Path) -> Result<Vec<String>, String> {
-
 	let Shapes = Read_Protocol(WaterDir)?;
 
 	let Surfaces:BBTreeSet<String> = Shapes
@@ -744,7 +674,6 @@ pub fn Surfaces(WaterDir:&Path) -> Result<Vec<String>, String> {
 /// `Emit refused: Non_Product_Surface: ...` when an input is absent, malformed
 /// or not a promoted `ProductTile`.
 pub fn Write_Cocoon(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
-
 	let Shapes = Read_Protocol(WaterDir)?;
 
 	let Surfaces:BBTreeSet<String> = Shapes
@@ -796,7 +725,6 @@ pub fn Write_Cocoon(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 
 			Canonical.push_str(&format!(
 				"{}\t{}\t{}\t{}\n",
-
 				Surface, Method, Kind, Evidence
 			));
 

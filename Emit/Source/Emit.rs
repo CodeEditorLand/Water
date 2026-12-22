@@ -92,9 +92,7 @@
 //! - Manifest cleanup never removes files not recorded in a previous manifest.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
 
 /// Manifest file recording the relative paths this generator emitted.
@@ -103,7 +101,6 @@ pub(crate) const MANIFEST:&str = ".Water_Emit.json";
 /// One resolved surface row: map defaults with override rows applied.
 #[derive(Clone)]
 struct RowData {
-
 	/// Matched surface name.
 	Surface:String,
 
@@ -123,7 +120,6 @@ struct RowData {
 /// A row authored in `Override/Water/Overrides.rs`; absent fields inherit.
 #[derive(Default)]
 struct OverrideRow {
-
 	/// Override surface (required).
 	Surface:Option<String>,
 
@@ -143,7 +139,6 @@ struct OverrideRow {
 /// One parity-proven shortcut row from `<WaterDir>/Shortcuts.json`.
 #[derive(Default)]
 struct ShortcutRow {
-
 	/// Handler kind (`handler`, `grammar`, `default` or `pure`).
 	Kind:String,
 
@@ -153,7 +148,6 @@ struct ShortcutRow {
 
 /// Renders the manifest JSON (sorted file list) deterministically.
 pub(crate) fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
-
 	let Value = serde_json::json!({ "files": Files });
 
 	let mut Out = serde_json::to_string_pretty(&Value)
@@ -166,7 +160,6 @@ pub(crate) fn Manifest_Text(Files:&BBTreeSet<String>) -> String {
 
 /// Reads the previous manifest's relative paths; empty when absent/malformed.
 pub(crate) fn Previous_Manifest(Path:&std::path::Path) -> BBTreeSet<String> {
-
 	let Some(Text) = Hosted::File::ReadOptional::Fn(Path) else {
 		return BBTreeSet::new();
 	};
@@ -183,9 +176,7 @@ pub(crate) fn Previous_Manifest(Path:&std::path::Path) -> BBTreeSet<String> {
 /// refused. On Windows a backslash is a separator and is checked as one; on
 /// POSIX it is an ordinary filename character.
 pub(crate) fn Safe_Relative(Relative:&str) -> bool {
-
 	!Relative.is_empty()
-
 		&& std::path::Path::new(Relative)
 			.components()
 			.all(|Part| matches!(Part, std::path::Component::Normal(_)))
@@ -199,7 +190,6 @@ pub(crate) fn Write_Manifest(
 
 	Emitted:&BBTreeSet<String>,
 ) -> Result<(), String> {
-
 	let ManifestPath = Out.join(MANIFEST);
 
 	let Previous = Previous_Manifest(&ManifestPath);
@@ -217,7 +207,6 @@ pub(crate) fn Write_Manifest(
 
 /// Extracts a string literal from an override row field expression.
 fn Expr_String(Expr:&syn::Expr) -> Option<String> {
-
 	match Expr {
 		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
 			Some(Value.value())
@@ -232,7 +221,6 @@ fn Expr_String(Expr:&syn::Expr) -> Option<String> {
 /// Parses `pub const OVERRIDES:&[Row] = &[Row { .. }, ..];` from authored
 /// `Overrides.rs` with `syn`.
 fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
-
 	let File = syn::parse_file(Text)
 		.map_err(|Error| format!("Override_Invalid:{}", Error))?;
 
@@ -294,7 +282,6 @@ fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
 					_ => {
 						return Err(format!(
 							"Override_Invalid:Unknown_Field:{}",
-
 							Key
 						));
 					},
@@ -317,7 +304,6 @@ fn Parse_Overrides(Text:&str) -> Result<Vec<OverrideRow>, String> {
 fn Shortcuts_Of(
 	WaterDir:&std::path::Path,
 ) -> Result<BBTreeMap<String, ShortcutRow>, String> {
-
 	let Path = WaterDir.join("Shortcuts.json");
 
 	let Some(Text) = Hosted::File::ReadOptional::Fn(&Path) else {
@@ -390,7 +376,6 @@ pub fn Fn(
 
 	WaterDir:&std::path::Path,
 ) -> Result<usize, String> {
-
 	let Value =
 		Hosted::Map::Read::Fn(&WaterDir.join("Map").join("Mountain.json"))
 			.map_err(|Error| {
@@ -432,7 +417,6 @@ pub fn Fn(
 		if !Surfaces.contains(Candidate) {
 			return Err(format!(
 				"Emit refused: Non_Schema_Surface:{}",
-
 				Candidate
 			));
 		}
@@ -441,7 +425,6 @@ pub fn Fn(
 			if !Declared.is_empty() && !Surfaces.contains(Declared) {
 				return Err(format!(
 					"Emit refused: Non_Schema_Surface:{}",
-
 					Declared
 				));
 			}
@@ -506,7 +489,6 @@ pub fn Fn(
 			if !Surfaces.contains(&Surface) {
 				return Err(format!(
 					"Emit refused: Non_Schema_Surface:{}",
-
 					Surface
 				));
 			}
@@ -634,7 +616,6 @@ pub fn Fn(
 			#[path = "Contract.rs"]
 			pub mod Contract;
 		},
-
 		quote! {
 			#[path = "Surfaces.rs"]
 			pub mod Surfaces;
@@ -692,7 +673,6 @@ pub fn Fn(
 					}
 				}
 			},
-
 			&format!("//! # {}", Surface),
 		);
 
@@ -815,7 +795,6 @@ pub fn Fn(
 				#(#NativeRows),*
 			];
 		},
-
 		"",
 	);
 
@@ -901,7 +880,6 @@ pub fn Fn(
 				}
 			}
 		},
-
 		"",
 	);
 
@@ -929,7 +907,6 @@ pub fn Fn(
 
 	let ModuleFile = Hosted::Code::Pretty::Fn(
 		quote! { #(#Modules)* },
-
 		&Hosted::Markdown::FenceBody::Fn(include_str!("Module.md")),
 	);
 
@@ -945,7 +922,6 @@ pub fn Fn(
 				#(#Matrix),*
 			];
 		},
-
 		"",
 	);
 
@@ -959,7 +935,6 @@ pub fn Fn(
 		.parent()
 		.map(|Parent| Parent.join("Vine"))
 		.filter(|Vine| Vine.is_dir())
-
 	{
 		Count += crate::Vine::Write_Vine(&Vine, &RPCRows, WaterDir)?;
 	}
@@ -969,7 +944,6 @@ pub fn Fn(
 			.parent()
 			.map(|Parent| Parent.join(Element))
 			.filter(|Dir| Dir.is_dir())
-
 		{
 			Count +=
 				crate::SurfaceTree::Write_Element(&Dir, WaterDir, Element)?;
@@ -1019,12 +993,9 @@ pub fn Fn(
 
 			let _ = crate::Write::Fn(
 				&Readme,
-
 				&crate::Readme::Fn(
 					Example,
-
 					&format!("Mountain/{}", Example),
-
 					"exact",
 				),
 			);
@@ -1046,12 +1017,10 @@ pub fn Fn(
 			let RelativeText = Spatial::Path::Relative_Or(&OverrideRoot, Item);
 
 			if !RelativeText.ends_with(".rs")
-
 				|| RelativeText == "Module.rs"
 				|| RelativeText == "Matrix.rs"
 				|| RelativeText == "Overrides.rs"
 				|| RelativeText.ends_with(".json")
-
 			{
 				continue;
 			}
@@ -1076,7 +1045,6 @@ pub fn Fn(
 				Hosted::Code::Const::Fn(&Text, "TILE").unwrap_or_else(|| {
 					format!(
 						"Mountain/{}",
-
 						Spatial::Path::Strip_Suffix(&RelativeText, ".rs")
 					)
 				});
@@ -1099,20 +1067,17 @@ pub fn Fn(
 
 			let _ = crate::Write::Fn(
 				&OverrideOut.join("Module.rs"),
-
 				&Hosted::Code::Pretty::Fn(quote! { #(#OverrideModules)* }, ""),
 			);
 
 			let _ = crate::Write::Fn(
 				&OverrideOut.join("Matrix.rs"),
-
 				&Hosted::Code::Pretty::Fn(
 					quote! {
 						pub const TILE:&[(&str, &str, &str)] = &[
 							#(#OverrideRows),*
 						];
 					},
-
 					"",
 				),
 			);

@@ -18,7 +18,6 @@ use bbtree::unsync::BBTreeMap;
 /// One technology assignment per port.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Weave id, e.g. `R3`.
 	pub ID:String,
 

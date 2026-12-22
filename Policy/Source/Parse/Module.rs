@@ -41,9 +41,7 @@
 //!   arbitrary computed expressions.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	ArrowFunctionBody,
@@ -74,21 +72,15 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_parser::Parser;
-
 use oxc_span::GetSpan;
-
 use oxc_syntax::scope::ScopeFlags;
-
 use Schema::Schema::Protocol::Type_Name;
 
 /// One import binding.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Import {
-
 	/// Module specifier as written in the source.
 	pub Source:String,
 
@@ -105,7 +97,6 @@ pub struct Import {
 /// A variable initializer shape used for receiver/class resolution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Var_Init {
-
 	/// `new Class(...)`.
 	New(String),
 
@@ -126,14 +117,12 @@ pub enum Var_Init {
 }
 
 impl Default for Var_Init {
-
 	fn default() -> Self { Var_Init::Type(String::new()) }
 }
 
 /// One call expression fact inside a function body.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Call {
-
 	/// Full target chain text, e.g. `this._proxy.$showMessage`,
 	/// `proxy.$input`, `extHostQuickOpen.showQuickPick`, `executeCommand`.
 	pub Target:String,
@@ -161,7 +150,6 @@ pub struct Call {
 /// One parsed function/helper/method/API surface body.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Function {
-
 	/// Function or method name.
 	pub Name:String,
 
@@ -193,7 +181,6 @@ pub struct Function {
 /// One parsed class.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Class {
-
 	/// Class name.
 	pub Name:String,
 
@@ -210,7 +197,6 @@ pub struct Class {
 /// One parsed module.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Module {
-
 	/// Path relative to the Editor root (`src/vs/...`).
 	pub Path:String,
 
@@ -242,7 +228,6 @@ pub struct Module {
 /// One command registration (`CommandsRegistry.registerCommand(...)`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Command_Registration {
-
 	/// Registered command id.
 	pub ID:String,
 
@@ -256,7 +241,6 @@ pub struct Command_Registration {
 /// The handler form of a command registration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command_Handler {
-
 	/// Inline function/arrow body collected here.
 	Inline(Function),
 
@@ -271,14 +255,11 @@ pub enum Command_Handler {
 /// Returns an `Err` naming the path and parser diagnostics when the source
 /// does not parse.
 pub fn Parse(Text:&str, Relative_Path:&str) -> Result<Module, String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(
 		&Allocator,
-
 		Text,
-
 		Rest::Classify::SourceType::Fn(Relative_Path),
 	)
 	.parse();
@@ -289,9 +270,7 @@ pub fn Parse(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 
 		return Err(format!(
 			"{}: parse errors: {}",
-
 			Relative_Path,
-
 			Errors.join("; ")
 		));
 	}
@@ -320,14 +299,11 @@ pub fn Parse_Commands(
 
 	Relative_Path:&str,
 ) -> Result<(Vec<Command_Registration>, Module), String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(
 		&Allocator,
-
 		Text,
-
 		Rest::Classify::SourceType::Fn(Relative_Path),
 	)
 	.parse();
@@ -338,9 +314,7 @@ pub fn Parse_Commands(
 
 		return Err(format!(
 			"{}: parse errors: {}",
-
 			Relative_Path,
-
 			Errors.join("; ")
 		));
 	}
@@ -375,14 +349,11 @@ pub fn Parse_Protocol(
 
 	Relative_Path:&str,
 ) -> Result<(Module, Schema::Schema::Protocol::Protocol), String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(
 		&Allocator,
-
 		Text,
-
 		Rest::Classify::SourceType::Fn(Relative_Path),
 	)
 	.parse();
@@ -393,9 +364,7 @@ pub fn Parse_Protocol(
 
 		return Err(format!(
 			"{}: parse errors: {}",
-
 			Relative_Path,
-
 			Errors.join("; ")
 		));
 	}
@@ -404,12 +373,9 @@ pub fn Parse_Protocol(
 
 	Ok((
 		Module,
-
 		Schema::Schema::Protocol::Parse_Program(
 			&Parsed.program,
-
 			Text,
-
 			std::path::Path::new(Relative_Path),
 		)?,
 	))
@@ -423,7 +389,6 @@ fn Parse_Module_Program<'a>(
 
 	Relative_Path:&str,
 ) -> Module {
-
 	let mut Collector = Structure_Collector {
 		Text,
 
@@ -439,7 +404,6 @@ fn Parse_Module_Program<'a>(
 
 /// Collects module structure (imports, declarations, classes, namespaces).
 struct Structure_Collector<'a> {
-
 	Text:&'a str,
 
 	Module:Module,
@@ -448,7 +412,6 @@ struct Structure_Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Structure_Collector<'a> {
-
 	/// Records named, default and namespace imports with their type-only flag.
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		let Source = It.source.value.as_str().map(|Each| Each.to_string());
@@ -456,7 +419,6 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 		if let Some(Source) = Source {
 			let Type_Only = matches!(
 				It.import_kind,
-
 				oxc_ast::ast::ImportOrExportKind::Type
 			);
 
@@ -559,19 +521,12 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 
 					let Function = Collect_Function_Body(
 						&Name,
-
 						None,
-
 						&It.params.items,
-
 						Some(Body),
-
 						None,
-
 						It.r#async,
-
 						It.span.start,
-
 						self.Text,
 					);
 
@@ -627,19 +582,12 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 
 		let Function = Collect_Function_Body(
 			&Method_Name,
-
 			Some(Class_Name.clone()),
-
 			&It.value.params.items,
-
 			Some(Body),
-
 			None,
-
 			It.value.r#async,
-
 			It.value.span.start,
-
 			self.Text,
 		);
 
@@ -683,7 +631,6 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 				if let Some(Annotation) = &It.type_annotation {
 					if let Some(Type) =
 						Simple_Type_Name(&Annotation.type_annotation)
-
 					{
 						let Entry = self
 							.Module
@@ -749,7 +696,6 @@ impl<'a> Visit<'a> for Structure_Collector<'a> {
 			} else if let Some(Annotation) = &It.type_annotation {
 				if let Some(Type) =
 					Simple_Type_Name(&Annotation.type_annotation)
-
 				{
 					self.Module.Vars.insert(Name.clone(), Var_Init::Type(Type));
 				}
@@ -770,7 +716,6 @@ fn Collect_Namespace_Object(
 
 	Text:&str,
 ) -> BBTreeMap<String, Function> {
-
 	let mut Methods = BBTreeMap::new();
 
 	for Property in &Object.properties {
@@ -793,19 +738,12 @@ fn Collect_Namespace_Object(
 
 						let Function = Collect_Function_Body(
 							&Name,
-
 							None,
-
 							&Function.params.items,
-
 							Body,
-
 							None,
-
 							Function.r#async,
-
 							Function.span.start,
-
 							Text,
 						);
 
@@ -815,9 +753,7 @@ fn Collect_Namespace_Object(
 					Expression::ParenthesizedExpression(Paren) => {
 						let Function = Collect_Expression_Function(
 							&Name,
-
 							&Paren.expression,
-
 							Text,
 						);
 
@@ -844,19 +780,12 @@ fn Collect_Namespace_Object(
 
 				let Function = Collect_Function_Body(
 					&Name,
-
 					None,
-
 					&Method.value.params.items,
-
 					Method.value.body.as_deref(),
-
 					None,
-
 					Method.value.r#async,
-
 					Method.value.span.start,
-
 					Text,
 				);
 
@@ -888,7 +817,6 @@ fn Collect_Function_Body<'a>(
 
 	Text:&'a str,
 ) -> Function {
-
 	let mut Collector = Function_Collector {
 		Text,
 
@@ -958,24 +886,16 @@ fn Collect_Arrow_Function<'a>(
 
 	Text:&'a str,
 ) -> Function {
-
 	match &Arrow.body {
 		ArrowFunctionBody::FunctionBody(Body) => {
 			Collect_Function_Body(
 				Name,
-
 				Class,
-
 				&Arrow.params.items,
-
 				Some(Body),
-
 				None,
-
 				Arrow.r#async,
-
 				Arrow.span.start,
-
 				Text,
 			)
 		},
@@ -984,38 +904,24 @@ fn Collect_Arrow_Function<'a>(
 			let Some(Expression) = Other.as_expression() else {
 				return Collect_Function_Body(
 					Name,
-
 					Class,
-
 					&Arrow.params.items,
-
 					None,
-
 					None,
-
 					Arrow.r#async,
-
 					Arrow.span.start,
-
 					Text,
 				);
 			};
 
 			Collect_Function_Body(
 				Name,
-
 				Class,
-
 				&Arrow.params.items,
-
 				None,
-
 				Some(Expression),
-
 				Arrow.r#async,
-
 				Arrow.span.start,
-
 				Text,
 			)
 		},
@@ -1030,7 +936,6 @@ fn Collect_Expression_Function<'a>(
 
 	Text:&'a str,
 ) -> Function {
-
 	let mut Collector = Function_Collector {
 		Text,
 
@@ -1078,7 +983,6 @@ fn Collect_Expression_Function<'a>(
 
 /// Per-function call/taint/proxy collector.
 struct Function_Collector<'a> {
-
 	Text:&'a str,
 
 	Calls:Vec<Call>,
@@ -1099,14 +1003,12 @@ struct Function_Collector<'a> {
 /// Facts about an expression used for return-dependence taint.
 #[derive(Debug, Clone, Default)]
 struct Facts {
-
 	Call_Spans:BBTreeSet<u32>,
 
 	Refs:BBTreeSet<String>,
 }
 
 impl<'a> Visit<'a> for Function_Collector<'a> {
-
 	/// Records a direct or service-accessor call fact and walks its arguments.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		let Direct = Callee_Target(&It.callee);
@@ -1183,7 +1085,6 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 				} else if let Some(Annotation) = &It.type_annotation {
 					if let Some(Type) =
 						Simple_Type_Name(&Annotation.type_annotation)
-
 					{
 						self.Vars.insert(Name, Var_Init::Type(Type));
 					}
@@ -1191,7 +1092,6 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 			} else if let Some(Annotation) = &It.type_annotation {
 				if let Some(Type) =
 					Simple_Type_Name(&Annotation.type_annotation)
-
 				{
 					self.Vars.insert(Name, Var_Init::Type(Type));
 				}
@@ -1250,7 +1150,6 @@ impl<'a> Visit<'a> for Function_Collector<'a> {
 
 /// Computes the set of call span starts whose results flow into a return.
 fn Compute_Return_Used(Collector:&Function_Collector<'_>) -> BBTreeSet<u32> {
-
 	let mut Used_Calls:BBTreeSet<u32> = BBTreeSet::new();
 
 	let mut Used_Vars:BBTreeSet<String> = BBTreeSet::new();
@@ -1306,7 +1205,6 @@ fn Compute_Return_Used(Collector:&Function_Collector<'_>) -> BBTreeSet<u32> {
 
 /// Collects calls and identifier references in one expression.
 fn Facts_Of_Expression(Expression:&Expression<'_>) -> Facts {
-
 	let mut Collector = Facts_Collector::default();
 
 	Collector.visit_expression(Expression);
@@ -1317,14 +1215,12 @@ fn Facts_Of_Expression(Expression:&Expression<'_>) -> Facts {
 /// Facts gathered from one expression.
 #[derive(Default)]
 struct Facts_Collector {
-
 	Call_Spans:BBTreeSet<u32>,
 
 	Refs:BBTreeSet<String>,
 }
 
 impl<'a> Visit<'a> for Facts_Collector {
-
 	/// Records a call span start.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		self.Call_Spans.insert(It.span.start);
@@ -1346,7 +1242,6 @@ impl<'a> Visit<'a> for Facts_Collector {
 
 /// Extracts the service interface from a `...get(IService)` call expression.
 fn Service_Accessor_Interface(Object:&Expression<'_>) -> Option<String> {
-
 	let Object = Unwrap_Expression(Object);
 
 	let Expression::CallExpression(Call) = Object else {
@@ -1376,14 +1271,12 @@ fn Service_Accessor_Interface(Object:&Expression<'_>) -> Option<String> {
 pub fn Service_Accessor_Target(
 	Expression:&Expression<'_>,
 ) -> Option<(String, String)> {
-
 	let Expression = Unwrap_Expression(Expression);
 
 	match Expression {
 		Expression::StaticMemberExpression(Member) => {
 			Some((
 				Service_Accessor_Interface(&Member.object)?,
-
 				Member.property.name.to_string(),
 			))
 		},
@@ -1391,7 +1284,6 @@ pub fn Service_Accessor_Target(
 		Expression::ComputedMemberExpression(Member) => {
 			let Expression::StringLiteral(Literal) =
 				Unwrap_Expression(&Member.expression)
-
 			else {
 				return None;
 			};
@@ -1407,7 +1299,6 @@ pub fn Service_Accessor_Target(
 
 /// Extracts a call target chain from a callee expression.
 pub fn Callee_Target(Expression:&Expression<'_>) -> Option<String> {
-
 	match Expression {
 		Expression::Identifier(ID) => Some(ID.name.to_string()),
 
@@ -1416,9 +1307,7 @@ pub fn Callee_Target(Expression:&Expression<'_>) -> Option<String> {
 		Expression::StaticMemberExpression(Member) => {
 			Some(format!(
 				"{}.{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.property.name
 			))
 		},
@@ -1426,9 +1315,7 @@ pub fn Callee_Target(Expression:&Expression<'_>) -> Option<String> {
 		Expression::PrivateFieldExpression(Member) => {
 			Some(format!(
 				"{}.#{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.field.name
 			))
 		},
@@ -1467,7 +1354,6 @@ pub fn Callee_Target(Expression:&Expression<'_>) -> Option<String> {
 
 /// Extracts an assignment target chain.
 fn Assignment_Target_Chain(Target:&AssignmentTarget<'_>) -> Option<String> {
-
 	match Target {
 		AssignmentTarget::AssignmentTargetIdentifier(ID) => {
 			Some(ID.name.to_string())
@@ -1476,9 +1362,7 @@ fn Assignment_Target_Chain(Target:&AssignmentTarget<'_>) -> Option<String> {
 		AssignmentTarget::StaticMemberExpression(Member) => {
 			Some(format!(
 				"{}.{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.property.name
 			))
 		},
@@ -1486,9 +1370,7 @@ fn Assignment_Target_Chain(Target:&AssignmentTarget<'_>) -> Option<String> {
 		AssignmentTarget::PrivateFieldExpression(Member) => {
 			Some(format!(
 				"{}.#{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.field.name
 			))
 		},
@@ -1499,7 +1381,6 @@ fn Assignment_Target_Chain(Target:&AssignmentTarget<'_>) -> Option<String> {
 
 /// Reads `getProxy(MainContext.X)` from an expression.
 pub fn Proxy_Key_From_Expression(Expression:&Expression<'_>) -> Option<String> {
-
 	let Expression::CallExpression(Call) = Unwrap_Expression(Expression) else {
 		return None;
 	};
@@ -1515,7 +1396,6 @@ pub fn Proxy_Key_From_Expression(Expression:&Expression<'_>) -> Option<String> {
 
 /// Infers a variable initializer shape from the AST.
 pub fn Infer_Var_Init(Expression:&Expression<'_>) -> Option<Var_Init> {
-
 	let Expression = Unwrap_Expression(Expression);
 
 	match Expression {
@@ -1537,7 +1417,6 @@ pub fn Infer_Var_Init(Expression:&Expression<'_>) -> Option<Var_Init> {
 					if let Some(Argument) = Argument_Expression(First) {
 						if let Expression::Identifier(ID) =
 							Unwrap_Expression(Argument)
-
 						{
 							return Some(Var_Init::Get(ID.name.to_string()));
 						}
@@ -1576,7 +1455,6 @@ pub fn Infer_Var_Init(Expression:&Expression<'_>) -> Option<Var_Init> {
 pub fn Argument_Expression<'a>(
 	Argument:&'a Argument<'a>,
 ) -> Option<&'a Expression<'a>> {
-
 	Argument.as_expression()
 }
 
@@ -1584,7 +1462,6 @@ pub fn Argument_Expression<'a>(
 pub fn Unwrap_Expression<'a>(
 	mut Expression:&'a Expression<'a>,
 ) -> &'a Expression<'a> {
-
 	loop {
 		match Expression {
 			Expression::ParenthesizedExpression(Paren) => {
@@ -1618,7 +1495,6 @@ pub fn Unwrap_Expression<'a>(
 
 /// Reads `return new Class(...)` class name.
 pub fn New_Class_From_Expression(Expression:&Expression<'_>) -> Option<String> {
-
 	let Expression = Unwrap_Expression(Expression);
 
 	if let Expression::NewExpression(New) = Expression {
@@ -1630,7 +1506,6 @@ pub fn New_Class_From_Expression(Expression:&Expression<'_>) -> Option<String> {
 
 /// Reads a simple type reference name from a type annotation.
 pub fn Simple_Type_Name(Type:&TSType<'_>) -> Option<String> {
-
 	match Type {
 		TSType::TSTypeReference(Reference) => Type_Name(&Reference.type_name),
 
@@ -1650,10 +1525,8 @@ pub fn Simple_Type_Name(Type:&TSType<'_>) -> Option<String> {
 
 /// Reads `typeof vscode.<namespace>` from a type query.
 fn Type_Query_Name(Query:&TSTypeQuery<'_>) -> Option<String> {
-
 	let Some(TSTypeName::QualifiedName(Qualified)) =
 		Query.expr_name.as_ts_type_name()
-
 	else {
 		return None;
 	};
@@ -1671,7 +1544,6 @@ fn Type_Query_Name(Query:&TSTypeQuery<'_>) -> Option<String> {
 
 /// Reads an import/export name.
 fn Module_Export_Name(Name:&oxc_ast::ast::ModuleExportName<'_>) -> String {
-
 	match Name {
 		oxc_ast::ast::ModuleExportName::IdentifierName(ID) => {
 			ID.name.to_string()
@@ -1693,7 +1565,6 @@ fn Module_Export_Name(Name:&oxc_ast::ast::ModuleExportName<'_>) -> String {
 
 /// Reads a formal parameter's bound name.
 fn Param_Name(Param:&FormalParameter<'_>) -> String {
-
 	match &Param.pattern {
 		BindingPattern::BindingIdentifier(ID) => ID.name.to_string(),
 
@@ -1703,7 +1574,6 @@ fn Param_Name(Param:&FormalParameter<'_>) -> String {
 
 /// Collects command registrations in a workbench module.
 struct Command_Collector<'a> {
-
 	Text:&'a str,
 
 	Path:String,
@@ -1714,7 +1584,6 @@ struct Command_Collector<'a> {
 }
 
 impl<'a> Visit<'a> for Command_Collector<'a> {
-
 	/// Detects `CommandsRegistry.registerCommand` calls and walks children.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Target) = Callee_Target(&It.callee) {
@@ -1728,7 +1597,6 @@ impl<'a> Visit<'a> for Command_Collector<'a> {
 }
 
 impl<'a> Command_Collector<'a> {
-
 	/// Parses one `registerCommand` call in two-argument or object form.
 	fn Registration(&mut self, Call:&CallExpression<'a>) {
 		let Some(First) = Call.arguments.first() else {
@@ -1766,7 +1634,6 @@ impl<'a> Command_Collector<'a> {
 		};
 
 		let Expression::ObjectExpression(Object) = Unwrap_Expression(Argument)
-
 		else {
 			return;
 		};
@@ -1877,11 +1744,8 @@ impl<'a> Command_Collector<'a> {
 			Expression::ArrowFunctionExpression(Arrow) => {
 				Some(Command_Handler::Inline(Collect_Arrow_Function(
 					&format!("Command:{}", ID),
-
 					None,
-
 					Arrow,
-
 					self.Text,
 				)))
 			},
@@ -1889,19 +1753,12 @@ impl<'a> Command_Collector<'a> {
 			Expression::FunctionExpression(Function) => {
 				Some(Command_Handler::Inline(Collect_Function_Body(
 					&format!("Command:{}", ID),
-
 					None,
-
 					&Function.params.items,
-
 					Function.body.as_deref(),
-
 					None,
-
 					Function.r#async,
-
 					Function.span.start,
-
 					self.Text,
 				)))
 			},

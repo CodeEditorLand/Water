@@ -20,7 +20,6 @@ use std::net::TcpListener;
 ///
 /// Returns `Port_Unavailable` when no local port can be bound or read.
 pub fn Free_Port() -> Result<u16, String> {
-
 	TcpListener::bind("127.0.0.1:0")
 		.map_err(|_| "Port_Unavailable".to_string())?
 		.local_addr()
@@ -35,7 +34,6 @@ pub fn Free_Port() -> Result<u16, String> {
 /// Returns `Port_Unavailable` when `Free_Port` fails or sixteen draws all
 /// collide with `Avoid`.
 pub fn Distinct_Port(Avoid:&[u16]) -> Result<u16, String> {
-
 	for _ in 0..16 {
 		let Port = Free_Port()?;
 

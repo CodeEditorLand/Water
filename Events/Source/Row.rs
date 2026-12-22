@@ -36,7 +36,6 @@
 /// One observed call.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Port id.
 	pub Port:String,
 
@@ -69,7 +68,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// The wire object for this row (the shape `Serialize` emits and the
 	/// durable ledger stores).
 	pub fn To_Value(&self) -> serde_json::Value {
@@ -185,9 +183,7 @@ impl Struct {
 
 		match Object.get("Stack") {
 			Some(serde_json::Value::Array(_))
-
 			| Some(serde_json::Value::Null)
-
 			| None => {},
 
 			Some(_) => return Err("Row_Stack_Not_Array".to_string()),
@@ -201,7 +197,6 @@ impl Struct {
 
 		Owned.insert(
 			"Port".to_string(),
-
 			serde_json::Value::String(String::new()),
 		);
 

@@ -33,12 +33,9 @@ use serde_json::Value;
 /// Resolves the directory holding the Water ledgers through the shared
 /// Substrate marker resolver.
 fn Target_Dir(WaterDir:&Path) -> PathBuf {
-
 	Hosted::File::ResolveMarked::Fn(
 		WaterDir,
-
 		"Target",
-
 		&["Coverage.json", "RouteState.json", "Routes.json", "Policy.json"],
 	)
 }
@@ -50,7 +47,6 @@ fn Target_Dir(WaterDir:&Path) -> PathBuf {
 ///
 /// Returns the write refusal from `Hosted::JSON::Write` naming the path.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let Target = Target_Dir(WaterDir);
 
 	let Document = Policy::RouteRecord::Document();

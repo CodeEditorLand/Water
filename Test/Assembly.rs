@@ -122,7 +122,6 @@ fn Mini() -> Fabric::Struct {
 
 			Cost:1,
 		},
-
 		Wire::Struct {
 			From:"B/Boundary".into(),
 
@@ -142,7 +141,6 @@ fn Mini() -> Fabric::Struct {
 /// Asserts a legal tech selection enumerates and an unknown tech is refused.
 #[test]
 fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
-
 	let Fabric = Mini();
 
 	let mut Selection = BBTreeMap::new();
@@ -161,7 +159,6 @@ fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 
 	assert_eq!(
 		Fabric::Enumerate::Fn(&Fabric, "R3", &Selection).unwrap_err(),
-
 		"Weave_Unknown_Tech:A/Surface:Rust"
 	);
 }
@@ -169,7 +166,6 @@ fn Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech() {
 /// Asserts strand enumeration finds the single path through the boundary.
 #[test]
 fn Strand_Enumerates_Paths() {
-
 	let Strands = Fabric::Strand::Fn(&Mini(), "A/Surface", "C/Surface", 8);
 
 	assert_eq!(Strands.len(), 1);
@@ -180,48 +176,33 @@ fn Strand_Enumerates_Paths() {
 /// Asserts surface-to-capability seep is refused without transport or host.
 #[test]
 fn Seep_Refuses_Surface_To_Capability() {
-
 	let Fabric = Mini();
 
 	assert_eq!(
 		Seep::Check::Fn(
 			&Fabric,
-
 			"A/Surface",
-
 			"D/Capability",
-
 			"InProcess",
-
 			&["Pass"],
-
 			"flow-1",
-
 			0
 		)
 		.unwrap_err(),
-
 		"Transport_Unavailable"
 	);
 
 	assert_eq!(
 		Seep::Check::Fn(
 			&Fabric,
-
 			"A/Surface",
-
 			"D/Capability",
-
 			"RPCProtocol",
-
 			&["Pass"],
-
 			"flow-1",
-
 			0,
 		)
 		.unwrap_err(),
-
 		"Capability_Needs_Host"
 	);
 }
@@ -230,20 +211,13 @@ fn Seep_Refuses_Surface_To_Capability() {
 /// digest.
 #[test]
 fn Seep_Accepts_Surface_To_Boundary() {
-
 	let Row = Seep::Check::Fn(
 		&Mini(),
-
 		"A/Surface",
-
 		"B/Boundary",
-
 		"RPCProtocol",
-
 		&["Encode", "Trace"],
-
 		"flow-1",
-
 		0,
 	)
 	.unwrap();
@@ -257,7 +231,6 @@ fn Seep_Accepts_Surface_To_Boundary() {
 /// Retired -> Archived and refuse an invalid `Bind`.
 #[test]
 fn Wafer_Transitions_Follow_State_Machine() {
-
 	let Tile = Wafer::Struct::New("R3", "A/Surface");
 
 	assert_eq!(Tile.State, State::Enum::Unbound);
@@ -265,15 +238,11 @@ fn Wafer_Transitions_Follow_State_Machine() {
 	let Active = Wafer::Transition::Fn(
 		&Wafer::Transition::Fn(
 			&Wafer::Transition::Fn(&Tile, "Observe", "loop").unwrap(),
-
 			"Bind",
-
 			"loop",
 		)
 		.unwrap(),
-
 		"Activate",
-
 		"loop",
 	)
 	.unwrap();
@@ -284,9 +253,7 @@ fn Wafer_Transitions_Follow_State_Machine() {
 
 	let Archived = Wafer::Transition::Fn(
 		&Wafer::Transition::Fn(&Active, "Retire", "loop").unwrap(),
-
 		"Archive",
-
 		"loop",
 	)
 	.unwrap();
@@ -297,7 +264,6 @@ fn Wafer_Transitions_Follow_State_Machine() {
 /// Asserts layer chains order by precedence and refuse a duplicate precedence.
 #[test]
 fn Layer_Chain_Orders_And_Refuses_Collision() {
-
 	let Layer = vec![
 		Layer::Struct {
 			ID:"T#10/Guard".into(),
@@ -318,7 +284,6 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 
 			Digest:String::new(),
 		},
-
 		Layer::Struct {
 			ID:"T#5/Middleware".into(),
 
@@ -349,7 +314,6 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 	assert_eq!(
 		Layer::Chain::Fn(&vec![Layer[0].clone(), Layer[0].clone()])
 			.unwrap_err(),
-
 		"Precedence_Collision"
 	);
 }
@@ -358,14 +322,12 @@ fn Layer_Chain_Orders_And_Refuses_Collision() {
 /// conflicting digest.
 #[test]
 fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
-
 	assert!(Repository::Merge::Fn(None, "row-a").unwrap());
 
 	assert!(!Repository::Merge::Fn(Some("row-a"), "row-a").unwrap());
 
 	assert_eq!(
 		Repository::Merge::Fn(Some("row-a"), "row-b").unwrap_err(),
-
 		"Digest_Conflict"
 	);
 }
@@ -374,7 +336,6 @@ fn Repository_Merge_Is_Idempotent_And_Refuses_Conflict() {
 /// and clone files.
 #[test]
 fn Example_Runs_Full_Loop() {
-
 	let Root =
 		std::env::temp_dir().join(format!("WaterTest-{}", std::process::id()));
 
@@ -405,11 +366,8 @@ fn Example_Runs_Full_Loop() {
 	assert!(
 		Repository::Path::Clone(
 			&Root,
-
 			"R3",
-
 			"VSCodeAPI/workspace/openTextDocument",
-
 			1,
 		)
 		.exists()
@@ -418,9 +376,7 @@ fn Example_Runs_Full_Loop() {
 	assert!(
 		Repository::Read::Fn(
 			&Repository::Struct::New(&Root),
-
 			"R3",
-
 			"Node/fs/readFileSync"
 		)
 		.is_some()
@@ -433,7 +389,6 @@ fn Example_Runs_Full_Loop() {
 /// manifests, contributions and fabric entries.
 #[test]
 fn VSCode_Parse_Builds_Fabric_From_Fixture() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("WaterFixture-{}", std::process::id()));
 
@@ -453,7 +408,6 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 
 	std::fs::write(
 		Root.join("src/vscode-dts/vscode.d.ts"),
-
 		"declare module 'vscode' {\n	export namespace workspace {\n		export \
 		 function openTextDocument(uri: Uri): Thenable<TextDocument>;\n	}\n}\n",
 	)
@@ -461,7 +415,6 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 
 	std::fs::write(
 		Root.join("src/vs/workbench/api/common/extHost.protocol.ts"),
-
 		"export interface MainThreadCommandsShape extends IDisposable {\n	\
 		 $registerCommand(id: string): void;\n	$executeCommand(id: string): \
 		 Promise<void>;\n}\nexport const MainContext = {\n	\
@@ -473,7 +426,6 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 
 	std::fs::write(
 		Root.join("extensions/a/package.json"),
-
 		"{\"activationEvents\":[\"onCommand:x\"],\"contributes\":{\"commands\"\
 		 :[{\"command\":\"x\",\"title\":\"X\"}],\"languages\":[{\"id\":\"a\"\
 		 }],\"grammars\":[{\"language\":\"a\",\"scopeName\":\"source.a\",\"\
@@ -528,12 +480,9 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 /// zero or above the limit.
 #[test]
 fn Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth() {
-
 	let Base = Wafer::Transition::Fn(
 		&Wafer::Struct::New("R3", "Node/fs/readFileSync"),
-
 		"Observe",
-
 		"loop",
 	)
 	.unwrap();
@@ -554,13 +503,11 @@ fn Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth() {
 
 	assert_eq!(
 		Wafer::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(),
-
 		"Depth_Exceeded"
 	);
 
 	assert_eq!(
 		Wafer::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(),
-
 		"Depth_Exceeded"
 	);
 }
@@ -569,37 +516,31 @@ fn Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth() {
 /// semantic for `openTextDocument`.
 #[test]
 fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
-
 	let Rules = Promoter::Load::Defaults();
 
 	assert_eq!(
 		Promoter::Classify::Fn(&Rules, "Node/fs/readFileSync").Class,
-
 		"mechanical"
 	);
 
 	assert_eq!(
 		Promoter::Classify::Fn(&Rules, "ExtHostRPC/MainThreadCommandsShape")
 			.Class,
-
 		"mechanical"
 	);
 
 	assert_eq!(
 		Promoter::Classify::Fn(
 			&Rules,
-
 			"VSCodeAPI/window/showInformationMessage"
 		)
 		.Class,
-
 		"mechanical"
 	);
 
 	assert_eq!(
 		Promoter::Classify::Fn(&Rules, "VSCodeAPI/workspace/openTextDocument")
 			.Class,
-
 		"semantic"
 	);
 }
@@ -607,14 +548,12 @@ fn Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic() {
 /// Asserts shared path helpers normalise, relate, strip suffixes and slug.
 #[test]
 fn Shared_Path_Normalises_Relates_And_Slugs() {
-
 	let Root = std::path::Path::new("/tmp/water-root");
 
 	let File = Root.join("Configuration").join("Source").join("Map.rs");
 
 	assert_eq!(
 		SharedPath::Relative(Root, &File).as_deref(),
-
 		Some("Configuration/Source/Map.rs")
 	);
 
@@ -622,7 +561,6 @@ fn Shared_Path_Normalises_Relates_And_Slugs() {
 
 	assert_eq!(
 		SharedPath::Relative_Or(Root, &File),
-
 		"Configuration/Source/Map.rs"
 	);
 
@@ -633,33 +571,27 @@ fn Shared_Path_Normalises_Relates_And_Slugs() {
 	assert_eq!(
 		SharedPath::Slug(
 			"VSCodeAPI/workspace/openTextDocument",
-
 			&['/', '.', '$']
 		),
-
 		"VSCodeAPI_workspace_openTextDocument"
 	);
 }
 
 /// A root outside `/tmp/water-root` for the non-relative path assertion.
 fn SharedPath_Root() -> &'static std::path::Path {
-
 	std::path::Path::new("/elsewhere")
 }
 
 /// Asserts token splitting, plural-tolerant comparison and key extraction.
 #[test]
 fn Token_Splits_Matches_Plural_And_Keys() {
-
 	assert_eq!(
 		Token::Tokens("openTextDocument"),
-
 		vec!["open", "text", "document"]
 	);
 
 	assert_eq!(
 		Token::Tokens("VSCodeAPI"),
-
 		vec!["v", "s", "code", "a", "p", "i"]
 	);
 

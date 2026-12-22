@@ -55,9 +55,7 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	ArrowFunctionExpression,
 	BindingPattern,
@@ -81,20 +79,15 @@ use oxc_ast::ast::{
 	TSTypeName,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_parser::Parser;
-
 use oxc_span::GetSpan;
-
 use serde::{Deserialize, Serialize};
 
 /// The derived VS Code language-feature schema.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Model {
-
 	/// Interfaces parsed from `languageFeatures.ts`.
 	pub Interfaces:Vec<Interface>,
 
@@ -117,7 +110,6 @@ pub struct Model {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct API_Param {
-
 	/// Exact parameter identifier (or pattern text for a destructured
 	/// parameter).
 	pub Name:String,
@@ -135,7 +127,6 @@ pub struct API_Param {
 /// Overloaded functions keep the first source-order overload here; every
 /// overload remains in `Model.API`.
 pub fn API_Params(Model:&Model) -> BBTreeMap<String, Vec<API_Param>> {
-
 	let mut Map:BBTreeMap<String, Vec<API_Param>> = BBTreeMap::new();
 
 	for API in &Model.API {
@@ -150,7 +141,6 @@ pub fn API_Params(Model:&Model) -> BBTreeMap<String, Vec<API_Param>> {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Interface {
-
 	/// Exact interface name (`ILanguageFeaturesService`).
 	pub Name:String,
 
@@ -165,7 +155,6 @@ pub struct Interface {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Field {
-
 	/// Exact field name (`hoverProvider`, `completionProvider`, ...).
 	pub Name:String,
 
@@ -180,7 +169,6 @@ pub struct Field {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Method {
-
 	/// Exact method name (`registerCodeActionsProvider`, ...).
 	pub Name:String,
 

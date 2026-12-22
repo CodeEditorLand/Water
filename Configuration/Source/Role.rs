@@ -18,7 +18,6 @@
 /// Port role in the Fabric.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Enum {
-
 	/// Callable surface.
 	Surface,
 
@@ -33,7 +32,6 @@ pub enum Enum {
 }
 
 impl Enum {
-
 	/// Stable string form used in rows and reports.
 	pub fn Str(&self) -> &'static str {
 		match self {

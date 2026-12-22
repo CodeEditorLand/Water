@@ -16,7 +16,6 @@
 /// A unit of information carried by a wire.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Stable atom id, e.g. `Uri`, `OpenOptions`.
 	pub ID:String,
 

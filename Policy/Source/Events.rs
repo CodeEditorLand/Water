@@ -32,7 +32,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::{
@@ -51,7 +50,6 @@ pub fn Apply(
 
 	WaterDir:&Path,
 ) -> Result<Observed_Summary, String> {
-
 	let Path = WaterDir.join("Harness").join("Events.json");
 
 	Apply_Path(Graph, &Path, Some("Harness/Events.json"))
@@ -72,7 +70,6 @@ pub fn Apply_Path(
 
 	Display_Path:Option<&str>,
 ) -> Result<Observed_Summary, String> {
-
 	if !Path.is_file() {
 		Graph.Observed = Observed_Summary::default();
 
@@ -158,7 +155,6 @@ pub fn Apply_Path(
 /// Returns an `Err` naming the path when the file is unreadable or its rows
 /// are malformed.
 pub fn Read(Path:&Path) -> Result<Vec<Observed_Row>, String> {
-
 	let Text = std::fs::read_to_string(Path).map_err(|Error| {
 		format!("Events_Unreadable: {}: {}", Path.display(), Error)
 	})?;
@@ -173,7 +169,6 @@ pub fn Read(Path:&Path) -> Result<Vec<Observed_Row>, String> {
 /// Returns an `Err` naming the path when the JSON is malformed, lacks an
 /// `events`/`drained` array or top-level array, or contains an invalid row.
 pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
-
 	let Value:Value = serde_json::from_str(Text).map_err(|Error| {
 		format!("Events_Invalid: {}: {}", Path.display(), Error)
 	})?;
@@ -191,7 +186,6 @@ pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 	if let Some(Drained) = Value.get("drained").and_then(Value::as_array) {
 		for Entry in Drained {
 			if let Some(Events) = Entry.get("events").and_then(Value::as_array)
-
 			{
 				for Event in Events {
 					Rows.push(Event_Row(Event, Path)?);
@@ -214,7 +208,6 @@ pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 
 	Err(format!(
 		"Events_Invalid: {}: expected events array or drained array",
-
 		Path.display()
 	))
 }
@@ -226,14 +219,11 @@ pub fn Parse_Rows(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 /// Returns an `Err` naming the path when the row is not an object, `Port` is
 /// present but not a string, or `Stack` is present but not an array.
 fn Event_Row(Event:&Value, Path:&Path) -> Result<Observed_Row, String> {
-
 	let Row =
 		::Events::Row::Struct::From_Value_Observed(Event).map_err(|Error| {
 			format!(
 				"Events_Invalid: {}: {}",
-
 				Path.display(),
-
 				(match Error.as_str() {
 					"Row_Not_Object" => "event row is not an object",
 
@@ -250,7 +240,6 @@ fn Event_Row(Event:&Value, Path:&Path) -> Result<Observed_Row, String> {
 /// Normalizes an observed port/frame into a graph node id, or `None` when it
 /// is not a recognizable port.
 pub fn Normalize_Port(Graph:&Graph, Port:&str) -> Option<String> {
-
 	if Port.starts_with("VSCodeAPI/") {
 		if Graph.Surfaces.iter().any(|Surface| Surface == Port) {
 			return Some(Port.to_string());
@@ -275,11 +264,9 @@ pub fn Normalize_Port(Graph:&Graph, Port:&str) -> Option<String> {
 		let Canonical_Method = if Graph
 			.Host
 			.contains_key(&format!("{}.{}", Canonical, Method))
-
 		{
 			Method.to_string()
 		} else if Graph.Host.contains_key(&format!("{}.${}", Canonical, Method))
-
 		{
 			format!("${}", Method)
 		} else {

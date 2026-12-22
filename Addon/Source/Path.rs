@@ -6,8 +6,8 @@
 //!   when it already ends in `.node`, otherwise returns the sibling
 //!   `probe.node` path when that file exists, and falls back to the resolved
 //!   path.
-//! - Refuses nothing at this level: an unresolved loaded-image path is
-//!   returned as the empty string (mechanism: fallback `String`).
+//! - Refuses nothing at this level: an unresolved loaded-image path is returned
+//!   as the empty string (mechanism: fallback `String`).
 //!
 //! ## Limits
 //!
@@ -19,7 +19,6 @@
 /// Returns this addon's resolved path, preferring a `.node` path or an
 /// existing sibling `probe.node` (so children can `--require` it).
 pub fn Fn() -> String {
-
 	let Path = crate::DlInfo::Fn(
 		crate::Install::Fn as *const () as *const std::os::raw::c_void,
 	);
@@ -30,7 +29,6 @@ pub fn Fn() -> String {
 
 	if let Some(Candidate) =
 		std::path::Path::new(&Path).parent().map(|Item| Item.join("probe.node"))
-
 	{
 		if Candidate.exists() {
 			return Candidate.to_string_lossy().to_string();

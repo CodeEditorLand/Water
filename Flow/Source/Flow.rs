@@ -75,7 +75,6 @@ pub fn Fn(
 
 	MaxPasses:u32,
 ) -> Result<Value, String> {
-
 	let Given = if Live_Env() {
 		std::env::var("WATER_PROBE_PATH").unwrap_or_default()
 	} else {
@@ -104,7 +103,6 @@ pub fn Live(
 
 	MaxPasses:u32,
 ) -> Result<Value, String> {
-
 	let Given = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
 	Run(Editor, WaterDir, MaxPasses, true, &Given)
@@ -128,7 +126,6 @@ pub fn Live_Probe(
 
 	Given:&str,
 ) -> Result<Value, String> {
-
 	Run(Editor, WaterDir, MaxPasses, true, Given)
 }
 
@@ -144,7 +141,6 @@ fn Run(
 
 	ProbeGiven:&str,
 ) -> Result<Value, String> {
-
 	if MaxPasses == 0 {
 		return Err("Flow refused: MaxPasses_Must_Be_Positive".into());
 	}
@@ -175,7 +171,6 @@ fn Run(
 	let Previous_Revision = Revision::Load(&WaterDir);
 
 	let Resume = WaterDir.join("Schema.json").is_file()
-
 		&& Revision::Check(Editor, &WaterDir)
 			.map(|Value| {
 				Value.get("resumed").and_then(Value::as_bool).unwrap_or(false)
@@ -200,19 +195,12 @@ fn Run(
 	for Pass in 1..=MaxPasses {
 		let Live_Record = Pass_Fn(
 			Editor,
-
 			&WaterDir,
-
 			&Common,
-
 			&Scratch,
-
 			Probe.as_deref(),
-
 			Port,
-
 			Resume,
-
 			Model.as_ref(),
 		)?;
 
@@ -226,9 +214,7 @@ fn Run(
 			None => {
 				(
 					Current_Revision.Surfaces.keys().cloned().collect(),
-
 					Vec::new(),
-
 					Vec::new(),
 				)
 			},
@@ -316,14 +302,12 @@ fn Pass_Fn(
 
 	Model:Option<&Schema::Schema::Model>,
 ) -> Result<Option<Value>, String> {
-
 	if Resume {
 		let SchemaPath = WaterDir.join("Schema.json");
 
 		if !SchemaPath.is_file() {
 			return Err(format!(
 				"Flow schema: Resume_Missing: {}",
-
 				SchemaPath.display()
 			));
 		}
@@ -397,7 +381,6 @@ fn Pass_Fn(
 
 /// Whether the optional live harness pass is requested (`WATER_FLOW_LIVE=1`).
 fn Live_Env() -> bool {
-
 	std::env::var("WATER_FLOW_LIVE").map(|Item| Item == "1").unwrap_or(false)
 }
 
@@ -409,7 +392,6 @@ fn Live_Env() -> bool {
 ///
 /// Returns `Probe_Missing:<path>` when the resolved path is not a file.
 pub fn Probe_Path(WaterDir:&Path, Given:&str) -> Result<PathBuf, String> {
-
 	let Given = Given.trim();
 
 	let Probe = if Given.is_empty() {
@@ -427,7 +409,6 @@ pub fn Probe_Path(WaterDir:&Path, Given:&str) -> Result<PathBuf, String> {
 
 /// The live harness inspector port from `WATER_FLOW_PORT` (default 9231).
 fn Live_Port() -> Result<u16, String> {
-
 	match std::env::var("WATER_FLOW_PORT") {
 		Ok(Text) if !Text.is_empty() => {
 			Text.parse::<u16>()
@@ -440,7 +421,6 @@ fn Live_Port() -> Result<u16, String> {
 
 /// Counts the drained events array of a harness output value.
 fn Events_Count(Value:&Value) -> u64 {
-
 	Value
 		.get("events")
 		.and_then(Value::as_array)
@@ -451,7 +431,6 @@ fn Events_Count(Value:&Value) -> u64 {
 /// Runs the async live harness on a dedicated thread with its own runtime so
 /// it is safe from both sync callers and the CLI's existing tokio runtime.
 fn Harness_Fn(Editor:&Path, WaterDir:&Path, Port:u16) -> Result<Value, String> {
-
 	let Editor = Editor.to_path_buf();
 
 	let WaterDir = WaterDir.to_path_buf();
@@ -473,7 +452,6 @@ fn Harness_Fn(Editor:&Path, WaterDir:&Path, Port:u16) -> Result<Value, String> {
 /// Resolves the Editor's two schema TypeScript sources (repo root with `src/`,
 /// or the `src/` directory itself).
 fn Editor_Sources(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
-
 	let Features = Path::new("vs")
 		.join("editor")
 		.join("common")
@@ -507,7 +485,6 @@ fn Editor_Sources(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 /// Finds the Land root above `WaterDir` (the nearest ancestor carrying
 /// `Element/Common/.../ProviderType.rs`) and returns its `Element/Common`.
 fn Common_Of(WaterDir:&Path) -> Result<PathBuf, String> {
-
 	let Marker = Path::new("Element")
 		.join("Common")
 		.join("Configuration")
@@ -532,7 +509,6 @@ fn Common_Of(WaterDir:&Path) -> Result<PathBuf, String> {
 
 /// Reads the `counts` object of a JSON ledger.
 fn Counts_Of(Path:&Path) -> Result<Value, String> {
-
 	let Value = Hosted::JSON::Read::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
@@ -541,6 +517,5 @@ fn Counts_Of(Path:&Path) -> Result<Value, String> {
 
 /// Reads a numeric count field, defaulting to zero when absent.
 fn Field(Counts:&Value, Name:&str) -> u64 {
-
 	Counts.get(Name).and_then(Value::as_u64).unwrap_or(0)
 }

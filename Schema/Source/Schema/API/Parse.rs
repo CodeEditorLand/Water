@@ -20,9 +20,7 @@
 use std::path::Path;
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{Declaration, Statement};
-
 use oxc_parser::Parser;
 
 use super::Struct;
@@ -34,14 +32,11 @@ use super::Struct;
 /// Returns an `Err` naming the path on parse diagnostics or when no
 /// `declare module 'vscode'` block is present.
 pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Parser::new(
 		&Allocator,
-
 		Text,
-
 		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
 	)
 	.parse();
@@ -69,7 +64,6 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 	if !Found {
 		return Err(format!(
 			"declare module 'vscode' not found in {}",
-
 			Path.display()
 		));
 	}
