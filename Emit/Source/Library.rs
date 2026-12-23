@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Cocoon`, `Emit`, `Escape`, `Gate`, `Readme`, `RPC`,
-//!   `SurfaceTree`, `Tables`, `Tree`, `Vine`, `Wind` and `Write` and re-exports
-//!   `Hosted::{Code, File, Walk}`.
+//! - Declares `Cocoon`, `Emit`, `Escape`, `Gate`, `Readme`, `RPC`, `Route`,
+//!   `Summary`, `SurfaceTree`, `Tables`, `Tree`, `Vine`, `Wind` and `Write` and
+//!   re-exports `Hosted::{Code, File, Walk}`.
 //! - `MUST` build as a standalone crate: `Emit::Fn` reads
 //!   `<WaterDir>/Map/Mountain.json`, gates every emitted row against
 //!   `RouteState.json` (`Gate::Require`) before any write, and writes
@@ -15,7 +15,9 @@
 //!   `Override/Water` overlays and the sorted
 //!   `Configuration/Override/Water/Surfaces.rs` authored-row mirror, and writes
 //!   Vine's `Configuration/Generated/{RPC,Module}.rs` and `Water.proto` when a
-//!   sibling Vine tree exists.
+//!   sibling Vine tree exists; it also writes the Water-owned route summary
+//!   ledger `Summary.json` beside the resolved `RouteState.json` when routes
+//!   are present.
 //!
 //! ## Limits
 //!
@@ -42,6 +44,7 @@ pub mod Gate;
 pub mod Readme;
 pub mod RPC;
 pub mod Route;
+pub mod Summary;
 pub mod SurfaceTree;
 pub mod Tables;
 pub mod Tree;

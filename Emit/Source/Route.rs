@@ -8,6 +8,11 @@
 //!   route rows (`Status = Valid` with `State = ProductTile` or
 //!   `DriverCandidate`), refusing a `ProductTile` row whose status is not
 //!   `Valid` as `RouteState_Invalid:route_product_invalid:<ID>`.
+//! - `Selection` also records the full ledger summary counts (`Total`,
+//!   `Invalid`, `Routes`, `Combinations`, `Combinations_Valid`,
+//!   `Combinations_Invalid`, `Profiles`, `Overlays`, `Valid` and `Gate`) so
+//!   `Emit::Summary` can emit the route summary manifest without re-reading
+//!   the ledger.
 //! - `MUST` preserve the invalid combination invariant reasons in sorted
 //!   `Invariants` and keep every selected row sorted by `ID`.
 //! - `Mountain_Source(<Selection>) -> String`: renders
@@ -87,6 +92,49 @@ pub struct Selection {
 
 	/// Number of invalid route rows present in the ledger.
 	pub Invalid:usize,
+
+	/// Number of `Route` rows present in the ledger.
+	pub Routes:usize,
+
+	/// Number of `Combination` rows present in the ledger.
+	pub Combinations:usize,
+
+	/// Number of valid `Combination` rows present in the ledger.
+	pub Combinations_Valid:usize,
+
+	/// Number of invalid `Combination` rows present in the ledger.
+	pub Combinations_Invalid:usize,
+
+	/// Number of `Profile` rows present in the ledger.
+	pub Profiles:usize,
+
+	/// Number of `Overlay` rows present in the ledger.
+	pub Overlays:usize,
+
+	/// Number of `Valid` rows present in the ledger.
+	pub Valid:usize,
+
+	/// Number of `Gate` rows present in the ledger.
+	pub Gate:usize,
+}
+
+/// Returns an empty selection used when the ledger carries no `routes`
+/// section.
+fn Empty() -> Selection {
+	Selection {
+		Rows:Vec::new(),
+		Invariants:Vec::new(),
+		Total:0,
+		Invalid:0,
+		Routes:0,
+		Combinations:0,
+		Combinations_Valid:0,
+		Combinations_Invalid:0,
+		Profiles:0,
+		Overlays:0,
+		Valid:0,
+		Gate:0,
+	}
 }
 
 /// Resolves the R2P2 ledger path: `<WaterDir>/RouteState.json`, else
@@ -134,21 +182,11 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 		.map_err(|Error| format!("RouteState_Invalid:{}", Error))?;
 
 	let Some(Routes_Value) = Value.get("routes") else {
-		return Ok(Selection {
-			Rows:Vec::new(),
-			Invariants:Vec::new(),
-			Total:0,
-			Invalid:0,
-		});
+		return Ok(Empty());
 	};
 
 	if Routes_Value.is_null() {
-		return Ok(Selection {
-			Rows:Vec::new(),
-			Invariants:Vec::new(),
-			Total:0,
-			Invalid:0,
-		});
+		return Ok(Empty());
 	}
 
 	let Some(Routes) = Routes_Value.as_array() else {
@@ -160,6 +198,22 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 	let mut Invariants:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Invalid = 0usize;
+
+	let mut Routes_Count = 0usize;
+
+	let mut Combinations = 0usize;
+
+	let mut Combinations_Valid = 0usize;
+
+	let mut Combinations_Invalid = 0usize;
+
+	let mut Profiles = 0usize;
+
+	let mut Overlays = 0usize;
+
+	let mut Valid = 0usize;
+
+	let mut Gate = 0usize;
 
 	for (Index, Item) in Routes.iter().enumerate() {
 		let Prefix = format!("route:{Index}");
@@ -204,12 +258,38 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 			));
 		}
 
+		match Kind {
+			"Route" => Routes_Count += 1,
+
+			"Combination" => Combinations += 1,
+
+			"Profile" => Profiles += 1,
+
+			"Overlay" => Overlays += 1,
+
+			_ => {}
+		}
+
+		match Status {
+			"Valid" => Valid += 1,
+
+			"Gate" => Gate += 1,
+
+			_ => {}
+		}
+
 		if Status == "Invalid" {
 			Invalid += 1;
 
 			if Kind == "Combination" {
+				Combinations_Invalid += 1;
+
 				Invariants.insert(Reason.to_string());
 			}
+		}
+
+		if Kind == "Combination" && Status == "Valid" {
+			Combinations_Valid += 1;
 		}
 
 		if Status == "Valid"
@@ -267,6 +347,14 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 		Invariants:Invariants.into_iter().collect(),
 		Total:Routes.len(),
 		Invalid,
+		Routes:Routes_Count,
+		Combinations,
+		Combinations_Valid,
+		Combinations_Invalid,
+		Profiles,
+		Overlays,
+		Valid,
+		Gate,
 	})
 }
 

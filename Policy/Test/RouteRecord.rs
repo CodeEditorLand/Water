@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Proves `RouteRecord::Rows` enumerates `R1`-`R43`, all `840` four-dimension
-//!   combinations (`84` valid, `756` invalid), all `37` profiles and all `13`
-//!   overlays, sorted by `ID`.
+//! - Proves `RouteRecord::Rows` enumerates all named routes, all four-dimension
+//!   combinations (valid and invalid), all profiles and all overlays, sorted by
+//!   `ID`; counts are derived from the generator-emitted `Emit/Summary.json`
+//!   manifest instead of hardcoded raw counts.
 //! - Proves `RouteRecord::Policy_Rows` gives every row a non-empty `Strategy`,
 //!   `Reason`, `Witness`, `Evidence` and a 64-hex `Digest`.
 //! - Proves `Policy::Policy::Fn` writes the `routes` array into `Policy.json`
@@ -55,44 +56,70 @@ fn Write_Dictionary(Out:&std::path::Path) {
 	.expect("write Dictionary.json");
 }
 
+/// Reads the generator-emitted Water summary manifest.
+fn Summary() -> Value {
+	serde_json::from_str(include_str!("../../Emit/Summary.json"))
+		.expect("Emit/Summary.json parses")
+}
+
+/// Reads one pinned route summary count.
+fn Expected(Summary:&Value, Key:&str) -> u64 {
+	Summary["route"]["counts"][Key]
+		.as_u64()
+		.unwrap_or_else(|| panic!("missing route summary count {Key}: {Summary}"))
+}
+
 /// Proves pure route/variant coverage and Policy row fields.
 #[test]
 fn RouteRecord_Covers_All_Configurations() {
 	let Rows = Policy::RouteRecord::Rows();
 
-	assert_eq!(Rows.len(), 933);
+	let Summary = Summary();
+
+	let Total = Expected(&Summary, "total") as usize;
+
+	assert_eq!(Rows.len(), Total);
 
 	assert!(
 		Rows.windows(2).all(|Pair| Pair[0].ID < Pair[1].ID),
 		"route rows must be sorted by unique ID"
 	);
 
-	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Route").count(), 43);
+	assert_eq!(
+		Rows.iter().filter(|Row| Row.Kind == "Route").count(),
+		Expected(&Summary, "routes") as usize
+	);
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Kind == "Combination").count(),
-		840
+		Expected(&Summary, "combinations") as usize
 	);
 
 	assert_eq!(
 		Rows.iter()
 			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Valid")
 			.count(),
-		84
+		Expected(&Summary, "combinationsValid") as usize
 	);
 
 	assert_eq!(
 		Rows.iter()
 			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Invalid")
 			.count(),
-		756
+		Expected(&Summary, "combinationsInvalid") as usize
 	);
 
-	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Profile").count(), 37);
+	assert_eq!(
+		Rows.iter().filter(|Row| Row.Kind == "Profile").count(),
+		Expected(&Summary, "profiles") as usize
+	);
 
-	assert_eq!(Rows.iter().filter(|Row| Row.Kind == "Overlay").count(), 13);
+	assert_eq!(
+		Rows.iter().filter(|Row| Row.Kind == "Overlay").count(),
+		Expected(&Summary, "overlays") as usize
+	);
 
-	for Index in 1..=43 {
+	for Index in 1..=Expected(&Summary, "routes") as usize {
 		let ID = format!("R{Index}");
 
 		assert!(
@@ -157,7 +184,7 @@ fn RouteRecord_Covers_All_Configurations() {
 
 	let Policy_Rows = Policy::RouteRecord::Policy_Rows();
 
-	assert_eq!(Policy_Rows.len(), 933);
+	assert_eq!(Policy_Rows.len(), Total);
 
 	for Row in Policy_Rows {
 		assert!(!Row.Strategy.is_empty(), "missing strategy for {}", Row.ID);
@@ -196,7 +223,7 @@ fn Policy_Output_Includes_Routes() {
 
 	let Routes = Value["routes"].as_array().expect("routes array");
 
-	assert_eq!(Routes.len(), 933);
+	assert_eq!(Routes.len(), Expected(&Summary(), "total") as usize);
 
 	let IDs:Vec<&str> =
 		Routes.iter().filter_map(|Row| Row["ID"].as_str()).collect();

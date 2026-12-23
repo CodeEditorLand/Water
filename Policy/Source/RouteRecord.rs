@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Rows() -> Vec<Row>` enumerates every named route `R1`-`R43`, the full
-//!   `Shell(4) x Workbench(6) x ExtensionHost(5) x Transport(7)` combination
-//!   grid (all `840` rows; `84` valid and `756` invalid with the exact
+//!   `Shell(4) x Workbench(6) x ExtensionHost(5) x Transport(8)` combination
+//!   grid (all `960` rows; `96` valid and `864` invalid with the exact
 //!   `Invalid_Route: <Field>=<value>: <reason>` invariant refusal), every
-//!   Mountain `Route.rs` profile (`35`) and every `.env.Land.*` overlay (`13`).
+//!   Mountain `Route.rs` profile (`37`) and every `.env.Land.*` overlay (`13`).
 //!   Rows are sorted by `ID` and no configuration is discarded.
 //! - `Policy_Rows() -> Vec<Policy_Row>` projects every record row into a Policy
 //!   route row with `Strategy`, `Reason`, `Witness`, `Evidence` and a
@@ -16,8 +16,8 @@
 //! - `Invariants() -> &'static [&'static str]` returns the invariant rule texts
 //!   used by the combination validator and emitted route table.
 //! - `MUST` keep the spec tables aligned with
-//!   `Mountain/Configuration/Source/Route.rs` (`PRESETS` 15, `PROFILES` 35,
-//!   `OVERLAYS` 13) and the notes (`R1`-`R43`, `84` valid combinations).
+//!   `Mountain/Configuration/Source/Route.rs` (`PRESETS` 18, `PROFILES` 37,
+//!   `OVERLAYS` 13) and the notes (`R1`-`R43`, `96` valid combinations).
 //! - Refuses nothing at this level: pure deterministic data (mechanism:
 //!   explicit spec tables).
 //!
@@ -26,7 +26,7 @@
 //! - The four core dimensions are the Variants note's six Workbench and five
 //!   ExtensionHost spellings; finer values (`Embedded`, `RemoteWeb`,
 //!   `CocoonInProcess`, `WebWorker`) appear in the named `R1`-`R43` rows and
-//!   profiles/overlays so they are preserved without changing the `84` valid
+//!   profiles/overlays so they are preserved without changing the `96` valid
 //!   combination count.
 //! - Does not read `Mountain/Configuration/Source/Route.rs` or the notes at
 //!   runtime; the explicit tables mirror them and are pinned by tests.
@@ -45,13 +45,14 @@ pub const WORKBENCHES:[&str; 6] =
 pub const EXTENSION_HOSTS:[&str; 5] =
 	["ServerNode", "CocoonNode", "GroveWASM", "WebWorker", "None"];
 
-/// Core transport dimension values (Variants §8).
-pub const TRANSPORTS:[&str; 7] = [
+/// Core transport dimension values (Variants §8, plus Vine gRPC).
+pub const TRANSPORTS:[&str; 8] = [
 	"ServerWS",
 	"TauriIPC",
 	"TauriChannel",
 	"TauriEvents",
 	"WebSocketDirect",
+	"VineGRPC",
 	"ElectronIPC",
 	"None",
 ];
@@ -68,8 +69,8 @@ pub const INVARIANTS:[&str; 6] = [
 	 None",
 	"Workbench=Static, Bundled or Sky requires ExtensionHost not ServerNode; \
 	 Shell=Electron is invalid",
-	"Shell=Tauri requires Transport=TauriIPC, TauriChannel or TauriEvents; \
-	 TauriEvents requires Workbench=Sky",
+	"Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents or \
+	 VineGRPC; TauriEvents requires Workbench=Sky",
 	"Shell=Browser or Node with Workbench=Static, Bundled or Sky requires \
 	 Transport=WebSocketDirect or None; ExtensionHost=CocoonNode requires \
 	 WebSocketDirect",
@@ -160,7 +161,7 @@ pub struct Policy_Row {
 }
 
 /// Named Mountain route presets, sorted by name (mirrors `Route.rs` `PRESETS`).
-pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
+pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 	(
 		"Bundled",
 		"Tauri",
@@ -179,12 +180,36 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 15] = [
 		"Static,ExtensionHost",
 	),
 	(
+		"Grove",
+		"Tauri",
+		"Static",
+		"GroveWASM",
+		"TauriIPC",
+		"Static,ExtensionHost",
+	),
+	(
+		"GroveWeb",
+		"Browser",
+		"Bundled",
+		"GroveWASM",
+		"WebSocketDirect",
+		"Static,ExtensionHost",
+	),
+	(
 		"Headless",
 		"Node",
 		"None",
 		"CocoonNode",
 		"WebSocketDirect",
 		"ExtensionHost",
+	),
+	(
+		"HeadlessWorker",
+		"Node",
+		"None",
+		"WebWorker",
+		"WebSocketDirect",
+		"Static,ExtensionHostWorker",
 	),
 	("IPC", "Tauri", "Bundled", "CocoonNode", "TauriChannel", "IPC"),
 	("Minimal", "Tauri", "Embedded", "None", "TauriIPC", "Static"),
@@ -453,11 +478,14 @@ fn Validate_Combination(
 		}
 
 		if Shell == "Tauri" {
-			if !matches!(Transport, "TauriIPC" | "TauriChannel" | "TauriEvents")
+			if !matches!(
+				Transport,
+				"TauriIPC" | "TauriChannel" | "TauriEvents" | "VineGRPC"
+			)
 			{
 				return Err(format!(
 					"Invalid_Route: Transport={}: Shell=Tauri requires \
-					 Transport=TauriIPC, TauriChannel or TauriEvents",
+					 Transport=TauriIPC, TauriChannel, TauriEvents or VineGRPC",
 					Transport
 				));
 			}

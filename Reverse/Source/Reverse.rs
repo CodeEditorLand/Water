@@ -10,6 +10,11 @@
 //!   writes `<WaterDir>/Reverse.json`; writes one Mountain stub per declared
 //!   schema surface under `<WaterDir>/Reverse/Mountain/Generated/`; returns the
 //!   written JSON value.
+//! - `Artifacts_Of(<Surfaces>) -> Vec<String>`: owns the sorted reverse artifact
+//!   path list relative to `WaterDir`: one stub path per declared surface plus
+//!   `Module.rs` and `Matrix.rs`. `Fn` reports exactly this list under
+//!   `Reverse.json` `artifacts`, so consumers derive the artifact paths from the
+//!   reverse pass instead of keeping their own literal.
 //! - `MUST` normalize exactly: a `Port` equals a declared surface verbatim, or
 //!   its final `/`-separated segment does
 //!   (`VSCodeAPI/languages/registerHoverProvider` normalizes to
@@ -265,6 +270,23 @@ fn Emitted_Of(
 	Ok(Out)
 }
 
+/// Sorted reverse artifact paths relative to `WaterDir`: one stub per declared
+/// surface plus `Module.rs` and `Matrix.rs`.
+pub fn Artifacts_Of(Artifacts:&BBTreeSet<String>) -> Vec<String> {
+	let mut Paths:Vec<String> = Artifacts
+		.iter()
+		.map(|Surface| format!("{GENERATED}/{Surface}.rs"))
+		.collect();
+
+	Paths.push(format!("{GENERATED}/Module.rs"));
+
+	Paths.push(format!("{GENERATED}/Matrix.rs"));
+
+	Paths.sort();
+
+	Paths
+}
+
 /// Writes every declared surface stub plus `Module.rs` and `Matrix.rs`, and
 /// returns their paths relative to `WaterDir` in deterministic order.
 fn Write_Artifacts(
@@ -282,8 +304,6 @@ fn Write_Artifacts(
 	// a renamed surface cannot leave a stale stub behind.
 	Hosted::File::Clear::Fn(&Out)?;
 
-	let mut Paths:Vec<String> = Vec::new();
-
 	let mut Modules:Vec<TokenStream> = Vec::new();
 
 	let mut Rows:Vec<TokenStream> = Vec::new();
@@ -299,8 +319,6 @@ fn Write_Artifacts(
 			"Water",
 		)
 		.map_err(|Each| Each.to_string())?;
-
-		Paths.push(format!("{GENERATED}/{Surface}.rs"));
 
 		let Module = Hosted::Code::Ident::Fn(Surface);
 
@@ -331,8 +349,6 @@ fn Write_Artifacts(
 	)
 	.map_err(|Each| Each.to_string())?;
 
-	Paths.push(format!("{GENERATED}/Module.rs"));
-
 	Eliminate::Emit::Write(
 		&Out.join("Matrix.rs"),
 		&Render(
@@ -346,11 +362,7 @@ fn Write_Artifacts(
 	)
 	.map_err(|Each| Each.to_string())?;
 
-	Paths.push(format!("{GENERATED}/Matrix.rs"));
-
-	Paths.sort();
-
-	Ok(Paths)
+	Ok(Artifacts_Of(Artifacts))
 }
 
 /// One surface stub: `SURFACE`/`STATUS` consts, a trait named by the exact

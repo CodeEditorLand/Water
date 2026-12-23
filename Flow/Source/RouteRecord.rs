@@ -7,8 +7,8 @@
 //!   `Coverage.json` / `RouteState.json` / `Routes.json` / `Policy.json`,
 //!   otherwise `WaterDir/Target`), builds the deterministic route/variant
 //!   document from `Policy::RouteRecord::Document()` (all `R1`-`R43` named
-//!   routes, all `840` four-dimension combinations with `84` valid and `756`
-//!   invalid invariant refusals, all `35` profiles and all `13` overlays) and
+//!   routes, all `960` four-dimension combinations with `96` valid and `864`
+//!   invalid invariant refusals, all `37` profiles and all `13` overlays) and
 //!   writes `<Target>/Routes.json`.
 //! - `MUST` preserve every configuration: no route, combination, profile or
 //!   overlay is dropped; invalid combinations carry the exact `Invalid_Route:

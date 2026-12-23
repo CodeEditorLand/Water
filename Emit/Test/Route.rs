@@ -3,13 +3,20 @@
 //! ## Contract
 //!
 //! - Proves `Emit::Fn` emits Mountain's
-//!   `Configuration/Generated/Water/Route.rs` when `RouteState.json` carries a
-//!   `routes` section: only `Valid` rows in `ProductTile` or `DriverCandidate`
-//!   state become `ROUTES` rows sorted by `ID`, invalid combination reasons
-//!   become sorted `INVARIANTS`, counts match the ledger, `DIGEST` is 64 hex,
-//!   `Find(ID)` is emitted and `Module.rs` indexes `Route`.
-//! - Proves an absent `routes` section emits no `Route.rs` and keeps the
-//!   existing emitted file count unchanged.
+//!   `Configuration/Generated/Water/Route.rs` and the Water ledger
+//!   `Summary.json` when `RouteState.json` carries a `routes` section: only
+//!   `Valid` rows in `ProductTile` or `DriverCandidate` state become `ROUTES`
+//!   rows sorted by `ID`, invalid combination reasons become sorted
+//!   `INVARIANTS`, counts match the ledger, `DIGEST` is 64 hex, `Find(ID)` is
+//!   emitted and `Module.rs` indexes `Route`; `Summary.json` carries the route
+//!   summary counts and the reverse artifact list derived from the reverse pass
+//!   output (`Reverse.json`), pinned to the 7 checked-in
+//!   `Emit/Summary.json` paths.
+//! - Proves an absent `routes` section emits no `Route.rs` or `Summary.json`
+//!   and keeps the existing emitted file count unchanged.
+//! - Proves `Summary::Reverse_Artifacts` reads `Reverse.json` `artifacts` first,
+//!   falls back to the sorted generated `.rs` stubs, and returns an empty list
+//!   when no reverse output exists.
 //! - Proves malformed route rows, a non-array `routes` section, a `ProductTile`
 //!   row whose status is not `Valid` and a `routes` section with no
 //!   product/valid rows are refused before any write.
@@ -37,6 +44,78 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};
+
+/// The checked-in `Emit/Summary.json` manifest.
+fn Checked_Summary() -> Value {
+	serde_json::from_str(include_str!("../Summary.json"))
+		.expect("Emit/Summary.json parses")
+}
+
+/// The canonical reverse-pass artifact paths pinned by `Emit/Summary.json`;
+/// tests derive the reverse fixture from that single checked-in list instead
+/// of keeping another literal copy.
+fn Checked_Artifacts() -> Vec<String> {
+	Checked_Summary()["reverse"]["artifacts"]
+		.as_array()
+		.expect("checked reverse artifacts")
+		.iter()
+		.map(|Item| Item.as_str().expect("artifact path").to_string())
+		.collect()
+}
+
+/// Proves the reverse artifact list is derived from the reverse pass output:
+/// `Reverse.json` first, else the generated stub files.
+#[test]
+fn Summary_Reverse_Artifacts_Derive_From_Reverse_Output() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path();
+
+	assert!(
+		::Emit::Summary::Reverse_Artifacts(Dir).is_empty(),
+		"no reverse output yields no artifacts"
+	);
+
+	let Generated = Dir.join("Reverse/Mountain/Generated");
+
+	std::fs::create_dir_all(&Generated).expect("create generated dir");
+
+	std::fs::write(Generated.join("hoverProvider.rs"), "// stub\n")
+		.expect("write stub");
+
+	std::fs::write(Generated.join("Matrix.rs"), "// matrix\n")
+		.expect("write matrix");
+
+	assert_eq!(
+		::Emit::Summary::Reverse_Artifacts(Dir),
+		vec![
+			"Reverse/Mountain/Generated/Matrix.rs".to_string(),
+			"Reverse/Mountain/Generated/hoverProvider.rs".to_string(),
+		],
+		"generated stubs derive the sorted artifact list"
+	);
+
+	std::fs::write(
+		Dir.join("Reverse.json"),
+		serde_json::to_string(&json!({
+			"artifacts": [
+				"Reverse/Mountain/Generated/Module.rs",
+				"Reverse/Mountain/Generated/Matrix.rs",
+			],
+		}))
+		.expect("reverse json"),
+	)
+	.expect("write reverse ledger");
+
+	assert_eq!(
+		::Emit::Summary::Reverse_Artifacts(Dir),
+		vec![
+			"Reverse/Mountain/Generated/Matrix.rs".to_string(),
+			"Reverse/Mountain/Generated/Module.rs".to_string(),
+		],
+		"Reverse.json artifacts win over generated stubs"
+	);
+}
 
 /// Builds one map row JSON string for `Candidate`.
 fn Map_Row(Candidate:&str) -> String {
@@ -145,8 +224,8 @@ fn Write_RouteState(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
 	.expect("write route state");
 }
 
-/// Creates a temporary Mountain/Water layout with one dictionary surface and
-/// an optional route section.
+/// Creates a temporary Mountain/Water layout with one dictionary surface, an
+/// optional route section and the canonical reverse output ledger.
 fn Setup(
 	Surfaces:&[&str],
 	Routes:Option<&[Value]>,
@@ -183,6 +262,15 @@ fn Setup(
 	.expect("write dictionary");
 
 	Write_RouteState(&WaterDir, Surfaces, Routes);
+
+	std::fs::write(
+		WaterDir.join("Reverse.json"),
+		serde_json::to_string_pretty(&json!({
+			"artifacts": Checked_Artifacts(),
+		}))
+		.expect("reverse json"),
+	)
+	.expect("write reverse ledger");
 
 	(Root, Mountain, WaterDir)
 }
@@ -306,6 +394,42 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 	let RoutePath = Out.join("Route.rs");
 
 	assert!(RoutePath.is_file(), "Route.rs must be emitted");
+
+	let SummaryPath = WaterDir.join("Summary.json");
+
+	assert!(SummaryPath.is_file(), "Summary.json must be emitted");
+
+	let Summary:Value =
+		serde_json::from_str(&std::fs::read_to_string(&SummaryPath).expect("read summary"))
+			.expect("Summary.json parses");
+
+	let Selection = Route::Read(&WaterDir).expect("read routes");
+
+	let Artifacts = ::Emit::Summary::Reverse_Artifacts(&WaterDir);
+
+	assert_eq!(
+		Artifacts,
+		Checked_Artifacts(),
+		"reverse artifact list must come from the reverse pass output"
+	);
+
+	assert_eq!(
+		Summary,
+		::Emit::Summary::Document(&Selection, &Artifacts)
+	);
+
+	let Checked = Checked_Summary();
+
+	assert_eq!(
+		Summary["reverse"]["artifacts"],
+		Checked["reverse"]["artifacts"],
+		"emitted reverse artifacts must keep the 7 checked-in paths"
+	);
+
+	assert_eq!(
+		Summary["route"]["counts"]["total"].as_u64(),
+		Some(Selection.Total as u64)
+	);
 
 	let Text = std::fs::read_to_string(&RoutePath).expect("read route");
 
@@ -446,8 +570,8 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 	drop(Root);
 }
 
-/// Proves an absent `routes` section emits no `Route.rs` and preserves the
-/// existing file count.
+/// Proves an absent `routes` section emits no `Route.rs` or `Summary.json` and
+/// preserves the existing file count.
 #[test]
 fn Fn_Omits_Route_Table_When_Routes_Absent() {
 	let (Root, Mountain, WaterDir) =
@@ -462,6 +586,11 @@ fn Fn_Omits_Route_Table_When_Routes_Absent() {
 	let Out = Generated(&Mountain);
 
 	assert!(!Out.join("Route.rs").exists(), "Route.rs must not be emitted");
+
+	assert!(
+		!WaterDir.join("Summary.json").exists(),
+		"Summary.json must not be emitted"
+	);
 
 	let Module =
 		std::fs::read_to_string(Out.join("Module.rs")).expect("module");

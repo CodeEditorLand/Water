@@ -26,6 +26,14 @@
 //!   `Dispatch_Method`; one `Gap` row per resolved `MainThread*Shape` with no
 //!   dispatch rows (`GAP_DIGEST`/`GAP_COUNT`/`GAPS`/`Find_Gap`/`Gap_Shape`/
 //!   `Gap_Known`); and index `pub mod RPC;` in `Module.rs`.
+//! - `MUST` emit the generator-emitted route summary manifest
+//!   `Summary.json` into the resolved Water target directory when
+//!   `RouteState.json` carries product/valid route rows: the route counts and
+//!   the reverse artifact list derived from the reverse pass output under
+//!   `WaterDir` (mechanism: `Summary::Reverse_Artifacts` + `Summary::Write`).
+//!   This is a Water ledger, not a Mountain generated file, so it is not
+//!   counted in the returned emitted file count or recorded in
+//!   `.Water_Emit.json`.
 //! - `MUST` write the sibling `<Mountain>/../Vine/Configuration/Generated/`
 //!   `RPC.rs`, `Module.rs` and `Water.proto` from the same rows and digest when
 //!   that Vine directory exists (mechanism: `Vine::Write_Vine`).
@@ -959,6 +967,18 @@ pub fn Fn(
 		crate::Write::Fn(&Out.join("Route.rs"), &RouteFile)?;
 
 		Emitted.insert("Route.rs".into());
+
+		let Summary_Dir = crate::Route::Ledger_Path(WaterDir)
+			.and_then(|Path| Path.parent().map(|Parent| Parent.to_path_buf()))
+			.unwrap_or_else(|| WaterDir.to_path_buf());
+
+		let Reverse_Artifacts = crate::Summary::Reverse_Artifacts(WaterDir);
+
+		crate::Summary::Write(
+			&Summary_Dir,
+			&Route_Selection,
+			&Reverse_Artifacts,
+		)?;
 
 		Modules.push(quote! {
 			/// Generated route/variant records and invariants.

@@ -9,10 +9,10 @@
 //! - `OVERRIDES`: rows with `State: "Override"` that win over generated rows.
 //!   `Discard` marks pure notification/registration surfaces (`onDid*`,
 //!   `onWill*`, `register*`) that return no value and have no Mountain backend;
-//!   `Passthrough` marks the surfaces whose executable decision is a manual
-//!   tile under `<Mountain>/Configuration/Source/VSCodeAPI/` (the manual tile
-//!   wins before this table); `Relay` marks surfaces that belong to the Cocoon
-//!   extension host rather than a Mountain-native decision.
+//!   `Native` marks the surfaces whose executable decision is a manual tile
+//!   under `<Mountain>/Configuration/Source/VSCodeAPI/` (the manual tile wins
+//!   before this table); `Relay` marks surfaces that belong to the Cocoon
+//!   extension host or whose manual tile emits a relay instruction.
 //!
 //! ## Limits
 //!
@@ -38,7 +38,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -49,7 +49,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -93,7 +93,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -104,7 +104,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -192,7 +192,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -269,7 +269,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -280,7 +280,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -291,7 +291,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -302,7 +302,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -335,7 +335,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -368,7 +368,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -379,7 +379,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -390,7 +390,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -434,7 +434,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -445,7 +445,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -456,7 +456,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -467,7 +467,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -478,7 +478,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -489,7 +489,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -951,7 +951,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -962,7 +962,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1083,7 +1083,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1149,7 +1149,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1204,7 +1204,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1215,7 +1215,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1226,7 +1226,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1512,7 +1512,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1523,7 +1523,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1534,7 +1534,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1545,7 +1545,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1556,7 +1556,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1567,7 +1567,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1578,7 +1578,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1589,7 +1589,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1600,7 +1600,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1611,7 +1611,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1677,7 +1677,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1699,7 +1699,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Relay",
 
 		State:"Override",
 	},
@@ -1743,7 +1743,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1776,7 +1776,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -1787,7 +1787,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -2029,7 +2029,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Relay",
 
 		State:"Override",
 	},
@@ -2095,7 +2095,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -2106,7 +2106,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -2117,7 +2117,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Relay",
 
 		State:"Override",
 	},
@@ -2150,7 +2150,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -2161,7 +2161,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},
@@ -2172,7 +2172,7 @@ pub const OVERRIDES:&[Row] = &[
 
 		Match:"exact",
 
-		Provider:"Passthrough",
+		Provider:"Native",
 
 		State:"Override",
 	},

@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Proves `RouteRecord::Fn` writes `Routes.json` with all `R1`-`R43` named
-//!   routes, the full `840` four-dimension combination grid (`84` valid, `756`
-//!   invalid with exact `Invalid_Route: <Field>=...` reasons), all `37`
-//!   Mountain profiles and all `13` overlays; no configuration is dropped.
+//! - Proves `RouteRecord::Fn` writes `Routes.json` with all named routes, the
+//!   full four-dimension combination grid (valid and invalid rows with exact
+//!   `Invalid_Route: <Field>=...` reasons), all Mountain profiles and all
+//!   overlays; counts are derived from the generator-emitted
+//!   `Emit/Summary.json` manifest instead of hardcoded raw counts, and no
+//!   configuration is dropped.
 //! - Proves rows are sorted by `ID`, unique, and deterministic across repeated
 //!   calls and distinct directories.
 //! - Proves the target marker resolver writes under `Target/` when markers live
@@ -52,6 +54,19 @@ fn Count(Value:&Value, Key:&str) -> u64 {
 		.unwrap_or_else(|| panic!("missing count {Key}: {}", Value["counts"]))
 }
 
+/// Reads the generator-emitted Water summary manifest.
+fn Summary() -> Value {
+	serde_json::from_str(include_str!("../../Emit/Summary.json"))
+		.expect("Emit/Summary.json parses")
+}
+
+/// Reads one pinned route summary count.
+fn Expected(Summary:&Value, Key:&str) -> u64 {
+	Summary["route"]["counts"][Key]
+		.as_u64()
+		.unwrap_or_else(|| panic!("missing route summary count {Key}: {Summary}"))
+}
+
 /// Proves complete coverage, counts, statuses and sorted unique rows.
 #[test]
 fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
@@ -59,21 +74,31 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 
 	let Value = Flow::RouteRecord::Fn(&Dir).expect("routes");
 
-	assert_eq!(Count(&Value, "total"), 933);
-	assert_eq!(Count(&Value, "routes"), 43);
-	assert_eq!(Count(&Value, "combinations"), 840);
-	assert_eq!(Count(&Value, "combinationsValid"), 84);
-	assert_eq!(Count(&Value, "combinationsInvalid"), 756);
-	assert_eq!(Count(&Value, "profiles"), 37);
-	assert_eq!(Count(&Value, "overlays"), 13);
-	assert_eq!(Count(&Value, "valid"), 138);
-	assert_eq!(Count(&Value, "invalid"), 757);
-	assert_eq!(Count(&Value, "gate"), 38);
+	let Summary = Summary();
+
+	assert_eq!(Count(&Value, "total"), Expected(&Summary, "total"));
+	assert_eq!(Count(&Value, "routes"), Expected(&Summary, "routes"));
+	assert_eq!(Count(&Value, "combinations"), Expected(&Summary, "combinations"));
+	assert_eq!(
+		Count(&Value, "combinationsValid"),
+		Expected(&Summary, "combinationsValid")
+	);
+	assert_eq!(
+		Count(&Value, "combinationsInvalid"),
+		Expected(&Summary, "combinationsInvalid")
+	);
+	assert_eq!(Count(&Value, "profiles"), Expected(&Summary, "profiles"));
+	assert_eq!(Count(&Value, "overlays"), Expected(&Summary, "overlays"));
+	assert_eq!(Count(&Value, "valid"), Expected(&Summary, "valid"));
+	assert_eq!(Count(&Value, "invalid"), Expected(&Summary, "invalid"));
+	assert_eq!(Count(&Value, "gate"), Expected(&Summary, "gate"));
 
 	let Rows = Value["rows"].as_array().expect("rows array");
 
-	assert_eq!(Rows.len(), 933);
-	assert_eq!(Value["routes"].as_array().expect("routes alias").len(), 933);
+	let Total = Expected(&Summary, "total") as usize;
+
+	assert_eq!(Rows.len(), Total);
+	assert_eq!(Value["routes"].as_array().expect("routes alias").len(), Total);
 
 	let IDs:Vec<&str> =
 		Rows.iter().filter_map(|Row| Row["ID"].as_str()).collect();
@@ -83,7 +108,7 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 		"rows must be sorted by unique ID"
 	);
 
-	for Index in 1..=43 {
+	for Index in 1..=Expected(&Summary, "routes") as usize {
 		let ID = format!("R{Index}");
 
 		let Row = Rows
@@ -106,7 +131,7 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 		.filter(|Row| Row["Kind"].as_str() == Some("Combination"))
 		.collect();
 
-	assert_eq!(Combinations.len(), 840);
+	assert_eq!(Combinations.len(), Expected(&Summary, "combinations") as usize);
 
 	let Valid:Vec<&&Value> = Combinations
 		.iter()
@@ -118,8 +143,8 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 		.filter(|Row| Row["Status"].as_str() == Some("Invalid"))
 		.collect();
 
-	assert_eq!(Valid.len(), 84);
-	assert_eq!(Invalid.len(), 756);
+	assert_eq!(Valid.len(), Expected(&Summary, "combinationsValid") as usize);
+	assert_eq!(Invalid.len(), Expected(&Summary, "combinationsInvalid") as usize);
 
 	for Row in Invalid {
 		let Reason = Row["Reason"].as_str().expect("invalid reason");
@@ -135,7 +160,7 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 		.filter(|Row| Row["Kind"].as_str() == Some("Profile"))
 		.collect();
 
-	assert_eq!(Profiles.len(), 37);
+	assert_eq!(Profiles.len(), Expected(&Summary, "profiles") as usize);
 
 	for (Name, _) in Policy::RouteRecord::PROFILES {
 		assert!(
@@ -151,7 +176,7 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 		.filter(|Row| Row["Kind"].as_str() == Some("Overlay"))
 		.collect();
 
-	assert_eq!(Overlays.len(), 13);
+	assert_eq!(Overlays.len(), Expected(&Summary, "overlays") as usize);
 
 	for (Name, _) in Policy::RouteRecord::OVERLAYS {
 		assert!(

@@ -12,6 +12,8 @@
 //! - `MUST` fail when any count, list, ordering, artifact byte or status drifts
 //!   between runs, or when an emitted identifier is absent from the schema
 //!   (mechanism: `assert_eq!`/`assert!` panics).
+//! - Proves the reverse artifact paths and counts match the generator-emitted
+//!   `Emit/Summary.json` manifest instead of a hardcoded artifact list.
 //!
 //! ## Limits
 //!
@@ -249,6 +251,28 @@ fn Count(Value:&Value, Name:&str) -> Option<u64> {
 	Value.pointer(&format!("/counts/{Name}")).and_then(|Item| Item.as_u64())
 }
 
+/// Reads the generator-emitted Water summary manifest.
+fn Summary() -> Value {
+	serde_json::from_str(include_str!("../../Emit/Summary.json"))
+		.expect("Emit/Summary.json parses")
+}
+
+/// Sorted reverse-pass artifact paths from the emitted summary.
+fn Expected_Artifacts(Summary:&Value) -> Vec<String> {
+	Strings(Summary, "/reverse/artifacts")
+}
+
+/// Surface stub names derived from the expected artifact paths.
+fn Expected_Surfaces(Artifacts:&[String]) -> Vec<String> {
+	Artifacts
+		.iter()
+		.filter_map(|Path| Path.strip_prefix("Reverse/Mountain/Generated/"))
+		.filter_map(|Name| Name.strip_suffix(".rs"))
+		.filter(|Name| *Name != "Module" && *Name != "Matrix")
+		.map(|Name| Name.to_string())
+		.collect()
+}
+
 /// Sorted snapshot of every file under `<Dir>/Reverse` (relative path, bytes).
 fn Snapshot(Dir:&Path) -> Vec<(String, String)> {
 	/// Walks `Dir` recursively, pushing `(relative path, text)` pairs.
@@ -324,7 +348,21 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 
 	assert_eq!(Count(&Value, "unmatched"), Some(0));
 
-	assert_eq!(Count(&Value, "artifacts"), Some(7));
+	let Summary = Summary();
+
+	let Expected_Artifacts = Expected_Artifacts(&Summary);
+
+	let Expected_Surfaces = Expected_Surfaces(&Expected_Artifacts);
+
+	assert_eq!(
+		Count(&Value, "artifacts"),
+		Some(Expected_Artifacts.len() as u64)
+	);
+
+	assert_eq!(
+		Count(&Value, "artifacts"),
+		Summary["reverse"]["counts"]["artifacts"].as_u64()
+	);
 
 	assert!(Strings(&Value, "/aliases").is_empty());
 
@@ -379,13 +417,7 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 	);
 
 	// Every declared surface plus Module.rs and Matrix.rs is on disk.
-	for Surface in [
-		"completionProvider",
-		"hoverProvider",
-		"registerDefinitionProvider",
-		"registerHoverProvider",
-		"setNotebookTypeResolver",
-	] {
+	for Surface in &Expected_Surfaces {
 		assert!(
 			Dir.join("Reverse/Mountain/Generated")
 				.join(format!("{Surface}.rs"))
@@ -400,7 +432,7 @@ fn Normalizes_Observed_And_Writes_Reverse_JSON() {
 
 	let Artifacts = Strings(&Value, "/artifacts");
 
-	assert_eq!(Artifacts.len(), 7);
+	assert_eq!(Artifacts, Expected_Artifacts);
 
 	let mut Sorted = Artifacts.clone();
 
@@ -983,22 +1015,20 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 
 	let Generated = Dir.join("Reverse").join("Mountain").join("Generated");
 
-	let Surfaces = [
-		"completionProvider",
-		"hoverProvider",
-		"registerDefinitionProvider",
-		"registerHoverProvider",
-		"setNotebookTypeResolver",
-	];
+	let Summary = Summary();
 
-	for Surface in Surfaces {
+	let Expected_Artifacts = Expected_Artifacts(&Summary);
+
+	let Surfaces = Expected_Surfaces(&Expected_Artifacts);
+
+	for Surface in &Surfaces {
 		let Text =
 			std::fs::read_to_string(Generated.join(format!("{Surface}.rs")))
 				.expect("read stub");
 
 		assert_eq!(
 			Code::Const::Fn(&Text, "SURFACE").as_deref(),
-			Some(Surface),
+			Some(Surface.as_str()),
 			"SURFACE const drifted for {Surface}"
 		);
 
@@ -1017,7 +1047,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 					}
 				})
 				.as_deref(),
-			Some(Surface),
+			Some(Surface.as_str()),
 			"trait not keyed by exact surface name for {Surface}"
 		);
 
@@ -1040,7 +1070,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 					}
 				})
 				.as_deref(),
-			Some(Surface),
+			Some(Surface.as_str()),
 			"impl not keyed by exact surface name for {Surface}"
 		);
 	}
@@ -1071,7 +1101,7 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 			.collect::<BBTreeSet<String>>()
 	);
 
-	for Surface in Surfaces {
+	for Surface in &Surfaces {
 		assert!(
 			Module_Text.contains(&format!("#[path = \"{Surface}.rs\"]")),
 			"Module.rs missing #[path] for {Surface}"
@@ -1083,8 +1113,11 @@ fn Artifacts_Are_Valid_Rust_Keyed_By_Surface() {
 
 	syn::parse_file(&Matrix_Text).expect("Matrix.rs parses as Rust");
 
-	for Surface in Surfaces {
-		assert!(Matrix_Text.contains(Surface), "Matrix.rs missing {Surface}");
+	for Surface in &Surfaces {
+		assert!(
+			Matrix_Text.contains(Surface.as_str()),
+			"Matrix.rs missing {Surface}"
+		);
 	}
 }
 
