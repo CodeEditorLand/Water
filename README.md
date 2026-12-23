@@ -278,8 +278,8 @@ copy.
 - **Two Kinds of Parity.**
 
     The route partition, the hard gate and the separation of parities are
-    defined by the Water route standard. Structural /
-    coverage / identity parity is the `Coverage.json` route partition:
+    defined by the Water route standard. Structural / coverage / identity parity
+    is the `Coverage.json` route partition:
     `declared = observed union policySkipped union unobservable union control union gap`,
     with `gap == 0`, `policyMissing == 0` and `unmatched == 0` enforced by
     `Coverage::Check` (`Water Route --WaterDir <dir>` and the `Selfcheck`
@@ -291,7 +291,8 @@ copy.
     (emitted Rust or live consumer). Receipts that cannot name their reference
     and candidate cannot claim parity. `Replay.json`, `Parity.json`,
     `Shortcuts.json`, `Differential` and `Oracle` are recorded/behavioural
-    evidence, not the structural partition. Full comparison is recorded in the Water parity comparison.
+    evidence, not the structural partition. Full comparison is recorded in the
+    Water parity comparison.
 
 - **Coverage Ledger.**
 
