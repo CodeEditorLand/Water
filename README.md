@@ -195,8 +195,9 @@ copy.
     (28 `Native` / 374 `Passthrough`) and is not rewritten by overrides. At
     runtime `ProviderLookup` prefers `Override::Surfaces::SURFACES` under
     `Water_Override`, so override rows take precedence over generated rows
-    during dispatch, leaving 104 `VSCodeAPI` surfaces `Passthrough` after the
-    195-row override table is applied. `.Water_Emit.json` cleans stale
+    during dispatch; all 195 generated `VSCodeAPI` `Passthrough` rows are
+    covered by the 195-row override table (108 `Discard` / 48 `Passthrough` /
+    39 `Relay`). `.Water_Emit.json` cleans stale
     files. Every emitted surface (including every authored override row) is
     gated against `Dictionary.json` and the `RouteState.json` product set before
     anything is written. `Emit/Source/Module.md` is a fenced comment block
