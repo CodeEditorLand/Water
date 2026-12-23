@@ -1049,7 +1049,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				ExtensionHost:"WebWorker",
 
-				Transport:"None",
+				Transport:"WebSocketDirect",
 
 				Compile:"Static,ExtensionHostWorker",
 
@@ -1258,7 +1258,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				ExtensionHost:"WebWorker",
 
-				Transport:"None",
+				Transport:"WebSocketDirect",
 
 				Compile:"Static,ExtensionHostWorker",
 

@@ -549,7 +549,7 @@ same `ProviderLookup` test).
 > forwarding, tree icon pair, search pagination, keybinding per-entry recovery,
 > sync validation, DAP observer routing, webview serializer options,
 > localization placeholders, dialog refusal, Air Ed25519 verification and the
-> `SkyChannels.ts` catalog holding 186 wires; external `env.openExternal`
+> `SkyChannels.ts` catalog holding 184 wires; external `env.openExternal`
 > routing, `showTextDocument` round-trip, numeric message-action handles, debug
 > breakpoint removal, the TreeView/task/inline-completion/SCM/test bridge fixes
 > and the doc rows; VSIX signature-refusal documentation, Maintain Windows
