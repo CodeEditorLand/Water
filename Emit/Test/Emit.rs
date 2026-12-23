@@ -645,13 +645,13 @@ fn Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture() {
 	drop(Root);
 }
 
-/// Checks a non-product Wind `SurfaceTable.json` row is excluded before
-/// writing, so only `ProductTile` rows reach the Mountain and Wind trees.
+/// Checks a non-product `SurfaceTable.json` row is excluded before writing,
+/// so only `ProductTile` rows reach an explicitly written Element tree.
 #[test]
-fn Fn_Excludes_Non_Product_Wind_Surface_Before_Writing() {
+fn Write_Element_Excludes_Non_Product_Surface_Before_Writing() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, Mountain, WaterDir) =
+	let (Root, _Mountain, WaterDir) =
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
 	let Wind = Root.path().join("Element/Wind");
@@ -667,14 +667,10 @@ fn Fn_Excludes_Non_Product_Wind_Surface_Before_Writing() {
 	Write_RouteState(&WaterDir, &[Surface.to_string()]);
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
-		8,
-		"Mountain 5 + Wind SurfaceTable, Module and override README"
-	);
-
-	assert!(
-		Generated(&Mountain).exists(),
-		"Mountain tree must be written for ProductTile rows"
+		::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+			.expect("emit product rows"),
+		3,
+		"SurfaceTable, Module and override README"
 	);
 
 	let WindSurface = std::fs::read_to_string(
@@ -3064,8 +3060,8 @@ fn Fn_Emits_Vine_Proto_Explicit_Method_Rows() {
 fn Tree_Contract_Declares_Element_Trees() {
 	assert_eq!(
 		::Emit::Tree::Rows().len(),
-		4,
-		"Cocoon, Mountain, Vine and Wind tree contracts"
+		3,
+		"Cocoon, Mountain and Vine tree contracts"
 	);
 
 	let Cocoon = ::Emit::Tree::For("Cocoon").expect("Cocoon contract");
@@ -3102,15 +3098,7 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	assert!(::Emit::Tree::For("Sky").is_none());
 
-	let Wind = ::Emit::Tree::For("Wind").expect("Wind contract");
-
-	assert_eq!(Wind.Owner, "Water Emit");
-
-	assert_eq!(Wind.Generated, "Configuration/Generated");
-
-	assert_eq!(Wind.Override, "Configuration/Override");
-
-	assert_eq!(Wind.Features, "Water_Generated");
+	assert!(::Emit::Tree::For("Wind").is_none());
 
 	for Element in ["Common", "Sky", "Worker"] {
 		assert!(::Emit::Tree::For(Element).is_none());
@@ -3128,20 +3116,19 @@ fn Tree_Contract_Declares_Element_Trees() {
 		 `Configuration/Override` | `Water_Generated, Water_Override` |",
 		"| Vine | Water Emit | `Configuration/Generated` | `-` | \
 		 `Water_Generated` |",
-		"| Wind | Water Emit | `Configuration/Generated` | \
-		 `Configuration/Override` | `Water_Generated` |",
 	] {
 		assert!(Document.contains(Needle), "missing {Needle}: {Document}");
 	}
 }
 
-/// Checks Wind's typed generated surface tree and override scaffold are
-/// emitted from the shared `SurfaceTable.json` and re-emit deterministically.
+/// Checks the explicit `SurfaceTree::Write_Element` generator emits a typed
+/// surface tree and override scaffold from the shared `SurfaceTable.json` and
+/// re-emits deterministically.
 #[test]
-fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
+fn Write_Element_Emits_Typed_Surface_Tree_From_SurfaceTable() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, Mountain, WaterDir) =
+	let (Root, _Mountain, WaterDir) =
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
 	let Wind = Root.path().join("Element/Wind");
@@ -3159,9 +3146,10 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 		&[Surface.to_string(), "workspace.save".to_string()],
 	);
 
-	let Count = Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	let Count = ::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+		.expect("emit");
 
-	assert!(Count >= 2, "Wind tree files counted: {Count}");
+	assert_eq!(Count, 3, "SurfaceTable, Module and override README");
 
 	let Out = Wind.join("Configuration/Generated");
 
@@ -3225,7 +3213,8 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 		"{ModuleText}"
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+	::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+		.expect("re-emit");
 
 	assert_eq!(
 		std::fs::read_to_string(&SurfacePath).expect("read surface again"),
@@ -3240,10 +3229,12 @@ fn Fn_Emits_Wind_Typed_Surface_Tree_From_SurfaceTable() {
 	);
 }
 
-/// Checks `Wind` is the single owner of the shared `SurfaceTree`: other
-/// TypeScript Elements are not emitted and resolve the table from Wind.
+/// Checks `Emit::Fn` emits no shared TypeScript surface tree:
+/// `SurfaceTree::Elements()` is empty, so neither Wind nor other Elements
+/// receive a generated `SurfaceTable.ts`/`Module.ts`, while Cocoon's typed
+/// `MainContext.ts` still emits.
 #[test]
-fn Fn_Emits_Wind_Only_Surface_Tree() {
+fn Fn_Emits_No_Shared_Surface_Tree() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) =
@@ -3280,18 +3271,23 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 		],
 	);
 
+	assert!(
+		::Emit::SurfaceTree::Elements().is_empty(),
+		"no Element consumes the shared SurfaceTree at HEAD"
+	);
+
 	Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	let WindGenerated = Wind.join("Configuration/Generated");
 
 	assert!(
-		WindGenerated.join("SurfaceTable.ts").is_file(),
-		"Wind SurfaceTable.ts must be emitted"
+		!WindGenerated.join("SurfaceTable.ts").exists(),
+		"Wind must not receive the shared SurfaceTable.ts"
 	);
 
 	assert!(
-		WindGenerated.join("Module.ts").is_file(),
-		"Wind Module.ts must be emitted"
+		!WindGenerated.join("Module.ts").exists(),
+		"Wind must not receive the shared Module.ts"
 	);
 
 	let CocoonGenerated =
@@ -3328,12 +3324,13 @@ fn Fn_Emits_Wind_Only_Surface_Tree() {
 	}
 }
 
-/// Checks Wind's generator refuses a malformed shared surface table.
+/// Checks `SurfaceTree::Write_Element` refuses a malformed shared surface
+/// table.
 #[test]
-fn Fn_Refuses_Malformed_Wind_Surface_Table() {
+fn Write_Element_Refuses_Malformed_Surface_Table() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, Mountain, WaterDir) =
+	let (Root, _Mountain, WaterDir) =
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
 	let Wind = Root.path().join("Element/Wind");
@@ -3348,7 +3345,8 @@ fn Fn_Refuses_Malformed_Wind_Surface_Table() {
 	)
 	.expect("write surface table");
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Error = ::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+		.expect_err("must refuse");
 
 	assert!(
 		Error.contains("SurfaceTable_Invalid:kind:weird"),
@@ -3361,16 +3359,17 @@ fn Fn_Refuses_Malformed_Wind_Surface_Table() {
 	);
 }
 
-/// Checks Wind's generated tree carries the typed policy, shortcut, UI and
-/// protocol tables from Water's ledger artifacts, keeps `SurfaceTable.ts`
-/// byte-identical, exports every module and is deterministic.
+/// Checks the explicit `SurfaceTree::Write_Element` tree carries the typed
+/// policy, shortcut, UI and protocol tables from Water's ledger artifacts,
+/// keeps `SurfaceTable.ts` byte-identical, exports every module and is
+/// deterministic.
 #[test]
-fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
+fn Write_Element_Emits_Typed_Tables_From_Water_Ledgers() {
 	let First = "VSCodeAPI/window/showInformationMessage";
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
 
-	let (Root, Mountain, WaterDir) = Setup(
+	let (Root, _Mountain, WaterDir) = Setup(
 		&[Row(First, "exact"), Row(Second, "exact")],
 		Some(&[First, Second]),
 	);
@@ -3385,7 +3384,8 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 	))
 		.expect("write surface table");
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit baseline");
+	::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+		.expect("emit baseline");
 
 	let Out = Wind.join("Configuration/Generated");
 
@@ -3448,7 +3448,8 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 }"#,
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit with ledgers");
+	::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+		.expect("emit with ledgers");
 
 	for File in [
 		"Policy.ts",
@@ -3586,7 +3587,8 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 	.map(|File| std::fs::read_to_string(Out.join(File)).expect("read"))
 	.collect::<Vec<_>>();
 
-	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+	::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+		.expect("re-emit");
 
 	for (File, Before) in [
 		"Policy.ts",
@@ -3608,12 +3610,12 @@ fn Fn_Emits_Wind_Typed_Tables_From_Water_Ledgers() {
 }
 
 /// Checks removing a ledger source removes its stale typed table and stops
-/// re-exporting it from `Module.ts`.
+/// re-exporting it from `Module.ts` for `SurfaceTree::Write_Element`.
 #[test]
-fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
+fn Write_Element_Removes_Stale_Typed_Tables_When_Source_Removed() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, Mountain, WaterDir) =
+	let (Root, _Mountain, WaterDir) =
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
 	let Wind = Root.path().join("Element/Wind");
@@ -3639,7 +3641,8 @@ fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
 	)
 	.expect("write policy");
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+		.expect("emit");
 
 	let Out = Wind.join("Configuration/Generated");
 
@@ -3647,7 +3650,8 @@ fn Fn_Removes_Stale_Typed_Tables_When_Source_Removed() {
 
 	std::fs::remove_file(WaterDir.join("Policy.json")).expect("remove policy");
 
-	Emit::Fn(&Mountain, &WaterDir).expect("re-emit without policy");
+	::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
+		.expect("re-emit without policy");
 
 	assert!(!Out.join("Policy.ts").exists(), "stale Policy.ts must be removed");
 
@@ -4567,5 +4571,156 @@ fn Fn_Refuses_Non_Product_Cocoon_Surface_Before_Writing() {
 	assert!(
 		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
 		"Cocoon must not be written when the gate refuses"
+	);
+}
+
+/// Proves `Emit::Override_Root` prefers the direct `<WaterDir>/Override/Water`
+/// tree, falls back to the sibling `<WaterDir>/../Override/Water` layout used
+/// by the `Target` output, and otherwise returns the direct path.
+#[test]
+fn Override_Root_Falls_Back_To_Sibling() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let WaterDir = Root.path().join("Water");
+
+	let Direct = WaterDir.join("Override").join("Water");
+
+	let Sibling = Root.path().join("Override").join("Water");
+
+	assert_eq!(
+		::Emit::Emit::Override_Root(&WaterDir),
+		Direct,
+		"missing trees resolve to the direct path"
+	);
+
+	std::fs::create_dir_all(&Sibling).expect("create sibling override tree");
+
+	assert_eq!(
+		::Emit::Emit::Override_Root(&WaterDir),
+		Sibling,
+		"sibling override tree is used when the direct tree is absent"
+	);
+
+	std::fs::create_dir_all(&Direct).expect("create direct override tree");
+
+	assert_eq!(
+		::Emit::Emit::Override_Root(&WaterDir),
+		Direct,
+		"direct override tree wins over the sibling"
+	);
+}
+
+/// Proves pre-existing hand-authored override modules in the destination tree
+/// are preserved and indexed into `Override/Module.rs` and
+/// `Override/Matrix.rs` alongside source-copied modules.
+#[test]
+fn Emit_Preserves_And_Indexes_Destination_Authored_Files() {
+	let Surface = "VSCodeAPI/window/showInformationMessage";
+
+	let (_Root, Mountain, WaterDir) =
+		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
+
+	let OverrideOut = Mountain.join("Configuration").join("Override");
+
+	std::fs::create_dir_all(Override_Root(&WaterDir))
+		.expect("create source override root");
+
+	std::fs::create_dir_all(&OverrideOut).expect("create destination override");
+
+	let HandPath = OverrideOut.join("HandAuthored.rs");
+
+	std::fs::write(
+		&HandPath,
+		"pub const TILE:&str = \"Mountain/HandAuthored\";\npub const SURFACE:&str = \
+		 \"VSCodeAPI/hand\";\npub const MATCH:&str = \"override\";\n",
+	)
+	.expect("write hand-authored override");
+
+	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+
+	assert!(HandPath.is_file(), "hand-authored file must be preserved");
+
+	assert_eq!(
+		std::fs::read_to_string(&HandPath).expect("read hand-authored"),
+		"pub const TILE:&str = \"Mountain/HandAuthored\";\npub const SURFACE:&str = \
+		 \"VSCodeAPI/hand\";\npub const MATCH:&str = \"override\";\n",
+		"hand-authored file must not be overwritten"
+	);
+
+	let Module = std::fs::read_to_string(OverrideOut.join("Module.rs"))
+		.expect("override module index");
+
+	assert!(
+		Module.contains("HandAuthored"),
+		"destination-authored module must be indexed: {Module}"
+	);
+
+	let Matrix = std::fs::read_to_string(OverrideOut.join("Matrix.rs"))
+		.expect("override matrix");
+
+	assert!(
+		Squash(&Matrix).contains(&Squash(
+			"(\"Mountain/HandAuthored\", \"VSCodeAPI/hand\", \"override\",)"
+		)),
+		"destination-authored row must be in the matrix: {Matrix}"
+	);
+}
+
+/// Proves `SurfaceTree::Write_Element` retains a dictionary alias row by its
+/// exact product `id` even when only the canonical `surface` is not a
+/// `ProductTile`, while dropping rows that are not product-relevant.
+#[test]
+fn Write_Element_Retains_Alias_Rows_By_Exact_Product_Id() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Element = Root.path().join("Element/Wind");
+
+	std::fs::create_dir_all(Element.join("Configuration"))
+		.expect("create element");
+
+	let WaterDir = Root.path().join("Water");
+
+	std::fs::create_dir_all(&WaterDir).expect("create water");
+
+	let AliasID = "VSCodeAPI/languages/registerHoverProvider";
+
+	let Canonical = "registerHoverProvider";
+
+	let Dropped = "VSCodeAPI/dropped";
+
+	std::fs::write(
+		WaterDir.join("SurfaceTable.json"),
+
+		format!(
+			r#"{{"surfaces":[
+				{{"declared":true,"id":"{AliasID}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Canonical}"}},
+				{{"declared":true,"id":"{Dropped}","kind":"callable","name":"dropped","namespace":"VSCodeAPI","observed":true,"surface":"{Dropped}"}}
+			]}}"#
+		),
+	)
+	.expect("write surface table");
+
+	Write_RouteState(&WaterDir, &[AliasID.to_string()]);
+
+	let Count = ::Emit::SurfaceTree::Write_Element(&Element, &WaterDir, "Wind")
+		.expect("write element surface tree");
+
+	assert!(Count >= 1);
+
+	let Table = std::fs::read_to_string(
+		Element.join("Configuration/Generated/SurfaceTable.ts"),
+	)
+	.expect("read SurfaceTable.ts");
+
+	assert!(Table.contains(AliasID), "alias id must be retained: {Table}");
+
+	assert!(
+		Table.contains(Canonical),
+		"canonical surface must be rendered: {Table}"
+	);
+
+	assert!(
+		!Table.contains(Dropped),
+		"non-product row must be dropped: {Table}"
 	);
 }

@@ -7,7 +7,8 @@
 //!   `<WaterDir>/SurfaceTable.json` (dictionary aliases contribute both the
 //!   exact product `id` and the canonical schema symbol).
 //! - `Elements() -> &'static [&'static str]`: the sorted Element names that
-//!   consume the shared TypeScript surface tree (`Wind` only); `Emit::Fn` loops
+//!   consume the shared TypeScript surface tree. The list is empty: `Wind`
+//!   dropped its generated tree and no Element consumes one; `Emit::Fn` loops
 //!   this list and skips absent dirs.
 //! - `Write_Element(<Element>, <WaterDir>, <Name>) -> Result<usize, String>`
 //!   reads `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table`
@@ -49,9 +50,11 @@
 //! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
 //!   verifies the generated tree.
 //!
-//! Because: `Wind` is the single owner of the shared surface tree; other
-//! Elements (such as `Sky`) resolve it from `@codeeditorland/wind` instead of
-//! keeping duplicate generated copies.
+//! Because: no Element consumes a generated shared TypeScript surface tree at
+//! HEAD. `Wind` dropped its target (its tracked reader is
+//! `Source/Configuration/{Route,RouteCatalog}.ts`), and `Sky` resolves its
+//! workbench surface locally. `Write_Element` remains available for a future
+//! consumer and for the contract tests that call it directly.
 
 use std::path::Path;
 
@@ -69,9 +72,11 @@ const SurfaceTable_Template:&str = Compile::Template!("Source/SurfaceTable.ts");
 
 /// Sorted Element names that consume the shared TypeScript surface tree.
 ///
-/// `Wind` is the single owner; other Elements resolve the table from the
-/// `@codeeditorland/wind` package instead of receiving duplicate copies.
-pub fn Elements() -> &'static [&'static str] { &["Wind"] }
+/// Empty at HEAD: `Wind` dropped its `Configuration/Generated` target (dead
+/// output removed from `Water Emit`), so `Emit::Fn` emits no per-Element
+/// shared TS tree. `Write_Element` stays as the explicit generator for callers
+/// and tests.
+pub fn Elements() -> &'static [&'static str] { &[] }
 
 /// Returns the sorted unique exact `id` and canonical `surface` identities
 /// from `<WaterDir>/SurfaceTable.json`.

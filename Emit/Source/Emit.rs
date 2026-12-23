@@ -31,9 +31,10 @@
 //!   that Vine directory exists (mechanism: `Vine::Write_Vine`).
 //! - `MUST` write the sibling
 //!   `<Mountain>/../<Element>/Configuration/Generated/` typed `SurfaceTable.ts`
-//!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for `Wind` (the single
-//!   owner in `SurfaceTree::Elements()`) when that Element directory exists
-//!   (mechanism: `SurfaceTree::Write_Element`).
+//!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for every Element in
+//!   `SurfaceTree::Elements()` when that Element directory exists (mechanism:
+//!   `SurfaceTree::Write_Element`). The list is empty at HEAD because `Wind`
+//!   dropped its generated tree; no shared TS surface tree is emitted.
 //! - `MUST` write the sibling `<Mountain>/../Cocoon/Configuration/Generated/`
 //!   typed `MainContext.ts` (89 `MainContext` shapes, 565 methods, per-method
 //!   `Relay`/`Upstream` classification, `DIGEST`) from
@@ -85,9 +86,10 @@
 //!   beside the Water source tree), else the direct path.
 //! - `MUST` read the R2P2 ledger at `<WaterDir>/RouteState.json` (or
 //!   `<WaterDir>/Target/RouteState.json`) and gate every emitted row before
-//!   writing Mountain, Vine, Wind or Cocoon generated trees (`Gate::Require`):
-//!   every selected surface, every authored override row, every Wind
-//!   `SurfaceTable.json` surface and every Wind policy/shortcut table surface
+//!   writing Mountain, Vine or Cocoon generated trees (`Gate::Require`):
+//!   every selected surface, every authored override row and, while
+//!   `SurfaceTree::Elements()` is non-empty, every shared `SurfaceTable.json`
+//!   surface and every shared policy/shortcut table surface
 //!   is filtered to the ledger's `ProductTile` set, while every Cocoon
 //!   protocol surface is requested
 //!   unfiltered, then `MUST` be `ProductTile` with `Corroborated` and `Gate`; a
@@ -635,7 +637,7 @@ pub fn Fn(
 		})
 		.collect();
 
-	// Product-boundary gate: every row destined for Mountain, Vine, Wind or
+	// Product-boundary gate: every row destined for Mountain, Vine or
 	// Cocoon must be a corroborated ProductTile in RouteState.json before any
 	// write.
 	let mut Gate_Surfaces:BBTreeSet<String> =
@@ -652,23 +654,6 @@ pub fn Fn(
 
 	if Cocoon_Dir.is_some() {
 		Gate_Surfaces.extend(crate::Cocoon::Surfaces(WaterDir)?);
-	}
-
-	if let Some(Parent) = Mountain.parent() {
-		if Parent.join("Wind").is_dir() {
-			Gate_Surfaces.extend(
-				crate::SurfaceTree::Surfaces(WaterDir)?
-					.into_iter()
-					.filter(|Surface| Product_Tiles.contains(Surface)),
-			);
-
-			Gate_Surfaces.extend(
-				crate::Tables::Read(WaterDir)?
-					.Surfaces()
-					.into_iter()
-					.filter(|Surface| Product_Tiles.contains(Surface)),
-			);
-		}
 	}
 
 	let Gate_List:Vec<String> = Gate_Surfaces.into_iter().collect();

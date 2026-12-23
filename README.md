@@ -101,8 +101,9 @@ and `Core::Surface::Table` writes the shared Rust/TypeScript/JSON identity table
 (`Target/SurfaceTable.*`). Water owns the `FeatureSurface` map and emits
 Mountain's `Configuration/Generated/` tree; for the TypeScript surface tables
 (`SurfaceTable.ts` / `Module.ts`) Wind was the sole owner, but Wind `056bbbc4`
-deleted `Wind/Configuration/Generated`; the 6 Wind tables are dead output
-pending Water Emit dropping the Wind target. Wind reads
+deleted `Wind/Configuration/Generated`; the 6 Wind tables were dead output and
+Water Emit dropped the Wind target (`SurfaceTree::Elements()` is empty, and the
+Wind row is gone from `Emit::Tree`). Wind reads
 `Source/Configuration/{Route,RouteCatalog}.ts`, and Sky resolves Wind's route
 catalog through its `@codeeditorland/wind` dependency instead of keeping a local
 copy.
@@ -206,12 +207,15 @@ copy.
     Regenerate through `Emit` rather than hand-editing either file.
     `Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared per-Element
     TS surface tree (`Configuration/Generated/{SurfaceTable.ts,Module.ts}`,
-    `SurfaceID`/`FindSurface` registry). **Ownership direction:** Wind is the
-    sole owner of this generated tree. Sky no longer carries a local
-    `Configuration/Generated/` copy and resolves `SurfaceTable.ts`/`Module.ts`
-    through its `@codeeditorland/wind` dependency. `SurfaceTree::Elements()` is
-    the sorted Element list, `Emit/Source/Wind.rs` is a thin delegate, and
-    `Emit::Fn` loops the Elements and skips absent directories. Each Element
+    `SurfaceID`/`FindSurface` registry). **Ownership direction:** no Element
+    consumes this generated tree at HEAD. Wind dropped its target
+    (`Configuration/Generated` is dead output removed from `Emit`;
+    Wind's tracked reader is `Source/Configuration/{Route,RouteCatalog}.ts`),
+    and Sky resolves its workbench surface locally instead of through
+    `@codeeditorland/wind`. `SurfaceTree::Elements()` is the sorted Element list
+    and is empty, `Emit/Source/Wind.rs` remains a thin delegate for explicit
+    callers, and `Emit::Fn` loops the Elements and skips absent directories.
+    Each Element
     whose generated tree is written gets a `Configuration/Override/README.md`
     scaffold when absent; authored override files are never overwritten.
     Generated and override trees are tracked, while `Source/Configuration/`
@@ -504,14 +508,76 @@ reflects the current source counts (the checked-in receipt regenerates from the
 same `ProviderLookup` test).
 
 > [!NOTE]
+> The checked-in `Target/Flow.json`, `Target/Parity.json`, `Target/Oracle.json`
+> and their receipts are generated snapshots, not live source: they are stale
+> against the current `Policy.json`/`Events` input and are left untouched in
+> this lane. Regenerate them with `Water Flow`, `Water Parity` and `Water
+> Oracle` (see the commands below) rather than hand-editing `Target/`; the
+> numbers below describe the checked-in snapshot, not a fresh run.
+>
+> Wave 10 and wave 11 made static source edits only: no
+> `Element/Water/Target/` file was regenerated, so the Flow/Parity/Oracle
+> `Not_Proven`/stale status above is unchanged. Treat every `Target/` ledger
+> as a historical receipt until the matching `Water` command is rerun.
+> Wave 11 verification debt: the wave-11 Mountain/Cocoon/Sky/Rest changes
+> (gallery asset routes, the `computeDocumentDiff` DTO, reverse callback
+> limit notes and the removed dead `EchoAction` modules) were not observed by a
+> live harness or by `Water Flow`/`Water Parity`/`Water Oracle`, so the
+> declared/observed/parity numbers below do not include them; rerun
+> `Water Flow`, `Water Parity`, `Water Oracle` and the route/selfcheck gates
+> before treating any ledger as current.
+> Wave 12 verification debt: the wave-12 edits (editor inset view-zone paint
+> and the exposed `IWebviewService`, the quick-input
+> `sky://quickpick/hide`/`sky://input-box/hide` channels, the per-method
+> ReverseAudit allowlist tightening, the webview serializer-options limit note
+> and the documented Cocoon browser DOM worker limit) were static source edits
+> only; no `Element/Water/Target/` file was regenerated and no live harness
+> observed them. Rerun `Water Flow`, `Water Parity`, `Water Oracle` and the
+> route/selfcheck gates before treating any ledger as current.
+> Wave 13 verification debt: the wave-13 edits (save target, tab/group close,
+> workspace-symbol registry, comments snapshot replay, notebook event
+> forwarding, tree icon pair, search pagination, keybinding per-entry
+> recovery, sync validation, DAP observer routing, webview serializer options,
+> localization placeholders, dialog refusal, Air Ed25519 verification and the
+> `SkyChannels.ts` catalog now holding 186 wires) were static source edits only; no
+> `Element/Water/Target/` file was regenerated and no live harness observed
+> them.
+> Wave 14 verification debt: the wave-14 edits (external `env.openExternal`
+> routing, `showTextDocument` round-trip, numeric message-action handles,
+> debug breakpoint removal, the TreeView/task/inline-completion/SCM/test P2
+> bridge fixes and the doc rows) were static source edits only; no
+> `Element/Water/Target/` file was regenerated and no live harness observed
+> them.
+> Wave 15 verification debt: the wave-15 distribution/security edits (VSIX
+> signature-refusal documentation, Maintain Windows certificate-store
+> thumbprint signing and API-key notarization, Maintain updater minisign
+> key-id pre-publish verification, Rest `vsda` omission/unsigned-handshake
+> documentation, and Cocoon Relay reset on port close) were static source
+> edits only; no `Element/Water/Target/` file was regenerated and no live
+> harness observed them. Rerun `Water Flow`, `Water Parity`, `Water Oracle`
+> and the route/selfcheck gates before treating any ledger as current.
+
+> [!NOTE]
 > **Fidelity:** Water is the accurate generation pipeline (probes -> Tiles ->
 > exported representations). The manual method currently used - reading VS Code
 > source and porting it by hand while implementing Land - is the faithful
 > method; it is not less faithful than Water.
 
+> [!NOTE]
+> **Target outputs and generated docs.** `Element/Water/Target/` is build
+> output, not checked-in source: the `Target/Docs/GOALS.md` metrics document
+> is written by `Flow::Docs` (and the `Water Docs` CLI) from the flow,
+> coverage, parity and parity-receipt ledgers, and the other
+> `Target/{Flow,Parity,Oracle,RouteState,Coverage,Reverse,Policy}.json`,
+> `Target/SurfaceTable.{json,rs,ts}`, `Target/Protocol.json` and
+> `Target/Schema.json` files are regenerated by the matching `Water` commands.
+> Do not hand-edit them; rerun `Water Flow` (which also writes `GOALS.md`) or
+> `Water Docs --DocsDir <dir>` to refresh the docs. `Flow::Docs::Text` is
+> numbers-only by contract (fixed headings, no paths, links or timestamps).
+
 | Ledger                                                        | Current values                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Flow (`Flow.json`)                                            | stale, pending regeneration: maxPasses 2, passes 2, stable true, pass 1 and pass 2 digest `99313e920b130f66df2ff004f449d1ddd546be61de4a4aa1b22f43651a0160c8` (live; 1478 then 1118 events, exit ok, port 9231), resumed true, added/removed/changed 0; Policy input file digest `14848c27513bbc0176d86b1849fb320b59c375f778a6f6be9c5866330512aa68`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Flow (`Flow.json`)                                            | generated snapshot, stale against the current `Policy.json` (regenerate with `Water Flow`): maxPasses 2, passes 2, stable true, pass 1 and pass 2 digest `99313e920b130f66df2ff004f449d1ddd546be61de4a4aa1b22f43651a0160c8` (live; 1478 then 1118 events, exit ok, port 9231), resumed true, added/removed/changed 0; Policy input file digest `14848c27513bbc0176d86b1849fb320b59c375f778a6f6be9c5866330512aa68` (before the current `Policy.json` digest `c42afd29...`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Revision (`revisions/Latest.json`)                            | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.0.1/oxc-0.163`, modelRevision hex of `Schema.json` bytes (217,158 chars for 108,579 bytes; not sha256), 159 surface fingerprints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Coverage (`Coverage.json`)                                    | legacy declared 471, emitted 836, observed 402, gap 4, policySkipped 1, control 1, unmatched 0; dictionaryDeclared 403, dictionaryObserved 367, schemaDeclared 68, schemaObserved 35; route declared 404 = observed 402 + policySkipped 1 (`VSCodeAPI/env/openExternal`) + unobservable 1 (`ExtHostRPC/ExtHostChatAgentsShape2`) + gap 0, control 1 (`CDP/switch`), unmatched 0, policyMissing 0; `Coverage::Check` / `Water Route` passes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Reverse (`Reverse.json`)                                      | declared 436, observed 401, emitted 403, artifacts 70, declared_only 33, dictionary_only 368, unmatched 228 raw (canonical Flow projection 1), aliases 35                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -535,12 +601,13 @@ embedded observed snapshot still records 1118 events (digest `5f3c2a9c...`) from
 the prior warm run and is pending regeneration, while the current warm
 `Harness/Events.json` has 1118 events (raw digest `5f3c2a9c...`, main 1115 /
 ext-host 3, 810 ok / 308 error, `CDP/switch` 2 total / 1 per target).
-`Flow.json` is stale and pending regeneration: it records `stable: true` (passes
+`Flow.json` is a generated snapshot that is stale against the current
+`Policy.json` and must be regenerated with `Water Flow`: it records `stable: true` (passes
 2, pass 1 and pass 2 digest `99313e92...`, live 1478 then 1118 events,
 port 9231) with the pre-update `Policy.json` file digest `14848c27...` as its
 Policy input; `Flow.json` and `receipts/Oracle.json` carrying `14848c27...` must
 be regenerated from the current Policy gate output. `Parity.json` records
-declared 402 / observed 400 / unexercised 2 / match 107 / expected 293 /
+declared 404 / observed 401 / unexercised 3 / match 108 / expected 293 /
 mismatch 0 with comparison metadata `reference` `pinned VS Code`, `candidate`
 `emitted Rust`, `independent: false`, `feasible: false`, `proven: false`,
 `status: Not_Proven` and no `replay` block; its receipt embeds the current
@@ -577,7 +644,8 @@ methods / 156 API / `types` 306 interfaces / 123 classes / 65 enums / 20 aliases
 28 shortcuts; `ProviderLookup` passes 5/5 and writes it deterministically.
 `Oracle.json` and `receipts/Oracle.json` are byte-identical (477,798 bytes,
 SHA-256 `a94ca4b582487b8a895912b0265d3b65f917f69733d966cf571f8cff7482610f`) and
-agree with their current inputs: policy file digest `14848c27...`, events digest
+record the earlier policy file digest `14848c27...` (stale against the current
+`Policy.json` `c42afd29...`; regenerate with `Water Oracle`), events digest
 `5f3c2a9c...`, parity digest `ac350af6...`, execution digest `2f2f0577...`
 (SHA-256 of `OracleExecution.json`, `status: bounded`, runner
 `mocha 12.0.3 / Node v24.22.3`, 21 files / 43 suites / 234 tests, 233 passed / 0
@@ -653,12 +721,14 @@ Standard: `.notes/standard/Water-Route/CODEBASE-BOUNDARY.md`; full report:
   `ProductTile 402` (total 551 / DriverCandidate 146 / Observed 0 / Classified 3
   / Corroborated 0 / ProductTile 402 / Gap 0; `corroborationRows` 402;
   `promotions` 402; `Target/Corroboration.json` 402 rows; rebuild with
-  `Water RouteState --WaterDir Target`). Known open items:
-  `VSCodeAPI/env/openExternal` is `policySkipped` (1) and not observed; Mountain
-  `Boundary` 4/4 pass but reports `Uncorroborated product tiles` 402 because it
-  subtracts the mutually exclusive `states.Corroborated` from
-  `states.ProductTile` instead of counting per-row `Corroborated:true` (reported
-  to the Mountain lane; Mountain not edited here), so its `Passed` is false.
+  `Water RouteState --WaterDir Target`). Known open item:
+  `VSCodeAPI/env/openExternal` is `policySkipped` (1) and not observed. Mountain
+  `Boundary` now counts a `ProductTile` as corroborated when it is in
+  `states.Corroborated` or carries a `promotions` entry with `Corroborated &&
+  Gate && To == "ProductTile"` (the `Promoted` set, checked in
+  `Configuration/Source/Boundary.rs`), so promoted rows are no longer reported
+  as uncorroborated; the earlier claim that `Boundary` subtracted the mutually
+  exclusive `states.Corroborated` from `states.ProductTile` is superseded.
 - Remaining: route gate passes (gap 0 / observed 402;
   `Water Route --WaterDir Target` green); `ProductTile 402` / Mountain
   `Generated` 402 rows / 0 candidate rows; Mountain `Boundary` 4/4 pass
@@ -788,7 +858,7 @@ graph LR
 | Core            | `Core/` (`Core`)                              | Light generation core: `Home`, `Input` (`Schema`/`Dictionary`/`Events`/`Rows`), `Join`, `Surface` identity owner + `Surface::Table` (`Target/SurfaceTable.{json,rs,ts}`), plus `Map`, `Surface` (`FeatureSurface`), `Emit`, `Token`.                                                                                       |
 | Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`; 403 exact rows, no fuzzy matching).                                                                                                                                                                                                                                          |
 | Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` is the identity owner.                                                                                                                                                                                                                       |
-| Emit            | `Emit/` (`Emit`)                              | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface), `Override/Water` overlay and shared `SurfaceTree` for `Cocoon`/`Common`/`Sky`/`Wind`/`Worker` (`SurfaceTable.ts`, `Module.ts`).                                                                             |
+| Emit            | `Emit/` (`Emit`)                              | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface), `Override/Water` overlay and the explicit `SurfaceTree::Write_Element` generator; `SurfaceTree::Elements()` is empty, so no shared `SurfaceTable.ts`/`Module.ts` tree is emitted at HEAD.                    |
 | Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                                                                                                           |
 | Environment     | `Environment/` (`Environment`)                | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                                                                                                                  |
 | Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                                                                                                               |
@@ -817,7 +887,7 @@ graph LR
 | `Core`                                | `Element/Water/Core`        | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity + `Surface::Table`; re-exports `Map`/`Surface`/`Emit`/`Token`.                                               |
 | `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`; 403 exact rows).                                                                                                                                 |
 | `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` owns identity.                                                                                                   |
-| `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`), `Override/Water` overlay and shared `SurfaceTree` for `Cocoon`/`Common`/`Sky`/`Wind`/`Worker`. |
+| `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`), `Override/Water` overlay and the explicit `SurfaceTree::Write_Element` generator (`Elements()` empty at HEAD). |
 | `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                                                                                                            |
 | `Environment`                         | `Element/Water/Environment` | Ephemeral, role-scoped pnpm environments.                                                                                                                                                      |
 | `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                                                                                                               |
@@ -962,8 +1032,8 @@ FeatureSurface artifacts are owned by Mountain (`Configuration/Generated/`,
 overlaid from `Override/Water/`); Water keeps its data map (`Map/Mountain.json`)
 and `Target/` outputs, including the shared identity table
 `Target/SurfaceTable.{json,rs,ts}`. Wind `056bbbc4` deleted its
-`Configuration/Generated` tree; the 6 Wind tables are dead output pending Water
-Emit dropping the Wind target. Wind reads
+`Configuration/Generated` tree; the 6 Wind tables were dead output and Water
+Emit dropped the Wind target (`SurfaceTree::Elements()` is empty). Wind reads
 `Source/Configuration/{Route,RouteCatalog}.ts`; Sky resolves Wind's route
 catalog through its `@codeeditorland/wind` dependency.
 
@@ -1048,7 +1118,7 @@ cargo run -p Water -- Drain --Target 127.0.0.1:9231,127.0.0.1:9232 --Dir <water-
 cargo run -p Water -- Map --WaterDir <water-dir>
 
 # Emit: generated tree Configuration/Generated/<VSCode surface>.rs + Module.rs + Matrix.rs,
-# Wind's Configuration/Generated/SurfaceTable.ts + Module.ts (dead output after Wind 056bbbc4 deleted the tree; pending Water Emit dropping the Wind target; Wind reads Source/Configuration/{Route,RouteCatalog}.ts), then Override/Water/** overlaid
+# then Override/Water/** overlaid (no shared TS surface tree: Wind dropped its target and SurfaceTree::Elements() is empty)
 cargo run -p Water -- Emit --Mountain <MountainRoot> --WaterDir <water-dir>
 
 # Environment: ephemeral pnpm environment for a role (wipes and re-provisions the out dir)

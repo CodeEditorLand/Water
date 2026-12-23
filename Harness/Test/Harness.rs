@@ -1664,3 +1664,79 @@ fn Supervisor_Store_Open_Reports_Last_Mark_After_Append() {
 
 	assert_eq!(Reopened.lock().unwrap().Count_All(), 1);
 }
+
+/// Proves `Events::From_Store` exports the full durable ledger: every session
+/// is grouped by its recorded path, including sessions not named in `Target`,
+/// with matching `counts` and flattened `events`.
+#[test]
+fn Events_From_Store_Exports_Full_Ledger() {
+	let Dir = tempfile::tempdir().unwrap();
+
+	let mut Store =
+		::Events::Durable::Store::Open(&Dir.path().join("Events.redb"))
+			.unwrap();
+
+	let TargetSession =
+		Store.Register(&EventMeta("ws://target/1", "drain")).unwrap();
+
+	let ExtraSession = Store.Register(&EventMeta("pid:11", "probe")).unwrap();
+
+	Store
+		.Append(
+			TargetSession,
+			&[
+				::Events::Row::Struct::From_Value(&EventRow("A", 1)).unwrap(),
+				::Events::Row::Struct::From_Value(&EventRow("B", 1)).unwrap(),
+			],
+		)
+		.unwrap();
+
+	Store
+		.Append(
+			ExtraSession,
+			&[::Events::Row::Struct::From_Value(&EventRow("C", 11)).unwrap()],
+		)
+		.unwrap();
+
+	let Context = Events::Context {
+		Editor:Path::new("/editor"),
+
+		Installed:0,
+
+		Port:9229,
+
+		ServerRoot:Path::new("/server"),
+
+		Synthetic:None,
+
+		WaterDir:Path::new("/water"),
+	};
+
+	let Target = vec!["ws://target/1".to_string()];
+
+	let Value = Events::From_Store(&Context, &Target, &Store).unwrap();
+
+	let Drained = Value["drained"].as_array().unwrap();
+
+	assert_eq!(Drained.len(), 2);
+
+	assert_eq!(Drained[0]["target"], "ws://target/1");
+
+	assert_eq!(Drained[0]["count"], 2);
+
+	assert_eq!(Drained[0]["events"].as_array().unwrap().len(), 2);
+
+	assert_eq!(Drained[1]["target"], "pid:11");
+
+	assert_eq!(Drained[1]["count"], 1);
+
+	assert_eq!(Drained[1]["events"][0]["Port"], "C");
+
+	assert_eq!(Value["events"].as_array().unwrap().len(), 3);
+
+	assert_eq!(Value["counts"]["ws://target/1"], 2);
+
+	assert_eq!(Value["counts"]["pid:11"], 1);
+
+	assert_eq!(Value["targets"], serde_json::json!(["ws://target/1"]));
+}

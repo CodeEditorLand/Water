@@ -149,7 +149,6 @@ rows as Markdown.
 | Cocoon   | Water Emit | `Configuration/Generated` | -                        | `Water_Generated`                   |
 | Mountain | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`, `Water_Override` |
 | Vine     | Water Emit | `Configuration/Generated` | -                        | `Water_Generated`                   |
-| Wind     | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`                   |
 
 Rules: the named owner writes the tree. Generated files are never hand-edited.
 Each tree compiles only behind its named feature. Authored overrides win over
@@ -159,9 +158,12 @@ empty `Override`.
 ### Shared TS surface tree
 
 `Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared TypeScript
-surface tree for each Element in `SurfaceTree::Elements()`. The list currently
-contains only `Wind`. `Emit/Source/Wind.rs` is a thin delegate to it, and
-`Emit::Fn` loops the list and skips absent directories.
+surface tree for each Element in `SurfaceTree::Elements()`. The list is empty
+at HEAD: `Wind` dropped its generated tree (`Configuration/Generated` is dead
+output removed from `Emit`; Wind's tracked reader is
+`Source/Configuration/{Route,RouteCatalog}.ts`). `Emit/Source/Wind.rs` remains
+a thin delegate for explicit callers, and `Emit::Fn` loops the list and skips
+absent directories, so no per-Element shared tree is emitted.
 
 Each tree is
 `Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}`. It also
@@ -173,25 +175,28 @@ matching Water ledgers exist. `SurfaceTable.ts` carries the rows from
 authored override files. `.Water_Emit.json` removes stale generated files while
 preserving non-manifest files.
 
-Wind is the single owner of the shared surface tree. Other Elements resolve it
-through `@codeeditorland/wind` instead of keeping duplicate copies. Wind no
-longer consumes this tree; its generated output is pending removal from `Emit`.
+No Element consumes a generated shared surface tree at HEAD: Wind dropped its
+target (its tracked reader is `Source/Configuration/{Route,RouteCatalog}.ts`)
+and Sky resolves its workbench surface locally. `SurfaceTree::Elements()` is
+empty, so `Emit::Fn` emits no per-Element shared tree; `Write_Element` stays
+available for explicit callers and contract tests.
 
 `Emit/Source/Tables.rs` (`Read`/`Write`) reads the optional
 `<WaterDir>/{Policy,Shortcuts,UI,Protocol}.json` artifacts. It validates and
 sorts their rows, refusing malformed input as `Policy_Invalid`,
 `Shortcuts_Invalid`, `UI_Invalid` or `Protocol_Invalid`. `Write` emits
 `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` beside `SurfaceTable.ts`
-and `Module.ts` in `Wind/Configuration/Generated/`. `Module.ts` re-exports every
-emitted module in sorted order. `.Water_Emit.json` removes stale typed tables.
-Wind's `package.json` exports `./Configuration/Defines.js` and the wildcard
-`./*`.
+and `Module.ts` in `<Element>/Configuration/Generated/` when an Element
+consumer is listed. `Module.ts` re-exports every emitted module in sorted
+order. `.Water_Emit.json` removes stale typed tables. Wind's `package.json`
+exports `./Configuration/Defines.js` and the wildcard `./*`.
 
 Evidence: `cargo test -p Emit --offline` covers the emitted contract, gate
 refusals, deterministic output, override precedence, shortcut promotion, RPC and
-Vine generation, typed tables and manifest cleanup. The current suite has 57
-tests: 56 pass and `emitted_tile_is_inlined_and_stable` fails in the `Emit`
-suite. The generated Rust tree is compile-tested by
+Vine generation, typed tables and manifest cleanup. The `Emit` suite's
+expectations match the dropped Wind target (`Elements()` is empty, the Wind
+`Emit::Tree` row is gone, and explicit `SurfaceTree::Write_Element` tests cover
+the generator); the generated Rust tree is compile-tested by
 `Fn_Generated_Tree_Compiles`. Consuming Elements run their own test and
 type-check commands.
 

@@ -872,7 +872,9 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 
 	// Sibling trees Emit writes when their element directory exists: create
 	// empty siblings so the sandbox receives them too and each is compared.
-	for Name in ["Mountain", "Vine", "Wind", "Cocoon"] {
+	// `Wind` is gone: its generated tree was dead output and `Water Emit` no
+	// longer targets it.
+	for Name in ["Mountain", "Vine", "Cocoon"] {
 		std::fs::create_dir_all(Temp.join(Name).join("Configuration"))
 			.map_err(|Cause| format!("emit check temp dir {Name}: {Cause}"))?;
 	}
@@ -925,7 +927,7 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 
 	let Parent = Mountain.parent().map(|Each| Each.to_path_buf());
 
-	for Name in ["Mountain", "Vine", "Wind", "Cocoon"] {
+	for Name in ["Mountain", "Vine", "Cocoon"] {
 		let Real = match Parent.as_ref() {
 			Some(Parent) => Parent.join(Name).join("Configuration/Generated"),
 

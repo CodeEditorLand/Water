@@ -1200,3 +1200,78 @@ fn Policy_Complete_Passes_Route_Check() {
 		"unexpected detail: {Detail}"
 	);
 }
+
+/// Checks that `CDP/switch` is classified as a control surface: it is reported
+/// under `control`, never enters `unmatched` or the route gap, and `Check`
+/// still passes with a closed route partition.
+#[test]
+fn Control_Port_Is_Partitioned_Out_Of_Gap() {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	Write_Closed_Route(&Dir);
+
+	Write_Policy(
+		&Dir,
+		&[
+			"VSCodeAPI/languages/registerHoverProvider",
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+		],
+	);
+
+	Write_Events(
+		&Dir,
+		&[
+			"CDP/switch",
+			"VSCodeAPI/languages/registerHoverProvider",
+			"VSCodeAPI/tasks/fetchTasks",
+			"VSCodeAPI/tasks/registerTaskProvider",
+		],
+	);
+
+	let Value =
+		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
+
+	assert_eq!(
+		Strings(&Value, "/route/control"),
+		vec!["CDP/switch"]
+	);
+
+	assert_eq!(
+		Value
+			.pointer("/route/counts/control")
+			.and_then(|Item| Item.as_u64()),
+		Some(1)
+	);
+
+	assert_eq!(
+		Value
+			.pointer("/route/counts/gap")
+			.and_then(|Item| Item.as_u64()),
+		Some(0)
+	);
+
+	assert_eq!(
+		Value
+			.pointer("/route/counts/unmatched")
+			.and_then(|Item| Item.as_u64()),
+		Some(0)
+	);
+
+	assert!(Strings(&Value, "/route/gap").is_empty());
+	assert!(Strings(&Value, "/unmatched").is_empty());
+	assert!(
+		Strings(&Value, "/observed")
+			.iter()
+			.all(|Item| Item.as_str() != "CDP/switch")
+	);
+
+	let Detail = Coverage::Check(&Dir).expect("control partition gate");
+
+	assert!(
+		Detail.contains("control 1") && Detail.contains("gap 0"),
+		"unexpected detail: {Detail}"
+	);
+}

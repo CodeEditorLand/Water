@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `Write_Wind(<Wind>, <WaterDir>) -> Result<usize, String>` delegates to
-//!   `SurfaceTree::Write_Element(<Wind>, <WaterDir>, "Wind")`, which reads
+//!   `SurfaceTree::Write_Element(<Wind>, <WaterDir>, "Wind")` for explicit
+//!   callers. Wind no longer consumes a generated tree and `Emit::Fn` does not
+//!   call this delegate (`SurfaceTree::Elements()` is empty); the function
+//!   remains for direct use and contract tests. It reads
 //!   `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table` identity
 //!   rows) and writes `<Wind>/Configuration/Generated/SurfaceTable.ts` and
 //!   `Module.ts`, returning the number of generated files emitted.
@@ -26,8 +29,9 @@
 //! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
 //!   verifies the generated tree.
 //!
-//! Because: every TypeScript Element shares one `SurfaceTree` emitter, so the
-//! generated surface trees cannot drift by copy-paste.
+//! Because: one `SurfaceTree` emitter existed so generated trees could not
+//! drift by copy-paste; Wind dropped its target and no Element consumes it at
+//! HEAD, so this module is retained only as the explicit delegate.
 
 use std::path::Path;
 
