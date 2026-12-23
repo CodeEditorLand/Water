@@ -26,7 +26,4 @@
 )]
 
 pub use Hosted::{File, JSON};
-
-pub use Rest::Schema;
-
-pub use Rest::Schema::Fixture;
+pub use Rest::{Schema, Schema::Fixture};
