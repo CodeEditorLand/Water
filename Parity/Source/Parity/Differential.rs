@@ -6,10 +6,10 @@
 //!   deterministic, seeded sample of the recorded event rows against both the
 //!   upstream recorded outcome (`Result`, `Error`, `Stack`, `Flow`) and the
 //!   generated tile dispatch model in
-//!   `<WaterDir>/Mountain/Configuration/Generated/Surfaces.rs` overlaid with
-//!   `<WaterDir>/Mountain/Configuration/Override/Surfaces.rs` provider rows
-//!   (override wins by `Surface`), diffs results, errors and chains, and writes
-//!   `<WaterDir>/receipts/Differential.json`.
+//!   `<WaterDir>/Mountain/Configuration/Generated/Water/Surfaces.rs` overlaid
+//!   with `<WaterDir>/Mountain/Configuration/Override/Water/Surfaces.rs`
+//!   provider rows (override wins by `Surface`), diffs results, errors and
+//!   chains, and writes `<WaterDir>/receipts/Differential.json`.
 //! - `MUST` use the fixed deterministic seed set `SEEDS` and a deterministic
 //!   xorshift sampler so two runs are byte-identical and no timestamps are
 //!   emitted.
@@ -25,7 +25,7 @@
 //! - `MUST` record the exact `gap` (`feasible: false`) when the live
 //!   upstream-vs-tiles run is not performed: upstream is the recorded events
 //!   file and tiles are the generated `Surfaces.rs` dispatch model with
-//!   `Override/Surfaces.rs` provider rows overlaid.
+//!   `Override/Water/Surfaces.rs` provider rows overlaid.
 //! - `MUST` classify each diff as expected when its `Flow` is an expected probe
 //!   failure (`Expected_Flow::Fn`), and record `Class` as `Expected_Failure`
 //!   for an expected diff, `Missing_Surface` when `Surfaces.rs` has no row for
@@ -500,7 +500,7 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 		"chains": "recorded stack head and generated tile route only; nested frames are not replayed",
 		"feasible": false,
 		"reason": "Water Parity has no live upstream VS Code process; the differential compares recorded upstream outcomes with the generated tile model",
-		"tiles": "generated Surfaces.rs dispatch model with Override/Surfaces.rs providers overlaid (not a call into the emitted Rust crate)",
+		"tiles": "generated Surfaces.rs dispatch model with Override/Water/Surfaces.rs providers overlaid (not a call into the emitted Rust crate)",
 		"upstream": "recorded Harness/Events.json rows (no live VS Code upstream replay)",
 	}),
 		"parity": Parity_Counts,
@@ -761,8 +761,11 @@ fn Digests_Of(
 	for (Key, Name) in [
 		("Policy.json", "Policy.json"),
 		("Parity.json", "Parity.json"),
-		("overrideSurfaces", "Mountain/Configuration/Override/Surfaces.rs"),
-		("surfaces", "Mountain/Configuration/Generated/Surfaces.rs"),
+		(
+			"overrideSurfaces",
+			"Mountain/Configuration/Override/Water/Surfaces.rs",
+		),
+		("surfaces", "Mountain/Configuration/Generated/Water/Surfaces.rs"),
 	] {
 		let Path = WaterDir.join(Name);
 

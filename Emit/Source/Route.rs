@@ -11,7 +11,7 @@
 //! - `MUST` preserve the invalid combination invariant reasons in sorted
 //!   `Invariants` and keep every selected row sorted by `ID`.
 //! - `Mountain_Source(<Selection>) -> String`: renders
-//!   `Configuration/Generated/Route.rs` with a `Row` struct, `ROUTES`,
+//!   `Configuration/Generated/Water/Route.rs` with a `Row` struct, `ROUTES`,
 //!   `INVARIANTS`, `COUNT`, `TOTAL_COUNT`, `INVALID_COUNT`, `DIGEST` and
 //!   `Find(ID)`.
 //! - An absent/empty `routes` section yields an empty selection so existing
@@ -304,7 +304,7 @@ fn Digest(Rows:&[Row], Invariants:&[String]) -> String {
 	Hosted::Digest::Bytes_Fn(Body.as_bytes())
 }
 
-/// Renders Mountain's `Configuration/Generated/Route.rs`.
+/// Renders Mountain's `Configuration/Generated/Water/Route.rs`.
 pub fn Mountain_Source(Selection:&Selection) -> String {
 	let Row_Tokens:Vec<TokenStream> = Selection
 		.Rows

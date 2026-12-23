@@ -182,10 +182,15 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				false => {
 					match Emit::Emit::Fn(&Mountain, &WaterDir) {
 						Ok(Count) => {
+							let Root = Emit::Tree::For("Mountain")
+								.map(|Contract| Contract.Generated)
+								.unwrap_or("Configuration/Generated/Water");
+
 							println!(
-								"emitted {} file(s) -> {}/Configuration/Generated",
+								"emitted {} file(s) -> {}/{}",
 								Count,
-								Mountain.display()
+								Mountain.display(),
+								Root
 							);
 
 							Ok(())
@@ -859,9 +864,10 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	}
 }
 
-/// Emit into a temporary Mountain tree and compare `Configuration/Generated`
-/// (and the `Configuration/Override` tree when a Water overlay exists) with the
-/// committed one (R22 gate): every emitted file must match the tree.
+/// Emit into a temporary Mountain tree and compare the declared
+/// `Configuration/Generated/Water` tree (and the `Configuration/Override/Water`
+/// tree when a Water overlay exists) with the committed one (R22 gate): every
+/// emitted file must match the tree.
 fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	let Temp = std::env::temp_dir()
 		.join(format!("water-emit-check-{}", std::process::id()));
@@ -882,7 +888,11 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	// Authored override modules already present in the committed Mountain
 	// override tree are inputs to the generated Module/Matrix index (Emit
 	// never deletes or overwrites them), so seed them into the sandbox.
-	let RealOverride = Mountain.join("Configuration").join("Override");
+	let RealOverride = Emit::Tree::Override(Mountain, "Mountain")
+		.ok_or_else(|| "Emit::Tree does not declare Mountain".to_string())?;
+
+	let TempOverride = Emit::Tree::Override(&TempMountain, "Mountain")
+		.ok_or_else(|| "Emit::Tree does not declare Mountain".to_string())?;
 
 	if RealOverride.is_dir() {
 		for Item in Hosted::Walk::Files::Fn(&RealOverride, Some("rs")) {
@@ -900,10 +910,7 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 				continue;
 			}
 
-			let Dest = TempMountain
-				.join("Configuration")
-				.join("Override")
-				.join(Relative);
+			let Dest = TempOverride.join(Relative);
 
 			Hosted::File::Copy::Fn(&Item, &Dest).map_err(|Error| {
 				format!("emit check seed override: {Error}")
@@ -929,17 +936,22 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	let Parent = Mountain.parent().map(|Each| Each.to_path_buf());
 
 	for Name in ["Mountain", "Vine", "Cocoon"] {
+		let Some(Contract) = Emit::Tree::For(Name) else {
+			continue;
+		};
+
+		let Relative = Path::new(Contract.Generated);
+
 		let Real = match Parent.as_ref() {
-			Some(Parent) => Parent.join(Name).join("Configuration/Generated"),
+			Some(Parent) => Parent.join(Name).join(Relative),
 
 			None => continue,
 		};
 
-		let Fake = Temp.join(Name).join("Configuration/Generated");
+		let Fake = Temp.join(Name).join(Relative);
 
-		// Compare only trees the repository actually carries: Wind deleted
-		// its Configuration/Generated (its tables moved/retired), so an
-		// absent real tree is not a difference.
+		// Compare only trees the repository actually carries: an absent
+		// committed tree is not a difference.
 		if !Real.is_dir() {
 			continue;
 		}
@@ -948,15 +960,16 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	}
 
 	// The Override overlay is copied from the resolved override source into
-	// Mountain/Configuration/Override; the directory also carries Mountain's
-	// own override files, so compare only when the Water overlay exists.
+	// Mountain/Configuration/Override/Water; the directory also carries
+	// Mountain's own override files, so compare only when the Water overlay
+	// exists.
 	if Emit::Emit::Override_Root(WaterDir).is_dir() {
-		Compare_Tree(
-			"Mountain/Override",
-			&TempMountain.join("Configuration/Override"),
-			&Mountain.join("Configuration/Override"),
-			&mut Diff,
-		)?;
+		if let (Some(Real), Some(Fake)) = (
+			Emit::Tree::Override(Mountain, "Mountain"),
+			Emit::Tree::Override(&TempMountain, "Mountain"),
+		) {
+			Compare_Tree("Mountain/Override", &Fake, &Real, &mut Diff)?;
+		}
 	}
 
 	let _ = std::fs::remove_dir_all(&Temp);

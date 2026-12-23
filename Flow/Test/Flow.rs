@@ -573,7 +573,10 @@ fn Stable_Fixpoint_Stops_When_Digest_Repeats() {
 		Value
 	);
 
-	assert!(Dir.join("Mountain/Configuration/Generated/Surfaces.rs").is_file());
+	assert!(
+		Dir.join("Mountain/Configuration/Generated/Water/Surfaces.rs")
+			.is_file()
+	);
 }
 
 /// Proves a one-pass cap ends with `stable: false` and zero passes is refused

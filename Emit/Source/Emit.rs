@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Mountain:&Path, WaterDir:&Path) -> Result<usize, String>`: reads
 //!   `<WaterDir>/Map/Mountain.json`, writes
-//!   `<Mountain>/Configuration/Generated/` using `quote`/`proc-macro2`, and
-//!   returns the number of files emitted.
+//!   `<Mountain>/Configuration/Generated/Water/` using `quote`/`proc-macro2`,
+//!   and returns the number of files emitted.
 //! - `MUST` emit `Surfaces.rs` (one `Row` and `SURFACES` table sorted by
 //!   `Surface`, defaults `Provider = "Passthrough"` and `State =
 //!   "ProductTile"`, plus the `NATIVE` handler table built from
@@ -48,14 +48,15 @@
 //!   then `Args`. Authored override rows never rewrite generated rows: the
 //!   generated table stays `ProductTile` and override precedence is applied at
 //!   runtime through the separate override mirror.
-//! - `MUST` overlay `<WaterDir>/Generated/Water/**` into Generated, copy
-//!   authored override `.rs` files from the resolved override source into
-//!   `<Mountain>/Configuration/Override/`, parse `Overrides.rs` from the
-//!   resolved override source (`pub const OVERRIDES:&[Row] = &[...]`) with
-//!   `syn`, validate every row surface against the dictionary, and emit the
-//!   rows as the sorted `<Mountain>/Configuration/Override/ Surfaces.rs` mirror
-//!   (`Row` + `SURFACES`, default `State = "Override"`), winning over generated
-//!   rows at runtime under `Water_Override`.
+//! - `MUST` overlay `<WaterDir>/Generated/Water/**` into Mountain's
+//!   `Generated/Water` tree, copy authored override `.rs` files from the
+//!   resolved override source into `<Mountain>/Configuration/Override/Water/`,
+//!   parse `Overrides.rs` from the resolved override source (`pub const
+//!   OVERRIDES:&[Row] = &[...]`) with `syn`, validate every row surface against
+//!   the dictionary, and emit the rows as the sorted
+//!   `<Mountain>/Configuration/Override/Water/Surfaces.rs` mirror (`Row` +
+//!   `SURFACES`, default `State = "Override"`), winning over generated rows at
+//!   runtime under `Water_Override`.
 //! - `MUST` emit the override `Module.rs` with `pub mod Surfaces;` plus one
 //!   module per authored override `.rs` file, and emit the override `Matrix.rs`
 //!   with one `(Tile, Surface, Match)` row per authored override file, whenever
@@ -103,9 +104,9 @@
 //!   map rows with `match == "none"` or an empty candidate are skipped, not
 //!   refused.
 //! - Authored override rows are emitted only into
-//!   `Configuration/Override/Surfaces.rs`;
-//!   `Configuration/Generated/Surfaces.rs` keeps one `ProductTile` row per
-//!   selected map row and never carries authored override state or provider
+//!   `Configuration/Override/Water/Surfaces.rs`;
+//!   `Configuration/Generated/Water/Surfaces.rs` keeps one `ProductTile` row
+//!   per selected map row and never carries authored override state or provider
 //!   reclassification.
 //! - The product gate reads `RouteState.json` schema `RouteState/0.0.1`
 //!   independently of `Flow::RouteState` (which depends on `Emit`); it never
@@ -114,7 +115,7 @@
 //!   unobservable/policy-skipped surfaces are excluded from the product tree.
 //! - Manifest cleanup never removes files not recorded in a previous manifest.
 //! - The returned file count covers every generated-tree file, the emitted
-//!   `Override/Surfaces.rs` mirror, authored override copies and sibling
+//!   `Override/Water/Surfaces.rs` mirror, authored override copies and sibling
 //!   Element trees; the override `Module.rs`, `Matrix.rs` and `README.md`
 //!   index/docs writes are not counted.
 
@@ -618,8 +619,8 @@ pub fn Fn(
 		Selected.remove(&Surface);
 	}
 
-	// Resolve the ExtHostRPC/* rows once; Mountain's Generated/RPC.rs and the
-	// sibling Vine tree consume the same sorted rows and digest.
+	// Resolve the ExtHostRPC/* rows once; Mountain's Generated/Water/RPC.rs and
+	// the sibling Vine tree consume the same sorted rows and digest.
 	let RPCRows:Vec<crate::RPC::Row> = Selected
 		.iter()
 		.filter_map(|(Surface, Row)| {

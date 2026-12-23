@@ -64,9 +64,9 @@ pub fn Rows() -> &'static [Contract] {
 
 			Owner:"Water Emit",
 
-			Generated:"Configuration/Generated",
+			Generated:"Configuration/Generated/Water",
 
-			Override:"Configuration/Override",
+			Override:"Configuration/Override/Water",
 
 			Features:"Water_Generated, Water_Override",
 		},

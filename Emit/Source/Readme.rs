@@ -33,7 +33,7 @@ const PRECEDENCE:&str = include_str!("../Assets/Override/Precedence.md");
 pub fn Fn(Surface:&str, Tile:&str, Match:&str) -> String {
 	let Example = Hosted::Code::Pretty::Fn(
 		quote! {
-			use crate::Generated::Contract::Surface;
+			use crate::Generated::Index::Contract::Surface;
 
 			/// Authored override implementation.
 			pub struct Override;
@@ -53,7 +53,7 @@ pub fn Fn(Surface:&str, Tile:&str, Match:&str) -> String {
 
 	let RowExample = Hosted::Code::Pretty::Fn(
 		quote! {
-			use crate::Generated::Surfaces::Row;
+			use crate::Generated::Index::Surfaces::Row;
 
 			pub const OVERRIDES:&[Row] = &[
 				Row {

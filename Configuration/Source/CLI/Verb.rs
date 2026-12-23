@@ -124,7 +124,7 @@ pub enum Enum {
 		WaterDir:PathBuf,
 
 		/// Emit into a temporary tree and compare with the committed
-		/// `Configuration/Generated` instead of writing (R22 gate)
+		/// `Configuration/Generated/Water` tree instead of writing (R22 gate)
 		#[arg(long = "Check")]
 		Check:bool,
 	},

@@ -657,7 +657,7 @@ fn Source(Rows:&[Row], Header_Asset:&str) -> Result<String, String> {
 	Ok(Hosted::Code::Pretty::Fn(Shape_Tokens(Rows), &Header))
 }
 
-/// Renders Mountain's `Configuration/Generated/RPC.rs` with an empty
+/// Renders Mountain's `Configuration/Generated/Water/RPC.rs` with an empty
 /// shape-method map.
 pub fn Mountain_Source(Rows:&[Row]) -> Result<String, String> {
 	let Shape_Methods:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
@@ -665,7 +665,8 @@ pub fn Mountain_Source(Rows:&[Row]) -> Result<String, String> {
 	Mountain_Source_With(Rows, &Shape_Methods)
 }
 
-/// Renders Mountain's `Configuration/Generated/RPC.rs` with shape methods.
+/// Renders Mountain's `Configuration/Generated/Water/RPC.rs` with shape
+/// methods.
 pub fn Mountain_Source_With(
 	Rows:&[Row],
 

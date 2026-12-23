@@ -227,13 +227,14 @@ fn Event_Sample(Port:&str, Error:bool, Args:&str, Result:&str) -> Value {
 	})
 }
 
-/// Writes `<Dir>/Mountain/Configuration/Generated/Surfaces.rs` with the given
-/// `(Surface, Provider)` rows.
+/// Writes `<Dir>/Mountain/Configuration/Generated/Water/Surfaces.rs` with the
+/// given `(Surface, Provider)` rows.
 fn Write_Surfaces(Dir:&Path, Rows:&[(&str, &str)]) {
 	let Path = Dir
 		.join("Mountain")
 		.join("Configuration")
 		.join("Generated")
+		.join("Water")
 		.join("Surfaces.rs");
 
 	std::fs::create_dir_all(Path.parent().expect("surfaces parent"))
@@ -261,6 +262,7 @@ fn Write_Native(Dir:&Path, Rows:&[(&str, &str, &str, &str)]) {
 		.join("Mountain")
 		.join("Configuration")
 		.join("Generated")
+		.join("Water")
 		.join("Surfaces.rs");
 
 	let Base = std::fs::read_to_string(&Path)
@@ -1154,6 +1156,7 @@ fn Refuses_Missing_Inputs_And_Invalid_Artifacts() {
 		.join("Mountain")
 		.join("Configuration")
 		.join("Generated")
+		.join("Water")
 		.join("Surfaces.rs");
 
 	std::fs::create_dir_all(Surfaces.parent().expect("surfaces parent"))
@@ -1897,7 +1900,7 @@ fn Differential_Receipt_Records_Seeds_Digests_And_Counts() {
 		("Harness/Events.json", "Harness/Events.json"),
 		("Parity.json", "Parity.json"),
 		("Policy.json", "Policy.json"),
-		("surfaces", "Mountain/Configuration/Generated/Surfaces.rs"),
+		("surfaces", "Mountain/Configuration/Generated/Water/Surfaces.rs"),
 	] {
 		assert_eq!(
 			Digests.get(Key).and_then(Value::as_str),
@@ -3146,8 +3149,8 @@ fn Normalizes_ExtHostRPC_Ports_Through_Coverage_Canonical_Port() {
 }
 
 /// Proves the replay provider map overlays the authored
-/// `Override/Surfaces.rs` rows by `Surface` over the generated table, while
-/// leaving non-overridden rows untouched and refusing malformed override
+/// `Override/Water/Surfaces.rs` rows by `Surface` over the generated table,
+/// while leaving non-overridden rows untouched and refusing malformed override
 /// syntax.
 #[test]
 fn Surfaces_Of_Overlays_Authored_Overrides() {
@@ -3164,6 +3167,7 @@ fn Surfaces_Of_Overlays_Authored_Overrides() {
 		.join("Mountain")
 		.join("Configuration")
 		.join("Override")
+		.join("Water")
 		.join("Surfaces.rs");
 
 	std::fs::create_dir_all(OverridePath.parent().expect("override parent"))

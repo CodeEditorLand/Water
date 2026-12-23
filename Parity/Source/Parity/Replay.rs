@@ -5,12 +5,12 @@
 //! - `Fn(WaterDir, Events) -> Result<Value, String>`: replays every recorded
 //!   non-error call that carries a non-empty `Args` sample through the
 //!   generated contract handler selected by
-//!   `<WaterDir>/Mountain/Configuration/Generated/Surfaces.rs` (`Provider`
-//!   column; missing file or row defaults to `Passthrough`) overlaid by
-//!   `<WaterDir>/Mountain/Configuration/Override/Surfaces.rs` (`SURFACES` rows
-//!   win by `Surface`, mirroring Mountain's `Water_Override` precedence; the
-//!   `NATIVE` handler table comes from Generated), compares the replayed
-//!   outcome with the recorded `Result`, and returns
+//!   `<WaterDir>/Mountain/Configuration/Generated/Water/Surfaces.rs`
+//!   (`Provider` column; missing file or row defaults to `Passthrough`)
+//!   overlaid by `<WaterDir>/Mountain/Configuration/Override/Water/Surfaces.rs`
+//!   (`SURFACES` rows win by `Surface`, mirroring Mountain's `Water_Override`
+//!   precedence; the `NATIVE` handler table comes from Generated), compares the
+//!   replayed outcome with the recorded `Result`, and returns
 //!   `{basis:"recorded_samples_vs_generated_native_table",
 //!   counts:{args,match,mismatch,expected,skipped,skipped_args, skipped_error},
 //!   classes:{Class:count}, diffs:[{Args,Class,Expected,Provider,Recorded,
@@ -26,8 +26,8 @@
 //!   `Discard` replays to `Ok("")`. `Relay` replays to
 //!   `Err("Relay:<Surface>")`. `Passthrough` and any other provider replay to
 //!   `Err("Passthrough:<Surface>")`.
-//! - `MUST` overlay the authored `Override/Surfaces.rs` provider rows on the
-//!   generated provider map (override wins by `Surface`) so replay matches
+//! - `MUST` overlay the authored `Override/Water/Surfaces.rs` provider rows on
+//!   the generated provider map (override wins by `Surface`) so replay matches
 //!   Mountain's `Water_Override` dispatch; `NATIVE` entries are read only from
 //!   the generated table.
 //! - `MUST` count rows without `Args` and recorded error rows as `skipped`, and
@@ -280,8 +280,8 @@ pub fn Diff_Expected(Class:&str) -> bool {
 }
 
 /// Reads the generated `Surfaces.rs` provider column and `NATIVE` handler
-/// table, then overlays the authored `Override/Surfaces.rs` provider rows
-/// (override wins by `Surface`, mirroring Mountain's `Water_Override`
+/// table, then overlays the authored `Override/Water/Surfaces.rs` provider
+/// rows (override wins by `Surface`, mirroring Mountain's `Water_Override`
 /// precedence). Missing trees yield empty maps.
 ///
 /// # Errors
@@ -298,9 +298,9 @@ pub fn Surfaces_Of(
 > {
 	let Root = WaterDir.join("Mountain").join("Configuration");
 
-	let Generated = Root.join("Generated").join("Surfaces.rs");
+	let Generated = Root.join("Generated").join("Water").join("Surfaces.rs");
 
-	let Override = Root.join("Override").join("Surfaces.rs");
+	let Override = Root.join("Override").join("Water").join("Surfaces.rs");
 
 	let mut Providers:BBTreeMap<String, Row> = BBTreeMap::new();
 

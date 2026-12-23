@@ -7,9 +7,10 @@
 //!   before writing; the emitted tree has one `Surfaces.rs` row table, one
 //!   generic `Contract.rs` runtime, thin per-surface default modules and
 //!   `Module.rs`/`Matrix.rs` indexes; authored `Overrides.rs` rows emit into
-//!   the separate `Override/Surfaces.rs` mirror by `Surface` and never rewrite
-//!   generated rows; manifest-based cleanup removes stale generated files while
-//!   preserving non-manifest files; output is deterministic across runs/orders.
+//!   the separate `Override/Water/Surfaces.rs` mirror by `Surface` and never
+//!   rewrite generated rows; manifest-based cleanup removes stale generated
+//!   files while preserving non-manifest files; output is deterministic across
+//!   runs/orders.
 //! - `MUST` fail on any emitted non-schema surface, missing table/per-surface
 //!   artifact, stale file left behind, deleted manual file, or nondeterministic
 //!   output (mechanism: `assert!`/`assert_eq!` panics).
@@ -260,7 +261,7 @@ fn Setup(
 
 /// The generated output directory under a temporary `Mountain` root.
 fn Generated(Mountain:&Path) -> PathBuf {
-	Mountain.join("Configuration").join("Generated")
+	Mountain.join("Configuration").join("Generated").join("Water")
 }
 
 /// The authored override root under a temporary `Water` directory.
@@ -819,7 +820,11 @@ fn Fn_Emits_ProductTile_State_For_Default_Rows() {
 	);
 
 	let OverrideText = std::fs::read_to_string(
-		Mountain.join("Configuration").join("Override").join("Surfaces.rs"),
+		Mountain
+			.join("Configuration")
+			.join("Override")
+			.join("Water")
+			.join("Surfaces.rs"),
 	)
 	.expect("override surfaces");
 
@@ -1096,7 +1101,7 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 	Write_Overrides(
 		&WaterDir,
 		&format!(
-			"use crate::Generated::Surfaces::Row;\npub const OVERRIDES:&[Row] \
+			"use crate::Generated::Index::Surfaces::Row;\npub const OVERRIDES:&[Row] \
 			 = &[\n\tRow {{ Surface: \"{First}\", Provider: \"Native\", \
 			 State: \"Override\" }},\n\tRow {{ Surface: \"{Second}\", Tile: \
 			 \"Mountain/{Second}\", Match: \"exact\", Provider: \"Discard\", \
@@ -1147,7 +1152,8 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 		"{SurfacesText}"
 	);
 
-	let OverrideOut = Mountain.join("Configuration").join("Override");
+	let OverrideOut =
+		Mountain.join("Configuration").join("Override").join("Water");
 
 	let OverrideText = std::fs::read_to_string(OverrideOut.join("Surfaces.rs"))
 		.expect("override surfaces");
@@ -1485,7 +1491,7 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 	assert!(Text.contains("impl Surface for Override"), "{Text}");
 
 	assert!(
-		Text.contains("use crate::Generated::Contract::Surface;"),
+		Text.contains("use crate::Generated::Index::Contract::Surface;"),
 		"{Text}"
 	);
 
@@ -1493,7 +1499,8 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 
 	assert!(Text.contains("Provider: \"Native\""), "{Text}");
 
-	let OverrideOut = Mountain.join("Configuration").join("Override");
+	let OverrideOut =
+		Mountain.join("Configuration").join("Override").join("Water");
 
 	assert!(
 		OverrideOut.join(format!("{Surface}.rs")).is_file(),
@@ -1541,7 +1548,11 @@ fn Fn_Emits_Override_Readme_Example_And_Row_Merge() {
 	);
 
 	let OverrideText = std::fs::read_to_string(
-		Mountain.join("Configuration").join("Override").join("Surfaces.rs"),
+		Mountain
+			.join("Configuration")
+			.join("Override")
+			.join("Water")
+			.join("Surfaces.rs"),
 	)
 	.expect("override surfaces");
 
@@ -1785,7 +1796,11 @@ fn Fn_Override_Precedence_Wins_Over_Shortcuts() {
 	);
 
 	let OverrideText = std::fs::read_to_string(
-		Mountain.join("Configuration").join("Override").join("Surfaces.rs"),
+		Mountain
+			.join("Configuration")
+			.join("Override")
+			.join("Water")
+			.join("Surfaces.rs"),
 	)
 	.expect("override surfaces");
 
@@ -2136,7 +2151,11 @@ fn Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides() {
 	);
 
 	let OverrideText = std::fs::read_to_string(
-		MountainOne.join("Configuration").join("Override").join("Surfaces.rs"),
+		MountainOne
+			.join("Configuration")
+			.join("Override")
+			.join("Water")
+			.join("Surfaces.rs"),
 	)
 	.expect("override surfaces");
 
@@ -2554,7 +2573,7 @@ fn Fn_Emits_Mountain_RPC_Method_Dispatch_Lookups_Compile_And_Run() {
 	let SourcePath = Root.path().join("Lookup.rs");
 
 	std::fs::write(&SourcePath, r#"
-#[path = "Element/Mountain/Configuration/Generated/Module.rs"]
+#[path = "Element/Mountain/Configuration/Generated/Water/Module.rs"]
 mod Generated;
 
 fn main() {
@@ -3075,9 +3094,9 @@ fn Tree_Contract_Declares_Element_Trees() {
 
 	assert_eq!(Mountain.Owner, "Water Emit");
 
-	assert_eq!(Mountain.Generated, "Configuration/Generated");
+	assert_eq!(Mountain.Generated, "Configuration/Generated/Water");
 
-	assert_eq!(Mountain.Override, "Configuration/Override");
+	assert_eq!(Mountain.Override, "Configuration/Override/Water");
 
 	assert!(Mountain.Features.contains("Water_Generated"));
 
@@ -3109,8 +3128,8 @@ fn Tree_Contract_Declares_Element_Trees() {
 		"| Element | Owner | Generated | Override | Features |",
 		"| Cocoon | Water Emit | `Configuration/Generated` | `-` | \
 		 `Water_Generated` |",
-		"| Mountain | Water Emit | `Configuration/Generated` | \
-		 `Configuration/Override` | `Water_Generated, Water_Override` |",
+		"| Mountain | Water Emit | `Configuration/Generated/Water` | \
+		 `Configuration/Override/Water` | `Water_Generated, Water_Override` |",
 		"| Vine | Water Emit | `Configuration/Generated` | `-` | \
 		 `Water_Generated` |",
 	] {
@@ -4616,7 +4635,8 @@ fn Emit_Preserves_And_Indexes_Destination_Authored_Files() {
 	let (_Root, Mountain, WaterDir) =
 		Setup(&[Row(Surface, "exact")], Some(&[Surface]));
 
-	let OverrideOut = Mountain.join("Configuration").join("Override");
+	let OverrideOut =
+		Mountain.join("Configuration").join("Override").join("Water");
 
 	std::fs::create_dir_all(Override_Root(&WaterDir))
 		.expect("create source override root");

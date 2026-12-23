@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Proves `Emit::Fn` emits Mountain's `Configuration/Generated/Route.rs` when
-//!   `RouteState.json` carries a `routes` section: only `Valid` rows in
-//!   `ProductTile` or `DriverCandidate` state become `ROUTES` rows sorted by
-//!   `ID`, invalid combination reasons become sorted `INVARIANTS`, counts match
-//!   the ledger, `DIGEST` is 64 hex, `Find(ID)` is emitted and `Module.rs`
-//!   indexes `Route`.
+//! - Proves `Emit::Fn` emits Mountain's
+//!   `Configuration/Generated/Water/Route.rs` when `RouteState.json` carries a
+//!   `routes` section: only `Valid` rows in `ProductTile` or `DriverCandidate`
+//!   state become `ROUTES` rows sorted by `ID`, invalid combination reasons
+//!   become sorted `INVARIANTS`, counts match the ledger, `DIGEST` is 64 hex,
+//!   `Find(ID)` is emitted and `Module.rs` indexes `Route`.
 //! - Proves an absent `routes` section emits no `Route.rs` and keeps the
 //!   existing emitted file count unchanged.
 //! - Proves malformed route rows, a non-array `routes` section, a `ProductTile`
@@ -189,7 +189,7 @@ fn Setup(
 
 /// The generated output directory under a temporary `Mountain` root.
 fn Generated(Mountain:&Path) -> PathBuf {
-	Mountain.join("Configuration").join("Generated")
+	Mountain.join("Configuration").join("Generated").join("Water")
 }
 
 /// Removes all whitespace from `Text` for structural comparisons.

@@ -1,7 +1,8 @@
 //! # Overrides
 //! Authored override rows parsed by `Water Emit` and emitted as the sorted
-//! `<Mountain>/Configuration/Override/Surfaces.rs` mirror by `Surface`; the
-//! generated `Configuration/Generated/Surfaces.rs` table stays `ProductTile`.
+//! `<Mountain>/Configuration/Override/Water/Surfaces.rs` mirror by `Surface`;
+//! the generated `Configuration/Generated/Water/Surfaces.rs` table stays
+//! `ProductTile`.
 //!
 //! ## Contract
 //!
@@ -16,16 +17,17 @@
 //! ## Limits
 //!
 //! - Row input only: `Water Emit` emits these rows as the sorted
-//!   `Configuration/Override/Surfaces.rs` mirror; they do not rewrite
-//!   `Configuration/Generated/Surfaces.rs`. Mountain's `Water_Override` lookup
-//!   reads the mirrored `Configuration/Override/Surfaces.rs` table.
+//!   `Configuration/Override/Water/Surfaces.rs` mirror; they do not rewrite
+//!   `Configuration/Generated/Water/Surfaces.rs`. Mountain's `Water_Override`
+//!   lookup reads the mirrored `Configuration/Override/Water/Surfaces.rs`
+//!   table.
 //! - Mirrored rows must stay sorted by `Surface` and identical to
-//!   `Configuration/Override/Surfaces.rs`.
+//!   `Configuration/Override/Water/Surfaces.rs`.
 //! - A `Relay` row is a classification, not a forwarding implementation:
 //!   `ProviderLookup::Handle` answers `Relay:<Surface>` for it and does not
 //!   itself send the Cocoon request.
 
-use crate::Generated::Surfaces::Row;
+use crate::Generated::Index::Surfaces::Row;
 
 /// Authored override rows, sorted by `Surface`.
 pub const OVERRIDES:&[Row] = &[

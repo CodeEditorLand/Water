@@ -8,13 +8,14 @@
 //! - `MUST` build as a standalone crate: `Emit::Fn` reads
 //!   `<WaterDir>/Map/Mountain.json`, gates every emitted row against
 //!   `RouteState.json` (`Gate::Require`) before any write, and writes
-//!   Mountain's `Configuration/Generated/` tree (`Surfaces.rs`, `Contract.rs`,
-//!   `RPC.rs` for `ExtHostRPC/*` handler rows plus `Protocol.json`-derived
-//!   method and `MainThread*Shape` dispatch rows, per-surface defaults and
-//!   indexes) plus the `Generated/Water` and `Override/Water` overlays and the
-//!   sorted `Configuration/Override/Surfaces.rs` authored-row mirror, and
-//!   writes Vine's `Configuration/Generated/{RPC,Module}.rs` and `Water.proto`
-//!   when a sibling Vine tree exists.
+//!   Mountain's `Configuration/Generated/Water/` tree (`Surfaces.rs`,
+//!   `Contract.rs`, `RPC.rs` for `ExtHostRPC/*` handler rows plus
+//!   `Protocol.json`-derived method and `MainThread*Shape` dispatch rows,
+//!   per-surface defaults and indexes) plus the `Generated/Water` and
+//!   `Override/Water` overlays and the sorted
+//!   `Configuration/Override/Water/Surfaces.rs` authored-row mirror, and writes
+//!   Vine's `Configuration/Generated/{RPC,Module}.rs` and `Water.proto` when a
+//!   sibling Vine tree exists.
 //!
 //! ## Limits
 //!
