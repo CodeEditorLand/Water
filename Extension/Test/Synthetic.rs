@@ -277,12 +277,13 @@ fn Register_Provider_Tokens(Text:&str) -> BBTreeSet<String> {
 fn Assert_Js_Parses(Text:&str) {
 	let Allocator = oxc_allocator::Allocator::default();
 
-	let Parsed =
-		oxc_parser::Parser::new(&Allocator, Text, oxc_span::SourceType::cjs())
-			.parse();
+	let Parsed = Syntactic::TypeScript::Parse::Fn(
+		&Allocator,
+		Text,
+		oxc_span::SourceType::cjs(),
+	);
 
-	let Errors:Vec<String> =
-		Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
+	let Errors = Syntactic::TypeScript::Parse::Diagnostics(&Parsed);
 
 	assert!(
 		Errors.is_empty(),

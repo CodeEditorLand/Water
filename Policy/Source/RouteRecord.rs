@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Rows() -> Vec<Row>` enumerates every named route `R1`-`R43`, the full
-//!   `Shell(4) x Workbench(6) x ExtensionHost(5) x Transport(8)` combination
-//!   grid (all `960` rows; `96` valid and `864` invalid with the exact
+//!   `Shell(4) x Workbench(6) x ExtensionHost(5) x Transport(9)` combination
+//!   grid (all `1080` rows; `120` valid and `960` invalid with the exact
 //!   `Invalid_Route: <Field>=<value>: <reason>` invariant refusal), every
-//!   Mountain `Route.rs` profile (`37`) and every `.env.Land.*` overlay (`13`).
+//!   Mountain `Route.rs` profile (`39`) and every `.env.Land.*` overlay (`13`).
 //!   Rows are sorted by `ID` and no configuration is discarded.
 //! - `Policy_Rows() -> Vec<Policy_Row>` projects every record row into a Policy
 //!   route row with `Strategy`, `Reason`, `Witness`, `Evidence` and a
@@ -16,8 +16,8 @@
 //! - `Invariants() -> &'static [&'static str]` returns the invariant rule texts
 //!   used by the combination validator and emitted route table.
 //! - `MUST` keep the spec tables aligned with
-//!   `Mountain/Configuration/Source/Route.rs` (`PRESETS` 18, `PROFILES` 37,
-//!   `OVERLAYS` 13) and the notes (`R1`-`R43`, `96` valid combinations).
+//!   `Mountain/Configuration/Source/Route.rs` (`PRESETS` 23, `PROFILES` 39,
+//!   `OVERLAYS` 13) and the notes (`R1`-`R43`, `120` valid combinations).
 //! - Refuses nothing at this level: pure deterministic data (mechanism:
 //!   explicit spec tables).
 //!
@@ -26,7 +26,7 @@
 //! - The four core dimensions are the Variants note's six Workbench and five
 //!   ExtensionHost spellings; finer values (`Embedded`, `RemoteWeb`,
 //!   `CocoonInProcess`, `WebWorker`) appear in the named `R1`-`R43` rows and
-//!   profiles/overlays so they are preserved without changing the `96` valid
+//!   profiles/overlays so they are preserved without changing the `120` valid
 //!   combination count.
 //! - Does not read `Mountain/Configuration/Source/Route.rs` or the notes at
 //!   runtime; the explicit tables mirror them and are pinned by tests.
@@ -45,14 +45,15 @@ pub const WORKBENCHES:[&str; 6] =
 pub const EXTENSION_HOSTS:[&str; 5] =
 	["ServerNode", "CocoonNode", "GroveWASM", "WebWorker", "None"];
 
-/// Core transport dimension values (Variants §8, plus Vine gRPC).
-pub const TRANSPORTS:[&str; 8] = [
+/// Core transport dimension values (Variants §8, plus Vine gRPC and gRPC-web).
+pub const TRANSPORTS:[&str; 9] = [
 	"ServerWS",
 	"TauriIPC",
 	"TauriChannel",
 	"TauriEvents",
 	"WebSocketDirect",
 	"VineGRPC",
+	"VineGRPCWeb",
 	"ElectronIPC",
 	"None",
 ];
@@ -69,11 +70,12 @@ pub const INVARIANTS:[&str; 6] = [
 	 None",
 	"Workbench=Static, Bundled or Sky requires ExtensionHost not ServerNode; \
 	 Shell=Electron is invalid",
-	"Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents or \
-	 VineGRPC; TauriEvents requires Workbench=Sky",
-	"Shell=Browser or Node with Workbench=Static, Bundled or Sky requires \
+	"Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents, \
+	 VineGRPC or VineGRPCWeb; TauriEvents requires Workbench=Sky",
+	"Shell=Browser with Workbench=Static, Bundled or Sky requires \
+	 Transport=WebSocketDirect, VineGRPCWeb or None; Shell=Node requires \
 	 Transport=WebSocketDirect or None; ExtensionHost=CocoonNode requires \
-	 WebSocketDirect",
+	 WebSocketDirect when Transport=None",
 ];
 
 /// One route/variant coverage record row.
@@ -161,13 +163,21 @@ pub struct Policy_Row {
 }
 
 /// Named Mountain route presets, sorted by name (mirrors `Route.rs` `PRESETS`).
-pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
+pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 23] = [
 	(
 		"Bundled",
 		"Tauri",
 		"Bundled",
 		"CocoonNode",
 		"TauriIPC",
+		"Static,ExtensionHost",
+	),
+	(
+		"BundledVineGRPCWeb",
+		"Tauri",
+		"Bundled",
+		"CocoonNode",
+		"VineGRPCWeb",
 		"Static,ExtensionHost",
 	),
 	("Electron", "Electron", "Desktop", "ServerNode", "ElectronIPC", "Desktop"),
@@ -226,7 +236,31 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 		"Static,ExtensionHost",
 	),
 	("Sky", "Tauri", "Sky", "CocoonNode", "TauriIPC", "Static,ExtensionHost"),
+	(
+		"SkyVineGRPCWeb",
+		"Tauri",
+		"Sky",
+		"CocoonNode",
+		"VineGRPCWeb",
+		"Static,ExtensionHost",
+	),
 	("Static", "Tauri", "Static", "None", "TauriIPC", "Static"),
+	(
+		"VineGRPC",
+		"Tauri",
+		"Static",
+		"CocoonNode",
+		"VineGRPC",
+		"Static,ExtensionHost",
+	),
+	(
+		"VineGRPCWeb",
+		"Tauri",
+		"Static",
+		"CocoonNode",
+		"VineGRPCWeb",
+		"Static,ExtensionHost",
+	),
 	(
 		"Worker",
 		"Tauri",
@@ -243,11 +277,19 @@ pub const PRESETS:[(&str, &str, &str, &str, &str, &str); 18] = [
 		"WebSocketDirect",
 		"Static,ExtensionHostWorker",
 	),
+	(
+		"WorkerVineGRPCWeb",
+		"Tauri",
+		"Static",
+		"WebWorker",
+		"VineGRPCWeb",
+		"Static,ExtensionHostWorker",
+	),
 ];
 
 /// Every existing and proposed build profile mapped onto a preset (mirrors
 /// `Route.rs` `PROFILES`; none discarded).
-pub const PROFILES:[(&str, &str); 37] = [
+pub const PROFILES:[(&str, &str); 39] = [
 	("bundler-preparation", "Bundled"),
 	("debug", "Sidecar"),
 	("debug-bundled-all", "Bundled"),
@@ -272,6 +314,8 @@ pub const PROFILES:[(&str, &str); 37] = [
 	("debug-sidecar", "Sidecar"),
 	("debug-sky", "Sky"),
 	("debug-static", "Static"),
+	("debug-vine-grpc", "VineGRPC"),
+	("debug-vine-grpc-web", "VineGRPCWeb"),
 	("debug-worker", "Worker"),
 	("production-bundled", "Bundled"),
 	("production-embedded", "Embedded"),
@@ -341,7 +385,7 @@ fn Compile_For(
 
 		"None" => {
 			if ExtensionHost == "WebWorker" {
-				"ExtensionHostWorker".to_string()
+				"Static,ExtensionHostWorker".to_string()
 			} else {
 				"ExtensionHost".to_string()
 			}
@@ -480,12 +524,16 @@ fn Validate_Combination(
 		if Shell == "Tauri" {
 			if !matches!(
 				Transport,
-				"TauriIPC" | "TauriChannel" | "TauriEvents" | "VineGRPC"
-			)
-			{
+				"TauriIPC"
+					| "TauriChannel"
+					| "TauriEvents"
+					| "VineGRPC"
+					| "VineGRPCWeb"
+			) {
 				return Err(format!(
 					"Invalid_Route: Transport={}: Shell=Tauri requires \
-					 Transport=TauriIPC, TauriChannel, TauriEvents or VineGRPC",
+					 Transport=TauriIPC, TauriChannel, TauriEvents, VineGRPC \
+					 or VineGRPCWeb",
 					Transport
 				));
 			}
@@ -501,12 +549,33 @@ fn Validate_Combination(
 			return Ok(());
 		}
 
-		if matches!(Shell, "Browser" | "Node") {
+		if Shell == "Browser" {
+			if !matches!(Transport, "WebSocketDirect" | "VineGRPCWeb" | "None")
+			{
+				return Err(format!(
+					"Invalid_Route: Transport={}: Shell=Browser requires \
+					 Transport=WebSocketDirect, VineGRPCWeb or None",
+					Transport
+				));
+			}
+
+			if ExtensionHost == "CocoonNode" && Transport == "None" {
+				return Err(
+					"Invalid_Route: Transport=None: ExtensionHost=CocoonNode \
+					 requires Transport=WebSocketDirect"
+						.into(),
+				);
+			}
+
+			return Ok(());
+		}
+
+		if Shell == "Node" {
 			if !matches!(Transport, "WebSocketDirect" | "None") {
 				return Err(format!(
-					"Invalid_Route: Transport={}: Shell={} requires \
+					"Invalid_Route: Transport={}: Shell=Node requires \
 					 Transport=WebSocketDirect or None",
-					Transport, Shell
+					Transport
 				));
 			}
 
@@ -1191,7 +1260,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Transport:"None",
 
-				Compile:"ExtensionHostWorker",
+				Compile:"Static,ExtensionHostWorker",
 
 				Status:"Gate",
 

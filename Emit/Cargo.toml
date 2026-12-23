@@ -21,11 +21,11 @@ path = "Source/Library.rs"
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
-Compile = { workspace = true }
 Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Schema = { workspace = true }
 Spatial = { workspace = true }
+Syntactic = { workspace = true }
 Tabular = { workspace = true }
 
 # --- External crates ---

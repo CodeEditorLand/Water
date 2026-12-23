@@ -64,9 +64,9 @@ fn Summary() -> Value {
 
 /// Reads one pinned route summary count.
 fn Expected(Summary:&Value, Key:&str) -> u64 {
-	Summary["route"]["counts"][Key]
-		.as_u64()
-		.unwrap_or_else(|| panic!("missing route summary count {Key}: {Summary}"))
+	Summary["route"]["counts"][Key].as_u64().unwrap_or_else(|| {
+		panic!("missing route summary count {Key}: {Summary}")
+	})
 }
 
 /// Proves pure route/variant coverage and Policy row fields.

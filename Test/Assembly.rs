@@ -577,6 +577,29 @@ fn VSCode_Parse_Prefers_Rest_Fact_Tables() {
 
 			Namespace:"languages".to_string(),
 
+			Params:vec![
+				::Schema::Schema::Method_Param {
+					Name:"selector".to_string(),
+
+					Type:"DocumentSelector".to_string(),
+
+					Optional:false,
+
+					Rest:false,
+				},
+				::Schema::Schema::Method_Param {
+					Name:"provider".to_string(),
+
+					Type:"HoverProvider".to_string(),
+
+					Optional:false,
+
+					Rest:false,
+				},
+			],
+
+			Return:"Disposable".to_string(),
+
 			Signature:"registerHoverProvider(selector: DocumentSelector, \
 				provider: HoverProvider): Disposable"
 				.to_string(),

@@ -188,26 +188,29 @@ copy.
     (`Overrides.rs` parsed with `syn`, validated against `Dictionary.json`; the
     source is resolved by `Emit::Override_Root` from `WaterDir` or its sibling
     when `WaterDir` is the `Target` directory). The authored table currently has
-    195 rows (108 `Discard` / 45 `Native` / 42 `Relay`) and is emitted as
-    the sorted `Element/Mountain/Configuration/Override/Water/Surfaces.rs`
-    mirror; `Configuration/Generated/Water/Surfaces.rs` keeps its 402
-    `ProductTile` rows (28 `Native` / 374 `Passthrough`) and is not rewritten by
-    overrides. At runtime `ProviderLookup` prefers
-    `Override::Surfaces::SURFACES` under `Water_Override`, so override rows take
-    precedence over generated rows during dispatch; all 195 generated
-    `VSCodeAPI` `Passthrough` rows are covered by the 195-row override table
-    (108 `Discard` / 45 `Native` / 42 `Relay`). `.Water_Emit.json` cleans
-    stale files. Every emitted surface (including every authored override row)
-    is gated against `Dictionary.json` and the `RouteState.json` product set
-    before anything is written. `Emit/Source/Module.md` is a fenced comment
-    block stripped by `Hosted::Markdown::Fence_Body`. The checked-in
+    195 rows (108 `Discard` / 46 `Native` / 41 `Relay`) and is emitted as the
+    sorted `Element/Mountain/Configuration/Override/Water/Surfaces.rs` mirror;
+    `Configuration/Generated/Water/Surfaces.rs` keeps its 402 `ProductTile` rows
+    (28 `Native` / 374 `Passthrough`) and is not rewritten by overrides. At
+    runtime `ProviderLookup` prefers `Override::Surfaces::SURFACES` under
+    `Water_Override`, so override rows take precedence over generated rows
+    during dispatch; all 195 generated `VSCodeAPI` `Passthrough` rows are
+    covered by the 195-row override table (108 `Discard` / 46 `Native` / 41
+    `Relay`). The effective `VSCodeAPI` table is 223 rows: 74 `Native` (28
+    generated + 46 override) / 41 `Relay` / 108 `Discard` / 0 `Passthrough`; the
+    override partition is 46 `Native` / 41 `Relay` over 51 manual tiles.
+    `.Water_Emit.json` cleans stale files. Every emitted surface (including
+    every authored override row) is gated against `Dictionary.json` and the
+    `RouteState.json` product set before anything is written.
+    `Emit/Source/Module.md` is a fenced comment block stripped by
+    `Hosted::Markdown::Fence_Body`. The checked-in
     `Element/Mountain/Configuration/Generated/Water/` is the full emitted tree.
-    Regenerate through `Emit` rather than hand-editing either file.
-    When `RouteState.json` carries a `routes` section, `Emit` also writes
-    `Summary.json` beside the resolved ledger: the route counts (`1053` total,
-    `43` routes, `960` combinations, `37` profiles, `13` overlays, `38` gate)
-    and the 7 canonical reverse artifacts. The checked-in `Emit/Summary.json`
-    is the canonical snapshot the Flow, Policy and Reverse tests consume.
+    Regenerate through `Emit` rather than hand-editing either file. When
+    `RouteState.json` carries a `routes` section, `Emit` also writes
+    `Summary.json` beside the resolved ledger: the route counts (`1175` total,
+    `43` routes, `1080` combinations, `39` profiles, `13` overlays, `38` gate)
+    and the 7 canonical reverse artifacts. The checked-in `Emit/Summary.json` is
+    the canonical snapshot the Flow, Policy and Reverse tests consume.
     `Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared per-Element
     TS surface tree
     (`<Element>/Configuration/Generated/{SurfaceTable.ts,Module.ts}`,
@@ -579,7 +582,7 @@ same `ProviderLookup` test).
 | CDP (`Harness/CDP.json`)                                      | 91 rows (2 `CDP` + 89 `Renderer`), port 9231, targets 2 sorted (`ws://127.0.0.1:52212/...`, `ws://127.0.0.1:9231/...`), events digest `84befd6c...`, file digest `f04a57560c1fcd99b03b45b5cfed102744bc38dcfb59ba7b70661319db86c3ff`; sidecar built by `Harness::CDP::Write` from the 1118-row warm `Events.json`; `receipts/CrossProcess.json` merges 91 rows without double counting (events 1118, CDP 2, Renderer 89, targets 2) and records `digests.cdpEvents` `f04a5756...`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | UI (`receipts/UI.json`)                                       | scenarios 1232, observed 32, missing 1200, ok 32, fail 0, steps 32, surfaces 1, extra 0, failures 0, source `Target/UI.json`; flows `ui/ok` 32, PIDs 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Selfcheck (`Selfcheck.json`)                                  | 13 checks: coverage, route, route_state, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests; `Selfcheck.json` is regenerated and green (`ok: true`, route declared 404 observed 402 policySkipped 1 unobservable 1 control 1 gap 0 policyMissing 0 unmatched 0; tests 380 passed / 0 failed across 76 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Mountain (`receipts/Mountain.json`)                           | status `verified`; dictionary 403 surfaces / 403 unique, map 403 exact rows, generated 402 rows (28 Native / 374 Passthrough) across 411 files / 409 `.rs`, 32 feature-map entries, 28 Native handlers, 28 shortcuts, 195 overrides (108 Discard / 45 Native / 42 Relay); schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 0, unmappedSchemaSymbols 1; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`); `RPC_Route_Gate` 7/7 pass (565/565 MainThread dispatch = 39 explicit `GenericRequest` routes + 526 `Track`-claimed, 3/3 gaps, 374 unclassified Passthrough, Silent 0, `Gate::Check` refusal)                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Mountain (`receipts/Mountain.json`)                           | status `verified`; dictionary 403 surfaces / 403 unique, map 403 exact rows, generated 402 rows (28 Native / 374 Passthrough) across 411 files / 409 `.rs`, 32 feature-map entries, 28 Native handlers, 28 shortcuts, 195 overrides (108 Discard / 46 Native / 41 Relay); schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 0, unmappedSchemaSymbols 1; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`); `RPC_Route_Gate` 7/7 pass (565/565 MainThread dispatch = 39 explicit `GenericRequest` routes + 526 `Track`-claimed, 3/3 gaps, 374 unclassified Passthrough, Silent 0, `Gate::Check` refusal)                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Tests                                                         | 247 `#[test]` in Water crates (221 in 21 `Test/*.rs` files + 26 inline) and 11 in `Substrate/Hosted`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 Receipts agree (2026-12-20): `Policy.json` records 550 surfaces with digest

@@ -20,13 +20,13 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
-Compile = { workspace = true }
 Eliminate = { workspace = true }
 Emit = { workspace = true }
 Hosted = { workspace = true }
 Map = { workspace = true }
 Schema = { workspace = true }
 Surface = { workspace = true }
+Syntactic = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }

@@ -64,7 +64,7 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Parity::Parity;
 use Hosted::JSON;
-use ::Schema::Schema::{Field, Interface, Method, Model};
+use ::Schema::Schema::{Field, Interface, Method, Method_Param, Model};
 
 /// Exact schema-declared surface names used by the fixture model.
 const SCHEMA_NAMES:[&str; 4] = [
@@ -104,6 +104,18 @@ fn Model() -> Model {
 
 				Namespace:"ILanguageFeaturesService".into(),
 
+				Params:vec![Method_Param {
+					Name:"resolver".into(),
+
+					Type:"NotebookInfoResolver | undefined".into(),
+
+					Optional:false,
+
+					Rest:false,
+				}],
+
+				Return:"void".into(),
+
 				Signature:"setNotebookTypeResolver(resolver: \
 				           NotebookInfoResolver | undefined): void"
 					.into(),
@@ -116,6 +128,29 @@ fn Model() -> Model {
 			Name:"registerHoverProvider".into(),
 
 			Namespace:"languages".into(),
+
+			Params:vec![
+				Method_Param {
+					Name:"selector".into(),
+
+					Type:"DocumentSelector".into(),
+
+					Optional:false,
+
+					Rest:false,
+				},
+				Method_Param {
+					Name:"provider".into(),
+
+					Type:"HoverProvider".into(),
+
+					Optional:false,
+
+					Rest:false,
+				},
+			],
+
+			Return:"Disposable".into(),
 
 			Signature:"registerHoverProvider(selector: DocumentSelector, \
 			           provider: HoverProvider): Disposable"

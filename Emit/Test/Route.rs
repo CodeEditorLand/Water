@@ -10,13 +10,13 @@
 //!   `INVARIANTS`, counts match the ledger, `DIGEST` is 64 hex, `Find(ID)` is
 //!   emitted and `Module.rs` indexes `Route`; `Summary.json` carries the route
 //!   summary counts and the reverse artifact list derived from the reverse pass
-//!   output (`Reverse.json`), pinned to the 7 checked-in
-//!   `Emit/Summary.json` paths.
+//!   output (`Reverse.json`), pinned to the 7 checked-in `Emit/Summary.json`
+//!   paths.
 //! - Proves an absent `routes` section emits no `Route.rs` or `Summary.json`
 //!   and keeps the existing emitted file count unchanged.
-//! - Proves `Summary::Reverse_Artifacts` reads `Reverse.json` `artifacts` first,
-//!   falls back to the sorted generated `.rs` stubs, and returns an empty list
-//!   when no reverse output exists.
+//! - Proves `Summary::Reverse_Artifacts` reads `Reverse.json` `artifacts`
+//!   first, falls back to the sorted generated `.rs` stubs, and returns an
+//!   empty list when no reverse output exists.
 //! - Proves malformed route rows, a non-array `routes` section, a `ProductTile`
 //!   row whose status is not `Valid` and a `routes` section with no
 //!   product/valid rows are refused before any write.
@@ -133,10 +133,15 @@ fn Map_Row(Candidate:&str) -> String {
 /// Builds one route ledger row.
 fn Route_Row(
 	ID:&str,
+
 	Kind:&str,
+
 	Status:&str,
+
 	State:&str,
+
 	Reason:&str,
+
 	Evidence:&str,
 ) -> Value {
 	json!({
@@ -228,6 +233,7 @@ fn Write_RouteState(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
 /// optional route section and the canonical reverse output ledger.
 fn Setup(
 	Surfaces:&[&str],
+
 	Routes:Option<&[Value]>,
 ) -> (TempDir, PathBuf, PathBuf) {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -399,9 +405,10 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 
 	assert!(SummaryPath.is_file(), "Summary.json must be emitted");
 
-	let Summary:Value =
-		serde_json::from_str(&std::fs::read_to_string(&SummaryPath).expect("read summary"))
-			.expect("Summary.json parses");
+	let Summary:Value = serde_json::from_str(
+		&std::fs::read_to_string(&SummaryPath).expect("read summary"),
+	)
+	.expect("Summary.json parses");
 
 	let Selection = Route::Read(&WaterDir).expect("read routes");
 
@@ -413,16 +420,12 @@ fn Fn_Emits_Route_Table_And_Module_Index() {
 		"reverse artifact list must come from the reverse pass output"
 	);
 
-	assert_eq!(
-		Summary,
-		::Emit::Summary::Document(&Selection, &Artifacts)
-	);
+	assert_eq!(Summary, ::Emit::Summary::Document(&Selection, &Artifacts));
 
 	let Checked = Checked_Summary();
 
 	assert_eq!(
-		Summary["reverse"]["artifacts"],
-		Checked["reverse"]["artifacts"],
+		Summary["reverse"]["artifacts"], Checked["reverse"]["artifacts"],
 		"emitted reverse artifacts must keep the 7 checked-in paths"
 	);
 

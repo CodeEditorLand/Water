@@ -69,6 +69,10 @@ fn Model() -> Model {
 
 				Namespace:"ILanguageFeaturesService".into(),
 
+				Params:Vec::new(),
+
+				Return:String::new(),
+
 				Signature:"setNotebookTypeResolver(resolver: \
 				           NotebookInfoResolver | undefined): void"
 					.into(),
@@ -81,6 +85,10 @@ fn Model() -> Model {
 			Name:"registerHoverProvider".into(),
 
 			Namespace:"languages".into(),
+
+			Params:Vec::new(),
+
+			Return:String::new(),
 
 			Signature:"registerHoverProvider(selector: DocumentSelector, \
 			           provider: HoverProvider): Disposable"

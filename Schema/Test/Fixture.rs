@@ -14,7 +14,7 @@
 //! - Reads the vendored Editor `languageFeatures.ts` and `extHost.api.impl.ts`
 //!   from the repository; those files must exist for the real-model tests.
 //! - Compares minimal fixtures against inline expected strings; a formatting
-//!   change in `Hosted::TS` requires updating them.
+//!   change in the OXC codegen output requires updating them.
 
 #![allow(
 	non_snake_case,
@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 
 use ::Schema::{
 	Fixture,
-	Schema::{self, Field, Interface, Method, Model},
+	Schema::{self, Field, Interface, Method, Method_Param, Model},
 };
 
 /// Exact `setNotebookTypeResolver` signature expected in the fixture.
@@ -57,13 +57,17 @@ const CODE_ACTIONS_SIGNATURE:&str = concat!(
 const MINIMAL_FEATURES:&str = include_str!("Assets/MinimalFeatures.ts");
 
 /// Expected `extHost.api.impl.ts` text for the minimal model.
-const MINIMAL_EXTHOST:&str = "declare const vscode:any;\ndeclare const \
-	 extHostLanguageFeatures:any;\ndeclare const extension:any;\ndeclare \
-	 function checkSelector(selector: any):any;\n\nconst languages: typeof \
-	 vscode.languages = {\n\tregisterHoverProvider(selector: \
-	 vscode.DocumentSelector, provider: vscode.HoverProvider): \
-	 vscode.Disposable {\n\t\treturn \
-	 extHostLanguageFeatures.registerHoverProvider();\n\t},\n};\n";
+const MINIMAL_EXTHOST:&str = concat!(
+	"declare const vscode: any;\n",
+	"declare const extHostLanguageFeatures: any;\n",
+	"declare const extension: any;\n",
+	"declare function checkSelector(selector: any): any;\n",
+	"const languages: typeof vscode.languages = { registerHoverProvider(selector: \
+	 vscode.DocumentSelector, provider: \
+	 vscode.HoverProvider): vscode.Disposable {\n",
+	"\treturn extHostLanguageFeatures.registerHoverProvider();\n",
+	"} };\n",
+);
 
 /// Returns the repository root three levels above the crate manifest.
 fn Repo() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
@@ -277,9 +281,9 @@ fn Golden_Output_Deterministic() {
 	}
 
 	for Needle in [
-		"declare const vscode:any;",
-		"declare const extHostLanguageFeatures:any;",
-		"declare const extension:any;",
+		"declare const vscode: any;",
+		"declare const extHostLanguageFeatures: any;",
+		"declare const extension: any;",
 		"declare function checkSelector(",
 		"const languages: typeof vscode.languages = {",
 		CODE_ACTIONS_SIGNATURE,
@@ -310,6 +314,18 @@ fn Golden_Output_Deterministic() {
 
 				Namespace:"ILanguageFeaturesService".to_string(),
 
+				Params:vec![Method_Param {
+					Name:"resolver".to_string(),
+
+					Type:"NotebookInfoResolver | undefined".to_string(),
+
+					Optional:false,
+
+					Rest:false,
+				}],
+
+				Return:"void".to_string(),
+
 				Signature:NOTEBOOK_SIGNATURE.to_string(),
 
 				Target:Vec::new(),
@@ -320,6 +336,29 @@ fn Golden_Output_Deterministic() {
 			Name:"registerHoverProvider".to_string(),
 
 			Namespace:"languages".to_string(),
+
+			Params:vec![
+				Method_Param {
+					Name:"selector".to_string(),
+
+					Type:"vscode.DocumentSelector".to_string(),
+
+					Optional:false,
+
+					Rest:false,
+				},
+				Method_Param {
+					Name:"provider".to_string(),
+
+					Type:"vscode.HoverProvider".to_string(),
+
+					Optional:false,
+
+					Rest:false,
+				},
+			],
+
+			Return:"vscode.Disposable".to_string(),
 
 			Signature:HOVER_SIGNATURE.to_string(),
 

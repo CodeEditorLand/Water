@@ -62,9 +62,9 @@ fn Summary() -> Value {
 
 /// Reads one pinned route summary count.
 fn Expected(Summary:&Value, Key:&str) -> u64 {
-	Summary["route"]["counts"][Key]
-		.as_u64()
-		.unwrap_or_else(|| panic!("missing route summary count {Key}: {Summary}"))
+	Summary["route"]["counts"][Key].as_u64().unwrap_or_else(|| {
+		panic!("missing route summary count {Key}: {Summary}")
+	})
 }
 
 /// Proves complete coverage, counts, statuses and sorted unique rows.
@@ -78,7 +78,10 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 
 	assert_eq!(Count(&Value, "total"), Expected(&Summary, "total"));
 	assert_eq!(Count(&Value, "routes"), Expected(&Summary, "routes"));
-	assert_eq!(Count(&Value, "combinations"), Expected(&Summary, "combinations"));
+	assert_eq!(
+		Count(&Value, "combinations"),
+		Expected(&Summary, "combinations")
+	);
 	assert_eq!(
 		Count(&Value, "combinationsValid"),
 		Expected(&Summary, "combinationsValid")
@@ -144,7 +147,10 @@ fn Routes_Enumerates_All_Named_Combinations_Profiles_Overlays() {
 		.collect();
 
 	assert_eq!(Valid.len(), Expected(&Summary, "combinationsValid") as usize);
-	assert_eq!(Invalid.len(), Expected(&Summary, "combinationsInvalid") as usize);
+	assert_eq!(
+		Invalid.len(),
+		Expected(&Summary, "combinationsInvalid") as usize
+	);
 
 	for Row in Invalid {
 		let Reason = Row["Reason"].as_str().expect("invalid reason");

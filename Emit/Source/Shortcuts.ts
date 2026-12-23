@@ -16,7 +16,9 @@ export type ShortcutEntry = (typeof SHORTCUT_TABLE)[number];
 
 export type ShortcutSurface = ShortcutEntry["surface"];
 
-export const SHORTCUT_SURFACES: readonly ShortcutSurface[] = __SURFACES__;
+export const SHORTCUT_SURFACES: readonly ShortcutSurface[] = Array.from(
+	new Set(SHORTCUT_TABLE.map((Row) => Row.surface)),
+);
 
 export function FindShortcuts(
 	Surface: ShortcutSurface,

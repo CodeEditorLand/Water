@@ -7,9 +7,9 @@
 //!   output: the `artifacts` array of `<WaterDir>/Reverse.json` when present,
 //!   else the sorted `.rs` files under `<WaterDir>/Reverse/Mountain/Generated`.
 //!   There is no literal artifact list here.
-//! - `Document(<Selection>, <Artifacts>) -> Value`: renders the generator-emitted
-//!   `Summary.json` manifest from the R2P2 route selection: the route counts
-//!   `total`, `routes`, `combinations`, `combinationsValid`,
+//! - `Document(<Selection>, <Artifacts>) -> Value`: renders the
+//!   generator-emitted `Summary.json` manifest from the R2P2 route selection:
+//!   the route counts `total`, `routes`, `combinations`, `combinationsValid`,
 //!   `combinationsInvalid`, `profiles`, `overlays`, `valid`, `invalid` and
 //!   `gate`, plus the reverse artifact list the caller derived from the reverse
 //!   pass.
@@ -20,11 +20,11 @@
 //!   passes the resolved Water target directory so the manifest stays a
 //!   Water-owned ledger.
 //! - `MUST` keep the route counts pinned to the canonical `Routes.json`
-//!   contract: `1053` total, `43` routes, `960` combinations (`96` valid, `864`
-//!   invalid), `37` profiles, `13` overlays, `150` valid, `865` invalid and
-//!   `38` gate.
-//! - `MUST` keep the reverse artifact list sorted and identical to the list
-//!   the reverse pass returns for the canonical fixture schema; the checked-in
+//!   contract: `1175` total, `43` routes, `1080` combinations (`120` valid,
+//!   `960` invalid), `39` profiles, `13` overlays, `176` valid, `961` invalid
+//!   and `38` gate.
+//! - `MUST` keep the reverse artifact list sorted and identical to the list the
+//!   reverse pass returns for the canonical fixture schema; the checked-in
 //!   `Emit/Summary.json` pins the 7 canonical paths.
 //!
 //! ## Limits
@@ -37,7 +37,8 @@
 //!   list.
 //! - The checked-in `Emit/Summary.json` is the canonical emitted snapshot
 //!   consumed by the route and reverse tests; `Emit::Fn` writes the same
-//!   document into the resolved Water target directory.
+//!   document shape into the resolved Water target directory with the reverse
+//!   output present under `WaterDir`.
 
 use std::path::Path;
 
@@ -72,18 +73,18 @@ pub fn Reverse_Artifacts(WaterDir:&Path) -> Vec<String> {
 		}
 	}
 
-	let Generated =
-		WaterDir.join("Reverse").join("Mountain").join("Generated");
+	let Generated = WaterDir.join("Reverse").join("Mountain").join("Generated");
 
 	if Generated.is_dir() {
-		let mut Paths:Vec<String> = Hosted::Walk::Files::Fn(&Generated, Some("rs"))
-			.into_iter()
-			.filter_map(|Item| {
-				Item.strip_prefix(WaterDir).ok().map(|Relative| {
-					Relative.to_string_lossy().replace('\\', "/")
+		let mut Paths:Vec<String> =
+			Hosted::Walk::Files::Fn(&Generated, Some("rs"))
+				.into_iter()
+				.filter_map(|Item| {
+					Item.strip_prefix(WaterDir).ok().map(|Relative| {
+						Relative.to_string_lossy().replace('\\', "/")
+					})
 				})
-			})
-			.collect();
+				.collect();
 
 		Paths.sort();
 

@@ -11,9 +11,11 @@
 //!   renders `Policy.ts` (surface -> effect/strategy/channel), `Shortcuts.ts`
 //!   (shortcut entry rows), `UI.ts` (scenario rows + counts) and `Protocol.ts`
 //!   (shape/method rows + counts) as typed TypeScript through their sibling
-//!   `Policy.ts`/`Shortcuts.ts`/`UI.ts`/`Protocol.ts` templates compiled by
-//!   `Compile::Template!`, records each emitted filename in `Emitted`, and
-//!   returns the file count.
+//!   `Policy.ts`/`Shortcuts.ts`/`UI.ts`/`Protocol.ts` skeletons: the TypeScript
+//!   machine parses each authored skeleton with OXC, replaces only the table
+//!   initialiser with a typed `Model::Value`, renders it through OXC codegen
+//!   and typechecks the result with tsrs; records each emitted filename in
+//!   `Emitted`, and returns the file count.
 //! - `MUST` refuse malformed artifacts before writing any table
 //!   (`Policy_Invalid`, `Shortcuts_Invalid`, `UI_Invalid`, `Protocol_Invalid`).
 //! - `MUST` sort every table deterministically and keep duplicate keys out.
@@ -22,8 +24,12 @@
 //!
 //! - Emits only tables whose source JSON exists; stale cleanup belongs to the
 //!   caller's manifest.
-//! - Does not typecheck TypeScript; the Element's own `tsconfig.check` verifies
-//!   the generated tree.
+//! - Does not render the derived lookup expressions (`POLICY_SURFACES`,
+//!   `POLICY_BY_SURFACE`, `SHORTCUT_SURFACES`, `UI_BY_ID`,
+//!   `PROTOCOL_SHAPE_BY_NAME`): they are authored in the skeleton so the
+//!   machine only patches the data initialisers.
+//! - The Element's own `tsconfig.check` still verifies the whole generated
+//!   tree.
 //!
 //! Because: the per-Element surface tree carries one typed row per Water
 //! ledger surface so consumers never parse Water's JSON at runtime.
@@ -32,30 +38,23 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
+use Syntactic::TypeScript::Machine;
 
-/// Tracks the Policy.ts template so cargo rebuilds when it changes.
-const _Policy_Template_Source:&str = include_str!("Policy.ts");
+/// Authored `Policy.ts` skeleton the TypeScript machine patches; `include_str!`
+/// tracks it so cargo rebuilds when it changes.
+const Policy_Skeleton:&str = include_str!("Policy.ts");
 
-/// Compiled `Policy.ts` template (Rest, build time).
-const Policy_Template:&str = Compile::Template!("Source/Policy.ts");
+/// Authored `Shortcuts.ts` skeleton the TypeScript machine patches; `include_str!`
+/// tracks it so cargo rebuilds when it changes.
+const Shortcuts_Skeleton:&str = include_str!("Shortcuts.ts");
 
-/// Tracks the Shortcuts.ts template so cargo rebuilds when it changes.
-const _Shortcuts_Template_Source:&str = include_str!("Shortcuts.ts");
+/// Authored `UI.ts` skeleton the TypeScript machine patches; `include_str!` tracks
+/// it so cargo rebuilds when it changes.
+const UI_Skeleton:&str = include_str!("UI.ts");
 
-/// Compiled `Shortcuts.ts` template (Rest, build time).
-const Shortcuts_Template:&str = Compile::Template!("Source/Shortcuts.ts");
-
-/// Tracks the UI.ts template so cargo rebuilds when it changes.
-const _UI_Template_Source:&str = include_str!("UI.ts");
-
-/// Compiled `UI.ts` template (Rest, build time).
-const UI_Template:&str = Compile::Template!("Source/UI.ts");
-
-/// Tracks the Protocol.ts template so cargo rebuilds when it changes.
-const _Protocol_Template_Source:&str = include_str!("Protocol.ts");
-
-/// Compiled `Protocol.ts` template (Rest, build time).
-const Protocol_Template:&str = Compile::Template!("Source/Protocol.ts");
+/// Authored `Protocol.ts` skeleton the TypeScript machine patches; `include_str!`
+/// tracks it so cargo rebuilds when it changes.
+const Protocol_Skeleton:&str = include_str!("Protocol.ts");
 
 /// One policy row: a surface classified by effect, strategy and channel.
 struct PolicyRow {
@@ -286,16 +285,6 @@ fn Count_Field(
 	}
 }
 
-/// Renders one compact object row with the given field order.
-fn Row_Literal(Fields:&[(&str, String)]) -> String {
-	let Members = Fields
-		.iter()
-		.map(|(Name, Value)| Hosted::TS::Property::Fn(Name, Value))
-		.collect::<Vec<_>>();
-
-	Hosted::TS::InlineObject::Fn(&Members)
-}
-
 /// Reads and validates `<WaterDir>/Policy.json`.
 fn Policy_Rows(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 	let Some(Value) = Read_Optional(WaterDir, "Policy.json", "Policy_Invalid")?
@@ -355,74 +344,34 @@ fn Policy_Rows(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 	Ok(Some(Rows))
 }
 
-/// Renders `Configuration/Generated/Policy.ts`.
-fn Policy_Source(Rows:&[PolicyRow]) -> String {
-	let RowItems:Vec<String> = Rows
-		.iter()
-		.map(|Row| {
-			Row_Literal(&[
-				("channel", Hosted::TS::Quote::Fn(&Row.Channel)),
-				("effect", Hosted::TS::Quote::Fn(&Row.Effect)),
-				("skip", Hosted::TS::Bool::Fn(Row.Skip)),
-				("strategy", Hosted::TS::Quote::Fn(&Row.Strategy)),
-				("surface", Hosted::TS::Quote::Fn(&Row.Surface)),
-			])
-		})
-		.collect();
+/// Composes one policy row as a typed inline object value.
+fn Policy_Value(Row:&PolicyRow) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
 
-	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
-		&Hosted::TS::Array::Fn(&RowItems),
-		"readonly PolicyRow[]",
+	Value::InlineObject(vec![
+		("channel".to_string(), Value::String(Row.Channel.clone())),
+		("effect".to_string(), Value::String(Row.Effect.clone())),
+		("skip".to_string(), Value::Bool(Row.Skip)),
+		("strategy".to_string(), Value::String(Row.Strategy.clone())),
+		("surface".to_string(), Value::String(Row.Surface.clone())),
+	])
+}
+
+/// Renders `Configuration/Generated/Policy.ts` through the TypeScript machine.
+fn Policy_Source(Rows:&[PolicyRow]) -> Result<String, String> {
+	use Syntactic::TypeScript::Model::{Type, Value};
+
+	let RowItems:Vec<Value> = Rows.iter().map(Policy_Value).collect();
+
+	let Table = Value::Satisfies(
+		Box::new(Value::AsConst(Box::new(Value::Array(RowItems)))),
+		Type::ReadonlyArray(Box::new(Type::Named("PolicyRow".to_string()))),
 	);
 
-	let Surfaces_Text = Hosted::TS::Invoke_Function::Fn(
-		&Hosted::TS::Member::Fn("POLICY_TABLE", "map"),
-		&Hosted::TS::Arrow::Fn(
-			None,
-			&["Row".to_string()],
-			None,
-			&Hosted::TS::Member::Fn("Row", "surface"),
-		),
-	);
+	let Patches:[(String, Value); 1] = [("POLICY_TABLE".to_string(), Table)];
 
-	let Map_Type = Hosted::TS::Generic::Fn(
-		"Readonly",
-		&[Hosted::TS::Generic::Fn(
-			"Record",
-			&["PolicySurface".to_string(), "PolicyRow".to_string()],
-		)],
-	);
-
-	let Map_Expr = Hosted::TS::Invoke_Lines::Fn(
-		"Object",
-		"fromEntries",
-		&[Hosted::TS::Invoke_Function::Fn(
-			&Hosted::TS::Member::Fn("POLICY_TABLE", "map"),
-			&Hosted::TS::Arrow::Fn(
-				None,
-				&["Row".to_string()],
-				None,
-				&Hosted::TS::InlineArray::Fn(&[
-					Hosted::TS::Member::Fn("Row", "surface"),
-					"Row".to_string(),
-				]),
-			),
-		)],
-	);
-
-	let Map_Text = Hosted::TS::As::Fn(
-		&Hosted::TS::As::Fn(&Map_Expr, "unknown"),
-		&Map_Type,
-	);
-
-	Hosted::Template::Apply::Fn(
-		Policy_Template,
-		&[
-			("__TABLE__", &Table_Text),
-			("__SURFACES__", &Surfaces_Text),
-			("__MAP__", &Map_Text),
-		],
-	)
+	Machine::Run(Policy_Skeleton, &Patches)
+		.map_err(|Error| format!("Policy.ts:{}", Error))
 }
 
 /// Reads and validates `<WaterDir>/Shortcuts.json` into entry rows.
@@ -514,46 +463,34 @@ fn Shortcut_Rows(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 	Ok(Some(Rows))
 }
 
-/// Renders `Configuration/Generated/Shortcuts.ts`.
-fn Shortcuts_Source(Rows:&[ShortcutRow]) -> String {
-	let RowItems:Vec<String> = Rows
-		.iter()
-		.map(|Row| {
-			Row_Literal(&[
-				("args", Hosted::TS::Quote::Fn(&Row.Args)),
-				("kind", Hosted::TS::Quote::Fn(&Row.Kind)),
-				("provider", Hosted::TS::Quote::Fn(&Row.Provider)),
-				("result", Hosted::TS::Quote::Fn(&Row.Result)),
-				("surface", Hosted::TS::Quote::Fn(&Row.Surface)),
-			])
-		})
-		.collect();
+/// Composes one shortcut entry row as a typed inline object value.
+fn Shortcut_Value(Row:&ShortcutRow) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
 
-	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
-		&Hosted::TS::Array::Fn(&RowItems),
-		"readonly ShortcutRow[]",
+	Value::InlineObject(vec![
+		("args".to_string(), Value::String(Row.Args.clone())),
+		("kind".to_string(), Value::String(Row.Kind.clone())),
+		("provider".to_string(), Value::String(Row.Provider.clone())),
+		("result".to_string(), Value::String(Row.Result.clone())),
+		("surface".to_string(), Value::String(Row.Surface.clone())),
+	])
+}
+
+/// Renders `Configuration/Generated/Shortcuts.ts` through the TypeScript machine.
+fn Shortcuts_Source(Rows:&[ShortcutRow]) -> Result<String, String> {
+	use Syntactic::TypeScript::Model::{Type, Value};
+
+	let RowItems:Vec<Value> = Rows.iter().map(Shortcut_Value).collect();
+
+	let Table = Value::Satisfies(
+		Box::new(Value::AsConst(Box::new(Value::Array(RowItems)))),
+		Type::ReadonlyArray(Box::new(Type::Named("ShortcutRow".to_string()))),
 	);
 
-	let Surfaces_Text = Hosted::TS::Invoke_Function::Fn(
-		"Array.from",
-		&Hosted::TS::New::Fn(
-			"Set",
-			&Hosted::TS::Invoke_Function::Fn(
-				&Hosted::TS::Member::Fn("SHORTCUT_TABLE", "map"),
-				&Hosted::TS::Arrow::Fn(
-					None,
-					&["Row".to_string()],
-					None,
-					&Hosted::TS::Member::Fn("Row", "surface"),
-				),
-			),
-		),
-	);
+	let Patches:[(String, Value); 1] = [("SHORTCUT_TABLE".to_string(), Table)];
 
-	Hosted::Template::Apply::Fn(
-		Shortcuts_Template,
-		&[("__TABLE__", &Table_Text), ("__SURFACES__", &Surfaces_Text)],
-	)
+	Machine::Run(Shortcuts_Skeleton, &Patches)
+		.map_err(|Error| format!("Shortcuts.ts:{}", Error))
 }
 
 /// Reads and validates `<WaterDir>/UI.json` into sorted scenario rows.
@@ -610,38 +547,45 @@ fn UI_Rows(WaterDir:&Path) -> Result<Option<UI>, String> {
 	Ok(Some(UI { Rows }))
 }
 
-/// Renders `Configuration/Generated/UI.ts`.
-fn UI_Source(UI:&UI) -> String {
-	let Entries:Vec<String> = UI
-		.Rows
-		.iter()
-		.map(|Row| {
-			let mut Fields:Vec<(&str, String)> =
-				vec![("command", Hosted::TS::Quote::Fn(&Row.Command))];
+/// Composes one UI scenario row as a typed inline object value.
+fn UI_Value(Row:&UIRow) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
 
-			if let Some(Container) = &Row.Container {
-				Fields.push(("container", Hosted::TS::Quote::Fn(Container)));
-			}
+	let mut Fields:Vec<(String, Value)> =
+		vec![("command".to_string(), Value::String(Row.Command.clone()))];
 
-			Fields.push(("id", Hosted::TS::Quote::Fn(&Row.ID)));
+	if let Some(Container) = &Row.Container {
+		Fields
+			.push(("container".to_string(), Value::String(Container.clone())));
+	}
 
-			Fields.push(("kind", Hosted::TS::Quote::Fn(&Row.Kind)));
+	Fields.push(("id".to_string(), Value::String(Row.ID.clone())));
 
-			if let Some(Menu) = &Row.Menu {
-				Fields.push(("menu", Hosted::TS::Quote::Fn(Menu)));
-			}
+	Fields.push(("kind".to_string(), Value::String(Row.Kind.clone())));
 
-			if let Some(Title) = &Row.Title {
-				Fields.push(("title", Hosted::TS::Quote::Fn(Title)));
-			}
+	if let Some(Menu) = &Row.Menu {
+		Fields.push(("menu".to_string(), Value::String(Menu.clone())));
+	}
 
-			if let Some(View) = &Row.View {
-				Fields.push(("view", Hosted::TS::Quote::Fn(View)));
-			}
+	if let Some(Title) = &Row.Title {
+		Fields.push(("title".to_string(), Value::String(Title.clone())));
+	}
 
-			Row_Literal(&Fields)
-		})
-		.collect();
+	if let Some(View) = &Row.View {
+		Fields.push(("view".to_string(), Value::String(View.clone())));
+	}
+
+	// UI rows carry optional `container`/`menu`/`title`/`view` members, so the
+	// row uses the optional-key object variant the model exempts from the
+	// cross-element key-set check.
+	Value::InlineObject_Optional(Fields)
+}
+
+/// Renders `Configuration/Generated/UI.ts` through the TypeScript machine.
+fn UI_Source(UI:&UI) -> Result<String, String> {
+	use Syntactic::TypeScript::Model::{Type, Value};
+
+	let Entries:Vec<Value> = UI.Rows.iter().map(UI_Value).collect();
 
 	let Commands = UI.Rows.iter().filter(|Row| Row.Kind == "command").count();
 
@@ -649,58 +593,25 @@ fn UI_Source(UI:&UI) -> String {
 
 	let Views = UI.Rows.iter().filter(|Row| Row.Kind == "view").count();
 
-	let Counts = Row_Literal(&[
-		("commands", Hosted::TS::Number::Fn(Commands)),
-		("menus", Hosted::TS::Number::Fn(Menus)),
-		("scenarios", Hosted::TS::Number::Fn(UI.Rows.len())),
-		("views", Hosted::TS::Number::Fn(Views)),
+	let Counts = Value::InlineObject(vec![
+		("commands".to_string(), Value::Number(Commands as f64)),
+		("menus".to_string(), Value::Number(Menus as f64)),
+		("scenarios".to_string(), Value::Number(UI.Rows.len() as f64)),
+		("views".to_string(), Value::Number(Views as f64)),
 	]);
 
-	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
-		&Hosted::TS::Array::Fn(&Entries),
-		"readonly UIRow[]",
+	let Table = Value::Satisfies(
+		Box::new(Value::AsConst(Box::new(Value::Array(Entries)))),
+		Type::ReadonlyArray(Box::new(Type::Named("UIRow".to_string()))),
 	);
 
-	let Counts_Text = Hosted::TS::As::Fn(&Counts, "const");
+	let Patches:[(String, Value); 2] = [
+		("UI_SCENARIOS".to_string(), Table),
+		("UI_COUNTS".to_string(), Value::AsConst(Box::new(Counts))),
+	];
 
-	let Map_Type = Hosted::TS::Generic::Fn(
-		"Readonly",
-		&[Hosted::TS::Generic::Fn(
-			"Record",
-			&["string".to_string(), "UIRow".to_string()],
-		)],
-	);
-
-	let Map_Expr = Hosted::TS::Invoke_Lines::Fn(
-		"Object",
-		"fromEntries",
-		&[Hosted::TS::Invoke_Function::Fn(
-			&Hosted::TS::Member::Fn("UI_SCENARIOS", "map"),
-			&Hosted::TS::Arrow::Fn(
-				None,
-				&["Row".to_string()],
-				None,
-				&Hosted::TS::InlineArray::Fn(&[
-					Hosted::TS::Member::Fn("Row", "id"),
-					"Row".to_string(),
-				]),
-			),
-		)],
-	);
-
-	let Map_Text = Hosted::TS::As::Fn(
-		&Hosted::TS::As::Fn(&Map_Expr, "unknown"),
-		&Map_Type,
-	);
-
-	Hosted::Template::Apply::Fn(
-		UI_Template,
-		&[
-			("__TABLE__", &Table_Text),
-			("__COUNTS__", &Counts_Text),
-			("__MAP__", &Map_Text),
-		],
-	)
+	Machine::Run(UI_Skeleton, &Patches)
+		.map_err(|Error| format!("UI.ts:{}", Error))
 }
 
 /// Reads and validates `<WaterDir>/Protocol.json` into shapes and counts.
@@ -809,108 +720,98 @@ fn Protocol_Rows(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 	Ok(Some(Protocol { Counts, Shapes }))
 }
 
-/// Renders `Configuration/Generated/Protocol.ts`.
-fn Protocol_Source(Protocol:&Protocol) -> String {
-	let ShapeEntries:Vec<String> = Protocol
-		.Shapes
-		.iter()
-		.map(|Shape| {
-			let Methods = Shape
-				.Methods
-				.iter()
-				.map(|Method| Hosted::TS::Quote::Fn(Method))
-				.collect::<Vec<_>>();
+/// Composes one protocol shape row as a typed inline object value.
+fn Shape_Value(Shape:&ProtocolShape) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
 
-			Row_Literal(&[
-				("methodCount", Hosted::TS::Number::Fn(Shape.Methods.len())),
-				("methods", Hosted::TS::InlineArray::Fn(&Methods)),
-				("name", Hosted::TS::Quote::Fn(&Shape.Name)),
-			])
-		})
+	let Methods:Vec<Value> = Shape
+		.Methods
+		.iter()
+		.map(|Method| Value::String(Method.clone()))
 		.collect();
 
-	let MethodEntries:Vec<String> = Protocol
+	Value::InlineObject(vec![
+		("methodCount".to_string(), Value::Number(Shape.Methods.len() as f64)),
+		("methods".to_string(), Value::InlineArray(Methods)),
+		("name".to_string(), Value::String(Shape.Name.clone())),
+	])
+}
+
+/// Composes one protocol method row as a typed inline object value.
+fn Method_Value(
+	Shape:&str,
+
+	Method:&str,
+) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
+
+	Value::InlineObject(vec![
+		("method".to_string(), Value::String(Method.to_string())),
+		("shape".to_string(), Value::String(Shape.to_string())),
+	])
+}
+
+/// Renders `Configuration/Generated/Protocol.ts` through the TypeScript machine.
+fn Protocol_Source(Protocol:&Protocol) -> Result<String, String> {
+	use Syntactic::TypeScript::Model::{Type, Value};
+
+	let ShapeEntries:Vec<Value> =
+		Protocol.Shapes.iter().map(Shape_Value).collect();
+
+	let MethodEntries:Vec<Value> = Protocol
 		.Shapes
 		.iter()
 		.flat_map(|Shape| {
-			Shape.Methods.iter().map(move |Method| {
-				Row_Literal(&[
-					("method", Hosted::TS::Quote::Fn(Method)),
-					("shape", Hosted::TS::Quote::Fn(&Shape.Name)),
-				])
-			})
+			Shape.Methods.iter().map(|Method| Method_Value(&Shape.Name, Method))
 		})
 		.collect();
 
-	let Counts = Row_Literal(&[
+	let Counts = Value::InlineObject(vec![
 		(
-			"dollarMethods",
-			Hosted::TS::Number::Fn(Protocol.Counts.DollarMethods),
+			"dollarMethods".to_string(),
+			Value::Number(Protocol.Counts.DollarMethods as f64),
 		),
 		(
-			"proxyIdentifiers",
-			Hosted::TS::Number::Fn(Protocol.Counts.ProxyIdentifiers),
+			"proxyIdentifiers".to_string(),
+			Value::Number(Protocol.Counts.ProxyIdentifiers as f64),
 		),
 		(
-			"registerMethods",
-			Hosted::TS::Number::Fn(Protocol.Counts.RegisterMethods),
+			"registerMethods".to_string(),
+			Value::Number(Protocol.Counts.RegisterMethods as f64),
 		),
-		("shapeMethods", Hosted::TS::Number::Fn(Protocol.Counts.ShapeMethods)),
-		("shapeNames", Hosted::TS::Number::Fn(Protocol.Counts.ShapeNames)),
-		("shapes", Hosted::TS::Number::Fn(Protocol.Counts.Shapes)),
+		(
+			"shapeMethods".to_string(),
+			Value::Number(Protocol.Counts.ShapeMethods as f64),
+		),
+		(
+			"shapeNames".to_string(),
+			Value::Number(Protocol.Counts.ShapeNames as f64),
+		),
+		("shapes".to_string(), Value::Number(Protocol.Counts.Shapes as f64)),
 	]);
 
-	let Shapes_Text = Hosted::TS::Const_Satisfies::Fn(
-		&Hosted::TS::Array::Fn(&ShapeEntries),
-		"readonly ProtocolShapeRow[]",
+	let Shapes = Value::Satisfies(
+		Box::new(Value::AsConst(Box::new(Value::Array(ShapeEntries)))),
+		Type::ReadonlyArray(Box::new(Type::Named(
+			"ProtocolShapeRow".to_string(),
+		))),
 	);
 
-	let Methods_Text = Hosted::TS::Const_Satisfies::Fn(
-		&Hosted::TS::Array::Fn(&MethodEntries),
-		"readonly ProtocolMethodRow[]",
+	let Methods = Value::Satisfies(
+		Box::new(Value::AsConst(Box::new(Value::Array(MethodEntries)))),
+		Type::ReadonlyArray(Box::new(Type::Named(
+			"ProtocolMethodRow".to_string(),
+		))),
 	);
 
-	let Counts_Text = Hosted::TS::As::Fn(&Counts, "const");
+	let Patches:[(String, Value); 3] = [
+		("PROTOCOL_SHAPES".to_string(), Shapes),
+		("PROTOCOL_METHODS".to_string(), Methods),
+		("PROTOCOL_COUNTS".to_string(), Value::AsConst(Box::new(Counts))),
+	];
 
-	let Map_Type = Hosted::TS::Generic::Fn(
-		"Readonly",
-		&[Hosted::TS::Generic::Fn(
-			"Record",
-			&["ProtocolShapeName".to_string(), "ProtocolShapeRow".to_string()],
-		)],
-	);
-
-	let Map_Expr = Hosted::TS::Invoke_Lines::Fn(
-		"Object",
-		"fromEntries",
-		&[Hosted::TS::Invoke_Function::Fn(
-			&Hosted::TS::Member::Fn("PROTOCOL_SHAPES", "map"),
-			&Hosted::TS::Arrow::Fn(
-				None,
-				&["Row".to_string()],
-				None,
-				&Hosted::TS::InlineArray::Fn(&[
-					Hosted::TS::Member::Fn("Row", "name"),
-					"Row".to_string(),
-				]),
-			),
-		)],
-	);
-
-	let Map_Text = Hosted::TS::As::Fn(
-		&Hosted::TS::As::Fn(&Map_Expr, "unknown"),
-		&Map_Type,
-	);
-
-	Hosted::Template::Apply::Fn(
-		Protocol_Template,
-		&[
-			("__SHAPES__", &Shapes_Text),
-			("__METHODS__", &Methods_Text),
-			("__COUNTS__", &Counts_Text),
-			("__MAP__", &Map_Text),
-		],
-	)
+	Machine::Run(Protocol_Skeleton, &Patches)
+		.map_err(|Error| format!("Protocol.ts:{}", Error))
 }
 
 /// Reads every optional table artifact before any file is written.
@@ -932,42 +833,30 @@ pub fn Write(
 
 	Emitted:&mut BBTreeSet<String>,
 ) -> Result<usize, String> {
-	let mut Count = 0usize;
+	let mut Outputs:Vec<(&str, String)> = Vec::new();
 
 	if let Some(Rows) = &Tables.Policy {
-		crate::Write::Fn(&Generated.join("Policy.ts"), &Policy_Source(Rows))?;
-
-		Emitted.insert("Policy.ts".into());
-
-		Count += 1;
+		Outputs.push(("Policy.ts", Policy_Source(Rows)?));
 	}
 
 	if let Some(Protocol) = &Tables.Protocol {
-		crate::Write::Fn(
-			&Generated.join("Protocol.ts"),
-			&Protocol_Source(Protocol),
-		)?;
-
-		Emitted.insert("Protocol.ts".into());
-
-		Count += 1;
+		Outputs.push(("Protocol.ts", Protocol_Source(Protocol)?));
 	}
 
 	if let Some(Rows) = &Tables.Shortcuts {
-		crate::Write::Fn(
-			&Generated.join("Shortcuts.ts"),
-			&Shortcuts_Source(Rows),
-		)?;
-
-		Emitted.insert("Shortcuts.ts".into());
-
-		Count += 1;
+		Outputs.push(("Shortcuts.ts", Shortcuts_Source(Rows)?));
 	}
 
 	if let Some(UI) = &Tables.UI {
-		crate::Write::Fn(&Generated.join("UI.ts"), &UI_Source(UI))?;
+		Outputs.push(("UI.ts", UI_Source(UI)?));
+	}
 
-		Emitted.insert("UI.ts".into());
+	let mut Count = 0usize;
+
+	for (Name, Text) in &Outputs {
+		crate::Write::Fn(&Generated.join(*Name), Text)?;
+
+		Emitted.insert((*Name).to_string());
 
 		Count += 1;
 	}

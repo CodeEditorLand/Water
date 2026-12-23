@@ -10,11 +10,11 @@
 //!   writes `<WaterDir>/Reverse.json`; writes one Mountain stub per declared
 //!   schema surface under `<WaterDir>/Reverse/Mountain/Generated/`; returns the
 //!   written JSON value.
-//! - `Artifacts_Of(<Surfaces>) -> Vec<String>`: owns the sorted reverse artifact
-//!   path list relative to `WaterDir`: one stub path per declared surface plus
-//!   `Module.rs` and `Matrix.rs`. `Fn` reports exactly this list under
-//!   `Reverse.json` `artifacts`, so consumers derive the artifact paths from the
-//!   reverse pass instead of keeping their own literal.
+//! - `Artifacts_Of(<Surfaces>) -> Vec<String>`: owns the sorted reverse
+//!   artifact path list relative to `WaterDir`: one stub path per declared
+//!   surface plus `Module.rs` and `Matrix.rs`. `Fn` reports exactly this list
+//!   under `Reverse.json` `artifacts`, so consumers derive the artifact paths
+//!   from the reverse pass instead of keeping their own literal.
 //! - `MUST` normalize exactly: a `Port` equals a declared surface verbatim, or
 //!   its final `/`-separated segment does
 //!   (`VSCodeAPI/languages/registerHoverProvider` normalizes to

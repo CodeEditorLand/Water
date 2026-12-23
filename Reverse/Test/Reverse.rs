@@ -53,7 +53,7 @@ use ::Reverse::{
 	},
 	Reverse,
 };
-use ::Schema::Schema::{Field, Interface, Method, Model};
+use ::Schema::Schema::{Field, Interface, Method, Method_Param, Model};
 
 /// Builds the fixture schema model used by every test.
 fn Model() -> Model {
@@ -80,6 +80,18 @@ fn Model() -> Model {
 
 				Namespace:"ILanguageFeaturesService".into(),
 
+				Params:vec![Method_Param {
+					Name:"resolver".into(),
+
+					Type:"NotebookInfoResolver | undefined".into(),
+
+					Optional:false,
+
+					Rest:false,
+				}],
+
+				Return:"void".into(),
+
 				Signature:"setNotebookTypeResolver(resolver: \
 				           NotebookInfoResolver | undefined): void"
 					.into(),
@@ -94,6 +106,29 @@ fn Model() -> Model {
 
 				Namespace:"languages".into(),
 
+				Params:vec![
+					Method_Param {
+						Name:"selector".into(),
+
+						Type:"vscode.DocumentSelector".into(),
+
+						Optional:false,
+
+						Rest:false,
+					},
+					Method_Param {
+						Name:"provider".into(),
+
+						Type:"vscode.HoverProvider".into(),
+
+						Optional:false,
+
+						Rest:false,
+					},
+				],
+
+				Return:"vscode.Disposable".into(),
+
 				Signature:"registerHoverProvider(selector: \
 				           vscode.DocumentSelector, provider: \
 				           vscode.HoverProvider): vscode.Disposable"
@@ -105,6 +140,29 @@ fn Model() -> Model {
 				Name:"registerDefinitionProvider".into(),
 
 				Namespace:"languages".into(),
+
+				Params:vec![
+					Method_Param {
+						Name:"selector".into(),
+
+						Type:"vscode.DocumentSelector".into(),
+
+						Optional:false,
+
+						Rest:false,
+					},
+					Method_Param {
+						Name:"provider".into(),
+
+						Type:"vscode.DefinitionProvider".into(),
+
+						Optional:false,
+
+						Rest:false,
+					},
+				],
+
+				Return:"vscode.Disposable".into(),
 
 				Signature:"registerDefinitionProvider(selector: \
 				           vscode.DocumentSelector, provider: \

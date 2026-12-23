@@ -14,7 +14,9 @@
 //!   TypeScript `SURFACE_TABLE` const carry identical `id`/`surface`/`kind`/
 //!   `namespace`/`name`/`declared`/`observed` values in sorted `id` order; the
 //!   TypeScript table is rendered through the sibling `SurfaceTable.ts`
-//!   template compiled by `Compile::Template!`.
+//!   skeleton: the TypeScript machine parses the authored skeleton with OXC, replaces
+//!   only the `SURFACE_TABLE` initialiser with a typed `Model::Value`, renders
+//!   it through OXC codegen and typechecks the result with tsrs.
 //! - `MUST` refuse a missing or malformed schema or dictionary, malformed
 //!   coverage, or an unwritable output directory (mechanism: `Result`).
 //!
@@ -26,14 +28,43 @@ use std::path::Path;
 
 use serde_json::json;
 use Schema::Schema::Model;
+use Syntactic::TypeScript::Machine;
 
-use crate::Surface::Rows;
+use crate::Surface::{Entry::Entry, Rows};
 
-/// Tracks the SurfaceTable.ts template so cargo rebuilds when it changes.
-const _Template_Source:&str = include_str!("SurfaceTable.ts");
+/// Authored `SurfaceTable.ts` skeleton the TypeScript machine patches; `include_str!`
+/// tracks it so cargo rebuilds when it changes.
+const SurfaceTable_Skeleton:&str = include_str!("SurfaceTable.ts");
 
-/// Compiled `SurfaceTable.ts` template (Rest, build time).
-const Template:&str = Compile::Template!("Source/Surface/SurfaceTable.ts");
+/// Renders `SurfaceTable.ts` through the TypeScript machine.
+fn Surface_Source(Rows:&[Entry]) -> Result<String, String> {
+	use Syntactic::TypeScript::Model::Value;
+
+	let RowItems:Vec<Value> = Rows
+		.iter()
+		.map(|Row| {
+			Value::InlineObject(vec![
+				("declared".to_string(), Value::Bool(Row.Declared)),
+				("id".to_string(), Value::String(Row.ID.clone())),
+				(
+					"kind".to_string(),
+					Value::String(Row.Kind.As_Str().to_string()),
+				),
+				("name".to_string(), Value::String(Row.Name.clone())),
+				("namespace".to_string(), Value::String(Row.Namespace.clone())),
+				("observed".to_string(), Value::Bool(Row.Observed)),
+				("surface".to_string(), Value::String(Row.Surface.clone())),
+			])
+		})
+		.collect();
+
+	let Table = Value::AsConst(Box::new(Value::Array(RowItems)));
+
+	let Patches:[(String, Value); 1] = [("SURFACE_TABLE".to_string(), Table)];
+
+	Machine::Run(SurfaceTable_Skeleton, &Patches)
+		.map_err(|Error| format!("SurfaceTable.ts:{Error}"))
+}
 
 /// Writes the shared Rust, TypeScript and JSON identity table into `WaterDir`.
 pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
@@ -147,18 +178,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Eliminate::Emit::Write(
 		&WaterDir.join("SurfaceTable.ts"),
-		&Hosted::Template::Apply::Fn(
-			Template,
-			&[(
-				"__TABLE__",
-				&Hosted::TS::As::Fn(
-					&serde_json::to_string(&Values).map_err(|Error| {
-						format!("SurfaceTable_JSON: {Error}")
-					})?,
-					"const",
-				),
-			)],
-		),
+		&Surface_Source(&Rows)?,
 		"Core::Surface::Table",
 	)
 	.map_err(|Each| Each.to_string())?;

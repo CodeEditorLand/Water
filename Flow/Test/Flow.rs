@@ -49,7 +49,7 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::JSON;
 use ::Flow::{Flow, Selfcheck};
-use ::Schema::Schema::{Field, Interface, Method, Model};
+use ::Schema::Schema::{Field, Interface, Method, Method_Param, Model};
 
 /// The fixture schema model: the 14 fields used by the fixture ProviderType
 /// plus the matching `register*Provider` methods.
@@ -174,6 +174,29 @@ fn Method_Fn(Name:&str, Target:&[&str]) -> Method {
 		),
 
 		Target:Target.iter().map(|Item| (*Item).to_string()).collect(),
+
+		Params:vec![
+			Method_Param {
+				Name:"selector".into(),
+
+				Type:"DocumentSelector".into(),
+
+				Optional:false,
+
+				Rest:false,
+			},
+			Method_Param {
+				Name:"provider".into(),
+
+				Type:"Provider".into(),
+
+				Optional:false,
+
+				Rest:false,
+			},
+		],
+
+		Return:"Disposable".into(),
 	}
 }
 

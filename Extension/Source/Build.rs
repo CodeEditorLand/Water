@@ -435,7 +435,7 @@ pub mod Synthetic {
 	///
 	/// Returns `Schema_Missing`, `Schema_Invalid: <reason>`,
 	/// `Dictionary_Missing`, `Policy_Missing`, `Policy_Invalid: <reason>`,
-	/// `Schema_Has_No_Languages_Methods`, a method-signature parse error, or a
+	/// `Schema_Has_No_Languages_Methods`, an incomplete schema parameter, or a
 	/// write error.
 	pub fn Fn(
 		Schema:&Path,
@@ -457,7 +457,7 @@ pub mod Synthetic {
 	///
 	/// Returns `Schema_Missing`, `Schema_Invalid: <reason>`,
 	/// `Dictionary_Missing`, `Policy_Missing`, `Policy_Invalid: <reason>`,
-	/// `Schema_Has_No_Languages_Methods`, a method-signature parse error, or a
+	/// `Schema_Has_No_Languages_Methods`, an incomplete schema parameter, or a
 	/// write error.
 	pub fn With_WaterDir(
 		Schema:&Path,
@@ -504,7 +504,7 @@ pub mod Synthetic {
 	///
 	/// Returns `Dictionary_Missing`, `Policy_Missing`,
 	/// `Policy_Invalid: <reason>`, `Schema_Has_No_Languages_Methods`, a
-	/// method-signature parse error, or a write error.
+	/// incomplete schema parameter, or a write error.
 	pub fn From_Model(
 		Model:&Model,
 

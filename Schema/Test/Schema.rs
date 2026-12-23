@@ -7,7 +7,8 @@
 //!   method names, near-duplicates kept distinct, the written `Schema.json`,
 //!   `vscode.d.ts` API functions, `API_Params` and `Types` counts, plus
 //!   `extHost.protocol.ts` channels, aliases, rich method signatures,
-//!   `Inventory::Shape_Signatures` and `Unified::Parse::Fn` equivalence.
+//!   structured `Method.Params`/`Return`, `Inventory::Shape_Signatures` and
+//!   `Unified::Parse::Fn` equivalence.
 //! - `MUST` fail when a count, name or shape does not match VS Code (mechanism:
 //!   `assert_eq!`/`assert!` panics).
 //!
@@ -100,6 +101,21 @@ fn Parse_Real_VSCode_Files() {
 		 void"
 	);
 
+	assert_eq!(Interface.Methods[0].Return, "void");
+
+	assert_eq!(
+		Interface.Methods[0].Params,
+		vec![Schema::Method_Param {
+			Name:"resolver".to_string(),
+
+			Type:"NotebookInfoResolver | undefined".to_string(),
+
+			Optional:false,
+
+			Rest:false,
+		}]
+	);
+
 	let Hover = Interface
 		.Fields
 		.iter()
@@ -169,6 +185,34 @@ fn Parse_Real_VSCode_Files() {
 	assert!(MethodNames.contains(&"registerInlineCompletionItemProvider"));
 
 	assert!(MethodNames.contains(&"registerDocumentDropEditProvider"));
+
+	let Completion = Model
+		.Methods
+		.iter()
+		.find(|Method| Method.Name == "registerCompletionItemProvider")
+		.expect("registerCompletionItemProvider method");
+
+	assert_eq!(Completion.Params.len(), 3);
+
+	assert_eq!(Completion.Params[0].Name, "selector");
+
+	assert_eq!(Completion.Params[0].Type, "vscode.DocumentSelector");
+
+	assert!(!Completion.Params[0].Optional);
+
+	assert_eq!(Completion.Params[2].Name, "triggerCharacters");
+
+	assert_eq!(Completion.Params[2].Type, "string[]");
+
+	assert!(Completion.Params[2].Optional);
+
+	assert!(Completion.Params[2].Rest);
+
+	assert_eq!(Completion.Return, "vscode.Disposable");
+
+	assert!(Completion.Signature.starts_with(
+		"registerCompletionItemProvider(selector: vscode.DocumentSelector"
+	));
 
 	// The singular/plural pairs stay distinct: the public `languages` method
 	// and the `extHostLanguageFeatures` target are both recorded verbatim.

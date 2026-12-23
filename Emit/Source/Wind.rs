@@ -12,7 +12,8 @@
 //!   `Module.ts`, returning the number of generated files emitted.
 //! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows, a
 //!   `SurfaceRow` interface, a literal `SurfaceID` union derived from the rows,
-//!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface`.
+//!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` through the
+//!   TypeScript machine (OXC parse/render plus the tsrs gate).
 //! - `MUST` scaffold `<Wind>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.
@@ -26,8 +27,8 @@
 //!
 //! - Emits only the shared surface identity table and its module index; per
 //!   channel/command/route tables remain follow-up emitters.
-//! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
-//!   verifies the generated tree.
+//! - The TypeScript machine parses, renders and typechecks each generated module; the
+//!   Element's own `tsconfig.check` still verifies the generated tree.
 //!
 //! Because: one `SurfaceTree` emitter existed so generated trees could not
 //! drift by copy-paste; Wind dropped its target and no Element consumes it at

@@ -26,14 +26,13 @@
 //!   `Dispatch_Method`; one `Gap` row per resolved `MainThread*Shape` with no
 //!   dispatch rows (`GAP_DIGEST`/`GAP_COUNT`/`GAPS`/`Find_Gap`/`Gap_Shape`/
 //!   `Gap_Known`); and index `pub mod RPC;` in `Module.rs`.
-//! - `MUST` emit the generator-emitted route summary manifest
-//!   `Summary.json` into the resolved Water target directory when
-//!   `RouteState.json` carries product/valid route rows: the route counts and
-//!   the reverse artifact list derived from the reverse pass output under
-//!   `WaterDir` (mechanism: `Summary::Reverse_Artifacts` + `Summary::Write`).
-//!   This is a Water ledger, not a Mountain generated file, so it is not
-//!   counted in the returned emitted file count or recorded in
-//!   `.Water_Emit.json`.
+//! - `MUST` emit the generator-emitted route summary manifest `Summary.json`
+//!   into the resolved Water target directory when `RouteState.json` carries
+//!   product/valid route rows: the route counts and the reverse artifact list
+//!   derived from the reverse pass output under `WaterDir` (mechanism:
+//!   `Summary::Reverse_Artifacts` + `Summary::Write`). This is a Water ledger,
+//!   not a Mountain generated file, so it is not counted in the returned
+//!   emitted file count or recorded in `.Water_Emit.json`.
 //! - `MUST` write the sibling `<Mountain>/../Vine/Configuration/Generated/`
 //!   `RPC.rs`, `Module.rs` and `Water.proto` from the same rows and digest when
 //!   that Vine directory exists (mechanism: `Vine::Write_Vine`).

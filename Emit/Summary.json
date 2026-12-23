@@ -1,32 +1,32 @@
 {
-  "basis": "Water Emit: RouteState route selection and canonical reverse artifact contract",
-  "reverse": {
-    "artifacts": [
-      "Reverse/Mountain/Generated/Matrix.rs",
-      "Reverse/Mountain/Generated/Module.rs",
-      "Reverse/Mountain/Generated/completionProvider.rs",
-      "Reverse/Mountain/Generated/hoverProvider.rs",
-      "Reverse/Mountain/Generated/registerDefinitionProvider.rs",
-      "Reverse/Mountain/Generated/registerHoverProvider.rs",
-      "Reverse/Mountain/Generated/setNotebookTypeResolver.rs"
-    ],
-    "counts": {
-      "artifacts": 7
-    }
-  },
-  "route": {
-    "counts": {
-      "combinations": 960,
-      "combinationsInvalid": 864,
-      "combinationsValid": 96,
-      "gate": 38,
-      "invalid": 865,
-      "overlays": 13,
-      "profiles": 37,
-      "routes": 43,
-      "total": 1053,
-      "valid": 150
-    }
-  },
-  "schema": "WaterSummary/0.0.1"
+	"basis": "Water Emit: RouteState route selection and canonical reverse artifact contract",
+	"reverse": {
+		"artifacts": [
+			"Reverse/Mountain/Generated/Matrix.rs",
+			"Reverse/Mountain/Generated/Module.rs",
+			"Reverse/Mountain/Generated/completionProvider.rs",
+			"Reverse/Mountain/Generated/hoverProvider.rs",
+			"Reverse/Mountain/Generated/registerDefinitionProvider.rs",
+			"Reverse/Mountain/Generated/registerHoverProvider.rs",
+			"Reverse/Mountain/Generated/setNotebookTypeResolver.rs"
+		],
+		"counts": {
+			"artifacts": 7
+		}
+	},
+	"route": {
+		"counts": {
+			"combinations": 1080,
+			"combinationsInvalid": 960,
+			"combinationsValid": 120,
+			"gate": 38,
+			"invalid": 961,
+			"overlays": 13,
+			"profiles": 39,
+			"routes": 43,
+			"total": 1175,
+			"valid": 176
+		}
+	},
+	"schema": "WaterSummary/0.0.1"
 }

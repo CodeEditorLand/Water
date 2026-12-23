@@ -4,6 +4,21 @@
 		{
 			"name": "registerHoverProvider",
 			"namespace": "languages",
+			"params": [
+				{
+					"name": "selector",
+					"type": "DocumentSelector",
+					"optional": false,
+					"rest": false
+				},
+				{
+					"name": "provider",
+					"type": "HoverProvider",
+					"optional": false,
+					"rest": false
+				}
+			],
+			"return": "Disposable",
 			"signature": "registerHoverProvider(selector: DocumentSelector, provider: HoverProvider): Disposable"
 		}
 	],

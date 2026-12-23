@@ -12,12 +12,15 @@
 - `Comment_Controller(Model:&Model) -> Option<&API::Struct>`: the exact
   `comments.createCommentController` API entry from the schema, when present.
 - `Text_Of(Model:&Model) -> Result<String, String>`: the generated
-  `extension.js` section: the compiled helper and provider fragments, one call
-  site per method with type-derived sample arguments, an optional
+  `extension.js` section: the generated prose comments, the compiled helper,
+  provider, runner and wrapper fragments, one call site per method with
+  type-derived sample arguments, an optional
   `VSCode.comments.createCommentController(...)` call site when the schema API
   entry exists (disposing the controller through `__WaterSyntheticDispose`), the
-  method list, the calls map, the extras map (`__WaterSyntheticExtras`), the
-  command pushes, the runner and the wrapper.
+  method list, the calls map, the extras map (`__WaterSyntheticExtras`) and the
+  command registration function, all rendered as OXC AST through
+  `Synthetic::Codegen` and `oxc_codegen`, then parsed through the shared
+  `Syntactic::TypeScript::Parse` boundary as CommonJS.
 - `Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
   `With_Policy(Model:&Model, Dictionary:&Path, WaterDir:&Path, Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`:
   write `extension.js` (base `Extension::Text` plus the generated section),
@@ -26,9 +29,13 @@
   the number of generated call sites.
 - `MUST` keep every JavaScript helper in a real `.ts` file under
   `Extension/Synthetic/<Name>/<Name>.ts`, compiled at build time by
-  `Compile::Probe!`; schema-derived call sites, method list, calls map and
-  commands are emitted with `Hosted::TS` builders, and generated prose lives in
+  `Compile::Probe!`; schema-derived call sites, method list, calls map, extras
+  map and commands are built as OXC AST nodes and rendered by `oxc_codegen`
+  (`Synthetic::Codegen::Middle`), and generated prose lives in
   `Extension/Assets/Synthetic/*.md`.
+- `MUST` consume the structured `Schema::Schema::Method::Params` rows through
+  `Synthetic::Parse::Params`; sample arguments are OXC `Argument` AST nodes
+  (`Synthetic::Parse::Sample_Arg` / `API_Arg`), never hand-printed TypeScript.
 - `MUST` record each synthetic call through `__WaterNative.record` with the
   exact `VSCodeAPI/languages/<method>` or
   `VSCodeAPI/comments/createCommentController` surface as `Port`, `synthetic/ok`
@@ -42,10 +49,10 @@
   `globalThis.__WaterSyntheticRun` and invoked by the base activation chain
   (mechanism: `Extension.ts` and `Synthetic/Run/Run.ts`).
 - Refuses a schema with no `languages.register*Provider` method
-  (`Schema_Has_No_Languages_Methods`), a signature with no parameter list or
-  unbalanced parentheses, a parameter with no type or an empty name (error text
-  naming the method), a missing dictionary (`Dictionary_Missing`), a missing
-  policy (`Policy_Missing`) and a malformed policy (`Policy_Invalid: <reason>`)
+  (`Schema_Has_No_Languages_Methods`), a schema parameter with no type or an
+  empty name (error text naming the method), an assembled section OXC cannot
+  parse, a missing dictionary (`Dictionary_Missing`), a missing policy
+  (`Policy_Missing`) and a malformed policy (`Policy_Invalid: <reason>`)
   (mechanism: `Result`).
 
 ## Limits
@@ -53,11 +60,10 @@
 - `Sample_Arg` picks samples by substring match on the schema type name (`Uri`,
   `Position`, `Range`, `Location`, `string[]`, `string`, `boolean`, `number`,
   `Provider`, `DocumentSelector`, `Metadata`, `SemanticTokensLegend`); any other
-  type becomes `undefined`.
-- Parameter names and optionality are parsed but not used, apart from rest
-  detection (`...`).
+  type becomes `undefined`, and the sample is built as an OXC AST expression.
+- Parameter names and optionality are carried but not used by `Sample_Arg`,
+  apart from rest detection (`Rest`), which becomes a spread argument.
 - `Model.API` truncates an argument list only when a first-overload entry exists
   and has fewer parameters than the signature.
-- `Json_String` falls back to `""` if encoding fails.
 - Only `comments.createCommentController` is emitted as an extra API call site;
   other schema API entries are not yet invoked by the synthetic runner.

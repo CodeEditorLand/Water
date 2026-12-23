@@ -33,9 +33,11 @@
 //!   `MAIN_CONTEXT_METHODS` (sorted by `Surface` then `Method`),
 //!   `MAIN_CONTEXT_COUNT`, `METHOD_COUNT`, `RELAY_COUNT`, `UPSTREAM_COUNT`,
 //!   `DIGEST` (SHA-256 of the canonical method rows `Surface\tMethod\tKind\t
-//!   Evidence\n`), `Find_Shape(Surface)` and `Find_Method(Surface, Method)`
-//!   through the sibling `MainContext.ts` template compiled by
-//!   `Compile::Template!`.
+//!   Evidence\n`), `Find_Shape(Surface)` and `Find_Method(Surface, Method)` by
+//!   composing typed row values into the authored `MainContext.ts` skeleton
+//!   through the TypeScript `Read -> Compose -> Validate -> Render -> Diff` machine;
+//!   OXC AST codegen owns the row layout, and the interfaces and the two lookup
+//!   maps stay authored skeleton text and are never string-spliced.
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
 //! - Refuses a missing/malformed `Protocol.json`, `Policy.json` or
@@ -47,8 +49,14 @@
 //!
 //! - Classifies only declared `ExtHostRPC/MainThread*` protocol methods; it
 //!   does not read Cocoon source or author `Native` replies.
-//! - Does not parse or typecheck TypeScript; Cocoon's own `tsconfig.check`
-//!   verifies the generated table.
+//! - Does not typecheck TypeScript itself; the `tsrs` validation gate and
+//!   Cocoon's own `tsconfig.check` verify the table.
+//! - The committed `Element/Cocoon/Configuration/Generated/MainContext.ts`
+//!   predates the OXC row layout: the arrays expand to one object per line with
+//!   one property per line and no trailing commas (and a `Methods` array with
+//!   more than two entries expands the same way). A `Water Emit` run is the
+//!   regeneration follow-up; `Emit` tests compare the emitted bytes with the
+//!   renderer, not with the committed file.
 //!
 //! Because: Cocoon's `MainContext` identifier/method set and Water-owned
 //! classification must come from Water's ledgers, not a hand-written table.
@@ -61,11 +69,9 @@ use serde_json::Value;
 /// Manifest file recording the relative paths this generator emitted.
 const MANIFEST:&str = ".Water_Emit.json";
 
-/// Tracks the MainContext.ts template so cargo rebuilds when it changes.
-const _Template_Source:&str = include_str!("MainContext.ts");
-
-/// Compiled `MainContext.ts` template (Rest, build time).
-const Template:&str = Compile::Template!("Source/MainContext.ts");
+/// The authored `MainContext.ts` skeleton the TypeScript machine patches;
+/// `include_str!` tracks it so cargo rebuilds when it changes.
+const Skeleton:&str = include_str!("MainContext.ts");
 
 /// One `MainContext` shape row.
 struct ShapeRow {
@@ -492,53 +498,42 @@ fn Read_Products(
 	Ok(Out)
 }
 
-/// Renders one shape row object literal.
-fn Shape_Text(Row:&ShapeRow) -> String {
-	let Methods:Vec<String> = Row
+/// Composes one shape row as a typed compact object value.
+fn Shape_Value(Row:&ShapeRow) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
+
+	let Methods:Vec<Value> = Row
 		.Methods
 		.iter()
-		.map(|Method| Hosted::TS::Quote::Fn(Method))
+		.map(|Method| Value::String(Method.clone()))
 		.collect();
 
-	Hosted::TS::InlineObject::Fn(&[
-		Hosted::TS::Property::Fn("Corroborated", &Hosted::TS::Bool::Fn(true)),
-		Hosted::TS::Property::Fn(
-			"Methods",
-			&Hosted::TS::InlineArray::Fn(&Methods),
-		),
-		Hosted::TS::Property::Fn("Product", &Hosted::TS::Bool::Fn(true)),
-		Hosted::TS::Property::Fn("Relay", &Hosted::TS::Number::Fn(Row.Relay)),
-		Hosted::TS::Property::Fn("Shape", &Hosted::TS::Quote::Fn(&Row.Shape)),
-		Hosted::TS::Property::Fn("State", &Hosted::TS::Quote::Fn(&Row.State)),
-		Hosted::TS::Property::Fn(
-			"Surface",
-			&Hosted::TS::Quote::Fn(&Row.Surface),
-		),
-		Hosted::TS::Property::Fn(
-			"Upstream",
-			&Hosted::TS::Number::Fn(Row.Upstream),
-		),
+	Value::Object_Compact(vec![
+		("Corroborated".to_string(), Value::Bool(true)),
+		("Methods".to_string(), Value::Array(Methods)),
+		("Product".to_string(), Value::Bool(true)),
+		("Relay".to_string(), Value::Number(Row.Relay as f64)),
+		("Shape".to_string(), Value::String(Row.Shape.clone())),
+		("State".to_string(), Value::String(Row.State.clone())),
+		("Surface".to_string(), Value::String(Row.Surface.clone())),
+		("Upstream".to_string(), Value::Number(Row.Upstream as f64)),
 	])
 }
 
-/// Renders one method row object literal.
-fn Method_Text(Row:&MethodRow) -> String {
-	Hosted::TS::InlineObject::Fn(&[
-		Hosted::TS::Property::Fn(
-			"Evidence",
-			&Hosted::TS::Quote::Fn(&Row.Evidence),
-		),
-		Hosted::TS::Property::Fn("Kind", &Hosted::TS::Quote::Fn(&Row.Kind)),
-		Hosted::TS::Property::Fn("Method", &Hosted::TS::Quote::Fn(&Row.Method)),
-		Hosted::TS::Property::Fn("Shape", &Hosted::TS::Quote::Fn(&Row.Shape)),
-		Hosted::TS::Property::Fn(
-			"Surface",
-			&Hosted::TS::Quote::Fn(&Row.Surface),
-		),
+/// Composes one method row as a typed compact object value.
+fn Method_Value(Row:&MethodRow) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
+
+	Value::Object_Compact(vec![
+		("Evidence".to_string(), Value::String(Row.Evidence.clone())),
+		("Kind".to_string(), Value::String(Row.Kind.clone())),
+		("Method".to_string(), Value::String(Row.Method.clone())),
+		("Shape".to_string(), Value::String(Row.Shape.clone())),
+		("Surface".to_string(), Value::String(Row.Surface.clone())),
 	])
 }
 
-/// Renders `Configuration/Generated/MainContext.ts`.
+/// Renders `Configuration/Generated/MainContext.ts` through the TypeScript machine.
 fn MainContext_Source(
 	Shapes:&[ShapeRow],
 
@@ -549,100 +544,44 @@ fn MainContext_Source(
 	Relay:usize,
 
 	Upstream:usize,
-) -> String {
-	let ShapeItems:Vec<String> = Shapes.iter().map(Shape_Text).collect();
+) -> Result<String, String> {
+	use Syntactic::TypeScript::Model::{Type, Value};
 
-	let MethodItems:Vec<String> = Methods.iter().map(Method_Text).collect();
+	let ShapeItems:Vec<Value> = Shapes.iter().map(Shape_Value).collect();
 
-	let Shapes_Text = Hosted::TS::Const_Satisfies::Fn(
-		&Hosted::TS::Array::Fn(&ShapeItems),
-		"readonly MainContextShapeRow[]",
-	);
+	let MethodItems:Vec<Value> = Methods.iter().map(Method_Value).collect();
 
-	let Methods_Text = Hosted::TS::Const_Satisfies::Fn(
-		&Hosted::TS::Array::Fn(&MethodItems),
-		"readonly MainContextMethodRow[]",
-	);
+	let Shape_Type = Type::ReadonlyArray(Box::new(Type::Named(
+		"MainContextShapeRow".to_string(),
+	)));
 
-	let ShapeMap_Type = Hosted::TS::Generic::Fn(
-		"Readonly",
-		&[Hosted::TS::Generic::Fn(
-			"Record",
-			&["string".to_string(), "MainContextShapeRow".to_string()],
-		)],
-	);
+	let Method_Type = Type::ReadonlyArray(Box::new(Type::Named(
+		"MainContextMethodRow".to_string(),
+	)));
 
-	let MethodMap_Type = Hosted::TS::Generic::Fn(
-		"Readonly",
-		&[Hosted::TS::Generic::Fn(
-			"Record",
-			&["string".to_string(), "MainContextMethodRow".to_string()],
-		)],
-	);
-
-	let ShapeMap_Expr = Hosted::TS::Invoke_Lines::Fn(
-		"Object",
-		"fromEntries",
-		&[Hosted::TS::Invoke_Function::Fn(
-			&Hosted::TS::Member::Fn("MAIN_CONTEXT_ROWS", "map"),
-			&Hosted::TS::Arrow::Fn(
-				None,
-				&["Row".to_string()],
-				None,
-				&Hosted::TS::InlineArray::Fn(&[
-					Hosted::TS::Member::Fn("Row", "Surface"),
-					"Row".to_string(),
-				]),
+	let Patches:[(String, Value); 7] = [
+		(
+			"MAIN_CONTEXT_ROWS".to_string(),
+			Value::Satisfies(
+				Box::new(Value::AsConst(Box::new(Value::Array(ShapeItems)))),
+				Shape_Type,
 			),
-		)],
-	);
-
-	let ShapeMap_Text = Hosted::TS::As::Fn(
-		&Hosted::TS::As::Fn(&ShapeMap_Expr, "unknown"),
-		&ShapeMap_Type,
-	);
-
-	let MethodKey = Hosted::TS::Template::Fn(
-		&["", "/", ""],
-		&[
-			Hosted::TS::Member::Fn("Row", "Surface"),
-			Hosted::TS::Member::Fn("Row", "Method"),
-		],
-	);
-
-	let MethodMap_Expr = Hosted::TS::Invoke_Lines::Fn(
-		"Object",
-		"fromEntries",
-		&[Hosted::TS::Invoke_Function::Fn(
-			&Hosted::TS::Member::Fn("MAIN_CONTEXT_METHODS", "map"),
-			&Hosted::TS::Arrow::Fn(
-				None,
-				&["Row".to_string()],
-				None,
-				&Hosted::TS::InlineArray::Fn(&[MethodKey, "Row".to_string()]),
+		),
+		(
+			"MAIN_CONTEXT_METHODS".to_string(),
+			Value::Satisfies(
+				Box::new(Value::AsConst(Box::new(Value::Array(MethodItems)))),
+				Method_Type,
 			),
-		)],
-	);
+		),
+		("MAIN_CONTEXT_COUNT".to_string(), Value::Number(Shapes.len() as f64)),
+		("METHOD_COUNT".to_string(), Value::Number(Methods.len() as f64)),
+		("RELAY_COUNT".to_string(), Value::Number(Relay as f64)),
+		("UPSTREAM_COUNT".to_string(), Value::Number(Upstream as f64)),
+		("DIGEST".to_string(), Value::String(Digest.to_string())),
+	];
 
-	let MethodMap_Text = Hosted::TS::As::Fn(
-		&Hosted::TS::As::Fn(&MethodMap_Expr, "unknown"),
-		&MethodMap_Type,
-	);
-
-	Hosted::Template::Apply::Fn(
-		Template,
-		&[
-			("__SHAPES__", &Shapes_Text),
-			("__METHODS__", &Methods_Text),
-			("__SHAPE_COUNT__", &Hosted::TS::Number::Fn(Shapes.len())),
-			("__METHOD_COUNT__", &Hosted::TS::Number::Fn(Methods.len())),
-			("__RELAY_COUNT__", &Hosted::TS::Number::Fn(Relay)),
-			("__UPSTREAM_COUNT__", &Hosted::TS::Number::Fn(Upstream)),
-			("__DIGEST__", &Hosted::TS::Quote::Fn(Digest)),
-			("__SHAPE_MAP__", &ShapeMap_Text),
-			("__METHOD_MAP__", &MethodMap_Text),
-		],
-	)
+	Syntactic::TypeScript::Machine::Run(Skeleton, &Patches)
 }
 
 /// Returns the sorted `ExtHostRPC/<Shape>` surfaces declared by
@@ -759,7 +698,7 @@ pub fn Write_Cocoon(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 	let Digest = Hosted::Digest::Bytes_Fn(Canonical.as_bytes());
 
 	let Source =
-		MainContext_Source(&ShapeRows, &MethodRows, &Digest, Relay, Upstream);
+		MainContext_Source(&ShapeRows, &MethodRows, &Digest, Relay, Upstream)?;
 
 	let Generated = match crate::Tree::Generated(Cocoon, "Cocoon") {
 		Some(Out) => Out,

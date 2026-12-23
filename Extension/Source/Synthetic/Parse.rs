@@ -1,255 +1,220 @@
-//! # LibraryExtension::Synthetic::Parse: method signature and sample arguments
+//! # LibraryExtension::Synthetic::Parse: schema parameters and sample arguments
 //!
 //! ## Contract
 //!
-//! - `Params` parses a method signature into top-level parameters, tracking
-//!   nested `<>`, `()`, `[]` and `{}` depth.
-//! - `Sample_Arg` and `API_Arg` derive JS sample expressions from schema types,
-//!   falling back to `undefined`.
-//! - `JSON_String` JSON-encodes text, falling back to `""`.
+//! - `Params(<Method>) -> Result<&[Method_Param], String>` validates and
+//!   returns the structured `Schema::Schema::Method::Params` rows, parsed by
+//!   the schema from the OXC AST, in source order; no signature tokenizer and
+//!   no local parameter copy run here.
+//! - `Sample_Arg` and `API_Arg` build OXC `Argument` AST nodes from schema
+//!   types, falling back to `undefined`.
+//! - `MUST` keep every sample argument as an OXC AST node so the code generator
+//!   renders it through `oxc_codegen` (mechanism: `Expression`/`Argument`).
+//! - Refuses a parameter with an empty name or an empty type (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
-//! - Type matching is substring-based, not a full TypeScript parser.
-//! - Only top-level parameters are parsed; nested signatures stay as type text.
+//! - Type matching is substring-based, not a full TypeScript type checker.
+//! - Optional parameters still receive a sample argument; only a rest parameter
+//!   becomes a spread argument.
 
-use Schema::Schema::{API_Param, Method};
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		Argument,
+		ArrayExpressionElement,
+		Expression,
+		ObjectPropertyKind,
+		PropertyKey,
+	},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;
+use Schema::Schema::{API_Param, Method, Method_Param};
 
-/// One parsed parameter of a schema method signature.
-pub(super) struct Param {
-	/// Parameter name as written in the signature (unused by `Sample_Arg`).
-	#[allow(dead_code)]
-	Name:String,
-
-	/// Schema type text after the colon; drives `Sample_Arg`.
-	Type:String,
-
-	/// Whether the name ended with `?` (unused by `Sample_Arg`).
-	#[allow(dead_code)]
-	Optional:bool,
-
-	/// Whether the parameter was prefixed with `...`.
-	Rest:bool,
-}
-
-/// Parses a method signature into its top-level parameters.
-pub(super) fn Params(Method:&Method) -> Result<Vec<Param>, String> {
-	let Signature = Method.Signature.as_str();
-
-	let Some(Open) = Signature.find('(') else {
-		return Err(format!(
-			"method `{}` signature has no parameter list: {}",
-			Method.Name, Signature
-		));
-	};
-
-	let mut Depth = 0usize;
-
-	let mut Close = None;
-
-	for (Index, Character) in Signature.char_indices().skip(Open) {
-		match Character {
-			'(' => Depth += 1,
-
-			')' => {
-				Depth -= 1;
-
-				if Depth == 0 {
-					Close = Some(Index);
-
-					break;
-				}
-			},
-
-			_ => {},
-		}
-	}
-
-	let Some(Close) = Close else {
-		return Err(format!(
-			"method `{}` signature has unbalanced parentheses: {}",
-			Method.Name, Signature
-		));
-	};
-
-	let Inner = &Signature[Open + 1..Close];
-
-	let mut Out:Vec<Param> = Vec::new();
-
-	for Part in Split_Top_Level(Inner) {
-		let Part = Part.trim();
-
-		if Part.is_empty() {
-			continue;
-		}
-
-		Out.push(Parse_Param(Part, &Method.Name)?);
-	}
-
-	Ok(Out)
-}
-
-/// Splits a parameter list on top-level commas.
-///
-/// Tracks `<...>`, `(...)`, `[...]` and `{...}` nesting; never refuses.
-fn Split_Top_Level(Text:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
-
-	let mut Start = 0usize;
-
-	let mut Angle = 0i32;
-
-	let mut Paren = 0i32;
-
-	let mut Bracket = 0i32;
-
-	let mut Brace = 0i32;
-
-	for (Index, Character) in Text.char_indices() {
-		match Character {
-			'<' => Angle += 1,
-
-			'>' => Angle -= 1,
-
-			'(' => Paren += 1,
-
-			')' => Paren -= 1,
-
-			'[' => Bracket += 1,
-
-			']' => Bracket -= 1,
-
-			'{' => Brace += 1,
-
-			'}' => Brace -= 1,
-
-			',' if Angle == 0 && Paren == 0 && Bracket == 0 && Brace == 0 => {
-				Out.push(Text[Start..Index].to_string());
-
-				Start = Index + 1;
-			},
-
-			_ => {},
-		}
-	}
-
-	Out.push(Text[Start..].to_string());
-
-	Out
-}
-
-/// Parses one parameter (`[name][?]: type`, optionally prefixed with `...`).
+/// Validates and returns the structured schema method parameters.
 ///
 /// # Errors
 ///
-/// Returns an error naming `Method` and `Part` when the parameter has no
-/// colon, or an empty name or type.
-fn Parse_Param(Part:&str, Method:&str) -> Result<Param, String> {
-	let (Rest, Body) = match Part.strip_prefix("...") {
-		Some(Stripped) => (true, Stripped.trim()),
-
-		None => (false, Part),
-	};
-
-	let Some(Colon) = Body.find(':') else {
-		return Err(format!(
-			"method `{Method}` parameter `{Part}` has no type"
-		));
-	};
-
-	let Left = Body[..Colon].trim();
-
-	let Type = Body[Colon + 1..].trim().to_string();
-
-	let (Optional, Name) = match Left.strip_suffix('?') {
-		Some(Stripped) => (true, Stripped.trim().to_string()),
-
-		None => (false, Left.to_string()),
-	};
-
-	if Name.is_empty() || Type.is_empty() {
-		return Err(format!(
-			"method `{Method}` parameter `{Part}` is incomplete"
-		));
+/// Returns an error naming the method when a parameter has an empty name or
+/// type.
+pub(super) fn Params(Method:&Method) -> Result<&[Method_Param], String> {
+	for Each in &Method.Params {
+		if Each.Name.is_empty() || Each.Type.is_empty() {
+			return Err(format!(
+				"method `{}` parameter `{}` is incomplete",
+				Method.Name, Each.Name
+			));
+		}
 	}
 
-	Ok(Param { Name, Type, Optional, Rest })
+	Ok(&Method.Params)
 }
 
-/// Derives a JS sample argument expression from a parameter's schema type.
-pub(super) fn Sample_Arg(Param:&Param) -> String {
-	Sample_Type(&Param.Type, Param.Rest)
-}
+/// Builds the sample argument expression for one method parameter.
+pub(super) fn Sample_Arg<'a>(
+	Param:&Method_Param,
 
-/// Derives a JS sample argument expression from an API parameter's schema
-/// type.
-pub(super) fn API_Arg(Param:&API_Param) -> String {
-	Sample_Type(&Param.Type, false)
-}
+	Allocator:&'a Allocator,
+) -> Argument<'a> {
+	if Param.Rest {
+		let Builder = AstBuilder::new(Allocator);
 
-/// Derives a JS sample argument expression from a schema type and rest flag.
-fn Sample_Type(Type:&str, Rest:bool) -> String {
-	if Rest {
-		if Type.contains("string") {
-			return "...[\".\"]".to_string();
+		let mut Elements:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
+			oxc_allocator::Vec::new_in(&Builder);
+
+		if Param.Type.contains("string") {
+			Elements.push(ArrayExpressionElement::from(
+				Expression::new_string_literal(
+					SPAN,
+					Allocator.alloc_str("."),
+					None,
+					&Builder,
+				),
+			));
 		}
 
-		return "...[]".to_string();
+		let Array = Expression::new_array_expression(SPAN, Elements, &Builder);
+
+		return Argument::new_spread_element(SPAN, Array, &Builder);
 	}
 
+	Argument::from(Sample_Type(&Param.Type, Allocator))
+}
+
+/// Builds the sample argument expression for one API parameter.
+pub(super) fn API_Arg<'a>(
+	Param:&API_Param,
+
+	Allocator:&'a Allocator,
+) -> Argument<'a> {
+	Argument::from(Sample_Type(&Param.Type, Allocator))
+}
+
+/// Builds a sample expression for a schema type text.
+fn Sample_Type<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
+	let Builder = AstBuilder::new(Allocator);
+
 	if Type.contains("DocumentSelector") {
-		return r#""*""#.to_string();
+		return Expression::new_string_literal(
+			SPAN,
+			Allocator.alloc_str("*"),
+			None,
+			&Builder,
+		);
 	}
 
 	if Type.contains("Metadata") {
-		return "{}".to_string();
+		let Properties:oxc_allocator::Vec<'a, ObjectPropertyKind<'a>> =
+			oxc_allocator::Vec::new_in(&Builder);
+
+		return Expression::new_object_expression(SPAN, Properties, &Builder);
 	}
 
 	if Type.contains("SemanticTokensLegend") {
-		return "{ tokenTypes: [], tokenModifiers: [] }".to_string();
+		let mut Properties:oxc_allocator::Vec<'a, ObjectPropertyKind<'a>> =
+			oxc_allocator::Vec::new_in(&Builder);
+
+		for Key in ["tokenTypes", "tokenModifiers"] {
+			let Elements:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
+				oxc_allocator::Vec::new_in(&Builder);
+
+			let Value =
+				Expression::new_array_expression(SPAN, Elements, &Builder);
+
+			Properties.push(ObjectPropertyKind::new_object_property(
+				SPAN,
+				PropertyKey::new_static_identifier(
+					SPAN,
+					Allocator.alloc_str(Key),
+					&Builder,
+				),
+				Value,
+				false,
+				&Builder,
+			));
+		}
+
+		return Expression::new_object_expression(SPAN, Properties, &Builder);
 	}
 
 	if Type.contains("Provider") {
-		return format!("__WaterSyntheticProvider({})", JSON_String(Type));
+		let mut Arguments:oxc_allocator::Vec<'a, Argument<'a>> =
+			oxc_allocator::Vec::new_in(&Builder);
+
+		Arguments.push(Argument::from(Expression::new_string_literal(
+			SPAN,
+			Allocator.alloc_str(Type),
+			None,
+			&Builder,
+		)));
+
+		let Callee = Expression::new_identifier(
+			SPAN,
+			Allocator.alloc_str("__WaterSyntheticProvider"),
+			&Builder,
+		);
+
+		return Expression::new_call_expression(
+			SPAN, Callee, None, Arguments, false, &Builder,
+		);
 	}
 
 	if Type.contains("string[]") {
-		return r#"["."]"#.to_string();
+		let mut Elements:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
+			oxc_allocator::Vec::new_in(&Builder);
+
+		Elements.push(ArrayExpressionElement::from(
+			Expression::new_string_literal(
+				SPAN,
+				Allocator.alloc_str("."),
+				None,
+				&Builder,
+			),
+		));
+
+		return Expression::new_array_expression(SPAN, Elements, &Builder);
 	}
 
 	if Type.contains("string") {
-		return r#""""#.to_string();
+		return Expression::new_string_literal(
+			SPAN,
+			Allocator.alloc_str(""),
+			None,
+			&Builder,
+		);
 	}
 
-	if Type.contains("Uri") {
-		return "__WaterSyntheticUri()".to_string();
-	}
+	for (Needle, Helper) in [
+		("Uri", "__WaterSyntheticUri"),
+		("Position", "__WaterSyntheticPosition"),
+		("Range", "__WaterSyntheticRange"),
+		("Location", "__WaterSyntheticLocation"),
+	] {
+		if Type.contains(Needle) {
+			let Arguments:oxc_allocator::Vec<'a, Argument<'a>> =
+				oxc_allocator::Vec::new_in(&Builder);
 
-	if Type.contains("Position") {
-		return "__WaterSyntheticPosition()".to_string();
-	}
+			let Callee = Expression::new_identifier(
+				SPAN,
+				Allocator.alloc_str(Helper),
+				&Builder,
+			);
 
-	if Type.contains("Range") {
-		return "__WaterSyntheticRange()".to_string();
-	}
-
-	if Type.contains("Location") {
-		return "__WaterSyntheticLocation()".to_string();
+			return Expression::new_call_expression(
+				SPAN, Callee, None, Arguments, false, &Builder,
+			);
+		}
 	}
 
 	if Type.contains("boolean") {
-		return "false".to_string();
+		return Expression::new_boolean_literal(SPAN, false, &Builder);
 	}
 
 	if Type.contains("number") {
-		return "0".to_string();
+		return Expression::new_numeric_literal(SPAN, 0.0, None, &Builder);
 	}
 
-	"undefined".to_string()
-}
-
-/// JSON-encodes a string for generated JavaScript; falls back to `""` when
-/// encoding fails.
-pub(super) fn JSON_String(Text:&str) -> String {
-	serde_json::to_string(Text).unwrap_or_else(|_| r#""""#.to_string())
+	Expression::new_identifier(SPAN, Allocator.alloc_str("undefined"), &Builder)
 }

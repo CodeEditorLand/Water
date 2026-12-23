@@ -24,11 +24,11 @@
 //!   `routes` and the canonical `RouteRecord` fallback map valid named routes
 //!   to `ProductTile`, valid combinations/profiles/overlays to
 //!   `DriverCandidate`, and gated/invalid rows to `Classified`; `routeCounts`
-//!   records `4` / `146` / `903` of the route total emitted in
+//!   records `4` / `172` / `999` of the route total emitted in
 //!   `Emit/Summary.json`, and the combination/profile/overlay counts are read
-//!   from the same manifest; `Check` validates the route section; and rebuilding
-//!   preserves promoted surface `ProductTile` rows (including the real
-//!   `Target` ledger's `402` when present).
+//!   from the same manifest; `Check` validates the route section; and
+//!   rebuilding preserves promoted surface `ProductTile` rows (including the
+//!   real `Target` ledger's `402` when present).
 //!
 //! ## Limits
 //!
@@ -60,12 +60,13 @@ fn Write(Dir:&Path, Name:&str, Value:&Value) {
 
 /// Reads one generator-emitted route count from `Emit/Summary.json`.
 fn Route_Count(Key:&str) -> u64 {
-	let Summary:Value = serde_json::from_str(include_str!("../../Emit/Summary.json"))
-		.expect("Emit/Summary.json parses");
+	let Summary:Value =
+		serde_json::from_str(include_str!("../../Emit/Summary.json"))
+			.expect("Emit/Summary.json parses");
 
-	Summary["route"]["counts"][Key]
-		.as_u64()
-		.unwrap_or_else(|| panic!("missing route summary count {Key}: {Summary}"))
+	Summary["route"]["counts"][Key].as_u64().unwrap_or_else(|| {
+		panic!("missing route summary count {Key}: {Summary}")
+	})
 }
 
 /// Reads the generator-emitted route total from `Emit/Summary.json`.
@@ -1574,7 +1575,7 @@ fn RouteState_Maps_Policy_Route_Section_To_States() {
 }
 
 /// Proves the canonical `RouteRecord` fallback populates the full emitted route
-/// section with `4` `ProductTile`, `146` `DriverCandidate` and `903`
+/// section with `4` `ProductTile`, `172` `DriverCandidate` and `999`
 /// `Classified` rows and that `Check` accepts it.
 #[test]
 fn RouteState_Route_Section_Full_Coverage_Counts() {
@@ -1585,8 +1586,8 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 	assert_eq!(
 		Value["routeCounts"],
 		json!({
-			"Classified": 903,
-			"DriverCandidate": 146,
+			"Classified": 999,
+			"DriverCandidate": 172,
 			"ProductTile": 4,
 			"total": Route_Total(),
 		})
@@ -1596,9 +1597,9 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 
 	assert_eq!(Value["counts"]["routeProductTile"], json!(4));
 
-	assert_eq!(Value["counts"]["routeDriverCandidate"], json!(146));
+	assert_eq!(Value["counts"]["routeDriverCandidate"], json!(172));
 
-	assert_eq!(Value["counts"]["routeClassified"], json!(903));
+	assert_eq!(Value["counts"]["routeClassified"], json!(999));
 
 	assert_eq!(Value["inputs"]["Policy"]["routes"], json!(Route_Total()));
 
@@ -1627,7 +1628,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["State"].as_str() == Some("DriverCandidate"))
 			.count(),
-		146
+		172
 	);
 
 	assert_eq!(
@@ -1635,7 +1636,7 @@ fn RouteState_Route_Section_Full_Coverage_Counts() {
 			.iter()
 			.filter(|Row| Row["State"].as_str() == Some("Classified"))
 			.count(),
-		903
+		999
 	);
 
 	for ID in ["R1", "R2", "R3", "R42"] {
@@ -1714,8 +1715,8 @@ fn RouteState_Route_Section_Preserves_Surface_ProductTile() {
 	assert_eq!(
 		Value["routeCounts"],
 		json!({
-			"Classified": 903,
-			"DriverCandidate": 146,
+			"Classified": 999,
+			"DriverCandidate": 172,
 			"ProductTile": 4,
 			"total": Route_Total(),
 		})
@@ -1843,8 +1844,8 @@ fn Real_Target_Keeps_Surface_ProductTile_402_And_Route_Counts() {
 	assert_eq!(
 		Value["routeCounts"],
 		json!({
-			"Classified": 903,
-			"DriverCandidate": 146,
+			"Classified": 999,
+			"DriverCandidate": 172,
 			"ProductTile": 4,
 			"total": Route_Total(),
 		})

@@ -28,19 +28,21 @@ export interface MainContextMethodRow {
 	readonly Surface: string;
 }
 
-export const MAIN_CONTEXT_ROWS = __SHAPES__;
+export const MAIN_CONTEXT_ROWS =
+	[] as unknown as readonly MainContextShapeRow[];
 
-export const MAIN_CONTEXT_METHODS = __METHODS__;
+export const MAIN_CONTEXT_METHODS =
+	[] as unknown as readonly MainContextMethodRow[];
 
-export const MAIN_CONTEXT_COUNT = __SHAPE_COUNT__;
+export const MAIN_CONTEXT_COUNT = 0;
 
-export const METHOD_COUNT = __METHOD_COUNT__;
+export const METHOD_COUNT = 0;
 
-export const RELAY_COUNT = __RELAY_COUNT__;
+export const RELAY_COUNT = 0;
 
-export const UPSTREAM_COUNT = __UPSTREAM_COUNT__;
+export const UPSTREAM_COUNT = 0;
 
-export const DIGEST = __DIGEST__;
+export const DIGEST = "";
 
 export type MainContextShape = (typeof MAIN_CONTEXT_ROWS)[number];
 
@@ -48,7 +50,9 @@ export type MainContextMethod = (typeof MAIN_CONTEXT_METHODS)[number];
 
 export const MAIN_CONTEXT_BY_SURFACE: Readonly<
 	Record<string, MainContextShapeRow>
-> = __SHAPE_MAP__;
+> = Object.fromEntries(
+	MAIN_CONTEXT_ROWS.map((Row) => [Row.Surface, Row]),
+) as unknown as Readonly<Record<string, MainContextShapeRow>>;
 
 export function Find_Shape(Surface: string): MainContextShapeRow | undefined {
 	return MAIN_CONTEXT_BY_SURFACE[Surface];
@@ -56,7 +60,9 @@ export function Find_Shape(Surface: string): MainContextShapeRow | undefined {
 
 export const MAIN_CONTEXT_METHOD_BY_KEY: Readonly<
 	Record<string, MainContextMethodRow>
-> = __METHOD_MAP__;
+> = Object.fromEntries(
+	MAIN_CONTEXT_METHODS.map((Row) => [`${Row.Surface}/${Row.Method}`, Row]),
+) as unknown as Readonly<Record<string, MainContextMethodRow>>;
 
 export function Find_Method(
 	Surface: string,

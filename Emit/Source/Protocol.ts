@@ -24,7 +24,9 @@ export type ProtocolShapeName = ProtocolShape["name"];
 
 export const PROTOCOL_SHAPE_BY_NAME: Readonly<
 	Record<ProtocolShapeName, ProtocolShapeRow>
-> = __MAP__;
+> = Object.fromEntries(
+	PROTOCOL_SHAPES.map((Row) => [Row.name, Row]),
+) as unknown as Readonly<Record<ProtocolShapeName, ProtocolShapeRow>>;
 
 export function FindShape(
 	Name: ProtocolShapeName,

@@ -19,11 +19,15 @@
 //!   returning the number of generated files emitted.
 //! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows, a
 //!   `SurfaceRow` interface, a literal `SurfaceID` union derived from the rows,
-//!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` through the
-//!   sibling `SurfaceTable.ts` template compiled by `Compile::Template!`
-//!   (substituting `__TABLE__`).
+//!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` by patching
+//!   the authored `SurfaceTable.ts` skeleton through the TypeScript machine: OXC
+//!   parses the skeleton, replaces only the `SURFACE_TABLE` initialiser with a
+//!   typed `Model::Value`, renders it through OXC codegen and typechecks the
+//!   result with tsrs.
 //! - `MUST` emit the present typed tables from `Emit::Tables` and re-export
-//!   every emitted module from `Module.ts` in sorted order.
+//!   every emitted module from `Module.ts` in sorted order through a TypeScript
+//!   `Model::Module` (authored re-export text sections) parsed and typechecked
+//!   by the machine.
 //! - `MUST` scaffold `<Element>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.
@@ -47,8 +51,10 @@
 //! - Alias rows are retained by their exact product `id` even though their
 //!   canonical `surface` names a schema symbol that is not itself a
 //!   `ProductTile`.
-//! - Does not parse or typecheck TypeScript; the Element's own `tsconfig.check`
-//!   verifies the generated tree.
+//! - The TypeScript machine parses, renders and typechecks each generated module;
+//!   `Module.ts` re-export statements stay authored text sections because the
+//!   model has no re-export node.
+//! - The Element's own `tsconfig.check` still verifies the generated tree.
 //!
 //! Because: no Element consumes a generated shared TypeScript surface tree at
 //! HEAD. `Wind` dropped its target (its tracked reader is
@@ -60,15 +66,14 @@ use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
+use Syntactic::TypeScript::Machine;
 
 /// Manifest file recording the relative paths this generator emitted.
 const MANIFEST:&str = ".Water_Emit.json";
 
-/// Tracks the SurfaceTable.ts template so cargo rebuilds when it changes.
-const _SurfaceTable_Source:&str = include_str!("SurfaceTable.ts");
-
-/// Compiled `SurfaceTable.ts` template (Rest, build time).
-const SurfaceTable_Template:&str = Compile::Template!("Source/SurfaceTable.ts");
+/// Authored `SurfaceTable.ts` skeleton the TypeScript machine patches; `include_str!`
+/// tracks it so cargo rebuilds when it changes.
+const SurfaceTable_Skeleton:&str = include_str!("SurfaceTable.ts");
 
 /// Sorted Element names that consume the shared TypeScript surface tree.
 ///
@@ -202,49 +207,59 @@ fn Read_Rows(WaterDir:&Path) -> Result<Vec<Row>, String> {
 	Ok(Rows.into_values().collect())
 }
 
-/// Renders one compact JSON row matching the shared `SurfaceTable` shape.
-fn Row_Text(Row:&Row) -> String {
-	Tabular::JSON::Text(&serde_json::json!({
-		"declared": Row.Declared,
-		"id": Row.ID,
-		"kind": Row.Kind,
-		"name": Row.Name,
-		"namespace": Row.Namespace,
-		"observed": Row.Observed,
-		"surface": Row.Surface,
-	}))
-	.unwrap_or_default()
+/// Composes one shared surface row as a typed inline object value.
+fn Row_Value(Row:&Row) -> Syntactic::TypeScript::Model::Value {
+	use Syntactic::TypeScript::Model::Value;
+
+	Value::InlineObject(vec![
+		("declared".to_string(), Value::Bool(Row.Declared)),
+		("id".to_string(), Value::String(Row.ID.clone())),
+		("kind".to_string(), Value::String(Row.Kind.clone())),
+		("name".to_string(), Value::String(Row.Name.clone())),
+		("namespace".to_string(), Value::String(Row.Namespace.clone())),
+		("observed".to_string(), Value::Bool(Row.Observed)),
+		("surface".to_string(), Value::String(Row.Surface.clone())),
+	])
 }
 
-/// Renders `Configuration/Generated/SurfaceTable.ts` from the rows.
-fn Surface_Source(Rows:&[Row]) -> String {
-	let RowItems:Vec<String> = Rows.iter().map(Row_Text).collect();
+/// Renders `Configuration/Generated/SurfaceTable.ts` through the TypeScript machine.
+fn Surface_Source(Rows:&[Row]) -> Result<String, String> {
+	use Syntactic::TypeScript::Model::{Type, Value};
 
-	let Table_Text = Hosted::TS::Const_Satisfies::Fn(
-		&Hosted::TS::Array::Fn(&RowItems),
-		"readonly SurfaceRow[]",
+	let RowItems:Vec<Value> = Rows.iter().map(Row_Value).collect();
+
+	let Table = Value::Satisfies(
+		Box::new(Value::AsConst(Box::new(Value::Array(RowItems)))),
+		Type::ReadonlyArray(Box::new(Type::Named("SurfaceRow".to_string()))),
 	);
 
-	Hosted::Template::Apply::Fn(
-		SurfaceTable_Template,
-		&[("__TABLE__", &Table_Text)],
-	)
+	let Patches:[(String, Value); 1] = [("SURFACE_TABLE".to_string(), Table)];
+
+	Machine::Run(SurfaceTable_Skeleton, &Patches)
+		.map_err(|Error| format!("SurfaceTable.ts:{}", Error))
 }
 
-/// Renders `Configuration/Generated/Module.ts`, the generated module index.
-fn Module_Source(Emitted:&BBTreeSet<String>) -> String {
-	let Items:Vec<String> = Emitted
+/// Renders `Configuration/Generated/Module.ts`, the generated module index,
+/// through the TypeScript machine.
+fn Module_Source(
+	Emitted:&BBTreeSet<String>,
+
+	At:&Path,
+) -> Result<String, String> {
+	use Syntactic::TypeScript::Model::{Module, Section};
+
+	let Sections:Vec<Section> = Emitted
 		.iter()
 		.filter(|File| *File != "Module.ts" && File.ends_with(".ts"))
 		.map(|File| {
-			Hosted::TS::Export_From::Fn(&format!(
-				"./{}.js",
-				File.strip_suffix(".ts").unwrap_or(File)
-			))
+			let Stem = File.strip_suffix(".ts").unwrap_or(File.as_str());
+
+			Section::Text(format!("export * from \"./{Stem}.js\";\n"))
 		})
 		.collect();
 
-	Hosted::TS::Lines::Fn(&Items)
+	Machine::Module_At(&Module { Sections }, At)
+		.map_err(|Error| format!("Module.ts:{}", Error))
 }
 
 /// Renders the override scaffold README for `Name`.
@@ -327,7 +342,7 @@ pub fn Write_Element(
 
 	crate::Write::Fn(
 		&Generated.join("SurfaceTable.ts"),
-		&Surface_Source(&Rows),
+		&Surface_Source(&Rows)?,
 	)?;
 
 	Emitted.insert("SurfaceTable.ts".into());
@@ -336,7 +351,10 @@ pub fn Write_Element(
 
 	Count += crate::Tables::Write(&Generated, &Tables, &mut Emitted)?;
 
-	crate::Write::Fn(&Generated.join("Module.ts"), &Module_Source(&Emitted))?;
+	crate::Write::Fn(
+		&Generated.join("Module.ts"),
+		&Module_Source(&Emitted, &Generated.join("Module.ts"))?,
+	)?;
 
 	Emitted.insert("Module.ts".into());
 

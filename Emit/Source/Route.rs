@@ -11,8 +11,8 @@
 //! - `Selection` also records the full ledger summary counts (`Total`,
 //!   `Invalid`, `Routes`, `Combinations`, `Combinations_Valid`,
 //!   `Combinations_Invalid`, `Profiles`, `Overlays`, `Valid` and `Gate`) so
-//!   `Emit::Summary` can emit the route summary manifest without re-reading
-//!   the ledger.
+//!   `Emit::Summary` can emit the route summary manifest without re-reading the
+//!   ledger.
 //! - `MUST` preserve the invalid combination invariant reasons in sorted
 //!   `Invariants` and keep every selected row sorted by `ID`.
 //! - `Mountain_Source(<Selection>) -> String`: renders
@@ -123,16 +123,27 @@ pub struct Selection {
 fn Empty() -> Selection {
 	Selection {
 		Rows:Vec::new(),
+
 		Invariants:Vec::new(),
+
 		Total:0,
+
 		Invalid:0,
+
 		Routes:0,
+
 		Combinations:0,
+
 		Combinations_Valid:0,
+
 		Combinations_Invalid:0,
+
 		Profiles:0,
+
 		Overlays:0,
+
 		Valid:0,
+
 		Gate:0,
 	}
 }
@@ -267,7 +278,7 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 
 			"Overlay" => Overlays += 1,
 
-			_ => {}
+			_ => {},
 		}
 
 		match Status {
@@ -275,7 +286,7 @@ pub fn Read(WaterDir:&Path) -> Result<Selection, String> {
 
 			"Gate" => Gate += 1,
 
-			_ => {}
+			_ => {},
 		}
 
 		if Status == "Invalid" {
