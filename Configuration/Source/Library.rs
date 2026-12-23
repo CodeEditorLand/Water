@@ -60,6 +60,9 @@ pub mod Example;
 /// Parsed, technology-agnostic graph.
 pub mod Fabric;
 
+/// Water's custom export dialect.
+pub mod Export;
+
 /// One gap row.
 pub mod Gap;
 

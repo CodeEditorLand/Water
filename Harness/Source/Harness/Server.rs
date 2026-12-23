@@ -1,4 +1,4 @@
-//! # Harness::Harness::Server: build and locate the VS Code server tree
+//! # Harness::Harness::Server: build and locate Rest's server tree
 //!
 //! ## Contract
 //!
@@ -8,9 +8,11 @@
 //!   serialised working-directory guard that restores the previous directory on
 //!   every exit path.
 //! - `Root(RestRoot) -> Result<PathBuf, String>`: resolves Rest's own
-//!   `Layout::Default` target into the absolute tree root.
+//!   `Layout::Default` target (`Element/Rest/Target/Microsoft/VSCode`) into the
+//!   absolute tree root; this compiled custom build is the server the probe
+//!   attaches to, not upstream's `Dependency/.../Editor/out`.
 //! - `Entry(ServerRoot) -> Result<String, String>`: picks `serve.js` first and
-//!   falls back to `out/server-main.js`.
+//!   falls back to `out/server-main.js` inside Rest's target tree.
 //! - `Target(RestRoot) -> PathBuf`: Rest's `Layout::Default` target,
 //!   unresolved.
 //! - `Reusable(RestRoot) -> bool` and `Reusable_Tree(Tree) -> bool`: whether
@@ -45,7 +47,8 @@ impl Drop for CwdGuard {
 	fn drop(&mut self) { let _ = std::env::set_current_dir(&self.Previous); }
 }
 
-/// Rest's `Layout::Default` target tree for `RestRoot` (unresolved).
+/// Rest's `Layout::Default` target tree for `RestRoot` (unresolved):
+/// `Element/Rest/Target/Microsoft/VSCode`.
 pub fn Target(RestRoot:&Path) -> PathBuf {
 	RestRoot.join(Rest::Layout::Default::Fn().Target)
 }
@@ -69,8 +72,9 @@ pub fn Reusable(RestRoot:&Path) -> bool {
 	Reusable_Tree(&Hosted::File::Canonical::Fn(&Target(RestRoot)))
 }
 
-/// Compiles the server tree through the Rest library, or reuses the built
-/// tree when `Reusable` holds.
+/// Compiles Rest's custom server tree through the Rest library, or reuses the
+/// built tree when `Reusable` holds. The harness never launches upstream's
+/// `out` tree; `Root` resolves this same `Layout::Default` target.
 ///
 /// # Errors
 ///

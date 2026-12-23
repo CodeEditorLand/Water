@@ -2,44 +2,105 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Repo:&Path) -> Result<Report::Struct, String>`: reads `vscode.d.ts`
-//!   (namespaces, declarations, members), `extHost.protocol.ts` (`*Shape`
-//!   interfaces, `$` methods, `$register*`, `createProxyIdentifier`),
-//!   `languageFeatures.ts` + `extHost.api.impl.ts` (schema `languages` methods,
-//!   including proposed-API methods not present in `vscode.d.ts`),
-//!   `extensions/*/package.json` (manifests, contributions, activation events)
-//!   and counts feature directories under `src/vs/{workbench,editor}/contrib`
-//!   and `src/vs/platform`.
+//! - `Fn(Repo:&Path) -> Result<Report::Struct, String>`: prefers Rest's
+//!   declared fact tables under `<Land>/Element/Rest/Generated/Fact/` when
+//!   `vscode-dts.json` (Dts inventory), `vscode-protocol.json` (protocol +
+//!   inventory) and `vscode-schema.json` (`Schema::Model`) are all present:
+//!   reads those files instead of parsing `vscode.d.ts`, `extHost.protocol.ts`,
+//!   `languageFeatures.ts` or `extHost.api.impl.ts`. Falls back to the OXC
+//!   parse path (`Schema::Schema::Inventory::Parse::Fn`,
+//!   `Schema::Schema::Parse::Fn`, `Schema::Schema::Inventory::Parse::Protocol`)
+//!   when any of the three tables is absent.
+//! - `MUST` locate the Land root by walking `Repo`'s ancestors for
+//!   `Element/Rest/Generated/Fact` (`Repo` is normally
+//!   `<Land>/Dependency/Microsoft/Dependency/Editor`, so Land is four levels
+//!   up); it never reads facts from a hard-coded checkout path.
 //! - `MUST` build `Port`/`Wire` rows for each `VSCodeAPI/<Namespace>/<Name>`
 //!   surface and each `ExtHostRPC/<Shape>` surface, wired to
 //!   `Boundary/RPCProtocol` → `Host/ExtHost` → `Capability/OS`, plus
 //!   `Node/<builtin>` surfaces for the fixed builtin list.
 //! - `MUST` produce one weave `R3` via `Fabric::Enumerate::Fn` with one
 //!   technology selected per port (`JS`, else `Node`, else `Rust`, else `OS`).
-//! - Refuses a missing `vscode.d.ts` or `extHost.protocol.ts` with the file
-//!   label (mechanism: `Result` from `File::Read` mapped to `String`).
+//! - `MUST` always read extension manifests (`extensions/*/package.json`) and
+//!   feature directories from `Repo`; the declared fact tables do not carry
+//!   them.
+//! - Refuses a missing `vscode.d.ts` or `extHost.protocol.ts` on the fallback
+//!   path with the file label, and a present but unreadable or malformed fact
+//!   table with the table name (mechanism: `Result` from `File::Read` /
+//!   `serde_json` mapped to `String`).
 //! - Refuses an illegal weave (mechanism: `Result` from `Fabric::Enumerate`).
 //!
 //! ## Limits
 //!
+//! - The declared fact tables are generated at runtime by Rest's `facts` verb
+//!   and may be absent; absence of any one of `vscode-dts.json`,
+//!   `vscode-protocol.json` or `vscode-schema.json` falls back to the full
+//!   parse.
+//! - `vscode-api.json` and `vscode-types.json` are not read here: the Dts
+//!   inventory, protocol inventory and schema model already carry the counts
+//!   and the `languages` methods this adapter needs.
 //! - Declaration and shape counts come from OXC AST nodes via
-//!   `Schema::Schema::Inventory`; feature directories are only counted, not
-//!   inspected.
+//!   `Schema::Schema::Inventory` (or the same inventory serialized by Rest);
+//!   feature directories are only counted, not inspected.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-/// Counts the directories directly under `Path` via `Walk::Directories`.
-fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories::Fn(Path) }
+/// The declared protocol table Rest writes beside `vscode-schema.json`.
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Protocol_Table {
+	/// Inventory counts and shape method/signature lists.
+	Inventory:Schema::Schema::Inventory::Protocol,
+}
 
-/// Parses the repository at `Repo` into a report + Fabric.
-///
-/// # Errors
-///
-/// Returns `Err` when `vscode.d.ts` or `extHost.protocol.ts` cannot be read,
-/// or when `Fabric::Enumerate` rejects the generated weave.
-pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
+/// Reads one declared fact table from `Dir`, naming the table on failure.
+fn Read_Fact<Data:serde::de::DeserializeOwned>(
+	Dir:&Path,
+
+	Name:&str,
+) -> Result<Data, String> {
+	let Path = Dir.join(Name);
+
+	let Text = Hosted::File::Read::Fn(&Path)
+		.map_err(|Error| format!("{}: {}", Name, Error))?;
+
+	serde_json::from_str(&Text).map_err(|Error| format!("{}: {}", Name, Error))
+}
+
+/// Locates Rest's declared fact directory for `Repo`, or `None` when the
+/// three tables this adapter reads are not all present.
+fn Facts(Repo:&Path) -> Option<PathBuf> {
+	for Ancestor in Repo.ancestors() {
+		let Dir = Ancestor
+			.join("Element")
+			.join("Rest")
+			.join("Generated")
+			.join("Fact");
+
+		if Dir.join("vscode-dts.json").is_file()
+			&& Dir.join("vscode-protocol.json").is_file()
+			&& Dir.join("vscode-schema.json").is_file()
+		{
+			return Some(Dir);
+		}
+	}
+
+	None
+}
+
+/// The full OXC parse path used when Rest's declared fact tables are absent.
+fn Fallback(
+	Repo:&Path,
+) -> Result<
+	(
+		Schema::Schema::Inventory::Dts,
+		Vec<Schema::Schema::Method>,
+		Schema::Schema::Inventory::Protocol,
+	),
+	String,
+> {
 	let DtsPath = Repo.join("src/vscode-dts/vscode.d.ts");
 
 	let DtsText = Hosted::File::Read::Fn(&DtsPath)
@@ -47,21 +108,6 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 	let Dts = Schema::Schema::Inventory::Parse::Fn(&DtsText, &DtsPath)?;
 
-	let Namespaces = Dts.Namespaces;
-
-	let Declarations = Dts.Declarations;
-
-	let Members = Dts.Members;
-
-	let mut Surface = Dts.Surface;
-
-	// The schema parser reads `languageFeatures.ts` and `extHost.api.impl.ts`,
-	// which expose proposed-API language methods (for example
-	// `registerMultiDocumentHighlightProvider`) whose declarations live in
-	// `vscode.proposed.*.d.ts` rather than `vscode.d.ts`. Union those schema
-	// method surfaces into the fabric so the dictionary and generated tree
-	// cover every language method. Fixture trees without the schema sources
-	// keep the vscode.d.ts-only surface set.
 	let LanguageFeatures = Repo
 		.join("src")
 		.join("vs")
@@ -78,25 +124,16 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		.join("common")
 		.join("extHost.api.impl.ts");
 
-	if LanguageFeatures.is_file() && ExtHost.is_file() {
-		let Model = Schema::Schema::Parse::Fn(&LanguageFeatures, &ExtHost)?;
-
-		let mut Known:BBTreeSet<String> = Surface
-			.iter()
-			.map(|(Namespace, Name)| {
-				format!("VSCodeAPI/{}/{}", Namespace, Name)
-			})
-			.collect();
-
-		for Method in Model.Methods.iter() {
-			if Known.insert(format!(
-				"VSCodeAPI/{}/{}",
-				Method.Namespace, Method.Name
-			)) {
-				Surface.push((Method.Namespace.clone(), Method.Name.clone()));
-			}
-		}
-	}
+	// The schema parser reads `languageFeatures.ts` and `extHost.api.impl.ts`,
+	// which expose proposed-API language methods (for example
+	// `registerMultiDocumentHighlightProvider`) whose declarations live in
+	// `vscode.proposed.*.d.ts` rather than `vscode.d.ts`. Fixture trees without
+	// the schema sources keep the vscode.d.ts-only surface set.
+	let Methods = if LanguageFeatures.is_file() && ExtHost.is_file() {
+		Schema::Schema::Parse::Fn(&LanguageFeatures, &ExtHost)?.Methods
+	} else {
+		Vec::new()
+	};
 
 	let ProtocolPath =
 		Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
@@ -108,6 +145,60 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		&ProtocolText,
 		&ProtocolPath,
 	)?;
+
+	Ok((Dts, Methods, Protocol))
+}
+
+/// Counts the directories directly under `Path` via `Walk::Directories`.
+fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories::Fn(Path) }
+
+/// Parses the repository at `Repo` into a report + Fabric.
+///
+/// # Errors
+///
+/// Returns `Err` when a present declared fact table cannot be read or decoded,
+/// when `vscode.d.ts` or `extHost.protocol.ts` cannot be read on the fallback
+/// path, or when `Fabric::Enumerate` rejects the generated weave.
+pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
+	let (Dts, Methods, Protocol) = match Facts(Repo) {
+		Some(Dir) => {
+			let Dts:Schema::Schema::Inventory::Dts =
+				Read_Fact(&Dir, "vscode-dts.json")?;
+
+			let Table:Protocol_Table = Read_Fact(&Dir, "vscode-protocol.json")?;
+
+			let Model:Schema::Schema::Model =
+				Read_Fact(&Dir, "vscode-schema.json")?;
+
+			(Dts, Model.Methods, Table.Inventory)
+		},
+
+		None => Fallback(Repo)?,
+	};
+
+	let Namespaces = Dts.Namespaces;
+
+	let Declarations = Dts.Declarations;
+
+	let Members = Dts.Members;
+
+	let mut Surface = Dts.Surface;
+
+	// Union the schema `languages` methods into the fabric so the dictionary
+	// and generated tree cover every language method, including proposed-API
+	// methods not present in `vscode.d.ts`.
+	let mut Known:BBTreeSet<String> = Surface
+		.iter()
+		.map(|(Namespace, Name)| format!("VSCodeAPI/{}/{}", Namespace, Name))
+		.collect();
+
+	for Method in Methods.iter() {
+		if Known
+			.insert(format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name))
+		{
+			Surface.push((Method.Namespace.clone(), Method.Name.clone()));
+		}
+	}
 
 	let Shapes = Protocol.Shapes;
 

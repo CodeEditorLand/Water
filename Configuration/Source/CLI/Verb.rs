@@ -310,7 +310,9 @@ pub enum Enum {
 	/// Run the live VS Code server harness and write the drained events JSON
 	#[command(name = "Harness")]
 	Harness {
-		/// The VS Code editor repository
+		/// The upstream VS Code editor checkout (environment roots); the
+		/// probed server is Rest's build at
+		/// Element/Rest/Target/Microsoft/VSCode
 		#[arg(long = "Editor")]
 		Editor:PathBuf,
 

@@ -65,10 +65,12 @@ use serde_json::Value;
 /// Runs the full live harness and returns the events JSON (the durable ledger
 /// export).
 ///
-/// `Editor` is the VS Code checkout, `WaterDir` is the harness output root
-/// (normally `Element/Water/Target`), and `Port` is the node inspector port
-/// (`127.0.0.1:<Port>`). The supervisor owns every stage; this entry point
-/// delegates to `Supervisor::Fn`.
+/// `Editor` is the upstream VS Code checkout used for the environment roots,
+/// `WaterDir` is the harness output root (normally `Element/Water/Target`),
+/// and `Port` is the node inspector port (`127.0.0.1:<Port>`). The server
+/// that is launched and probed is Rest's compiled build
+/// (`Element/Rest/Target/Microsoft/VSCode`). The supervisor owns every stage;
+/// this entry point delegates to `Supervisor::Fn`.
 pub async fn Fn(
 	Editor:&Path,
 

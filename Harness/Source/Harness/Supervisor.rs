@@ -4,10 +4,12 @@
 //!
 //! - `Fn(Editor, WaterDir, Port) -> Result<Value, String>`: owns the whole live
 //!   loop: argument validation, ephemeral environment, Rest server cache
-//!   build/reuse, synthetic extension preparation, inspector ports, launch,
-//!   extension-host handshake, probe install/attach/switch, activation, drain,
-//!   durable store merge and full-ledger export (`Events::From_Store`),
-//!   process-group cleanup and log capture.
+//!   build/reuse (`Rest::Layout::Default` target
+//!   `Element/Rest/Target/Microsoft/VSCode`), synthetic extension preparation
+//!   into that tree, inspector ports, launch, extension-host handshake, probe
+//!   install/attach/switch, activation, drain, durable store merge and
+//!   full-ledger export (`Events::From_Store`), process-group cleanup and log
+//!   capture.
 //! - `Store_Open(WaterDir) -> Result<(Arc<Mutex<Store>>, Option<(u64, u64)>),
 //!   String>`: opens the durable events ledger and returns its last mark.
 //! - `MUST` keep the same refusal labels as `Harness::Fn` and always reach
@@ -154,7 +156,9 @@ pub fn Store_Open(
 	Ok((Store, Mark))
 }
 
-/// Builds or reuses the Rest server tree and resolves its entry.
+/// Builds or reuses Rest's custom server tree (`Element/Rest/Target/Microsoft/
+/// VSCode`) and resolves its entry; the probe targets this build, not
+/// upstream's `out`.
 async fn Server_Cache(
 	WaterDir:&Path,
 ) -> Result<(std::path::PathBuf, String), String> {

@@ -2,14 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` holds the counts parsed by `VSCode::Parse::Fn` from `vscode.d.ts`
-//!   (`Namespaces`, `Declarations`, `Members`), `extHost.protocol.ts`
-//!   (`Shapes`, `DollarMethods`, `ProxyIdentifiers`, `RegisterMethods`),
-//!   extension manifests (`Manifests`, `Commands`, `Languages`, `Grammars`,
-//!   `Menus`, `Views`, `Configurations`, `ActivationEvents`) and feature
-//!   directories (`WorkbenchContribs`, `EditorContribs`, `PlatformDirs`), plus
-//!   the built `Fabric` and the parsed `extHost.protocol.ts` inventory
-//!   (`Protocol`) that `CLI::Run::VSCode` writes as `Protocol.json`.
+//! - `Struct` holds the counts `VSCode::Parse::Fn` reads from Rest's declared
+//!   fact tables (`vscode-dts.json`, `vscode-protocol.json`) or, when those are
+//!   absent, parses from `vscode.d.ts` (`Namespaces`, `Declarations`,
+//!   `Members`) and `extHost.protocol.ts` (`Shapes`, `DollarMethods`,
+//!   `ProxyIdentifiers`, `RegisterMethods`), extension manifests (`Manifests`,
+//!   `Commands`, `Languages`, `Grammars`, `Menus`, `Views`, `Configurations`,
+//!   `ActivationEvents`) and feature directories (`WorkbenchContribs`,
+//!   `EditorContribs`, `PlatformDirs`), plus the built `Fabric` and the
+//!   protocol inventory (`Protocol`, from Rest's `vscode-protocol.json` or the
+//!   `extHost.protocol.ts` parse) that `CLI::Run::VSCode` writes as
+//!   `Protocol.json`.
 //!
 //! ## Limits
 //!

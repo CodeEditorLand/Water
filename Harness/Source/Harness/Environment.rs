@@ -6,7 +6,9 @@
 //!   `<WaterDir>/Harness/Environment/production`.
 //! - `Provision(Editor, WaterDir) -> Result<usize, String>`: delegates to
 //!   `Environment::Environment::Fn(Editor, <directory>, "production")` and
-//!   returns the installed count.
+//!   returns the installed count. `Editor` is the upstream checkout that
+//!   supplies the environment roots; the probed server itself is Rest's
+//!   compiled build (`Harness::Server`).
 //! - Refuses a failing provisioner (missing `package.json`, failing `pnpm
 //!   install`) when `Environment::Environment::Fn` returns `Err`
 //!   (`Environment_Failed: <message>`, mechanism: `Result` via `map_err`).

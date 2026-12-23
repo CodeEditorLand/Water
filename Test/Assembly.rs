@@ -12,18 +12,22 @@
 //!   and repository merge is idempotent and refuses conflicts
 //!   (`Digest_Conflict`).
 //! - Proves the higher-level flows: `Example::Fn` runs the full loop and writes
-//!   tile/clone files, `VSCode::Parse::Fn` builds a fabric from a fixture tree,
-//!   wafer clone creates a child and refuses depth out of range
-//!   (`Depth_Exceeded`), promoter classification matches prefixes and falls
-//!   back to semantic, and shared path and token helpers normalise, relate,
-//!   slug, split, compare and key.
+//!   tile/clone files, `VSCode::Parse::Fn` builds a fabric from a fixture tree
+//!   (the OXC fallback path) and from Rest's declared fact tables when
+//!   `vscode-dts.json`, `vscode-protocol.json` and `vscode-schema.json` are
+//!   present (without any `vscode.d.ts` or `extHost.protocol.ts` source), wafer
+//!   clone creates a child and refuses depth out of range (`Depth_Exceeded`),
+//!   promoter classification matches prefixes and falls back to semantic, and
+//!   shared path and token helpers normalise, relate, slug, split, compare and
+//!   key.
 //! - `MUST` fail when any rule does not hold (mechanism: `assert!` /
 //!   `assert_eq!` panics).
 //!
 //! ## Limits
 //!
-//! - `Example_Runs_Full_Loop` and `VSCode_Parse_Builds_Fabric_From_Fixture`
-//!   write under the system temp directory and remove it afterwards.
+//! - `Example_Runs_Full_Loop`, `VSCode_Parse_Builds_Fabric_From_Fixture` and
+//!   `VSCode_Parse_Prefers_Rest_Fact_Tables` write under the system temp
+//!   directory and remove it afterwards.
 //! - The suite exercises no network or real Node/V8 target; targets are
 //!   loopback or fixture trees only.
 //!
@@ -386,7 +390,8 @@ fn Example_Runs_Full_Loop() {
 }
 
 /// Asserts `VSCode::Parse::Fn` counts the fixture namespaces, shapes,
-/// manifests, contributions and fabric entries.
+/// manifests, contributions and fabric entries through the OXC fallback path
+/// (no Rest fact tables exist above the fixture).
 #[test]
 fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 	let Root = std::env::temp_dir()
@@ -472,6 +477,161 @@ fn VSCode_Parse_Builds_Fabric_From_Fixture() {
 			.iter()
 			.any(|Item| Item.ID == "VSCodeAPI/workspace/openTextDocument")
 	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+/// Asserts `VSCode::Parse::Fn` reads Rest's declared fact tables instead of
+/// parsing any VS Code source when they are present.
+#[test]
+fn VSCode_Parse_Prefers_Rest_Fact_Tables() {
+	let Root = std::env::temp_dir()
+		.join(format!("WaterFactsFixture-{}", std::process::id()));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	let Land = Root.join("Land");
+
+	let Repo = Land
+		.join("Dependency")
+		.join("Microsoft")
+		.join("Dependency")
+		.join("Editor");
+
+	let Facts =
+		Land.join("Element").join("Rest").join("Generated").join("Fact");
+
+	// No `src/` tree is created under `Repo`: the fallback path would refuse a
+	// missing `vscode.d.ts`, so a successful parse proves the fact tables were
+	// read instead of the sources.
+	std::fs::create_dir_all(&Repo).unwrap();
+
+	std::fs::create_dir_all(Repo.join("extensions/a")).unwrap();
+
+	std::fs::create_dir_all(&Facts).unwrap();
+
+	let Dts = ::Schema::Schema::Inventory::Dts {
+		Namespaces:2,
+
+		Declarations:3,
+
+		Members:4,
+
+		Surface:vec![
+			("workspace".to_string(), "openTextDocument".to_string()),
+			("env".to_string(), "appName".to_string()),
+		],
+	};
+
+	std::fs::write(
+		Facts.join("vscode-dts.json"),
+		serde_json::to_string_pretty(&Dts).unwrap(),
+	)
+	.unwrap();
+
+	let mut ShapeMethods:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+
+	ShapeMethods.insert(
+		"MainThreadCommandsShape".to_string(),
+		vec!["$executeCommand".to_string()],
+	);
+
+	let Inventory = ::Schema::Schema::Inventory::Protocol {
+		Shapes:2,
+
+		Shape_Names:vec![
+			"MainThreadCommandsShape".to_string(),
+			"ExtHostWorkspaceShape".to_string(),
+		],
+
+		Shape_Methods:ShapeMethods,
+
+		Shape_Signatures:BBTreeMap::new(),
+
+		Dollar_Methods:5,
+
+		Register_Methods:1,
+
+		Proxy_Identifiers:2,
+
+		Proxy_Order:vec!["MainThreadCommandsShape".to_string()],
+	};
+
+	let ProtocolTable = serde_json::json!({
+		"inventory": Inventory,
+		"protocol": ::Schema::Schema::Protocol::Protocol::default(),
+		"proxies": [],
+	});
+
+	std::fs::write(
+		Facts.join("vscode-protocol.json"),
+		serde_json::to_string_pretty(&ProtocolTable).unwrap(),
+	)
+	.unwrap();
+
+	let Model = ::Schema::Schema::Model {
+		Interfaces:vec![],
+
+		Methods:vec![::Schema::Schema::Method {
+			Name:"registerHoverProvider".to_string(),
+
+			Namespace:"languages".to_string(),
+
+			Signature:"registerHoverProvider(selector: DocumentSelector, \
+				provider: HoverProvider): Disposable"
+				.to_string(),
+
+			Target:vec![],
+		}],
+
+		API:vec![],
+
+		Types:Default::default(),
+	};
+
+	std::fs::write(
+		Facts.join("vscode-schema.json"),
+		serde_json::to_string_pretty(&Model).unwrap(),
+	)
+	.unwrap();
+
+	let Report = VSCode::Parse::Fn(&Repo).unwrap();
+
+	assert_eq!(Report.Namespaces, 2);
+
+	assert_eq!(Report.Declarations, 3);
+
+	assert_eq!(Report.Members, 4);
+
+	assert_eq!(Report.Shapes, 2);
+
+	assert_eq!(Report.DollarMethods, 5);
+
+	assert_eq!(Report.RegisterMethods, 1);
+
+	assert_eq!(Report.ProxyIdentifiers, 2);
+
+	assert_eq!(
+		Report.Protocol.Shape_Names,
+		vec![
+			"MainThreadCommandsShape".to_string(),
+			"ExtHostWorkspaceShape".to_string(),
+		]
+	);
+
+	for ID in [
+		"VSCodeAPI/workspace/openTextDocument",
+		"VSCodeAPI/env/appName",
+		"VSCodeAPI/languages/registerHoverProvider",
+		"ExtHostRPC/MainThreadCommandsShape",
+	] {
+		assert!(
+			Report.Fabric.Port.iter().any(|Item| Item.ID == ID),
+			"missing port {ID}"
+		);
+	}
+
+	assert_eq!(Report.Fabric.Weave.len(), 1);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

@@ -3,10 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Repo: &Path, Root: &Path) -> Result<(), String>`: parses the VS Code
-//!   repository (`VSCode::Parse::Fn`), ensures `Root`, writes `Fabric.json`,
-//!   `Dictionary.json`, `Protocol.json` (the parsed `extHost.protocol.ts`
-//!   inventory including `shapeMethods`), `Promoter.json`, `Parameters.json`
-//!   and `UI.json` (`Parity::Parity::UI::Generate` from
+//!   repository (`VSCode::Parse::Fn`, which prefers Rest's declared fact tables
+//!   under `Element/Rest/Generated/Fact/` and falls back to the OXC parse),
+//!   ensures `Root`, writes `Fabric.json`, `Dictionary.json`, `Protocol.json`
+//!   (the protocol inventory including `shapeMethods`, from Rest's
+//!   `vscode-protocol.json` or the OXC fallback), `Promoter.json`,
+//!   `Parameters.json` and `UI.json` (`Parity::Parity::UI::Generate` from
 //!   `<Repo>/extensions/*/package.json`), and writes one tile into the
 //!   repository.
 //! - Refuses a parse error (mechanism: `anyhow::Result`) and a malformed

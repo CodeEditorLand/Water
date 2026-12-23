@@ -51,7 +51,7 @@ pub const Host:&str = "127.0.0.1";
 /// The server launch settings.
 #[derive(Debug, Clone)]
 pub struct Settings {
-	/// Entry file relative to `ServerRoot` (`serve.js` or
+	/// Entry file relative to Rest's built `ServerRoot` (`serve.js` or
 	/// `out/server-main.js`).
 	pub Entry:String,
 

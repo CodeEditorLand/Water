@@ -5,7 +5,8 @@
 //! - `Root() -> &'static Path`: `Element/Water/Harness` from
 //!   `CARGO_MANIFEST_DIR`.
 //! - `Rest() -> PathBuf`: the sibling `Element/Rest` root that owns the server
-//!   build.
+//!   build; `Rest::Layout::Default` places that compiled custom build at
+//!   `Element/Rest/Target/Microsoft/VSCode`.
 //! - `Land() -> PathBuf`: the Land workspace root, two parents above
 //!   `Core::Home::Root()` (`Element/Water`).
 //! - `Probe() -> PathBuf`: `<Land>/Target/debug/probe.node`, where `cargo build
