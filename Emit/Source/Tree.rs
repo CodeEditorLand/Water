@@ -12,9 +12,9 @@
 //!   Element's directory.
 //! - `Document() -> String`: renders the contract as a Markdown table for
 //!   documentation.
-//! - `MUST` name the owner, the Element-relative Generated/Override paths and
-//!   the Cargo feature names that compile each tree; a tree with no override
-//!   tree records an empty `Override`.
+//! - `MUST` name the owner, the Element-relative Generated/Override paths (the
+//!   `Common::Surface::Path` roots) and the Cargo feature names that compile
+//!   each tree; a tree with no override tree records an empty `Override`.
 //! - Refuses nothing: pure data and string rendering (mechanism: `Option` for
 //!   an unknown Element).
 //!
@@ -53,7 +53,7 @@ pub fn Rows() -> &'static [Contract] {
 
 			Owner:"Water Emit",
 
-			Generated:"Configuration/Generated",
+			Generated:Common::Surface::Path::GeneratedRoot,
 
 			Override:"",
 
@@ -64,9 +64,9 @@ pub fn Rows() -> &'static [Contract] {
 
 			Owner:"Water Emit",
 
-			Generated:"Configuration/Generated/Water",
+			Generated:Common::Surface::Path::WaterGeneratedRoot,
 
-			Override:"Configuration/Override/Water",
+			Override:Common::Surface::Path::WaterOverrideRoot,
 
 			Features:"Water_Generated, Water_Override",
 		},
@@ -75,7 +75,7 @@ pub fn Rows() -> &'static [Contract] {
 
 			Owner:"Water Emit",
 
-			Generated:"Configuration/Generated",
+			Generated:Common::Surface::Path::GeneratedRoot,
 
 			Override:"",
 

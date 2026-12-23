@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Declaration only: Exchange scans these constants from source; they are
-//!   not a runtime registry.
+//! - Declaration only: Exchange scans these constants from source; they are not
+//!   a runtime registry.
 
 /// Water's custom export dialect.
 pub const DIALECT:&str = "water.parity@0.1|surface,route,ledger";
