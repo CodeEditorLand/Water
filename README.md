@@ -277,8 +277,8 @@ copy.
 
 - **Two Kinds of Parity.**
 
-    The single source for the route partition, the hard gate and the separation
-    of parities is `.notes/standard/Water-Route/STANDARD.md`. Structural /
+    The route partition, the hard gate and the separation of parities are
+    defined by the Water route standard. Structural /
     coverage / identity parity is the `Coverage.json` route partition:
     `declared = observed union policySkipped union unobservable union control union gap`,
     with `gap == 0`, `policyMissing == 0` and `unmatched == 0` enforced by
@@ -291,8 +291,7 @@ copy.
     (emitted Rust or live consumer). Receipts that cannot name their reference
     and candidate cannot claim parity. `Replay.json`, `Parity.json`,
     `Shortcuts.json`, `Differential` and `Oracle` are recorded/behavioural
-    evidence, not the structural partition. Full comparison:
-    `.notes/plan/Splash-Water/Parity-Comparison.md`.
+    evidence, not the structural partition. Full comparison is recorded in the Water parity comparison.
 
 - **Coverage Ledger.**
 
@@ -690,8 +689,8 @@ product truth; product crates must not depend on or import it.
 
 ## Codebase Boundary Audit
 
-Standard: `.notes/standard/Water-Route/CODEBASE-BOUNDARY.md`; full report:
-`.notes/plan/Splash-Water/Codebase-Boundary-Audit.md` (2026-12-20).
+The boundary standard and full report are maintained with the Water route
+standard (2026-12-20).
 
 - `Maintain Gate`: `MaintainBoundary` pass
   (`plane Maintenance owner Maintain; files 498 scanned; forbidden refs 0 files 0 deps 0; facades 0`);
