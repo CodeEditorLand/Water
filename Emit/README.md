@@ -1,14 +1,14 @@
 # Emit
 
 `Emit::Emit` reads `<WaterDir>/Map/Mountain.json` and writes Mountain's
-`Configuration/Generated/` tree. Each map row and authored override row is
+`Configuration/Generated/Water/` tree. Each map row and authored override row is
 checked against the VS Code surfaces in `<WaterDir>/Dictionary.json` before any
 file is written. Rows are also filtered to the `ProductTile` set in
 `RouteState.json`.
 
 ## Emitted contract
 
-- `Configuration/Generated/Surfaces.rs` - the single generated row table, sorted
+- `Configuration/Generated/Water/Surfaces.rs` - the single generated row table, sorted
   by `Surface`:
 
     ```rust
@@ -29,7 +29,7 @@ file is written. Rows are also filtered to the `ProductTile` set in
     `<WaterDir>/Shortcuts.json` promotes matching generated rows to
     `Provider: "Native"`. Authored override rows are not merged into this table:
     generated rows stay `State: "ProductTile"`, and override precedence lives in
-    `Configuration/Override/Surfaces.rs` (preferred at runtime under
+    `Configuration/Override/Water/Surfaces.rs` (preferred at runtime under
     `Water_Override`). Shortcuts also contribute the sorted `NATIVE` handler
     table:
 
@@ -47,7 +47,7 @@ file is written. Rows are also filtered to the `ProductTile` set in
     `NATIVE` records each shortcut's deterministic `(Surface, Args) -> Result`
     entries, sorted by `Surface` then `Args`.
 
-- `Configuration/Generated/Contract.rs` - the single generic runtime:
+- `Configuration/Generated/Water/Contract.rs` - the single generic runtime:
 
     ```rust
     pub trait Surface {
@@ -76,7 +76,7 @@ file is written. Rows are also filtered to the `ProductTile` set in
     - The default `Passthrough` returns `Err("Passthrough:<surface>")`.
     - Unknown surfaces return `Err("Unknown_Surface:<name>")`.
 
-- `Configuration/Generated/<surface>.rs` - a thin generated default module that
+- `Configuration/Generated/Water/<surface>.rs` - a thin generated default module that
   stays a valid compiled module:
 
     ```rust
@@ -98,11 +98,11 @@ file is written. Rows are also filtered to the `ProductTile` set in
     }
     ```
 
-- `Configuration/Generated/Module.rs` - a `#[path]` index. It includes
+- `Configuration/Generated/Water/Module.rs` - a `#[path]` index. It includes
   `Contract`, `Surfaces`, one module per surface, and `RPC` and `Route` when
   those files are emitted.
-- `Configuration/Generated/Matrix.rs` - the tile table `(tile, surface, match)`.
-- `Configuration/Generated/RPC.rs` - emitted when the resolved rows include any
+- `Configuration/Generated/Water/Matrix.rs` - the tile table `(tile, surface, match)`.
+- `Configuration/Generated/Water/RPC.rs` - emitted when the resolved rows include any
   `ExtHostRPC/<Shape>` surface.
 
     It is one sorted `Handler` table with `Surface`, `Shape`, `Side`, `Tile`,
@@ -147,7 +147,7 @@ rows as Markdown.
 | Element  | Owner      | Generated                 | Override                 | Features                            |
 | -------- | ---------- | ------------------------- | ------------------------ | ----------------------------------- |
 | Cocoon   | Water Emit | `Configuration/Generated` | -                        | `Water_Generated`                   |
-| Mountain | Water Emit | `Configuration/Generated` | `Configuration/Override` | `Water_Generated`, `Water_Override` |
+| Mountain | Water Emit | `Configuration/Generated/Water` | `Configuration/Override/Water` | `Water_Generated`, `Water_Override` |
 | Vine     | Water Emit | `Configuration/Generated` | -                        | `Water_Generated`                   |
 
 Rules: the named owner writes the tree. Generated files are never hand-edited.
@@ -166,12 +166,12 @@ thin delegate for explicit callers, and `Emit::Fn` loops the list and skips
 absent directories, so no per-Element shared tree is emitted.
 
 Each tree is
-`Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}`. It also
+`<Element>/Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}`. It also
 includes `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` when the
 matching Water ledgers exist. `SurfaceTable.ts` carries the rows from
 `<WaterDir>/SurfaceTable.json` and exports `SurfaceRow`, `SurfaceID`,
 `SURFACE_IDS`, `SURFACE_BY_ID` and `FindSurface`. The emitter scaffolds
-`Configuration/Override/README.md` when it is absent. It never overwrites
+`<Element>/Configuration/Override/README.md` when it is absent. It never overwrites
 authored override files. `.Water_Emit.json` removes stale generated files while
 preserving non-manifest files.
 
@@ -203,7 +203,7 @@ type-check commands.
 ## Authored overrides
 
 Authored override `.rs` files under `<WaterDir>/Override/Water/**` are copied
-into `Configuration/Override/` and win over Generated at runtime. The primary
+into `Configuration/Override/Water/` and win over Generated at runtime. The primary
 mechanism is rows in `<WaterDir>/Override/Water/Overrides.rs`. The override
 source is resolved as `<WaterDir>/Override/Water` when that directory exists,
 else the sibling `<WaterDir>/../Override/Water` (the `Target` output layout
@@ -224,18 +224,18 @@ pub const OVERRIDES:&[Row] = &[
 ```
 
 Rows are parsed with `syn`, validated against `Dictionary.json`, and emitted as
-the sorted `Configuration/Override/Surfaces.rs` mirror (`Row` + `SURFACES`,
+the sorted `Configuration/Override/Water/Surfaces.rs` mirror (`Row` + `SURFACES`,
 default `State: "Override"`). They do not rewrite
-`Configuration/Generated/Surfaces.rs`, which keeps one `ProductTile` row per
+`Configuration/Generated/Water/Surfaces.rs`, which keeps one `ProductTile` row per
 selected map row. Omitted fields inherit the generated map row when present;
 otherwise `Tile = "Mountain/<Surface>"`, `Match = "override"`,
 `Provider = "Passthrough"` (or `Native` when a shortcut exists) and
-`State = "Override"`. `Override/Module.rs` indexes `Surfaces` first plus one
+`State = "Override"`. `Override/Water/Module.rs` indexes `Surfaces` first plus one
 module per authored override `.rs` file, whether copied from the Water source or
-already present in `Configuration/Override/`; `Override/Matrix.rs` lists one
+already present in `Configuration/Override/Water/`; `Override/Water/Matrix.rs` lists one
 `(Tile, Surface, Match)` row per authored override file. Pre-existing authored
 files are never deleted. `Overrides.rs` itself is row input and is not copied.
 When the override tree exists, the emitter writes the `Surfaces.rs` mirror
 (possibly empty), the `Module.rs`/`Matrix.rs` indexes and
-`Override/Water/README.md` (if absent) documenting both mechanisms and the same
+`Configuration/Override/Water/README.md` (if absent) documenting both mechanisms and the same
 `Contract::Surface` trait.
