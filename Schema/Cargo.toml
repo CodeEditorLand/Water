@@ -23,17 +23,11 @@ path = "Source/Library.rs"
 Hosted = { workspace = true }
 Rest = { workspace = true }
 
-# --- External crates ---
-bbtree = { workspace = true }
-oxc_allocator = { workspace = true }
-oxc_ast = { workspace = true }
-oxc_ast_visit = { workspace = true }
-oxc_parser = { workspace = true }
-oxc_span = { workspace = true }
-serde = { workspace = true }
-
 [dev-dependencies]
+# Tests construct fixtures and parse them directly.
+oxc_allocator = { workspace = true }
 oxc_codegen = { workspace = true }
+oxc_parser = { workspace = true }
 tempfile = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
