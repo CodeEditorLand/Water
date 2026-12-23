@@ -26,10 +26,10 @@
 //! - Emits only the generated middle section; the compiled helper, provider,
 //!   runner and wrapper fragments stay authored `.ts` files compiled by
 //!   `Compile::Probe!` and are concatenated by `Synthetic::Text_Of`.
-//! - Uses the OXC AST/codegen directly rather than the TypeScript `Model::Patch`
-//!   renderer because the generated call-site and command functions are
-//!   function declarations, which the `Patch` const/type/interface shape does
-//!   not express.
+//! - Uses the OXC AST/codegen directly rather than the TypeScript
+//!   `Model::Patch` renderer because the generated call-site and command
+//!   functions are function declarations, which the `Patch`
+//!   const/type/interface shape does not express.
 //! - A method whose `Model.API` first overload has fewer parameters is
 //!   truncated to that overload's length, matching the typed-args map.
 //!

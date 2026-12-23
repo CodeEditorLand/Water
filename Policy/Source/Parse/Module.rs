@@ -73,7 +73,6 @@ use oxc_ast::ast::{
 	VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
 use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
 use Schema::Schema::Protocol::Type_Name;
@@ -257,16 +256,12 @@ pub enum Command_Handler {
 pub fn Parse(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
-		&Allocator,
-		Text,
-		Rest::Classify::SourceType::Fn(Relative_Path),
-	)
-	.parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::File(&Allocator, Text, Relative_Path);
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
-			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
+			Syntactic::TypeScript::Parse::Diagnostics(&Parsed);
 
 		return Err(format!(
 			"{}: parse errors: {}",
@@ -301,16 +296,12 @@ pub fn Parse_Commands(
 ) -> Result<(Vec<Command_Registration>, Module), String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
-		&Allocator,
-		Text,
-		Rest::Classify::SourceType::Fn(Relative_Path),
-	)
-	.parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::File(&Allocator, Text, Relative_Path);
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
-			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
+			Syntactic::TypeScript::Parse::Diagnostics(&Parsed);
 
 		return Err(format!(
 			"{}: parse errors: {}",
@@ -351,16 +342,12 @@ pub fn Parse_Protocol(
 ) -> Result<(Module, Schema::Schema::Protocol::Protocol), String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
-		&Allocator,
-		Text,
-		Rest::Classify::SourceType::Fn(Relative_Path),
-	)
-	.parse();
+	let Parsed =
+		Syntactic::TypeScript::Parse::File(&Allocator, Text, Relative_Path);
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
-			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
+			Syntactic::TypeScript::Parse::Diagnostics(&Parsed);
 
 		return Err(format!(
 			"{}: parse errors: {}",

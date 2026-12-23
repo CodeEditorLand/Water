@@ -28,7 +28,6 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
-use oxc_parser::Parser;
 
 use crate::{
 	Corroborate::{self, Evidence},
@@ -50,16 +49,15 @@ pub fn For_File(
 ) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
 	let Allocator = Allocator::default();
 
-	let Parsed = Parser::new(
+	let Parsed = Syntactic::TypeScript::Parse::File(
 		&Allocator,
 		Text,
-		Rest::Classify::SourceType::Fn(&Path.to_string_lossy()),
-	)
-	.parse();
+		&Path.to_string_lossy(),
+	);
 
 	if !Parsed.diagnostics.is_empty() {
 		let Errors:Vec<String> =
-			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
+			Syntactic::TypeScript::Parse::Diagnostics(&Parsed);
 
 		return Err(format!(
 			"{}: parse errors: {}",

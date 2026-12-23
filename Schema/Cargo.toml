@@ -25,9 +25,9 @@ Rest = { workspace = true }
 
 [dev-dependencies]
 # Tests construct fixtures and parse them directly.
+Syntactic = { workspace = true }
 oxc_allocator = { workspace = true }
 oxc_codegen = { workspace = true }
-oxc_parser = { workspace = true }
 tempfile = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.

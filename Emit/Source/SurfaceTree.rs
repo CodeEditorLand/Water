@@ -20,10 +20,10 @@
 //! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows, a
 //!   `SurfaceRow` interface, a literal `SurfaceID` union derived from the rows,
 //!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` by patching
-//!   the authored `SurfaceTable.ts` skeleton through the TypeScript machine: OXC
-//!   parses the skeleton, replaces only the `SURFACE_TABLE` initialiser with a
-//!   typed `Model::Value`, renders it through OXC codegen and typechecks the
-//!   result with tsrs.
+//!   the authored `SurfaceTable.ts` skeleton through the TypeScript machine:
+//!   OXC parses the skeleton, replaces only the `SURFACE_TABLE` initialiser
+//!   with a typed `Model::Value`, renders it through OXC codegen and typechecks
+//!   the result with tsrs.
 //! - `MUST` emit the present typed tables from `Emit::Tables` and re-export
 //!   every emitted module from `Module.ts` in sorted order through a TypeScript
 //!   `Model::Module` (authored re-export text sections) parsed and typechecked
@@ -51,9 +51,9 @@
 //! - Alias rows are retained by their exact product `id` even though their
 //!   canonical `surface` names a schema symbol that is not itself a
 //!   `ProductTile`.
-//! - The TypeScript machine parses, renders and typechecks each generated module;
-//!   `Module.ts` re-export statements stay authored text sections because the
-//!   model has no re-export node.
+//! - The TypeScript machine parses, renders and typechecks each generated
+//!   module; `Module.ts` re-export statements stay authored text sections
+//!   because the model has no re-export node.
 //! - The Element's own `tsconfig.check` still verifies the generated tree.
 //!
 //! Because: no Element consumes a generated shared TypeScript surface tree at
@@ -71,8 +71,8 @@ use Syntactic::TypeScript::Machine;
 /// Manifest file recording the relative paths this generator emitted.
 const MANIFEST:&str = ".Water_Emit.json";
 
-/// Authored `SurfaceTable.ts` skeleton the TypeScript machine patches; `include_str!`
-/// tracks it so cargo rebuilds when it changes.
+/// Authored `SurfaceTable.ts` skeleton the TypeScript machine patches;
+/// `include_str!` tracks it so cargo rebuilds when it changes.
 const SurfaceTable_Skeleton:&str = include_str!("SurfaceTable.ts");
 
 /// Sorted Element names that consume the shared TypeScript surface tree.
@@ -222,7 +222,8 @@ fn Row_Value(Row:&Row) -> Syntactic::TypeScript::Model::Value {
 	])
 }
 
-/// Renders `Configuration/Generated/SurfaceTable.ts` through the TypeScript machine.
+/// Renders `Configuration/Generated/SurfaceTable.ts` through the TypeScript
+/// machine.
 fn Surface_Source(Rows:&[Row]) -> Result<String, String> {
 	use Syntactic::TypeScript::Model::{Type, Value};
 

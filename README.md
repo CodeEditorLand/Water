@@ -184,12 +184,21 @@ copy.
     `Contract.rs` (the generic `Surface` trait + `Registry`), thin
     `<Surface>.rs` modules, `Module.rs` (header from the documented
     `Emit/Source/Module.md` Contract/Limits comment block) and `Matrix.rs`.
-    `Override/Water/**` is overlaid on `Configuration/Override/Water/`
-    (`Overrides.rs` parsed with `syn`, validated against `Dictionary.json`; the
-    source is resolved by `Emit::Override_Root` from `WaterDir` or its sibling
-    when `WaterDir` is the `Target` directory). The authored table currently has
-    195 rows (108 `Discard` / 46 `Native` / 41 `Relay`) and is emitted as the
-    sorted `Element/Mountain/Configuration/Override/Water/Surfaces.rs` mirror;
+    TypeScript outputs (`Cocoon` `Configuration/Generated/MainContext.ts`,
+    `SurfaceTree` `SurfaceTable.ts`/`Module.ts` and the optional
+    `Policy.ts`/`Shortcuts.ts`/`UI.ts`/`Protocol.ts` tables) are rendered
+    through the `Syntactic::TypeScript::Machine` (OXC parse of the authored
+    skeleton, typed `Model::Value`, `oxc_codegen`, round-trip and tsrs gate),
+    not by template text splicing. The committed
+    `Element/Cocoon/Configuration/Generated/MainContext.ts` predates the OXC row
+    layout; a `Water Emit` run is the regeneration follow-up (see
+    `Emit/Source/Cocoon.rs` Limits). `Override/Water/**` is overlaid on
+    `Configuration/Override/Water/` (`Overrides.rs` parsed with `syn`, validated
+    against `Dictionary.json`; the source is resolved by `Emit::Override_Root`
+    from `WaterDir` or its sibling when `WaterDir` is the `Target` directory).
+    The authored table currently has 195 rows (108 `Discard` / 46 `Native` / 41
+    `Relay`) and is emitted as the sorted
+    `Element/Mountain/Configuration/Override/Water/Surfaces.rs` mirror;
     `Configuration/Generated/Water/Surfaces.rs` keeps its 402 `ProductTile` rows
     (28 `Native` / 374 `Passthrough`) and is not rewritten by overrides. At
     runtime `ProviderLookup` prefers `Override::Surfaces::SURFACES` under
@@ -583,7 +592,7 @@ same `ProviderLookup` test).
 | UI (`receipts/UI.json`)                                       | scenarios 1232, observed 32, missing 1200, ok 32, fail 0, steps 32, surfaces 1, extra 0, failures 0, source `Target/UI.json`; flows `ui/ok` 32, PIDs 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Selfcheck (`Selfcheck.json`)                                  | 13 checks: coverage, route, route_state, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests; `Selfcheck.json` is regenerated and green (`ok: true`, route declared 404 observed 402 policySkipped 1 unobservable 1 control 1 gap 0 policyMissing 0 unmatched 0; tests 380 passed / 0 failed across 76 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Mountain (`receipts/Mountain.json`)                           | status `verified`; dictionary 403 surfaces / 403 unique, map 403 exact rows, generated 402 rows (28 Native / 374 Passthrough) across 411 files / 409 `.rs`, 32 feature-map entries, 28 Native handlers, 28 shortcuts, 195 overrides (108 Discard / 46 Native / 41 Relay); schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 0, unmappedSchemaSymbols 1; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`); `RPC_Route_Gate` 7/7 pass (565/565 MainThread dispatch = 39 explicit `GenericRequest` routes + 526 `Track`-claimed, 3/3 gaps, 374 unclassified Passthrough, Silent 0, `Gate::Check` refusal)                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Tests                                                         | 247 `#[test]` in Water crates (221 in 21 `Test/*.rs` files + 26 inline) and 11 in `Substrate/Hosted`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Tests                                                         | 247 `#[test]` in Water crates (221 in 21 `Test/*.rs` files + 26 inline) and 17 in `Substrate/Hosted`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 Receipts agree (2026-12-20): `Policy.json` records 550 surfaces with digest
 `1121efb2...` (sourceDigest `5273c8ee...`, file digest `c42afd29...`); its
@@ -900,7 +909,7 @@ The `Water` model crate (`Configuration/Source`), `Core`, `Map`, `Surface` and
 `Emit` carry no `Rest` or napi dependency; `Schema` is a re-export facade over
 Rest's schema parser (`Rest::Schema`), `Policy` uses Rest's parser helpers, and
 the addon is the only native edge. Water has 247 tests across its crates (plus
-11 in `Substrate/Hosted`).
+17 in `Substrate/Hosted`).
 
 ---
 

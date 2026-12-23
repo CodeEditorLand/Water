@@ -101,12 +101,8 @@ fn Same_Program(Left:&str, Right:&str) -> bool {
 	fn Normalize(Text:&str) -> String {
 		let Allocator = oxc_allocator::Allocator::default();
 
-		let Parsed = oxc_parser::Parser::new(
-			&Allocator,
-			Text,
-			Rest::Classify::SourceType::Fn("fixture.ts"),
-		)
-		.parse();
+		let Parsed =
+			Syntactic::TypeScript::Parse::File(&Allocator, Text, "fixture.ts");
 
 		oxc_codegen::Codegen::new()
 			.with_options(oxc_codegen::CodegenOptions::minify())

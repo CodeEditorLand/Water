@@ -44,16 +44,16 @@ use Syntactic::TypeScript::Machine;
 /// tracks it so cargo rebuilds when it changes.
 const Policy_Skeleton:&str = include_str!("Policy.ts");
 
-/// Authored `Shortcuts.ts` skeleton the TypeScript machine patches; `include_str!`
-/// tracks it so cargo rebuilds when it changes.
+/// Authored `Shortcuts.ts` skeleton the TypeScript machine patches;
+/// `include_str!` tracks it so cargo rebuilds when it changes.
 const Shortcuts_Skeleton:&str = include_str!("Shortcuts.ts");
 
-/// Authored `UI.ts` skeleton the TypeScript machine patches; `include_str!` tracks
-/// it so cargo rebuilds when it changes.
+/// Authored `UI.ts` skeleton the TypeScript machine patches; `include_str!`
+/// tracks it so cargo rebuilds when it changes.
 const UI_Skeleton:&str = include_str!("UI.ts");
 
-/// Authored `Protocol.ts` skeleton the TypeScript machine patches; `include_str!`
-/// tracks it so cargo rebuilds when it changes.
+/// Authored `Protocol.ts` skeleton the TypeScript machine patches;
+/// `include_str!` tracks it so cargo rebuilds when it changes.
 const Protocol_Skeleton:&str = include_str!("Protocol.ts");
 
 /// One policy row: a surface classified by effect, strategy and channel.
@@ -476,7 +476,8 @@ fn Shortcut_Value(Row:&ShortcutRow) -> Syntactic::TypeScript::Model::Value {
 	])
 }
 
-/// Renders `Configuration/Generated/Shortcuts.ts` through the TypeScript machine.
+/// Renders `Configuration/Generated/Shortcuts.ts` through the TypeScript
+/// machine.
 fn Shortcuts_Source(Rows:&[ShortcutRow]) -> Result<String, String> {
 	use Syntactic::TypeScript::Model::{Type, Value};
 
@@ -751,7 +752,8 @@ fn Method_Value(
 	])
 }
 
-/// Renders `Configuration/Generated/Protocol.ts` through the TypeScript machine.
+/// Renders `Configuration/Generated/Protocol.ts` through the TypeScript
+/// machine.
 fn Protocol_Source(Protocol:&Protocol) -> Result<String, String> {
 	use Syntactic::TypeScript::Model::{Type, Value};
 

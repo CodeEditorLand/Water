@@ -35,9 +35,9 @@
 //!   `DIGEST` (SHA-256 of the canonical method rows `Surface\tMethod\tKind\t
 //!   Evidence\n`), `Find_Shape(Surface)` and `Find_Method(Surface, Method)` by
 //!   composing typed row values into the authored `MainContext.ts` skeleton
-//!   through the TypeScript `Read -> Compose -> Validate -> Render -> Diff` machine;
-//!   OXC AST codegen owns the row layout, and the interfaces and the two lookup
-//!   maps stay authored skeleton text and are never string-spliced.
+//!   through the TypeScript `Read -> Compose -> Validate -> Render -> Diff`
+//!   machine; OXC AST codegen owns the row layout, and the interfaces and the
+//!   two lookup maps stay authored skeleton text and are never string-spliced.
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
 //! - Refuses a missing/malformed `Protocol.json`, `Policy.json` or
@@ -533,7 +533,8 @@ fn Method_Value(Row:&MethodRow) -> Syntactic::TypeScript::Model::Value {
 	])
 }
 
-/// Renders `Configuration/Generated/MainContext.ts` through the TypeScript machine.
+/// Renders `Configuration/Generated/MainContext.ts` through the TypeScript
+/// machine.
 fn MainContext_Source(
 	Shapes:&[ShapeRow],
 

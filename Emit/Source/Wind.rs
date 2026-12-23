@@ -27,8 +27,9 @@
 //!
 //! - Emits only the shared surface identity table and its module index; per
 //!   channel/command/route tables remain follow-up emitters.
-//! - The TypeScript machine parses, renders and typechecks each generated module; the
-//!   Element's own `tsconfig.check` still verifies the generated tree.
+//! - The TypeScript machine parses, renders and typechecks each generated
+//!   module; the Element's own `tsconfig.check` still verifies the generated
+//!   tree.
 //!
 //! Because: one `SurfaceTree` emitter existed so generated trees could not
 //! drift by copy-paste; Wind dropped its target and no Element consumes it at
