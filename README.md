@@ -389,10 +389,13 @@ copy.
 
 - **Schema Model.**
 
-    `Schema::Parse::Fn_With_API` populates `Model.Types` from `vscode.d.ts`
-    (`Schema.json` `types`). `Protocol::Parse` records every top-level `*Shape`
-    interface (including `ExtHost*` and digit-suffixed `Shape2`) with rich
-    `Host_Method` facts: parameter names/types/optionality/rest, `paramTypes`,
+    The parser lives in Rest (`Rest::Schema`); Water reaches it through the
+    `Schema` crate's re-export facade, so `Schema::Schema::...` paths stay
+    unchanged. `Schema::Parse::Fn_With_API` populates `Model.Types` from
+    `vscode.d.ts` (`Schema.json` `types`). `Protocol::Parse` records every
+    top-level `*Shape` interface (including `ExtHost*` and digit-suffixed
+    `Shape2`) with rich `Host_Method` facts: parameter
+    names/types/optionality/rest, `paramTypes`,
     generic `typeParams`, `event`/`register` flags, `return`, `returnNames`,
     `returnOptionalThenable` and `returnVoid`. `Inventory::Parse::Protocol`
     exposes the same data as `shapeSignatures` beside the exact `shapeMethods`
@@ -748,7 +751,7 @@ graph LR
     classDef external fill:#ebebeb,stroke:#888,stroke-width:1px,stroke-dasharray:5 5,color:#333;
 
     subgraph FORWARD["Forward - Declaration to Generated Tree"]
-        Schema["Schema - languageFeatures.ts + extHost.api.impl.ts"]:::forward
+        Schema["Schema facade - Rest's languageFeatures.ts + extHost.api.impl.ts parser"]:::forward
         Surface["Surface - ProviderType → VSCodeAPI/languages/*"]:::forward
         Map["Map - schema surface ↔ Tile"]:::forward
         Emit["Emit - Configuration/Generated + Override/Water"]:::forward
@@ -843,7 +846,7 @@ graph LR
 | Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                                                                                                               |
 | Harness         | `Harness/` (`Harness`)                        | Live `VS Code` server orchestration; `Supervisor` owns env, server cache, inspector ports, attach/switch/activation, drain, store merge/export and process-group cleanup.                                                                                                                                                  |
 | Node            | `Node/` (`Node`)                              | Node patch apply (`git2`), build and provision.                                                                                                                                                                                                                                                                            |
-| Schema          | `Schema/` (`Schema`)                          | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types` inventory) and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`).                                                                                                                       |
+| Schema          | `Schema/` (`Schema`)                          | Re-export facade over Rest's `Rest::Schema` parser: `languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types` inventory and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`); the parser files live in `Element/Rest/Configuration/Source/Schema.rs` and `Schema/**`. |
 | Coverage        | `Coverage/` (`Coverage`)                      | Declared/emitted/observed/gap ledger (`Coverage.json`).                                                                                                                                                                                                                                                                    |
 | Reverse         | `Reverse/` (`Reverse`)                        | Observed-to-schema normalization, `Reverse.json`, Mountain stubs.                                                                                                                                                                                                                                                          |
 | Parity          | `Parity/` (`Parity`)                          | Replay parity classification (`Parity.json`), receipts (`receipts/Parity.json`), `Replay`, `Shortcuts` (`Shortcuts.json`) and the bounded test-suite `Oracle` (`Oracle.json` + `receipts/Oracle.json`).                                                                                                                    |
@@ -872,7 +875,7 @@ graph LR
 | `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                                                                                                                               |
 | `Harness`                             | `Element/Water/Harness`     | End-to-end live `VS Code` server run; `Supervisor` owns the loop and returns drained events JSON.                                                                                                              |
 | `Node`                                | `Element/Water/Node`        | Apply the Node patch with `git2`, build, reset and provision `<Prefix>/bin/node`.                                                                                                                              |
-| `Schema`                              | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types`) and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`).                     |
+| `Schema`                              | `Element/Water/Schema`      | Re-export facade over `Rest::Schema` (parser lives in `Element/Rest/Configuration/Source/Schema.rs` + `Schema/**`): `languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types` and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`). |
 | `Coverage`                            | `Element/Water/Coverage`    | Declared/emitted/observed/gap coverage ledger (`Coverage.json`).                                                                                                                                               |
 | `Reverse`                             | `Element/Water/Reverse`     | Observed-to-schema normalization, `Reverse.json` and Mountain-side stubs.                                                                                                                                      |
 | `Parity`                              | `Element/Water/Parity`      | Replay parity classification (`Parity.json`), receipts, `Replay`, `Shortcuts` (`Shortcuts.json`) and `Oracle` (`Oracle.json`, `receipts/Oracle.json`).                                                         |
@@ -886,9 +889,10 @@ graph LR
 | `ExampleRecord`, `ExamplePassthrough` | `Element/Water/Example/*`   | Example crates for the recorded and passthrough paths.                                                                                                                                                         |
 
 The `Water` model crate (`Configuration/Source`), `Core`, `Map`, `Surface` and
-`Emit` carry no `Rest` or napi dependency; `Schema` and `Policy` use Rest's
-parser helpers, and the addon is the only native edge. Water has 247 tests
-across its crates (plus 11 in `Substrate/Hosted`).
+`Emit` carry no `Rest` or napi dependency; `Schema` is a re-export facade over
+Rest's schema parser (`Rest::Schema`), `Policy` uses Rest's parser helpers, and
+the addon is the only native edge. Water has 247 tests across its crates (plus
+11 in `Substrate/Hosted`).
 
 ---
 
@@ -946,7 +950,7 @@ Water/
 ├── Map/                        # Schema surface name map
 ├── Surface/                    # FeatureSurface map
 ├── Emit/                       # Generated/Override tree (Source/Module.md header)
-├── Schema/                     # VS Code schema parser + vscode.d.ts types + protocol signatures + Unified + Fixture
+├── Schema/                     # Re-export facade over Rest::Schema (parser lives in Element/Rest/Configuration/Source/Schema.rs + Schema/**)
 ├── Policy/                     # AST call-fact classification + Corroborate
 ├── Coverage/                   # Declared/emitted/observed/gap ledger
 ├── Reverse/                    # Normalization and stubs
