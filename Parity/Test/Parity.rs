@@ -3157,10 +3157,7 @@ fn Surfaces_Of_Overlays_Authored_Overrides() {
 
 	Write_Surfaces(
 		&Dir,
-		&[
-			("VSCodeAPI/one", "Passthrough"),
-			("VSCodeAPI/two", "Native"),
-		],
+		&[("VSCodeAPI/one", "Passthrough"), ("VSCodeAPI/two", "Native")],
 	);
 
 	let OverridePath = Dir
@@ -3176,13 +3173,9 @@ fn Surfaces_Of_Overlays_Authored_Overrides() {
 
 	Text.Line("pub const SURFACES: &[Row] = &[");
 
-	Text.Line(
-		"	Row { Surface: \"VSCodeAPI/one\", Provider: \"Relay\" },",
-	);
+	Text.Line("	Row { Surface: \"VSCodeAPI/one\", Provider: \"Relay\" },");
 
-	Text.Line(
-		"	Row { Surface: \"VSCodeAPI/three\", Provider: \"Discard\" },",
-	);
+	Text.Line("	Row { Surface: \"VSCodeAPI/three\", Provider: \"Discard\" },");
 
 	Text.Line("];");
 
@@ -3207,9 +3200,7 @@ fn Surfaces_Of_Overlays_Authored_Overrides() {
 	);
 
 	assert_eq!(
-		Providers
-			.get("VSCodeAPI/three")
-			.map(|Row| Row.Provider.as_str()),
+		Providers.get("VSCodeAPI/three").map(|Row| Row.Provider.as_str()),
 		Some("Discard"),
 		"authored-only override row is added"
 	);

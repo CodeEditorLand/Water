@@ -1234,34 +1234,27 @@ fn Control_Port_Is_Partitioned_Out_Of_Gap() {
 	let Value =
 		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
 
-	assert_eq!(
-		Strings(&Value, "/route/control"),
-		vec!["CDP/switch"]
-	);
+	assert_eq!(Strings(&Value, "/route/control"), vec!["CDP/switch"]);
 
 	assert_eq!(
-		Value
-			.pointer("/route/counts/control")
-			.and_then(|Item| Item.as_u64()),
+		Value.pointer("/route/counts/control").and_then(|Item| Item.as_u64()),
 		Some(1)
 	);
 
 	assert_eq!(
-		Value
-			.pointer("/route/counts/gap")
-			.and_then(|Item| Item.as_u64()),
+		Value.pointer("/route/counts/gap").and_then(|Item| Item.as_u64()),
 		Some(0)
 	);
 
 	assert_eq!(
-		Value
-			.pointer("/route/counts/unmatched")
-			.and_then(|Item| Item.as_u64()),
+		Value.pointer("/route/counts/unmatched").and_then(|Item| Item.as_u64()),
 		Some(0)
 	);
 
 	assert!(Strings(&Value, "/route/gap").is_empty());
+
 	assert!(Strings(&Value, "/unmatched").is_empty());
+
 	assert!(
 		Strings(&Value, "/observed")
 			.iter()

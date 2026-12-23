@@ -1,5 +1,4 @@
 export interface ProtocolShapeRow {
-
 	readonly methodCount: number;
 
 	readonly methods: readonly string[];
@@ -8,7 +7,6 @@ export interface ProtocolShapeRow {
 }
 
 export interface ProtocolMethodRow {
-
 	readonly method: string;
 
 	readonly shape: string;
@@ -31,6 +29,5 @@ export const PROTOCOL_SHAPE_BY_NAME: Readonly<
 export function FindShape(
 	Name: ProtocolShapeName,
 ): ProtocolShapeRow | undefined {
-
 	return PROTOCOL_SHAPE_BY_NAME[Name];
 }

@@ -15,24 +15,20 @@
  */
 
 export interface MainThreadQuickOpenShape extends IDisposable {
-
 	$show(options: QuickPickOptions): Thenable<string | undefined>;
 
 	$close(): void;
 }
 
 export interface MainThreadRenamedShape {
-
 	$run(edit: WorkspaceEdit, token?: CancellationToken): Promise<void>;
 }
 
 export interface ExtHostIgnoredShape {
-
 	$ignored(): void;
 }
 
 export const MainContext = {
-
 	ExtHostIgnored:
 		createProxyIdentifier<ExtHostIgnoredShape>("ExtHostIgnored"),
 

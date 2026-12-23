@@ -8,9 +8,8 @@
 //!   generic `Contract.rs` runtime, thin per-surface default modules and
 //!   `Module.rs`/`Matrix.rs` indexes; authored `Overrides.rs` rows emit into
 //!   the separate `Override/Surfaces.rs` mirror by `Surface` and never rewrite
-//!   generated rows; manifest-based cleanup removes stale generated files
-//!   while preserving non-manifest files; output is deterministic across
-//!   runs/orders.
+//!   generated rows; manifest-based cleanup removes stale generated files while
+//!   preserving non-manifest files; output is deterministic across runs/orders.
 //! - `MUST` fail on any emitted non-schema surface, missing table/per-surface
 //!   artifact, stale file left behind, deleted manual file, or nondeterministic
 //!   output (mechanism: `assert!`/`assert_eq!` panics).
@@ -833,9 +832,8 @@ fn Fn_Emits_ProductTile_State_For_Default_Rows() {
 	);
 
 	assert!(
-		!Squash(&OverrideText).contains(&Squash(&format!(
-			"Surface:\"{Default}\""
-		))),
+		!Squash(&OverrideText)
+			.contains(&Squash(&format!("Surface:\"{Default}\""))),
 		"an un-authored surface must not enter the override mirror: {OverrideText}"
 	);
 
@@ -1151,9 +1149,8 @@ fn Fn_Merges_Override_Rows_Into_Surfaces() {
 
 	let OverrideOut = Mountain.join("Configuration").join("Override");
 
-	let OverrideText =
-		std::fs::read_to_string(OverrideOut.join("Surfaces.rs"))
-			.expect("override surfaces");
+	let OverrideText = std::fs::read_to_string(OverrideOut.join("Surfaces.rs"))
+		.expect("override surfaces");
 
 	let OverrideFlat = Squash(&OverrideText);
 
@@ -3641,8 +3638,7 @@ fn Write_Element_Removes_Stale_Typed_Tables_When_Source_Removed() {
 	)
 	.expect("write policy");
 
-	::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind")
-		.expect("emit");
+	::Emit::SurfaceTree::Write_Element(&Wind, &WaterDir, "Wind").expect("emit");
 
 	let Out = Wind.join("Configuration/Generated");
 

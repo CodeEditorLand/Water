@@ -1,21 +1,18 @@
-//! # Schema::Library: the VS Code schema parser crate root
+//! # Schema::Library: the VS Code schema parser facade
 //!
 //! ## Contract
 //!
-//! - Declares `Fixture` and `Schema` and re-exports `Hosted::{File, JSON}`.
-//! - `MUST` build as a standalone crate: `Schema` parses VS Code's
-//!   `languageFeatures.ts`, `extHost.api.impl.ts` and `vscode.d.ts` with
-//!   Rest/OXC into the Water surface schema (the `ILanguageFeaturesService`
-//!   interface fields and methods, the exact `languages.register*Provider`
-//!   methods and the exported `vscode.d.ts` API functions), and `Fixture` emits
-//!   parseable TypeScript fixtures back from the parsed model.
+//! - Re-exports the VS Code TypeScript schema parser `Rest::Schema` and its
+//!   procedural `Fixture` generator from the product plane, plus
+//!   `Hosted::{File, JSON}`.
+//! - `MUST` keep every Water consumer's `Schema::Schema::...` and
+//!   `Schema::Fixture::...` paths resolving unchanged.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Schema` and `Fixture` own their
-//!   refusals.
-//! - `Crate root:` this file declares the module tree and retains the existing
-//!   `pub use Hosted::{File, JSON}` re-export.
+//! - Nothing at this level: declaration file; `Rest::Schema` and `Fixture` own
+//!   their refusals.
+//! - `Crate root:` this file declares no modules; it only re-exports.
 
 #![allow(
 	non_snake_case,
@@ -28,8 +25,8 @@
 	clippy::single_match
 )]
 
-/// Procedural TypeScript fixture generator.
-pub mod Fixture;
+pub use Hosted::{File, JSON};
 
-/// VS Code TypeScript schema parser.
-pub mod Schema;
+pub use Rest::Schema;
+
+pub use Rest::Schema::Fixture;

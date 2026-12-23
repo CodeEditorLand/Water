@@ -17,10 +17,10 @@
 //!   `<Element>/Configuration/Generated/SurfaceTable.ts`, `Module.ts` and the
 //!   present typed tables `Policy.ts`/`Shortcuts.ts`/`UI.ts`/ `Protocol.ts`,
 //!   returning the number of generated files emitted.
-//! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows,
-//!   a `SurfaceRow` interface, a literal `SurfaceID` union derived from the
-//!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` through
-//!   the sibling `SurfaceTable.ts` template compiled by `Compile::Template!`
+//! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows, a
+//!   `SurfaceRow` interface, a literal `SurfaceID` union derived from the rows,
+//!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` through the
+//!   sibling `SurfaceTable.ts` template compiled by `Compile::Template!`
 //!   (substituting `__TABLE__`).
 //! - `MUST` emit the present typed tables from `Emit::Tables` and re-export
 //!   every emitted module from `Module.ts` in sorted order.
@@ -297,8 +297,7 @@ pub fn Write_Element(
 	// exact product `id` and a canonical schema `surface`, so filtering on
 	// `surface` alone would drop them.
 	Rows.retain(|Row| {
-		Product_Tiles.contains(&Row.ID)
-			|| Product_Tiles.contains(&Row.Surface)
+		Product_Tiles.contains(&Row.ID) || Product_Tiles.contains(&Row.Surface)
 	});
 
 	Tables.Retain_Product(&Product_Tiles);

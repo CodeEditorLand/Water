@@ -8,8 +8,8 @@
 //!   generated tile dispatch model in
 //!   `<WaterDir>/Mountain/Configuration/Generated/Surfaces.rs` overlaid with
 //!   `<WaterDir>/Mountain/Configuration/Override/Surfaces.rs` provider rows
-//!   (override wins by `Surface`), diffs results, errors and chains, and
-//!   writes `<WaterDir>/receipts/Differential.json`.
+//!   (override wins by `Surface`), diffs results, errors and chains, and writes
+//!   `<WaterDir>/receipts/Differential.json`.
 //! - `MUST` use the fixed deterministic seed set `SEEDS` and a deterministic
 //!   xorshift sampler so two runs are byte-identical and no timestamps are
 //!   emitted.
@@ -761,10 +761,7 @@ fn Digests_Of(
 	for (Key, Name) in [
 		("Policy.json", "Policy.json"),
 		("Parity.json", "Parity.json"),
-		(
-			"overrideSurfaces",
-			"Mountain/Configuration/Override/Surfaces.rs",
-		),
+		("overrideSurfaces", "Mountain/Configuration/Override/Surfaces.rs"),
 		("surfaces", "Mountain/Configuration/Generated/Surfaces.rs"),
 	] {
 		let Path = WaterDir.join(Name);

@@ -388,9 +388,7 @@ if (!existsSync(BundlePath)) {
 				add(
 					`bundle.rust.${s}`,
 					n === 0,
-					`count=${n}${
-						n > 0 && !Strict ? " (non-strict: allowed)" : ""
-					}`,
+					`count=${n}${n > 0 && !Strict ? " (non-strict: allowed)" : ""}`,
 				);
 			}
 			add(
@@ -403,9 +401,7 @@ if (!existsSync(BundlePath)) {
 				add(
 					`bundle.asset.${s}`,
 					true,
-					`count=${n}${
-						n > 0 ? " (frontend asset path key; ignored)" : ""
-					}`,
+					`count=${n}${n > 0 ? " (frontend asset path key; ignored)" : ""}`,
 				);
 			}
 		}

@@ -905,8 +905,9 @@ fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 				.join("Override")
 				.join(Relative);
 
-			Hosted::File::Copy::Fn(&Item, &Dest)
-				.map_err(|Error| format!("emit check seed override: {Error}"))?;
+			Hosted::File::Copy::Fn(&Item, &Dest).map_err(|Error| {
+				format!("emit check seed override: {Error}")
+			})?;
 		}
 	}
 

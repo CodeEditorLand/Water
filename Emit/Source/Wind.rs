@@ -10,9 +10,9 @@
 //!   `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Table` identity
 //!   rows) and writes `<Wind>/Configuration/Generated/SurfaceTable.ts` and
 //!   `Module.ts`, returning the number of generated files emitted.
-//! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows,
-//!   a `SurfaceRow` interface, a literal `SurfaceID` union derived from the
-//!   rows, `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface`.
+//! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows, a
+//!   `SurfaceRow` interface, a literal `SurfaceID` union derived from the rows,
+//!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface`.
 //! - `MUST` scaffold `<Wind>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.

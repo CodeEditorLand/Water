@@ -33,7 +33,6 @@ const DictionaryPath: string = require("path").join(
 
 /** Load observed surface ids from the generated `SurfaceTable.json`, or `null`. */
 function LoadTableSurfaces(): string[] | null {
-
 	try {
 		const Raw: any = JSON.parse(
 			Fs.readFileSync(
@@ -51,7 +50,6 @@ function LoadTableSurfaces(): string[] | null {
 			if (!Entry || Entry.observed !== true) continue;
 
 			if (typeof Entry.id === "string" && Entry.id.length > 0)
-
 				Surfaces.push(Entry.id);
 		}
 
@@ -63,7 +61,6 @@ function LoadTableSurfaces(): string[] | null {
 
 /** Load surfaces from the surface table, falling back to `Dictionary.json`. */
 function LoadSurfaces(): string[] {
-
 	const From_Table: string[] | null = LoadTableSurfaces();
 
 	if (From_Table !== null) return From_Table;
@@ -79,7 +76,6 @@ function LoadSurfaces(): string[] {
 
 /** Case-insensitive fuzzy subsequence match: every character of `Query` appears in order in `Text`. */
 function FuzzyScore(Query: string, Text: string): number {
-
 	let Qi = 0;
 
 	let Score = 0;
@@ -101,7 +97,6 @@ function FuzzyScore(Query: string, Text: string): number {
 
 /** Return up to `Limit` surfaces scored by fuzzy match against `Query`. */
 function FuzzyFind(Surfaces: string[], Query: string, Limit: number): string[] {
-
 	return Surfaces.map((Surface, Index) => ({
 		Index: Index,
 		Score: FuzzyScore(Query, Surface),
@@ -123,7 +118,6 @@ let SandboxIndex: number = 0;
  * Extension::Build), falling back to `globalThis.__WaterFuzzSkip`.
  */
 function LoadFuzzSkipData(): any {
-
 	try {
 		const Raw: any = require("./FuzzSkip.json");
 
@@ -134,7 +128,6 @@ function LoadFuzzSkipData(): any {
 				Array.isArray(Raw.Mock) ||
 				Array.isArray(Raw.Sandbox))
 		)
-
 			return Raw;
 	} catch (Error) {}
 
@@ -150,7 +143,6 @@ function LoadFuzzSkipData(): any {
 const FuzzSkipData: any = LoadFuzzSkipData();
 
 const FuzzSkipEntries: any[] = Array.isArray(FuzzSkipData.FuzzSkip)
-
 	? FuzzSkipData.FuzzSkip
 	: [];
 
@@ -161,7 +153,6 @@ const FuzzSkip: string[] = FuzzSkipEntries.map((Entry: any) =>
 const FuzzSkipReasons: { [Key: string]: string } = {};
 
 for (const Entry of FuzzSkipEntries) {
-
 	if (Entry && typeof Entry.Surface === "string") {
 		FuzzSkipReasons[Entry.Surface] =
 			typeof Entry.Reason === "string" ? Entry.Reason : "";
@@ -170,28 +161,23 @@ for (const Entry of FuzzSkipEntries) {
 
 /** Whether `Surface` is listed in the skip strategy. */
 function IsFuzzSkipped(Surface: string): boolean {
-
 	return FuzzSkip.indexOf(Surface) >= 0;
 }
 
 /** Reason recorded for a skipped surface, or an empty string. */
 function FuzzSkipReason(Surface: string): string {
-
 	return FuzzSkipReasons[Surface] || "";
 }
 
 const MockEntries: any[] = Array.isArray(FuzzSkipData.Mock)
-
 	? FuzzSkipData.Mock
 	: [];
 
 const SandboxEntries: any[] = Array.isArray(FuzzSkipData.Sandbox)
-
 	? FuzzSkipData.Sandbox
 	: [];
 
 const FuzzableEntries: any[] = Array.isArray(FuzzSkipData.Fuzzable)
-
 	? FuzzSkipData.Fuzzable
 	: [];
 
@@ -202,7 +188,6 @@ const StrategyBySurface: { [Key: string]: string } = {};
 
 /** Assign `Strategy` to every surface named in `Entries`. */
 function RegisterStrategy(Entries: any[], Strategy: string): void {
-
 	for (const Entry of Entries) {
 		const Surface =
 			typeof Entry === "string"
@@ -226,7 +211,6 @@ RegisterStrategy(FuzzSkipEntries, "Skip");
 // Unknown surfaces default to Fuzz for backwards compatibility with policies
 // that only list skip entries.
 function StrategyFor(Surface: string): string {
-
 	const Known = StrategyBySurface[Surface];
 
 	if (Known) return Known;
@@ -243,7 +227,6 @@ const APIPath: string = require("path").join(__dirname, "API.json");
 
 /** Read and validate the typed parameter map from `API.json`. */
 function LoadAPIParams(): { [Key: string]: any[] } {
-
 	try {
 		const Raw: any = JSON.parse(Fs.readFileSync(APIPath, "utf8"));
 
@@ -269,7 +252,6 @@ const APIParams: { [Key: string]: any[] } = LoadAPIParams();
 
 /** Convert `VSCodeAPI/<ns>/<member>` to the `Namespace.Member` API map key, or `""`. */
 function SurfaceMethodKey(Surface: string): string {
-
 	const Parts: string[] = Surface.split("/");
 
 	if (Parts.length < 3) return "";
@@ -281,7 +263,6 @@ let ProbeDocumentPromise: Promise<any> | undefined;
 
 /** Lazily open one untitled probe document for arguments that need a `TextDocument`. */
 function ProbeDocument(): Promise<any> {
-
 	if (!ProbeDocumentPromise) {
 		try {
 			const URI: any = VSCode.Uri.parse("untitled:water-probe.ts");
@@ -299,7 +280,6 @@ function ProbeDocument(): Promise<any> {
 
 /** Strip `readonly` and `vscode.` prefixes from a type name. */
 function TypedTypeName(Type: string): string {
-
 	let Out: string = String(Type || "").trim();
 
 	if (Out.indexOf("readonly ") === 0) Out = Out.slice(9).trim();
@@ -314,7 +294,6 @@ function TypedTypeName(Type: string): string {
  * kept intact), so `Thenable<T | undefined>` stays one branch.
  */
 function TopLevelUnion(Type: string): string[] {
-
 	const Parts: string[] = [];
 
 	let Depth: number = 0;
@@ -352,7 +331,6 @@ function TopLevelUnion(Type: string): string[] {
 
 /** Synthesise a sample value for a schema type string, or `undefined`. */
 async function TypedSample(Type: string, Optional: boolean): Promise<any> {
-
 	const Text: string = String(Type || "").trim();
 
 	if (!Text) return undefined;
@@ -366,7 +344,6 @@ async function TypedSample(Type: string, Optional: boolean): Promise<any> {
 			) satisfies boolean) &&
 			Optional
 		)
-
 			return undefined;
 
 		for (const Each of Branches) {
@@ -456,7 +433,6 @@ async function TypedSample(Type: string, Optional: boolean): Promise<any> {
  * parameters are omitted.
  */
 async function BuildTypedArgs(Surface: string): Promise<any[] | null> {
-
 	const Key: string = SurfaceMethodKey(Surface);
 
 	if (!Key) return null;
@@ -501,7 +477,6 @@ async function BuildTypedArgs(Surface: string): Promise<any[] | null> {
 
 /** Deduplicates exact surface names, preserving dictionary order. */
 function UniqueSurfaces(Surfaces: string[]): string[] {
-
 	const Seen: { [Key: string]: boolean } = {};
 
 	const Out: string[] = [];
@@ -529,7 +504,6 @@ function SelectSurfaces(
 
 	Limit: number,
 ): string[] {
-
 	const Safe: string[] = UniqueSurfaces(Surfaces).filter(
 		(Surface) => StrategyFor(Surface) !== "Skip",
 	);
@@ -541,23 +515,18 @@ function SelectSurfaces(
 
 /** Fuzzy sample argument derived from a member name and its index. */
 function SampleFor(Name: string, Index: number): any {
-
 	const Lower = Name.toLowerCase();
 
 	if (Lower.indexOf("uri") >= 0)
-
 		return VSCode.Uri.parse("file:///water/fuzz-" + Index + ".ts");
 
 	if (Lower.indexOf("range") >= 0 && VSCode.Range)
-
 		return new VSCode.Range(0, 0, 0, 0);
 
 	if (Lower.indexOf("position") >= 0 && VSCode.Position)
-
 		return new VSCode.Position(0, 0);
 
 	if (Lower.indexOf("location") >= 0 && VSCode.Location)
-
 		return new VSCode.Location(
 			VSCode.Uri.parse("file:///water/fuzz.ts"),
 
@@ -565,7 +534,6 @@ function SampleFor(Name: string, Index: number): any {
 		);
 
 	if (Lower.indexOf("token") >= 0)
-
 		return {
 			isCancellationRequested: false,
 
@@ -582,7 +550,6 @@ function SampleFor(Name: string, Index: number): any {
 		Lower.indexOf("offset") >= 0 ||
 		Lower.indexOf("length") >= 0
 	)
-
 		return Index;
 
 	if (
@@ -590,7 +557,6 @@ function SampleFor(Name: string, Index: number): any {
 		Lower.indexOf("force") >= 0 ||
 		Lower.indexOf("flag") >= 0
 	)
-
 		return false;
 
 	if (
@@ -598,7 +564,6 @@ function SampleFor(Name: string, Index: number): any {
 		Lower.indexOf("name") >= 0 ||
 		Lower.indexOf("command") >= 0
 	)
-
 		return "water.fuzz." + Index;
 
 	if (
@@ -606,7 +571,6 @@ function SampleFor(Name: string, Index: number): any {
 		Lower.indexOf("value") >= 0 ||
 		Lower.indexOf("query") >= 0
 	)
-
 		return "water";
 
 	if (Lower.indexOf("selector") >= 0) return "*";
@@ -618,25 +582,20 @@ function SampleFor(Name: string, Index: number): any {
 
 /** Short error message (160 chars) for a thrown value. */
 function Describe(Error: any): string {
-
 	if (!Error) return "";
 
 	return Error && Error.message
 		? String(Error.message).slice(0, 160)
-
 		: String(Error).slice(0, 160);
 }
 
 /** Bounded JSON text sample (<= 512 chars) of an argument or result value. */
 function BoundedSample(Value: any): string {
-
 	try {
 		let Raw: string = "";
 
 		if (Value === undefined) Raw = "null";
-
 		else if (typeof Value === "string") Raw = Value;
-
 		else if (
 			typeof Buffer !== "undefined" &&
 			Buffer &&
@@ -684,7 +643,6 @@ function RecordNative(
 
 	ResultText: string,
 ): void {
-
 	if (!Native || typeof Native.record !== "function") return;
 
 	try {
@@ -736,7 +694,6 @@ function RecordNative(
 
 /** Invoke one surface with typed or fuzzy arguments and record the outcome. */
 async function FuzzSurface(Surface: string, Native: any): Promise<any> {
-
 	const Parts: string[] = Surface.split("/");
 
 	const Member: string = Parts[2] || "";
@@ -781,7 +738,6 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
 				const Arity: number = Math.min(Math.max(Fn.length || 0, 1), 3);
 
 				for (let Index = 0; Index < Arity; Index += 1)
-
 					Args.push(SampleFor(Member, Index));
 			}
 		}
@@ -843,23 +799,18 @@ async function FuzzSurface(Surface: string, Native: any): Promise<any> {
  * with picker/dialog shapes and the guarded executeCommand probe.
  */
 function MinimalArgs(Member: string, Fn: any, Surface: string): any[] {
-
 	if (Surface === "VSCodeAPI/commands/executeCommand")
-
 		return ["waterProbe.find"];
 
 	const Lower = Member.toLowerCase();
 
 	if ((Math.min(Math.max(Fn.length || 0, 0), 1) satisfies number) === 0)
-
 		return [];
 
 	if (Lower.indexOf("quickpick") >= 0 || Lower.indexOf("pick") >= 0)
-
 		return [[]];
 
 	if (Lower.indexOf("inputbox") >= 0 || Lower.indexOf("dialog") >= 0)
-
 		return [{}];
 
 	return [SampleFor(Member, 0)];
@@ -867,7 +818,6 @@ function MinimalArgs(Member: string, Fn: any, Surface: string): any[] {
 
 /** Invoke one surface with minimal arguments and cancel leftover quick inputs. */
 async function MockSurface(Surface: string, Native: any): Promise<any> {
-
 	const Parts: string[] = Surface.split("/");
 
 	const Member: string = Parts[2] || "";
@@ -951,7 +901,6 @@ async function MockSurface(Surface: string, Native: any): Promise<any> {
 
 /** Whether the document (or URI) uses the `untitled` scheme. */
 function IsUntitled(Doc: any, URI: any): boolean {
-
 	const Value: any = Doc && Doc.uri ? Doc.uri : URI;
 
 	return !!Value && Value.scheme === "untitled";
@@ -959,7 +908,6 @@ function IsUntitled(Doc: any, URI: any): boolean {
 
 /** Build a `WorkspaceEdit` inserting a comment at the start of the scratch URI. */
 function SandboxEdit(ScratchURI: any): any {
-
 	if (typeof VSCode.WorkspaceEdit === "function") {
 		const Edit: any = new VSCode.WorkspaceEdit();
 
@@ -991,7 +939,6 @@ function SandboxArg(
 
 	Doc: any,
 ): any {
-
 	const Lower = Member.toLowerCase();
 
 	if (Lower.indexOf("edit") >= 0) return SandboxEdit(ScratchURI);
@@ -1005,7 +952,6 @@ function SandboxArg(
 
 /** Invoke one surface against an untitled scratch document only. */
 async function SandboxSurface(Surface: string, Native: any): Promise<any> {
-
 	const Parts: string[] = Surface.split("/");
 
 	const Member: string = Parts[2] || "";
@@ -1047,7 +993,6 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 			const Arity: number = Math.min(Math.max(Fn.length || 0, 1), 3);
 
 			for (let Index = 0; Index < Arity; Index += 1)
-
 				Args.push(SandboxArg(Member, Index, ScratchURI, Doc));
 
 			const Start: number = Date.now();
@@ -1107,7 +1052,6 @@ async function SandboxSurface(Surface: string, Native: any): Promise<any> {
 
 /** Dispatch one surface by its policy strategy. */
 async function RunSurface(Surface: string, Native: any): Promise<any> {
-
 	const Strategy: string = StrategyFor(Surface);
 
 	if (Strategy === "Skip") return null;
@@ -1121,7 +1065,6 @@ async function RunSurface(Surface: string, Native: any): Promise<any> {
 
 /** Run selected surfaces sequentially in selection order and return the summary. */
 async function FuzzAll(Limit: number, Query: string): Promise<any> {
-
 	const Surfaces: string[] = LoadSurfaces();
 
 	const Selected: string[] = SelectSurfaces(Surfaces, Query, Limit);
@@ -1213,7 +1156,6 @@ const UnsafeUICommand: string[] = [
 
 /** Whether `Command` is a bounded, safe generated UI command. */
 function IsSafeUICommand(Command: string): boolean {
-
 	if (!Command || Command.length > 128) return false;
 
 	if (/[\s]/.test(Command)) return false;
@@ -1229,7 +1171,6 @@ function IsSafeUICommand(Command: string): boolean {
 
 /** Resolve the command a scenario drives by its contribution kind. */
 function UICommandOf(Scenario: any): string {
-
 	const Kind: string = typeof Scenario.Kind === "string" ? Scenario.Kind : "";
 
 	const Command: string =
@@ -1252,7 +1193,6 @@ function UICommandOf(Scenario: any): string {
 
 /** Whether a scenario has a supported kind and a safe command to drive. */
 function IsDrivableUIScenario(Scenario: any): boolean {
-
 	const Kind: string = typeof Scenario.Kind === "string" ? Scenario.Kind : "";
 
 	if (Kind !== "command" && Kind !== "menu" && Kind !== "view") return false;
@@ -1262,7 +1202,6 @@ function IsDrivableUIScenario(Scenario: any): boolean {
 
 /** Load generated scenarios from `UIScenarios.json`, deduped and sorted by `Id`. */
 function LoadUIScenarios(): any[] {
-
 	try {
 		const Raw: any = JSON.parse(
 			Fs.readFileSync(
@@ -1273,10 +1212,8 @@ function LoadUIScenarios(): any[] {
 		);
 
 		const Items: any[] = Array.isArray(Raw)
-
 			? Raw
 			: Raw && Array.isArray(Raw.scenarios)
-
 				? Raw.scenarios
 				: [];
 
@@ -1306,7 +1243,6 @@ function LoadUIScenarios(): any[] {
 
 /** Execute one generated scenario by its contribution kind. */
 async function DriveUIScenario(Scenario: any): Promise<void> {
-
 	const Kind: string = typeof Scenario.Kind === "string" ? Scenario.Kind : "";
 
 	if (Kind === "command" || Kind === "menu" || Kind === "view") {
@@ -1318,7 +1254,6 @@ async function DriveUIScenario(Scenario: any): Promise<void> {
 
 /** Drive the workbench UI through generated scenarios or a fixed fallback sequence. */
 async function UIDrive(Native: any): Promise<any> {
-
 	const Steps: string[] = [];
 
 	const Store = (): any => {
@@ -1470,7 +1405,6 @@ async function UIDrive(Native: any): Promise<any> {
 		const Editor: any = VSCode.window.activeTextEditor;
 
 		if (Editor)
-
 			await Editor.edit((Builder: any) =>
 				Builder.insert(
 					new VSCode.Position(0, 0),
@@ -1654,7 +1588,6 @@ exports.__WaterLoadUIScenarios = LoadUIScenarios;
 
 /** Register the probe commands and schedule the initial fuzz and UI drive. */
 exports.activate = function (Context: any): void {
-
 	if (Context && Context.subscriptions) {
 		Context.subscriptions.push(
 			VSCode.commands.registerCommand(

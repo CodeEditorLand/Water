@@ -52,14 +52,14 @@
 //!   authored override `.rs` files from the resolved override source into
 //!   `<Mountain>/Configuration/Override/`, parse `Overrides.rs` from the
 //!   resolved override source (`pub const OVERRIDES:&[Row] = &[...]`) with
-//!   `syn`, validate every row surface against the dictionary,
-//!   and emit the rows as the sorted `<Mountain>/Configuration/Override/
-//!   Surfaces.rs` mirror (`Row` + `SURFACES`, default `State = "Override"`),
-//!   winning over generated rows at runtime under `Water_Override`.
+//!   `syn`, validate every row surface against the dictionary, and emit the
+//!   rows as the sorted `<Mountain>/Configuration/Override/ Surfaces.rs` mirror
+//!   (`Row` + `SURFACES`, default `State = "Override"`), winning over generated
+//!   rows at runtime under `Water_Override`.
 //! - `MUST` emit the override `Module.rs` with `pub mod Surfaces;` plus one
 //!   module per authored override `.rs` file, and emit the override `Matrix.rs`
-//!   with one `(Tile, Surface, Match)` row per authored override file,
-//!   whenever the override tree exists.
+//!   with one `(Tile, Surface, Match)` row per authored override file, whenever
+//!   the override tree exists.
 //! - `MUST` copy authored override `.rs` files (excluding `Module.rs`,
 //!   `Matrix.rs`, `Overrides.rs`, `Surfaces.rs` and `.json`) and index every
 //!   authored override `.rs` module present in the destination override tree
@@ -81,20 +81,19 @@
 //! - Refuses a malformed `<WaterDir>/Protocol.json`
 //!   (`Protocol_Invalid:<reason>`) before writing (mechanism: `Result`).
 //! - `Override_Root(<WaterDir>) -> PathBuf`: resolves the authored override
-//!   source as `<WaterDir>/Override/Water` when that directory exists, else
-//!   the sibling `<WaterDir>/../Override/Water` (the `Target` output layout
-//!   beside the Water source tree), else the direct path.
+//!   source as `<WaterDir>/Override/Water` when that directory exists, else the
+//!   sibling `<WaterDir>/../Override/Water` (the `Target` output layout beside
+//!   the Water source tree), else the direct path.
 //! - `MUST` read the R2P2 ledger at `<WaterDir>/RouteState.json` (or
 //!   `<WaterDir>/Target/RouteState.json`) and gate every emitted row before
-//!   writing Mountain, Vine or Cocoon generated trees (`Gate::Require`):
-//!   every selected surface, every authored override row and, while
+//!   writing Mountain, Vine or Cocoon generated trees (`Gate::Require`): every
+//!   selected surface, every authored override row and, while
 //!   `SurfaceTree::Elements()` is non-empty, every shared `SurfaceTable.json`
-//!   surface and every shared policy/shortcut table surface
-//!   is filtered to the ledger's `ProductTile` set, while every Cocoon
-//!   protocol surface is requested
-//!   unfiltered, then `MUST` be `ProductTile` with `Corroborated` and `Gate`; a
-//!   missing ledger refuses as `RouteState_Missing`, an invalid one as
-//!   `RouteState_Invalid:<reason>`, and any non-product requested surface as
+//!   surface and every shared policy/shortcut table surface is filtered to the
+//!   ledger's `ProductTile` set, while every Cocoon protocol surface is
+//!   requested unfiltered, then `MUST` be `ProductTile` with `Corroborated` and
+//!   `Gate`; a missing ledger refuses as `RouteState_Missing`, an invalid one
+//!   as `RouteState_Invalid:<reason>`, and any non-product requested surface as
 //!   `Emit refused: Non_Product_Surface: total=<n> product=<n> refused=<n>
 //!   sample=<first five sorted surfaces>`.
 //!
@@ -104,9 +103,10 @@
 //!   map rows with `match == "none"` or an empty candidate are skipped, not
 //!   refused.
 //! - Authored override rows are emitted only into
-//!   `Configuration/Override/Surfaces.rs`; `Configuration/Generated/Surfaces.rs`
-//!   keeps one `ProductTile` row per selected map row and never carries
-//!   authored override state or provider reclassification.
+//!   `Configuration/Override/Surfaces.rs`;
+//!   `Configuration/Generated/Surfaces.rs` keeps one `ProductTile` row per
+//!   selected map row and never carries authored override state or provider
+//!   reclassification.
 //! - The product gate reads `RouteState.json` schema `RouteState/0.0.1`
 //!   independently of `Flow::RouteState` (which depends on `Emit`); it never
 //!   promotes rows. Emit filters source-derived rows to the ledger's
@@ -1133,10 +1133,7 @@ pub fn Fn(
 				 `Water/Override/Water/Overrides.rs`; rows sorted by surface.",
 			);
 
-			crate::Write::Fn(
-				&OverrideOut.join("Surfaces.rs"),
-				&SurfacesFile,
-			)?;
+			crate::Write::Fn(&OverrideOut.join("Surfaces.rs"), &SurfacesFile)?;
 
 			OverrideModules.push(quote! {
 				/// Authored override surface row table.

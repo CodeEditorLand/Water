@@ -806,7 +806,7 @@ fn Named_Rows() -> Vec<Row> {
 
 				Status:"Gate",
 
-				Reason:"Browser + standalone Cocoon over WebSocket (Mist/B7-S6); \
+				Reason:"Browser + standalone Cocoon over WebSocket (Mist); \
 			 legacy WS direct",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R15, §8",
 			},

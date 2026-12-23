@@ -122,8 +122,7 @@ let Launched = null;
 let EffectiveLog = LogPath;
 let EffectivePid = Pid;
 if (LaunchPath) {
-	EffectiveLog =
-		LogPath || join(tmpdir(), `app-verify-${Date.now()}.log`);
+	EffectiveLog = LogPath || join(tmpdir(), `app-verify-${Date.now()}.log`);
 	const out = (await import("node:fs")).openSync(EffectiveLog, "w");
 	Launched = spawn(LaunchPath, [], {
 		detached: false,

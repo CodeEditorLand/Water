@@ -22,9 +22,9 @@
 //! - Orchestration only; `Activate`, `CDP`, `Child`, `Environment`, `Events`,
 //!   `ExtHost`, `Home`, `Launch`, `Live`, `Logs`, `Probe`, `Ready`, `Server`,
 //!   `Synthetic` and `Validate` own their stages.
-//! - The returned events JSON is the full durable ledger (live-socket and
-//!   drain sessions), not only the current drain, so repeated harness runs on
-//!   one `WaterDir` accumulate observations instead of replacing them.
+//! - The returned events JSON is the full durable ledger (live-socket and drain
+//!   sessions), not only the current drain, so repeated harness runs on one
+//!   `WaterDir` accumulate observations instead of replacing them.
 
 use std::{
 	path::Path,
@@ -268,9 +268,8 @@ async fn Run(
 	// and earlier runs accumulate observations in the same store, and the
 	// `observed:Harness/Events.json` evidence must cover every recorded row.
 	let Value = {
-		let Ledger = Store
-			.lock()
-			.map_err(|_| "Events_Store_Poisoned".to_string())?;
+		let Ledger =
+			Store.lock().map_err(|_| "Events_Store_Poisoned".to_string())?;
 
 		Events::From_Store(&Context, &Target, &Ledger)?
 	};

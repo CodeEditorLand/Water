@@ -170,10 +170,9 @@ copy.
     `DocumentRangeSemanticTokens`, `NewSymbolNames` and `StructuralDiff` for the
     `documentRangeSemanticTokensProvider`, `newSymbolNamesProvider` and
     `structuralDiffProvider` schema fields. `Core::Surface` is the single
-    identity owner (`Declared`,
-    `Callable`, `Fields`, `API`, `Dictionary`, `Aliases`, `Union`, `Normalize`,
-    `Gate`, `Metadata`). `Core::Surface::Table` writes
-    `Target/SurfaceTable.{json,rs,ts}` with identical rows for Rust and
+    identity owner (`Declared`, `Callable`, `Fields`, `API`, `Dictionary`,
+    `Aliases`, `Union`, `Normalize`, `Gate`, `Metadata`). `Core::Surface::Table`
+    writes `Target/SurfaceTable.{json,rs,ts}` with identical rows for Rust and
     TypeScript. Artifact names come from the parsed schema interface, never
     hand-typed.
 
@@ -188,38 +187,36 @@ copy.
     `Override/Water/**` is overlaid on `Configuration/Override/` (`Overrides.rs`
     parsed with `syn`, validated against `Dictionary.json`; the source is
     resolved by `Emit::Override_Root` from `WaterDir` or its sibling when
-    `WaterDir` is the `Target` directory). The authored table
-    currently has 195 rows (108 `Discard` / 48 `Passthrough` / 39 `Relay`) and
-    is emitted as the sorted
-    `Element/Mountain/Configuration/Override/Surfaces.rs` mirror;
-    `Configuration/Generated/Surfaces.rs` keeps its 402 `ProductTile` rows
-    (28 `Native` / 374 `Passthrough`) and is not rewritten by overrides. At
-    runtime `ProviderLookup` prefers `Override::Surfaces::SURFACES` under
+    `WaterDir` is the `Target` directory). The authored table currently has 195
+    rows (108 `Discard` / 48 `Passthrough` / 39 `Relay`) and is emitted as the
+    sorted `Element/Mountain/Configuration/Override/Surfaces.rs` mirror;
+    `Configuration/Generated/Surfaces.rs` keeps its 402 `ProductTile` rows (28
+    `Native` / 374 `Passthrough`) and is not rewritten by overrides. At runtime
+    `ProviderLookup` prefers `Override::Surfaces::SURFACES` under
     `Water_Override`, so override rows take precedence over generated rows
     during dispatch; all 195 generated `VSCodeAPI` `Passthrough` rows are
-    covered by the 195-row override table (108 `Discard` / 48 `Passthrough` /
-    39 `Relay`). `.Water_Emit.json` cleans stale
-    files. Every emitted surface (including every authored override row) is
-    gated against `Dictionary.json` and the `RouteState.json` product set before
-    anything is written. `Emit/Source/Module.md` is a fenced comment block
-    stripped by `Hosted::Markdown::Fence_Body`. The checked-in
+    covered by the 195-row override table (108 `Discard` / 48 `Passthrough` / 39
+    `Relay`). `.Water_Emit.json` cleans stale files. Every emitted surface
+    (including every authored override row) is gated against `Dictionary.json`
+    and the `RouteState.json` product set before anything is written.
+    `Emit/Source/Module.md` is a fenced comment block stripped by
+    `Hosted::Markdown::Fence_Body`. The checked-in
     `Element/Mountain/Configuration/Generated/` is the full emitted tree.
     Regenerate through `Emit` rather than hand-editing either file.
     `Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared per-Element
     TS surface tree (`Configuration/Generated/{SurfaceTable.ts,Module.ts}`,
     `SurfaceID`/`FindSurface` registry). **Ownership direction:** no Element
     consumes this generated tree at HEAD. Wind dropped its target
-    (`Configuration/Generated` is dead output removed from `Emit`;
-    Wind's tracked reader is `Source/Configuration/{Route,RouteCatalog}.ts`),
-    and Sky resolves its workbench surface locally instead of through
+    (`Configuration/Generated` is dead output removed from `Emit`; Wind's
+    tracked reader is `Source/Configuration/{Route,RouteCatalog}.ts`), and Sky
+    resolves its workbench surface locally instead of through
     `@codeeditorland/wind`. `SurfaceTree::Elements()` is the sorted Element list
     and is empty, `Emit/Source/Wind.rs` remains a thin delegate for explicit
     callers, and `Emit::Fn` loops the Elements and skips absent directories.
-    Each Element
-    whose generated tree is written gets a `Configuration/Override/README.md`
-    scaffold when absent; authored override files are never overwritten.
-    Generated and override trees are tracked, while `Source/Configuration/`
-    stays ignored.
+    Each Element whose generated tree is written gets a
+    `Configuration/Override/README.md` scaffold when absent; authored override
+    files are never overwritten. Generated and override trees are tracked, while
+    `Source/Configuration/` stays ignored.
 
 - **Mountain Parity Receipt.**
 
@@ -410,14 +407,15 @@ copy.
     ParserVersion, ModelRevision, surface fingerprints) in
     `revisions/Latest.json` + `<FileSHA>.json`. `Flow::Docs` writes
     `Target/Docs/GOALS.md` from flow/coverage/parity/receipt numbers.
-    `Selfcheck` runs 13 gates in fixed order: `coverage`, `route`, `route_state`,
-    `reverse` and `reverse_determinism`, `parity` and `parity_determinism`,
-    `naming`, `fixture_round_trip`, `fixture_determinism`, `policy`, `receipts`
-    and `tests`. `route` calls `Coverage::Coverage::Check(WaterDir)` and fails on
-    `route/gap > 0`, `route/policyMissing > 0` or `unmatched > 0`. `route_state`
-    calls `Flow::RouteState::Check(WaterDir)` and validates the R2P2 ledger
-    invariants, corroboration evidence and product boundary. It proves
-    `reverse` and `parity` are byte-deterministic across two runs, gates emitted
+    `Selfcheck` runs 13 gates in fixed order: `coverage`, `route`,
+    `route_state`, `reverse` and `reverse_determinism`, `parity` and
+    `parity_determinism`, `naming`, `fixture_round_trip`, `fixture_determinism`,
+    `policy`, `receipts` and `tests`. `route` calls
+    `Coverage::Coverage::Check(WaterDir)` and fails on `route/gap > 0`,
+    `route/policyMissing > 0` or `unmatched > 0`. `route_state` calls
+    `Flow::RouteState::Check(WaterDir)` and validates the R2P2 ledger
+    invariants, corroboration evidence and product boundary. It proves `reverse`
+    and `parity` are byte-deterministic across two runs, gates emitted
     identifiers and exact map rows against `Schema.json`/`Dictionary.json`,
     regenerates the TypeScript fixtures from the schema and reparses them,
     checks `Policy.json` and `receipts/`, and runs the Water crate test suites
@@ -507,66 +505,47 @@ JSON ledgers and current source tests, not hand-tracked; the `Mountain` row
 reflects the current source counts (the checked-in receipt regenerates from the
 same `ProviderLookup` test).
 
-> [!NOTE]
-> The checked-in `Target/Flow.json`, `Target/Parity.json`, `Target/Oracle.json`
-> and their receipts are generated snapshots, not live source: they are stale
-> against the current `Policy.json`/`Events` input and are left untouched in
-> this lane. Regenerate them with `Water Flow`, `Water Parity` and `Water
-> Oracle` (see the commands below) rather than hand-editing `Target/`; the
-> numbers below describe the checked-in snapshot, not a fresh run.
+> [!NOTE] The checked-in `Target/Flow.json`, `Target/Parity.json`,
+> `Target/Oracle.json` and their receipts are generated snapshots, not live
+> source: they are stale against the current `Policy.json`/`Events` input.
+> Regenerate them with `Water Flow`, `Water Parity` and `Water Oracle` rather
+> than hand-editing `Target/`; the numbers below describe the checked-in
+> snapshot, not a fresh run.
 >
-> Wave 10 and wave 11 made static source edits only: no
-> `Element/Water/Target/` file was regenerated, so the Flow/Parity/Oracle
-> `Not_Proven`/stale status above is unchanged. Treat every `Target/` ledger
-> as a historical receipt until the matching `Water` command is rerun.
-> Wave 11 verification debt: the wave-11 Mountain/Cocoon/Sky/Rest changes
-> (gallery asset routes, the `computeDocumentDiff` DTO, reverse callback
-> limit notes and the removed dead `EchoAction` modules) were not observed by a
-> live harness or by `Water Flow`/`Water Parity`/`Water Oracle`, so the
-> declared/observed/parity numbers below do not include them; rerun
+> Verification debt: the source edits have not been observed by a live harness
+> or by `Water Flow`/`Water Parity`/`Water Oracle`, and no
+> `Element/Water/Target/` file has been regenerated. The
+> declared/observed/parity numbers below do not include these edits. Rerun
 > `Water Flow`, `Water Parity`, `Water Oracle` and the route/selfcheck gates
 > before treating any ledger as current.
-> Wave 12 verification debt: the wave-12 edits (editor inset view-zone paint
-> and the exposed `IWebviewService`, the quick-input
+>
+> The static edits include: gallery asset routes, the `computeDocumentDiff` DTO,
+> reverse callback limit notes and the removed dead `EchoAction` modules; editor
+> inset view-zone paint and the exposed `IWebviewService`, the quick-input
 > `sky://quickpick/hide`/`sky://input-box/hide` channels, the per-method
-> ReverseAudit allowlist tightening, the webview serializer-options limit note
-> and the documented Cocoon browser DOM worker limit) were static source edits
-> only; no `Element/Water/Target/` file was regenerated and no live harness
-> observed them. Rerun `Water Flow`, `Water Parity`, `Water Oracle` and the
-> route/selfcheck gates before treating any ledger as current.
-> Wave 13 verification debt: the wave-13 edits (save target, tab/group close,
-> workspace-symbol registry, comments snapshot replay, notebook event
-> forwarding, tree icon pair, search pagination, keybinding per-entry
-> recovery, sync validation, DAP observer routing, webview serializer options,
+> `ReverseAudit` allowlist tightening, the webview serializer-options limit note
+> and the documented Cocoon browser DOM worker limit; save target, tab/group
+> close, workspace-symbol registry, comments snapshot replay, notebook event
+> forwarding, tree icon pair, search pagination, keybinding per-entry recovery,
+> sync validation, DAP observer routing, webview serializer options,
 > localization placeholders, dialog refusal, Air Ed25519 verification and the
-> `SkyChannels.ts` catalog now holding 186 wires) were static source edits only; no
-> `Element/Water/Target/` file was regenerated and no live harness observed
-> them.
-> Wave 14 verification debt: the wave-14 edits (external `env.openExternal`
-> routing, `showTextDocument` round-trip, numeric message-action handles,
-> debug breakpoint removal, the TreeView/task/inline-completion/SCM/test P2
-> bridge fixes and the doc rows) were static source edits only; no
-> `Element/Water/Target/` file was regenerated and no live harness observed
-> them.
-> Wave 15 verification debt: the wave-15 distribution/security edits (VSIX
-> signature-refusal documentation, Maintain Windows certificate-store
-> thumbprint signing and API-key notarization, Maintain updater minisign
-> key-id pre-publish verification, Rest `vsda` omission/unsigned-handshake
-> documentation, and Cocoon Relay reset on port close) were static source
-> edits only; no `Element/Water/Target/` file was regenerated and no live
-> harness observed them. Rerun `Water Flow`, `Water Parity`, `Water Oracle`
-> and the route/selfcheck gates before treating any ledger as current.
+> `SkyChannels.ts` catalog holding 186 wires; external `env.openExternal`
+> routing, `showTextDocument` round-trip, numeric message-action handles, debug
+> breakpoint removal, the TreeView/task/inline-completion/SCM/test bridge fixes
+> and the doc rows; VSIX signature-refusal documentation, Maintain Windows
+> certificate-store thumbprint signing and API-key notarization, Maintain
+> updater minisign key-id pre-publish verification, Rest `vsda`
+> omission/unsigned-handshake documentation, and Cocoon Relay reset on port
+> close.
 
-> [!NOTE]
-> **Fidelity:** Water is the accurate generation pipeline (probes -> Tiles ->
-> exported representations). The manual method currently used - reading VS Code
-> source and porting it by hand while implementing Land - is the faithful
-> method; it is not less faithful than Water.
+> [!NOTE] **Fidelity:** Water is the accurate generation pipeline (probes ->
+> Tiles -> exported representations). The manual method currently used - reading
+> VS Code source and porting it by hand while implementing Land - is the
+> faithful method; it is not less faithful than Water.
 
-> [!NOTE]
-> **Target outputs and generated docs.** `Element/Water/Target/` is build
-> output, not checked-in source: the `Target/Docs/GOALS.md` metrics document
-> is written by `Flow::Docs` (and the `Water Docs` CLI) from the flow,
+> [!NOTE] **Target outputs and generated docs.** `Element/Water/Target/` is
+> build output, not checked-in source: the `Target/Docs/GOALS.md` metrics
+> document is written by `Flow::Docs` (and the `Water Docs` CLI) from the flow,
 > coverage, parity and parity-receipt ledgers, and the other
 > `Target/{Flow,Parity,Oracle,RouteState,Coverage,Reverse,Policy}.json`,
 > `Target/SurfaceTable.{json,rs,ts}`, `Target/Protocol.json` and
@@ -577,7 +556,7 @@ same `ProviderLookup` test).
 
 | Ledger                                                        | Current values                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Flow (`Flow.json`)                                            | generated snapshot, stale against the current `Policy.json` (regenerate with `Water Flow`): maxPasses 2, passes 2, stable true, pass 1 and pass 2 digest `99313e920b130f66df2ff004f449d1ddd546be61de4a4aa1b22f43651a0160c8` (live; 1478 then 1118 events, exit ok, port 9231), resumed true, added/removed/changed 0; Policy input file digest `14848c27513bbc0176d86b1849fb320b59c375f778a6f6be9c5866330512aa68` (before the current `Policy.json` digest `c42afd29...`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Flow (`Flow.json`)                                            | generated snapshot, stale against the current `Policy.json` (regenerate with `Water Flow`): maxPasses 2, passes 2, stable true, pass 1 and pass 2 digest `99313e920b130f66df2ff004f449d1ddd546be61de4a4aa1b22f43651a0160c8` (live; 1478 then 1118 events, exit ok, port 9231), resumed true, added/removed/changed 0; Policy input file digest `14848c27513bbc0176d86b1849fb320b59c375f778a6f6be9c5866330512aa68` (before the current `Policy.json` digest `c42afd29...`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Revision (`revisions/Latest.json`)                            | fileSha `2f2f94feb0761163fdbfe678b8971974caa74945ffa79324834ef116c967699d`, parserVersion `Schema/0.0.1/oxc-0.163`, modelRevision hex of `Schema.json` bytes (217,158 chars for 108,579 bytes; not sha256), 159 surface fingerprints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Coverage (`Coverage.json`)                                    | legacy declared 471, emitted 836, observed 402, gap 4, policySkipped 1, control 1, unmatched 0; dictionaryDeclared 403, dictionaryObserved 367, schemaDeclared 68, schemaObserved 35; route declared 404 = observed 402 + policySkipped 1 (`VSCodeAPI/env/openExternal`) + unobservable 1 (`ExtHostRPC/ExtHostChatAgentsShape2`) + gap 0, control 1 (`CDP/switch`), unmatched 0, policyMissing 0; `Coverage::Check` / `Water Route` passes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Reverse (`Reverse.json`)                                      | declared 436, observed 401, emitted 403, artifacts 70, declared_only 33, dictionary_only 368, unmatched 228 raw (canonical Flow projection 1), aliases 35                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -592,7 +571,7 @@ same `ProviderLookup` test).
 | CDP (`Harness/CDP.json`)                                      | 91 rows (2 `CDP` + 89 `Renderer`), port 9231, targets 2 sorted (`ws://127.0.0.1:52212/...`, `ws://127.0.0.1:9231/...`), events digest `84befd6c...`, file digest `f04a57560c1fcd99b03b45b5cfed102744bc38dcfb59ba7b70661319db86c3ff`; sidecar built by `Harness::CDP::Write` from the 1118-row warm `Events.json`; `receipts/CrossProcess.json` merges 91 rows without double counting (events 1118, CDP 2, Renderer 89, targets 2) and records `digests.cdpEvents` `f04a5756...`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | UI (`receipts/UI.json`)                                       | scenarios 1232, observed 32, missing 1200, ok 32, fail 0, steps 32, surfaces 1, extra 0, failures 0, source `Target/UI.json`; flows `ui/ok` 32, PIDs 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Selfcheck (`Selfcheck.json`)                                  | 13 checks: coverage, route, route_state, reverse, reverse_determinism, parity, parity_determinism, naming, fixture_round_trip, fixture_determinism, policy, receipts (6 receipts), tests; `Selfcheck.json` is regenerated and green (`ok: true`, route declared 404 observed 402 policySkipped 1 unobservable 1 control 1 gap 0 policyMissing 0 unmatched 0; tests 380 passed / 0 failed across 76 suites)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Mountain (`receipts/Mountain.json`)                           | status `verified`; dictionary 403 surfaces / 403 unique, map 403 exact rows, generated 402 rows (28 Native / 374 Passthrough) across 411 files / 409 `.rs`, 32 feature-map entries, 28 Native handlers, 28 shortcuts, 195 overrides (108 Discard / 48 Passthrough / 39 Relay); schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 0, unmappedSchemaSymbols 1; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`); `RPC_Route_Gate` 7/7 pass (565/565 MainThread dispatch = 39 explicit `GenericRequest` routes + 526 `Track`-claimed, 3/3 gaps, 374 unclassified Passthrough, Silent 0, `Gate::Check` refusal)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Mountain (`receipts/Mountain.json`)                           | status `verified`; dictionary 403 surfaces / 403 unique, map 403 exact rows, generated 402 rows (28 Native / 374 Passthrough) across 411 files / 409 `.rs`, 32 feature-map entries, 28 Native handlers, 28 shortcuts, 195 overrides (108 Discard / 48 Passthrough / 39 Relay); schema 1 interface / 32 fields / 35 methods / 156 API; unmappedSchemaFields 0, unmappedSchemaSymbols 1; 12 input digests (Map `f55ad068...`, Dictionary `6ce51d29...`, Schema `bc283b6c...`); `RPC_Route_Gate` 7/7 pass (565/565 MainThread dispatch = 39 explicit `GenericRequest` routes + 526 `Track`-claimed, 3/3 gaps, 374 unclassified Passthrough, Silent 0, `Gate::Check` refusal)                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Tests                                                         | 247 `#[test]` in Water crates (221 in 21 `Test/*.rs` files + 26 inline) and 11 in `Substrate/Hosted`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 Receipts agree (2026-12-20): `Policy.json` records 550 surfaces with digest
@@ -602,17 +581,17 @@ the prior warm run and is pending regeneration, while the current warm
 `Harness/Events.json` has 1118 events (raw digest `5f3c2a9c...`, main 1115 /
 ext-host 3, 810 ok / 308 error, `CDP/switch` 2 total / 1 per target).
 `Flow.json` is a generated snapshot that is stale against the current
-`Policy.json` and must be regenerated with `Water Flow`: it records `stable: true` (passes
-2, pass 1 and pass 2 digest `99313e92...`, live 1478 then 1118 events,
-port 9231) with the pre-update `Policy.json` file digest `14848c27...` as its
-Policy input; `Flow.json` and `receipts/Oracle.json` carrying `14848c27...` must
-be regenerated from the current Policy gate output. `Parity.json` records
-declared 404 / observed 401 / unexercised 3 / match 108 / expected 293 /
-mismatch 0 with comparison metadata `reference` `pinned VS Code`, `candidate`
-`emitted Rust`, `independent: false`, `feasible: false`, `proven: false`,
-`status: Not_Proven` and no `replay` block; its receipt embeds the current
-Policy file digest `c42afd29...` and Events digest `5f3c2a9c...`. `Replay.json`
-records replay 139 / 28 / 111 / 329 (`basis`
+`Policy.json` and must be regenerated with `Water Flow`: it records
+`stable: true` (passes 2, pass 1 and pass 2 digest `99313e92...`, live 1478 then
+1118 events, port 9231) with the pre-update `Policy.json` file digest
+`14848c27...` as its Policy input; `Flow.json` and `receipts/Oracle.json`
+carrying `14848c27...` must be regenerated from the current Policy gate output.
+`Parity.json` records declared 404 / observed 401 / unexercised 3 / match 108 /
+expected 293 / mismatch 0 with comparison metadata `reference` `pinned VS Code`,
+`candidate` `emitted Rust`, `independent: false`, `feasible: false`,
+`proven: false`, `status: Not_Proven` and no `replay` block; its receipt embeds
+the current Policy file digest `c42afd29...` and Events digest `5f3c2a9c...`.
+`Replay.json` records replay 139 / 28 / 111 / 329 (`basis`
 `recorded_samples_vs_generated_native_table`, expected 111, skipped 295 error +
 34 empty Args, class `Provider_Passthrough` 111 across 79 surfaces, 111 diffs);
 SHA-256 `Parity.json` `08d90262...`, `Replay.json` `46e33a5c...`,
@@ -622,10 +601,10 @@ legacy 471 / 836 / 402 / 4; route 404 / 402 / 1 / 1 / 1 / 0; Parity 404 / 401 /
 3 / 108). `Coverage.json` records `unmatched` 0, policyMissing 0 and the route
 partition (declared 404, observed 402, policySkipped 1, unobservable 1, control
 1, gap 0); the old raw `unmatched` 208 projection is superseded. `Selfcheck` has
-13 checks including `route` and `route_state`; `Selfcheck.json` is regenerated and green
-(`ok: true`, route declared 404 observed 402 policySkipped 1 unobservable 1
-control 1 gap 0 policyMissing 0 unmatched 0, tests 380 passed / 0 failed across
-76 suites, 6 receipts). `receipts/Differential.json` and
+13 checks including `route` and `route_state`; `Selfcheck.json` is regenerated
+and green (`ok: true`, route declared 404 observed 402 policySkipped 1
+unobservable 1 control 1 gap 0 policyMissing 0 unmatched 0, tests 380 passed / 0
+failed across 76 suites, 6 receipts). `receipts/Differential.json` and
 `receipts/CrossProcess.json` were refreshed with the 1118-event warm run
 (`Differential` calls 288 / match 7 / mismatch 281 / diffs 604 / expected 70,
 parity 404/401/3/108/0/293, policy 550 surfaces; `CrossProcess` events 1118,
@@ -724,8 +703,8 @@ Standard: `.notes/standard/Water-Route/CODEBASE-BOUNDARY.md`; full report:
   `Water RouteState --WaterDir Target`). Known open item:
   `VSCodeAPI/env/openExternal` is `policySkipped` (1) and not observed. Mountain
   `Boundary` now counts a `ProductTile` as corroborated when it is in
-  `states.Corroborated` or carries a `promotions` entry with `Corroborated &&
-  Gate && To == "ProductTile"` (the `Promoted` set, checked in
+  `states.Corroborated` or carries a `promotions` entry with
+  `Corroborated && Gate && To == "ProductTile"` (the `Promoted` set, checked in
   `Configuration/Source/Boundary.rs`), so promoted rows are no longer reported
   as uncorroborated; the earlier claim that `Boundary` subtracted the mutually
   exclusive `states.Corroborated` from `states.ProductTile` is superseded.
@@ -739,7 +718,7 @@ Standard: `.notes/standard/Water-Route/CODEBASE-BOUNDARY.md`; full report:
   `NativeHandlers` is a hand-authored reply table (temporary override); 11
   Elements lack Element-local boundary tests (shared gates cover them);
   `Maintain::Test::Boundary` 8/8 pass covering `Elements`/`Check_Elements`;
-   `Selfcheck.json` is regenerated green (13 checks, tests 380 passed / 0 failed
+  `Selfcheck.json` is regenerated green (13 checks, tests 380 passed / 0 failed
   across 76 suites); no CI.
 
 ---
@@ -828,10 +807,10 @@ graph LR
 
 **Connection paths:**
 
-| Path                         | Protocol / Mechanism                 | Use Case                                                     |
-| ---------------------------- | ------------------------------------ | ------------------------------------------------------------ |
+| Path                           | Protocol / Mechanism                 | Use Case                                                     |
+| ------------------------------ | ------------------------------------ | ------------------------------------------------------------ |
 | Editor 📄 → Water 💧 (forward) | Source parse + Rest library          | Schema, surface map, policy and generated tree               |
-| Water 💧 → Mountain ⛰️        | `Configuration/Generated/` + Overlay | Generated row table, contract runtime and authored overrides |
+| Water 💧 → Mountain ⛰️         | `Configuration/Generated/` + Overlay | Generated row table, contract runtime and authored overrides |
 | Harness 💧 → Rest 🌊           | In-process library call              | Server build or reuse for the live run                       |
 | Harness 💧 → Node 💻           | `node --inspect` + inspector         | Launch the server and extension host under the inspector     |
 | Shock 💧 → Addon 🔌            | CDP `Runtime.evaluate`               | Load `probe.node`, switch, call and drain events             |
@@ -858,7 +837,7 @@ graph LR
 | Core            | `Core/` (`Core`)                              | Light generation core: `Home`, `Input` (`Schema`/`Dictionary`/`Events`/`Rows`), `Join`, `Surface` identity owner + `Surface::Table` (`Target/SurfaceTable.{json,rs,ts}`), plus `Map`, `Surface` (`FeatureSurface`), `Emit`, `Token`.                                                                                       |
 | Map             | `Map/` (`Map`)                                | Schema surface name map (`Map/Mountain.json`; 403 exact rows, no fuzzy matching).                                                                                                                                                                                                                                          |
 | Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` is the identity owner.                                                                                                                                                                                                                       |
-| Emit            | `Emit/` (`Emit`)                              | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface), `Override/Water` overlay and the explicit `SurfaceTree::Write_Element` generator; `SurfaceTree::Elements()` is empty, so no shared `SurfaceTable.ts`/`Module.ts` tree is emitted at HEAD.                    |
+| Emit            | `Emit/` (`Emit`)                              | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface), `Override/Water` overlay and the explicit `SurfaceTree::Write_Element` generator; `SurfaceTree::Elements()` is empty, so no shared `SurfaceTable.ts`/`Module.ts` tree is emitted at HEAD.                   |
 | Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                                                                                                           |
 | Environment     | `Environment/` (`Environment`)                | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                                                                                                                  |
 | Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                                                                                                               |
@@ -881,30 +860,30 @@ graph LR
 
 ## Crates 🧩
 
-| Crate                                 | Path                        | Role                                                                                                                                                                                           |
-| ------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Water`                               | `Element/Water`             | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `Water::*` re-exports.                                                                                                |
-| `Core`                                | `Element/Water/Core`        | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity + `Surface::Table`; re-exports `Map`/`Surface`/`Emit`/`Token`.                                               |
-| `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`; 403 exact rows).                                                                                                                                 |
-| `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` owns identity.                                                                                                   |
+| Crate                                 | Path                        | Role                                                                                                                                                                                                           |
+| ------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Water`                               | `Element/Water`             | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `Water::*` re-exports.                                                                                                                |
+| `Core`                                | `Element/Water/Core`        | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity + `Surface::Table`; re-exports `Map`/`Surface`/`Emit`/`Token`.                                                               |
+| `Map`                                 | `Element/Water/Map`         | Schema surface name map (`Map/Mountain.json`; 403 exact rows).                                                                                                                                                 |
+| `Surface`                             | `Element/Water/Surface`     | FeatureSurface map (`Generated/Water/<Interface>.{rs,json}`); `Core::Surface` owns identity.                                                                                                                   |
 | `Emit`                                | `Element/Water/Emit`        | Mountain `Configuration/Generated/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`), `Override/Water` overlay and the explicit `SurfaceTree::Write_Element` generator (`Elements()` empty at HEAD). |
-| `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                                                                                                            |
-| `Environment`                         | `Element/Water/Environment` | Ephemeral, role-scoped pnpm environments.                                                                                                                                                      |
-| `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                                                                                                               |
-| `Harness`                             | `Element/Water/Harness`     | End-to-end live `VS Code` server run; `Supervisor` owns the loop and returns drained events JSON.                                                                                              |
-| `Node`                                | `Element/Water/Node`        | Apply the Node patch with `git2`, build, reset and provision `<Prefix>/bin/node`.                                                                                                              |
-| `Schema`                              | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types`) and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`).     |
-| `Coverage`                            | `Element/Water/Coverage`    | Declared/emitted/observed/gap coverage ledger (`Coverage.json`).                                                                                                                               |
-| `Reverse`                             | `Element/Water/Reverse`     | Observed-to-schema normalization, `Reverse.json` and Mountain-side stubs.                                                                                                                      |
-| `Parity`                              | `Element/Water/Parity`      | Replay parity classification (`Parity.json`), receipts, `Replay`, `Shortcuts` (`Shortcuts.json`) and `Oracle` (`Oracle.json`, `receipts/Oracle.json`).                                         |
-| `Policy`                              | `Element/Water/Policy`      | Deterministic AST call-fact classification (`Policy.json`) and `Corroborate` test-span evidence.                                                                                               |
-| `Flow`                                | `Element/Water/Flow`        | Two-way fixpoint (`Flow.json`), `Docs`, `Revision` and selfcheck gates (`Selfcheck.json`).                                                                                                     |
-| `Events`                              | `Element/Water/Events`      | Probe memory: `Row`, `Store`, `Armed`, durable journal (`Durable`), live socket (`Live`), `Parameters`.                                                                                        |
-| `Addon`                               | `Element/Water/Addon`       | napi-rs `cdylib` (`probe.node`): one file per concept plus `Probe.ts` and `build.rs`.                                                                                                          |
-| `Compile`                             | `Element/Water/Compile`     | Proc macro `Compile::Probe!`: compile a `.ts` file with Rest as a library.                                                                                                                     |
-| `Script`                              | `Element/Water/Script`      | Injected scripts (`Attach`, `Call`, `Drain`, `Switch`) as `.ts` files compiled by Rest.                                                                                                        |
-| `Extension`                           | `Element/Water/Extension`   | Procedural reverse-probe extension, policy strategy maps, typed args from `API.json`, synthetic providers.                                                                                     |
-| `ExampleRecord`, `ExamplePassthrough` | `Element/Water/Example/*`   | Example crates for the recorded and passthrough paths.                                                                                                                                         |
+| `Shock`                               | `Element/Water/Shock`       | The probe from the outside (inspector attach, call, drain, switch).                                                                                                                                            |
+| `Environment`                         | `Element/Water/Environment` | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                      |
+| `Typecheck`                           | `Element/Water/Typecheck`   | `tsrs` in-process type-checking.                                                                                                                                                                               |
+| `Harness`                             | `Element/Water/Harness`     | End-to-end live `VS Code` server run; `Supervisor` owns the loop and returns drained events JSON.                                                                                                              |
+| `Node`                                | `Element/Water/Node`        | Apply the Node patch with `git2`, build, reset and provision `<Prefix>/bin/node`.                                                                                                                              |
+| `Schema`                              | `Element/Water/Schema`      | `VS Code` TypeScript schema parser (`languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types`) and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`).                     |
+| `Coverage`                            | `Element/Water/Coverage`    | Declared/emitted/observed/gap coverage ledger (`Coverage.json`).                                                                                                                                               |
+| `Reverse`                             | `Element/Water/Reverse`     | Observed-to-schema normalization, `Reverse.json` and Mountain-side stubs.                                                                                                                                      |
+| `Parity`                              | `Element/Water/Parity`      | Replay parity classification (`Parity.json`), receipts, `Replay`, `Shortcuts` (`Shortcuts.json`) and `Oracle` (`Oracle.json`, `receipts/Oracle.json`).                                                         |
+| `Policy`                              | `Element/Water/Policy`      | Deterministic AST call-fact classification (`Policy.json`) and `Corroborate` test-span evidence.                                                                                                               |
+| `Flow`                                | `Element/Water/Flow`        | Two-way fixpoint (`Flow.json`), `Docs`, `Revision` and selfcheck gates (`Selfcheck.json`).                                                                                                                     |
+| `Events`                              | `Element/Water/Events`      | Probe memory: `Row`, `Store`, `Armed`, durable journal (`Durable`), live socket (`Live`), `Parameters`.                                                                                                        |
+| `Addon`                               | `Element/Water/Addon`       | napi-rs `cdylib` (`probe.node`): one file per concept plus `Probe.ts` and `build.rs`.                                                                                                                          |
+| `Compile`                             | `Element/Water/Compile`     | Proc macro `Compile::Probe!`: compile a `.ts` file with Rest as a library.                                                                                                                                     |
+| `Script`                              | `Element/Water/Script`      | Injected scripts (`Attach`, `Call`, `Drain`, `Switch`) as `.ts` files compiled by Rest.                                                                                                                        |
+| `Extension`                           | `Element/Water/Extension`   | Procedural reverse-probe extension, policy strategy maps, typed args from `API.json`, synthetic providers.                                                                                                     |
+| `ExampleRecord`, `ExamplePassthrough` | `Element/Water/Example/*`   | Example crates for the recorded and passthrough paths.                                                                                                                                                         |
 
 The `Water` model crate (`Configuration/Source`), `Core`, `Map`, `Surface` and
 `Emit` carry no `Rest` or napi dependency; `Schema` and `Policy` use Rest's
@@ -1012,12 +991,12 @@ ledger deterministic so the loop can converge.
 | Consumer        | How Water is Used                                                                                                                                                                                                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Depends on `Core` as a build-dependency; features `Water_Generated`/`Water_Override`; `Build.rs` calls `Core::Map`/`Core::FeatureSurface`/`Core::Emit`; compiles `Configuration/Generated/` (full emitted tree: 402 rows / 409 `.rs` files across 411 files) and `Override/Water`. |
-| **Rest** 🌊      | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                        |
-| **Common** 🧩    | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                         |
-| **Cocoon** 🦋    | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                                 |
-| **Sky** 🌌       | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                                                              |
-| **SideCar** 🚃   | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                          |
-| **Air** 🪁       | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                               |
+| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                        |
+| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                         |
+| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run.                                                                                                                                                                                 |
+| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension.                                                                                                                                                                                              |
+| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                          |
+| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                               |
 
 ### Naming Authority 🧭
 
@@ -1231,12 +1210,12 @@ Water is designed to be compatible with:
 | Target          | Integration                                                                                      |
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | **Mountain** ⛰️ | Consumes `Core` as a build-dependency and compiles the generated tree and `Override/Water` rows. |
-| **Rest** 🌊      | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.     |
-| **Common** 🧩    | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                |
-| **Cocoon** 🦋    | Extension host under test; hosts the synthetic `water-probe` extension.                          |
-| **Sky** 🌌       | Workbench whose `vscode` API is wrapped by the probe.                                            |
-| **SideCar** 🚃   | Receives the patched Node binary from `Node`.                                                    |
-| **Air** 🪁       | Shares workspace crate conventions and substrate dependencies.                                   |
+| **Rest** 🌊     | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.     |
+| **Common** 🧩   | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                |
+| **Cocoon** 🦋   | Extension host under test; hosts the synthetic `water-probe` extension.                          |
+| **Sky** 🌌      | Workbench whose `vscode` API is wrapped by the probe.                                            |
+| **SideCar** 🚃  | Receives the patched Node binary from `Node`.                                                    |
+| **Air** 🪁      | Shares workspace crate conventions and substrate dependencies.                                   |
 
 ---
 

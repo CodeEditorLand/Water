@@ -158,11 +158,11 @@ empty `Override`.
 ### Shared TS surface tree
 
 `Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared TypeScript
-surface tree for each Element in `SurfaceTree::Elements()`. The list is empty
-at HEAD: `Wind` dropped its generated tree (`Configuration/Generated` is dead
+surface tree for each Element in `SurfaceTree::Elements()`. The list is empty at
+HEAD: `Wind` dropped its generated tree (`Configuration/Generated` is dead
 output removed from `Emit`; Wind's tracked reader is
-`Source/Configuration/{Route,RouteCatalog}.ts`). `Emit/Source/Wind.rs` remains
-a thin delegate for explicit callers, and `Emit::Fn` loops the list and skips
+`Source/Configuration/{Route,RouteCatalog}.ts`). `Emit/Source/Wind.rs` remains a
+thin delegate for explicit callers, and `Emit::Fn` loops the list and skips
 absent directories, so no per-Element shared tree is emitted.
 
 Each tree is
@@ -186,10 +186,10 @@ available for explicit callers and contract tests.
 sorts their rows, refusing malformed input as `Policy_Invalid`,
 `Shortcuts_Invalid`, `UI_Invalid` or `Protocol_Invalid`. `Write` emits
 `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` beside `SurfaceTable.ts`
-and `Module.ts` in `<Element>/Configuration/Generated/` when an Element
-consumer is listed. `Module.ts` re-exports every emitted module in sorted
-order. `.Water_Emit.json` removes stale typed tables. Wind's `package.json`
-exports `./Configuration/Defines.js` and the wildcard `./*`.
+and `Module.ts` in `<Element>/Configuration/Generated/` when an Element consumer
+is listed. `Module.ts` re-exports every emitted module in sorted order.
+`.Water_Emit.json` removes stale typed tables. Wind's `package.json` exports
+`./Configuration/Defines.js` and the wildcard `./*`.
 
 Evidence: `cargo test -p Emit --offline` covers the emitted contract, gate
 refusals, deterministic output, override precedence, shortcut promotion, RPC and
@@ -231,11 +231,11 @@ selected map row. Omitted fields inherit the generated map row when present;
 otherwise `Tile = "Mountain/<Surface>"`, `Match = "override"`,
 `Provider = "Passthrough"` (or `Native` when a shortcut exists) and
 `State = "Override"`. `Override/Module.rs` indexes `Surfaces` first plus one
-module per authored override `.rs` file, whether copied from the Water source
-or already present in `Configuration/Override/`; `Override/Matrix.rs` lists one
+module per authored override `.rs` file, whether copied from the Water source or
+already present in `Configuration/Override/`; `Override/Matrix.rs` lists one
 `(Tile, Surface, Match)` row per authored override file. Pre-existing authored
 files are never deleted. `Overrides.rs` itself is row input and is not copied.
-When the override tree exists, the emitter
-writes the `Surfaces.rs` mirror (possibly empty), the `Module.rs`/`Matrix.rs`
-indexes and `Override/Water/README.md` (if absent) documenting both mechanisms
-and the same `Contract::Surface` trait.
+When the override tree exists, the emitter writes the `Surfaces.rs` mirror
+(possibly empty), the `Module.rs`/`Matrix.rs` indexes and
+`Override/Water/README.md` (if absent) documenting both mechanisms and the same
+`Contract::Surface` trait.

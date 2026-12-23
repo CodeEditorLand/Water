@@ -9,8 +9,8 @@
 //!   column; missing file or row defaults to `Passthrough`) overlaid by
 //!   `<WaterDir>/Mountain/Configuration/Override/Surfaces.rs` (`SURFACES` rows
 //!   win by `Surface`, mirroring Mountain's `Water_Override` precedence; the
-//!   `NATIVE` handler table comes from Generated), compares the
-//!   replayed outcome with the recorded `Result`, and returns
+//!   `NATIVE` handler table comes from Generated), compares the replayed
+//!   outcome with the recorded `Result`, and returns
 //!   `{basis:"recorded_samples_vs_generated_native_table",
 //!   counts:{args,match,mismatch,expected,skipped,skipped_args, skipped_error},
 //!   classes:{Class:count}, diffs:[{Args,Class,Expected,Provider,Recorded,
@@ -321,7 +321,11 @@ pub fn Surfaces_Of(
 			BBTreeMap<String, BBTreeSet<String>>,
 		> = BBTreeMap::new();
 
-		Read_Surfaces(&Override, &mut Override_Providers, &mut Override_Native)?;
+		Read_Surfaces(
+			&Override,
+			&mut Override_Providers,
+			&mut Override_Native,
+		)?;
 
 		for (Surface, Row) in Override_Providers {
 			Providers.insert(Surface, Row);
