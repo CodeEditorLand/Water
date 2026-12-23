@@ -2,6 +2,10 @@
 
 [package]
 authors.workspace = true
+# `Build.rs` is the crate's library module (declared with `#[path]` in
+# `Source/Library.rs`), not a Cargo build script. Without this, Cargo's
+# case-insensitive `build.rs` auto-discovery on Windows compiles it as one.
+build = false
 description = "Node 🟢 - Apply, build and provision the patched Node."
 edition.workspace = true
 license.workspace = true
