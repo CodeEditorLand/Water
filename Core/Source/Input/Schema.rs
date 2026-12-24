@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use Schema::Schema::Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
 /// Reads `<WaterDir>/Schema.json` into the typed schema model.
 ///

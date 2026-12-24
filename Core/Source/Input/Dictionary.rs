@@ -5,7 +5,7 @@
 //! - `Fn(<WaterDir>) -> Result<BBTreeSet<String>, String>`: reads
 //!   `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names via
 //!   `Surface::Dictionary_Checked`.
-//! - `Augment(<WaterDir>) -> Result<usize, String>`: reads `Dictionary.json`,
+//! - `Augment::Fn(<WaterDir>) -> Result<usize, String>`: reads `Dictionary.json`,
 //!   unions every observed surface from `Hosted::Coverage::ObservedIn::Fn`
 //!   (`<WaterDir>/Coverage.json`, else `<WaterDir>/Target/Coverage.json`),
 //!   drops every non-canonical bare name (keeping only `Hosted::Coverage::
@@ -24,6 +24,8 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
+pub mod Augment;
 
 /// Reads `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names.
 ///
@@ -49,38 +51,4 @@ pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	}
 
 	Ok(Out)
-}
-
-/// Augments `<WaterDir>/Dictionary.json` with every observed surface from
-/// `Coverage.json` and writes the sorted unique list back.
-///
-/// # Errors
-///
-/// Returns the same refusals as `Fn` for the dictionary and a path-prefixed
-/// error when `Coverage.json` is malformed or unreadable.
-pub fn Augment(WaterDir:&Path) -> Result<usize, String> {
-	let Path = WaterDir.join("Dictionary.json");
-
-	let mut Out = Fn(WaterDir)?;
-
-	Out.extend(Hosted::Coverage::ObservedIn::Fn(WaterDir).map_err(
-		|Error| {
-			format!(
-				"{}: {}",
-				WaterDir.join("Coverage.json").display(),
-				Error.Message()
-			)
-		},
-	)?);
-
-	Out.retain(|Name| Hosted::Coverage::Canonical::Fn(Name));
-
-	let Surfaces:Vec<&String> = Out.iter().collect();
-
-	Hosted::JSON::Write::Fn(
-		&Path,
-		&serde_json::json!({ "surfaces": Surfaces }),
-	)?;
-
-	Ok(Out.len())
 }

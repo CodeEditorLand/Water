@@ -1,43 +1,22 @@
-//! # Core::Input::Events: events file resolution
+//! # Core::Input::Events: events document readers
 //!
 //! ## Contract
 //!
-//! - `Fn(<WaterDir>) -> Result<PathBuf, String>`: resolves
+//! - `Events::Fn(<WaterDir>) -> Result<PathBuf, String>`: resolves
 //!   `<WaterDir>/Harness/Events.json` when present, else
 //!   `<WaterDir>/Events.json`.
-//! - Refuses both absent with `Events_Missing: <harness> and <direct>`
-//!   (mechanism: `Result`).
+//! - `Rows::Fn(<Path>, <Value>) -> Result<Vec<Value>, String>`: extracts event
+//!   rows from a plain array, an object with `events`/`Events`, or an object
+//!   with `drained[].events` when the flat key is absent.
+//! - `Targets::Fn(<Value>) -> Vec<String>`: sorted, deduplicated non-empty
+//!   target URLs from `targets`, else `drained[].target`.
 //!
 //! ## Limits
 //!
-//! - Presence is checked with `is_file`; directories and broken links are not
-//!   accepted.
+//! - Nothing at this level: declaration file; each child owns its contract.
 
-use std::path::{Path, PathBuf};
+pub mod Events;
 
-/// Resolves the events file: `<WaterDir>/Harness/Events.json` when present,
-/// else `<WaterDir>/Events.json`.
-///
-/// # Errors
-///
-/// Returns `Events_Missing: <harness> and <direct>` when neither path is a
-/// file.
-pub fn Fn(WaterDir:&Path) -> Result<PathBuf, String> {
-	let Harness = WaterDir.join("Harness").join("Events.json");
+pub mod Rows;
 
-	if Harness.is_file() {
-		return Ok(Harness);
-	}
-
-	let Direct = WaterDir.join("Events.json");
-
-	if Direct.is_file() {
-		return Ok(Direct);
-	}
-
-	Err(format!(
-		"Events_Missing: {} and {}",
-		Harness.display(),
-		Direct.display()
-	))
-}
+pub mod Targets;
