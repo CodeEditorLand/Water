@@ -31,19 +31,19 @@ pub enum Enum {
 	#[command(name = "Build")]
 	Build {
 		/// The water directory holding `Dictionary.json` and `Policy.json`
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 
 		/// The directory the extension package is written into
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:PathBuf,
 
 		/// The schema file the synthetic surface is generated from
-		#[arg(long = "Schema")]
+		#[arg(long = "Schema", alias = "schema")]
 		Schema:Option<PathBuf>,
 
 		/// The policy file the fuzz strategies are read from
-		#[arg(long = "Policy")]
+		#[arg(long = "Policy", alias = "policy")]
 		Policy:Option<PathBuf>,
 	},
 }

@@ -32,7 +32,7 @@ pub enum Enum {
 	Run {
 		/// The directory the example writes into; defaults to
 		/// `ExampleRecord` under the system temp directory
-		#[arg(long = "Root")]
+		#[arg(long = "Root", alias = "root")]
 		Root:Option<PathBuf>,
 	},
 }

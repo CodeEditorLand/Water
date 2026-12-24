@@ -36,7 +36,7 @@ pub enum Enum {
 	Demo {
 		/// The demo directory; defaults to `Target/WaterDemo` under the
 		/// crate
-		#[arg(long = "Dir")]
+		#[arg(long = "Dir", alias = "dir")]
 		Dir:Option<PathBuf>,
 	},
 
@@ -44,11 +44,11 @@ pub enum Enum {
 	#[command(name = "VSCode")]
 	VSCode {
 		/// The VS Code editor repository
-		#[arg(long = "Repo")]
+		#[arg(long = "Repo", alias = "repo")]
 		Repo:PathBuf,
 
 		/// The output directory the parsed files are written to
-		#[arg(long = "Dir")]
+		#[arg(long = "Dir", alias = "dir")]
 		Dir:PathBuf,
 	},
 
@@ -56,11 +56,11 @@ pub enum Enum {
 	#[command(name = "Shock")]
 	Shock {
 		/// One or more comma-separated inspector targets
-		#[arg(long = "Target")]
+		#[arg(long = "Target", alias = "target")]
 		Target:String,
 
 		/// The directory the probe events are drained into
-		#[arg(long = "Dir")]
+		#[arg(long = "Dir", alias = "dir")]
 		Dir:PathBuf,
 	},
 
@@ -68,11 +68,11 @@ pub enum Enum {
 	#[command(name = "Switch")]
 	Switch {
 		/// One or more comma-separated inspector targets
-		#[arg(long = "Target")]
+		#[arg(long = "Target", alias = "target")]
 		Target:String,
 
 		/// `on` or `off`
-		#[arg(long = "Mode")]
+		#[arg(long = "Mode", alias = "mode")]
 		Mode:String,
 	},
 
@@ -80,11 +80,11 @@ pub enum Enum {
 	#[command(name = "Drain")]
 	Drain {
 		/// One or more comma-separated inspector targets
-		#[arg(long = "Target")]
+		#[arg(long = "Target", alias = "target")]
 		Target:String,
 
 		/// The water directory the repository is read from
-		#[arg(long = "Dir")]
+		#[arg(long = "Dir", alias = "dir")]
 		Dir:PathBuf,
 	},
 
@@ -92,7 +92,7 @@ pub enum Enum {
 	#[command(name = "Map")]
 	Map {
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -100,7 +100,7 @@ pub enum Enum {
 	#[command(name = "Dictionary")]
 	Dictionary {
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -108,7 +108,7 @@ pub enum Enum {
 	#[command(name = "SurfaceTable")]
 	SurfaceTable {
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -116,16 +116,16 @@ pub enum Enum {
 	#[command(name = "Emit")]
 	Emit {
 		/// The Mountain root the generated files are written into
-		#[arg(long = "Mountain")]
+		#[arg(long = "Mountain", alias = "mountain")]
 		Mountain:PathBuf,
 
 		/// The water directory holding the override overlay
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 
 		/// Emit into a temporary tree and compare with the committed
 		/// `Configuration/Generated/Water` tree instead of writing (R22 gate)
-		#[arg(long = "Check")]
+		#[arg(long = "Check", alias = "check")]
 		Check:bool,
 	},
 
@@ -133,15 +133,15 @@ pub enum Enum {
 	#[command(name = "Environment")]
 	Environment {
 		/// The VS Code editor repository
-		#[arg(long = "Editor")]
+		#[arg(long = "Editor", alias = "editor")]
 		Editor:PathBuf,
 
 		/// The environment directory to provision
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:PathBuf,
 
 		/// `development`, `production` or `extension`
-		#[arg(long = "Role")]
+		#[arg(long = "Role", alias = "role")]
 		Role:String,
 	},
 
@@ -149,7 +149,7 @@ pub enum Enum {
 	#[command(name = "Typecheck")]
 	Typecheck {
 		/// The directory holding the tsconfig to check
-		#[arg(long = "Path")]
+		#[arg(long = "Path", alias = "path")]
 		Path:PathBuf,
 	},
 
@@ -157,15 +157,15 @@ pub enum Enum {
 	#[command(name = "Surface")]
 	Surface {
 		/// The Common root
-		#[arg(long = "Common")]
+		#[arg(long = "Common", alias = "common")]
 		Common:PathBuf,
 
 		/// The Mountain root
-		#[arg(long = "Mountain")]
+		#[arg(long = "Mountain", alias = "mountain")]
 		Mountain:PathBuf,
 
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -173,11 +173,11 @@ pub enum Enum {
 	#[command(name = "Schema")]
 	Schema {
 		/// The VS Code editor repository
-		#[arg(long = "Editor")]
+		#[arg(long = "Editor", alias = "editor")]
 		Editor:PathBuf,
 
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -185,11 +185,11 @@ pub enum Enum {
 	#[command(name = "Coverage")]
 	Coverage {
 		/// The VS Code editor repository
-		#[arg(long = "Editor")]
+		#[arg(long = "Editor", alias = "editor")]
 		Editor:PathBuf,
 
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -199,12 +199,12 @@ pub enum Enum {
 	#[command(name = "Route")]
 	Route {
 		/// The water directory holding Coverage.json
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 
 		/// Promote corroborated rows to ProductTile after the route gate
 		/// passes
-		#[arg(long = "Promote")]
+		#[arg(long = "Promote", alias = "promote")]
 		Promote:bool,
 	},
 
@@ -213,7 +213,7 @@ pub enum Enum {
 	#[command(name = "Corroborate")]
 	Corroborate {
 		/// The water directory holding Coverage.json
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -222,7 +222,7 @@ pub enum Enum {
 	#[command(name = "RouteState")]
 	RouteState {
 		/// The water directory holding Coverage.json
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -231,7 +231,7 @@ pub enum Enum {
 	#[command(name = "Routes")]
 	Routes {
 		/// The water directory holding the target ledgers
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -239,7 +239,7 @@ pub enum Enum {
 	#[command(name = "Reverse")]
 	Reverse {
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -247,7 +247,7 @@ pub enum Enum {
 	#[command(name = "Parity")]
 	Parity {
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -255,19 +255,19 @@ pub enum Enum {
 	#[command(name = "Flow")]
 	Flow {
 		/// The VS Code editor repository
-		#[arg(long = "Editor")]
+		#[arg(long = "Editor", alias = "editor")]
 		Editor:PathBuf,
 
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 
 		/// How many passes to allow
-		#[arg(long = "MaxPasses", default_value_t = 8)]
+		#[arg(long = "MaxPasses", default_value_t = 8, aliases = ["maxpasses", "max-passes"])]
 		MaxPasses:u32,
 
 		/// Run the live harness inside each pass
-		#[arg(long = "Live")]
+		#[arg(long = "Live", alias = "live")]
 		Live:bool,
 	},
 
@@ -275,7 +275,7 @@ pub enum Enum {
 	#[command(name = "Selfcheck")]
 	Selfcheck {
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 
@@ -283,11 +283,11 @@ pub enum Enum {
 	#[command(name = "Docs")]
 	Docs {
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 
 		/// The documentation directory `GOALS.md` is written into
-		#[arg(long = "DocsDir")]
+		#[arg(long = "DocsDir", aliases = ["docsdir", "docs-dir"])]
 		DocsDir:PathBuf,
 	},
 
@@ -295,15 +295,15 @@ pub enum Enum {
 	#[command(name = "Node")]
 	Node {
 		/// The Node repository
-		#[arg(long = "Repo")]
+		#[arg(long = "Repo", alias = "repo")]
 		Repo:PathBuf,
 
 		/// The patch file to apply
-		#[arg(long = "Patch")]
+		#[arg(long = "Patch", alias = "patch")]
 		Patch:PathBuf,
 
 		/// Reset the checkout after the patch
-		#[arg(long = "Reset")]
+		#[arg(long = "Reset", alias = "reset")]
 		Reset:bool,
 	},
 
@@ -313,15 +313,15 @@ pub enum Enum {
 		/// The upstream VS Code editor checkout (environment roots); the
 		/// probed server is Rest's build at
 		/// Element/Rest/Target/Microsoft/VSCode
-		#[arg(long = "Editor")]
+		#[arg(long = "Editor", alias = "editor")]
 		Editor:PathBuf,
 
 		/// The water directory
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 
 		/// The inspector port
-		#[arg(long = "Port")]
+		#[arg(long = "Port", alias = "port")]
 		Port:u16,
 	},
 
@@ -329,15 +329,15 @@ pub enum Enum {
 	#[command(name = "NodeBuild")]
 	NodeBuild {
 		/// The Node repository
-		#[arg(long = "Repo")]
+		#[arg(long = "Repo", alias = "repo")]
 		Repo:PathBuf,
 
 		/// The patch file to apply
-		#[arg(long = "Patch")]
+		#[arg(long = "Patch", alias = "patch")]
 		Patch:PathBuf,
 
 		/// The prefix Node is installed into
-		#[arg(long = "Prefix")]
+		#[arg(long = "Prefix", alias = "prefix")]
 		Prefix:PathBuf,
 	},
 
@@ -345,11 +345,11 @@ pub enum Enum {
 	#[command(name = "Policy")]
 	Policy {
 		/// The VS Code editor repository
-		#[arg(long = "Editor")]
+		#[arg(long = "Editor", alias = "editor")]
 		Editor:PathBuf,
 
 		/// The water directory `Policy.json` is written into
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:PathBuf,
 	},
 
@@ -358,11 +358,11 @@ pub enum Enum {
 	#[command(name = "Oracle")]
 	Oracle {
 		/// The VS Code editor repository
-		#[arg(long = "Editor")]
+		#[arg(long = "Editor", alias = "editor")]
 		Editor:PathBuf,
 
 		/// The water directory Oracle.json is written into
-		#[arg(long = "WaterDir")]
+		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
 		WaterDir:PathBuf,
 	},
 }
