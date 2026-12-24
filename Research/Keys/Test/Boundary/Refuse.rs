@@ -1,0 +1,12 @@
+//! # ResearchKeys::Test::Boundary::Refuse: Refuse tests
+
+//! ## Contract
+//!
+//! - Declares `Refuses_Product_Research_Dependency`, `Refuses_Product_Keys_Artifact`; each child owns its test.
+
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file.
+
+pub mod Refuses_Product_Research_Dependency;
+pub mod Refuses_Product_Keys_Artifact;
