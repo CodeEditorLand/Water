@@ -5,8 +5,11 @@
 //! - Re-exports the VS Code TypeScript schema parser `Rest::Schema` and its
 //!   procedural `Fixture` generator from the product plane, plus
 //!   `Hosted::{File, JSON}`.
-//! - `MUST` keep every Water consumer's `Schema::Schema::...` and
-//!   `Schema::Fixture::...` paths resolving unchanged.
+//! - `MUST` keep the `Schema::Schema::...` module root and the
+//!   `Schema::Fixture::...` paths resolving; Water consumers use the current
+//!   `Rest::Schema` item paths (for example
+//!   `Schema::Schema::Shape::Model::Struct` and
+//!   `Schema::Schema::Inventory::Parse::Protocol::Fn`).
 //!
 //! ## Limits
 //!
