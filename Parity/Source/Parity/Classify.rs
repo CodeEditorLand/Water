@@ -18,6 +18,8 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{Classification::Enum, Expected_Flow, Record::Struct};
 
+pub mod Fn_For;
+
 /// Classifies one observed surface from its recorded call rows.
 pub fn Fn(Records:&[Struct]) -> Enum {
 	let mut By_Args:BBTreeMap<u64, BBTreeSet<u64>> = BBTreeMap::new();
@@ -46,23 +48,4 @@ pub fn Fn(Records:&[Struct]) -> Enum {
 	}
 
 	if Has_Expected { Enum::Expected } else { Enum::Match }
-}
-
-/// Classifies one observed surface with its canonical identity.
-///
-/// `Node/*` rows are aggregate builtin runtime-boundary surfaces: different
-/// builtin methods legitimately return different result byte counts for the
-/// same argument count, and operational fs/network errors are environment
-/// dependent, not VS Code API parity mismatches. A `Node/*` surface with any
-/// recorded error classifies as `Expected`; otherwise `Match`.
-pub fn Fn_For(Surface:&str, Records:&[Struct]) -> Enum {
-	if !Surface.starts_with("Node/") {
-		return Fn(Records);
-	}
-
-	if Records.iter().any(|Record| Record.Error) {
-		return Enum::Expected;
-	}
-
-	Enum::Match
 }

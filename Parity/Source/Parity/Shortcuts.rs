@@ -32,6 +32,8 @@ use serde_json::{Value, json};
 
 use super::Record::Struct;
 
+pub mod Kind_Of;
+
 /// Proposes parity-proven `Provider: Native` shortcuts and writes
 /// `<WaterDir>/Shortcuts.json`.
 ///
@@ -135,7 +137,7 @@ pub fn Fn(
 
 		Shortcuts.push(json!({
 			"Entries": Items,
-			"Kind": Kind_Of(Surface),
+		"Kind": Kind_Of::Fn(Surface),
 			"Provider": "Native",
 			"Surface": Surface,
 		}));
@@ -152,23 +154,4 @@ pub fn Fn(
 	Hosted::JSON::Write::Fn(&WaterDir.join("Shortcuts.json"), &Value)?;
 
 	Ok(Value)
-}
-
-/// Derives the store index kind from the surface namespace.
-pub fn Kind_Of(Surface:&str) -> &'static str {
-	let Parts:Vec<&str> = Surface.split('/').collect();
-
-	if Parts.contains(&"commands") {
-		return "handler";
-	}
-
-	if Parts.contains(&"languages") {
-		return "grammar";
-	}
-
-	if Parts.contains(&"configuration") {
-		return "default";
-	}
-
-	"pure"
 }

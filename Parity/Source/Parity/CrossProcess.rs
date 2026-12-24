@@ -36,6 +36,8 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
 
+mod Target_Port;
+
 /// Runs the cross-process evidence pass and writes the receipt.
 ///
 /// # Errors
@@ -43,17 +45,17 @@ use serde_json::{Value, json};
 /// Returns a path-prefixed parse error for malformed events JSON or the
 /// receipt write error.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-	let EventsPath = Core::Input::Events::Fn(WaterDir)?;
+	let EventsPath = Core::Input::Events::Events::Fn(WaterDir)?;
 
 	let EventsValue = Hosted::JSON::Read::Fn(&EventsPath)
 		.map_err(|Error| format!("{}: {Error}", EventsPath.display()))?;
 
-	let mut Rows = Core::Input::Rows::Fn(&EventsPath, &EventsValue)?;
+	let mut Rows = Core::Input::Events::Rows::Fn(&EventsPath, &EventsValue)?;
 
 	let Port_Meta =
 		EventsValue.get("port").and_then(Value::as_u64).unwrap_or(0);
 
-	let mut Targets = Core::Input::Targets::Fn(&EventsValue);
+	let mut Targets = Core::Input::Events::Targets::Fn(&EventsValue);
 
 	let CDPPath = WaterDir.join("Harness").join("CDP.json");
 
@@ -61,7 +63,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		let Value = Hosted::JSON::Read::Fn(&CDPPath)
 			.map_err(|Error| format!("{}: {Error}", CDPPath.display()))?;
 
-		let CDPRows = Core::Input::Rows::Fn(&CDPPath, &Value)?;
+		let CDPRows = Core::Input::Events::Rows::Fn(&CDPPath, &Value)?;
 
 		let mut Existing:BBTreeMap<String, usize> = BBTreeMap::new();
 
@@ -85,9 +87,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			}
 		}
 
-		Targets.extend(Core::Input::Targets::Fn(&Value));
+		Targets.extend(Core::Input::Events::Targets::Fn(&Value));
 
-		(Some(Value), Some(Hosted::Digest::File(&CDPPath)?))
+		(Some(Value), Some(Hosted::Digest::File::Fn(&CDPPath)?))
 	} else {
 		(None, None)
 	};
@@ -210,7 +212,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let CDP_Targets:Vec<String> = Targets
 		.iter()
 		.filter(|Target| {
-			Target_Port(Target)
+		Target_Port::Fn(Target)
 				.is_some_and(|Port| Inspector_Ports.contains(&Port))
 		})
 		.cloned()
@@ -219,7 +221,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Renderer_Targets:Vec<String> = Targets
 		.iter()
 		.filter(|Target| {
-			!Target_Port(Target)
+		!Target_Port::Fn(Target)
 				.is_some_and(|Port| Inspector_Ports.contains(&Port))
 		})
 		.cloned()
@@ -243,7 +245,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"crossProcessFlows": Cross_Process,
 		"digests": {
 			"cdpEvents": CDPDigest,
-			"events": Hosted::Digest::File(&EventsPath)?,
+			"events": Hosted::Digest::File::Fn(&EventsPath)?,
 		},
 		"flows": Flows,
 		"variants": {
@@ -271,19 +273,4 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	)?;
 
 	Ok(Value)
-}
-
-/// Extracts the TCP port from a `ws://host:port/path` target URL.
-fn Target_Port(Target:&str) -> Option<u64> {
-	let Rest = Target
-		.strip_prefix("ws://")
-		.or_else(|| Target.strip_prefix("wss://"))
-		.or_else(|| Target.strip_prefix("http://"))
-		.or_else(|| Target.strip_prefix("https://"))?;
-
-	let Authority = Rest.split('/').next().unwrap_or(Rest);
-
-	let (_, Port) = Authority.rsplit_once(':')?;
-
-	Port.parse::<u64>().ok()
 }
