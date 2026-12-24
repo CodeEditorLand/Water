@@ -12,7 +12,7 @@
 //!   `<WaterDir>/Harness/`.
 //! - Each stage MUST remain a small module; this file owns only the order and
 //!   the cleanup guarantee.
-//! - MUST NOT leak a server child or extension host: `Child::Guard` kills the
+//! - MUST NOT leak a server child or extension host: `Child::Guard::Struct` kills the
 //!   whole process group and reaps on `Stop` and in `Drop`, and `Fn` always
 //!   reaches `Stop` after a successful launch.
 //! - MUST refuse a per-target Shock outcome that is an `Error:` string as
@@ -26,37 +26,23 @@
 //!   `Events`, `ExtHost`, `Home`, `Launch`, `Live`, `Logs`, `Probe`, `Ready`,
 //!   `Server`, `Synthetic` and `Validate` own their stages.
 
-pub mod Activate;
+/// Workbench activation, inspector attach and argument gates.
+pub mod Stage;
 
-pub mod CDP;
+/// Server child ownership, environment, paths and the harness owner.
+pub mod Process;
 
-pub mod Child;
+/// Events JSON, live socket reader, logs and probe path.
+pub mod Output;
 
-pub mod Environment;
-
-pub mod Events;
-
+/// Extension-host handshake, framing and session helpers.
 pub mod ExtHost;
 
-pub mod Home;
+pub use Output::{Events, Live, Logs, Probe};
 
-pub mod Launch;
+pub use Process::{Child, Environment, Home, Server, Supervisor};
 
-pub mod Live;
-
-pub mod Logs;
-
-pub mod Probe;
-
-pub mod Ready;
-
-pub mod Server;
-
-pub mod Supervisor;
-
-pub mod Synthetic;
-
-pub mod Validate;
+pub use Stage::{Activate, CDP, Launch, Ready, Synthetic, Validate};
 
 use std::path::Path;
 
@@ -70,7 +56,7 @@ use serde_json::Value;
 /// and `Port` is the node inspector port (`127.0.0.1:<Port>`). The server
 /// that is launched and probed is Rest's compiled build
 /// (`Element/Rest/Target/Microsoft/VSCode`). The supervisor owns every stage;
-/// this entry point delegates to `Supervisor::Fn`.
+/// this entry point delegates to `Supervisor::Fn::Fn`.
 pub async fn Fn(
 	Editor:&Path,
 
@@ -78,5 +64,5 @@ pub async fn Fn(
 
 	Port:u16,
 ) -> Result<Value, String> {
-	Supervisor::Fn(Editor, WaterDir, Port).await
+	Supervisor::Fn::Fn(Editor, WaterDir, Port).await
 }

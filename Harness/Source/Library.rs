@@ -5,15 +5,17 @@
 //! - `Harness::Harness::Fn(Editor, WaterDir, Port) -> Result<Value, String>`:
 //!   runs the whole live loop - provisions a `production` pnpm environment,
 //!   builds or reuses Rest's custom VS Code server tree
-//!   (`Element/Rest/Target/Microsoft/VSCode`) with `Rest::Server::Fn` as a
+//!   (`Element/Rest/Target/Microsoft/VSCode`) with `Rest::Server::Run::Fn::Fn` as a
 //!   library, launches its `serve.js` (or `out/server-main.js`) under `node
 //!   --inspect=127.0.0.1:<Port>` with `--extensions-dir`, opens the server's
 //!   ExtensionHost connection so the extension host forks under `--inspect`,
 //!   resolves both inspector targets from `/json/list`
-//!   (`Shock`/`Harness::Ready`), loads the probe addon (`Shock::Multi`),
-//!   switches it on (`Shock::Switch::Multi`), sends the minimal workbench
-//!   handshake (`Harness::Activate`) so the synthetic extension is activated,
-//!   drains the in-memory events until they go quiet (`Shock::MultiDrain`) and
+//!   (`Shock`/`Harness::Harness::Ready`), loads the probe addon
+//!   (`Shock::Shock::Multi::Fn`), switches it on
+//!   (`Shock::Shock::Switch::Multi::Fn`), sends the minimal workbench handshake
+//!   (`Harness::Harness::Activate`) so the synthetic extension is activated,
+//!   drains the in-memory events until they go quiet
+//!   (`Shock::Shock::MultiDrain::Fn`) and
 //!   returns them as JSON.
 //! - `MUST` kill and reap the server process group, including the forked
 //!   extension host, on success and on every error path.
