@@ -18,11 +18,11 @@
 //!   route-observed surface with a Policy witness to a `Corroboration.json` row
 //!   `{Surface, Sources, Independent, Agree, Witness}` and validates existing
 //!   rows) and `Promotion` (the explicit path that requires a green
-//!   `Coverage::Check`, promotes corroborated rows through
-//!   `RouteState::Promote(..., ProductTile, true, true)`, writes
+//!   `Coverage::Coverage::Gate::Check::Fn`, promotes corroborated rows through
+//!   `RouteState::Switch::Promote::Fn(..., ProductTile, true, true)`, writes
 //!   `Product:true`/`Gate:true`/`From` and rewrites/validates
 //!   `RouteState.json`), plus `Selfcheck` (the gate sweep that runs coverage,
-//!   the hard route partition gate, the `RouteState::Check` ledger gate,
+//!   the hard route partition gate, the `RouteState::Check::Fn` ledger gate,
 //!   reverse/parity, proves reverse and parity are byte-deterministic across
 //!   two runs, gates emitted identifiers against the schema/dictionary, proves
 //!   fixture round-trip and determinism, checks `Policy.json` and `receipts/`
