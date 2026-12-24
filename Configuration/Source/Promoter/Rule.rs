@@ -5,7 +5,7 @@
 //! - `Struct`: one rule with `Match` (exact port id or prefix ending in `*`),
 //!   `Class` (`mechanical`, `semantic` or `passthrough`), `Template` (factory
 //!   template name) and `Parity` (`recorded`, `passthrough`, `nullack`).
-//! - `Struct::To_Value(&self) -> serde_json::Value`: the wire object with
+//! - `To_Value::Fn(&self) -> serde_json::Value`: the wire object with
 //!   lowercase keys `match`, `class`, `template` and `parity`.
 //! - Refuses nothing at this level: plain data row (mechanism: type).
 //!
@@ -31,14 +31,5 @@ pub struct Struct {
 	pub Parity:String,
 }
 
-impl Struct {
-	/// The wire object for this rule (the shape `Promoter.json` stores).
-	pub fn To_Value(&self) -> serde_json::Value {
-		serde_json::json!({
-			"class": self.Class,
-			"match": self.Match,
-			"parity": self.Parity,
-			"template": self.Template
-		})
-	}
-}
+/// The wire object for this rule.
+pub mod To_Value;
