@@ -14,6 +14,8 @@
 
 use std::net::TcpListener;
 
+pub mod Distinct_Port;
+
 /// Returns a currently free localhost TCP port.
 ///
 /// # Errors
@@ -24,23 +26,5 @@ pub fn Free_Port() -> Result<u16, String> {
 		.map_err(|_| "Port_Unavailable".to_string())?
 		.local_addr()
 		.map(|Address| Address.port())
-		.map_err(|_| "Port_Unavailable".to_string())
-}
-
-/// Returns a free port not present in `Avoid`.
-///
-/// # Errors
-///
-/// Returns `Port_Unavailable` when `Free_Port` fails or sixteen draws all
-/// collide with `Avoid`.
-pub fn Distinct_Port(Avoid:&[u16]) -> Result<u16, String> {
-	for _ in 0..16 {
-		let Port = Free_Port()?;
-
-		if !Avoid.contains(&Port) {
-			return Ok(Port);
-		}
-	}
-
-	Err("Port_Unavailable".into())
+	.map_err(|_| "Port_Unavailable".to_string())
 }
