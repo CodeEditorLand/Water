@@ -11,68 +11,18 @@
 //!
 //! ## Limits
 //!
-//! - Does not own verb behaviour; `Build::Synthetic`, `Build::With_Policy` and
-//!   `Build::Fn` do.
+//! - Does not own verb behaviour; `Build::Synthetic::With_WaterDir::Fn`,
+//!   `Build::With_Policy::Fn` and `Build::Fn::Fn` do.
 //!
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
 //!
-//! Implementation detail: `Build` is a private helper used by the `Build` arm
-//! alone.
-
-use std::path::Path;
+//! Implementation detail: `Build::Fn` is a private helper used by the `Build`
+//! arm alone.
 
 use crate::CLI::Verb::Enum;
 
-/// Build the extension package from one set of arguments.
-fn Build(
-	Water:&Path,
-
-	Out:&Path,
-
-	Schema:Option<&Path>,
-
-	Policy:Option<&Path>,
-) -> Result<(), String> {
-	match {
-		let Eliminated:Result<usize, String> = match Schema {
-			Some(Schema) => {
-				crate::Build::Synthetic::With_WaterDir(
-					Schema, Water, Policy, Out,
-				)
-			},
-
-			None => {
-				match Policy {
-					Some(Policy) => {
-						crate::Build::With_Policy(Water, Policy, Out)
-							.map(|()| 0)
-					},
-
-					None => crate::Build::Fn(Water, Out).map(|()| 0),
-				}
-			},
-		};
-
-		Eliminated
-	} {
-		Ok(Count) => {
-			if Count > 0 {
-				println!(
-					"wrote extension package at {} ({} schema method(s))",
-					Out.display(),
-					Count
-				);
-			} else {
-				println!("wrote extension package at {}", Out.display());
-			}
-
-			Ok(())
-		},
-
-		Err(Error) => Err(format!("Extension build refused: {}", Error)),
-	}
-}
+pub mod Build;
 
 /// Dispatch one parsed verb to the module that owns it.
 ///
@@ -82,7 +32,7 @@ fn Build(
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	match Verb {
 		Some(Enum::Build { WaterDir, Out, Schema, Policy }) => {
-			Build(&WaterDir, &Out, Schema.as_deref(), Policy.as_deref())
+			Build::Fn(&WaterDir, &Out, Schema.as_deref(), Policy.as_deref())
 		},
 
 		None => {
