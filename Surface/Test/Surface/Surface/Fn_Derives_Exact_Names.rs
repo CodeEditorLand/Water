@@ -107,15 +107,15 @@ fn Fn() {
 	assert!(Snippet.contains("pub fn ILanguageFeaturesService"));
 
 	for Needle in [
-		"Enum :: Hover",
+		"ProviderType::Enum::Hover",
 		"VSCodeAPI/languages/registerHoverProvider",
-		"Enum :: Completion",
+		"ProviderType::Enum::Completion",
 		"VSCodeAPI/languages/registerCompletionItemProvider",
-		"Enum :: CodeAction",
+		"ProviderType::Enum::CodeAction",
 		"VSCodeAPI/languages/registerCodeActionsProvider",
-		"Enum :: InlineCompletion",
+		"ProviderType::Enum::InlineCompletion",
 		"VSCodeAPI/languages/registerInlineCompletionItemProvider",
-		"Enum :: DocumentLink",
+		"ProviderType::Enum::DocumentLink",
 		"VSCodeAPI/languages/registerDocumentLinkProvider",
 		"$provideInlineCompletions",
 		"$provideDocumentSemanticTokens",

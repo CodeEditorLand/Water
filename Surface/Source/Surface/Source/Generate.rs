@@ -5,6 +5,8 @@
 //! - `Fn(WaterDir, Variants, Model, ShapeMethods) -> Result<usize, String>`:
 //!   derives the map, runs both naming gates, clears previous `.rs`/`.json`
 //!   outputs, writes `<Interface>.rs` and `.json`, and returns the map length.
+//! - `MUST` build the generated Rust snippet as `quote!` tokens formatted
+//!   through `Hosted::Code::Pretty` (mechanism: `Hosted::Code::Pretty::Fn`).
 //!
 //! ## Limits
 //!
@@ -120,7 +122,7 @@ pub(crate) fn Fn(
 
 	let Function = Hosted::Code::Ident::Fn(&Artifact);
 
-	let Snippet = Hosted::Code::Render::Fn(
+	let Snippet = Hosted::Code::Pretty::Fn(
 		quote::quote! {
 			#[cfg(feature = "Water_Generated")]
 			pub fn #Function(feature_type:ProviderType::Enum) -> Option<&'static str> {

@@ -8,5 +8,8 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Refuse/Refuses_Product_Research_Dependency.rs"]
 pub mod Refuses_Product_Research_Dependency;
+
+#[path = "Refuse/Refuses_Product_Keys_Artifact.rs"]
 pub mod Refuses_Product_Keys_Artifact;

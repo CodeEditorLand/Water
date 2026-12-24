@@ -1,0 +1,273 @@
+# Water - Splash Repository and Probe
+
+**Water** is the Splash repository and probe for the **Land** Code Editor: a
+`VS Code` parity ledger and generator. It owns the parity ledgers and the `Keys`
+research crate, reads parsed ledgers and observations, and never writes
+Mountain's source tree or a local classification.
+
+Refer to [Architecture.md](./Architecture.md) for the model, the
+forward/reverse/reconcile pipelines, the generated trees and the ownership
+boundaries. Refer to [DeepDive.md](./DeepDive.md) for the module-by-module
+contracts, data shapes, limits and gates.
+
+Paths in this set are relative to the Water Element root unless they name a
+sibling Element. `<Mountain>`, `<Vine>`, `<Cocoon>`, `<Wind>`, `<Rest>` and
+`<Common>` are placeholders for those Element roots.
+
+> [!IMPORTANT]
+>
+> Water never writes Mountain `Source/**` or a local classification. It writes
+> generated trees under `<Mountain>/Configuration/Generated/Water/`,
+> `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`
+> and `<Cocoon>/Configuration/Generated/`; the Water-owned ledgers live under
+> `Target/`.
+
+---
+
+## Table of Contents 📑
+
+1. [Current shape](#current-shape)
+2. [Source map](#source-map)
+3. [Boundaries](#boundaries)
+4. [Commands](#commands)
+5. [Documentation](#documentation)
+
+---
+
+## Current shape 🧱
+
+- **Role and ownership.** Water is the Splash repository and probe for Land. It
+  owns `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`,
+  `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json` and the
+  `Research/Keys` crate. It may read parsed ledgers and observations; it never
+  writes Mountain `Source/**` or a local classification.
+- **Forward, reverse, reconcile.** Forward parses the `VS Code` schema, derives
+  the `FeatureSurface` map, maps schema surfaces to tiles and emits Mountain's
+  generated tree. Reverse attaches the probe addon to a live `VS Code` server,
+  records surface calls, drains events, normalizes them against the schema and
+  classifies replay parity. Reconcile computes the declared / emitted / observed
+  / gap ledger and runs the whole pipeline to a digest-stable fixpoint.
+- **Model chain.**
+  `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`. The core
+  model is the `Fabric`: `Port` rows (`Surface`, `Boundary`, `Host` or
+  `Capability`) joined by directed `Wire` rows and selected into a legal
+  `Weave`. A `Wafer` is the working row; a `Tile` is the durable row written to
+  the repository (`Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json`); a
+  `Seep` validates one crossing of a wire; a `Layer` wraps a tile in an onion
+  chain; `Water` is the repository; `Splash` is the process that diffs the gap,
+  promotes tiles and runs one full loop pass.
+- **Shared readers and identity.** `Core::Input` owns the shared readers
+  (`Schema`, `Dictionary`, `Events`, `Rows`). `Core::Surface` owns exact surface
+  identity. `Core::Surface::Artifact::Table::Fn` writes the shared
+  Rust/TypeScript/JSON identity table at `Target/SurfaceTable.{json,rs,ts}`.
+- **Generated outputs.** Water owns the `FeatureSurface` map and emits
+  Mountain's `<Mountain>/Configuration/Generated/Water/` tree (`Surfaces.rs`
+  with the `NATIVE` handler table, `Contract.rs`, `Module.rs`, `Matrix.rs`,
+  per-surface modules, `RPC.rs` and `Route.rs`) and the
+  `<Mountain>/Configuration/Override/Water/` overlay. It emits Vine's
+  `<Vine>/Configuration/Generated/` tree (`RPC.rs`, `Module.rs`, `Water.proto`)
+  and Cocoon's `<Cocoon>/Configuration/Generated/` tree (`MainContext.ts`).
+- **Wind and Sky.** Wind reads its route manifest from
+  `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; Sky resolves Wind's
+  route catalog through `@codeeditorland/wind`. `SurfaceTree::Elements::Fn()`
+  returns an empty list, so Emit writes no shared TypeScript surface tree;
+  `Emit/Source/Surface/SurfaceTree/Write_Element.rs` is the explicit generator
+  for callers and contract tests.
+- **Language and crates.** Water is a Rust Element: `Cargo.toml` declares the
+  `Water` binary at `Configuration/Source/Binary.rs` and the `LibraryWater`
+  library at `Configuration/Source/Library.rs`; there is no pnpm package
+  manifest at the Element root. TypeScript assets (`Addon/Probe.ts`,
+  `Script/**`, `Extension/Extension.ts`) are compiled by Rest through
+  `Compile::Probe!` and are listed in `tsconfig.json`. The Element carries 24
+  Cargo manifests, including the root crate and the standalone `Research/Keys`
+  crate.
+- **Source and generated counts.** `Configuration/Source` holds 16 module
+  directories and 35 top-level `.rs` files (100 `.rs` files total). The
+  checked-in generated trees carry: Mountain 411 files / 409 `.rs` / 2 `.json`,
+  402 surface rows (28 `Native` / 374 `Passthrough`), 28 `NATIVE` handlers, and
+  `RPC.rs` tables of 172 handlers / 1037 methods / 565 dispatch rows / 3 gap
+  rows; Override 195 rows (108 `Discard` / 46 `Native` / 41 `Relay`); Vine 3
+  generated files plus the emit manifest (172 handler rows, 172 proto RPCs);
+  Cocoon 1 generated file plus the emit manifest (89 shapes / 565 methods, 565
+  `Relay`, 0 `Upstream`). Regenerate with `Water Emit`; never hand-edit the
+  trees.
+- **Land context.** Land has 17 Elements: Air, Cache, Cocoon, Common, Echo,
+  Exchange, Grove, Maintain, Mist, Mountain, Rest, SideCar, Sky, Vine, Water,
+  Wind, Worker. Rest owns the compiled `VS Code` tree; there is no Output
+  Element. Telemetry is OTLP-only and dev-opt-in; span timestamps are Unix-epoch
+  nanoseconds. Builds are single-Variant through
+  `Maintain Build --Variant <name>`. The Vine gRPC contract is loopback,
+  token-authenticated and optionally TLS-wrapped.
+
+---
+
+## Source map 🗺️
+
+Water is a Rust workspace with the root crate under `Configuration/Source/` and
+generator/probe crates beside it.
+
+| Path                               | Role                                                                                                                                                                                |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/Library.rs`  | Library root: declares the `Model`, `Unit`, `Measure`, `Runtime` and `Interface` routers, re-exports every module at the crate root, and re-exports the generator and probe crates. |
+| `Configuration/Source/Binary.rs`   | `Water` binary entry; parses and dispatches the CLI.                                                                                                                                |
+| `Configuration/Source/CLI/`        | Parser tree and dispatch: `Root`, `Verb`, `Run`, `Version`, and `Run/{Collect,Compare_Tree,Drain,Emit_Check,VSCode}`.                                                               |
+| `Configuration/Source/Export/`     | Custom export dialect (`DIALECT.rs`) and payload contracts (`EXPORTS.rs`).                                                                                                          |
+| `Configuration/Source/Fabric/`     | `Legal`, `Enumerate`, `Strand` and `Find` over ports, wires and weaves.                                                                                                             |
+| `Configuration/Source/Layer/`      | `Chain::Fn` orders layers and `Chain::Trace` renders the onion trace.                                                                                                               |
+| `Configuration/Source/LayerKind/`  | `Str` label for the six middleware kinds.                                                                                                                                           |
+| `Configuration/Source/Node/`       | `Apply` and `Reset` for the Node patch through `git2`.                                                                                                                              |
+| `Configuration/Source/Profile/`    | `Fold` aggregates events into profile rows.                                                                                                                                         |
+| `Configuration/Source/Promoter/`   | `Rule`, `Load` (`Base`, `Defaults`, `Fn`) and `Classify` for rules-as-data promotion.                                                                                               |
+| `Configuration/Source/Repository/` | `Handle`, `Database`, `Table`, `Path`, `Read`, `Write`, `Merge` and the `Target/Water.redb` tables.                                                                                 |
+| `Configuration/Source/Role/`       | `Str` label for the four port roles.                                                                                                                                                |
+| `Configuration/Source/Seep/`       | `Check` validates one wire crossing against the hop matrix.                                                                                                                         |
+| `Configuration/Source/Splash/`     | `Diff` (gap), `Promote` (tile to `Active` with a receipt) and `Run` (one full loop pass).                                                                                           |
+| `Configuration/Source/State/`      | `Str` and `From` for the sixteen tile states.                                                                                                                                       |
+| `Configuration/Source/Tile/`       | `From` converts a `Wafer` into a durable `Tile`.                                                                                                                                    |
+| `Configuration/Source/VSCode/`     | `Parse` (Rest fact tables or OXC fallback) and `Report` for the `VS Code` repository.                                                                                               |
+| `Configuration/Source/Wafer/`      | `New`, `Clone` and `Transition` for the working row and its state machine.                                                                                                          |
+| `Core/`                            | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity and `Core::Surface::Artifact::Table::Fn`.                                                         |
+| `Map/`                             | Exact schema surface name map (`Target/Map/Mountain.json` in the Water output directory).                                                                                           |
+| `Surface/`                         | `FeatureSurface` map: `ProviderType` variant to `VSCodeAPI/languages/*` surface.                                                                                                    |
+| `Emit/`                            | Mountain/Vine/Cocoon generated trees, the Override/Water overlay, manifests and the pre-write product gate.                                                                         |
+| `Coverage/`                        | Declared/emitted/observed/gap ledger, route partition and the hard route gate.                                                                                                      |
+| `Reverse/`                         | Observed-to-schema normalization, `Reverse.json` and Mountain-side stubs.                                                                                                           |
+| `Parity/`                          | Parity classification, `Replay`, `Shortcuts`, `Differential`, `Oracle`, `UI` and `CrossProcess`.                                                                                    |
+| `Policy/`                          | Deterministic AST call-fact classification and test-span corroboration.                                                                                                             |
+| `Flow/`                            | Fixpoint flow, `RouteState`, `Corroboration`, `Promotion`, `RouteRecord`, `Selfcheck`, `Docs` and `Revision`.                                                                       |
+| `Schema/`                          | Re-export facade over Rest's `Rest::Schema` parser.                                                                                                                                 |
+| `Harness/`                         | End-to-end live `VS Code` server orchestration.                                                                                                                                     |
+| `Shock/`                           | Inspector/CDP probe from the outside: resolve, connect, attach, call, drain, switch.                                                                                                |
+| `Events/`                          | Probe memory: record, ring store, durable journal, live socket and parameters.                                                                                                      |
+| `Addon/`                           | napi-rs `probe.node` shell over `Events`, plus `Probe.ts`.                                                                                                                          |
+| `Compile/`                         | `Compile::Probe!` proc macro: compile a `.ts` file with Rest as a library.                                                                                                          |
+| `Script/`                          | Injected scripts (`Attach`, `Call`, `Drain`, `Switch`) as `.ts` files compiled by Rest.                                                                                             |
+| `Extension/`                       | Procedural `water-probe` extension, strategy maps, typed argument samples and synthetic providers.                                                                                  |
+| `Environment/`                     | Ephemeral, role-scoped pnpm environments.                                                                                                                                           |
+| `Typecheck/`                       | In-process `tsrs` type checking with structured diagnostics.                                                                                                                        |
+| `Node/`                            | Node patch apply/build/provision crate; `Node/Patch/` holds the unified patches.                                                                                                    |
+| `Example/`                         | `Record` and `Passthrough` example crates for the miniature demo.                                                                                                                   |
+| `Override/Water/`                  | Authored override rows (`Overrides.rs`), the override README and authored override tile files.                                                                                      |
+| `Research/Keys/`                   | Standalone research-only `ResearchKeys` crate (`Keys.json` and `Keys.rs`); product crates never import it.                                                                          |
+| `Test/`                            | Crate test targets, including `Test/Assembly.rs`.                                                                                                                                   |
+| `Documentation/`                   | Rust API documentation under `Documentation/Rust/` and this GitHub documentation set.                                                                                               |
+
+---
+
+## Boundaries 🚧
+
+- **Owned ledgers.** Water owns the route partition and parity ledgers at
+  `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`,
+  `Target/RouteState.json`, `Target/Replay.json` and `Target/Parity.json`, plus
+  `Research/Keys/Keys.json` and `Research/Keys/Keys.rs`. It may read parsed
+  ledgers and observations; it never writes Mountain `Source/**` or a local
+  classification.
+- **Generated trees only.** Water writes
+  `<Mountain>/Configuration/Generated/Water/`,
+  `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`
+  and `<Cocoon>/Configuration/Generated/`. Mountain owns its source, policy,
+  state and health monitor; Mountain compiles the generated tree behind
+  `Water_Generated` and the override tree behind `Water_Override`; Vine and
+  Cocoon compile the generated trees behind `Water_Generated`. Runtime lookup
+  prefers the override table.
+- **Rest owns the compiled VS Code tree.** Water reaches the schema parser
+  through the `Schema` re-export facade (`Rest::Schema`) and reads Rest's
+  declared fact tables under `<Rest>/Generated/Fact/` when present. Water does
+  not compile or own the `VS Code` tree.
+- **Wind and Sky.** Wind owns its route manifest at
+  `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; Sky consumes it through
+  `@codeeditorland/wind`. Water emits no shared TypeScript surface tree because
+  `SurfaceTree::Elements::Fn()` returns an empty list.
+- **Cocoon and Vine.** Cocoon and Vine compile Water's generated protocol and
+  RPC rows. The Vine gRPC contract is loopback-only, token-authenticated and
+  optionally TLS-wrapped.
+- **Telemetry.** Telemetry is OTLP-only and dev-opt-in. Water emits no telemetry
+  spans; its probe events are local ledger data.
+- **Builds and outputs.** Builds are single-Variant through
+  `Maintain Build --Variant <name>`; Water crates also build with Cargo for
+  development. `Target/` is build output and is gitignored: regenerate ledgers
+  with the matching `Water` command rather than hand-editing them.
+
+---
+
+## Commands 📟
+
+Run the binary from the Water Element root with `cargo run -p Water -- <Verb>`.
+Flags are spelled with their long names; the parser owns the command surface
+(`Configuration/Source/CLI/Verb.rs`).
+
+| Verb           | Command                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Demo`         | `cargo run -p Water -- Demo [--Dir <dir>]`                                                                  |
+| `VSCode`       | `cargo run -p Water -- VSCode --Repo <Editor> --Dir <dir>`                                                  |
+| `Shock`        | `cargo run -p Water -- Shock --Target <host:port,...> --Dir <dir>`                                          |
+| `Switch`       | `cargo run -p Water -- Switch --Target <host:port,...> --Mode on\|off`                                      |
+| `Drain`        | `cargo run -p Water -- Drain --Target <host:port,...> --Dir <dir>`                                          |
+| `Map`          | `cargo run -p Water -- Map --WaterDir <dir>`                                                                |
+| `Dictionary`   | `cargo run -p Water -- Dictionary --WaterDir <dir>`                                                         |
+| `SurfaceTable` | `cargo run -p Water -- SurfaceTable --WaterDir <dir>`                                                       |
+| `Emit`         | `cargo run -p Water -- Emit --Mountain <MountainRoot> --WaterDir <dir> [--Check]`                           |
+| `Environment`  | `cargo run -p Water -- Environment --Editor <Editor> --Out <dir> --Role development\|production\|extension` |
+| `Typecheck`    | `cargo run -p Water -- Typecheck --Path <dir>`                                                              |
+| `Surface`      | `cargo run -p Water -- Surface --Common <CommonRoot> --Mountain <MountainRoot> --WaterDir <dir>`            |
+| `Schema`       | `cargo run -p Water -- Schema --Editor <Editor> --WaterDir <dir>`                                           |
+| `Coverage`     | `cargo run -p Water -- Coverage --Editor <Editor> --WaterDir <dir>`                                         |
+| `Route`        | `cargo run -p Water -- Route --WaterDir <dir> [--Promote]`                                                  |
+| `Corroborate`  | `cargo run -p Water -- Corroborate --WaterDir <dir>`                                                        |
+| `RouteState`   | `cargo run -p Water -- RouteState --WaterDir <dir>`                                                         |
+| `Routes`       | `cargo run -p Water -- Routes --WaterDir <dir>`                                                             |
+| `Reverse`      | `cargo run -p Water -- Reverse --WaterDir <dir>`                                                            |
+| `Parity`       | `cargo run -p Water -- Parity --WaterDir <dir>`                                                             |
+| `Flow`         | `cargo run -p Water -- Flow --Editor <Editor> --WaterDir <dir> [--MaxPasses <n>] [--Live]`                  |
+| `Selfcheck`    | `cargo run -p Water -- Selfcheck --WaterDir <dir>`                                                          |
+| `Docs`         | `cargo run -p Water -- Docs --WaterDir <dir> --DocsDir <docs-dir>`                                          |
+| `Node`         | `cargo run -p Water -- Node --Repo <Repo> --Patch <Patch> [--Reset]`                                        |
+| `Harness`      | `cargo run -p Water -- Harness --Editor <Editor> --WaterDir <dir> --Port <port>`                            |
+| `NodeBuild`    | `cargo run -p Water -- NodeBuild --Repo <Repo> --Patch <Patch> --Prefix <Prefix>`                           |
+| `Policy`       | `cargo run -p Water -- Policy --Editor <Editor> --Out <dir>`                                                |
+| `Oracle`       | `cargo run -p Water -- Oracle --Editor <Editor> --WaterDir <dir>`                                           |
+
+`Flow --MaxPasses` defaults to 8. `Emit --Check` emits into a temporary tree and
+compares it with the committed generated trees (the R22 gate).
+
+Build and test from the Water Element root:
+
+```sh
+cargo build -p Water
+cargo build -p Addon   # builds probe.node
+cargo test -p Water
+```
+
+The miniature demo is the shortest end-to-end check:
+
+```sh
+cargo run -p Water -- Demo
+```
+
+---
+
+## Documentation 📖
+
+| Document                                                                                                              | Description                                                                     |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [Architecture.md](./Architecture.md)                                                                                  | Model, forward/reverse/reconcile pipelines, generated trees and ownership gates |
+| [DeepDive.md](./DeepDive.md)                                                                                          | Module-by-module contracts, data shapes, state machines, limits and gates       |
+| [README.md](../../README.md)                                                                                          | Water Element overview, integration, CLI reference and related documentation    |
+| [CHANGELOG.md](../../CHANGELOG.md)                                                                                    | Version history                                                                 |
+| [Emit/README.md](../../Emit/README.md)                                                                                | Generated contract, row table, override overlay and per-Element tree contract   |
+| [Harness/README.md](../../Harness/README.md)                                                                          | Live server pipeline, stages, outputs and cleanup guarantee                     |
+| [Node/README.md](../../Node/README.md)                                                                                | Node patch, build and provision story                                           |
+| [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md)              | Land documentation index                                                        |
+| [Mountain Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) | Consumer of the generated and override trees                                    |
+| [Cocoon Architecture](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md)     | Consumer of the generated `MainContext.ts` table                                |
+| [Vine Architecture](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md)         | Consumer of the generated RPC/proto tree                                        |
+| [Wind Architecture](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md)         | Route manifest owner consumed by Sky                                            |
+| [Rest Architecture](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md)         | Compiled `VS Code` tree and schema parser owner                                 |
+| [Sky Architecture](https://github.com/CodeEditorLand/Sky/tree/Current/Documentation/GitHub/Architecture.md)           | Consumer of `@codeeditorland/wind`                                              |
+
+---
+
+**Project Maintainers:** Source Open
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+[GitHub Repository](https://github.com/CodeEditorLand/Water) |
+[Report an Issue](https://github.com/CodeEditorLand/Water/issues)

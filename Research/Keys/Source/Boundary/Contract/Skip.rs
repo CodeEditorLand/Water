@@ -5,7 +5,7 @@
 //! - Leaf `Skip` of `ResearchKeys::Boundary::Contract`; the parent router contract applies.
 
 /// Directories skipped while scanning product crates.
-pub(in crate::Keys::Boundary) const Const:&[&str] = &[
+pub(in crate::Boundary) const Const:&[&str] = &[
 	"node_modules",
 	"Target",
 	"target",

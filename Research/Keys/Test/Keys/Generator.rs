@@ -8,5 +8,8 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Generator/Keys_Deterministic_And_Counts.rs"]
 pub mod Keys_Deterministic_And_Counts;
+
+#[path = "Generator/Write_Matches_Checked_In_Fixture.rs"]
 pub mod Write_Matches_Checked_In_Fixture;

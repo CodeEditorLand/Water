@@ -8,5 +8,8 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Refuse/Refuses_Missing_Ledger.rs"]
 pub mod Refuses_Missing_Ledger;
+
+#[path = "Refuse/Refuses_Malformed_Ledger.rs"]
 pub mod Refuses_Malformed_Ledger;
