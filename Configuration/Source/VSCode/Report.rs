@@ -81,5 +81,5 @@ pub struct Struct {
 
 	/// Parsed `extHost.protocol.ts` inventory, including per-shape `$`
 	/// methods.
-	pub Protocol:Schema::Schema::Inventory::Protocol,
+	pub Protocol:Schema::Schema::Inventory::Protocol::Struct,
 }

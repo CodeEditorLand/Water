@@ -5,12 +5,14 @@
 //! - `Fn(Repo:&Path) -> Result<Report::Struct, String>`: prefers Rest's
 //!   declared fact tables under `<Land>/Element/Rest/Generated/Fact/` when
 //!   `vscode-dts.json` (Dts inventory), `vscode-protocol.json` (protocol +
-//!   inventory) and `vscode-schema.json` (`Schema::Model`) are all present:
+//!   inventory) and `vscode-schema.json`
+//!   (`Schema::Schema::Shape::Model::Struct`) are all present:
 //!   reads those files instead of parsing `vscode.d.ts`, `extHost.protocol.ts`,
 //!   `languageFeatures.ts` or `extHost.api.impl.ts`. Falls back to the OXC
 //!   parse path (`Schema::Schema::Inventory::Parse::Fn`,
-//!   `Schema::Schema::Parse::Fn`, `Schema::Schema::Inventory::Parse::Protocol`)
-//!   when any of the three tables is absent.
+//!   `Schema::Schema::Parse::Fn`,
+//!   `Schema::Schema::Inventory::Parse::Protocol::Fn`) when any of the three
+//!   tables is absent.
 //! - `MUST` locate the Land root by walking `Repo`'s ancestors for
 //!   `Element/Rest/Generated/Fact` (`Repo` is normally
 //!   `<Land>/Dependency/Microsoft/Dependency/Editor`, so Land is four levels
@@ -40,117 +42,29 @@
 //!   inventory, protocol inventory and schema model already carry the counts
 //!   and the `languages` methods this adapter needs.
 //! - Declaration and shape counts come from OXC AST nodes via
-//!   `Schema::Schema::Inventory` (or the same inventory serialized by Rest);
-//!   feature directories are only counted, not inspected.
+//!   `Schema::Schema::Inventory::{Dts, Protocol}::Struct` (or the same
+//!   inventory serialized by Rest); feature directories are only counted, not
+//!   inspected.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// The declared protocol table Rest writes beside `vscode-schema.json`.
-#[derive(serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Protocol_Table {
-	/// Inventory counts and shape method/signature lists.
-	Inventory:Schema::Schema::Inventory::Protocol,
-}
+mod Protocol_Table;
 
 /// Reads one declared fact table from `Dir`, naming the table on failure.
-fn Read_Fact<Data:serde::de::DeserializeOwned>(
-	Dir:&Path,
-
-	Name:&str,
-) -> Result<Data, String> {
-	let Path = Dir.join(Name);
-
-	let Text = Hosted::File::Read::Fn(&Path)
-		.map_err(|Error| format!("{}: {}", Name, Error))?;
-
-	serde_json::from_str(&Text).map_err(|Error| format!("{}: {}", Name, Error))
-}
+mod Read_Fact;
 
 /// Locates Rest's declared fact directory for `Repo`, or `None` when the
 /// three tables this adapter reads are not all present.
-fn Facts(Repo:&Path) -> Option<PathBuf> {
-	for Ancestor in Repo.ancestors() {
-		let Dir = Ancestor
-			.join("Element")
-			.join("Rest")
-			.join("Generated")
-			.join("Fact");
-
-		if Dir.join("vscode-dts.json").is_file()
-			&& Dir.join("vscode-protocol.json").is_file()
-			&& Dir.join("vscode-schema.json").is_file()
-		{
-			return Some(Dir);
-		}
-	}
-
-	None
-}
+mod Facts;
 
 /// The full OXC parse path used when Rest's declared fact tables are absent.
-fn Fallback(
-	Repo:&Path,
-) -> Result<
-	(
-		Schema::Schema::Inventory::Dts,
-		Vec<Schema::Schema::Method>,
-		Schema::Schema::Inventory::Protocol,
-	),
-	String,
-> {
-	let DtsPath = Repo.join("src/vscode-dts/vscode.d.ts");
-
-	let DtsText = Hosted::File::Read::Fn(&DtsPath)
-		.map_err(|Error| format!("vscode.d.ts: {}", Error))?;
-
-	let Dts = Schema::Schema::Inventory::Parse::Fn(&DtsText, &DtsPath)?;
-
-	let LanguageFeatures = Repo
-		.join("src")
-		.join("vs")
-		.join("editor")
-		.join("common")
-		.join("services")
-		.join("languageFeatures.ts");
-
-	let ExtHost = Repo
-		.join("src")
-		.join("vs")
-		.join("workbench")
-		.join("api")
-		.join("common")
-		.join("extHost.api.impl.ts");
-
-	// The schema parser reads `languageFeatures.ts` and `extHost.api.impl.ts`,
-	// which expose proposed-API language methods (for example
-	// `registerMultiDocumentHighlightProvider`) whose declarations live in
-	// `vscode.proposed.*.d.ts` rather than `vscode.d.ts`. Fixture trees without
-	// the schema sources keep the vscode.d.ts-only surface set.
-	let Methods = if LanguageFeatures.is_file() && ExtHost.is_file() {
-		Schema::Schema::Parse::Fn(&LanguageFeatures, &ExtHost)?.Methods
-	} else {
-		Vec::new()
-	};
-
-	let ProtocolPath =
-		Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
-
-	let ProtocolText = Hosted::File::Read::Fn(&ProtocolPath)
-		.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
-
-	let Protocol = Schema::Schema::Inventory::Parse::Protocol(
-		&ProtocolText,
-		&ProtocolPath,
-	)?;
-
-	Ok((Dts, Methods, Protocol))
-}
+mod Fallback;
 
 /// Counts the directories directly under `Path` via `Walk::Directories`.
-fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories::Fn(Path) }
+mod CountDirs;
 
 /// Parses the repository at `Repo` into a report + Fabric.
 ///
@@ -160,20 +74,21 @@ fn CountDirs(Path:&Path) -> usize { Hosted::Walk::Directories::Fn(Path) }
 /// when `vscode.d.ts` or `extHost.protocol.ts` cannot be read on the fallback
 /// path, or when `Fabric::Enumerate` rejects the generated weave.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
-	let (Dts, Methods, Protocol) = match Facts(Repo) {
+	let (Dts, Methods, Protocol) = match Facts::Fn(Repo) {
 		Some(Dir) => {
-			let Dts:Schema::Schema::Inventory::Dts =
-				Read_Fact(&Dir, "vscode-dts.json")?;
+			let Dts:Schema::Schema::Inventory::Dts::Struct =
+				Read_Fact::Fn(&Dir, "vscode-dts.json")?;
 
-			let Table:Protocol_Table = Read_Fact(&Dir, "vscode-protocol.json")?;
+			let Table:Protocol_Table::Struct =
+				Read_Fact::Fn(&Dir, "vscode-protocol.json")?;
 
-			let Model:Schema::Schema::Model =
-				Read_Fact(&Dir, "vscode-schema.json")?;
+			let Model:Schema::Schema::Shape::Model::Struct =
+				Read_Fact::Fn(&Dir, "vscode-schema.json")?;
 
 			(Dts, Model.Methods, Table.Inventory)
 		},
 
-		None => Fallback(Repo)?,
+		None => Fallback::Fn(Repo)?,
 	};
 
 	let Namespaces = Dts.Namespaces;
@@ -290,11 +205,11 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		}
 	}
 
-	let WorkbenchContribs = CountDirs(&Repo.join("src/vs/workbench/contrib"));
+	let WorkbenchContribs = CountDirs::Fn(&Repo.join("src/vs/workbench/contrib"));
 
-	let EditorContribs = CountDirs(&Repo.join("src/vs/editor/contrib"));
+	let EditorContribs = CountDirs::Fn(&Repo.join("src/vs/editor/contrib"));
 
-	let PlatformDirs = CountDirs(&Repo.join("src/vs/platform"));
+	let PlatformDirs = CountDirs::Fn(&Repo.join("src/vs/platform"));
 
 	let mut Port:Vec<crate::Port::Struct> = Vec::new();
 
