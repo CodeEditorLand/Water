@@ -2,10 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Declares the Water modules: model (`Atom`, `Port`, `Role`, `Wire`,
-//!   `Weave`, `Fabric`), unit (`Tile`, `State`, `Layer`, `LayerKind`, `Seep`),
-//!   repository (`Repository`), process (`Splash`), profile (`Event`,
-//!   `Profile`) and demo (`Example`).
+//! - Declares five category routers: `Model` (`Atom`, `Fabric`, `Port`,
+//!   `Role`, `Weave`, `Wire`), `Unit` (`Tile`, `State`, `Layer`, `LayerKind`,
+//!   `Seep`, `Wafer`, `Receipt`, `Gap`), `Measure` (`Event`, `Profile`,
+//!   `Report`), `Runtime` (`Splash`, `Example`, `Node`, `Promoter`,
+//!   `Repository`, `VSCode`) and `Interface` (`CLI`, `Export`, `Target`,
+//!   `Token`, `Seal`).
+//! - Re-exports every module at the crate root (`Atom`, `CLI`, `Wafer`,
+//!   `Event`, `Example`, `Fabric`, `Export`, `Gap`, `Layer`, `LayerKind`,
+//!   `Port`, `Node`, `Promoter`, `Profile`, `Receipt`, `Report`, `Repository`,
+//!   `Role`, `Seal`, `Seep`, `Splash`, `State`, `Tile`, `Token`, `Target`,
+//!   `VSCode`, `Weave`, `Wire`) so existing `LibraryWater::<Module>` paths
+//!   stay stable.
 //! - Re-exports the generator and probe crates under their `LibraryWater::*`
 //!   names: `Map::Map`, `Surface::Surface`, `Emit::Emit`, `Shock::Shock`,
 //!   `Environment::Environment`, `Typecheck::Typecheck`, and `Hosted::{Code,
@@ -42,89 +50,32 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-/// The unit of information.
-pub mod Atom;
+/// The parsed graph model: `Atom`, `Fabric`, `Port`, `Role`, `Weave`, `Wire`.
+pub mod Model;
 
-/// The parser tree and the dispatch.
-pub mod CLI;
+/// The unit rows and state machine: `Gap`, `Layer`, `LayerKind`, `Receipt`,
+/// `Seep`, `State`, `Tile`, `Wafer`.
+pub mod Unit;
 
-/// Development mechanism unit (working row).
-pub mod Wafer;
+/// Observed calls, profiles and pass reports: `Event`, `Profile`, `Report`.
+pub mod Measure;
 
-/// One observed call.
-pub mod Event;
+/// The loop, adapter and repository process: `Example`, `Node`, `Promoter`,
+/// `Repository`, `Splash`, `VSCode`.
+pub mod Runtime;
 
-/// Miniature VS Code-like fabric and one loop pass.
-pub mod Example;
+/// The CLI and export interface: `CLI`, `Export`, `Seal`, `Target`, `Token`.
+pub mod Interface;
 
-/// Parsed, technology-agnostic graph.
-pub mod Fabric;
+pub use Model::{Atom, Fabric, Port, Role, Weave, Wire};
 
-/// Water's custom export dialect.
-pub mod Export;
+pub use Unit::{Gap, Layer, LayerKind, Receipt, Seep, State, Tile, Wafer};
 
-/// One gap row.
-pub mod Gap;
+pub use Measure::{Event, Profile, Report};
 
-/// Middleware row over a tile.
-pub mod Layer;
+pub use Runtime::{Example, Node, Promoter, Repository, Splash, VSCode};
 
-/// Middleware kinds.
-pub mod LayerKind;
-
-/// In/out point of the Fabric.
-pub mod Port;
-
-/// Applies the Node patch with git2.
-pub mod Node;
-
-/// Rules-as-data for mechanical promotion.
-pub mod Promoter;
-
-/// Measured in/out per port.
-pub mod Profile;
-
-/// Evidence row of a transition.
-pub mod Receipt;
-
-/// One loop pass summary.
-pub mod Report;
-
-/// Files and redb repository.
-pub mod Repository;
-
-/// Port roles.
-pub mod Role;
-
-/// Sha256 digest helper.
-pub mod Seal;
-
-/// One traversal of a wire.
-pub mod Seep;
-
-/// The repository-agnostic process.
-pub mod Splash;
-
-/// Tile state machine states.
-pub mod State;
-
-/// The preserved unit (what lands).
-pub mod Tile;
-
-/// Tokenising and plural-tolerant token comparison.
-pub mod Token;
-
-/// Splits a comma-separated target list.
-pub mod Target;
-
-/// VS Code repository adapter.
-pub mod VSCode;
-
-/// One technology assignment per port.
-pub mod Weave;
-
-/// Directed edge between ports.
-pub mod Wire;
+pub use Interface::{CLI, Export, Seal, Target, Token};
 
 /// Water Element version from `CARGO_PKG_VERSION`.
 pub const Version:&str = env!("CARGO_PKG_VERSION");

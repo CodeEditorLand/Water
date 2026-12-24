@@ -198,7 +198,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	Ok(crate::Splash::Run::Fn(
 		&Fabric,
-		&crate::Repository::Struct::New(Root),
+		&crate::Repository::Handle::Struct::New(Root),
 		&vec![
 			crate::Event::Struct {
 				Port:"VSCodeAPI/workspace/openTextDocument".into(),

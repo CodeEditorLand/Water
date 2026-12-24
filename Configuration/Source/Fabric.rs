@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: holds the Fabric's `Port`, `Wire`, and legal `Weave` lists.
-//! - `Find(&self, ID:&str) -> Option<&crate::Port::Struct>`: returns the first
-//!   port whose `ID` equals `ID`.
+//! - `Find::Fn(&self, ID:&str) -> Option<&crate::Port::Struct>`: returns the
+//!   first port whose `ID` equals `ID`.
 //! - Refuses an unknown port id by returning `None` (mechanism: `Option`).
 //!
 //! ## Limits
@@ -23,6 +23,9 @@ pub mod Legal;
 /// Enumerates legal paths between ports.
 pub mod Strand;
 
+/// Finds a port by id.
+pub mod Find;
+
 /// Parsed graph of ports, wires and weaves.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -34,11 +37,4 @@ pub struct Struct {
 
 	/// Legal weaves.
 	pub Weave:Vec<crate::Weave::Struct>,
-}
-
-impl Struct {
-	/// Finds a port by id.
-	pub fn Find(&self, ID:&str) -> Option<&crate::Port::Struct> {
-		self.Port.iter().find(|Port| Port.ID == ID)
-	}
 }

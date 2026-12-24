@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Re-exports `Lexical::Token::{Key, Same, Tokens}`: PascalCase token
+//! - Tokenising and plural-tolerant token comparison are owned by
+//!   `Lexical::Lexeme::Token::{Key, Same, Tokens}::Fn`: PascalCase token
 //!   splitting, plural-tolerant token equality (`lens` ~ `lenses`) and the
 //!   whole-name key (`provide`/`prepare` stripped, lowercase alphanumerics).
 //!

@@ -4,7 +4,7 @@
 //!
 //! - `Enum`: closed set of six layer kinds: `Middleware`, `Guard`, `Override`,
 //!   `Retire`, `Rollback`, `Relay`.
-//! - `Str(&self) -> &'static str`: returns the variant's PascalCase name.
+//! - `Str::Fn(&self) -> &'static str`: returns the variant's PascalCase name.
 //! - Refuses nothing at this level: closed enum with an exhaustive `match`
 //!   (mechanism: type).
 //!
@@ -13,6 +13,8 @@
 //! - Does not define the runtime behaviour of each kind; `Layer::Chain` only
 //!   orders layers and prints `Str`.
 //! - Does not parse a kind from text.
+
+pub mod Str;
 
 /// Layer kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,23 +36,4 @@ pub enum Enum {
 
 	/// Follows `To`/`Via` to another port.
 	Relay,
-}
-
-impl Enum {
-	/// Stable string form used in rows and reports.
-	pub fn Str(&self) -> &'static str {
-		match self {
-			Enum::Middleware => "Middleware",
-
-			Enum::Guard => "Guard",
-
-			Enum::Override => "Override",
-
-			Enum::Retire => "Retire",
-
-			Enum::Rollback => "Rollback",
-
-			Enum::Relay => "Relay",
-		}
-	}
 }
