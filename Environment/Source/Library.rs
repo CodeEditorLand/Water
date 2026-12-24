@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Environment` and re-exports `Hosted::{File, JSON, Walk}`.
-//! - `MUST` build as a standalone crate: `Environment::Fn` clears an out
+//! - Declares `Environment`; the host helpers stay in `Hosted` and the
+//!   entry point is `Environment::Environment::Fn`.
+//! - `MUST` build as a standalone crate: `Environment::Environment::Fn` clears an out
 //!   directory, writes a minimal `package.json`, installs with pnpm, and
 //!   records `Manifest.json` (roles, roots, installed count) plus
 //!   `tsconfig.json` and `Stubs.d.ts` for `development`.
