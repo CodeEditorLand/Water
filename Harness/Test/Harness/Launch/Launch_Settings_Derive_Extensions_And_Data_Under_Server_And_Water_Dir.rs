@@ -33,7 +33,7 @@ use ::Harness::Harness::{
 /// directories under the server and Water roots.
 #[test]
 fn Fn() {
-	let Settings = Launch::Settings::New::Fn(
+	let Settings = Launch::Settings::Struct::New(
 		Path::new("/server"),
 		Path::new("/water"),
 		"serve.js",

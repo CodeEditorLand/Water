@@ -8,5 +8,7 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Policy/Policy_Parse_Rejects_Malformed_Input.rs"]
 pub mod Policy_Parse_Rejects_Malformed_Input;
+#[path = "Policy/Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware.rs"]
 pub mod Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware;

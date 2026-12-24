@@ -8,5 +8,7 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Cocoon/Write_Cocoon_Fixture.rs"]
 pub mod Write_Cocoon_Fixture;
+#[path = "Cocoon/Write_Cocoon_RouteState.rs"]
 pub mod Write_Cocoon_RouteState;

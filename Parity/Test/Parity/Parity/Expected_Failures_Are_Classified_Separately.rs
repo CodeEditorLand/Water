@@ -73,7 +73,7 @@ fn Fn() {
 		],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("expected parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("expected parity");
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "match"), Some(0));
 
@@ -114,7 +114,7 @@ fn Fn() {
 		],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("real mismatch parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("real mismatch parity");
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "match"), Some(0));
 

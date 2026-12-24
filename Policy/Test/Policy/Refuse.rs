@@ -8,5 +8,7 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Refuse/RefusesMissingEditor.rs"]
 pub mod RefusesMissingEditor;
+#[path = "Refuse/RefusesMissingSource.rs"]
 pub mod RefusesMissingSource;

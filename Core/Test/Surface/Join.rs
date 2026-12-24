@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Join/LeftJoin_Is_Deterministic_And_Keeps_Both_Sides.rs"]
 pub mod LeftJoin_Is_Deterministic_And_Keeps_Both_Sides;

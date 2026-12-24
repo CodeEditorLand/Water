@@ -8,7 +8,11 @@
 //!
 //! - Tests only; no production code.
 
+#[path = "Support/Repo.rs"]
 pub mod Repo;
+#[path = "Support/ProviderType_Fixture.rs"]
 pub mod ProviderType_Fixture;
+#[path = "Support/Real_Model.rs"]
 pub mod Real_Model;
+#[path = "Support/Tree.rs"]
 pub mod Tree;

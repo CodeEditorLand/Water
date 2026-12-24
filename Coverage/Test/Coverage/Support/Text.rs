@@ -8,6 +8,9 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Text/Strings.rs"]
 pub mod Strings;
+#[path = "Text/Sorted.rs"]
 pub mod Sorted;
+#[path = "Text/Write_Closed_Route.rs"]
 pub mod Write_Closed_Route;

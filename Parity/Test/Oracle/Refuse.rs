@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Refuse/Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics.rs"]
 pub mod Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics;

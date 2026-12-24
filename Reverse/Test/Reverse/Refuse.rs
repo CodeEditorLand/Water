@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Refuse/Refuses_Missing_Inputs_And_Malformed_JSON.rs"]
 pub mod Refuses_Missing_Inputs_And_Malformed_JSON;

@@ -88,7 +88,7 @@ fn Fn() {
 		],
 	);
 
-	let _ = Parity::Fn::Fn(&Dir).expect("parity");
+	let _ = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Differential.json"))
 		.expect("differential receipt parses");
@@ -205,7 +205,7 @@ fn Fn() {
 		Eliminated
 	});
 
-	let _ = Parity::Fn::Fn(&Dir).expect("bounded parity");
+	let _ = Parity::Fn::Fn::Fn(&Dir).expect("bounded parity");
 
 	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Differential.json"))
 		.expect("bounded differential receipt parses");

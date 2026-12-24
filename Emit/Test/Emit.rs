@@ -31,9 +31,15 @@
 	clippy::single_match
 )]
 
+#[path = "Emit/Cocoon.rs"]
 pub mod Cocoon;
+#[path = "Emit/Emit.rs"]
 pub mod Emit;
+#[path = "Emit/RPC.rs"]
 pub mod RPC;
+#[path = "Emit/Support.rs"]
 pub mod Support;
+#[path = "Emit/SurfaceTree.rs"]
 pub mod SurfaceTree;
+#[path = "Emit/Vine.rs"]
 pub mod Vine;

@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Example/Example_Runs_Full_Loop.rs"]
 pub mod Example_Runs_Full_Loop;

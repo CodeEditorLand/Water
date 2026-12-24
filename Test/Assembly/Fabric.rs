@@ -8,5 +8,7 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Fabric/Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech.rs"]
 pub mod Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech;
+#[path = "Fabric/Strand_Enumerates_Paths.rs"]
 pub mod Strand_Enumerates_Paths;

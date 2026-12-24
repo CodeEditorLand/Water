@@ -8,5 +8,7 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Promotion/Promotes_Corroborated_Rows_To_ProductTile.rs"]
 pub mod Promotes_Corroborated_Rows_To_ProductTile;
+#[path = "Promotion/Promotion_Is_Idempotent.rs"]
 pub mod Promotion_Is_Idempotent;

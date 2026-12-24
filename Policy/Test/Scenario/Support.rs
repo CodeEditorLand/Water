@@ -8,5 +8,7 @@
 //!
 //! - Tests only; no production code.
 
+#[path = "Support/Editor.rs"]
 pub mod Editor;
+#[path = "Support/Fixture.rs"]
 pub mod Fixture;

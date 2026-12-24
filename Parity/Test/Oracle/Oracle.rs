@@ -8,9 +8,15 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Oracle/Oracle_Writes_Deterministic_Metadata_Receipt.rs"]
 pub mod Oracle_Writes_Deterministic_Metadata_Receipt;
+#[path = "Oracle/Oracle_Summarizes_Diagnostics_And_Optional_Digests.rs"]
 pub mod Oracle_Summarizes_Diagnostics_And_Optional_Digests;
+#[path = "Oracle/Oracle_Records_Bounded_Execution_Receipt.rs"]
 pub mod Oracle_Records_Bounded_Execution_Receipt;
+#[path = "Oracle/Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete.rs"]
 pub mod Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete;
+#[path = "Oracle/Oracle_Accepts_Complete_Full_Suite_Receipt.rs"]
 pub mod Oracle_Accepts_Complete_Full_Suite_Receipt;
+#[path = "Oracle/Oracle_Refuses_Malformed_Execution_Receipt.rs"]
 pub mod Oracle_Refuses_Malformed_Execution_Receipt;

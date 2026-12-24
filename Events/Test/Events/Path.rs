@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Path/Default_Path_Is_Harness_Events_Redb_Without_Env.rs"]
 pub mod Default_Path_Is_Harness_Events_Redb_Without_Env;

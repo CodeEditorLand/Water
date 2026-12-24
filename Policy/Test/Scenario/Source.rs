@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Source/Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text.rs"]
 pub mod Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text;

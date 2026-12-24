@@ -8,7 +8,11 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Refuse/Refuses_Missing_Corroboration.rs"]
 pub mod Refuses_Missing_Corroboration;
+#[path = "Refuse/Refuses_Red_Route_Gate.rs"]
 pub mod Refuses_Red_Route_Gate;
+#[path = "Refuse/Refuses_DriverCandidate_Promotion.rs"]
 pub mod Refuses_DriverCandidate_Promotion;
+#[path = "Refuse/Refuses_Non_Independent_Corroboration.rs"]
 pub mod Refuses_Non_Independent_Corroboration;

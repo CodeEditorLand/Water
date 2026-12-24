@@ -8,7 +8,11 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Text/Digest_Of.rs"]
 pub mod Digest_Of;
+#[path = "Text/Named_Digest.rs"]
 pub mod Named_Digest;
+#[path = "Text/Parse.rs"]
 pub mod Parse;
+#[path = "Text/Squash.rs"]
 pub mod Squash;

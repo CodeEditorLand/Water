@@ -8,5 +8,7 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Counts/CountsMatchPolicy.rs"]
 pub mod CountsMatchPolicy;
+#[path = "Counts/ExactClassifications.rs"]
 pub mod ExactClassifications;

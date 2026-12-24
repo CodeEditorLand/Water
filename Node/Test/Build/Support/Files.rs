@@ -8,6 +8,9 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Files/Patch.rs"]
 pub mod Patch;
+#[path = "Files/Native_Patch.rs"]
 pub mod Native_Patch;
+#[path = "Files/Node.rs"]
 pub mod Node;

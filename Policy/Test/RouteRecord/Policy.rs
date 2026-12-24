@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Policy/Policy_Output_Includes_Routes.rs"]
 pub mod Policy_Output_Includes_Routes;

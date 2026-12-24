@@ -8,6 +8,9 @@
 //!
 //! - Tests only; no production code.
 
+#[path = "Support/Fixture.rs"]
 pub mod Fixture;
+#[path = "Support/Count.rs"]
 pub mod Count;
+#[path = "Support/SOURCE.rs"]
 pub mod SOURCE;

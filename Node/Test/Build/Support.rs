@@ -8,7 +8,11 @@
 //!
 //! - Tests only; no production code.
 
+#[path = "Support/Files.rs"]
 pub mod Files;
+#[path = "Support/Repo.rs"]
 pub mod Repo;
+#[path = "Support/Util.rs"]
 pub mod Util;
+#[path = "Support/Consts.rs"]
 pub mod Consts;

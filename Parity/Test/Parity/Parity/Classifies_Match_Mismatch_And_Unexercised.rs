@@ -48,7 +48,7 @@ fn Fn() {
 		],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	// Declared = 2 schema methods (setNotebookTypeResolver,
 	// registerHoverProvider) + 2 distinct dictionary surfaces; the dictionary's

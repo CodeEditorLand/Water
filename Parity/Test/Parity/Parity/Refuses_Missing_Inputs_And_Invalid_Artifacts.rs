@@ -40,7 +40,7 @@ fn Fn() {
 
 	std::fs::remove_file(Dir.join("Schema.json")).expect("remove schema");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("missing schema");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("missing schema");
 
 	assert!(Error.contains("Schema_Missing"), "unexpected error: {Error}");
 
@@ -54,7 +54,7 @@ fn Fn() {
 	std::fs::remove_file(Dir.join("Dictionary.json"))
 		.expect("remove dictionary");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("missing dictionary");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("missing dictionary");
 
 	assert!(Error.contains("Dictionary_Missing"), "unexpected error: {Error}");
 
@@ -63,7 +63,7 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("missing events");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("missing events");
 
 	assert!(Error.contains("Events_Missing"), "unexpected error: {Error}");
 
@@ -76,7 +76,7 @@ fn Fn() {
 
 	std::fs::remove_dir_all(Dir.join("Reverse")).expect("remove reverse");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("missing reverse");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("missing reverse");
 
 	assert!(Error.contains("Reverse_Missing"), "unexpected error: {Error}");
 
@@ -90,7 +90,7 @@ fn Fn() {
 	std::fs::write(Dir.join("Harness/Events.json"), "{ not json")
 		.expect("write bad events");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("bad events");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("bad events");
 
 	assert!(Error.contains("Events.json"), "unexpected error: {Error}");
 
@@ -104,7 +104,7 @@ fn Fn() {
 	std::fs::write(Dir.join("Schema.json"), "{ not json")
 		.expect("write bad schema");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("bad schema");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("bad schema");
 
 	assert!(Error.contains("Schema.json"), "unexpected error: {Error}");
 
@@ -115,7 +115,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[json!({ "Flow": "flow" })]);
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("portless event");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("portless event");
 
 	assert!(
 		Error.contains("missing string `Port`"),
@@ -125,7 +125,7 @@ fn Fn() {
 	// Empty Port.
 	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("", 1, 0, false)]);
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("empty port");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("empty port");
 
 	assert!(Error.contains("empty `Port`"), "unexpected error: {Error}");
 
@@ -142,7 +142,7 @@ fn Fn() {
 	)
 	.expect("write bad stub");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("bad stub");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("bad stub");
 
 	assert!(
 		Error.contains("Reverse_Stub_Invalid"),
@@ -161,7 +161,7 @@ fn Fn() {
 	)
 	.expect("remove stub");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("missing stub");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("missing stub");
 
 	assert!(
 		Error.contains("Reverse_Stub_Missing"),
@@ -188,7 +188,7 @@ fn Fn() {
 	std::fs::write(&Surfaces, "pub const SURFACES: &[Row] = &[")
 		.expect("write bad Surfaces.rs");
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("bad surfaces");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("bad surfaces");
 
 	assert!(Error.contains("Surfaces.rs"), "unexpected error: {Error}");
 }

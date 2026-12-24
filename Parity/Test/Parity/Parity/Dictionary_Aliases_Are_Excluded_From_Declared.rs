@@ -59,7 +59,7 @@ fn Fn() {
 		&[crate::Support::Events::Event::Fn("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "declared"), Some(4));
 

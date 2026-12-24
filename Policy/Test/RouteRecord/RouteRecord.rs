@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "RouteRecord/RouteRecord_Covers_All_Configurations.rs"]
 pub mod RouteRecord_Covers_All_Configurations;

@@ -20,7 +20,7 @@
 /// Returns `Live_PID_Missing` or `Live_Row_Missing`, the JSON parse error
 /// text, or the error text of `Durable::Meta::From_Value` /
 /// `Row::Struct::From_Value`.
-pub fn Decode(
+pub fn Fn(
 	Line:&str,
 ) -> Result<
 	(

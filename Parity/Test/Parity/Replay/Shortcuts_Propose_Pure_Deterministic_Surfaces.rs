@@ -102,7 +102,7 @@ fn Fn() {
 		],
 	);
 
-	let _ = Parity::Fn::Fn(&Dir).expect("parity");
+	let _ = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	let Shortcuts =
 		JSON::Read::Fn(&Dir.join("Shortcuts.json")).expect("shortcuts parses");

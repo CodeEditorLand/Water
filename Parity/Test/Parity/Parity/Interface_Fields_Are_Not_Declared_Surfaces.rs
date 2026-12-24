@@ -42,7 +42,7 @@ fn Fn() {
 		],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	// Only the two field-named ports are recorded; both are excluded from
 	// declared and observed, so nothing is classified. The dictionary alias is

@@ -53,7 +53,7 @@ fn Fn() {
 		})],
 	);
 
-	let Error = Parity::Fn::Fn(&Dir).expect_err("malformed UI.json refused");
+	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("malformed UI.json refused");
 
 	assert!(
 		Error.starts_with(&Dir.join("UI.json").display().to_string()),

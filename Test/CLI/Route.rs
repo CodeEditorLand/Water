@@ -8,5 +8,7 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Route/route_parses_water_dir.rs"]
 pub mod route_parses_water_dir;
+#[path = "Route/route_promote_flag_parses.rs"]
 pub mod route_promote_flag_parses;

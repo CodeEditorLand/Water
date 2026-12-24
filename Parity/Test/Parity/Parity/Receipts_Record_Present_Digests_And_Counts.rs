@@ -41,7 +41,7 @@ fn Fn() {
 		&[crate::Support::Events::Event::Fn("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Parity.json"))
 		.expect("receipt parses");

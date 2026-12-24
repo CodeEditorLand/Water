@@ -83,7 +83,7 @@ fn Fn() {
 		],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	assert!(Value.get("replay").is_none(), "Parity.json must not carry replay");
 

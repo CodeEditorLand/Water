@@ -83,7 +83,7 @@ fn Fn() {
 		],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	let Receipt = JSON::Read::Fn(&Dir.join("receipts/Differential.json"))
 		.expect("differential receipt parses");
@@ -253,7 +253,7 @@ fn Fn() {
 	let First = std::fs::read_to_string(Dir.join("receipts/Differential.json"))
 		.expect("first differential receipt");
 
-	let _ = Parity::Fn::Fn(&Dir).expect("second parity");
+	let _ = Parity::Fn::Fn::Fn(&Dir).expect("second parity");
 
 	assert_eq!(
 		First,

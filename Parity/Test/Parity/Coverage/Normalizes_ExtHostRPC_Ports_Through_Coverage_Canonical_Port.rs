@@ -78,7 +78,7 @@ fn Fn() {
 		],
 	);
 
-	let Value = Parity::Fn::Fn(&Dir).expect("parity");
+	let Value = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	// Numeric id 9 maps through proxyOrder to MainThreadCommandsShape; the
 	// MainThreadChatSkills context key maps to the single shape declaring

@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Layer/Layer_Chain_Orders_And_Refuses_Collision.rs"]
 pub mod Layer_Chain_Orders_And_Refuses_Collision;

@@ -8,9 +8,15 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Route/Unobservable_Rows_Classify_And_Leave_Route_Gap.rs"]
 pub mod Unobservable_Rows_Classify_And_Leave_Route_Gap;
+#[path = "Route/Refuses_Malformed_Unobservable_Rows.rs"]
 pub mod Refuses_Malformed_Unobservable_Rows;
+#[path = "Route/Refuses_Empty_Unobservable_Witness.rs"]
 pub mod Refuses_Empty_Unobservable_Witness;
+#[path = "Route/Policy_Missing_Fails_Route_Check.rs"]
 pub mod Policy_Missing_Fails_Route_Check;
+#[path = "Route/Policy_Complete_Passes_Route_Check.rs"]
 pub mod Policy_Complete_Passes_Route_Check;
+#[path = "Route/Control_Port_Is_Partitioned_Out_Of_Gap.rs"]
 pub mod Control_Port_Is_Partitioned_Out_Of_Gap;

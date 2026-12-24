@@ -46,7 +46,7 @@ fn Fn() {
 		],
 	);
 
-	let First = Parity::Fn::Fn(&Dir).expect("first run");
+	let First = Parity::Fn::Fn::Fn(&Dir).expect("first run");
 
 	let FirstText = std::fs::read_to_string(Dir.join("Parity.json"))
 		.expect("first parity file");
@@ -58,7 +58,7 @@ fn Fn() {
 	let FirstReplay = std::fs::read_to_string(Dir.join("Replay.json"))
 		.expect("first replay file");
 
-	assert_eq!(First, Parity::Fn::Fn(&Dir).expect("second run"));
+	assert_eq!(First, Parity::Fn::Fn::Fn(&Dir).expect("second run"));
 
 	assert_eq!(
 		FirstText,

@@ -8,5 +8,7 @@
 //!
 //! - Tests only; no production code.
 
+#[path = "Support/Row.rs"]
 pub mod Row;
+#[path = "Support/MakeMeta.rs"]
 pub mod MakeMeta;

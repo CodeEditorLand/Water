@@ -46,7 +46,7 @@ fn Fn() {
 	.expect("write root events");
 
 	assert_eq!(
-		crate::Support::Text::Strings::Fn(&Parity::Fn::Fn(&Dir).expect("harness run"), "/match"),
+		crate::Support::Text::Strings::Fn(&Parity::Fn::Fn::Fn(&Dir).expect("harness run"), "/match"),
 		vec!["registerHoverProvider"]
 	);
 
@@ -61,7 +61,7 @@ fn Fn() {
 		.expect("remove harness events");
 
 	assert_eq!(
-		crate::Support::Text::Strings::Fn(&Parity::Fn::Fn(&Dir).expect("root run"), "/match"),
+		crate::Support::Text::Strings::Fn(&Parity::Fn::Fn::Fn(&Dir).expect("root run"), "/match"),
 		vec!["setNotebookTypeResolver"]
 	);
 

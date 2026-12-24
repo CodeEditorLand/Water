@@ -8,6 +8,9 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Surfaces/Write_Surfaces.rs"]
 pub mod Write_Surfaces;
+#[path = "Surfaces/Write_Native.rs"]
 pub mod Write_Native;
+#[path = "Surfaces/Receipts.rs"]
 pub mod Receipts;

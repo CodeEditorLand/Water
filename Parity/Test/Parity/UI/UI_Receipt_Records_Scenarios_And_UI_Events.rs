@@ -88,7 +88,7 @@ fn Fn() {
 		],
 	);
 
-	let _ = Parity::Fn::Fn(&Dir).expect("parity");
+	let _ = Parity::Fn::Fn::Fn(&Dir).expect("parity");
 
 	let Receipt = JSON::Read::Fn(&Dir.join("receipts/UI.json"))
 		.expect("UI receipt parses");

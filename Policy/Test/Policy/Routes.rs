@@ -8,6 +8,9 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Routes/RouteRowsCoverShapesAndDictionaryNodes.rs"]
 pub mod RouteRowsCoverShapesAndDictionaryNodes;
+#[path = "Routes/MissingDictionaryKeepsShapeRows.rs"]
 pub mod MissingDictionaryKeepsShapeRows;
+#[path = "Routes/RefusesMalformedDictionary.rs"]
 pub mod RefusesMalformedDictionary;

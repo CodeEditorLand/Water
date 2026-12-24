@@ -8,4 +8,5 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "UI/UI_Scenarios_Copy_From_Generated_Table.rs"]
 pub mod UI_Scenarios_Copy_From_Generated_Table;

@@ -8,8 +8,13 @@
 //!
 //! - Nothing at this level: declaration file.
 
+#[path = "Dts/Parse_VSCode_Dts_API.rs"]
 pub mod Parse_VSCode_Dts_API;
+#[path = "Dts/Parse_Real_VSCode_Dts_Types.rs"]
 pub mod Parse_Real_VSCode_Dts_Types;
+#[path = "Dts/Parse_VSCode_Dts_Types_Fixture.rs"]
 pub mod Parse_VSCode_Dts_Types_Fixture;
+#[path = "Dts/Parse_VSCode_Dts_Fixture.rs"]
 pub mod Parse_VSCode_Dts_Fixture;
+#[path = "Dts/Missing_VSCode_Dts_Refused.rs"]
 pub mod Missing_VSCode_Dts_Refused;
