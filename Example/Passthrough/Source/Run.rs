@@ -100,7 +100,7 @@ pub fn Fn(
 		crate::Call::Struct { Mocked, Passed, Port:Port.into(), Value },
 		Water::Splash::Run::Fn(
 			&Fabric,
-			&Water::Repository::Struct::New(Root),
+			&Water::Repository::Handle::Struct::New(Root),
 			&Events,
 		)?,
 	))
