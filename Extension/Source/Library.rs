@@ -11,7 +11,7 @@
 //!   when present.
 //! - `Synthetic` extends that base with schema-derived
 //!   `languages.register*Provider` call sites and contributions generated from
-//!   `Schema::Model`.
+//!   `Schema::Schema::Shape::Model::Struct`.
 //!
 //! ## Limits
 //!

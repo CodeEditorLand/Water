@@ -19,11 +19,11 @@
   entry exists (disposing the controller through `__WaterSyntheticDispose`), the
   method list, the calls map, the extras map (`__WaterSyntheticExtras`) and the
   command registration function, all rendered as OXC AST through
-  `Synthetic::Codegen` and `oxc_codegen`, then parsed through the shared
-  `Syntactic::TypeScript::Parse` boundary as CommonJS.
-- `Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
-  `With_Policy(Model:&Model, Dictionary:&Path, WaterDir:&Path, Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`:
-  write `extension.js` (base `Extension::Text` plus the generated section),
+  `Synthetic::Codegen::Middle::Fn` and `oxc_codegen`, then parsed through the
+  shared `Syntactic::TypeScript::Parse::Fn::Fn` boundary as CommonJS.
+- `Synthetic::Fn::Fn(Model:&Model, Dictionary:&Path, Out:&Path)` and
+  `Synthetic::With_Policy::Fn(Model:&Model, Dictionary:&Path, WaterDir:&Path, Policy:Option<&Path>, Out:&Path) -> Result<usize, String>`:
+  write `extension.js` (base extension text plus the generated section),
   `Dictionary.json`, `package.json`, `UIScenarios.json` (copied from
   `WaterDir/UI.json` when present), `FuzzSkip.json` and `API.json`, and return
   the number of generated call sites.
@@ -31,9 +31,9 @@
   `Extension/Synthetic/<Name>/<Name>.ts`, compiled at build time by
   `Compile::Probe!`; schema-derived call sites, method list, calls map, extras
   map and commands are built as OXC AST nodes and rendered by `oxc_codegen`
-  (`Synthetic::Codegen::Middle`), and generated prose lives in
+  (`Synthetic::Codegen::Middle::Fn`), and generated prose lives in
   `Extension/Assets/Synthetic/*.md`.
-- `MUST` consume the structured `Schema::Schema::Method::Params` rows through
+- `MUST` consume the structured `Schema::Schema::Shape::Method::Struct::Params` rows through
   `Synthetic::Parse::Params`; sample arguments are OXC `Argument` AST nodes
   (`Synthetic::Parse::Sample_Arg` / `API_Arg`), never hand-printed TypeScript.
 - `MUST` record each synthetic call through `__WaterNative.record` with the

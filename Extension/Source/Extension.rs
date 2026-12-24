@@ -15,8 +15,7 @@
 //! - The text is fixed at compile time; nothing is compiled at runtime.
 //! - `_Source` is never read; only its presence forces a rebuild.
 
-/// Tracks the extension source so cargo rebuilds when it changes.
-const _Source:&str = include_str!("../Extension.ts");
+mod Source;
 
 /// Compiled `Extension.ts` (Rest, build time).
 pub const Text:&str = Compile::Probe!("Extension.ts");
