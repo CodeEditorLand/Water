@@ -11,34 +11,25 @@
 //! - `Symbols` exposes every exact declared symbol.
 //! - `Union` builds the declared union for normalization.
 //!
+//! ## Categories
+//!
+//! - `Surface` groups the surface enumeration delegates: `Aliases`, `Callable`,
+//!   `Declared`, `Status`, `Symbols` and `Union`.
+//! - `Resolve` groups the normalization and gate delegates: `Gate`, `Normalize`
+//!   and `Preferred`.
+//!
+//! Both categories are public and re-exported at this root, so every original
+//! path (`Identity::<Child>`) remains valid.
+//!
 //! ## Limits
 //!
 //! - Schema index: declaration file; children own their refusals and delegate
 //!   to `Core::Surface`.
 
-/// Dictionary aliases of schema callables.
-pub mod Aliases;
+pub mod Surface;
 
-/// Schema callable surfaces.
-pub mod Callable;
+pub mod Resolve;
 
-/// Declared surfaces.
-pub mod Declared;
+pub use Surface::*;
 
-/// Naming gate.
-pub mod Gate;
-
-/// Exact 1:1 port normalization.
-pub mod Normalize;
-
-/// Schema-first normalization.
-pub mod Preferred;
-
-/// Per-surface status.
-pub mod Status;
-
-/// Every exact declared symbol.
-pub mod Symbols;
-
-/// Declared union for normalization.
-pub mod Union;
+pub use Resolve::*;
