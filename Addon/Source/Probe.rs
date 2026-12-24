@@ -1,22 +1,26 @@
-//! # Addon::Probe: the compiled probe bootstrap
+//! # Addon::Probe: probe bootstrap, switch and native hooks
 //!
 //! ## Contract
 //!
-//! - `Bootstrap:&str`: JavaScript bootstrap compiled from `Probe.ts` at compile
-//!   time by `Compile::Probe!`.
-//! - `_Source:&str`: includes `../Probe.ts` so cargo rebuilds when the source
-//!   changes.
-//! - Refuses a missing or uncompilable probe source at build time (mechanism:
-//!   proc-macro compile error).
+//! - `Arm`: the `arm` / `armed` napi exports.
+//! - `DlInfo::Fn`: loaded-image path of an address.
+//! - `Libuv`: bounded libuv handle snapshot and native hook exports.
+//! - `Native`: C-ABI native hook sink.
+//! - `Path::Fn`: resolves the addon's own path.
+//! - `Probe::Const`: the compiled probe bootstrap.
 //!
 //! ## Limits
 //!
-//! - Compilation happens at build time; it does not read or compile `Probe.ts`
-//!   at runtime.
-//! - `Bootstrap` is emitted JavaScript text, not a validated runtime result.
+//! - Nothing at this level: declaration file; each child owns its contract.
 
-/// Tracks the probe source so cargo rebuilds when it changes.
-const _Source:&str = include_str!("../Probe.ts");
+pub mod Arm;
 
-/// Probe bootstrap compiled from `Probe.ts` by Rest at compile time.
-pub const Bootstrap:&str = Compile::Probe!("Probe.ts");
+pub mod DlInfo;
+
+pub mod Libuv;
+
+pub mod Native;
+
+pub mod Path;
+
+pub mod Probe;

@@ -2,19 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` expose the child modules `Arm`, `Array`, `Call`, `Check`, `DlInfo`,
-//!   `Drain`, `Exports`, `Flush`, `Install`, `Int`, `Ledger`, `Libuv`,
-//!   `Native`, `NewObject`, `Open`, `Path`, `Probe`, `Property`, `Record`,
-//!   `Set`, and `Text`.
+//! - `MUST` expose the category modules `Napi` (`Array`, `Call`, `Check`,
+//!   `Int`, `NewObject`, `Property`, `Set`, `Text`), `Exports` (`Exports`,
+//!   `Install`), `Store` (`Drain`, `Flush`, `Ledger`, `Open`, `Record`) and
+//!   `Probe` (`Arm`, `DlInfo`, `Libuv`, `Native`, `Path`, `Probe`).
 //! - `MUST` compile as a `cdylib` napi-rs addon whose module exports hook is
-//!   `Exports::Fn`.
+//!   `Exports::Exports::Fn`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: module root; each child owns its napi helper,
 //!   export, or durable-store operation.
-//! - `Install` owns the refusal of a host lacking `process.getBuiltinModule` or
-//!   `vm.runInThisContext`; this file does not enforce it.
+//! - `Exports::Install` owns the refusal of a host lacking
+//!   `process.getBuiltinModule` or `vm.runInThisContext`; this file does not
+//!   enforce it.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -35,66 +36,14 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-/// Arms or reads the probe switch.
-pub mod Arm;
-
-/// Builds a JS array of strings.
-pub mod Array;
-
-/// Calls a JS function.
-pub mod Call;
-
-/// Translates a napi status into a result.
-pub mod Check;
-
-/// Resolves a symbol's loaded image path (`dladdr` on Unix, the module handle
-/// on Windows).
-pub mod DlInfo;
-
-/// Drains recorded events as JSON.
-pub mod Drain;
-
-/// Module exports hook.
+/// Module exports hook and native surface installation.
 pub mod Exports;
 
-/// Syncs the durable event store.
-pub mod Flush;
+/// napi value helpers.
+pub mod Napi;
 
-/// Installs the native surface and probe bootstrap.
-pub mod Install;
-
-/// Creates a JS integer value.
-pub mod Int;
-
-/// Process-wide durable store handle.
-pub mod Ledger;
-
-/// Bounded libuv handle snapshot and native hook exports.
-pub mod Libuv;
-
-/// C-ABI native hook sink.
-pub mod Native;
-
-/// Creates a JS object value.
-pub mod NewObject;
-
-/// Opens the durable event store.
-pub mod Open;
-
-/// Resolves the addon's own path.
-pub mod Path;
-
-/// Compiled probe bootstrap.
+/// Probe bootstrap, switch, native hook sink and libuv snapshot.
 pub mod Probe;
 
-/// Reads a named JS property.
-pub mod Property;
-
-/// Records an observed call.
-pub mod Record;
-
-/// Writes a named JS property.
-pub mod Set;
-
-/// Creates a JS string value.
-pub mod Text;
+/// Process-wide durable event store operations.
+pub mod Store;

@@ -1,29 +1,20 @@
-//! # Addon::Exports: the `#[module_exports]` hook
+//! # Addon::Exports: the module exports hook and native installation
 //!
 //! ## Contract
 //!
-//! - `Fn(exports:JsObject, env:Env) -> napi::Result<()>`: takes the raw exports
-//!   handle and passes `env` and the handle to `Install::Fn`.
-//! - Refuses any `Install::Fn` failure when it returns `Err` (mechanism:
-//!   returned `napi::Result`).
+//! - `Exports::Fn(exports:JsObject, env:Env) -> napi::Result<()>`: takes the
+//!   raw exports handle and passes `env` and the handle to `Install::Fn`.
+//! - `Install::Fn(env:&Env, ExportsRaw:napi_value) -> napi::Result<()>`: sets
+//!   `Events::Ring::Armed` from `WATER_ARMED`, opens the durable store from
+//!   env via `Ledger::Open_From_Env`, exposes `__WaterParams`,
+//!   `__WaterNative` and `__WATER_PROBE_PATH__` on the JS global, then runs
+//!   the compiled probe bootstrap through
+//!   `process.getBuiltinModule('vm').runInThisContext`.
 //!
 //! ## Limits
 //!
-//! - Does not register individual exports; `#[napi]` exports are registered
-//!   before this hook runs.
-//! - `#[module_exports]` still generates `JsObject` (deprecated in napi 3) and
-//!   passes it to `Fn`, so the module allows `deprecated` until the macro hands
-//!   `bindgen_prelude::Object` instead.
+//! - Nothing at this level: declaration file; each child owns its contract.
 
-#![allow(deprecated)]
+pub mod Exports;
 
-use napi::NapiRaw;
-use napi_derive::module_exports;
-
-/// Module registration hook.
-#[module_exports]
-pub fn Fn(exports:napi::JsObject, env:napi::Env) -> napi::Result<()> {
-	let RawExports = unsafe { exports.raw() };
-
-	crate::Install::Fn(&env, RawExports)
-}
+pub mod Install;
