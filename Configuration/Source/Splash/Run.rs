@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Struct,
+//! - `Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Handle::Struct,
 //!   Events:&[crate::Event::Struct]) -> Result<crate::Report::Struct, String>`:
 //!   folds events into profiles, loads promoter rules, diffs declared `Surface`
 //!   ports against observed event ports, and walks events: a re-entry (port
@@ -13,9 +13,9 @@
 //!   layer at precedence 5 and `Guard` layer at precedence 10 to the first
 //!   wafer and validates the chain, converts wafers to `Tile` rows, writes each
 //!   tile through `Repository::Write`, writes each receipt digest to
-//!   `Repository::Path::Receipt`, and returns the `Report` counts with a sha256
+//!   `Repository::Path::Receipt::Fn`, and returns the `Report` counts with a sha256
 //!   digest over `Tile|Active|Clone|Gap|Profile|Receipt`.
-//! - Refuses a layer precedence collision via `Layer::Chain::Fn`
+//! - Refuses a layer precedence collision via `Layer::Chain::Fn::Fn`
 //!   (`Precedence_Collision`), a conflicting tile write via
 //!   `Repository::Write::Fn` (`Digest_Conflict`), a clone depth over 8 via
 //!   `Wafer::Clone::Fn` (`Depth_Exceeded`), and transition refusals from
@@ -40,13 +40,13 @@
 pub fn Fn(
 	Fabric:&crate::Fabric::Struct,
 
-	Repository:&crate::Repository::Struct,
+	Repository:&crate::Repository::Handle::Struct,
 
 	Events:&[crate::Event::Struct],
 ) -> Result<crate::Report::Struct, String> {
 	let Profile = crate::Profile::Fold::Fn(Events);
 
-	let Rules = crate::Promoter::Load::Fn(&Repository.Root);
+	let Rules = crate::Promoter::Load::Fn::Fn(&Repository.Root);
 
 	let Declared:Vec<String> = Fabric
 		.Port
@@ -189,7 +189,7 @@ pub fn Fn(
 			Why:"loop".into(),
 		});
 
-		crate::Layer::Chain::Fn(&Layer)?;
+		crate::Layer::Chain::Fn::Fn(&Layer)?;
 	}
 
 	let Produced:Vec<crate::Tile::Struct> =
@@ -201,7 +201,7 @@ pub fn Fn(
 
 	for Row in ReceiptRow.iter() {
 		Hosted::File::Write::Fn(
-			&crate::Repository::Path::Receipt(&Repository.Root, &Row.ID),
+			&crate::Repository::Path::Receipt::Fn(&Repository.Root, &Row.ID),
 			&format!("{}\n", Row.Digest),
 		)?;
 	}

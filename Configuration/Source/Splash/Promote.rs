@@ -55,7 +55,7 @@ pub fn Fn(
 		Next.Evidence.push(Item.clone());
 	}
 
-	Next.Digest = crate::Wafer::Transition::Digest_Of(&Next);
+	Next.Digest = crate::Wafer::Transition::Digest_Of::Fn(&Next);
 
 	let mut Row = crate::Receipt::Struct {
 		After:Next.State.Str().into(),
