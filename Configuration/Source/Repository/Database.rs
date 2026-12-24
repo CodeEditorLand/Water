@@ -7,7 +7,7 @@
 //!   returns a shared `Arc<Database>`; one `(PathBuf, Arc<Database>)` entry is
 //!   cached per process and reused when `Root` matches.
 //! - `MUST NOT` reopen the database for a repeated call with the same `Root`
-//!   (mechanism: `Cache` check under the mutex).
+//!   (mechanism: `Cache::Const` check under the mutex).
 //! - Refuses a poisoned cache mutex with `Database_Cache_Poisoned` (mechanism:
 //!   `Result` from `lock`).
 //! - Refuses a directory or database creation failure with the underlying error
@@ -21,15 +21,13 @@
 //!   receipts are not stored in this database by the crate.
 
 use std::{
-	path::{Path, PathBuf},
-	sync::{Arc, Mutex, OnceLock},
+	path::Path,
+	sync::Arc,
 };
 
 use redb::Database;
 
-/// Process-wide cache of the last opened root and shared database handle.
-static Cache:OnceLock<Mutex<Option<(PathBuf, Arc<Database>)>>> =
-	OnceLock::new();
+mod Cache;
 
 /// Opens or creates `<Root>/Water.redb`, reusing the cached handle for `Root`.
 ///
@@ -39,8 +37,8 @@ static Cache:OnceLock<Mutex<Option<(PathBuf, Arc<Database>)>>> =
 /// underlying error string if `Root` cannot be created or the database cannot
 /// be opened.
 pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
-	let mut Guard = Cache
-		.get_or_init(|| Mutex::new(None))
+	let mut Guard = Cache::Const
+		.get_or_init(|| std::sync::Mutex::new(None))
 		.lock()
 		.map_err(|_| "Database_Cache_Poisoned".to_string())?;
 

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Tile:TableDefinition<&str, &str>`: table `"Tile"`, keyed by
+//! - `Tile::Const:TableDefinition<&str, &str>`: table `"Tile"`, keyed by
 //!   `<Route>/<Surface>`, value canonical tile JSON.
-//! - `Receipt:TableDefinition<&str, &str>`: table `"Receipt"`, keyed by
+//! - `Receipt::Const:TableDefinition<&str, &str>`: table `"Receipt"`, keyed by
 //!   `receipt:<id>`, value receipt JSON.
 //! - Refuses nothing: table definitions only (mechanism: constants).
 //!
@@ -15,10 +15,6 @@
 //! - `Receipt` is declared but no code in this crate opens it; receipts are
 //!   written as digest files by `Splash::Run`.
 
-use redb::TableDefinition;
+pub mod Receipt;
 
-/// Tile rows keyed by tile id.
-pub const Tile:TableDefinition<&str, &str> = TableDefinition::new("Tile");
-
-/// Receipt rows keyed by receipt id.
-pub const Receipt:TableDefinition<&str, &str> = TableDefinition::new("Receipt");
+pub mod Tile;

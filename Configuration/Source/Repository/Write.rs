@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Canonical(Tile:&crate::Tile::Struct) -> String`: renders the tile through
-//!   the private `Row` view with `serde_json` and appends `\n`; a serialization
-//!   error falls back to an empty body (`unwrap_or_default`).
-//! - `Fn(Repository:&crate::Repository::Struct, Tile:&crate::Tile::Struct) ->
+//! - `Canonical::Fn(Tile:&crate::Tile::Struct) -> String`: renders the tile
+//!   through the private `Row` view with `serde_json` and appends `\n`; a
+//!   serialization error falls back to an empty body (`unwrap_or_default`).
+//! - `Fn(Repository:&crate::Repository::Handle::Struct, Tile:&crate::Tile::Struct) ->
 //!   Result<String, String>`: chooses the clone path when `Depth > 0 &&
 //!   Parent.is_some()` and the base path otherwise, reads the current `Tile`
 //!   table value at `Tile.ID` (missing table treated as `None`), applies
@@ -23,76 +23,15 @@
 //!   write failure after commit leaves the store and projection divergent.
 //! - Writes only the `Tile` table, not `Receipt`, and does not validate tile
 //!   fields or verify `Tile.Digest`.
-//! - `Canonical` relies on `Row` field order for JSON key order and does not
-//!   sort keys.
+//! - `Canonical::Fn` relies on `Row` field order for JSON key order and does
+//!   not sort keys.
 
 use redb::{ReadableDatabase, ReadableTable};
-use serde::Serialize;
 
-/// Serialization view of a `Tile` row; field order defines JSON key order.
-#[derive(Serialize)]
-struct Row<'a> {
-	ID:&'a str,
+/// Canonical tile JSON rendering.
+pub mod Canonical;
 
-	Route:&'a str,
-
-	Surface:&'a str,
-
-	Provider:&'a str,
-
-	Handler:&'a str,
-
-	To:&'a str,
-
-	Via:&'a str,
-
-	State:&'a str,
-
-	Parent:Option<&'a str>,
-
-	Depth:u16,
-
-	Flow:&'a str,
-
-	Owner:&'a str,
-
-	Digest:&'a str,
-}
-
-/// Renders a tile to canonical JSON text with a trailing newline.
-pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
-	format!(
-		"{}\n",
-		serde_json::to_string(&Row {
-			ID:&Tile.ID,
-
-			Route:&Tile.Route,
-
-			Surface:&Tile.Surface,
-
-			Provider:&Tile.Provider,
-
-			Handler:&Tile.Handler,
-
-			To:&Tile.To,
-
-			Via:&Tile.Via,
-
-			State:Tile.State.Str(),
-
-			Parent:Tile.Parent.as_deref(),
-
-			Depth:Tile.Depth,
-
-			Flow:&Tile.Flow,
-
-			Owner:&Tile.Owner,
-
-			Digest:&Tile.Digest,
-		})
-		.unwrap_or_default()
-	)
-}
+mod Row;
 
 /// Writes a tile row, returning `Written`, `Unchanged` or a refusal.
 ///
@@ -101,26 +40,26 @@ pub fn Canonical(Tile:&crate::Tile::Struct) -> String {
 /// Returns `Digest_Conflict` when the stored row has a different digest, or
 /// the underlying database, table, or file error string.
 pub fn Fn(
-	Repository:&crate::Repository::Struct,
+	Repository:&crate::Repository::Handle::Struct,
 
 	Tile:&crate::Tile::Struct,
 ) -> Result<String, String> {
 	let File = if Tile.Depth > 0 && Tile.Parent.is_some() {
-		crate::Repository::Path::Clone(
+		crate::Repository::Path::Clone::Fn(
 			&Repository.Root,
 			&Tile.Route,
 			&Tile.Surface,
 			Tile.Depth,
 		)
 	} else {
-		crate::Repository::Path::Fn(
+		crate::Repository::Path::Fn::Fn(
 			&Repository.Root,
 			&Tile.Route,
 			&Tile.Surface,
 		)
 	};
 
-	let Text = Canonical(Tile);
+	let Text = Canonical::Fn(Tile);
 
 	let DB = crate::Repository::Database::Fn(&Repository.Root)?;
 
@@ -129,7 +68,7 @@ pub fn Fn(
 			match DB
 				.begin_read()
 				.map_err(|Error| Error.to_string())?
-				.open_table(crate::Repository::Table::Tile)
+				.open_table(crate::Repository::Table::Tile::Const)
 			{
 				Ok(Table) => {
 					Table
@@ -154,7 +93,7 @@ pub fn Fn(
 
 		{
 			let mut Table = Write
-				.open_table(crate::Repository::Table::Tile)
+				.open_table(crate::Repository::Table::Tile::Const)
 				.map_err(|Error| Error.to_string())?;
 
 			Table
