@@ -16,12 +16,9 @@
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
 
-use std::path::PathBuf;
-
 use crate::CLI::Verb::Enum;
 
-/// The default root: `ExamplePassthrough` under the system temp directory.
-fn DefaultRoot() -> PathBuf { std::env::temp_dir().join("ExamplePassthrough") }
+pub mod DefaultRoot;
 
 /// Dispatch one parsed verb to the module that owns it.
 ///
@@ -30,9 +27,9 @@ fn DefaultRoot() -> PathBuf { std::env::temp_dir().join("ExamplePassthrough") }
 /// Returns a message when `Run::Fn` fails.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	let Root = match Verb {
-		None => DefaultRoot(),
+		None => DefaultRoot::Fn(),
 
-		Some(Enum::Run { Root }) => Root.unwrap_or_else(DefaultRoot),
+		Some(Enum::Run { Root }) => Root.unwrap_or_else(DefaultRoot::Fn),
 	};
 
 	match crate::Run::Fn(&Root) {
