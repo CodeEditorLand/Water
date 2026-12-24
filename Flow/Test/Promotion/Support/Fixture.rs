@@ -1,0 +1,74 @@
+//! # Flow::Test::Promotion::Support::Fixture: Fixture
+
+//! ## Contract
+//!
+//! - Leaf `Support::Fixture` of `Flow::Test::Promotion`; the parent router contract applies.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, Promotion, RouteState};
+
+/// Builds a green-route target fixture with one observed surface backed by a
+/// Policy row and events.
+pub fn Fn() -> (TempDir, PathBuf) {
+	let Temp = tempfile::tempdir().expect("tempdir");
+
+	let Dir = Temp.path().to_path_buf();
+
+	crate::Support::Write::Fn(
+		&Dir,
+		"Coverage.json",
+		&json!({
+			"route": {
+				"control": [],
+				"declared": ["VSCodeAPI/observed"],
+				"gap": [],
+				"observed": ["VSCodeAPI/observed"],
+				"policyMissing": [],
+				"policySkipped": [],
+				"unmatched": [],
+				"unobservable": [],
+			},
+			"unmatched": [],
+		}),
+	);
+
+	crate::Support::Write::Fn(
+		&Dir,
+		"Policy.json",
+		&json!({
+			"surfaces": [
+				{
+					"Effect": "Read",
+					"Evidence": [
+						"VSCodeAPI/observed => read [fuzz] (observed via probe)",
+					],
+					"Reason": "observed via probe",
+					"Skip": false,
+					"Strategy": "Fuzz",
+					"Surface": "VSCodeAPI/observed",
+				},
+			],
+		}),
+	);
+
+	crate::Support::Write::Fn(
+		&Dir,
+		"Harness/Events.json",
+		&json!({
+			"events": [
+				{
+					"Port": "VSCodeAPI/observed",
+				},
+			],
+		}),
+	);
+
+	(Temp, Dir)
+}
