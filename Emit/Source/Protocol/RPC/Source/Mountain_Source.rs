@@ -1,0 +1,21 @@
+//! # Emit::RPC::Source::Mountain_Source: Renders Mountain's `Configuration/Generated/Water/RPC.rs` with an empty shape-method map
+//!
+//! ## Contract
+//!
+//! - Leaf `Source::Mountain_Source` of `Emit::RPC`; the parent router contract applies.
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Source::Mountain_Source_With::Fn as Mountain_Source_With;
+use crate::RPC::Row::Struct as Row;
+
+/// Renders Mountain's `Configuration/Generated/Water/RPC.rs` with an empty
+/// shape-method map.
+pub fn Fn(Rows:&[Row]) -> Result<String, String> {
+	let Shape_Methods:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+
+	Mountain_Source_With(Rows, &Shape_Methods)
+}
