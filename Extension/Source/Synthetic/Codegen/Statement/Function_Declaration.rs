@@ -1,0 +1,71 @@
+//! # LibraryExtension::Synthetic::Codegen::Statement::Function_Declaration: Function Declaration
+//!
+//! ## Contract
+//!
+//! - Leaf `Function_Declaration` of `LibraryExtension::Synthetic::Codegen::Statement`; the parent router contract applies.
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		BindingIdentifier,
+		FormalParameter,
+		FormalParameterKind,
+		FormalParameters,
+		FunctionBody,
+		FunctionType,
+		Statement,
+	},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;
+
+/// Builds one `function Name() { Body }` declaration.
+pub(in crate::Synthetic::Codegen) fn Fn<'a>(
+	Name:&str,
+
+	Statements:Vec<Statement<'a>>,
+
+	Allocator:&'a Allocator,
+) -> Statement<'a> {
+	let Builder = AstBuilder::new(Allocator);
+
+	let Items:oxc_allocator::Vec<'a, FormalParameter<'a>> =
+		oxc_allocator::Vec::new_in(&Builder);
+
+	let Params = FormalParameters::boxed(
+		SPAN,
+		FormalParameterKind::FormalParameter,
+		Items,
+		None,
+		&Builder,
+	);
+
+	let mut Body_Statements:oxc_allocator::Vec<'a, Statement<'a>> =
+		oxc_allocator::Vec::new_in(&Builder);
+
+	for Each in Statements {
+		Body_Statements.push(Each);
+	}
+
+	let Directives:oxc_allocator::Vec<'a, oxc_ast::ast::Directive<'a>> =
+		oxc_allocator::Vec::new_in(&Builder);
+
+	let Body = FunctionBody::boxed(SPAN, Directives, Body_Statements, &Builder);
+
+	let Id = BindingIdentifier::new(SPAN, Allocator.alloc_str(Name), &Builder);
+
+	Statement::new_function_declaration(
+		SPAN,
+		FunctionType::FunctionDeclaration,
+		Some(Id),
+		false,
+		false,
+		false,
+		None,
+		None,
+		Params,
+		None,
+		Some(Body),
+		&Builder,
+	)
+}
