@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Model:&Model, Declared:&BBTreeSet<Surface>,
-//!   Observed:&BBTreeSet<Surface>) -> Vec<Row>`: returns declared-left-join
-//!   rows with schema metadata from `Surface::Metadata(Model)` for kind,
-//!   namespace and leaf name.
+//! - `Fn(Model:&Model, Declared:&BBTreeSet<Surface::Type>,
+//!   Observed:&BBTreeSet<Surface::Type>) -> Vec<Row::Struct>`: returns
+//!   declared-left-join rows with schema metadata from
+//!   `Surface::Schema::Metadata::Fn(Model)` for kind, namespace and leaf name.
 //! - `MUST` keep every non-empty declared surface and every unmatched observed
 //!   surface, sorted by identity.
 //!
@@ -15,17 +15,21 @@
 //!   fall back to derived namespace/name and `Kind::Callable`.
 
 use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
-use crate::Surface::{Row, Surface};
+use crate::Surface::Identity::{Row, Surface};
 
 /// Returns declared-left-join rows carrying schema metadata from `Model`.
 pub fn Fn(
 	Model:&Model,
 
-	Declared:&BBTreeSet<Surface>,
+	Declared:&BBTreeSet<Surface::Type>,
 
-	Observed:&BBTreeSet<Surface>,
-) -> Vec<Row> {
-	crate::Join::Meta::Fn(Declared, Observed, &crate::Surface::Metadata(Model))
+	Observed:&BBTreeSet<Surface::Type>,
+) -> Vec<Row::Struct> {
+	crate::Join::Meta::Fn(
+		Declared,
+		Observed,
+		&crate::Surface::Schema::Metadata::Fn(Model),
+	)
 }

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Surface:&str, Declared:bool, Observed:bool, Meta:Option<&Meta>) ->
-//!   Row`: builds one row, using `Meta` when present and otherwise deriving
-//!   `Namespace` and leaf `Name` from the surface with `Kind::Callable`.
+//! - `Fn(Surface:&str, Declared:bool, Observed:bool, Meta:Option<&Meta::Struct>)
+//!   -> Row::Struct`: builds one row, using `Meta` when present and otherwise
+//!   deriving `Namespace` and leaf `Name` from the surface with
+//!   `Kind::Callable`.
 //! - `MUST` set `Tile` to `None`.
 //!
 //! ## Limits
@@ -12,7 +13,7 @@
 //! - Without metadata, a surface with no `/` yields an empty `Namespace` and
 //!   the whole surface as `Name`.
 
-use crate::Surface::{Kind, Meta, Row};
+use crate::Surface::Identity::{Kind, Meta, Row};
 
 /// Builds one join row, deriving `Namespace` and `Name` when `Meta` is absent.
 pub fn Fn(
@@ -22,8 +23,8 @@ pub fn Fn(
 
 	Observed:bool,
 
-	Meta:Option<&Meta>,
-) -> Row {
+	Meta:Option<&Meta::Struct>,
+) -> Row::Struct {
 	let (Kind, Namespace, Name) = match Meta {
 		Some(Meta) => (Meta.Kind, Meta.Namespace.clone(), Meta.Name.clone()),
 
@@ -34,11 +35,11 @@ pub fn Fn(
 				None => (String::new(), Surface.to_string()),
 			};
 
-			(Kind::Callable, Namespace, Name)
+			(Kind::Enum::Callable, Namespace, Name)
 		},
 	};
 
-	Row {
+	Row::Struct {
 		Surface:Surface.to_string(),
 
 		Tile:None,

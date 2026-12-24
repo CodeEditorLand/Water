@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Declared:&BBTreeSet<Surface>, Observed:&BBTreeSet<Surface>,
-//!   Meta:&BBTreeMap<Surface, Meta>) -> Vec<Row>`: returns declared-left-join
-//!   rows: declared rows always kept (`Observed` set when matched), unmatched
-//!   observed rows kept, sorted by identity.
+//! - `Fn(Declared:&BBTreeSet<Surface::Type>, Observed:&BBTreeSet<Surface::Type>,
+//!   Meta:&BBTreeMap<Surface::Type, Meta::Struct>) -> Vec<Row::Struct>`:
+//!   returns declared-left-join rows: declared rows always kept (`Observed`
+//!   set when matched), unmatched observed rows kept, sorted by identity.
 //! - `MUST` skip empty surface names and duplicate identities.
 //!
 //! ## Limits
@@ -15,20 +15,20 @@
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Surface::{Meta, Row, Surface};
+use crate::Surface::Identity::{Meta, Row, Surface};
 
 /// Returns declared-left-join rows with explicit metadata for `Declared` and
 /// `Observed`.
 pub fn Fn(
-	Declared:&BBTreeSet<Surface>,
+	Declared:&BBTreeSet<Surface::Type>,
 
-	Observed:&BBTreeSet<Surface>,
+	Observed:&BBTreeSet<Surface::Type>,
 
-	Meta:&BBTreeMap<Surface, Meta>,
-) -> Vec<Row> {
-	let mut Rows:Vec<Row> = Vec::new();
+	Meta:&BBTreeMap<Surface::Type, Meta::Struct>,
+) -> Vec<Row::Struct> {
+	let mut Rows:Vec<Row::Struct> = Vec::new();
 
-	let mut Seen:BBTreeSet<Surface> = BBTreeSet::new();
+	let mut Seen:BBTreeSet<Surface::Type> = BBTreeSet::new();
 
 	for Surface in Declared.iter() {
 		if Surface.is_empty() || !Seen.insert(Surface.clone()) {
