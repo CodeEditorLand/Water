@@ -7,8 +7,8 @@
 //! - `MUST` build as a standalone crate: runs tsrs in-process against a
 //!   directory's `tsconfig.json`, collects diagnostics through the system's
 //!   `diagnostic_sink`, and writes structured diagnostics to
-//!   `<dir>/diagnostics.json` (`Check` returns the report; `Fn` keeps the
-//!   original CLI signature).
+//!   `<dir>/diagnostics.json` (`Check::Fn` returns the report; `Fn::Fn` keeps
+//!   the original CLI signature).
 //!
 //! ## Limits
 //!
