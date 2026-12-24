@@ -111,7 +111,7 @@ pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 		Weave:Vec::new(),
 	};
 
-	let Repository = crate::Repository::Struct::New(Root);
+	let Repository = crate::Repository::Handle::Struct::New(Root);
 
 	match crate::Splash::Run::Fn(&Fabric, &Repository, &Events) {
 		Ok(Report) => {

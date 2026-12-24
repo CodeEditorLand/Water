@@ -8,7 +8,7 @@
 //!   ensures `Root`, writes `Fabric.json`, `Dictionary.json`, `Protocol.json`
 //!   (the protocol inventory including `shapeMethods`, from Rest's
 //!   `vscode-protocol.json` or the OXC fallback), `Promoter.json`,
-//!   `Parameters.json` and `UI.json` (`Parity::Parity::UI::Generate` from
+//!   `Parameters.json` and `UI.json` (`Parity::Parity::UI::Generate::Fn` from
 //!   `<Repo>/extensions/*/package.json`), and writes one tile into the
 //!   repository.
 //! - Refuses a parse error (mechanism: `anyhow::Result`) and a malformed
@@ -34,7 +34,7 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 	let _ = Hosted::File::Ensure::Fn(Root);
 
-	Parity::Parity::UI::Generate(Repo, Root)
+	Parity::Parity::UI::Generate::Fn(Repo, Root)
 		.map_err(|Error| format!("VSCode ui: {Error}"))?;
 
 	let SurfaceRow:Vec<&str> = Report
@@ -47,7 +47,7 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 	let Dictionary = serde_json::json!({ "surfaces": SurfaceRow });
 
-	let mut Rules:Vec<serde_json::Value> = crate::Promoter::Load::Base()
+	let mut Rules:Vec<serde_json::Value> = crate::Promoter::Load::Base::Fn()
 		.iter()
 		.map(|Rule| Rule.To_Value())
 		.collect();
@@ -97,7 +97,7 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 		let Tile = crate::Tile::From::Fn(&Wafer);
 
-		let Repository = crate::Repository::Struct::New(Root);
+		let Repository = crate::Repository::Handle::Struct::New(Root);
 
 		let Outcome = crate::Repository::Write::Fn(&Repository, &Tile)
 			.unwrap_or_else(|Error| Error);
