@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Digest_Of(Wafer:&Wafer::Struct) -> String`: seals `ID`, `Route`,
+//! - `Digest_Of::Fn(Wafer:&Wafer::Struct) -> String`: seals `ID`, `Route`,
 //!   `Surface`, `Provider`, `Handler`, `To`, `Via`, `State`, `Owner` and
 //!   `Depth` through `Seal::Fn`.
 //! - `Fn(Wafer:&Wafer::Struct, Event:&str, Why:&str) -> Result<Wafer::Struct,
@@ -27,25 +27,11 @@
 //! ## Limits
 //!
 //! - `Why` is recorded verbatim in `Evidence` without validation.
-//! - `Digest_Of` covers the listed fields only; `Evidence`, `Parent` and `Flow`
-//!   are not part of the seal.
+//! - `Digest_Of::Fn` covers the listed fields only; `Evidence`, `Parent` and
+//!   `Flow` are not part of the seal.
 
-/// Seals a Wafer row over its identity, routing, state, owner and depth.
-pub fn Digest_Of(Wafer:&crate::Wafer::Struct) -> String {
-	crate::Seal::Fn(&format!(
-		"{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
-		Wafer.ID,
-		Wafer.Route,
-		Wafer.Surface,
-		Wafer.Provider,
-		Wafer.Handler,
-		Wafer.To,
-		Wafer.Via,
-		Wafer.State.Str(),
-		Wafer.Owner,
-		Wafer.Depth
-	))
-}
+/// Seals a Wafer row.
+pub mod Digest_Of;
 
 /// Applies `Event` to `Wafer`, returning the next Wafer.
 pub fn Fn(
@@ -127,7 +113,7 @@ pub fn Fn(
 
 	NextWafer.Evidence.push(format!("{}:{}", Event, Why));
 
-	NextWafer.Digest = Digest_Of(&NextWafer);
+	NextWafer.Digest = Digest_Of::Fn(&NextWafer);
 
 	Ok(NextWafer)
 }

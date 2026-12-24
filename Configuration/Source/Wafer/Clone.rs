@@ -40,7 +40,7 @@ pub fn Fn(
 
 	Child.Evidence.push(format!("Clone:{}:{}", Base.ID, Flow));
 
-	Child.Digest = crate::Wafer::Transition::Digest_Of(&Child);
+	Child.Digest = crate::Wafer::Transition::Digest_Of::Fn(&Child);
 
 	Ok(Child)
 }
