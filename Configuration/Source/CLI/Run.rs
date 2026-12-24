@@ -25,6 +25,12 @@ pub mod Drain;
 
 pub mod VSCode;
 
+mod Collect;
+
+mod Compare_Tree;
+
+mod Emit_Check;
+
 /// Dispatch one parsed verb to the module that owns it.
 ///
 /// # Errors
@@ -103,7 +109,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Switch { Target: TargetArg, Mode }) => {
-			match Shock::Shock::Switch::Multi(
+			match Shock::Shock::Switch::Multi::Fn(
 				&crate::Target::Fn(&TargetArg),
 				&Mode,
 			)
@@ -142,7 +148,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Dictionary { WaterDir }) => {
-			match Core::Input::Dictionary::Augment(&WaterDir) {
+			match Core::Input::Dictionary::Augment::Fn(&WaterDir) {
 				Ok(Count) => {
 					println!(
 						"augmented dictionary to {} surface(s) -> \
@@ -159,7 +165,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::SurfaceTable { WaterDir }) => {
-			match Core::Surface::Table::Fn(&WaterDir) {
+			match Core::Surface::Artifact::Table::Fn(&WaterDir) {
 				Ok(Count) => {
 					println!(
 						"surface table {} row(s) -> \
@@ -177,12 +183,12 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 		Some(Enum::Emit { Mountain, WaterDir, Check }) => {
 			match Check {
-				true => Emit_Check(&Mountain, &WaterDir),
+				true => Emit_Check::Fn(&Mountain, &WaterDir),
 
 				false => {
 					match Emit::Emit::Fn(&Mountain, &WaterDir) {
 						Ok(Count) => {
-							let Root = Emit::Tree::For("Mountain")
+							let Root = Emit::Tree::For::Fn("Mountain")
 								.map(|Contract| Contract.Generated)
 								.unwrap_or("Configuration/Generated/Water");
 
@@ -220,7 +226,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Typecheck { Path: Dir }) => {
-			match Typecheck::Typecheck::Fn(&Dir) {
+			match Typecheck::Typecheck::Fn::Fn(&Dir) {
 				Ok(Output) => {
 					println!("typecheck ok: {}", Dir.display());
 
@@ -242,7 +248,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Surface { Common, Mountain, WaterDir }) => {
-			match Surface::Surface::Fn(&Common, &Mountain, &WaterDir) {
+			match Surface::Surface::Fn::Fn(&Common, &Mountain, &WaterDir) {
 				Ok(Count) => {
 					println!(
 						"surface map {} variant(s) -> \
@@ -275,7 +281,11 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				.join("common")
 				.join("extHost.api.impl.ts");
 
-			match Schema::Schema::Fn(&LanguageFeatures, &ExtHost, &WaterDir) {
+			match Schema::Schema::Operation::Fn::Fn(
+				&LanguageFeatures,
+				&ExtHost,
+				&WaterDir,
+			) {
 				Ok(Count) => {
 					println!(
 						"schema {} declaration(s) -> {}/Schema.json",
@@ -351,7 +361,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				};
 			}
 
-			match Coverage::Coverage::Check(&WaterDir) {
+			match Coverage::Coverage::Gate::Check::Fn(&WaterDir) {
 				Ok(Detail) => {
 					println!("{}", Detail);
 
@@ -363,7 +373,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Corroborate { WaterDir }) => {
-			match Flow::Corroboration::Fn(&WaterDir) {
+			match Flow::Corroboration::Fn::Fn(&WaterDir) {
 				Ok(Value) => {
 					println!(
 						"corroboration {} row(s) -> {}/Corroboration.json",
@@ -379,7 +389,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::RouteState { WaterDir }) => {
-			match Flow::RouteState::Fn(&WaterDir) {
+			match Flow::RouteState::Fn::Fn(&WaterDir) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -448,7 +458,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Reverse { WaterDir }) => {
-			match Reverse::Reverse::Fn(&WaterDir) {
+			match Reverse::Reverse::Fn::Fn(&WaterDir) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -481,7 +491,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Parity { WaterDir }) => {
-			match Parity::Parity::Fn(&WaterDir) {
+			match Parity::Parity::Fn::Fn(&WaterDir) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -514,9 +524,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 		Some(Enum::Flow { Editor, WaterDir, MaxPasses, Live }) => {
 			match if Live {
-				Flow::Flow::Live(&Editor, &WaterDir, MaxPasses)
+				Flow::Flow::Entry::Live::Fn(&Editor, &WaterDir, MaxPasses)
 			} else {
-				Flow::Flow::Fn(&Editor, &WaterDir, MaxPasses)
+				Flow::Flow::Entry::Fn::Fn(&Editor, &WaterDir, MaxPasses)
 			} {
 				Ok(Value) => {
 					let Passes = Value
@@ -607,7 +617,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Selfcheck { WaterDir }) => {
-			match Flow::Selfcheck::Fn(&WaterDir) {
+			match Flow::Selfcheck::Fn::Fn(&WaterDir) {
 				Ok(Value) => {
 					let Ok_Flag = Value
 						.get("ok")
@@ -690,12 +700,12 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Node { Repo, Patch, Reset }) => {
-			match crate::Node::Apply(&Repo, &Patch) {
+			match crate::Node::Apply::Fn(&Repo, &Patch) {
 				Ok(()) => {
 					println!("node patch applied: {}", Repo.display());
 
 					if Reset {
-						match crate::Node::Reset(&Repo) {
+						match crate::Node::Reset::Fn(&Repo) {
 							Ok(()) => {
 								println!(
 									"node checkout reset: {}",
@@ -772,7 +782,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 		Some(Enum::NodeBuild { Repo, Patch, Prefix }) => {
 			match tokio::task::spawn_blocking(move || {
-				::Node::Build::Fn(&Repo, &Patch, &Prefix)
+				::Node::Build::Fn::Fn(&Repo, &Patch, &Prefix)
 			})
 			.await
 			{
@@ -791,7 +801,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Policy { Editor, Out }) => {
-			match Policy::Policy::Fn(&Editor, &Out) {
+			match Policy::Surface::Policy::Fn(&Editor, &Out) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -822,7 +832,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Oracle { Editor, WaterDir }) => {
-			match Parity::Parity::Oracle::Fn(&Editor, &WaterDir) {
+			match Parity::Parity::Oracle::Fn::Fn(&Editor, &WaterDir) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();
@@ -862,210 +872,4 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 		None => Ok(()),
 	}
-}
-
-/// Emit into a temporary Mountain tree and compare the declared
-/// `Configuration/Generated/Water` tree (and the `Configuration/Override/Water`
-/// tree when a Water overlay exists) with the committed one (R22 gate): every
-/// emitted file must match the tree.
-fn Emit_Check(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
-	let Temp = std::env::temp_dir()
-		.join(format!("water-emit-check-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Temp);
-
-	let TempMountain = Temp.join("Mountain");
-
-	// Sibling trees Emit writes when their element directory exists: create
-	// empty siblings so the sandbox receives them too and each is compared.
-	// `Wind` is gone: its generated tree was dead output and `Water Emit` no
-	// longer targets it.
-	for Name in ["Mountain", "Vine", "Cocoon"] {
-		std::fs::create_dir_all(Temp.join(Name).join("Configuration"))
-			.map_err(|Cause| format!("emit check temp dir {Name}: {Cause}"))?;
-	}
-
-	// Authored override modules already present in the committed Mountain
-	// override tree are inputs to the generated Module/Matrix index (Emit
-	// never deletes or overwrites them), so seed them into the sandbox.
-	let RealOverride = Emit::Tree::Override(Mountain, "Mountain")
-		.ok_or_else(|| "Emit::Tree does not declare Mountain".to_string())?;
-
-	let TempOverride = Emit::Tree::Override(&TempMountain, "Mountain")
-		.ok_or_else(|| "Emit::Tree does not declare Mountain".to_string())?;
-
-	if RealOverride.is_dir() {
-		for Item in Hosted::Walk::Files::Fn(&RealOverride, Some("rs")) {
-			let Ok(Relative) = Item.strip_prefix(&RealOverride) else {
-				continue;
-			};
-
-			let RelativeText = Spatial::Path::Relative_Or(&RealOverride, &Item);
-
-			if RelativeText == "Module.rs"
-				|| RelativeText == "Matrix.rs"
-				|| RelativeText == "Surfaces.rs"
-				|| RelativeText == "Overrides.rs"
-			{
-				continue;
-			}
-
-			let Dest = TempOverride.join(Relative);
-
-			Hosted::File::Copy::Fn(&Item, &Dest).map_err(|Error| {
-				format!("emit check seed override: {Error}")
-			})?;
-		}
-	}
-
-	let Emitted = Emit::Emit::Fn(&TempMountain, WaterDir)
-		.map_err(|Error| format!("Emit refused: {}", Error));
-
-	let Emitted = match Emitted {
-		Ok(Count) => Count,
-
-		Err(Error) => {
-			let _ = std::fs::remove_dir_all(&Temp);
-
-			return Err(Error);
-		},
-	};
-
-	let mut Diff:Vec<String> = Vec::new();
-
-	let Parent = Mountain.parent().map(|Each| Each.to_path_buf());
-
-	for Name in ["Mountain", "Vine", "Cocoon"] {
-		let Some(Contract) = Emit::Tree::For(Name) else {
-			continue;
-		};
-
-		let Relative = Path::new(Contract.Generated);
-
-		let Real = match Parent.as_ref() {
-			Some(Parent) => Parent.join(Name).join(Relative),
-
-			None => continue,
-		};
-
-		let Fake = Temp.join(Name).join(Relative);
-
-		// Compare only trees the repository actually carries: an absent
-		// committed tree is not a difference.
-		if !Real.is_dir() {
-			continue;
-		}
-
-		Compare_Tree(Name, &Fake, &Real, &mut Diff)?;
-	}
-
-	// The Override overlay is copied from the resolved override source into
-	// Mountain/Configuration/Override/Water; the directory also carries
-	// Mountain's own override files, so compare only when the Water overlay
-	// exists.
-	if Emit::Emit::Override_Root(WaterDir).is_dir() {
-		if let (Some(Real), Some(Fake)) = (
-			Emit::Tree::Override(Mountain, "Mountain"),
-			Emit::Tree::Override(&TempMountain, "Mountain"),
-		) {
-			Compare_Tree("Mountain/Override", &Fake, &Real, &mut Diff)?;
-		}
-	}
-
-	let _ = std::fs::remove_dir_all(&Temp);
-
-	Diff.sort();
-
-	Diff.dedup();
-
-	match Diff.is_empty() {
-		true => {
-			println!(
-				"emit check ok: {Emitted} file(s) match the committed trees"
-			);
-
-			Ok(())
-		},
-
-		false => {
-			Err(format!(
-				"emit tree differs from the generator ({}): {}",
-				Diff.len(),
-				Diff.join(", ")
-			))
-		},
-	}
-}
-
-/// Compare one emitted tree (`Left`, in the sandbox) with the committed one
-/// (`Right`); push `changed:`/`missing:`/`extra:` rows prefixed by `Name`.
-fn Compare_Tree(
-	Name:&str,
-
-	Left:&Path,
-
-	Right:&Path,
-
-	Diff:&mut Vec<String>,
-) -> Result<(), String> {
-	Collect(Left, Left, &mut |Relative, Bytes| {
-		match std::fs::read(Right.join(&Relative)) {
-			Ok(Other) => {
-				if Other != Bytes {
-					Diff.push(format!("{Name}:changed:{Relative}"));
-				}
-			},
-
-			Err(_) => Diff.push(format!("{Name}:missing:{Relative}")),
-		}
-	})?;
-
-	Collect(Right, Right, &mut |Relative, _Bytes| {
-		if !Left.join(&Relative).is_file() {
-			Diff.push(format!("{Name}:extra:{Relative}"));
-		}
-	})?;
-
-	Ok(())
-}
-
-/// Walk `Dir` recursively and call `Each` with the path relative to `Root` and
-/// the file bytes.
-fn Collect(
-	Root:&Path,
-
-	Dir:&Path,
-
-	Each:&mut impl FnMut(String, Vec<u8>),
-) -> Result<(), String> {
-	let Entries = match std::fs::read_dir(Dir) {
-		Ok(Entries) => Entries,
-
-		Err(_) => return Ok(()),
-	};
-
-	for Entry in Entries.flatten() {
-		let At = Entry.path();
-
-		let Ok(File_Type) = Entry.file_type() else {
-			continue;
-		};
-
-		if File_Type.is_dir() {
-			Collect(Root, &At, Each)?;
-
-			continue;
-		}
-
-		// Slash-normalised so the diff rows read the same on every host.
-		let Relative = Spatial::Path::Slash(
-			&At.strip_prefix(Root).unwrap_or(&At).to_string_lossy(),
-		);
-
-		if let Ok(Bytes) = std::fs::read(&At) {
-			Each(Relative, Bytes);
-		}
-	}
-
-	Ok(())
 }
