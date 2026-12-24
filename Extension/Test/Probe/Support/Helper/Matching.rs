@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Support::Helper::Matching` of `LibraryExtension::Test::Probe`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::Value;
-
-use ::LibraryExtension::Build;
-
 /// Events whose `Port` and `Flow` match, optionally restricted to one `PID`.
 pub fn Fn<'A>(
 	Events:&'A [Value],
@@ -28,3 +22,9 @@ pub fn Fn<'A>(
 		})
 		.collect()
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::Value;
+
+use ::LibraryExtension::Build;

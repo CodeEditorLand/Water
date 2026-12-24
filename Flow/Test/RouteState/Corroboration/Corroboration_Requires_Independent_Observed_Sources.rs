@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Corroboration::Corroboration_Requires_Independent_Observed_Sources` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves corroboration needs an independent source and an observed row:
 /// non-independent evidence leaves the row `Observed` and classified rows stay
 /// `Classified`.
@@ -86,3 +76,13 @@ fn Fn() {
 
 	RouteState::Check::Fn(&Dir).expect("ledger check");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

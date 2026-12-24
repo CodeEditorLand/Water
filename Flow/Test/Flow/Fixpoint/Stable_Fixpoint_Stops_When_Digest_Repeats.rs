@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Fixpoint::Stable_Fixpoint_Stops_When_Digest_Repeats` of `Flow::Test::Flow`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Flow, Selfcheck};
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Proves a stable fixpoint stops on the second pass with two identical
 /// digests and writes `Flow.json` equal to the returned value.
 #[test]
@@ -106,3 +86,23 @@ fn Fn() {
 			.is_file()
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Flow, Selfcheck};
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

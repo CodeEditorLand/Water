@@ -9,8 +9,6 @@
 //!
 //! - Sorts by name; an empty list formats as the empty string.
 
-use bbtree::unsync::BBTreeMap;
-
 /// Formats handle names as sorted `name=count` pairs joined by commas.
 pub fn Fn(Handles:&[String]) -> String {
 	let mut Counts:BBTreeMap<&str, usize> = BBTreeMap::new();
@@ -25,3 +23,5 @@ pub fn Fn(Handles:&[String]) -> String {
 		.collect::<Vec<String>>()
 		.join(",")
 }
+
+use bbtree::unsync::BBTreeMap;

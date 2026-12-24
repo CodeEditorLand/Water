@@ -9,8 +9,6 @@
 //!
 //! - Tolerant parse: a missing or malformed manifest yields an empty set.
 
-use bbtree::unsync::BBTreeSet;
-
 /// Reads the previous manifest's relative paths; empty when absent/malformed.
 pub(in super::super::super) fn Fn(Path:&std::path::Path) -> BBTreeSet<String> {
 	let Some(Text) = Hosted::File::ReadOptional::Fn(Path) else {
@@ -23,3 +21,5 @@ pub(in super::super::super) fn Fn(Path:&std::path::Path) -> BBTreeSet<String> {
 
 	Tabular::Record::JSON::Field::Strings::Fn(&Value, "files").into_iter().collect()
 }
+
+use bbtree::unsync::BBTreeSet;

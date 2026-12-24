@@ -4,35 +4,10 @@
 //!
 //! - Leaf `Replay::Replay_Handles_Native_Miss_And_Ambiguity` of `Parity::Test::Parity`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use ::Parity::Parity;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Proves `Native` replays to `Native_Ambiguous` on conflicting recorded
 /// results for one `Args` and `Native_Miss` when no non-error result exists.
 #[test]
 fn Fn() {
-	use bbtree::unsync::BBTreeMap;
-	use ::Parity::Parity::{Record, Replay};
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -133,4 +108,29 @@ fn Fn() {
 		Value.pointer("/classes/Native_Miss").and_then(Value::as_u64),
 		Some(1)
 	);
+
+	use bbtree::unsync::BBTreeMap;
+	use ::Parity::Parity::{Record, Replay};
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use ::Parity::Parity;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

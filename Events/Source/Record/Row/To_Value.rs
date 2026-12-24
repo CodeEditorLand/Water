@@ -10,8 +10,6 @@
 //!
 //! - Emits every field verbatim; no sampling or truncation.
 
-use super::Struct;
-
 impl Struct {
 	/// The wire object for this row (the shape `Serialize` emits and the
 	/// durable ledger stores).
@@ -30,3 +28,5 @@ impl Struct {
 		})
 	}
 }
+
+use super::Struct;

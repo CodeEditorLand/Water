@@ -4,20 +4,6 @@
 //!
 //! - Leaf `Fn` of `Parity::Parity::Differential`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::{Value, json};
-
-use crate::Parity::{Expected_Flow, Replay};
-
-use super::Case::Struct as Case;
-use super::Classify::{Diff_Class, Tile_Chain};
-use super::Contract::Diff_Key::Type as Diff_Key;
-use super::Contract::{Sample, Seeds};
-use super::Input::{Digests_Of, Load_Calls, Policy_Of};
-use super::Sample::Order_Of;
-
 /// Runs the seeded differential fuzz replay and writes the receipt.
 ///
 /// # Errors
@@ -358,3 +344,17 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::{Value, json};
+
+use crate::Parity::{Expected_Flow, Replay};
+
+use super::Case::Struct as Case;
+use super::Classify::{Diff_Class, Tile_Chain};
+use super::Contract::Diff_Key::Type as Diff_Key;
+use super::Contract::{Sample, Seeds};
+use super::Input::{Digests_Of, Load_Calls, Policy_Of};
+use super::Sample::Order_Of;

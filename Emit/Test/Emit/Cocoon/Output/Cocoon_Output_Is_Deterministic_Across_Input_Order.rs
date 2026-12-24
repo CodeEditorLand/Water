@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Cocoon::Output::Cocoon_Output_Is_Deterministic_Across_Input_Order` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the Cocoon emitter output is byte-identical when protocol, policy,
 /// events and route rows arrive in a different order.
 #[test]
@@ -114,3 +110,7 @@ fn Fn() {
 		".Water_Emit.json must be deterministic across input order"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

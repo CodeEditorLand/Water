@@ -14,8 +14,6 @@
 //!
 //! - The script call is not awaited for a promise result.
 
-use super::ValidateMode;
-
 /// Switches the probe in `Target` on or off.
 ///
 /// # Errors
@@ -29,3 +27,5 @@ pub async fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
 
 	crate::Shock::Call::Fn(&mut Stream, Script::Switch::Text, Mode).await
 }
+
+use super::ValidateMode;

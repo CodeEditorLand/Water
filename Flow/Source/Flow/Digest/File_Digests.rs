@@ -14,20 +14,12 @@
 //!
 //! - Omits absent files from the object.
 
-use std::path::Path;
-
-use serde_json::Value;
-
-use super::{Canonical, Files, Hex};
-
 /// Computes the per-file digests of `WaterDir`.
 ///
 /// # Errors
 ///
 /// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-	use sha2::Digest as _;
-
 	let mut Out = serde_json::Map::new();
 
 	for Name in Files::Entries {
@@ -45,5 +37,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		);
 	}
 
+	use sha2::Digest as _;
+
 	Ok(Value::Object(Out))
 }
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::{Canonical, Files, Hex};

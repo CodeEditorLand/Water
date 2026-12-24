@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Identifier` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{ast::Expression, builder::AstBuilder};
-use oxc_span::SPAN;
-
 /// Builds one identifier expression.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Name:&str,
@@ -17,3 +13,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Expression::new_identifier(SPAN, Allocator.alloc_str(Name), &Builder)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{ast::Expression, builder::AstBuilder};
+use oxc_span::SPAN;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Protocol::Parse_Real_Protocol_Rich_Signatures` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts every `*Shape` interface carries rich parsed method signatures,
 /// including parameter names/types/optionality/rest, generic type parameters,
 /// event/register flags, returns and type-reference names.
@@ -205,3 +201,7 @@ fn Fn() {
 
 	assert!(Protocol.Shapes.contains_key("MainThreadChatAgentsShape2"));
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

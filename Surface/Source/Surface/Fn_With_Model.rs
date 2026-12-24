@@ -10,10 +10,6 @@
 //!
 //! - Delegates source parsing and generation to the `Source` helpers.
 
-use std::path::Path;
-
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/` from an
 /// already parsed schema model, without re-parsing the Editor sources.
 ///
@@ -45,3 +41,7 @@ pub fn Fn(
 
 	super::Source::Generate::Fn(WaterDir, &Variants, Model, &Shape_Methods)
 }
+
+use std::path::Path;
+
+use Schema::Schema::Shape::Model::Struct as Model;

@@ -25,15 +25,6 @@
 //! - `Replay` silently ignores malformed lines and does not report them.
 //! - `Set_Cursor` and `Drain` do not validate that the session was registered.
 
-use std::{
-	fs,
-	path::{Path as FsPath, PathBuf},
-};
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::Ledger::Durable::Meta;
-
 pub mod Lifecycle;
 
 pub mod Read;
@@ -63,3 +54,12 @@ pub struct Struct {
 	/// Next sequence per session, derived from `Events`.
 	NextSeq:BBTreeMap<u64, u64>,
 }
+
+use std::{
+	fs,
+	path::{Path as FsPath, PathBuf},
+};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Ledger::Durable::Meta;

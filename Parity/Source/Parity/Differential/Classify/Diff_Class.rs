@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Diff_Class` of `Parity::Parity::Differential::Classify`; the parent router contract applies.
 
-use crate::Parity::Replay::Contract::Row::Struct as Row;
-
 /// Classifies one differential diff by primary cause.
 pub(in crate::Parity::Comparison::Differential) fn Fn(
 	Kind:&str,
@@ -38,3 +36,5 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 		_ => "Provider_Unknown",
 	}
 }
+
+use crate::Parity::Replay::Contract::Row::Struct as Row;

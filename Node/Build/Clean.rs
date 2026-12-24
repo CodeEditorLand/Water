@@ -9,10 +9,6 @@
 //!
 //! - Does not remove any other untracked file.
 
-use std::path::Path;
-
-use super::Support::Git::Tracked;
-
 /// Removes the untracked file added by `Patch/Node.patch`; `checkout_head`
 /// restores tracked files but leaves new untracked files behind. Keeps the
 /// file when the current HEAD already tracks it (patch committed).
@@ -21,3 +17,7 @@ pub fn Fn(Repo:&Path) {
 		let _ = std::fs::remove_file(Repo.join("lib").join("surveyor.js"));
 	}
 }
+
+use std::path::Path;
+
+use super::Support::Git::Tracked;

@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Map_Row` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Builds one map row JSON string for `Candidate`.
 pub(crate) fn Fn(Candidate:&str) -> String {
 	format!(
@@ -21,3 +16,8 @@ pub(crate) fn Fn(Candidate:&str) -> String {
 }}"#
 	)
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Write_Artifacts` of `Reverse::Reverse::Artifact`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use super::Artifacts_Of;
-use crate::Reverse::Emit::{Render, Surface_Source};
-
 /// Writes every declared surface stub plus `Module.rs` and `Matrix.rs`, and
 /// returns their paths relative to `WaterDir` in deterministic order.
 pub(in crate::Reverse) fn Fn(
@@ -90,3 +81,12 @@ pub(in crate::Reverse) fn Fn(
 
 	Ok(Artifacts_Of::Fn(Artifacts))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use super::Artifacts_Of;
+use crate::Reverse::Emit::{Render, Surface_Source};

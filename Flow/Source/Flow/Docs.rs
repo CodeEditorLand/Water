@@ -18,12 +18,6 @@
 //! - Numbers only: no prose, no timestamps, no links or file pointers.
 //! - Missing coverage, parity or receipt ledgers render as zeros.
 
-use std::path::Path;
-
-use Hosted::Markdown;
-use serde_json::{Value, json};
-use sha2::Digest as _;
-
 pub mod Text;
 
 mod Count;
@@ -50,3 +44,9 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 		json!({ "digest": crate::Flow::Digest::Hex::Fn(&Digest), "path": Path.display().to_string(), "text": Body }),
 	)
 }
+
+use std::path::Path;
+
+use Hosted::Markdown;
+use serde_json::{Value, json};
+use sha2::Digest as _;

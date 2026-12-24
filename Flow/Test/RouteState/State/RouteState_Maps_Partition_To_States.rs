@@ -4,16 +4,6 @@
 //!
 //! - Leaf `State::RouteState_Maps_Partition_To_States` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves the initial state mapping and counts from the fixture partition.
 #[test]
 fn Fn() {
@@ -139,3 +129,13 @@ fn Fn() {
 
 	assert!(Detail.contains("Gap 1"), "{Detail}");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

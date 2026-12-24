@@ -4,10 +4,6 @@
 //!
 //! - Leaf `RPC::Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks RPC row determinism across runs and that override rows stay in the
 /// override mirror instead of rewriting the generated RPC table.
 #[test]
@@ -87,3 +83,7 @@ fn Fn() {
 
 	drop(RootTwo);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

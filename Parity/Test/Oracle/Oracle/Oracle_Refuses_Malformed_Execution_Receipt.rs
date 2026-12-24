@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Oracle::Oracle_Refuses_Malformed_Execution_Receipt` of `Parity::Test::Oracle`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use ::Parity::Parity::Oracle;
-
-use Hosted::JSON;
-
 /// Proves malformed, incomplete and count-inconsistent execution receipts
 /// refuse before any output is written.
 #[test]
@@ -69,3 +59,13 @@ fn Fn() {
 		"refused run must not write Oracle.json"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use ::Parity::Parity::Oracle;
+
+use Hosted::JSON;

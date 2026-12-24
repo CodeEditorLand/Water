@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Input::Fn_Refuses_Missing_RouteState_Before_Writing` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the product gate refuses a missing `RouteState.json` before writing.
 #[test]
 fn Fn() {
@@ -30,3 +26,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

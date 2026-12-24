@@ -9,12 +9,6 @@
 //!
 //! - Delegates to `Declared::Fn`; no fuzzy matching.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::Surface;
-use crate::Surface::Insert;
-
 /// Every exact name declared in the schema: the declared surfaces plus
 /// interface names and method targets.
 pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
@@ -38,3 +32,9 @@ pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
 
 	Out
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::Surface;
+use crate::Surface::Insert;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Tree::Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks manifest-driven stale cleanup and preservation of manual files.
 #[test]
 fn Fn() {
@@ -93,3 +89,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

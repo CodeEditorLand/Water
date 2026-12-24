@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Generator::RouteState_Consumes_Generated_Corroboration` of `Flow::Test::Corroboration`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, RouteState};
-
 /// Proves `RouteState::Fn::Fn` consumes the generated ledger into `Corroborated`
 /// rows and never promotes automatically.
 #[test]
@@ -36,3 +26,13 @@ fn Fn() {
 
 	RouteState::Check::Fn(&Dir).expect("ledger check");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, RouteState};

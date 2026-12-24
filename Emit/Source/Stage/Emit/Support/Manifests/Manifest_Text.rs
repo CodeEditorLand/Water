@@ -9,8 +9,6 @@
 //!
 //! - Pretty-printed JSON; it does not validate path safety.
 
-use bbtree::unsync::BBTreeSet;
-
 /// Renders the manifest JSON (sorted file list) deterministically.
 pub(in super::super::super) fn Fn(Files:&BBTreeSet<String>) -> String {
 	let Value = serde_json::json!({ "files": Files });
@@ -22,3 +20,5 @@ pub(in super::super::super) fn Fn(Files:&BBTreeSet<String>) -> String {
 
 	Out
 }
+
+use bbtree::unsync::BBTreeSet;

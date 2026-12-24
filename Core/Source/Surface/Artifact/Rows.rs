@@ -17,14 +17,6 @@
 //! - Does not perform fuzzy matching or case-insensitive aliasing; only exact
 //!   schema symbols, `Namespace.Name` API keys and dictionary paths appear.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use super::Entry::Struct as Entry;
-use crate::Surface::Dictionary::Aliases;
-use crate::Surface::Identity::{Kind, Surface};
-use crate::Surface::Schema::{Fields, Metadata};
-
 /// Builds the sorted shared identity rows from the parsed schema model and
 /// dictionary surfaces.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface::Type>) -> Vec<Entry> {
@@ -128,3 +120,11 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface::Type>) -> Vec<Entry> {
 
 	Map.into_values().collect()
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use super::Entry::Struct as Entry;
+use crate::Surface::Dictionary::Aliases;
+use crate::Surface::Identity::{Kind, Surface};
+use crate::Surface::Schema::{Fields, Metadata};

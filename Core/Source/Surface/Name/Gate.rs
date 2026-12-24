@@ -10,11 +10,6 @@
 //!
 //! - Checks one name; `Gate_All::Fn` lists every violation for a set.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::Surface;
-
 /// Naming gate for one emitted identifier: it must be an exact schema symbol
 /// or dictionary surface and a valid Rust identifier.
 pub fn Fn(
@@ -34,3 +29,8 @@ pub fn Fn(
 		Ok(())
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::Surface;

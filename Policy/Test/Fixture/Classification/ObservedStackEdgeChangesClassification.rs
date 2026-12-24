@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Classification::ObservedStackEdgeChangesClassification` of `Policy::Test::Fixture`; the parent router contract applies.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
 #[test]
 fn Fn() {
 	let Root = tempfile::tempdir().expect("temp root");
@@ -46,3 +39,10 @@ fn Fn() {
 		Value["observed"]
 	);
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;

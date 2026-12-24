@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Fn` of `LibraryExtension::Build::Synthetic`; the parent router contract applies.
 
-use std::path::Path;
-
-use super::Build_From;
-
 /// Reads `Schema` (`Schema.json`), then writes the synthetic extension
 /// package into `Out` using `Dictionary` for the fuzzer surface list. The
 /// policy is read from `Dictionary`'s parent directory
@@ -30,3 +26,7 @@ pub fn Fn(
 
 	Build_From::Fn(Schema, Dictionary, WaterDir, None, Out)
 }
+
+use std::path::Path;
+
+use super::Build_From;

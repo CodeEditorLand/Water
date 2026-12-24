@@ -13,8 +13,6 @@
 //! - Presence is checked with `is_file`; directories and broken links are not
 //!   accepted.
 
-use std::path::{Path, PathBuf};
-
 /// Resolves the events file: `<WaterDir>/Harness/Events.json` when present,
 /// else `<WaterDir>/Events.json`.
 ///
@@ -41,3 +39,5 @@ pub fn Fn(WaterDir:&Path) -> Result<PathBuf, String> {
 		Direct.display()
 	))
 }
+
+use std::path::{Path, PathBuf};

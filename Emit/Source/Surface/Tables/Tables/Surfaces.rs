@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Tables::Surfaces` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use super::Struct;
-
 impl Struct {
 	/// Returns the sorted unique surface names carried by the optional policy
 	/// and shortcut tables; UI scenarios and protocol shapes are not surface
@@ -33,3 +26,10 @@ impl Struct {
 		Out.into_iter().collect()
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use super::Struct;

@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Server::Server_Reusable_Tree_Requires_Entry_And_Manifest` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Server::Reusable_Tree` requires both an entry and
 /// `extensions.manifest.json`.
 #[test]
@@ -56,3 +31,28 @@ fn Fn() {
 
 	assert!(Server::Tree::Reusable_Tree::Fn(OutOnly.path()));
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

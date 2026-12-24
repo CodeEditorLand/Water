@@ -4,6 +4,8 @@
 //!
 //! - Leaf `Parser_Version` of `Flow::Flow::Revision`; the parent router contract applies.
 
+pub const Const:&str = "Schema/0.0.1/oxc-0.163";
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
@@ -21,5 +23,3 @@ use crate::Flow::Revision::Support::Latest::Fn as Latest;
 use crate::Flow::Revision::Support::Sources::Fn as Sources;
 use crate::Flow::Revision::Support::Dts_Path::Fn as Dts_Path;
 use crate::Flow::Revision::Support::File_SHA::Fn as File_SHA;
-
-pub const Const:&str = "Schema/0.0.1/oxc-0.163";

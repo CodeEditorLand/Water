@@ -11,8 +11,6 @@
 //! - `file` is the diagnostic's file name only, not its full path; `line` and
 //!   `col` are 1-based when present and `0` otherwise.
 
-use tsrs_ast::Diagnostic;
-
 /// Converts one tsrs diagnostic to the JSON record written to
 /// `diagnostics.json`; uses `(0, 0)` without a file or position and records
 /// the file name only.
@@ -42,3 +40,5 @@ pub(super) fn Fn(Diagnostic:&Diagnostic) -> serde_json::Value {
 		"source": Diagnostic.source()
 	})
 }
+
+use tsrs_ast::Diagnostic;

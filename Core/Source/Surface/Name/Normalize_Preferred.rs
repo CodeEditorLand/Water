@@ -12,10 +12,6 @@
 //!
 //! - Delegates matching to `Normalize::Fn`.
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Surface::Identity::Surface;
-
 /// Normalizes one observed `Port` preferring schema-declared symbols over
 /// dictionary-only surfaces: an exact schema symbol or final `/` segment equal
 /// to a schema symbol wins, then the same match against dictionary surfaces.
@@ -33,3 +29,7 @@ pub fn Fn(
 
 	super::Normalize::Fn(Name, Dictionary)
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Surface::Identity::Surface;

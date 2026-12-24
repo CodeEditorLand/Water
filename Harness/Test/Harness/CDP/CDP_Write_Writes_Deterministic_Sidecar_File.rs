@@ -4,31 +4,6 @@
 //!
 //! - Leaf `CDP::CDP_Write_Writes_Deterministic_Sidecar_File` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `CDP::Write` writes the deterministic sidecar file at
 /// `<WaterDir>/Harness/CDP.json`.
 #[test]
@@ -96,3 +71,28 @@ fn Fn() {
 
 	assert_eq!(First["counts"]["renderer"], 1);
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

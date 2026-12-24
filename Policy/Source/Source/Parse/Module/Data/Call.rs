@@ -4,6 +4,32 @@
 //!
 //! - Leaf `Data::Call` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Struct {
+	/// Full target chain text, e.g. `this._proxy.$showMessage`,
+	/// `proxy.$input`, `extHostQuickOpen.showQuickPick`, `executeCommand`.
+	pub Target:String,
+
+	/// Last segment of the target (`$showMessage`, `showQuickPick`, ...).
+	pub Method:String,
+
+	/// Root identifier of the target (`this`, `proxy`, `extHostQuickOpen`).
+	pub Root:String,
+
+	/// Literal string first argument, when present (`executeCommand('id')`).
+	pub First_Arg_String:Option<String>,
+
+	/// Whether the call's result flows into the enclosing function's return.
+	pub ReturnUsed:bool,
+
+	/// Service interface name when the call is a chained service accessor
+	/// (`accessor.get(IQuickInputService).pick(...)`).
+	pub Service_Interface:Option<String>,
+
+	/// Source span start of the call expression.
+	pub Span_Start:u32,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,29 +101,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Struct {
-	/// Full target chain text, e.g. `this._proxy.$showMessage`,
-	/// `proxy.$input`, `extHostQuickOpen.showQuickPick`, `executeCommand`.
-	pub Target:String,
-
-	/// Last segment of the target (`$showMessage`, `showQuickPick`, ...).
-	pub Method:String,
-
-	/// Root identifier of the target (`this`, `proxy`, `extHostQuickOpen`).
-	pub Root:String,
-
-	/// Literal string first argument, when present (`executeCommand('id')`).
-	pub First_Arg_String:Option<String>,
-
-	/// Whether the call's result flows into the enclosing function's return.
-	pub ReturnUsed:bool,
-
-	/// Service interface name when the call is a chained service accessor
-	/// (`accessor.get(IQuickInputService).pick(...)`).
-	pub Service_Interface:Option<String>,
-
-	/// Source span start of the call expression.
-	pub Span_Start:u32,
-}

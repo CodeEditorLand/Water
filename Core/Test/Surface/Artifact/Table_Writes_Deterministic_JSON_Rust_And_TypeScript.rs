@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Artifact::Table_Writes_Deterministic_JSON_Rust_And_TypeScript` of `Core::Test::Surface`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use ::Core::{
-	Input,
-	Join,
-	Surface::{self, Identity::Kind},
-};
-
-use ::Schema::Schema::{
-	API,
-	Shape::{
-		Field::Struct as Field,
-		Interface::Struct as Interface,
-		Method::Struct as Method,
-		Model::Struct as Model,
-	},
-};
-
 /// Checks that the shared table writes byte-identical JSON, Rust and
 /// TypeScript artifacts across repeated runs and that JSON rows round-trip
 /// through `Load::Fn`.
@@ -114,3 +94,23 @@ fn Fn() {
 		"missing Schema.json must refuse"
 	);
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use ::Core::{
+	Input,
+	Join,
+	Surface::{self, Identity::Kind},
+};
+
+use ::Schema::Schema::{
+	API,
+	Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+		Model::Struct as Model,
+	},
+};

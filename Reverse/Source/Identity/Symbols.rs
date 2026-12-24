@@ -10,8 +10,8 @@
 //! - Pure delegate: membership and ordering are defined by
 //!   `Core::Surface::Schema::Symbols::Fn`.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Returns every exact declared symbol.
 pub fn Fn(Model:&Model) -> BBTreeSet<String> { Core::Surface::Schema::Symbols::Fn(Model) }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;

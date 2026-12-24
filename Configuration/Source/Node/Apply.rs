@@ -15,8 +15,6 @@
 //! - Does not create or initialise a repository; does not verify patch
 //!   provenance or target paths.
 
-use std::path::Path;
-
 /// Applies `Patch` to the repository at `Repo`.
 ///
 /// # Errors
@@ -41,3 +39,5 @@ pub fn Fn(Repo:&Path, Patch:&Path) -> Result<(), String> {
 	)
 	.map_err(|Error| Error.to_string())
 }
+
+use std::path::Path;

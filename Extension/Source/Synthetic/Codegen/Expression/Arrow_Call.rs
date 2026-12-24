@@ -4,20 +4,6 @@
 //!
 //! - Leaf `Arrow_Call` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		Argument,
-		ArrowFunctionBody,
-		Expression,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-	},
-	builder::AstBuilder,
-};
-use oxc_span::SPAN;
-
 /// Builds one zero-parameter arrow function with a call expression body.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Callee:Expression<'a>,
@@ -47,3 +33,17 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		SPAN, false, None, Params, None, Body, &Builder,
 	)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		Argument,
+		ArrowFunctionBody,
+		Expression,
+		FormalParameter,
+		FormalParameterKind,
+		FormalParameters,
+	},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;

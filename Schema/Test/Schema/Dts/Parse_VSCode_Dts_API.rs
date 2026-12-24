@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Dts::Parse_VSCode_Dts_API` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts the real `vscode.d.ts` yields 156 sorted API entries across 16
 /// namespaces.
 #[test]
@@ -159,3 +155,7 @@ fn Fn() {
 			.all(|Param| !Param.Name.is_empty() && !Param.Type.is_empty())
 	}));
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

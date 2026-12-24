@@ -4,6 +4,26 @@
 //!
 //! - Leaf `Extract::Module_Export_Name` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) fn Fn(Name:&oxc_ast::ast::ModuleExportName<'_>) -> String {
+	match Name {
+		oxc_ast::ast::ModuleExportName::IdentifierName(ID) => {
+			ID.name.to_string()
+		},
+
+		oxc_ast::ast::ModuleExportName::IdentifierReference(ID) => {
+			ID.name.to_string()
+		},
+
+		oxc_ast::ast::ModuleExportName::StringLiteral(Literal) => {
+			Literal
+				.value
+				.as_str()
+				.map(|Each| Each.to_string())
+				.unwrap_or_default()
+		},
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,23 +95,3 @@ use crate::Source::Parse::Module::Expression::Simple_Type_Name::Fn as Simple_Typ
 use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub(in crate::Source::Parse::Module) fn Fn(Name:&oxc_ast::ast::ModuleExportName<'_>) -> String {
-	match Name {
-		oxc_ast::ast::ModuleExportName::IdentifierName(ID) => {
-			ID.name.to_string()
-		},
-
-		oxc_ast::ast::ModuleExportName::IdentifierReference(ID) => {
-			ID.name.to_string()
-		},
-
-		oxc_ast::ast::ModuleExportName::StringLiteral(Literal) => {
-			Literal
-				.value
-				.as_str()
-				.map(|Each| Each.to_string())
-				.unwrap_or_default()
-		},
-	}
-}

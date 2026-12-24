@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Store::Deterministic_Export_Across_Reopen` of `Events::Test::Events`; the parent router contract applies.
 
-use ::Events::{
-	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
-	Record::{Row, Serialize},
-};
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
@@ -76,3 +71,8 @@ fn Fn() {
 
 	assert_eq!(Reopened.Sessions()[1].1.Path, "target/b");
 }
+
+use ::Events::{
+	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
+	Record::{Row, Serialize},
+};

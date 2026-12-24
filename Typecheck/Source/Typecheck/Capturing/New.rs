@@ -10,12 +10,6 @@
 //!
 //! - Delegates to `sys::new_system()`; tsrs keeps process-wide state.
 
-use std::sync::{Arc, Mutex};
-
-use tsrs_execute::sys;
-
-use super::Struct;
-
 impl Struct {
 	/// Creates a capturing system with an empty diagnostic store.
 	pub(in crate::Typecheck) fn New() -> Self {
@@ -30,3 +24,9 @@ impl Struct {
 		Self { Inner:sys::new_system(), Collected, Sink }
 	}
 }
+
+use std::sync::{Arc, Mutex};
+
+use tsrs_execute::sys;
+
+use super::Struct;

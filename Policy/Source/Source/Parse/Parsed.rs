@@ -7,6 +7,26 @@
 //!   it, discovers command registration files for literal
 //!   `executeCommand('<id>')` targets, and hashes every pinned source file.
 
+pub struct Struct {
+	/// Parsed modules keyed by path relative to the Editor root.
+	pub Modules:BBTreeMap<String, Parsed_Module>,
+
+	/// Parsed protocol channels and aliases.
+	pub Protocol:Protocol::Struct,
+
+	/// Command registrations found in workbench modules.
+	pub Commands:Vec<Command_Registration>,
+
+	/// Pinned source inputs with their digests, sorted.
+	pub Inputs:Vec<Input_Digest>,
+
+	/// Digest over all pinned inputs.
+	pub Source_Digest:String,
+
+	/// Editor git commit when available.
+	pub Editor_Commit:Option<String>,
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol;
@@ -27,23 +47,3 @@ use crate::Source::Parse::Support::All_Calls::Fn as All_Calls;
 use crate::Source::Parse::Entry::Graph::Fn as Graph_Fn;
 use crate::Source::Parse::Entry::Editor::Fn as Editor_Fn;
 use self::Struct as Parsed;
-
-pub struct Struct {
-	/// Parsed modules keyed by path relative to the Editor root.
-	pub Modules:BBTreeMap<String, Parsed_Module>,
-
-	/// Parsed protocol channels and aliases.
-	pub Protocol:Protocol::Struct,
-
-	/// Command registrations found in workbench modules.
-	pub Commands:Vec<Command_Registration>,
-
-	/// Pinned source inputs with their digests, sorted.
-	pub Inputs:Vec<Input_Digest>,
-
-	/// Digest over all pinned inputs.
-	pub Source_Digest:String,
-
-	/// Editor git commit when available.
-	pub Editor_Commit:Option<String>,
-}

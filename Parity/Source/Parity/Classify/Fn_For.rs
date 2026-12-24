@@ -14,8 +14,6 @@
 //!
 //! - Non-`Node/*` surfaces delegate to `Classify::Fn`.
 
-use super::super::{Classification::Enum, Record::Struct};
-
 /// Classifies one observed surface with its canonical identity.
 ///
 /// `Node/*` rows are aggregate builtin runtime-boundary surfaces: different
@@ -34,3 +32,5 @@ pub fn Fn(Surface:&str, Records:&[Struct]) -> Enum {
 
 	Enum::Match
 }
+
+use super::super::{Classification::Enum, Record::Struct};

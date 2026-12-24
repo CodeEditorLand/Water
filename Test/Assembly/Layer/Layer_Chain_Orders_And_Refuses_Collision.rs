@@ -4,33 +4,6 @@
 //!
 //! - Leaf `Layer::Layer_Chain_Orders_And_Refuses_Collision` of `Water::Test::Assembly`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-
-use LibraryWater::{
-	Example,
-	Fabric,
-	Layer,
-	LayerKind,
-	Port,
-	Promoter,
-	Repository,
-	Role,
-	Seep,
-	Splash,
-	State,
-	Tile,
-	VSCode,
-	Wafer,
-	Weave,
-	Wire,
-};
-
-use Lexical::Lexeme::Token;
-
-use Spatial::Path as SharedPath;
-
 /// Asserts layer chains order by precedence and refuse a duplicate precedence.
 #[test]
 fn Fn() {
@@ -87,3 +60,30 @@ fn Fn() {
 		"Precedence_Collision"
 	);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+
+use LibraryWater::{
+	Example,
+	Fabric,
+	Layer,
+	LayerKind,
+	Port,
+	Promoter,
+	Repository,
+	Role,
+	Seep,
+	Splash,
+	State,
+	Tile,
+	VSCode,
+	Wafer,
+	Weave,
+	Wire,
+};
+
+use Lexical::Lexeme::Token;
+
+use Spatial::Path as SharedPath;

@@ -15,13 +15,6 @@
 //!
 //! - `CDP/switch` is classified as `control` and excluded from observed.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::Normalize_Port;
-use crate::Coverage::Support::Insert;
-
 /// Observed normalized surfaces from `Harness/Events.json` or `Events.json`
 /// when present, otherwise tile receipt surfaces under `Tile/`. Unmatched
 /// ports are kept verbatim. The flag reports whether an observation source was
@@ -131,3 +124,10 @@ pub(crate) fn Fn(
 
 	Ok((Out, Unmatched, Control, false))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use super::Normalize_Port;
+use crate::Coverage::Support::Insert;

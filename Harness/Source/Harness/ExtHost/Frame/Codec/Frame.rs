@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Frame` of `Harness::Harness::ExtHost::Frame::Codec`; the parent router contract applies.
 
-use super::super::Contract::HeaderLength::Const as HeaderLength;
-
 /// Encodes one VS Code IPC protocol frame.
 pub fn Fn(Type:u8, Body:&[u8]) -> Vec<u8> {
 	let mut Out = Vec::with_capacity(HeaderLength + Body.len());
@@ -22,3 +20,5 @@ pub fn Fn(Type:u8, Body:&[u8]) -> Vec<u8> {
 
 	Out
 }
+
+use super::super::Contract::HeaderLength::Const as HeaderLength;

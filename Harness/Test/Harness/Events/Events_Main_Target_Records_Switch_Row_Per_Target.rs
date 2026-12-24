@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Events::Events_Main_Target_Records_Switch_Row_Per_Target` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves the main target has a non-zero count and every target carries the
 /// `CDP/switch` row recorded when the probe is switched on.
 #[test]
@@ -93,3 +68,28 @@ fn Fn() {
 		);
 	}
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Digest::Gap_Digest` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Digest::Digest::Fn as Digest;
-use crate::RPC::Record::Gap_Row::Struct as Gap_Row;
-use crate::RPC::Row::Struct as Row;
-
 /// Deterministic SHA-256 hex digest over the gap rows.
 pub(crate) fn Fn(Rows:&[Gap_Row]) -> String {
 	let List = Rows
@@ -23,3 +14,12 @@ pub(crate) fn Fn(Rows:&[Gap_Row]) -> String {
 
 	Hosted::Digest::Bytes::Fn(List.as_bytes())
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Digest::Digest::Fn as Digest;
+use crate::RPC::Record::Gap_Row::Struct as Gap_Row;
+use crate::RPC::Row::Struct as Row;

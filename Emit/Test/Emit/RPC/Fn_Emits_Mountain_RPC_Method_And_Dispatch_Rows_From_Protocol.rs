@@ -4,10 +4,6 @@
 //!
 //! - Leaf `RPC::Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks Mountain's RPC method and MainThread dispatch rows derive from
 /// `Protocol.json` `shapeMethods` plus explicit method rows, keep the shape
 /// digest unchanged, and emit sorted rows with independent digests.
@@ -243,3 +239,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

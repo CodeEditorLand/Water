@@ -11,11 +11,6 @@
 //! - `Generated/Water` is owned by this generator: all existing `.rs` and
 //!   `.json` files there are deleted before writing.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Generates the map and artifacts from parsed variants and schema model.
 pub(crate) fn Fn(
 	WaterDir:&Path,
@@ -184,3 +179,8 @@ pub(crate) fn Fn(
 
 	Ok(Map.len())
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use Schema::Schema::Shape::Model::Struct as Model;

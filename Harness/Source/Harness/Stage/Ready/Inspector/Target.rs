@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Target` of `Harness::Harness::Stage::Ready::Inspector`; the parent router contract applies.
 
-use serde_json::Value;
-
-use super::Filter;
-use super::super::Contract::ListTimeout::Const as ListTimeout;
-
 /// Fetches and filters `/json/list` from one inspector `Address`.
 ///
 /// # Errors
@@ -38,3 +33,8 @@ pub async fn Fn(Address:&str) -> Result<Vec<String>, String> {
 
 	Ok(Out)
 }
+
+use serde_json::Value;
+
+use super::Filter;
+use super::super::Contract::ListTimeout::Const as ListTimeout;

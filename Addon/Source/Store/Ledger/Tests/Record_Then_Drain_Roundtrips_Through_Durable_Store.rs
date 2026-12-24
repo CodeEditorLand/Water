@@ -1,8 +1,5 @@
 //! # Addon::Store::Ledger::Tests::Record_Then_Drain_Roundtrips_Through_Durable_Store: rows opened, recorded, flushed and drained survive reopen
 
-use super::super::{Drain, Flush, Open, Record};
-use super::Support::Row;
-
 /// Rows opened, recorded, flushed and drained through the durable store
 /// survive reopen with count and cursor preserved.
 #[test]
@@ -44,3 +41,6 @@ fn Fn() {
 
 	assert_eq!(Reopened.Cursor(1), 3);
 }
+
+use super::super::{Drain, Flush, Open, Record};
+use super::Support::Row;

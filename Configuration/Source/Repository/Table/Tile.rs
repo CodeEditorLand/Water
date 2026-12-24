@@ -9,7 +9,7 @@
 //!
 //! - A constant definition; it does not create the table.
 
-use redb::TableDefinition;
-
 /// Tile rows keyed by tile id.
 pub const Const:TableDefinition<&str, &str> = TableDefinition::new("Tile");
+
+use redb::TableDefinition;

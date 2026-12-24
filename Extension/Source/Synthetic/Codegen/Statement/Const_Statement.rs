@@ -4,19 +4,6 @@
 //!
 //! - Leaf `Const_Statement` of `LibraryExtension::Synthetic::Codegen::Statement`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		BindingPattern,
-		Expression,
-		Statement,
-		VariableDeclarationKind,
-		VariableDeclarator,
-	},
-	builder::AstBuilder,
-};
-use oxc_span::SPAN;
-
 /// Builds one `const Name = Value;` statement.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Name:&str,
@@ -49,3 +36,16 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		&Builder,
 	)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		BindingPattern,
+		Expression,
+		Statement,
+		VariableDeclarationKind,
+		VariableDeclarator,
+	},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;

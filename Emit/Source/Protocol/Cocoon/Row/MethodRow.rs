@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Row::MethodRow` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
 /// One `MainContext` method row.
 pub(crate) struct Struct {
 	/// Non-empty classification evidence.
@@ -25,3 +21,7 @@ pub(crate) struct Struct {
 	/// Exact Water surface identity `ExtHostRPC/<Shape>`.
 	pub(crate) Surface:String,
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;

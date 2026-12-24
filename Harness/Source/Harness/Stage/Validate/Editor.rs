@@ -10,8 +10,6 @@
 //! - Does not check that the editor checkout is a working git tree or that
 //!   `node_modules` is installed.
 
-use std::path::Path;
-
 /// Refuses a directory that is not a VS Code editor checkout.
 ///
 /// # Errors
@@ -34,3 +32,5 @@ pub fn Fn(Editor:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

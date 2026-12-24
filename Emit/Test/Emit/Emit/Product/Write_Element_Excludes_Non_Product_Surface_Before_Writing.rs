@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Product::Write_Element_Excludes_Non_Product_Surface_Before_Writing` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks a non-product `SurfaceTable.json` row is excluded before writing,
 /// so only `ProductTile` rows reach an explicitly written Element tree.
 #[test]
@@ -53,3 +49,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

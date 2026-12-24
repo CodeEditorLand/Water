@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Route::Fn_Refuses_Invalid_Product_Route_Before_Writing` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Proves a `ProductTile` route row whose status is not `Valid` is refused
 /// before any write.
 #[test]
@@ -39,3 +34,8 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

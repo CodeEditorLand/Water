@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Policy::Policy_Output_Includes_Routes` of `Policy::Test::RouteRecord`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use serde_json::Value;
-
 /// Proves `Policy::Policy::Fn` writes the `routes` array without changing the
 /// surface partition.
 #[test]
@@ -50,3 +46,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use serde_json::Value;

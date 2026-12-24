@@ -11,8 +11,6 @@
 //!
 //! - Forced checkout discards workdir modifications.
 
-use std::path::Path;
-
 /// Resets the workdir of `Repo` to HEAD, discarding workdir changes.
 ///
 /// # Errors
@@ -26,3 +24,5 @@ pub fn Fn(Repo:&Path) -> Result<(), String> {
 	Repo.checkout_head(Some(git2::build::CheckoutBuilder::new().force()))
 		.map_err(|Error| Error.to_string())
 }
+
+use std::path::Path;

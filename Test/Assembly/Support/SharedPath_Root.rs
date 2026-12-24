@@ -4,6 +4,11 @@
 //!
 //! - Leaf `Support::SharedPath_Root` of `Water::Test::Assembly`; the parent router contract applies.
 
+/// A root outside `/tmp/water-root` for the non-relative path assertion.
+pub fn Fn() -> &'static std::path::Path {
+	std::path::Path::new("/elsewhere")
+}
+
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
@@ -30,8 +35,3 @@ use LibraryWater::{
 use Lexical::Lexeme::Token;
 
 use Spatial::Path as SharedPath;
-
-/// A root outside `/tmp/water-root` for the non-relative path assertion.
-pub fn Fn() -> &'static std::path::Path {
-	std::path::Path::new("/elsewhere")
-}

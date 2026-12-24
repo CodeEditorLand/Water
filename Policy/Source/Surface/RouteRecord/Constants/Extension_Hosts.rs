@@ -4,6 +4,10 @@
 //!
 //! - Leaf `Constants::Extension_Hosts` of `Policy::Surface::RouteRecord`; the parent router contract applies.
 
+/// Core extension-host dimension values (Variants §8).
+pub const Const:[&str; 5] =
+	["ServerNode", "CocoonNode", "GroveWASM", "WebWorker", "None"];
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use crate::Surface::RouteRecord::Constants::Shells::Const as SHELLS;
@@ -23,7 +27,3 @@ use crate::Surface::RouteRecord::Named_Rows::Fn as Named_Rows;
 use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
-
-/// Core extension-host dimension values (Variants §8).
-pub const Const:[&str; 5] =
-	["ServerNode", "CocoonNode", "GroveWASM", "WebWorker", "None"];

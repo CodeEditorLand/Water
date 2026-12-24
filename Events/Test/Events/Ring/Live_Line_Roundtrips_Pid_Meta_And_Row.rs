@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Ring::Live_Line_Roundtrips_Pid_Meta_And_Row` of `Events::Test::Events`; the parent router contract applies.
 
-use ::Events::{
-	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
-	Record::{Row, Serialize},
-};
-
 #[test]
 fn Fn() {
 	let Meta = crate::Support::MakeMeta::Fn("pid:42");
@@ -30,3 +25,8 @@ fn Fn() {
 
 	assert!(::Events::Socket::Live::Decode::Fn("not-json").is_err());
 }
+
+use ::Events::{
+	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
+	Record::{Row, Serialize},
+};

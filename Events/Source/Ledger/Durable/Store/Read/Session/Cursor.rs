@@ -9,11 +9,11 @@
 //!
 //! - Reads the in-memory cursor table; no journal replay.
 
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// The stored cursor for `Session` (0 when never advanced).
 	pub fn Cursor(&self, Session:u64) -> u64 {
 		self.Cursors.get(&Session).copied().unwrap_or(0)
 	}
 }
+
+use crate::Ledger::Durable::Store::Struct;

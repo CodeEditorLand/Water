@@ -14,13 +14,6 @@
 //! - Reads the generated JSON only; it does not regenerate or verify the Rust
 //!   or TypeScript artifacts.
 
-use std::path::Path;
-
-use serde_json::Value;
-
-use super::Entry::Struct as Entry;
-use crate::Surface::Identity::Kind;
-
 /// Reads and validates a generated `SurfaceTable.json`.
 pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
 	let Text = Hosted::File::Read::Fn(Path)
@@ -99,3 +92,10 @@ pub fn Fn(Path:&Path) -> Result<Vec<Entry>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::Entry::Struct as Entry;
+use crate::Surface::Identity::Kind;

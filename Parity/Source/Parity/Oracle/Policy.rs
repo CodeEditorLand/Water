@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Policy` of `Parity::Parity::Oracle`; the parent router contract applies.
 
-use serde_json::{Value, json};
-
-use super::Contract::{Acceptance, Command, Mode, Prerequisites, Scope};
-
 /// Encodes the bounded Oracle policy in the receipt.
 pub(super) fn Fn() -> Value {
 	json!({
@@ -25,3 +21,7 @@ pub(super) fn Fn() -> Value {
 		"supported": true,
 	})
 }
+
+use serde_json::{Value, json};
+
+use super::Contract::{Acceptance, Command, Mode, Prerequisites, Scope};

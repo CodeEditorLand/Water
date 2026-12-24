@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Parser::lowercase_verb_is_refused` of `Water::Test::CLI`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryWater::CLI::{Root, Verb};
-
 /// A lowercase verb spelling is refused by the parser.
 #[test]
 fn Fn() {
@@ -26,3 +20,9 @@ fn Fn() {
 		"a lowercase verb must not parse"
 	);
 }
+
+use std::path::PathBuf;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryWater::CLI::{Root, Verb};

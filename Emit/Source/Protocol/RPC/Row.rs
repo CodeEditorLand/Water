@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Row` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
 /// One resolved `ExtHostRPC/*` surface row shared by both Element trees.
 #[derive(Clone)]
 pub struct Struct {
@@ -33,3 +28,8 @@ pub struct Struct {
 	/// Row state.
 	pub State:String,
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;

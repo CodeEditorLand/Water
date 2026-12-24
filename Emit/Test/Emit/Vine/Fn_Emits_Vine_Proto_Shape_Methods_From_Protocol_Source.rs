@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Vine::Fn_Emits_Vine_Proto_Shape_Methods_From_Protocol_Source` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks Vine's generated `Water.proto` derives per-shape `$` methods from
 /// `extHost.protocol.ts` and keeps zero-method shapes at shape level only.
 #[test]
@@ -117,3 +113,7 @@ export interface MainThreadThemingShape {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

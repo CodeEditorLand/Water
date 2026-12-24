@@ -4,8 +4,8 @@
 //!
 //! - Leaf `Poll` of `Harness::Harness::Process::Child::Contract`; the parent router contract applies.
 
-use std::time::Duration;
-
 /// Delay between `try_wait` polls during the grace period.
 pub(in crate::Harness::Process::Child) const Const:Duration =
 	Duration::from_millis(25);
+
+use std::time::Duration;

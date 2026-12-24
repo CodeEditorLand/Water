@@ -4,21 +4,9 @@
 //!
 //! - Leaf `Source::Protocol_Source` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::Tables::Value::Method_Value::Fn as Method_Value;
-use crate::Tables::Row::Protocol::Struct as Protocol;
-use crate::Tables::Skeleton::Protocol_Skeleton::Const as Protocol_Skeleton;
-use crate::Tables::Value::Shape_Value::Fn as Shape_Value;
-
 /// Renders `Configuration/Generated/Protocol.ts` through the TypeScript
 /// machine.
 pub(crate) fn Fn(Protocol:&Protocol) -> Result<String, String> {
-	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
-
 	let ShapeEntries:Vec<Value> =
 		Protocol.Shapes.iter().map(Shape_Value).collect();
 
@@ -74,6 +62,18 @@ pub(crate) fn Fn(Protocol:&Protocol) -> Result<String, String> {
 		("PROTOCOL_COUNTS".to_string(), Value::AsConst(Box::new(Counts))),
 	];
 
+	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
+
 	Machine::Entry::Run::Fn(Protocol_Skeleton, &Patches)
 		.map_err(|Error| format!("Protocol.ts:{}", Error))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::Tables::Value::Method_Value::Fn as Method_Value;
+use crate::Tables::Row::Protocol::Struct as Protocol;
+use crate::Tables::Skeleton::Protocol_Skeleton::Const as Protocol_Skeleton;
+use crate::Tables::Value::Shape_Value::Fn as Shape_Value;

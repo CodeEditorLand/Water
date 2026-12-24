@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Load_Stubs` of `Parity::Parity::Fn`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Parity::Contract::Generated;
-
 /// Reads and validates the Reverse stubs: every schema-declared surface
 /// (including interface fields, which still get stubs) has a stub, each stub's
 /// `SURFACE` const matches its file stem and names a schema or dictionary
@@ -85,3 +78,10 @@ pub(super) fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Parity::Contract::Generated;

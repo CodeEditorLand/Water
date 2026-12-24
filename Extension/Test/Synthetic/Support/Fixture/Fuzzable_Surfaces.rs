@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Fuzzable_Surfaces` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// `Fuzzable` surface names, which are plain strings.
 pub fn Fn(Value:&serde_json::Value) -> Vec<String> {
 	Value["Fuzzable"]
@@ -22,3 +14,11 @@ pub fn Fn(Value:&serde_json::Value) -> Vec<String> {
 		.map(str::to_string)
 		.collect()
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

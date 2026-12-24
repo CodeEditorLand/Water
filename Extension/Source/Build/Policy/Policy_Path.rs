@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Policy_Path` of `LibraryExtension::Build::Policy`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
 /// Resolves the policy path: explicit when given, otherwise
 /// `<WaterDir>/Policy.json`.
 pub fn Fn(WaterDir:&Path, Explicit:Option<&Path>) -> PathBuf {
@@ -15,3 +13,5 @@ pub fn Fn(WaterDir:&Path, Explicit:Option<&Path>) -> PathBuf {
 		None => WaterDir.join("Policy.json"),
 	}
 }
+
+use std::path::{Path, PathBuf};

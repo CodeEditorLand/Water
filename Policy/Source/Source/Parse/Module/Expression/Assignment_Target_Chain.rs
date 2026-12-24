@@ -4,6 +4,32 @@
 //!
 //! - Leaf `Expression::Assignment_Target_Chain` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) fn Fn(Target:&AssignmentTarget<'_>) -> Option<String> {
+	match Target {
+		AssignmentTarget::AssignmentTargetIdentifier(ID) => {
+			Some(ID.name.to_string())
+		},
+
+		AssignmentTarget::StaticMemberExpression(Member) => {
+			Some(format!(
+				"{}.{}",
+				Callee_Target(&Member.object)?,
+				Member.property.name
+			))
+		},
+
+		AssignmentTarget::PrivateFieldExpression(Member) => {
+			Some(format!(
+				"{}.#{}",
+				Callee_Target(&Member.object)?,
+				Member.field.name
+			))
+		},
+
+		_ => None,
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,29 +101,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub(in crate::Source::Parse::Module) fn Fn(Target:&AssignmentTarget<'_>) -> Option<String> {
-	match Target {
-		AssignmentTarget::AssignmentTargetIdentifier(ID) => {
-			Some(ID.name.to_string())
-		},
-
-		AssignmentTarget::StaticMemberExpression(Member) => {
-			Some(format!(
-				"{}.{}",
-				Callee_Target(&Member.object)?,
-				Member.property.name
-			))
-		},
-
-		AssignmentTarget::PrivateFieldExpression(Member) => {
-			Some(format!(
-				"{}.#{}",
-				Callee_Target(&Member.object)?,
-				Member.field.name
-			))
-		},
-
-		_ => None,
-	}
-}

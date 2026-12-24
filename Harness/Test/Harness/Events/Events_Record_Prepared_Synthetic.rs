@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Events::Events_Record_Prepared_Synthetic` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Events::Fn` records prepared synthetic extension methods and path.
 #[test]
 fn Fn() {
@@ -60,3 +35,28 @@ fn Fn() {
 
 	assert_eq!(Value["synthetic"]["path"], "/server/extensions/water-probe");
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

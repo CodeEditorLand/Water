@@ -4,10 +4,6 @@
 //!
 //! - Leaf `API_Signature` of `ResearchKeys::Keys::Row`; the parent router contract applies.
 
-use serde_json::Value;
-
-use crate::Ledger;
-
 /// Builds the Schema API function signature from its ledger params and return.
 pub(in crate::Keys) fn Fn(
 	Value:&Value,
@@ -40,3 +36,7 @@ pub(in crate::Keys) fn Fn(
 
 	Ok(format!("{Name}({}): {Returns}", Parts.join(", ")))
 }
+
+use serde_json::Value;
+
+use crate::Ledger;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Setup` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Creates the temporary Mountain/Water layout and optional dictionary.
 pub(crate) fn Fn(
 	Rows:&[String],
@@ -52,3 +48,7 @@ pub(crate) fn Fn(
 
 	(Root, Mountain, WaterDir)
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

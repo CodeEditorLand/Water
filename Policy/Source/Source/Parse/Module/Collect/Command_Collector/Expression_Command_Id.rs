@@ -4,6 +4,28 @@
 //!
 //! - Leaf `Collect::Command_Collector::Expression_Command_Id` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+impl<'a> Struct<'a> {
+	pub(in crate::Source::Parse::Module) fn Expression_Command_Id(
+		&self,
+
+		Expression:&Expression<'a>,
+	) -> Option<String> {
+		let Expression = Unwrap_Expression(Expression);
+
+		match Expression {
+			Expression::StringLiteral(Literal) => {
+				Literal.value.as_str().map(|Each| Each.to_string())
+			},
+
+			Expression::Identifier(ID) => {
+				self.Const_Strings.get(ID.name.as_str()).cloned()
+			},
+
+			_ => None,
+		}
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,25 +99,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use super::Struct;
-
-impl<'a> Struct<'a> {
-	pub(in crate::Source::Parse::Module) fn Expression_Command_Id(
-		&self,
-
-		Expression:&Expression<'a>,
-	) -> Option<String> {
-		let Expression = Unwrap_Expression(Expression);
-
-		match Expression {
-			Expression::StringLiteral(Literal) => {
-				Literal.value.as_str().map(|Each| Each.to_string())
-			},
-
-			Expression::Identifier(ID) => {
-				self.Const_Strings.get(ID.name.as_str()).cloned()
-			},
-
-			_ => None,
-		}
-	}
-}

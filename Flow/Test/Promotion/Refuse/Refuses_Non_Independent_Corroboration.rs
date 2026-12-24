@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Refuse::Refuses_Non_Independent_Corroboration` of `Flow::Test::Promotion`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, Promotion, RouteState};
-
 /// Proves non-independent corroboration evidence is refused.
 #[test]
 fn Fn() {
@@ -42,3 +32,13 @@ fn Fn() {
 
 	assert!(Error.contains("Corroboration_Not_Independent"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, Promotion, RouteState};

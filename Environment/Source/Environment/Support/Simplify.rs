@@ -11,8 +11,6 @@
 //!
 //! - Handles the `\\?\` and `\\?\UNC\` prefixes only.
 
-use std::path::PathBuf;
-
 /// Removes a Windows verbatim `\\?\` prefix so the generated `tsconfig.json`
 /// and `Manifest.json` carry plain absolute paths that TypeScript and pnpm
 /// accept. On other hosts the path is unchanged.
@@ -32,3 +30,5 @@ pub(in super::super) fn Fn(Path:PathBuf) -> PathBuf {
 
 	Path
 }
+
+use std::path::PathBuf;

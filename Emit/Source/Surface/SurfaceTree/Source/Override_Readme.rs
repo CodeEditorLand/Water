@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Source::Override_Readme` of `Emit::SurfaceTree`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
 /// Renders the override scaffold README for `Name`.
 pub(crate) fn Fn(Name:&str) -> String {
 	let mut Out = Hosted::Text::Builder::Struct::New();
@@ -38,3 +33,8 @@ pub(crate) fn Fn(Name:&str) -> String {
 
 	Out.Finish()
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;

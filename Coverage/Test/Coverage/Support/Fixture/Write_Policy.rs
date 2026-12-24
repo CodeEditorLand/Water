@@ -4,6 +4,24 @@
 //!
 //! - Leaf `Support::Fixture::Write_Policy` of `Coverage::Test::Coverage`; the parent router contract applies.
 
+/// Writes `<Dir>/Policy.json` rows with `Surface` names.
+pub fn Fn(Dir:&Path, Surfaces:&[&str]) {
+	let Rows:Vec<serde_json::Value> = Surfaces
+		.iter()
+		.map(|Surface| {
+			json!({
+				"Effect": "Read",
+				"Skip": false,
+				"Strategy": "Fuzz",
+				"Surface": Surface
+			})
+		})
+		.collect();
+
+	JSON::Write::Fn(&Dir.join("Policy.json"), &json!({ "surfaces": Rows }))
+		.expect("write Policy.json");
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -23,21 +41,3 @@ use ::Schema::Schema::Shape::{
 	Method_Param::Struct as Method_Param,
 	Model::Struct as Model,
 };
-
-/// Writes `<Dir>/Policy.json` rows with `Surface` names.
-pub fn Fn(Dir:&Path, Surfaces:&[&str]) {
-	let Rows:Vec<serde_json::Value> = Surfaces
-		.iter()
-		.map(|Surface| {
-			json!({
-				"Effect": "Read",
-				"Skip": false,
-				"Strategy": "Fuzz",
-				"Surface": Surface
-			})
-		})
-		.collect();
-
-	JSON::Write::Fn(&Dir.join("Policy.json"), &json!({ "surfaces": Rows }))
-		.expect("write Policy.json");
-}

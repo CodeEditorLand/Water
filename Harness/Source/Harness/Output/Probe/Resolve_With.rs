@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Resolve_With` of `Harness::Harness::Output::Probe`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use super::Canonical;
-
 /// Pure resolution step with an explicit fallback path (for tests and callers
 /// that resolve the Land default elsewhere).
 ///
@@ -45,3 +41,7 @@ pub fn Fn(
 
 	Err("Probe_Missing".into())
 }
+
+use std::path::{Path, PathBuf};
+
+use super::Canonical;

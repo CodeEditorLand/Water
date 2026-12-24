@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Route::Control_Port_Is_Partitioned_Out_Of_Gap` of `Coverage::Test::Coverage`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use tempfile::TempDir;
-
-use ::Coverage::Coverage;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::{
-	Field::Struct as Field,
-	Interface::Struct as Interface,
-	Method::Struct as Method,
-	Method_Param::Struct as Method_Param,
-	Model::Struct as Model,
-};
-
 /// Checks that `CDP/switch` is classified as a control surface: it is reported
 /// under `control`, never enters `unmatched` or the route gap, and `Check`
 /// still passes with a closed route partition.
@@ -91,3 +71,23 @@ fn Fn() {
 		"unexpected detail: {Detail}"
 	);
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use tempfile::TempDir;
+
+use ::Coverage::Coverage;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

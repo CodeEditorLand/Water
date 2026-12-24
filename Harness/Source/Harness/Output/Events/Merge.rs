@@ -4,9 +4,6 @@
 //!
 //! - Leaf `Merge` of `Harness::Harness::Output::Events`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
 /// Appends drained rows into the durable store, one `drain` session per
 /// target, skipping rows already present in the store after `Mark` (the live
 /// socket mirror). A target with no drained rows still gets an empty session
@@ -96,3 +93,6 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;

@@ -8,10 +8,6 @@
 //!
 //! - Offline path only; no pnpm install is run.
 
-use Hosted::{File, JSON};
-
-use super::Scratch::Fn as Scratch;
-
 /// Checks the `extension` manifest fields and absence of `tsconfig.json`.
 #[test]
 fn Fn() {
@@ -53,3 +49,7 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use Hosted::{File, JSON};
+
+use super::Scratch::Fn as Scratch;

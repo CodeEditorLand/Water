@@ -4,6 +4,14 @@
 //!
 //! - Leaf `Support::Resolved_Type` of `Policy::Source::Graph`; the parent router contract applies.
 
+pub(in crate::Source::Graph) enum Enum {
+	/// A class instance in a module (`Target_Path`, `Target_Class`).
+	Instance(String, String),
+
+	/// A service interface resolved through `Rules::Service_Channel::Fn`.
+	Service(String),
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
 use Schema::Schema::Protocol::Struct as Protocol;
@@ -34,11 +42,3 @@ use crate::Source::Graph::Resolve::Resolve_Class::Fn as Resolve_Class;
 use crate::Source::Graph::Resolve::Resolve_Function::Fn as Resolve_Function;
 use crate::Source::Graph::Resolve::Resolve_Import_Path::Fn as Resolve_Import_Path;
 use crate::Source::Graph::Support::Is_Builtin::Fn as Is_Builtin;
-
-pub(in crate::Source::Graph) enum Enum {
-	/// A class instance in a module (`Target_Path`, `Target_Class`).
-	Instance(String, String),
-
-	/// A service interface resolved through `Rules::Service_Channel::Fn`.
-	Service(String),
-}

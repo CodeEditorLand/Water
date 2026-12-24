@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Fixture_Routes` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// The fixture route rows used by emission and determinism tests.
 pub(crate) fn Fn() -> Vec<Value> {
 	vec![
@@ -62,3 +57,8 @@ pub(crate) fn Fn() -> Vec<Value> {
 		),
 	]
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Observed_Of` of `Reverse::Reverse::Input`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
 /// Observed normalized surfaces and raw unmatched ports from the events file.
 pub(in crate::Reverse) fn Fn(
 	WaterDir:&Path,
@@ -62,3 +58,7 @@ pub(in crate::Reverse) fn Fn(
 
 	Ok((Observed, Unmatched))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;

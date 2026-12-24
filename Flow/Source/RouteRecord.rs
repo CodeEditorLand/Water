@@ -26,10 +26,6 @@
 //! - Does not read `Mountain/Configuration/Source/Route.rs` or the notes at
 //!   runtime; tests pin the explicit tables against them.
 
-use std::path::Path;
-
-use serde_json::Value;
-
 mod Target_Dir;
 
 pub mod Rows;
@@ -49,3 +45,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Ok(Document)
 }
+
+use std::path::Path;
+
+use serde_json::Value;

@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Route::Fn_Refuses_Route_Section_Without_Product_Rows` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Proves a `routes` section with no product/valid rows is refused before
 /// writing.
 #[test]
@@ -39,3 +34,8 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

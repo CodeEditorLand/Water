@@ -4,49 +4,6 @@
 //!
 //! - Leaf `Commands_Function` of `LibraryExtension::Synthetic::Codegen`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		Argument,
-		ArrayExpressionElement,
-		ArrowFunctionBody,
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-		FunctionBody,
-		FunctionType,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		VariableDeclarationKind,
-		VariableDeclarator,
-	},
-	builder::AstBuilder,
-};
-use oxc_codegen::Codegen;
-use oxc_span::{SPAN, SourceType};
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use super::Expression::{
-	Arguments_Of,
-	Arrow_Call,
-	Call_Expression,
-	Identifier,
-	Member,
-	String_Expression,
-};
-use super::Statement::{
-	Const_Statement,
-	Expression_Statement,
-	Function_Declaration,
-	Return_Statement,
-};
-
 /// Builds the command-registration function with one push per method.
 pub(super) fn Fn<'a>(
 	Methods:&[&Method],
@@ -118,3 +75,46 @@ pub(super) fn Fn<'a>(
 
 	Function_Declaration::Fn("__WaterSyntheticCommands", Body, Allocator)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		Argument,
+		ArrayExpressionElement,
+		ArrowFunctionBody,
+		BindingIdentifier,
+		BindingPattern,
+		Expression,
+		FormalParameter,
+		FormalParameterKind,
+		FormalParameters,
+		FunctionBody,
+		FunctionType,
+		ObjectPropertyKind,
+		Program,
+		PropertyKey,
+		Statement,
+		VariableDeclarationKind,
+		VariableDeclarator,
+	},
+	builder::AstBuilder,
+};
+use oxc_codegen::Codegen;
+use oxc_span::{SPAN, SourceType};
+use Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use super::Expression::{
+	Arguments_Of,
+	Arrow_Call,
+	Call_Expression,
+	Identifier,
+	Member,
+	String_Expression,
+};
+use super::Statement::{
+	Const_Statement,
+	Expression_Statement,
+	Function_Declaration,
+	Return_Statement,
+};

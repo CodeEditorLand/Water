@@ -126,10 +126,6 @@
 //!   Element trees; the override `Module.rs`, `Matrix.rs` and `README.md`
 //!   index/docs writes are not counted.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
 pub(crate) mod Write_Manifest;
 
 mod Support;
@@ -439,8 +435,6 @@ pub fn Fn(
 
 		let Body = Hosted::Code::Pretty::Fn(
 			quote! {
-				use super::Contract::Surface;
-
 				/// Tile id.
 				pub const TILE:&str = #Tile;
 
@@ -462,6 +456,8 @@ pub fn Fn(
 						Err(format!("Passthrough:{}", self::SURFACE))
 					}
 				}
+
+				use super::Contract::Surface;
 			},
 			&format!("//! # {}", Surface),
 		);
@@ -1038,3 +1034,7 @@ pub fn Fn(
 
 	Ok(Count)
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;

@@ -4,6 +4,26 @@
 //!
 //! - Leaf `Entry::Fn` of `Policy::Source::Parse`; the parent router contract applies.
 
+pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> {
+	let Parsed = Parse_Editor(Editor)?;
+
+	Graph::Build::Fn(Graph::Input::Struct {
+		Modules:Parsed.Modules,
+
+		Protocol:Parsed.Protocol,
+
+		Commands:Parsed.Commands,
+
+		Inputs:Parsed.Inputs,
+
+		Source_Digest:Parsed.Source_Digest,
+
+		Parser:Parser_Version.to_string(),
+
+		Editor_Commit:Parsed.Editor_Commit,
+	})
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol;
@@ -24,23 +44,3 @@ use crate::Source::Parse::Support::Discover_Command_Files::Fn as Discover_Comman
 use crate::Source::Parse::Support::All_Calls::Fn as All_Calls;
 use crate::Source::Parse::Entry::Graph::Fn as Graph_Fn;
 use crate::Source::Parse::Entry::Editor::Fn as Editor_Fn;
-
-pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> {
-	let Parsed = Parse_Editor(Editor)?;
-
-	Graph::Build::Fn(Graph::Input::Struct {
-		Modules:Parsed.Modules,
-
-		Protocol:Parsed.Protocol,
-
-		Commands:Parsed.Commands,
-
-		Inputs:Parsed.Inputs,
-
-		Source_Digest:Parsed.Source_Digest,
-
-		Parser:Parser_Version.to_string(),
-
-		Editor_Commit:Parsed.Editor_Commit,
-	})
-}

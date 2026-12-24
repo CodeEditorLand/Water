@@ -4,6 +4,48 @@
 //!
 //! - Leaf `Collect::Command_Collector::Expression_Handler` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+impl<'a> Struct<'a> {
+	pub(in crate::Source::Parse::Module) fn Expression_Handler(
+		&self,
+
+		Expression:&Expression<'a>,
+
+		ID:&str,
+	) -> Option<Command_Handler> {
+		let Expression = Unwrap_Expression(Expression);
+
+		match Expression {
+			Expression::ArrowFunctionExpression(Arrow) => {
+				Some(Command_Handler::Inline(Collect_Arrow_Function(
+					&format!("Command:{}", ID),
+					None,
+					Arrow,
+					self.Text,
+				)))
+			},
+
+			Expression::FunctionExpression(Function) => {
+				Some(Command_Handler::Inline(Collect_Function_Body(
+					&format!("Command:{}", ID),
+					None,
+					&Function.params.items,
+					Function.body.as_deref(),
+					None,
+					Function.r#async,
+					Function.span.start,
+					self.Text,
+				)))
+			},
+
+			Expression::Identifier(Id_Ref) => {
+				Some(Command_Handler::Named(Id_Ref.name.to_string()))
+			},
+
+			_ => None,
+		}
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,45 +119,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use super::Struct;
-
-impl<'a> Struct<'a> {
-	pub(in crate::Source::Parse::Module) fn Expression_Handler(
-		&self,
-
-		Expression:&Expression<'a>,
-
-		ID:&str,
-	) -> Option<Command_Handler> {
-		let Expression = Unwrap_Expression(Expression);
-
-		match Expression {
-			Expression::ArrowFunctionExpression(Arrow) => {
-				Some(Command_Handler::Inline(Collect_Arrow_Function(
-					&format!("Command:{}", ID),
-					None,
-					Arrow,
-					self.Text,
-				)))
-			},
-
-			Expression::FunctionExpression(Function) => {
-				Some(Command_Handler::Inline(Collect_Function_Body(
-					&format!("Command:{}", ID),
-					None,
-					&Function.params.items,
-					Function.body.as_deref(),
-					None,
-					Function.r#async,
-					Function.span.start,
-					self.Text,
-				)))
-			},
-
-			Expression::Identifier(Id_Ref) => {
-				Some(Command_Handler::Named(Id_Ref.name.to_string()))
-			},
-
-			_ => None,
-		}
-	}
-}

@@ -22,14 +22,6 @@
 //! - Each call leaks one `Capturing::Struct` system via `Box::leak`; tsrs keeps
 //!   process-wide state, so tests serialize with a lock.
 
-use std::path::Path;
-
-use Hosted::JSON;
-use tsrs_core::context::Context;
-use tsrs_execute::{execute, tsc, tsc::ExitStatus};
-
-use super::Capturing;
-
 /// Type-checks `Dir/tsconfig.json` with tsrs, writes `<Dir>/diagnostics.json`
 /// and returns the structured report.
 ///
@@ -78,3 +70,11 @@ pub fn Fn(Dir:&Path) -> Result<serde_json::Value, String> {
 
 	Ok(Report)
 }
+
+use std::path::Path;
+
+use Hosted::JSON;
+use tsrs_core::context::Context;
+use tsrs_execute::{execute, tsc, tsc::ExitStatus};
+
+use super::Capturing;

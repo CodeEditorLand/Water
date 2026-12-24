@@ -9,8 +9,6 @@
 //!
 //! - Returns the write refusal from `Emit::Write` naming the path.
 
-use std::path::Path;
-
 /// Writes `<Dir>/Summary.json` for `Selection`.
 ///
 /// # Errors
@@ -28,3 +26,5 @@ pub fn Fn(
 		&super::Source::Fn(Selection, Artifacts),
 	)
 }
+
+use std::path::Path;

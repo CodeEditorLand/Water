@@ -4,16 +4,6 @@
 //!
 //! - Leaf `RouteSection::RouteState_Route_Section_Preserves_Surface_ProductTile` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves rerunning `RouteState::Fn::Fn` keeps a promoted surface `ProductTile`
 /// while the full route section is rebuilt, and the ledger stays valid.
 #[test]
@@ -50,3 +40,13 @@ fn Fn() {
 
 	RouteState::Check::Fn(&Dir).expect("ledger check");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

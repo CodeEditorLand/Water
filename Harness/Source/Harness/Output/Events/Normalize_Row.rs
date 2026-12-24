@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Normalize_Row` of `Harness::Harness::Output::Events`; the parent router contract applies.
 
-use serde_json::Value;
-
 /// Rewrites a row-shaped object through the wire `Row::Struct` conversion so
 /// drained and store-exported events share the same keys.
 pub(in crate::Harness::Output::Events) fn Fn(Value:Value) -> Value {
@@ -17,3 +15,5 @@ pub(in crate::Harness::Output::Events) fn Fn(Value:Value) -> Value {
 
 	Value
 }
+
+use serde_json::Value;

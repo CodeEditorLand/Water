@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Tree::Fn_Generated_Tree_Compiles` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks that the emitted tree compiles with `rustc --edition 2024`.
 #[test]
 fn Fn() {
@@ -58,3 +54,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

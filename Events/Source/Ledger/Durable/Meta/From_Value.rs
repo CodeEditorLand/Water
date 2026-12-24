@@ -12,8 +12,6 @@
 //!
 //! - `path` defaults to empty when absent.
 
-use super::Struct;
-
 impl Struct {
 	/// Parses session metadata from its wire object.
 	pub fn From_Value(Value:&serde_json::Value) -> Result<Self, String> {
@@ -40,3 +38,5 @@ impl Struct {
 		})
 	}
 }
+
+use super::Struct;

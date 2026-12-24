@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Repo::Commit` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Initialises a git repository at `Dir` and commits `Files` as `fixture`.
 pub fn Fn(Dir:&Path, Files:&[(&str, &str)]) {
 	let Repo = git2::Repository::init(Dir).expect("init repo");
@@ -32,3 +28,7 @@ pub fn Fn(Dir:&Path, Files:&[(&str, &str)]) {
 			.expect("commit");
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

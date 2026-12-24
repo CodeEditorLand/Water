@@ -4,6 +4,28 @@
 //!
 //! - Leaf `Collect::Command_Collector` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) struct Struct<'a> {
+	pub(in crate::Source::Parse::Module) Text:&'a str,
+
+	pub(in crate::Source::Parse::Module) Path:String,
+
+	pub(in crate::Source::Parse::Module) Const_Strings:BBTreeMap<String, String>,
+
+	pub(in crate::Source::Parse::Module) Registrations:Vec<Command_Registration>,
+}
+
+pub mod Command_Id;
+
+pub mod Expression_Command_Id;
+
+pub mod Expression_Handler;
+
+pub mod Handler;
+
+pub mod ImplVisit;
+
+pub mod Registration;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,25 +97,3 @@ use crate::Source::Parse::Module::Expression::Simple_Type_Name::Fn as Simple_Typ
 use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Name;
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
-
-pub(in crate::Source::Parse::Module) struct Struct<'a> {
-	pub(in crate::Source::Parse::Module) Text:&'a str,
-
-	pub(in crate::Source::Parse::Module) Path:String,
-
-	pub(in crate::Source::Parse::Module) Const_Strings:BBTreeMap<String, String>,
-
-	pub(in crate::Source::Parse::Module) Registrations:Vec<Command_Registration>,
-}
-
-pub mod Command_Id;
-
-pub mod Expression_Command_Id;
-
-pub mod Expression_Handler;
-
-pub mod Handler;
-
-pub mod ImplVisit;
-
-pub mod Registration;

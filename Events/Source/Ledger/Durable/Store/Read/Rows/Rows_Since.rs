@@ -12,8 +12,6 @@
 //!
 //! - Reads the in-memory table; no journal replay.
 
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Reads rows for `Session` with `Seq >= Cursor`, in sequence order.
 	pub fn Rows_Since(
@@ -39,3 +37,5 @@ impl Struct {
 		Ok(Out)
 	}
 }
+
+use crate::Ledger::Durable::Store::Struct;

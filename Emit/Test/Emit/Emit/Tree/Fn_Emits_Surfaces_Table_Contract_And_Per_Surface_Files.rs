@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Tree::Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the emitted files, row table, contract runtime and default module.
 #[test]
 fn Fn() {
@@ -224,3 +220,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

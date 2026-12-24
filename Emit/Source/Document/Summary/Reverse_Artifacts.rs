@@ -13,8 +13,6 @@
 //! - Reports the reverse output already present; a directory with no reverse
 //!   output reports an empty list.
 
-use std::path::Path;
-
 /// Derives the sorted reverse-pass artifact list relative to `WaterDir`.
 ///
 /// The reverse pass owns the artifact paths: `Reverse::Reverse::Fn::Fn` writes them
@@ -61,3 +59,5 @@ pub fn Fn(WaterDir:&Path) -> Vec<String> {
 
 	Vec::new()
 }
+
+use std::path::Path;

@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Scenarios_Of` of `Parity::Parity::UI::Scenarios`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
-use super::{Scenarios_From_Package, Slashed};
-
 /// Loads generated scenarios from `UI.json`, `UIScenarios.json` or a package's
 /// `contributes` (`commands`, `menus`, `views`).
 pub(in crate::Parity::Comparison::UI) fn Fn(
@@ -72,3 +66,9 @@ pub(in crate::Parity::Comparison::UI) fn Fn(
 
 	Ok(("none".to_string(), Vec::new()))
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use super::{Scenarios_From_Package, Slashed};

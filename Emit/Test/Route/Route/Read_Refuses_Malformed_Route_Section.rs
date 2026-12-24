@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Route::Read_Refuses_Malformed_Route_Section` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Proves malformed route rows and a non-array `routes` section are refused
 /// by `Route::Read::Fn`.
 #[test]
@@ -96,3 +91,8 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

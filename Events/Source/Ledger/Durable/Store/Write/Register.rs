@@ -11,9 +11,6 @@
 //!
 //! - Mutates the in-memory tables only after the journal commit succeeds.
 
-use crate::Ledger::Durable::Meta::Struct as Meta;
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Registers a session and returns its id (1-based, increasing).
 	pub fn Register(&mut self, Meta:&Meta) -> Result<u64, String> {
@@ -38,3 +35,6 @@ impl Struct {
 		Ok(ID)
 	}
 }
+
+use crate::Ledger::Durable::Meta::Struct as Meta;
+use crate::Ledger::Durable::Store::Struct;

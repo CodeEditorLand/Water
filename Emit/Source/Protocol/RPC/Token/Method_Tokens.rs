@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Token::Method_Tokens` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Digest::Digest::Fn as Digest;
-use crate::RPC::Digest::Method_Digest::Fn as Method_Digest;
-use crate::RPC::Record::Method_Row::Struct as Method_Row;
-use crate::RPC::Row::Struct as Row;
-
 /// Builds the method `Method` table tokens for Mountain.
 pub(crate) fn Fn(Rows:&[Method_Row]) -> TokenStream {
 	let Digest = Method_Digest(Rows);
@@ -79,3 +69,13 @@ pub(crate) fn Fn(Rows:&[Method_Row]) -> TokenStream {
 		}
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Digest::Digest::Fn as Digest;
+use crate::RPC::Digest::Method_Digest::Fn as Method_Digest;
+use crate::RPC::Record::Method_Row::Struct as Method_Row;
+use crate::RPC::Row::Struct as Row;

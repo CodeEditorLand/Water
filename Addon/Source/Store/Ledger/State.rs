@@ -9,8 +9,8 @@
 //!
 //! - An empty cell; `Lock::Fn` initializes it.
 
-use std::sync::{Mutex, OnceLock};
-
 /// Process-wide runtime, initialized on first use.
 pub(super) static Const:OnceLock<Mutex<super::Runtime::Struct>> =
 	OnceLock::new();
+
+use std::sync::{Mutex, OnceLock};

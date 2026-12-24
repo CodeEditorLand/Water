@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Generator::Same_Family_Sources_Are_Not_Independent` of `Flow::Test::Corroboration`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, RouteState};
-
 /// Proves same-family source pairs are never independent: Harness+Replay
 /// (Probe lineage) and Policy+Unobservable (Static lineage).
 #[test]
@@ -121,3 +111,13 @@ fn Fn() {
 
 	assert_eq!(Policy_Unobservable["Agree"], json!(true));
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, RouteState};

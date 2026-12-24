@@ -12,8 +12,6 @@
 //!
 //! - An empty batch returns `Ok(Vec::new())` without writing.
 
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Appends a batch of rows to `Session` in one journal write; returns the
 	/// sequence numbers assigned to the rows.
@@ -73,3 +71,5 @@ impl Struct {
 		Ok(Seqs)
 	}
 }
+
+use crate::Ledger::Durable::Store::Struct;

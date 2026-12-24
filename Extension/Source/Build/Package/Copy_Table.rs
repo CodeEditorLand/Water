@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Copy_Table` of `LibraryExtension::Build::Package`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
 /// Copies the shared `SurfaceTable.json` and `SurfaceTable.ts` beside
 /// `extension.js` when present in `WaterDir`.
 ///
@@ -23,3 +21,5 @@ pub fn Fn(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};

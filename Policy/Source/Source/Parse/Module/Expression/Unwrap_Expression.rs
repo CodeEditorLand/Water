@@ -5,6 +5,40 @@
 //! - `Unwrap_Expression(<Expression>) -> &Expression`: unwraps parentheses,
 //!   assertions and `await`.
 
+pub fn Fn<'a>(
+	mut Expression:&'a Expression<'a>,
+) -> &'a Expression<'a> {
+	loop {
+		match Expression {
+			Expression::ParenthesizedExpression(Paren) => {
+				Expression = &Paren.expression;
+			},
+
+			Expression::TSNonNullExpression(Non_Null) => {
+				Expression = &Non_Null.expression;
+			},
+
+			Expression::TSAsExpression(As) => {
+				Expression = &As.expression;
+			},
+
+			Expression::TSSatisfiesExpression(Satisfies) => {
+				Expression = &Satisfies.expression;
+			},
+
+			Expression::TSTypeAssertion(Assertion) => {
+				Expression = &Assertion.expression;
+			},
+
+			Expression::AwaitExpression(Await) => {
+				Expression = &Await.argument;
+			},
+
+			_ => return Expression,
+		}
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -76,37 +110,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub fn Fn<'a>(
-	mut Expression:&'a Expression<'a>,
-) -> &'a Expression<'a> {
-	loop {
-		match Expression {
-			Expression::ParenthesizedExpression(Paren) => {
-				Expression = &Paren.expression;
-			},
-
-			Expression::TSNonNullExpression(Non_Null) => {
-				Expression = &Non_Null.expression;
-			},
-
-			Expression::TSAsExpression(As) => {
-				Expression = &As.expression;
-			},
-
-			Expression::TSSatisfiesExpression(Satisfies) => {
-				Expression = &Satisfies.expression;
-			},
-
-			Expression::TSTypeAssertion(Assertion) => {
-				Expression = &Assertion.expression;
-			},
-
-			Expression::AwaitExpression(Await) => {
-				Expression = &Await.argument;
-			},
-
-			_ => return Expression,
-		}
-	}
-}

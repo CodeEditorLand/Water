@@ -8,7 +8,7 @@
 //!
 //! - Never fails; it only reads the atomic flag.
 
-use std::sync::atomic::Ordering;
-
 /// Reads the switch.
 pub fn Fn() -> bool { super::Flag::Const.load(Ordering::SeqCst) }
+
+use std::sync::atomic::Ordering;

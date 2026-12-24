@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Activate` of `Harness::Harness::ExtHost::Session::Contract::Session`; the parent router contract applies.
 
-use std::time::Duration;
-
-use super::Struct;
-use crate::Harness::ExtHost::Session::Contract::Command::Enum as Command;
-use crate::Harness::Stage::Activate::Contract::ExtHostWorkspace;
-use crate::Harness::Stage::Activate::Data::Workspace_Args;
-
 impl Struct {
 	/// Waits for the extension host to finish `Initialized`, then sends
 	/// `$initializeWorkspace` to start extension activation.
@@ -50,3 +43,10 @@ impl Struct {
 			.map_err(|_| "ExtHost_Activate_Failed".to_string())
 	}
 }
+
+use std::time::Duration;
+
+use super::Struct;
+use crate::Harness::ExtHost::Session::Contract::Command::Enum as Command;
+use crate::Harness::Stage::Activate::Contract::ExtHostWorkspace;
+use crate::Harness::Stage::Activate::Data::Workspace_Args;

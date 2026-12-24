@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Read` of `ResearchKeys::Ledger`; the parent router contract applies.
 
-use std::path::Path;
-
-use serde_json::Value;
-
 /// Reads one ledger from `<WaterDir>/<Relative>`.
 ///
 /// # Errors
@@ -25,3 +21,7 @@ pub fn Fn(WaterDir:&Path, Relative:&str) -> Result<Value, String> {
 		format!("Ledger_Malformed: {}: {Error}", Path.display())
 	})
 }
+
+use std::path::Path;
+
+use serde_json::Value;

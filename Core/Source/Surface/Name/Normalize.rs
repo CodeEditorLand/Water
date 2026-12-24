@@ -12,10 +12,6 @@
 //! - Exact names or final `/` segments only; no fuzzy or case-insensitive
 //!   matching.
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Surface::Identity::Surface;
-
 /// Normalizes one observed `Port` 1:1 to an exact declared surface: the whole
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (unmatched).
@@ -36,3 +32,7 @@ pub fn Fn(
 
 	None
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Surface::Identity::Surface;

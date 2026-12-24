@@ -1,7 +1,5 @@
 //! # Addon::Probe::Native::Tests::Read_Handles_Null_And_CString: null and valid C strings both decode without panicking
 
-use std::ffi::CString;
-
 /// Null and valid C strings both decode without panicking.
 #[test]
 fn Fn() {
@@ -14,3 +12,5 @@ fn Fn() {
 		"Libuv/fs/open"
 	);
 }
+
+use std::ffi::CString;

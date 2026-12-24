@@ -20,8 +20,6 @@
 //! - Does not reject extra `Selection` entries that name no port.
 //! - Does not reject duplicate port ids or validate wire atoms.
 
-use bbtree::unsync::BBTreeMap;
-
 /// Validates `Selection` against `Fabric` and returns the weave.
 pub fn Fn(
 	Fabric:&crate::Fabric::Struct,
@@ -53,3 +51,5 @@ pub fn Fn(
 
 	Ok(crate::Weave::Struct { ID:ID.into(), Selection:Selection.clone() })
 }
+
+use bbtree::unsync::BBTreeMap;

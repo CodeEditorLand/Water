@@ -9,8 +9,6 @@
 //!
 //! - Returns `None` when the session has no rows.
 
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// The highest sequence stored for `Session`, if any.
 	pub fn Last_Seq(&self, Session:u64) -> Option<u64> {
@@ -20,3 +18,5 @@ impl Struct {
 			.map(|(Key, _)| Key.1)
 	}
 }
+
+use crate::Ledger::Durable::Store::Struct;

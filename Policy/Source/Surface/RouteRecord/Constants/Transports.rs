@@ -4,6 +4,19 @@
 //!
 //! - Leaf `Constants::Transports` of `Policy::Surface::RouteRecord`; the parent router contract applies.
 
+/// Core transport dimension values (Variants §8, plus Vine gRPC and gRPC-web).
+pub const Const:[&str; 9] = [
+	"ServerWS",
+	"TauriIPC",
+	"TauriChannel",
+	"TauriEvents",
+	"WebSocketDirect",
+	"VineGRPC",
+	"VineGRPCWeb",
+	"ElectronIPC",
+	"None",
+];
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use crate::Surface::RouteRecord::Constants::Shells::Const as SHELLS;
@@ -23,16 +36,3 @@ use crate::Surface::RouteRecord::Named_Rows::Fn as Named_Rows;
 use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
-
-/// Core transport dimension values (Variants §8, plus Vine gRPC and gRPC-web).
-pub const Const:[&str; 9] = [
-	"ServerWS",
-	"TauriIPC",
-	"TauriChannel",
-	"TauriEvents",
-	"WebSocketDirect",
-	"VineGRPC",
-	"VineGRPCWeb",
-	"ElectronIPC",
-	"None",
-];

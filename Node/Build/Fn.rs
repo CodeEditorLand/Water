@@ -21,12 +21,6 @@
 //! - Does not pass extra configure or make arguments beyond those above.
 //! - Does not remove any untracked file other than `lib/surveyor.js`.
 
-use std::path::{Path, PathBuf};
-
-use super::Clean;
-use super::Support::Git::{Apply, Reset, Tracked};
-use super::Support::Toolchain::{Build, Canonical};
-
 /// Applies `Patch`, builds Node into `Prefix`, resets `Repo`, returns `node`.
 ///
 /// # Errors
@@ -62,3 +56,9 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 
 	Ok(Binary)
 }
+
+use std::path::{Path, PathBuf};
+
+use super::Clean;
+use super::Support::Git::{Apply, Reset, Tracked};
+use super::Support::Toolchain::{Build, Canonical};

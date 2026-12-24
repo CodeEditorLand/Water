@@ -4,6 +4,20 @@
 //!
 //! - Leaf `Classification::Aggregate_Unresolved` of `Policy::Surface::Classify`; the parent router contract applies.
 
+pub(in crate::Surface::Classify) fn Fn(Graph:&Graph, Nodes:&[String]) -> Vec<String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+
+	for Node in Nodes {
+		if let Some(Facts) = Graph.Unresolved.get(Node) {
+			for Fact in Facts {
+				Out.insert(format!("{}: {}", Node, Fact));
+			}
+		}
+	}
+
+	Out.into_iter().collect()
+}
+
 use std::collections::VecDeque;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::json;
@@ -31,17 +45,3 @@ use crate::Surface::Classify::Classification::Closure_Digest::Fn as Closure_Dige
 use crate::Surface::Classify::Classification::Row_Digest::Fn as Row_Digest;
 use crate::Surface::Classify::Classification::Count::Fn as Count;
 use crate::Surface::Classify::Classification::Document_Digest::Fn as Document_Digest;
-
-pub(in crate::Surface::Classify) fn Fn(Graph:&Graph, Nodes:&[String]) -> Vec<String> {
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
-
-	for Node in Nodes {
-		if let Some(Facts) = Graph.Unresolved.get(Node) {
-			for Fact in Facts {
-				Out.insert(format!("{}: {}", Node, Fact));
-			}
-		}
-	}
-
-	Out.into_iter().collect()
-}

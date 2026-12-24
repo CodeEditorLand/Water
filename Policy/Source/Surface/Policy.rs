@@ -21,21 +21,6 @@
 //!   untouched.
 //! - Observed events come from `<Out>`, not from the Editor directory.
 
-use std::path::Path;
-
-use serde_json::Value;
-
-use crate::{
-	Classify,
-	Corroborate,
-	Events,
-	Contract::Model::Output::Struct as Output,
-	Parse,
-	Route,
-	RouteRecord,
-	Rules,
-};
-
 pub mod Policy;
 
 /// Parses, classifies and writes `<Out>/Policy.json`; returns the document.
@@ -106,3 +91,18 @@ pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 		format!("Policy_Serialize: {}: {}", Path.display(), Error)
 	})
 }
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::{
+	Classify,
+	Corroborate,
+	Events,
+	Contract::Model::Output::Struct as Output,
+	Parse,
+	Route,
+	RouteRecord,
+	Rules,
+};

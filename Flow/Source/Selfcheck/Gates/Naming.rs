@@ -4,23 +4,6 @@
 //!
 //! - Leaf `Gates::Naming` of `Flow::Selfcheck`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicUsize, Ordering},
-};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::{Value, json};
-use crate::Selfcheck::Counter::Const as Counter;
-use crate::Selfcheck::Gates::Fixture_Round_Trip::Fn as Fixture_Round_Trip;
-use crate::Selfcheck::Gates::Fixture_Determinism::Fn as Fixture_Determinism;
-use crate::Selfcheck::Tests::Fn as Tests;
-use crate::Selfcheck::Support::Counts::Fn as Counts;
-use crate::Selfcheck::Support::Tail::Fn as Tail;
-use crate::Selfcheck::Support::Canonical::Fn as Canonical;
-use crate::Selfcheck::Support::Scratch_Dir::Fn as Scratch_Dir;
-use crate::Selfcheck::Support::Check::Fn as Check;
-use crate::Selfcheck::Support::Determinism::Fn as Determinism;
-
 pub(in crate::Selfcheck) fn Fn(WaterDir:&Path) -> Result<String, String> {
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
@@ -138,3 +121,20 @@ pub(in crate::Selfcheck) fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 	Ok(format!("{} emitted identifier(s) in schema/dictionary", Emitted.len()))
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::atomic::{AtomicUsize, Ordering},
+};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::{Value, json};
+use crate::Selfcheck::Counter::Const as Counter;
+use crate::Selfcheck::Gates::Fixture_Round_Trip::Fn as Fixture_Round_Trip;
+use crate::Selfcheck::Gates::Fixture_Determinism::Fn as Fixture_Determinism;
+use crate::Selfcheck::Tests::Fn as Tests;
+use crate::Selfcheck::Support::Counts::Fn as Counts;
+use crate::Selfcheck::Support::Tail::Fn as Tail;
+use crate::Selfcheck::Support::Canonical::Fn as Canonical;
+use crate::Selfcheck::Support::Scratch_Dir::Fn as Scratch_Dir;
+use crate::Selfcheck::Support::Check::Fn as Check;
+use crate::Selfcheck::Support::Determinism::Fn as Determinism;

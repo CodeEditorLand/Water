@@ -25,10 +25,6 @@
 	clippy::single_match
 )]
 
-use std::path::PathBuf;
-
-use ResearchKeys::{Boundary, Keys};
-
 /// Runs the research Keys generator or boundary gate.
 fn main() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -87,3 +83,7 @@ fn main() {
 		},
 	}
 }
+
+use std::path::PathBuf;
+
+use ResearchKeys::{Boundary, Keys};

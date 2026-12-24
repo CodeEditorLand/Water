@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Side_Of` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
 /// Derives the side from a shape name prefix.
 pub fn Fn(Shape:&str) -> &'static str {
 	if Shape.starts_with("MainThread") {
@@ -19,3 +14,8 @@ pub fn Fn(Shape:&str) -> &'static str {
 		"Other"
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;

@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Route::Fn_Omits_Route_Table_When_Routes_Absent` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Proves an absent `routes` section emits no `Route.rs` or `Summary.json` and
 /// preserves the existing file count.
 #[test]
@@ -41,3 +36,8 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

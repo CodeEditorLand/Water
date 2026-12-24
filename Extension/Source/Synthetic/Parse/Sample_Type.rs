@@ -9,13 +9,6 @@
 //!
 //! - Type matching is substring-based, not a full TypeScript type checker.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{Argument, ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey},
-	builder::AstBuilder,
-};
-use oxc_span::SPAN;
-
 /// Builds a sample expression for a schema type text.
 pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	let Builder = AstBuilder::new(Allocator);
@@ -142,3 +135,10 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 
 	Expression::new_identifier(SPAN, Allocator.alloc_str("undefined"), &Builder)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{Argument, ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;

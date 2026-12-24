@@ -4,10 +4,6 @@
 //!
 //! - Leaf `With_WaterDir` of `LibraryExtension::Build::Synthetic`; the parent router contract applies.
 
-use std::path::Path;
-
-use super::Build_From;
-
 /// Reads `Schema` (`Schema.json`) and writes the synthetic extension
 /// package from `WaterDir` (`Dictionary.json` and `Policy.json`), or from
 /// the explicit `Policy` path when given.
@@ -31,3 +27,7 @@ pub fn Fn(
 
 	Build_From::Fn(Schema, &Dictionary, WaterDir, Policy, Out)
 }
+
+use std::path::Path;
+
+use super::Build_From;

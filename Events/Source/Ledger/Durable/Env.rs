@@ -10,8 +10,6 @@
 //! - Trims the variable; an unset, empty or whitespace-only value yields
 //!   `None`.
 
-use std::path::PathBuf;
-
 /// Resolves the store path from `WATER_EVENTS_STORE`, else `None`.
 pub fn Fn() -> Option<PathBuf> {
 	std::env::var("WATER_EVENTS_STORE")
@@ -20,3 +18,5 @@ pub fn Fn() -> Option<PathBuf> {
 		.filter(|Value| !Value.is_empty())
 		.map(PathBuf::from)
 }
+
+use std::path::PathBuf;

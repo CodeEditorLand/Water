@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Support::MakeMeta` of `Events::Test::Events`; the parent router contract applies.
 
-use ::Events::{
-	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
-	Record::{Row, Serialize},
-};
-
 /// Builds probe session metadata with the given source path.
 pub fn Fn(Path:&str) -> Meta {
 	Meta {
@@ -17,3 +12,8 @@ pub fn Fn(Path:&str) -> Meta {
 		Revision:"1".to_string(),
 	}
 }
+
+use ::Events::{
+	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
+	Record::{Row, Serialize},
+};

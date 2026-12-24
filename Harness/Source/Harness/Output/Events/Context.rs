@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Context` of `Harness::Harness::Output::Events`; the parent router contract applies.
 
-use std::path::Path;
-
 /// The run facts recorded beside the events.
 pub struct Struct<'a> {
 	/// The VS Code checkout the run used.
@@ -26,3 +24,5 @@ pub struct Struct<'a> {
 	/// The harness output root.
 	pub WaterDir:&'a Path,
 }
+
+use std::path::Path;

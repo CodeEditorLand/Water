@@ -11,10 +11,6 @@
 //!
 //! - A pure JSON builder; it does not verify installed packages.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
 /// The `Manifest.json` written for a provisioned environment.
 pub(super) fn Fn(
 	EditorAbs:&Path,
@@ -36,3 +32,7 @@ pub(super) fn Fn(
 		"roots": Roots
 	})
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

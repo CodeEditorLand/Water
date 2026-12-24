@@ -11,8 +11,6 @@
 //!
 //! - Pure path resolution; it does not check that any ledger exists.
 
-use std::path::{Path, PathBuf};
-
 /// Resolves the directory holding the Water ledgers through the shared
 /// Substrate marker resolver.
 pub(super) fn Fn(WaterDir:&Path) -> PathBuf {
@@ -22,3 +20,5 @@ pub(super) fn Fn(WaterDir:&Path) -> PathBuf {
 		&["Coverage.json", "RouteState.json", "Routes.json", "Policy.json"],
 	)
 }
+
+use std::path::{Path, PathBuf};

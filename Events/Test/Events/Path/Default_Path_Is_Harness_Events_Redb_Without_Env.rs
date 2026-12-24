@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Path::Default_Path_Is_Harness_Events_Redb_Without_Env` of `Events::Test::Events`; the parent router contract applies.
 
-use ::Events::{
-	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
-	Record::{Row, Serialize},
-};
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
@@ -20,3 +15,8 @@ fn Fn() {
 		);
 	}
 }
+
+use ::Events::{
+	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
+	Record::{Row, Serialize},
+};

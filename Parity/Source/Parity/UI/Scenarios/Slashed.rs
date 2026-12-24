@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Slashed` of `Parity::Parity::UI::Scenarios`; the parent router contract applies.
 
-use std::path::Path;
-
 /// A path as portable serialized text: a Windows verbatim `\\?\` prefix is
 /// dropped and separators are forward slashes on every host.
 pub(in crate::Parity::Comparison::UI) fn Fn(Path:&Path) -> String {
@@ -19,3 +17,5 @@ pub(in crate::Parity::Comparison::UI) fn Fn(Path:&Path) -> String {
 
 	Plain.replace('\\', "/")
 }
+
+use std::path::Path;

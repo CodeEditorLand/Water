@@ -10,10 +10,6 @@
 //!
 //! - Refuses an unreadable protocol file (`Source_Missing`) or a parse error.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
 /// Reads every shape's exact `$` methods from
 /// `<Editor>/vs/workbench/api/common/extHost.protocol.ts`.
 ///
@@ -39,3 +35,7 @@ pub(crate) fn Fn(
 
 	Ok(Inventory.Shape_Methods)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

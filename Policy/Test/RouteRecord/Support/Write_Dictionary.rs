@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Write_Dictionary` of `Policy::Test::RouteRecord`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use serde_json::Value;
-
 /// Writes the seven route-declared Node builtins into `<Out>/Dictionary.json`.
 pub fn Fn(Out:&std::path::Path) {
 	std::fs::write(
@@ -25,3 +21,7 @@ pub fn Fn(Out:&std::path::Path) {
 	)
 	.expect("write Dictionary.json");
 }
+
+use std::path::PathBuf;
+
+use serde_json::Value;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Product::Fn_Excludes_Non_Product_Rows_Before_Writing` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks non-product rows are excluded before writing, so only `ProductTile`
 /// rows reach the generated tree.
 #[test]
@@ -93,3 +89,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

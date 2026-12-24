@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Digest` of `Emit::Route`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::TokenStream;
-use quote::quote;
-use serde_json::Value;
-
-use crate::Route::Row::Struct as Row;
-
 /// Computes the deterministic SHA-256 digest over the selected rows and
 /// invariant reasons.
 pub(crate) fn Fn(Rows:&[Row], Invariants:&[String]) -> String {
@@ -45,3 +37,11 @@ pub(crate) fn Fn(Rows:&[Row], Invariants:&[String]) -> String {
 
 	Hosted::Digest::Bytes::Fn(Body.as_bytes())
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::TokenStream;
+use quote::quote;
+use serde_json::Value;
+
+use crate::Route::Row::Struct as Row;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Fixture` of `Policy::Test::Scenario`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Builds a temporary Editor with one `Sample.test.ts` under the API test
 /// root.
 pub fn Fn(Source:&str) -> TempDir {
@@ -29,3 +25,7 @@ pub fn Fn(Source:&str) -> TempDir {
 
 	Root
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

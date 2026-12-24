@@ -12,8 +12,6 @@
 //! - Does not append rows or open a store; `Record` already commits and syncs
 //!   each append.
 
-use napi_derive::napi;
-
 /// Syncs the durable event store.
 #[napi(js_name = "flush")]
 pub fn Fn() -> napi::Result<()> {
@@ -21,3 +19,5 @@ pub fn Fn() -> napi::Result<()> {
 		napi::Error::from_reason(format!("Events_Flush_Failed: {}", Error))
 	})
 }
+
+use napi_derive::napi;

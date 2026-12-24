@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Dts::Parse_Real_VSCode_Dts_Types` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts the real `vscode.d.ts` yields exact `Types` declaration counts,
 /// order and membership, and that a missing module block is refused.
 #[test]
@@ -104,3 +100,7 @@ fn Fn() {
 		1
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

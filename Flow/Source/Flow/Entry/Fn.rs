@@ -4,6 +4,22 @@
 //!
 //! - Leaf `Entry::Fn` of `Flow::Flow`; the parent router contract applies.
 
+pub fn Fn(
+	Editor:&Path,
+
+	WaterDir:&Path,
+
+	MaxPasses:u32,
+) -> Result<Value, String> {
+	let Given = if Live_Env() {
+		std::env::var("WATER_PROBE_PATH").unwrap_or_default()
+	} else {
+		String::new()
+	};
+
+	Run(Editor, WaterDir, MaxPasses, Live_Env(), &Given)
+}
+
 use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use crate::Flow::Digest;
@@ -21,19 +37,3 @@ use crate::Flow::Support::Editor_Sources::Fn as Editor_Sources;
 use crate::Flow::Support::Common_Of::Fn as Common_Of;
 use crate::Flow::Support::Counts_Of::Fn as Counts_Of;
 use crate::Flow::Support::Field::Fn as Field;
-
-pub fn Fn(
-	Editor:&Path,
-
-	WaterDir:&Path,
-
-	MaxPasses:u32,
-) -> Result<Value, String> {
-	let Given = if Live_Env() {
-		std::env::var("WATER_PROBE_PATH").unwrap_or_default()
-	} else {
-		String::new()
-	};
-
-	Run(Editor, WaterDir, MaxPasses, Live_Env(), &Given)
-}

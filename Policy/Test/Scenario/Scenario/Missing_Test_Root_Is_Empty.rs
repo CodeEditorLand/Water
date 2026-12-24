@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Scenario::Missing_Test_Root_Is_Empty` of `Policy::Test::Scenario`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves an Editor without the API test root yields no scenarios.
 #[test]
 fn Fn() {
@@ -21,3 +17,7 @@ fn Fn() {
 
 	assert!(::Policy::Test_Source::Files::Fn(&Editor).is_empty());
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

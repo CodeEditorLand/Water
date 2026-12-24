@@ -4,6 +4,16 @@
 //!
 //! - Leaf `Evidence::Observed_Row` of `Policy::Contract::Model`; the parent router contract applies.
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct Struct {
+	/// Observed port string.
+	pub Port:String,
+
+	/// Outermost-first stack frames.
+	#[serde(default)]
+	pub Stack:Vec<String>,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde::{Deserialize, Serialize};
 use crate::Contract::Model::Classification::Effect::Enum as Effect;
@@ -18,13 +28,3 @@ use crate::Contract::Model::Evidence::Surface_Evidence::Struct as Surface_Eviden
 use crate::Contract::Model::Evidence::Observed_Summary::Struct as Observed_Summary;
 use crate::Contract::Model::Evidence::Counts::Struct as Counts;
 use crate::Contract::Model::Output::Struct as Output;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
-pub struct Struct {
-	/// Observed port string.
-	pub Port:String,
-
-	/// Outermost-first stack frames.
-	#[serde(default)]
-	pub Stack:Vec<String>,
-}

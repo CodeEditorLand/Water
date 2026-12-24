@@ -33,8 +33,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::path::PathBuf;
-
 fn main() {
 	napi_build::setup();
 
@@ -67,3 +65,5 @@ fn main() {
 		}
 	}
 }
+
+use std::path::PathBuf;

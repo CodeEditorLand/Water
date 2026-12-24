@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Arguments_Of` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{Argument, Expression},
-	builder::AstBuilder,
-};
-
 /// Converts expressions into call arguments.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Expressions:Vec<Expression<'a>>,
@@ -27,3 +21,9 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Arguments
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{Argument, Expression},
+	builder::AstBuilder,
+};

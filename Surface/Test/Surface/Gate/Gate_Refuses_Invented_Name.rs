@@ -4,22 +4,6 @@
 //!
 //! - Leaf `Gate::Gate_Refuses_Invented_Name` of `Surface::Test::Surface`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use tempfile::TempDir;
-
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
-use Hosted::JSON;
-
-use ::Surface::Surface;
-
 /// Asserts the naming gate passes valid schema names and refuses an invented
 /// key, method and artifact name.
 #[test]
@@ -69,3 +53,19 @@ fn Fn() {
 
 	assert!(Error.contains("FeatureSurface"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use tempfile::TempDir;
+
+use ::Schema::Fixture;
+
+use ::Schema::Schema;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;
+
+use Hosted::JSON;
+
+use ::Surface::Surface;

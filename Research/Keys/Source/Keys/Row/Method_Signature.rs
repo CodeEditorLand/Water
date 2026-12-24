@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Method_Signature` of `ResearchKeys::Keys::Row`; the parent router contract applies.
 
-use serde_json::Value;
-
-use crate::Ledger;
-
 /// Builds the Protocol method signature from its ledger params and return.
 pub(in crate::Keys) fn Fn(
 	Value:&Value,
@@ -41,3 +37,7 @@ pub(in crate::Keys) fn Fn(
 
 	Ok(format!("{Method}({}): {Return}", Parts.join(", ")))
 }
+
+use serde_json::Value;
+
+use crate::Ledger;

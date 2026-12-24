@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Protocol::Protocol_Refusals_Name_Missing_Parts` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts missing `MainContext` and missing shape interfaces are refused with
 /// the path, shape and channel named.
 #[test]
@@ -33,3 +29,7 @@ fn Fn() {
 
 	assert!(Error.contains("MainThreadMissing"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

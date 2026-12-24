@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Source::Row_Value` of `Emit::SurfaceTree`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::SurfaceTree::Read::Row::Struct as Row;
-
 /// Composes one shared surface row as a typed inline object value.
 pub(crate) fn Fn(Row:&Row) -> Syntactic::TypeScript::Model::Value::Enum {
 	use Syntactic::TypeScript::Model::Value::Enum as Value;
@@ -25,3 +18,10 @@ pub(crate) fn Fn(Row:&Row) -> Syntactic::TypeScript::Model::Value::Enum {
 		("surface".to_string(), Value::String(Row.Surface.clone())),
 	])
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::SurfaceTree::Read::Row::Struct as Row;

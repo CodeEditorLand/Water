@@ -12,12 +12,6 @@
 //!
 //! - Bounded to `SUMMARY_ROWS::Const` rows; `rowsTotal` carries the full count.
 
-use std::path::Path;
-
-use Hosted::JSON;
-
-use super::SUMMARY_ROWS;
-
 /// Reads an existing `diagnostics.json` report and returns a deterministic
 /// summary with its digest, counts, status and bounded sorted rows.
 ///
@@ -84,3 +78,9 @@ pub fn Fn(Path:&Path) -> Result<serde_json::Value, String> {
 		"truncated": Truncated
 	}))
 }
+
+use std::path::Path;
+
+use Hosted::JSON;
+
+use super::SUMMARY_ROWS;

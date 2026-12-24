@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Generator::Missing_Inputs_Are_Refused` of `Flow::Test::Corroboration`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, RouteState};
-
 /// Proves missing `Coverage.json` and missing events are refused.
 #[test]
 fn Fn() {
@@ -32,3 +22,13 @@ fn Fn() {
 
 	assert!(Error.contains("Events_Missing"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, RouteState};

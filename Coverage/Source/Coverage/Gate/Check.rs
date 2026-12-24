@@ -12,10 +12,6 @@
 //!
 //! - Reads the written ledger only; it does not recompute coverage.
 
-use std::path::Path;
-
-use serde_json::Value;
-
 /// Hard route gate: `gap == 0`, `policyMissing == 0` and `unmatched == 0`.
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 	let Path = WaterDir.join("Coverage.json");
@@ -77,3 +73,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 		Counts.get("control").and_then(|Item| Item.as_u64()).unwrap_or(0),
 	))
 }
+
+use std::path::Path;
+
+use serde_json::Value;

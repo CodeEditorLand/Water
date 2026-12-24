@@ -9,8 +9,6 @@
 //!
 //! - Delegates the wire shape to `Struct::To_Value`.
 
-use super::Struct;
-
 impl Struct {
 	/// Serializes the row as one JSON object string; `{}` if serialization
 	/// fails.
@@ -18,3 +16,5 @@ impl Struct {
 		serde_json::to_string(&self.To_Value()).unwrap_or_else(|_| "{}".into())
 	}
 }
+
+use super::Struct;

@@ -9,7 +9,7 @@
 //!
 //! - A constant definition; no code in this crate opens it.
 
-use redb::TableDefinition;
-
 /// Receipt rows keyed by receipt id.
 pub const Const:TableDefinition<&str, &str> = TableDefinition::new("Receipt");
+
+use redb::TableDefinition;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Session` of `Harness::Harness::ExtHost::Session::Contract`; the parent router contract applies.
 
-use tokio::sync::{mpsc, watch};
-
-use super::Command::Enum as Command;
-
 /// The live extension-host connection; keeps the socket open until dropped.
 pub struct Struct {
 	/// The actual extension-host inspector port reported by the server.
@@ -23,3 +19,7 @@ pub struct Struct {
 pub mod Activate;
 
 pub mod ImplDrop;
+
+use tokio::sync::{mpsc, watch};
+
+use super::Command::Enum as Command;

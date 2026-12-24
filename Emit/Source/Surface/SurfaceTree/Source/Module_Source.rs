@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Source::Module_Source` of `Emit::SurfaceTree`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
 /// Renders `Configuration/Generated/Module.ts`, the generated module index,
 /// through the TypeScript machine.
 pub(crate) fn Fn(
@@ -16,8 +11,6 @@ pub(crate) fn Fn(
 
 	At:&Path,
 ) -> Result<String, String> {
-	use Syntactic::TypeScript::Model::{Module::Struct as Module, Module::Section::Enum as Section};
-
 	let Sections:Vec<Section> = Emitted
 		.iter()
 		.filter(|File| *File != "Module.ts" && File.ends_with(".ts"))
@@ -28,6 +21,13 @@ pub(crate) fn Fn(
 		})
 		.collect();
 
+	use Syntactic::TypeScript::Model::{Module::Struct as Module, Module::Section::Enum as Section};
+
 	Machine::Entry::Module_At::Fn(&Module { Sections }, At)
 		.map_err(|Error| format!("Module.ts:{}", Error))
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;

@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Artifact::Rows_Are_Deterministic_And_Resolve_Aliases` of `Core::Test::Surface`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use ::Core::{
-	Input,
-	Join,
-	Surface::{self, Identity::Kind},
-};
-
-use ::Schema::Schema::{
-	API,
-	Shape::{
-		Field::Struct as Field,
-		Interface::Struct as Interface,
-		Method::Struct as Method,
-		Model::Struct as Model,
-	},
-};
-
 /// Checks deterministic sorted rows, declared/observed flags and dictionary
 /// alias resolution for callables and fields.
 #[test]
@@ -121,3 +101,23 @@ fn Fn() {
 
 	assert!(API.Declared);
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use ::Core::{
+	Input,
+	Join,
+	Surface::{self, Identity::Kind},
+};
+
+use ::Schema::Schema::{
+	API,
+	Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+		Model::Struct as Model,
+	},
+};

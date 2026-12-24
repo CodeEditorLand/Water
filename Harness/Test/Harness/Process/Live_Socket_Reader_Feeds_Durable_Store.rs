@@ -4,40 +4,11 @@
 //!
 //! - Leaf `Process::Live_Socket_Reader_Feeds_Durable_Store` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves the live Unix-socket reader feeds rows into the durable store and
 /// removes the socket on stop.
 #[cfg(unix)]
 #[tokio::test]
 async fn Fn() {
-	use std::sync::{Arc, Mutex};
-
-	use tokio::io::AsyncWriteExt;
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let Store = Arc::new(Mutex::new(
@@ -88,4 +59,33 @@ async fn Fn() {
 	Guard.Stop();
 
 	assert!(!Socket.exists());
+
+	use std::sync::{Arc, Mutex};
+
+	use tokio::io::AsyncWriteExt;
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

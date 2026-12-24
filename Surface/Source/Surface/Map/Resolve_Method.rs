@@ -11,9 +11,6 @@
 //! - Refuses a field whose type argument cannot be derived or whose register
 //!   method is absent or ambiguous.
 
-use Schema::Schema::Shape::Field::Struct as Field;
-use Schema::Schema::Shape::Method::Struct as Method;
-
 /// Resolves the exact `languages.register*Provider` method for a schema field:
 ///
 /// 1. `register` + upper-cased field name (`hoverProvider` ->
@@ -96,3 +93,6 @@ pub(super) fn Fn<'a>(
 		},
 	}
 }
+
+use Schema::Schema::Shape::Field::Struct as Field;
+use Schema::Schema::Shape::Method::Struct as Method;

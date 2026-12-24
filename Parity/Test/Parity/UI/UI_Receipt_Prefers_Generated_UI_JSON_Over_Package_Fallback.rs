@@ -4,28 +4,6 @@
 //!
 //! - Leaf `UI::UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback` of `Parity::Test::Parity`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use ::Parity::Parity;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Proves the UI receipt prefers a generated `<WaterDir>/UI.json` over the
 /// `Harness/Extension/package.json` fallback and reports coverage against it.
 #[test]
@@ -112,3 +90,25 @@ fn Fn() {
 		Some(Dir.join("UI.json").to_string_lossy().replace('\\', "/").as_str())
 	);
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use ::Parity::Parity;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

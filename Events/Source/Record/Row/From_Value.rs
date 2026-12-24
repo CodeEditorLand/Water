@@ -16,8 +16,6 @@
 //!   unsigned integer defaults to `0`.
 //! - `Stack` drops non-string items without notice.
 
-use super::Struct;
-
 impl Struct {
 	/// Parses a row from its wire object; only a missing or mistyped `Port`
 	/// is refused (`Row_Port_Missing`), every other field falls back to its
@@ -92,3 +90,5 @@ impl Struct {
 		})
 	}
 }
+
+use super::Struct;

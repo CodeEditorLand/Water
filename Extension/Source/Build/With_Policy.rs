@@ -4,10 +4,6 @@
 //!
 //! - Leaf `With_Policy` of `LibraryExtension::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use super::Package::Build_Base;
-
 /// Writes the base extension package using an explicit policy path.
 ///
 /// # Errors
@@ -23,3 +19,7 @@ pub fn Fn(
 ) -> Result<(), String> {
 	Build_Base::Fn(WaterDir, Some(Policy), Out)
 }
+
+use std::path::{Path, PathBuf};
+
+use super::Package::Build_Base;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Routes::RefusesMalformedDictionary` of `Policy::Test::Policy`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
 #[test]
 fn Fn() {
 	let Out = tempfile::tempdir().expect("temp out");
@@ -25,3 +21,7 @@ fn Fn() {
 		Error
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;

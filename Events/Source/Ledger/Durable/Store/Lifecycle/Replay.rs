@@ -10,9 +10,6 @@
 //!
 //! - Silently ignores malformed lines and does not report them.
 
-use crate::Ledger::Durable::Meta::Struct as Meta;
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Replays journal lines into the tables; malformed/truncated lines are
 	/// ignored so a crash-torn tail does not block reopening.
@@ -105,3 +102,6 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Ledger::Durable::Meta::Struct as Meta;
+use crate::Ledger::Durable::Store::Struct;

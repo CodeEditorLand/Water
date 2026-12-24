@@ -16,8 +16,6 @@
 //!   Events::Ring::Take::Fn()`).
 //! - Does not retry or repair a failed store.
 
-use napi_derive::napi;
-
 /// Drains events since the cursor (or the whole ring) as a JSON array string.
 #[napi(js_name = "drain")]
 pub fn Fn() -> napi::Result<String> {
@@ -36,3 +34,5 @@ pub fn Fn() -> napi::Result<String> {
 	)
 	.map_err(napi::Error::from_reason)
 }
+
+use napi_derive::napi;

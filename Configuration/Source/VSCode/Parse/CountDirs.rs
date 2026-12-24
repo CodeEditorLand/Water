@@ -9,6 +9,6 @@
 //!
 //! - Counts direct children only; does not recurse.
 
-use std::path::Path;
-
 pub(super) fn Fn(Path:&Path) -> usize { Hosted::Walk::Directories::Fn(Path) }
+
+use std::path::Path;

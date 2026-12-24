@@ -11,12 +11,6 @@
 //! - Keeps only `Provider == "Native"` rows with a non-empty `Surface` and
 //!   `Args`.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::ShortcutRow;
-
 /// Reads `<WaterDir>/Shortcuts.json` when present into sorted shortcut rows.
 /// Missing file yields an empty map; malformed JSON refuses before any write.
 pub(in super::super::super) fn Fn(
@@ -91,3 +85,9 @@ pub(in super::super::super) fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use super::ShortcutRow;

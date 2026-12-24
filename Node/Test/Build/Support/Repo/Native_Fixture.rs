@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Repo::Native_Fixture` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Copies the Node C++ sources touched by `Patch/Native.patch` into a scratch
 /// repository; returns `false` when the local checkout is absent.
 pub fn Fn(Dir:&Path) -> bool {
@@ -44,3 +40,7 @@ pub fn Fn(Dir:&Path) -> bool {
 
 	true
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

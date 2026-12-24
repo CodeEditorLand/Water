@@ -14,8 +14,6 @@
 //!   this export does not reject it.
 //! - Does not close a previously open store when switching paths.
 
-use napi_derive::napi;
-
 /// Opens the durable event store at `Path`.
 #[napi(js_name = "open")]
 pub fn Fn(Path:String) -> napi::Result<()> {
@@ -23,3 +21,5 @@ pub fn Fn(Path:String) -> napi::Result<()> {
 		napi::Error::from_reason(format!("Events_Store_Open_Failed: {}", Error))
 	})
 }
+
+use napi_derive::napi;

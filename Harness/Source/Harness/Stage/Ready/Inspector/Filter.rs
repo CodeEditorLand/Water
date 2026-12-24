@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Filter` of `Harness::Harness::Stage::Ready::Inspector`; the parent router contract applies.
 
-use serde_json::Value;
-
 /// Keeps only `node` targets with a non-empty `webSocketDebuggerUrl`,
 /// de-duplicated in response order.
 pub fn Fn(Value:&Value) -> Vec<String> {
@@ -37,3 +35,5 @@ pub fn Fn(Value:&Value) -> Vec<String> {
 
 	Out
 }
+
+use serde_json::Value;

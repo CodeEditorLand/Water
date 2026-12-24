@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Schema::Declared_Callable_Fields_And_API_Are_Exact` of `Core::Test::Surface`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use ::Core::{
-	Input,
-	Join,
-	Surface::{self, Identity::Kind},
-};
-
-use ::Schema::Schema::{
-	API,
-	Shape::{
-		Field::Struct as Field,
-		Interface::Struct as Interface,
-		Method::Struct as Method,
-		Model::Struct as Model,
-	},
-};
-
 /// Checks the exact declared, callable, field, API and symbol sets.
 #[test]
 fn Fn() {
@@ -68,3 +48,23 @@ fn Fn() {
 		"symbols include method targets"
 	);
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use ::Core::{
+	Input,
+	Join,
+	Surface::{self, Identity::Kind},
+};
+
+use ::Schema::Schema::{
+	API,
+	Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+		Model::Struct as Model,
+	},
+};

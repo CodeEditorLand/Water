@@ -13,15 +13,6 @@
 //!
 //! - The `.redb` file is a JSON-lines journal, not a redb database.
 
-use std::{
-	fs::{self, OpenOptions},
-	path::Path as FsPath,
-};
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Opens or creates the ledger at `Path`, replaying any journal lines.
 	pub fn Open(Path:&FsPath) -> Result<Self, String> {
@@ -68,3 +59,12 @@ impl Struct {
 		Ok(Store)
 	}
 }
+
+use std::{
+	fs::{self, OpenOptions},
+	path::Path as FsPath,
+};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Ledger::Durable::Store::Struct;

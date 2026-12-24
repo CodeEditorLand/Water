@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Token::Gap_Tokens` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Digest::Digest::Fn as Digest;
-use crate::RPC::Digest::Gap_Digest::Fn as Gap_Digest;
-use crate::RPC::Record::Gap_Row::Struct as Gap_Row;
-use crate::RPC::Row::Struct as Row;
-
 /// Builds the explicit `MainThread*Shape` gap table tokens for Mountain.
 pub(crate) fn Fn(Rows:&[Gap_Row]) -> TokenStream {
 	let Digest = Gap_Digest(Rows);
@@ -81,3 +71,13 @@ pub(crate) fn Fn(Rows:&[Gap_Row]) -> TokenStream {
 		}
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Digest::Digest::Fn as Digest;
+use crate::RPC::Digest::Gap_Digest::Fn as Gap_Digest;
+use crate::RPC::Record::Gap_Row::Struct as Gap_Row;
+use crate::RPC::Row::Struct as Row;

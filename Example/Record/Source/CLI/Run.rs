@@ -16,8 +16,6 @@
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
 
-use crate::CLI::Verb::Enum;
-
 pub mod DefaultRoot;
 
 /// Dispatch one parsed verb to the module that owns it.
@@ -59,3 +57,5 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Err(Error) => Err(format!("ExampleRecord refused: {}", Error)),
 	}
 }
+
+use crate::CLI::Verb::Enum;

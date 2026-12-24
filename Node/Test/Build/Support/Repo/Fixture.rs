@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Repo::Fixture` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Writes and commits a scratch Node checkout with `Configure` as an
 /// executable `configure`; returns the realm and execution texts.
 pub fn Fn(Dir:&Path, Configure:&str) -> (String, String) {
@@ -19,8 +15,6 @@ pub fn Fn(Dir:&Path, Configure:&str) -> (String, String) {
 
 	#[cfg(unix)]
 	{
-		use std::os::unix::fs::PermissionsExt;
-
 		let ConfigurePath = Dir.join("configure");
 
 		let mut Permissions =
@@ -30,6 +24,8 @@ pub fn Fn(Dir:&Path, Configure:&str) -> (String, String) {
 
 		std::fs::set_permissions(&ConfigurePath, Permissions)
 			.expect("chmod configure");
+
+		use std::os::unix::fs::PermissionsExt;
 	}
 
 	crate::Support::Repo::Commit::Fn(
@@ -43,3 +39,7 @@ pub fn Fn(Dir:&Path, Configure:&str) -> (String, String) {
 
 	(Realm, Execution)
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

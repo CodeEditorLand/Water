@@ -4,6 +4,24 @@
 //!
 //! - Leaf `Extract::Type_Query_Name` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) fn Fn(Query:&TSTypeQuery<'_>) -> Option<String> {
+	let Some(TSTypeName::QualifiedName(Qualified)) =
+		Query.expr_name.as_ts_type_name()
+	else {
+		return None;
+	};
+
+	let TSTypeName::IdentifierReference(Left) = &Qualified.left else {
+		return None;
+	};
+
+	if Left.name.as_str() == "vscode" {
+		Some(Qualified.right.name.to_string())
+	} else {
+		None
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,21 +93,3 @@ use crate::Source::Parse::Module::Expression::Simple_Type_Name::Fn as Simple_Typ
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub(in crate::Source::Parse::Module) fn Fn(Query:&TSTypeQuery<'_>) -> Option<String> {
-	let Some(TSTypeName::QualifiedName(Qualified)) =
-		Query.expr_name.as_ts_type_name()
-	else {
-		return None;
-	};
-
-	let TSTypeName::IdentifierReference(Left) = &Qualified.left else {
-		return None;
-	};
-
-	if Left.name.as_str() == "vscode" {
-		Some(Qualified.right.name.to_string())
-	} else {
-		None
-	}
-}

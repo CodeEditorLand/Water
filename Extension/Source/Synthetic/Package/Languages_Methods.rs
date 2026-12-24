@@ -9,9 +9,6 @@
 //!
 //! - Reads the schema model only; no file I/O.
 
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Returns the exact `languages.register*Provider` methods from the schema, in
 /// schema order.
 pub fn Fn(Model:&Model) -> Vec<&Method> {
@@ -25,3 +22,6 @@ pub fn Fn(Model:&Model) -> Vec<&Method> {
 		})
 		.collect()
 }
+
+use Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Model::Struct as Model;

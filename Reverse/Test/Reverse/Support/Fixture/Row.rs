@@ -4,6 +4,20 @@
 //!
 //! - Leaf `Support::Fixture::Row` of `Reverse::Test::Reverse`; the parent router contract applies.
 
+/// One drained event row.
+pub fn Fn(Port:&str) -> Value {
+	json!({
+		"ArgsBytes": 0,
+		"DurationMS": 0,
+		"Error": false,
+		"Flow": "flow",
+		"PID": 1,
+		"Port": Port,
+		"ResultBytes": 0,
+		"Stack": [Port]
+	})
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -38,17 +52,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// One drained event row.
-pub fn Fn(Port:&str) -> Value {
-	json!({
-		"ArgsBytes": 0,
-		"DurationMS": 0,
-		"Error": false,
-		"Flow": "flow",
-		"PID": 1,
-		"Port": Port,
-		"ResultBytes": 0,
-		"Stack": [Port]
-	})
-}

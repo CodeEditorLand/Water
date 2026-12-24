@@ -17,18 +17,12 @@
 //!   the empty byte stream.
 //! - Covers no directory metadata, mtime or file list beyond `Files::Entries`.
 
-use std::path::Path;
-
-use super::{Canonical, Files, Hex};
-
 /// Computes the fixpoint digest of `WaterDir`.
 ///
 /// # Errors
 ///
 /// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
-	use sha2::Digest as _;
-
 	let mut Hasher = sha2::Sha256::new();
 
 	for Name in Files::Entries {
@@ -51,5 +45,11 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 	let Hash = Hasher.finalize();
 
+	use sha2::Digest as _;
+
 	Ok(Hex::Fn(&Hash))
 }
+
+use std::path::Path;
+
+use super::{Canonical, Files, Hex};

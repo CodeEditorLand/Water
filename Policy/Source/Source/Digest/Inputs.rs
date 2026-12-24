@@ -11,8 +11,6 @@
 //! - `Inputs` neither sorts nor deduplicates its argument; callers pass the
 //!   pinned list sorted.
 
-use crate::Contract::Model::Structure::Input_Digest::Struct as Input_Digest;
-
 /// Digest over the given pinned inputs: one `path:digest` line each.
 pub fn Fn(Inputs:&[Input_Digest]) -> String {
 	let mut Body = String::new();
@@ -29,3 +27,5 @@ pub fn Fn(Inputs:&[Input_Digest]) -> String {
 
 	super::Text::Fn(&Body)
 }
+
+use crate::Contract::Model::Structure::Input_Digest::Struct as Input_Digest;

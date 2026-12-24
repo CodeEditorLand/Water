@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Selfcheck::Selfcheck_Fails_And_Still_Writes_Report_When_Inputs_Are_Missing` of `Flow::Test::Flow`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Flow, Selfcheck};
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Proves an empty directory fails every check, returns `ok: false` and still
 /// writes `Selfcheck.json`; the bounded `tests` gate skips under the nested
 /// test run and reports a passing detail.
@@ -78,3 +58,23 @@ fn Fn() {
 		Value
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Flow, Selfcheck};
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

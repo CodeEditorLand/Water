@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Switch::Promote_Allows_Valid_Chain` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves valid chain promotions are accepted.
 #[test]
 fn Fn() {
@@ -62,3 +52,13 @@ fn Fn() {
 		Ok(State::ProductTile)
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

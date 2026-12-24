@@ -37,7 +37,7 @@
 
 pub mod Store;
 
-pub use Store::*;
-
 #[cfg(test)]
 mod Tests;
+
+pub use Store::*;

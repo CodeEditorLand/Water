@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Protocol::Parse_Protocol_Fixture_Flags_And_Aliases` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts the protocol fixture keeps `MainThread` entries, ignores `ExtHost`
 /// entries, records aliases and optional/void return flags.
 #[test]
@@ -79,3 +75,7 @@ fn Fn() {
 
 	assert_eq!(Close.Params.len(), 0);
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

@@ -4,9 +4,6 @@
 //!
 //! - Leaf `Arguments` of `Harness::Harness::Stage::Launch::Settings`; the parent router contract applies.
 
-use super::Struct;
-use crate::Harness::Stage::Launch::Host::Const as Host;
-
 impl Struct {
 	/// The argument vector for one server launch.
 	pub fn Arguments(&self) -> Vec<String> {
@@ -27,3 +24,6 @@ impl Struct {
 		]
 	}
 }
+
+use super::Struct;
+use crate::Harness::Stage::Launch::Host::Const as Host;

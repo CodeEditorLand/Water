@@ -11,12 +11,6 @@
 //!
 //! - A missing file yields an empty set.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use crate::Coverage::Support::Insert;
-
 /// Reads optional `<WaterDir>/Unobservable.json` rows `{Surface, Witness}`
 /// (a JSON array) and returns the classified surfaces.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
@@ -69,3 +63,9 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Coverage::Support::Insert;

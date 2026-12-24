@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Validate::Valid_Identifier` of `Emit::Vine`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
-
 /// Whether `Text` is a proto identifier: leading letter/underscore, then
 /// alphanumerics/underscores.
 pub(crate) fn Fn(Text:&str) -> bool {
@@ -22,3 +18,7 @@ pub(crate) fn Fn(Text:&str) -> bool {
 		None => false,
 	}
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use crate::RPC::Row::Struct as Row;

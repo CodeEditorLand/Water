@@ -8,7 +8,7 @@
 //!
 //! - A plain atomic; it installs or removes no hooks.
 
-use std::sync::atomic::AtomicBool;
-
 /// Process-wide probe switch; `false` until `Set(true)`.
 pub(super) static Const:AtomicBool = AtomicBool::new(false);
+
+use std::sync::atomic::AtomicBool;

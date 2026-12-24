@@ -4,19 +4,8 @@
 //!
 //! - Leaf `Source::UI_Source` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::Tables::Row::UI::Struct as UI;
-use crate::Tables::Skeleton::UI_Skeleton::Const as UI_Skeleton;
-use crate::Tables::Value::UI_Value::Fn as UI_Value;
-
 /// Renders `Configuration/Generated/UI.ts` through the TypeScript machine.
 pub(crate) fn Fn(UI:&UI) -> Result<String, String> {
-	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
-
 	let Entries:Vec<Value> = UI.Rows.iter().map(UI_Value).collect();
 
 	let Commands = UI.Rows.iter().filter(|Row| Row.Kind == "command").count();
@@ -42,6 +31,17 @@ pub(crate) fn Fn(UI:&UI) -> Result<String, String> {
 		("UI_COUNTS".to_string(), Value::AsConst(Box::new(Counts))),
 	];
 
+	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
+
 	Machine::Entry::Run::Fn(UI_Skeleton, &Patches)
 		.map_err(|Error| format!("UI.ts:{}", Error))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::Tables::Row::UI::Struct as UI;
+use crate::Tables::Skeleton::UI_Skeleton::Const as UI_Skeleton;
+use crate::Tables::Value::UI_Value::Fn as UI_Value;

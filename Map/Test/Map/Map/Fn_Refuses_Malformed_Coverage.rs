@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Map::Fn_Refuses_Malformed_Coverage` of `Map::Test::Map`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use tempfile::TempDir;
-
-use ::Map::Map;
-
-use Hosted::JSON;
-
 /// Proves malformed `Coverage.json` is refused instead of silently ignored.
 #[test]
 fn Fn() {
@@ -30,3 +20,13 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use tempfile::TempDir;
+
+use ::Map::Map;
+
+use Hosted::JSON;

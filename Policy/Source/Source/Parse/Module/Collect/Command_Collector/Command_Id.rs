@@ -4,6 +4,20 @@
 //!
 //! - Leaf `Collect::Command_Collector::Command_Id` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+impl<'a> Struct<'a> {
+	pub(in crate::Source::Parse::Module) fn Command_Id(&self, Argument:&Argument<'a>) -> Option<String> {
+		if let Argument::StringLiteral(Literal) = Argument {
+			return Literal.value.as_str().map(|Each| Each.to_string());
+		}
+
+		if let Some(Expression) = Argument_Expression(Argument) {
+			return self.Expression_Command_Id(Expression);
+		}
+
+		None
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,17 +91,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use super::Struct;
-
-impl<'a> Struct<'a> {
-	pub(in crate::Source::Parse::Module) fn Command_Id(&self, Argument:&Argument<'a>) -> Option<String> {
-		if let Argument::StringLiteral(Literal) = Argument {
-			return Literal.value.as_str().map(|Each| Each.to_string());
-		}
-
-		if let Some(Expression) = Argument_Expression(Argument) {
-			return self.Expression_Command_Id(Expression);
-		}
-
-		None
-	}
-}

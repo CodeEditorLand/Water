@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Fn` of `Harness::Harness::Stage::CDP`; the parent router contract applies.
 
-use serde_json::{Value, json};
-
-use crate::Harness::Output::Events;
-
 /// Builds the filtered CDP and renderer events document.
 ///
 /// # Errors
@@ -81,3 +77,7 @@ pub fn Fn(
 		"waterDir": Context.WaterDir.to_string_lossy().to_string()
 	}))
 }
+
+use serde_json::{Value, json};
+
+use crate::Harness::Output::Events;

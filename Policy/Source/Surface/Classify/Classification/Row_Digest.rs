@@ -4,6 +4,26 @@
 //!
 //! - Leaf `Classification::Row_Digest` of `Policy::Surface::Classify`; the parent router contract applies.
 
+pub(in crate::Surface::Classify) fn Fn(Row:&Surface_Evidence) -> String {
+	let Value = json!({
+		"Callees": Row.Callees,
+		"Channel": Row.Channel,
+		"ClosureDigest": Row.ClosureDigest,
+		"Effect": Row.Effect,
+		"Evidence": Row.Evidence,
+		"Paths": Row.Paths,
+		"Reason": Row.Reason,
+		"Skip": Row.Skip,
+		"Strategy": Row.Strategy,
+		"Surface": Row.Surface,
+		"Unresolved": Row.Unresolved,
+		"Witness": Row.Witness,
+		"WitnessEvidence": Row.WitnessEvidence,
+	});
+
+	Digest::Text::Fn(&Value.to_string())
+}
+
 use std::collections::VecDeque;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::json;
@@ -31,23 +51,3 @@ use crate::Surface::Classify::Classification::Aggregate_Unresolved::Fn as Aggreg
 use crate::Surface::Classify::Classification::Closure_Digest::Fn as Closure_Digest;
 use crate::Surface::Classify::Classification::Count::Fn as Count;
 use crate::Surface::Classify::Classification::Document_Digest::Fn as Document_Digest;
-
-pub(in crate::Surface::Classify) fn Fn(Row:&Surface_Evidence) -> String {
-	let Value = json!({
-		"Callees": Row.Callees,
-		"Channel": Row.Channel,
-		"ClosureDigest": Row.ClosureDigest,
-		"Effect": Row.Effect,
-		"Evidence": Row.Evidence,
-		"Paths": Row.Paths,
-		"Reason": Row.Reason,
-		"Skip": Row.Skip,
-		"Strategy": Row.Strategy,
-		"Surface": Row.Surface,
-		"Unresolved": Row.Unresolved,
-		"Witness": Row.Witness,
-		"WitnessEvidence": Row.WitnessEvidence,
-	});
-
-	Digest::Text::Fn(&Value.to_string())
-}

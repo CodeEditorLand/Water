@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Fn` of `Parity::Parity::Oracle`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::Contract::Receipt;
-use super::Execution::{Execution_Count, Execution_Summary, Optional_Digest};
-use super::Policy;
-
 /// Runs the bounded test-suite oracle pass and writes `Oracle.json` plus the
 /// receipt.
 ///
@@ -258,3 +249,12 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::Contract::Receipt;
+use super::Execution::{Execution_Count, Execution_Summary, Optional_Digest};
+use super::Policy;

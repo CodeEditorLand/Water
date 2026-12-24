@@ -12,9 +12,6 @@
 //! - Pure delegate: the identifier rules and violation list are defined by
 //!   `Core::Surface::Name::Gate_All::Fn`.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Checks emitted identifiers against the naming gate.
 ///
 /// # Errors
@@ -29,3 +26,6 @@ pub fn Fn(
 ) -> Result<(), String> {
 	Core::Surface::Name::Gate_All::Fn(Surfaces, Model, Dictionary)
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;

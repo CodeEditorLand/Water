@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Route::Fn_Route_Table_Is_Deterministic_Across_Order_And_Evidence` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Proves `Route.rs` bytes and digest are deterministic across route input
 /// order and change when route evidence changes.
 #[test]
@@ -70,3 +65,8 @@ fn Fn() {
 
 	drop(Root_Three);
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

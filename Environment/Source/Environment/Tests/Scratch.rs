@@ -9,12 +9,6 @@
 //!
 //! - Removes any existing directory at the generated path first.
 
-use std::sync::atomic::Ordering;
-
-use Hosted::File;
-
-use super::Counter;
-
 pub(super) fn Fn(Name:&str) -> std::path::PathBuf {
 	let Dir = std::env::temp_dir().join(format!(
 		"Environment-{}-{}-{}",
@@ -29,3 +23,9 @@ pub(super) fn Fn(Name:&str) -> std::path::PathBuf {
 
 	Dir
 }
+
+use std::sync::atomic::Ordering;
+
+use Hosted::File;
+
+use super::Counter;

@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Copy_UI` of `LibraryExtension::Build::Package`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
 /// Copies the generated `WaterDir/UI.json` scenario table to
 /// `Out/UIScenarios.json` when present.
 ///
@@ -21,3 +19,5 @@ pub fn Fn(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};

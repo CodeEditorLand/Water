@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Generate` of `Parity::Parity::UI`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::Scenarios::{Scenarios_From_Package, Slashed};
-
 /// Generates deterministic UI scenarios from `<Repo>/extensions/*/package.json`
 /// contribution manifests and writes `<WaterDir>/UI.json`.
 ///
@@ -82,3 +75,10 @@ pub fn Fn(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::Scenarios::{Scenarios_From_Package, Slashed};

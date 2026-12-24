@@ -18,8 +18,6 @@
 //! - Does not check that the editor checkout is a working git tree or that
 //!   `node_modules` is installed.
 
-use std::path::Path;
-
 pub mod Editor;
 
 pub mod WaterDir;
@@ -36,3 +34,5 @@ pub fn Port(Port:u16) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

@@ -11,8 +11,6 @@
 //!
 //! - Returns the first matching ancestor only.
 
-use std::path::{Path, PathBuf};
-
 pub(super) fn Fn(Repo:&Path) -> Option<PathBuf> {
 	for Ancestor in Repo.ancestors() {
 		let Dir = Ancestor
@@ -31,3 +29,5 @@ pub(super) fn Fn(Repo:&Path) -> Option<PathBuf> {
 
 	None
 }
+
+use std::path::{Path, PathBuf};

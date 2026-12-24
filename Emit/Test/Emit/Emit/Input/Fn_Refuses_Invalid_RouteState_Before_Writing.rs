@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Input::Fn_Refuses_Invalid_RouteState_Before_Writing` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the product gate refuses malformed and uncorroborated ledgers.
 #[test]
 fn Fn() {
@@ -57,3 +53,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

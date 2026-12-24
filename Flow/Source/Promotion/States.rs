@@ -8,8 +8,6 @@
 //!
 //! - Fixed order; it does not read the ledger.
 
-use crate::RouteState::State::Enum as State;
-
 /// Returns the six switch states in ledger order.
 pub(super) fn Fn() -> [State; 6] {
 	[
@@ -21,3 +19,5 @@ pub(super) fn Fn() -> [State; 6] {
 		State::Gap,
 	]
 }
+
+use crate::RouteState::State::Enum as State;

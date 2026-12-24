@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Native::Native_Patch_Applies_To_Scratch_Copy` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves `Patch/Native.patch` applies with git2 to a scratch copy of the Node
 /// C++ sources and installs every hook call site.
 #[test]
@@ -47,3 +43,7 @@ fn Fn() {
 		assert!(Text.contains(Marker), "{File} lacks {Marker}");
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

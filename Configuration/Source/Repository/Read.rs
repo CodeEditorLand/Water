@@ -18,8 +18,6 @@
 //! - Reads only tile rows, not receipts, and does not parse JSON or verify
 //!   `Digest`.
 
-use redb::{ReadableDatabase, ReadableTable};
-
 /// Reads a tile row as text, if present.
 pub fn Fn(
 	Repository:&crate::Repository::Handle::Struct,
@@ -46,3 +44,5 @@ pub fn Fn(
 		Surface,
 	))
 }
+
+use redb::{ReadableDatabase, ReadableTable};

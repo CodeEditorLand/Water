@@ -18,8 +18,6 @@
 //! - Does not verify that the server later loads or activates the built
 //!   extension.
 
-use std::path::{Path, PathBuf};
-
 pub mod Prepared;
 
 /// Builds the synthetic extension into the server tree when a schema exists.
@@ -54,3 +52,5 @@ pub fn Prepare(
 
 	Ok(Some(Prepared::Struct { Methods, Path:Out }))
 }
+
+use std::path::{Path, PathBuf};

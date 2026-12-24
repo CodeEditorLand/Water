@@ -4,12 +4,6 @@
 //!
 //! - Leaf `From_Store` of `Harness::Harness::Output::Events`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
-use super::Context::Struct as Context;
-use super::Fn as Events_Fn;
-
 /// Rebuilds the events JSON shape from the durable store, grouping rows by
 /// session path (`target` when the path names a target).
 ///
@@ -71,3 +65,9 @@ pub fn Fn(
 
 	Ok(Events_Fn::Fn(Context, Target, &Drained))
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;
+
+use super::Context::Struct as Context;
+use super::Fn as Events_Fn;

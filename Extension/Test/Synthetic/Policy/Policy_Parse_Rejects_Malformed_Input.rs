@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Policy::Policy_Parse_Rejects_Malformed_Input` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -71,3 +63,11 @@ fn Fn() {
 
 	assert_eq!(Legacy[1].Skip, false);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

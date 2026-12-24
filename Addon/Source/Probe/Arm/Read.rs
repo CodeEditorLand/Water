@@ -9,8 +9,8 @@
 //!
 //! - Reads only the flag.
 
-use napi_derive::napi;
-
 /// Reads the probe switch.
 #[napi(js_name = "armed")]
 pub fn Fn() -> napi::Result<bool> { Ok(Events::Ring::Armed::Get::Fn()) }
+
+use napi_derive::napi;

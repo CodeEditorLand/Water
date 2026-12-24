@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Check` of `ResearchKeys::Boundary`; the parent router contract applies.
 
-use std::path::Path;
-
-use Hosted::Walk;
-
-use super::Contract::Report::Struct as Report;
-use super::Contract::{Forbidden, Product_Crates, Skip};
-use super::Is_Text;
-
 /// Checks that product and research/driver planes are physically separated.
 ///
 /// # Errors
@@ -172,3 +164,11 @@ pub fn Fn(LandRoot:&Path) -> Result<Report, String> {
 
 	Ok(Report { ProductCrates, Manifests, Sources, ResearchArtifacts })
 }
+
+use std::path::Path;
+
+use Hosted::Walk;
+
+use super::Contract::Report::Struct as Report;
+use super::Contract::{Forbidden, Product_Crates, Skip};
+use super::Is_Text;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Member` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{ast::Expression, builder::AstBuilder};
-use oxc_span::SPAN;
-
 /// Builds one static member expression `Object.Name`.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Object:Expression<'a>,
@@ -28,3 +24,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		SPAN, Object, Property, false, &Builder,
 	)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{ast::Expression, builder::AstBuilder};
+use oxc_span::SPAN;

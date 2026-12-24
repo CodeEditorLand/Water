@@ -4,10 +4,6 @@
 //!
 //! - Leaf `SurfaceTree::Write_Element_Emits_Typed_Surface_Tree_From_SurfaceTable` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the explicit `SurfaceTree::Write_Element::Fn` generator emits a typed
 /// surface tree and override scaffold from the shared `SurfaceTable.json` and
 /// re-emits deterministically.
@@ -115,3 +111,7 @@ fn Fn() {
 		"Wind Module.ts must be deterministic"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

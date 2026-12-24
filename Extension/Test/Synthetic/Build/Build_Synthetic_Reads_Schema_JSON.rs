@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Build::Build_Synthetic_Reads_Schema_JSON` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Model = crate::Support::Model::Fixture_Model::Fn();
@@ -51,3 +43,11 @@ fn Fn() {
 		Err("Schema_Missing".to_string())
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

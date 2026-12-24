@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Cocoon::Refuse::Cocoon_Refuses_Malformed_Protocol_And_RouteState` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the Cocoon emitter refuses malformed Protocol and RouteState
 /// artifacts, missing corroboration and duplicate rows before writing.
 #[test]
@@ -154,3 +150,7 @@ fn Fn() {
 		"malformed inputs must not write MainContext.ts"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

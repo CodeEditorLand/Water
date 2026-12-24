@@ -4,33 +4,6 @@
 //!
 //! - Leaf `Wafer::Wafer_Transitions_Follow_State_Machine` of `Water::Test::Assembly`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-
-use LibraryWater::{
-	Example,
-	Fabric,
-	Layer,
-	LayerKind,
-	Port,
-	Promoter,
-	Repository,
-	Role,
-	Seep,
-	Splash,
-	State,
-	Tile,
-	VSCode,
-	Wafer,
-	Weave,
-	Wire,
-};
-
-use Lexical::Lexeme::Token;
-
-use Spatial::Path as SharedPath;
-
 /// Asserts wafer transitions follow Unbound -> Observed -> Bound -> Active ->
 /// Retired -> Archived and refuse an invalid `Bind`.
 #[test]
@@ -64,3 +37,30 @@ fn Fn() {
 
 	assert_eq!(Archived.State, State::Enum::Archived);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+
+use LibraryWater::{
+	Example,
+	Fabric,
+	Layer,
+	LayerKind,
+	Port,
+	Promoter,
+	Repository,
+	Role,
+	Seep,
+	Splash,
+	State,
+	Tile,
+	VSCode,
+	Wafer,
+	Weave,
+	Wire,
+};
+
+use Lexical::Lexeme::Token;
+
+use Spatial::Path as SharedPath;

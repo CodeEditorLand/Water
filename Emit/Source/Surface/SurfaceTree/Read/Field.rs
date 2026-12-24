@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Read::Field` of `Emit::SurfaceTree`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::SurfaceTree::Read::Row::Struct as Row;
-
 /// Reads a required string field from a surface row.
 pub(crate) fn Fn(Row:&Value, Name:&str) -> Result<String, String> {
 	Row.get(Name)
@@ -18,3 +11,10 @@ pub(crate) fn Fn(Row:&Value, Name:&str) -> Result<String, String> {
 		.map(str::to_string)
 		.ok_or_else(|| format!("SurfaceTable_Invalid:{}", Name))
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::SurfaceTree::Read::Row::Struct as Row;

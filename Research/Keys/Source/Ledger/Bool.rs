@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Bool` of `ResearchKeys::Ledger`; the parent router contract applies.
 
-use serde_json::Value;
-
 /// Requires a boolean field.
 ///
 /// # Errors
@@ -16,3 +14,5 @@ pub fn Fn(Doc:&Value, Key:&str, Label:&str) -> Result<bool, String> {
 		format!("Ledger_Malformed: {Label}: `{Key}` must be a boolean")
 	})
 }
+
+use serde_json::Value;

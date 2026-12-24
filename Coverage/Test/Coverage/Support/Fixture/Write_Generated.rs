@@ -4,6 +4,25 @@
 //!
 //! - Leaf `Support::Fixture::Write_Generated` of `Coverage::Test::Coverage`; the parent router contract applies.
 
+/// Writes the generated Water artifact whose keys are schema fields.
+pub fn Fn(Dir:&Path) {
+	let Path = Dir
+		.join("Generated")
+		.join("Water")
+		.join("ILanguageFeaturesService.json");
+
+	std::fs::create_dir_all(Path.parent().expect("generated parent"))
+		.expect("create generated dir");
+
+	JSON::Write::Fn(
+		&Path,
+		&json!({
+			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
+		}),
+	)
+	.expect("write generated artifact");
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -23,22 +42,3 @@ use ::Schema::Schema::Shape::{
 	Method_Param::Struct as Method_Param,
 	Model::Struct as Model,
 };
-
-/// Writes the generated Water artifact whose keys are schema fields.
-pub fn Fn(Dir:&Path) {
-	let Path = Dir
-		.join("Generated")
-		.join("Water")
-		.join("ILanguageFeaturesService.json");
-
-	std::fs::create_dir_all(Path.parent().expect("generated parent"))
-		.expect("create generated dir");
-
-	JSON::Write::Fn(
-		&Path,
-		&json!({
-			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
-		}),
-	)
-	.expect("write generated artifact");
-}

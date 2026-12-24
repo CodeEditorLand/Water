@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Source::MainContext_Source` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
-use crate::Cocoon::Row::MethodRow::Struct as MethodRow;
-use crate::Cocoon::Source::Method_Value::Fn as Method_Value;
-use crate::Cocoon::Row::ShapeRow::Struct as ShapeRow;
-use crate::Cocoon::Source::Shape_Value::Fn as Shape_Value;
-use crate::Cocoon::Source::Skeleton::Const as Skeleton;
-
 /// Renders `Configuration/Generated/MainContext.ts` through the TypeScript
 /// machine.
 pub(crate) fn Fn(
@@ -27,8 +17,6 @@ pub(crate) fn Fn(
 
 	Upstream:usize,
 ) -> Result<String, String> {
-	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
-
 	let ShapeItems:Vec<Value> = Shapes.iter().map(Shape_Value).collect();
 
 	let MethodItems:Vec<Value> = Methods.iter().map(Method_Value).collect();
@@ -63,5 +51,17 @@ pub(crate) fn Fn(
 		("DIGEST".to_string(), Value::String(Digest.to_string())),
 	];
 
+	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
+
 	Syntactic::TypeScript::Machine::Entry::Run::Fn(Skeleton, &Patches)
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+
+use crate::Cocoon::Row::MethodRow::Struct as MethodRow;
+use crate::Cocoon::Source::Method_Value::Fn as Method_Value;
+use crate::Cocoon::Row::ShapeRow::Struct as ShapeRow;
+use crate::Cocoon::Source::Shape_Value::Fn as Shape_Value;
+use crate::Cocoon::Source::Skeleton::Const as Skeleton;

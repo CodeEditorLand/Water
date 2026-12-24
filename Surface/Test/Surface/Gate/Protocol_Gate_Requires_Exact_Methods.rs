@@ -4,22 +4,6 @@
 //!
 //! - Leaf `Gate::Protocol_Gate_Requires_Exact_Methods` of `Surface::Test::Surface`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use tempfile::TempDir;
-
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
-use Hosted::JSON;
-
-use ::Surface::Surface;
-
 /// Asserts the five previously drifted provider methods are exact
 /// `ExtHostLanguageFeaturesShape` methods and drifted spellings are refused.
 #[test]
@@ -123,3 +107,19 @@ fn Fn() {
 		assert!(Error.contains(Method), "{Error}");
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use tempfile::TempDir;
+
+use ::Schema::Fixture;
+
+use ::Schema::Schema;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;
+
+use Hosted::JSON;
+
+use ::Surface::Surface;

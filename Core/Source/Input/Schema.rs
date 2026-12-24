@@ -11,10 +11,6 @@
 //!
 //! - Does not check `is_file`; the read error names the path either way.
 
-use std::path::Path;
-
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Reads `<WaterDir>/Schema.json` into the typed schema model.
 ///
 /// # Errors
@@ -30,3 +26,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Model, String> {
 	)
 	.map_err(|Error| format!("{}: {}", Path.display(), Error))
 }
+
+use std::path::Path;
+
+use Schema::Schema::Shape::Model::Struct as Model;

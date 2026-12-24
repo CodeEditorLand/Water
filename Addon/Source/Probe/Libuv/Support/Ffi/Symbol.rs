@@ -1,10 +1,5 @@
 //! # Addon::Probe::Libuv::Support::Ffi::Symbol: one dlsym lookup as a typed pointer
 
-use std::ffi::{CString, c_void};
-
-#[cfg(unix)]
-use super::Dlsym;
-
 /// Resolves one symbol from `Handle` as a `T` function pointer.
 #[cfg(unix)]
 pub(in crate::Probe::Libuv) unsafe fn Fn<T>(
@@ -21,3 +16,8 @@ pub(in crate::Probe::Libuv) unsafe fn Fn<T>(
 
 	Some(unsafe { std::mem::transmute_copy::<*mut c_void, T>(&Pointer) })
 }
+
+use std::ffi::{CString, c_void};
+
+#[cfg(unix)]
+use super::Dlsym;

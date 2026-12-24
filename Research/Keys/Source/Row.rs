@@ -13,8 +13,6 @@
 //! - A row is a source-derived candidate only; it never carries `Evidence` or
 //!   `Observed` and never declares product truth.
 
-use serde::{Deserialize, Serialize};
-
 /// One research-only source key row.
 #[derive(
 	Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
@@ -47,3 +45,5 @@ pub struct Row {
 	/// Provenance marker: always `source-key`.
 	pub Provenance:String,
 }
+
+use serde::{Deserialize, Serialize};

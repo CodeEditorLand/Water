@@ -4,6 +4,11 @@
 //!
 //! - Leaf `Support::Text::Sorted` of `Coverage::Test::Coverage`; the parent router contract applies.
 
+/// Whether `Items` is in non-decreasing order.
+pub fn Fn(Items:&[String]) -> bool {
+	Items.windows(2).all(|Pair| Pair[0] <= Pair[1])
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -23,8 +28,3 @@ use ::Schema::Schema::Shape::{
 	Method_Param::Struct as Method_Param,
 	Model::Struct as Model,
 };
-
-/// Whether `Items` is in non-decreasing order.
-pub fn Fn(Items:&[String]) -> bool {
-	Items.windows(2).all(|Pair| Pair[0] <= Pair[1])
-}

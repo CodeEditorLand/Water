@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Build::Build_Failure_Resets_Checkout_And_Cleans_Untracked_File` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves a failing `./configure` returns `Configure_Failed` and still resets
 /// the checkout and removes `lib/surveyor.js`.
 #[test]
@@ -42,3 +38,7 @@ fn Fn() {
 		Execution
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

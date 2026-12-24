@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Synthetic::Synthetic_Emits_Comments_Controller_Call_Site_With_Disposal` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Model = ::Schema::Schema::Parse::Fn_With_API::Fn(
@@ -57,3 +49,11 @@ fn Fn() {
 
 	assert!(Extension_Text.contains("Object.keys(__WaterSyntheticExtras)"));
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

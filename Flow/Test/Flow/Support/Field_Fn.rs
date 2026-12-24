@@ -4,6 +4,17 @@
 //!
 //! - Leaf `Support::Field_Fn` of `Flow::Test::Flow`; the parent router contract applies.
 
+/// One readonly `LanguageFeatureRegistry<Type>` field of the fixture model.
+pub fn Fn(Name:&str, Type:&str) -> Field {
+	Field {
+		Name:Name.into(),
+
+		Type:format!("LanguageFeatureRegistry<{Type}>"),
+
+		Readonly:true,
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
@@ -23,14 +34,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// One readonly `LanguageFeatureRegistry<Type>` field of the fixture model.
-pub fn Fn(Name:&str, Type:&str) -> Field {
-	Field {
-		Name:Name.into(),
-
-		Type:format!("LanguageFeatureRegistry<{Type}>"),
-
-		Readonly:true,
-	}
-}

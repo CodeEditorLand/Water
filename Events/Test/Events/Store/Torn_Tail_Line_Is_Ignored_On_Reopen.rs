@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Store::Torn_Tail_Line_Is_Ignored_On_Reopen` of `Events::Test::Events`; the parent router contract applies.
 
-use ::Events::{
-	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
-	Record::{Row, Serialize},
-};
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
@@ -35,3 +30,8 @@ fn Fn() {
 
 	assert_eq!(Store.Export().unwrap()[0].Row.Port, "A");
 }
+
+use ::Events::{
+	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
+	Record::{Row, Serialize},
+};

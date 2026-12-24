@@ -8,12 +8,6 @@
 //!
 //! - Offline path only; no pnpm install is run.
 
-use Hosted::File;
-
-use super::Scratch::Fn as Scratch;
-
-use super::super::{Development_Tsconfig, Support::Stubs};
-
 /// Checks the generated `development` tsconfig and `Stubs.d.ts` contents.
 #[test]
 fn Fn() {
@@ -71,3 +65,9 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use Hosted::File;
+
+use super::Scratch::Fn as Scratch;
+
+use super::super::{Development_Tsconfig, Support::Stubs};

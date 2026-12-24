@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Support::Model::Fixture_Schema_Model` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Reads the fixture `Schema.json` into a schema model.
 pub fn Fn() -> Model {
 	serde_json::from_value(
@@ -20,3 +12,11 @@ pub fn Fn() -> Model {
 	)
 	.expect("fixture schema model")
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

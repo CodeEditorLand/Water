@@ -48,8 +48,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use proc_macro::TokenStream;
-
 mod Compile;
 
 mod Resolve;
@@ -122,3 +120,5 @@ pub fn Template(Input:TokenStream) -> TokenStream {
 
 	quote::quote! { #TextLiteral }.into()
 }
+
+use proc_macro::TokenStream;

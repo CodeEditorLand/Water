@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Row_Candidates` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Extracts the map `candidate` values from row JSON strings.
 pub(crate) fn Fn(Rows:&[String]) -> Vec<String> {
 	Rows.iter()
@@ -20,3 +16,7 @@ pub(crate) fn Fn(Rows:&[String]) -> Vec<String> {
 		})
 		.collect()
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

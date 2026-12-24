@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Write_RouteState_Rows` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Writes a valid R2P2 `RouteState.json` from `(Surface, State)` rows; only
 /// `ProductTile` rows carry `Product`, `Corroborated` and `Gate` true.
 pub(crate) fn Fn(WaterDir:&Path, Rows:&[(&str, &str)]) {
@@ -84,3 +80,7 @@ pub(crate) fn Fn(WaterDir:&Path, Rows:&[(&str, &str)]) {
 	)
 	.expect("write route state");
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

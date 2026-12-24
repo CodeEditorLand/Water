@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Vine::Fn_Emits_Vine_Proto_From_RPC_Rows` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks Vine's generated `Water.proto` carries one `ExtHostRPC` method per
 /// `ExtHostRPC/<Shape>` row, sorted, deterministic, and valid proto3.
 #[test]
@@ -141,3 +137,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

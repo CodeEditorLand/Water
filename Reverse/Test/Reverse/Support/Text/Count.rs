@@ -4,6 +4,11 @@
 //!
 //! - Leaf `Support::Text::Count` of `Reverse::Test::Reverse`; the parent router contract applies.
 
+/// Reads a numeric count from `/counts/<Name>`.
+pub fn Fn(Value:&Value, Name:&str) -> Option<u64> {
+	Value.pointer(&format!("/counts/{Name}")).and_then(|Item| Item.as_u64())
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -38,8 +43,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// Reads a numeric count from `/counts/<Name>`.
-pub fn Fn(Value:&Value, Name:&str) -> Option<u64> {
-	Value.pointer(&format!("/counts/{Name}")).and_then(|Item| Item.as_u64())
-}

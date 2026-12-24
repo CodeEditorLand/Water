@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Support::Editor_With_Tests` of `Policy::Test::Fixture`; the parent router contract applies.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
 /// Adds fixture test files under a synthetic Editor test tree.
 pub fn Fn(Root:&Path) -> PathBuf {
 	let Editor = crate::Support::Editor::Fn(Root);
@@ -27,3 +20,10 @@ pub fn Fn(Root:&Path) -> PathBuf {
 
 	Editor
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;

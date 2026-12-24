@@ -1,7 +1,5 @@
 //! # Node::Build::Support::Git::Tracked: whether HEAD tracks the surveyor file
 
-use std::path::Path;
-
 /// Whether the current HEAD already tracks `lib/surveyor.js` (patch committed).
 pub(in crate::Build) fn Fn(Repo:&Path) -> bool {
 	git2::Repository::open(Repo)
@@ -18,3 +16,5 @@ pub(in crate::Build) fn Fn(Repo:&Path) -> bool {
 		})
 		.unwrap_or(false)
 }
+
+use std::path::Path;

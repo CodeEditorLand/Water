@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Protocol::Read_Observed` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
-use crate::Cocoon::Protocol::Parse_Json::Fn as Parse_Json;
-use crate::Cocoon::Protocol::Resolve_Shape::Fn as Resolve_Shape;
-
 /// Reads observed `MainThread` method pairs from `Harness/Events.json`.
 ///
 /// A missing `Harness/Events.json` yields no observations; a malformed file
@@ -78,3 +71,10 @@ pub(crate) fn Fn(
 
 	Ok(Observed)
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+
+use crate::Cocoon::Protocol::Parse_Json::Fn as Parse_Json;
+use crate::Cocoon::Protocol::Resolve_Shape::Fn as Resolve_Shape;

@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Promotion::Promotion_Is_Idempotent` of `Flow::Test::Promotion`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, Promotion, RouteState};
-
 /// Proves a second promotion run is idempotent and does not duplicate the
 /// promotion record.
 #[test]
@@ -34,3 +24,13 @@ fn Fn() {
 
 	assert_eq!(Value["promotions"].as_array().expect("promotions").len(), 1);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, Promotion, RouteState};

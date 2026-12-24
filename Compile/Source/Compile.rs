@@ -15,8 +15,6 @@
 //! - Does not guarantee cleanup of the temporary `WaterCompile-<pid>-<stem>`
 //!   directory when compilation fails.
 
-use std::path::Path;
-
 /// Compiles `Source` with Rest through a local tokio runtime and returns the
 /// emitted JavaScript text.
 pub(super) fn Fn(Source:&Path, Literal:&syn::LitStr) -> Result<String, syn::Error> {
@@ -85,3 +83,5 @@ pub(super) fn Fn(Source:&Path, Literal:&syn::LitStr) -> Result<String, syn::Erro
 
 	Ok(Text)
 }
+
+use std::path::Path;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Override::Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks that removing `Shortcuts.json` reverts rows to `Passthrough` and
 /// clears the `NATIVE` table on the next emit.
 #[test]
@@ -74,3 +70,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

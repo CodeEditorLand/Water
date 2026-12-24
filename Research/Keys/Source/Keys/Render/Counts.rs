@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Counts` of `ResearchKeys::Keys::Render`; the parent router contract applies.
 
-use std::collections::BTreeMap;
-
-use crate::Row::Row;
-
 /// Counts rows by one string field.
 pub(in crate::Keys) fn Fn<F>(Rows:&[Row], Field:F) -> BTreeMap<String, usize>
 where
@@ -20,3 +16,7 @@ where
 
 	Out
 }
+
+use std::collections::BTreeMap;
+
+use crate::Row::Row;

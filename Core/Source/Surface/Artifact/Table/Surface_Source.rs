@@ -13,14 +13,8 @@
 //! - Reads the authored skeleton from `Skeleton::Const`; it does not write the
 //!   file.
 
-use super::super::Entry::Struct as Entry;
-use super::Skeleton;
-
 /// Renders `SurfaceTable.ts` through the TypeScript machine.
 pub(super) fn Fn(Rows:&[Entry]) -> Result<String, String> {
-	use Syntactic::TypeScript::Machine;
-	use Syntactic::TypeScript::Model::Value::Enum as Value;
-
 	let RowItems:Vec<Value> = Rows
 		.iter()
 		.map(|Row| {
@@ -43,6 +37,12 @@ pub(super) fn Fn(Rows:&[Entry]) -> Result<String, String> {
 
 	let Patches:[(String, Value); 1] = [("SURFACE_TABLE".to_string(), Table)];
 
+	use Syntactic::TypeScript::Machine;
+	use Syntactic::TypeScript::Model::Value::Enum as Value;
+
 	Machine::Entry::Run::Fn(Skeleton::Const, &Patches)
 		.map_err(|Error| format!("SurfaceTable.ts:{Error}"))
 }
+
+use super::super::Entry::Struct as Entry;
+use super::Skeleton;

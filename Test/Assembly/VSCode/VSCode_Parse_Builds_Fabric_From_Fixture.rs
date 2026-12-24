@@ -4,33 +4,6 @@
 //!
 //! - Leaf `VSCode::VSCode_Parse_Builds_Fabric_From_Fixture` of `Water::Test::Assembly`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-
-use LibraryWater::{
-	Example,
-	Fabric,
-	Layer,
-	LayerKind,
-	Port,
-	Promoter,
-	Repository,
-	Role,
-	Seep,
-	Splash,
-	State,
-	Tile,
-	VSCode,
-	Wafer,
-	Weave,
-	Wire,
-};
-
-use Lexical::Lexeme::Token;
-
-use Spatial::Path as SharedPath;
-
 /// Asserts `VSCode::Parse::Fn` counts the fixture namespaces, shapes,
 /// manifests, contributions and fabric entries through the OXC fallback path
 /// (no Rest fact tables exist above the fixture).
@@ -122,3 +95,30 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+
+use LibraryWater::{
+	Example,
+	Fabric,
+	Layer,
+	LayerKind,
+	Port,
+	Promoter,
+	Repository,
+	Role,
+	Seep,
+	Splash,
+	State,
+	Tile,
+	VSCode,
+	Wafer,
+	Weave,
+	Wire,
+};
+
+use Lexical::Lexeme::Token;
+
+use Spatial::Path as SharedPath;

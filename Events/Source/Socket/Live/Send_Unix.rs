@@ -13,12 +13,6 @@
 /// cached connection after a failed write.
 #[cfg(unix)]
 pub(super) fn Fn(Row:&crate::Record::Row::Struct) {
-	use std::{
-		io::Write,
-		os::unix::net::UnixStream,
-		sync::{Mutex, OnceLock},
-	};
-
 	static Client:OnceLock<Mutex<Option<UnixStream>>> = OnceLock::new();
 
 	let Ok(Socket) = std::env::var("WATER_EVENTS_SOCK") else {
@@ -48,6 +42,12 @@ pub(super) fn Fn(Row:&crate::Record::Row::Struct) {
 			Err(_) => return,
 		}
 	}
+
+	use std::{
+		io::Write,
+		os::unix::net::UnixStream,
+		sync::{Mutex, OnceLock},
+	};
 
 	if let Some(Stream) = Guard.as_mut() {
 		if Stream.write_all(Line.as_bytes()).is_err() {

@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Support::Write_Events` of `Policy::Test::Fixture`; the parent router contract applies.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
 pub fn Fn(Out:&Path, Text:&str) {
 	let Harness = Out.join("Harness");
 
@@ -18,3 +11,10 @@ pub fn Fn(Out:&Path, Text:&str) {
 
 	fs::write(Harness.join("Events.json"), Text).expect("events");
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;

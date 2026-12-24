@@ -11,10 +11,6 @@
 //!
 //! - Delegates validation to `Read_Ledger::Fn`.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
 /// Returns the sorted `ProductTile` surface set from the R2P2 ledger.
 ///
 /// # Errors
@@ -26,3 +22,7 @@ pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	Ok(Tiles)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;

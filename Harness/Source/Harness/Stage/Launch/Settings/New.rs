@@ -4,10 +4,6 @@
 //!
 //! - Leaf `New` of `Harness::Harness::Stage::Launch::Settings`; the parent router contract applies.
 
-use std::path::Path;
-
-use super::Struct;
-
 impl Struct {
 	/// Builds the server launch settings for one harness run.
 	pub fn New(
@@ -49,3 +45,7 @@ impl Struct {
 		}
 	}
 }
+
+use std::path::Path;
+
+use super::Struct;

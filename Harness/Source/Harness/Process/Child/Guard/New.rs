@@ -4,9 +4,9 @@
 //!
 //! - Leaf `New` of `Harness::Harness::Process::Child::Guard`; the parent router contract applies.
 
-use super::Struct;
-
 impl Struct {
 	/// Takes ownership of a spawned child.
 	pub fn New(Child:std::process::Child) -> Self { Self { Inner:Some(Child) } }
 }
+
+use super::Struct;

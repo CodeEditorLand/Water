@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Init_Data` of `Harness::Harness::Stage::Activate::Data`; the parent router contract applies.
 
-use std::path::Path;
-
-use serde_json::{Map, Value, json};
-
-use super::{Extension_Description, File_Uri};
-
 /// Builds the `ExtensionHostInitData` JSON sent as the first message.
 ///
 /// # Errors
@@ -104,3 +98,9 @@ pub fn Fn(
 		"workspace": null
 	}))
 }
+
+use std::path::Path;
+
+use serde_json::{Map, Value, json};
+
+use super::{Extension_Description, File_Uri};

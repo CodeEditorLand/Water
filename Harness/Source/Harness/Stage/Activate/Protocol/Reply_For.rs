@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Reply_For` of `Harness::Harness::Stage::Activate::Protocol`; the parent router contract applies.
 
-use serde_json::{Value, json};
-
 /// Harmless reply for a `MainThread*` request the harness does not emulate.
 pub fn Fn(Method:&str) -> Value {
 	match Method {
@@ -35,3 +33,5 @@ pub fn Fn(Method:&str) -> Value {
 		_ => Value::Null,
 	}
 }
+
+use serde_json::{Value, json};

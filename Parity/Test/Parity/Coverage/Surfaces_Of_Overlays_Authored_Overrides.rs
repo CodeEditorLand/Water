@@ -4,28 +4,6 @@
 //!
 //! - Leaf `Coverage::Surfaces_Of_Overlays_Authored_Overrides` of `Parity::Test::Parity`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use ::Parity::Parity;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Proves the replay provider map overlays the authored
 /// `Override/Water/Surfaces.rs` rows by `Surface` over the generated table,
 /// while leaving non-overridden rows untouched and refusing malformed override
@@ -95,3 +73,25 @@ fn Fn() {
 
 	assert!(Error.contains("Surfaces.rs"), "unexpected error: {Error}");
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use ::Parity::Parity;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

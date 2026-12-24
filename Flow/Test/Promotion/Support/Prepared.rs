@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Support::Prepared` of `Flow::Test::Promotion`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, Promotion, RouteState};
-
 /// Generates corroboration and the route ledger for the fixture.
 pub fn Fn() -> (TempDir, PathBuf) {
 	let (Temp, Dir) = crate::Support::Fixture::Fn();
@@ -28,3 +18,13 @@ pub fn Fn() -> (TempDir, PathBuf) {
 
 	(Temp, Dir)
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, Promotion, RouteState};

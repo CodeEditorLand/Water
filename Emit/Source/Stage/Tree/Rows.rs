@@ -9,8 +9,6 @@
 //!
 //! - A fixed literal table; it does not read `Cargo.toml`.
 
-use super::Contract;
-
 /// The declared per-Element tree contracts, sorted by `Element`.
 pub fn Fn() -> &'static [Contract::Struct] {
 	&[
@@ -49,3 +47,5 @@ pub fn Fn() -> &'static [Contract::Struct] {
 		},
 	]
 }
+
+use super::Contract;

@@ -4,6 +4,22 @@
 //!
 //! - Leaf `Builder::Add_Edge` of `Policy::Source::Graph`; the parent router contract applies.
 
+impl Struct {
+	pub(in crate::Source::Graph) fn Add_Edge(&mut self, From:&str, To:&str, ReturnUsed:bool, Source:&str) {
+		let Edge = self
+			.Graph
+			.Adjacency
+			.entry(From.to_string())
+			.or_default()
+			.entry(To.to_string())
+			.or_default();
+
+		Edge.ReturnUsed |= ReturnUsed;
+
+		Edge.Sources.insert(Source.to_string());
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
 use Schema::Schema::Protocol::Struct as Protocol;
@@ -36,19 +52,3 @@ use crate::Source::Graph::Resolve::Resolve_Function::Fn as Resolve_Function;
 use crate::Source::Graph::Resolve::Resolve_Import_Path::Fn as Resolve_Import_Path;
 use crate::Source::Graph::Support::Is_Builtin::Fn as Is_Builtin;
 use super::Struct;
-
-impl Struct {
-	pub(in crate::Source::Graph) fn Add_Edge(&mut self, From:&str, To:&str, ReturnUsed:bool, Source:&str) {
-		let Edge = self
-			.Graph
-			.Adjacency
-			.entry(From.to_string())
-			.or_default()
-			.entry(To.to_string())
-			.or_default();
-
-		Edge.ReturnUsed |= ReturnUsed;
-
-		Edge.Sources.insert(Source.to_string());
-	}
-}

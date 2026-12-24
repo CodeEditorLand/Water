@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Product::Product_Planes_Are_Separated` of `ResearchKeys::Test::Boundary`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use ResearchKeys::Boundary;
-
 /// Proves the real product planes are separated from research keys.
 #[test]
 fn Fn() {
@@ -44,3 +40,7 @@ fn Fn() {
 		"research artifacts must stay under Research/Keys"
 	);
 }
+
+use std::path::PathBuf;
+
+use ResearchKeys::Boundary;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Protocol::Resolve_Shape` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
 /// Resolves one observed `MainThread` port name to a declared shape.
 pub(crate) fn Fn(Name:&str, Known:&BBTreeSet<String>) -> Option<String> {
 	if Name == "MainThreadChatSkills"
@@ -38,3 +34,7 @@ pub(crate) fn Fn(Name:&str, Known:&BBTreeSet<String>) -> Option<String> {
 
 	None
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;

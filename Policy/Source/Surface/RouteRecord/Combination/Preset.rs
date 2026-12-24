@@ -4,6 +4,21 @@
 //!
 //! - Leaf `Combination::Preset` of `Policy::Surface::RouteRecord`; the parent router contract applies.
 
+pub(in crate::Surface::RouteRecord) fn Fn(
+	Name:&str,
+) -> Option<(
+	&'static str,
+	&'static str,
+	&'static str,
+	&'static str,
+	&'static str,
+)> {
+	PRESETS
+		.iter()
+		.find(|Row| Row.0 == Name)
+		.map(|Row| (Row.1, Row.2, Row.3, Row.4, Row.5))
+}
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use crate::Surface::RouteRecord::Constants::Shells::Const as SHELLS;
@@ -23,18 +38,3 @@ use crate::Surface::RouteRecord::Named_Rows::Fn as Named_Rows;
 use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
-
-pub(in crate::Surface::RouteRecord) fn Fn(
-	Name:&str,
-) -> Option<(
-	&'static str,
-	&'static str,
-	&'static str,
-	&'static str,
-	&'static str,
-)> {
-	PRESETS
-		.iter()
-		.find(|Row| Row.0 == Name)
-		.map(|Row| (Row.1, Row.2, Row.3, Row.4, Row.5))
-}

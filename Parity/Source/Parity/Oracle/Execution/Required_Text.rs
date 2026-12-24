@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Required_Text` of `Parity::Parity::Oracle::Execution`; the parent router contract applies.
 
-use std::path::Path;
-
-use serde_json::Value;
-
 /// Reads a required non-empty string field from an execution receipt.
 pub(super) fn Fn(
 	Value:&Value,
@@ -23,3 +19,7 @@ pub(super) fn Fn(
 		.map(str::to_string)
 		.ok_or_else(|| format!("{}: missing string {Name}", Path.display()))
 }
+
+use std::path::Path;
+
+use serde_json::Value;

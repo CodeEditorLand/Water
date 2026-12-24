@@ -12,11 +12,6 @@
 //! - Empty names are skipped; the first method name wins when an interface
 //!   method and a namespace method share a name.
 
-use bbtree::unsync::BBTreeMap;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::{Kind, Meta, Surface};
-
 /// Metadata for schema-declared surfaces, used to fill joined rows.
 pub fn Fn(Model:&Model) -> BBTreeMap<Surface::Type, Meta::Struct> {
 	let mut Out:BBTreeMap<Surface::Type, Meta::Struct> = BBTreeMap::new();
@@ -80,3 +75,8 @@ pub fn Fn(Model:&Model) -> BBTreeMap<Surface::Type, Meta::Struct> {
 
 	Out
 }
+
+use bbtree::unsync::BBTreeMap;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::{Kind, Meta, Surface};

@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Source::Write_Vine` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Row::Struct as Row;
-use crate::RPC::Source::Vine_Module_Source::Fn as Vine_Module_Source;
-use crate::RPC::Source::Vine_Source::Fn as Vine_Source;
-
 /// Writes Vine's generated RPC tree and returns the number of files written.
 pub fn Fn(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
 	let Out = match crate::Tree::Generated::Fn(Vine, "Vine") {
@@ -33,3 +24,12 @@ pub fn Fn(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
 
 	Ok(2)
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Row::Struct as Row;
+use crate::RPC::Source::Vine_Module_Source::Fn as Vine_Module_Source;
+use crate::RPC::Source::Vine_Source::Fn as Vine_Source;

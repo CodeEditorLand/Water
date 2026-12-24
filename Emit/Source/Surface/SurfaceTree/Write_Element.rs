@@ -4,17 +4,6 @@
 //!
 //! - Leaf `Write_Element` of `Emit::SurfaceTree`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::SurfaceTree::Source::Module_Source::Fn as Module_Source;
-use crate::SurfaceTree::Source::Override_Readme::Fn as Override_Readme;
-use crate::SurfaceTree::Read::Read_Rows::Fn as Read_Rows;
-use crate::SurfaceTree::Read::Row::Struct as Row;
-use crate::SurfaceTree::Source::Surface_Source::Fn as Surface_Source;
-
 /// Writes one Element's generated surface tree and returns the number of files
 /// emitted.
 pub fn Fn(
@@ -99,3 +88,14 @@ pub fn Fn(
 
 	Ok(Count)
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::SurfaceTree::Source::Module_Source::Fn as Module_Source;
+use crate::SurfaceTree::Source::Override_Readme::Fn as Override_Readme;
+use crate::SurfaceTree::Read::Read_Rows::Fn as Read_Rows;
+use crate::SurfaceTree::Read::Row::Struct as Row;
+use crate::SurfaceTree::Source::Surface_Source::Fn as Surface_Source;

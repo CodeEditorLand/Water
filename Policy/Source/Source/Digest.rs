@@ -13,10 +13,6 @@
 //! - `Inputs` neither sorts nor deduplicates its argument; callers pass the
 //!   pinned list sorted.
 
-use sha2::Digest as _;
-
-use crate::Contract::Model::Structure::Input_Digest::Struct as Input_Digest;
-
 pub mod Inputs;
 
 pub mod Text;
@@ -27,3 +23,7 @@ pub fn Hex(Bytes:&[u8]) -> String {
 
 	Hosted::Hex::Fn(&Hash)
 }
+
+use sha2::Digest as _;
+
+use crate::Contract::Model::Structure::Input_Digest::Struct as Input_Digest;

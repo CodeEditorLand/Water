@@ -4,33 +4,6 @@
 //!
 //! - Leaf `Example::Example_Runs_Full_Loop` of `Water::Test::Assembly`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
-
-use LibraryWater::{
-	Example,
-	Fabric,
-	Layer,
-	LayerKind,
-	Port,
-	Promoter,
-	Repository,
-	Role,
-	Seep,
-	Splash,
-	State,
-	Tile,
-	VSCode,
-	Wafer,
-	Weave,
-	Wire,
-};
-
-use Lexical::Lexeme::Token;
-
-use Spatial::Path as SharedPath;
-
 /// Asserts the full Example loop reports expected counts and writes its tile
 /// and clone files.
 #[test]
@@ -83,3 +56,30 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
+
+use LibraryWater::{
+	Example,
+	Fabric,
+	Layer,
+	LayerKind,
+	Port,
+	Promoter,
+	Repository,
+	Role,
+	Seep,
+	Splash,
+	State,
+	Tile,
+	VSCode,
+	Wafer,
+	Weave,
+	Wire,
+};
+
+use Lexical::Lexeme::Token;
+
+use Spatial::Path as SharedPath;

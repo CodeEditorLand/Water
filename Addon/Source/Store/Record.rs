@@ -23,8 +23,6 @@
 //! - A durable append failure is reported after the row was already pushed to
 //!   the ring and sent live; the call does not roll those back.
 
-use napi_derive::napi;
-
 /// Records one observed call into the ring, live socket, and open durable
 /// store when armed.
 #[napi(js_name = "record")]
@@ -83,3 +81,5 @@ pub fn Fn(
 		napi::Error::from_reason(format!("Events_Append_Failed: {}", Error))
 	})
 }
+
+use napi_derive::napi;

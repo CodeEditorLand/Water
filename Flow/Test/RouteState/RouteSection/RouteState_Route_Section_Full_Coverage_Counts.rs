@@ -4,16 +4,6 @@
 //!
 //! - Leaf `RouteSection::RouteState_Route_Section_Full_Coverage_Counts` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves the canonical `RouteRecord` fallback populates the full emitted route
 /// section with `4` `ProductTile`, `172` `DriverCandidate` and `999`
 /// `Classified` rows and that `Check` accepts it.
@@ -139,3 +129,13 @@ fn Fn() {
 
 	assert!(Detail.contains("ProductTile 0"), "{Detail}");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

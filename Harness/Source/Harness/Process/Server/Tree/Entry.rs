@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Entry` of `Harness::Harness::Process::Server::Tree`; the parent router contract applies.
 
-use std::path::Path;
-
 /// Picks the server entry relative to `ServerRoot`.
 ///
 /// # Errors
@@ -21,3 +19,5 @@ pub fn Fn(ServerRoot:&Path) -> Result<String, String> {
 
 	Err("Server_Entry_Missing".into())
 }
+
+use std::path::Path;

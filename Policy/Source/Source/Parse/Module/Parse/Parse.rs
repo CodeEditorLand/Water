@@ -6,6 +6,36 @@
 //!   module and collects imports, functions, classes, namespaces, interfaces,
 //!   proxy bindings and variable initializer shapes.
 
+pub fn Fn(Text:&str, Relative_Path:&str) -> Result<Module, String> {
+	let Allocator = Allocator::default();
+
+	let Parsed =
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative_Path);
+
+	if !Parsed.diagnostics.is_empty() {
+		let Errors:Vec<String> =
+			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
+
+		return Err(format!(
+			"{}: parse errors: {}",
+			Relative_Path,
+			Errors.join("; ")
+		));
+	}
+
+	let mut Collector = Structure_Collector {
+		Text,
+
+		Module:Module { Path:Relative_Path.to_string(), ..Module::default() },
+
+		Class_Stack:Vec::new(),
+	};
+
+	Collector.visit_program(&Parsed.program);
+
+	Ok(Collector.Module)
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,33 +107,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub fn Fn(Text:&str, Relative_Path:&str) -> Result<Module, String> {
-	let Allocator = Allocator::default();
-
-	let Parsed =
-		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative_Path);
-
-	if !Parsed.diagnostics.is_empty() {
-		let Errors:Vec<String> =
-			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
-
-		return Err(format!(
-			"{}: parse errors: {}",
-			Relative_Path,
-			Errors.join("; ")
-		));
-	}
-
-	let mut Collector = Structure_Collector {
-		Text,
-
-		Module:Module { Path:Relative_Path.to_string(), ..Module::default() },
-
-		Class_Stack:Vec::new(),
-	};
-
-	Collector.visit_program(&Parsed.program);
-
-	Ok(Collector.Module)
-}

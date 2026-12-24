@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Unified::Unified_Parse_Real_Sources` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts `Unified::Parse::Fn` returns the same model and protocol as the
 /// owning modules and refuses a missing protocol source.
 #[test]
@@ -66,3 +62,7 @@ fn Fn() {
 
 	assert!(Error.contains("no-protocol.ts"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

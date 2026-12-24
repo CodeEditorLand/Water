@@ -4,22 +4,6 @@
 //!
 //! - Leaf `Support::Tree` of `Surface::Test::Surface`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use tempfile::TempDir;
-
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
-use Hosted::JSON;
-
-use ::Surface::Surface;
-
 /// Builds a temporary Land-shaped tree: `Element/Common` with the fixture
 /// ProviderType and the vendored-Editor-shaped schema paths populated with
 /// TypeScript fixtures generated from `Model` by `Schema::Fixture`.
@@ -95,3 +79,19 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 	(Root, Common, Mountain, WaterDir)
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use tempfile::TempDir;
+
+use ::Schema::Fixture;
+
+use ::Schema::Schema;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;
+
+use Hosted::JSON;
+
+use ::Surface::Surface;

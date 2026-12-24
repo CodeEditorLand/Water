@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Write_Vine` of `Emit::Vine`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
-
-use crate::Vine::Proto_Source_At::Fn as Proto_Source_At;
-
 /// Writes Vine's generated RPC/proto tree and returns the number of files.
 pub fn Fn(
 	Vine:&Path,
@@ -53,3 +47,9 @@ pub fn Fn(
 
 	Ok(3)
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use crate::RPC::Row::Struct as Row;
+
+use crate::Vine::Proto_Source_At::Fn as Proto_Source_At;

@@ -11,9 +11,6 @@
 //!
 //! - Decodes every row after the mark; no incremental cache.
 
-use crate::Ledger::Durable::Event::Struct as Event;
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Events strictly after `Mark` in deterministic `(session, seq)` order.
 	pub fn Export_After(
@@ -43,3 +40,6 @@ impl Struct {
 		Ok(Out)
 	}
 }
+
+use crate::Ledger::Durable::Event::Struct as Event;
+use crate::Ledger::Durable::Store::Struct;

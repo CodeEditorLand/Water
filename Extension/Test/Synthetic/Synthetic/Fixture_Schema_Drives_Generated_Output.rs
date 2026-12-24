@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Synthetic::Fixture_Schema_Drives_Generated_Output` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Model = crate::Support::Model::Fixture_Model::Fn();
@@ -128,3 +120,11 @@ fn Fn() {
 		assert!(Commands.contains(&format!("waterProbe.call.{Name}")));
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

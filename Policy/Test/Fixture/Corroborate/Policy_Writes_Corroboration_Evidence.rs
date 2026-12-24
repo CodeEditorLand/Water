@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Corroborate::Policy_Writes_Corroboration_Evidence` of `Policy::Test::Fixture`; the parent router contract applies.
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use serde_json::Value;
-
 /// Proves `Policy.json` carries the corroboration rows with camelCase keys.
 #[test]
 fn Fn() {
@@ -53,3 +46,10 @@ fn Fn() {
 		Value["corroboration"]
 	);
 }
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use serde_json::Value;

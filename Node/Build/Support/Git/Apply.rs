@@ -1,7 +1,5 @@
 //! # Node::Build::Support::Git::Apply: apply the Node patch with git2
 
-use std::path::Path;
-
 /// Applies `Patch` to the repository at `Repo` with git2 (never shell git).
 pub(in crate::Build) fn Fn(Repo:&Path, Patch:&Path) -> Result<(), String> {
 	let mut Repo =
@@ -20,3 +18,5 @@ pub(in crate::Build) fn Fn(Repo:&Path, Patch:&Path) -> Result<(), String> {
 	)
 	.map_err(|Error| Error.to_string())
 }
+
+use std::path::Path;

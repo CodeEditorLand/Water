@@ -4,41 +4,6 @@
 //!
 //! - Leaf `Normalize::Normalizes_Observed_And_Writes_Reverse_JSON` of `Reverse::Test::Reverse`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::{Code, JSON};
-
-use ::Reverse::{
-	Identity::{
-		Aliases,
-		Callable,
-		Declared,
-		Gate,
-		Normalize,
-		Preferred,
-		Status,
-		Symbols,
-		Union,
-	},
-	Reverse,
-};
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Asserts counts, surface lists, the exact top-level keys, the written file
 /// and the sorted artifact list for one reverse run.
 #[test]
@@ -170,3 +135,38 @@ fn Fn() {
 
 	assert_eq!(Artifacts, Sorted);
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::{Code, JSON};
+
+use ::Reverse::{
+	Identity::{
+		Aliases,
+		Callable,
+		Declared,
+		Gate,
+		Normalize,
+		Preferred,
+		Status,
+		Symbols,
+		Union,
+	},
+	Reverse,
+};
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

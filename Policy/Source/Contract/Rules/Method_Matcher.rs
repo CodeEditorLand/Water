@@ -4,6 +4,18 @@
 //!
 //! - Leaf `Method_Matcher` of `Policy::Contract::Rules`; the parent router contract applies.
 
+pub(in crate::Contract::Rules) fn Fn(Name:&str) -> Matcher {
+	Matcher {
+		Channel:None,
+
+		Method:Some(Name.to_string()),
+
+		ParamTypes:Vec::new(),
+
+		Return:None,
+	}
+}
+
 use crate::Contract::Model::Classification::Effect::Enum as Effect;
 use crate::Contract::Model::Classification::Matcher::Struct as Matcher;
 use crate::Contract::Model::Classification::Rule::Struct as Rule;
@@ -17,15 +29,3 @@ use crate::Contract::Rules::Constants::Notify_Channels::Const as NOTIFY_CHANNELS
 use crate::Contract::Rules::Service_Channel::Fn as Service_Channel;
 use crate::Contract::Rules::Channel_Matcher::Fn as Channel_Matcher;
 use crate::Contract::Rules::Strategy_For::Fn as Strategy_For;
-
-pub(in crate::Contract::Rules) fn Fn(Name:&str) -> Matcher {
-	Matcher {
-		Channel:None,
-
-		Method:Some(Name.to_string()),
-
-		ParamTypes:Vec::new(),
-
-		Return:None,
-	}
-}

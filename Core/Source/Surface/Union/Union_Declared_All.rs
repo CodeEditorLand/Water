@@ -9,11 +9,6 @@
 //!
 //! - Delegates to `Schema::Declared::Fn` and `Union::Fn`.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::Surface;
-
 /// Declared surfaces union every dictionary surface (aliases included).
 pub fn Fn(
 	Model:&Model,
@@ -22,3 +17,8 @@ pub fn Fn(
 ) -> BBTreeSet<Surface::Type> {
 	super::Union::Fn(&crate::Surface::Schema::Declared::Fn(Model), Dictionary)
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::Surface;

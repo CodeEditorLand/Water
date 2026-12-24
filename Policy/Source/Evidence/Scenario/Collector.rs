@@ -4,6 +4,18 @@
 //!
 //! - Leaf `Collector` of `Policy::Evidence::Scenario`; the parent router contract applies.
 
+pub(in crate::Evidence::Scenario) struct Struct<'a> {
+	/// Source text the spans index into.
+	pub(in crate::Evidence::Scenario) Text:&'a str,
+
+	/// Collected rows without file paths.
+	pub(in crate::Evidence::Scenario) Rows:Vec<Scenario>,
+}
+
+pub mod Add;
+
+pub mod ImplVisit;
+
 use std::path::Path;
 use oxc_ast::ast::{
 	Argument,
@@ -21,15 +33,3 @@ use crate::Evidence::Scenario::Collect_Program::Fn as Collect_Program;
 use crate::Evidence::Scenario::Callee::Fn as Callee;
 use crate::Evidence::Scenario::First_Title::Fn as First_Title;
 use crate::Evidence::Scenario::Template_Title::Fn as Template_Title;
-
-pub(in crate::Evidence::Scenario) struct Struct<'a> {
-	/// Source text the spans index into.
-	pub(in crate::Evidence::Scenario) Text:&'a str,
-
-	/// Collected rows without file paths.
-	pub(in crate::Evidence::Scenario) Rows:Vec<Scenario>,
-}
-
-pub mod Add;
-
-pub mod ImplVisit;

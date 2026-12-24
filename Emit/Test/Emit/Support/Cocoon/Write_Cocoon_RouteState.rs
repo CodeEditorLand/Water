@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Cocoon::Write_Cocoon_RouteState` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Writes a valid R2P2 `RouteState.json` whose listed surfaces are
 /// corroborated `ProductTile` rows with an explicit `Corroboration` object.
 pub(crate) fn Fn(WaterDir:&Path, Product:&[String]) {
@@ -70,3 +66,7 @@ pub(crate) fn Fn(WaterDir:&Path, Product:&[String]) {
 	)
 	.expect("write route state");
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

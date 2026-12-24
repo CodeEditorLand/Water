@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Refuse::RefusesMissingSource` of `Policy::Test::Policy`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
 #[test]
 fn Fn() {
 	let Root = tempfile::tempdir().expect("temp root");
@@ -35,3 +31,7 @@ fn Fn() {
 
 	let _ = Path::new(&Error);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;

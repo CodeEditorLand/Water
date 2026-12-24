@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Start` of `Harness::Harness::Output::Live`; the parent router contract applies.
 
-use std::path::Path;
-use std::sync::{Arc, Mutex};
-
-use super::Guard::Struct as Guard;
-
 /// Starts the live socket reader feeding `Store`.
 ///
 /// # Errors
@@ -33,3 +28,8 @@ pub fn Fn(
 		super::Start_Unix::Fn(WaterDir, Store)
 	}
 }
+
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+
+use super::Guard::Struct as Guard;

@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Route::Summary_Reverse_Artifacts_Derive_From_Reverse_Output` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Proves the reverse artifact list is derived from the reverse pass output:
 /// `Reverse.json` first, else the generated stub files.
 #[test]
@@ -62,3 +57,8 @@ fn Fn() {
 		"Reverse.json artifacts win over generated stubs"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

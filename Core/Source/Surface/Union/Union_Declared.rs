@@ -11,11 +11,6 @@
 //!
 //! - Delegates alias detection to `Dictionary::Aliases::Fn`.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::Surface;
-
 /// Declared surfaces for normalization: exact schema declared names union the
 /// exact `Dictionary.json` surfaces, deduplicated and sorted. Dictionary
 /// surfaces aliasing a schema callable method are excluded.
@@ -34,3 +29,8 @@ pub fn Fn(
 
 	Out
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::Surface;

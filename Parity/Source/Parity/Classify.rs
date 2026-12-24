@@ -14,10 +14,6 @@
 //! - Pure classification over already-validated rows; it does not verify row
 //!   provenance or read files.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::{Classification::Enum, Expected_Flow, Record::Struct};
-
 #[path = "Classify/Fn_For.rs"]
 pub mod Fn_For;
 
@@ -50,3 +46,7 @@ pub fn Fn(Records:&[Struct]) -> Enum {
 
 	if Has_Expected { Enum::Expected } else { Enum::Match }
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use super::{Classification::Enum, Expected_Flow, Record::Struct};

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Surface_Source` of `Reverse::Reverse::Emit`; the parent router contract applies.
 
-use quote::quote;
-
-use super::Render;
-
 /// One surface stub: `SURFACE`/`STATUS` consts, a trait named by the exact
 /// surface name, and its impl for the shared `Surface` marker.
 pub(in crate::Reverse) fn Fn(
@@ -38,3 +34,7 @@ pub(in crate::Reverse) fn Fn(
 		&format!("//! # {Surface}"),
 	)
 }
+
+use quote::quote;
+
+use super::Render;

@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Route_Row` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Builds one route ledger row.
 pub(crate) fn Fn(
 	ID:&str,
@@ -38,3 +33,8 @@ pub(crate) fn Fn(
 		"Workbench": "Static",
 	})
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

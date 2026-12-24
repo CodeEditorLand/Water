@@ -4,6 +4,24 @@
 //!
 //! - Leaf `Support::Table_Dir` of `Core::Test::Surface`; the parent router contract applies.
 
+/// Writes `Schema.json` and `Dictionary.json` for the shared table tests.
+pub fn Fn(Dictionary:&BBTreeSet<String>) -> tempfile::TempDir {
+	let Dir = tempfile::tempdir().expect("temp dir");
+
+	Hosted::JSON::Write::Fn(&Dir.path().join("Schema.json"), &crate::Support::Model::Fn())
+		.expect("write Schema.json");
+
+	let Surfaces:Vec<String> = Dictionary.iter().cloned().collect();
+
+	Hosted::JSON::Write::Fn(
+		&Dir.path().join("Dictionary.json"),
+		&json!({ "surfaces": Surfaces }),
+	)
+	.expect("write Dictionary.json");
+
+	Dir
+}
+
 use bbtree::unsync::BBTreeSet;
 
 use serde_json::json;
@@ -23,21 +41,3 @@ use ::Schema::Schema::{
 		Model::Struct as Model,
 	},
 };
-
-/// Writes `Schema.json` and `Dictionary.json` for the shared table tests.
-pub fn Fn(Dictionary:&BBTreeSet<String>) -> tempfile::TempDir {
-	let Dir = tempfile::tempdir().expect("temp dir");
-
-	Hosted::JSON::Write::Fn(&Dir.path().join("Schema.json"), &crate::Support::Model::Fn())
-		.expect("write Schema.json");
-
-	let Surfaces:Vec<String> = Dictionary.iter().cloned().collect();
-
-	Hosted::JSON::Write::Fn(
-		&Dir.path().join("Dictionary.json"),
-		&json!({ "surfaces": Surfaces }),
-	)
-	.expect("write Dictionary.json");
-
-	Dir
-}

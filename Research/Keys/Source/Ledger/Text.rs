@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Text` of `ResearchKeys::Ledger`; the parent router contract applies.
 
-use serde_json::Value;
-
 /// Requires a string field.
 ///
 /// # Errors
@@ -16,3 +14,5 @@ pub fn Fn(Doc:&Value, Key:&str, Label:&str) -> Result<String, String> {
 		format!("Ledger_Malformed: {Label}: `{Key}` must be a string")
 	})
 }
+
+use serde_json::Value;

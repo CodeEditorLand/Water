@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Inputs::Optional_Inputs_Are_Accepted` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves `Unobservable.json` and `Policy.json` are optional.
 #[test]
 fn Fn() {
@@ -53,3 +43,13 @@ fn Fn() {
 
 	RouteState::Check::Fn(Dir).expect("check");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -4,17 +4,6 @@
 //!
 //! - Leaf `Fn` of `Parity::Parity::Fn`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::{Value, json};
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Parity::{Classification, Classify, Contract, CrossProcess, Differential, Replay, Shortcuts, UI};
-use crate::Parity::Contract::Replay as Replay_File;
-
-use super::{Digests_Of, Load_Events, Load_Stubs, Merge};
-
 /// Runs the parity pass, writes `<WaterDir>/Parity.json`,
 /// `<WaterDir>/Replay.json` and the receipt, and returns the written parity
 /// JSON value.
@@ -166,3 +155,14 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::{Value, json};
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Parity::{Classification, Classify, Contract, CrossProcess, Differential, Replay, Shortcuts, UI};
+use crate::Parity::Contract::Replay as Replay_File;
+
+use super::{Digests_Of, Load_Events, Load_Stubs, Merge};

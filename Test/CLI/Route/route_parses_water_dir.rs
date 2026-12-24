@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Route::route_parses_water_dir` of `Water::Test::CLI`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryWater::CLI::{Root, Verb};
-
 /// `Route --WaterDir` parses the water directory flag and defaults `--Promote`
 /// to false.
 #[test]
@@ -32,3 +26,9 @@ fn Fn() {
 		_ => panic!("expected Route"),
 	}
 }
+
+use std::path::PathBuf;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryWater::CLI::{Root, Verb};

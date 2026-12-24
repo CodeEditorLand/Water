@@ -11,8 +11,6 @@
 //! - Only matches when exactly one shape declares the method; shared with
 //!   `Parity::Load_Events` for the same reason as `Canonical_Port`.
 
-use bbtree::unsync::BBTreeMap;
-
 /// Fallback for proxy identifiers whose context key differs from their shape
 /// interface name (e.g. `MainThreadChatSkills` ->
 /// `MainThreadLanguageModelToolsShape`).
@@ -37,3 +35,5 @@ pub fn Fn(
 
 	None
 }
+
+use bbtree::unsync::BBTreeMap;

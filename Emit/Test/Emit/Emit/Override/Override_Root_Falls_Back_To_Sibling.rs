@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Override::Override_Root_Falls_Back_To_Sibling` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Proves `Emit::Emit::Override_Root::Fn` prefers the direct `<WaterDir>/Override/Water`
 /// tree, falls back to the sibling `<WaterDir>/../Override/Water` layout used
 /// by the `Target` output, and otherwise returns the direct path.
@@ -43,3 +39,7 @@ fn Fn() {
 		"direct override tree wins over the sibling"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

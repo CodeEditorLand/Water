@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Tree::Emit_Preserves_And_Indexes_Destination_Authored_Files` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Proves pre-existing hand-authored override modules in the destination tree
 /// are preserved and indexed into `Override/Module.rs` and
 /// `Override/Matrix.rs` alongside source-copied modules.
@@ -64,3 +60,7 @@ fn Fn() {
 		"destination-authored row must be in the matrix: {Matrix}"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

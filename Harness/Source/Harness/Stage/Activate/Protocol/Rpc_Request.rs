@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Rpc_Request` of `Harness::Harness::Stage::Activate::Protocol`; the parent router contract applies.
 
-use serde_json::Value;
-
-use super::super::Contract::Request::Const as Request;
-
 /// Encodes one `RPCProtocol` JSON-args request body.
 pub fn Fn(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
 	let ArgsText =
@@ -35,3 +31,7 @@ pub fn Fn(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
 
 	Out
 }
+
+use serde_json::Value;
+
+use super::super::Contract::Request::Const as Request;

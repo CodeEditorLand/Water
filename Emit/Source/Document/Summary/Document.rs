@@ -13,8 +13,6 @@
 //!
 //! - Pure JSON builder; it does not read the ledger or `Routes.json`.
 
-use serde_json::{Value, json};
-
 /// Renders the route summary manifest for `Selection`.
 pub fn Fn(
 	Selection:&crate::Route::Selection::Struct,
@@ -46,3 +44,5 @@ pub fn Fn(
 		"schema": "WaterSummary/0.0.1",
 	})
 }
+
+use serde_json::{Value, json};

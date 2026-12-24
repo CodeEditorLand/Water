@@ -56,8 +56,6 @@ pub fn Fn(
 		return Err("Transport_Unavailable".into());
 	}
 
-	use crate::Role::Enum as R;
-
 	match (A.Role, B.Role) {
 		(R::Capability, R::Capability) => {
 			return Err("Not_Modelled".into());
@@ -113,6 +111,8 @@ pub fn Fn(
 		"{}|{}|{}|{}|{}|{}",
 		Row.ID, Row.From, Row.To, Row.Transport, Row.Flow, Row.Depth
 	));
+
+	use crate::Role::Enum as R;
 
 	Ok(Row)
 }

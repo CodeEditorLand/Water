@@ -4,10 +4,6 @@
 //!
 //! - Leaf `RouteRecord::RouteRecord_Covers_All_Configurations` of `Policy::Test::RouteRecord`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use serde_json::Value;
-
 /// Proves pure route/variant coverage and Policy row fields.
 #[test]
 fn Fn() {
@@ -143,3 +139,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::PathBuf;
+
+use serde_json::Value;

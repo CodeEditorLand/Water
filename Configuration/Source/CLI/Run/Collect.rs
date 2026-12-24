@@ -10,8 +10,6 @@
 //!
 //! - Skips unreadable directories and files silently.
 
-use std::path::Path;
-
 pub(super) fn Fn(
 	Root:&Path,
 
@@ -50,3 +48,5 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

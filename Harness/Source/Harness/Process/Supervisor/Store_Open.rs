@@ -4,9 +4,6 @@
 //!
 //! - Leaf `Store_Open` of `Harness::Harness::Process::Supervisor`; the parent router contract applies.
 
-use std::path::Path;
-use std::sync::{Arc, Mutex};
-
 /// Opens the durable events ledger and returns its last mark.
 ///
 /// # Errors
@@ -33,3 +30,6 @@ pub fn Fn(
 
 	Ok((Store, Mark))
 }
+
+use std::path::Path;
+use std::sync::{Arc, Mutex};

@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Build_Base` of `LibraryExtension::Build::Package`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use super::{Copy_Table, Copy_UI};
-use crate::Build::Policy::{Read_Policy, Write_Policy_Data};
-
 /// Shared base package writer: dictionary copy, Rest-compiled `extension.js`,
 /// generated `FuzzSkip.json`, and `package.json`.
 pub(in crate::Build) fn Fn(
@@ -70,3 +65,8 @@ pub(in crate::Build) fn Fn(
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};
+
+use super::{Copy_Table, Copy_UI};
+use crate::Build::Policy::{Read_Policy, Write_Policy_Data};

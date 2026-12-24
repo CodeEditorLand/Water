@@ -4,22 +4,6 @@
 //!
 //! - Leaf `Fixture::Filtered_Variant_Drops_Field` of `Schema::Test::Fixture`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Asserts dropping `hoverProvider` removes the field and its provider alias
 /// end to end.
 #[test]
@@ -94,3 +78,19 @@ fn Fn() {
 
 	assert_eq!(Reparsed.Methods, Model.Methods);
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Fixture;
+
+use ::Schema::Schema;
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

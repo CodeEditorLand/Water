@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Support::Fixture` of `Parity::Test::Oracle`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use ::Parity::Parity::Oracle;
-
-use Hosted::JSON;
-
 /// Builds a temporary Editor with one API test file and an empty Water
 /// directory.
 pub fn Fn() -> (TempDir, PathBuf, PathBuf) {
@@ -39,3 +29,13 @@ pub fn Fn() -> (TempDir, PathBuf, PathBuf) {
 
 	(Root, Editor, Water)
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use ::Parity::Parity::Oracle;
+
+use Hosted::JSON;

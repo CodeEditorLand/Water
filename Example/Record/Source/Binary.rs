@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryExampleRecord::CLI;
-
 Hosted::CLI_Main!(CLI);
+
+use LibraryExampleRecord::CLI;

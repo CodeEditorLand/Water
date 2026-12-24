@@ -12,12 +12,6 @@
 //! - A failed stale-file removal is ignored; only safe relative paths are
 //!   removed.
 
-use bbtree::unsync::BBTreeSet;
-
-use super::Support::Manifests::{
-	Manifest, Manifest_Text, Previous_Manifest, Safe_Relative,
-};
-
 /// Remove stale files recorded in the previous manifest that are not in
 /// `Emitted` and write the new manifest; never touches files that were not in
 /// the manifest.
@@ -40,3 +34,9 @@ pub(crate) fn Fn(
 
 	crate::Write::Fn(&ManifestPath, &Manifest_Text::Fn(Emitted))
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use super::Support::Manifests::{
+	Manifest, Manifest_Text, Previous_Manifest, Safe_Relative,
+};

@@ -38,16 +38,6 @@ pub mod Output;
 /// Extension-host handshake, framing and session helpers.
 pub mod ExtHost;
 
-pub use Output::{Events, Live, Logs, Probe};
-
-pub use Process::{Child, Environment, Home, Server, Supervisor};
-
-pub use Stage::{Activate, CDP, Launch, Ready, Synthetic, Validate};
-
-use std::path::Path;
-
-use serde_json::Value;
-
 /// Runs the full live harness and returns the events JSON (the durable ledger
 /// export).
 ///
@@ -66,3 +56,13 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	Supervisor::Fn::Fn(Editor, WaterDir, Port).await
 }
+
+pub use Output::{Events, Live, Logs, Probe};
+
+pub use Process::{Child, Environment, Home, Server, Supervisor};
+
+pub use Stage::{Activate, CDP, Launch, Ready, Synthetic, Validate};
+
+use std::path::Path;
+
+use serde_json::Value;

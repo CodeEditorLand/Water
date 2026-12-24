@@ -4,52 +4,6 @@
 //!
 //! - Leaf `Statements` of `LibraryExtension::Synthetic::Codegen`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		Argument,
-		ArrayExpressionElement,
-		ArrowFunctionBody,
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-		FunctionBody,
-		FunctionType,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		VariableDeclarationKind,
-		VariableDeclarator,
-	},
-	builder::AstBuilder,
-};
-use oxc_codegen::Codegen;
-use oxc_span::{SPAN, SourceType};
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use super::Commands_Function;
-use super::Expression::{
-	Arguments_Of,
-	Array_Expression,
-	Call_Expression,
-	Identifier,
-	Member,
-	Object_Expression,
-	String_Expression,
-};
-use super::Statement::{
-	Const_Statement,
-	Expression_Statement,
-	Function_Declaration,
-	Return_Statement,
-};
-use crate::Synthetic::Parse;
-
 /// Builds every schema-derived statement in source order.
 pub(super) fn Fn<'a>(
 	Model:&Model,
@@ -216,3 +170,49 @@ pub(super) fn Fn<'a>(
 
 	Ok(Out)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		Argument,
+		ArrayExpressionElement,
+		ArrowFunctionBody,
+		BindingIdentifier,
+		BindingPattern,
+		Expression,
+		FormalParameter,
+		FormalParameterKind,
+		FormalParameters,
+		FunctionBody,
+		FunctionType,
+		ObjectPropertyKind,
+		Program,
+		PropertyKey,
+		Statement,
+		VariableDeclarationKind,
+		VariableDeclarator,
+	},
+	builder::AstBuilder,
+};
+use oxc_codegen::Codegen;
+use oxc_span::{SPAN, SourceType};
+use Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use super::Commands_Function;
+use super::Expression::{
+	Arguments_Of,
+	Array_Expression,
+	Call_Expression,
+	Identifier,
+	Member,
+	Object_Expression,
+	String_Expression,
+};
+use super::Statement::{
+	Const_Statement,
+	Expression_Statement,
+	Function_Declaration,
+	Return_Statement,
+};
+use crate::Synthetic::Parse;

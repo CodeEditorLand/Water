@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Scenario::Collects_Suite_And_Test_Literals_With_Skip_And_Only` of `Policy::Test::Scenario`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves literal suite/test rows, template titles, skip/only flags and
 /// dynamic-title exclusion.
 #[test]
@@ -100,3 +96,7 @@ test('concat' + 'x', () => {});
 		::Policy::Scenario::Fn::Fn(&Editor).expect("second scenarios")
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

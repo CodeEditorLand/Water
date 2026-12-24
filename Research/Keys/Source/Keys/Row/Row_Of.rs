@@ -4,9 +4,6 @@
 //!
 //! - Leaf `Row_Of` of `ResearchKeys::Keys::Row`; the parent router contract applies.
 
-use crate::Keys::Contract::{Gate, Provenance};
-use crate::Row::Row;
-
 /// Builds one research row with the fixed gate and provenance.
 pub(in crate::Keys) fn Fn(
 	Kind:&str,
@@ -41,3 +38,6 @@ pub(in crate::Keys) fn Fn(
 		Provenance:Provenance::Const.to_owned(),
 	}
 }
+
+use crate::Keys::Contract::{Gate, Provenance};
+use crate::Row::Row;

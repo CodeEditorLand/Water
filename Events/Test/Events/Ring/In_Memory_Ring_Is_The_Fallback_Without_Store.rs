@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Ring::In_Memory_Ring_Is_The_Fallback_Without_Store` of `Events::Test::Events`; the parent router contract applies.
 
-use ::Events::{
-	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
-	Record::{Row, Serialize},
-};
-
 #[test]
 fn Fn() {
 	::Events::Ring::Armed::Set::Fn(true);
@@ -41,3 +36,8 @@ fn Fn() {
 
 	assert!(::Events::Ring::Take::Fn().unwrap().is_empty());
 }
+
+use ::Events::{
+	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
+	Record::{Row, Serialize},
+};

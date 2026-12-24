@@ -4,6 +4,17 @@
 //!
 //! - Leaf `Support::Text::Digest_File` of `Parity::Test::Parity`; the parent router contract applies.
 
+/// Returns lowercase hex sha256 of a file's bytes.
+pub fn Fn(Path:&Path) -> String {
+	let Bytes = std::fs::read(Path).expect("read digest input");
+
+	let Hash = sha2::Sha256::digest(&Bytes);
+
+	use sha2::Digest as _;
+
+	Hosted::Hex::Fn(&Hash)
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -25,14 +36,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// Returns lowercase hex sha256 of a file's bytes.
-pub fn Fn(Path:&Path) -> String {
-	use sha2::Digest as _;
-
-	let Bytes = std::fs::read(Path).expect("read digest input");
-
-	let Hash = sha2::Sha256::digest(&Bytes);
-
-	Hosted::Hex::Fn(&Hash)
-}

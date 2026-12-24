@@ -14,11 +14,6 @@
 //! - Metadata covers schema-declared names only; unmatched observed surfaces
 //!   fall back to derived namespace/name and `Kind::Callable`.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::{Row, Surface};
-
 /// Returns declared-left-join rows carrying schema metadata from `Model`.
 pub fn Fn(
 	Model:&Model,
@@ -33,3 +28,8 @@ pub fn Fn(
 		&crate::Surface::Schema::Metadata::Fn(Model),
 	)
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::{Row, Surface};

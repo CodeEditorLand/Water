@@ -4,6 +4,11 @@
 //!
 //! - Leaf `Support::Text::Expected_Artifacts` of `Reverse::Test::Reverse`; the parent router contract applies.
 
+/// Sorted reverse-pass artifact paths from the emitted summary.
+pub fn Fn(Summary:&Value) -> Vec<String> {
+	crate::Support::Text::Strings::Fn(Summary, "/reverse/artifacts")
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -38,8 +43,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// Sorted reverse-pass artifact paths from the emitted summary.
-pub fn Fn(Summary:&Value) -> Vec<String> {
-	crate::Support::Text::Strings::Fn(Summary, "/reverse/artifacts")
-}

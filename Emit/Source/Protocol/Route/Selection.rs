@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Selection` of `Emit::Route`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::TokenStream;
-use quote::quote;
-use serde_json::Value;
-
-use crate::Route::Row::Struct as Row;
-
 /// Validated route selection for the product route table.
 pub struct Struct {
 	/// Selected product/valid rows sorted by `ID`.
@@ -50,3 +42,11 @@ pub struct Struct {
 	/// Number of `Gate` rows present in the ledger.
 	pub Gate:usize,
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::TokenStream;
+use quote::quote;
+use serde_json::Value;
+
+use crate::Route::Row::Struct as Row;

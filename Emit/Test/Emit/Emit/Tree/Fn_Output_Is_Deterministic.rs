@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Tree::Fn_Output_Is_Deterministic` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks byte-identical output across independent and reordered runs.
 #[test]
 fn Fn() {
@@ -100,3 +96,7 @@ fn Fn() {
 
 	drop(RootTwo);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

@@ -13,8 +13,6 @@
 //!
 //! - Reads only the `OVERRIDES` const; other items are ignored.
 
-use super::{Expr_String, OverrideRow};
-
 /// Parses `pub const OVERRIDES:&[Row] = &[Row { .. }, ..];` from authored
 /// `Overrides.rs` with `syn`.
 pub(in super::super::super) fn Fn(Text:&str) -> Result<Vec<OverrideRow::Struct>, String> {
@@ -95,3 +93,5 @@ pub(in super::super::super) fn Fn(Text:&str) -> Result<Vec<OverrideRow::Struct>,
 
 	Ok(Rows)
 }
+
+use super::{Expr_String, OverrideRow};

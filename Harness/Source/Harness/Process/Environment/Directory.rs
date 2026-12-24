@@ -8,9 +8,9 @@
 //!
 //! - Pure path derivation; it does not create or check the directory.
 
-use std::path::{Path, PathBuf};
-
 /// `<WaterDir>/Harness/Environment/production`.
 pub fn Fn(WaterDir:&Path) -> PathBuf {
 	WaterDir.join("Harness").join("Environment").join("production")
 }
+
+use std::path::{Path, PathBuf};

@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Fn` of `Parity::Parity::Replay`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::{Value, json};
-
-use crate::Parity::Record::Struct;
-
-use super::Contract::Basis;
-use super::{Diff_Class, Diff_Expected, Replay_One, Surfaces_Of};
-
 /// Replays recorded calls against the generated contract handlers.
 ///
 /// # Errors
@@ -141,3 +131,13 @@ pub fn Fn(
 		"diffs": Diff_Values,
 	}))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::{Value, json};
+
+use crate::Parity::Record::Struct;
+
+use super::Contract::Basis;
+use super::{Diff_Class, Diff_Expected, Replay_One, Surfaces_Of};

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Input::Fn_Refuses_Malformed_Shortcuts_Before_Writing` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks that malformed `Shortcuts.json` refuses before any write.
 #[test]
 fn Fn() {
@@ -28,3 +24,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

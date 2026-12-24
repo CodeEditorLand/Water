@@ -4,6 +4,16 @@
 //!
 //! - Leaf `Support::Collect_Both` of `Policy::Evidence::Tests`; the parent router contract applies.
 
+pub(in crate::Evidence::Tests) fn Fn<'a>(
+	Text:&'a str,
+
+	Program:&Program<'a>,
+) -> (Vec<Scenario>, Vec<Evidence>) {
+	let Scenarios = Scenario_Module::Collect_Program::Fn(Text, Program);
+
+	(Scenarios, Corroborate::Collect_Program::Fn(Text, Program))
+}
+
 use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use oxc_allocator::Allocator;
@@ -20,13 +30,3 @@ use crate::Evidence::Tests::Support::Read::Fn as Read;
 use crate::Evidence::Tests::Support::Sort_Scenarios::Fn as Sort_Scenarios;
 use crate::Evidence::Tests::Support::Insert_Evidence::Fn as Insert_Evidence;
 use crate::Evidence::Tests::Support::Deduped::Fn as Deduped;
-
-pub(in crate::Evidence::Tests) fn Fn<'a>(
-	Text:&'a str,
-
-	Program:&Program<'a>,
-) -> (Vec<Scenario>, Vec<Evidence>) {
-	let Scenarios = Scenario_Module::Collect_Program::Fn(Text, Program);
-
-	(Scenarios, Corroborate::Collect_Program::Fn(Text, Program))
-}

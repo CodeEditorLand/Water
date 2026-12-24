@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Support::Row` of `Events::Test::Events`; the parent router contract applies.
 
-use ::Events::{
-	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
-	Record::{Row, Serialize},
-};
-
 /// Builds a row with fixed sizes and stack for tests.
 pub fn Fn(Port:&str, PID:u64) -> Row::Struct {
 	Row::Struct {
@@ -24,3 +19,8 @@ pub fn Fn(Port:&str, PID:u64) -> Row::Struct {
 		Stack:vec!["A".to_string(), "B".to_string()],
 	}
 }
+
+use ::Events::{
+	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
+	Record::{Row, Serialize},
+};

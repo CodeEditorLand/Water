@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Fn` of `Harness::Harness::Output::Events`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeMap;
-use serde_json::{Value, json};
-
-use super::Context::Struct as Context;
-use super::Normalize_Row;
-
 /// Assembles the result JSON from drain pairs.
 pub fn Fn(
 	Context:&Context<'_>,
@@ -79,3 +73,9 @@ pub fn Fn(
 		"waterDir": Context.WaterDir.to_string_lossy().to_string()
 	})
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
+
+use super::Context::Struct as Context;
+use super::Normalize_Row;

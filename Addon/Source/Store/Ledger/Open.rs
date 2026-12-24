@@ -15,9 +15,6 @@
 //! - Does not close or remove the previous store when switching to a different
 //!   path.
 
-use Events::Ledger::Durable::Meta::Struct as Meta;
-use Events::Ledger::Durable::Store::Struct as Durable_Store;
-
 /// Opens the durable store at `Path` and registers this process's session; an
 /// empty path or the already-open path is a no-op.
 pub fn Fn(Path:&str) -> Result<(), String> {
@@ -57,3 +54,6 @@ pub fn Fn(Path:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use Events::Ledger::Durable::Meta::Struct as Meta;
+use Events::Ledger::Durable::Store::Struct as Durable_Store;

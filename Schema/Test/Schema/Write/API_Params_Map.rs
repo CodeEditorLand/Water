@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Write::API_Params_Map` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts `API_Params` maps 123 keys and keeps the first overload's
 /// parameters.
 #[test]
@@ -59,3 +55,7 @@ fn Fn() {
 
 	assert!(!Map.contains_key("other.method"));
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

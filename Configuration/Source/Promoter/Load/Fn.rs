@@ -16,8 +16,6 @@
 //! - Does not report parse errors or skipped entries; does not validate
 //!   `class`, `template`, or `parity` values.
 
-use std::path::Path;
-
 /// Loads `Promoter.json` from `Root`, or returns the defaults.
 pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
 	let Some(Value) =
@@ -55,3 +53,5 @@ pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
 
 	Out
 }
+
+use std::path::Path;

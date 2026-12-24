@@ -9,8 +9,6 @@
 //!
 //! - Reads only `<Common>/Configuration/Source/LanguageFeature/DTO/ProviderType.rs`.
 
-use std::path::Path;
-
 /// Reads the ProviderType variants, refusing a missing or empty file.
 pub(crate) fn Fn(Common:&Path) -> Result<Vec<String>, String> {
 	let ProviderType = Common
@@ -31,3 +29,5 @@ pub(crate) fn Fn(Common:&Path) -> Result<Vec<String>, String> {
 
 	Ok(Variants)
 }
+
+use std::path::Path;

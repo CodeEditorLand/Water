@@ -4,6 +4,18 @@
 //!
 //! - Leaf `Traversal::Edge_Label` of `Policy::Surface::Classify`; the parent router contract applies.
 
+pub(in crate::Surface::Classify) fn Fn(From:&str, To:&str, Edge:&Edge) -> String {
+	let Sources:Vec<&str> = Edge.Sources.iter().map(String::as_str).collect();
+
+	format!(
+		"{} -> {} [{}; returnUsed={}]",
+		From,
+		To,
+		if Sources.is_empty() { "none".to_string() } else { Sources.join(",") },
+		Edge.ReturnUsed
+	)
+}
+
 use std::collections::VecDeque;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::json;
@@ -31,15 +43,3 @@ use crate::Surface::Classify::Classification::Closure_Digest::Fn as Closure_Dige
 use crate::Surface::Classify::Classification::Row_Digest::Fn as Row_Digest;
 use crate::Surface::Classify::Classification::Count::Fn as Count;
 use crate::Surface::Classify::Classification::Document_Digest::Fn as Document_Digest;
-
-pub(in crate::Surface::Classify) fn Fn(From:&str, To:&str, Edge:&Edge) -> String {
-	let Sources:Vec<&str> = Edge.Sources.iter().map(String::as_str).collect();
-
-	format!(
-		"{} -> {} [{}; returnUsed={}]",
-		From,
-		To,
-		if Sources.is_empty() { "none".to_string() } else { Sources.join(",") },
-		Edge.ReturnUsed
-	)
-}

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Product::Fn_Excludes_PolicySkipped_Unobservable_And_DriverCandidate_Rows` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks policy-skipped, unobservable, control and `DriverCandidate` rows are
 /// excluded from the product tree while `ProductTile` rows emit.
 #[test]
@@ -85,3 +81,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

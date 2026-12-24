@@ -4,12 +4,6 @@
 //!
 //! - Leaf `With_Policy` of `LibraryExtension::Synthetic`; the parent router contract applies.
 
-use std::path::Path;
-
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use super::Package;
-
 /// Writes the synthetic extension package using an explicit policy path when
 /// given, otherwise `<WaterDir>/Policy.json`.
 ///
@@ -68,3 +62,9 @@ pub fn Fn(
 
 	Ok(Package::Languages_Methods::Fn(Model).len())
 }
+
+use std::path::Path;
+
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use super::Package;

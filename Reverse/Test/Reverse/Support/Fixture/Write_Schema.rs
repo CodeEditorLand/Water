@@ -4,6 +4,14 @@
 //!
 //! - Leaf `Support::Fixture::Write_Schema` of `Reverse::Test::Reverse`; the parent router contract applies.
 
+/// Writes a typed `Schema.json` into `Dir`.
+pub fn Fn(Dir:&Path) {
+	std::fs::create_dir_all(Dir).expect("create water dir");
+
+	JSON::Write::Fn(&Dir.join("Schema.json"), &crate::Support::Fixture::Model::Fn())
+		.expect("write Schema.json");
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -38,11 +46,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// Writes a typed `Schema.json` into `Dir`.
-pub fn Fn(Dir:&Path) {
-	std::fs::create_dir_all(Dir).expect("create water dir");
-
-	JSON::Write::Fn(&Dir.join("Schema.json"), &crate::Support::Fixture::Model::Fn())
-		.expect("write Schema.json");
-}

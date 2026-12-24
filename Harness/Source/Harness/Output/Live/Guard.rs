@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Guard` of `Harness::Harness::Output::Live`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use tokio::sync::watch;
-
 /// The running reader; `Stop` ends it and removes the socket.
 pub struct Struct {
 	pub(in crate::Harness::Output::Live) Sender:Option<watch::Sender<bool>>,
@@ -22,3 +18,7 @@ pub mod Empty;
 pub mod ImplDrop;
 
 pub mod Stop;
+
+use std::path::PathBuf;
+
+use tokio::sync::watch;

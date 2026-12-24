@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Artifact::Table_Augments_Candidates_With_Observed_Surfaces` of `Core::Test::Surface`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use ::Core::{
-	Input,
-	Join,
-	Surface::{self, Identity::Kind},
-};
-
-use ::Schema::Schema::{
-	API,
-	Shape::{
-		Field::Struct as Field,
-		Interface::Struct as Interface,
-		Method::Struct as Method,
-		Model::Struct as Model,
-	},
-};
-
 /// Checks `Surface::Table` augments the candidate dictionary with observed
 /// surfaces, drops bare names from the dictionary while keeping schema-declared
 /// bare rows unobserved, and writes byte-identical JSON, Rust and TypeScript.
@@ -172,3 +152,23 @@ fn Fn() {
 		Ts_First
 	);
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use ::Core::{
+	Input,
+	Join,
+	Surface::{self, Identity::Kind},
+};
+
+use ::Schema::Schema::{
+	API,
+	Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+		Model::Struct as Model,
+	},
+};

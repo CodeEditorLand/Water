@@ -13,10 +13,6 @@
 //!
 //! - Walks at most 64 handles and does not open, close or ref any handle.
 
-use super::Snapshot::Struct as Snapshot;
-use super::Support::Record::Walk_State::Struct as WalkState;
-use super::Support::{Resolve, Walk};
-
 /// Collects a bounded snapshot of the default libuv loop.
 pub fn Fn() -> Snapshot {
 	let Some(Symbols) = Resolve::Fn() else {
@@ -61,3 +57,7 @@ pub fn Fn() -> Snapshot {
 
 	Snapshot { Available:true, Handles:State.Handles, Alive, Now }
 }
+
+use super::Snapshot::Struct as Snapshot;
+use super::Support::Record::Walk_State::Struct as WalkState;
+use super::Support::{Resolve, Walk};

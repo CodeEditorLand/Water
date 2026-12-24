@@ -4,6 +4,17 @@
 //!
 //! - Leaf `Traversal::Closure` of `Policy::Surface::Classify`; the parent router contract applies.
 
+pub(in crate::Surface::Classify) struct Struct {
+	/// Sorted reachable nodes (includes the root).
+	pub(in crate::Surface::Classify) Nodes:Vec<String>,
+
+	/// Shortest lexicographic path from the root to each reachable node.
+	pub(in crate::Surface::Classify) Paths:BBTreeMap<String, Vec<String>>,
+
+	/// Distance from the root for each reachable node.
+	pub(in crate::Surface::Classify) Distance:BBTreeMap<String, usize>,
+}
+
 use std::collections::VecDeque;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::json;
@@ -31,14 +42,3 @@ use crate::Surface::Classify::Classification::Closure_Digest::Fn as Closure_Dige
 use crate::Surface::Classify::Classification::Row_Digest::Fn as Row_Digest;
 use crate::Surface::Classify::Classification::Count::Fn as Count;
 use crate::Surface::Classify::Classification::Document_Digest::Fn as Document_Digest;
-
-pub(in crate::Surface::Classify) struct Struct {
-	/// Sorted reachable nodes (includes the root).
-	pub(in crate::Surface::Classify) Nodes:Vec<String>,
-
-	/// Shortest lexicographic path from the root to each reachable node.
-	pub(in crate::Surface::Classify) Paths:BBTreeMap<String, Vec<String>>,
-
-	/// Distance from the root for each reachable node.
-	pub(in crate::Surface::Classify) Distance:BBTreeMap<String, usize>,
-}

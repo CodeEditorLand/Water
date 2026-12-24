@@ -11,8 +11,6 @@
 //!
 //! - Syncs the data only.
 
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Flushes the journal to disk.
 	pub fn Sync(&mut self) -> Result<(), String> {
@@ -21,3 +19,5 @@ impl Struct {
 			.map_err(|Error| format!("Events_Journal_Sync_Failed: {}", Error))
 	}
 }
+
+use crate::Ledger::Durable::Store::Struct;

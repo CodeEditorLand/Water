@@ -21,10 +21,6 @@
 //! - `Augment` rewrites `Dictionary.json` sorted and deduplicated; duplicate
 //!   entries in the prior file are not preserved.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
 pub mod Augment;
 
 /// Reads `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names.
@@ -52,3 +48,7 @@ pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;

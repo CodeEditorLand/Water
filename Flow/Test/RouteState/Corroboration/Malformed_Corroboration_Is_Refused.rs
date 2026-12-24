@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Corroboration::Malformed_Corroboration_Is_Refused` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves malformed `Corroboration.json` files and rows are refused.
 #[test]
 fn Fn() {
@@ -114,3 +104,13 @@ fn Fn() {
 		assert!(Error.contains(Expected), "expected {Expected} in {Error}");
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

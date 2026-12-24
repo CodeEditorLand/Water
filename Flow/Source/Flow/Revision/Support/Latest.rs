@@ -8,6 +8,10 @@
 //! - `Save(<WaterDir>, <Record>) -> Result<(), String>`: writes
 //!   `revisions/Latest.json` and `revisions/<FileSHA>.json`.
 
+pub(in crate::Flow::Revision) fn Fn(WaterDir:&Path) -> PathBuf {
+	WaterDir.join("revisions").join("Latest.json")
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
@@ -25,7 +29,3 @@ use crate::Flow::Revision::Fingerprints::Fn as Fingerprints;
 use crate::Flow::Revision::Support::Sources::Fn as Sources;
 use crate::Flow::Revision::Support::Dts_Path::Fn as Dts_Path;
 use crate::Flow::Revision::Support::File_SHA::Fn as File_SHA;
-
-pub(in crate::Flow::Revision) fn Fn(WaterDir:&Path) -> PathBuf {
-	WaterDir.join("revisions").join("Latest.json")
-}

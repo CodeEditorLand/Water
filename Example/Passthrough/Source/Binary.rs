@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryExamplePassthrough::CLI;
-
 Hosted::CLI_Main!(CLI);
+
+use LibraryExamplePassthrough::CLI;

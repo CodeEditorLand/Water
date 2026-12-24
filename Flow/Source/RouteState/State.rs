@@ -9,6 +9,21 @@
 //!   witness is stale; refuses `Gap`.
 //! - `Emits_Product(State) -> bool`: true only for `ProductTile`.
 
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum Enum {
+	DriverCandidate,
+
+	Observed,
+
+	Classified,
+
+	Corroborated,
+
+	ProductTile,
+
+	Gap,
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
@@ -29,18 +44,3 @@ use crate::RouteState::Existing::Existing_Promoted_Row::Struct as Existing_Promo
 use crate::RouteState::Existing::Existing_Ledger::Struct as Existing_Ledger;
 use crate::RouteState::Existing::Existing_Of::Fn as Existing_Of;
 use crate::RouteState::Check::Fn as Check;
-
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub enum Enum {
-	DriverCandidate,
-
-	Observed,
-
-	Classified,
-
-	Corroborated,
-
-	ProductTile,
-
-	Gap,
-}

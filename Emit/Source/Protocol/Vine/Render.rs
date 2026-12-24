@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Render` of `Emit::Vine`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
-
-use crate::Vine::Source::Proto_Header::Const as PROTO_HEADER;
-use crate::Vine::Shape::ShapeEntry::Struct as ShapeEntry;
-
 /// Renders `Water.proto` from collected shape entries and source methods.
 pub(crate) fn Fn(
 	Entries:&BBTreeMap<String, ShapeEntry>,
@@ -60,3 +53,10 @@ pub(crate) fn Fn(
 
 	Out
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use crate::RPC::Row::Struct as Row;
+
+use crate::Vine::Source::Proto_Header::Const as PROTO_HEADER;
+use crate::Vine::Shape::ShapeEntry::Struct as ShapeEntry;

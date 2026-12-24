@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Row` of `Emit::Route`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::TokenStream;
-use quote::quote;
-use serde_json::Value;
-
 /// One selected product/valid route row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
@@ -49,3 +43,9 @@ pub struct Struct {
 	/// Evidence source.
 	pub Evidence:String,
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::TokenStream;
+use quote::quote;
+use serde_json::Value;

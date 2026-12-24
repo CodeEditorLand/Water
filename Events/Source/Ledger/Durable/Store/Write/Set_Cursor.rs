@@ -10,8 +10,6 @@
 //!
 //! - Does not validate that the session was registered.
 
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Persists the cursor for `Session` in the journal.
 	pub fn Set_Cursor(
@@ -36,3 +34,5 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use crate::Ledger::Durable::Store::Struct;

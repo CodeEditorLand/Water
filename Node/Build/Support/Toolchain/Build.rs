@@ -1,13 +1,5 @@
 //! # Node::Build::Support::Toolchain::Build: configure and build Node
 
-use std::{
-	path::{Path, PathBuf},
-	process::Command,
-};
-
-use super::{Canonical, Ensure};
-use super::super::Tool::{Compiler, Ninja_Available};
-
 pub(in crate::Build) fn Fn(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 	Ensure::Fn(Prefix)?;
 
@@ -90,13 +82,21 @@ pub(in crate::Build) fn Fn(Repo:&Path, Prefix:&Path) -> Result<(), String> {
 
 	#[cfg(unix)]
 	{
-		use std::os::unix::fs::PermissionsExt;
-
 		let _ = std::fs::set_permissions(
 			&Target,
 			std::fs::Permissions::from_mode(0o755),
 		);
+
+		use std::os::unix::fs::PermissionsExt;
 	}
 
 	Ok(())
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::Command,
+};
+
+use super::{Canonical, Ensure};
+use super::super::Tool::{Compiler, Ninja_Available};

@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Inputs::Resolves_Target_Subdirectory` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves a Water root resolves to its `Target/` directory.
 #[test]
 fn Fn() {
@@ -52,3 +42,13 @@ fn Fn() {
 
 	assert!(!Root.join("RouteState.json").is_file());
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -25,13 +25,6 @@
 //! - The proposal is written but not applied to the generated table here;
 //!   `Emit` promotes the listed surfaces to `Provider: Native`.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::{Value, json};
-
-use super::Record::Struct;
-
 #[path = "Shortcuts/Kind_Of.rs"]
 pub mod Kind_Of;
 
@@ -156,3 +149,10 @@ pub fn Fn(
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::{Value, json};
+
+use super::Record::Struct;

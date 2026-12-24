@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Verbs::oracle_parses_editor_and_water_dir` of `Water::Test::CLI`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryWater::CLI::{Root, Verb};
-
 /// `Oracle --Editor --WaterDir` parses both flags.
 #[test]
 fn Fn() {
@@ -33,3 +27,9 @@ fn Fn() {
 		_ => panic!("expected Oracle"),
 	}
 }
+
+use std::path::PathBuf;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryWater::CLI::{Root, Verb};

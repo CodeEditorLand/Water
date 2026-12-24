@@ -13,10 +13,6 @@
 //! - Parameter types match by name membership, not position or count.
 //! - Only the return shapes `optionalThenable` and `void` are recognized.
 
-use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
-
-use crate::Contract::Model::Classification::Matcher::Struct as Matcher;
-
 /// Returns whether one rule matcher accepts the host method.
 pub fn Fn(Matcher:&Matcher, Method:&Host_Method) -> bool {
 	if let Some(Channel) = &Matcher.Channel {
@@ -55,3 +51,7 @@ pub fn Fn(Matcher:&Matcher, Method:&Host_Method) -> bool {
 
 	true
 }
+
+use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
+
+use crate::Contract::Model::Classification::Matcher::Struct as Matcher;

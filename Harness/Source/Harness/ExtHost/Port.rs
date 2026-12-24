@@ -12,8 +12,6 @@
 //! - A returned port is free at the moment of the call, not reserved.
 //! - No range, interface or protocol selection.
 
-use std::net::TcpListener;
-
 pub mod Distinct_Port;
 
 /// Returns a currently free localhost TCP port.
@@ -28,3 +26,5 @@ pub fn Free_Port() -> Result<u16, String> {
 		.map(|Address| Address.port())
 	.map_err(|_| "Port_Unavailable".to_string())
 }
+
+use std::net::TcpListener;

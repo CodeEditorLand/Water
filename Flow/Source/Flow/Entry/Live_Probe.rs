@@ -8,6 +8,18 @@
 //!   MaxPasses)` forces the live harness, `Live_Probe(Editor, WaterDir,
 //!   MaxPasses, Given)` forces it with an explicit probe path.
 
+pub fn Fn(
+	Editor:&Path,
+
+	WaterDir:&Path,
+
+	MaxPasses:u32,
+
+	Given:&str,
+) -> Result<Value, String> {
+	Run(Editor, WaterDir, MaxPasses, true, Given)
+}
+
 use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use crate::Flow::Digest;
@@ -24,15 +36,3 @@ use crate::Flow::Support::Editor_Sources::Fn as Editor_Sources;
 use crate::Flow::Support::Common_Of::Fn as Common_Of;
 use crate::Flow::Support::Counts_Of::Fn as Counts_Of;
 use crate::Flow::Support::Field::Fn as Field;
-
-pub fn Fn(
-	Editor:&Path,
-
-	WaterDir:&Path,
-
-	MaxPasses:u32,
-
-	Given:&str,
-) -> Result<Value, String> {
-	Run(Editor, WaterDir, MaxPasses, true, Given)
-}

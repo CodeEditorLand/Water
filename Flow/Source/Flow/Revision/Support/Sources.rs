@@ -4,6 +4,16 @@
 //!
 //! - Leaf `Support::Sources` of `Flow::Flow::Revision`; the parent router contract applies.
 
+pub(in crate::Flow::Revision) fn Fn(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
+	Coverage::Coverage::Schema::Editor_Paths::Fn(Editor).map_err(|_| {
+		format!(
+			"Revision_Source_Missing: {} (expected languageFeatures.ts and \
+			 extHost.api.impl.ts)",
+			Editor.display()
+		)
+	})
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
@@ -21,13 +31,3 @@ use crate::Flow::Revision::Fingerprints::Fn as Fingerprints;
 use crate::Flow::Revision::Support::Latest::Fn as Latest;
 use crate::Flow::Revision::Support::Dts_Path::Fn as Dts_Path;
 use crate::Flow::Revision::Support::File_SHA::Fn as File_SHA;
-
-pub(in crate::Flow::Revision) fn Fn(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
-	Coverage::Coverage::Schema::Editor_Paths::Fn(Editor).map_err(|_| {
-		format!(
-			"Revision_Source_Missing: {} (expected languageFeatures.ts and \
-			 extHost.api.impl.ts)",
-			Editor.display()
-		)
-	})
-}

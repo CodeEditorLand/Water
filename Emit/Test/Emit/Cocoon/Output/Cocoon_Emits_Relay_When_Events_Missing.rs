@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Cocoon::Output::Cocoon_Emits_Relay_When_Events_Missing` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the Cocoon emitter treats a missing `Harness/Events.json` as no
 /// observations: every declared method is still emitted as `Relay` with
 /// `Rest:extHost.protocol:` evidence.
@@ -54,3 +50,7 @@ fn Fn() {
 		"missing Events.json must not produce observed evidence"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

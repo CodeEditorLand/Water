@@ -35,9 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use clap::Parser;
-use LibraryWater::CLI;
-
 #[tokio::main]
 async fn main() {
 	match CLI::Run::Fn(CLI::Root::Struct::parse().Verb).await {
@@ -50,3 +47,6 @@ async fn main() {
 		},
 	}
 }
+
+use clap::Parser;
+use LibraryWater::CLI;

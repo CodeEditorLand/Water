@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Scenario::Refuses_Unparsable_Test_File` of `Policy::Test::Scenario`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves an unparsable test file is refused with its path.
 #[test]
 fn Fn() {
@@ -21,3 +17,7 @@ fn Fn() {
 
 	assert!(Error.contains("parse errors"), "unexpected error: {Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

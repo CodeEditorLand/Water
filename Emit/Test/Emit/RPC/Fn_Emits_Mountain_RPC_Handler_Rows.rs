@@ -4,10 +4,6 @@
 //!
 //! - Leaf `RPC::Fn_Emits_Mountain_RPC_Handler_Rows` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks Mountain's generated `RPC.rs` handler rows, sorting, digest, module
 /// index and standalone compilation.
 #[test]
@@ -155,3 +151,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

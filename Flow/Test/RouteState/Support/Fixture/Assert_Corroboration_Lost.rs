@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Assert_Corroboration_Lost` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Asserts a promoted ledger refuses a lost-corroboration rebuild without
 /// rewriting `RouteState.json`.
 pub fn Fn(Mutate:impl Fn(&Path)) {
@@ -38,3 +28,13 @@ pub fn Fn(Mutate:impl Fn(&Path)) {
 		"refusal must not rewrite the ledger"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

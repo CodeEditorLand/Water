@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Native::Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves `Patch/Native.patch` declares the `water_hook.h` header and the five
 /// libuv call sites, and that every diff section starts on its own line.
 #[test]
@@ -68,3 +64,7 @@ fn Fn() {
 
 	assert!(Text.ends_with('\n'), "native patch must end with a newline");
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

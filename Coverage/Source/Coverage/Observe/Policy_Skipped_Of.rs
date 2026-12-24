@@ -10,12 +10,6 @@
 //!
 //! - A missing `Policy.json` yields an empty set.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use crate::Coverage::Support::Insert;
-
 /// Reads `<WaterDir>/Policy.json` rows marked `Skip`/`Strategy: Skip`.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
@@ -49,3 +43,9 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Coverage::Support::Insert;

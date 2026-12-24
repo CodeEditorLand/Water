@@ -9,8 +9,6 @@
 //!
 //! - Lossy UTF-8 conversion; the pointer must be NUL-terminated when non-null.
 
-use std::ffi::c_char;
-
 /// Reads a nullable C string into an owned `String` (null becomes empty).
 ///
 /// # Safety
@@ -24,3 +22,5 @@ pub unsafe fn Fn(Ptr:*const c_char) -> String {
 
 	unsafe { std::ffi::CStr::from_ptr(Ptr) }.to_string_lossy().to_string()
 }
+
+use std::ffi::c_char;

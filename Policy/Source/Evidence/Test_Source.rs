@@ -18,8 +18,6 @@
 //!   not scanned.
 //! - `Files` skips unreadable entries silently (mechanism: `Hosted::Walk`).
 
-use std::path::{Path, PathBuf};
-
 pub mod Collapsed;
 
 pub mod Files;
@@ -32,3 +30,5 @@ pub mod Relative;
 pub fn Root(Editor:&Path) -> PathBuf {
 	Editor.join("src").join("vs").join("workbench").join("api").join("test")
 }
+
+use std::path::{Path, PathBuf};

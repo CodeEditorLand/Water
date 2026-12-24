@@ -19,8 +19,6 @@
 //! - Writes to `Root` even when a later JSON write fails; the JSON writes
 //!   ignore their errors.
 
-use std::path::Path;
-
 /// Run `VSCode`: parse the VS Code tree into fabric/dictionary/promoter/
 /// parameters.
 pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
@@ -113,3 +111,5 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

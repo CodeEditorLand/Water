@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Digest::Digest` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Row::Struct as Row;
-
 /// Deterministic SHA-256 hex digest over the sorted rows.
 pub fn Fn(Rows:&[Row]) -> String {
 	let List = Rows
@@ -32,3 +25,10 @@ pub fn Fn(Rows:&[Row]) -> String {
 
 	Hosted::Digest::Bytes::Fn(List.as_bytes())
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Row::Struct as Row;

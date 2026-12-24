@@ -16,8 +16,6 @@
 //! - Copies whole files; it does not parse, filter or merge log lines.
 //! - `Server.log` (child stdout/stderr) is written directly by `Launch::Fn::Fn`.
 
-use std::path::{Path, PathBuf};
-
 /// Copies the available server and extension-host logs into `Harness/`.
 ///
 /// # Errors
@@ -169,3 +167,5 @@ mod Tests {
 		assert!(!Root.path().join("Harness/ExtHost.log").exists());
 	}
 }
+
+use std::path::{Path, PathBuf};

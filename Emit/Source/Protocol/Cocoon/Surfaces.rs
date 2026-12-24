@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Surfaces` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
-use crate::Cocoon::Protocol::Read_Protocol::Fn as Read_Protocol;
-
 /// Returns the sorted `ExtHostRPC/<Shape>` surfaces declared by
 /// `<WaterDir>/Protocol.json` so `Emit::Fn` can gate them before any write.
 ///
@@ -27,3 +21,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Vec<String>, String> {
 
 	Ok(Surfaces.into_iter().collect())
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+
+use crate::Cocoon::Protocol::Read_Protocol::Fn as Read_Protocol;

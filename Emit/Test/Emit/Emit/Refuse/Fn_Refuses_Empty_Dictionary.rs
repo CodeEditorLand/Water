@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Refuse::Fn_Refuses_Empty_Dictionary` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks `Dictionary_Missing` when the dictionary has no surfaces.
 #[test]
 fn Fn() {
@@ -25,3 +21,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

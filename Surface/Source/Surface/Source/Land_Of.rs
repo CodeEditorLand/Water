@@ -9,8 +9,6 @@
 //!
 //! - Returns `Source_Missing` when neither path yields a parent pair.
 
-use std::path::{Path, PathBuf};
-
 /// The Land root, derived from the Common (or Mountain) element directory.
 pub(crate) fn Fn(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
 	let Common = Hosted::File::Canonical::Fn(Common);
@@ -24,3 +22,5 @@ pub(crate) fn Fn(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
 		.or(Mountain.parent().and_then(Path::parent).map(Path::to_path_buf))
 		.ok_or_else(|| "Source_Missing".to_string())
 }
+
+use std::path::{Path, PathBuf};

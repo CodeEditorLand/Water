@@ -11,10 +11,6 @@
 //!
 //! - Exact-name or final-segment matching only; no fuzzy matching.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use crate::Coverage::Port::{Canonical_Port, Canonical_Port_By_Method, Normalize_Preferred};
-
 /// Normalizes one observed port through its canonical runtime identity.
 pub(crate) fn Fn(
 	Port:&str,
@@ -61,3 +57,7 @@ pub(crate) fn Fn(
 
 	None
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::Coverage::Port::{Canonical_Port, Canonical_Port_By_Method, Normalize_Preferred};

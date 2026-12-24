@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Support::Fixture` of `Flow::Test::Promotion`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, Promotion, RouteState};
-
 /// Builds a green-route target fixture with one observed surface backed by a
 /// Policy row and events.
 pub fn Fn() -> (TempDir, PathBuf) {
@@ -72,3 +62,13 @@ pub fn Fn() -> (TempDir, PathBuf) {
 
 	(Temp, Dir)
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, Promotion, RouteState};

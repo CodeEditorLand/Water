@@ -9,8 +9,6 @@
 //!
 //! - A missing or malformed `Protocol.json` yields an empty list.
 
-use std::path::Path;
-
 /// Reads `<WaterDir>/Protocol.json` `proxyOrder` in `MainContext` order.
 pub fn Fn(WaterDir:&Path) -> Vec<String> {
 	let Path = WaterDir.join("Protocol.json");
@@ -33,3 +31,5 @@ pub fn Fn(WaterDir:&Path) -> Vec<String> {
 		})
 		.unwrap_or_default()
 }
+
+use std::path::Path;

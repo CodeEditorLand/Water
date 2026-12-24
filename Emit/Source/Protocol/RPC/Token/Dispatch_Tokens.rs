@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Token::Dispatch_Tokens` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Digest::Digest::Fn as Digest;
-use crate::RPC::Digest::Dispatch_Digest::Fn as Dispatch_Digest;
-use crate::RPC::Record::Dispatch_Row::Struct as Dispatch_Row;
-use crate::RPC::Row::Struct as Row;
-
 /// Builds the `MainThread*Shape` dispatch table tokens for Mountain.
 pub(crate) fn Fn(Rows:&[Dispatch_Row]) -> TokenStream {
 	let Digest = Dispatch_Digest(Rows);
@@ -80,3 +70,13 @@ pub(crate) fn Fn(Rows:&[Dispatch_Row]) -> TokenStream {
 		}
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Digest::Digest::Fn as Digest;
+use crate::RPC::Digest::Dispatch_Digest::Fn as Dispatch_Digest;
+use crate::RPC::Record::Dispatch_Row::Struct as Dispatch_Row;
+use crate::RPC::Row::Struct as Row;

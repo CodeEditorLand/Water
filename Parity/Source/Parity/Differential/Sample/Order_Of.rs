@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Order_Of` of `Parity::Parity::Differential::Sample`; the parent router contract applies.
 
-use crate::Parity::Comparison::Differential::Contract::Sample::Const as Sample_Size;
-
 /// Deterministic sample of call indices for one seed (Fisher-Yates prefix).
 pub(in crate::Parity::Comparison::Differential) fn Fn(Length:usize, Seed:u64) -> Vec<usize> {
 	if Length == 0 {
@@ -26,3 +24,5 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(Length:usize, Seed:u64) ->
 
 	Indices
 }
+
+use crate::Parity::Comparison::Differential::Contract::Sample::Const as Sample_Size;

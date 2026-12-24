@@ -13,12 +13,6 @@
 //!
 //! - Reads `Map/Mountain.json` only; no other map location.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use crate::Coverage::Support::Insert;
-
 /// Emitted surfaces from exact map rows and generated Water artifacts.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
@@ -84,3 +78,9 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Coverage::Support::Insert;

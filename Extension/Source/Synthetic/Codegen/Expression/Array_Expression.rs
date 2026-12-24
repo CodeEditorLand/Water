@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Array_Expression` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{ArrayExpressionElement, Expression},
-	builder::AstBuilder,
-};
-use oxc_span::SPAN;
-
 /// Builds one array expression from already-built elements.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Elements:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>>,
@@ -21,3 +14,10 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Expression::new_array_expression(SPAN, Elements, &Builder)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{ArrayExpressionElement, Expression},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;

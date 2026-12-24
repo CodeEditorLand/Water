@@ -4,6 +4,39 @@
 //!
 //! - Leaf `Parse::Parse_Protocol` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub fn Fn(
+	Text:&str,
+
+	Relative_Path:&str,
+) -> Result<(Module, Schema::Schema::Protocol::Struct), String> {
+	let Allocator = Allocator::default();
+
+	let Parsed =
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative_Path);
+
+	if !Parsed.diagnostics.is_empty() {
+		let Errors:Vec<String> =
+			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
+
+		return Err(format!(
+			"{}: parse errors: {}",
+			Relative_Path,
+			Errors.join("; ")
+		));
+	}
+
+	let Module = Parse_Module_Program(&Parsed.program, Text, Relative_Path);
+
+	Ok((
+		Module,
+		Schema::Schema::Protocol::Parse::Parse_Program::Fn(
+			&Parsed.program,
+			Text,
+			std::path::Path::new(Relative_Path),
+		)?,
+	))
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,36 +108,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub fn Fn(
-	Text:&str,
-
-	Relative_Path:&str,
-) -> Result<(Module, Schema::Schema::Protocol::Struct), String> {
-	let Allocator = Allocator::default();
-
-	let Parsed =
-		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative_Path);
-
-	if !Parsed.diagnostics.is_empty() {
-		let Errors:Vec<String> =
-			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
-
-		return Err(format!(
-			"{}: parse errors: {}",
-			Relative_Path,
-			Errors.join("; ")
-		));
-	}
-
-	let Module = Parse_Module_Program(&Parsed.program, Text, Relative_Path);
-
-	Ok((
-		Module,
-		Schema::Schema::Protocol::Parse::Parse_Program::Fn(
-			&Parsed.program,
-			Text,
-			std::path::Path::new(Relative_Path),
-		)?,
-	))
-}

@@ -4,6 +4,24 @@
 //!
 //! - Leaf `Traversal::Witness_Evidence` of `Policy::Surface::Classify`; the parent router contract applies.
 
+pub(in crate::Surface::Classify) fn Fn(Graph:&Graph, Path:&[String]) -> Vec<String> {
+	let mut Out = Vec::new();
+
+	for Pair in Path.windows(2) {
+		let Some(Edge) = Graph
+			.Adjacency
+			.get(&Pair[0])
+			.and_then(|Neighbors| Neighbors.get(&Pair[1]))
+		else {
+			continue;
+		};
+
+		Out.push(Edge_Label(&Pair[0], &Pair[1], Edge));
+	}
+
+	Out
+}
+
 use std::collections::VecDeque;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::json;
@@ -31,21 +49,3 @@ use crate::Surface::Classify::Classification::Closure_Digest::Fn as Closure_Dige
 use crate::Surface::Classify::Classification::Row_Digest::Fn as Row_Digest;
 use crate::Surface::Classify::Classification::Count::Fn as Count;
 use crate::Surface::Classify::Classification::Document_Digest::Fn as Document_Digest;
-
-pub(in crate::Surface::Classify) fn Fn(Graph:&Graph, Path:&[String]) -> Vec<String> {
-	let mut Out = Vec::new();
-
-	for Pair in Path.windows(2) {
-		let Some(Edge) = Graph
-			.Adjacency
-			.get(&Pair[0])
-			.and_then(|Neighbors| Neighbors.get(&Pair[1]))
-		else {
-			continue;
-		};
-
-		Out.push(Edge_Label(&Pair[0], &Pair[1], Edge));
-	}
-
-	Out
-}

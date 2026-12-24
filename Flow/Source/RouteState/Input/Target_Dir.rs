@@ -4,6 +4,14 @@
 //!
 //! - Leaf `Input::Target_Dir` of `Flow::RouteState`; the parent router contract applies.
 
+pub(in crate::RouteState) fn Fn(WaterDir:&Path) -> PathBuf {
+	Hosted::File::ResolveMarked::Fn(
+		WaterDir,
+		"Target",
+		&["Coverage.json", "RouteState.json"],
+	)
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
@@ -24,11 +32,3 @@ use crate::RouteState::Existing::Existing_Promoted_Row::Struct as Existing_Promo
 use crate::RouteState::Existing::Existing_Ledger::Struct as Existing_Ledger;
 use crate::RouteState::Existing::Existing_Of::Fn as Existing_Of;
 use crate::RouteState::Check::Fn as Check;
-
-pub(in crate::RouteState) fn Fn(WaterDir:&Path) -> PathBuf {
-	Hosted::File::ResolveMarked::Fn(
-		WaterDir,
-		"Target",
-		&["Coverage.json", "RouteState.json"],
-	)
-}

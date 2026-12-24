@@ -14,10 +14,6 @@
 //!
 //! - Leaked once per `Check::Fn` via `Box::leak`; tsrs keeps process-wide state.
 
-use std::sync::{Arc, Mutex};
-
-use tsrs_execute::sys;
-
 pub(super) mod ImplSystem;
 
 pub(super) mod New;
@@ -34,3 +30,7 @@ pub(super) struct Struct {
 	/// The sink closure handed to tsrs.
 	Sink:super::Sink::Type,
 }
+
+use std::sync::{Arc, Mutex};
+
+use tsrs_execute::sys;

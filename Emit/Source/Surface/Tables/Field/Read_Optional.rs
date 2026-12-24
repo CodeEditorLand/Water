@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Field::Read_Optional` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
 /// Reads an optional JSON artifact, parsing errors under `Prefix`.
 pub(crate) fn Fn(
 	WaterDir:&Path,
@@ -28,3 +23,8 @@ pub(crate) fn Fn(
 			.map_err(|Error| format!("{}:{}", Prefix, Error))?,
 	))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;

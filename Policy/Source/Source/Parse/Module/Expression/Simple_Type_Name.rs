@@ -5,6 +5,24 @@
 //! - `Simple_Type_Name(<Type>) -> Option<String>`: reads a simple type
 //!   reference.
 
+pub fn Fn(Type:&TSType<'_>) -> Option<String> {
+	match Type {
+		TSType::TSTypeReference(Reference) => Type_Name(&Reference.type_name),
+
+		TSType::TSUnionType(Union) => {
+			for Each in &Union.types {
+				if let Some(Name) = Simple_Type_Name(Each) {
+					return Some(Name);
+				}
+			}
+
+			None
+		},
+
+		_ => None,
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,21 +95,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use self::Fn as Simple_Type_Name;
-
-pub fn Fn(Type:&TSType<'_>) -> Option<String> {
-	match Type {
-		TSType::TSTypeReference(Reference) => Type_Name(&Reference.type_name),
-
-		TSType::TSUnionType(Union) => {
-			for Each in &Union.types {
-				if let Some(Name) = Simple_Type_Name(Each) {
-					return Some(Name);
-				}
-			}
-
-			None
-		},
-
-		_ => None,
-	}
-}

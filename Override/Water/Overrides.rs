@@ -27,8 +27,6 @@
 //!   `ProviderLookup::Handle` answers `Relay:<Surface>` for it and does not
 //!   itself send the Cocoon request.
 
-use crate::Generated::Index::Surfaces::Row;
-
 /// Authored override rows, sorted by `Surface`.
 pub const OVERRIDES:&[Row] = &[
 	Row {
@@ -2177,3 +2175,5 @@ pub const OVERRIDES:&[Row] = &[
 		State:"Override",
 	},
 ];
+
+use crate::Generated::Index::Surfaces::Row;

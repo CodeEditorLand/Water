@@ -4,16 +4,6 @@
 //!
 //! - Leaf `State::RouteState_Is_Deterministic` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves the ledger bytes are deterministic across repeated runs and distinct
 /// directories.
 #[test]
@@ -33,3 +23,13 @@ fn Fn() {
 		std::fs::read(Dir_B.join("RouteState.json")).expect("bytes")
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

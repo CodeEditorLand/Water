@@ -8,13 +8,13 @@
 //!
 //! - Empty names are skipped; the name is not normalized.
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Surface::Identity::Surface;
-
 /// Inserts a non-empty exact name verbatim.
 pub(super) fn Fn(Set:&mut BBTreeSet<Surface::Type>, Name:&str) {
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Surface::Identity::Surface;

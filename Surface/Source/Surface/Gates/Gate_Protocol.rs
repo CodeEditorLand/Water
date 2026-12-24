@@ -10,8 +10,6 @@
 //!
 //! - Reports every violation in one error; no early exit.
 
-use bbtree::unsync::BBTreeMap;
-
 /// Naming gate: every method must be an exact `$` method of `Shape` in the
 /// parsed `extHost.protocol.ts` inventory.
 ///
@@ -48,3 +46,5 @@ pub fn Fn(
 		Err(format!("Naming gate refused: {}", Violations.join("; ")))
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

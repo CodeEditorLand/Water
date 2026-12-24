@@ -9,8 +9,6 @@
 //!
 //! - Does not create `WaterDir` or check that it is writable.
 
-use std::path::Path;
-
 /// Refuses an empty path or an existing non-directory output root.
 ///
 /// # Errors
@@ -28,3 +26,5 @@ pub fn Fn(WaterDir:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

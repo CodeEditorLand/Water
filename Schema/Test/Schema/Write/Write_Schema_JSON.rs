@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Write::Write_Schema_JSON` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts `Schema.json` carries the expected interfaces, methods and API
 /// entries.
 #[test]
@@ -186,3 +182,7 @@ fn Fn() {
 		156
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

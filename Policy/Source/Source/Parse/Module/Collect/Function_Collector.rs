@@ -4,6 +4,26 @@
 //!
 //! - Leaf `Collect::Function_Collector` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) struct Struct<'a> {
+	pub(in crate::Source::Parse::Module) Text:&'a str,
+
+	pub(in crate::Source::Parse::Module) Calls:Vec<Call>,
+
+	pub(in crate::Source::Parse::Module) Var_Inits:BBTreeMap<String, Facts>,
+
+	pub(in crate::Source::Parse::Module) Assignments:Vec<(String, Facts)>,
+
+	pub(in crate::Source::Parse::Module) Returns:Vec<Facts>,
+
+	pub(in crate::Source::Parse::Module) Proxy_Bindings:BBTreeMap<String, String>,
+
+	pub(in crate::Source::Parse::Module) Vars:BBTreeMap<String, Var_Init>,
+
+	pub(in crate::Source::Parse::Module) Returns_New:Option<String>,
+}
+
+pub mod ImplVisit;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,23 +95,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub(in crate::Source::Parse::Module) struct Struct<'a> {
-	pub(in crate::Source::Parse::Module) Text:&'a str,
-
-	pub(in crate::Source::Parse::Module) Calls:Vec<Call>,
-
-	pub(in crate::Source::Parse::Module) Var_Inits:BBTreeMap<String, Facts>,
-
-	pub(in crate::Source::Parse::Module) Assignments:Vec<(String, Facts)>,
-
-	pub(in crate::Source::Parse::Module) Returns:Vec<Facts>,
-
-	pub(in crate::Source::Parse::Module) Proxy_Bindings:BBTreeMap<String, String>,
-
-	pub(in crate::Source::Parse::Module) Vars:BBTreeMap<String, Var_Init>,
-
-	pub(in crate::Source::Parse::Module) Returns_New:Option<String>,
-}
-
-pub mod ImplVisit;

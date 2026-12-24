@@ -9,12 +9,6 @@
 //!
 //! - Empty names are skipped; no fuzzy matching.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::Surface;
-use crate::Surface::Insert;
-
 /// Schema interface fields (non-callable registry slots).
 pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
 	let mut Out:BBTreeSet<Surface::Type> = BBTreeSet::new();
@@ -27,3 +21,9 @@ pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
 
 	Out
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::Surface;
+use crate::Surface::Insert;

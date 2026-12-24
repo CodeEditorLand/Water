@@ -31,11 +31,6 @@
 //!   renderer.
 //! - A flow with one PID is not cross-process even if its port is RPC.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::{Value, json};
-
 #[path = "CrossProcess/Target_Port.rs"]
 mod Target_Port;
 
@@ -275,3 +270,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::{Value, json};

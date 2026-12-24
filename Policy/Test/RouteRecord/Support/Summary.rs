@@ -4,12 +4,12 @@
 //!
 //! - Leaf `Support::Summary` of `Policy::Test::RouteRecord`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use serde_json::Value;
-
 /// Reads the generator-emitted Water summary manifest.
 pub fn Fn() -> Value {
 	serde_json::from_str(include_str!("../../../../Emit/Summary.json"))
 		.expect("Emit/Summary.json parses")
 }
+
+use std::path::PathBuf;
+
+use serde_json::Value;

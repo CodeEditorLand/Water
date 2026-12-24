@@ -13,8 +13,6 @@
 //! - Shared with `Parity::Load_Events` so observed gRPC calls normalize to the
 //!   same surfaces here and in the replay ledger.
 
-use bbtree::unsync::BBTreeMap;
-
 /// Maps runtime ports to their canonical declared identity:
 /// `ExtHostRPC/<numeric id>/$method` -> `ExtHostRPC/<Shape>`,
 /// `ExtHostRPC/MainThread<X>/$method` -> `ExtHostRPC/MainThread<X>Shape`,
@@ -71,3 +69,5 @@ pub fn Fn(
 
 	None
 }
+
+use bbtree::unsync::BBTreeMap;

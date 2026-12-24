@@ -5,6 +5,30 @@
 //! - `Build(<Input>) -> Result<Graph, String>`: resolves parsed modules and
 //!   protocol into the merged graph model.
 
+#[derive(Debug, Clone, Default)]
+pub struct Struct {
+	/// Parsed modules keyed by relative path.
+	pub Modules:BBTreeMap<String, Module>,
+
+	/// Parsed protocol channels and aliases.
+	pub Protocol:Protocol,
+
+	/// Command registrations found in workbench modules.
+	pub Commands:Vec<Command_Registration>,
+
+	/// Pinned source inputs with their digests.
+	pub Inputs:Vec<Input_Digest>,
+
+	/// Digest over all pinned inputs.
+	pub Source_Digest:String,
+
+	/// Parser/rules version pinned in the output.
+	pub Parser:String,
+
+	/// Editor git commit when available.
+	pub Editor_Commit:Option<String>,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
 use Schema::Schema::Protocol::Struct as Protocol;
@@ -35,27 +59,3 @@ use crate::Source::Graph::Resolve::Resolve_Class::Fn as Resolve_Class;
 use crate::Source::Graph::Resolve::Resolve_Function::Fn as Resolve_Function;
 use crate::Source::Graph::Resolve::Resolve_Import_Path::Fn as Resolve_Import_Path;
 use crate::Source::Graph::Support::Is_Builtin::Fn as Is_Builtin;
-
-#[derive(Debug, Clone, Default)]
-pub struct Struct {
-	/// Parsed modules keyed by relative path.
-	pub Modules:BBTreeMap<String, Module>,
-
-	/// Parsed protocol channels and aliases.
-	pub Protocol:Protocol,
-
-	/// Command registrations found in workbench modules.
-	pub Commands:Vec<Command_Registration>,
-
-	/// Pinned source inputs with their digests.
-	pub Inputs:Vec<Input_Digest>,
-
-	/// Digest over all pinned inputs.
-	pub Source_Digest:String,
-
-	/// Parser/rules version pinned in the output.
-	pub Parser:String,
-
-	/// Editor git commit when available.
-	pub Editor_Commit:Option<String>,
-}

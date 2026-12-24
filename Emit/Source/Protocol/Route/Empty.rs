@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Empty` of `Emit::Route`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::TokenStream;
-use quote::quote;
-use serde_json::Value;
-
-use crate::Route::Selection::Struct as Selection;
-
 /// Returns an empty selection used when the ledger carries no `routes`
 /// section.
 pub(crate) fn Fn() -> Selection {
@@ -41,3 +33,11 @@ pub(crate) fn Fn() -> Selection {
 		Gate:0,
 	}
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::TokenStream;
+use quote::quote;
+use serde_json::Value;
+
+use crate::Route::Selection::Struct as Selection;

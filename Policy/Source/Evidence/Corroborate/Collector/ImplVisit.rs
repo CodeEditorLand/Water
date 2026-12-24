@@ -4,27 +4,6 @@
 //!
 //! - Leaf `Collector::ImplVisit` of `Policy::Evidence::Corroborate`; the parent router contract applies.
 
-use std::path::Path;
-use oxc_ast::ast::{
-	CallExpression,
-	Expression,
-	IdentifierReference,
-	Program,
-	StaticMemberExpression,
-	TSTypeName,
-	TSTypeReference,
-};
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::{GetSpan, Span};
-use serde::{Deserialize, Serialize};
-use crate::Test_Source;
-use crate::Evidence::Corroborate::Interactive::Const as Interactive;
-use crate::Evidence::Corroborate::Evidence::Struct as Evidence;
-use crate::Evidence::Corroborate::Collect_Program::Fn as Collect_Program;
-use crate::Evidence::Corroborate::Collector::Struct as Collector;
-use crate::Evidence::Corroborate::Callee_Name::Fn as Callee_Name;
-use super::Struct;
-
 impl<'a> Visit<'a> for Struct<'a> {
 	/// Records `.skip()` calls, `mock`/`stub` calls and interactive callees.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
@@ -78,3 +57,24 @@ impl<'a> Visit<'a> for Struct<'a> {
 		walk::walk_ts_type_reference(self, It);
 	}
 }
+
+use std::path::Path;
+use oxc_ast::ast::{
+	CallExpression,
+	Expression,
+	IdentifierReference,
+	Program,
+	StaticMemberExpression,
+	TSTypeName,
+	TSTypeReference,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_span::{GetSpan, Span};
+use serde::{Deserialize, Serialize};
+use crate::Test_Source;
+use crate::Evidence::Corroborate::Interactive::Const as Interactive;
+use crate::Evidence::Corroborate::Evidence::Struct as Evidence;
+use crate::Evidence::Corroborate::Collect_Program::Fn as Collect_Program;
+use crate::Evidence::Corroborate::Collector::Struct as Collector;
+use crate::Evidence::Corroborate::Callee_Name::Fn as Callee_Name;
+use super::Struct;

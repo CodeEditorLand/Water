@@ -12,8 +12,6 @@
 //!
 //! - Delegates to `Core::Surface::Name::Normalize_Preferred::Fn`.
 
-use bbtree::unsync::BBTreeSet;
-
 /// Normalizes one observed `Port` preferring schema-declared symbols over
 /// dictionary-only surfaces: an exact schema symbol or final `/` segment equal
 /// to a schema symbol wins, then the same match against dictionary surfaces.
@@ -27,3 +25,5 @@ pub fn Fn(
 ) -> Option<String> {
 	Core::Surface::Name::Normalize_Preferred::Fn(Port, Schema, Dictionary)
 }
+
+use bbtree::unsync::BBTreeSet;

@@ -10,8 +10,6 @@
 //!
 //! - Reads file bytes directly; does not report unreadable files separately.
 
-use std::path::Path;
-
 pub(super) fn Fn(
 	Name:&str,
 
@@ -41,3 +39,5 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;

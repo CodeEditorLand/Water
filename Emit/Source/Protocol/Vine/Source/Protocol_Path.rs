@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Source::Protocol_Path` of `Emit::Vine`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
-
-use crate::Vine::Source::Protocol_Relative::Const as PROTOCOL_RELATIVE;
-
 /// Walks ancestors of `Vine` for the VS Code protocol source.
 pub(crate) fn Fn(Vine:&Path) -> Option<PathBuf> {
 	let mut Current = Some(Vine);
@@ -26,3 +20,9 @@ pub(crate) fn Fn(Vine:&Path) -> Option<PathBuf> {
 
 	None
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use crate::RPC::Row::Struct as Row;
+
+use crate::Vine::Source::Protocol_Relative::Const as PROTOCOL_RELATIVE;

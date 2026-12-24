@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Text` of `Emit::Route`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::TokenStream;
-use quote::quote;
-use serde_json::Value;
-
-use crate::Route::Row::Struct as Row;
-
 /// Reads one required non-empty string field from a route row.
 pub(crate) fn Fn<'A>(Row:&'A Value, Name:&str, Prefix:&str) -> Result<&'A str, String> {
 	Row.get(Name)
@@ -19,3 +11,11 @@ pub(crate) fn Fn<'A>(Row:&'A Value, Name:&str, Prefix:&str) -> Result<&'A str, S
 		.filter(|Item| !Item.trim().is_empty())
 		.ok_or_else(|| format!("RouteState_Invalid:{}:{}", Prefix, Name))
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::TokenStream;
+use quote::quote;
+use serde_json::Value;
+
+use crate::Route::Row::Struct as Row;

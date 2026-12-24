@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Extension_Description` of `Harness::Harness::Stage::Activate::Data`; the parent router contract applies.
 
-use std::path::Path;
-
-use serde_json::{Value, json};
-
-use super::File_Uri;
-
 /// Builds the `ExtensionDescription` for the synthetic extension from its
 /// `package.json`.
 ///
@@ -64,3 +58,9 @@ pub fn Fn(Path:&Path) -> Result<Value, String> {
 
 	Ok(Value::Object(Description))
 }
+
+use std::path::Path;
+
+use serde_json::{Value, json};
+
+use super::File_Uri;

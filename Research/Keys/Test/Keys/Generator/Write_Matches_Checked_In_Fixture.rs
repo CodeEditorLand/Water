@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Generator::Write_Matches_Checked_In_Fixture` of `ResearchKeys::Test::Keys`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use ResearchKeys::{Keys, Row::Row};
-
 /// Proves `Write` is deterministic and matches the checked-in fixture.
 #[test]
 fn Fn() {
@@ -76,3 +70,9 @@ fn Fn() {
 		"checked-in Keys.rs must be fresh"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use ResearchKeys::{Keys, Row::Row};

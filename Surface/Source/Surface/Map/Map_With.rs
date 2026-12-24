@@ -11,10 +11,6 @@
 //!
 //! - Only includes variants present in `Variants`; unmapped pairs are skipped.
 
-use bbtree::unsync::BBTreeMap;
-use Schema::Schema::Shape::Field::Struct as Field;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Derives the map using an explicit variant -> field table; `Map_Of` supplies
 /// `Variant_Fields()`.
 ///
@@ -62,3 +58,7 @@ pub fn Fn(
 
 	Ok(Map)
 }
+
+use bbtree::unsync::BBTreeMap;
+use Schema::Schema::Shape::Field::Struct as Field;
+use Schema::Schema::Shape::Model::Struct as Model;

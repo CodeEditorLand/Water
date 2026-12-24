@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Root` of `Harness::Harness::Process::Server::Tree`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
 /// Resolves Rest's `Layout::Default` target into the absolute tree root.
 ///
 /// # Errors
@@ -22,3 +20,5 @@ pub fn Fn(RestRoot:&Path) -> Result<PathBuf, String> {
 
 	Ok(Target)
 }
+
+use std::path::{Path, PathBuf};

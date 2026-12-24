@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Read::Shortcut_Rows` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::Tables::Field::Read_Optional::Fn as Read_Optional;
-use crate::Tables::Row::ShortcutRow::Struct as ShortcutRow;
-use crate::Tables::Field::Text_Field::Fn as Text_Field;
-
 /// Reads and validates `<WaterDir>/Shortcuts.json` into entry rows.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 	let Some(Value) =
@@ -101,3 +92,12 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 
 	Ok(Some(Rows))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::Tables::Field::Read_Optional::Fn as Read_Optional;
+use crate::Tables::Row::ShortcutRow::Struct as ShortcutRow;
+use crate::Tables::Field::Text_Field::Fn as Text_Field;

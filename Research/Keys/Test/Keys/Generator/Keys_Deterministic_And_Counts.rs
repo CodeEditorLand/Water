@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Generator::Keys_Deterministic_And_Counts` of `ResearchKeys::Test::Keys`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use ResearchKeys::{Keys, Row::Row};
-
 /// Proves the generator is deterministic and reports exact ledger counts.
 #[test]
 fn Fn() {
@@ -62,3 +56,9 @@ fn Fn() {
 		assert!(!Row.Proposed);
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use ResearchKeys::{Keys, Row::Row};

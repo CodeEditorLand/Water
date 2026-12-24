@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Route::route_promote_flag_parses` of `Water::Test::CLI`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryWater::CLI::{Root, Verb};
-
 /// `Route --WaterDir --Promote` parses the explicit promotion flag.
 #[test]
 fn Fn() {
@@ -32,3 +26,9 @@ fn Fn() {
 		_ => panic!("expected Route"),
 	}
 }
+
+use std::path::PathBuf;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryWater::CLI::{Root, Verb};

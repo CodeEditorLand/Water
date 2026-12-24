@@ -4,34 +4,6 @@
 //!
 //! - Leaf `Render` of `LibraryExtension::Synthetic::Codegen`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		Argument,
-		ArrayExpressionElement,
-		ArrowFunctionBody,
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-		FunctionBody,
-		FunctionType,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		VariableDeclarationKind,
-		VariableDeclarator,
-	},
-	builder::AstBuilder,
-};
-use oxc_codegen::Codegen;
-use oxc_span::{SPAN, SourceType};
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Renders the statement list as one CommonJS program through OXC.
 pub(super) fn Fn<'a>(
 	Statements:Vec<Statement<'a>>,
@@ -66,3 +38,31 @@ pub(super) fn Fn<'a>(
 
 	Codegen::new().build(&Program).code
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		Argument,
+		ArrayExpressionElement,
+		ArrowFunctionBody,
+		BindingIdentifier,
+		BindingPattern,
+		Expression,
+		FormalParameter,
+		FormalParameterKind,
+		FormalParameters,
+		FunctionBody,
+		FunctionType,
+		ObjectPropertyKind,
+		Program,
+		PropertyKey,
+		Statement,
+		VariableDeclarationKind,
+		VariableDeclarator,
+	},
+	builder::AstBuilder,
+};
+use oxc_codegen::Codegen;
+use oxc_span::{SPAN, SourceType};
+use Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Model::Struct as Model;

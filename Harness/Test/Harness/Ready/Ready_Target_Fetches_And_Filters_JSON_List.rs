@@ -4,37 +4,10 @@
 //!
 //! - Leaf `Ready::Ready_Target_Fetches_And_Filters_JSON_List` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Ready::Target` fetches a JSON target list and filters it to node
 /// targets with URLs.
 #[tokio::test]
 async fn Fn() {
-	use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
 	assert_eq!(
@@ -90,4 +63,31 @@ async fn Fn() {
 			.await;
 		}
 	}).abort();
+
+	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

@@ -4,18 +4,6 @@
 //!
 //! - Leaf `Read` of `Emit::Route`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::TokenStream;
-use quote::quote;
-use serde_json::Value;
-
-use crate::Route::Empty::Fn as Empty;
-use crate::Route::Ledger_Path::Fn as Ledger_Path;
-use crate::Route::Row::Struct as Row;
-use crate::Route::Selection::Struct as Selection;
-use crate::Route::Text::Fn as Text;
-
 /// Reads and validates route rows from the R2P2 ledger.
 ///
 /// # Errors
@@ -214,3 +202,15 @@ pub fn Fn(WaterDir:&Path) -> Result<Selection, String> {
 		Gate,
 	})
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::TokenStream;
+use quote::quote;
+use serde_json::Value;
+
+use crate::Route::Empty::Fn as Empty;
+use crate::Route::Ledger_Path::Fn as Ledger_Path;
+use crate::Route::Row::Struct as Row;
+use crate::Route::Selection::Struct as Selection;
+use crate::Route::Text::Fn as Text;

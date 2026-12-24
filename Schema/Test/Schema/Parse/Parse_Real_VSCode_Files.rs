@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Parse::Parse_Real_VSCode_Files` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts the real files yield 32 fields, one interface method and 35
 /// distinct methods with exact targets.
 #[test]
@@ -203,3 +199,7 @@ fn Fn() {
 
 	assert_eq!(Unique.len(), MethodNames.len());
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

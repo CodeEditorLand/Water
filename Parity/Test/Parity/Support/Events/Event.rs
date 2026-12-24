@@ -4,6 +4,11 @@
 //!
 //! - Leaf `Support::Events::Event` of `Parity::Test::Parity`; the parent router contract applies.
 
+/// One recorded event row with the default `flow` Flow.
+pub fn Fn(Port:&str, ArgsBytes:u64, ResultBytes:u64, Error:bool) -> Value {
+	crate::Support::Events::Event_Flow::Fn(Port, ArgsBytes, ResultBytes, Error, "flow")
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -25,8 +30,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// One recorded event row with the default `flow` Flow.
-pub fn Fn(Port:&str, ArgsBytes:u64, ResultBytes:u64, Error:bool) -> Value {
-	crate::Support::Events::Event_Flow::Fn(Port, ArgsBytes, ResultBytes, Error, "flow")
-}

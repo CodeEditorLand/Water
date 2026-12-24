@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Paths::Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves a relative `WaterDir` resolves to an absolute canonical probe path.
 #[test]
 fn Fn() {
@@ -59,3 +34,28 @@ fn Fn() {
 		std::fs::canonicalize(&ProbeFile).unwrap().to_string_lossy()
 	);
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

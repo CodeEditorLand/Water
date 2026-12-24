@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Map::Fn_Augments_Candidates_With_Observed_Surfaces` of `Map::Test::Map`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use tempfile::TempDir;
-
-use ::Map::Map;
-
-use Hosted::JSON;
-
 /// Proves observed coverage surfaces augment the candidate map while bare
 /// schema symbols are pruned and ignored, and repeated runs write identical
 /// bytes.
@@ -94,3 +84,13 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use tempfile::TempDir;
+
+use ::Map::Map;
+
+use Hosted::JSON;

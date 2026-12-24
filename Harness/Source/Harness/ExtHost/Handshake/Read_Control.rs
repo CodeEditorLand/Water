@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Read_Control` of `Harness::Harness::ExtHost::Handshake`; the parent router contract applies.
 
-use serde_json::Value;
-use tokio::{io::AsyncReadExt, net::TcpStream};
-
-use crate::Harness::ExtHost::Frame::Contract::{Control, HeaderLength};
-
-use super::Contract::StepTimeout;
-
 /// Reads frames until the next JSON `Control` message.
 pub(in crate::Harness::ExtHost) async fn Fn(
 	Stream:&mut TcpStream,
@@ -55,3 +48,10 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 		})?);
 	}
 }
+
+use serde_json::Value;
+use tokio::{io::AsyncReadExt, net::TcpStream};
+
+use crate::Harness::ExtHost::Frame::Contract::{Control, HeaderLength};
+
+use super::Contract::StepTimeout;

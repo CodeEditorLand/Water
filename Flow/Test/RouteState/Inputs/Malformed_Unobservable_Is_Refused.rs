@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Inputs::Malformed_Unobservable_Is_Refused` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves malformed `Unobservable.json` rows are refused.
 #[test]
 fn Fn() {
@@ -33,3 +23,13 @@ fn Fn() {
 
 	assert!(Error.contains("missing non-empty string `Witness`"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

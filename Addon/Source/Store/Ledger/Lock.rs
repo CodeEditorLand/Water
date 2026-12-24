@@ -10,8 +10,6 @@
 //!
 //! - Initializes the empty runtime on first use; no recovery from poison.
 
-use std::sync::{Mutex, MutexGuard};
-
 /// Locks the process-wide runtime, returning `Ledger_Poisoned` if the mutex is
 /// poisoned.
 pub(super) fn Fn() -> Result<MutexGuard<'static, super::Runtime::Struct>, String> {
@@ -26,3 +24,5 @@ pub(super) fn Fn() -> Result<MutexGuard<'static, super::Runtime::Struct>, String
 		.lock()
 		.map_err(|_| "Ledger_Poisoned".to_string())
 }
+
+use std::sync::{Mutex, MutexGuard};

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `SurfaceTree::Write_Element_Emits_Typed_Tables_From_Water_Ledgers` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the explicit `SurfaceTree::Write_Element::Fn` tree carries the typed
 /// policy, shortcut, UI and protocol tables from Water's ledger artifacts,
 /// keeps `SurfaceTable.ts` byte-identical, exports every module and is
@@ -257,3 +253,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

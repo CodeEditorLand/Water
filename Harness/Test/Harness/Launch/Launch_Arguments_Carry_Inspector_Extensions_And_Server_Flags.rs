@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Launch::Launch_Arguments_Carry_Inspector_Extensions_And_Server_Flags` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves launch arguments carry the inspector, host, extensions, port, token
 /// and data flags but not extension-development flags.
 #[test]
@@ -78,3 +53,28 @@ fn Fn() {
 
 	assert!(!Args.iter().any(|Arg| Arg == "--extensionDevelopmentPath"));
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

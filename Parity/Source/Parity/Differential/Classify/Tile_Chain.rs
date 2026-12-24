@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Tile_Chain` of `Parity::Parity::Differential::Classify`; the parent router contract applies.
 
-use crate::Parity::Replay::Contract::Row::Struct as Row;
-
 /// Generated tile chain text for one surface row.
 pub(in crate::Parity::Comparison::Differential) fn Fn(
 	Surface:&str,
@@ -17,3 +15,5 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 		None => format!("Unknown>{}", Surface),
 	}
 }
+
+use crate::Parity::Replay::Contract::Row::Struct as Row;

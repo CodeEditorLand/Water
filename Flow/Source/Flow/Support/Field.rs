@@ -4,6 +4,10 @@
 //!
 //! - Leaf `Support::Field` of `Flow::Flow`; the parent router contract applies.
 
+pub(in crate::Flow) fn Fn(Counts:&Value, Name:&str) -> u64 {
+	Counts.get(Name).and_then(Value::as_u64).unwrap_or(0)
+}
+
 use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use crate::Flow::Digest;
@@ -20,7 +24,3 @@ use crate::Flow::Pass::Harness_Fn::Fn as Harness_Fn;
 use crate::Flow::Support::Editor_Sources::Fn as Editor_Sources;
 use crate::Flow::Support::Common_Of::Fn as Common_Of;
 use crate::Flow::Support::Counts_Of::Fn as Counts_Of;
-
-pub(in crate::Flow) fn Fn(Counts:&Value, Name:&str) -> u64 {
-	Counts.get(Name).and_then(Value::as_u64).unwrap_or(0)
-}

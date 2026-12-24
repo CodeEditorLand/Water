@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Route::Refuses_Empty_Unobservable_Witness` of `Coverage::Test::Coverage`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use tempfile::TempDir;
-
-use ::Coverage::Coverage;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::{
-	Field::Struct as Field,
-	Interface::Struct as Interface,
-	Method::Struct as Method,
-	Method_Param::Struct as Method_Param,
-	Model::Struct as Model,
-};
-
 /// Checks refusals for missing, non-string or empty `Witness` rows.
 #[test]
 fn Fn() {
@@ -85,3 +65,23 @@ fn Fn() {
 
 	assert!(Error.contains("`Witness`"), "unexpected error: {Error}");
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use tempfile::TempDir;
+
+use ::Coverage::Coverage;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Dts::Parse_VSCode_Dts_Fixture` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts the fixture `vscode.d.ts` preserves overloads, params and
 /// optionality.
 #[test]
@@ -98,3 +94,7 @@ fn Fn() {
 
 	assert_eq!(Comment.Params[1].Name, "label");
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

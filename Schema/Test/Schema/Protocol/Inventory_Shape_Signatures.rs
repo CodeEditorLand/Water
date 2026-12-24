@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Protocol::Inventory_Shape_Signatures` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts `Inventory::Parse::Protocol` exposes rich `Shape_Signatures` for
 /// every `*Shape` interface while keeping `Shape_Methods` exact.
 #[test]
@@ -102,3 +98,7 @@ fn Fn() {
 		)
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

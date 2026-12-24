@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Verbs::corroborate_parses_water_dir` of `Water::Test::CLI`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryWater::CLI::{Root, Verb};
-
 /// `Corroborate --WaterDir` parses the water directory flag.
 #[test]
 fn Fn() {
@@ -29,3 +23,9 @@ fn Fn() {
 		_ => panic!("expected Corroborate"),
 	}
 }
+
+use std::path::PathBuf;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryWater::CLI::{Root, Verb};

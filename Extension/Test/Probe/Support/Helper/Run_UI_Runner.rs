@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Support::Helper::Run_UI_Runner` of `LibraryExtension::Test::Probe`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::Value;
-
-use ::LibraryExtension::Build;
-
 /// Runs the compiled UI runner against `Out/extension.js` and parses its JSON.
 pub fn Fn(Dir:&std::path::Path, Out:&std::path::Path) -> Value {
 	let Runner = Dir.join("UIRunner.js");
@@ -33,3 +27,9 @@ pub fn Fn(Dir:&std::path::Path, Out:&std::path::Path) -> Value {
 	serde_json::from_str(String::from_utf8_lossy(&Output.stdout).trim())
 		.expect("UI runner emits JSON")
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::Value;
+
+use ::LibraryExtension::Build;

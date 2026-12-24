@@ -4,19 +4,6 @@
 //!
 //! - Leaf `Write_Cocoon` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
-use crate::Cocoon::Classify::Classify_Method::Fn as Classify_Method;
-use crate::Cocoon::Source::MainContext_Source::Fn as MainContext_Source;
-use crate::Cocoon::Row::MethodRow::Struct as MethodRow;
-use crate::Cocoon::Protocol::Read_Observed::Fn as Read_Observed;
-use crate::Cocoon::Protocol::Read_Policy::Fn as Read_Policy;
-use crate::Cocoon::Product::Read_Products::Fn as Read_Products;
-use crate::Cocoon::Protocol::Read_Protocol::Fn as Read_Protocol;
-use crate::Cocoon::Row::ShapeRow::Struct as ShapeRow;
-
 /// Writes Cocoon's generated `MainContext.ts` and returns the number of files
 /// emitted.
 ///
@@ -137,3 +124,16 @@ pub fn Fn(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 
 	Ok(Emitted.len())
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+
+use crate::Cocoon::Classify::Classify_Method::Fn as Classify_Method;
+use crate::Cocoon::Source::MainContext_Source::Fn as MainContext_Source;
+use crate::Cocoon::Row::MethodRow::Struct as MethodRow;
+use crate::Cocoon::Protocol::Read_Observed::Fn as Read_Observed;
+use crate::Cocoon::Protocol::Read_Policy::Fn as Read_Policy;
+use crate::Cocoon::Product::Read_Products::Fn as Read_Products;
+use crate::Cocoon::Protocol::Read_Protocol::Fn as Read_Protocol;
+use crate::Cocoon::Row::ShapeRow::Struct as ShapeRow;

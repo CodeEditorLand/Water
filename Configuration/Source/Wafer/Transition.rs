@@ -42,8 +42,6 @@ pub fn Fn(
 
 	Why:&str,
 ) -> Result<crate::Wafer::Struct, String> {
-	use crate::State::Enum as S;
-
 	let mut NextWafer = Wafer.clone();
 
 	NextWafer.State = match (Wafer.State, Event) {
@@ -115,6 +113,8 @@ pub fn Fn(
 	NextWafer.Evidence.push(format!("{}:{}", Event, Why));
 
 	NextWafer.Digest = Digest_Of::Fn(&NextWafer);
+
+	use crate::State::Enum as S;
 
 	Ok(NextWafer)
 }

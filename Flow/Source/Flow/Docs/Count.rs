@@ -9,8 +9,6 @@
 //!
 //! - Non-array, non-number or absent fields yield zero.
 
-use serde_json::Value;
-
 /// Counts an array or number field, defaulting to zero.
 pub(super) fn Fn(Value:&Value, Name:&str) -> usize {
 	match Value.get(Name) {
@@ -21,3 +19,5 @@ pub(super) fn Fn(Value:&Value, Name:&str) -> usize {
 		_ => 0,
 	}
 }
+
+use serde_json::Value;

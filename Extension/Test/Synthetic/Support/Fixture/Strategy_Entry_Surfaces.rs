@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Strategy_Entry_Surfaces` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// `Surface` names of the entries under `Key` (`Mock` or `Sandbox`).
 pub fn Fn(Value:&serde_json::Value, Key:&str) -> Vec<String> {
 	Value[Key]
@@ -22,3 +14,11 @@ pub fn Fn(Value:&serde_json::Value, Key:&str) -> Vec<String> {
 		.map(str::to_string)
 		.collect()
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

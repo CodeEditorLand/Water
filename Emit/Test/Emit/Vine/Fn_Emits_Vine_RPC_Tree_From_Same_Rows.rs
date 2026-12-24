@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Vine::Fn_Emits_Vine_RPC_Tree_From_Same_Rows` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the sibling Vine generated RPC tree is written from the same rows
 /// and digest, is deterministic, and compiles standalone.
 #[test]
@@ -140,3 +136,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

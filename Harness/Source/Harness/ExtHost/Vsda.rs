@@ -13,8 +13,6 @@
 //! - Only inspects the module text; it does not load or validate the module.
 //! - Leaves a pre-existing `vsda.disabled` directory only after removing it.
 
-use std::path::Path;
-
 /// Neutralises a placeholder `node_modules/vsda` module that has no
 /// `validator`/`signer` exports.
 ///
@@ -60,3 +58,5 @@ pub fn Disable_Stub_Vsda(ServerRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;

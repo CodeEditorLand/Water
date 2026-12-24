@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Read_Surfaces` of `Parity::Parity::Replay`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::Contract::Row::Struct as Row;
-use super::String_Lit;
-
 /// Parses one `Surfaces.rs` file's `SURFACES` and `NATIVE` tables into the
 /// supplied maps.
 pub(super) fn Fn(
@@ -109,3 +102,10 @@ pub(super) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use super::Contract::Row::Struct as Row;
+use super::String_Lit;

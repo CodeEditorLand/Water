@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryExtension::CLI;
-
 Hosted::CLI_Main!(CLI);
+
+use LibraryExtension::CLI;

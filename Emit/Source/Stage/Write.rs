@@ -16,8 +16,6 @@
 //! Because: every file Water emits flows through the one Eliminate -> Emit
 //! stage, so generated output is inlined by construction.
 
-use std::path::Path;
-
 mod Producer;
 
 /// Inline `Text` and write it to `At` when the bytes changed.
@@ -30,3 +28,5 @@ pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
 		.map(|_| ())
 		.map_err(|Each| format!("{}: {Each}", At.display()))
 }
+
+use std::path::Path;

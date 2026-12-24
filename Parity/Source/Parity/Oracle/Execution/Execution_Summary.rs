@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Execution_Summary` of `Parity::Parity::Oracle::Execution`; the parent router contract applies.
 
-use std::path::Path;
-
-use serde_json::{Value, json};
-
-use super::{Required_Count, Required_Text};
-use crate::Parity::Oracle::Contract::Cases;
-
 /// Reads an optional `<WaterDir>/OracleExecution.json` bounded-run receipt and
 /// returns a deterministic summary with its digest, counts, status, runner and
 /// sorted bounded cases.
@@ -119,3 +112,10 @@ pub fn Fn(Path:&Path) -> Result<Value, String> {
 		"truncated": Truncated
 	}))
 }
+
+use std::path::Path;
+
+use serde_json::{Value, json};
+
+use super::{Required_Count, Required_Text};
+use crate::Parity::Oracle::Contract::Cases;

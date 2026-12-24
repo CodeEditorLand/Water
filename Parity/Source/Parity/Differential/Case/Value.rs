@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Value` of `Parity::Parity::Differential::Case`; the parent router contract applies.
 
-use serde_json::{Value, json};
-
-use super::Struct;
-
 impl Struct {
 	/// Canonical JSON value for the receipt.
 	pub(in crate::Parity::Comparison::Differential) fn Value(&self) -> Value {
@@ -23,3 +19,7 @@ impl Struct {
 		})
 	}
 }
+
+use serde_json::{Value, json};
+
+use super::Struct;

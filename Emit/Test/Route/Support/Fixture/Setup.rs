@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Setup` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Creates a temporary Mountain/Water layout with one dictionary surface, an
 /// optional route section and the canonical reverse output ledger.
 pub(crate) fn Fn(
@@ -60,3 +55,8 @@ pub(crate) fn Fn(
 
 	(Root, Mountain, WaterDir)
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

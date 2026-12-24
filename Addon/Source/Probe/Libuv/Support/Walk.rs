@@ -1,10 +1,5 @@
 //! # Addon::Probe::Libuv::Support::Walk: bounded uv_walk callback
 
-use std::ffi::{CStr, c_void};
-
-use super::Constant::Max_Handles;
-use super::Record::Walk_State::Struct as WalkState;
-
 /// `uv_walk` callback: appends one handle type name, bounded by
 /// `Max_Handles::Const`.
 pub(in crate::Probe::Libuv) unsafe extern "C" fn Fn(
@@ -39,3 +34,8 @@ pub(in crate::Probe::Libuv) unsafe extern "C" fn Fn(
 		Text
 	});
 }
+
+use std::ffi::{CStr, c_void};
+
+use super::Constant::Max_Handles;
+use super::Record::Walk_State::Struct as WalkState;

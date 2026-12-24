@@ -4,28 +4,6 @@
 //!
 //! - Leaf `CrossProcess::CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets` of `Parity::Test::Parity`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use ::Parity::Parity;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Proves the cross-process receipt groups flows by PID, classifies process
 /// kinds and splits CDP versus renderer targets from run metadata.
 #[test]
@@ -185,3 +163,25 @@ fn Fn() {
 		Some(crate::Support::Text::Digest_File::Fn(&EventsPath).as_str())
 	);
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use ::Parity::Parity;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

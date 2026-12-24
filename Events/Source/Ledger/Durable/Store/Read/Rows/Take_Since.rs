@@ -11,8 +11,6 @@
 //!
 //! - Delegates row reads to `Rows_Since` and `Last_Seq`.
 
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Reads rows since `Cursor` and returns `(rows, next_cursor)` without
 	/// mutating the stored cursor.
@@ -34,3 +32,5 @@ impl Struct {
 		))
 	}
 }
+
+use crate::Ledger::Durable::Store::Struct;

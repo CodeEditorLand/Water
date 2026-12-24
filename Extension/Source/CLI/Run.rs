@@ -20,8 +20,6 @@
 //! Implementation detail: `Build::Fn` is a private helper used by the `Build`
 //! arm alone.
 
-use crate::CLI::Verb::Enum;
-
 pub mod Build;
 
 /// Dispatch one parsed verb to the module that owns it.
@@ -42,3 +40,5 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 	}
 }
+
+use crate::CLI::Verb::Enum;

@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Route::Policy_Complete_Passes_Route_Check` of `Coverage::Test::Coverage`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use tempfile::TempDir;
-
-use ::Coverage::Coverage;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::{
-	Field::Struct as Field,
-	Interface::Struct as Interface,
-	Method::Struct as Method,
-	Method_Param::Struct as Method_Param,
-	Model::Struct as Model,
-};
-
 /// Checks that Policy rows for every route-declared surface yield
 /// `policyMissing == 0` and pass `Coverage::Coverage::Gate::Check::Fn`.
 #[test]
@@ -62,3 +42,23 @@ fn Fn() {
 		"unexpected detail: {Detail}"
 	);
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use tempfile::TempDir;
+
+use ::Coverage::Coverage;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

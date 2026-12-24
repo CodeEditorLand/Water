@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Write` of `ResearchKeys::Keys::Entry`; the parent router contract applies.
 
-use std::path::Path;
-
-use crate::Keys::Contract::Report::Struct as Report;
-use crate::Keys::Render::{Counts, Rust_Text};
-
 /// Writes `Keys.json` and `Keys.rs` into `OutDir` and returns their report.
 ///
 /// # Errors
@@ -40,3 +35,8 @@ pub fn Fn(WaterDir:&Path, OutDir:&Path) -> Result<Report, String> {
 		Digest,
 	})
 }
+
+use std::path::Path;
+
+use crate::Keys::Contract::Report::Struct as Report;
+use crate::Keys::Render::{Counts, Rust_Text};

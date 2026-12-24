@@ -11,8 +11,6 @@
 //!   not scanned.
 //! - Skips unreadable entries silently (mechanism: `Hosted::Walk`).
 
-use std::path::{Path, PathBuf};
-
 /// Sorted `.ts` files under the VS Code API test root.
 pub fn Fn(Editor:&Path) -> Vec<PathBuf> {
 	let Root = super::Root(Editor);
@@ -23,3 +21,5 @@ pub fn Fn(Editor:&Path) -> Vec<PathBuf> {
 
 	Hosted::Walk::FilesAnySkipping::Fn(&Root, &["ts"], &[])
 }
+
+use std::path::{Path, PathBuf};

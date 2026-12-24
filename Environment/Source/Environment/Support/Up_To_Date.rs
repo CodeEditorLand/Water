@@ -11,11 +11,6 @@
 //!
 //! - Reads files only; any unreadable or malformed file yields `None` (rebuild).
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use Hosted::{File, JSON};
-
 /// Returns the recorded installed count when `Out` already matches the desired
 /// package.json, manifest role/editor/roots, root packages and (for
 /// `development`) generated stubs/tsconfig.
@@ -83,3 +78,8 @@ pub(in super::super) fn Fn(
 
 	Manifest["installed"].as_u64().map(|Count| Count as usize)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use Hosted::{File, JSON};

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Dts::Parse_VSCode_Dts_Types_Fixture` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts the fixture `vscode.d.ts` lists exported namespaces and keeps
 /// bare-namespace members and function overloads in `Types`.
 #[test]
@@ -41,3 +37,7 @@ fn Fn() {
 		]
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

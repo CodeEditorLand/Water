@@ -81,8 +81,6 @@ pub async fn Fn(
 /// Shared one-connection WebSocket test server for the Shock tests.
 #[cfg(test)]
 pub mod TestSupport {
-	use futures_util::{SinkExt, StreamExt};
-	use tokio_tungstenite::tungstenite::Message;
 
 	/// Starts a one-connection WebSocket server that answers each client text
 	/// frame with the next reply, returning the ws URL and the seen requests.
@@ -125,6 +123,9 @@ pub mod TestSupport {
 			}),
 		)
 	}
+
+	use futures_util::{SinkExt, StreamExt};
+	use tokio_tungstenite::tungstenite::Message;
 }
 
 /// Checks exception labelling and inspector error labelling.

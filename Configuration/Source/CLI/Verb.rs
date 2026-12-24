@@ -24,10 +24,6 @@
 //! Because: one enum means a verb cannot be added to the parser and
 //! forgotten by the dispatcher.
 
-use std::path::PathBuf;
-
-use clap::Subcommand;
-
 /// The Water verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
@@ -366,3 +362,7 @@ pub enum Enum {
 		WaterDir:PathBuf,
 	},
 }
+
+use std::path::PathBuf;
+
+use clap::Subcommand;

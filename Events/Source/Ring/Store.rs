@@ -19,10 +19,6 @@
 //! - Rows live only in this process; nothing is shared across processes.
 //! - `Count` is maintained by the callers, not derived from `Map`.
 
-use std::sync::Mutex;
-
-use bbtree::unsync::BBTreeMap;
-
 mod Instance;
 
 pub mod State;
@@ -33,3 +29,7 @@ pub fn Fn() -> &'static Mutex<State::Struct> {
 		Mutex::new(State::Struct { Count:0, Map:BBTreeMap::new(), Next:0 })
 	})
 }
+
+use std::sync::Mutex;
+
+use bbtree::unsync::BBTreeMap;

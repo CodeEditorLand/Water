@@ -10,12 +10,6 @@
 //!
 //! - Empty names are skipped; no fuzzy matching.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::Surface;
-use crate::Surface::Insert;
-
 /// Declared surfaces: schema interface fields, interface methods and
 /// `Model.Methods` namespace methods, deduplicated and sorted.
 pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
@@ -37,3 +31,9 @@ pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
 
 	Out
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::Surface;
+use crate::Surface::Insert;

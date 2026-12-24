@@ -4,6 +4,32 @@
 //!
 //! - Leaf `Builder` of `Policy::Source::Graph`; the parent router contract applies.
 
+pub(in crate::Source::Graph) struct Struct {
+	pub(in crate::Source::Graph) Modules:BBTreeMap<String, Module>,
+
+	pub(in crate::Source::Graph) Protocol:Protocol,
+
+	pub(in crate::Source::Graph) Commands:Vec<Command_Registration>,
+
+	pub(in crate::Source::Graph) All_Functions:BBTreeMap<String, Function>,
+
+	pub(in crate::Source::Graph) Node_Module:BBTreeMap<String, String>,
+
+	pub(in crate::Source::Graph) Node_Class:BBTreeMap<String, Option<String>>,
+
+	pub(in crate::Source::Graph) Namespaces:BBTreeMap<String, BBTreeSet<String>>,
+
+	pub(in crate::Source::Graph) Graph:Graph,
+}
+
+pub mod Add_Edge;
+
+pub mod Index_Commands;
+
+pub mod Index_Modules;
+
+pub mod Resolve_All;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
 use Schema::Schema::Protocol::Struct as Protocol;
@@ -34,29 +60,3 @@ use crate::Source::Graph::Resolve::Resolve_Class::Fn as Resolve_Class;
 use crate::Source::Graph::Resolve::Resolve_Function::Fn as Resolve_Function;
 use crate::Source::Graph::Resolve::Resolve_Import_Path::Fn as Resolve_Import_Path;
 use crate::Source::Graph::Support::Is_Builtin::Fn as Is_Builtin;
-
-pub(in crate::Source::Graph) struct Struct {
-	pub(in crate::Source::Graph) Modules:BBTreeMap<String, Module>,
-
-	pub(in crate::Source::Graph) Protocol:Protocol,
-
-	pub(in crate::Source::Graph) Commands:Vec<Command_Registration>,
-
-	pub(in crate::Source::Graph) All_Functions:BBTreeMap<String, Function>,
-
-	pub(in crate::Source::Graph) Node_Module:BBTreeMap<String, String>,
-
-	pub(in crate::Source::Graph) Node_Class:BBTreeMap<String, Option<String>>,
-
-	pub(in crate::Source::Graph) Namespaces:BBTreeMap<String, BBTreeSet<String>>,
-
-	pub(in crate::Source::Graph) Graph:Graph,
-}
-
-pub mod Add_Edge;
-
-pub mod Index_Commands;
-
-pub mod Index_Modules;
-
-pub mod Resolve_All;

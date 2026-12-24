@@ -10,11 +10,11 @@
 //!
 //! - Returns the first match only; does not validate unique port ids.
 
-use super::Struct;
-
 impl Struct {
 	/// Finds a port by id.
 	pub fn Find(&self, ID:&str) -> Option<&crate::Port::Struct> {
 		self.Port.iter().find(|Port| Port.ID == ID)
 	}
 }
+
+use super::Struct;

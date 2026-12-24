@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Build::Rest_Compiled_Base_Build_Still_Works` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -107,3 +99,11 @@ fn Fn() {
 		"{\"surfaces\":[]}\n"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

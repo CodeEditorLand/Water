@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Optional_Digest` of `Parity::Parity::Oracle::Execution`; the parent router contract applies.
 
-use std::path::Path;
-
-use serde_json::{Value, json};
-
 /// Digest of `Path` when it is a file, else `null`.
 pub(in crate::Parity::Comparison::Oracle) fn Fn(Path:&Path) -> Result<Value, String> {
 	if Path.is_file() {
@@ -16,3 +12,7 @@ pub(in crate::Parity::Comparison::Oracle) fn Fn(Path:&Path) -> Result<Value, Str
 
 	Ok(Value::Null)
 }
+
+use std::path::Path;
+
+use serde_json::{Value, json};

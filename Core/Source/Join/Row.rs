@@ -13,8 +13,6 @@
 //! - Without metadata, a surface with no `/` yields an empty `Namespace` and
 //!   the whole surface as `Name`.
 
-use crate::Surface::Identity::{Kind, Meta, Row};
-
 /// Builds one join row, deriving `Namespace` and `Name` when `Meta` is absent.
 pub fn Fn(
 	Surface:&str,
@@ -55,3 +53,5 @@ pub fn Fn(
 		Observed,
 	}
 }
+
+use crate::Surface::Identity::{Kind, Meta, Row};

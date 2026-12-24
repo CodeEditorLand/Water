@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Protocol::Parse_Real_Protocol_Channels` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts the real `extHost.protocol.ts` yields 89 MainThread channels, 565
 /// shape methods, exact runtime identifiers, aliases and return flags.
 #[test]
@@ -118,3 +114,7 @@ fn Fn() {
 			})
 	}));
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

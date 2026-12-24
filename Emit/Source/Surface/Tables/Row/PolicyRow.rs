@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Row::PolicyRow` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
 /// One policy row: a surface classified by effect, strategy and channel.
 pub(crate) struct Struct {
 	/// Host channel the surface reaches (empty for pure surfaces).
@@ -26,3 +21,8 @@ pub(crate) struct Struct {
 	/// Exact surface identity.
 	pub(crate) Surface:String,
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;

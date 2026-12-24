@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Policy::Strategy_Maps_Are_Policy_Derived_And_Selection_Is_Strategy_Aware` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -173,3 +165,11 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

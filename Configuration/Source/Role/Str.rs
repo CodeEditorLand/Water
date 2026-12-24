@@ -8,8 +8,6 @@
 //!
 //! - Pure label lookup; it does not parse role strings.
 
-use super::Enum;
-
 impl Enum {
 	/// Stable string form used in rows and reports.
 	pub fn Str(&self) -> &'static str {
@@ -24,3 +22,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Source::Vine_Module_Source` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Header::Vine_Module_Header::Const as VINE_MODULE_HEADER;
-
 /// Renders Vine's `Configuration/Generated/Module.rs`.
 pub fn Fn() -> String {
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(VINE_MODULE_HEADER);
@@ -24,3 +17,10 @@ pub fn Fn() -> String {
 		&Header,
 	)
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Header::Vine_Module_Header::Const as VINE_MODULE_HEADER;

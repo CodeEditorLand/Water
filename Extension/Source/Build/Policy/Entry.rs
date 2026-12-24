@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Entry` of `LibraryExtension::Build::Policy`; the parent router contract applies.
 
-use super::Policy_Surface::Struct as Policy_Surface;
-
 /// One strategy map entry: exact surface plus its policy classifications.
 pub(super) fn Fn(Surface:&Policy_Surface) -> serde_json::Value {
 	serde_json::json!({
@@ -16,3 +14,5 @@ pub(super) fn Fn(Surface:&Policy_Surface) -> serde_json::Value {
 		"Surface": Surface.Surface,
 	})
 }
+
+use super::Policy_Surface::Struct as Policy_Surface;

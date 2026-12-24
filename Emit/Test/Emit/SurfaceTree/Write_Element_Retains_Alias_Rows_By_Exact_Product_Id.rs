@@ -4,10 +4,6 @@
 //!
 //! - Leaf `SurfaceTree::Write_Element_Retains_Alias_Rows_By_Exact_Product_Id` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Proves `SurfaceTree::Write_Element::Fn` retains a dictionary alias row by its
 /// exact product `id` even when only the canonical `surface` is not a
 /// `ProductTile`, while dropping rows that are not product-relevant.
@@ -66,3 +62,7 @@ fn Fn() {
 		"non-product row must be dropped: {Table}"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

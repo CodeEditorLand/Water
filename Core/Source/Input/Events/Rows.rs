@@ -12,10 +12,6 @@
 //!
 //! - Rows are cloned verbatim; no field is validated or normalized here.
 
-use std::path::Path;
-
-use serde_json::Value;
-
 /// Extracts event rows from the drained shape (`{events, drained, targets}`),
 /// a plain array, or `drained[].events` when the flat `events` key is absent.
 ///
@@ -57,3 +53,7 @@ pub fn Fn(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
 		_ => Err(format!("{}: expected an array of events", Path.display())),
 	}
 }
+
+use std::path::Path;
+
+use serde_json::Value;

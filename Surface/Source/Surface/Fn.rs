@@ -10,8 +10,6 @@
 //!
 //! - Delegates source parsing and generation to the `Source` helpers.
 
-use std::path::Path;
-
 /// Generates the FeatureSurface map into `<WaterDir>/Generated/Water/`.
 ///
 /// # Errors
@@ -58,3 +56,5 @@ pub fn Fn(
 
 	super::Source::Generate::Fn(WaterDir, &Variants, &Model, &Shape_Methods)
 }
+
+use std::path::Path;

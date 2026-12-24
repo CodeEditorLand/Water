@@ -8,8 +8,6 @@
 //!
 //! - Offline path only; no pnpm install is run.
 
-use super::Scratch::Fn as Scratch;
-
 /// Checks that an unsupported role returns `Role_Unknown`.
 #[test]
 fn Fn() {
@@ -22,3 +20,5 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use super::Scratch::Fn as Scratch;

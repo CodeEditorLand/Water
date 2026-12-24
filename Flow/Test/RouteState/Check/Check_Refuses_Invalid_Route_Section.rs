@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Check::Check_Refuses_Invalid_Route_Section` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves `Check` refuses malformed, unsorted, duplicate, invalid-state and
 /// miscounted route sections.
 #[test]
@@ -101,3 +91,13 @@ fn Fn() {
 		assert!(Error.contains(Expected), "expected {Expected} in {Error}");
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

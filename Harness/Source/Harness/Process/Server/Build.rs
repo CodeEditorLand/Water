@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Build` of `Harness::Harness::Process::Server`; the parent router contract applies.
 
-use std::path::Path;
-
-use super::Contract::Cwd;
-use super::Contract::CwdGuard::Struct as CwdGuard;
-use super::Tree::Reusable;
-
 /// Compiles Rest's custom server tree through the Rest library, or reuses the
 /// built tree when `Reusable` holds. The harness never launches upstream's
 /// `out` tree; `Root` resolves this same `Layout::Default` target.
@@ -55,3 +49,9 @@ pub async fn Fn(RestRoot:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use super::Contract::Cwd;
+use super::Contract::CwdGuard::Struct as CwdGuard;
+use super::Tree::Reusable;

@@ -11,10 +11,6 @@
 //! - Refuses a non-`Success` status or diagnostics with the formatted status,
 //!   count and report path (mechanism: `Result`).
 
-use std::path::Path;
-
-use super::Check;
-
 /// Type-checks `Dir/tsconfig.json` with tsrs (in-process).
 ///
 /// # Errors
@@ -35,3 +31,7 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 		))
 	}
 }
+
+use std::path::Path;
+
+use super::Check;

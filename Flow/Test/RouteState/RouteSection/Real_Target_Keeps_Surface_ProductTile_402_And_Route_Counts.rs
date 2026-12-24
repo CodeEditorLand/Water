@@ -4,16 +4,6 @@
 //!
 //! - Leaf `RouteSection::Real_Target_Keeps_Surface_ProductTile_402_And_Route_Counts` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves the real `Target/RouteState.json` keeps `402` surface
 /// `ProductTile` rows and the full route counts when present.
 #[test]
@@ -47,3 +37,13 @@ fn Fn() {
 
 	RouteState::Check::Fn(&Target).expect("real ledger check");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

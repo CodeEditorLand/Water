@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Array` of `ResearchKeys::Ledger`; the parent router contract applies.
 
-use serde_json::Value;
-
 /// Requires a JSON array field.
 ///
 /// # Errors
@@ -22,3 +20,5 @@ pub fn Fn<'a>(
 		format!("Ledger_Malformed: {Label}: `{Key}` must be an array")
 	})
 }
+
+use serde_json::Value;

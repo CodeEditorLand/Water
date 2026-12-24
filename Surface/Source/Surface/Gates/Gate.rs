@@ -10,9 +10,6 @@
 //!
 //! - Reports every violation in one error; no early exit.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Naming gate: every emitted identifier (artifact/function name, map keys and
 /// surface method names) must be present in the parsed schema.
 ///
@@ -81,3 +78,6 @@ pub fn Fn(
 		Err(format!("Naming gate refused: {}", Violations.join("; ")))
 	}
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use Schema::Schema::Shape::Model::Struct as Model;

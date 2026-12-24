@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Product::Fn_Emits_ProductTile_State_For_Default_Rows` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks default map rows emit `State: "ProductTile"` and authored overrides
 /// land in the separate override mirror with `State: "Override"`.
 #[test]
@@ -83,3 +79,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

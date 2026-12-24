@@ -4,6 +4,18 @@
 //!
 //! - Leaf `Collector` of `Policy::Evidence::Corroborate`; the parent router contract applies.
 
+pub(in crate::Evidence::Corroborate) struct Struct<'a> {
+	/// Source text the spans index into.
+	pub(in crate::Evidence::Corroborate) Text:&'a str,
+
+	/// Collected rows without file paths.
+	pub(in crate::Evidence::Corroborate) Rows:Vec<Evidence>,
+}
+
+pub mod Add;
+
+pub mod ImplVisit;
+
 use std::path::Path;
 use oxc_ast::ast::{
 	CallExpression,
@@ -22,15 +34,3 @@ use crate::Evidence::Corroborate::Interactive::Const as Interactive;
 use crate::Evidence::Corroborate::Evidence::Struct as Evidence;
 use crate::Evidence::Corroborate::Collect_Program::Fn as Collect_Program;
 use crate::Evidence::Corroborate::Callee_Name::Fn as Callee_Name;
-
-pub(in crate::Evidence::Corroborate) struct Struct<'a> {
-	/// Source text the spans index into.
-	pub(in crate::Evidence::Corroborate) Text:&'a str,
-
-	/// Collected rows without file paths.
-	pub(in crate::Evidence::Corroborate) Rows:Vec<Evidence>,
-}
-
-pub mod Add;
-
-pub mod ImplVisit;

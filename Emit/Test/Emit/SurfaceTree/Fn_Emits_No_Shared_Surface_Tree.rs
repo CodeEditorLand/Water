@@ -4,10 +4,6 @@
 //!
 //! - Leaf `SurfaceTree::Fn_Emits_No_Shared_Surface_Tree` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks `Emit::Fn` emits no shared TypeScript surface tree:
 /// `SurfaceTree::Elements::Fn()` is empty, so neither Wind nor other Elements
 /// receive a generated `SurfaceTable.ts`/`Module.ts`, while Cocoon's typed
@@ -102,3 +98,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

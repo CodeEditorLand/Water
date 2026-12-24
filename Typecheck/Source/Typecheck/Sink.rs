@@ -9,8 +9,8 @@
 //!
 //! - Nothing at this level: type alias only.
 
-use tsrs_ast::Diagnostic;
-use tsrs_core::P;
-
 /// Shared callback type for collected diagnostics.
 pub(super) type Type = Box<dyn Fn(P<Diagnostic>) + Send + Sync>;
+
+use tsrs_ast::Diagnostic;
+use tsrs_core::P;

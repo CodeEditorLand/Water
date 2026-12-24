@@ -9,8 +9,6 @@
 //!
 //! - Private to `Repository::Write`; does not validate fields.
 
-use serde::Serialize;
-
 /// Serialization view of a `Tile` row; field order defines JSON key order.
 #[derive(Serialize)]
 pub(super) struct Struct<'a> {
@@ -40,3 +38,5 @@ pub(super) struct Struct<'a> {
 
 	pub(super) Digest:&'a str,
 }
+
+use serde::Serialize;

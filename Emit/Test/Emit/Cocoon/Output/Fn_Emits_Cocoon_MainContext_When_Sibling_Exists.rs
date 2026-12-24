@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Cocoon::Output::Fn_Emits_Cocoon_MainContext_When_Sibling_Exists` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks `Emit::Fn` writes the sibling `Cocoon/Configuration/Generated/`
 /// `MainContext.ts` when a Cocoon directory exists.
 #[test]
@@ -44,3 +40,7 @@ fn Fn() {
 
 	assert!(Text.contains("export const METHOD_COUNT = 4;"));
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

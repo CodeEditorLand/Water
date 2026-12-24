@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Refuse::Refuses_Product_Keys_Artifact` of `ResearchKeys::Test::Boundary`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use ResearchKeys::Boundary;
-
 /// Proves a `Keys.json` artifact under product `Generated` fails the gate.
 #[test]
 fn Fn() {
@@ -33,3 +29,7 @@ fn Fn() {
 		"{Error}"
 	);
 }
+
+use std::path::PathBuf;
+
+use ResearchKeys::Boundary;

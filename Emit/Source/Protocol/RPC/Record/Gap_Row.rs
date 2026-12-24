@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Record::Gap_Row` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
 /// One explicit `MainThread*Shape` gap row with no dispatch rows.
 pub(crate) struct Struct {
 	/// Exact shape surface name (`ExtHostRPC/<Shape>`).
@@ -21,3 +16,8 @@ pub(crate) struct Struct {
 	/// `NoDispatchRows`).
 	pub(crate) Reason:String,
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;

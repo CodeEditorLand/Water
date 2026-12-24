@@ -14,8 +14,6 @@
 //! - Reads `languageFeatures.ts` and `extHost.api.impl.ts` only when both
 //!   exist; otherwise returns an empty method list.
 
-use std::path::Path;
-
 pub(super) fn Fn(
 	Repo:&Path,
 ) -> Result<
@@ -73,3 +71,5 @@ pub(super) fn Fn(
 
 	Ok((Dts, Methods, Protocol))
 }
+
+use std::path::Path;

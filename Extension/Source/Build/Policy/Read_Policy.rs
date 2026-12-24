@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Read_Policy` of `LibraryExtension::Build::Policy`; the parent router contract applies.
 
-use std::path::Path;
-
-use super::Parse_Policy;
-use super::Policy_Path;
-use super::super::Policy::Policy_Surface::Struct as Policy_Surface;
-
 /// Reads and validates the policy file, refusing a missing file with
 /// `Policy_Missing`.
 ///
@@ -29,3 +23,9 @@ pub fn Fn(
 
 	Parse_Policy::Fn(&Text)
 }
+
+use std::path::Path;
+
+use super::Parse_Policy;
+use super::Policy_Path;
+use super::super::Policy::Policy_Surface::Struct as Policy_Surface;

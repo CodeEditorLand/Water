@@ -10,8 +10,6 @@
 //!
 //! - Drops errors and has no JS stack, so native rows carry an empty stack.
 
-use std::ffi::c_char;
-
 /// C-ABI hook called by the optional Node C++ patch; failures are swallowed.
 ///
 /// # Safety
@@ -37,3 +35,5 @@ pub extern "C" fn Fn(
 		let _ = super::Record::Fn(&Port, &Args, &Result, Error);
 	}));
 }
+
+use std::ffi::c_char;

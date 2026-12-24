@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Output::DeterminismByteIdentical` of `Policy::Test::Policy`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
 #[test]
 fn Fn() {
 	let First = tempfile::tempdir().expect("first out");
@@ -26,3 +22,7 @@ fn Fn() {
 		"two runs must be byte-identical"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;

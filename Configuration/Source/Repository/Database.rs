@@ -20,13 +20,6 @@
 //! - Does not create tables, validate schema, or close the database explicitly;
 //!   receipts are not stored in this database by the crate.
 
-use std::{
-	path::Path,
-	sync::Arc,
-};
-
-use redb::Database;
-
 #[path = "Database/Cache.rs"]
 mod Cache;
 
@@ -60,3 +53,10 @@ pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
 
 	Ok(Shared)
 }
+
+use std::{
+	path::Path,
+	sync::Arc,
+};
+
+use redb::Database;

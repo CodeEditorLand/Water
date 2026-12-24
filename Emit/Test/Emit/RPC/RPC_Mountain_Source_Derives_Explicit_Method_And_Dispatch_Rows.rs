@@ -4,10 +4,6 @@
 //!
 //! - Leaf `RPC::RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks `Mountain_Source` derives explicit method and dispatch rows from
 /// `ExtHostRPC/<Shape>/$<method>` input rows without a protocol map.
 #[test]
@@ -79,3 +75,7 @@ fn Fn() {
 		"Mountain source must be deterministic"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

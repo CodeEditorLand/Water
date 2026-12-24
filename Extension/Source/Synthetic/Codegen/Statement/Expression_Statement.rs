@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Expression_Statement` of `LibraryExtension::Synthetic::Codegen::Statement`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{Expression, Statement},
-	builder::AstBuilder,
-};
-use oxc_span::SPAN;
-
 /// Builds one expression statement.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Value:Expression<'a>,
@@ -21,3 +14,10 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Statement::new_expression_statement(SPAN, Value, &Builder)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{Expression, Statement},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;

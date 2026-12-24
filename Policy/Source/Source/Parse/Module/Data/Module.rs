@@ -9,6 +9,36 @@
 //!   Result<(Vec<Command_Registration>, Module), String>`: parses the module
 //!   and collects `CommandsRegistry.registerCommand` registrations.
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Struct {
+	/// Path relative to the Editor root (`src/vs/...`).
+	pub Path:String,
+
+	/// Local binding -> import facts.
+	pub Imports:BBTreeMap<String, Import>,
+
+	/// Top-level function name -> body facts.
+	pub Functions:BBTreeMap<String, Function>,
+
+	/// Class name -> class facts.
+	pub Classes:BBTreeMap<String, Class>,
+
+	/// API namespace -> method -> body facts.
+	pub Namespaces:BBTreeMap<String, BBTreeMap<String, Function>>,
+
+	/// Interface name -> extended type names.
+	pub Interfaces:BBTreeMap<String, Vec<String>>,
+
+	/// File-wide proxy bindings (`const proxy = ...getProxy(...)`).
+	pub Proxy_Bindings:BBTreeMap<String, String>,
+
+	/// File-wide variable initializer shapes (top-level/factory vars).
+	pub Vars:BBTreeMap<String, Var_Init>,
+
+	/// Local const string literals (`const ID = '...'`).
+	pub Const_Strings:BBTreeMap<String, String>,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -80,33 +110,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Struct {
-	/// Path relative to the Editor root (`src/vs/...`).
-	pub Path:String,
-
-	/// Local binding -> import facts.
-	pub Imports:BBTreeMap<String, Import>,
-
-	/// Top-level function name -> body facts.
-	pub Functions:BBTreeMap<String, Function>,
-
-	/// Class name -> class facts.
-	pub Classes:BBTreeMap<String, Class>,
-
-	/// API namespace -> method -> body facts.
-	pub Namespaces:BBTreeMap<String, BBTreeMap<String, Function>>,
-
-	/// Interface name -> extended type names.
-	pub Interfaces:BBTreeMap<String, Vec<String>>,
-
-	/// File-wide proxy bindings (`const proxy = ...getProxy(...)`).
-	pub Proxy_Bindings:BBTreeMap<String, String>,
-
-	/// File-wide variable initializer shapes (top-level/factory vars).
-	pub Vars:BBTreeMap<String, Var_Init>,
-
-	/// Local const string literals (`const ID = '...'`).
-	pub Const_Strings:BBTreeMap<String, String>,
-}

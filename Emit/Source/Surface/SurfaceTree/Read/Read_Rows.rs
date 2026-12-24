@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Read::Read_Rows` of `Emit::SurfaceTree`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::SurfaceTree::Read::Field::Fn as Field;
-use crate::SurfaceTree::Read::Flag::Fn as Flag;
-use crate::SurfaceTree::Read::Row::Struct as Row;
-
 /// Reads and validates `<WaterDir>/SurfaceTable.json` into id-sorted rows.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<Row>, String> {
 	let Path = WaterDir.join("SurfaceTable.json");
@@ -76,3 +67,12 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<Row>, String> {
 
 	Ok(Rows.into_values().collect())
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::SurfaceTree::Read::Field::Fn as Field;
+use crate::SurfaceTree::Read::Flag::Fn as Flag;
+use crate::SurfaceTree::Read::Row::Struct as Row;

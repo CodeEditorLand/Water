@@ -4,6 +4,22 @@
 //!
 //! - Leaf `Switch::State_Name` of `Flow::RouteState`; the parent router contract applies.
 
+pub fn Fn(State:State) -> &'static str {
+	match State {
+		State::DriverCandidate => "DriverCandidate",
+
+		State::Observed => "Observed",
+
+		State::Classified => "Classified",
+
+		State::Corroborated => "Corroborated",
+
+		State::ProductTile => "ProductTile",
+
+		State::Gap => "Gap",
+	}
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
@@ -24,19 +40,3 @@ use crate::RouteState::Existing::Existing_Promoted_Row::Struct as Existing_Promo
 use crate::RouteState::Existing::Existing_Ledger::Struct as Existing_Ledger;
 use crate::RouteState::Existing::Existing_Of::Fn as Existing_Of;
 use crate::RouteState::Check::Fn as Check;
-
-pub fn Fn(State:State) -> &'static str {
-	match State {
-		State::DriverCandidate => "DriverCandidate",
-
-		State::Observed => "Observed",
-
-		State::Classified => "Classified",
-
-		State::Corroborated => "Corroborated",
-
-		State::ProductTile => "ProductTile",
-
-		State::Gap => "Gap",
-	}
-}

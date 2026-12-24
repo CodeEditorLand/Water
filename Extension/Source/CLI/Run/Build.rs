@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Build` of `CLI::Run`; the parent router contract applies.
 
-use std::path::Path;
-
 /// Build the extension package from one set of arguments.
 pub(super) fn Fn(
 	Water:&Path,
@@ -55,3 +53,5 @@ pub(super) fn Fn(
 		Err(Error) => Err(format!("Extension build refused: {}", Error)),
 	}
 }
+
+use std::path::Path;

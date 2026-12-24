@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Refuse::Refuses_Malformed_Ledger` of `ResearchKeys::Test::Keys`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use ResearchKeys::{Keys, Row::Row};
-
 /// Proves malformed JSON and a missing field are refused.
 #[test]
 fn Fn() {
@@ -33,3 +27,9 @@ fn Fn() {
 
 	assert!(Error.contains("shapeMethods"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use ResearchKeys::{Keys, Row::Row};

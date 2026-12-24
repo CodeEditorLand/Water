@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Load_Events` of `Parity::Parity::Fn`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::Value;
-
-use crate::Parity::Record::Struct as Record;
-
-use super::Normalize_Event_Port;
-
 /// Normalizes every event row's `Port` schema-first against schema methods and
 /// dictionary surfaces (with the Coverage canonical-port fallback) and groups
 /// the call records by surface. Rows with an unknown port (including excluded
@@ -92,3 +83,12 @@ pub(super) fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::Value;
+
+use crate::Parity::Record::Struct as Record;
+
+use super::Normalize_Event_Port;

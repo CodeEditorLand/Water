@@ -36,10 +36,6 @@
 //! - The parity projection keeps the remaining fields verbatim; a changed
 //!   `replay` block or match/expected split alone does not change the digest.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 /// Projects `Path` to its canonical digest bytes for the input `Name`.
 ///
 /// # Errors
@@ -193,3 +189,7 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 	Hosted::File::Bytes::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Support::Write_RouteState` of `Flow::Test::Flow`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Flow, Selfcheck};
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Writes a valid R2P2 `RouteState.json` whose listed surfaces are corroborated
 /// `ProductTile` rows; other states are empty. This is a fixture ledger for the
 /// product-boundary Emit gate, not a promotion shortcut: real ledgers start
@@ -111,3 +91,23 @@ pub fn Fn(WaterDir:&Path, Product:&[String]) {
 	)
 	.expect("write RouteState.json");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Flow, Selfcheck};
+
+use ::Schema::Schema::Shape::Field::Struct as Field;
+
+use ::Schema::Schema::Shape::Interface::Struct as Interface;
+
+use ::Schema::Schema::Shape::Method::Struct as Method;
+
+use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

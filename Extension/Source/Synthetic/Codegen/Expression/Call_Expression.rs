@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Call_Expression` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{Argument, Expression},
-	builder::AstBuilder,
-};
-use oxc_span::SPAN;
-
 /// Builds one call expression `Callee(Arguments)`.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Callee:Expression<'a>,
@@ -25,3 +18,10 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		SPAN, Callee, None, Arguments, false, &Builder,
 	)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{Argument, Expression},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;

@@ -4,6 +4,21 @@
 //!
 //! - Leaf `Data::Import` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Struct {
+	/// Module specifier as written in the source.
+	pub Source:String,
+
+	/// Imported export name (`default` or `*` for default/namespace imports).
+	pub Imported:String,
+
+	/// Whether this is a namespace (`* as X`) import.
+	pub Namespace:bool,
+
+	/// Whether the import is type-only.
+	pub Type_Only:bool,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,18 +90,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Struct {
-	/// Module specifier as written in the source.
-	pub Source:String,
-
-	/// Imported export name (`default` or `*` for default/namespace imports).
-	pub Imported:String,
-
-	/// Whether this is a namespace (`* as X`) import.
-	pub Namespace:bool,
-
-	/// Whether the import is type-only.
-	pub Type_Only:bool,
-}

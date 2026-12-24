@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Real_Features` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Path to the vendored VS Code `languageFeatures.ts`.
 pub fn Fn() -> PathBuf {
 	crate::Support::Repo::Fn().join(
@@ -15,3 +11,7 @@ pub fn Fn() -> PathBuf {
 		 languageFeatures.ts",
 	)
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

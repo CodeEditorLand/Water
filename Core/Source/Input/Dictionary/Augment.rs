@@ -18,8 +18,6 @@
 //! - Rewrites `Dictionary.json` sorted and deduplicated; duplicate entries in
 //!   the prior file are not preserved.
 
-use std::path::Path;
-
 /// Augments `<WaterDir>/Dictionary.json` with every observed surface from
 /// `Coverage.json` and writes the sorted unique list back.
 ///
@@ -53,3 +51,5 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Ok(Out.len())
 }
+
+use std::path::Path;

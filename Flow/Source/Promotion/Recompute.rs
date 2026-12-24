@@ -10,11 +10,6 @@
 //!
 //! - Reads and rewrites the existing ledger only; it does not promote rows.
 
-use bbtree::unsync::BBTreeMap;
-use serde_json::{Value, json};
-
-use crate::RouteState;
-
 /// Recomputes the `states` map and the state/corroboration counts from the
 /// ledger rows.
 pub(super) fn Fn(Ledger:&mut Value) -> Result<(usize, usize), String> {
@@ -155,3 +150,8 @@ pub(super) fn Fn(Ledger:&mut Value) -> Result<(usize, usize), String> {
 
 	Ok((Count("ProductTile"), Rows.len()))
 }
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
+
+use crate::RouteState;

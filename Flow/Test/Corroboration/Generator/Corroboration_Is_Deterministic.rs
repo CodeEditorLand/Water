@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Generator::Corroboration_Is_Deterministic` of `Flow::Test::Corroboration`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, RouteState};
-
 /// Proves the ledger bytes are deterministic across runs and directories.
 #[test]
 fn Fn() {
@@ -32,3 +22,13 @@ fn Fn() {
 		std::fs::read(Dir_B.join("Corroboration.json")).expect("bytes")
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, RouteState};

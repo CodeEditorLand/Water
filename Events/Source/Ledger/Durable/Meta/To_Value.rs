@@ -9,8 +9,6 @@
 //!
 //! - Emits every field verbatim.
 
-use super::Struct;
-
 impl Struct {
 	/// Wire object for session metadata.
 	pub fn To_Value(&self) -> serde_json::Value {
@@ -21,3 +19,5 @@ impl Struct {
 		})
 	}
 }
+
+use super::Struct;

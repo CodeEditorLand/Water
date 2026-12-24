@@ -4,6 +4,8 @@
 //!
 //! - Leaf `Support::Init_Is_Type` of `Policy::Source::Graph`; the parent router contract applies.
 
+pub(in crate::Source::Graph) fn Fn(Init:&Var_Init) -> bool { matches!(Init, Var_Init::Type(_)) }
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
 use Schema::Schema::Protocol::Struct as Protocol;
@@ -34,5 +36,3 @@ use crate::Source::Graph::Resolve::Resolve_Class::Fn as Resolve_Class;
 use crate::Source::Graph::Resolve::Resolve_Function::Fn as Resolve_Function;
 use crate::Source::Graph::Resolve::Resolve_Import_Path::Fn as Resolve_Import_Path;
 use crate::Source::Graph::Support::Is_Builtin::Fn as Is_Builtin;
-
-pub(in crate::Source::Graph) fn Fn(Init:&Var_Init) -> bool { matches!(Init, Var_Init::Type(_)) }

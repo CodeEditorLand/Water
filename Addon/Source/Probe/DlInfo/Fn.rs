@@ -14,8 +14,6 @@
 //! - Converts the path lossily from C string bytes; it does not guarantee the
 //!   returned path exists or is UTF-8.
 
-use std::os::raw::{c_char, c_void};
-
 #[cfg(unix)]
 unsafe extern "C" {
 
@@ -113,3 +111,5 @@ pub fn Fn(Anchor:*const c_void) -> String {
 		String::new()
 	}
 }
+
+use std::os::raw::{c_char, c_void};

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Refuse::RefusesMissingEditor` of `Policy::Test::Policy`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
 #[test]
 fn Fn() {
 	let Out = tempfile::tempdir().expect("temp out");
@@ -19,3 +15,7 @@ fn Fn() {
 
 	assert!(Error.contains("Editor_Missing"), "unexpected refusal: {}", Error);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;

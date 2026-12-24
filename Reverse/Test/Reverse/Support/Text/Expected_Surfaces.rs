@@ -4,6 +4,17 @@
 //!
 //! - Leaf `Support::Text::Expected_Surfaces` of `Reverse::Test::Reverse`; the parent router contract applies.
 
+/// Surface stub names derived from the expected artifact paths.
+pub fn Fn(Artifacts:&[String]) -> Vec<String> {
+	Artifacts
+		.iter()
+		.filter_map(|Path| Path.strip_prefix("Reverse/Mountain/Generated/"))
+		.filter_map(|Name| Name.strip_suffix(".rs"))
+		.filter(|Name| *Name != "Module" && *Name != "Matrix")
+		.map(|Name| Name.to_string())
+		.collect()
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -38,14 +49,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// Surface stub names derived from the expected artifact paths.
-pub fn Fn(Artifacts:&[String]) -> Vec<String> {
-	Artifacts
-		.iter()
-		.filter_map(|Path| Path.strip_prefix("Reverse/Mountain/Generated/"))
-		.filter_map(|Name| Name.strip_suffix(".rs"))
-		.filter(|Name| *Name != "Module" && *Name != "Matrix")
-		.map(|Name| Name.to_string())
-		.collect()
-}

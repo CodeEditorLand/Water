@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Fn` of `Parity::Parity::UI`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::{Value, json};
-
-use super::Scenarios::Scenarios_Of;
-
 /// Runs the UI receipt pass and writes `<WaterDir>/receipts/UI.json`.
 ///
 /// # Errors
@@ -162,3 +155,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::{Value, json};
+
+use super::Scenarios::Scenarios_Of;

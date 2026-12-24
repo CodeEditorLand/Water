@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Activate::Activate_File_Uri_Emits_Forward_Slash_Uri_Components` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Activate::Data::File_Uri::Fn` emits URI-shaped components on every host: a
 /// rooted forward-slash `path` and a `file://` `external` URL.
 #[test]
@@ -66,3 +41,28 @@ fn Fn() {
 		"external must use forward slashes: {External}"
 	);
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Artifact::Load_Validates_Table_JSON` of `Core::Test::Surface`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use ::Core::{
-	Input,
-	Join,
-	Surface::{self, Identity::Kind},
-};
-
-use ::Schema::Schema::{
-	API,
-	Shape::{
-		Field::Struct as Field,
-		Interface::Struct as Interface,
-		Method::Struct as Method,
-		Model::Struct as Model,
-	},
-};
-
 /// Checks `Load::Fn` accepts valid table JSON and refuses every malformed
 /// shape with a path-naming error.
 #[test]
@@ -158,3 +138,23 @@ fn Fn() {
 		assert!(Error.contains("surfaces[0]"), "{Name}: {Error}");
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use ::Core::{
+	Input,
+	Join,
+	Surface::{self, Identity::Kind},
+};
+
+use ::Schema::Schema::{
+	API,
+	Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+		Model::Struct as Model,
+	},
+};

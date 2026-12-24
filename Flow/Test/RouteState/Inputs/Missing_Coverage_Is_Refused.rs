@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Inputs::Missing_Coverage_Is_Refused` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves missing `Coverage.json` is refused.
 #[test]
 fn Fn() {
@@ -23,3 +13,13 @@ fn Fn() {
 
 	assert!(Error.contains("Coverage_Unreadable"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

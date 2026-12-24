@@ -4,12 +4,6 @@
 //!
 //! - Leaf `RouteRecord::Routes_Enumerates_All_Named_Combinations_Profiles_Overlays` of `Flow::Test::RouteRecord`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
-use tempfile::TempDir;
-
 /// Proves complete coverage, counts, statuses and sorted unique rows.
 #[test]
 fn Fn() {
@@ -138,3 +132,9 @@ fn Fn() {
 
 	assert!(Dir.join("Routes.json").is_file());
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use tempfile::TempDir;

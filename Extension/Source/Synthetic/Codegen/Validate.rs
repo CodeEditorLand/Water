@@ -4,9 +4,6 @@
 //!
 //! - Leaf `Validate` of `LibraryExtension::Synthetic::Codegen`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_span::SourceType;
-
 /// Parses the assembled synthetic section through the shared OXC parse
 /// boundary as CommonJS and refuses diagnostics.
 ///
@@ -30,3 +27,6 @@ pub(in crate::Synthetic) fn Fn(Text:&str) -> Result<(), String> {
 		Messages.join("; ")
 	))
 }
+
+use oxc_allocator::Allocator;
+use oxc_span::SourceType;

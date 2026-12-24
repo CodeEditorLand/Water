@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Activate::Activate_Init_Data_Carries_Synthetic_Extension_And_Activation` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Activate::Data::Init_Data::Fn` includes the synthetic extension description,
 /// location, `myExtensions` and activation events.
 #[test]
@@ -90,3 +65,28 @@ fn Fn() {
 
 	assert_eq!(Data["environment"]["appRoot"]["scheme"], "file");
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

@@ -5,6 +5,35 @@
 //! - `Service_Accessor_Target(<Expression>) -> Option<(String, String)>`:
 //!   extracts `(<expr>.get(IService)).method`.
 
+pub fn Fn(
+	Expression:&Expression<'_>,
+) -> Option<(String, String)> {
+	let Expression = Unwrap_Expression(Expression);
+
+	match Expression {
+		Expression::StaticMemberExpression(Member) => {
+			Some((
+				Service_Accessor_Interface(&Member.object)?,
+				Member.property.name.to_string(),
+			))
+		},
+
+		Expression::ComputedMemberExpression(Member) => {
+			let Expression::StringLiteral(Literal) =
+				Unwrap_Expression(&Member.expression)
+			else {
+				return None;
+			};
+
+			let Method = Literal.value.as_str()?.to_string();
+
+			Some((Service_Accessor_Interface(&Member.object)?, Method))
+		},
+
+		_ => None,
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -76,32 +105,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub fn Fn(
-	Expression:&Expression<'_>,
-) -> Option<(String, String)> {
-	let Expression = Unwrap_Expression(Expression);
-
-	match Expression {
-		Expression::StaticMemberExpression(Member) => {
-			Some((
-				Service_Accessor_Interface(&Member.object)?,
-				Member.property.name.to_string(),
-			))
-		},
-
-		Expression::ComputedMemberExpression(Member) => {
-			let Expression::StringLiteral(Literal) =
-				Unwrap_Expression(&Member.expression)
-			else {
-				return None;
-			};
-
-			let Method = Literal.value.as_str()?.to_string();
-
-			Some((Service_Accessor_Interface(&Member.object)?, Method))
-		},
-
-		_ => None,
-	}
-}

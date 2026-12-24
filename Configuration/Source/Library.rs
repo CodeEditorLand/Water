@@ -67,6 +67,9 @@ pub mod Runtime;
 /// The CLI and export interface: `CLI`, `Export`, `Seal`, `Target`, `Token`.
 pub mod Interface;
 
+/// Water Element version from `CARGO_PKG_VERSION`.
+pub const Version:&str = env!("CARGO_PKG_VERSION");
+
 pub use Model::{Atom, Fabric, Port, Role, Weave, Wire};
 
 pub use Unit::{Gap, Layer, LayerKind, Receipt, Seep, State, Tile, Wafer};
@@ -76,6 +79,3 @@ pub use Measure::{Event, Profile, Report};
 pub use Runtime::{Example, Node, Promoter, Repository, Splash, VSCode};
 
 pub use Interface::{CLI, Export, Seal, Target, Token};
-
-/// Water Element version from `CARGO_PKG_VERSION`.
-pub const Version:&str = env!("CARGO_PKG_VERSION");

@@ -4,22 +4,6 @@
 //!
 //! - Leaf `Support::Real_Model` of `Surface::Test::Surface`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use tempfile::TempDir;
-
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
-use Hosted::JSON;
-
-use ::Surface::Surface;
-
 /// Parses the real vendored VS Code schema into a model.
 ///
 /// # Panics
@@ -40,3 +24,19 @@ pub fn Fn() -> Model {
 
 	Schema::Parse::Fn(&Features, &ExtHost).expect("real schema parses")
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use tempfile::TempDir;
+
+use ::Schema::Fixture;
+
+use ::Schema::Schema;
+
+use ::Schema::Schema::Shape::Model::Struct as Model;
+
+use Hosted::JSON;
+
+use ::Surface::Surface;

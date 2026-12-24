@@ -10,8 +10,6 @@
 //!
 //! - Only checks `exists()`; directories are not refused.
 
-use std::path::PathBuf;
-
 /// Resolves `Literal` against `CARGO_MANIFEST_DIR`, refusing a missing
 /// manifest or source file.
 pub(super) fn Fn(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
@@ -39,3 +37,5 @@ pub(super) fn Fn(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
 
 	Ok(Source)
 }
+
+use std::path::PathBuf;

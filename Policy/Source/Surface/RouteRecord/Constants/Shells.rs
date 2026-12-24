@@ -4,6 +4,8 @@
 //!
 //! - Leaf `Constants::Shells` of `Policy::Surface::RouteRecord`; the parent router contract applies.
 
+pub const Const:[&str; 4] = ["Tauri", "Browser", "Node", "Electron"];
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use crate::Surface::RouteRecord::Constants::Workbenches::Const as WORKBENCHES;
@@ -23,5 +25,3 @@ use crate::Surface::RouteRecord::Named_Rows::Fn as Named_Rows;
 use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
-
-pub const Const:[&str; 4] = ["Tauri", "Browser", "Node", "Electron"];

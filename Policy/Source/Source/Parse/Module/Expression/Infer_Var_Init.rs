@@ -5,6 +5,62 @@
 //! - `Infer_Var_Init(<Expression>) -> Option<Var_Init>`: infers a variable
 //!   initializer shape.
 
+pub fn Fn(Expression:&Expression<'_>) -> Option<Var_Init> {
+	let Expression = Unwrap_Expression(Expression);
+
+	match Expression {
+		Expression::NewExpression(New) => {
+			Some(Var_Init::New(Callee_Target(&New.callee)?))
+		},
+
+		Expression::CallExpression(Call) => {
+			let Target = Callee_Target(&Call.callee)?;
+
+			if Target.ends_with(".getProxy") || Target == "getProxy" {
+				if let Some(Key) = Proxy_Key_From_Expression(Expression) {
+					return Some(Var_Init::Proxy(Key));
+				}
+			}
+
+			if Target.ends_with(".get") {
+				if let Some(First) = Call.arguments.first() {
+					if let Some(Argument) = Argument_Expression(First) {
+						if let Expression::Identifier(ID) =
+							Unwrap_Expression(Argument)
+						{
+							return Some(Var_Init::Get(ID.name.to_string()));
+						}
+
+						if let Some(Chain) = Callee_Target(Argument) {
+							return Some(Var_Init::Get(
+								Chain
+									.rsplit('.')
+									.next()
+									.unwrap_or("")
+									.to_string(),
+							));
+						}
+					}
+				}
+			}
+
+			if Target.ends_with(".set") {
+				if let Some(Second) = Call.arguments.get(1) {
+					if let Some(Argument) = Argument_Expression(Second) {
+						if let Some(Inner) = Infer_Var_Init(Argument) {
+							return Some(Var_Init::Set(Box::new(Inner)));
+						}
+					}
+				}
+			}
+
+			Some(Var_Init::Call(Target))
+		},
+
+		_ => None,
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,59 +133,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use self::Fn as Infer_Var_Init;
-
-pub fn Fn(Expression:&Expression<'_>) -> Option<Var_Init> {
-	let Expression = Unwrap_Expression(Expression);
-
-	match Expression {
-		Expression::NewExpression(New) => {
-			Some(Var_Init::New(Callee_Target(&New.callee)?))
-		},
-
-		Expression::CallExpression(Call) => {
-			let Target = Callee_Target(&Call.callee)?;
-
-			if Target.ends_with(".getProxy") || Target == "getProxy" {
-				if let Some(Key) = Proxy_Key_From_Expression(Expression) {
-					return Some(Var_Init::Proxy(Key));
-				}
-			}
-
-			if Target.ends_with(".get") {
-				if let Some(First) = Call.arguments.first() {
-					if let Some(Argument) = Argument_Expression(First) {
-						if let Expression::Identifier(ID) =
-							Unwrap_Expression(Argument)
-						{
-							return Some(Var_Init::Get(ID.name.to_string()));
-						}
-
-						if let Some(Chain) = Callee_Target(Argument) {
-							return Some(Var_Init::Get(
-								Chain
-									.rsplit('.')
-									.next()
-									.unwrap_or("")
-									.to_string(),
-							));
-						}
-					}
-				}
-			}
-
-			if Target.ends_with(".set") {
-				if let Some(Second) = Call.arguments.get(1) {
-					if let Some(Argument) = Argument_Expression(Second) {
-						if let Some(Inner) = Infer_Var_Init(Argument) {
-							return Some(Var_Init::Set(Box::new(Inner)));
-						}
-					}
-				}
-			}
-
-			Some(Var_Init::Call(Target))
-		},
-
-		_ => None,
-	}
-}

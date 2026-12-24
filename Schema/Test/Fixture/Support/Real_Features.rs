@@ -4,6 +4,14 @@
 //!
 //! - Leaf `Support::Real_Features` of `Schema::Test::Fixture`; the parent router contract applies.
 
+/// Path to the vendored VS Code `languageFeatures.ts`.
+pub fn Fn() -> PathBuf {
+	crate::Support::Repo::Fn().join(concat!(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/",
+		"common/services/languageFeatures.ts"
+	))
+}
+
 use std::path::{Path, PathBuf};
 
 use ::Schema::Fixture;
@@ -19,11 +27,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// Path to the vendored VS Code `languageFeatures.ts`.
-pub fn Fn() -> PathBuf {
-	crate::Support::Repo::Fn().join(concat!(
-		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/",
-		"common/services/languageFeatures.ts"
-	))
-}

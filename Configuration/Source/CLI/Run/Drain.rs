@@ -14,8 +14,6 @@
 //! - A payload entry without a `Port` is skipped; a non-array payload is
 //!   skipped with no message.
 
-use std::path::Path;
-
 /// Run `Drain`: drain the events from the targets and run Splash.
 pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 	let Pairs = match Shock::Shock::MultiDrain::Fn(Target).await {
@@ -136,3 +134,5 @@ pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 		Err(Error) => Err(format!("Splash refused: {}", Error)),
 	}
 }
+
+use std::path::Path;

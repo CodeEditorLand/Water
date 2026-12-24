@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Report` of `ResearchKeys::Keys::Contract`; the parent router contract applies.
 
-use std::collections::BTreeMap;
-
 /// Summary of one generated Keys fixture.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
@@ -21,3 +19,5 @@ pub struct Struct {
 	/// SHA-256 of the written `Keys.json` bytes.
 	pub Digest:String,
 }
+
+use std::collections::BTreeMap;

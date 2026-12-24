@@ -24,15 +24,6 @@
 //!
 //! - Writes data tables only; consumers own lookup, gate and join behaviour.
 
-use std::path::Path;
-
-use serde_json::json;
-use Schema::Schema::Shape::Model::Struct as Model;
-use Syntactic::TypeScript::Machine;
-
-use super::Entry::Struct as Entry;
-use super::Rows;
-
 
 mod Skeleton;
 
@@ -157,3 +148,12 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Ok(Rows.len())
 }
+
+use std::path::Path;
+
+use serde_json::json;
+use Schema::Schema::Shape::Model::Struct as Model;
+use Syntactic::TypeScript::Machine;
+
+use super::Entry::Struct as Entry;
+use super::Rows;

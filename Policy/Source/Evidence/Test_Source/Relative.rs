@@ -9,8 +9,6 @@
 //!
 //! - A path outside the Editor root is returned as its own slash-joined form.
 
-use std::path::Path;
-
 /// Path relative to the Editor root with forward slashes.
 pub fn Fn(Editor:&Path, Path:&Path) -> String {
 	Path.strip_prefix(Editor)
@@ -20,3 +18,5 @@ pub fn Fn(Editor:&Path, Path:&Path) -> String {
 		.collect::<Vec<_>>()
 		.join("/")
 }
+
+use std::path::Path;

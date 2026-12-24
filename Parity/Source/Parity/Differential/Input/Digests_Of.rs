@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Digests_Of` of `Parity::Parity::Differential::Input`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
 /// SHA-256 digests of the present differential inputs and canonical cases.
 pub(in crate::Parity::Comparison::Differential) fn Fn(
 	WaterDir:&Path,
@@ -53,3 +48,8 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	serde_json::to_value(Digests).map_err(|Error| Error.to_string())
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;

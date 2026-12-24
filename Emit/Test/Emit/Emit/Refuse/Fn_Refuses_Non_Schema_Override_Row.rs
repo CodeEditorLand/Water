@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Refuse::Fn_Refuses_Non_Schema_Override_Row` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks that a non-schema override row is refused before writing.
 #[test]
 fn Fn() {
@@ -35,3 +31,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

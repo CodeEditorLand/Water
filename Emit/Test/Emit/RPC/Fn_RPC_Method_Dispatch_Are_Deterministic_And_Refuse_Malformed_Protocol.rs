@@ -4,10 +4,6 @@
 //!
 //! - Leaf `RPC::Fn_RPC_Method_Dispatch_Are_Deterministic_And_Refuse_Malformed_Protocol` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks method/dispatch output is deterministic across row and
 /// `Protocol.json` order, and malformed protocol input refuses before writes.
 #[test]
@@ -75,3 +71,7 @@ fn Fn() {
 
 	drop(RootTwo);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

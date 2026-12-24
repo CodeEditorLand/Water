@@ -15,9 +15,6 @@
 //!
 //! - Pure string builder; it does not read or write files.
 
-use Hosted::Markdown;
-use quote::quote;
-
 mod Defaults;
 mod Heading;
 mod Intro;
@@ -71,3 +68,6 @@ pub fn Fn(Surface:&str, Tile:&str, Match:&str) -> String {
 		Markdown::Block::Paragraph::Fn(Precedence::Const),
 	])
 }
+
+use Hosted::Markdown;
+use quote::quote;

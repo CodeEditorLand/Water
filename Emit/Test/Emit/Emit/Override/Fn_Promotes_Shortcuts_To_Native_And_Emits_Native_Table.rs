@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Override::Fn_Promotes_Shortcuts_To_Native_And_Emits_Native_Table` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks that `Shortcuts.json` promotes matching rows to `Native`, emits the
 /// sorted `NATIVE` handler table, ignores non-matching surfaces and keeps the
 /// generated tree compilable.
@@ -153,3 +149,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

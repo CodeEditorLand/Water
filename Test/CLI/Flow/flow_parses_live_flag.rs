@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Flow::flow_parses_live_flag` of `Water::Test::CLI`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use clap::{CommandFactory, Parser};
-
-use LibraryWater::CLI::{Root, Verb};
-
 /// `Flow --Live` parses with the default pass cap.
 #[test]
 fn Fn() {
@@ -38,3 +32,9 @@ fn Fn() {
 		_ => panic!("expected Flow"),
 	}
 }
+
+use std::path::PathBuf;
+
+use clap::{CommandFactory, Parser};
+
+use LibraryWater::CLI::{Root, Verb};

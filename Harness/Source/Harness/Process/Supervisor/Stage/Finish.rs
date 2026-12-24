@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Finish` of `Harness::Harness::Process::Supervisor::Stage`; the parent router contract applies.
 
-use serde_json::Value;
-
 /// Combines the post-launch outcome, child stop and log capture results.
 pub(in crate::Harness::Process::Supervisor) fn Fn(
 	Outcome:Result<Value, String>,
@@ -24,3 +22,5 @@ pub(in crate::Harness::Process::Supervisor) fn Fn(
 		(Ok(Value), Ok(()), Ok(())) => Ok(Value),
 	}
 }
+
+use serde_json::Value;

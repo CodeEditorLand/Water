@@ -12,8 +12,6 @@
 //!
 //! - Delegates collection to `Collect::Fn` and formatting to `Format::Fn`.
 
-use napi_derive::napi;
-
 /// Records one `Libuv/handles` row when armed and returns the handle count.
 #[napi(js_name = "uv_snapshot")]
 pub fn Fn() -> napi::Result<u32> {
@@ -41,3 +39,5 @@ pub fn Fn() -> napi::Result<u32> {
 
 	Ok(Count)
 }
+
+use napi_derive::napi;

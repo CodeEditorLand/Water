@@ -7,6 +7,8 @@
 //! - `Graph(<Editor>) -> Result<Graph, String>` and `Editor(<Editor>) ->
 //!   Result<Graph, String>`: aliases for `Fn`.
 
+pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> { super::Fn::Fn(Editor) }
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol;
@@ -27,5 +29,3 @@ use crate::Source::Parse::Support::Discover_Command_Files::Fn as Discover_Comman
 use crate::Source::Parse::Support::All_Calls::Fn as All_Calls;
 use crate::Source::Parse::Entry::Graph::Fn as Graph_Fn;
 use crate::Source::Parse::Entry::Editor::Fn as Editor_Fn;
-
-pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> { super::Fn::Fn(Editor) }

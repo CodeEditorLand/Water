@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Synthetic::Generates_Exact_Method_Names_From_Schema` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Model = crate::Support::Model::Real_Or_Fixture_Model::Fn();
@@ -155,3 +147,11 @@ fn Fn() {
 	assert!(Extension_Text.contains("function __WaterSyntheticPosition("));
 	assert!(Extension_Text.contains("provideHover"));
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

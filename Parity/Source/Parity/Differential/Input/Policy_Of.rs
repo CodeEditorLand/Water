@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Policy_Of` of `Parity::Parity::Differential::Input`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use serde_json::{Value, json};
-
 /// Reads policy strategy/effect counts when `Policy.json` is present.
 pub(in crate::Parity::Comparison::Differential) fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Path = WaterDir.join("Policy.json");
@@ -61,3 +56,8 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(WaterDir:&Path) -> Result<
 		"surfaces": Surfaces.len(),
 	}))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};

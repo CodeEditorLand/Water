@@ -4,10 +4,6 @@
 //!
 //! - Leaf `SurfaceTree::Write_Element_Removes_Stale_Typed_Tables_When_Source_Removed` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks removing a ledger source removes its stale typed table and stops
 /// re-exporting it from `Module.ts` for `SurfaceTree::Write_Element::Fn`.
 #[test]
@@ -69,3 +65,7 @@ fn Fn() {
 		"manifest must drop Policy.ts: {Manifest}"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

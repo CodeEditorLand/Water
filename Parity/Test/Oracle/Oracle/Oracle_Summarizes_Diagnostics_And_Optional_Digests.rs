@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Oracle::Oracle_Summarizes_Diagnostics_And_Optional_Digests` of `Parity::Test::Oracle`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use ::Parity::Parity::Oracle;
-
-use Hosted::JSON;
-
 /// Proves diagnostics are summarized to 64 rows and present input digests are
 /// recorded.
 #[test]
@@ -129,3 +119,13 @@ fn Fn() {
 		Value
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use ::Parity::Parity::Oracle;
+
+use Hosted::JSON;

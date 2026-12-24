@@ -4,6 +4,23 @@
 //!
 //! - Leaf `Support::Events::Write_Optional` of `Parity::Test::Parity`; the parent router contract applies.
 
+/// Writes the optional map, reverse and coverage files.
+pub fn Fn(Dir:&Path) {
+	let Map = Dir.join("Map").join("Mountain.json");
+
+	std::fs::create_dir_all(Map.parent().expect("Map parent"))
+		.expect("create Map dir");
+
+	JSON::Write::Fn(&Map, &json!({ "files": [], "route": "Mountain" }))
+		.expect("write map");
+
+	JSON::Write::Fn(&Dir.join("Reverse.json"), &json!({ "counts": {} }))
+		.expect("write Reverse.json");
+
+	JSON::Write::Fn(&Dir.join("Coverage.json"), &json!({ "counts": {} }))
+		.expect("write Coverage.json");
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -25,20 +42,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// Writes the optional map, reverse and coverage files.
-pub fn Fn(Dir:&Path) {
-	let Map = Dir.join("Map").join("Mountain.json");
-
-	std::fs::create_dir_all(Map.parent().expect("Map parent"))
-		.expect("create Map dir");
-
-	JSON::Write::Fn(&Map, &json!({ "files": [], "route": "Mountain" }))
-		.expect("write map");
-
-	JSON::Write::Fn(&Dir.join("Reverse.json"), &json!({ "counts": {} }))
-		.expect("write Reverse.json");
-
-	JSON::Write::Fn(&Dir.join("Coverage.json"), &json!({ "counts": {} }))
-		.expect("write Coverage.json");
-}

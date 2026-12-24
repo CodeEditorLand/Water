@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Artifact::Dictionary_Augment_Adds_Observed_Surfaces_Deterministically` of `Core::Test::Surface`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use ::Core::{
-	Input,
-	Join,
-	Surface::{self, Identity::Kind},
-};
-
-use ::Schema::Schema::{
-	API,
-	Shape::{
-		Field::Struct as Field,
-		Interface::Struct as Interface,
-		Method::Struct as Method,
-		Model::Struct as Model,
-	},
-};
-
 /// Checks observed coverage surfaces augment `Dictionary.json` sorted, unique
 /// and deterministically, while bare schema symbols are pruned and ignored.
 #[test]
@@ -93,3 +73,23 @@ fn Fn() {
 		"repeated dictionary augmentation must be byte-identical"
 	);
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use ::Core::{
+	Input,
+	Join,
+	Surface::{self, Identity::Kind},
+};
+
+use ::Schema::Schema::{
+	API,
+	Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+		Model::Struct as Model,
+	},
+};

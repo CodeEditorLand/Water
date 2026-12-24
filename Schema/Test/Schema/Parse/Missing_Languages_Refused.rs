@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Parse::Missing_Languages_Refused` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts a file without the `languages` object is refused naming it.
 #[test]
 fn Fn() {
@@ -22,3 +18,7 @@ fn Fn() {
 
 	assert!(Error.contains("languages"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

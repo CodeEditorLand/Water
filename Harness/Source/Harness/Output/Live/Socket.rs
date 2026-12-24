@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Socket` of `Harness::Harness::Output::Live`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
 /// The socket path for one harness run (short deterministic path under the
 /// temp dir so `sockaddr_un` stays below `SUN_LEN` on macOS).
 pub fn Fn(WaterDir:&Path) -> PathBuf {
@@ -21,3 +19,5 @@ pub fn Fn(WaterDir:&Path) -> PathBuf {
 
 	std::env::temp_dir().join(format!("water-ev-{:016x}.sock", Hash))
 }
+
+use std::path::{Path, PathBuf};

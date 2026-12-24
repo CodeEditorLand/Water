@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Build::Build_Refuses_Checkout_Without_Configure` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves `Node::Build::Fn::Fn` refuses a directory without `configure` as
 /// `Repo_Invalid`.
 #[test]
@@ -21,3 +17,7 @@ fn Fn() {
 		Err("Repo_Invalid".to_string())
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

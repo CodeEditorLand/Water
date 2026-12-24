@@ -10,9 +10,6 @@
 //!
 //! - `tungstenite` owns frame encoding and masking.
 
-use futures_util::SinkExt;
-use tokio_tungstenite::tungstenite::Message;
-
 /// Writes one text frame.
 ///
 /// # Errors
@@ -28,3 +25,6 @@ pub async fn Fn(
 		.await
 		.map_err(|Error| Error.to_string())
 }
+
+use futures_util::SinkExt;
+use tokio_tungstenite::tungstenite::Message;

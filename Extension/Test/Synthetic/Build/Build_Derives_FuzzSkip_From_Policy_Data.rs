@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Build::Build_Derives_FuzzSkip_From_Policy_Data` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -175,3 +167,11 @@ fn Fn() {
 		!Custom_Value.to_string().contains("VSCodeAPI/window/showInputBox")
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

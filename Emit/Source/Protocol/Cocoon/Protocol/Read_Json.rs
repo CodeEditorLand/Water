@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Protocol::Read_Json` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
-use crate::Cocoon::Protocol::Parse_Json::Fn as Parse_Json;
-
 /// Reads and parses a required JSON artifact under `Prefix`; the R2P2 ledger
 /// falls back to `<WaterDir>/Target/RouteState.json`.
 pub(crate) fn Fn(
@@ -35,3 +29,9 @@ pub(crate) fn Fn(
 
 	Err(format!("{}_Missing: {}", Prefix, Path.display()))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+
+use crate::Cocoon::Protocol::Parse_Json::Fn as Parse_Json;

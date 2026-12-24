@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Support::Helper::Build_UI_Extension` of `LibraryExtension::Test::Probe`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::Value;
-
-use ::LibraryExtension::Build;
-
 /// Writes a minimal Water dir (`Dictionary.json`, `Policy.json`, optional
 /// `UI.json`), builds the extension into `Out`, and installs the compiled
 /// `vscode` stub beside `extension.js`.
@@ -50,3 +44,9 @@ pub fn Fn(
 
 	Out
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::Value;
+
+use ::LibraryExtension::Build;

@@ -9,8 +9,6 @@
 //!
 //! - Toggles only the flag; it does not install or remove hooks.
 
-use napi_derive::napi;
-
 /// Sets the probe switch.
 #[napi(js_name = "arm")]
 pub fn Fn(Enabled:bool) -> napi::Result<()> {
@@ -18,3 +16,5 @@ pub fn Fn(Enabled:bool) -> napi::Result<()> {
 
 	Ok(())
 }
+
+use napi_derive::napi;

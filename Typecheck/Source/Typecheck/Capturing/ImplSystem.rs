@@ -11,17 +11,6 @@
 //!
 //! - `diagnostic_sink` always returns `Some`; the other methods add no policy.
 
-use std::io::Write;
-use std::sync::Arc;
-use std::time::{Duration, Instant};
-
-use tsrs_ast::Diagnostic;
-use tsrs_core::P;
-use tsrs_execute::tsc::{ReadWriteCloser, System};
-use tsrs_vfs::FS;
-
-use super::Struct;
-
 impl System for Struct {
 	fn fs(&self) -> Arc<dyn FS> { self.Inner.fs() }
 
@@ -61,3 +50,14 @@ impl System for Struct {
 		Some(self.Sink.as_ref() as &(dyn Fn(P<Diagnostic>) + Sync))
 	}
 }
+
+use std::io::Write;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use tsrs_ast::Diagnostic;
+use tsrs_core::P;
+use tsrs_execute::tsc::{ReadWriteCloser, System};
+use tsrs_vfs::FS;
+
+use super::Struct;

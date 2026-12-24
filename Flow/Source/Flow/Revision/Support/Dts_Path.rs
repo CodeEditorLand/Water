@@ -4,6 +4,18 @@
 //!
 //! - Leaf `Support::Dts_Path` of `Flow::Flow::Revision`; the parent router contract applies.
 
+pub(in crate::Flow::Revision) fn Fn(Editor:&Path) -> PathBuf {
+	for Base in [Editor.join("src"), Editor.to_path_buf()] {
+		let Candidate = Base.join("vscode-dts").join("vscode.d.ts");
+
+		if Candidate.is_file() {
+			return Candidate;
+		}
+	}
+
+	Editor.join("src").join("vscode-dts").join("vscode.d.ts")
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
@@ -21,15 +33,3 @@ use crate::Flow::Revision::Fingerprints::Fn as Fingerprints;
 use crate::Flow::Revision::Support::Latest::Fn as Latest;
 use crate::Flow::Revision::Support::Sources::Fn as Sources;
 use crate::Flow::Revision::Support::File_SHA::Fn as File_SHA;
-
-pub(in crate::Flow::Revision) fn Fn(Editor:&Path) -> PathBuf {
-	for Base in [Editor.join("src"), Editor.to_path_buf()] {
-		let Candidate = Base.join("vscode-dts").join("vscode.d.ts");
-
-		if Candidate.is_file() {
-			return Candidate;
-		}
-	}
-
-	Editor.join("src").join("vscode-dts").join("vscode.d.ts")
-}

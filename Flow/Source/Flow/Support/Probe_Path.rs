@@ -6,6 +6,22 @@
 //!   refusal leaves no pass output (mechanism: `Probe_Path`/`Live_Port` before
 //!   the loop).
 
+pub fn Fn(WaterDir:&Path, Given:&str) -> Result<PathBuf, String> {
+	let Given = Given.trim();
+
+	let Probe = if Given.is_empty() {
+		WaterDir.join("debug").join("probe.node")
+	} else {
+		PathBuf::from(Given)
+	};
+
+	if !Probe.is_file() {
+		return Err(format!("Probe_Missing:{}", Probe.display()));
+	}
+
+	Ok(Probe)
+}
+
 use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use crate::Flow::Digest;
@@ -22,19 +38,3 @@ use crate::Flow::Support::Editor_Sources::Fn as Editor_Sources;
 use crate::Flow::Support::Common_Of::Fn as Common_Of;
 use crate::Flow::Support::Counts_Of::Fn as Counts_Of;
 use crate::Flow::Support::Field::Fn as Field;
-
-pub fn Fn(WaterDir:&Path, Given:&str) -> Result<PathBuf, String> {
-	let Given = Given.trim();
-
-	let Probe = if Given.is_empty() {
-		WaterDir.join("debug").join("probe.node")
-	} else {
-		PathBuf::from(Given)
-	};
-
-	if !Probe.is_file() {
-		return Err(format!("Probe_Missing:{}", Probe.display()));
-	}
-
-	Ok(Probe)
-}

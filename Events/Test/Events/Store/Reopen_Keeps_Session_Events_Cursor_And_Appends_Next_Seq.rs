@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Store::Reopen_Keeps_Session_Events_Cursor_And_Appends_Next_Seq` of `Events::Test::Events`; the parent router contract applies.
 
-use ::Events::{
-	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
-	Record::{Row, Serialize},
-};
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
@@ -43,3 +38,8 @@ fn Fn() {
 
 	assert_eq!(Store.Register(&crate::Support::MakeMeta::Fn("pid:8")).unwrap(), Session + 1);
 }
+
+use ::Events::{
+	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
+	Record::{Row, Serialize},
+};

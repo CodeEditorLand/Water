@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Render` of `Reverse::Reverse::Emit`; the parent router contract applies.
 
-use proc_macro2::TokenStream;
-
 /// Parses generated tokens with `syn` and formats them with `prettyplease`
 /// under a header comment.
 pub(in crate::Reverse) fn Fn(
@@ -20,3 +18,5 @@ pub(in crate::Reverse) fn Fn(
 
 	Ok(format!("{Header}\n\n{Body}"))
 }
+
+use proc_macro2::TokenStream;

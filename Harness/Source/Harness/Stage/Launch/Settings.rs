@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Settings` of `Harness::Harness::Stage::Launch`; the parent router contract applies.
 
-use std::path::PathBuf;
-
 /// The server launch settings.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -45,3 +43,5 @@ pub struct Struct {
 pub mod Arguments;
 
 pub mod New;
+
+use std::path::PathBuf;

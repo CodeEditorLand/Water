@@ -4,19 +4,6 @@
 //!
 //! - Leaf `Session_Loop` of `Harness::Harness::ExtHost::Session`; the parent router contract applies.
 
-use serde_json::{Value, json};
-use tokio::{
-	io::{AsyncReadExt, AsyncWriteExt},
-	net::TcpStream,
-	sync::{mpsc, watch},
-};
-
-use crate::Harness::ExtHost::Frame::Codec::Take_Frames;
-use crate::Harness::ExtHost::Session::Contract::Command::Enum as Command;
-use crate::Harness::Stage::Activate::Contract as Activate_Contract;
-use crate::Harness::Stage::Activate::Data as Activate_Data;
-use crate::Harness::Stage::Activate::Protocol as Activate_Protocol;
-
 /// The extension-host connection loop: reads `PersistentProtocol` frames,
 /// acknowledges them, answers `MainThread*` RPC requests and sends the
 /// handshake requests.
@@ -202,3 +189,16 @@ pub(super) async fn Fn(
 		}
 	}
 }
+
+use serde_json::{Value, json};
+use tokio::{
+	io::{AsyncReadExt, AsyncWriteExt},
+	net::TcpStream,
+	sync::{mpsc, watch},
+};
+
+use crate::Harness::ExtHost::Frame::Codec::Take_Frames;
+use crate::Harness::ExtHost::Session::Contract::Command::Enum as Command;
+use crate::Harness::Stage::Activate::Contract as Activate_Contract;
+use crate::Harness::Stage::Activate::Data as Activate_Data;
+use crate::Harness::Stage::Activate::Protocol as Activate_Protocol;

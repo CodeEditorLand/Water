@@ -8,13 +8,6 @@
 //!
 //! - Offline path only; no pnpm install is run.
 
-use bbtree::unsync::BBTreeMap;
-use Hosted::{File, JSON};
-
-use super::Scratch::Fn as Scratch;
-
-use super::super::{Manifest, Support::Up_To_Date};
-
 /// Checks that an up-to-date environment skips pnpm and preserves files.
 #[test]
 fn Fn() {
@@ -88,3 +81,10 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use bbtree::unsync::BBTreeMap;
+use Hosted::{File, JSON};
+
+use super::Scratch::Fn as Scratch;
+
+use super::super::{Manifest, Support::Up_To_Date};

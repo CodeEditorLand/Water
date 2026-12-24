@@ -9,10 +9,6 @@
 //!
 //! - Type matching is substring-based, not a full TypeScript type checker.
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Argument;
-use Schema::Schema::Shape::API_Param::Struct as API_Param;
-
 /// Builds the sample argument expression for one API parameter.
 pub(in crate::Synthetic) fn Fn<'a>(
 	Param:&API_Param,
@@ -21,3 +17,7 @@ pub(in crate::Synthetic) fn Fn<'a>(
 ) -> Argument<'a> {
 	Argument::from(super::Sample_Type::Fn(&Param.Type, Allocator))
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Argument;
+use Schema::Schema::Shape::API_Param::Struct as API_Param;

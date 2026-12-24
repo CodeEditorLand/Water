@@ -8,10 +8,6 @@
 //!
 //! - Clones both inputs; no filtering or normalization.
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Surface::Identity::Surface;
-
 /// Union of two surface sets.
 pub fn Fn(
 	Left:&BBTreeSet<Surface::Type>,
@@ -24,3 +20,7 @@ pub fn Fn(
 
 	Out
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Surface::Identity::Surface;

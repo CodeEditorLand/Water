@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Check::Check_Rejects_Invalid_Independence` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves `Check` refuses a `Corroborated` row whose evidence loses family
 /// independence or claims independence without agreement.
 #[test]
@@ -83,3 +73,13 @@ fn Fn() {
 
 	assert!(Error.contains("Independent_Requires_Agree"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

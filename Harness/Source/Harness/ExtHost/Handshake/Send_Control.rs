@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Send_Control` of `Harness::Harness::ExtHost::Handshake`; the parent router contract applies.
 
-use serde_json::Value;
-use tokio::{io::AsyncWriteExt, net::TcpStream};
-
-use crate::Harness::ExtHost::Frame::Codec::Control_Frame;
-
-use super::Contract::StepTimeout;
-
 /// Sends one JSON `Control` message over the socket.
 pub(in crate::Harness::ExtHost) async fn Fn(
 	Stream:&mut TcpStream,
@@ -25,3 +18,10 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 	.map_err(|_| "ExtHost_Handshake_Failed: write timeout".to_string())?
 	.map_err(|Error| format!("ExtHost_Handshake_Failed: {}", Error))
 }
+
+use serde_json::Value;
+use tokio::{io::AsyncWriteExt, net::TcpStream};
+
+use crate::Harness::ExtHost::Frame::Codec::Control_Frame;
+
+use super::Contract::StepTimeout;

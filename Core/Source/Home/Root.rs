@@ -10,9 +10,9 @@
 //! - Nothing is checked for existence; if `CARGO_MANIFEST_DIR` has no parent,
 //!   it falls back to `.`.
 
-use std::path::Path;
-
 /// The `Element/Water` root directory.
 pub fn Fn() -> &'static Path {
 	Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap_or(Path::new("."))
 }
+
+use std::path::Path;

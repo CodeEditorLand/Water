@@ -5,6 +5,21 @@
 //! - `New_Class_From_Expression(<Expression>) -> Option<String>`: reads `new
 //!   Class(...)`.
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Struct {
+	/// Class name.
+	pub Name:String,
+
+	/// Method name -> body facts.
+	pub Methods:BBTreeMap<String, Function>,
+
+	/// `this._proxy` / `this.#proxy` -> context key from `getProxy(...)`.
+	pub Proxy_Bindings:BBTreeMap<String, String>,
+
+	/// Field name -> type annotation name.
+	pub Field_Types:BBTreeMap<String, String>,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,18 +92,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use self::Struct as Class;
-
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Struct {
-	/// Class name.
-	pub Name:String,
-
-	/// Method name -> body facts.
-	pub Methods:BBTreeMap<String, Function>,
-
-	/// `this._proxy` / `this.#proxy` -> context key from `getProxy(...)`.
-	pub Proxy_Bindings:BBTreeMap<String, String>,
-
-	/// Field name -> type annotation name.
-	pub Field_Types:BBTreeMap<String, String>,
-}

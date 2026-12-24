@@ -53,14 +53,6 @@ mod SUMMARY_ROWS;
 /// Checks config refusal, structured diagnostic output and a clean project.
 #[cfg(test)]
 mod Tests {
-	use std::sync::{
-		atomic::{AtomicUsize, Ordering},
-		Mutex,
-	};
-
-	use Hosted::JSON;
-
-	use super::*;
 
 	/// Unique suffix counter for scratch directories.
 	static Counter:AtomicUsize = AtomicUsize::new(0);
@@ -242,4 +234,13 @@ mod Tests {
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}
+
+	use std::sync::{
+		atomic::{AtomicUsize, Ordering},
+		Mutex,
+	};
+
+	use Hosted::JSON;
+
+	use super::*;
 }

@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Synthetic::Typed_Args_Are_Synthesized_From_Fixture_API_Map` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -91,3 +83,11 @@ fn Fn() {
 		serde_json::Value::Null
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

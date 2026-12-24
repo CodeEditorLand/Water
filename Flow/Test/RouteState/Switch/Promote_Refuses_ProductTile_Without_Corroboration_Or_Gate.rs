@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Switch::Promote_Refuses_ProductTile_Without_Corroboration_Or_Gate` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves `ProductTile` requires both corroboration and gate.
 #[test]
 fn Fn() {
@@ -63,3 +53,13 @@ fn Fn() {
 		"{Corroborated_Jump}"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

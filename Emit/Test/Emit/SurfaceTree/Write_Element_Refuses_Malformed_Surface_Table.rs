@@ -4,10 +4,6 @@
 //!
 //! - Leaf `SurfaceTree::Write_Element_Refuses_Malformed_Surface_Table` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks `SurfaceTree::Write_Element::Fn` refuses a malformed shared surface
 /// table.
 #[test]
@@ -42,3 +38,7 @@ fn Fn() {
 		"must not emit a malformed table"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

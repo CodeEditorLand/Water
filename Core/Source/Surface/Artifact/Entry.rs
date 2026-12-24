@@ -16,8 +16,6 @@
 //! - No methods: it is a data carrier; `Rows`, `Table` and `Load` own
 //!   behaviour.
 
-use crate::Surface::Identity::Kind;
-
 /// One shared surface identity row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Struct {
@@ -44,3 +42,5 @@ pub struct Struct {
 	/// Whether the identity appears in `Dictionary.json`.
 	pub Observed:bool,
 }
+
+use crate::Surface::Identity::Kind;

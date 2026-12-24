@@ -14,8 +14,6 @@
 //!
 //! - Delegates the field defaults to `Struct::From_Value`.
 
-use super::Struct;
-
 impl Struct {
 	/// Parses a row for observed-event consumers: `Port` is optional (missing
 	/// defaults to empty) but must be a string when present, and `Stack` must
@@ -62,3 +60,5 @@ impl Struct {
 		Self::From_Value(&serde_json::Value::Object(Owned))
 	}
 }
+
+use super::Struct;

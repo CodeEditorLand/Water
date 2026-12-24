@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Scenario::Real_Editor_Scenarios_Are_Sorted_And_Spanned` of `Policy::Test::Scenario`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves the real VS Code test tree yields sorted, deduplicated rows with
 /// exact spans and valid positions.
 #[test]
@@ -71,3 +67,7 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

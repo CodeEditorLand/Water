@@ -4,6 +4,8 @@
 //!
 //! - Leaf `Support::Parser_Version` of `Policy::Source::Parse`; the parent router contract applies.
 
+pub const Const:&str = "Policy/0.0.1/oxc-0.163";
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Protocol;
@@ -23,5 +25,3 @@ use crate::Source::Parse::Support::Discover_Command_Files::Fn as Discover_Comman
 use crate::Source::Parse::Support::All_Calls::Fn as All_Calls;
 use crate::Source::Parse::Entry::Graph::Fn as Graph_Fn;
 use crate::Source::Parse::Entry::Editor::Fn as Editor_Fn;
-
-pub const Const:&str = "Policy/0.0.1/oxc-0.163";

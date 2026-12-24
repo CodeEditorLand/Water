@@ -4,10 +4,6 @@
 //!
 //! - Leaf `SurfaceTree::Tree_Contract_Declares_Element_Trees` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the declared per-Element Generated/Override tree contract.
 #[test]
 fn Fn() {
@@ -73,3 +69,7 @@ fn Fn() {
 		assert!(Document.contains(Needle), "missing {Needle}: {Document}");
 	}
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

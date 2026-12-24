@@ -4,37 +4,10 @@
 //!
 //! - Leaf `Process::Child_Stop_Kills_Descendants_In_Process_Group` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Child::Guard::Stop` kills descendants in the process group.
 #[cfg(unix)]
 #[test]
 fn Fn() {
-	use std::os::unix::process::CommandExt;
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let PIDFile = Root.path().join("child.pid");
@@ -97,4 +70,31 @@ fn Fn() {
 		"descendant {} survived Stop",
 		Descendant
 	);
+
+	use std::os::unix::process::CommandExt;
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

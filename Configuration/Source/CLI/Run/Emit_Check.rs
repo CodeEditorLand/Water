@@ -13,8 +13,6 @@
 //! - Compares only trees the repository actually carries: an absent committed
 //!   tree is not a difference.
 
-use std::path::Path;
-
 pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	let Temp = std::env::temp_dir()
 		.join(format!("water-emit-check-{}", std::process::id()));
@@ -149,3 +147,5 @@ pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 		},
 	}
 }
+
+use std::path::Path;

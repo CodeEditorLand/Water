@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Cocoon::Output::Cocoon_Reads_RouteState_From_Target_Subdirectory` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the Cocoon emitter reads `RouteState.json` from the `Target`
 /// subdirectory when the direct ledger is absent.
 #[test]
@@ -44,3 +40,7 @@ fn Fn() {
 
 	assert!(Text.contains("export const METHOD_COUNT = 4;"));
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

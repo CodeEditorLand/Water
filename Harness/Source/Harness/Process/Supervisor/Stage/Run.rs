@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Run` of `Harness::Harness::Process::Supervisor::Stage`; the parent router contract applies.
 
-use std::path::Path;
-use std::sync::{Arc, Mutex};
-
-use serde_json::Value;
-
-use crate::Harness::{CDP, Child, Events, ExtHost, Probe, Ready, Synthetic};
-
-use super::super::Drain::{Check_Outcomes, Drain_Until};
-
 /// The post-launch stages: resolve, attach, switch on, activate, drain, merge.
 pub(in crate::Harness::Process::Supervisor) async fn Fn(
 	Process:&mut Child::Guard::Struct,
@@ -90,3 +81,12 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 
 	Ok(Value)
 }
+
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+
+use serde_json::Value;
+
+use crate::Harness::{CDP, Child, Events, ExtHost, Probe, Ready, Synthetic};
+
+use super::super::Drain::{Check_Outcomes, Drain_Until};

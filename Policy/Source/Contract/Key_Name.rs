@@ -11,9 +11,9 @@
 //!
 //! - String literals whose value is not a UTF-8 string return `None`.
 
-use oxc_ast::ast::PropertyKey;
-
 /// Reads an exact static property key name, or `None` when computed.
 pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
 	Schema::Schema::Collect::Key_Name::Fn(Key)
 }
+
+use oxc_ast::ast::PropertyKey;

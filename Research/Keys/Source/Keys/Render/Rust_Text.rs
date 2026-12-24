@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Rust_Text` of `ResearchKeys::Keys::Render`; the parent router contract applies.
 
-use std::fmt::Write as _;
-
-use crate::Row::Row;
-
-use super::Literal;
-
 /// Renders the generated `Keys.rs` research fixture text.
 pub(in crate::Keys) fn Fn(Rows:&[Row]) -> String {
 	let mut Out = String::new();
@@ -48,3 +42,9 @@ pub(in crate::Keys) fn Fn(Rows:&[Row]) -> String {
 
 	Out
 }
+
+use std::fmt::Write as _;
+
+use crate::Row::Row;
+
+use super::Literal;

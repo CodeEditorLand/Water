@@ -10,9 +10,6 @@
 //!
 //! - Only includes variants present in `Variants`; unmapped pairs are skipped.
 
-use bbtree::unsync::BBTreeMap;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Derives the exact field -> `VSCodeAPI/languages/<method>` map from the
 /// parsed schema for the ProviderType variants present.
 ///
@@ -27,3 +24,6 @@ pub fn Fn(
 ) -> Result<BBTreeMap<String, String>, String> {
 	super::Map_With::Fn(Model, Variants, super::super::Variant_Fields::Fn())
 }
+
+use bbtree::unsync::BBTreeMap;
+use Schema::Schema::Shape::Model::Struct as Model;

@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Corroboration::Corroboration_Is_Deterministic` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves corroboration ledgers are deterministic across directories even when
 /// `Sources` are written unsorted.
 #[test]
@@ -52,3 +42,13 @@ fn Fn() {
 		json!(["oracle:Test/Configuration", "replay:Replay.json"])
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -9,8 +9,6 @@
 //!
 //! - A plain record; `Lock` owns synchronization.
 
-use Events::Ledger::Durable::Store::Struct as Durable_Store;
-
 /// Process-wide durable store state.
 pub(super) struct Struct {
 	/// Open store, when one is configured.
@@ -22,3 +20,5 @@ pub(super) struct Struct {
 	/// Path of the open store.
 	pub(super) Path:String,
 }
+
+use Events::Ledger::Durable::Store::Struct as Durable_Store;

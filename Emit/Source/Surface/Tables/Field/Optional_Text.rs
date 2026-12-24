@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Field::Optional_Text` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
 /// Reads an optional string field.
 pub(crate) fn Fn(
 	Value:&Value,
@@ -27,3 +22,8 @@ pub(crate) fn Fn(
 		},
 	}
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;

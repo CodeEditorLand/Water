@@ -11,8 +11,6 @@
 //!
 //! - Checks file existence only; it does not validate the sources.
 
-use std::path::{Path, PathBuf};
-
 /// Resolves the two schema TypeScript sources under an Editor root (repo root
 /// with `src/`, or the `src/` directory itself).
 pub fn Fn(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
@@ -45,3 +43,5 @@ pub fn Fn(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
 		Editor.display()
 	))
 }
+
+use std::path::{Path, PathBuf};

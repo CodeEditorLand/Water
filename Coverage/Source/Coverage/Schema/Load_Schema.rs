@@ -12,10 +12,6 @@
 //!
 //! - Delegates path resolution to `Editor_Paths::Fn`.
 
-use std::path::Path;
-
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Reads `<WaterDir>/Schema.json` when present, otherwise parses the Editor's
 /// vendored `languageFeatures.ts` and `extHost.api.impl.ts` via `Schema`.
 pub(crate) fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
@@ -29,3 +25,7 @@ pub(crate) fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
 
 	Schema::Schema::Parse::Fn(&Features, &ExtHost)
 }
+
+use std::path::Path;
+
+use Schema::Schema::Shape::Model::Struct as Model;

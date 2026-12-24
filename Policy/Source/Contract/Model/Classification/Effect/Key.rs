@@ -4,6 +4,19 @@
 //!
 //! - Leaf `Classification::Effect::Key` of `Policy::Contract::Model`; the parent router contract applies.
 
+impl Enum {
+	pub fn Key(self) -> &'static str {
+		match self {
+			Effect::Pure => "pure",
+			Effect::Read => "read",
+			Effect::Notify => "notify",
+			Effect::Interactive => "interactive",
+			Effect::Mutating => "mutating",
+			Effect::External => "external",
+		}
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde::{Deserialize, Serialize};
 use crate::Contract::Model::Classification::Effect::Enum as Effect;
@@ -20,16 +33,3 @@ use crate::Contract::Model::Evidence::Observed_Summary::Struct as Observed_Summa
 use crate::Contract::Model::Evidence::Counts::Struct as Counts;
 use crate::Contract::Model::Output::Struct as Output;
 use super::Enum;
-
-impl Enum {
-	pub fn Key(self) -> &'static str {
-		match self {
-			Effect::Pure => "pure",
-			Effect::Read => "read",
-			Effect::Notify => "notify",
-			Effect::Interactive => "interactive",
-			Effect::Mutating => "mutating",
-			Effect::External => "external",
-		}
-	}
-}

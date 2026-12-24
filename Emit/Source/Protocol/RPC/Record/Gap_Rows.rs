@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Record::Gap_Rows` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Record::Dispatch_Row::Struct as Dispatch_Row;
-use crate::RPC::Record::Gap_Row::Struct as Gap_Row;
-use crate::RPC::Row::Struct as Row;
-
 /// Collects explicit gap rows for resolved `MainThread*Shape` rows that have
 /// no dispatch rows.
 pub(crate) fn Fn(
@@ -60,3 +51,12 @@ pub(crate) fn Fn(
 
 	By_Surface.into_iter().map(|(_, Row)| Row).collect()
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Record::Dispatch_Row::Struct as Dispatch_Row;
+use crate::RPC::Record::Gap_Row::Struct as Gap_Row;
+use crate::RPC::Row::Struct as Row;

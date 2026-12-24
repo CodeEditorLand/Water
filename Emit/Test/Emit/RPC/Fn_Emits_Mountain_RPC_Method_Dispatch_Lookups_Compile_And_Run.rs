@@ -4,10 +4,6 @@
 //!
 //! - Leaf `RPC::Fn_Emits_Mountain_RPC_Method_Dispatch_Lookups_Compile_And_Run` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks generated method/dispatch lookup functions compile and resolve by
 /// exact surface and by MainThread shape/method pair.
 #[test]
@@ -90,3 +86,7 @@ fn main() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

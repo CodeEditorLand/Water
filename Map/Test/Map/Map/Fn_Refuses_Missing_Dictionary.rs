@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Map::Fn_Refuses_Missing_Dictionary` of `Map::Test::Map`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use tempfile::TempDir;
-
-use ::Map::Map;
-
-use Hosted::JSON;
-
 /// Proves `Map::Fn` refuses a missing dictionary and writes no map.
 #[test]
 fn Fn() {
@@ -31,3 +21,13 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use tempfile::TempDir;
+
+use ::Map::Map;
+
+use Hosted::JSON;

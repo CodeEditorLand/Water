@@ -9,11 +9,6 @@
 //!
 //! - Reports every violating surface in one error; no early exit.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::Surface;
-
 /// Naming gate for a set of emitted identifiers. Returns `Err` listing every
 /// violation.
 pub fn Fn(
@@ -45,3 +40,8 @@ pub fn Fn(
 		Err(format!("Naming gate refused: {}", Violations.join("; ")))
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::Surface;

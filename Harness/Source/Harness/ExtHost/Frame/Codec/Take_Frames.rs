@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Take_Frames` of `Harness::Harness::ExtHost::Frame::Codec`; the parent router contract applies.
 
-use super::super::Contract::HeaderLength::Const as HeaderLength;
-
 /// Extracts every complete `PersistentProtocol` frame from `Buffer`.
 pub(in crate::Harness::ExtHost) fn Fn(
 	Buffer:&mut Vec<u8>,
@@ -43,3 +41,5 @@ pub(in crate::Harness::ExtHost) fn Fn(
 
 	Ok(Out)
 }
+
+use super::super::Contract::HeaderLength::Const as HeaderLength;

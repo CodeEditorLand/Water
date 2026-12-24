@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Oracle::Oracle_Writes_Deterministic_Metadata_Receipt` of `Parity::Test::Oracle`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use ::Parity::Parity::Oracle;
-
-use Hosted::JSON;
-
 /// Proves the oracle writes deterministic metadata and receipt with the
 /// explicit execution gap.
 #[test]
@@ -196,3 +186,13 @@ fn Fn() {
 			.expect("second receipt")
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use ::Parity::Parity::Oracle;
+
+use Hosted::JSON;

@@ -24,8 +24,6 @@
 //!   step fails.
 //! - Does not interpret `WATER_ARMED` beyond equality to `"1"`.
 
-use napi::Env;
-
 /// Installs the native surface, opens the durable store, and runs the probe
 /// bootstrap.
 pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
@@ -159,3 +157,5 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 
 	Ok(())
 }
+
+use napi::Env;

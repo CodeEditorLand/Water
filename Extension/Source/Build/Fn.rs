@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Fn` of `LibraryExtension::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use super::Package::Build_Base;
-
 /// Writes the base extension package into `Out` from `WaterDir`.
 ///
 /// # Errors
@@ -17,3 +13,7 @@ use super::Package::Build_Base;
 pub fn Fn(WaterDir:&Path, Out:&Path) -> Result<(), String> {
 	Build_Base::Fn(WaterDir, None, Out)
 }
+
+use std::path::{Path, PathBuf};
+
+use super::Package::Build_Base;

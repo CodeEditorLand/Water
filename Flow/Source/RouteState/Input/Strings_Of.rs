@@ -4,6 +4,24 @@
 //!
 //! - Leaf `Input::Strings_Of` of `Flow::RouteState`; the parent router contract applies.
 
+pub(crate) fn Fn(Value:&Value, Key:&str) -> BBTreeSet<String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+
+	let Some(Rows) = Value.get(Key).and_then(|Item| Item.as_array()) else {
+		return Out;
+	};
+
+	for Row in Rows {
+		if let Some(Name) = Row.as_str() {
+			if !Name.is_empty() {
+				Out.insert(Name.to_string());
+			}
+		}
+	}
+
+	Out
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
@@ -24,21 +42,3 @@ use crate::RouteState::Existing::Existing_Promoted_Row::Struct as Existing_Promo
 use crate::RouteState::Existing::Existing_Ledger::Struct as Existing_Ledger;
 use crate::RouteState::Existing::Existing_Of::Fn as Existing_Of;
 use crate::RouteState::Check::Fn as Check;
-
-pub(crate) fn Fn(Value:&Value, Key:&str) -> BBTreeSet<String> {
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
-
-	let Some(Rows) = Value.get(Key).and_then(|Item| Item.as_array()) else {
-		return Out;
-	};
-
-	for Row in Rows {
-		if let Some(Name) = Row.as_str() {
-			if !Name.is_empty() {
-				Out.insert(Name.to_string());
-			}
-		}
-	}
-
-	Out
-}

@@ -11,14 +11,6 @@
 //! - Rule order is significant; later matching rules are never consulted.
 //! - An unmatched host method is never an error.
 
-use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
-
-use crate::Contract::Model::Classification::{
-	Effect::Enum as Effect,
-	Rule::Struct as Rule,
-	Strategy::Enum as Strategy,
-};
-
 /// Returns the first matching rule's effect, strategy and reason, or the
 /// default.
 pub fn Fn(Rules:&[Rule], Method:&Host_Method) -> (Effect, Strategy, String) {
@@ -41,3 +33,11 @@ pub fn Fn(Rules:&[Rule], Method:&Host_Method) -> (Effect, Strategy, String) {
 		),
 	)
 }
+
+use Schema::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
+
+use crate::Contract::Model::Classification::{
+	Effect::Enum as Effect,
+	Rule::Struct as Rule,
+	Strategy::Enum as Strategy,
+};

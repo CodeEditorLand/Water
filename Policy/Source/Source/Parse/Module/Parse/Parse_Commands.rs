@@ -6,6 +6,44 @@
 //!   Result<(Vec<Command_Registration>, Module), String>`: parses the module
 //!   and collects `CommandsRegistry.registerCommand` registrations.
 
+pub fn Fn(
+	Text:&str,
+
+	Relative_Path:&str,
+) -> Result<(Vec<Command_Registration>, Module), String> {
+	let Allocator = Allocator::default();
+
+	let Parsed =
+		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative_Path);
+
+	if !Parsed.diagnostics.is_empty() {
+		let Errors:Vec<String> =
+			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
+
+		return Err(format!(
+			"{}: parse errors: {}",
+			Relative_Path,
+			Errors.join("; ")
+		));
+	}
+
+	let Module = Parse_Module_Program(&Parsed.program, Text, Relative_Path);
+
+	let mut Collector = Command_Collector {
+		Text,
+
+		Path:Relative_Path.to_string(),
+
+		Const_Strings:Module.Const_Strings.clone(),
+
+		Registrations:Vec::new(),
+	};
+
+	Collector.visit_program(&Parsed.program);
+
+	Ok((Collector.Registrations, Module))
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,41 +115,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub fn Fn(
-	Text:&str,
-
-	Relative_Path:&str,
-) -> Result<(Vec<Command_Registration>, Module), String> {
-	let Allocator = Allocator::default();
-
-	let Parsed =
-		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative_Path);
-
-	if !Parsed.diagnostics.is_empty() {
-		let Errors:Vec<String> =
-			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
-
-		return Err(format!(
-			"{}: parse errors: {}",
-			Relative_Path,
-			Errors.join("; ")
-		));
-	}
-
-	let Module = Parse_Module_Program(&Parsed.program, Text, Relative_Path);
-
-	let mut Collector = Command_Collector {
-		Text,
-
-		Path:Relative_Path.to_string(),
-
-		Const_Strings:Module.Const_Strings.clone(),
-
-		Registrations:Vec::new(),
-	};
-
-	Collector.visit_program(&Parsed.program);
-
-	Ok((Collector.Registrations, Module))
-}

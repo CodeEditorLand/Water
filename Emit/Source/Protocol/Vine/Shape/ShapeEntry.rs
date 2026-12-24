@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Shape::ShapeEntry` of `Emit::Vine`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
-
 /// One shape row plus its resolved `$` methods.
 pub(crate) struct Struct {
 	/// Exact shape-level surface (`ExtHostRPC/<Shape>`).
@@ -22,3 +18,7 @@ pub(crate) struct Struct {
 	/// Exact `$` method names, sorted deterministically.
 	pub(crate) Methods:BBTreeSet<String>,
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use crate::RPC::Row::Struct as Row;

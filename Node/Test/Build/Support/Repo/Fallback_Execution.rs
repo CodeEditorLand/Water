@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Repo::Fallback_Execution` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// The logged `pre_execution.js` source with its setup and tail around filler
 /// lines.
 pub fn Fn() -> String {
@@ -21,3 +17,7 @@ pub fn Fn() -> String {
 
 	Text
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

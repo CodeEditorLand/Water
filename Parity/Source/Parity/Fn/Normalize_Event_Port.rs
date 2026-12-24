@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Normalize_Event_Port` of `Parity::Parity::Fn`; the parent router contract applies.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 /// Normalizes one observed port: exact schema/dictionary match first, then the
 /// Coverage canonical-port mapping for runtime gRPC ports.
 pub(super) fn Fn(
@@ -45,3 +43,5 @@ pub(super) fn Fn(
 
 	None
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

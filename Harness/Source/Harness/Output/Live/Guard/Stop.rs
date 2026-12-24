@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Stop` of `Harness::Harness::Output::Live::Guard`; the parent router contract applies.
 
-use super::Struct;
-
 impl Struct {
 	/// Stops the reader and removes the socket file.
 	pub fn Stop(&mut self) {
@@ -22,3 +20,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

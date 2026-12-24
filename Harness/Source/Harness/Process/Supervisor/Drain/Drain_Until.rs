@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Drain_Until` of `Harness::Harness::Process::Supervisor::Drain`; the parent router contract applies.
 
-use std::time::Instant;
-
-use serde_json::{Value, json};
-
-use super::{DrainPoll, DrainTimeout, Quiet};
-
 /// Drains every target until events arrive and then go quiet, accumulating
 /// each batch because `Shock::Shock::Drain` clears the store.
 pub(in crate::Harness::Process::Supervisor) async fn Fn(
@@ -91,3 +85,9 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 
 	Ok(Out)
 }
+
+use std::time::Instant;
+
+use serde_json::{Value, json};
+
+use super::{DrainPoll, DrainTimeout, Quiet};

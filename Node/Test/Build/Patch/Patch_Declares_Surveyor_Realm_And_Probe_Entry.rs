@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Patch::Patch_Declares_Surveyor_Realm_And_Probe_Entry` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves the patch text declares the `surveyor` builtin, the probe load, the
 /// realm policy entry and both file hunks.
 #[test]
@@ -45,3 +41,7 @@ fn Fn() {
 
 	assert!(Text.contains("setupSurveyor"), "patch lacks setupSurveyor");
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

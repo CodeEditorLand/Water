@@ -12,10 +12,10 @@
 //! - Pure delegate: membership and ordering are defined by
 //!   `Core::Surface::Union::Union_Declared::Fn`.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Returns the declared union for normalization.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<String>) -> BBTreeSet<String> {
 	Core::Surface::Union::Union_Declared::Fn(Model, Dictionary)
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;

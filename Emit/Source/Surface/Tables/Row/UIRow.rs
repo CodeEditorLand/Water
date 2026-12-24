@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Row::UIRow` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
 /// One UI scenario row.
 pub(crate) struct Struct {
 	/// Command id the scenario drives.
@@ -32,3 +27,8 @@ pub(crate) struct Struct {
 	/// Optional view id.
 	pub(crate) View:Option<String>,
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;

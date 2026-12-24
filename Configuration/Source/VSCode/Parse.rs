@@ -46,10 +46,6 @@
 //!   inventory serialized by Rest); feature directories are only counted, not
 //!   inspected.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 /// The declared protocol table Rest writes beside `vscode-schema.json`.
 #[path = "Parse/Protocol_Table.rs"]
 mod Protocol_Table;
@@ -373,3 +369,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		WorkbenchContribs,
 	})
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -10,8 +10,6 @@
 //!
 //! - Does not validate the decoded shape beyond `serde`.
 
-use std::path::Path;
-
 pub(super) fn Fn<Data:serde::de::DeserializeOwned>(
 	Dir:&Path,
 
@@ -24,3 +22,5 @@ pub(super) fn Fn<Data:serde::de::DeserializeOwned>(
 
 	serde_json::from_str(&Text).map_err(|Error| format!("{}: {}", Name, Error))
 }
+
+use std::path::Path;

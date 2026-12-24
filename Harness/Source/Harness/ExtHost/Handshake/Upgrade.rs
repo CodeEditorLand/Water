@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Upgrade` of `Harness::Harness::ExtHost::Handshake`; the parent router contract applies.
 
-use tokio::{
-	io::{AsyncReadExt, AsyncWriteExt},
-	net::TcpStream,
-};
-
-use super::Contract::{Key, StepTimeout};
-
 /// Sends the HTTP WebSocket upgrade and verifies the `101` response.
 pub(in crate::Harness::ExtHost) async fn Fn(
 	mut Stream:TcpStream,
@@ -72,3 +65,10 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 
 	Ok(Stream)
 }
+
+use tokio::{
+	io::{AsyncReadExt, AsyncWriteExt},
+	net::TcpStream,
+};
+
+use super::Contract::{Key, StepTimeout};

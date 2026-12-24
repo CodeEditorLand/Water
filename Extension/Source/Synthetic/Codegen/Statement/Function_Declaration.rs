@@ -4,21 +4,6 @@
 //!
 //! - Leaf `Function_Declaration` of `LibraryExtension::Synthetic::Codegen::Statement`; the parent router contract applies.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		BindingIdentifier,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-		FunctionBody,
-		FunctionType,
-		Statement,
-	},
-	builder::AstBuilder,
-};
-use oxc_span::SPAN;
-
 /// Builds one `function Name() { Body }` declaration.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Name:&str,
@@ -69,3 +54,18 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		&Builder,
 	)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		BindingIdentifier,
+		FormalParameter,
+		FormalParameterKind,
+		FormalParameters,
+		FunctionBody,
+		FunctionType,
+		Statement,
+	},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;

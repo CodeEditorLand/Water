@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emitted_Of` of `Reverse::Reverse::Input`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
 /// Emitted surfaces from exact `Map/Mountain.json` rows (`surface`,
 /// `candidate`, `tile`). Fuzzy/none rows are gap rows and are not emitted.
 pub(in crate::Reverse) fn Fn(
@@ -46,3 +42,7 @@ pub(in crate::Reverse) fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;

@@ -12,8 +12,6 @@
 //! - Only the three status strings are produced; declared membership is assumed
 //!   by the caller.
 
-use bbtree::unsync::BBTreeSet;
-
 /// Returns `observed`, `emitted` or `declared_only` for one surface.
 pub fn Fn(
 	Surface:&str,
@@ -30,3 +28,5 @@ pub fn Fn(
 		"declared_only"
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

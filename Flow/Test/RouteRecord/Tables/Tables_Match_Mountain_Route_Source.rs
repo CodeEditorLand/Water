@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Tables::Tables_Match_Mountain_Route_Source` of `Flow::Test::RouteRecord`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
-use tempfile::TempDir;
-
 /// Proves the explicit profile/overlay tables stay aligned with Mountain's
 /// `Route.rs` when the sibling Element tree is present.
 #[test]
@@ -38,3 +32,9 @@ fn Fn() {
 		);
 	}
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use tempfile::TempDir;

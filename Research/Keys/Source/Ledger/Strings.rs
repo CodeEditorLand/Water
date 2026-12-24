@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Strings` of `ResearchKeys::Ledger`; the parent router contract applies.
 
-use serde_json::Value;
-
-use super::Array;
-
 /// Requires a string array field.
 ///
 /// # Errors
@@ -39,3 +35,7 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use serde_json::Value;
+
+use super::Array;

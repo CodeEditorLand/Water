@@ -11,11 +11,6 @@
 //!
 //! - Matches the final `/` segment only; no other normalization.
 
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Surface::Identity::Surface;
-
 /// Dictionary surfaces that alias a schema callable method: a dictionary
 /// surface with a `/` whose final `/`-separated segment names a schema
 /// callable method is the same surface as that method.
@@ -38,3 +33,8 @@ pub fn Fn(
 		.cloned()
 		.collect()
 }
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Surface::Identity::Surface;

@@ -6,6 +6,18 @@
 //!   Result<(Vec<Command_Registration>, Module), String>`: parses the module
 //!   and collects `CommandsRegistry.registerCommand` registrations.
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	/// Registered command id.
+	pub ID:String,
+
+	/// Module path containing the registration.
+	pub Module:String,
+
+	/// Inline body or named handler reference.
+	pub Handler:Command_Handler,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,15 +89,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
-	/// Registered command id.
-	pub ID:String,
-
-	/// Module path containing the registration.
-	pub Module:String,
-
-	/// Inline body or named handler reference.
-	pub Handler:Command_Handler,
-}

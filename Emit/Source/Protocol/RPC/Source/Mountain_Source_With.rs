@@ -4,21 +4,6 @@
 //!
 //! - Leaf `Source::Mountain_Source_With` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Record::Dispatch_Rows::Fn as Dispatch_Rows;
-use crate::RPC::Token::Dispatch_Tokens::Fn as Dispatch_Tokens;
-use crate::RPC::Record::Gap_Rows::Fn as Gap_Rows;
-use crate::RPC::Token::Gap_Tokens::Fn as Gap_Tokens;
-use crate::RPC::Header::Mountain_Header::Const as MOUNTAIN_HEADER;
-use crate::RPC::Record::Method_Rows::Fn as Method_Rows;
-use crate::RPC::Token::Method_Tokens::Fn as Method_Tokens;
-use crate::RPC::Row::Struct as Row;
-use crate::RPC::Token::Shape_Tokens::Fn as Shape_Tokens;
-
 /// Renders Mountain's `Configuration/Generated/Water/RPC.rs` with shape
 /// methods.
 pub fn Fn(
@@ -52,3 +37,18 @@ pub fn Fn(
 		&Header,
 	))
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Record::Dispatch_Rows::Fn as Dispatch_Rows;
+use crate::RPC::Token::Dispatch_Tokens::Fn as Dispatch_Tokens;
+use crate::RPC::Record::Gap_Rows::Fn as Gap_Rows;
+use crate::RPC::Token::Gap_Tokens::Fn as Gap_Tokens;
+use crate::RPC::Header::Mountain_Header::Const as MOUNTAIN_HEADER;
+use crate::RPC::Record::Method_Rows::Fn as Method_Rows;
+use crate::RPC::Token::Method_Tokens::Fn as Method_Tokens;
+use crate::RPC::Row::Struct as Row;
+use crate::RPC::Token::Shape_Tokens::Fn as Shape_Tokens;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Text_Of` of `LibraryExtension::Synthetic`; the parent router contract applies.
 
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use super::{Codegen, Fragment, Package};
-
 /// Builds the generated synthetic section of `extension.js`: the generated
 /// prose comments, the compiled helper/provider/runner/wrapper fragments and
 /// the schema-derived call sites, maps and command registration rendered as
@@ -64,3 +60,7 @@ pub fn Fn(Model:&Model) -> Result<String, String> {
 
 	Ok(Out)
 }
+
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use super::{Codegen, Fragment, Package};

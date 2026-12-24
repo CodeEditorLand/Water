@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Cocoon::Output::Fn_Refuses_Non_Product_Cocoon_Surface_Before_Writing` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks `Emit::Fn` refuses a non-product Cocoon protocol surface before
 /// writing Mountain or Cocoon trees.
 #[test]
@@ -56,3 +52,7 @@ fn Fn() {
 		"Cocoon must not be written when the gate refuses"
 	);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Support::Assert::Register_Provider_Tokens` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Extracts every `register...Provider` identifier token from text.
 pub fn Fn(Text:&str) -> BBTreeSet<String> {
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
@@ -37,3 +29,11 @@ pub fn Fn(Text:&str) -> BBTreeSet<String> {
 
 	Out
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

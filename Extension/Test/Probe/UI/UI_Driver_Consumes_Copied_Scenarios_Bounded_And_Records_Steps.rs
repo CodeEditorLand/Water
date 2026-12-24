@@ -4,12 +4,6 @@
 //!
 //! - Leaf `UI::UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps` of `LibraryExtension::Test::Probe`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::Value;
-
-use ::LibraryExtension::Build;
-
 /// Proves the built extension consumes the copied `UIScenarios.json`: dedupes
 /// and sorts by `Id`, skips unsafe commands and unknown kinds, drives at most
 /// 32 safe scenarios with `Step = Scenario.Id` (menu `Command` and view
@@ -230,3 +224,9 @@ fn Fn() {
 		Some("view:water:panel")
 	);
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::Value;
+
+use ::LibraryExtension::Build;

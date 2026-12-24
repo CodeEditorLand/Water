@@ -39,14 +39,6 @@
 //! - A pnpm spawn failure or a JSON/file error is returned as its error text,
 //!   not wrapped in a code.
 
-use std::{
-	path::{Path, PathBuf},
-	process::Command,
-};
-
-use bbtree::unsync::BBTreeMap;
-use Hosted::{File, JSON, Walk};
-
 pub mod Development_Tsconfig;
 
 pub mod Manifest;
@@ -210,3 +202,11 @@ pub fn Fn(Editor:&Path, Out:&Path, Role:&str) -> Result<usize, String> {
 
 	Ok(Installed)
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::Command,
+};
+
+use bbtree::unsync::BBTreeMap;
+use Hosted::{File, JSON, Walk};

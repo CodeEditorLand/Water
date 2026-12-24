@@ -4,6 +4,8 @@
 //!
 //! - Leaf `Counter` of `Flow::Selfcheck`; the parent router contract applies.
 
+pub(in crate::Selfcheck) static Const:AtomicUsize = AtomicUsize::new(0);
+
 use std::{
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicUsize, Ordering},
@@ -20,5 +22,3 @@ use crate::Selfcheck::Support::Canonical::Fn as Canonical;
 use crate::Selfcheck::Support::Scratch_Dir::Fn as Scratch_Dir;
 use crate::Selfcheck::Support::Check::Fn as Check;
 use crate::Selfcheck::Support::Determinism::Fn as Determinism;
-
-pub(in crate::Selfcheck) static Const:AtomicUsize = AtomicUsize::new(0);

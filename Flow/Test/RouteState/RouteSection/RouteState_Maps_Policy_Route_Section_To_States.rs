@@ -4,16 +4,6 @@
 //!
 //! - Leaf `RouteSection::RouteState_Maps_Policy_Route_Section_To_States` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves explicit `Policy.json` `routes` rows map to the route section with
 /// sorted IDs, `routeCounts`, `inputs.Policy.routes` and per-state rows.
 #[test]
@@ -138,3 +128,13 @@ fn Fn() {
 
 	RouteState::Check::Fn(&Dir).expect("ledger check");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -91,7 +91,6 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 /// Checks pass-through, refusals and `/json/list` resolution.
 #[cfg(test)]
 mod Tests {
-	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 	/// Asserts a `ws://` target is returned unchanged.
 	#[tokio::test]
@@ -208,4 +207,6 @@ mod Tests {
 		.await
 		.unwrap();
 	}
+
+	use tokio::io::{AsyncReadExt, AsyncWriteExt};
 }

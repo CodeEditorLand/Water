@@ -4,12 +4,6 @@
 //!
 //! - Leaf `RouteRecord::Routes_Resolves_Target_Subdirectory` of `Flow::Test::RouteRecord`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
-use tempfile::TempDir;
-
 /// Proves the marker resolver writes `Target/Routes.json` when markers live in
 /// the `Target` subdirectory.
 #[test]
@@ -29,3 +23,9 @@ fn Fn() {
 
 	assert!(!Dir.join("Routes.json").is_file());
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use tempfile::TempDir;

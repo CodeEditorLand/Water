@@ -4,8 +4,8 @@
 //!
 //! - Leaf `Control_Frame` of `Harness::Harness::ExtHost::Frame::Codec`; the parent router contract applies.
 
-use super::Frame;
-use crate::Harness::ExtHost::Frame::Contract::Control::Const as Control;
-
 /// Encodes one `Control` frame carrying JSON text.
 pub fn Fn(Body:&str) -> Vec<u8> { Frame::Fn(Control, Body.as_bytes()) }
+
+use super::Frame;
+use crate::Harness::ExtHost::Frame::Contract::Control::Const as Control;

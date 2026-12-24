@@ -18,8 +18,6 @@
 //! - Does not reuse or clean an existing environment; provisioning is entirely
 //!   `Environment::Environment::Fn`'s contract.
 
-use std::path::{Path, PathBuf};
-
 pub mod Directory;
 
 /// Provisions the `production` environment, returns the installed count.
@@ -31,3 +29,5 @@ pub fn Provision(Editor:&Path, WaterDir:&Path) -> Result<usize, String> {
 	Environment::Environment::Fn(Editor, &Directory::Fn(WaterDir), "production")
 		.map_err(|Error| format!("Environment_Failed: {}", Error))
 }
+
+use std::path::{Path, PathBuf};

@@ -14,10 +14,6 @@
 //! - Reads the schema model only; it does not write the file.
 //! - The generated `package.json` is a fixed shape; no extension metadata.
 
-use Schema::Schema::API;
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
-
 pub mod Comment_Controller;
 
 pub mod Languages_Methods;
@@ -78,3 +74,7 @@ pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
 		"version": "0.0.1"
 	}))
 }
+
+use Schema::Schema::API;
+use Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Model::Struct as Model;

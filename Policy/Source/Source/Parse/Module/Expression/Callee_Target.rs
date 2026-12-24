@@ -5,6 +5,60 @@
 //! - `Callee_Target(<Expression>) -> Option<String>`: extracts a call target
 //!   chain.
 
+pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
+	match Expression {
+		Expression::Identifier(ID) => Some(ID.name.to_string()),
+
+		Expression::ThisExpression(_) => Some("this".to_string()),
+
+		Expression::StaticMemberExpression(Member) => {
+			Some(format!(
+				"{}.{}",
+				Callee_Target(&Member.object)?,
+				Member.property.name
+			))
+		},
+
+		Expression::PrivateFieldExpression(Member) => {
+			Some(format!(
+				"{}.#{}",
+				Callee_Target(&Member.object)?,
+				Member.field.name
+			))
+		},
+
+		Expression::ComputedMemberExpression(Member) => {
+			let Object = Callee_Target(&Member.object)?;
+
+			if let Expression::StringLiteral(Literal) = &Member.expression {
+				Some(format!("{}.{}", Object, Literal.value.as_str()?))
+			} else {
+				None
+			}
+		},
+
+		Expression::ParenthesizedExpression(Paren) => {
+			Callee_Target(&Paren.expression)
+		},
+
+		Expression::TSNonNullExpression(Non_Null) => {
+			Callee_Target(&Non_Null.expression)
+		},
+
+		Expression::TSAsExpression(As) => Callee_Target(&As.expression),
+
+		Expression::TSSatisfiesExpression(Satisfies) => {
+			Callee_Target(&Satisfies.expression)
+		},
+
+		Expression::TSTypeAssertion(Assertion) => {
+			Callee_Target(&Assertion.expression)
+		},
+
+		_ => None,
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,57 +131,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use self::Fn as Callee_Target;
-
-pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
-	match Expression {
-		Expression::Identifier(ID) => Some(ID.name.to_string()),
-
-		Expression::ThisExpression(_) => Some("this".to_string()),
-
-		Expression::StaticMemberExpression(Member) => {
-			Some(format!(
-				"{}.{}",
-				Callee_Target(&Member.object)?,
-				Member.property.name
-			))
-		},
-
-		Expression::PrivateFieldExpression(Member) => {
-			Some(format!(
-				"{}.#{}",
-				Callee_Target(&Member.object)?,
-				Member.field.name
-			))
-		},
-
-		Expression::ComputedMemberExpression(Member) => {
-			let Object = Callee_Target(&Member.object)?;
-
-			if let Expression::StringLiteral(Literal) = &Member.expression {
-				Some(format!("{}.{}", Object, Literal.value.as_str()?))
-			} else {
-				None
-			}
-		},
-
-		Expression::ParenthesizedExpression(Paren) => {
-			Callee_Target(&Paren.expression)
-		},
-
-		Expression::TSNonNullExpression(Non_Null) => {
-			Callee_Target(&Non_Null.expression)
-		},
-
-		Expression::TSAsExpression(As) => Callee_Target(&As.expression),
-
-		Expression::TSSatisfiesExpression(Satisfies) => {
-			Callee_Target(&Satisfies.expression)
-		},
-
-		Expression::TSTypeAssertion(Assertion) => {
-			Callee_Target(&Assertion.expression)
-		},
-
-		_ => None,
-	}
-}

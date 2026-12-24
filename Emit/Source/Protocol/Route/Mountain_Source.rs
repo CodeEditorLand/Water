@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Mountain_Source` of `Emit::Route`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::BBTreeSet;
-use proc_macro2::TokenStream;
-use quote::quote;
-use serde_json::Value;
-
-use crate::Route::Digest::Fn as Digest;
-use crate::Route::Row::Struct as Row;
-use crate::Route::Selection::Struct as Selection;
-
 /// Renders Mountain's `Configuration/Generated/Water/Route.rs`.
 pub fn Fn(Selection:&Selection) -> String {
 	let Row_Tokens:Vec<TokenStream> = Selection
@@ -150,3 +140,13 @@ pub fn Fn(Selection:&Selection) -> String {
 		"",
 	)
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::BBTreeSet;
+use proc_macro2::TokenStream;
+use quote::quote;
+use serde_json::Value;
+
+use crate::Route::Digest::Fn as Digest;
+use crate::Route::Row::Struct as Row;
+use crate::Route::Selection::Struct as Selection;

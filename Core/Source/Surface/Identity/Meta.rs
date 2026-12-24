@@ -10,8 +10,6 @@
 //!
 //! - A plain record; it does not validate or derive its fields.
 
-use super::Kind;
-
 /// Optional metadata used to fill a joined row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// Leaf name.
 	pub Name:String,
 }
+
+use super::Kind;

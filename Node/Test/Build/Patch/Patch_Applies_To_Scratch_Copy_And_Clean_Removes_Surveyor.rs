@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Patch::Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves the patch applies with git2, `Reset` leaves `lib/surveyor.js`
 /// untracked, and `Clean` removes it.
 #[test]
@@ -71,3 +67,7 @@ fn Fn() {
 
 	assert!(!Surveyor.is_file(), "Clean must remove untracked lib/surveyor.js");
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

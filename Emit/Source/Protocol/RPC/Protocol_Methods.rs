@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Protocol_Methods` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
 /// Reads `<WaterDir>/Protocol.json` `shapeMethods`; absent yields empty.
 ///
 /// # Errors
@@ -57,3 +52,8 @@ pub fn Fn(
 
 	Ok(Out)
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;

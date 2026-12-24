@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Fn` of `LibraryExtension::Synthetic`; the parent router contract applies.
 
-use std::path::Path;
-
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Writes the synthetic extension package into `Out`.
 ///
 /// Writes `extension.js` (Rest-compiled base + schema-derived calls),
@@ -25,3 +21,7 @@ pub fn Fn(Model:&Model, Dictionary:&Path, Out:&Path) -> Result<usize, String> {
 
 	super::With_Policy::Fn(Model, Dictionary, WaterDir, None, Out)
 }
+
+use std::path::Path;
+
+use Schema::Schema::Shape::Model::Struct as Model;

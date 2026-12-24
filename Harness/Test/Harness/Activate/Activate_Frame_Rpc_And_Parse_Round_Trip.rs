@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Activate::Activate_Frame_Rpc_And_Parse_Round_Trip` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Activate` frame, RPC request/reply encoding and parsing, and default
 /// reply values round-trip.
 #[test]
@@ -92,3 +67,28 @@ fn Fn() {
 
 	assert_eq!(Activate::Protocol::Reply_For::Fn("$anythingElse"), serde_json::json!(null));
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

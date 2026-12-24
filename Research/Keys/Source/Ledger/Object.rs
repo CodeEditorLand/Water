@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Object` of `ResearchKeys::Ledger`; the parent router contract applies.
 
-use serde_json::{Map, Value};
-
 /// Requires a JSON object field.
 ///
 /// # Errors
@@ -22,3 +20,5 @@ pub fn Fn<'a>(
 		format!("Ledger_Malformed: {Label}: `{Key}` must be an object")
 	})
 }
+
+use serde_json::{Map, Value};

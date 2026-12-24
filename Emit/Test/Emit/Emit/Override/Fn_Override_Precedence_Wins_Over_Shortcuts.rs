@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Override::Fn_Override_Precedence_Wins_Over_Shortcuts` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks that shortcut promotion stays in the generated table while authored
 /// overrides land in the override mirror, and an override without a `Provider`
 /// inherits the shortcut `Native`.
@@ -119,3 +115,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

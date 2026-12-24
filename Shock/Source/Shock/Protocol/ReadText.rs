@@ -15,9 +15,6 @@
 //! - `tungstenite` owns frame decoding, unmasking and length parsing.
 //! - Binary and pong frames are skipped without surfacing their payload.
 
-use futures_util::StreamExt;
-use tokio_tungstenite::tungstenite::Message;
-
 /// Reads the next text frame payload.
 ///
 /// # Errors
@@ -47,3 +44,6 @@ pub async fn Fn(
 		}
 	}
 }
+
+use futures_util::StreamExt;
+use tokio_tungstenite::tungstenite::Message;

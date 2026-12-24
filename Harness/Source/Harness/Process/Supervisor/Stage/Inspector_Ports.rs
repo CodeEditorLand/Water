@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Inspector_Ports` of `Harness::Harness::Process::Supervisor::Stage`; the parent router contract applies.
 
-use crate::Harness::ExtHost;
-
 /// Allocates the server port and the distinct extension-host inspector port.
 pub(in crate::Harness::Process::Supervisor) fn Fn(
 	Port:u16,
@@ -16,3 +14,5 @@ pub(in crate::Harness::Process::Supervisor) fn Fn(
 
 	Ok((ServerPort, ExtPort))
 }
+
+use crate::Harness::ExtHost;

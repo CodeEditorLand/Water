@@ -12,8 +12,6 @@
 //!
 //! - A pure JSON builder; it does not validate the Editor's tsconfig.
 
-use std::path::Path;
-
 /// The generated `tsconfig.json` for `development`: extends the Editor's
 /// `src/tsconfig.json`, pins canonical `rootDir`, resolves types from
 /// `./node_modules` and `./node_modules/@types`, excludes tests, and includes
@@ -33,3 +31,5 @@ pub(super) fn Fn(EditorAbs:&Path, Types:&[String]) -> serde_json::Value {
 		"include": [format!("{}/**/*.ts", Source.display()), "Stubs.d.ts"]
 	})
 }
+
+use std::path::Path;

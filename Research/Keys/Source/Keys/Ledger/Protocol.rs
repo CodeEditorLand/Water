@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Protocol` of `ResearchKeys::Keys::Ledger`; the parent router contract applies.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
-
-use serde_json::Value;
-
-use crate::Keys::Row::{Method_Signature, Row_Of};
-use crate::Ledger;
-use crate::Row::Row;
-
 /// Reads Protocol.json shapes, methods and proxy order.
 pub(in crate::Keys) fn Fn(
 	WaterDir:&Path,
@@ -124,3 +115,12 @@ pub(in crate::Keys) fn Fn(
 
 	Ok(())
 }
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::Keys::Row::{Method_Signature, Row_Of};
+use crate::Ledger;
+use crate::Row::Row;

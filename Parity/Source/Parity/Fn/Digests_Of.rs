@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Digests_Of` of `Parity::Parity::Fn`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
 /// Digests of the present inputs: schema, dictionary, optional map/reverse/
 /// coverage ledgers, and the resolved events file.
 pub(super) fn Fn(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
@@ -44,3 +39,8 @@ pub(super) fn Fn(WaterDir:&Path, Events:&Path) -> Result<Value, String> {
 
 	serde_json::to_value(Digests).map_err(|Error| Error.to_string())
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;

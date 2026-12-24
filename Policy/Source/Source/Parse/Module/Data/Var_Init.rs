@@ -5,6 +5,29 @@
 //! - `Infer_Var_Init(<Expression>) -> Option<Var_Init>`: infers a variable
 //!   initializer shape.
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Enum {
+	/// `new Class(...)`.
+	New(String),
+
+	/// `accessor.get(IInterface)`.
+	Get(String),
+
+	/// `rpcProtocol.set(_, inner)`.
+	Set(Box<Var_Init>),
+
+	/// A call to a function/factory (`createExtHostQuickOpen(...)`).
+	Call(String),
+
+	/// `...getProxy(MainContext.X)` -> context key `X`.
+	Proxy(String),
+
+	/// Explicit type annotation name.
+	Type(String),
+}
+
+pub mod Default;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -77,26 +100,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use self::Enum as Var_Init;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
-	/// `new Class(...)`.
-	New(String),
-
-	/// `accessor.get(IInterface)`.
-	Get(String),
-
-	/// `rpcProtocol.set(_, inner)`.
-	Set(Box<Var_Init>),
-
-	/// A call to a function/factory (`createExtHostQuickOpen(...)`).
-	Call(String),
-
-	/// `...getProxy(MainContext.X)` -> context key `X`.
-	Proxy(String),
-
-	/// Explicit type annotation name.
-	Type(String),
-}
-
-pub mod Default;

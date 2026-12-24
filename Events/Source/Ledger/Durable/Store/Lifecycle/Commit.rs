@@ -11,10 +11,6 @@
 //!
 //! - A failed truncate is ignored.
 
-use std::io::Write;
-
-use crate::Ledger::Durable::Store::Struct;
-
 impl Struct {
 	/// Appends journal text and syncs it; truncates the file back on failure.
 	pub(in crate::Ledger::Durable::Store) fn Commit(&mut self, Text:&str) -> Result<(), String> {
@@ -40,3 +36,7 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::io::Write;
+
+use crate::Ledger::Durable::Store::Struct;

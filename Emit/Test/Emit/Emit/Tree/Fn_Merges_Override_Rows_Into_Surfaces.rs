@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Tree::Fn_Merges_Override_Rows_Into_Surfaces` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks override rows emit into the override mirror by `Surface`, stay
 /// sorted, and never rewrite generated rows.
 #[test]
@@ -129,3 +125,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

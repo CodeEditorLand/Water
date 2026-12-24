@@ -4,6 +4,14 @@
 //!
 //! - Leaf `Support::Model::Write_Schema` of `Coverage::Test::Coverage`; the parent router contract applies.
 
+/// Writes a typed `Schema.json` into `Dir`.
+pub fn Fn(Dir:&Path) {
+	std::fs::create_dir_all(Dir).expect("create water dir");
+
+	JSON::Write::Fn(&Dir.join("Schema.json"), &crate::Support::Model::Model::Fn())
+		.expect("write Schema.json");
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -23,11 +31,3 @@ use ::Schema::Schema::Shape::{
 	Method_Param::Struct as Method_Param,
 	Model::Struct as Model,
 };
-
-/// Writes a typed `Schema.json` into `Dir`.
-pub fn Fn(Dir:&Path) {
-	std::fs::create_dir_all(Dir).expect("create water dir");
-
-	JSON::Write::Fn(&Dir.join("Schema.json"), &crate::Support::Model::Model::Fn())
-		.expect("write Schema.json");
-}

@@ -4,6 +4,12 @@
 //!
 //! - Leaf `Classification::Document_Digest` of `Policy::Surface::Classify`; the parent router contract applies.
 
+pub(in crate::Surface::Classify) fn Fn(Surfaces:&[Surface_Evidence], Counts:&Counts) -> String {
+	let Value = json!({ "Counts": Counts, "Surfaces": Surfaces });
+
+	Digest::Text::Fn(&Value.to_string())
+}
+
 use std::collections::VecDeque;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::json;
@@ -31,9 +37,3 @@ use crate::Surface::Classify::Classification::Aggregate_Unresolved::Fn as Aggreg
 use crate::Surface::Classify::Classification::Closure_Digest::Fn as Closure_Digest;
 use crate::Surface::Classify::Classification::Row_Digest::Fn as Row_Digest;
 use crate::Surface::Classify::Classification::Count::Fn as Count;
-
-pub(in crate::Surface::Classify) fn Fn(Surfaces:&[Surface_Evidence], Counts:&Counts) -> String {
-	let Value = json!({ "Counts": Counts, "Surfaces": Surfaces });
-
-	Digest::Text::Fn(&Value.to_string())
-}

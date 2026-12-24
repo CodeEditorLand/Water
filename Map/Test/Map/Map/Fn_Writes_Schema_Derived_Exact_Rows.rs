@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Map::Fn_Writes_Schema_Derived_Exact_Rows` of `Map::Test::Map`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use tempfile::TempDir;
-
-use ::Map::Map;
-
-use Hosted::JSON;
-
 /// Proves dictionary surfaces yield sorted unique exact schema rows with no
 /// file or manual provenance.
 #[test]
@@ -83,3 +73,13 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use tempfile::TempDir;
+
+use ::Map::Map;
+
+use Hosted::JSON;

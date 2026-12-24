@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Tree::Fn_Emits_Override_Readme_Example_And_Row_Merge` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the override README example, copied override module and row merge.
 #[test]
 fn Fn() {
@@ -135,3 +131,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

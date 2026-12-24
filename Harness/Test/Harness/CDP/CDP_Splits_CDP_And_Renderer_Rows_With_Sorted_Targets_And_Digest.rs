@@ -4,31 +4,6 @@
 //!
 //! - Leaf `CDP::CDP_Splits_CDP_And_Renderer_Rows_With_Sorted_Targets_And_Digest` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `CDP::Fn` keeps only `CDP` and `Renderer` rows, sorts and dedupes
 /// targets, and digests the compact events array.
 #[test]
@@ -130,3 +105,28 @@ fn Fn() {
 
 	assert_eq!(CDP::Fn::Fn(&Context, &Events).expect("repeat CDP split"), Value);
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

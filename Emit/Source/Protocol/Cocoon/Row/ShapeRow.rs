@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Row::ShapeRow` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
 /// One `MainContext` shape row.
 pub(crate) struct Struct {
 	/// Sorted `$` methods declared on the shape.
@@ -28,3 +24,7 @@ pub(crate) struct Struct {
 	/// Number of methods classified `Upstream` on this shape.
 	pub(crate) Upstream:usize,
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;

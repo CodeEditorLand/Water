@@ -22,17 +22,6 @@
 //! - Only `Node/<builtin>` dictionary entries are consumed; `VSCodeAPI`
 //!   surfaces come from the call graph.
 
-use std::path::Path;
-
-use crate::{
-	Classify,
-	Contract::Model::{
-		Classification::{Effect::Enum as Effect, Strategy::Enum as Strategy},
-		Evidence::Surface_Evidence::Struct as Surface_Evidence,
-		Structure::Graph::Struct as Graph,
-	},
-};
-
 /// Builds explicit rows for parsed protocol shapes and dictionary Node
 /// builtins.
 ///
@@ -103,3 +92,14 @@ pub fn Rows(
 
 	Ok(Rows)
 }
+
+use std::path::Path;
+
+use crate::{
+	Classify,
+	Contract::Model::{
+		Classification::{Effect::Enum as Effect, Strategy::Enum as Strategy},
+		Evidence::Surface_Evidence::Struct as Surface_Evidence,
+		Structure::Graph::Struct as Graph,
+	},
+};

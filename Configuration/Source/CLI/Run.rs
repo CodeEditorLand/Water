@@ -17,10 +17,6 @@
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
 
-use std::path::Path;
-
-use crate::CLI::Verb::Enum;
-
 #[path = "Run/Drain.rs"]
 pub mod Drain;
 
@@ -878,3 +874,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		None => Ok(()),
 	}
 }
+
+use std::path::Path;
+
+use crate::CLI::Verb::Enum;

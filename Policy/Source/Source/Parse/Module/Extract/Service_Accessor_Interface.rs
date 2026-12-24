@@ -4,6 +4,32 @@
 //!
 //! - Leaf `Extract::Service_Accessor_Interface` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) fn Fn(Object:&Expression<'_>) -> Option<String> {
+	let Object = Unwrap_Expression(Object);
+
+	let Expression::CallExpression(Call) = Object else {
+		return None;
+	};
+
+	let Target = Callee_Target(&Call.callee)?;
+
+	if Target != "get" && !Target.ends_with(".get") {
+		return None;
+	}
+
+	let Interface = match Unwrap_Expression(Argument_Expression(
+		Call.arguments.first()?,
+	)?) {
+		Expression::Identifier(ID) => ID.name.to_string(),
+
+		Other => {
+			Callee_Target(Other)?.rsplit('.').next().unwrap_or("").to_string()
+		},
+	};
+
+	if Interface.is_empty() { None } else { Some(Interface) }
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,29 +101,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub(in crate::Source::Parse::Module) fn Fn(Object:&Expression<'_>) -> Option<String> {
-	let Object = Unwrap_Expression(Object);
-
-	let Expression::CallExpression(Call) = Object else {
-		return None;
-	};
-
-	let Target = Callee_Target(&Call.callee)?;
-
-	if Target != "get" && !Target.ends_with(".get") {
-		return None;
-	}
-
-	let Interface = match Unwrap_Expression(Argument_Expression(
-		Call.arguments.first()?,
-	)?) {
-		Expression::Identifier(ID) => ID.name.to_string(),
-
-		Other => {
-			Callee_Target(Other)?.rsplit('.').next().unwrap_or("").to_string()
-		},
-	};
-
-	if Interface.is_empty() { None } else { Some(Interface) }
-}

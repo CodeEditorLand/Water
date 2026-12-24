@@ -4,6 +4,15 @@
 //!
 //! - Leaf `Validate::WaterDir_Validation_Refuses_Empty_Path` of `Harness::Test::Harness`; the parent router contract applies.
 
+/// Proves `Validate::WaterDir` refuses an empty path.
+#[test]
+fn Fn() {
+	assert_eq!(
+		Validate::WaterDir::Fn(Path::new("")),
+		Err("WaterDir_Invalid".into())
+	);
+}
+
 use std::{
 	path::{Path, PathBuf},
 	process::{Command, Stdio},
@@ -28,12 +37,3 @@ use ::Harness::Harness::{
 	Synthetic,
 	Validate,
 };
-
-/// Proves `Validate::WaterDir` refuses an empty path.
-#[test]
-fn Fn() {
-	assert_eq!(
-		Validate::WaterDir::Fn(Path::new("")),
-		Err("WaterDir_Invalid".into())
-	);
-}

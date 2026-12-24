@@ -4,6 +4,16 @@
 //!
 //! - Leaf `Structure::Input_Digest` of `Policy::Contract::Model`; the parent router contract applies.
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Struct {
+	/// Path relative to the Editor root.
+	pub Path:String,
+
+	/// Lowercase hex sha256 of the file bytes.
+	pub Digest:String,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde::{Deserialize, Serialize};
 use crate::Contract::Model::Classification::Effect::Enum as Effect;
@@ -18,13 +28,3 @@ use crate::Contract::Model::Evidence::Observed_Row::Struct as Observed_Row;
 use crate::Contract::Model::Evidence::Observed_Summary::Struct as Observed_Summary;
 use crate::Contract::Model::Evidence::Counts::Struct as Counts;
 use crate::Contract::Model::Output::Struct as Output;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Struct {
-	/// Path relative to the Editor root.
-	pub Path:String,
-
-	/// Lowercase hex sha256 of the file bytes.
-	pub Digest:String,
-}

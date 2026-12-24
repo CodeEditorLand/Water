@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Support::Fixture` of `Flow::Test::Corroboration`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Corroboration, RouteState};
-
 /// Builds a target fixture with one policy-backed observed surface, one
 /// observed surface without a Policy row, one Policy-only surface and an
 /// events ledger.
@@ -86,3 +76,13 @@ pub fn Fn() -> (TempDir, PathBuf) {
 
 	(Temp, Dir)
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Corroboration, RouteState};

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Source::Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text` of `Policy::Test::Scenario`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves the shared `Test_Source` helpers compute paths, positions and
 /// collapsed text.
 #[test]
@@ -39,3 +35,7 @@ fn Fn() {
 
 	assert_eq!(::Policy::Test_Source::Collapsed::Fn(" a \n\t b ", 0, 8), "a b");
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

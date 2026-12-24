@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Build::Build_Refuses_Missing_Patch_On_Configure_Fixture` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// Proves `Node::Build::Fn::Fn` refuses a missing patch as `Patch_Missing` once
 /// `configure` is present.
 #[test]
@@ -31,3 +27,7 @@ fn Fn() {
 		Err("Patch_Missing".to_string())
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

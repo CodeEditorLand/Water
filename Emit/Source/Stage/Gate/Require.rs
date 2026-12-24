@@ -13,12 +13,6 @@
 //!
 //! - Empty requested surfaces are ignored; duplicates are counted once.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use super::Report;
-
 /// Refuses any requested surface that is not `ProductTile` in the R2P2 ledger.
 ///
 /// # Errors
@@ -75,3 +69,9 @@ pub fn Fn(
 
 	Ok(Report)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use super::Report;

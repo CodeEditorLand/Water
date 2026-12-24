@@ -1,7 +1,5 @@
 //! # Addon::Probe::Libuv::Support::Ffi::Dlopen: dlopen foreign binding
 
-use std::ffi::{c_char, c_int, c_void};
-
 #[cfg(unix)]
 unsafe extern "C" {
 
@@ -11,3 +9,5 @@ unsafe extern "C" {
 		Flags:c_int,
 	) -> *mut c_void;
 }
+
+use std::ffi::{c_char, c_int, c_void};

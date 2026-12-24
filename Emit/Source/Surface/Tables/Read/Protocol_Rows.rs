@@ -4,17 +4,6 @@
 //!
 //! - Leaf `Read::Protocol_Rows` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::Tables::Field::Count_Field::Fn as Count_Field;
-use crate::Tables::Row::Protocol::Struct as Protocol;
-use crate::Tables::Row::ProtocolCounts::Struct as ProtocolCounts;
-use crate::Tables::Row::ProtocolShape::Struct as ProtocolShape;
-use crate::Tables::Field::Read_Optional::Fn as Read_Optional;
-
 /// Reads and validates `<WaterDir>/Protocol.json` into shapes and counts.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 	let Some(Value) =
@@ -120,3 +109,14 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 
 	Ok(Some(Protocol { Counts, Shapes }))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::Tables::Field::Count_Field::Fn as Count_Field;
+use crate::Tables::Row::Protocol::Struct as Protocol;
+use crate::Tables::Row::ProtocolCounts::Struct as ProtocolCounts;
+use crate::Tables::Row::ProtocolShape::Struct as ProtocolShape;
+use crate::Tables::Field::Read_Optional::Fn as Read_Optional;

@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Emit::Product::Fn_Passes_Product_Boundary_With_All_ProductTile_Fixture` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks an all-`ProductTile` fixture passes the gate and reports exact
 /// counts.
 #[test]
@@ -51,3 +47,7 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

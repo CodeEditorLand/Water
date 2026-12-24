@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Load_Calls` of `Parity::Parity::Differential::Input`; the parent router contract applies.
 
-use std::path::Path;
-
-use serde_json::Value;
-
-use crate::Parity::Comparison::Differential::Contract::Call::Struct as Call;
-
 /// Reads the raw recorded event rows into deterministic call records.
 pub(in crate::Parity::Comparison::Differential) fn Fn(
 	Path:&Path,
@@ -92,3 +86,9 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	Ok(Calls)
 }
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::Parity::Comparison::Differential::Contract::Call::Struct as Call;

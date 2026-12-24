@@ -7,6 +7,18 @@
 //! - `Assemble(<Surfaces>) -> Classified`: sorts, counts and digests a complete
 //!   surface row set.
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Struct {
+	/// Per-surface evidence rows, sorted by surface id.
+	pub Surfaces:Vec<Surface_Evidence>,
+
+	/// Aggregate counts over all surfaces.
+	pub Counts:Counts,
+
+	/// Digest over the sorted surfaces and counts.
+	pub Digest:String,
+}
+
 use std::collections::VecDeque;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::json;
@@ -34,15 +46,3 @@ use crate::Surface::Classify::Classification::Closure_Digest::Fn as Closure_Dige
 use crate::Surface::Classify::Classification::Row_Digest::Fn as Row_Digest;
 use crate::Surface::Classify::Classification::Count::Fn as Count;
 use crate::Surface::Classify::Classification::Document_Digest::Fn as Document_Digest;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
-	/// Per-surface evidence rows, sorted by surface id.
-	pub Surfaces:Vec<Surface_Evidence>,
-
-	/// Aggregate counts over all surfaces.
-	pub Counts:Counts,
-
-	/// Digest over the sorted surfaces and counts.
-	pub Digest:String,
-}

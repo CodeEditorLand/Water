@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Events::Events_From_Store_Exports_Full_Ledger` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Events::From_Store` exports the full durable ledger: every session
 /// is grouped by its recorded path, including sessions not named in `Target`,
 /// with matching `counts` and flattened `events`.
@@ -104,3 +79,28 @@ fn Fn() {
 
 	assert_eq!(Value["targets"], serde_json::json!(["ws://target/1"]));
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

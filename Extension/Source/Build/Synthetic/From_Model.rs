@@ -4,10 +4,6 @@
 //!
 //! - Leaf `From_Model` of `LibraryExtension::Build::Synthetic`; the parent router contract applies.
 
-use std::path::Path;
-
-use Schema::Schema::Shape::Model::Struct as Model;
-
 /// Writes the synthetic extension package directly from a parsed model.
 ///
 /// # Errors
@@ -26,3 +22,7 @@ pub fn Fn(
 
 	crate::Synthetic::With_Policy::Fn(Model, Dictionary, WaterDir, None, Out)
 }
+
+use std::path::Path;
+
+use Schema::Schema::Shape::Model::Struct as Model;

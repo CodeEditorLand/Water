@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Dts::Missing_VSCode_Dts_Refused` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts a missing file and a non-vscode module block are refused.
 #[test]
 fn Fn() {
@@ -41,3 +37,7 @@ fn Fn() {
 
 	assert!(Error.contains("vscode"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

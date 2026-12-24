@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Support::Assert::Assert_Js_Parses` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Parses generated `extension.js` as CommonJS to prove it is valid JavaScript.
 pub fn Fn(Text:&str) {
 	let Allocator = oxc_allocator::Allocator::default();
@@ -30,3 +22,11 @@ pub fn Fn(Text:&str) {
 		Errors.join("; ")
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

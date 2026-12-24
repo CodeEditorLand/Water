@@ -4,6 +4,36 @@
 //!
 //! - Leaf `Data::Function` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Struct {
+	/// Function or method name.
+	pub Name:String,
+
+	/// Enclosing class or namespace, when any.
+	pub Class:Option<String>,
+
+	/// Parameter names in declaration order.
+	pub Params:Vec<String>,
+
+	/// Call facts collected in the body.
+	pub Calls:Vec<Call>,
+
+	/// Local proxy bindings in this function (`const proxy`, `this._proxy`).
+	pub Proxy_Bindings:BBTreeMap<String, String>,
+
+	/// Local variable initializer types in this function.
+	pub Var_Types:BBTreeMap<String, Var_Init>,
+
+	/// `return new X(...)` class name when present (factory return type).
+	pub Returns_New:Option<String>,
+
+	/// Whether the function is declared `async`.
+	pub Async:bool,
+
+	/// Source span start of the function.
+	pub Span_Start:u32,
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -76,33 +106,3 @@ use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Expo
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
 use self::Struct as Function;
-
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Struct {
-	/// Function or method name.
-	pub Name:String,
-
-	/// Enclosing class or namespace, when any.
-	pub Class:Option<String>,
-
-	/// Parameter names in declaration order.
-	pub Params:Vec<String>,
-
-	/// Call facts collected in the body.
-	pub Calls:Vec<Call>,
-
-	/// Local proxy bindings in this function (`const proxy`, `this._proxy`).
-	pub Proxy_Bindings:BBTreeMap<String, String>,
-
-	/// Local variable initializer types in this function.
-	pub Var_Types:BBTreeMap<String, Var_Init>,
-
-	/// `return new X(...)` class name when present (factory return type).
-	pub Returns_New:Option<String>,
-
-	/// Whether the function is declared `async`.
-	pub Async:bool,
-
-	/// Source span start of the function.
-	pub Span_Start:u32,
-}

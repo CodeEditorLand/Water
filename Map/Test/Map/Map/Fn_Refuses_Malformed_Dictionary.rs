@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Map::Fn_Refuses_Malformed_Dictionary` of `Map::Test::Map`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use tempfile::TempDir;
-
-use ::Map::Map;
-
-use Hosted::JSON;
-
 /// Proves malformed `Dictionary.json` text is refused as `Dictionary_Missing`.
 #[test]
 fn Fn() {
@@ -28,3 +18,13 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use tempfile::TempDir;
+
+use ::Map::Map;
+
+use Hosted::JSON;

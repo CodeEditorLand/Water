@@ -66,11 +66,6 @@
 //! - `schemaDeclared` is the schema declared set while `dictionaryDeclared`
 //!   counts every dictionary surface; `declared` is their union.
 
-use std::path::Path;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::{Value, json};
-
 pub mod Gate;
 
 pub mod Observe;
@@ -245,3 +240,8 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::{Value, json};

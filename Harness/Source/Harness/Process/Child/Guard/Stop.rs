@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Stop` of `Harness::Harness::Process::Child::Guard`; the parent router contract applies.
 
-use std::time::Instant;
-
-use super::Struct;
-use crate::Harness::Process::Child::Contract::{Grace, Poll};
-
 impl Struct {
 	/// Kills the whole process tree and reaps the child; idempotent.
 	///
@@ -82,3 +77,8 @@ impl Struct {
 		}
 	}
 }
+
+use std::time::Instant;
+
+use super::Struct;
+use crate::Harness::Process::Child::Contract::{Grace, Poll};

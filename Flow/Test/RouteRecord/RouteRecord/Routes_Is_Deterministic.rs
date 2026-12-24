@@ -4,12 +4,6 @@
 //!
 //! - Leaf `RouteRecord::Routes_Is_Deterministic` of `Flow::Test::RouteRecord`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
-use tempfile::TempDir;
-
 /// Proves deterministic bytes across repeated runs and distinct directories.
 #[test]
 fn Fn() {
@@ -28,3 +22,9 @@ fn Fn() {
 		std::fs::read(Dir_B.join("Routes.json")).expect("bytes B")
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use tempfile::TempDir;

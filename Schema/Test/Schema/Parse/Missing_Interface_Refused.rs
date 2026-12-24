@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Parse::Missing_Interface_Refused` of `Schema::Test::Schema`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use ::Schema::Schema;
-
 /// Asserts a file without `ILanguageFeaturesService` is refused naming the
 /// interface.
 #[test]
@@ -24,3 +20,7 @@ fn Fn() {
 
 	assert!(Error.contains("ILanguageFeaturesService"), "{Error}");
 }
+
+use std::path::{Path, PathBuf};
+
+use ::Schema::Schema;

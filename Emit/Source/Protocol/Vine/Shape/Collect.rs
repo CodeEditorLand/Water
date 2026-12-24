@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Shape::Collect` of `Emit::Vine`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
-
-use crate::Vine::Shape::ShapeEntry::Struct as ShapeEntry;
-use crate::Vine::Validate::Valid_Identifier::Fn as Valid_Identifier;
-use crate::Vine::Validate::Valid_Method::Fn as Valid_Method;
-
 /// Collects shape rows and explicit method rows keyed by exact shape name.
 pub(crate) fn Fn(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 	let mut By_Shape:BBTreeMap<String, ShapeEntry> = BBTreeMap::new();
@@ -79,3 +71,11 @@ pub(crate) fn Fn(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 
 	Ok(By_Shape)
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use crate::RPC::Row::Struct as Row;
+
+use crate::Vine::Shape::ShapeEntry::Struct as ShapeEntry;
+use crate::Vine::Validate::Valid_Identifier::Fn as Valid_Identifier;
+use crate::Vine::Validate::Valid_Method::Fn as Valid_Method;

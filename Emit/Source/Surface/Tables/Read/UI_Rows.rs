@@ -4,17 +4,6 @@
 //!
 //! - Leaf `Read::UI_Rows` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
-use crate::Tables::Field::Optional_Text::Fn as Optional_Text;
-use crate::Tables::Field::Read_Optional::Fn as Read_Optional;
-use crate::Tables::Field::Text_Field::Fn as Text_Field;
-use crate::Tables::Row::UI::Struct as UI;
-use crate::Tables::Row::UIRow::Struct as UIRow;
-
 /// Reads and validates `<WaterDir>/UI.json` into sorted scenario rows.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<UI>, String> {
 	let Some(Value) = Read_Optional(WaterDir, "UI.json", "UI_Invalid")? else {
@@ -68,3 +57,14 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<UI>, String> {
 
 	Ok(Some(UI { Rows }))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;
+
+use crate::Tables::Field::Optional_Text::Fn as Optional_Text;
+use crate::Tables::Field::Read_Optional::Fn as Read_Optional;
+use crate::Tables::Field::Text_Field::Fn as Text_Field;
+use crate::Tables::Row::UI::Struct as UI;
+use crate::Tables::Row::UIRow::Struct as UIRow;

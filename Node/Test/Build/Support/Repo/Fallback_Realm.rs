@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Support::Repo::Fallback_Realm` of `Node::Test::Build`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use tempfile::TempDir;
-
 /// The logged realm source placed after 212 filler lines.
 pub fn Fn() -> String {
 	let mut Text = crate::Support::Repo::Filler::Fn(212);
@@ -16,3 +12,7 @@ pub fn Fn() -> String {
 
 	Text
 }
+
+use std::path::{Path, PathBuf};
+
+use tempfile::TempDir;

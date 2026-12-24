@@ -4,6 +4,58 @@
 //!
 //! - Leaf `Extract::Collect_Expression_Function` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) fn Fn<'a>(
+	Name:&str,
+
+	Expression:&Expression<'a>,
+
+	Text:&'a str,
+) -> Function {
+	let mut Collector = Function_Collector {
+		Text,
+
+		Calls:Vec::new(),
+
+		Var_Inits:BBTreeMap::new(),
+
+		Assignments:Vec::new(),
+
+		Returns:Vec::new(),
+
+		Proxy_Bindings:BBTreeMap::new(),
+
+		Vars:BBTreeMap::new(),
+
+		Returns_New:None,
+	};
+
+	Collector.visit_expression(Expression);
+
+	for Call in &mut Collector.Calls {
+		Call.ReturnUsed = true;
+	}
+
+	Function {
+		Name:Name.to_string(),
+
+		Class:None,
+
+		Params:Vec::new(),
+
+		Calls:Collector.Calls,
+
+		Proxy_Bindings:Collector.Proxy_Bindings,
+
+		Var_Types:Collector.Vars,
+
+		Returns_New:New_Class_From_Expression(Expression),
+
+		Async:false,
+
+		Span_Start:Expression.span().start,
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,55 +127,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub(in crate::Source::Parse::Module) fn Fn<'a>(
-	Name:&str,
-
-	Expression:&Expression<'a>,
-
-	Text:&'a str,
-) -> Function {
-	let mut Collector = Function_Collector {
-		Text,
-
-		Calls:Vec::new(),
-
-		Var_Inits:BBTreeMap::new(),
-
-		Assignments:Vec::new(),
-
-		Returns:Vec::new(),
-
-		Proxy_Bindings:BBTreeMap::new(),
-
-		Vars:BBTreeMap::new(),
-
-		Returns_New:None,
-	};
-
-	Collector.visit_expression(Expression);
-
-	for Call in &mut Collector.Calls {
-		Call.ReturnUsed = true;
-	}
-
-	Function {
-		Name:Name.to_string(),
-
-		Class:None,
-
-		Params:Vec::new(),
-
-		Calls:Collector.Calls,
-
-		Proxy_Bindings:Collector.Proxy_Bindings,
-
-		Var_Types:Collector.Vars,
-
-		Returns_New:New_Class_From_Expression(Expression),
-
-		Async:false,
-
-		Span_Start:Expression.span().start,
-	}
-}

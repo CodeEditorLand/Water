@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Support::Kinds` of `ResearchKeys::Test::Keys`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-
-use ResearchKeys::{Keys, Row::Row};
-
 /// Counts rows by `Kind`.
 pub fn Fn(Rows:&[Row]) -> BBTreeMap<String, usize> {
 	let mut Out = BBTreeMap::new();
@@ -20,3 +14,9 @@ pub fn Fn(Rows:&[Row]) -> BBTreeMap<String, usize> {
 
 	Out
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+
+use ResearchKeys::{Keys, Row::Row};

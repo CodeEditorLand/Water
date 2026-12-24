@@ -4,9 +4,6 @@
 //!
 //! - Leaf `Policy_Value` of `LibraryExtension::Build::Policy`; the parent router contract applies.
 
-use super::{Entry, Is_Skip};
-use super::Policy_Surface::Struct as Policy_Surface;
-
 /// Renders the generated `FuzzSkip.json` value: per-strategy maps in policy
 /// order. `FuzzSkip` (Skip or External) keeps full entries; `Fuzzable` (Fuzz)
 /// stays a surface-name list for backwards compatibility; `Mock`
@@ -40,3 +37,6 @@ pub fn Fn(Surfaces:&[Policy_Surface]) -> serde_json::Value {
 		"Sandbox": Sandbox,
 	})
 }
+
+use super::{Entry, Is_Skip};
+use super::Policy_Surface::Struct as Policy_Surface;

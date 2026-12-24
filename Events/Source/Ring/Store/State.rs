@@ -9,8 +9,6 @@
 //!
 //! - A plain record; callers lock it and maintain `Count`.
 
-use bbtree::unsync::BBTreeMap;
-
 /// The store state: ordered rows, next sequence, current count.
 pub struct Struct {
 	/// Rows keyed by sequence.
@@ -22,3 +20,5 @@ pub struct Struct {
 	/// Number of rows in `Map`.
 	pub Count:usize,
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Activate::Activate_Config_Data_Has_Empty_Models_And_Scopes` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Activate::Data::Config_Data::Fn` has empty contents, keys and overrides for
 /// every scope and empty folders/scopes.
 #[test]
@@ -54,3 +29,28 @@ fn Fn() {
 
 	assert_eq!(Config["configurationScopes"], serde_json::json!([]));
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

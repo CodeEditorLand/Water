@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Synthetic::Synthetic_Build_Emits_API_JSON_From_Fixture_Schema` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 #[test]
 fn Fn() {
 	let Model = crate::Support::Model::Fixture_Schema_Model::Fn();
@@ -130,3 +122,11 @@ fn Fn() {
 
 	assert!(Extension_Text.contains("const __WaterSyntheticExtras = {};"));
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

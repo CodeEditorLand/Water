@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Config_Data` of `Harness::Harness::Stage::Activate::Data`; the parent router contract applies.
 
-use serde_json::{Value, json};
-
 /// The `Configuration` data `ExtHostConfiguration.$initializeConfiguration`
 /// parses: six empty models, no folders and no configuration scopes.
 pub fn Fn() -> Value {
@@ -22,3 +20,5 @@ pub fn Fn() -> Value {
 		"workspace": Model()
 	})
 }
+
+use serde_json::{Value, json};

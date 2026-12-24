@@ -15,8 +15,6 @@
 //! - Clones every row and holds the lock for the whole scan.
 //! - Does not clear `Next`; a later `Push` continues from the last sequence.
 
-use bbtree::unsync::BBTreeMap;
-
 /// Takes all rows from the store in sequence order.
 ///
 /// # Errors
@@ -39,3 +37,5 @@ pub fn Fn() -> Result<Vec<crate::Record::Row::Struct>, String> {
 
 	Ok(Out)
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -4,24 +4,6 @@
 //!
 //! - Leaf `Fn` of `Harness::Harness::Process::Supervisor`; the parent router contract applies.
 
-use std::path::Path;
-
-use serde_json::Value;
-
-use crate::Harness::{
-	Activate,
-	Environment,
-	ExtHost,
-	Launch,
-	Live,
-	Logs,
-	Synthetic,
-	Validate,
-};
-
-use super::Stage::{Finish, Inspector_Ports, Run, Server_Cache};
-use super::Store_Open;
-
 /// Runs the full live harness and returns the drained events JSON.
 ///
 /// `Editor` is the VS Code checkout, `WaterDir` is the harness output root
@@ -104,3 +86,21 @@ pub async fn Fn(
 
 	Finish::Fn(Outcome, Stopped, Logs::Capture(WaterDir))
 }
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::Harness::{
+	Activate,
+	Environment,
+	ExtHost,
+	Launch,
+	Live,
+	Logs,
+	Synthetic,
+	Validate,
+};
+
+use super::Stage::{Finish, Inspector_Ports, Run, Server_Cache};
+use super::Store_Open;

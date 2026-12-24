@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Product::ProductRow` of `Emit::Cocoon`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
 /// One validated `RouteState.json` product row.
 pub(crate) struct Struct {
 	/// Whether the row is corroborated (`true` required).
@@ -19,3 +15,7 @@ pub(crate) struct Struct {
 	/// Ledger state (`ProductTile` required).
 	pub(crate) State:String,
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;

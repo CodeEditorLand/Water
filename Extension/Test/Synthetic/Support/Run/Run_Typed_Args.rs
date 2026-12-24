@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Support::Run::Run_Typed_Args` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Installs the `vscode` stub into `Out/node_modules`, runs the typed-args
 /// harness with `node` for `Surfaces`, and parses its JSON output.
 pub fn Fn(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
@@ -39,3 +31,11 @@ pub fn Fn(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 
 	serde_json::from_str(Text.trim()).expect("typed args JSON")
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

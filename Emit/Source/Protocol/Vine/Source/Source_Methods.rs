@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Source::Source_Methods` of `Emit::Vine`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
-
-use crate::Vine::Source::Protocol_Path::Fn as Protocol_Path;
-
 /// Derives each shape's `$` methods from `extHost.protocol.ts` when present,
 /// else from `<WaterDir>/Protocol.json` `shapeMethods`.
 pub(crate) fn Fn(
@@ -27,3 +21,9 @@ pub(crate) fn Fn(
 
 	Ok(Protocol.Shape_Methods)
 }
+
+use std::path::{Path, PathBuf};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use crate::RPC::Row::Struct as Row;
+
+use crate::Vine::Source::Protocol_Path::Fn as Protocol_Path;

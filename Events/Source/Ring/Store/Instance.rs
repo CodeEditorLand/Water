@@ -9,8 +9,8 @@
 //!
 //! - An empty cell; `Store::Fn` initialises it.
 
-use std::sync::{Mutex, OnceLock};
-
 /// The process-wide store, initialised on first access.
 pub(super) static Const:OnceLock<Mutex<super::State::Struct>> =
 	OnceLock::new();
+
+use std::sync::{Mutex, OnceLock};

@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Corroboration::Corroboration_Disagreement_Stays_Gap` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves an observed row whose corroboration disagrees stays `Gap` with a
 /// `Disagreement` classification and witness.
 #[test]
@@ -90,3 +80,13 @@ fn Fn() {
 
 	RouteState::Check::Fn(&Dir).expect("ledger check");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

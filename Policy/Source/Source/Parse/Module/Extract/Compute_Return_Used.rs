@@ -4,6 +4,60 @@
 //!
 //! - Leaf `Extract::Compute_Return_Used` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) fn Fn(Collector:&Function_Collector<'_>) -> BBTreeSet<u32> {
+	let mut Used_Calls:BBTreeSet<u32> = BBTreeSet::new();
+
+	let mut Used_Vars:BBTreeSet<String> = BBTreeSet::new();
+
+	for Facts in &Collector.Returns {
+		Used_Calls.extend(Facts.Call_Spans.iter().copied());
+
+		Used_Vars.extend(Facts.Refs.iter().cloned());
+	}
+
+	loop {
+		let mut Changed = false;
+
+		for (Name, Facts) in &Collector.Var_Inits {
+			if Used_Vars.contains(Name) {
+				for Span in &Facts.Call_Spans {
+					if Used_Calls.insert(*Span) {
+						Changed = true;
+					}
+				}
+
+				for Ref in &Facts.Refs {
+					if Used_Vars.insert(Ref.clone()) {
+						Changed = true;
+					}
+				}
+			}
+		}
+
+		for (Name, Facts) in &Collector.Assignments {
+			if Used_Vars.contains(Name) {
+				for Span in &Facts.Call_Spans {
+					if Used_Calls.insert(*Span) {
+						Changed = true;
+					}
+				}
+
+				for Ref in &Facts.Refs {
+					if Used_Vars.insert(Ref.clone()) {
+						Changed = true;
+					}
+				}
+			}
+		}
+
+		if !Changed {
+			break;
+		}
+	}
+
+	Used_Calls
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,57 +129,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub(in crate::Source::Parse::Module) fn Fn(Collector:&Function_Collector<'_>) -> BBTreeSet<u32> {
-	let mut Used_Calls:BBTreeSet<u32> = BBTreeSet::new();
-
-	let mut Used_Vars:BBTreeSet<String> = BBTreeSet::new();
-
-	for Facts in &Collector.Returns {
-		Used_Calls.extend(Facts.Call_Spans.iter().copied());
-
-		Used_Vars.extend(Facts.Refs.iter().cloned());
-	}
-
-	loop {
-		let mut Changed = false;
-
-		for (Name, Facts) in &Collector.Var_Inits {
-			if Used_Vars.contains(Name) {
-				for Span in &Facts.Call_Spans {
-					if Used_Calls.insert(*Span) {
-						Changed = true;
-					}
-				}
-
-				for Ref in &Facts.Refs {
-					if Used_Vars.insert(Ref.clone()) {
-						Changed = true;
-					}
-				}
-			}
-		}
-
-		for (Name, Facts) in &Collector.Assignments {
-			if Used_Vars.contains(Name) {
-				for Span in &Facts.Call_Spans {
-					if Used_Calls.insert(*Span) {
-						Changed = true;
-					}
-				}
-
-				for Ref in &Facts.Refs {
-					if Used_Vars.insert(Ref.clone()) {
-						Changed = true;
-					}
-				}
-			}
-		}
-
-		if !Changed {
-			break;
-		}
-	}
-
-	Used_Calls
-}

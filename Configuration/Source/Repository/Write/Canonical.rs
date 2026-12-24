@@ -10,8 +10,6 @@
 //!
 //! - Relies on `Row` field order for JSON key order and does not sort keys.
 
-use super::Row::Struct as Row;
-
 /// Renders a tile to canonical JSON text with a trailing newline.
 pub fn Fn(Tile:&crate::Tile::Struct) -> String {
 	format!(
@@ -46,3 +44,5 @@ pub fn Fn(Tile:&crate::Tile::Struct) -> String {
 		.unwrap_or_default()
 	)
 }
+
+use super::Row::Struct as Row;

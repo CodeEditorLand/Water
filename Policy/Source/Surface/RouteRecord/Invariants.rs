@@ -5,6 +5,8 @@
 //! - `Invariants() -> &'static [&'static str]` returns the invariant rule texts
 //!   used by the combination validator and emitted route table.
 
+pub fn Fn() -> &'static [&'static str] { &INVARIANTS }
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use crate::Surface::RouteRecord::Constants::Shells::Const as SHELLS;
@@ -24,5 +26,3 @@ use crate::Surface::RouteRecord::Named_Rows::Fn as Named_Rows;
 use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
-
-pub fn Fn() -> &'static [&'static str] { &INVARIANTS }

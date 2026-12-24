@@ -4,31 +4,6 @@
 //!
 //! - Leaf `Events::Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target` of `Harness::Test::Harness`; the parent router contract applies.
 
-use std::{
-	path::{Path, PathBuf},
-	process::{Command, Stdio},
-};
-
-use ::Harness::Harness::{
-	self,
-	Activate,
-	CDP,
-	Child,
-	Environment,
-	Events,
-	ExtHost,
-	Home,
-	Launch,
-	Live,
-	Logs,
-	Probe,
-	Ready,
-	Server,
-	Supervisor,
-	Synthetic,
-	Validate,
-};
-
 /// Proves `Events::Merge` dedupes live rows, records the drain target session
 /// and persists across reopen.
 #[test]
@@ -86,3 +61,28 @@ fn Fn() {
 
 	assert_eq!(::Events::Ledger::Durable::Store::Struct::Open(&File).unwrap().Count_All(), 2);
 }
+
+use std::{
+	path::{Path, PathBuf},
+	process::{Command, Stdio},
+};
+
+use ::Harness::Harness::{
+	self,
+	Activate,
+	CDP,
+	Child,
+	Environment,
+	Events,
+	ExtHost,
+	Home,
+	Launch,
+	Live,
+	Logs,
+	Probe,
+	Ready,
+	Server,
+	Supervisor,
+	Synthetic,
+	Validate,
+};

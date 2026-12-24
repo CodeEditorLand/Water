@@ -8,10 +8,6 @@
 //!
 //! - Pure delegate; refusals and output are owned by `Policy::Fn`.
 
-use std::path::Path;
-
-use serde_json::Value;
-
 /// Alias for `Fn`, for callers that prefer the noun.
 ///
 /// # Errors
@@ -20,3 +16,7 @@ use serde_json::Value;
 pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
 	super::Fn(Editor, Out)
 }
+
+use std::path::Path;
+
+use serde_json::Value;

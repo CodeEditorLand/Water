@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Field::Text_Field` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
 /// Reads a required string field.
 pub(crate) fn Fn(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String> {
 	Value
@@ -17,3 +12,8 @@ pub(crate) fn Fn(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String>
 		.map(str::to_string)
 		.ok_or_else(|| format!("{}:{}", Prefix, Name))
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;

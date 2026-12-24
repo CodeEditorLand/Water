@@ -16,11 +16,6 @@
 //! - Numbers only: no prose, no timestamps, no links or file pointers.
 //! - Missing coverage, parity or receipt ledgers render as zeros.
 
-use std::path::Path;
-
-use Hosted::Markdown;
-use serde_json::{Value, json};
-
 /// Renders the generated goals Markdown from the Water ledgers.
 ///
 /// # Errors
@@ -161,3 +156,8 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 		Markdown::Block::Bullet::Fn(&Parity_Bullets),
 	]))
 }
+
+use std::path::Path;
+
+use Hosted::Markdown;
+use serde_json::{Value, json};

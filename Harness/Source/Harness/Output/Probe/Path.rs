@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Path` of `Harness::Harness::Output::Probe`; the parent router contract applies.
 
-use std::path::Path;
-
-use super::Resolve;
-
 /// Resolves from `WATER_PROBE_PATH`, or `WaterDir` and the Land default.
 ///
 /// # Errors
@@ -18,3 +14,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 	Resolve::Fn(WaterDir, &Given)
 }
+
+use std::path::Path;
+
+use super::Resolve;

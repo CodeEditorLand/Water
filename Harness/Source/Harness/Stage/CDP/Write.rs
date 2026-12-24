@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Write` of `Harness::Harness::Stage::CDP`; the parent router contract applies.
 
-use serde_json::Value;
-
-use crate::Harness::Output::Events;
-
 /// Builds and writes `<WaterDir>/Harness/CDP.json`.
 ///
 /// # Errors
@@ -26,3 +22,7 @@ pub fn Fn(
 
 	Ok(Value)
 }
+
+use serde_json::Value;
+
+use crate::Harness::Output::Events;

@@ -17,9 +17,6 @@
 
 #![allow(deprecated)]
 
-use napi::NapiRaw;
-use napi_derive::module_exports;
-
 /// Module registration hook.
 #[module_exports]
 pub fn Fn(exports:napi::JsObject, env:napi::Env) -> napi::Result<()> {
@@ -27,3 +24,6 @@ pub fn Fn(exports:napi::JsObject, env:napi::Env) -> napi::Result<()> {
 
 	super::Install::Fn(&env, RawExports)
 }
+
+use napi::NapiRaw;
+use napi_derive::module_exports;

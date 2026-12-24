@@ -13,10 +13,6 @@
 //! - Only metadata present in `Meta` is attached; a missing entry falls back to
 //!   the metadata-free row.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use crate::Surface::Identity::{Meta, Row, Surface};
-
 /// Returns declared-left-join rows with explicit metadata for `Declared` and
 /// `Observed`.
 pub fn Fn(
@@ -60,3 +56,7 @@ pub fn Fn(
 
 	Rows
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::Surface::Identity::{Meta, Row, Surface};

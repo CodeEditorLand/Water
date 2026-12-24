@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Corroboration::Corroboration_Marks_Observed_Rows_Corroborated` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves an observed row with an independent agreeing corroboration row
 /// becomes `Corroborated`, never `ProductTile`.
 #[test]
@@ -104,3 +94,13 @@ fn Fn() {
 
 	assert!(Detail.contains("ProductTile 0"), "{Detail}");
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

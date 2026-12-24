@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Value::Method_Value` of `Emit::Tables`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use Syntactic::TypeScript::Machine;
-
 /// Composes one protocol method row as a typed inline object value.
 pub(crate) fn Fn(
 	Shape:&str,
@@ -22,3 +17,8 @@ pub(crate) fn Fn(
 		("shape".to_string(), Value::String(Shape.to_string())),
 	])
 }
+
+use std::path::Path;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use Syntactic::TypeScript::Machine;

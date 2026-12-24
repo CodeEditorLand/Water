@@ -11,8 +11,6 @@
 //! - Returns the `serde_json` parse error text when `Text` is not JSON, or
 //!   `Row_Port_Missing` from `From_Value`.
 
-use super::Struct;
-
 impl Struct {
 	/// Parses a row from one JSON object string.
 	///
@@ -27,3 +25,5 @@ impl Struct {
 		Self::From_Value(&Value)
 	}
 }
+
+use super::Struct;

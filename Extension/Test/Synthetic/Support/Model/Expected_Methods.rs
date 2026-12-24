@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Support::Model::Expected_Methods` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// The `languages.register*Provider` method names of `Model`, in schema order.
 pub fn Fn(Model:&Model) -> Vec<String> {
 	Model
@@ -25,3 +17,11 @@ pub fn Fn(Model:&Model) -> Vec<String> {
 		.map(|Method| Method.Name.clone())
 		.collect()
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

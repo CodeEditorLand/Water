@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Routes::RouteRowsCoverShapesAndDictionaryNodes` of `Policy::Test::Policy`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::Value;
-
 #[test]
 fn Fn() {
 	let Out = tempfile::tempdir().expect("temp out");
@@ -56,3 +52,7 @@ fn Fn() {
 		"node row reason must be non-empty"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;

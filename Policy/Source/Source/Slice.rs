@@ -10,7 +10,7 @@
 //!
 //! - Empty, reversed or non-UTF-8-boundary ranges return an empty string.
 
-use oxc_span::Span;
-
 /// Slices a span and collapses whitespace runs to single spaces.
 pub fn Fn(Text:&str, Span:Span) -> String { Schema::Schema::Collect::Slice::Fn(Text, Span) }
+
+use oxc_span::Span;

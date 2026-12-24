@@ -4,6 +4,10 @@
 //!
 //! - Leaf `Constants::Workbenches` of `Policy::Surface::RouteRecord`; the parent router contract applies.
 
+/// Core workbench dimension values (Variants §8).
+pub const Const:[&str; 6] =
+	["Server", "Static", "Bundled", "Sky", "Desktop", "None"];
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use crate::Surface::RouteRecord::Constants::Shells::Const as SHELLS;
@@ -23,7 +27,3 @@ use crate::Surface::RouteRecord::Named_Rows::Fn as Named_Rows;
 use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
-
-/// Core workbench dimension values (Variants §8).
-pub const Const:[&str; 6] =
-	["Server", "Static", "Bundled", "Sky", "Desktop", "None"];

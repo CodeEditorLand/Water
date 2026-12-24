@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Refuse::Refuses_Product_Research_Dependency` of `ResearchKeys::Test::Boundary`; the parent router contract applies.
 
-use std::path::PathBuf;
-
-use ResearchKeys::Boundary;
-
 /// Proves a product manifest dependency on `ResearchKeys` fails the gate.
 #[test]
 fn Fn() {
@@ -44,3 +40,7 @@ fn Fn() {
 		"{Error}"
 	);
 }
+
+use std::path::PathBuf;
+
+use ResearchKeys::Boundary;

@@ -19,22 +19,6 @@
 //! - Optional parameters still receive a sample argument; only a rest parameter
 //!   becomes a spread argument.
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		Argument,
-		ArrayExpressionElement,
-		Expression,
-		ObjectPropertyKind,
-		PropertyKey,
-	},
-	builder::AstBuilder,
-};
-use oxc_span::SPAN;
-use Schema::Schema::Shape::API_Param::Struct as API_Param;
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
 pub(super) mod API_Arg;
 
 mod Sample_Type;
@@ -59,3 +43,19 @@ pub(super) fn Params(Method:&Method) -> Result<&[Method_Param], String> {
 
 	Ok(&Method.Params)
 }
+
+use oxc_allocator::Allocator;
+use oxc_ast::{
+	ast::{
+		Argument,
+		ArrayExpressionElement,
+		Expression,
+		ObjectPropertyKind,
+		PropertyKey,
+	},
+	builder::AstBuilder,
+};
+use oxc_span::SPAN;
+use Schema::Schema::Shape::API_Param::Struct as API_Param;
+use Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Method_Param::Struct as Method_Param;

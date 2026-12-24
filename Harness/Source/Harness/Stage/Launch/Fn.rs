@@ -4,13 +4,6 @@
 //!
 //! - Leaf `Fn` of `Harness::Harness::Stage::Launch`; the parent router contract applies.
 
-use std::{
-	path::Path,
-	process::{Command, Stdio},
-};
-
-use super::Settings::Struct as Settings;
-
 /// Spawns the server child in `ServerRoot`.
 ///
 /// # Errors
@@ -58,9 +51,9 @@ pub fn Fn(
 
 	#[cfg(unix)]
 	{
-		use std::os::unix::process::CommandExt;
-
 		Process.process_group(0);
+
+		use std::os::unix::process::CommandExt;
 	}
 
 	Ok(crate::Harness::Child::Guard::Struct::New(Process.spawn().map_err(
@@ -75,3 +68,10 @@ pub fn Fn(
 		},
 	)?))
 }
+
+use std::{
+	path::Path,
+	process::{Command, Stdio},
+};
+
+use super::Settings::Struct as Settings;

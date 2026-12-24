@@ -1,7 +1,5 @@
 //! # Addon::Probe::Libuv::Support::Ffi::Dlsym: dlsym foreign binding
 
-use std::ffi::{c_char, c_void};
-
 #[cfg(unix)]
 unsafe extern "C" {
 
@@ -11,3 +9,5 @@ unsafe extern "C" {
 		Symbol:*const c_char,
 	) -> *mut c_void;
 }
+
+use std::ffi::{c_char, c_void};

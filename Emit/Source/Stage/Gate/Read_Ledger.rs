@@ -13,13 +13,6 @@
 //!
 //! - Reads the ledger independently instead of depending on `Flow::RouteState`.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-
-use super::{Row_Text, Schema, States};
-
 /// Validates the ledger and returns its `ProductTile` surface set plus total
 /// ledger row count.
 pub(super) fn Fn(
@@ -160,3 +153,10 @@ pub(super) fn Fn(
 
 	Ok((Row_Product, Rows.len()))
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+
+use super::{Row_Text, Schema, States};

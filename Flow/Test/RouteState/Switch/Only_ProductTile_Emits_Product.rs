@@ -4,16 +4,6 @@
 //!
 //! - Leaf `Switch::Only_ProductTile_Emits_Product` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves only `ProductTile` emits product rows.
 #[test]
 fn Fn() {
@@ -29,3 +19,13 @@ fn Fn() {
 
 	assert!(!RouteState::Switch::Emits_Product::Fn(State::Gap));
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -4,11 +4,11 @@
 //!
 //! - Leaf `Support::Text::Squash` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Removes all whitespace from `Text` for structural comparisons.
 pub(crate) fn Fn(Text:&str) -> String {
 	Text.chars().filter(|Each| !Each.is_whitespace()).collect()
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

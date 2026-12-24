@@ -12,13 +12,6 @@
 //!
 //! - A missing or malformed `Protocol.json` is ignored.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Shape::Model::Struct as Model;
-
-use crate::Coverage::Support::Insert;
-
 /// Candidate surfaces from the dictionary plus schema namespace methods and
 /// exported API functions, keyed by their exact `VSCodeAPI/<ns>/<name>` path.
 pub(crate) fn Fn(
@@ -73,3 +66,10 @@ pub(crate) fn Fn(
 
 	Out
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+use Schema::Schema::Shape::Model::Struct as Model;
+
+use crate::Coverage::Support::Insert;

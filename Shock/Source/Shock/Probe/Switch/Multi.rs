@@ -16,8 +16,6 @@
 //! - Blank target entries are filtered out, so output can be shorter than the
 //!   input slice.
 
-use super::ValidateMode;
-
 /// Switches the probe in every target concurrently, preserving target order.
 ///
 /// # Errors
@@ -52,3 +50,5 @@ pub async fn Fn(
 	}))
 	.await)
 }
+
+use super::ValidateMode;

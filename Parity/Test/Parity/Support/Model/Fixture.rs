@@ -4,6 +4,21 @@
 //!
 //! - Leaf `Support::Model::Fixture` of `Parity::Test::Parity`; the parent router contract applies.
 
+/// Base fixture: schema, dictionary and reverse stubs, no events.
+pub fn Fn() -> TempDir {
+	let Root = tempfile::tempdir().expect("temp dir");
+
+	let Dir = Root.path().join("Water");
+
+	crate::Support::Model::Write_Schema::Fn(&Dir);
+
+	crate::Support::Model::Write_Dictionary::Fn(&Dir);
+
+	crate::Support::Model::Write_Stubs::Fn(&Dir);
+
+	Root
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
@@ -25,18 +40,3 @@ use ::Schema::Schema::Shape::Method::Struct as Method;
 use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 use ::Schema::Schema::Shape::Model::Struct as Model;
-
-/// Base fixture: schema, dictionary and reverse stubs, no events.
-pub fn Fn() -> TempDir {
-	let Root = tempfile::tempdir().expect("temp dir");
-
-	let Dir = Root.path().join("Water");
-
-	crate::Support::Model::Write_Schema::Fn(&Dir);
-
-	crate::Support::Model::Write_Dictionary::Fn(&Dir);
-
-	crate::Support::Model::Write_Stubs::Fn(&Dir);
-
-	Root
-}

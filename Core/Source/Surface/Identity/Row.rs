@@ -11,8 +11,6 @@
 //!
 //! - A plain record; it does not validate or derive its fields.
 
-use super::{Kind, Surface};
-
 /// One deterministic surface row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Struct {
@@ -37,3 +35,5 @@ pub struct Struct {
 	/// Whether the surface was observed.
 	pub Observed:bool,
 }
+
+use super::{Kind, Surface};

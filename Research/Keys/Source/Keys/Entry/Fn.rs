@@ -4,12 +4,6 @@
 //!
 //! - Leaf `Fn` of `ResearchKeys::Keys::Entry`; the parent router contract applies.
 
-use std::collections::BTreeSet;
-use std::path::Path;
-
-use crate::Keys::Ledger::{Dictionary, Map, Policy, Protocol, Schema};
-use crate::Row::Row;
-
 /// Derives the sorted research keys from the existing Water ledgers.
 ///
 /// # Errors
@@ -31,3 +25,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Vec<Row>, String> {
 
 	Ok(Rows.into_iter().collect())
 }
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use crate::Keys::Ledger::{Dictionary, Map, Policy, Protocol, Schema};
+use crate::Row::Row;

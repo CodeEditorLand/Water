@@ -5,6 +5,20 @@
 //! - `Proxy_Key_From_Expression(<Expression>) -> Option<String>`: reads the
 //!   context key from `getProxy(MainContext.X)`.
 
+pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
+	let Expression::CallExpression(Call) = Unwrap_Expression(Expression) else {
+		return None;
+	};
+
+	if !Callee_Target(&Call.callee)?.ends_with("getProxy") {
+		return None;
+	}
+
+	let Chain = Callee_Target(Argument_Expression(Call.arguments.first()?)?)?;
+
+	Some(Chain.rsplit('.').next().unwrap_or("").to_string())
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -76,17 +90,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
-	let Expression::CallExpression(Call) = Unwrap_Expression(Expression) else {
-		return None;
-	};
-
-	if !Callee_Target(&Call.callee)?.ends_with("getProxy") {
-		return None;
-	}
-
-	let Chain = Callee_Target(Argument_Expression(Call.arguments.first()?)?)?;
-
-	Some(Chain.rsplit('.').next().unwrap_or("").to_string())
-}

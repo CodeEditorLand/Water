@@ -4,6 +4,14 @@
 //!
 //! - Leaf `Server::Server_Target_Uses_Rest_Default_Layout` of `Harness::Test::Harness`; the parent router contract applies.
 
+/// Proves `Server::Target` ends in `Target/Microsoft/VSCode`.
+#[test]
+fn Fn() {
+	assert!(
+		Server::Tree::Target::Fn(Path::new("/rest")).ends_with("Target/Microsoft/VSCode")
+	);
+}
+
 use std::{
 	path::{Path, PathBuf},
 	process::{Command, Stdio},
@@ -28,11 +36,3 @@ use ::Harness::Harness::{
 	Synthetic,
 	Validate,
 };
-
-/// Proves `Server::Target` ends in `Target/Microsoft/VSCode`.
-#[test]
-fn Fn() {
-	assert!(
-		Server::Tree::Target::Fn(Path::new("/rest")).ends_with("Target/Microsoft/VSCode")
-	);
-}

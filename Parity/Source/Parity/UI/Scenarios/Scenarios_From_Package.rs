@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Scenarios_From_Package` of `Parity::Parity::UI::Scenarios`; the parent router contract applies.
 
-use serde_json::{Value, json};
-
 /// Builds deterministic scenarios from `contributes.commands`, `menus` and
 /// `views`.
 pub fn Fn(Package:&Value) -> Vec<Value> {
@@ -105,3 +103,5 @@ pub fn Fn(Package:&Value) -> Vec<Value> {
 
 	Out
 }
+
+use serde_json::{Value, json};

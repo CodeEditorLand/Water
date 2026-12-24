@@ -4,15 +4,6 @@
 //!
 //! - Leaf `Record::Method_Rows` of `Emit::RPC`; the parent router contract applies.
 
-use std::path::Path;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use proc_macro2::TokenStream;
-use quote::quote;
-
-use crate::RPC::Record::Method_Row::Struct as Method_Row;
-use crate::RPC::Row::Struct as Row;
-use crate::RPC::Side_Of::Fn as Side_Of;
-
 /// Collects method rows for resolved shapes from rows and `shapeMethods`.
 pub(crate) fn Fn(
 	Rows:&[Row],
@@ -69,3 +60,12 @@ pub(crate) fn Fn(
 
 	By_Surface.into_iter().map(|(_, Row)| Row).collect()
 }
+
+use std::path::Path;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::RPC::Record::Method_Row::Struct as Method_Row;
+use crate::RPC::Row::Struct as Row;
+use crate::RPC::Side_Of::Fn as Side_Of;

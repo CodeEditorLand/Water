@@ -4,11 +4,6 @@
 //!
 //! - Leaf `Route::Fn_Emits_Route_Table_And_Module_Index` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use ::Emit::{Emit, Route};
-
 /// Proves `Emit::Fn` emits a sorted product route table, invariant list,
 /// counts, digest, lookup and module index that compile.
 #[test]
@@ -201,3 +196,8 @@ fn Fn() {
 
 	drop(Root);
 }
+
+use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
+use tempfile::TempDir;
+use ::Emit::{Emit, Route};

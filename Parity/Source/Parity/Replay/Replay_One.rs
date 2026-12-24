@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Replay_One` of `Parity::Parity::Replay`; the parent router contract applies.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 /// Replays one call through the provider's contract handler.
 pub fn Fn(
 	Provider:&str,
@@ -52,3 +50,5 @@ pub fn Fn(
 		_ => Err(format!("Passthrough:{Surface}")),
 	}
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

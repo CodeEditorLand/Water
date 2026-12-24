@@ -32,15 +32,6 @@
 //! - `Coverage::Coverage::Gate::Check::Fn` gates the route partition (`gap`, `policyMissing`,
 //!   `unmatched`); it does not re-run coverage generation.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-use serde_json::{Value, json};
-
-use crate::RouteState;
-
-use crate::RouteState::State::Enum as State;
-
 mod Recompute;
 
 mod States;
@@ -253,3 +244,12 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"total": Total,
 	}))
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
+
+use crate::RouteState;
+
+use crate::RouteState::State::Enum as State;

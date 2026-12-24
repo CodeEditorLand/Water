@@ -4,14 +4,6 @@
 //!
 //! - Leaf `UI::UI_Scenarios_Copy_From_Generated_Table` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
 /// Proves `Build::Package::Copy_UI::Fn` and both base and synthetic builds copy
 /// `WaterDir/UI.json` to `Out/UIScenarios.json`, and copy nothing when the
 /// generated table is absent.
@@ -108,3 +100,11 @@ fn Fn() {
 		"base build without UI.json copies nothing"
 	);
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
+use ::Schema::Schema::Shape::Model::Struct as Model;

@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Artifacts_Of` of `Reverse::Reverse::Artifact`; the parent router contract applies.
 
-use bbtree::unsync::BBTreeSet;
-
 /// Sorted reverse artifact paths relative to `WaterDir`: one stub per declared
 /// surface plus `Module.rs` and `Matrix.rs`.
 pub fn Fn(Artifacts:&BBTreeSet<String>) -> Vec<String> {
@@ -24,3 +22,5 @@ pub fn Fn(Artifacts:&BBTreeSet<String>) -> Vec<String> {
 
 	Paths
 }
+
+use bbtree::unsync::BBTreeSet;

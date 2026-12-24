@@ -4,6 +4,26 @@
 //!
 //! - Leaf `Parse::Parse_Module_Program` of `Policy::Source::Parse::Module`; the parent router contract applies.
 
+pub(in crate::Source::Parse::Module) fn Fn<'a>(
+	Program:&Program<'a>,
+
+	Text:&'a str,
+
+	Relative_Path:&str,
+) -> Module {
+	let mut Collector = Structure_Collector {
+		Text,
+
+		Module:Module { Path:Relative_Path.to_string(), ..Module::default() },
+
+		Class_Stack:Vec::new(),
+	};
+
+	Collector.visit_program(Program);
+
+	Collector.Module
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
@@ -75,23 +95,3 @@ use crate::Source::Parse::Module::Extract::Type_Query_Name::Fn as Type_Query_Nam
 use crate::Source::Parse::Module::Extract::Module_Export_Name::Fn as Module_Export_Name;
 use crate::Source::Parse::Module::Extract::Param_Name::Fn as Param_Name;
 use crate::Source::Parse::Module::Collect::Command_Collector::Struct as Command_Collector;
-
-pub(in crate::Source::Parse::Module) fn Fn<'a>(
-	Program:&Program<'a>,
-
-	Text:&'a str,
-
-	Relative_Path:&str,
-) -> Module {
-	let mut Collector = Structure_Collector {
-		Text,
-
-		Module:Module { Path:Relative_Path.to_string(), ..Module::default() },
-
-		Class_Stack:Vec::new(),
-	};
-
-	Collector.visit_program(Program);
-
-	Collector.Module
-}

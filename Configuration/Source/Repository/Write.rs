@@ -26,8 +26,6 @@
 //! - `Canonical::Fn` relies on `Row` field order for JSON key order and does
 //!   not sort keys.
 
-use redb::{ReadableDatabase, ReadableTable};
-
 /// Canonical tile JSON rendering.
 #[path = "Write/Canonical.rs"]
 pub mod Canonical;
@@ -110,3 +108,5 @@ pub fn Fn(
 
 	Ok("Written".into())
 }
+
+use redb::{ReadableDatabase, ReadableTable};

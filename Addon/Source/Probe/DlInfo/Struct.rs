@@ -8,8 +8,6 @@
 //!
 //! - `#[cfg(unix)]` only; a plain C layout record.
 
-use std::os::raw::{c_char, c_void};
-
 /// Unix `Dl_info` layout filled by `dladdr`.
 #[cfg(unix)]
 #[repr(C)]
@@ -26,3 +24,5 @@ pub(super) struct Struct {
 	/// Address of the nearest symbol.
 	pub(super) dli_saddr:*mut c_void,
 }
+
+use std::os::raw::{c_char, c_void};

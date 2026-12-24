@@ -4,14 +4,6 @@
 //!
 //! - Leaf `Fn` of `Reverse::Reverse`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-use serde_json::{Value, json};
-
-use super::Artifact::Write_Artifacts;
-use super::Input::{Emitted_Of, Observed_Of};
-
 /// Runs the reverse pass, writes `<WaterDir>/Reverse.json` and the Mountain
 /// stubs, and returns the written JSON value.
 ///
@@ -115,3 +107,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Ok(Value)
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+use serde_json::{Value, json};
+
+use super::Artifact::Write_Artifacts;
+use super::Input::{Emitted_Of, Observed_Of};

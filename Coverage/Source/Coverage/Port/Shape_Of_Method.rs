@@ -9,10 +9,6 @@
 //!
 //! - A missing or malformed `Protocol.json` yields an empty map.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
 /// Reads `<WaterDir>/Protocol.json` `shapeMethods` as method -> shapes.
 pub fn Fn(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
@@ -44,3 +40,7 @@ pub fn Fn(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 
 	Out
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

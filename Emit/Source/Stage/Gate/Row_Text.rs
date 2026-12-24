@@ -10,8 +10,6 @@
 //!
 //! - Requires a non-empty trimmed string; other types refuse.
 
-use serde_json::Value;
-
 /// Reads one required non-empty string field from a ledger row.
 pub(super) fn Fn<'A>(Row:&'A Value, Name:&str) -> Result<&'A str, String> {
 	Row.get(Name)
@@ -19,3 +17,5 @@ pub(super) fn Fn<'A>(Row:&'A Value, Name:&str) -> Result<&'A str, String> {
 		.filter(|Item| !Item.trim().is_empty())
 		.ok_or_else(|| format!("RouteState_Invalid:{}", Name))
 }
+
+use serde_json::Value;

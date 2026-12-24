@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Cocoon::Output::Cocoon_Manifest_Cleans_Stale_And_Keeps_Manual_Files` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks manifest cleanup removes stale generated files and keeps manual ones.
 #[test]
 fn Fn() {
@@ -45,3 +41,7 @@ fn Fn() {
 
 	assert!(Generated.join("MainContext.ts").exists());
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

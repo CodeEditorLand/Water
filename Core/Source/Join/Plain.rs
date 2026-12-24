@@ -13,10 +13,6 @@
 //!
 //! - Empty surface names are skipped; rows carry no `Meta` metadata.
 
-use bbtree::unsync::BBTreeSet;
-
-use crate::Surface::Identity::{Row, Surface};
-
 /// Returns declared-left-join rows for `Declared` and `Observed` without
 /// metadata.
 pub fn Fn(
@@ -26,3 +22,7 @@ pub fn Fn(
 ) -> Vec<Row::Struct> {
 	crate::Join::Meta::Fn(Declared, Observed, &bbtree::unsync::BBTreeMap::new())
 }
+
+use bbtree::unsync::BBTreeSet;
+
+use crate::Surface::Identity::{Row, Surface};

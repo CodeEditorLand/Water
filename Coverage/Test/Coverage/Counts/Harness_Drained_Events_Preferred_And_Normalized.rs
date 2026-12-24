@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Counts::Harness_Drained_Events_Preferred_And_Normalized` of `Coverage::Test::Coverage`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use tempfile::TempDir;
-
-use ::Coverage::Coverage;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::{
-	Field::Struct as Field,
-	Interface::Struct as Interface,
-	Method::Struct as Method,
-	Method_Param::Struct as Method_Param,
-	Model::Struct as Model,
-};
-
 /// Checks that `Harness/Events.json` wins over root `Events.json` and that
 /// unmatched ports are kept.
 #[test]
@@ -98,3 +78,23 @@ fn Fn() {
 		Some(true)
 	);
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use tempfile::TempDir;
+
+use ::Coverage::Coverage;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

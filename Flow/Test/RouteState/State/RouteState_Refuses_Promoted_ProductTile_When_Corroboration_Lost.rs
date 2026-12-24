@@ -4,16 +4,6 @@
 //!
 //! - Leaf `State::RouteState_Refuses_Promoted_ProductTile_When_Corroboration_Lost` of `Flow::Test::RouteState`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-
-use serde_json::{Value, json};
-
-use tempfile::TempDir;
-
-use Hosted::JSON;
-
-use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
-
 /// Proves a previously promoted `ProductTile` whose corroboration is removed,
 /// disagrees, loses independence or falls into the route gap is refused and the
 /// existing ledger is left untouched.
@@ -65,3 +55,13 @@ fn Fn() {
 		JSON::Write::Fn(&Path, &Coverage).expect("write coverage");
 	});
 }
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use tempfile::TempDir;
+
+use Hosted::JSON;
+
+use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

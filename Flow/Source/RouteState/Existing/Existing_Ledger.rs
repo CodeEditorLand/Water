@@ -4,6 +4,14 @@
 //!
 //! - Leaf `Existing::Existing_Ledger` of `Flow::RouteState`; the parent router contract applies.
 
+pub(in crate::RouteState) struct Struct {
+	pub(in crate::RouteState) Promoted:BBTreeMap<String, Existing_Promoted_Row>,
+
+	pub(in crate::RouteState) Promotions:Vec<Value>,
+
+	pub(in crate::RouteState) Demotions:Vec<Value>,
+}
+
 use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
@@ -24,11 +32,3 @@ use crate::RouteState::Input::Routes_Of::Fn as Routes_Of;
 use crate::RouteState::Existing::Existing_Promoted_Row::Struct as Existing_Promoted_Row;
 use crate::RouteState::Existing::Existing_Of::Fn as Existing_Of;
 use crate::RouteState::Check::Fn as Check;
-
-pub(in crate::RouteState) struct Struct {
-	pub(in crate::RouteState) Promoted:BBTreeMap<String, Existing_Promoted_Row>,
-
-	pub(in crate::RouteState) Promotions:Vec<Value>,
-
-	pub(in crate::RouteState) Demotions:Vec<Value>,
-}

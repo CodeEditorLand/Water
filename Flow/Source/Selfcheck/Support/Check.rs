@@ -10,6 +10,10 @@
 //!     ledger (`RouteState.json` or `Target/RouteState.json`), its switch
 //!     invariants, corroboration evidence and product boundary.
 
+pub(in crate::Selfcheck) fn Fn(Checks:&mut Vec<Value>, Name:&str, Passed:bool, Detail:&str) {
+	Checks.push(json!({ "detail": Detail, "name": Name, "ok": Passed }));
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicUsize, Ordering},
@@ -26,7 +30,3 @@ use crate::Selfcheck::Support::Tail::Fn as Tail;
 use crate::Selfcheck::Support::Canonical::Fn as Canonical;
 use crate::Selfcheck::Support::Scratch_Dir::Fn as Scratch_Dir;
 use crate::Selfcheck::Support::Determinism::Fn as Determinism;
-
-pub(in crate::Selfcheck) fn Fn(Checks:&mut Vec<Value>, Name:&str, Passed:bool, Detail:&str) {
-	Checks.push(json!({ "detail": Detail, "name": Name, "ok": Passed }));
-}

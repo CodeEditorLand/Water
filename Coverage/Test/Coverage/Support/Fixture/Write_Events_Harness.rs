@@ -4,26 +4,6 @@
 //!
 //! - Leaf `Support::Fixture::Write_Events_Harness` of `Coverage::Test::Coverage`; the parent router contract applies.
 
-use std::path::Path;
-
-use bbtree::unsync::BBTreeSet;
-
-use serde_json::json;
-
-use tempfile::TempDir;
-
-use ::Coverage::Coverage;
-
-use Hosted::JSON;
-
-use ::Schema::Schema::Shape::{
-	Field::Struct as Field,
-	Interface::Struct as Interface,
-	Method::Struct as Method,
-	Method_Param::Struct as Method_Param,
-	Model::Struct as Model,
-};
-
 /// Writes `<Dir>/Harness/Events.json` in the drained shape
 /// `{events, drained, targets}`.
 pub fn Fn(Dir:&Path, Ports:&[&str]) {
@@ -58,3 +38,23 @@ pub fn Fn(Dir:&Path, Ports:&[&str]) {
 	)
 	.expect("write Harness Events.json");
 }
+
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
+
+use serde_json::json;
+
+use tempfile::TempDir;
+
+use ::Coverage::Coverage;
+
+use Hosted::JSON;
+
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

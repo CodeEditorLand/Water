@@ -4,10 +4,6 @@
 //!
 //! - Leaf `Cocoon::Output::Cocoon_Emits_MainContext_Table_And_Classification` of `Emit::Test`; the parent router contract applies.
 
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-use ::Emit::{Emit, Write};
-
 /// Checks the Cocoon emitter writes the typed `MainContext.ts` table with
 /// per-method classification, alias normalization, counts, manifest and
 /// deterministic bytes.
@@ -66,3 +62,7 @@ fn Fn() {
 
 	assert_eq!(Text, std::fs::read_to_string(&File).expect("read again"));
 }
+
+use std::path::{Path, PathBuf};
+use tempfile::TempDir;
+use ::Emit::{Emit, Write};

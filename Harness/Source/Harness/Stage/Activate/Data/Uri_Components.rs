@@ -4,8 +4,6 @@
 //!
 //! - Leaf `Uri_Components` of `Harness::Harness::Stage::Activate::Data`; the parent router contract applies.
 
-use std::path::Path;
-
 /// Splits `Path` into the URI `authority` and forward-slash `path` that
 /// `URI.revive` expects. POSIX paths are already URI paths; on Windows a drive
 /// path gains a leading `/` (`C:\x` -> `/C:/x`) and a UNC path moves its server
@@ -45,3 +43,5 @@ pub(super) fn Fn(Path:&Path) -> (String, String) {
 		(String::new(), Path.to_string_lossy().to_string())
 	}
 }
+
+use std::path::Path;
