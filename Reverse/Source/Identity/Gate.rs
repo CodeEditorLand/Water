@@ -3,23 +3,23 @@
 //! ## Contract
 //!
 //! - `Fn(<Surfaces>, <Model>, <Dictionary>) -> Result<(), String>`: delegates
-//!   to `Core::Surface::Gate_All`; every emitted identifier must be an exact
+//!   to `Core::Surface::Name::Gate_All::Fn`; every emitted identifier must be an exact
 //!   schema symbol or dictionary surface and a valid Rust identifier.
 //! - Refuses violations (mechanism: `Result` listing every violation).
 //!
 //! ## Limits
 //!
 //! - Pure delegate: the identifier rules and violation list are defined by
-//!   `Core::Surface::Gate_All`.
+//!   `Core::Surface::Name::Gate_All::Fn`.
 
 use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
 /// Checks emitted identifiers against the naming gate.
 ///
 /// # Errors
 ///
-/// Returns an `Err` listing every violation from `Core::Surface::Gate_All`.
+/// Returns an `Err` listing every violation from `Core::Surface::Name::Gate_All::Fn`.
 pub fn Fn(
 	Surfaces:&BBTreeSet<String>,
 
@@ -27,5 +27,5 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<(), String> {
-	Core::Surface::Gate_All(Surfaces, Model, Dictionary)
+	Core::Surface::Name::Gate_All::Fn(Surfaces, Model, Dictionary)
 }

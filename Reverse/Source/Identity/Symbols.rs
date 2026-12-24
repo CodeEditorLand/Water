@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Model>) -> BBTreeSet<String>`: delegates to `Core::Surface::Symbols`,
+//! - `Fn(<Model>) -> BBTreeSet<String>`: delegates to `Core::Surface::Schema::Symbols::Fn`,
 //!   returning declared surfaces plus interface names and method targets.
 //!
 //! ## Limits
 //!
 //! - Pure delegate: membership and ordering are defined by
-//!   `Core::Surface::Symbols`.
+//!   `Core::Surface::Schema::Symbols::Fn`.
 
 use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
 /// Returns every exact declared symbol.
-pub fn Fn(Model:&Model) -> BBTreeSet<String> { Core::Surface::Symbols(Model) }
+pub fn Fn(Model:&Model) -> BBTreeSet<String> { Core::Surface::Schema::Symbols::Fn(Model) }

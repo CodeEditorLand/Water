@@ -3,18 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(<Model>, <Dictionary>) -> BBTreeSet<String>`: delegates to
-//!   `Core::Surface::Aliases`, returning dictionary surfaces whose final
+//!   `Core::Surface::Dictionary::Aliases::Fn`, returning dictionary surfaces whose final
 //!   `/`-separated segment names a schema callable method.
 //!
 //! ## Limits
 //!
 //! - Pure delegate: membership and ordering are defined by
-//!   `Core::Surface::Aliases`.
+//!   `Core::Surface::Dictionary::Aliases::Fn`.
 
 use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
 /// Returns dictionary aliases of schema callables.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<String>) -> BBTreeSet<String> {
-	Core::Surface::Aliases(Model, Dictionary)
+	Core::Surface::Dictionary::Aliases::Fn(Model, Dictionary)
 }

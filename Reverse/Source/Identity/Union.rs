@@ -3,19 +3,19 @@
 //! ## Contract
 //!
 //! - `Fn(<Model>, <Dictionary>) -> BBTreeSet<String>`: delegates to
-//!   `Core::Surface::Union_Declared`, returning exact schema declared names
+//!   `Core::Surface::Union::Union_Declared::Fn`, returning exact schema declared names
 //!   unioned with exact dictionary surfaces, excluding dictionary aliases of
 //!   schema callable methods.
 //!
 //! ## Limits
 //!
 //! - Pure delegate: membership and ordering are defined by
-//!   `Core::Surface::Union_Declared`.
+//!   `Core::Surface::Union::Union_Declared::Fn`.
 
 use bbtree::unsync::BBTreeSet;
-use Schema::Schema::Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
 /// Returns the declared union for normalization.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<String>) -> BBTreeSet<String> {
-	Core::Surface::Union_Declared(Model, Dictionary)
+	Core::Surface::Union::Union_Declared::Fn(Model, Dictionary)
 }

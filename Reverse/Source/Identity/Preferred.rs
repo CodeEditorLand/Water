@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<Port>, <Schema>, <Dictionary>) -> Option<String>`: delegates to
-//!   `Core::Surface::Normalize_Preferred`, where schema symbols win over
+//!   `Core::Surface::Name::Normalize_Preferred::Fn`, where schema symbols win over
 //!   dictionary-only surfaces.
 //! - Refuses a gap row with `None` (mechanism: `Option`).
 //!
 //! ## Limits
 //!
 //! - Pure delegate: preference rules are defined by
-//!   `Core::Surface::Normalize_Preferred`.
+//!   `Core::Surface::Name::Normalize_Preferred::Fn`.
 
 use bbtree::unsync::BBTreeSet;
 
@@ -22,5 +22,5 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Option<String> {
-	Core::Surface::Normalize_Preferred(Port, Schema, Dictionary)
+	Core::Surface::Name::Normalize_Preferred::Fn(Port, Schema, Dictionary)
 }
