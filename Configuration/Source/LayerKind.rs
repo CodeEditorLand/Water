@@ -14,6 +14,7 @@
 //!   orders layers and prints `Str`.
 //! - Does not parse a kind from text.
 
+#[path = "LayerKind/Str.rs"]
 pub mod Str;
 
 /// Layer kind.

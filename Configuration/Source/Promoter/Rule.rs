@@ -32,4 +32,5 @@ pub struct Struct {
 }
 
 /// The wire object for this rule.
+#[path = "Rule/To_Value.rs"]
 pub mod To_Value;

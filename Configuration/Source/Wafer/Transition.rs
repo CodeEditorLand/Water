@@ -31,6 +31,7 @@
 //!   `Flow` are not part of the seal.
 
 /// Seals a Wafer row.
+#[path = "Transition/Digest_Of.rs"]
 pub mod Digest_Of;
 
 /// Applies `Event` to `Wafer`, returning the next Wafer.

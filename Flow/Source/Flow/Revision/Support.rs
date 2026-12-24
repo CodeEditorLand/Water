@@ -12,10 +12,14 @@
 //!
 //! - Helpers read only; `File_SHA` hashes missing files as `<missing>`.
 
+#[path = "Support/Latest.rs"]
 pub(in crate::Flow::Revision) mod Latest;
 
+#[path = "Support/Sources.rs"]
 pub(in crate::Flow::Revision) mod Sources;
 
+#[path = "Support/Dts_Path.rs"]
 pub(in crate::Flow::Revision) mod Dts_Path;
 
+#[path = "Support/File_SHA.rs"]
 pub(in crate::Flow::Revision) mod File_SHA;

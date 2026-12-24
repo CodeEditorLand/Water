@@ -25,8 +25,11 @@
 //! - Reads only the top-level lowercase `rules`, `match`, `class`, `template`
 //!   and `parity` keys.
 
+#[path = "Load/Base.rs"]
 pub mod Base;
 
+#[path = "Load/Defaults.rs"]
 pub mod Defaults;
 
+#[path = "Load/Fn.rs"]
 pub mod Fn;

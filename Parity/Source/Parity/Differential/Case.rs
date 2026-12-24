@@ -23,6 +23,8 @@ pub(in crate::Parity::Comparison::Differential) struct Struct {
 	pub(in crate::Parity::Comparison::Differential) Digest:String,
 }
 
+#[path = "Case/New.rs"]
 pub mod New;
 
+#[path = "Case/Value.rs"]
 pub mod Value;

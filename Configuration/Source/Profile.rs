@@ -15,6 +15,7 @@
 //!   `Profile::Fold` owns aggregation.
 
 /// Aggregates events into profile rows.
+#[path = "Profile/Fold.rs"]
 pub mod Fold;
 
 /// Measured behaviour per port.

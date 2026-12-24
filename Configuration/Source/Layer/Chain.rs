@@ -18,6 +18,8 @@
 //! - Does not deduplicate layers or renumber precedence.
 //! - `Trace` propagates `Fn`'s collision refusal unchanged.
 
+#[path = "Chain/Fn.rs"]
 pub mod Fn;
 
+#[path = "Chain/Trace.rs"]
 pub mod Trace;

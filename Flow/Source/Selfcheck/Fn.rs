@@ -86,7 +86,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	}
 
 	// Parity gate plus byte determinism across two runs.
-	let Parity = Parity::Parity::Fn::Fn(WaterDir);
+	let Parity = Parity::Parity::Fn::Fn::Fn(WaterDir);
 
 	match Parity {
 		Ok(_) => {
@@ -98,7 +98,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 						&mut Checks,
 						"parity_determinism",
 						&First,
-						Parity::Parity::Fn::Fn(WaterDir),
+						Parity::Parity::Fn::Fn::Fn(WaterDir),
 						&WaterDir.join("Parity.json"),
 					);
 				},

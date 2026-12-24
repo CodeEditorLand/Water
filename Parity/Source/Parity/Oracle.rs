@@ -37,10 +37,14 @@
 //! - Only `src/vs/workbench/api/test/**` is scanned; the bounded supported
 //!   subset is the `common/**` mocha files.
 
+#[path = "Oracle/Contract.rs"]
 pub mod Contract;
 
+#[path = "Oracle/Execution.rs"]
 pub mod Execution;
 
+#[path = "Oracle/Fn.rs"]
 pub mod Fn;
 
+#[path = "Oracle/Policy.rs"]
 pub mod Policy;

@@ -16,7 +16,9 @@
 //!   a runtime registry.
 
 /// Water's custom export dialect.
+#[path = "Export/DIALECT.rs"]
 pub mod DIALECT;
 
 /// Water's custom export payloads.
+#[path = "Export/EXPORTS.rs"]
 pub mod EXPORTS;

@@ -17,8 +17,10 @@
 //!   state machine.
 //! - Parsing is exact and case-sensitive; no serde implementation lives here.
 
+#[path = "State/From.rs"]
 pub mod From;
 
+#[path = "State/Str.rs"]
 pub mod Str;
 
 /// Tile state.

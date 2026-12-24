@@ -15,6 +15,7 @@
 //! - Does not enforce which roles may connect; `Seep::Check` owns the hop
 //!   matrix.
 
+#[path = "Role/Str.rs"]
 pub mod Str;
 
 /// Port role in the Fabric.

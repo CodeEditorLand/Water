@@ -11,8 +11,11 @@
 //!
 //! - Validation is purely tabular over the explicit dimension tables.
 
+#[path = "Combination/Preset.rs"]
 pub(in crate::Surface::RouteRecord) mod Preset;
 
+#[path = "Combination/Compile_For.rs"]
 pub(in crate::Surface::RouteRecord) mod Compile_For;
 
+#[path = "Combination/Validate_Combination.rs"]
 pub(in crate::Surface::RouteRecord) mod Validate_Combination;

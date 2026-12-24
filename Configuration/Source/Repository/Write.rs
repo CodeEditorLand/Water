@@ -29,8 +29,10 @@
 use redb::{ReadableDatabase, ReadableTable};
 
 /// Canonical tile JSON rendering.
+#[path = "Write/Canonical.rs"]
 pub mod Canonical;
 
+#[path = "Write/Row.rs"]
 mod Row;
 
 /// Writes a tile row, returning `Written`, `Unchanged` or a refusal.

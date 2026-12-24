@@ -10,8 +10,11 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its helper.
 
+#[path = "Support/Git.rs"]
 pub(in crate::Build) mod Git;
 
+#[path = "Support/Tool.rs"]
 pub(in crate::Build) mod Tool;
 
+#[path = "Support/Toolchain.rs"]
 pub(in crate::Build) mod Toolchain;

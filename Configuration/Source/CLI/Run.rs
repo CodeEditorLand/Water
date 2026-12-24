@@ -21,14 +21,19 @@ use std::path::Path;
 
 use crate::CLI::Verb::Enum;
 
+#[path = "Run/Drain.rs"]
 pub mod Drain;
 
+#[path = "Run/VSCode.rs"]
 pub mod VSCode;
 
+#[path = "Run/Collect.rs"]
 mod Collect;
 
+#[path = "Run/Compare_Tree.rs"]
 mod Compare_Tree;
 
+#[path = "Run/Emit_Check.rs"]
 mod Emit_Check;
 
 /// Dispatch one parsed verb to the module that owns it.
@@ -491,7 +496,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 
 		Some(Enum::Parity { WaterDir }) => {
-			match Parity::Parity::Fn::Fn(&WaterDir) {
+			match Parity::Parity::Fn::Fn::Fn(&WaterDir) {
 				Ok(Value) => {
 					let Counts =
 						Value.get("counts").cloned().unwrap_or_default();

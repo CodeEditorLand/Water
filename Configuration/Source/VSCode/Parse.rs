@@ -51,19 +51,24 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// The declared protocol table Rest writes beside `vscode-schema.json`.
+#[path = "Parse/Protocol_Table.rs"]
 mod Protocol_Table;
 
 /// Reads one declared fact table from `Dir`, naming the table on failure.
+#[path = "Parse/Read_Fact.rs"]
 mod Read_Fact;
 
 /// Locates Rest's declared fact directory for `Repo`, or `None` when the
 /// three tables this adapter reads are not all present.
+#[path = "Parse/Facts.rs"]
 mod Facts;
 
 /// The full OXC parse path used when Rest's declared fact tables are absent.
+#[path = "Parse/Fallback.rs"]
 mod Fallback;
 
 /// Counts the directories directly under `Path` via `Walk::Directories`.
+#[path = "Parse/CountDirs.rs"]
 mod CountDirs;
 
 /// Parses the repository at `Repo` into a report + Fabric.

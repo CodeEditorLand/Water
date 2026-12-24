@@ -15,6 +15,8 @@
 //! - `Receipt` is declared but no code in this crate opens it; receipts are
 //!   written as digest files by `Splash::Run`.
 
+#[path = "Table/Receipt.rs"]
 pub mod Receipt;
 
+#[path = "Table/Tile.rs"]
 pub mod Tile;

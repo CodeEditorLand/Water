@@ -26,4 +26,20 @@ use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
 
+/// Every `.env.Land.*` overlay (mirrors `Route.rs` `OVERLAYS`; route-relevant
+/// maps to a preset, tier-only leaves the route unchanged).
 pub const Const:[(&str, Option<&str>); 13] = [
+	("Bundled", Some("Bundled")),
+	("Diagnostics", None),
+	("Extensions", None),
+	("Full", None),
+	("Node", None),
+	("NodeFirst", None),
+	("PostHog", None),
+	("Production", None),
+	("Production.Node", None),
+	("Production.Shim", None),
+	("RustOnly", None),
+	("Shim", None),
+	("Telemetry", None),
+];

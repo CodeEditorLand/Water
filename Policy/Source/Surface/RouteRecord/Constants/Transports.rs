@@ -24,4 +24,15 @@ use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
 
+/// Core transport dimension values (Variants §8, plus Vine gRPC and gRPC-web).
 pub const Const:[&str; 9] = [
+	"ServerWS",
+	"TauriIPC",
+	"TauriChannel",
+	"TauriEvents",
+	"WebSocketDirect",
+	"VineGRPC",
+	"VineGRPCWeb",
+	"ElectronIPC",
+	"None",
+];

@@ -13,10 +13,13 @@
 //!   `Splash::Promote`, and `Splash::Run` own their contracts.
 
 /// Computes the gap rows.
+#[path = "Splash/Diff.rs"]
 pub mod Diff;
 
 /// Moves a tile to `Active` with a receipt.
+#[path = "Splash/Promote.rs"]
 pub mod Promote;
 
 /// Runs one full loop pass.
+#[path = "Splash/Run.rs"]
 pub mod Run;

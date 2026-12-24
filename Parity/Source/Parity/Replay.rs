@@ -49,18 +49,26 @@
 //! - Only the bounded `Args`/`Result` text samples are compared; byte sizes and
 //!   durations are ignored.
 
+#[path = "Replay/Contract.rs"]
 pub mod Contract;
 
+#[path = "Replay/Diff_Class.rs"]
 pub mod Diff_Class;
 
+#[path = "Replay/Diff_Expected.rs"]
 pub mod Diff_Expected;
 
+#[path = "Replay/Fn.rs"]
 pub mod Fn;
 
+#[path = "Replay/Read_Surfaces.rs"]
 pub mod Read_Surfaces;
 
+#[path = "Replay/Replay_One.rs"]
 pub mod Replay_One;
 
+#[path = "Replay/String_Lit.rs"]
 pub mod String_Lit;
 
+#[path = "Replay/Surfaces_Of.rs"]
 pub mod Surfaces_Of;

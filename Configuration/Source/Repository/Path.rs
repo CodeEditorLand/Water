@@ -19,8 +19,11 @@
 //! - Joins `Route` verbatim as a path segment without validation or traversal
 //!   checks.
 
+#[path = "Path/Clone.rs"]
 pub mod Clone;
 
+#[path = "Path/Fn.rs"]
 pub mod Fn;
 
+#[path = "Path/Receipt.rs"]
 pub mod Receipt;

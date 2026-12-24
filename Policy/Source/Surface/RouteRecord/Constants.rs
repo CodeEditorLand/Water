@@ -14,18 +14,26 @@
 //! - The tables are explicit constants; they do not read Mountain sources at
 //!   runtime.
 
+#[path = "Constants/Shells.rs"]
 pub mod Shells;
 
+#[path = "Constants/Workbenches.rs"]
 pub mod Workbenches;
 
+#[path = "Constants/Extension_Hosts.rs"]
 pub mod Extension_Hosts;
 
+#[path = "Constants/Transports.rs"]
 pub mod Transports;
 
+#[path = "Constants/Invariants.rs"]
 pub mod Invariants;
 
+#[path = "Constants/Presets.rs"]
 pub mod Presets;
 
+#[path = "Constants/Profiles.rs"]
 pub mod Profiles;
 
+#[path = "Constants/Overlays.rs"]
 pub mod Overlays;

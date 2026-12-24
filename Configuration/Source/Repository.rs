@@ -20,22 +20,29 @@
 //!   and projection files.
 
 /// Opens the shared redb database.
+#[path = "Repository/Database.rs"]
 pub mod Database;
 
 /// The repository handle rooted at a directory.
+#[path = "Repository/Handle.rs"]
 pub mod Handle;
 
 /// The CRDT write rule.
+#[path = "Repository/Merge.rs"]
 pub mod Merge;
 
 /// Maps row keys to file paths.
+#[path = "Repository/Path.rs"]
 pub mod Path;
 
 /// Reads a tile row.
+#[path = "Repository/Read.rs"]
 pub mod Read;
 
 /// Redb table definitions.
+#[path = "Repository/Table.rs"]
 pub mod Table;
 
 /// Writes a tile row to redb and its projection.
+#[path = "Repository/Write.rs"]
 pub mod Write;

@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 ///
 /// Returns `Server_Tree_Missing` when the resolved target is not a directory.
 pub fn Fn(RestRoot:&Path) -> Result<PathBuf, String> {
-	let Paths = Rest::Layout::Default::Fn();
+	let Paths = Rest::Layout::Default::Fn::Fn();
 
 	let Target = Hosted::File::Canonical::Fn(&RestRoot.join(Paths.Target));
 

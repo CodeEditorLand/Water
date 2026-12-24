@@ -14,29 +14,29 @@ use serde::Serialize;
 /// Serialization view of a `Tile` row; field order defines JSON key order.
 #[derive(Serialize)]
 pub(super) struct Struct<'a> {
-	ID:&'a str,
+	pub(super) ID:&'a str,
 
-	Route:&'a str,
+	pub(super) Route:&'a str,
 
-	Surface:&'a str,
+	pub(super) Surface:&'a str,
 
-	Provider:&'a str,
+	pub(super) Provider:&'a str,
 
-	Handler:&'a str,
+	pub(super) Handler:&'a str,
 
-	To:&'a str,
+	pub(super) To:&'a str,
 
-	Via:&'a str,
+	pub(super) Via:&'a str,
 
-	State:&'a str,
+	pub(super) State:&'a str,
 
-	Parent:Option<&'a str>,
+	pub(super) Parent:Option<&'a str>,
 
-	Depth:u16,
+	pub(super) Depth:u16,
 
-	Flow:&'a str,
+	pub(super) Flow:&'a str,
 
-	Owner:&'a str,
+	pub(super) Owner:&'a str,
 
-	Digest:&'a str,
+	pub(super) Digest:&'a str,
 }

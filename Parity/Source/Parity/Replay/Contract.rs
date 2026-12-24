@@ -6,6 +6,8 @@
 //! - `Row::Struct`: one generated `Surfaces.rs` row: provider plus tile and
 //!   state metadata.
 
+#[path = "Contract/Basis.rs"]
 pub mod Basis;
 
+#[path = "Contract/Row.rs"]
 pub mod Row;

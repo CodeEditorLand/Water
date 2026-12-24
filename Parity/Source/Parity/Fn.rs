@@ -15,14 +15,20 @@
 //! - `Merge::Fn(Target, Fields)`: merges top-level object fields.
 //! - `Digests_Of::Fn(WaterDir, Events)`: digests of the present inputs.
 
+#[path = "Fn/Digests_Of.rs"]
 pub mod Digests_Of;
 
+#[path = "Fn/Fn.rs"]
 pub mod Fn;
 
+#[path = "Fn/Load_Events.rs"]
 pub mod Load_Events;
 
+#[path = "Fn/Load_Stubs.rs"]
 pub mod Load_Stubs;
 
+#[path = "Fn/Merge.rs"]
 pub mod Merge;
 
+#[path = "Fn/Normalize_Event_Port.rs"]
 pub mod Normalize_Event_Port;

@@ -26,10 +26,13 @@
 //! - Does not remove any untracked file other than `lib/surveyor.js`.
 
 /// Applies the patch, builds Node and resets the checkout.
+#[path = "Build/Fn.rs"]
 pub mod Fn;
 
 /// Removes the untracked file added by the Node patch.
+#[path = "Build/Clean.rs"]
 pub mod Clean;
 
 /// Git, toolchain and command helpers for the build.
+#[path = "Build/Support.rs"]
 mod Support;

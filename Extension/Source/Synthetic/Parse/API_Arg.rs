@@ -14,7 +14,7 @@ use oxc_ast::ast::Argument;
 use Schema::Schema::Shape::API_Param::Struct as API_Param;
 
 /// Builds the sample argument expression for one API parameter.
-pub(super) fn Fn<'a>(
+pub(in crate::Synthetic) fn Fn<'a>(
 	Param:&API_Param,
 
 	Allocator:&'a Allocator,

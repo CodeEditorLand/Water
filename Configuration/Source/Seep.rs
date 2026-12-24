@@ -15,6 +15,7 @@
 //!   `Digest`.
 
 /// Validates a hop against the hop matrix.
+#[path = "Seep/Check.rs"]
 pub mod Check;
 
 /// One traversal of a wire.

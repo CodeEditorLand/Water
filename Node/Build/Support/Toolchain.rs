@@ -9,8 +9,11 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its helper.
 
+#[path = "Toolchain/Build.rs"]
 pub(in crate::Build) mod Build;
 
+#[path = "Toolchain/Canonical.rs"]
 pub(in crate::Build) mod Canonical;
 
+#[path = "Toolchain/Ensure.rs"]
 pub(in crate::Build) mod Ensure;

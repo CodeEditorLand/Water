@@ -26,7 +26,7 @@ pub fn Fn(
 ) -> Result<usize, String> {
 	let mut Rows = Read_Rows(WaterDir)?;
 
-	let mut Tables = crate::Tables::Read::Fn(WaterDir)?;
+	let mut Tables = crate::Tables::Read::Read::Fn(WaterDir)?;
 
 	let Product_Tiles = crate::Gate::Product_Tiles::Fn(WaterDir)?;
 

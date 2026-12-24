@@ -14,7 +14,7 @@
 //!     invariants, corroboration evidence and product boundary.
 //!   - `reverse` and `reverse_determinism`: `Reverse::Reverse::Fn::Fn` twice,
 //!     comparing the raw bytes of `Reverse.json`.
-//!   - `parity` and `parity_determinism`: `Parity::Parity::Fn::Fn` twice, comparing
+//!   - `parity` and `parity_determinism`: `Parity::Parity::Fn::Fn::Fn` twice, comparing
 //!     the raw bytes of `Parity.json`.
 //!   - `naming`: every emitted identifier (reverse stub stems,
 //!     `Generated/Water` stems and JSON keys, and exact map rows) must be

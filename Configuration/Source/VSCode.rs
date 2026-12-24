@@ -31,6 +31,8 @@
 //! - Nothing at this level: declaration file; `Parse` and `Report` own the
 //!   behaviour.
 
+#[path = "VSCode/Parse.rs"]
 pub mod Parse;
 
+#[path = "VSCode/Report.rs"]
 pub mod Report;

@@ -9,8 +9,11 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its helper.
 
+#[path = "Git/Apply.rs"]
 pub(in crate::Build) mod Apply;
 
+#[path = "Git/Reset.rs"]
 pub(in crate::Build) mod Reset;
 
+#[path = "Git/Tracked.rs"]
 pub(in crate::Build) mod Tracked;

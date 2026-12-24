@@ -46,14 +46,20 @@
 //! - The receipt is a deterministic differential over recorded replay outcomes,
 //!   not a live run of VS Code upstream; `gap` records that exact boundary.
 
+#[path = "Differential/Case.rs"]
 pub mod Case;
 
+#[path = "Differential/Classify.rs"]
 pub mod Classify;
 
+#[path = "Differential/Contract.rs"]
 pub mod Contract;
 
+#[path = "Differential/Fn.rs"]
 pub mod Fn;
 
+#[path = "Differential/Input.rs"]
 pub mod Input;
 
+#[path = "Differential/Sample.rs"]
 pub mod Sample;

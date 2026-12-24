@@ -24,4 +24,6 @@ use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
 
+/// Core workbench dimension values (Variants §8).
 pub const Const:[&str; 6] =
+	["Server", "Static", "Bundled", "Sky", "Desktop", "None"];

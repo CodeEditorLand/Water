@@ -19,7 +19,7 @@ use oxc_span::SPAN;
 use Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
 /// Builds the sample argument expression for one method parameter.
-pub(super) fn Fn<'a>(
+pub(in crate::Synthetic) fn Fn<'a>(
 	Param:&Method_Param,
 
 	Allocator:&'a Allocator,

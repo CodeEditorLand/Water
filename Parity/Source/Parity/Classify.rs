@@ -18,6 +18,7 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{Classification::Enum, Expected_Flow, Record::Struct};
 
+#[path = "Classify/Fn_For.rs"]
 pub mod Fn_For;
 
 /// Classifies one observed surface from its recorded call rows.

@@ -24,4 +24,16 @@ use crate::Evidence::Corroborate::Collect_Program::Fn as Collect_Program;
 use crate::Evidence::Corroborate::Collector::Struct as Collector;
 use crate::Evidence::Corroborate::Callee_Name::Fn as Callee_Name;
 
+/// Interactive VS Code API names corroborated from tests.
 pub(in crate::Evidence::Corroborate) const Const:[&str; 10] = [
+	"showInformationMessage",
+	"showWarningMessage",
+	"showErrorMessage",
+	"showQuickPick",
+	"showInputBox",
+	"createQuickPick",
+	"createInputBox",
+	"showWorkspaceFolderPick",
+	"showOpenDialog",
+	"showSaveDialog",
+];

@@ -10,16 +10,23 @@
 //!   full VS Code unit-test harness command, prerequisites and acceptance
 //!   criteria.
 
+#[path = "Contract/Acceptance.rs"]
 pub mod Acceptance;
 
+#[path = "Contract/Cases.rs"]
 pub mod Cases;
 
+#[path = "Contract/Command.rs"]
 pub mod Command;
 
+#[path = "Contract/Mode.rs"]
 pub mod Mode;
 
+#[path = "Contract/Prerequisites.rs"]
 pub mod Prerequisites;
 
+#[path = "Contract/Receipt.rs"]
 pub mod Receipt;
 
+#[path = "Contract/Scope.rs"]
 pub mod Scope;

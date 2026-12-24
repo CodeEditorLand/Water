@@ -32,6 +32,7 @@ use serde_json::{Value, json};
 
 use super::Record::Struct;
 
+#[path = "Shortcuts/Kind_Of.rs"]
 pub mod Kind_Of;
 
 /// Proposes parity-proven `Provider: Native` shortcuts and writes

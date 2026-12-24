@@ -21,6 +21,8 @@
 //! - Does not verify patch provenance or target paths; forced checkout in
 //!   `Reset` discards workdir modifications.
 
+#[path = "Node/Apply.rs"]
 pub mod Apply;
 
+#[path = "Node/Reset.rs"]
 pub mod Reset;

@@ -7,7 +7,7 @@
 //!   `Count`, then drops the lowest keys while `Count` exceeds
 //!   `MaxEvents::Fn()`.
 //! - `MUST` keep the map ordered by sequence so eviction removes the oldest
-//!   rows (mechanism: `BBTreeMap::scan` breaking on the first key).
+//!   rows (mechanism: `BBTreeMap::pop_first`).
 //! - Refuses a poisoned lock (`Store_Poisoned`) and a failed insert
 //!   (`Store_Insert_Failed`) (mechanism: `Result`/`?`).
 //!
@@ -17,8 +17,6 @@
 //! - A failed insert leaves `Next` advanced by one and `Count` unchanged.
 //! - Reads `MaxEvents::Fn()` on every call, so an environment change applies to
 //!   the next push.
-
-use std::ops::ControlFlow;
 
 /// Appends one row to the store, bounded by `MaxEvents`.
 ///
@@ -37,7 +35,7 @@ pub fn Fn(Row:crate::Record::Row::Struct) -> Result<(), String> {
 
 	Guard
 		.Map
-		.insert(Seq, Row)
+		.try_insert(Seq, Row)
 		.map_err(|_| "Store_Insert_Failed".to_string())?;
 
 	Guard.Count += 1;
@@ -45,13 +43,9 @@ pub fn Fn(Row:crate::Record::Row::Struct) -> Result<(), String> {
 	let Cap = crate::Ring::MaxEvents::Fn();
 
 	while Guard.Count > Cap {
-		let Some(Key) =
-			Guard.Map.scan(.., |Key:&u64, _| ControlFlow::Break(*Key))
-		else {
+		if Guard.Map.pop_first().is_none() {
 			break;
-		};
-
-		Guard.Map.remove(&Key);
+		}
 
 		Guard.Count -= 1;
 	}

@@ -11,7 +11,7 @@
 
 use oxc_allocator::Allocator;
 use oxc_ast::{
-	ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey},
+	ast::{Argument, ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey},
 	builder::AstBuilder,
 };
 use oxc_span::SPAN;

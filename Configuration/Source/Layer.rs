@@ -16,6 +16,7 @@
 //! - Does not validate `Kind`, `State`, `Why`, or `Digest` values.
 
 /// Orders layers and refuses precedence collisions.
+#[path = "Layer/Chain.rs"]
 pub mod Chain;
 
 /// Middleware row over a tile.

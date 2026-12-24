@@ -28,7 +28,8 @@ pub(in crate::Selfcheck) fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 
-	let ReverseDir = WaterDir.join(Reverse::Reverse::GENERATED);
+	let ReverseDir =
+		WaterDir.join(Reverse::Reverse::Contract::Generated::Const);
 
 	if !ReverseDir.is_dir() {
 		return Err(format!("Reverse_Missing: {}", ReverseDir.display()));

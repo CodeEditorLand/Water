@@ -16,10 +16,13 @@
 //! - This file owns no transition legality; `Wafer::Transition` owns the state
 //!   machine and refuses an unknown transition with a typed error.
 
+#[path = "Wafer/Clone.rs"]
 pub mod Clone;
 
+#[path = "Wafer/New.rs"]
 pub mod New;
 
+#[path = "Wafer/Transition.rs"]
 pub mod Transition;
 
 /// A port resolved for one weave.

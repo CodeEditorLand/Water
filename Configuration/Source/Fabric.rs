@@ -15,15 +15,19 @@
 //!   legality, and path enumeration.
 
 /// Validates a technology selection into a weave.
+#[path = "Fabric/Enumerate.rs"]
 pub mod Enumerate;
 
 /// Checks transport legality for a wire.
+#[path = "Fabric/Legal.rs"]
 pub mod Legal;
 
 /// Enumerates legal paths between ports.
+#[path = "Fabric/Strand.rs"]
 pub mod Strand;
 
 /// Finds a port by id.
+#[path = "Fabric/Find.rs"]
 pub mod Find;
 
 /// Parsed graph of ports, wires and weaves.

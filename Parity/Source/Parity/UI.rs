@@ -32,8 +32,11 @@
 //! - A scenario whose step was not recorded in `ui/*` is reported as missing,
 //!   not failed.
 
+#[path = "UI/Fn.rs"]
 pub mod Fn;
 
+#[path = "UI/Generate.rs"]
 pub mod Generate;
 
+#[path = "UI/Scenarios.rs"]
 pub mod Scenarios;

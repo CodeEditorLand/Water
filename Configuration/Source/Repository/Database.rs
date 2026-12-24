@@ -27,6 +27,7 @@ use std::{
 
 use redb::Database;
 
+#[path = "Database/Cache.rs"]
 mod Cache;
 
 /// Opens or creates `<Root>/Water.redb`, reusing the cached handle for `Root`.

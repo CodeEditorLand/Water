@@ -84,7 +84,7 @@ pub(in crate::Flow) fn Fn(
 	Reverse::Reverse::Fn::Fn(WaterDir)
 		.map_err(|Error| format!("Flow reverse: {Error}"))?;
 
-	Parity::Parity::Fn::Fn(WaterDir)
+	Parity::Parity::Fn::Fn::Fn(WaterDir)
 		.map_err(|Error| format!("Flow parity: {Error}"))?;
 
 	let (Some(_Probe), Some(Port)) = (Probe, Port) else {
@@ -113,7 +113,7 @@ pub(in crate::Flow) fn Fn(
 	Reverse::Reverse::Fn::Fn(WaterDir)
 		.map_err(|Error| format!("Flow reverse: {Error}"))?;
 
-	Parity::Parity::Fn::Fn(WaterDir)
+	Parity::Parity::Fn::Fn::Fn(WaterDir)
 		.map_err(|Error| format!("Flow parity: {Error}"))?;
 
 	Ok(Some(json!({

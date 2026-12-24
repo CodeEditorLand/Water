@@ -41,19 +41,19 @@ pub(super) fn Fn(Source:&Path, Literal:&syn::LitStr) -> Result<String, syn::Erro
 
 	let _ = std::fs::create_dir_all(&Out);
 
-	let mut Config = Rest::Configuration::Compiler::Struct::default();
+	let mut Config = Rest::Configuration::Request::Compiler::Struct::default();
 
 	Config.Module = "esmodule".to_string();
 
 	Config.ModuleFormat =
 		Rest::Configuration::ModuleFormat::Enum::Parse("esmodule");
 
-	let Options = Rest::Configuration::Compile::Struct {
+	let Options = Rest::Configuration::Request::Compile::Struct {
 		Config,
 		Entry:vec![vec![Dir.to_string_lossy().to_string()]],
 		Exclude:vec!["node_modules".to_string(), ".d.ts".to_string()],
 		Output:Out.to_string_lossy().to_string(),
-		..Rest::Configuration::Compile::Struct::default()
+		..Rest::Configuration::Request::Compile::Struct::default()
 	};
 
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
@@ -64,7 +64,7 @@ pub(super) fn Fn(Source:&Path, Literal:&syn::LitStr) -> Result<String, syn::Erro
 		})?;
 
 	if let Err(Error) =
-		Runtime.block_on(Rest::Compiler::Run::Fn(Options, false))
+		Runtime.block_on(Rest::Compiler::Lifecycle::Run::Fn::Fn(Options, false))
 	{
 		return Err(syn::Error::new(
 			Literal.span(),

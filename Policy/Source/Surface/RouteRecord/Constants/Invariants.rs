@@ -24,4 +24,22 @@ use crate::Surface::RouteRecord::Rows::Fn as Rows;
 use crate::Surface::RouteRecord::Policy_Rows::Fn as Policy_Rows;
 use crate::Surface::RouteRecord::Document::Fn as Document;
 
+/// Invariant rule texts validated for every combination and emitted into the
+/// product route table.
 pub const Const:[&str; 6] = [
+	"Workbench=Server requires ExtensionHost=ServerNode, Transport=ServerWS, \
+	 Compile=Server and Shell=Tauri, Browser or Node",
+	"Workbench=Desktop requires Shell=Electron, Transport=ElectronIPC, \
+	 ExtensionHost=ServerNode, CocoonNode or None and Compile=Desktop",
+	"Workbench=None requires Shell=Node, ExtensionHost=CocoonNode, \
+	 ExtensionHostWorker, GroveWASM or None and Transport=WebSocketDirect or \
+	 None",
+	"Workbench=Static, Bundled or Sky requires ExtensionHost not ServerNode; \
+	 Shell=Electron is invalid",
+	"Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents, \
+	 VineGRPC or VineGRPCWeb; TauriEvents requires Workbench=Sky",
+	"Shell=Browser with Workbench=Static, Bundled or Sky requires \
+	 Transport=WebSocketDirect, VineGRPCWeb or None; Shell=Node requires \
+	 Transport=WebSocketDirect or None; ExtensionHost=CocoonNode requires \
+	 WebSocketDirect when Transport=None",
+];

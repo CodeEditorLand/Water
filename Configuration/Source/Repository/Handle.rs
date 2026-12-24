@@ -10,6 +10,7 @@
 //!
 //! - A plain handle; it does not create, validate, or lock `Root`.
 
+#[path = "Handle/New.rs"]
 pub mod New;
 
 /// The repository rooted at a directory.

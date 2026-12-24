@@ -36,6 +36,7 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
 
+#[path = "CrossProcess/Target_Port.rs"]
 mod Target_Port;
 
 /// Runs the cross-process evidence pass and writes the receipt.

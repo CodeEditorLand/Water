@@ -14,10 +14,13 @@
 //!   `Promoter::Classify`, and `Promoter::Rule` own their contracts.
 
 /// Matches a port against the rules.
+#[path = "Promoter/Classify.rs"]
 pub mod Classify;
 
 /// Reads `Promoter.json` or falls back to defaults.
+#[path = "Promoter/Load.rs"]
 pub mod Load;
 
 /// One promoter rule row.
+#[path = "Promoter/Rule.rs"]
 pub mod Rule;
