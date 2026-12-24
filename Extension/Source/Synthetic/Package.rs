@@ -14,29 +14,13 @@
 //! - Reads the schema model only; it does not write the file.
 //! - The generated `package.json` is a fixed shape; no extension metadata.
 
-use Schema::Schema::{API, Method, Model};
+use Schema::Schema::API;
+use Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Model::Struct as Model;
 
-/// Returns the exact `languages.register*Provider` methods from the schema, in
-/// schema order.
-pub fn Languages_Methods(Model:&Model) -> Vec<&Method> {
-	Model
-		.Methods
-		.iter()
-		.filter(|Method| {
-			Method.Namespace == "languages"
-				&& Method.Name.starts_with("register")
-				&& Method.Name.ends_with("Provider")
-		})
-		.collect()
-}
+pub mod Comment_Controller;
 
-/// Returns the exact `comments.createCommentController` API entry from the
-/// schema, when present.
-pub fn Comment_Controller(Model:&Model) -> Option<&API::Struct> {
-	Model.API.iter().find(|Entry| {
-		Entry.Namespace == "comments" && Entry.Name == "createCommentController"
-	})
-}
+pub mod Languages_Methods;
 
 /// Builds the generated `package.json` value from schema facts.
 ///
@@ -45,7 +29,7 @@ pub fn Comment_Controller(Model:&Model) -> Option<&API::Struct> {
 /// Returns `Schema_Has_No_Languages_Methods` when the schema has no
 /// `languages.register*Provider` method.
 pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
-	let Methods = Languages_Methods(Model);
+	let Methods = Languages_Methods::Fn(Model);
 
 	if Methods.is_empty() {
 		return Err("Schema_Has_No_Languages_Methods".to_string());
