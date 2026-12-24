@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Cocoon`, `Emit`, `Escape`, `Gate`, `Readme`, `RPC`, `Route`,
-//!   `Summary`, `SurfaceTree`, `Tables`, `Tree`, `Vine`, `Wind` and `Write` and
-//!   re-exports `Hosted::{Code, File, Walk}`.
+//! - Declares the `Document` (`Readme`, `Summary`), `Protocol` (`Cocoon`, `RPC`,
+//!   `Route`, `Vine`), `Stage` (`Emit`, `Gate`, `Tree`, `Write`) and `Surface`
+//!   (`Escape`, `SurfaceTree`, `Tables`, `Wind`) category routers, re-exports
+//!   every module at the crate root (`Emit::Cocoon`, `Emit::Emit`, ...) and
+//!   uses `Hosted::{Code, File, Walk}`.
 //! - `MUST` build as a standalone crate: `Emit::Fn` reads
 //!   `<WaterDir>/Map/Mountain.json`, gates every emitted row against
 //!   `RouteState.json` (`Gate::Require`) before any write, and writes
@@ -37,17 +39,12 @@
 	clippy::single_match
 )]
 
-pub mod Cocoon;
-pub mod Emit;
-pub mod Escape;
-pub mod Gate;
-pub mod Readme;
-pub mod RPC;
-pub mod Route;
-pub mod Summary;
-pub mod SurfaceTree;
-pub mod Tables;
-pub mod Tree;
-pub mod Vine;
-pub mod Wind;
-pub mod Write;
+pub mod Document;
+pub mod Protocol;
+pub mod Stage;
+pub mod Surface;
+
+pub use Document::{Readme, Summary};
+pub use Protocol::{Cocoon, RPC, Route, Vine};
+pub use Stage::{Emit, Gate, Tree, Write};
+pub use Surface::{Escape, SurfaceTree, Tables, Wind};
