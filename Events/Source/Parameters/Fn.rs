@@ -18,22 +18,11 @@
 //! - `MaxEvents` is cast from `usize` to `i32`, so a bound above `i32::MAX`
 //!   truncates.
 
-/// Implementation detail: splits a comma-separated environment variable into
-/// trimmed non-empty items; an unset variable yields an empty list.
-fn List(Name:&str) -> Vec<String> {
-	std::env::var(Name)
-		.map(|Item| {
-			Item.split(',')
-				.map(|Each| Each.trim().to_string())
-				.filter(|Each| !Each.is_empty())
-				.collect()
-		})
-		.unwrap_or_default()
-}
+mod List;
 
 /// Builds the parameters from the environment and the addon path.
 pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
-	let Hook = List("WATER_HOOKS");
+	let Hook = List::Fn("WATER_HOOKS");
 
 	crate::Parameters::Struct {
 		Flow:std::env::var("WATER_FLOW").unwrap_or_else(|_| "flow".to_string()),
@@ -54,13 +43,13 @@ pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
 			.and_then(|Item| Item.parse::<i32>().ok())
 			.unwrap_or(8),
 
-		MaxEvents:crate::MaxEvents::Fn() as i32,
+		MaxEvents:crate::Ring::MaxEvents::Fn() as i32,
 
 		PID:std::process::id() as i32,
 
 		ProbePath:ProbePath.to_string(),
 
-		Surface:List("WATER_SURFACES"),
+		Surface:List::Fn("WATER_SURFACES"),
 
 		Weave:std::env::var("WATER_WEAVE").unwrap_or_else(|_| "R3".to_string()),
 	}
