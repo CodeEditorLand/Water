@@ -53,7 +53,7 @@ A separate unified diff adds the C++ call-site sink for a rebuilt Node:
    `water_hook::Record` next to the libuv operation.
 
 `Patch/Native.patch` has six diff sections: the header plus five call sites. It
-applies cleanly with `git apply --check` and `Water::Node::Apply` (git2) to the
+applies cleanly with `git apply --check` and `Water::Node::Apply::Fn` (git2) to the
 current checkout (`86c68e6449cefc7038cb7a33f9cab3d87de0dcd9`). A custom Node
 built before this patch has the `surveyor` builtin but none of the C++ call
 sites. Recording the `Libuv/fs/open`, `Libuv/*/spawn`, `Libuv/pipe_wrap/open`
@@ -63,14 +63,14 @@ libuv hooks and the addon handle snapshot work without it.
 
 ## Apply, build, provision
 
-- **Apply/Reset** (`Configuration/Source/Node.rs`): `Water::Node::Apply` opens
+- **Apply/Reset** (`Configuration/Source/Node/{Apply,Reset}.rs`): `Water::Node::Apply::Fn` opens
   the checkout with `git2::Repository::open`, builds `git2::Diff::from_buffer`
-  and applies with `Repository::apply`. `Water::Node::Reset` restores the
+  and applies with `Repository::apply`. `Water::Node::Reset::Fn` restores the
   workdir with `checkout_head(force)`. Never use `git apply` or a shell command.
   The `Water Node --Repo <Repo> --Patch <Patch> [--Reset]` verb is already wired
   to these.
 - **Build/provision** (`Node/Build.rs`, crate `Node`):
-  `Node::Build::Fn(Repo, Patch, Prefix)`:
+  `Node::Build::Fn::Fn(Repo, Patch, Prefix)`:
     1. checks `Repo/configure` exists (`Repo_Invalid` otherwise);
     2. applies `Patch` with its local git2 helper when HEAD does not already
        track `lib/surveyor.js`;
@@ -81,7 +81,7 @@ libuv hooks and the addon handle snapshot work without it.
     4. copies `out/Release/node` to `<Prefix>/bin/node`;
     5. always resets `Repo` with its local git2 reset (even on build failure)
        and removes the patch's untracked `lib/surveyor.js` via
-       `Node::Build::Clean` (git checkout leaves untracked files behind);
+       `Node::Build::Clean::Fn` (git checkout leaves untracked files behind);
     6. returns `<Prefix>/bin/node` (`Node_Missing` if absent). Pass
        `Prefix=<Environment>/<role>/node` to provision the binary as
        `Environment/<role>/node/bin/node`, used to serve VS Code
@@ -89,12 +89,14 @@ libuv hooks and the addon handle snapshot work without it.
 - **Crate wiring**: `Element/Water/Node` is the workspace crate `Node`
   (`Element/Water/Node/Cargo.toml`, member in root `Cargo.toml`).
   `Source/Library.rs` includes `Build.rs` as
-  `#[path = "../Build.rs"] pub mod Build;`. `Build.rs` keeps its own local git2
-  `Apply`/`Reset` and `Ensure`/`Canonical` helpers (no `Water` runtime
+  `#[path = "../Build.rs"] pub mod Build;`. `Build.rs` routes to
+  `Build::Fn`, `Build::Clean` and `Build/Support/{Git,Toolchain,Tool}`; the
+  helpers keep their own local git2 `Apply`/`Reset`/`Tracked` and
+  `Ensure`/`Canonical`/`Compiler`/`Ninja_Available` code (no `Water` runtime
   dependency; `Water` is a dev-dependency only) so `Water → Node` is acyclic.
   The CLI verb is
   `Water NodeBuild --Repo <Repo> --Patch <Patch> --Prefix <Prefix>`
-  (`tokio::task::spawn_blocking` around `Node::Build::Fn`).
+  (`tokio::task::spawn_blocking` around `Node::Build::Fn::Fn`).
 - **Runtime vs compile-time**: the addon path (`probe.node` + `Script/Attach`)
   works without a custom Node; the custom Node adds `node:surveyor` (no
   `NODE_OPTIONS`, no `--require`), and later deep libuv/symbol hooks. Water
@@ -129,7 +131,7 @@ fixture sources.
 
 Full Node build/provision: run
 `Water NodeBuild --Repo <Repo> --Patch <Patch> --Prefix <Prefix>`, or call
-`Node::Build::Fn(&Repo, &Patch, &Prefix)`. `Repo` is the Node checkout and
+`Node::Build::Fn::Fn(&Repo, &Patch, &Prefix)`. `Repo` is the Node checkout and
 `Prefix` is the target directory (for example `Environment/<role>/node`). The
 call runs `./configure --prefix=<Prefix> --without-npm`, then
 `make -C out node -j<N>` or `ninja -C out/Release node`. It copies
@@ -187,7 +189,7 @@ Unrun / not verified here:
 
 - Water never edits `Dependency/.../node` permanently: the patch is stored in
   `Element/Water/Node/Patch/` and applied by Water's own build helper; the
-  checkout is reset with `Water::Node::Reset` (`checkout_head(force)`) after
+  checkout is reset with `Water::Node::Reset::Fn` (`checkout_head(force)`) after
   building.
 - No Land build hook: the Node build is a Water command, run separately; the
   environment is ephemeral.
