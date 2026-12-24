@@ -2,19 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Declares the pure-Rust event store: the `Row` record, the ring-bounded
-//!   in-memory `Store` (`Push`, `Take`, `MaxEvents`), the durable
-//!   `Durable::Store` ledger (bbtree tables over an append-only journal), the
-//!   `Live` socket line protocol, the `Parameters` derived from the
-//!   environment, and `Serialize` (JSON array text).
+//! - Declares the pure-Rust event store: the `Record::Row` record, the
+//!   ring-bounded in-memory store (`Ring::{Push, Take, MaxEvents}::Fn`), the
+//!   durable ledger (`Ledger::Durable` bbtree tables over an append-only
+//!   journal), the `Socket::Live` line protocol, the `Parameters` derived from
+//!   the environment, and `Record::Serialize` (JSON array text).
 //! - MUST remain independent of the napi addon; the addon is a thin shell over
 //!   this crate.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Armed`, `Durable`, `Live`,
-//!   `MaxEvents`, `Parameters`, `Push`, `Row`, `Serialize`, `Store` and `Take`
-//!   own the implementation.
+//! - Nothing at this level: declaration file; `Ledger`, `Parameters`,
+//!   `Record`, `Ring` and `Socket` own the implementation.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -35,22 +34,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-pub mod Armed;
+/// Durable event ledger over an append-only journal.
+pub mod Ledger;
 
-pub mod Durable;
-
-pub mod Live;
-
-pub mod MaxEvents;
-
+/// Environment-derived probe parameters.
 pub mod Parameters;
 
-pub mod Push;
+/// Event row shape and JSON serialization.
+pub mod Record;
 
-pub mod Row;
+/// In-memory event ring and probe switch.
+pub mod Ring;
 
-pub mod Serialize;
-
-pub mod Store;
-
-pub mod Take;
+/// Best-effort live socket line protocol.
+pub mod Socket;
