@@ -5,7 +5,7 @@
 //! - `ResearchKeys [<WaterDir> [<OutDir>]]`: generates `Keys.json` and
 //!   `Keys.rs` from the existing Water ledgers (defaults:
 //!   `Element/Water/Target` and this crate root).
-//! - `ResearchKeys boundary [<LandRoot>]`: runs `Boundary::Check` and prints
+//! - `ResearchKeys boundary [<LandRoot>]`: runs `Boundary::Check::Fn` and prints
 //!   the separation report.
 //! - Refuses with exit code 1 and prints the exact error on any ledger or
 //!   boundary refusal.
@@ -36,7 +36,7 @@ fn main() {
 	let Args:Vec<String> = std::env::args().skip(1).collect();
 
 	if Args.first().map(String::as_str) == Some("boundary") {
-		match Boundary::Check(
+		match Boundary::Check::Fn(
 			&Args
 				.get(1)
 				.map(PathBuf::from)
@@ -64,7 +64,7 @@ fn main() {
 
 	let OutDir = Args.get(1).map(PathBuf::from).unwrap_or_else(|| Root.clone());
 
-	match Keys::Write(
+	match Keys::Entry::Write::Fn(
 		&Args
 			.first()
 			.map(PathBuf::from)
