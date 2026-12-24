@@ -1,0 +1,27 @@
+//! # Policy::Test::Policy::Support::Write_Dictionary: Write_Dictionary
+
+//! ## Contract
+//!
+//! - Leaf `Support::Write_Dictionary` of `Policy::Test::Policy`; the parent router contract applies.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+/// Writes the seven route-declared Node builtins into `<Out>/Dictionary.json`.
+pub fn Fn(Out:&Path) {
+	std::fs::write(
+		Out.join("Dictionary.json"),
+		serde_json::json!({ "surfaces": [
+		"Node/fs",
+		"Node/os",
+		"Node/crypto",
+		"Node/child_process",
+		"Node/net",
+		"Node/http",
+		"Node/worker_threads",
+	] })
+		.to_string(),
+	)
+	.expect("write Dictionary.json");
+}
