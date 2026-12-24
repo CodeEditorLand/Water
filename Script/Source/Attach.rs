@@ -14,8 +14,7 @@
 //! - The compiled text performs no I/O until it is called in the target; it
 //!   does not read `globalThis.__WaterProbePath__`.
 
-/// Tracks the script source so cargo rebuilds when it changes.
-const _Source:&str = include_str!("../Attach/Attach.ts");
+mod Source;
 
 /// Compiled `Attach.ts` (Rest, build time).
 pub const Text:&str = Compile::Probe!("Attach/Attach.ts");

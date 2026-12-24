@@ -17,8 +17,7 @@
 //! - Returns `'no-probe'` when no addon is loaded; the caller treats that as an
 //!   outcome string.
 
-/// Tracks the script source so cargo rebuilds when it changes.
-const _Source:&str = include_str!("../Switch/Switch.ts");
+mod Source;
 
 /// Compiled `Switch.ts` (Rest, build time).
 pub const Text:&str = Compile::Probe!("Switch/Switch.ts");

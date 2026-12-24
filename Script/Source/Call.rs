@@ -13,8 +13,7 @@
 //! - Only the declaration: the function to invoke is supplied as `this` by the
 //!   caller's `objectId`.
 
-/// Tracks the script source so cargo rebuilds when it changes.
-const _Source:&str = include_str!("../Call/Call.ts");
+mod Source;
 
 /// Compiled `Call.ts` (Rest, build time).
 pub const Text:&str = Compile::Probe!("Call/Call.ts");

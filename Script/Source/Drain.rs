@@ -12,8 +12,7 @@
 //!
 //! - Returns the addon's text verbatim; it does not validate the JSON.
 
-/// Tracks the script source so cargo rebuilds when it changes.
-const _Source:&str = include_str!("../Drain/Drain.ts");
+mod Source;
 
 /// Compiled `Drain.ts` (Rest, build time).
 pub const Text:&str = Compile::Probe!("Drain/Drain.ts");
