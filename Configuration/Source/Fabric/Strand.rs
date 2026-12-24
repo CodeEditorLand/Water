@@ -32,46 +32,11 @@ pub fn Fn(
 
 	let mut Path = vec![From.to_string()];
 
-	Walk(Fabric, From, To, MaxDepth, &mut Path, &mut Out);
+	Walk::Fn(Fabric, From, To, MaxDepth, &mut Path, &mut Out);
 
 	Out.sort_by_key(|Item| Item.len());
 
 	Out
 }
 
-/// Appends simple paths from `Current` to `To`, consuming one hop of
-/// `Remaining`.
-fn Walk(
-	Fabric:&crate::Fabric::Struct,
-
-	Current:&str,
-
-	To:&str,
-
-	Remaining:usize,
-
-	Path:&mut Vec<String>,
-
-	Out:&mut Vec<Vec<String>>,
-) {
-	if Remaining == 0 {
-		return;
-	}
-
-	for Wire in Fabric.Wire.iter().filter(|Item| Item.From.as_str() == Current)
-	{
-		if Path.iter().any(|Seen| Seen == &Wire.To) {
-			continue;
-		}
-
-		Path.push(Wire.To.clone());
-
-		if Wire.To == To {
-			Out.push(Path.clone());
-		} else {
-			Walk(Fabric, &Wire.To, To, Remaining - 1, Path, Out);
-		}
-
-		Path.pop();
-	}
-}
+mod Walk;
