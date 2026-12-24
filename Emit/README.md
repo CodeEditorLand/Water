@@ -141,8 +141,8 @@ for proto and handler generation. The emitter also writes a sorted
 
 ## Per-Element Generated/Override tree contract
 
-`Emit::Tree::Rows()` declares the owner, Element-relative paths and Cargo
-features for every tree Water writes. `Emit::Tree::Document()` renders the same
+`Emit::Tree::Rows::Fn()` declares the owner, Element-relative paths and Cargo
+features for every tree Water writes. `Emit::Tree::Document::Fn()` renders the same
 rows as Markdown.
 
 | Element  | Owner      | Generated                       | Override                       | Features                            |
@@ -158,11 +158,11 @@ empty `Override`.
 
 ### Shared TS surface tree
 
-`Emit/Source/SurfaceTree.rs` (`Write_Element`) writes the shared TypeScript
-surface tree for each Element in `SurfaceTree::Elements()`. The list is empty at
+`Emit/Source/Surface/SurfaceTree.rs` (`Write_Element::Fn`) writes the shared TypeScript
+surface tree for each Element in `SurfaceTree::Elements::Fn()`. The list is empty at
 HEAD: `Wind` dropped its generated tree (`Configuration/Generated` is dead
 output removed from `Emit`; Wind's tracked reader is
-`Source/Configuration/{Route,RouteCatalog}.ts`). `Emit/Source/Wind.rs` remains a
+`Source/Configuration/{Route,RouteCatalog}.ts`). `Emit/Source/Surface/Wind.rs` remains a
 thin delegate for explicit callers, and `Emit::Fn` loops the list and skips
 absent directories, so no per-Element shared tree is emitted.
 
@@ -178,11 +178,11 @@ files while preserving non-manifest files.
 
 No Element consumes a generated shared surface tree at HEAD: Wind dropped its
 target (its tracked reader is `Source/Configuration/{Route,RouteCatalog}.ts`)
-and Sky resolves its workbench surface locally. `SurfaceTree::Elements()` is
-empty, so `Emit::Fn` emits no per-Element shared tree; `Write_Element` stays
+and Sky resolves its workbench surface locally. `SurfaceTree::Elements::Fn()` is
+empty, so `Emit::Fn` emits no per-Element shared tree; `Write_Element::Fn` stays
 available for explicit callers and contract tests.
 
-`Emit/Source/Tables.rs` (`Read`/`Write`) reads the optional
+`Emit/Source/Surface/Tables.rs` (`Read::Fn`/`Write::Fn`) reads the optional
 `<WaterDir>/{Policy,Shortcuts,UI,Protocol}.json` artifacts. It validates and
 sorts their rows, refusing malformed input as `Policy_Invalid`,
 `Shortcuts_Invalid`, `UI_Invalid` or `Protocol_Invalid`. `Write` emits
@@ -196,7 +196,7 @@ Evidence: `cargo test -p Emit --offline` covers the emitted contract, gate
 refusals, deterministic output, override precedence, shortcut promotion, RPC and
 Vine generation, typed tables and manifest cleanup. The `Emit` suite's
 expectations match the dropped Wind target (`Elements()` is empty, the Wind
-`Emit::Tree` row is gone, and explicit `SurfaceTree::Write_Element` tests cover
+`Emit::Tree` row is gone, and explicit `SurfaceTree::Write_Element::Fn` tests cover
 the generator); the generated Rust tree is compile-tested by
 `Fn_Generated_Tree_Compiles`. Consuming Elements run their own test and
 type-check commands.
@@ -208,7 +208,7 @@ into `Configuration/Override/Water/` and win over Generated at runtime. The
 primary mechanism is rows in `<WaterDir>/Override/Water/Overrides.rs`. The
 override source is resolved as `<WaterDir>/Override/Water` when that directory
 exists, else the sibling `<WaterDir>/../Override/Water` (the `Target` output
-layout beside the Water source tree), via `Emit::Override_Root`.
+layout beside the Water source tree), via `Emit::Emit::Override_Root::Fn`.
 
 ```rust
 use crate::Generated::Index::Surfaces::Row;
