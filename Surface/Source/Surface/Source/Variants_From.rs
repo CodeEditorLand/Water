@@ -7,14 +7,16 @@
 //!
 //! ## Limits
 //!
-//! - Reads only `<Common>/Configuration/Source/LanguageFeature/DTO/ProviderType.rs`.
+//! - Reads only `<Common>/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs`.
 
 /// Reads the ProviderType variants, refusing a missing or empty file.
 pub(crate) fn Fn(Common:&Path) -> Result<Vec<String>, String> {
 	let ProviderType = Common
 		.join("Configuration")
 		.join("Source")
+		.join("Workbench")
 		.join("LanguageFeature")
+		.join("Contract")
 		.join("DTO")
 		.join("ProviderType.rs");
 

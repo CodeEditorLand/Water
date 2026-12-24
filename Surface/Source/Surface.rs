@@ -4,7 +4,7 @@
 //!
 //! - `Fn::Fn(<Common>, <Mountain>, <WaterDir>) -> Result<usize, String>`: parses
 //!   `ProviderType::Enum` variants from
-//!   `<Common>/Configuration/Source/LanguageFeature/DTO/ProviderType.rs`,
+//!   `<Common>/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs`,
 //!   parses the VS Code schema (`languageFeatures.ts`, `extHost.api.impl.ts`
 //!   under the derived Land root's vendored Editor tree), derives the field ->
 //!   `VSCodeAPI/languages/<method>` map, gates it, writes

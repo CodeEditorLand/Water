@@ -20,7 +20,9 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 	let Dto = Common
 		.join("Configuration")
 		.join("Source")
+		.join("Workbench")
 		.join("LanguageFeature")
+		.join("Contract")
 		.join("DTO");
 
 	std::fs::create_dir_all(&Dto).expect("create DTO dir");
