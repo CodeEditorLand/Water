@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Wafer:&Wafer::Struct) -> Tile::Struct`: copies the durable fields of
 //!   `Wafer` into a `Tile::Struct` and sets `Digest` to
-//!   `Wafer::Transition::Digest_Of(Wafer)`.
+//!   `Wafer::Transition::Digest_Of::Fn(Wafer)`.
 //! - `MUST` keep `ID`, `Route`, `Surface`, `Provider`, `Handler`, `To`, `Via`,
 //!   `State`, `Parent`, `Depth`, `Flow`, `Owner` and `Evidence` equal to the
 //!   source `Wafer`.
@@ -19,7 +19,7 @@ pub fn Fn(Wafer:&crate::Wafer::Struct) -> crate::Tile::Struct {
 	crate::Tile::Struct {
 		Depth:Wafer.Depth,
 
-		Digest:crate::Wafer::Transition::Digest_Of(Wafer),
+		Digest:crate::Wafer::Transition::Digest_Of::Fn(Wafer),
 
 		Evidence:Wafer.Evidence.clone(),
 
