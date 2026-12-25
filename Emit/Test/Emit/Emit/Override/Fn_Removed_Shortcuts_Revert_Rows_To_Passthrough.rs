@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Override::Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Override::Fn_Removed_Shortcuts_Revert_Rows_To_Passthrough` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks that removing `Shortcuts.json` reverts rows to `Passthrough` and
 /// clears the `NATIVE` table on the next emit.
@@ -10,7 +11,10 @@
 fn Fn() {
 	let A = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(A, "exact")], Some(&[A]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(A, "exact")],
+		Some(&[A]),
+	);
 
 	crate::Support::Override::Write_Shortcuts::Fn(
 		&WaterDir,
@@ -62,7 +66,9 @@ fn Fn() {
 	);
 
 	assert!(
-		!AfterFlat.contains(&crate::Support::Text::Squash::Fn(&format!("Handler{{Surface:\"{A}\""))),
+		!AfterFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
+			"Handler{{Surface:\"{A}\""
+		))),
 		"removed shortcut must clear Native handler rows: {After}"
 	);
 
@@ -72,5 +78,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

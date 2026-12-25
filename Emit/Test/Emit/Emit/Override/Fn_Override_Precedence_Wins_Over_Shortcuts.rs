@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Override::Fn_Override_Precedence_Wins_Over_Shortcuts` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Override::Fn_Override_Precedence_Wins_Over_Shortcuts` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks that shortcut promotion stays in the generated table while authored
 /// overrides land in the override mirror, and an override without a `Provider`
@@ -13,8 +14,13 @@ fn Fn() {
 
 	let B = "VSCodeAPI/window/showWarningMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(A, "exact"), crate::Support::Fixture::Row::Fn(B, "exact")], Some(&[A, B]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(A, "exact"),
+			crate::Support::Fixture::Row::Fn(B, "exact"),
+		],
+		Some(&[A, B]),
+	);
 
 	crate::Support::Override::Write_Shortcuts::Fn(
 		&WaterDir,
@@ -50,9 +56,10 @@ fn Fn() {
 
 	Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
-	let SurfacesText =
-		std::fs::read_to_string(crate::Support::Override::Generated::Fn(&Mountain).join("Surfaces.rs"))
-			.expect("surfaces");
+	let SurfacesText = std::fs::read_to_string(
+		crate::Support::Override::Generated::Fn(&Mountain).join("Surfaces.rs"),
+	)
+	.expect("surfaces");
 
 	let SurfacesFlat = crate::Support::Text::Squash::Fn(&SurfacesText);
 
@@ -117,5 +124,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

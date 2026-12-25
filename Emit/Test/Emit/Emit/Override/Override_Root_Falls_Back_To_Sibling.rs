@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Override::Override_Root_Falls_Back_To_Sibling` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Override::Override_Root_Falls_Back_To_Sibling` of
+//!   `Emit::Test`; the parent router contract applies.
 
-/// Proves `Emit::Emit::Override_Root::Fn` prefers the direct `<WaterDir>/Override/Water`
-/// tree, falls back to the sibling `<WaterDir>/../Override/Water` layout used
-/// by the `Target` output, and otherwise returns the direct path.
+/// Proves `Emit::Emit::Override_Root::Fn` prefers the direct
+/// `<WaterDir>/Override/Water` tree, falls back to the sibling
+/// `<WaterDir>/../Override/Water` layout used by the `Target` output, and
+/// otherwise returns the direct path.
 #[test]
 fn Fn() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -41,5 +43,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

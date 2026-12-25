@@ -15,8 +15,13 @@ fn Fn() {
 
 	let C = "VSCodeAPI/window/showErrorMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(A, "exact"), crate::Support::Fixture::Row::Fn(B, "exact")], Some(&[A, B, C]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(A, "exact"),
+			crate::Support::Fixture::Row::Fn(B, "exact"),
+		],
+		Some(&[A, B, C]),
+	);
 
 	crate::Support::Override::Write_Shortcuts::Fn(
 		&WaterDir,
@@ -113,13 +118,17 @@ fn Fn() {
 	);
 
 	assert!(
-		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!("Row{{Surface:\"{C}\""))),
+		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
+			"Row{{Surface:\"{C}\""
+		))),
 		"shortcut surface absent from the map must not add a row: \
 		 {SurfacesText}"
 	);
 
 	assert!(
-		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!("Handler{{Surface:\"{C}\""))),
+		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
+			"Handler{{Surface:\"{C}\""
+		))),
 		"shortcut surface absent from the map must not add a handler: \
 		 {SurfacesText}"
 	);
@@ -151,5 +160,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
