@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Assert::Assert_Entry_Fields` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Support::Assert::Assert_Entry_Fields` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 /// Asserts a strategy entry carries all five string fields.
 pub fn Fn(Entry:&serde_json::Value) {
@@ -17,7 +18,5 @@ pub fn Fn(Entry:&serde_json::Value) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

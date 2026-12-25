@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Assert::Assert_Js_Parses` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Support::Assert::Assert_Js_Parses` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 /// Parses generated `extension.js` as CommonJS to prove it is valid JavaScript.
 pub fn Fn(Text:&str) {
@@ -26,7 +27,5 @@ pub fn Fn(Text:&str) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;
