@@ -125,6 +125,8 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use super::Entry::Struct as Entry;
-use crate::Surface::Dictionary::Aliases;
-use crate::Surface::Identity::{Kind, Surface};
-use crate::Surface::Schema::{Fields, Metadata};
+use crate::Surface::{
+	Dictionary::Aliases,
+	Identity::{Kind, Surface},
+	Schema::{Fields, Metadata},
+};

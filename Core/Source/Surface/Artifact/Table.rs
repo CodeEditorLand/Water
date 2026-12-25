@@ -15,15 +15,15 @@
 //!   `namespace`/`name`/`declared`/`observed` values in sorted `id` order; the
 //!   TypeScript table is rendered through the sibling `SurfaceTable.ts`
 //!   skeleton: the TypeScript machine parses the authored skeleton with OXC,
-//!   replaces only the `SURFACE_TABLE` initialiser with a typed `Model::Value::Enum`,
-//!   renders it through OXC codegen and typechecks the result with tsrs.
+//!   replaces only the `SURFACE_TABLE` initialiser with a typed
+//!   `Model::Value::Enum`, renders it through OXC codegen and typechecks the
+//!   result with tsrs.
 //! - `MUST` refuse a missing or malformed schema or dictionary, malformed
 //!   coverage, or an unwritable output directory (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Writes data tables only; consumers own lookup, gate and join behaviour.
-
 
 mod Skeleton;
 
@@ -155,5 +155,4 @@ use serde_json::json;
 use Schema::Schema::Shape::Model::Struct as Model;
 use Syntactic::TypeScript::Machine;
 
-use super::Entry::Struct as Entry;
-use super::Rows;
+use super::{Entry::Struct as Entry, Rows};
