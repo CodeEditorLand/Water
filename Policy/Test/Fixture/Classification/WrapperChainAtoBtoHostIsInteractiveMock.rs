@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Classification::WrapperChainAtoBtoHostIsInteractiveMock` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Classification::WrapperChainAtoBtoHostIsInteractiveMock` of
+//!   `Policy::Test::Fixture`; the parent router contract applies.
 
 #[test]
 fn Fn() {

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Classification::CommandHandlerToPickerChannelIsInteractiveMock` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Classification::CommandHandlerToPickerChannelIsInteractiveMock` of
+//!   `Policy::Test::Fixture`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -78,7 +79,8 @@ fn Fn() {
 		);
 	}
 
-	let Missing = crate::Support::Surface::Fn(&Value, "VSCodeAPI/workspace/pickMissing");
+	let Missing =
+		crate::Support::Surface::Fn(&Value, "VSCodeAPI/workspace/pickMissing");
 
 	assert_eq!(Missing["Effect"].as_str(), Some("Pure"));
 

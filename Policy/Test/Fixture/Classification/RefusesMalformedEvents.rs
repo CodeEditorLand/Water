@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Classification::RefusesMalformedEvents` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Classification::RefusesMalformedEvents` of `Policy::Test::Fixture`;
+//!   the parent router contract applies.
 
 #[test]
 fn Fn() {

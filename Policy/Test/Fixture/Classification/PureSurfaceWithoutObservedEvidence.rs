@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Classification::PureSurfaceWithoutObservedEvidence` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Classification::PureSurfaceWithoutObservedEvidence` of
+//!   `Policy::Test::Fixture`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -14,7 +15,8 @@ fn Fn() {
 
 	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
-	let Row = crate::Support::Surface::Fn(&Value, "VSCodeAPI/workspace/observed");
+	let Row =
+		crate::Support::Surface::Fn(&Value, "VSCodeAPI/workspace/observed");
 
 	assert_eq!(Row["Effect"].as_str(), Some("Pure"));
 

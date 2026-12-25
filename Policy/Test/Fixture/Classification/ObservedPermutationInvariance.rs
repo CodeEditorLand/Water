@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Classification::ObservedPermutationInvariance` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Classification::ObservedPermutationInvariance` of
+//!   `Policy::Test::Fixture`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -45,13 +46,19 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		crate::Support::Surface::Fn(&First_Value, "VSCodeAPI/workspace/observed")["Effect"]
+		crate::Support::Surface::Fn(
+			&First_Value,
+			"VSCodeAPI/workspace/observed"
+		)["Effect"]
 			.as_str(),
 		Some("Mutating")
 	);
 
 	assert_eq!(
-		crate::Support::Surface::Fn(&Second_Value, "VSCodeAPI/workspace/observed")["Effect"]
+		crate::Support::Surface::Fn(
+			&Second_Value,
+			"VSCodeAPI/workspace/observed"
+		)["Effect"]
 			.as_str(),
 		Some("Mutating")
 	);
