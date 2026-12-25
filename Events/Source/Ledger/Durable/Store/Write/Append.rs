@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct::Append(&mut self, Session, Rows) -> Result<Vec<u64>, String>`:
-//!   commits a batch of rows to `Session` in one journal write and returns
-//!   the sequence numbers assigned to the rows.
+//!   commits a batch of rows to `Session` in one journal write and returns the
+//!   sequence numbers assigned to the rows.
 //! - Refuses an unregistered session (`Session_Unknown`) and an encode or
 //!   journal write failure (mechanism: `Result`).
 //!
