@@ -4,8 +4,8 @@
 //!
 //! - Leaf `Activate::Activate_Init_Data_Carries_Synthetic_Extension_And_Activation` of `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Activate::Data::Init_Data::Fn` includes the synthetic extension description,
-/// location, `myExtensions` and activation events.
+/// Proves `Activate::Data::Init_Data::Fn` includes the synthetic extension
+/// description, location, `myExtensions` and activation events.
 #[test]
 fn Fn() {
 	let Root = tempfile::tempdir().unwrap();
@@ -25,9 +25,11 @@ fn Fn() {
 
 	let Server = Root.path().join("server");
 
-	let Prepared = Synthetic::Prepared::Struct { Methods:35, Path:Extension.clone() };
+	let Prepared =
+		Synthetic::Prepared::Struct { Methods:35, Path:Extension.clone() };
 
-	let Data = Activate::Data::Init_Data::Fn(&Server, &Water, Some(&Prepared)).unwrap();
+	let Data = Activate::Data::Init_Data::Fn(&Server, &Water, Some(&Prepared))
+		.unwrap();
 
 	assert_eq!(Data["autoStart"], true);
 

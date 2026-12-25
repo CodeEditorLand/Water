@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Activate::Activate_Extension_Description_Refuses_Missing_Manifest` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Activate::Activate_Extension_Description_Refuses_Missing_Manifest`
+//!   of `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Activate::Data::Extension_Description::Fn` refuses a missing manifest as
-/// `Synthetic_Manifest_Missing` and invalid JSON as
+/// Proves `Activate::Data::Extension_Description::Fn` refuses a missing
+/// manifest as `Synthetic_Manifest_Missing` and invalid JSON as
 /// `Synthetic_Manifest_Invalid`.
 #[test]
 fn Fn() {

@@ -2,15 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Activate::Activate_Init_Data_Is_Empty_Without_Synthetic_Extension` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Activate::Activate_Init_Data_Is_Empty_Without_Synthetic_Extension`
+//!   of `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Activate::Data::Init_Data::Fn` returns empty extension lists and activation
-/// events without a synthetic extension.
+/// Proves `Activate::Data::Init_Data::Fn` returns empty extension lists and
+/// activation events without a synthetic extension.
 #[test]
 fn Fn() {
 	let Root = tempfile::tempdir().unwrap();
 
-	let Data = Activate::Data::Init_Data::Fn(Root.path(), Root.path(), None).unwrap();
+	let Data =
+		Activate::Data::Init_Data::Fn(Root.path(), Root.path(), None).unwrap();
 
 	assert_eq!(Data["extensions"]["allExtensions"], serde_json::json!([]));
 

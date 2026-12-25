@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Activate::Activate_Config_Data_Has_Empty_Models_And_Scopes` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Activate::Activate_Config_Data_Has_Empty_Models_And_Scopes` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Activate::Data::Config_Data::Fn` has empty contents, keys and overrides for
-/// every scope and empty folders/scopes.
+/// Proves `Activate::Data::Config_Data::Fn` has empty contents, keys and
+/// overrides for every scope and empty folders/scopes.
 #[test]
 fn Fn() {
 	let Config = Activate::Data::Config_Data::Fn();

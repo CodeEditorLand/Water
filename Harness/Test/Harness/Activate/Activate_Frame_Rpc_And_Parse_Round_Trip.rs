@@ -2,13 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Activate::Activate_Frame_Rpc_And_Parse_Round_Trip` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Activate::Activate_Frame_Rpc_And_Parse_Round_Trip` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Activate` frame, RPC request/reply encoding and parsing, and default
 /// reply values round-trip.
 #[test]
 fn Fn() {
-	let Frame = Activate::Protocol::Frame::Fn(Activate::Contract::Regular::Const, 7, 3, b"hi");
+	let Frame = Activate::Protocol::Frame::Fn(
+		Activate::Contract::Regular::Const,
+		7,
+		3,
+		b"hi",
+	);
 
 	assert_eq!(Frame.len(), 13 + 2);
 
@@ -36,7 +42,8 @@ fn Fn() {
 
 	assert_eq!(u32::from_be_bytes([Body[1], Body[2], Body[3], Body[4]]), 4);
 
-	let (Req, Proxy, Method) = Activate::Protocol::Parse_Request::Fn(&Body).unwrap();
+	let (Req, Proxy, Method) =
+		Activate::Protocol::Parse_Request::Fn(&Body).unwrap();
 
 	assert_eq!(Req, 4);
 
@@ -44,7 +51,8 @@ fn Fn() {
 
 	assert_eq!(Method, "$initializeWorkspace");
 
-	let Reply = Activate::Protocol::Rpc_Reply_JSON::Fn(4, &serde_json::json!(null));
+	let Reply =
+		Activate::Protocol::Rpc_Reply_JSON::Fn(4, &serde_json::json!(null));
 
 	assert_eq!(Reply[0], Activate::Contract::Reply::Const);
 
@@ -57,15 +65,30 @@ fn Fn() {
 		serde_json::json!(null)
 	);
 
-	assert_eq!(Activate::Protocol::Reply_For::Fn("$showOpenDialog"), serde_json::json!(null));
+	assert_eq!(
+		Activate::Protocol::Reply_For::Fn("$showOpenDialog"),
+		serde_json::json!(null)
+	);
 
-	assert_eq!(Activate::Protocol::Reply_For::Fn("$showSaveDialog"), serde_json::json!(null));
+	assert_eq!(
+		Activate::Protocol::Reply_For::Fn("$showSaveDialog"),
+		serde_json::json!(null)
+	);
 
-	assert_eq!(Activate::Protocol::Reply_For::Fn("$checkExists"), serde_json::json!(false));
+	assert_eq!(
+		Activate::Protocol::Reply_For::Fn("$checkExists"),
+		serde_json::json!(false)
+	);
 
-	assert_eq!(Activate::Protocol::Reply_For::Fn("$getKeys"), serde_json::json!([]));
+	assert_eq!(
+		Activate::Protocol::Reply_For::Fn("$getKeys"),
+		serde_json::json!([])
+	);
 
-	assert_eq!(Activate::Protocol::Reply_For::Fn("$anythingElse"), serde_json::json!(null));
+	assert_eq!(
+		Activate::Protocol::Reply_For::Fn("$anythingElse"),
+		serde_json::json!(null)
+	);
 }
 
 use std::{

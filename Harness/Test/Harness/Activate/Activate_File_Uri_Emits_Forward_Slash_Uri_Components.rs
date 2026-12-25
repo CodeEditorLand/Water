@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Activate::Activate_File_Uri_Emits_Forward_Slash_Uri_Components` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Activate::Activate_File_Uri_Emits_Forward_Slash_Uri_Components` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Activate::Data::File_Uri::Fn` emits URI-shaped components on every host: a
-/// rooted forward-slash `path` and a `file://` `external` URL.
+/// Proves `Activate::Data::File_Uri::Fn` emits URI-shaped components on every
+/// host: a rooted forward-slash `path` and a `file://` `external` URL.
 #[test]
 fn Fn() {
 	let Root = tempfile::tempdir().unwrap();
