@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Read::Flag` of `Emit::SurfaceTree`; the parent router contract applies.
+//! - Leaf `Read::Flag` of `Emit::SurfaceTree`; the parent router contract
+//!   applies.
 
 /// Reads a required boolean field from a surface row.
 pub(crate) fn Fn(Row:&Value, Name:&str) -> Result<bool, String> {
@@ -12,6 +13,7 @@ pub(crate) fn Fn(Row:&Value, Name:&str) -> Result<bool, String> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;

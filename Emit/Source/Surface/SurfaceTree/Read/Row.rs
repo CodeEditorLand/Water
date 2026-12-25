@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Read::Row` of `Emit::SurfaceTree`; the parent router contract applies.
+//! - Leaf `Read::Row` of `Emit::SurfaceTree`; the parent router contract
+//!   applies.
 
 /// One shared surface identity row read from `SurfaceTable.json`.
 pub(crate) struct Struct {
@@ -29,6 +30,7 @@ pub(crate) struct Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
