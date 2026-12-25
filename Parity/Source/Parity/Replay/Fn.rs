@@ -71,8 +71,13 @@ pub fn Fn(
 				.map(|Item| Item.Provider.clone())
 				.unwrap_or_else(|| "Passthrough".to_string());
 
-			let Replayed =
-				Replay_One::Fn(&Provider, Surface, &Record.Args, &Index, &Native);
+			let Replayed = Replay_One::Fn(
+				&Provider,
+				Surface,
+				&Record.Args,
+				&Index,
+				&Native,
+			);
 
 			if Replayed == Ok(Record.Result.clone()) {
 				Match += 1;
@@ -138,6 +143,10 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
 
 use crate::Parity::Record::Struct;
-
-use super::Contract::Basis;
-use super::{Diff_Class, Diff_Expected, Replay_One, Surfaces_Of};
+use super::{
+	Contract::Basis,
+	Diff_Class,
+	Diff_Expected,
+	Replay_One,
+	Surfaces_Of,
+};

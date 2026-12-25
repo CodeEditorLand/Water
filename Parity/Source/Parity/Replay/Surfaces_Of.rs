@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Surfaces_Of` of `Parity::Parity::Replay`; the parent router contract applies.
+//! - Leaf `Surfaces_Of` of `Parity::Parity::Replay`; the parent router contract
+//!   applies.
 
 /// Reads the generated `Surfaces.rs` provider column and `NATIVE` handler
 /// table, then overlays the authored `Override/Water/Surfaces.rs` provider
@@ -64,5 +65,4 @@ use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use super::Contract::Row::Struct as Row;
-use super::Read_Surfaces;
+use super::{Contract::Row::Struct as Row, Read_Surfaces};

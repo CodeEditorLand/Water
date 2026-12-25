@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Read_Surfaces` of `Parity::Parity::Replay`; the parent router contract applies.
+//! - Leaf `Read_Surfaces` of `Parity::Parity::Replay`; the parent router
+//!   contract applies.
 
 /// Parses one `Surfaces.rs` file's `SURFACES` and `NATIVE` tables into the
 /// supplied maps.
@@ -107,5 +108,4 @@ use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use super::Contract::Row::Struct as Row;
-use super::String_Lit;
+use super::{Contract::Row::Struct as Row, String_Lit};

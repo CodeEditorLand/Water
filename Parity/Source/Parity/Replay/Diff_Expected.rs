@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Diff_Expected` of `Parity::Parity::Replay`; the parent router contract applies.
+//! - Leaf `Diff_Expected` of `Parity::Parity::Replay`; the parent router
+//!   contract applies.
 
 /// Whether a replay diff `Class` is a provider-boundary outcome (not a model
 /// match): `Passthrough` and `Relay` cannot replay an upstream result.

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Replay_One` of `Parity::Parity::Replay`; the parent router contract applies.
+//! - Leaf `Replay_One` of `Parity::Parity::Replay`; the parent router contract
+//!   applies.
 
 /// Replays one call through the provider's contract handler.
 pub fn Fn(

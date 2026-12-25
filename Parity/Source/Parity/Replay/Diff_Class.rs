@@ -2,14 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Diff_Class` of `Parity::Parity::Replay`; the parent router contract applies.
+//! - Leaf `Diff_Class` of `Parity::Parity::Replay`; the parent router contract
+//!   applies.
 
 /// Classifies one replay mismatch by provider outcome.
-pub fn Fn(
-	Provider:&str,
-
-	Replayed:&Result<String, String>,
-) -> &'static str {
+pub fn Fn(Provider:&str, Replayed:&Result<String, String>) -> &'static str {
 	match Provider {
 		"Native" => {
 			match Replayed {

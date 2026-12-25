@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `String_Lit` of `Parity::Parity::Replay`; the parent router contract applies.
+//! - Leaf `String_Lit` of `Parity::Parity::Replay`; the parent router contract
+//!   applies.
 
 /// Extracts a string literal from an expression.
 pub(super) fn Fn(Expr:&syn::Expr) -> Option<String> {
