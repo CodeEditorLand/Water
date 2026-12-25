@@ -2,14 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` run one forward pass in order: schema (`Schema::Schema::Operation::Fn::Fn`) ->
-//!   shared surface table (`Core::Surface::Artifact::Table::Fn`) -> surface
+//! - `MUST` run one forward pass in order: schema
+//!   (`Schema::Schema::Operation::Fn::Fn`) -> shared surface table
+//!   (`Core::Surface::Artifact::Table::Fn`) -> surface
 //!   (`Surface::Surface::Fn::Fn`) -> map (`Map::Map::Fn`) -> emit
 //!   (`Emit::Emit::Fn`) -> UI scenarios (`Parity::Parity::UI::Generate::Fn`) ->
 //!   coverage -> reverse -> parity, then, when live, the harness, a re-read of
 //!   `<WaterDir>/Harness/Events.json` and coverage -> reverse -> parity again
 //!   (mechanism: `Pass_Fn`). The schema model is parsed once per run and reused
-//!   by the schema write and surface stages (`Schema::Schema::Operation::Model_Fn::Fn`,
+//!   by the schema write and surface stages
+//!   (`Schema::Schema::Operation::Model_Fn::Fn`,
 //!   `Schema::Schema::Operation::Fn_With_Model::Fn`,
 //!   `Surface::Surface::Fn_With_Model::Fn`).
 
@@ -108,18 +110,22 @@ pub(in crate::Flow) fn Fn(
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
-use crate::Flow::Digest;
-use crate::Flow::Revision;
-use crate::Flow::Entry::Live::Fn as Live;
-use crate::Flow::Entry::Live_Probe::Fn as Live_Probe;
-use crate::Flow::Pass::Run::Fn as Run;
-use crate::Flow::Support::Live_Env::Fn as Live_Env;
-use crate::Flow::Support::Probe_Path::Fn as Probe_Path;
-use crate::Flow::Support::Live_Port::Fn as Live_Port;
-use crate::Flow::Support::Events_Count::Fn as Events_Count;
-use crate::Flow::Pass::Harness_Fn::Fn as Harness_Fn;
-use crate::Flow::Support::Editor_Sources::Fn as Editor_Sources;
-use crate::Flow::Support::Common_Of::Fn as Common_Of;
-use crate::Flow::Support::Counts_Of::Fn as Counts_Of;
-use crate::Flow::Support::Field::Fn as Field;
+
+use crate::Flow::{
+	Digest,
+	Entry::{Live::Fn as Live, Live_Probe::Fn as Live_Probe},
+	Pass::{Harness_Fn::Fn as Harness_Fn, Run::Fn as Run},
+	Revision,
+	Support::{
+		Common_Of::Fn as Common_Of,
+		Counts_Of::Fn as Counts_Of,
+		Editor_Sources::Fn as Editor_Sources,
+		Events_Count::Fn as Events_Count,
+		Field::Fn as Field,
+		Live_Env::Fn as Live_Env,
+		Live_Port::Fn as Live_Port,
+		Probe_Path::Fn as Probe_Path,
+	},
+};
