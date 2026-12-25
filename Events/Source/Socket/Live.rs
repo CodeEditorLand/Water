@@ -11,9 +11,9 @@
 //!   `"probe"`, `Path` `"pid:<pid>"` and `Revision` `"1"`.
 //! - `Send::Fn(Row:&Row::Struct)`: writes one encoded line to the unix socket
 //!   named by `WATER_EVENTS_SOCK`; on non-unix it does nothing.
-//! - `MUST NOT` fail or block the caller: a missing variable, a failed
-//!   connect, a poisoned mutex or a failed write is dropped (mechanism: `let
-//!   ... else`/`match`/`Option`).
+//! - `MUST NOT` fail or block the caller: a missing variable, a failed connect,
+//!   a poisoned mutex or a failed write is dropped (mechanism: `let ...
+//!   else`/`match`/`Option`).
 //! - `MUST` reuse one connection per process and drop it after a failed write
 //!   so the next call reconnects (mechanism:
 //!   `OnceLock<Mutex<Option<UnixStream>>>`).
