@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Elements` of `Emit::SurfaceTree`; the parent router contract applies.
+//! - Leaf `Elements` of `Emit::SurfaceTree`; the parent router contract
+//!   applies.
 
 /// Sorted Element names that consume the shared TypeScript surface tree.
 ///
@@ -13,6 +14,7 @@
 pub fn Fn() -> &'static [&'static str] { &[] }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;

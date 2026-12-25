@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Surfaces` of `Emit::SurfaceTree`; the parent router contract applies.
+//! - Leaf `Surfaces` of `Emit::SurfaceTree`; the parent router contract
+//!   applies.
 
 /// Returns the sorted unique exact `id` and canonical `surface` identities
 /// from `<WaterDir>/SurfaceTable.json`.
@@ -26,9 +27,12 @@ pub fn Fn(WaterDir:&Path) -> Result<Vec<String>, String> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
 
-use crate::SurfaceTree::Read::Read_Rows::Fn as Read_Rows;
-use crate::SurfaceTree::Read::Row::Struct as Row;
+use crate::SurfaceTree::Read::{
+	Read_Rows::Fn as Read_Rows,
+	Row::Struct as Row,
+};
