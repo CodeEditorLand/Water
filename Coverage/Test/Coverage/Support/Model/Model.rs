@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Model::Model` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Support::Model::Model` of `Coverage::Test::Coverage`; the parent
+//!   router contract applies.
 
 /// Builds the fixture schema model used by coverage tests.
 pub fn Fn() -> Model {
@@ -13,13 +14,17 @@ pub fn Fn() -> Model {
 			Fields:vec![
 				Field {
 					Name:"hoverProvider".into(),
+
 					Type:"LanguageFeatureRegistry<HoverProvider>".into(),
+
 					Readonly:true,
 				},
 				Field {
 					Name:"completionProvider".into(),
+
 					Type:"LanguageFeatureRegistry<CompletionItemProvider>"
 						.into(),
+
 					Readonly:true,
 				},
 			],
@@ -93,15 +98,10 @@ pub fn Fn() -> Model {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

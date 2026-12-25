@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Model::Write_Dictionary` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Support::Model::Write_Dictionary` of `Coverage::Test::Coverage`; the
+//!   parent router contract applies.
 
 /// Writes `<Dir>/Dictionary.json` with exact surfaces (one duplicate to prove
 /// deduplication).
@@ -25,15 +26,10 @@ pub fn Fn(Dir:&Path) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
