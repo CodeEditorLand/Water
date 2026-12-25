@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Normalize::Dictionary_Surfaces_Normalize_Without_Artifacts` of `Reverse::Test::Reverse`; the parent router contract applies.
+//! - Leaf `Normalize::Dictionary_Surfaces_Normalize_Without_Artifacts` of
+//!   `Reverse::Test::Reverse`; the parent router contract applies.
 
 /// Asserts dictionary-only surfaces normalize and are counted but emit no
 /// stub.
@@ -34,11 +35,20 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "observed"), Some(3));
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "schema_observed"), Some(1));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "schema_observed"),
+		Some(1)
+	);
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "dictionary_observed"), Some(2));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "dictionary_observed"),
+		Some(2)
+	);
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "dictionary_only"), Some(2));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "dictionary_only"),
+		Some(2)
+	);
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "unmatched"), Some(1));
 
@@ -51,7 +61,10 @@ fn Fn() {
 		]
 	);
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Value, "/unmatched"), vec!["Node/fs/readFileSync"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Value, "/unmatched"),
+		vec!["Node/fs/readFileSync"]
+	);
 
 	// Dictionary-only surfaces normalize but never become stubs.
 	for Name in
@@ -69,13 +82,9 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use ::Reverse::{
 	Identity::{
 		Aliases,
@@ -90,13 +99,10 @@ use ::Reverse::{
 	},
 	Reverse,
 };
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

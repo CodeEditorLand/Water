@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Normalize::Normalizes_Observed_And_Writes_Reverse_JSON` of `Reverse::Test::Reverse`; the parent router contract applies.
+//! - Leaf `Normalize::Normalizes_Observed_And_Writes_Reverse_JSON` of
+//!   `Reverse::Test::Reverse`; the parent router contract applies.
 
 /// Asserts counts, surface lists, the exact top-level keys, the written file
 /// and the sorted artifact list for one reverse run.
@@ -31,23 +32,37 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "observed"), Some(2));
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "schema_observed"), Some(2));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "schema_observed"),
+		Some(2)
+	);
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "dictionary_observed"), Some(0));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "dictionary_observed"),
+		Some(0)
+	);
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "emitted"), Some(2));
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "declared_only"), Some(2));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "declared_only"),
+		Some(2)
+	);
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "dictionary_only"), Some(2));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "dictionary_only"),
+		Some(2)
+	);
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "unmatched"), Some(0));
 
 	let Summary = crate::Support::Text::Summary::Fn();
 
-	let Expected_Artifacts = crate::Support::Text::Expected_Artifacts::Fn(&Summary);
+	let Expected_Artifacts =
+		crate::Support::Text::Expected_Artifacts::Fn(&Summary);
 
-	let Expected_Surfaces = crate::Support::Text::Expected_Surfaces::Fn(&Expected_Artifacts);
+	let Expected_Surfaces =
+		crate::Support::Text::Expected_Surfaces::Fn(&Expected_Artifacts);
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "artifacts"),
@@ -139,13 +154,9 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use ::Reverse::{
 	Identity::{
 		Aliases,
@@ -160,13 +171,10 @@ use ::Reverse::{
 	},
 	Reverse,
 };
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
