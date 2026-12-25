@@ -75,13 +75,15 @@ pub fn Fn(Anchor:*const c_void) -> String {
 		// GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT
 		const FROM_ADDRESS:u32 = 0x0000_0004;
 
-		const UNCHANGED_REFCOUNT:u32 = 0x0000_0002;
-
 		let mut Module:*mut c_void = std::ptr::null_mut();
 
 		let Found = unsafe {
 			GetModuleHandleExW(
-				FROM_ADDRESS | UNCHANGED_REFCOUNT,
+				FROM_ADDRESS | {
+					let Eliminated:u32 = 0x0000_0002;
+
+					Eliminated
+				},
 				Anchor as *const u16,
 				&mut Module,
 			)
