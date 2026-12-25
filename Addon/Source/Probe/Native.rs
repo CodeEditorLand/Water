@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Record::Fn(Port, Args, Result, Error) -> Result<(), String>`: when
-//!   `Events::Ring::Armed` is true, pushes a `Events::Record::Row::Struct`
-//!   with zero duration, the process id, the `WATER_FLOW` (default `flow`) and
-//!   an empty stack into the in-memory ring, forwards it to the live socket
+//!   `Events::Ring::Armed` is true, pushes a `Events::Record::Row::Struct` with
+//!   zero duration, the process id, the `WATER_FLOW` (default `flow`) and an
+//!   empty stack into the in-memory ring, forwards it to the live socket
 //!   best-effort, and appends it to the open durable store.
 //! - `WaterNativeRecord::Fn(Port, Args, Result, Error)`: `extern "C"` entry
 //!   point for a patched Node C++ hook; reads C strings (null becomes empty),
