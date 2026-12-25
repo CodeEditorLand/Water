@@ -98,5 +98,8 @@ use std::{
 	process::Command,
 };
 
-use super::{Canonical, Ensure};
-use super::super::Tool::{Compiler, Ninja_Available};
+use super::{
+	super::Tool::{Compiler, Ninja_Available},
+	Canonical,
+	Ensure,
+};
