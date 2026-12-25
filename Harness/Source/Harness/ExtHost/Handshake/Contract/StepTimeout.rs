@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `StepTimeout` of `Harness::Harness::ExtHost::Handshake::Contract`; the parent router contract applies.
+//! - Leaf `StepTimeout` of `Harness::Harness::ExtHost::Handshake::Contract`;
+//!   the parent router contract applies.
 
 /// Per-step handshake timeout.
 pub(in crate::Harness::ExtHost::Handshake) const Const:Duration =

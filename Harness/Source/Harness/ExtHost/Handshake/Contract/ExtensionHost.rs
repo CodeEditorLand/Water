@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `ExtensionHost` of `Harness::Harness::ExtHost::Handshake::Contract`; the parent router contract applies.
+//! - Leaf `ExtensionHost` of `Harness::Harness::ExtHost::Handshake::Contract`;
+//!   the parent router contract applies.
 
 /// `ConnectionType::ExtensionHost`.
 pub(in crate::Harness::ExtHost) const Const:u64 = 2;

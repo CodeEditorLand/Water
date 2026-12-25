@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `ListenTimeout` of `Harness::Harness::ExtHost::Handshake::Contract`; the parent router contract applies.
+//! - Leaf `ListenTimeout` of `Harness::Harness::ExtHost::Handshake::Contract`;
+//!   the parent router contract applies.
 
 /// How long to wait for the server HTTP port.
 pub(in crate::Harness::ExtHost::Handshake) const Const:Duration =

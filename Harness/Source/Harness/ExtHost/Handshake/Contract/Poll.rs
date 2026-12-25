@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Poll` of `Harness::Harness::ExtHost::Handshake::Contract`; the parent router contract applies.
+//! - Leaf `Poll` of `Harness::Harness::ExtHost::Handshake::Contract`; the
+//!   parent router contract applies.
 
 /// Delay between server-port polls.
 pub(in crate::Harness::ExtHost::Handshake) const Const:Duration =
