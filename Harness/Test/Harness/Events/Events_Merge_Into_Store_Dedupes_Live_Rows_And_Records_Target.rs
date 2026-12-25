@@ -12,14 +12,20 @@ fn Fn() {
 
 	let File = Dir.path().join("Events.redb");
 
-	let mut Store = ::Events::Ledger::Durable::Store::Struct::Open(&File).unwrap();
+	let mut Store =
+		::Events::Ledger::Durable::Store::Struct::Open(&File).unwrap();
 
-	let Live = Store.Register(&crate::Support::EventMeta::Fn("pid:9", "probe")).unwrap();
+	let Live = Store
+		.Register(&crate::Support::EventMeta::Fn("pid:9", "probe"))
+		.unwrap();
 
 	Store
 		.Append(
 			Live,
-			&[::Events::Record::Row::Struct::From_Value(&crate::Support::EventRow::Fn("Live", 9)).unwrap()],
+			&[::Events::Record::Row::Struct::From_Value(
+				&crate::Support::EventRow::Fn("Live", 9),
+			)
+			.unwrap()],
 		)
 		.unwrap();
 
@@ -59,7 +65,12 @@ fn Fn() {
 
 	assert_eq!(Store.Count(Sessions[1].0), 1);
 
-	assert_eq!(::Events::Ledger::Durable::Store::Struct::Open(&File).unwrap().Count_All(), 2);
+	assert_eq!(
+		::Events::Ledger::Durable::Store::Struct::Open(&File)
+			.unwrap()
+			.Count_All(),
+		2
+	);
 }
 
 use std::{

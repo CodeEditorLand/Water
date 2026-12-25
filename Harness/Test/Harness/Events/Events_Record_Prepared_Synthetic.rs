@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Events::Events_Record_Prepared_Synthetic` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Events::Events_Record_Prepared_Synthetic` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Events::Fn` records prepared synthetic extension methods and path.
 #[test]

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Events::Events_Main_Target_Records_Switch_Row_Per_Target` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Events::Events_Main_Target_Records_Switch_Row_Per_Target` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves the main target has a non-zero count and every target carries the
 /// `CDP/switch` row recorded when the probe is switched on.
@@ -31,13 +32,20 @@ fn Fn() {
 	let Drained = vec![
 		(
 			Main.to_string(),
-			serde_json::to_string(&vec![crate::Support::EventRow::Fn("CDP/switch", 1)]).unwrap(),
+			serde_json::to_string(&vec![crate::Support::EventRow::Fn(
+				"CDP/switch",
+				1,
+			)])
+			.unwrap(),
 		),
 		(
 			ExtHost.to_string(),
 			serde_json::to_string(&vec![
 				crate::Support::EventRow::Fn("CDP/switch", 2),
-				crate::Support::EventRow::Fn("VSCodeAPI/commands/executeCommand", 2),
+				crate::Support::EventRow::Fn(
+					"VSCodeAPI/commands/executeCommand",
+					2,
+				),
 			])
 			.unwrap(),
 		),

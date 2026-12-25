@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Events::Events_Export_From_Store_Keeps_Events_JSON_Shape` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Events::Events_Export_From_Store_Keeps_Events_JSON_Shape` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Events::From_Store` exports the same JSON shape and keys as
 /// `Events::Fn`.
@@ -10,18 +11,27 @@
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let mut Store =
-		::Events::Ledger::Durable::Store::Struct::Open(&Dir.path().join("Events.redb"))
-			.unwrap();
+	let mut Store = ::Events::Ledger::Durable::Store::Struct::Open(
+		&Dir.path().join("Events.redb"),
+	)
+	.unwrap();
 
-	let Session = Store.Register(&crate::Support::EventMeta::Fn("ws://target/1", "drain")).unwrap();
+	let Session = Store
+		.Register(&crate::Support::EventMeta::Fn("ws://target/1", "drain"))
+		.unwrap();
 
 	Store
 		.Append(
 			Session,
 			&[
-				::Events::Record::Row::Struct::From_Value(&crate::Support::EventRow::Fn("A", 1)).unwrap(),
-				::Events::Record::Row::Struct::From_Value(&crate::Support::EventRow::Fn("B", 1)).unwrap(),
+				::Events::Record::Row::Struct::From_Value(
+					&crate::Support::EventRow::Fn("A", 1),
+				)
+				.unwrap(),
+				::Events::Record::Row::Struct::From_Value(
+					&crate::Support::EventRow::Fn("B", 1),
+				)
+				.unwrap(),
 			],
 		)
 		.unwrap();

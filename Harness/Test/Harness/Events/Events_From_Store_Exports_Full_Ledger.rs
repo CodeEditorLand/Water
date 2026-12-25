@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Events::Events_From_Store_Exports_Full_Ledger` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Events::Events_From_Store_Exports_Full_Ledger` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Events::From_Store` exports the full durable ledger: every session
 /// is grouped by its recorded path, including sessions not named in `Target`,
@@ -11,21 +12,31 @@
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let mut Store =
-		::Events::Ledger::Durable::Store::Struct::Open(&Dir.path().join("Events.redb"))
-			.unwrap();
+	let mut Store = ::Events::Ledger::Durable::Store::Struct::Open(
+		&Dir.path().join("Events.redb"),
+	)
+	.unwrap();
 
-	let TargetSession =
-		Store.Register(&crate::Support::EventMeta::Fn("ws://target/1", "drain")).unwrap();
+	let TargetSession = Store
+		.Register(&crate::Support::EventMeta::Fn("ws://target/1", "drain"))
+		.unwrap();
 
-	let ExtraSession = Store.Register(&crate::Support::EventMeta::Fn("pid:11", "probe")).unwrap();
+	let ExtraSession = Store
+		.Register(&crate::Support::EventMeta::Fn("pid:11", "probe"))
+		.unwrap();
 
 	Store
 		.Append(
 			TargetSession,
 			&[
-				::Events::Record::Row::Struct::From_Value(&crate::Support::EventRow::Fn("A", 1)).unwrap(),
-				::Events::Record::Row::Struct::From_Value(&crate::Support::EventRow::Fn("B", 1)).unwrap(),
+				::Events::Record::Row::Struct::From_Value(
+					&crate::Support::EventRow::Fn("A", 1),
+				)
+				.unwrap(),
+				::Events::Record::Row::Struct::From_Value(
+					&crate::Support::EventRow::Fn("B", 1),
+				)
+				.unwrap(),
 			],
 		)
 		.unwrap();
@@ -33,7 +44,10 @@ fn Fn() {
 	Store
 		.Append(
 			ExtraSession,
-			&[::Events::Record::Row::Struct::From_Value(&crate::Support::EventRow::Fn("C", 11)).unwrap()],
+			&[::Events::Record::Row::Struct::From_Value(
+				&crate::Support::EventRow::Fn("C", 11),
+			)
+			.unwrap()],
 		)
 		.unwrap();
 
