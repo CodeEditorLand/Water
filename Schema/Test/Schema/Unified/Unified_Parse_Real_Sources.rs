@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Unified::Unified_Parse_Real_Sources` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Unified::Unified_Parse_Real_Sources` of `Schema::Test::Schema`; the
+//!   parent router contract applies.
 
 /// Asserts `Unified::Parse::Fn` returns the same model and protocol as the
 /// owning modules and refuses a missing protocol source.
