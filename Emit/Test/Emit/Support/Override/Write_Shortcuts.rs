@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Override::Write_Shortcuts` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Override::Write_Shortcuts` of `Emit::Test`; the parent
+//!   router contract applies.
 
 /// Writes `<WaterDir>/Shortcuts.json` with the given text.
 pub(crate) fn Fn(WaterDir:&Path, Text:&str) {
@@ -11,5 +12,6 @@ pub(crate) fn Fn(WaterDir:&Path, Text:&str) {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
