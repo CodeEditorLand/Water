@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Route::Fn_Emits_Route_Table_And_Module_Index` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Route::Fn_Emits_Route_Table_And_Module_Index` of `Emit::Test`; the
+//!   parent router contract applies.
 
 /// Proves `Emit::Fn` emits a sorted product route table, invariant list,
 /// counts, digest, lookup and module index that compile.
@@ -10,8 +11,10 @@
 fn Fn() {
 	let Routes = crate::Support::Fixture::Fixture_Routes::Fn();
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&["VSCodeAPI/window/showInformationMessage"], Some(&Routes));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&["VSCodeAPI/window/showInformationMessage"],
+		Some(&Routes),
+	);
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
@@ -46,10 +49,9 @@ fn Fn() {
 
 	assert_eq!(Summary, ::Emit::Summary::Document::Fn(&Selection, &Artifacts));
 
-	let Checked = crate::Support::Text::Checked_Summary::Fn();
-
 	assert_eq!(
-		Summary["reverse"]["artifacts"], Checked["reverse"]["artifacts"],
+		Summary["reverse"]["artifacts"],
+		crate::Support::Text::Checked_Summary::Fn()["reverse"]["artifacts"],
 		"emitted reverse artifacts must keep the 7 checked-in paths"
 	);
 
@@ -130,7 +132,9 @@ fn Fn() {
 	);
 
 	assert!(
-		!Flat.contains(&crate::Support::Text::Squash::Fn("Row{ID:\"Combination/Electron")),
+		!Flat.contains(&crate::Support::Text::Squash::Fn(
+			"Row{ID:\"Combination/Electron"
+		)),
 		"invalid combination must not enter the product table: {Text}"
 	);
 
@@ -146,17 +150,21 @@ fn Fn() {
 		.find(&crate::Support::Text::Squash::Fn("Row{ID:\"Combination/Tauri"))
 		.expect("combination row");
 
-	let OverlayAt =
-		Flat.find(&crate::Support::Text::Squash::Fn("Row{ID:\"Overlay/Bundled\"")).expect("overlay row");
+	let OverlayAt = Flat
+		.find(&crate::Support::Text::Squash::Fn("Row{ID:\"Overlay/Bundled\""))
+		.expect("overlay row");
 
-	let ProfileAt =
-		Flat.find(&crate::Support::Text::Squash::Fn("Row{ID:\"Profile/debug\"")).expect("profile row");
+	let ProfileAt = Flat
+		.find(&crate::Support::Text::Squash::Fn("Row{ID:\"Profile/debug\""))
+		.expect("profile row");
 
 	assert!(
 		CombinationAt < OverlayAt
 			&& OverlayAt < ProfileAt
 			&& ProfileAt
-				< Flat.find(&crate::Support::Text::Squash::Fn("Row{ID:\"R2\"")).expect("route row"),
+				< Flat
+					.find(&crate::Support::Text::Squash::Fn("Row{ID:\"R2\""))
+					.expect("route row"),
 		"route rows must be sorted by ID: {Text}"
 	);
 
@@ -167,7 +175,12 @@ fn Fn() {
 
 	let ModuleFlat = crate::Support::Text::Squash::Fn(&Module);
 
-	assert!(ModuleFlat.contains(&crate::Support::Text::Squash::Fn("#[path = \"Route.rs\"]")), "{Module}");
+	assert!(
+		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(
+			"#[path = \"Route.rs\"]"
+		)),
+		"{Module}"
+	);
 
 	assert!(ModuleFlat.contains("pubmodRoute;"), "{Module}");
 
@@ -198,6 +211,7 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};

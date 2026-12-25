@@ -2,14 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Route::Fn_Omits_Route_Table_When_Routes_Absent` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Route::Fn_Omits_Route_Table_When_Routes_Absent` of `Emit::Test`; the
+//!   parent router contract applies.
 
 /// Proves an absent `routes` section emits no `Route.rs` or `Summary.json` and
 /// preserves the existing file count.
 #[test]
 fn Fn() {
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&["VSCodeAPI/window/showInformationMessage"], None);
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&["VSCodeAPI/window/showInformationMessage"],
+		None,
+	);
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
@@ -38,6 +41,7 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};

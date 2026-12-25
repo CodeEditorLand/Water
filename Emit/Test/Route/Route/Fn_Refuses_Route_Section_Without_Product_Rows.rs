@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Route::Fn_Refuses_Route_Section_Without_Product_Rows` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Route::Fn_Refuses_Route_Section_Without_Product_Rows` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Proves a `routes` section with no product/valid rows is refused before
 /// writing.
@@ -17,8 +18,10 @@ fn Fn() {
 		"fixture",
 	)];
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&["VSCodeAPI/window/showInformationMessage"], Some(&Routes));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&["VSCodeAPI/window/showInformationMessage"],
+		Some(&Routes),
+	);
 
 	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
@@ -36,6 +39,7 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};
