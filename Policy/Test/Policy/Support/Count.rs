@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Count` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Support::Count` of `Policy::Test::Policy`; the parent router
+//!   contract applies.
 
 pub fn Fn(Map:&Value, Key:&str) -> u64 {
 	Map.get(Key)

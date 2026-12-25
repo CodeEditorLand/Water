@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Editor` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Support::Editor` of `Policy::Test::Policy`; the parent router
+//!   contract applies.
 
 pub fn Fn() -> PathBuf {
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))

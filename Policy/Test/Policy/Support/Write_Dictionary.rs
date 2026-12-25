@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Write_Dictionary` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Support::Write_Dictionary` of `Policy::Test::Policy`; the parent
+//!   router contract applies.
 
 /// Writes the seven route-declared Node builtins into `<Out>/Dictionary.json`.
 pub fn Fn(Out:&Path) {
