@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `UI::UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps` of `LibraryExtension::Test::Probe`; the parent router contract applies.
+//! - Leaf `UI::UI_Driver_Consumes_Copied_Scenarios_Bounded_And_Records_Steps`
+//!   of `LibraryExtension::Test::Probe`; the parent router contract applies.
 
 /// Proves the built extension consumes the copied `UIScenarios.json`: dedupes
 /// and sorts by `Id`, skips unsafe commands and unknown kinds, drives at most
@@ -93,7 +94,10 @@ fn Fn() {
 		"source": "extensions",
 	});
 
-	let Out = crate::Support::Helper::Build_UI_Extension::Fn(Dir.path(), Some(&Table));
+	let Out = crate::Support::Helper::Build_UI_Extension::Fn(
+		Dir.path(),
+		Some(&Table),
+	);
 
 	assert!(
 		Out.join("UIScenarios.json").is_file(),
@@ -226,7 +230,5 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use ::LibraryExtension::Build;

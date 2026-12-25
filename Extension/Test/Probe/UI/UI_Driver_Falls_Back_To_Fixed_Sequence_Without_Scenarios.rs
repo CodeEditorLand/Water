@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `UI::UI_Driver_Falls_Back_To_Fixed_Sequence_Without_Scenarios` of `LibraryExtension::Test::Probe`; the parent router contract applies.
+//! - Leaf `UI::UI_Driver_Falls_Back_To_Fixed_Sequence_Without_Scenarios` of
+//!   `LibraryExtension::Test::Probe`; the parent router contract applies.
 
 /// Proves the built extension falls back to the fixed UI sequence when no
 /// `UIScenarios.json` is present.
@@ -46,7 +47,5 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use ::LibraryExtension::Build;
