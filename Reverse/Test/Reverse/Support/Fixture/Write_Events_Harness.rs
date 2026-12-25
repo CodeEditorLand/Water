@@ -2,12 +2,16 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Write_Events_Harness` of `Reverse::Test::Reverse`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Write_Events_Harness` of `Reverse::Test::Reverse`;
+//!   the parent router contract applies.
 
 /// Writes `<Dir>/Harness/Events.json` in the drained shape
 /// `{events, drained, targets}`.
 pub fn Fn(Dir:&Path, Ports:&[&str]) {
-	let Items:Vec<Value> = Ports.iter().map(|Port| crate::Support::Fixture::Row::Fn(Port)).collect();
+	let Items:Vec<Value> = Ports
+		.iter()
+		.map(|Port| crate::Support::Fixture::Row::Fn(Port))
+		.collect();
 
 	let Path = Dir.join("Harness").join("Events.json");
 
@@ -29,13 +33,9 @@ pub fn Fn(Dir:&Path, Ports:&[&str]) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use ::Reverse::{
 	Identity::{
 		Aliases,
@@ -50,13 +50,10 @@ use ::Reverse::{
 	},
 	Reverse,
 };
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
