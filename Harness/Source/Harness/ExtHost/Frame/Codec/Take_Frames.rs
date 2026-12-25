@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Take_Frames` of `Harness::Harness::ExtHost::Frame::Codec`; the parent router contract applies.
+//! - Leaf `Take_Frames` of `Harness::Harness::ExtHost::Frame::Codec`; the
+//!   parent router contract applies.
 
 /// Extracts every complete `PersistentProtocol` frame from `Buffer`.
 pub(in crate::Harness::ExtHost) fn Fn(

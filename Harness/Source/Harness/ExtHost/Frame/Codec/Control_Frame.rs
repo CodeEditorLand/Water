@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Control_Frame` of `Harness::Harness::ExtHost::Frame::Codec`; the parent router contract applies.
+//! - Leaf `Control_Frame` of `Harness::Harness::ExtHost::Frame::Codec`; the
+//!   parent router contract applies.
 
 /// Encodes one `Control` frame carrying JSON text.
 pub fn Fn(Body:&str) -> Vec<u8> { Frame::Fn(Control, Body.as_bytes()) }

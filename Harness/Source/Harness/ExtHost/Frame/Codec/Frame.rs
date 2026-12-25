@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Frame` of `Harness::Harness::ExtHost::Frame::Codec`; the parent router contract applies.
+//! - Leaf `Frame` of `Harness::Harness::ExtHost::Frame::Codec`; the parent
+//!   router contract applies.
 
 /// Encodes one VS Code IPC protocol frame.
 pub fn Fn(Type:u8, Body:&[u8]) -> Vec<u8> {
