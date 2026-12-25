@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Return_Statement` of `LibraryExtension::Synthetic::Codegen::Statement`; the parent router contract applies.
+//! - Leaf `Return_Statement` of
+//!   `LibraryExtension::Synthetic::Codegen::Statement`; the parent router
+//!   contract applies.
 
 /// Builds one `return Value;` statement.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(

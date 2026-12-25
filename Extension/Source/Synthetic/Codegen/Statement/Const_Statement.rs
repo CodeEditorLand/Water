@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Const_Statement` of `LibraryExtension::Synthetic::Codegen::Statement`; the parent router contract applies.
+//! - Leaf `Const_Statement` of
+//!   `LibraryExtension::Synthetic::Codegen::Statement`; the parent router
+//!   contract applies.
 
 /// Builds one `const Name = Value;` statement.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(

@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Expression_Statement` of `LibraryExtension::Synthetic::Codegen::Statement`; the parent router contract applies.
+//! - Leaf `Expression_Statement` of
+//!   `LibraryExtension::Synthetic::Codegen::Statement`; the parent router
+//!   contract applies.
 
 /// Builds one expression statement.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
