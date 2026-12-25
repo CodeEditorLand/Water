@@ -2,9 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Callee_Name` of `Policy::Evidence::Corroborate`; the parent router contract applies.
+//! - Leaf `Callee_Name` of `Policy::Evidence::Corroborate`; the parent router
+//!   contract applies.
 
-pub(in crate::Evidence::Corroborate) fn Fn(Callee:&Expression<'_>) -> Option<String> {
+pub(in crate::Evidence::Corroborate) fn Fn(
+	Callee:&Expression<'_>,
+) -> Option<String> {
 	match Callee {
 		Expression::Identifier(ID) => Some(ID.name.to_string()),
 
@@ -17,6 +20,7 @@ pub(in crate::Evidence::Corroborate) fn Fn(Callee:&Expression<'_>) -> Option<Str
 }
 
 use std::path::Path;
+
 use oxc_ast::ast::{
 	CallExpression,
 	Expression,
@@ -29,8 +33,13 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
-use crate::Test_Source;
-use crate::Evidence::Corroborate::Interactive::Const as Interactive;
-use crate::Evidence::Corroborate::Evidence::Struct as Evidence;
-use crate::Evidence::Corroborate::Collect_Program::Fn as Collect_Program;
-use crate::Evidence::Corroborate::Collector::Struct as Collector;
+
+use crate::{
+	Evidence::Corroborate::{
+		Collect_Program::Fn as Collect_Program,
+		Collector::Struct as Collector,
+		Evidence::Struct as Evidence,
+		Interactive::Const as Interactive,
+	},
+	Test_Source,
+};

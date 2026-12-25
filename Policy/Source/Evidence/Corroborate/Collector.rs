@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Collector` of `Policy::Evidence::Corroborate`; the parent router contract applies.
+//! - Leaf `Collector` of `Policy::Evidence::Corroborate`; the parent router
+//!   contract applies.
 
 pub(in crate::Evidence::Corroborate) struct Struct<'a> {
 	/// Source text the spans index into.
@@ -17,6 +18,7 @@ pub mod Add;
 pub mod ImplVisit;
 
 use std::path::Path;
+
 use oxc_ast::ast::{
 	CallExpression,
 	Expression,
@@ -29,8 +31,13 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
-use crate::Test_Source;
-use crate::Evidence::Corroborate::Interactive::Const as Interactive;
-use crate::Evidence::Corroborate::Evidence::Struct as Evidence;
-use crate::Evidence::Corroborate::Collect_Program::Fn as Collect_Program;
-use crate::Evidence::Corroborate::Callee_Name::Fn as Callee_Name;
+
+use crate::{
+	Evidence::Corroborate::{
+		Callee_Name::Fn as Callee_Name,
+		Collect_Program::Fn as Collect_Program,
+		Evidence::Struct as Evidence,
+		Interactive::Const as Interactive,
+	},
+	Test_Source,
+};
