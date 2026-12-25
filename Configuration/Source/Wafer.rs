@@ -5,10 +5,10 @@
 //! - `Struct` is the working row keyed `<Route>/<Surface>`, carrying
 //!   `Provider`, `Handler`, `To`, `Via`, `State`, `Parent`, `Depth`, `Flow`,
 //!   `Owner`, `Evidence` and `Digest`.
-//! - `New::Fn(Route:&str, Surface:&str) -> Struct`: creates a row at
-//!   `Unbound` with `Provider = "Upstream"`, `Via = "InProcess"`, zero `Depth`
-//!   and empty `Parent`, `Flow`, `Handler`, `Owner` and `Evidence`, then seals
-//!   `Digest` via `Wafer::Transition::Digest_Of::Fn`.
+//! - `New::Fn(Route:&str, Surface:&str) -> Struct`: creates a row at `Unbound`
+//!   with `Provider = "Upstream"`, `Via = "InProcess"`, zero `Depth` and empty
+//!   `Parent`, `Flow`, `Handler`, `Owner` and `Evidence`, then seals `Digest`
+//!   via `Wafer::Transition::Digest_Of::Fn`.
 //! - `MUST` compute `ID` as `<Route>/<Surface>`.
 //!
 //! ## Limits

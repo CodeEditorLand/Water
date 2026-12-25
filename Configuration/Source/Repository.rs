@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Handle::Struct`: repository handle rooted at `Root`.
-//! - `Handle::Struct::New(Root:impl Into<std::path::PathBuf>) -> Handle::Struct`:
-//!   stores `Root` as a handle without touching the filesystem.
+//! - `Handle::Struct::New(Root:impl Into<std::path::PathBuf>) ->
+//!   Handle::Struct`: stores `Root` as a handle without touching the
+//!   filesystem.
 //! - Child modules: `Path` maps a row to a path, `Write` writes a tile row,
 //!   `Read` reads a tile row, `Merge` owns the CRDT rule (none -> write, same
 //!   digest -> no-op, different digest -> `Digest_Conflict`), `Database` opens

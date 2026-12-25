@@ -2,18 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Declares five category routers: `Model` (`Atom`, `Fabric`, `Port`,
-//!   `Role`, `Weave`, `Wire`), `Unit` (`Tile`, `State`, `Layer`, `LayerKind`,
-//!   `Seep`, `Wafer`, `Receipt`, `Gap`), `Measure` (`Event`, `Profile`,
-//!   `Report`), `Runtime` (`Splash`, `Example`, `Node`, `Promoter`,
-//!   `Repository`, `VSCode`) and `Interface` (`CLI`, `Export`, `Target`,
-//!   `Token`, `Seal`).
+//! - Declares five category routers: `Model` (`Atom`, `Fabric`, `Port`, `Role`,
+//!   `Weave`, `Wire`), `Unit` (`Tile`, `State`, `Layer`, `LayerKind`, `Seep`,
+//!   `Wafer`, `Receipt`, `Gap`), `Measure` (`Event`, `Profile`, `Report`),
+//!   `Runtime` (`Splash`, `Example`, `Node`, `Promoter`, `Repository`,
+//!   `VSCode`) and `Interface` (`CLI`, `Export`, `Target`, `Token`, `Seal`).
 //! - Re-exports every module at the crate root (`Atom`, `CLI`, `Wafer`,
 //!   `Event`, `Example`, `Fabric`, `Export`, `Gap`, `Layer`, `LayerKind`,
 //!   `Port`, `Node`, `Promoter`, `Profile`, `Receipt`, `Report`, `Repository`,
 //!   `Role`, `Seal`, `Seep`, `Splash`, `State`, `Tile`, `Token`, `Target`,
-//!   `VSCode`, `Weave`, `Wire`) so existing `LibraryWater::<Module>` paths
-//!   stay stable.
+//!   `VSCode`, `Weave`, `Wire`) so existing `LibraryWater::<Module>` paths stay
+//!   stable.
 //! - Re-exports the generator and probe crates under their `LibraryWater::*`
 //!   names: `Map::Map`, `Surface::Surface`, `Emit::Emit`, `Shock::Shock`,
 //!   `Environment::Environment`, `Typecheck::Typecheck`, and `Hosted::{Code,
@@ -71,11 +70,7 @@ pub mod Interface;
 pub const Version:&str = env!("CARGO_PKG_VERSION");
 
 pub use Model::{Atom, Fabric, Port, Role, Weave, Wire};
-
 pub use Unit::{Gap, Layer, LayerKind, Receipt, Seep, State, Tile, Wafer};
-
 pub use Measure::{Event, Profile, Report};
-
 pub use Runtime::{Example, Node, Promoter, Repository, Splash, VSCode};
-
 pub use Interface::{CLI, Export, Seal, Target, Token};

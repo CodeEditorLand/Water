@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the interface children: `CLI` (the parser tree and the
-//!   dispatch), `Export` (Water's custom export dialect), `Seal` (sha256 digest
-//!   helper), `Target` (splits a comma-separated target list) and `Token`
-//!   (tokenising and plural-tolerant token comparison).
+//! - Declares the interface children: `CLI` (the parser tree and the dispatch),
+//!   `Export` (Water's custom export dialect), `Seal` (sha256 digest helper),
+//!   `Target` (splits a comma-separated target list) and `Token` (tokenising
+//!   and plural-tolerant token comparison).
 //!
 //! ## Limits
 //!

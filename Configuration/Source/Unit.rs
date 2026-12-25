@@ -4,8 +4,8 @@
 //!
 //! - Declares the unit children: `Gap` (one gap row), `Layer` (middleware row
 //!   over a tile), `LayerKind` (middleware kinds), `Receipt` (evidence row of a
-//!   transition), `Seep` (one traversal of a wire), `State` (tile state
-//!   machine states), `Tile` (the preserved unit) and `Wafer` (the development
+//!   transition), `Seep` (one traversal of a wire), `State` (tile state machine
+//!   states), `Tile` (the preserved unit) and `Wafer` (the development
 //!   mechanism unit).
 //!
 //! ## Limits
