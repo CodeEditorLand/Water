@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Route::Policy_Missing_Fails_Route_Check` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Route::Policy_Missing_Fails_Route_Check` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks that a route-declared surface without a Policy row is reported in
 /// `route/policyMissing` and fails `Coverage::Coverage::Gate::Check::Fn` with a
@@ -35,7 +36,8 @@ fn Fn() {
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
-	let Error = Coverage::Gate::Check::Fn(&Dir).expect_err("policy missing gate");
+	let Error =
+		Coverage::Gate::Check::Fn(&Dir).expect_err("policy missing gate");
 
 	assert!(Error.contains("policyMissing 1"), "unexpected error: {Error}");
 
@@ -48,15 +50,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

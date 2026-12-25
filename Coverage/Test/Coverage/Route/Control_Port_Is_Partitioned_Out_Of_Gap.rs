@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Route::Control_Port_Is_Partitioned_Out_Of_Gap` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Route::Control_Port_Is_Partitioned_Out_Of_Gap` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks that `CDP/switch` is classified as a control surface: it is reported
 /// under `control`, never enters `unmatched` or the route gap, and `Check`
@@ -37,7 +38,10 @@ fn Fn() {
 	let Value =
 		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("coverage");
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Value, "/route/control"), vec!["CDP/switch"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Value, "/route/control"),
+		vec!["CDP/switch"]
+	);
 
 	assert_eq!(
 		Value.pointer("/route/counts/control").and_then(|Item| Item.as_u64()),
@@ -64,7 +68,8 @@ fn Fn() {
 			.all(|Item| Item.as_str() != "CDP/switch")
 	);
 
-	let Detail = Coverage::Gate::Check::Fn(&Dir).expect("control partition gate");
+	let Detail =
+		Coverage::Gate::Check::Fn(&Dir).expect("control partition gate");
 
 	assert!(
 		Detail.contains("control 1") && Detail.contains("gap 0"),
@@ -75,15 +80,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

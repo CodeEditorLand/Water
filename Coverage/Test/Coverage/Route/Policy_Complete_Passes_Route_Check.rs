@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Route::Policy_Complete_Passes_Route_Check` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Route::Policy_Complete_Passes_Route_Check` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks that Policy rows for every route-declared surface yield
 /// `policyMissing == 0` and pass `Coverage::Coverage::Gate::Check::Fn`.
@@ -33,7 +34,10 @@ fn Fn() {
 		Some(0)
 	);
 
-	assert!(crate::Support::Text::Strings::Fn(&Value, "/route/policyMissing").is_empty());
+	assert!(
+		crate::Support::Text::Strings::Fn(&Value, "/route/policyMissing")
+			.is_empty()
+	);
 
 	let Detail = Coverage::Gate::Check::Fn(&Dir).expect("policy complete gate");
 
@@ -46,15 +50,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
