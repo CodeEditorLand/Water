@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol` of `ResearchKeys::Keys::Ledger`; the parent router contract applies.
+//! - Leaf `Protocol` of `ResearchKeys::Keys::Ledger`; the parent router
+//!   contract applies.
 
 /// Reads Protocol.json shapes, methods and proxy order.
 pub(in crate::Keys) fn Fn(
 	WaterDir:&Path,
+
 	Rows:&mut BTreeSet<Row>,
 ) -> Result<(), String> {
 	const LABEL:&str = "Target/Protocol.json";
@@ -82,9 +84,11 @@ pub(in crate::Keys) fn Fn(
 		for (Method_Key, Method_Value) in Methods {
 			let Method_Label = format!("{Label}.methods.{Method_Key}");
 
-			let Channel = Ledger::Text::Fn(Method_Value, "channel", &Method_Label)?;
+			let Channel =
+				Ledger::Text::Fn(Method_Value, "channel", &Method_Label)?;
 
-			let Method = Ledger::Text::Fn(Method_Value, "method", &Method_Label)?;
+			let Method =
+				Ledger::Text::Fn(Method_Value, "method", &Method_Label)?;
 
 			let _ = Channel;
 
@@ -116,11 +120,15 @@ pub(in crate::Keys) fn Fn(
 	Ok(())
 }
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
 
 use serde_json::Value;
 
-use crate::Keys::Row::{Method_Signature, Row_Of};
-use crate::Ledger;
-use crate::Row::Row;
+use crate::{
+	Keys::Row::{Method_Signature, Row_Of},
+	Ledger,
+	Row::Row,
+};
