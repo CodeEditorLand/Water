@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Surface::Real_Repo_Derives_All_Mapped_Variants` of `Surface::Test::Surface`; the parent router contract applies.
+//! - Leaf `Surface::Real_Repo_Derives_All_Mapped_Variants` of
+//!   `Surface::Test::Surface`; the parent router contract applies.
 
 /// Asserts all 32 mapped variants resolve and pass the gate on the real repo.
 #[test]
@@ -80,15 +81,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use tempfile::TempDir;
-
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
+use ::Schema::{Fixture, Schema, Schema::Shape::Model::Struct as Model};
 use Hosted::JSON;
-
 use ::Surface::Surface;

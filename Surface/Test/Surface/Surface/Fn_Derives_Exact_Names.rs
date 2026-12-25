@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Surface::Fn_Derives_Exact_Names` of `Surface::Test::Surface`; the parent router contract applies.
+//! - Leaf `Surface::Fn_Derives_Exact_Names` of `Surface::Test::Surface`; the
+//!   parent router contract applies.
 
 /// Asserts the fixture ProviderType derives 14 exact map entries and
 /// `ILanguageFeaturesService.rs`/`.json` with omitted variants absent.
@@ -137,15 +138,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use tempfile::TempDir;
-
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
+use ::Schema::{Fixture, Schema, Schema::Shape::Model::Struct as Model};
 use Hosted::JSON;
-
 use ::Surface::Surface;
