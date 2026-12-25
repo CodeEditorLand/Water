@@ -94,5 +94,4 @@ pub(super) fn Fn<'a>(
 	}
 }
 
-use Schema::Schema::Shape::Field::Struct as Field;
-use Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::{Field::Struct as Field, Method::Struct as Method};

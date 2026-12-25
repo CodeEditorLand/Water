@@ -60,5 +60,4 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use Schema::Schema::Shape::Field::Struct as Field;
-use Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::{Field::Struct as Field, Model::Struct as Model};
