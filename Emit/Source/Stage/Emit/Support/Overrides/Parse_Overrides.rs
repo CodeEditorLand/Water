@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text:&str) -> Result<Vec<OverrideRow::Struct>, String>`: parses
-//!   `pub const OVERRIDES:&[Row] = &[Row { .. }, ..];` from authored
-//!   `Overrides.rs` with `syn`.
+//! - `Fn(Text:&str) -> Result<Vec<OverrideRow::Struct>, String>`: parses `pub
+//!   const OVERRIDES:&[Row] = &[Row { .. }, ..];` from authored `Overrides.rs`
+//!   with `syn`.
 //! - Refuses malformed source, a missing `OVERRIDES` const, a non-array
 //!   expression, a non-struct row, an unnamed field, a non-string value or an
 //!   unknown field (`Override_Invalid:*`) (mechanism: `Result`).
@@ -15,7 +15,9 @@
 
 /// Parses `pub const OVERRIDES:&[Row] = &[Row { .. }, ..];` from authored
 /// `Overrides.rs` with `syn`.
-pub(in super::super::super) fn Fn(Text:&str) -> Result<Vec<OverrideRow::Struct>, String> {
+pub(in super::super::super) fn Fn(
+	Text:&str,
+) -> Result<Vec<OverrideRow::Struct>, String> {
 	let File = syn::parse_file(Text)
 		.map_err(|Error| format!("Override_Invalid:{}", Error))?;
 
