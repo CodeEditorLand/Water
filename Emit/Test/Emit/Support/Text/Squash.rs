@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Text::Squash` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Text::Squash` of `Emit::Test`; the parent router contract
+//!   applies.
 
 /// Removes all whitespace from `Text` for structural comparisons.
 pub(crate) fn Fn(Text:&str) -> String {
@@ -10,5 +11,6 @@ pub(crate) fn Fn(Text:&str) -> String {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

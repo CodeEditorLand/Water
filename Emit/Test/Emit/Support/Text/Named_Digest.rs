@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Text::Named_Digest` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Text::Named_Digest` of `Emit::Test`; the parent router
+//!   contract applies.
 
 /// Extracts a named 64-hex digest literal from generated source.
 pub(crate) fn Fn(Text:&str, Name:&str) -> String {
@@ -33,5 +34,6 @@ pub(crate) fn Fn(Text:&str, Name:&str) -> String {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

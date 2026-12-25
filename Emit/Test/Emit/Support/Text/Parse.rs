@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Text::Parse` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Text::Parse` of `Emit::Test`; the parent router contract
+//!   applies.
 
 /// Parses an emitted Rust file and panics with its name when it is invalid.
 pub(crate) fn Fn(Name:&str, Text:&str) {
@@ -12,5 +13,6 @@ pub(crate) fn Fn(Name:&str, Text:&str) {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
