@@ -5,8 +5,8 @@
 //! - `Fn(WaterDir, Editor) -> Result<Model, String>`: reads
 //!   `<WaterDir>/Schema.json` when present, otherwise parses the Editor's
 //!   vendored `languageFeatures.ts` and `extHost.api.impl.ts` via `Schema`.
-//! - Refuses a missing or malformed schema and an Editor missing the two
-//!   schema TypeScript sources (mechanism: `Result`).
+//! - Refuses a missing or malformed schema and an Editor missing the two schema
+//!   TypeScript sources (mechanism: `Result`).
 //!
 //! ## Limits
 //!
