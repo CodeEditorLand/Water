@@ -14,7 +14,8 @@
 //! ## Limits
 //!
 //! - Copies whole files; it does not parse, filter or merge log lines.
-//! - `Server.log` (child stdout/stderr) is written directly by `Launch::Fn::Fn`.
+//! - `Server.log` (child stdout/stderr) is written directly by
+//!   `Launch::Fn::Fn`.
 
 /// Copies the available server and extension-host logs into `Harness/`.
 ///

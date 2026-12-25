@@ -21,7 +21,8 @@
 //!
 //! ## Limits
 //!
-//! - On non-Unix `Start::Fn` returns `Guard::Struct::Empty()` and reads nothing.
+//! - On non-Unix `Start::Fn` returns `Guard::Struct::Empty()` and reads
+//!   nothing.
 //! - Best-effort only: it never reports a per-line failure to the caller.
 //! - A poisoned session map is recovered with `into_inner`; a poisoned store
 //!   lock ends that connection's reader.
