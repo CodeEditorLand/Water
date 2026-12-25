@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Kinds` of `ResearchKeys::Test::Keys`; the parent router contract applies.
+//! - Leaf `Support::Kinds` of `ResearchKeys::Test::Keys`; the parent router
+//!   contract applies.
 
 /// Counts rows by `Kind`.
 pub fn Fn(Rows:&[Row]) -> BBTreeMap<String, usize> {
@@ -18,5 +19,4 @@ pub fn Fn(Rows:&[Row]) -> BBTreeMap<String, usize> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use ResearchKeys::{Keys, Row::Row};
