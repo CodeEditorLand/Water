@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Execution_Summary` of `Parity::Parity::Oracle::Execution`; the parent router contract applies.
+//! - Leaf `Execution_Summary` of `Parity::Parity::Oracle::Execution`; the
+//!   parent router contract applies.
 
 /// Reads an optional `<WaterDir>/OracleExecution.json` bounded-run receipt and
 /// returns a deterministic summary with its digest, counts, status, runner and

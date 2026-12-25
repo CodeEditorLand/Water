@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Required_Count` of `Parity::Parity::Oracle::Execution`; the parent router contract applies.
+//! - Leaf `Required_Count` of `Parity::Parity::Oracle::Execution`; the parent
+//!   router contract applies.
 
 /// Reads a required unsigned numeric field from an execution receipt.
 pub(super) fn Fn(Value:&Value, Name:&str, Path:&Path) -> Result<u64, String> {

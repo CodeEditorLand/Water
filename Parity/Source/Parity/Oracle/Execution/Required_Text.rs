@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Required_Text` of `Parity::Parity::Oracle::Execution`; the parent router contract applies.
+//! - Leaf `Required_Text` of `Parity::Parity::Oracle::Execution`; the parent
+//!   router contract applies.
 
 /// Reads a required non-empty string field from an execution receipt.
 pub(super) fn Fn(
