@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Case` of `Parity::Parity::Differential`; the parent router contract applies.
+//! - Leaf `Case` of `Parity::Parity::Differential`; the parent router contract
+//!   applies.
 
 /// One deterministic sampled differential case reduced for receipt evidence.
 pub(in crate::Parity::Comparison::Differential) struct Struct {

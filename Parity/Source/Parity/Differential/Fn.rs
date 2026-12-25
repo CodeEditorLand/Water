@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fn` of `Parity::Parity::Differential`; the parent router contract applies.
+//! - Leaf `Fn` of `Parity::Parity::Differential`; the parent router contract
+//!   applies.
 
 /// Runs the seeded differential fuzz replay and writes the receipt.
 ///
@@ -249,7 +250,8 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 			))
 	});
 
-	let Case_Values:Vec<Value> = Cases.iter().map(|Each| Each.Value()).collect();
+	let Case_Values:Vec<Value> =
+		Cases.iter().map(|Each| Each.Value()).collect();
 
 	let mut Result_Diffs = 0u64;
 
@@ -351,10 +353,10 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
 
 use crate::Parity::{Expected_Flow, Replay};
-
-use super::Case::Struct as Case;
-use super::Classify::{Diff_Class, Tile_Chain};
-use super::Contract::Diff_Key::Type as Diff_Key;
-use super::Contract::{Sample, Seeds};
-use super::Input::{Digests_Of, Load_Calls, Policy_Of};
-use super::Sample::Order_Of;
+use super::{
+	Case::Struct as Case,
+	Classify::{Diff_Class, Tile_Chain},
+	Contract::{Diff_Key::Type as Diff_Key, Sample, Seeds},
+	Input::{Digests_Of, Load_Calls, Policy_Of},
+	Sample::Order_Of,
+};
