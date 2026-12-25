@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `String_Expression` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
+//! - Leaf `String_Expression` of
+//!   `LibraryExtension::Synthetic::Codegen::Expression`; the parent router
+//!   contract applies.
 
 /// Builds one string literal expression.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Text:&str,
+
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
 	let Builder = AstBuilder::new(Allocator);

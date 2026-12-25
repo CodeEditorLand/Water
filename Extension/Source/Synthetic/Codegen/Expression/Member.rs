@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Member` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
+//! - Leaf `Member` of `LibraryExtension::Synthetic::Codegen::Expression`; the
+//!   parent router contract applies.
 
 /// Builds one static member expression `Object.Name`.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(

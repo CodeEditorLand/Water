@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Call_Expression` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
+//! - Leaf `Call_Expression` of
+//!   `LibraryExtension::Synthetic::Codegen::Expression`; the parent router
+//!   contract applies.
 
 /// Builds one call expression `Callee(Arguments)`.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(

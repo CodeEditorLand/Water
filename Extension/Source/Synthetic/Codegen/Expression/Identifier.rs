@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Identifier` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
+//! - Leaf `Identifier` of `LibraryExtension::Synthetic::Codegen::Expression`;
+//!   the parent router contract applies.
 
 /// Builds one identifier expression.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Name:&str,
+
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
 	let Builder = AstBuilder::new(Allocator);

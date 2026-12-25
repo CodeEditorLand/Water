@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Arguments_Of` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
+//! - Leaf `Arguments_Of` of `LibraryExtension::Synthetic::Codegen::Expression`;
+//!   the parent router contract applies.
 
 /// Converts expressions into call arguments.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(

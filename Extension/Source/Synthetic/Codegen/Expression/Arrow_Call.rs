@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Arrow_Call` of `LibraryExtension::Synthetic::Codegen::Expression`; the parent router contract applies.
+//! - Leaf `Arrow_Call` of `LibraryExtension::Synthetic::Codegen::Expression`;
+//!   the parent router contract applies.
 
 /// Builds one zero-parameter arrow function with a call expression body.
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
@@ -18,13 +19,15 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		SPAN, Callee, None, Arguments, false, &Builder,
 	);
 
-	let Params:oxc_allocator::Vec<'a, FormalParameter<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
-
 	let Params = FormalParameters::boxed(
 		SPAN,
 		FormalParameterKind::ArrowFormalParameters,
-		Params,
+		{
+			let Eliminated:oxc_allocator::Vec<'a, FormalParameter<'a>> =
+				oxc_allocator::Vec::new_in(&Builder);
+
+			Eliminated
+		},
 		None,
 		&Builder,
 	);
