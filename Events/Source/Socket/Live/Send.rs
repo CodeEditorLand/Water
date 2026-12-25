@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Row:&Row::Struct)`: writes one encoded line to the unix socket named
 //!   by `WATER_EVENTS_SOCK`; on non-unix it does nothing.
-//! - `MUST NOT` fail or block the caller: a missing variable, a failed
-//!   connect, a poisoned mutex or a failed write is dropped.
+//! - `MUST NOT` fail or block the caller: a missing variable, a failed connect,
+//!   a poisoned mutex or a failed write is dropped.
 //!
 //! ## Limits
 //!

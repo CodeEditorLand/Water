@@ -6,8 +6,8 @@
 //!   parses one line back into its pid, metadata and row.
 //! - Refuses when the line is not JSON, `pid` is missing (`Live_PID_Missing`),
 //!   `row` is missing (`Live_Row_Missing`), the metadata fails
-//!   `Durable::Meta::From_Value`, or the row fails
-//!   `Row::Struct::From_Value` (mechanism: `Result`).
+//!   `Durable::Meta::From_Value`, or the row fails `Row::Struct::From_Value`
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -23,11 +23,7 @@
 pub fn Fn(
 	Line:&str,
 ) -> Result<
-	(
-		u32,
-		crate::Ledger::Durable::Meta::Struct,
-		crate::Record::Row::Struct,
-	),
+	(u32, crate::Ledger::Durable::Meta::Struct, crate::Record::Row::Struct),
 	String,
 > {
 	let Value:serde_json::Value =

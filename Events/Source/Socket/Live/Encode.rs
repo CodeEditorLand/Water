@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(PID:u32, Meta:&Meta::Struct, Row:&Row::Struct) -> String`: renders
-//!   one newline-terminated JSON line carrying `pid`, the session metadata
+//! - `Fn(PID:u32, Meta:&Meta::Struct, Row:&Row::Struct) -> String`: renders one
+//!   newline-terminated JSON line carrying `pid`, the session metadata
 //!   (`parser`, `path`, `revision`) and `row`.
 //!
 //! ## Limits
