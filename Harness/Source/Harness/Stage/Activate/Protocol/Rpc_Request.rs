@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Rpc_Request` of `Harness::Harness::Stage::Activate::Protocol`; the parent router contract applies.
+//! - Leaf `Rpc_Request` of `Harness::Harness::Stage::Activate::Protocol`; the
+//!   parent router contract applies.
 
 /// Encodes one `RPCProtocol` JSON-args request body.
 pub fn Fn(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {

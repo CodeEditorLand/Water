@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Frame` of `Harness::Harness::Stage::Activate::Protocol`; the parent router contract applies.
+//! - Leaf `Frame` of `Harness::Harness::Stage::Activate::Protocol`; the parent
+//!   router contract applies.
 
 /// Encodes one `PersistentProtocol` frame.
 pub fn Fn(Type:u8, ID:u32, AckID:u32, Body:&[u8]) -> Vec<u8> {

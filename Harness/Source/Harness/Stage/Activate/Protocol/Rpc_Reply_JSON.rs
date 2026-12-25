@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Rpc_Reply_JSON` of `Harness::Harness::Stage::Activate::Protocol`; the parent router contract applies.
+//! - Leaf `Rpc_Reply_JSON` of `Harness::Harness::Stage::Activate::Protocol`;
+//!   the parent router contract applies.
 
 /// Encodes one `RPCProtocol` `ReplyOKJSON` body.
 pub fn Fn(Req:u32, Value:&Value) -> Vec<u8> {

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Reply_For` of `Harness::Harness::Stage::Activate::Protocol`; the parent router contract applies.
+//! - Leaf `Reply_For` of `Harness::Harness::Stage::Activate::Protocol`; the
+//!   parent router contract applies.
 
 /// Harmless reply for a `MainThread*` request the harness does not emulate.
 pub fn Fn(Method:&str) -> Value {

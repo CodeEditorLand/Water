@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parse_Request` of `Harness::Harness::Stage::Activate::Protocol`; the parent router contract applies.
+//! - Leaf `Parse_Request` of `Harness::Harness::Stage::Activate::Protocol`; the
+//!   parent router contract applies.
 
 /// Decodes the common request header (`type`, request id, proxy id, method)
 /// from a JSON-args or mixed-args request body.
