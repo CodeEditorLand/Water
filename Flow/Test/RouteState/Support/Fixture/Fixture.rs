@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Fixture` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Fixture` of `Flow::Test::RouteState`; the parent
+//!   router contract applies.
 
 /// A small target fixture with one observed row, one policy-skipped row, one
 /// unobservable row, one control row, one gap row and one Policy-only
@@ -92,9 +93,6 @@ pub fn Fn() -> (TempDir, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

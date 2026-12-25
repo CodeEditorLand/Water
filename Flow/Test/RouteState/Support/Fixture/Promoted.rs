@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Promoted` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Promoted` of `Flow::Test::RouteState`; the parent
+//!   router contract applies.
 
 /// Generates corroboration, clears the fixture route gap and promotes the
 /// observed surface through `Promotion::Fn`, returning the promoted target.
@@ -50,9 +51,6 @@ pub fn Fn() -> (TempDir, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
