@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fn` of `Harness::Harness::Stage::Ready::Inspector`; the parent router contract applies.
+//! - Leaf `Fn` of `Harness::Harness::Stage::Ready::Inspector`; the parent
+//!   router contract applies.
 
 /// Waits for the main inspector and optionally the extension-host inspector,
 /// returns their `ws://` debugger URLs (main first).
@@ -91,6 +92,8 @@ use std::{
 };
 
 use crate::Harness::Child;
-
-use super::{Address, Target};
-use super::super::Contract::{Connect, Poll, Timeout};
+use super::{
+	super::Contract::{Connect, Poll, Timeout},
+	Address,
+	Target,
+};

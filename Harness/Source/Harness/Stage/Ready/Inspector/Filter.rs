@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Filter` of `Harness::Harness::Stage::Ready::Inspector`; the parent router contract applies.
+//! - Leaf `Filter` of `Harness::Harness::Stage::Ready::Inspector`; the parent
+//!   router contract applies.
 
 /// Keeps only `node` targets with a non-empty `webSocketDebuggerUrl`,
 /// de-duplicated in response order.
