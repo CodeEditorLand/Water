@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Probe` of `Harness::Harness::Process::Home`; the parent router contract applies.
+//! - Leaf `Probe` of `Harness::Harness::Process::Home`; the parent router
+//!   contract applies.
 
 /// The default probe addon built by `cargo build -p Addon` at the Land root:
 /// `<Land>/Target/debug/probe.node`.

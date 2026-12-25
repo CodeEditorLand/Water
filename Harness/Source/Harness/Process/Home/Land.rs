@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Land` of `Harness::Harness::Process::Home`; the parent router contract applies.
+//! - Leaf `Land` of `Harness::Harness::Process::Home`; the parent router
+//!   contract applies.
 
 /// The Land workspace root: `Core::Home::Root::Fn()` is `Element/Water`, so
 /// two parents up is the Land root that owns `Target/`.

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Rest` of `Harness::Harness::Process::Home`; the parent router contract applies.
+//! - Leaf `Rest` of `Harness::Harness::Process::Home`; the parent router
+//!   contract applies.
 
 /// The `Element/Rest` directory: the owner of `Rest::Server::Run::Fn::Fn` and
 /// its relative `Layout::Default` paths.
