@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol_Methods` of `Emit::RPC`; the parent router contract applies.
+//! - Leaf `Protocol_Methods` of `Emit::RPC`; the parent router contract
+//!   applies.
 
 /// Reads `<WaterDir>/Protocol.json` `shapeMethods`; absent yields empty.
 ///
@@ -10,9 +11,7 @@
 ///
 /// Returns `Protocol_Invalid:<reason>` when the file is not valid JSON or
 /// `shapeMethods` is not an object of string arrays.
-pub fn Fn(
-	WaterDir:&Path,
-) -> Result<BBTreeMap<String, Vec<String>>, String> {
+pub fn Fn(WaterDir:&Path) -> Result<BBTreeMap<String, Vec<String>>, String> {
 	let Path = WaterDir.join("Protocol.json");
 
 	let Some(Text) = Hosted::File::ReadOptional::Fn(&Path) else {
@@ -54,6 +53,7 @@ pub fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream;
 use quote::quote;
