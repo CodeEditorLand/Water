@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Normalize_Row` of `Harness::Harness::Output::Events`; the parent router contract applies.
+//! - Leaf `Normalize_Row` of `Harness::Harness::Output::Events`; the parent
+//!   router contract applies.
 
 /// Rewrites a row-shaped object through the wire `Row::Struct` conversion so
 /// drained and store-exported events share the same keys.

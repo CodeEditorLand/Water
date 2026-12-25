@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Context` of `Harness::Harness::Output::Events`; the parent router contract applies.
+//! - Leaf `Context` of `Harness::Harness::Output::Events`; the parent router
+//!   contract applies.
 
 /// The run facts recorded beside the events.
 pub struct Struct<'a> {

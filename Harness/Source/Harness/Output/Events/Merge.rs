@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Merge` of `Harness::Harness::Output::Events`; the parent router contract applies.
+//! - Leaf `Merge` of `Harness::Harness::Output::Events`; the parent router
+//!   contract applies.
 
 /// Appends drained rows into the durable store, one `drain` session per
 /// target, skipping rows already present in the store after `Mark` (the live
@@ -42,7 +43,8 @@ pub fn Fn(
 		};
 
 		for Item in Items {
-			let Ok(Row) = ::Events::Record::Row::Struct::From_Value(&Item) else {
+			let Ok(Row) = ::Events::Record::Row::Struct::From_Value(&Item)
+			else {
 				continue;
 			};
 
