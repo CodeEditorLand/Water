@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `VSCode::VSCode_Parse_Prefers_Rest_Fact_Tables` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `VSCode::VSCode_Parse_Prefers_Rest_Fact_Tables` of
+//!   `Water::Test::Assembly`; the parent router contract applies.
 
 /// Asserts `VSCode::Parse::Fn` reads Rest's declared fact tables instead of
 /// parsing any VS Code source when they are present.
@@ -33,22 +34,23 @@ fn Fn() {
 
 	std::fs::create_dir_all(&Facts).unwrap();
 
-	let Dts = ::Schema::Schema::Inventory::Dts::Struct {
-		Namespaces:2,
-
-		Declarations:3,
-
-		Members:4,
-
-		Surface:vec![
-			("workspace".to_string(), "openTextDocument".to_string()),
-			("env".to_string(), "appName".to_string()),
-		],
-	};
-
 	std::fs::write(
 		Facts.join("vscode-dts.json"),
-		serde_json::to_string_pretty(&Dts).unwrap(),
+		serde_json::to_string_pretty(
+			&::Schema::Schema::Inventory::Dts::Struct {
+				Namespaces:2,
+
+				Declarations:3,
+
+				Members:4,
+
+				Surface:vec![
+					("workspace".to_string(), "openTextDocument".to_string()),
+					("env".to_string(), "appName".to_string()),
+				],
+			},
+		)
+		.unwrap(),
 	)
 	.unwrap();
 
@@ -59,85 +61,81 @@ fn Fn() {
 		vec!["$executeCommand".to_string()],
 	);
 
-	let Inventory = ::Schema::Schema::Inventory::Protocol::Struct {
-		Shapes:2,
-
-		Shape_Names:vec![
-			"MainThreadCommandsShape".to_string(),
-			"ExtHostWorkspaceShape".to_string(),
-		],
-
-		Shape_Methods:ShapeMethods,
-
-		Shape_Signatures:BBTreeMap::new(),
-
-		Dollar_Methods:5,
-
-		Register_Methods:1,
-
-		Proxy_Identifiers:2,
-
-		Proxy_Order:vec!["MainThreadCommandsShape".to_string()],
-	};
-
-	let ProtocolTable = serde_json::json!({
-		"inventory": Inventory,
-		"protocol": ::Schema::Schema::Protocol::Struct::default(),
-		"proxies": [],
-	});
-
 	std::fs::write(
 		Facts.join("vscode-protocol.json"),
-		serde_json::to_string_pretty(&ProtocolTable).unwrap(),
+		serde_json::to_string_pretty(&serde_json::json!({
+			"inventory": ::Schema::Schema::Inventory::Protocol::Struct {
+			Dollar_Methods:5,
+
+			Proxy_Identifiers:2,
+
+			Proxy_Order:vec!["MainThreadCommandsShape".to_string()],
+
+			Register_Methods:1,
+
+			Shape_Methods:ShapeMethods,
+
+			Shape_Names:vec![
+				"MainThreadCommandsShape".to_string(),
+				"ExtHostWorkspaceShape".to_string(),
+			],
+
+			Shape_Signatures:BBTreeMap::new(),
+
+			Shapes:2,
+		},
+			"protocol": ::Schema::Schema::Protocol::Struct::default(),
+			"proxies": [],
+		}))
+		.unwrap(),
 	)
 	.unwrap();
 
-	let Model = ::Schema::Schema::Shape::Model::Struct {
-		Interfaces:vec![],
-
-		Methods:vec![::Schema::Schema::Shape::Method::Struct {
-			Name:"registerHoverProvider".to_string(),
-
-			Namespace:"languages".to_string(),
-
-			Params:vec![
-				::Schema::Schema::Shape::Method_Param::Struct {
-					Name:"selector".to_string(),
-
-					Type:"DocumentSelector".to_string(),
-
-					Optional:false,
-
-					Rest:false,
-				},
-				::Schema::Schema::Shape::Method_Param::Struct {
-					Name:"provider".to_string(),
-
-					Type:"HoverProvider".to_string(),
-
-					Optional:false,
-
-					Rest:false,
-				},
-			],
-
-			Return:"Disposable".to_string(),
-
-			Signature:"registerHoverProvider(selector: DocumentSelector, \
-				provider: HoverProvider): Disposable"
-				.to_string(),
-
-			Target:vec![],
-		}],
-
-		API:vec![],
-
-		Types:Default::default(),
-	};
-
 	std::fs::write(
 		Facts.join("vscode-schema.json"),
-		serde_json::to_string_pretty(&Model).unwrap(),
+		serde_json::to_string_pretty(&::Schema::Schema::Shape::Model::Struct {
+			Interfaces:vec![],
+
+			Methods:vec![::Schema::Schema::Shape::Method::Struct {
+				Name:"registerHoverProvider".to_string(),
+
+				Namespace:"languages".to_string(),
+
+				Params:vec![
+					::Schema::Schema::Shape::Method_Param::Struct {
+						Name:"selector".to_string(),
+
+						Type:"DocumentSelector".to_string(),
+
+						Optional:false,
+
+						Rest:false,
+					},
+					::Schema::Schema::Shape::Method_Param::Struct {
+						Name:"provider".to_string(),
+
+						Type:"HoverProvider".to_string(),
+
+						Optional:false,
+
+						Rest:false,
+					},
+				],
+
+				Return:"Disposable".to_string(),
+
+				Signature:"registerHoverProvider(selector: DocumentSelector, \
+				provider: HoverProvider): Disposable"
+					.to_string(),
+
+				Target:vec![],
+			}],
+
+			API:vec![],
+
+			Types:Default::default(),
+		})
+		.unwrap(),
 	)
 	.unwrap();
 
@@ -185,7 +183,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -204,7 +201,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;

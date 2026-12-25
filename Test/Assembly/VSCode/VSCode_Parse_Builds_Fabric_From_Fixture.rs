@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `VSCode::VSCode_Parse_Builds_Fabric_From_Fixture` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `VSCode::VSCode_Parse_Builds_Fabric_From_Fixture` of
+//!   `Water::Test::Assembly`; the parent router contract applies.
 
 /// Asserts `VSCode::Parse::Fn` counts the fixture namespaces, shapes,
 /// manifests, contributions and fabric entries through the OXC fallback path
@@ -99,7 +100,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -118,7 +118,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;
