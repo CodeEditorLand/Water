@@ -10,5 +10,4 @@
 //! - Fixed duration; it is not configurable.
 
 /// Handshake timeout so a stalled socket cannot hang a batch.
-pub(super) const Const:std::time::Duration =
-	std::time::Duration::from_secs(10);
+pub(super) const Const:std::time::Duration = std::time::Duration::from_secs(10);
