@@ -4,10 +4,10 @@
 //!
 //! - `Default::Fn() -> Vec<Rule>`: builds the ordered rule table mapping host
 //!   channels and signatures to an `Effect` and `Strategy`.
-//! - `Service_Channel::Fn(<Interface>) -> Option<&'static str>`: maps a workbench
-//!   service interface to its capability channel.
-//! - `Strategy_For::Fn(<Effect>) -> Strategy`: returns the default strategy for an
-//!   effect.
+//! - `Service_Channel::Fn(<Interface>) -> Option<&'static str>`: maps a
+//!   workbench service interface to its capability channel.
+//! - `Strategy_For::Fn(<Effect>) -> Strategy`: returns the default strategy for
+//!   an effect.
 //! - `MUST` classify dialog/quick-input/quick-pick channels and picker
 //!   signatures as `Interactive`/`Mock`, URI open methods and channel-specific
 //!   openers as `External`/`Skip`, bulk-edit methods and workspace edits as
