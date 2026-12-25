@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `RouteRecord_Covers_All_Configurations`; each child owns its test.
+//! - Declares `RouteRecord_Covers_All_Configurations`; each child owns its
+//!   test.
 
 //! ## Limits
 //!
