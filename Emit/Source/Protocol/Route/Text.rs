@@ -5,7 +5,13 @@
 //! - Leaf `Text` of `Emit::Route`; the parent router contract applies.
 
 /// Reads one required non-empty string field from a route row.
-pub(crate) fn Fn<'A>(Row:&'A Value, Name:&str, Prefix:&str) -> Result<&'A str, String> {
+pub(crate) fn Fn<'A>(
+	Row:&'A Value,
+
+	Name:&str,
+
+	Prefix:&str,
+) -> Result<&'A str, String> {
 	Row.get(Name)
 		.and_then(Value::as_str)
 		.filter(|Item| !Item.trim().is_empty())
@@ -13,6 +19,7 @@ pub(crate) fn Fn<'A>(Row:&'A Value, Name:&str, Prefix:&str) -> Result<&'A str, S
 }
 
 use std::path::{Path, PathBuf};
+
 use bbtree::unsync::BBTreeSet;
 use proc_macro2::TokenStream;
 use quote::quote;

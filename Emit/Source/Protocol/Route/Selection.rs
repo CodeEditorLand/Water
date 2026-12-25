@@ -44,6 +44,7 @@ pub struct Struct {
 }
 
 use std::path::{Path, PathBuf};
+
 use bbtree::unsync::BBTreeSet;
 use proc_macro2::TokenStream;
 use quote::quote;
