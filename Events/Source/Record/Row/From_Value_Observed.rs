@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::From_Value_Observed(Value) -> Result<Self, String>`: reads a
-//!   row with optional `Port` (missing defaults to empty) and strict
-//!   `Port`/`Stack` types for observed-event consumers; every other field
-//!   falls back to its default.
+//! - `Struct::From_Value_Observed(Value) -> Result<Self, String>`: reads a row
+//!   with optional `Port` (missing defaults to empty) and strict `Port`/`Stack`
+//!   types for observed-event consumers; every other field falls back to its
+//!   default.
 //! - Refuses a non-object row (`Row_Not_Object`), non-string `Port`
 //!   (`Row_Port_Not_String`) and non-array/non-null `Stack`
 //!   (`Row_Stack_Not_Array`) (mechanism: `Result`).

@@ -12,8 +12,8 @@
 //! ## Limits
 //!
 //! - Every field except `Port` defaults; a mistyped field is not reported.
-//! - Numeric fields are `u64`; a JSON value above `u64::MAX` or not an
-//!   unsigned integer defaults to `0`.
+//! - Numeric fields are `u64`; a JSON value above `u64::MAX` or not an unsigned
+//!   integer defaults to `0`.
 //! - `Stack` drops non-string items without notice.
 
 impl Struct {
