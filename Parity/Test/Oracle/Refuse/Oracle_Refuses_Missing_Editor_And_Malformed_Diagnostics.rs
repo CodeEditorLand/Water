@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics` of `Parity::Test::Oracle`; the parent router contract applies.
+//! - Leaf `Refuse::Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics` of
+//!   `Parity::Test::Oracle`; the parent router contract applies.
 
 /// Proves a missing Editor and malformed diagnostics refuse.
 #[test]
@@ -28,9 +29,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity::Oracle;
-
 use Hosted::JSON;
