@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Error:&str) -> String`: encodes a failure as `{"error":"<message>"}` so
-//!   `MultiDrain` callers that parse JSON can skip the failed target instead of
-//!   refusing the whole batch.
+//! - `Fn(Error:&str) -> String`: encodes a failure as `{"error":"<message>"}`
+//!   so `MultiDrain` callers that parse JSON can skip the failed target instead
+//!   of refusing the whole batch.
 //!
 //! ## Limits
 //!
