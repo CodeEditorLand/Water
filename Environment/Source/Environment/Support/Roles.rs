@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: [&str; 3]` lists the supported roles: `production`,
-//!   `development` and `extension`.
+//! - `Const: [&str; 3]` lists the supported roles: `production`, `development`
+//!   and `extension`.
 //!
 //! ## Limits
 //!

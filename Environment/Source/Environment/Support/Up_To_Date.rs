@@ -9,7 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads files only; any unreadable or malformed file yields `None` (rebuild).
+//! - Reads files only; any unreadable or malformed file yields `None`
+//!   (rebuild).
 
 /// Returns the recorded installed count when `Out` already matches the desired
 /// package.json, manifest role/editor/roots, root packages and (for
