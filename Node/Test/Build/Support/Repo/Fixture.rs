@@ -2,15 +2,26 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo::Fixture` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Repo::Fixture` of `Node::Test::Build`; the parent router
+//!   contract applies.
 
 /// Writes and commits a scratch Node checkout with `Configure` as an
 /// executable `configure`; returns the realm and execution texts.
 pub fn Fn(Dir:&Path, Configure:&str) -> (String, String) {
 	let (Realm, Execution) = crate::Support::Repo::Sources::Fn();
 
-	crate::Support::Repo::Write::Fn(Dir, "lib/internal/bootstrap/realm.js", &Realm);
-	crate::Support::Repo::Write::Fn(Dir, "lib/internal/process/pre_execution.js", &Execution);
+	crate::Support::Repo::Write::Fn(
+		Dir,
+		"lib/internal/bootstrap/realm.js",
+		&Realm,
+	);
+
+	crate::Support::Repo::Write::Fn(
+		Dir,
+		"lib/internal/process/pre_execution.js",
+		&Execution,
+	);
+
 	crate::Support::Repo::Write::Fn(Dir, "configure", Configure);
 
 	#[cfg(unix)]

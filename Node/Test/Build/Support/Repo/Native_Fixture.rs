@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo::Native_Fixture` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Repo::Native_Fixture` of `Node::Test::Build`; the parent
+//!   router contract applies.
 
 /// Copies the Node C++ sources touched by `Patch/Native.patch` into a scratch
 /// repository; returns `false` when the local checkout is absent.

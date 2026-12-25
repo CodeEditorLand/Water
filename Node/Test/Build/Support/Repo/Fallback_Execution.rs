@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo::Fallback_Execution` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Repo::Fallback_Execution` of `Node::Test::Build`; the
+//!   parent router contract applies.
 
 /// The logged `pre_execution.js` source with its setup and tail around filler
 /// lines.

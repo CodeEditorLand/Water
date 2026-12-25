@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo::Commit` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Repo::Commit` of `Node::Test::Build`; the parent router
+//!   contract applies.
 
 /// Initialises a git repository at `Dir` and commits `Files` as `fixture`.
 pub fn Fn(Dir:&Path, Files:&[(&str, &str)]) {

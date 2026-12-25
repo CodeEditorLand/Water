@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo::Fallback_Realm` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Repo::Fallback_Realm` of `Node::Test::Build`; the parent
+//!   router contract applies.
 
 /// The logged realm source placed after 212 filler lines.
 pub fn Fn() -> String {

@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo::Sources` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Repo::Sources` of `Node::Test::Build`; the parent router
+//!   contract applies.
 
 /// The real unpatched `realm.js` and `pre_execution.js` from the Node
 /// checkout, or the logged fallbacks when the checkout is absent or already
@@ -31,7 +32,10 @@ pub fn Fn() -> (String, String) {
 		}
 	}
 
-	(crate::Support::Repo::Fallback_Realm::Fn(), crate::Support::Repo::Fallback_Execution::Fn())
+	(
+		crate::Support::Repo::Fallback_Realm::Fn(),
+		crate::Support::Repo::Fallback_Execution::Fn(),
+	)
 }
 
 use std::path::{Path, PathBuf};

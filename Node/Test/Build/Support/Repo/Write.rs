@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo::Write` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Repo::Write` of `Node::Test::Build`; the parent router
+//!   contract applies.
 
 /// Writes `Text` to `Rel` under `Dir`, creating parent directories.
 pub fn Fn(Dir:&Path, Rel:&str, Text:&str) {

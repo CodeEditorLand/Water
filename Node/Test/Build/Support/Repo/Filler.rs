@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo::Filler` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Repo::Filler` of `Node::Test::Build`; the parent router
+//!   contract applies.
 
 /// `Count` filler comment lines, used to position the logged hunks.
 pub fn Fn(Count:usize) -> String {
