@@ -23,5 +23,4 @@ pub fn Fn(Model:&Model) -> Vec<&Method> {
 		.collect()
 }
 
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};

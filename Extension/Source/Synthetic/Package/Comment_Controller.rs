@@ -17,5 +17,4 @@ pub fn Fn(Model:&Model) -> Option<&API::Struct> {
 	})
 }
 
-use Schema::Schema::API;
-use Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::{API, Shape::Model::Struct as Model};
