@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Store_Open` of `Harness::Harness::Process::Supervisor`; the parent router contract applies.
+//! - Leaf `Store_Open` of `Harness::Harness::Process::Supervisor`; the parent
+//!   router contract applies.
 
 /// Opens the durable events ledger and returns its last mark.
 ///
@@ -12,8 +13,10 @@
 /// `Events_Store_Poisoned` when its lock is poisoned.
 pub fn Fn(
 	WaterDir:&Path,
-) -> Result<(Arc<Mutex<::Events::Ledger::Durable::Store::Struct>>, Option<(u64, u64)>), String>
-{
+) -> Result<
+	(Arc<Mutex<::Events::Ledger::Durable::Store::Struct>>, Option<(u64, u64)>),
+	String,
+> {
 	let StorePath = ::Events::Ledger::Durable::Path::Fn(WaterDir);
 
 	let Store = Arc::new(Mutex::new(
@@ -31,5 +34,7 @@ pub fn Fn(
 	Ok((Store, Mark))
 }
 
-use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::{
+	path::Path,
+	sync::{Arc, Mutex},
+};

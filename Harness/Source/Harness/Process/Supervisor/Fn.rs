@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fn` of `Harness::Harness::Process::Supervisor`; the parent router contract applies.
+//! - Leaf `Fn` of `Harness::Harness::Process::Supervisor`; the parent router
+//!   contract applies.
 
 /// Runs the full live harness and returns the drained events JSON.
 ///
@@ -59,9 +60,13 @@ pub async fn Fn(
 
 	let mut Process = Launch::Fn::Fn(&ServerRoot, &Settings)?;
 
-	let Session =
-		ExtHost::Session::Start::Fn(ServerPort, ExtPort, &mut Process, InitData)
-			.await?;
+	let Session = ExtHost::Session::Start::Fn(
+		ServerPort,
+		ExtPort,
+		&mut Process,
+		InitData,
+	)
+	.await?;
 
 	let Outcome = Run::Fn(
 		&mut Process,
@@ -101,6 +106,7 @@ use crate::Harness::{
 	Synthetic,
 	Validate,
 };
-
-use super::Stage::{Finish, Inspector_Ports, Run, Server_Cache};
-use super::Store_Open;
+use super::{
+	Stage::{Finish, Inspector_Ports, Run, Server_Cache},
+	Store_Open,
+};
