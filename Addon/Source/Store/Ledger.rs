@@ -6,9 +6,9 @@
 //!   `Events::Ledger::Durable::Env::Fn()` when set, otherwise leaves the
 //!   runtime unopened.
 //! - `Open::Fn(Path:&str) -> Result<(), String>`: trims `Path`; an empty path
-//!   returns `Ok` without opening, the same path is a no-op, and any other
-//!   path opens the store and registers a `probe` session (`Path`
-//!   `pid:<pid>`, `Revision` `"1"`), replacing any prior store.
+//!   returns `Ok` without opening, the same path is a no-op, and any other path
+//!   opens the store and registers a `probe` session (`Path` `pid:<pid>`,
+//!   `Revision` `"1"`), replacing any prior store.
 //! - `Record::Fn(Row:Events::Record::Row::Struct) -> Result<(), String>`:
 //!   appends one row to the open store; no-op when no store is open.
 //! - `Drain::Fn() -> Result<Option<Vec<Events::Record::Row::Struct>>, String>`:
@@ -24,8 +24,8 @@
 //!   propagating the `Events::Ledger::Durable` error string (mechanism:
 //!   `Result` and `?`).
 //! - Declares the `Store` category router and re-exports it so
-//!   `Ledger::<Child>` keeps naming every child directly; the
-//!   `#[cfg(test)] mod Tests` stays private at this level.
+//!   `Ledger::<Child>` keeps naming every child directly; the `#[cfg(test)] mod
+//!   Tests` stays private at this level.
 //!
 //! ## Limits
 //!

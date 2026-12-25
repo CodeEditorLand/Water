@@ -29,7 +29,9 @@ pub fn Fn() -> napi::Result<String> {
 				Rows
 			},
 
-			None => Events::Ring::Take::Fn().map_err(napi::Error::from_reason)?,
+			None => {
+				Events::Ring::Take::Fn().map_err(napi::Error::from_reason)?
+			},
 		}),
 	)
 	.map_err(napi::Error::from_reason)

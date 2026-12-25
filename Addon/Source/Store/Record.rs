@@ -4,11 +4,11 @@
 //!
 //! - `Fn(Port:String, ArgsBytes:u32, ResultBytes:u32, DurationMS:u32,
 //!   Error:bool, Flow:String, Stack:Vec<String>, PID:u32, Args:Option<String>,
-//!   Result:Option<String>) -> napi::Result<()>`: when `Events::Ring::Armed`
-//!   is true, pushes a `Events::Record::Row::Struct` into the in-memory ring,
+//!   Result:Option<String>) -> napi::Result<()>`: when `Events::Ring::Armed` is
+//!   true, pushes a `Events::Record::Row::Struct` into the in-memory ring,
 //!   forwards it to the live socket best-effort, and appends it to the open
-//!   durable store. `Args`/`Result` are the bounded text samples used by
-//!   parity replay and default to empty when omitted.
+//!   durable store. `Args`/`Result` are the bounded text samples used by parity
+//!   replay and default to empty when omitted.
 //! - `MUST` return `Ok(())` without recording when `Events::Ring::Armed` is
 //!   false.
 //! - Refuses a failed ring push as a napi error (mechanism: `napi::Result` via
