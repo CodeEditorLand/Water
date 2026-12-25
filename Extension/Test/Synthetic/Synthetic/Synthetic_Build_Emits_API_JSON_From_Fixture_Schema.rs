@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Synthetic::Synthetic_Build_Emits_API_JSON_From_Fixture_Schema` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Synthetic::Synthetic_Build_Emits_API_JSON_From_Fixture_Schema` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -17,8 +18,12 @@ fn Fn() {
 	let Out = Dir.path().join("out");
 
 	assert_eq!(
-		Build::Synthetic::Fn::Fn(&crate::Support::Path::Fixture_Schema::Fn(), &Dictionary, &Out)
-			.expect("synthetic build from fixture schema"),
+		Build::Synthetic::Fn::Fn(
+			&crate::Support::Path::Fixture_Schema::Fn(),
+			&Dictionary,
+			&Out
+		)
+		.expect("synthetic build from fixture schema"),
 		1
 	);
 
@@ -34,8 +39,10 @@ fn Fn() {
 
 	// The emitted map is exactly the schema's first-overload parameter map
 	// derived from fixture facts (no hardcoded API list).
-	let Expected = serde_json::to_value(::Schema::Schema::Operation::API_Params::Fn(&Model))
-		.expect("API_Params serializes");
+	let Expected = serde_json::to_value(
+		::Schema::Schema::Operation::API_Params::Fn(&Model),
+	)
+	.expect("API_Params serializes");
 
 	assert_eq!(API, Expected);
 
@@ -126,7 +133,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

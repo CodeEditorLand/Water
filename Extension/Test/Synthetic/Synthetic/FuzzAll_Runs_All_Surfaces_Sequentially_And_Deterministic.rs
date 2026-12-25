@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Synthetic::FuzzAll_Runs_All_Surfaces_Sequentially_And_Deterministic` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Synthetic::FuzzAll_Runs_All_Surfaces_Sequentially_And_Deterministic`
+//!   of `LibraryExtension::Test::Synthetic`; the parent router contract
+//!   applies.
 
 #[test]
 fn Fn() {
@@ -88,7 +90,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

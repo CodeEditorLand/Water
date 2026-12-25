@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Synthetic::Fixture_Schema_Drives_Generated_Output` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Synthetic::Fixture_Schema_Drives_Generated_Output` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -66,7 +67,9 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&FuzzSkip, "Sandbox"),
+		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
+			&FuzzSkip, "Sandbox"
+		),
 		vec!["VSCodeAPI/workspace/applyEdit"]
 	);
 
@@ -101,12 +104,18 @@ fn Fn() {
 		"registerHoverProvider",
 	] {
 		assert!(
-			!crate::Support::Assert::Register_Provider_Tokens::Fn(&Extension_Text).contains(Absent),
+			!crate::Support::Assert::Register_Provider_Tokens::Fn(
+				&Extension_Text
+			)
+			.contains(Absent),
 			"extension.js invented {Absent}"
 		);
 
 		assert!(
-			!crate::Support::Assert::Register_Provider_Tokens::Fn(&Package_Text).contains(Absent),
+			!crate::Support::Assert::Register_Provider_Tokens::Fn(
+				&Package_Text
+			)
+			.contains(Absent),
 			"package.json invented {Absent}"
 		);
 	}
@@ -124,7 +133,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

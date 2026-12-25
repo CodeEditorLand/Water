@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Synthetic::Generates_Exact_Method_Names_From_Schema` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Synthetic::Generates_Exact_Method_Names_From_Schema` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -41,7 +42,9 @@ fn Fn() {
 
 	// Base driver preserved.
 	assert!(Extension_Text.contains("waterProbe.fuzz"));
+
 	assert!(Extension_Text.contains("waterProbe.ui"));
+
 	assert!(Extension_Text.contains("__WaterNative.record"));
 
 	// Fenced markdown notes are stripped to comment text, never leaking fences.
@@ -51,6 +54,7 @@ fn Fn() {
 		),
 		"generated note missing from extension.js"
 	);
+
 	assert!(
 		Extension_Text.contains(
 			"// Schema-derived call sites: exact VS Code \
@@ -58,6 +62,7 @@ fn Fn() {
 		),
 		"call-sites note missing from extension.js"
 	);
+
 	assert!(
 		!Extension_Text.contains("```"),
 		"markdown fence leaked into extension.js"
@@ -66,8 +71,11 @@ fn Fn() {
 	// The recorded Port is the exact schema surface, not a synthetic label;
 	// ok/fail is carried in the flow field (and error flag).
 	assert!(!Extension_Text.contains("Extension/Synthetic/"));
+
 	assert!(Extension_Text.contains("globalThis.__WaterNative.record("));
+
 	assert!(Extension_Text.contains("Surface.length,"));
+
 	assert!(
 		Extension_Text.contains("\"synthetic/\" + (Ok ? \"ok\" : \"fail\")")
 	);
@@ -142,16 +150,18 @@ fn Fn() {
 	// Type-derived samples: provider objects with resolved methods and
 	// Uri/Position helpers.
 	assert!(Extension_Text.contains("function __WaterSyntheticProvider("));
+
 	assert!(Extension_Text.contains("Promise.resolve(Value)"));
+
 	assert!(Extension_Text.contains("function __WaterSyntheticUri("));
+
 	assert!(Extension_Text.contains("function __WaterSyntheticPosition("));
+
 	assert!(Extension_Text.contains("provideHover"));
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

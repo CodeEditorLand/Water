@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Synthetic::Typed_Args_Are_Synthesized_From_Fixture_API_Map` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Synthetic::Typed_Args_Are_Synthesized_From_Fixture_API_Map` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -14,8 +15,12 @@ fn Fn() {
 
 	let Out = Dir.path().join("out");
 
-	Build::Synthetic::Fn::Fn(&crate::Support::Path::Fixture_Schema::Fn(), &Dictionary, &Out)
-		.expect("synthetic build from fixture schema");
+	Build::Synthetic::Fn::Fn(
+		&crate::Support::Path::Fixture_Schema::Fn(),
+		&Dictionary,
+		&Out,
+	)
+	.expect("synthetic build from fixture schema");
 
 	let Results = crate::Support::Run::Run_Typed_Args::Fn(
 		&Out,
@@ -87,7 +92,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;
