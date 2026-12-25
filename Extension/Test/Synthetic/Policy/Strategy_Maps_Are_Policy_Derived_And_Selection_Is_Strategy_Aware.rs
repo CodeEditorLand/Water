@@ -16,13 +16,18 @@ fn Fn() {
 
 	let Out = Dir.path().join("out");
 
-	Build::With_Policy::Fn(&Water, &crate::Support::Path::Fixture_Policy::Fn(), &Out)
-		.expect("build with fixture policy");
+	Build::With_Policy::Fn(
+		&Water,
+		&crate::Support::Path::Fixture_Policy::Fn(),
+		&Out,
+	)
+	.expect("build with fixture policy");
 
 	let Generated = crate::Support::Fixture::Policy_JSON::Fn(&Out);
 
 	let Policy_Text =
-		std::fs::read_to_string(crate::Support::Path::Fixture_Policy::Fn()).expect("read fixture policy");
+		std::fs::read_to_string(crate::Support::Path::Fixture_Policy::Fn())
+			.expect("read fixture policy");
 
 	let Policy:serde_json::Value =
 		serde_json::from_str(&Policy_Text).expect("fixture policy JSON");
@@ -66,10 +71,15 @@ fn Fn() {
 			.collect::<Vec<String>>()
 	);
 
-	assert_eq!(crate::Support::Fixture::Fuzzable_Surfaces::Fn(&Generated), Expected_Fuzz);
+	assert_eq!(
+		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&Generated),
+		Expected_Fuzz
+	);
 
 	assert_eq!(
-		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&Generated, "Mock"),
+		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
+			&Generated, "Mock"
+		),
 		Expected_Mock
 			.iter()
 			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
@@ -77,7 +87,9 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&Generated, "Sandbox"),
+		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
+			&Generated, "Sandbox"
+		),
 		Expected_Sandbox
 			.iter()
 			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
@@ -169,7 +181,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;
