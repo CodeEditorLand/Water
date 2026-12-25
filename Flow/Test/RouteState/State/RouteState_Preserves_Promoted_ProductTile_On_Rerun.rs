@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `State::RouteState_Preserves_Promoted_ProductTile_On_Rerun` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `State::RouteState_Preserves_Promoted_ProductTile_On_Rerun` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
-/// Proves rerunning `RouteState::Fn::Fn` after an explicit promotion preserves the
-/// promoted `ProductTile` row, its evidence and the promotion history without
-/// promoting unpromoted rows.
+/// Proves rerunning `RouteState::Fn::Fn` after an explicit promotion preserves
+/// the promoted `ProductTile` row, its evidence and the promotion history
+/// without promoting unpromoted rows.
 #[test]
 fn Fn() {
 	let (_Temp, Dir) = crate::Support::Fixture::Promoted::Fn();
@@ -82,9 +83,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

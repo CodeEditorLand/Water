@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `State::RouteState_Maps_Partition_To_States` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `State::RouteState_Maps_Partition_To_States` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves the initial state mapping and counts from the fixture partition.
 #[test]
@@ -63,7 +64,8 @@ fn Fn() {
 
 	assert_eq!(Observed["Policy"]["Strategy"], json!("Fuzz"));
 
-	let Policy_Skipped = crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/policySkipped");
+	let Policy_Skipped =
+		crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/policySkipped");
 
 	assert_eq!(Policy_Skipped["State"], json!("Classified"));
 
@@ -71,7 +73,8 @@ fn Fn() {
 
 	assert_eq!(Policy_Skipped["Witness"], json!("reaches openExternal"));
 
-	let Unobservable = crate::Support::Text::Row::Fn(&Value, "ExtHostRPC/unobservable");
+	let Unobservable =
+		crate::Support::Text::Row::Fn(&Value, "ExtHostRPC/unobservable");
 
 	assert_eq!(Unobservable["State"], json!("Classified"));
 
@@ -93,7 +96,8 @@ fn Fn() {
 
 	assert_eq!(Gap["Classification"], json!("Gap"));
 
-	let Candidate = crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/policyCandidate");
+	let Candidate =
+		crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/policyCandidate");
 
 	assert_eq!(Candidate["State"], json!("DriverCandidate"));
 
@@ -133,9 +137,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
