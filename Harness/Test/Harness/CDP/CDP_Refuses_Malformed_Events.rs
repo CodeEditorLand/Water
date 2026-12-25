@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `CDP::CDP_Refuses_Malformed_Events` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `CDP::CDP_Refuses_Malformed_Events` of `Harness::Test::Harness`; the
+//!   parent router contract applies.
 
 /// Proves `CDP::Fn` refuses an events document without `drained`.
 #[test]

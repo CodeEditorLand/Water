@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `CDP::CDP_Write_Writes_Deterministic_Sidecar_File` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `CDP::CDP_Write_Writes_Deterministic_Sidecar_File` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `CDP::Write` writes the deterministic sidecar file at
 /// `<WaterDir>/Harness/CDP.json`.
@@ -58,7 +59,10 @@ fn Fn() {
 
 	let Path = CDP::Path::Fn(Root.path());
 
-	assert_eq!(First, CDP::Write::Fn(&Context, &Events).expect("second CDP write"));
+	assert_eq!(
+		First,
+		CDP::Write::Fn(&Context, &Events).expect("second CDP write")
+	);
 
 	assert_eq!(
 		std::fs::read(&Path).expect("sidecar bytes"),

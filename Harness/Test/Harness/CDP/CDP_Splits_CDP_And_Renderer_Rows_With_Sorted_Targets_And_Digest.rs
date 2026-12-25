@@ -103,7 +103,10 @@ fn Fn() {
 		)
 	);
 
-	assert_eq!(CDP::Fn::Fn(&Context, &Events).expect("repeat CDP split"), Value);
+	assert_eq!(
+		CDP::Fn::Fn(&Context, &Events).expect("repeat CDP split"),
+		Value
+	);
 }
 
 use std::{
