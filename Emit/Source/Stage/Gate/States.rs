@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const:&[&str]`: accepted R2P2 states; only `ProductTile` may emit
-//!   product rows.
+//! - `Const:&[&str]`: accepted R2P2 states; only `ProductTile` may emit product
+//!   rows.
 //!
 //! ## Limits
 //!

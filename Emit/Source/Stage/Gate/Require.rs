@@ -4,10 +4,10 @@
 //!
 //! - `Fn(WaterDir, Surfaces) -> Result<Report::Struct, String>`: refuses any
 //!   requested surface that is not `ProductTile` in the R2P2 ledger.
-//! - Refuses `RouteState_Missing`, `RouteState_Invalid:<reason>` or
-//!   `Emit refused: Non_Product_Surface: ...` when the ledger is absent,
-//!   invalid or does not promote every requested surface to `ProductTile`
-//!   (mechanism: `Result`).
+//! - Refuses `RouteState_Missing`, `RouteState_Invalid:<reason>` or `Emit
+//!   refused: Non_Product_Surface: ...` when the ledger is absent, invalid or
+//!   does not promote every requested surface to `ProductTile` (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -22,6 +22,7 @@
 /// or does not promote every requested surface to `ProductTile`.
 pub fn Fn(
 	WaterDir:&Path,
+
 	Surfaces:&[String],
 ) -> Result<Report::Struct, String> {
 	let (Product_Tiles, Ledger_Total) = super::Read_Ledger::Fn(WaterDir)?;

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir) -> Result<(BBTreeSet<String>, usize), String>`: validates
-//!   the ledger and returns its `ProductTile` surface set plus total ledger
-//!   row count.
+//!   the ledger and returns its `ProductTile` surface set plus total ledger row
+//!   count.
 //! - Refuses a missing ledger as `RouteState_Missing` and a malformed or
 //!   inconsistent ledger as `RouteState_Invalid:<reason>` (mechanism:
 //!   `Result`).
@@ -15,9 +15,7 @@
 
 /// Validates the ledger and returns its `ProductTile` surface set plus total
 /// ledger row count.
-pub(super) fn Fn(
-	WaterDir:&Path,
-) -> Result<(BBTreeSet<String>, usize), String> {
+pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 	let Path = crate::Route::Ledger_Path::Fn(WaterDir).ok_or_else(|| {
 		format!(
 			"RouteState_Missing: {}",
