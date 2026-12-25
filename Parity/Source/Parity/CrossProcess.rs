@@ -208,7 +208,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let CDP_Targets:Vec<String> = Targets
 		.iter()
 		.filter(|Target| {
-		Target_Port::Fn(Target)
+			Target_Port::Fn(Target)
 				.is_some_and(|Port| Inspector_Ports.contains(&Port))
 		})
 		.cloned()
@@ -217,7 +217,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Renderer_Targets:Vec<String> = Targets
 		.iter()
 		.filter(|Target| {
-		!Target_Port::Fn(Target)
+			!Target_Port::Fn(Target)
 				.is_some_and(|Port| Inspector_Ports.contains(&Port))
 		})
 		.cloned()

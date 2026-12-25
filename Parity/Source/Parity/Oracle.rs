@@ -6,9 +6,10 @@
 //!   `<Editor>/src/vs/workbench/api/test/**` for VS Code test scenario metadata
 //!   and corroboration rows in one parse per file (`Policy::Tests::Both::Fn`),
 //!   digests every test source file, reads the optional
-//!   `<WaterDir>/diagnostics.json` summary (`Typecheck::Typecheck::Summary::Fn`) and the
-//!   optional `<WaterDir>/OracleExecution.json` bounded-run summary, then
-//!   writes the deterministic document to `<WaterDir>/Oracle.json` and
+//!   `<WaterDir>/diagnostics.json` summary
+//!   (`Typecheck::Typecheck::Summary::Fn`) and the optional
+//!   `<WaterDir>/OracleExecution.json` bounded-run summary, then writes the
+//!   deterministic document to `<WaterDir>/Oracle.json` and
 //!   `<WaterDir>/receipts/Oracle.json`.
 //! - `MUST` report `counts`, `sources`, `scenarios`, `corroboration`,
 //!   `diagnostics`, `execution`, `policy`, `digests` (diagnostics, events,
@@ -24,8 +25,8 @@
 //! - `MUST` stay deterministic: sorted lists, relative paths and no timestamps.
 //! - Refuses a missing Editor directory (`Editor_Missing`), unreadable or
 //!   unparsable test files (via `Policy`), a malformed `diagnostics.json` (via
-//!   `Typecheck::Typecheck::Summary::Fn`), a malformed `OracleExecution.json` and unwritable
-//!   outputs (mechanism: `Result`).
+//!   `Typecheck::Typecheck::Summary::Fn`), a malformed `OracleExecution.json`
+//!   and unwritable outputs (mechanism: `Result`).
 //!
 //! ## Limits
 //!
