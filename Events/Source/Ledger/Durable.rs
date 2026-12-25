@@ -9,17 +9,17 @@
 //!   non-empty; `Path::Fn(WaterDir) -> PathBuf` returns `Env` or
 //!   `<WaterDir>/Harness/Events.redb`.
 //! - `Store::Struct::Open(Path) -> Result<Self, String>` creates parent
-//!   directories, opens the append-only journal and replays existing lines
-//!   into the `Events` (`(Session, Seq)` -> row bytes), `Sessions` (`u64` ->
-//!   `Meta`), `Cursors` (`u64` -> next sequence) and `NextSeq` tables,
-//!   ignoring malformed or truncated lines.
+//!   directories, opens the append-only journal and replays existing lines into
+//!   the `Events` (`(Session, Seq)` -> row bytes), `Sessions` (`u64` ->
+//!   `Meta`), `Cursors` (`u64` -> next sequence) and `NextSeq` tables, ignoring
+//!   malformed or truncated lines.
 //! - `Store::Struct::Register(&Meta) -> Result<u64, String>` allocates a
 //!   1-based increasing session id and appends one `session` journal line.
-//! - `Store::Struct::Append(Session, Rows) -> Result<Vec<u64>, String>`
-//!   commits a batch in one journal write and returns the assigned sequence
-//!   numbers; `Rows_Since`, `Take_Since`, `Cursor`, `Set_Cursor`, `Drain`,
-//!   `Count`, `Count_All`, `Sessions`, `Export`, `Export_After`, `Last_Seq`,
-//!   `Last`, `Location` and `Sync` read or persist ledger state.
+//! - `Store::Struct::Append(Session, Rows) -> Result<Vec<u64>, String>` commits
+//!   a batch in one journal write and returns the assigned sequence numbers;
+//!   `Rows_Since`, `Take_Since`, `Cursor`, `Set_Cursor`, `Drain`, `Count`,
+//!   `Count_All`, `Sessions`, `Export`, `Export_After`, `Last_Seq`, `Last`,
+//!   `Location` and `Sync` read or persist ledger state.
 //! - `MUST` sync the journal before mutating the in-memory tables; a failed
 //!   write truncates the journal back to its previous length.
 //! - `MUST` keep replay tolerant of a crash-torn tail line.
