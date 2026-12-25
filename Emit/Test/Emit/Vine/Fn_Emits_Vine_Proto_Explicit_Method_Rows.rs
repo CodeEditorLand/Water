@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Vine::Fn_Emits_Vine_Proto_Explicit_Method_Rows` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Vine::Fn_Emits_Vine_Proto_Explicit_Method_Rows` of `Emit::Test`; the
+//!   parent router contract applies.
 
 /// Checks explicit `ExtHostRPC/<Shape>/$method` rows add per-method proto
 /// entries without the `$` prefix and without a source lookup.
@@ -68,5 +69,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

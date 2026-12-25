@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Vine::Fn_Emits_Vine_Proto_From_RPC_Rows` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Vine::Fn_Emits_Vine_Proto_From_RPC_Rows` of `Emit::Test`; the parent
+//!   router contract applies.
 
 /// Checks Vine's generated `Water.proto` carries one `ExtHostRPC` method per
 /// `ExtHostRPC/<Shape>` row, sorted, deterministic, and valid proto3.
@@ -85,7 +86,9 @@ fn Fn() {
 		Last = At;
 
 		assert!(
-			VineRPCFlat.contains(&crate::Support::Text::Squash::Fn(&format!("Shape:\"{Shape}\""))),
+			VineRPCFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
+				"Shape:\"{Shape}\""
+			))),
 			"handler row missing for {Shape}: {VineRPC}"
 		);
 	}
@@ -139,5 +142,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

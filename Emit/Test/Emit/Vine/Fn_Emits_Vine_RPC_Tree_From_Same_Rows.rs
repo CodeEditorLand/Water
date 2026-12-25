@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Vine::Fn_Emits_Vine_RPC_Tree_From_Same_Rows` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Vine::Fn_Emits_Vine_RPC_Tree_From_Same_Rows` of `Emit::Test`; the
+//!   parent router contract applies.
 
 /// Checks the sibling Vine generated RPC tree is written from the same rows
 /// and digest, is deterministic, and compiles standalone.
@@ -15,7 +16,11 @@ fn Fn() {
 	let API = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
-		&[crate::Support::Fixture::Row::Fn(API, "exact"), crate::Support::Fixture::Row::Fn(Main, "exact"), crate::Support::Fixture::Row::Fn(Host, "exact")],
+		&[
+			crate::Support::Fixture::Row::Fn(API, "exact"),
+			crate::Support::Fixture::Row::Fn(Main, "exact"),
+			crate::Support::Fixture::Row::Fn(Host, "exact"),
+		],
 		Some(&[API, Main, Host]),
 	);
 
@@ -64,15 +69,18 @@ fn Fn() {
 	let ModuleFlat = crate::Support::Text::Squash::Fn(&VineModule);
 
 	assert!(
-		ModuleFlat.contains(&crate::Support::Text::Squash::Fn("#[path = \"RPC.rs\"]")),
+		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(
+			"#[path = \"RPC.rs\"]"
+		)),
 		"{VineModule}"
 	);
 
 	assert!(ModuleFlat.contains("pubmodRPC;"), "{VineModule}");
 
-	let MountainRPC =
-		std::fs::read_to_string(crate::Support::Override::Generated::Fn(&Mountain).join("RPC.rs"))
-			.expect("read mountain rpc");
+	let MountainRPC = std::fs::read_to_string(
+		crate::Support::Override::Generated::Fn(&Mountain).join("RPC.rs"),
+	)
+	.expect("read mountain rpc");
 
 	assert_eq!(
 		crate::Support::Text::Digest_Of::Fn(&MountainRPC),
@@ -85,7 +93,9 @@ fn Fn() {
 	let VineFlat = crate::Support::Text::Squash::Fn(&VineRPC);
 
 	for Surface in [Main, Host] {
-		let Needle = crate::Support::Text::Squash::Fn(&format!("Handler{{Surface:\"{Surface}\""));
+		let Needle = crate::Support::Text::Squash::Fn(&format!(
+			"Handler{{Surface:\"{Surface}\""
+		));
 
 		assert!(MountainFlat.contains(&Needle), "{MountainRPC}");
 
@@ -93,14 +103,20 @@ fn Fn() {
 	}
 
 	assert!(
-		!VineFlat.contains(&crate::Support::Text::Squash::Fn(&format!("Handler{{Surface:\"{API}\""))),
+		!VineFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
+			"Handler{{Surface:\"{API}\""
+		))),
 		"Vine RPC.rs must carry only ExtHostRPC rows: {VineRPC}"
 	);
 
 	// Re-running with reordered rows stays byte-identical.
 	crate::Support::Fixture::Write_Map::Fn(
 		&WaterDir,
-		&[crate::Support::Fixture::Row::Fn(Host, "exact"), crate::Support::Fixture::Row::Fn(Main, "exact"), crate::Support::Fixture::Row::Fn(API, "exact")],
+		&[
+			crate::Support::Fixture::Row::Fn(Host, "exact"),
+			crate::Support::Fixture::Row::Fn(Main, "exact"),
+			crate::Support::Fixture::Row::Fn(API, "exact"),
+		],
 	);
 
 	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
@@ -138,5 +154,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
