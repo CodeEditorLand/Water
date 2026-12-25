@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Model, Dictionary) -> BBTreeSet<Surface::Type>`: dictionary surfaces
-//!   that alias a schema callable method: a dictionary surface with a `/`
-//!   whose final `/`-separated segment names a schema callable method is the
-//!   same surface as that method.
+//!   that alias a schema callable method: a dictionary surface with a `/` whose
+//!   final `/`-separated segment names a schema callable method is the same
+//!   surface as that method.
 //!
 //! ## Limits
 //!
