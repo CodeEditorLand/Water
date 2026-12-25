@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Verbs::surface_table_parses_water_dir` of `Water::Test::CLI`; the parent router contract applies.
+//! - Leaf `Verbs::surface_table_parses_water_dir` of `Water::Test::CLI`; the
+//!   parent router contract applies.
 
 /// `SurfaceTable --WaterDir` parses the water directory flag.
 #[test]
@@ -27,5 +28,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};

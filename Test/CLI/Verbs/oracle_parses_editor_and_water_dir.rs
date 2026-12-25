@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Verbs::oracle_parses_editor_and_water_dir` of `Water::Test::CLI`; the parent router contract applies.
+//! - Leaf `Verbs::oracle_parses_editor_and_water_dir` of `Water::Test::CLI`;
+//!   the parent router contract applies.
 
 /// `Oracle --Editor --WaterDir` parses both flags.
 #[test]
@@ -31,5 +32,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};
