@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Corroboration::Corroboration_Rejects_Invalid_Independence` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Corroboration::Corroboration_Rejects_Invalid_Independence` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
-/// Proves `RouteState::Fn::Fn` refuses `Independent:true` with `Agree:false` and
-/// with same-family sources (Harness+Replay, Policy+Unobservable).
+/// Proves `RouteState::Fn::Fn` refuses `Independent:true` with `Agree:false`
+/// and with same-family sources (Harness+Replay, Policy+Unobservable).
 #[test]
 fn Fn() {
 	let Cases:Vec<(Value, &str)> = vec![
@@ -61,9 +62,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

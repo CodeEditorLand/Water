@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Corroboration::Corroboration_Disagreement_Stays_Gap` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Corroboration::Corroboration_Disagreement_Stays_Gap` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves an observed row whose corroboration disagrees stays `Gap` with a
 /// `Disagreement` classification and witness.
@@ -84,9 +85,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

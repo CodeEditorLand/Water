@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Corroboration::Corroboration_Is_Deterministic` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Corroboration::Corroboration_Is_Deterministic` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves corroboration ledgers are deterministic across directories even when
 /// `Sources` are written unsorted.
@@ -38,7 +39,8 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		crate::Support::Text::Row::Fn(&First, "VSCodeAPI/observed")["Corroboration"]["Sources"],
+		crate::Support::Text::Row::Fn(&First, "VSCodeAPI/observed")["Corroboration"]
+			["Sources"],
 		json!(["oracle:Test/Configuration", "replay:Replay.json"])
 	);
 }
@@ -46,9 +48,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

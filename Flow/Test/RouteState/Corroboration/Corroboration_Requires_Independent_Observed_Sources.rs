@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Corroboration::Corroboration_Requires_Independent_Observed_Sources` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Corroboration::Corroboration_Requires_Independent_Observed_Sources`
+//!   of `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves corroboration needs an independent source and an observed row:
 /// non-independent evidence leaves the row `Observed` and classified rows stay
@@ -66,7 +67,8 @@ fn Fn() {
 
 	assert_eq!(Observed["Witness"], json!(null));
 
-	let Skipped = crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/policySkipped");
+	let Skipped =
+		crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/policySkipped");
 
 	assert_eq!(Skipped["State"], json!("Classified"));
 
@@ -80,9 +82,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
