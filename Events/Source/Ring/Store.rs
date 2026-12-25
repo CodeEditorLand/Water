@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `State::Struct` holds the ordered `Map` (`BBTreeMap<u64,
-//!   Row::Struct>` keyed by monotonic sequence), the next sequence `Next` and
-//!   the current `Count`.
+//! - `State::Struct` holds the ordered `Map` (`BBTreeMap<u64, Row::Struct>`
+//!   keyed by monotonic sequence), the next sequence `Next` and the current
+//!   `Count`.
 //! - `Fn() -> &'static Mutex<State::Struct>`: returns the process-wide store,
 //!   initialised empty on first use.
 //! - `MUST` be the only store: one `OnceLock` per process (mechanism:
