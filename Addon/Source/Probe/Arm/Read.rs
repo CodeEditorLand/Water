@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> napi::Result<bool>`: returns the current
-//!   `Events::Ring::Armed` value and returns `Ok`.
+//! - `Fn() -> napi::Result<bool>`: returns the current `Events::Ring::Armed`
+//!   value and returns `Ok`.
 //!
 //! ## Limits
 //!
