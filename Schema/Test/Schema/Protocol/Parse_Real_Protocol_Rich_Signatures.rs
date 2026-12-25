@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Parse_Real_Protocol_Rich_Signatures` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Protocol::Parse_Real_Protocol_Rich_Signatures` of
+//!   `Schema::Test::Schema`; the parent router contract applies.
 
 /// Asserts every `*Shape` interface carries rich parsed method signatures,
 /// including parameter names/types/optionality/rest, generic type parameters,
@@ -12,8 +13,11 @@ fn Fn() {
 	let Text = std::fs::read_to_string(crate::Support::Real_Protocol::Fn())
 		.expect("vendored extHost.protocol.ts readable");
 
-	let Protocol = Schema::Protocol::Parse::Parse::Fn(&Text, &crate::Support::Real_Protocol::Fn())
-		.expect("vendored extHost.protocol.ts parses");
+	let Protocol = Schema::Protocol::Parse::Parse::Fn(
+		&Text,
+		&crate::Support::Real_Protocol::Fn(),
+	)
+	.expect("vendored extHost.protocol.ts parses");
 
 	assert_eq!(Protocol.Shapes.len(), 173);
 

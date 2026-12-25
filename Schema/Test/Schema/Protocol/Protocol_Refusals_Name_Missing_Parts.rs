@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Protocol_Refusals_Name_Missing_Parts` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Protocol::Protocol_Refusals_Name_Missing_Parts` of
+//!   `Schema::Test::Schema`; the parent router contract applies.
 
 /// Asserts missing `MainContext` and missing shape interfaces are refused with
 /// the path, shape and channel named.
@@ -17,7 +18,8 @@ fn Fn() {
 
 	assert!(Error.contains("MainContext"), "{Error}");
 
-	let Missing_Path = crate::Support::Fixture::Fn("extHost.protocol.missing.ts");
+	let Missing_Path =
+		crate::Support::Fixture::Fn("extHost.protocol.missing.ts");
 
 	let Text =
 		std::fs::read_to_string(&Missing_Path).expect("fixture readable");

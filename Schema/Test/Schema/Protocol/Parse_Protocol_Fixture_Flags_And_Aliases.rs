@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Parse_Protocol_Fixture_Flags_And_Aliases` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Protocol::Parse_Protocol_Fixture_Flags_And_Aliases` of
+//!   `Schema::Test::Schema`; the parent router contract applies.
 
 /// Asserts the protocol fixture keeps `MainThread` entries, ignores `ExtHost`
 /// entries, records aliases and optional/void return flags.
@@ -13,8 +14,8 @@ fn Fn() {
 	let Text =
 		std::fs::read_to_string(&Path).expect("fixture protocol readable");
 
-	let Protocol =
-		Schema::Protocol::Parse::Parse::Fn(&Text, &Path).expect("fixture parses");
+	let Protocol = Schema::Protocol::Parse::Parse::Fn(&Text, &Path)
+		.expect("fixture parses");
 
 	assert_eq!(Protocol.Channels.len(), 2);
 

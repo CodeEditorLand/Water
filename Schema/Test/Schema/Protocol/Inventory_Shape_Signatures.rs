@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Inventory_Shape_Signatures` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Protocol::Inventory_Shape_Signatures` of `Schema::Test::Schema`; the
+//!   parent router contract applies.
 
 /// Asserts `Inventory::Parse::Protocol` exposes rich `Shape_Signatures` for
 /// every `*Shape` interface while keeping `Shape_Methods` exact.
@@ -11,8 +12,11 @@ fn Fn() {
 	let Text = std::fs::read_to_string(crate::Support::Real_Protocol::Fn())
 		.expect("vendored extHost.protocol.ts readable");
 
-	let Inventory = Schema::Inventory::Parse::Protocol::Fn(&Text, &crate::Support::Real_Protocol::Fn())
-		.expect("vendored protocol inventory parses");
+	let Inventory = Schema::Inventory::Parse::Protocol::Fn(
+		&Text,
+		&crate::Support::Real_Protocol::Fn(),
+	)
+	.expect("vendored protocol inventory parses");
 
 	assert_eq!(Inventory.Shapes, 171);
 

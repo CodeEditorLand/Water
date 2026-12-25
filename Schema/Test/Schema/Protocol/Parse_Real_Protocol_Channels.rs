@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Parse_Real_Protocol_Channels` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Protocol::Parse_Real_Protocol_Channels` of `Schema::Test::Schema`;
+//!   the parent router contract applies.
 
 /// Asserts the real `extHost.protocol.ts` yields 89 MainThread channels, 565
 /// shape methods, exact runtime identifiers, aliases and return flags.
@@ -11,8 +12,11 @@ fn Fn() {
 	let Text = std::fs::read_to_string(crate::Support::Real_Protocol::Fn())
 		.expect("vendored extHost.protocol.ts readable");
 
-	let Protocol = Schema::Protocol::Parse::Parse::Fn(&Text, &crate::Support::Real_Protocol::Fn())
-		.expect("vendored extHost.protocol.ts parses");
+	let Protocol = Schema::Protocol::Parse::Parse::Fn(
+		&Text,
+		&crate::Support::Real_Protocol::Fn(),
+	)
+	.expect("vendored extHost.protocol.ts parses");
 
 	assert_eq!(Protocol.Channels.len(), 89);
 
