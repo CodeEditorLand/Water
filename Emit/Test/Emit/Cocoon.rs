@@ -10,5 +10,6 @@
 
 #[path = "Cocoon/Output.rs"]
 pub mod Output;
+
 #[path = "Cocoon/Refuse.rs"]
 pub mod Refuse;

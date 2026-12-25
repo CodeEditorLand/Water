@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Input`, `Override`, `Product`, `Refuse`, `Tree`; each child owns its test or fixture.
+//! - Declares `Input`, `Override`, `Product`, `Refuse`, `Tree`; each child owns
+//!   its test or fixture.
 //!
 //! ## Limits
 //!
@@ -10,11 +11,15 @@
 
 #[path = "Emit/Input.rs"]
 pub mod Input;
+
 #[path = "Emit/Override.rs"]
 pub mod Override;
+
 #[path = "Emit/Product.rs"]
 pub mod Product;
+
 #[path = "Emit/Refuse.rs"]
 pub mod Refuse;
+
 #[path = "Emit/Tree.rs"]
 pub mod Tree;
