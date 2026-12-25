@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Next` of `Parity::Parity::Differential::Sample`; the parent router contract applies.
+//! - Leaf `Next` of `Parity::Parity::Differential::Sample`; the parent router
+//!   contract applies.
 
 /// Deterministic xorshift64* step.
 pub(super) fn Fn(State:&mut u64) -> u64 {

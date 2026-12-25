@@ -2,10 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Order_Of` of `Parity::Parity::Differential::Sample`; the parent router contract applies.
+//! - Leaf `Order_Of` of `Parity::Parity::Differential::Sample`; the parent
+//!   router contract applies.
 
 /// Deterministic sample of call indices for one seed (Fisher-Yates prefix).
-pub(in crate::Parity::Comparison::Differential) fn Fn(Length:usize, Seed:u64) -> Vec<usize> {
+pub(in crate::Parity::Comparison::Differential) fn Fn(
+	Length:usize,
+
+	Seed:u64,
+) -> Vec<usize> {
 	if Length == 0 {
 		return Vec::new();
 	}
