@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Product::Product_Planes_Are_Separated` of `ResearchKeys::Test::Boundary`; the parent router contract applies.
+//! - Leaf `Product::Product_Planes_Are_Separated` of
+//!   `ResearchKeys::Test::Boundary`; the parent router contract applies.
 
 /// Proves the real product planes are separated from research keys.
 #[test]
 fn Fn() {
-	let Report =
-		Boundary::Check::Fn(&crate::Support::Land_Root::Fn()).expect("boundary gate must pass");
+	let Report = Boundary::Check::Fn(&crate::Support::Land_Root::Fn())
+		.expect("boundary gate must pass");
 
 	for Name in ["Mountain", "Wind", "Sky", "Cocoon", "Worker", "Common", "Air"]
 	{
