@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Native::Native_Patch_Applies_To_Scratch_Copy` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Native::Native_Patch_Applies_To_Scratch_Copy` of
+//!   `Node::Test::Build`; the parent router contract applies.
 
 /// Proves `Patch/Native.patch` applies with git2 to a scratch copy of the Node
 /// C++ sources and installs every hook call site.
@@ -16,7 +17,8 @@ fn Fn() {
 		return;
 	}
 
-	Water::Node::Apply::Fn(&Repo, &crate::Support::Files::Native_Patch::Fn()).expect("apply native patch");
+	Water::Node::Apply::Fn(&Repo, &crate::Support::Files::Native_Patch::Fn())
+		.expect("apply native patch");
 
 	assert!(
 		std::fs::read_to_string(Repo.join("src/water_hook.h"))

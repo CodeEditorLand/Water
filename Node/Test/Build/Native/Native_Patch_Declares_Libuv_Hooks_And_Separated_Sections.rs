@@ -2,14 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Native::Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Native::Native_Patch_Declares_Libuv_Hooks_And_Separated_Sections` of
+//!   `Node::Test::Build`; the parent router contract applies.
 
 /// Proves `Patch/Native.patch` declares the `water_hook.h` header and the five
 /// libuv call sites, and that every diff section starts on its own line.
 #[test]
 fn Fn() {
 	let Text =
-		std::fs::read_to_string(crate::Support::Files::Native_Patch::Fn()).expect("read native patch");
+		std::fs::read_to_string(crate::Support::Files::Native_Patch::Fn())
+			.expect("read native patch");
 
 	assert!(
 		Text.contains("+++ b/src/water_hook.h"),
