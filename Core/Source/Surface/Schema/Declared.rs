@@ -35,5 +35,4 @@ pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
 use bbtree::unsync::BBTreeSet;
 use Schema::Schema::Shape::Model::Struct as Model;
 
-use crate::Surface::Identity::Surface;
-use crate::Surface::Insert;
+use crate::Surface::{Identity::Surface, Insert};
