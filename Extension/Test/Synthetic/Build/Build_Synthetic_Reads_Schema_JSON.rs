@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Build::Build_Synthetic_Reads_Schema_JSON` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Build::Build_Synthetic_Reads_Schema_JSON` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -47,7 +48,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

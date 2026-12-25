@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Build::Rest_Compiled_Base_Build_Still_Works` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Build::Rest_Compiled_Base_Build_Still_Works` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -20,7 +21,10 @@ fn Fn() {
 
 	let FuzzSkip = crate::Support::Fixture::Policy_JSON::Fn(&Out);
 
-	assert_eq!(crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&FuzzSkip).len(), 1);
+	assert_eq!(
+		crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&FuzzSkip).len(),
+		1
+	);
 
 	assert_eq!(
 		FuzzSkip["FuzzSkip"][0]["Reason"],
@@ -29,11 +33,24 @@ fn Fn() {
 
 	assert_eq!(FuzzSkip["FuzzSkip"][0]["Strategy"], serde_json::json!("Skip"));
 
-	assert_eq!(crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&FuzzSkip, "Mock").len(), 5);
+	assert_eq!(
+		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&FuzzSkip, "Mock")
+			.len(),
+		5
+	);
 
-	assert_eq!(crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&FuzzSkip, "Sandbox").len(), 1);
+	assert_eq!(
+		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
+			&FuzzSkip, "Sandbox"
+		)
+		.len(),
+		1
+	);
 
-	assert_eq!(crate::Support::Fixture::Fuzzable_Surfaces::Fn(&FuzzSkip).len(), 2);
+	assert_eq!(
+		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&FuzzSkip).len(),
+		2
+	);
 
 	assert_eq!(
 		std::fs::read_to_string(Out.join("extension.js"))
@@ -103,7 +120,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

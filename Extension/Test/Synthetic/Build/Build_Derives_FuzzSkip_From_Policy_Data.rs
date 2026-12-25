@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Build::Build_Derives_FuzzSkip_From_Policy_Data` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Build::Build_Derives_FuzzSkip_From_Policy_Data` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -17,12 +18,19 @@ fn Fn() {
 	// No policy in WaterDir: explicit fixture path supplies the policy.
 	let Out = Dir.path().join("out");
 
-	Build::With_Policy::Fn(&Water, &crate::Support::Path::Fixture_Policy::Fn(), &Out)
-		.expect("build with fixture policy path");
+	Build::With_Policy::Fn(
+		&Water,
+		&crate::Support::Path::Fixture_Policy::Fn(),
+		&Out,
+	)
+	.expect("build with fixture policy path");
 
 	let Fixture = crate::Support::Fixture::Policy_JSON::Fn(&Out);
 
-	assert_eq!(crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&Fixture), vec!["VSCodeAPI/env/openExternal"]);
+	assert_eq!(
+		crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&Fixture),
+		vec!["VSCodeAPI/env/openExternal"]
+	);
 
 	assert_eq!(
 		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&Fixture),
@@ -44,7 +52,9 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&Fixture, "Sandbox"),
+		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
+			&Fixture, "Sandbox"
+		),
 		vec!["VSCodeAPI/workspace/applyEdit"]
 	);
 
@@ -143,15 +153,24 @@ fn Fn() {
 	);
 
 	// External effect is skipped even when the strategy is Fuzz.
-	assert_eq!(crate::Support::Fixture::Fuzzable_Surfaces::Fn(&Custom_Value), vec!["VSCodeAPI/custom/run"]);
+	assert_eq!(
+		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&Custom_Value),
+		vec!["VSCodeAPI/custom/run"]
+	);
 
 	assert_eq!(
-		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&Custom_Value, "Mock"),
+		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
+			&Custom_Value,
+			"Mock"
+		),
 		vec!["VSCodeAPI/custom/mock"]
 	);
 
 	assert_eq!(
-		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&Custom_Value, "Sandbox"),
+		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
+			&Custom_Value,
+			"Sandbox"
+		),
 		vec!["VSCodeAPI/custom/sandbox"]
 	);
 
@@ -171,7 +190,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;
