@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Routes::RouteRowsCoverShapesAndDictionaryNodes` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Routes::RouteRowsCoverShapesAndDictionaryNodes` of
+//!   `Policy::Test::Policy`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -10,7 +11,8 @@ fn Fn() {
 
 	crate::Support::Write_Dictionary::Fn(Out.path());
 
-	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path()).expect("policy");
+	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
+		.expect("policy");
 
 	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");
 
@@ -19,7 +21,10 @@ fn Fn() {
 
 	assert!(Names.windows(2).all(|Pair| Pair[0] < Pair[1]));
 
-	let Shape = crate::Support::Surface::Fn(&Value, "ExtHostRPC/ExtHostAuthenticationShape");
+	let Shape = crate::Support::Surface::Fn(
+		&Value,
+		"ExtHostRPC/ExtHostAuthenticationShape",
+	);
 
 	assert_eq!(Shape["Effect"].as_str(), Some("Read"));
 

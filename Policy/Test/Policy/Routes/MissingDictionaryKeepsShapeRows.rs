@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Routes::MissingDictionaryKeepsShapeRows` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Routes::MissingDictionaryKeepsShapeRows` of `Policy::Test::Policy`;
+//!   the parent router contract applies.
 
 #[test]
 fn Fn() {
 	let Out = tempfile::tempdir().expect("temp out");
 
-	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path()).expect("policy");
+	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
+		.expect("policy");
 
 	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");
 

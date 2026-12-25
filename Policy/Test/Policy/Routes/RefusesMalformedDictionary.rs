@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Routes::RefusesMalformedDictionary` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Routes::RefusesMalformedDictionary` of `Policy::Test::Policy`; the
+//!   parent router contract applies.
 
 #[test]
 fn Fn() {
