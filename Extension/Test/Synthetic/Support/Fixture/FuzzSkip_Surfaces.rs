@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::FuzzSkip_Surfaces` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Support::Fixture::FuzzSkip_Surfaces` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 /// `Surface` names of the `FuzzSkip` entries.
 pub fn Fn(Value:&serde_json::Value) -> Vec<String> {
@@ -18,7 +19,5 @@ pub fn Fn(Value:&serde_json::Value) -> Vec<String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

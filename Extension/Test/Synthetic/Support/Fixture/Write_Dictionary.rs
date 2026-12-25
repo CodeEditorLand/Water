@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Write_Dictionary` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Write_Dictionary` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 /// Writes an empty-surface `Dictionary.json` into `Dir` and returns its path.
 pub fn Fn(Dir:&Path) -> PathBuf {
@@ -16,7 +17,5 @@ pub fn Fn(Dir:&Path) -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;

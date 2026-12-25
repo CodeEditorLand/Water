@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Policy_JSON` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Policy_JSON` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 /// Reads and parses the generated `FuzzSkip.json` of `Out`.
 pub fn Fn(Out:&Path) -> serde_json::Value {
@@ -15,7 +16,5 @@ pub fn Fn(Out:&Path) -> serde_json::Value {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;
