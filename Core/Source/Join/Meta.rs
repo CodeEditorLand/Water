@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Declared:&BBTreeSet<Surface::Type>, Observed:&BBTreeSet<Surface::Type>,
-//!   Meta:&BBTreeMap<Surface::Type, Meta::Struct>) -> Vec<Row::Struct>`:
-//!   returns declared-left-join rows: declared rows always kept (`Observed`
-//!   set when matched), unmatched observed rows kept, sorted by identity.
+//! - `Fn(Declared:&BBTreeSet<Surface::Type>,
+//!   Observed:&BBTreeSet<Surface::Type>, Meta:&BBTreeMap<Surface::Type,
+//!   Meta::Struct>) -> Vec<Row::Struct>`: returns declared-left-join rows:
+//!   declared rows always kept (`Observed` set when matched), unmatched
+//!   observed rows kept, sorted by identity.
 //! - `MUST` skip empty surface names and duplicate identities.
 //!
 //! ## Limits

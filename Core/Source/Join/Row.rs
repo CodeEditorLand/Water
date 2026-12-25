@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Surface:&str, Declared:bool, Observed:bool, Meta:Option<&Meta::Struct>)
-//!   -> Row::Struct`: builds one row, using `Meta` when present and otherwise
-//!   deriving `Namespace` and leaf `Name` from the surface with
-//!   `Kind::Callable`.
+//! - `Fn(Surface:&str, Declared:bool, Observed:bool,
+//!   Meta:Option<&Meta::Struct>) -> Row::Struct`: builds one row, using `Meta`
+//!   when present and otherwise deriving `Namespace` and leaf `Name` from the
+//!   surface with `Kind::Callable`.
 //! - `MUST` set `Tile` to `None`.
 //!
 //! ## Limits

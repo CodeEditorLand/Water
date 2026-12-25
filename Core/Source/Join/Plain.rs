@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Declared:&BBTreeSet<Surface::Type>, Observed:&BBTreeSet<Surface::Type>)
-//!   -> Vec<Row::Struct>`: returns declared-left-join rows without metadata,
-//!   delegating to `Join::Meta::Fn` with an empty metadata map.
+//! - `Fn(Declared:&BBTreeSet<Surface::Type>,
+//!   Observed:&BBTreeSet<Surface::Type>) -> Vec<Row::Struct>`: returns
+//!   declared-left-join rows without metadata, delegating to `Join::Meta::Fn`
+//!   with an empty metadata map.
 //! - `MUST` keep every non-empty declared surface (`Observed` set when also
 //!   observed) and every observed surface not declared as an unmatched row,
 //!   sorted by identity.
