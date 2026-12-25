@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics`; each child owns its test.
+//! - Declares `Oracle_Refuses_Missing_Editor_And_Malformed_Diagnostics`; each
+//!   child owns its test.
 
 //! ## Limits
 //!
