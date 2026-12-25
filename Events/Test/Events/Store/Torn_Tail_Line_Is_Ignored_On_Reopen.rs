@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Store::Torn_Tail_Line_Is_Ignored_On_Reopen` of `Events::Test::Events`; the parent router contract applies.
+//! - Leaf `Store::Torn_Tail_Line_Is_Ignored_On_Reopen` of
+//!   `Events::Test::Events`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -13,7 +14,8 @@ fn Fn() {
 	{
 		let mut Store = Store::Open(&File).unwrap();
 
-		let Session = Store.Register(&crate::Support::MakeMeta::Fn("pid:1")).unwrap();
+		let Session =
+			Store.Register(&crate::Support::MakeMeta::Fn("pid:1")).unwrap();
 
 		Store.Append(Session, &[crate::Support::Row::Fn("A", 1)]).unwrap();
 	}

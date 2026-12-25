@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Store::Append_Read_Cursor_Count_And_Export` of `Events::Test::Events`; the parent router contract applies.
+//! - Leaf `Store::Append_Read_Cursor_Count_And_Export` of
+//!   `Events::Test::Events`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -14,14 +15,23 @@ fn Fn() {
 
 	let First = Store.Register(&crate::Support::MakeMeta::Fn("pid:1")).unwrap();
 
-	let Second = Store.Register(&crate::Support::MakeMeta::Fn("pid:2")).unwrap();
+	let Second =
+		Store.Register(&crate::Support::MakeMeta::Fn("pid:2")).unwrap();
 
 	assert_eq!(First, 1);
 
 	assert_eq!(Second, 2);
 
 	assert_eq!(
-		Store.Append(First, &[crate::Support::Row::Fn("A", 1), crate::Support::Row::Fn("B", 1)]).unwrap(),
+		Store
+			.Append(
+				First,
+				&[
+					crate::Support::Row::Fn("A", 1),
+					crate::Support::Row::Fn("B", 1)
+				]
+			)
+			.unwrap(),
 		vec![0, 1]
 	);
 

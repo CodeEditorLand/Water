@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Store::Append_Unknown_Session_Is_Refused` of `Events::Test::Events`; the parent router contract applies.
+//! - Leaf `Store::Append_Unknown_Session_Is_Refused` of `Events::Test::Events`;
+//!   the parent router contract applies.
 
 #[test]
 fn Fn() {

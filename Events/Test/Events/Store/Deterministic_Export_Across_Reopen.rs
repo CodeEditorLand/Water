@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Store::Deterministic_Export_Across_Reopen` of `Events::Test::Events`; the parent router contract applies.
+//! - Leaf `Store::Deterministic_Export_Across_Reopen` of
+//!   `Events::Test::Events`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -15,13 +16,23 @@ fn Fn() {
 	{
 		let mut Store = Store::Open(&File).unwrap();
 
-		let One = Store.Register(&crate::Support::MakeMeta::Fn("target/a")).unwrap();
+		let One =
+			Store.Register(&crate::Support::MakeMeta::Fn("target/a")).unwrap();
 
-		let Two = Store.Register(&crate::Support::MakeMeta::Fn("target/b")).unwrap();
+		let Two =
+			Store.Register(&crate::Support::MakeMeta::Fn("target/b")).unwrap();
 
 		Store.Append(Two, &[crate::Support::Row::Fn("Y", 2)]).unwrap();
 
-		Store.Append(One, &[crate::Support::Row::Fn("X", 1), crate::Support::Row::Fn("Z", 1)]).unwrap();
+		Store
+			.Append(
+				One,
+				&[
+					crate::Support::Row::Fn("X", 1),
+					crate::Support::Row::Fn("Z", 1),
+				],
+			)
+			.unwrap();
 
 		Store.Drain(One).unwrap();
 

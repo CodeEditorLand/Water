@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Store::Reopen_Keeps_Session_Events_Cursor_And_Appends_Next_Seq` of `Events::Test::Events`; the parent router contract applies.
+//! - Leaf `Store::Reopen_Keeps_Session_Events_Cursor_And_Appends_Next_Seq` of
+//!   `Events::Test::Events`; the parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -15,9 +16,18 @@ fn Fn() {
 	{
 		let mut Store = Store::Open(&File).unwrap();
 
-		Session = Store.Register(&crate::Support::MakeMeta::Fn("pid:7")).unwrap();
+		Session =
+			Store.Register(&crate::Support::MakeMeta::Fn("pid:7")).unwrap();
 
-		Store.Append(Session, &[crate::Support::Row::Fn("A", 7), crate::Support::Row::Fn("B", 7)]).unwrap();
+		Store
+			.Append(
+				Session,
+				&[
+					crate::Support::Row::Fn("A", 7),
+					crate::Support::Row::Fn("B", 7),
+				],
+			)
+			.unwrap();
 
 		Store.Drain(Session).unwrap();
 	}
@@ -28,7 +38,10 @@ fn Fn() {
 
 	assert_eq!(Store.Cursor(Session), 2);
 
-	assert_eq!(Store.Append(Session, &[crate::Support::Row::Fn("C", 7)]).unwrap(), vec![2]);
+	assert_eq!(
+		Store.Append(Session, &[crate::Support::Row::Fn("C", 7)]).unwrap(),
+		vec![2]
+	);
 
 	let Drained = Store.Drain(Session).unwrap();
 
@@ -36,7 +49,10 @@ fn Fn() {
 
 	assert_eq!(Drained[0].Port, "C");
 
-	assert_eq!(Store.Register(&crate::Support::MakeMeta::Fn("pid:8")).unwrap(), Session + 1);
+	assert_eq!(
+		Store.Register(&crate::Support::MakeMeta::Fn("pid:8")).unwrap(),
+		Session + 1
+	);
 }
 
 use ::Events::{
