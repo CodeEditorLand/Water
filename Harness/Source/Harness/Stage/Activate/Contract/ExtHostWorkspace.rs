@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `ExtHostWorkspace` of `Harness::Harness::Stage::Activate::Contract`; the parent router contract applies.
+//! - Leaf `ExtHostWorkspace` of `Harness::Harness::Stage::Activate::Contract`;
+//!   the parent router contract applies.
 
 /// `ExtHostContext.ExtHostWorkspace` proxy id.
 pub const Const:u8 = 119;

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Reply` of `Harness::Harness::Stage::Activate::Contract`; the parent router contract applies.
+//! - Leaf `Reply` of `Harness::Harness::Stage::Activate::Contract`; the parent
+//!   router contract applies.
 
 /// `RPCProtocol` `ReplyOKJSON`.
 pub const Const:u8 = 9;
