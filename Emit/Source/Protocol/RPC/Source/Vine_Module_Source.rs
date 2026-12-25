@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Source::Vine_Module_Source` of `Emit::RPC`; the parent router contract applies.
+//! - Leaf `Source::Vine_Module_Source` of `Emit::RPC`; the parent router
+//!   contract applies.
 
 /// Renders Vine's `Configuration/Generated/Module.rs`.
 pub fn Fn() -> String {
@@ -19,6 +20,7 @@ pub fn Fn() -> String {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream;
 use quote::quote;
