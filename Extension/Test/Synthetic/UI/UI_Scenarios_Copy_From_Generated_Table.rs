@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `UI::UI_Scenarios_Copy_From_Generated_Table` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `UI::UI_Scenarios_Copy_From_Generated_Table` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 /// Proves `Build::Package::Copy_UI::Fn` and both base and synthetic builds copy
 /// `WaterDir/UI.json` to `Out/UIScenarios.json`, and copy nothing when the
@@ -46,7 +47,8 @@ fn Fn() {
 
 	std::fs::create_dir_all(&Copy_Out).expect("create copy out");
 
-	Build::Package::Copy_UI::Fn(Dir.path(), &Copy_Out).expect("copy UI scenarios");
+	Build::Package::Copy_UI::Fn(Dir.path(), &Copy_Out)
+		.expect("copy UI scenarios");
 
 	assert_eq!(
 		std::fs::read(Copy_Out.join("UIScenarios.json"))
@@ -68,8 +70,12 @@ fn Fn() {
 	// Synthetic build copies the generated scenario table too.
 	let Synthetic_Out = Dir.path().join("synthetic");
 
-	Build::Synthetic::Fn::Fn(&crate::Support::Path::Fixture_Schema::Fn(), &Dictionary, &Synthetic_Out)
-		.expect("synthetic build");
+	Build::Synthetic::Fn::Fn(
+		&crate::Support::Path::Fixture_Schema::Fn(),
+		&Dictionary,
+		&Synthetic_Out,
+	)
+	.expect("synthetic build");
 
 	assert_eq!(
 		std::fs::read(Synthetic_Out.join("UIScenarios.json"))
@@ -84,7 +90,8 @@ fn Fn() {
 
 	std::fs::create_dir_all(&Missing_Out).expect("create missing out");
 
-	Build::Package::Copy_UI::Fn(Dir.path(), &Missing_Out).expect("copy absent UI");
+	Build::Package::Copy_UI::Fn(Dir.path(), &Missing_Out)
+		.expect("copy absent UI");
 
 	assert!(
 		!Missing_Out.join("UIScenarios.json").exists(),
@@ -93,7 +100,8 @@ fn Fn() {
 
 	let Missing_Base = Dir.path().join("missing-base");
 
-	Build::Fn::Fn(Dir.path(), &Missing_Base).expect("base build without UI.json");
+	Build::Fn::Fn(Dir.path(), &Missing_Base)
+		.expect("base build without UI.json");
 
 	assert!(
 		!Missing_Base.join("UIScenarios.json").exists(),
@@ -104,7 +112,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;
