@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Name, Declared) -> Option<Surface::Type>`: normalizes one observed
 //!   `Port` 1:1 to an exact declared surface: the whole port when it is
-//!   declared, otherwise its final `/`-separated segment when that is
-//!   declared. Returns `None` otherwise (unmatched).
+//!   declared, otherwise its final `/`-separated segment when that is declared.
+//!   Returns `None` otherwise (unmatched).
 //!
 //! ## Limits
 //!

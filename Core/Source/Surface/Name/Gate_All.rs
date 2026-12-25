@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Surfaces, Model, Dictionary) -> Result<(), String>`: naming gate for
-//!   a set of emitted identifiers. Returns `Err` listing every violation.
+//! - `Fn(Surfaces, Model, Dictionary) -> Result<(), String>`: naming gate for a
+//!   set of emitted identifiers. Returns `Err` listing every violation.
 //!
 //! ## Limits
 //!
