@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Run_Text` of `LibraryExtension::Synthetic::Fragment`; the parent router contract applies.
+//! - Leaf `Run_Text` of `LibraryExtension::Synthetic::Fragment`; the parent
+//!   router contract applies.
 
 /// Compiled `Synthetic/Run/Run.ts` (Rest, build time).
 pub(in crate::Synthetic) const Const:&str =

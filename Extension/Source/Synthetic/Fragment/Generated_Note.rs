@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Generated_Note` of `LibraryExtension::Synthetic::Fragment`; the parent router contract applies.
+//! - Leaf `Generated_Note` of `LibraryExtension::Synthetic::Fragment`; the
+//!   parent router contract applies.
 
 /// Generated-header prose fragment, kept in its own file.
 pub(in crate::Synthetic) const Const:&str =
