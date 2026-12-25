@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parser::lowercase_verb_is_refused` of `Water::Test::CLI`; the parent router contract applies.
+//! - Leaf `Parser::lowercase_verb_is_refused` of `Water::Test::CLI`; the parent
+//!   router contract applies.
 
 /// A lowercase verb spelling is refused by the parser.
 #[test]
@@ -24,5 +25,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parser::every_verb_is_listed_in_help` of `Water::Test::CLI`; the parent router contract applies.
+//! - Leaf `Parser::every_verb_is_listed_in_help` of `Water::Test::CLI`; the
+//!   parent router contract applies.
 
 /// Every verb the enum declares is named in `--help`.
 #[test]
@@ -54,5 +55,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};
