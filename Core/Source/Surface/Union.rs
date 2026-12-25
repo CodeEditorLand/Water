@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Union::Fn(Left, Right)`: union of two surface sets.
-//! - `Union_Declared::Fn(Model, Dictionary)`: declared surfaces union the
-//!   exact `Dictionary.json` surfaces, excluding dictionary aliases of schema
+//! - `Union_Declared::Fn(Model, Dictionary)`: declared surfaces union the exact
+//!   `Dictionary.json` surfaces, excluding dictionary aliases of schema
 //!   callable methods.
 //! - `Union_Declared_All::Fn(Model, Dictionary)`: declared surfaces union every
 //!   dictionary surface (aliases included).
