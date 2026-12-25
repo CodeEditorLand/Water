@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::MINIMAL_EXTHOST` of `Schema::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Support::MINIMAL_EXTHOST` of `Schema::Test::Fixture`; the parent
+//!   router contract applies.
 
 /// Expected `extHost.api.impl.ts` text for the minimal model.
 pub const Const:&str = concat!(

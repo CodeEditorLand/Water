@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::NOTEBOOK_SIGNATURE` of `Schema::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Support::NOTEBOOK_SIGNATURE` of `Schema::Test::Fixture`; the parent
+//!   router contract applies.
 
 /// Exact `setNotebookTypeResolver` signature expected in the fixture.
 pub const Const:&str = concat!(

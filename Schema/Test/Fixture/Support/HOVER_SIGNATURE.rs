@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::HOVER_SIGNATURE` of `Schema::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Support::HOVER_SIGNATURE` of `Schema::Test::Fixture`; the parent
+//!   router contract applies.
 
 /// Exact `registerHoverProvider` signature expected in the minimal fixture.
 pub const Const:&str = concat!(
