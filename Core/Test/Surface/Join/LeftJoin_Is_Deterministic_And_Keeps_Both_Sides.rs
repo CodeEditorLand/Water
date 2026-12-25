@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Join::LeftJoin_Is_Deterministic_And_Keeps_Both_Sides` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Join::LeftJoin_Is_Deterministic_And_Keeps_Both_Sides` of
+//!   `Core::Test::Surface`; the parent router contract applies.
 
 /// Checks deterministic sorted left-join rows and metadata kind mapping.
 #[test]
@@ -87,15 +88,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{
