@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Frame::Fn(Type, ID, AckID, Body)`: encodes one `PersistentProtocol` frame.
+//! - `Frame::Fn(Type, ID, AckID, Body)`: encodes one `PersistentProtocol`
+//!   frame.
 //! - `Rpc_Request::Fn(Req, Proxy, Method, Args)`: encodes one `RPCProtocol`
 //!   JSON-args request body.
 //! - `Rpc_Reply_JSON::Fn(Req, Value)`: encodes one `RPCProtocol` `ReplyOKJSON`
