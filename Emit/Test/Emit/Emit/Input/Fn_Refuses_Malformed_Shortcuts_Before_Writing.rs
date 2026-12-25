@@ -2,14 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Input::Fn_Refuses_Malformed_Shortcuts_Before_Writing` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Input::Fn_Refuses_Malformed_Shortcuts_Before_Writing` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks that malformed `Shortcuts.json` refuses before any write.
 #[test]
 fn Fn() {
 	let A = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(A, "exact")], Some(&[A]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(A, "exact")],
+		Some(&[A]),
+	);
 
 	crate::Support::Override::Write_Shortcuts::Fn(&WaterDir, "{ not json");
 
@@ -26,5 +30,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
