@@ -136,9 +136,8 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 
 	let Process = unsafe { crate::Napi::Property::Fn(Raw, Global, "process")? };
 
-	let GetBuiltin = unsafe {
-		crate::Napi::Property::Fn(Raw, Process, "getBuiltinModule")?
-	};
+	let GetBuiltin =
+		unsafe { crate::Napi::Property::Fn(Raw, Process, "getBuiltinModule")? };
 
 	let Vm = unsafe {
 		crate::Napi::Call::Fn(
@@ -149,9 +148,11 @@ pub fn Fn(env:&Env, ExportsRaw:napi::sys::napi_value) -> napi::Result<()> {
 		)?
 	};
 
-	let Run = unsafe { crate::Napi::Property::Fn(Raw, Vm, "runInThisContext")? };
+	let Run =
+		unsafe { crate::Napi::Property::Fn(Raw, Vm, "runInThisContext")? };
 
-	let Source = unsafe { crate::Napi::Text::Fn(Raw, crate::Probe::Probe::Const)? };
+	let Source =
+		unsafe { crate::Napi::Text::Fn(Raw, crate::Probe::Probe::Const)? };
 
 	let _Probe = unsafe { crate::Napi::Call::Fn(Raw, Vm, Run, &[Source])? };
 
