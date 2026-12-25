@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Connect::Fn` waits up to 30 s for the server TCP port, polling every
-//!   250 ms and refusing a server that exits first (`Server_Exited`).
+//! - `Connect::Fn` waits up to 30 s for the server TCP port, polling every 250
+//!   ms and refusing a server that exits first (`Server_Exited`).
 //! - `Upgrade::Fn` sends the `skipWebSocketFrames=true` HTTP upgrade and
 //!   requires a `101` response before returning the stream.
 //! - `Send_Control::Fn` / `Read_Control::Fn` exchange JSON control frames,
