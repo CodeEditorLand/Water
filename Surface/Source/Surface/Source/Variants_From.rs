@@ -7,7 +7,9 @@
 //!
 //! ## Limits
 //!
-//! - Reads only `<Common>/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs`.
+//! - Reads only
+//!   `<Common>/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/
+//!   ProviderType.rs`.
 
 /// Reads the ProviderType variants, refusing a missing or empty file.
 pub(crate) fn Fn(Common:&Path) -> Result<Vec<String>, String> {
