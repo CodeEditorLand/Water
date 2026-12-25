@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `RouteRecord::RouteRecord_Covers_All_Configurations` of `Policy::Test::RouteRecord`; the parent router contract applies.
+//! - Leaf `RouteRecord::RouteRecord_Covers_All_Configurations` of
+//!   `Policy::Test::RouteRecord`; the parent router contract applies.
 
 /// Proves pure route/variant coverage and Policy row fields.
 #[test]
