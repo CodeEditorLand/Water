@@ -31,19 +31,25 @@ pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
 	let mut Out:Vec<crate::Promoter::Rule::Struct> = Vec::new();
 
 	for Item in List {
-		let Some(Match) = Tabular::Record::JSON::Field::Str::Fn(Item, "match") else {
+		let Some(Match) = Tabular::Record::JSON::Field::Str::Fn(Item, "match")
+		else {
 			continue;
 		};
 
-		let Some(Class) = Tabular::Record::JSON::Field::Str::Fn(Item, "class") else {
+		let Some(Class) = Tabular::Record::JSON::Field::Str::Fn(Item, "class")
+		else {
 			continue;
 		};
 
 		Out.push(crate::Promoter::Rule::Struct {
 			Class:Class.into(),
 			Match:Match.into(),
-			Parity:Tabular::Record::JSON::Field::Str::Fn(Item, "parity").unwrap_or("").into(),
-			Template:Tabular::Record::JSON::Field::Str::Fn(Item, "template").unwrap_or("").into(),
+			Parity:Tabular::Record::JSON::Field::Str::Fn(Item, "parity")
+				.unwrap_or("")
+				.into(),
+			Template:Tabular::Record::JSON::Field::Str::Fn(Item, "template")
+				.unwrap_or("")
+				.into(),
 		});
 	}
 
