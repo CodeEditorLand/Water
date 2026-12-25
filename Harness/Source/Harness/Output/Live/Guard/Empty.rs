@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Empty` of `Harness::Harness::Output::Live::Guard`; the parent router contract applies.
+//! - Leaf `Empty` of `Harness::Harness::Output::Live::Guard`; the parent router
+//!   contract applies.
 
 impl Struct {
 	/// A guard that owns no socket (non-unix or tests).

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Stop` of `Harness::Harness::Output::Live::Guard`; the parent router contract applies.
+//! - Leaf `Stop` of `Harness::Harness::Output::Live::Guard`; the parent router
+//!   contract applies.
 
 impl Struct {
 	/// Stops the reader and removes the socket file.
