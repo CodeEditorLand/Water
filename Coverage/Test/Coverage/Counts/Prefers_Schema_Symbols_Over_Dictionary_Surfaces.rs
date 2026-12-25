@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::Prefers_Schema_Symbols_Over_Dictionary_Surfaces` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Counts::Prefers_Schema_Symbols_Over_Dictionary_Surfaces` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks schema-first normalization and the separate schema/dictionary
 /// observed counts.
@@ -126,7 +127,11 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Coverage::Port::Normalize_Preferred::Fn("Other/fetchTasks", &Schema, &Dictionary),
+		Coverage::Port::Normalize_Preferred::Fn(
+			"Other/fetchTasks",
+			&Schema,
+			&Dictionary
+		),
 		Some("fetchTasks".to_string())
 	);
 }
@@ -134,15 +139,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

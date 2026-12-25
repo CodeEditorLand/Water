@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::Counts_And_Gaps_With_Events` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Counts::Counts_And_Gaps_With_Events` of `Coverage::Test::Coverage`;
+//!   the parent router contract applies.
 
 /// Checks counts, gap lists, sorted output and the written `Coverage.json`.
 #[test]
@@ -130,7 +131,9 @@ fn Fn() {
 		]
 	);
 
-	assert!(crate::Support::Text::Strings::Fn(&Value, "/gap/observed").is_empty());
+	assert!(
+		crate::Support::Text::Strings::Fn(&Value, "/gap/observed").is_empty()
+	);
 
 	for Pointer in [
 		"/declared",
@@ -140,7 +143,12 @@ fn Fn() {
 		"/gap/emitted",
 		"/gap/observed",
 	] {
-		assert!(crate::Support::Text::Sorted::Fn(&crate::Support::Text::Strings::Fn(&Value, Pointer)), "{Pointer} not sorted");
+		assert!(
+			crate::Support::Text::Sorted::Fn(
+				&crate::Support::Text::Strings::Fn(&Value, Pointer)
+			),
+			"{Pointer} not sorted"
+		);
 	}
 
 	assert_eq!(
@@ -153,15 +161,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

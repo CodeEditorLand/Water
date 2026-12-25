@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::Observed_From_Tile_Receipts_When_No_Events` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Counts::Observed_From_Tile_Receipts_When_No_Events` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks observation from `Tile/**/*.json` when no events file exists.
 #[test]
@@ -63,7 +64,10 @@ fn Fn() {
 		Some(5)
 	);
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Value, "/observed"), vec!["hoverProvider"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Value, "/observed"),
+		vec!["hoverProvider"]
+	);
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
@@ -85,15 +89,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

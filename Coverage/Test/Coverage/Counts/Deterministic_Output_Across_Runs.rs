@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::Deterministic_Output_Across_Runs` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Counts::Deterministic_Output_Across_Runs` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks that repeated runs produce identical values and output bytes.
 #[test]
@@ -44,15 +45,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

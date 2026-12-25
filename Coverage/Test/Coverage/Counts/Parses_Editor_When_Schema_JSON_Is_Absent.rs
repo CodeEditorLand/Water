@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::Parses_Editor_When_Schema_JSON_Is_Absent` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Counts::Parses_Editor_When_Schema_JSON_Is_Absent` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks that a missing `Schema.json` falls back to parsing the Editor via
 /// `Schema`.
@@ -22,7 +23,8 @@ fn Fn() {
 
 	let Staging = Root.path().join("Staging");
 
-	::Schema::Fixture::Fn(&crate::Support::Model::Model::Fn(), &Staging).expect("generate TS fixtures");
+	::Schema::Fixture::Fn(&crate::Support::Model::Model::Fn(), &Staging)
+		.expect("generate TS fixtures");
 
 	let FeaturesDir = Editor
 		.join("src")
@@ -94,15 +96,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

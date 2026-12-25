@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::Harness_Drained_Events_Preferred_And_Normalized` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Counts::Harness_Drained_Events_Preferred_And_Normalized` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks that `Harness/Events.json` wins over root `Events.json` and that
 /// unmatched ports are kept.
@@ -71,7 +72,10 @@ fn Fn() {
 		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
 	);
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Value, "/unmatched"), vec!["Node/fs/readFileSync"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Value, "/unmatched"),
+		vec!["Node/fs/readFileSync"]
+	);
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
@@ -82,15 +86,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Counts::Refuses_Missing_Map_And_Bad_Editor_And_Malformed_Events` of
+//!   `Coverage::Test::Coverage`; the parent router contract applies.
 
 /// Checks refusals for a missing dictionary or map, malformed events and an
 /// Editor without schema sources.
@@ -60,15 +61,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
