@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Replay::Shortcuts_Propose_Pure_Deterministic_Surfaces` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Replay::Shortcuts_Propose_Pure_Deterministic_Surfaces` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves `Shortcuts.json` proposes only `Pure` surfaces with deterministic
 /// sampled calls, assigns namespace kinds and digests `Policy.json`.
@@ -58,19 +59,54 @@ fn Fn() {
 				"{\"x\":1}",
 				"{\"y\":2}",
 			),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/languages/customGrammar", false, "g", "ok"),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/languages/customGrammar",
+				false,
+				"g",
+				"ok",
+			),
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/configuration/customDefault",
 				false,
 				"d",
 				"ok",
 			),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/tasks/fetchTasks", false, "f", "ok"),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/tasks/fetchTasks", false, "", ""),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/tasks/conflict", false, "c", "1"),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/tasks/conflict", false, "c", "2"),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/tasks/failing", false, "e", "ok"),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/tasks/failing", true, "e", ""),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/tasks/fetchTasks",
+				false,
+				"f",
+				"ok",
+			),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/tasks/fetchTasks",
+				false,
+				"",
+				"",
+			),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/tasks/conflict",
+				false,
+				"c",
+				"1",
+			),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/tasks/conflict",
+				false,
+				"c",
+				"2",
+			),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/tasks/failing",
+				false,
+				"e",
+				"ok",
+			),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/tasks/failing",
+				true,
+				"e",
+				"",
+			),
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
 				false,
@@ -139,28 +175,22 @@ fn Fn() {
 			.pointer("/digests/Policy.json")
 			.and_then(Value::as_str)
 			.expect("Policy.json digest"),
-		crate::Support::Text::Digest_File::Fn(&Dir.join("Policy.json")).as_str()
+		crate::Support::Text::Digest_File::Fn(&Dir.join("Policy.json"))
+			.as_str()
 	);
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

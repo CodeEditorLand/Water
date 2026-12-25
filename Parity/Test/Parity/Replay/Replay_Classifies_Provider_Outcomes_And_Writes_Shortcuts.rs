@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Replay::Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Replay::Replay_Classifies_Provider_Outcomes_And_Writes_Shortcuts` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves bounded `Args`/`Result` samples load into replay and every provider
 /// outcome is counted and diffed, while `Shortcuts.json` is written.
@@ -43,9 +44,24 @@ fn Fn() {
 				"",
 				"",
 			),
-			crate::Support::Events::Event_Sample::Fn("setNotebookTypeResolver", false, "[]", ""),
-			crate::Support::Events::Event_Sample::Fn("setNotebookTypeResolver", false, "[1]", "x"),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/tasks/fetchTasks", false, "{}", "r"),
+			crate::Support::Events::Event_Sample::Fn(
+				"setNotebookTypeResolver",
+				false,
+				"[]",
+				"",
+			),
+			crate::Support::Events::Event_Sample::Fn(
+				"setNotebookTypeResolver",
+				false,
+				"[1]",
+				"x",
+			),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/tasks/fetchTasks",
+				false,
+				"{}",
+				"r",
+			),
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
 				false,
@@ -203,21 +219,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

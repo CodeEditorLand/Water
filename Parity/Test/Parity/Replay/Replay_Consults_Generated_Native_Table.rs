@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Replay::Replay_Consults_Generated_Native_Table` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Replay::Replay_Consults_Generated_Native_Table` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves replay consults the generated `NATIVE` handler table: a single table
 /// result wins over conflicting recorded rows, duplicate table results are
@@ -27,7 +28,10 @@ fn Fn() {
 
 	JSON::Write::Fn(&Dictionary, &Dictionary_Value).expect("write dictionary");
 
-	crate::Support::Surfaces::Write_Surfaces::Fn(&Dir, &[("S", "Native"), ("T", "Native")]);
+	crate::Support::Surfaces::Write_Surfaces::Fn(
+		&Dir,
+		&[("S", "Native"), ("T", "Native")],
+	);
 
 	crate::Support::Surfaces::Write_Native::Fn(
 		&Dir,
@@ -89,21 +93,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
