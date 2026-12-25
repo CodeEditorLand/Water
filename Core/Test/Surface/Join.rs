@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `LeftJoin_Is_Deterministic_And_Keeps_Both_Sides`; each child owns its test.
+//! - Declares `LeftJoin_Is_Deterministic_And_Keeps_Both_Sides`; each child owns
+//!   its test.
 
 //! ## Limits
 //!
