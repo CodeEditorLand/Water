@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::ExactClassifications` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Counts::ExactClassifications` of `Policy::Test::Policy`; the parent
+//!   router contract applies.
 
 #[test]
 fn Fn() {
 	let Out = tempfile::tempdir().expect("temp out");
 
-	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path()).expect("policy");
+	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
+		.expect("policy");
 
 	struct Expected {
 		Surface:&'static str,

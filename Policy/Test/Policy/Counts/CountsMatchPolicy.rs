@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts::CountsMatchPolicy` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Counts::CountsMatchPolicy` of `Policy::Test::Policy`; the parent
+//!   router contract applies.
 
 #[test]
 fn Fn() {
@@ -10,7 +11,8 @@ fn Fn() {
 
 	crate::Support::Write_Dictionary::Fn(Out.path());
 
-	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path()).expect("policy");
+	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
+		.expect("policy");
 
 	assert_eq!(
 		Value["surfaces"].as_array().expect("surfaces array").len(),
