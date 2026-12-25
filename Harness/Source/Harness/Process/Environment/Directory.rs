@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(WaterDir:&Path) -> PathBuf`: `<WaterDir>/Harness/Environment/production`.
+//! - `Fn(WaterDir:&Path) -> PathBuf`:
+//!   `<WaterDir>/Harness/Environment/production`.
 //!
 //! ## Limits
 //!
