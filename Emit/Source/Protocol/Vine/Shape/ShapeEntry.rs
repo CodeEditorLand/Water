@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Shape::ShapeEntry` of `Emit::Vine`; the parent router contract applies.
+//! - Leaf `Shape::ShapeEntry` of `Emit::Vine`; the parent router contract
+//!   applies.
 
 /// One shape row plus its resolved `$` methods.
 pub(crate) struct Struct {
@@ -20,5 +21,7 @@ pub(crate) struct Struct {
 }
 
 use std::path::{Path, PathBuf};
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use crate::RPC::Row::Struct as Row;

@@ -73,9 +73,16 @@ pub(crate) fn Fn(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 }
 
 use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
 
-use crate::Vine::Shape::ShapeEntry::Struct as ShapeEntry;
-use crate::Vine::Validate::Valid_Identifier::Fn as Valid_Identifier;
-use crate::Vine::Validate::Valid_Method::Fn as Valid_Method;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::{
+	RPC::Row::Struct as Row,
+	Vine::{
+		Shape::ShapeEntry::Struct as ShapeEntry,
+		Validate::{
+			Valid_Identifier::Fn as Valid_Identifier,
+			Valid_Method::Fn as Valid_Method,
+		},
+	},
+};
