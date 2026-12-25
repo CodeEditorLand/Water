@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Wafer::Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Wafer::Clone_On_Reentry_Creates_Child_Wafer_And_Refuses_Over_Depth`
+//!   of `Water::Test::Assembly`; the parent router contract applies.
 
 /// Asserts wafer clone creates a child with the parent link and refuses depth
 /// zero or above the limit.
@@ -43,7 +44,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -62,7 +62,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;

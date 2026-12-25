@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Wafer::Wafer_Transitions_Follow_State_Machine` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Wafer::Wafer_Transitions_Follow_State_Machine` of
+//!   `Water::Test::Assembly`; the parent router contract applies.
 
 /// Asserts wafer transitions follow Unbound -> Observed -> Bound -> Active ->
 /// Retired -> Archived and refuse an invalid `Bind`.
@@ -41,7 +42,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -60,7 +60,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;
