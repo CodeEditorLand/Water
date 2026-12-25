@@ -10,9 +10,9 @@
 //!   `__WaterSyntheticMethods` array, the `__WaterSyntheticCalls` map, the
 //!   `__WaterSyntheticExtras` map and the `__WaterSyntheticCommands`
 //!   registration function.
-//! - `Validate::Fn(<Text>) -> Result<(), String>` parses the assembled synthetic
-//!   section through `Syntactic::TypeScript::Parse::Fn::Fn` as CommonJS and
-//!   refuses every parse diagnostic through
+//! - `Validate::Fn(<Text>) -> Result<(), String>` parses the assembled
+//!   synthetic section through `Syntactic::TypeScript::Parse::Fn::Fn` as
+//!   CommonJS and refuses every parse diagnostic through
 //!   `Syntactic::TypeScript::Parse::Diagnostics::Fn`.
 //! - `MUST` build every generated expression as an OXC AST node and render it
 //!   through `oxc_codegen`; no TypeScript text is hand-printed here (mechanism:

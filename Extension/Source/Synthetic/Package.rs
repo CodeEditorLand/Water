@@ -75,6 +75,7 @@ pub fn Package_Of(Model:&Model) -> Result<serde_json::Value, String> {
 	}))
 }
 
-use Schema::Schema::API;
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::{
+	API,
+	Shape::{Method::Struct as Method, Model::Struct as Model},
+};

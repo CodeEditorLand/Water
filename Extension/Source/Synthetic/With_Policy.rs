@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `With_Policy` of `LibraryExtension::Synthetic`; the parent router contract applies.
+//! - Leaf `With_Policy` of `LibraryExtension::Synthetic`; the parent router
+//!   contract applies.
 
 /// Writes the synthetic extension package using an explicit policy path when
 /// given, otherwise `<WaterDir>/Policy.json`.

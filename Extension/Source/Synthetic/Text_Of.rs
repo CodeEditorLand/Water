@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Text_Of` of `LibraryExtension::Synthetic`; the parent router contract applies.
+//! - Leaf `Text_Of` of `LibraryExtension::Synthetic`; the parent router
+//!   contract applies.
 
 /// Builds the generated synthetic section of `extension.js`: the generated
 /// prose comments, the compiled helper/provider/runner/wrapper fragments and

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fn` of `LibraryExtension::Synthetic`; the parent router contract applies.
+//! - Leaf `Fn` of `LibraryExtension::Synthetic`; the parent router contract
+//!   applies.
 
 /// Writes the synthetic extension package into `Out`.
 ///

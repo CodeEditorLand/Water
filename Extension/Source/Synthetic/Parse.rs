@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Params(<Method>) -> Result<&[Method_Param], String>` validates and
-//!   returns the structured `Schema::Schema::Shape::Method::Struct::Params` rows, parsed by
-//!   the schema from the OXC AST, in source order; no signature tokenizer and
-//!   no local parameter copy run here.
+//!   returns the structured `Schema::Schema::Shape::Method::Struct::Params`
+//!   rows, parsed by the schema from the OXC AST, in source order; no signature
+//!   tokenizer and no local parameter copy run here.
 //! - `Sample_Arg` and `API_Arg` build OXC `Argument` AST nodes from schema
 //!   types, falling back to `undefined`.
 //! - `MUST` keep every sample argument as an OXC AST node so the code generator
@@ -56,6 +56,8 @@ use oxc_ast::{
 	builder::AstBuilder,
 };
 use oxc_span::SPAN;
-use Schema::Schema::Shape::API_Param::Struct as API_Param;
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+use Schema::Schema::Shape::{
+	API_Param::Struct as API_Param,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+};
