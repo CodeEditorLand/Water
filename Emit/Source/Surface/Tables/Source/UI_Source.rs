@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Source::UI_Source` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Source::UI_Source` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Renders `Configuration/Generated/UI.ts` through the TypeScript machine.
 pub(crate) fn Fn(UI:&UI) -> Result<String, String> {
@@ -21,27 +22,38 @@ pub(crate) fn Fn(UI:&UI) -> Result<String, String> {
 		("views".to_string(), Value::Number(Views as f64)),
 	]);
 
-	let Table = Value::Satisfies(
-		Box::new(Value::AsConst(Box::new(Value::Array(Entries)))),
-		Type::ReadonlyArray(Box::new(Type::Named("UIRow".to_string()))),
-	);
+	use Syntactic::TypeScript::Model::{
+		Type::Enum as Type,
+		Value::Enum as Value,
+	};
 
-	let Patches:[(String, Value); 2] = [
-		("UI_SCENARIOS".to_string(), Table),
-		("UI_COUNTS".to_string(), Value::AsConst(Box::new(Counts))),
-	];
+	Machine::Entry::Run::Fn(UI_Skeleton, &{
+		let Eliminated:[(String, Value); 2] = [
+			(
+				"UI_SCENARIOS".to_string(),
+				Value::Satisfies(
+					Box::new(Value::AsConst(Box::new(Value::Array(Entries)))),
+					Type::ReadonlyArray(Box::new(Type::Named(
+						"UIRow".to_string(),
+					))),
+				),
+			),
+			("UI_COUNTS".to_string(), Value::AsConst(Box::new(Counts))),
+		];
 
-	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
-
-	Machine::Entry::Run::Fn(UI_Skeleton, &Patches)
-		.map_err(|Error| format!("UI.ts:{}", Error))
+		Eliminated
+	})
+	.map_err(|Error| format!("UI.ts:{}", Error))
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
 
-use crate::Tables::Row::UI::Struct as UI;
-use crate::Tables::Skeleton::UI_Skeleton::Const as UI_Skeleton;
-use crate::Tables::Value::UI_Value::Fn as UI_Value;
+use crate::Tables::{
+	Row::UI::Struct as UI,
+	Skeleton::UI_Skeleton::Const as UI_Skeleton,
+	Value::UI_Value::Fn as UI_Value,
+};

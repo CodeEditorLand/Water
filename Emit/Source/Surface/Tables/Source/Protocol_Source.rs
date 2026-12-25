@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Source::Protocol_Source` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Source::Protocol_Source` of `Emit::Tables`; the parent router
+//!   contract applies.
 
 /// Renders `Configuration/Generated/Protocol.ts` through the TypeScript
 /// machine.
@@ -42,38 +43,51 @@ pub(crate) fn Fn(Protocol:&Protocol) -> Result<String, String> {
 		("shapes".to_string(), Value::Number(Protocol.Counts.Shapes as f64)),
 	]);
 
-	let Shapes = Value::Satisfies(
-		Box::new(Value::AsConst(Box::new(Value::Array(ShapeEntries)))),
-		Type::ReadonlyArray(Box::new(Type::Named(
-			"ProtocolShapeRow".to_string(),
-		))),
-	);
+	use Syntactic::TypeScript::Model::{
+		Type::Enum as Type,
+		Value::Enum as Value,
+	};
 
-	let Methods = Value::Satisfies(
-		Box::new(Value::AsConst(Box::new(Value::Array(MethodEntries)))),
-		Type::ReadonlyArray(Box::new(Type::Named(
-			"ProtocolMethodRow".to_string(),
-		))),
-	);
+	Machine::Entry::Run::Fn(Protocol_Skeleton, &{
+		let Eliminated:[(String, Value); 3] = [
+			(
+				"PROTOCOL_SHAPES".to_string(),
+				Value::Satisfies(
+					Box::new(Value::AsConst(Box::new(Value::Array(
+						ShapeEntries,
+					)))),
+					Type::ReadonlyArray(Box::new(Type::Named(
+						"ProtocolShapeRow".to_string(),
+					))),
+				),
+			),
+			(
+				"PROTOCOL_METHODS".to_string(),
+				Value::Satisfies(
+					Box::new(Value::AsConst(Box::new(Value::Array(
+						MethodEntries,
+					)))),
+					Type::ReadonlyArray(Box::new(Type::Named(
+						"ProtocolMethodRow".to_string(),
+					))),
+				),
+			),
+			("PROTOCOL_COUNTS".to_string(), Value::AsConst(Box::new(Counts))),
+		];
 
-	let Patches:[(String, Value); 3] = [
-		("PROTOCOL_SHAPES".to_string(), Shapes),
-		("PROTOCOL_METHODS".to_string(), Methods),
-		("PROTOCOL_COUNTS".to_string(), Value::AsConst(Box::new(Counts))),
-	];
-
-	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
-
-	Machine::Entry::Run::Fn(Protocol_Skeleton, &Patches)
-		.map_err(|Error| format!("Protocol.ts:{}", Error))
+		Eliminated
+	})
+	.map_err(|Error| format!("Protocol.ts:{}", Error))
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
 
-use crate::Tables::Value::Method_Value::Fn as Method_Value;
-use crate::Tables::Row::Protocol::Struct as Protocol;
-use crate::Tables::Skeleton::Protocol_Skeleton::Const as Protocol_Skeleton;
-use crate::Tables::Value::Shape_Value::Fn as Shape_Value;
+use crate::Tables::{
+	Row::Protocol::Struct as Protocol,
+	Skeleton::Protocol_Skeleton::Const as Protocol_Skeleton,
+	Value::{Method_Value::Fn as Method_Value, Shape_Value::Fn as Shape_Value},
+};
