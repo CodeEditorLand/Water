@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Basis` of `Parity::Parity::Replay::Contract`; the parent router contract applies.
+//! - Leaf `Basis` of `Parity::Parity::Replay::Contract`; the parent router
+//!   contract applies.
 
 /// Basis string recorded in `<WaterDir>/Replay.json`: recorded samples
 /// round-tripped through the generated `NATIVE` table.

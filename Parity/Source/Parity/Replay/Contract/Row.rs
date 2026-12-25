@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Row` of `Parity::Parity::Replay::Contract`; the parent router contract applies.
+//! - Leaf `Row` of `Parity::Parity::Replay::Contract`; the parent router
+//!   contract applies.
 
 /// One generated `Surfaces.rs` row: provider plus tile and state metadata.
 #[derive(Debug, Clone, PartialEq, Eq)]
