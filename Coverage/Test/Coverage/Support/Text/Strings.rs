@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Text::Strings` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Support::Text::Strings` of `Coverage::Test::Coverage`; the parent
+//!   router contract applies.
 
 /// Reads a JSON pointer array into a vector of strings.
 pub fn Fn(Value:&serde_json::Value, Pointer:&str) -> Vec<String> {
@@ -18,15 +19,10 @@ pub fn Fn(Value:&serde_json::Value, Pointer:&str) -> Vec<String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

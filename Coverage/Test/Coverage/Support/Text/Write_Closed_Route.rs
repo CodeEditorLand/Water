@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Text::Write_Closed_Route` of `Coverage::Test::Coverage`; the parent router contract applies.
+//! - Leaf `Support::Text::Write_Closed_Route` of `Coverage::Test::Coverage`;
+//!   the parent router contract applies.
 
 /// Writes the minimal Water fixture whose route partition is closed: every
 /// route-declared surface is observed, with zero gap and zero unmatched.
@@ -26,15 +27,10 @@ pub fn Fn(Dir:&Path) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use ::Coverage::Coverage;
-
 use Hosted::JSON;
-
 use ::Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
