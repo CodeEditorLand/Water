@@ -4,8 +4,8 @@
 //!
 //! - `Preset` looks up one preset row.
 //! - `Compile_For` derives the compile flavours for a combination row.
-//! - `Validate_Combination` validates one four-dimension combination against the
-//!   Route-Matrix invariants; the refusal names the offending field.
+//! - `Validate_Combination` validates one four-dimension combination against
+//!   the Route-Matrix invariants; the refusal names the offending field.
 //!
 //! ## Limits
 //!
