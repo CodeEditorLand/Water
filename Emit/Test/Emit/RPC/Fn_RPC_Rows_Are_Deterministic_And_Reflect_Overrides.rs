@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `RPC::Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `RPC::Fn_RPC_Rows_Are_Deterministic_And_Reflect_Overrides` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks RPC row determinism across runs and that override rows stay in the
 /// override mirror instead of rewriting the generated RPC table.
@@ -12,23 +13,38 @@ fn Fn() {
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
 
-	let (RootOne, MountainOne, WaterOne) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Main, "exact"), crate::Support::Fixture::Row::Fn(Host, "exact")], Some(&[Main, Host]));
+	let (RootOne, MountainOne, WaterOne) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(Main, "exact"),
+			crate::Support::Fixture::Row::Fn(Host, "exact"),
+		],
+		Some(&[Main, Host]),
+	);
 
-	let (RootTwo, MountainTwo, WaterTwo) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Host, "exact"), crate::Support::Fixture::Row::Fn(Main, "exact")], Some(&[Main, Host]));
+	let (RootTwo, MountainTwo, WaterTwo) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(Host, "exact"),
+			crate::Support::Fixture::Row::Fn(Main, "exact"),
+		],
+		Some(&[Main, Host]),
+	);
 
 	assert_eq!(Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 7);
 
 	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
 
-	let One = std::fs::read_to_string(crate::Support::Override::Generated::Fn(&MountainOne).join("RPC.rs"))
-		.expect("one rpc");
+	let One = std::fs::read_to_string(
+		crate::Support::Override::Generated::Fn(&MountainOne).join("RPC.rs"),
+	)
+	.expect("one rpc");
 
 	assert_eq!(
 		One,
-		std::fs::read_to_string(crate::Support::Override::Generated::Fn(&MountainTwo).join("RPC.rs"))
-			.expect("two rpc"),
+		std::fs::read_to_string(
+			crate::Support::Override::Generated::Fn(&MountainTwo)
+				.join("RPC.rs")
+		)
+		.expect("two rpc"),
 		"RPC.rs must be deterministic across row order"
 	);
 
@@ -44,8 +60,10 @@ fn Fn() {
 
 	Emit::Fn(&MountainOne, &WaterOne).expect("re-emit");
 
-	let After = std::fs::read_to_string(crate::Support::Override::Generated::Fn(&MountainOne).join("RPC.rs"))
-		.expect("after rpc");
+	let After = std::fs::read_to_string(
+		crate::Support::Override::Generated::Fn(&MountainOne).join("RPC.rs"),
+	)
+	.expect("after rpc");
 
 	assert_eq!(
 		Before,
@@ -54,11 +72,13 @@ fn Fn() {
 	);
 
 	assert!(
-		crate::Support::Text::Squash::Fn(&After).contains(&crate::Support::Text::Squash::Fn(&format!(
-			"Handler{{Surface:\"{Main}\",Shape:\"MainThreadCommandsShape\",\
+		crate::Support::Text::Squash::Fn(&After).contains(
+			&crate::Support::Text::Squash::Fn(&format!(
+				"Handler{{Surface:\"{Main}\",Shape:\"MainThreadCommandsShape\",\
 			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\",}}"
-		))),
+			))
+		),
 		"{After}"
 	);
 
@@ -72,10 +92,12 @@ fn Fn() {
 	.expect("override surfaces");
 
 	assert!(
-		crate::Support::Text::Squash::Fn(&OverrideText).contains(&crate::Support::Text::Squash::Fn(&format!(
-			"Row{{Surface:\"{Main}\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
+		crate::Support::Text::Squash::Fn(&OverrideText).contains(
+			&crate::Support::Text::Squash::Fn(&format!(
+				"Row{{Surface:\"{Main}\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"Override\""
-		))),
+			))
+		),
 		"{OverrideText}"
 	);
 
@@ -85,5 +107,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

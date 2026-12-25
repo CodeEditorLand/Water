@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `RPC::RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `RPC::RPC_Mountain_Source_Derives_Explicit_Method_And_Dispatch_Rows`
+//!   of `Emit::Test`; the parent router contract applies.
 
 /// Checks `Mountain_Source` derives explicit method and dispatch rows from
 /// `ExtHostRPC/<Shape>/$<method>` input rows without a protocol map.
@@ -49,7 +50,8 @@ fn Fn() {
 		},
 	];
 
-	let Text = ::Emit::RPC::Source::Mountain_Source::Fn(&Rows).expect("mountain source");
+	let Text = ::Emit::RPC::Source::Mountain_Source::Fn(&Rows)
+		.expect("mountain source");
 
 	let Flat = crate::Support::Text::Squash::Fn(&Text);
 
@@ -77,5 +79,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

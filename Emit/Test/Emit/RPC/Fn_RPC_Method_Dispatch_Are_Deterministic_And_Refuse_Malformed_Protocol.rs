@@ -12,11 +12,21 @@ fn Fn() {
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
 
-	let (RootOne, MountainOne, WaterOne) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Main, "exact"), crate::Support::Fixture::Row::Fn(Host, "exact")], Some(&[Main, Host]));
+	let (RootOne, MountainOne, WaterOne) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(Main, "exact"),
+			crate::Support::Fixture::Row::Fn(Host, "exact"),
+		],
+		Some(&[Main, Host]),
+	);
 
-	let (RootTwo, MountainTwo, WaterTwo) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Host, "exact"), crate::Support::Fixture::Row::Fn(Main, "exact")], Some(&[Main, Host]));
+	let (RootTwo, MountainTwo, WaterTwo) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(Host, "exact"),
+			crate::Support::Fixture::Row::Fn(Main, "exact"),
+		],
+		Some(&[Main, Host]),
+	);
 
 	crate::Support::Override::Write_Protocol::Fn(
 		&WaterOne,
@@ -33,15 +43,23 @@ fn Fn() {
 	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
 
 	assert_eq!(
-		std::fs::read_to_string(crate::Support::Override::Generated::Fn(&MountainOne).join("RPC.rs"))
-			.expect("one rpc"),
-		std::fs::read_to_string(crate::Support::Override::Generated::Fn(&MountainTwo).join("RPC.rs"))
-			.expect("two rpc"),
+		std::fs::read_to_string(
+			crate::Support::Override::Generated::Fn(&MountainOne)
+				.join("RPC.rs")
+		)
+		.expect("one rpc"),
+		std::fs::read_to_string(
+			crate::Support::Override::Generated::Fn(&MountainTwo)
+				.join("RPC.rs")
+		)
+		.expect("two rpc"),
 		"RPC method/dispatch tables must be deterministic across input order"
 	);
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Main, "exact")], Some(&[Main]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Main, "exact")],
+		Some(&[Main]),
+	);
 
 	crate::Support::Override::Write_Protocol::Fn(&WaterDir, "{ not json");
 
@@ -54,7 +72,10 @@ fn Fn() {
 		"nothing must be written when Protocol.json is malformed"
 	);
 
-	crate::Support::Override::Write_Protocol::Fn(&WaterDir, r#"{"shapeMethods":[]}"#);
+	crate::Support::Override::Write_Protocol::Fn(
+		&WaterDir,
+		r#"{"shapeMethods":[]}"#,
+	);
 
 	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
@@ -73,5 +94,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

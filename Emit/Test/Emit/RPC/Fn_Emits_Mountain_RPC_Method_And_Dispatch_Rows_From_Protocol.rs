@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `RPC::Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `RPC::Fn_Emits_Mountain_RPC_Method_And_Dispatch_Rows_From_Protocol`
+//!   of `Emit::Test`; the parent router contract applies.
 
 /// Checks Mountain's RPC method and MainThread dispatch rows derive from
 /// `Protocol.json` `shapeMethods` plus explicit method rows, keep the shape
@@ -126,7 +127,9 @@ fn Fn() {
 	);
 
 	assert!(
-		!Flat.contains(&crate::Support::Text::Squash::Fn("Shape:\"UnrelatedShape\"")),
+		!Flat.contains(&crate::Support::Text::Squash::Fn(
+			"Shape:\"UnrelatedShape\""
+		)),
 		"unresolved shape methods must be ignored: {Text}"
 	);
 
@@ -241,5 +244,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `RPC::Fn_Emits_Mountain_RPC_Handler_Rows` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `RPC::Fn_Emits_Mountain_RPC_Handler_Rows` of `Emit::Test`; the parent
+//!   router contract applies.
 
 /// Checks Mountain's generated `RPC.rs` handler rows, sorting, digest, module
 /// index and standalone compilation.
@@ -94,23 +95,31 @@ fn Fn() {
 	);
 
 	assert!(
-		!Flat.contains(&crate::Support::Text::Squash::Fn(&format!("Handler{{Surface:\"{API}\""))),
+		!Flat.contains(&crate::Support::Text::Squash::Fn(&format!(
+			"Handler{{Surface:\"{API}\""
+		))),
 		"non-RPC surface must not appear in RPC.rs: {Text}"
 	);
 
 	let HostAt = Flat
-		.find(&crate::Support::Text::Squash::Fn(&format!("Handler{{Surface:\"{Host}\"")))
+		.find(&crate::Support::Text::Squash::Fn(&format!(
+			"Handler{{Surface:\"{Host}\""
+		)))
 		.expect("host row");
 
 	let InterfaceAt = Flat
-		.find(&crate::Support::Text::Squash::Fn(&format!("Handler{{Surface:\"{Interface}\"")))
+		.find(&crate::Support::Text::Squash::Fn(&format!(
+			"Handler{{Surface:\"{Interface}\""
+		)))
 		.expect("interface row");
 
 	assert!(
 		HostAt < InterfaceAt
 			&& InterfaceAt
 				< Flat
-					.find(&crate::Support::Text::Squash::Fn(&format!("Handler{{Surface:\"{Main}\"")))
+					.find(&crate::Support::Text::Squash::Fn(&format!(
+						"Handler{{Surface:\"{Main}\""
+					)))
 					.expect("main row"),
 		"RPC rows must be sorted by Surface: {Text}"
 	);
@@ -122,7 +131,12 @@ fn Fn() {
 
 	let ModuleFlat = crate::Support::Text::Squash::Fn(&Module);
 
-	assert!(ModuleFlat.contains(&crate::Support::Text::Squash::Fn("#[path = \"RPC.rs\"]")), "{Module}");
+	assert!(
+		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(
+			"#[path = \"RPC.rs\"]"
+		)),
+		"{Module}"
+	);
 
 	assert!(ModuleFlat.contains("pubmodRPC;"), "{Module}");
 
@@ -153,5 +167,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
