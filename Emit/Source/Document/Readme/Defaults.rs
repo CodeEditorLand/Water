@@ -10,4 +10,5 @@
 //! - Literal prose fragment; `Readme::Fn` composes it.
 
 /// Generated-defaults paragraph fragment.
-pub(super) const Const:&str = include_str!("../../../Assets/Override/Defaults.md");
+pub(super) const Const:&str =
+	include_str!("../../../Assets/Override/Defaults.md");
