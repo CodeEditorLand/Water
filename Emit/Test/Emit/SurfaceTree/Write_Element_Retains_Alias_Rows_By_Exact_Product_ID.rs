@@ -1,8 +1,8 @@
-//! # Emit::Test::SurfaceTree::Write_Element_Retains_Alias_Rows_By_Exact_Product_Id: Proves `SurfaceTree::Write_Element::Fn` retains a dictionary alias row by its exact product `id` even when only the canonica
+//! # Emit::Test::SurfaceTree::Write_Element_Retains_Alias_Rows_By_Exact_Product_ID: Proves `SurfaceTree::Write_Element::Fn` retains a dictionary alias row by its exact product `id` even when only the canonica
 //!
 //! ## Contract
 //!
-//! - Leaf `SurfaceTree::Write_Element_Retains_Alias_Rows_By_Exact_Product_Id`
+//! - Leaf `SurfaceTree::Write_Element_Retains_Alias_Rows_By_Exact_Product_ID`
 //!   of `Emit::Test`; the parent router contract applies.
 
 /// Proves `SurfaceTree::Write_Element::Fn` retains a dictionary alias row by

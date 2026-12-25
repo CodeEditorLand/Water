@@ -60,16 +60,16 @@ pub fn Fn(
 			"appHost": "desktop",
 			"appLanguage": "en",
 			"appName": "CodeEditorLand",
-			"appRoot": File_Uri::Fn(ServerRoot),
+			"appRoot": File_URI::Fn(ServerRoot),
 			"appUriScheme": "code-editor-land",
 			"extensionDevelopmentLocationURI": null,
 			"extensionLogLevel": [],
 			"extensionTestsLocationURI": null,
-			"globalStorageHome": File_Uri::Fn(&User.join("globalStorage")),
+			"globalStorageHome": File_URI::Fn(&User.join("globalStorage")),
 			"isExtensionDevelopmentDebug": false,
 			"isExtensionTelemetryLoggingOnly": false,
 			"isSessionsWindow": false,
-			"workspaceStorageHome": File_Uri::Fn(&User.join("workspaceStorage"))
+			"workspaceStorageHome": File_URI::Fn(&User.join("workspaceStorage"))
 		},
 		"extensions": {
 			"activationEvents": Value::Object(Activation),
@@ -79,7 +79,7 @@ pub fn Fn(
 		},
 		"logLevel": 3,
 		"loggers": [],
-		"logsLocation": File_Uri::Fn(&User.join("logs")),
+		"logsLocation": File_URI::Fn(&User.join("logs")),
 		"nlsBaseUrl": null,
 		"parentPid": null,
 		"quality": "stable",
@@ -104,4 +104,4 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 
-use super::{Extension_Description, File_Uri};
+use super::{Extension_Description, File_URI};

@@ -148,7 +148,7 @@ fn Fn() {
 	);
 
 	// Type-derived samples: provider objects with resolved methods and
-	// Uri/Position helpers.
+	// URI/Position helpers.
 	assert!(Extension_Text.contains("function __WaterSyntheticProvider("));
 
 	assert!(Extension_Text.contains("Promise.resolve(Value)"));

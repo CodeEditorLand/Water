@@ -30,7 +30,7 @@
 //!   `UI_Generate_Refuses_Malformed_Package_JSON`,
 //!   `UI_Receipt_Prefers_Generated_UI_JSON_Over_Package_Fallback` and
 //!   `UI_Receipt_Refuses_Malformed_UI_JSON` prove deterministic scenario
-//!   generation (dedupe/sort by `Id`, first package wins, counts) and the
+//!   generation (dedupe/sort by `ID`, first package wins, counts) and the
 //!   generated `UI.json` preference and refusal in the receipt.
 //! - `Normalizes_ExtHostRPC_Ports_Through_Coverage_Canonical_Port` proves
 //!   observed gRPC ports (`ExtHostRPC/<numeric id>/$method`,

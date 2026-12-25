@@ -72,7 +72,7 @@ mod Tests {
 
 	/// Asserts a non-`ws` scheme and an unparsable URL both return `Bad_URL`.
 	#[test]
-	fn Refuses_Non_Ws_And_Bad_Urls() {
+	fn Refuses_Non_Ws_And_Bad_URLs() {
 		assert_eq!(
 			crate::Shock::Parse::Fn("http://127.0.0.1:9229/").unwrap_err(),
 			"Bad_URL"

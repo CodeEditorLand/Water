@@ -93,7 +93,7 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 mod Tests {
 	/// Asserts a `ws://` target is returned unchanged.
 	#[tokio::test]
-	async fn Passes_Ws_Urls_Through() {
+	async fn Passes_Ws_URLs_Through() {
 		let URL = "ws://127.0.0.1:9229/devtools/page/1";
 
 		assert_eq!(crate::Shock::Resolve::Fn(URL).await.unwrap(), URL);
@@ -110,7 +110,7 @@ mod Tests {
 
 	/// Asserts the debugger URL is read from `<prefix>/json/list`.
 	#[tokio::test]
-	async fn Resolves_WebSocket_Debugger_Url_From_JSON_List() {
+	async fn Resolves_WebSocket_Debugger_URL_From_JSON_List() {
 		let Listener =
 			tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
@@ -164,7 +164,7 @@ mod Tests {
 
 	/// Asserts an empty JSON list is refused with `No_Inspector_URL`.
 	#[tokio::test]
-	async fn Refuses_JSON_List_Without_Debugger_Url() {
+	async fn Refuses_JSON_List_Without_Debugger_URL() {
 		let Listener =
 			tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 

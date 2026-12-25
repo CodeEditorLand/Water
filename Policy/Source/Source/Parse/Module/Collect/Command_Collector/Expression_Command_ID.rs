@@ -1,12 +1,12 @@
-//! # Policy::Source::Parse::Module::Collect::Command_Collector::Expression_Command_Id: Expression_Command_Id
+//! # Policy::Source::Parse::Module::Collect::Command_Collector::Expression_Command_ID: Expression_Command_ID
 //!
 //! ## Contract
 //!
-//! - Leaf `Collect::Command_Collector::Expression_Command_Id` of
+//! - Leaf `Collect::Command_Collector::Expression_Command_ID` of
 //!   `Policy::Source::Parse::Module`; the parent router contract applies.
 
 impl<'a> Struct<'a> {
-	pub(in crate::Source::Parse::Module) fn Expression_Command_Id(
+	pub(in crate::Source::Parse::Module) fn Expression_Command_ID(
 		&self,
 
 		Expression:&Expression<'a>,

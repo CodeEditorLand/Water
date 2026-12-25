@@ -1,8 +1,8 @@
-//! # Harness::Harness::Stage::Activate::Protocol::Rpc_Reply_JSON: Rpc Reply JSON
+//! # Harness::Harness::Stage::Activate::Protocol::RPC_Reply_JSON: RPC Reply JSON
 //!
 //! ## Contract
 //!
-//! - Leaf `Rpc_Reply_JSON` of `Harness::Harness::Stage::Activate::Protocol`;
+//! - Leaf `RPC_Reply_JSON` of `Harness::Harness::Stage::Activate::Protocol`;
 //!   the parent router contract applies.
 
 /// Encodes one `RPCProtocol` `ReplyOKJSON` body.

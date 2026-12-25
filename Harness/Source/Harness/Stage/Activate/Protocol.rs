@@ -4,9 +4,9 @@
 //!
 //! - `Frame::Fn(Type, ID, AckID, Body)`: encodes one `PersistentProtocol`
 //!   frame.
-//! - `Rpc_Request::Fn(Req, Proxy, Method, Args)`: encodes one `RPCProtocol`
+//! - `RPC_Request::Fn(Req, Proxy, Method, Args)`: encodes one `RPCProtocol`
 //!   JSON-args request body.
-//! - `Rpc_Reply_JSON::Fn(Req, Value)`: encodes one `RPCProtocol` `ReplyOKJSON`
+//! - `RPC_Reply_JSON::Fn(Req, Value)`: encodes one `RPCProtocol` `ReplyOKJSON`
 //!   body.
 //! - `Parse_Request::Fn(Body)`: decodes the common request header.
 //! - `Reply_For::Fn(Method)`: harmless reply for a `MainThread*` request.
@@ -17,6 +17,6 @@ pub mod Parse_Request;
 
 pub mod Reply_For;
 
-pub mod Rpc_Reply_JSON;
+pub mod RPC_Reply_JSON;
 
-pub mod Rpc_Request;
+pub mod RPC_Request;

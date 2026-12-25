@@ -34,12 +34,12 @@ pub(in crate::Source::Graph) fn Fn(
 
 	// Command-target edge: executeCommand('<literal>', ...).
 	if Call.Method == "executeCommand" {
-		if let Some(Command_Id) = &Call.First_Arg_String {
-			if Command_Handlers.contains_key(Command_Id) {
+		if let Some(Command_ID) = &Call.First_Arg_String {
+			if Command_Handlers.contains_key(Command_ID) {
 				Out.Edges
-					.push((format!("Command:{}", Command_Id), Call.ReturnUsed));
+					.push((format!("Command:{}", Command_ID), Call.ReturnUsed));
 			} else {
-				Out.Unresolved.push(format!("Command_Missing: {}", Command_Id));
+				Out.Unresolved.push(format!("Command_Missing: {}", Command_ID));
 			}
 		}
 	}

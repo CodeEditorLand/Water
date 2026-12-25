@@ -20,7 +20,7 @@ pub(crate) fn Fn(
 		return Ok(BBTreeSet::new());
 	}
 
-	let Value = Parse_Json(&Path, "Events")?;
+	let Value = Parse_JSON(&Path, "Events")?;
 
 	let Events = Value
 		.get("events")
@@ -79,6 +79,6 @@ use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
 use crate::Cocoon::Protocol::{
-	Parse_Json::Fn as Parse_Json,
+	Parse_JSON::Fn as Parse_JSON,
 	Resolve_Shape::Fn as Resolve_Shape,
 };

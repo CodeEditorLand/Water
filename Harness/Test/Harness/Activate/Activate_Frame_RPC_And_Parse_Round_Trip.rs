@@ -1,8 +1,8 @@
-//! # Harness::Test::Harness::Activate::Activate_Frame_Rpc_And_Parse_Round_Trip: Activate_Frame_Rpc_And_Parse_Round_Trip
+//! # Harness::Test::Harness::Activate::Activate_Frame_RPC_And_Parse_Round_Trip: Activate_Frame_RPC_And_Parse_Round_Trip
 //!
 //! ## Contract
 //!
-//! - Leaf `Activate::Activate_Frame_Rpc_And_Parse_Round_Trip` of
+//! - Leaf `Activate::Activate_Frame_RPC_And_Parse_Round_Trip` of
 //!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Activate` frame, RPC request/reply encoding and parsing, and default
@@ -31,7 +31,7 @@ fn Fn() {
 
 	assert_eq!(&Frame[13..], b"hi");
 
-	let Body = Activate::Protocol::Rpc_Request::Fn(
+	let Body = Activate::Protocol::RPC_Request::Fn(
 		4,
 		Activate::Contract::ExtHostWorkspace::Const,
 		"$initializeWorkspace",
@@ -52,7 +52,7 @@ fn Fn() {
 	assert_eq!(Method, "$initializeWorkspace");
 
 	let Reply =
-		Activate::Protocol::Rpc_Reply_JSON::Fn(4, &serde_json::json!(null));
+		Activate::Protocol::RPC_Reply_JSON::Fn(4, &serde_json::json!(null));
 
 	assert_eq!(Reply[0], Activate::Contract::Reply::Const);
 

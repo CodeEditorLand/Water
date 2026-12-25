@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Parse_Json`, `Read_Json`, `Read_Observed`, `Read_Policy`,
+//! - Declares `Parse_JSON`, `Read_JSON`, `Read_Observed`, `Read_Policy`,
 //!   `Read_Protocol`, `Resolve_Shape`, `Text_Field`; each child owns its
 //!   contract.
 //!
@@ -11,9 +11,9 @@
 //! - Nothing at this level: declaration file; the parent router contract
 //!   applies.
 
-pub mod Parse_Json;
+pub mod Parse_JSON;
 
-pub mod Read_Json;
+pub mod Read_JSON;
 
 pub mod Read_Observed;
 

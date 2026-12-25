@@ -1,11 +1,11 @@
-//! # Harness::Test::Harness::Activate::Activate_File_Uri_Emits_Forward_Slash_Uri_Components: Activate_File_Uri_Emits_Forward_Slash_Uri_Components
+//! # Harness::Test::Harness::Activate::Activate_File_URI_Emits_Forward_Slash_URI_Components: Activate_File_URI_Emits_Forward_Slash_URI_Components
 //!
 //! ## Contract
 //!
-//! - Leaf `Activate::Activate_File_Uri_Emits_Forward_Slash_Uri_Components` of
+//! - Leaf `Activate::Activate_File_URI_Emits_Forward_Slash_URI_Components` of
 //!   `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Activate::Data::File_Uri::Fn` emits URI-shaped components on every
+/// Proves `Activate::Data::File_URI::Fn` emits URI-shaped components on every
 /// host: a rooted forward-slash `path` and a `file://` `external` URL.
 #[test]
 fn Fn() {
@@ -15,15 +15,15 @@ fn Fn() {
 
 	std::fs::create_dir_all(&Dir).unwrap();
 
-	let Uri = Activate::Data::File_Uri::Fn(&Dir);
+	let URI = Activate::Data::File_URI::Fn(&Dir);
 
-	let Path_Text = Uri["path"].as_str().expect("path");
+	let Path_Text = URI["path"].as_str().expect("path");
 
-	let External = Uri["external"].as_str().expect("external");
+	let External = URI["external"].as_str().expect("external");
 
-	assert_eq!(Uri["scheme"], "file");
+	assert_eq!(URI["scheme"], "file");
 
-	assert_eq!(Uri["$mid"], 1);
+	assert_eq!(URI["$mid"], 1);
 
 	assert!(Path_Text.starts_with('/'), "URI path must be rooted: {Path_Text}");
 

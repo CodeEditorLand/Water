@@ -6,7 +6,7 @@
 //!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves `Parity::UI::Generate::Fn` walks sorted extension packages, dedupes
-/// and sorts scenarios by `Id`, counts kinds, and writes byte-identical
+/// and sorts scenarios by `ID`, counts kinds, and writes byte-identical
 /// `UI.json` across runs.
 #[test]
 fn Fn() {

@@ -1,8 +1,8 @@
-//! # Policy::Contract::Rules::Constants::Uri_Types: URI_TYPES
+//! # Policy::Contract::Rules::Constants::URI_Types: URI_TYPES
 //!
 //! ## Contract
 //!
-//! - Leaf `Constants::Uri_Types` of `Policy::Contract::Rules`; the parent
+//! - Leaf `Constants::URI_Types` of `Policy::Contract::Rules`; the parent
 //!   router contract applies.
 
 pub const Const:&[&str] = &["UriComponents", "URI", "Uri", "vscode.Uri"];

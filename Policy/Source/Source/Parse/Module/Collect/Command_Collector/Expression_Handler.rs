@@ -38,8 +38,8 @@ impl<'a> Struct<'a> {
 				)))
 			},
 
-			Expression::Identifier(Id_Ref) => {
-				Some(Command_Handler::Named(Id_Ref.name.to_string()))
+			Expression::Identifier(ID_Ref) => {
+				Some(Command_Handler::Named(ID_Ref.name.to_string()))
 			},
 
 			_ => None,

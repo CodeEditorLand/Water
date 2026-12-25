@@ -17,7 +17,7 @@ impl<'a> Struct<'a> {
 
 		// Two-argument form: registerCommand(id, handler)
 		if Call.arguments.len() >= 2 {
-			let ID = self.Command_Id(First);
+			let ID = self.Command_ID(First);
 
 			let Some(ID) = ID else {
 				return;
@@ -64,7 +64,7 @@ impl<'a> Struct<'a> {
 			};
 
 			if Key == "id" {
-				ID = self.Expression_Command_Id(&Property.value);
+				ID = self.Expression_Command_ID(&Property.value);
 			} else if Key == "handler" {
 				Handler = self.Expression_Handler(&Property.value, "");
 			}

@@ -1,8 +1,8 @@
-//! # Harness::Test::Harness::Ready::Ready_Filter_Keeps_Node_Target_With_Debugger_Urls: Ready_Filter_Keeps_Node_Target_With_Debugger_Urls
+//! # Harness::Test::Harness::Ready::Ready_Filter_Keeps_Node_Target_With_Debugger_URLs: Ready_Filter_Keeps_Node_Target_With_Debugger_URLs
 //!
 //! ## Contract
 //!
-//! - Leaf `Ready::Ready_Filter_Keeps_Node_Target_With_Debugger_Urls` of
+//! - Leaf `Ready::Ready_Filter_Keeps_Node_Target_With_Debugger_URLs` of
 //!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Ready::Filter` keeps distinct node/untyped targets with debugger

@@ -1,8 +1,8 @@
-//! # Harness::Harness::Stage::Activate::Data::Uri_Components: Uri Components
+//! # Harness::Harness::Stage::Activate::Data::URI_Components: URI Components
 //!
 //! ## Contract
 //!
-//! - Leaf `Uri_Components` of `Harness::Harness::Stage::Activate::Data`; the
+//! - Leaf `URI_Components` of `Harness::Harness::Stage::Activate::Data`; the
 //!   parent router contract applies.
 
 /// Splits `Path` into the URI `authority` and forward-slash `path` that

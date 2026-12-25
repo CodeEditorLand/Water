@@ -16,14 +16,14 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 ) -> Statement<'a> {
 	let Builder = AstBuilder::new(Allocator);
 
-	let Id = BindingPattern::new_binding_identifier(
+	let ID = BindingPattern::new_binding_identifier(
 		SPAN,
 		Allocator.alloc_str(Name),
 		&Builder,
 	);
 
 	let Declarator =
-		VariableDeclarator::new(SPAN, Id, None, Some(Value), false, &Builder);
+		VariableDeclarator::new(SPAN, ID, None, Some(Value), false, &Builder);
 
 	let mut Declarations:oxc_allocator::Vec<'a, VariableDeclarator<'a>> =
 		oxc_allocator::Vec::new_in(&Builder);

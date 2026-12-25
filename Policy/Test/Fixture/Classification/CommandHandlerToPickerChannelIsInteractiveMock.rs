@@ -15,7 +15,7 @@ fn Fn() {
 
 	let Value = Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
-	for (Surface_Name, Command_Id) in [
+	for (Surface_Name, Command_ID) in [
 		("VSCodeAPI/workspace/pickFolder", "_workbench.pickFixtureFolder"),
 		(
 			"VSCodeAPI/workspace/pickChainedFolder",
@@ -51,9 +51,9 @@ fn Fn() {
 				|| Witness[1].ends_with("#PickChainedFolder")
 		);
 
-		assert_eq!(Witness[2], format!("Command:{}", Command_Id));
+		assert_eq!(Witness[2], format!("Command:{}", Command_ID));
 
-		assert!(Witness[3].ends_with(&format!("#Command:{}", Command_Id)));
+		assert!(Witness[3].ends_with(&format!("#Command:{}", Command_ID)));
 
 		assert_eq!(Witness[4], "Workbench/WorkbenchQuickInput/pick");
 
@@ -69,9 +69,9 @@ fn Fn() {
 				Line.contains(&format!(
 					"Command:{} -> {}#Command:{} -> \
 					 Workbench/WorkbenchQuickInput/pick",
-					Command_Id,
+					Command_ID,
 					"src/vs/workbench/browser/actions/workspaceCommands.ts",
-					Command_Id
+					Command_ID
 				))
 			}),
 			"evidence must record command -> handler -> channel: {:?}",

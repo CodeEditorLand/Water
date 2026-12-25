@@ -22,7 +22,7 @@ use crate::Contract::{
 			Interactive_Channels::Const as INTERACTIVE_CHANNELS,
 			Picker_Types::Const as PICKER_TYPES,
 			Service_Channels::Const as SERVICE_CHANNELS,
-			Uri_Types::Const as URI_TYPES,
+			URI_Types::Const as URI_TYPES,
 		},
 		Method_Matcher::Fn as Method_Matcher,
 		Service_Channel::Fn as Service_Channel,

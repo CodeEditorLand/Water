@@ -18,7 +18,7 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 	let Common = Root.path().join("Element/Common");
 
-	let Dto = Common
+	let DTO = Common
 		.join("Configuration")
 		.join("Source")
 		.join("Workbench")
@@ -26,11 +26,11 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 		.join("Contract")
 		.join("DTO");
 
-	std::fs::create_dir_all(&Dto).expect("create DTO dir");
+	std::fs::create_dir_all(&DTO).expect("create DTO dir");
 
 	std::fs::copy(
 		crate::Support::ProviderType_Fixture::Fn(),
-		Dto.join("ProviderType.rs"),
+		DTO.join("ProviderType.rs"),
 	)
 	.expect("copy ProviderType fixture");
 

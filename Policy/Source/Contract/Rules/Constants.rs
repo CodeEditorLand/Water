@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Picker_Types`, `Uri_Types` and `Edit_Types` are parameter type name sets.
+//! - `Picker_Types`, `URI_Types` and `Edit_Types` are parameter type name sets.
 //! - `Interactive_Channels`, `Service_Channels` and `Notify_Channels` are
 //!   channel name sets and the service-interface capability table.
 //!
@@ -12,7 +12,7 @@
 
 pub mod Picker_Types;
 
-pub mod Uri_Types;
+pub mod URI_Types;
 
 pub mod Edit_Types;
 

@@ -19,7 +19,7 @@ pub mod CLI;
 #[path = "Export.rs"]
 pub mod Export;
 
-/// Sha256 digest helper.
+/// SHA256 digest helper.
 #[path = "Seal.rs"]
 pub mod Seal;
 

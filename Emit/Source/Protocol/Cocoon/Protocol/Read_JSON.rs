@@ -1,8 +1,8 @@
-//! # Emit::Cocoon::Protocol::Read_Json: Reads and parses a required JSON artifact under `Prefix`; the R2P2 ledger falls back to `<WaterDir>/Target/RouteState.js
+//! # Emit::Cocoon::Protocol::Read_JSON: Reads and parses a required JSON artifact under `Prefix`; the R2P2 ledger falls back to `<WaterDir>/Target/RouteState.js
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Read_Json` of `Emit::Cocoon`; the parent router contract
+//! - Leaf `Protocol::Read_JSON` of `Emit::Cocoon`; the parent router contract
 //!   applies.
 
 /// Reads and parses a required JSON artifact under `Prefix`; the R2P2 ledger
@@ -17,14 +17,14 @@ pub(crate) fn Fn(
 	let Path = WaterDir.join(Relative);
 
 	if Path.is_file() {
-		return Parse_Json(&Path, Prefix);
+		return Parse_JSON(&Path, Prefix);
 	}
 
 	if Relative == "RouteState.json" {
 		let Target = WaterDir.join("Target").join(Relative);
 
 		if Target.is_file() {
-			return Parse_Json(&Target, Prefix);
+			return Parse_JSON(&Target, Prefix);
 		}
 	}
 
@@ -36,4 +36,4 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
-use crate::Cocoon::Protocol::Parse_Json::Fn as Parse_Json;
+use crate::Cocoon::Protocol::Parse_JSON::Fn as Parse_JSON;

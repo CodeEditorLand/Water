@@ -9,7 +9,7 @@
 //!   `Write_Element_Refuses_Malformed_Surface_Table`,
 //!   `Write_Element_Refuses_Malformed_Typed_Tables`,
 //!   `Write_Element_Removes_Stale_Typed_Tables_When_Source_Removed`,
-//!   `Write_Element_Retains_Alias_Rows_By_Exact_Product_Id`; each child owns
+//!   `Write_Element_Retains_Alias_Rows_By_Exact_Product_ID`; each child owns
 //!   its test or fixture.
 //!
 //! ## Limits
@@ -37,5 +37,5 @@ pub mod Write_Element_Refuses_Malformed_Typed_Tables;
 #[path = "SurfaceTree/Write_Element_Removes_Stale_Typed_Tables_When_Source_Removed.rs"]
 pub mod Write_Element_Removes_Stale_Typed_Tables_When_Source_Removed;
 
-#[path = "SurfaceTree/Write_Element_Retains_Alias_Rows_By_Exact_Product_Id.rs"]
-pub mod Write_Element_Retains_Alias_Rows_By_Exact_Product_Id;
+#[path = "SurfaceTree/Write_Element_Retains_Alias_Rows_By_Exact_Product_ID.rs"]
+pub mod Write_Element_Retains_Alias_Rows_By_Exact_Product_ID;

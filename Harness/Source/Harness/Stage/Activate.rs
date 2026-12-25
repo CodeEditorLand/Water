@@ -4,8 +4,8 @@
 //!
 //! - `Protocol::Frame::Fn(Type, ID, AckID, Body) -> Vec<u8>`: encodes one
 //!   `PersistentProtocol` frame (13-byte header: type, id, ack, length).
-//! - `Protocol::Rpc_Request::Fn(Req, Proxy, Method, Args) -> Vec<u8>` and
-//!   `Protocol::Rpc_Reply_JSON::Fn(Req, Value) -> Vec<u8>`: encode
+//! - `Protocol::RPC_Request::Fn(Req, Proxy, Method, Args) -> Vec<u8>` and
+//!   `Protocol::RPC_Reply_JSON::Fn(Req, Value) -> Vec<u8>`: encode
 //!   `RPCProtocol` JSON-args requests and `ReplyOKJSON` replies.
 //! - `Protocol::Parse_Request::Fn(Body) -> Option<(u32, u8, String)>`: decodes
 //!   the common request header (`type`, request id, proxy id, method) from a
@@ -19,7 +19,7 @@
 //! - `Data::Workspace_Args::Fn() -> Value`: the arguments for
 //!   `ExtHostWorkspace.$initializeWorkspace` - empty workspace, default
 //!   workbench mode, trusted.
-//! - `Data::File_Uri::Fn(Path) -> Value`: one file URI in the shape `URI.revive`
+//! - `Data::File_URI::Fn(Path) -> Value`: one file URI in the shape `URI.revive`
 //!   accepts: `path` is a forward-slash URI path (a Windows drive gains the
 //!   leading `/` and a UNC server moves to `authority`) and `external` is the
 //!   encoded `file://` URL, so the same value is valid on every host.

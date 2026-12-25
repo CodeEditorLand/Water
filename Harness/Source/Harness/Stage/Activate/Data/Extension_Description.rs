@@ -53,7 +53,7 @@ pub fn Fn(Path:&Path) -> Result<Value, String> {
 
 	Description.insert("isUnderDevelopment".to_string(), json!(false));
 
-	Description.insert("extensionLocation".to_string(), File_Uri::Fn(Path));
+	Description.insert("extensionLocation".to_string(), File_URI::Fn(Path));
 
 	Description.insert("preRelease".to_string(), json!(false));
 
@@ -64,4 +64,4 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::File_Uri;
+use super::File_URI;

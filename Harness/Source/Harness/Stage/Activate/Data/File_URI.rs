@@ -1,16 +1,16 @@
-//! # Harness::Harness::Stage::Activate::Data::File_Uri: File Uri
+//! # Harness::Harness::Stage::Activate::Data::File_URI: File URI
 //!
 //! ## Contract
 //!
-//! - Leaf `File_Uri` of `Harness::Harness::Stage::Activate::Data`; the parent
+//! - Leaf `File_URI` of `Harness::Harness::Stage::Activate::Data`; the parent
 //!   router contract applies.
 
 /// One file URI in the shape `URI.revive` accepts.
 pub fn Fn(Path:&Path) -> Value {
-	let (Authority, Text) = Uri_Components::Fn(Path);
+	let (Authority, Text) = URI_Components::Fn(Path);
 
 	let External = reqwest::Url::from_file_path(Path)
-		.map(|Url| Url.to_string())
+		.map(|URL| URL.to_string())
 		.unwrap_or_else(|_| format!("file://{}{}", Authority, Text));
 
 	json!({
@@ -28,4 +28,4 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::Uri_Components;
+use super::URI_Components;

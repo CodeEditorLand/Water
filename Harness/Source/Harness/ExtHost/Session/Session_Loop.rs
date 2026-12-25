@@ -97,7 +97,7 @@ pub(super) async fn Fn(
 							if Body.len() == 1 && Body[0] == 1 && !ConfigSent {
 								ConfigSent = true;
 
-								let Request = Activate_Protocol::Rpc_Request::Fn(
+								let Request = Activate_Protocol::RPC_Request::Fn(
 									NextReq,
 
 									Activate_Contract::ExtHostConfiguration::Const,
@@ -137,7 +137,7 @@ pub(super) async fn Fn(
 								let Reply = Activate_Protocol::Reply_For::Fn(&Method);
 
 								let BodyOut =
-									Activate_Protocol::Rpc_Reply_JSON::Fn(Req, &Reply);
+									Activate_Protocol::RPC_Reply_JSON::Fn(Req, &Reply);
 
 								let Out = Activate_Protocol::Frame::Fn(
 									Activate_Contract::Regular::Const,
@@ -167,7 +167,7 @@ pub(super) async fn Fn(
 				};
 
 				let Request =
-					Activate_Protocol::Rpc_Request::Fn(NextReq, Proxy, &Method, &Args);
+					Activate_Protocol::RPC_Request::Fn(NextReq, Proxy, &Method, &Args);
 
 				NextReq += 1;
 

@@ -9,7 +9,7 @@
 //!   returning the result string.
 //! - `MUST` build no JavaScript in Rust: both steps send the compiled script
 //!   text and the caller's expression verbatim.
-//! - Refuses a missing object id (`No_Object_Id`), an inspector error, an
+//! - Refuses a missing object id (`No_Object_ID`), an inspector error, an
 //!   evaluation exception (`Evaluate_Exception`) or call exception
 //!   (`Call_Exception`), a missing response or a timeout (mechanism: `Result`).
 //!

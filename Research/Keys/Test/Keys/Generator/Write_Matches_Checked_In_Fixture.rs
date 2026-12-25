@@ -30,12 +30,12 @@ fn Fn() {
 
 	assert_eq!(First.Digest, Second.Digest);
 
-	let Json_First =
+	let JSON_First =
 		Hosted::File::Bytes::Fn(&First_Dir.path().join("Keys.json"))
 			.expect("read Keys.json");
 
 	assert_eq!(
-		Json_First,
+		JSON_First,
 		Hosted::File::Bytes::Fn(&Second_Dir.path().join("Keys.json"))
 			.expect("read Keys.json"),
 		"Keys.json must be deterministic"
@@ -60,7 +60,7 @@ fn Fn() {
 	assert_eq!(Parsed.len(), First.Total);
 
 	assert_eq!(
-		Json_First,
+		JSON_First,
 		Hosted::File::Bytes::Fn(
 			&crate::Support::Crate_Root::Fn().join("Keys.json")
 		)

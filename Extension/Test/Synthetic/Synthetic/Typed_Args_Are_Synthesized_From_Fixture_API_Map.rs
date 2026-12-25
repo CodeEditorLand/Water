@@ -41,7 +41,7 @@ fn Fn() {
 		serde_json::json!(["water"])
 	);
 
-	// Uri -> vscode.Uri.file("/tmp/water-probe"); optional options omitted.
+	// URI -> vscode.URI.file("/tmp/water-probe"); optional options omitted.
 	assert_eq!(
 		Results["VSCodeAPI/workspace/openTextDocument"],
 		serde_json::json!([{

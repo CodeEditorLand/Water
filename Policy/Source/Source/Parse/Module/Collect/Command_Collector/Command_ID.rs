@@ -1,12 +1,12 @@
-//! # Policy::Source::Parse::Module::Collect::Command_Collector::Command_Id: Command_Id
+//! # Policy::Source::Parse::Module::Collect::Command_Collector::Command_ID: Command_ID
 //!
 //! ## Contract
 //!
-//! - Leaf `Collect::Command_Collector::Command_Id` of
+//! - Leaf `Collect::Command_Collector::Command_ID` of
 //!   `Policy::Source::Parse::Module`; the parent router contract applies.
 
 impl<'a> Struct<'a> {
-	pub(in crate::Source::Parse::Module) fn Command_Id(
+	pub(in crate::Source::Parse::Module) fn Command_ID(
 		&self,
 
 		Argument:&Argument<'a>,
@@ -16,7 +16,7 @@ impl<'a> Struct<'a> {
 		}
 
 		if let Some(Expression) = Argument_Expression(Argument) {
-			return self.Expression_Command_Id(Expression);
+			return self.Expression_Command_ID(Expression);
 		}
 
 		None

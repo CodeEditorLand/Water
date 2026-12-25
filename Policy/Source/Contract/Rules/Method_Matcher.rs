@@ -32,7 +32,7 @@ use crate::Contract::{
 			Notify_Channels::Const as NOTIFY_CHANNELS,
 			Picker_Types::Const as PICKER_TYPES,
 			Service_Channels::Const as SERVICE_CHANNELS,
-			Uri_Types::Const as URI_TYPES,
+			URI_Types::Const as URI_TYPES,
 		},
 		Service_Channel::Fn as Service_Channel,
 		Strategy_For::Fn as Strategy_For,

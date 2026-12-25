@@ -128,13 +128,13 @@ fn Fn() {
 		.and_then(Value::as_array)
 		.expect("scenarios array");
 
-	let Scenario_Ids:Vec<&str> = Scenarios
+	let Scenario_IDs:Vec<&str> = Scenarios
 		.iter()
 		.map(|Item| Item.get("Id").and_then(Value::as_str).expect("id"))
 		.collect();
 
 	assert_eq!(
-		Scenario_Ids,
+		Scenario_IDs,
 		vec![
 			"command:water.hello",
 			"menu:view/title:water.hello",

@@ -18,7 +18,7 @@
 //!   `LibraryExtension::Build::Fn::Fn` so `UI.json` copies to
 //!   `UIScenarios.json`, and runs `node Runner.js <extension.js>`; proves the
 //!   driver loads deduped/sorted scenarios, skips unsafe commands and unknown
-//!   kinds, drives at most 32 safe scenarios with `Step = Scenario.Id` (view
+//!   kinds, drives at most 32 safe scenarios with `Step = Scenario.ID` (view
 //!   `Container` fallback included), records `ui/ok` rows on
 //!   `VSCodeAPI/commands/executeCommand`, and falls back to the fixed UI
 //!   sequence when no scenario table exists.

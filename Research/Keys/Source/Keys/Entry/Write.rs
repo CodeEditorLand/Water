@@ -13,13 +13,13 @@
 pub fn Fn(WaterDir:&Path, OutDir:&Path) -> Result<Report, String> {
 	let Rows = super::Fn::Fn(WaterDir)?;
 
-	let Json_Path = OutDir.join("Keys.json");
+	let JSON_Path = OutDir.join("Keys.json");
 
-	Hosted::JSON::Write::Fn(&Json_Path, &Rows)?;
+	Hosted::JSON::Write::Fn(&JSON_Path, &Rows)?;
 
 	Hosted::File::Write::Fn(&OutDir.join("Keys.rs"), &Rust_Text::Fn(&Rows))?;
 
-	let Bytes = Hosted::File::Bytes::Fn(&Json_Path)?;
+	let Bytes = Hosted::File::Bytes::Fn(&JSON_Path)?;
 
 	let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
 

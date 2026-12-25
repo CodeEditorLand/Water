@@ -6,8 +6,8 @@
 //!   of `LibraryExtension::Test::Probe`; the parent router contract applies.
 
 /// Proves the built extension consumes the copied `UIScenarios.json`: dedupes
-/// and sorts by `Id`, skips unsafe commands and unknown kinds, drives at most
-/// 32 safe scenarios with `Step = Scenario.Id` (menu `Command` and view
+/// and sorts by `ID`, skips unsafe commands and unknown kinds, drives at most
+/// 32 safe scenarios with `Step = Scenario.ID` (menu `Command` and view
 /// `Container` fallback), and records one `ui/ok` row per driven scenario.
 #[test]
 fn Fn() {
@@ -26,7 +26,7 @@ fn Fn() {
 		}));
 	}
 
-	// Duplicate Id later in the file; the first occurrence must win.
+	// Duplicate ID later in the file; the first occurrence must win.
 	Scenarios.push(serde_json::json!({
 		"Command": "safe.00",
 		"Id": "command:safe.00",

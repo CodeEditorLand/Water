@@ -7,7 +7,7 @@
 
 /// Reads `proxyOrder` shape names and `shapeMethods` method lists.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
-	let Value = Read_Json(WaterDir, "Protocol.json", "Protocol")?;
+	let Value = Read_JSON(WaterDir, "Protocol.json", "Protocol")?;
 
 	let Order = Value
 		.get("proxyOrder")
@@ -76,4 +76,4 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
-use crate::Cocoon::Protocol::Read_Json::Fn as Read_Json;
+use crate::Cocoon::Protocol::Read_JSON::Fn as Read_JSON;

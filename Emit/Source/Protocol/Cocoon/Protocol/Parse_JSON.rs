@@ -1,8 +1,8 @@
-//! # Emit::Cocoon::Protocol::Parse_Json: Reads and parses one required JSON artifact at `Path`
+//! # Emit::Cocoon::Protocol::Parse_JSON: Reads and parses one required JSON artifact at `Path`
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Parse_Json` of `Emit::Cocoon`; the parent router contract
+//! - Leaf `Protocol::Parse_JSON` of `Emit::Cocoon`; the parent router contract
 //!   applies.
 
 /// Reads and parses one required JSON artifact at `Path`.

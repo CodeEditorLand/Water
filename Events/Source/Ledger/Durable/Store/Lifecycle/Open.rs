@@ -15,7 +15,7 @@
 
 impl Struct {
 	/// Opens or creates the ledger at `Path`, replaying any journal lines.
-	pub fn Open(Path:&FsPath) -> Result<Self, String> {
+	pub fn Open(Path:&FSPath) -> Result<Self, String> {
 		if let Some(Parent) = Path.parent() {
 			if !Parent.as_os_str().is_empty() {
 				fs::create_dir_all(Parent).map_err(|Error| {
@@ -62,7 +62,7 @@ impl Struct {
 
 use std::{
 	fs::{self, OpenOptions},
-	path::Path as FsPath,
+	path::Path as FSPath,
 };
 
 use bbtree::unsync::BBTreeMap;

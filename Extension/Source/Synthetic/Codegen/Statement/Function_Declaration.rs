@@ -48,12 +48,12 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		&Builder,
 	);
 
-	let Id = BindingIdentifier::new(SPAN, Allocator.alloc_str(Name), &Builder);
+	let ID = BindingIdentifier::new(SPAN, Allocator.alloc_str(Name), &Builder);
 
 	Statement::new_function_declaration(
 		SPAN,
 		FunctionType::FunctionDeclaration,
-		Some(Id),
+		Some(ID),
 		false,
 		false,
 		false,

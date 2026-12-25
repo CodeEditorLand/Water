@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Location(&self) -> &FsPath`: the journal path this store owns.
+//! - `Struct::Location(&self) -> &FSPath`: the journal path this store owns.
 //!
 //! ## Limits
 //!
@@ -10,9 +10,9 @@
 
 impl Struct {
 	/// The journal path this store owns.
-	pub fn Location(&self) -> &FsPath { &self.Path }
+	pub fn Location(&self) -> &FSPath { &self.Path }
 }
 
-use std::path::Path as FsPath;
+use std::path::Path as FSPath;
 
 use crate::Ledger::Durable::Store::Struct;

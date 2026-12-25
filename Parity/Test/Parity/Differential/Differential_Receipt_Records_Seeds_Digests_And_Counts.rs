@@ -159,12 +159,12 @@ fn Fn() {
 	let Seeds =
 		Receipt.get("seeds").and_then(Value::as_array).expect("seeds array");
 
-	let Seed_Ids:Vec<u64> = Seeds
+	let Seed_IDs:Vec<u64> = Seeds
 		.iter()
 		.map(|Item| Item.get("seed").and_then(Value::as_u64).expect("seed"))
 		.collect();
 
-	assert_eq!(Seed_Ids, vec![459, 7, 20261220]);
+	assert_eq!(Seed_IDs, vec![459, 7, 20261220]);
 
 	for Item in Seeds.iter() {
 		crate::Support::Text::Assert_Digest::Fn(

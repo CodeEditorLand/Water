@@ -57,7 +57,7 @@ pub struct Struct {
 
 use std::{
 	fs,
-	path::{Path as FsPath, PathBuf},
+	path::{Path as FSPath, PathBuf},
 };
 
 use bbtree::unsync::BBTreeMap;

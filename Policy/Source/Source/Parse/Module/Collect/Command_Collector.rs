@@ -17,9 +17,9 @@ pub(in crate::Source::Parse::Module) struct Struct<'a> {
 		Vec<Command_Registration>,
 }
 
-pub mod Command_Id;
+pub mod Command_ID;
 
-pub mod Expression_Command_Id;
+pub mod Expression_Command_ID;
 
 pub mod Expression_Handler;
 

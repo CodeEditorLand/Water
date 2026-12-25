@@ -1,8 +1,8 @@
-//! # Harness::Harness::Stage::Activate::Protocol::Rpc_Request: Rpc Request
+//! # Harness::Harness::Stage::Activate::Protocol::RPC_Request: RPC Request
 //!
 //! ## Contract
 //!
-//! - Leaf `Rpc_Request` of `Harness::Harness::Stage::Activate::Protocol`; the
+//! - Leaf `RPC_Request` of `Harness::Harness::Stage::Activate::Protocol`; the
 //!   parent router contract applies.
 
 /// Encodes one `RPCProtocol` JSON-args request body.
