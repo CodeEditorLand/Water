@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Control` of `Harness::Harness::ExtHost::Frame::Contract`; the parent router contract applies.
+//! - Leaf `Control` of `Harness::Harness::ExtHost::Frame::Contract`; the parent
+//!   router contract applies.
 
 /// VS Code IPC `ProtocolMessageType::Control`.
 pub(in crate::Harness::ExtHost) const Const:u8 = 2;
