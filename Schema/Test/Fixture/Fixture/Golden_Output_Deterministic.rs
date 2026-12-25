@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fixture::Golden_Output_Deterministic` of `Schema::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Fixture::Golden_Output_Deterministic` of `Schema::Test::Fixture`;
+//!   the parent router contract applies.
 
 /// Asserts repeated generation is byte-identical and matches the minimal
 /// golden texts.
@@ -165,8 +166,8 @@ fn Fn() {
 
 	assert!(
 		crate::Support::Same_Program::Fn(
-		&Fixture::Feature::Language_Features::Fn(&Minimal)
-			.expect("minimal features"),
+			&Fixture::Feature::Language_Features::Fn(&Minimal)
+				.expect("minimal features"),
 			crate::Support::MINIMAL_FEATURES::Const
 		),
 		"minimal features fixture AST drifted"
@@ -180,16 +181,14 @@ fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::{
+	Fixture,
+	Schema,
+	Schema::Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+		Method_Param::Struct as Method_Param,
+		Model::Struct as Model,
+	},
+};

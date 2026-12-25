@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fixture::Round_Trip_Real_Model` of `Schema::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Fixture::Round_Trip_Real_Model` of `Schema::Test::Fixture`; the
+//!   parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -20,6 +21,7 @@ fn Fn() {
 	let ExtHost = Dir.path().join("extHost.api.impl.ts");
 
 	assert!(Features.is_file(), "languageFeatures.ts missing");
+
 	assert!(ExtHost.is_file(), "extHost.api.impl.ts missing");
 
 	let Reparsed = Schema::Parse::Fn(&Features, &ExtHost)
@@ -32,12 +34,21 @@ fn Fn() {
 	let Interface = &Reparsed.Interfaces[0];
 
 	assert_eq!(Interface.Name, "ILanguageFeaturesService");
+
 	assert_eq!(Interface.Fields, Model.Interfaces[0].Fields);
+
 	assert_eq!(Interface.Fields.len(), 32);
+
 	assert_eq!(Interface.Methods, Model.Interfaces[0].Methods);
+
 	assert_eq!(Interface.Methods.len(), 1);
+
 	assert_eq!(Interface.Methods[0].Name, "setNotebookTypeResolver");
-	assert_eq!(Interface.Methods[0].Signature, crate::Support::NOTEBOOK_SIGNATURE::Const);
+
+	assert_eq!(
+		Interface.Methods[0].Signature,
+		crate::Support::NOTEBOOK_SIGNATURE::Const
+	);
 
 	let Hover = Interface
 		.Fields
@@ -46,9 +57,11 @@ fn Fn() {
 		.expect("hoverProvider field");
 
 	assert_eq!(Hover.Type, "LanguageFeatureRegistry<HoverProvider>");
+
 	assert!(Hover.Readonly);
 
 	assert_eq!(Reparsed.Methods.len(), 35);
+
 	assert_eq!(Reparsed.Methods, Model.Methods);
 
 	for Expected in [
@@ -100,16 +113,14 @@ fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::{
+	Fixture,
+	Schema,
+	Schema::Shape::{
+		Field::Struct as Field,
+		Interface::Struct as Interface,
+		Method::Struct as Method,
+		Method_Param::Struct as Method_Param,
+		Model::Struct as Model,
+	},
+};
