@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Model` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Support::Model` of `Core::Test::Surface`; the parent router contract
+//!   applies.
 
 /// Builds the fixture schema model used by every test.
 pub fn Fn() -> Model {
@@ -76,15 +77,12 @@ pub fn Fn() -> Model {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{
