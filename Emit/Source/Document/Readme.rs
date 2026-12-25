@@ -16,8 +16,11 @@
 //! - Pure string builder; it does not read or write files.
 
 mod Defaults;
+
 mod Heading;
+
 mod Intro;
+
 mod Precedence;
 
 /// Builds the override README for an example surface and tile.

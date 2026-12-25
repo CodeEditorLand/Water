@@ -15,9 +15,9 @@
 //!   pass.
 //! - `Source::Fn(<Selection>, <Artifacts>) -> String`: pretty JSON for
 //!   `Summary.json`.
-//! - `Write::Fn(<Dir>, <Selection>, <Artifacts>) -> Result<(), String>`:
-//!   writes `<Dir>/Summary.json` through `Emit::Write` (mechanism: `Result`);
-//!   `Emit` passes the resolved Water target directory so the manifest stays a
+//! - `Write::Fn(<Dir>, <Selection>, <Artifacts>) -> Result<(), String>`: writes
+//!   `<Dir>/Summary.json` through `Emit::Write` (mechanism: `Result`); `Emit`
+//!   passes the resolved Water target directory so the manifest stays a
 //!   Water-owned ledger.
 //! - `MUST` keep the route counts pinned to the canonical `Routes.json`
 //!   contract: `1175` total, `43` routes, `1080` combinations (`120` valid,
@@ -29,8 +29,8 @@
 //!
 //! ## Limits
 //!
-//! - Counts are derived from `Route::Selection::Struct`; this module does not read the
-//!   ledger or `Routes.json` itself.
+//! - Counts are derived from `Route::Selection::Struct`; this module does not
+//!   read the ledger or `Routes.json` itself.
 //! - Emit does not run the reverse pass: `Reverse_Artifacts` reports the
 //!   reverse output already present under `WaterDir` (ledger first, then
 //!   generated stubs), so a directory with no reverse output reports an empty
