@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Load_Events` of `Parity::Parity::Fn`; the parent router contract applies.
+//! - Leaf `Load_Events` of `Parity::Parity::Fn`; the parent router contract
+//!   applies.
 
 /// Normalizes every event row's `Port` schema-first against schema methods and
 /// dictionary surfaces (with the Coverage canonical-port fallback) and groups
@@ -59,10 +60,9 @@ pub(super) fn Fn(
 			continue;
 		};
 
-		let Parsed =
-			::Events::Record::Row::Struct::From_Value(Row).map_err(|Error| {
-				format!("{}: event {}: {}", Path.display(), Index, Error)
-			})?;
+		let Parsed = ::Events::Record::Row::Struct::From_Value(Row).map_err(
+			|Error| format!("{}: event {}: {}", Path.display(), Index, Error),
+		)?;
 
 		let Record = Record {
 			ArgsBytes:Parsed.ArgsBytes,
@@ -90,5 +90,4 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 
 use crate::Parity::Record::Struct as Record;
-
 use super::Normalize_Event_Port;

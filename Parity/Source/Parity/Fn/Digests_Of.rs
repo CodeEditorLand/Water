@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Digests_Of` of `Parity::Parity::Fn`; the parent router contract applies.
+//! - Leaf `Digests_Of` of `Parity::Parity::Fn`; the parent router contract
+//!   applies.
 
 /// Digests of the present inputs: schema, dictionary, optional map/reverse/
 /// coverage ledgers, and the resolved events file.

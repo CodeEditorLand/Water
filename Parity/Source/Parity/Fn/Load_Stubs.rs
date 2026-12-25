@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Load_Stubs` of `Parity::Parity::Fn`; the parent router contract applies.
+//! - Leaf `Load_Stubs` of `Parity::Parity::Fn`; the parent router contract
+//!   applies.
 
 /// Reads and validates the Reverse stubs: every schema-declared surface
 /// (including interface fields, which still get stubs) has a stub, each stub's

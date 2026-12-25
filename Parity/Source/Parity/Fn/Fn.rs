@@ -41,10 +41,13 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.cloned()
 		.collect();
 
-	let Declared = Core::Surface::Union::Union::Fn(&Schema, &Dictionary_Distinct);
+	let Declared =
+		Core::Surface::Union::Union::Fn(&Schema, &Dictionary_Distinct);
 
-	let Fields:BBTreeSet<String> =
-		Core::Surface::Schema::Fields::Fn(&Model).difference(&Declared).cloned().collect();
+	let Fields:BBTreeSet<String> = Core::Surface::Schema::Fields::Fn(&Model)
+		.difference(&Declared)
+		.cloned()
+		.collect();
 
 	let Allowed = Core::Surface::Union::Union_Declared::Fn(&Model, &Dictionary);
 
@@ -145,7 +148,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Merge::Fn(&mut Receipt, &Comparison);
 
-	Hosted::JSON::Write::Fn(&WaterDir.join(Contract::Receipt::Const), &Receipt)?;
+	Hosted::JSON::Write::Fn(
+		&WaterDir.join(Contract::Receipt::Const),
+		&Receipt,
+	)?;
 
 	Differential::Fn::Fn(WaterDir, &Counts)?;
 
@@ -162,7 +168,15 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
 use Schema::Schema::Shape::Model::Struct as Model;
 
-use crate::Parity::{Classification, Classify, Contract, CrossProcess, Differential, Replay, Shortcuts, UI};
-use crate::Parity::Contract::Replay as Replay_File;
-
+use crate::Parity::{
+	Classification,
+	Classify,
+	Contract,
+	Contract::Replay as Replay_File,
+	CrossProcess,
+	Differential,
+	Replay,
+	Shortcuts,
+	UI,
+};
 use super::{Digests_Of, Load_Events, Load_Stubs, Merge};
