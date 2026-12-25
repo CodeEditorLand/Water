@@ -61,7 +61,10 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		Insert::Fn(&mut Out, &format!("VSCodeAPI/{}/{}", API.Namespace, API.Name));
+		Insert::Fn(
+			&mut Out,
+			&format!("VSCodeAPI/{}/{}", API.Namespace, API.Name),
+		);
 	}
 
 	Out

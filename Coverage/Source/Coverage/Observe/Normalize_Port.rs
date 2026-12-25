@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Port, Schema, Dictionary, Route, Shape_Of, Proxy_Order) ->
 //!   Option<String>`: normalizes one observed port through its canonical
-//!   runtime identity: schema-first preferred normalization, then the
-//!   canonical port mappings, then the route-declared set.
+//!   runtime identity: schema-first preferred normalization, then the canonical
+//!   port mappings, then the route-declared set.
 //!
 //! ## Limits
 //!
@@ -34,7 +34,8 @@ pub(crate) fn Fn(
 			return Some(Canonical);
 		}
 
-		if let Some(Name) = Normalize_Preferred::Fn(&Canonical, Schema, Dictionary)
+		if let Some(Name) =
+			Normalize_Preferred::Fn(&Canonical, Schema, Dictionary)
 		{
 			return Some(Name);
 		}
@@ -45,7 +46,8 @@ pub(crate) fn Fn(
 			return Some(Canonical);
 		}
 
-		if let Some(Name) = Normalize_Preferred::Fn(&Canonical, Schema, Dictionary)
+		if let Some(Name) =
+			Normalize_Preferred::Fn(&Canonical, Schema, Dictionary)
 		{
 			return Some(Name);
 		}
@@ -60,4 +62,8 @@ pub(crate) fn Fn(
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Coverage::Port::{Canonical_Port, Canonical_Port_By_Method, Normalize_Preferred};
+use crate::Coverage::Port::{
+	Canonical_Port,
+	Canonical_Port_By_Method,
+	Normalize_Preferred,
+};

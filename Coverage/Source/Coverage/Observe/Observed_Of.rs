@@ -5,9 +5,9 @@
 //! - `Fn(WaterDir, Schema, Dictionary, Route, Shape_Of, Proxy_Order) ->
 //!   Result<(BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>, bool),
 //!   String>`: observed normalized surfaces from `Harness/Events.json` or
-//!   `Events.json` when present, otherwise tile receipt surfaces under
-//!   `Tile/`. Unmatched ports are kept verbatim. The flag reports whether an
-//!   observation source was present.
+//!   `Events.json` when present, otherwise tile receipt surfaces under `Tile/`.
+//!   Unmatched ports are kept verbatim. The flag reports whether an observation
+//!   source was present.
 //! - Refuses malformed events (missing `Port`) or tile receipts (missing
 //!   `Surface`) with the file path (mechanism: `Result`).
 //!

@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(WaterDir) -> Result<BBTreeSet<String>, String>`: emitted surfaces
-//!   from exact map rows (`Map/Mountain.json` fields) and generated Water
-//!   artifacts (`Generated/Water/**` JSON keys and string values, `.rs`
-//!   stems).
+//! - `Fn(WaterDir) -> Result<BBTreeSet<String>, String>`: emitted surfaces from
+//!   exact map rows (`Map/Mountain.json` fields) and generated Water artifacts
+//!   (`Generated/Water/**` JSON keys and string values, `.rs` stems).
 //! - Refuses a missing map (`Map_Missing`), a map without a `files` array, and
 //!   malformed generated JSON with the file path (mechanism: `Result`).
 //!
