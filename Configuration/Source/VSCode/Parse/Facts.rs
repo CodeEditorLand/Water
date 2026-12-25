@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Repo:&Path) -> Option<PathBuf>`: walks `Repo`'s ancestors for
-//!   `Element/Rest/Generated/Fact` and returns it only when
-//!   `vscode-dts.json`, `vscode-protocol.json` and `vscode-schema.json` are
-//!   all present.
+//!   `Element/Rest/Generated/Fact` and returns it only when `vscode-dts.json`,
+//!   `vscode-protocol.json` and `vscode-schema.json` are all present.
 //!
 //! ## Limits
 //!

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Repo:&Path) -> Result<(Inventory::Dts::Struct,
-//!   Vec<Shape::Method::Struct>, Inventory::Protocol::Struct), String>`:
-//!   parses `vscode.d.ts`, the language-feature sources and
-//!   `extHost.protocol.ts` with the OXC schema parser.
+//!   Vec<Shape::Method::Struct>, Inventory::Protocol::Struct), String>`: parses
+//!   `vscode.d.ts`, the language-feature sources and `extHost.protocol.ts` with
+//!   the OXC schema parser.
 //! - `MUST` refuse a missing or unreadable source with the file label
 //!   (mechanism: `Result` from `Hosted::File::Read::Fn` mapped to `String`).
 //!
@@ -64,12 +64,14 @@ pub(super) fn Fn(
 	let ProtocolText = Hosted::File::Read::Fn(&ProtocolPath)
 		.map_err(|Error| format!("extHost.protocol.ts: {}", Error))?;
 
-	let Protocol = Schema::Schema::Inventory::Parse::Protocol::Fn(
-		&ProtocolText,
-		&ProtocolPath,
-	)?;
-
-	Ok((Dts, Methods, Protocol))
+	Ok((
+		Dts,
+		Methods,
+		Schema::Schema::Inventory::Parse::Protocol::Fn(
+			&ProtocolText,
+			&ProtocolPath,
+		)?,
+	))
 }
 
 use std::path::Path;

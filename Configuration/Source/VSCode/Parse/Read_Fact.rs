@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn<Data: DeserializeOwned>(Dir:&Path, Name:&str) -> Result<Data, String>`:
-//!   reads `Dir/Name` and decodes it with `serde_json`, naming the table on
-//!   failure.
+//! - `Fn<Data: DeserializeOwned>(Dir:&Path, Name:&str) -> Result<Data,
+//!   String>`: reads `Dir/Name` and decodes it with `serde_json`, naming the
+//!   table on failure.
 //!
 //! ## Limits
 //!
@@ -15,12 +15,11 @@ pub(super) fn Fn<Data:serde::de::DeserializeOwned>(
 
 	Name:&str,
 ) -> Result<Data, String> {
-	let Path = Dir.join(Name);
-
-	let Text = Hosted::File::Read::Fn(&Path)
-		.map_err(|Error| format!("{}: {}", Name, Error))?;
-
-	serde_json::from_str(&Text).map_err(|Error| format!("{}: {}", Name, Error))
+	serde_json::from_str(
+		&Hosted::File::Read::Fn(&Dir.join(Name))
+			.map_err(|Error| format!("{}: {}", Name, Error))?,
+	)
+	.map_err(|Error| format!("{}: {}", Name, Error))
 }
 
 use std::path::Path;
