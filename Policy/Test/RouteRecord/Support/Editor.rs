@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Editor` of `Policy::Test::RouteRecord`; the parent router contract applies.
+//! - Leaf `Support::Editor` of `Policy::Test::RouteRecord`; the parent router
+//!   contract applies.
 
 /// Pinned VS Code Editor path used by the Policy suite.
 pub fn Fn() -> PathBuf {

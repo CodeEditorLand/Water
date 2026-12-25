@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Expected` of `Policy::Test::RouteRecord`; the parent router contract applies.
+//! - Leaf `Support::Expected` of `Policy::Test::RouteRecord`; the parent router
+//!   contract applies.
 
 /// Reads one pinned route summary count.
 pub fn Fn(Summary:&Value, Key:&str) -> u64 {

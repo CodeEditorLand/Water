@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Summary` of `Policy::Test::RouteRecord`; the parent router contract applies.
+//! - Leaf `Support::Summary` of `Policy::Test::RouteRecord`; the parent router
+//!   contract applies.
 
 /// Reads the generator-emitted Water summary manifest.
 pub fn Fn() -> Value {
