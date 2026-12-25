@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<WaterDir>) -> Result<usize, String>`: reads `Dictionary.json`,
-//!   unions every observed surface from `Hosted::Coverage::ObservedIn::Fn`
+//! - `Fn(<WaterDir>) -> Result<usize, String>`: reads `Dictionary.json`, unions
+//!   every observed surface from `Hosted::Coverage::ObservedIn::Fn`
 //!   (`<WaterDir>/Coverage.json`, else `<WaterDir>/Target/Coverage.json`),
 //!   drops every non-canonical bare name (keeping only
 //!   `Hosted::Coverage::Canonical` path surfaces containing `/`), writes the
-//!   sorted unique `surfaces` back to `Dictionary.json`, and returns the
-//!   count.
+//!   sorted unique `surfaces` back to `Dictionary.json`, and returns the count.
 //! - Refuses a missing, unreadable, malformed or empty dictionary
 //!   (`Dictionary_Missing` or a path-prefixed parse error) and malformed
 //!   coverage (path-prefixed error; mechanism: `Result`).
