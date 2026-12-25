@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Map::Fn_Augments_Candidates_With_Observed_Surfaces` of `Map::Test::Map`; the parent router contract applies.
+//! - Leaf `Map::Fn_Augments_Candidates_With_Observed_Surfaces` of
+//!   `Map::Test::Map`; the parent router contract applies.
 
 /// Proves observed coverage surfaces augment the candidate map while bare
 /// schema symbols are pruned and ignored, and repeated runs write identical
@@ -24,9 +25,11 @@ fn Fn() {
 
 	assert_eq!(Map::Fn(&WaterDir).expect("map written"), 3);
 
-	let Bytes = std::fs::read(crate::Support::Map_Path::Fn(&WaterDir)).expect("read map bytes");
+	let Bytes = std::fs::read(crate::Support::Map_Path::Fn(&WaterDir))
+		.expect("read map bytes");
 
-	let Value = JSON::Read::Fn(&crate::Support::Map_Path::Fn(&WaterDir)).expect("map parses");
+	let Value = JSON::Read::Fn(&crate::Support::Map_Path::Fn(&WaterDir))
+		.expect("map parses");
 
 	let Rows = Value
 		.get("files")
@@ -77,7 +80,8 @@ fn Fn() {
 	assert_eq!(Map::Fn(&WaterDir).expect("map again"), 3);
 
 	assert_eq!(
-		std::fs::read(crate::Support::Map_Path::Fn(&WaterDir)).expect("read map bytes again"),
+		std::fs::read(crate::Support::Map_Path::Fn(&WaterDir))
+			.expect("read map bytes again"),
 		Bytes,
 		"repeated map writes must be byte-identical"
 	);
@@ -88,9 +92,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use tempfile::TempDir;
-
 use ::Map::Map;
-
 use Hosted::JSON;

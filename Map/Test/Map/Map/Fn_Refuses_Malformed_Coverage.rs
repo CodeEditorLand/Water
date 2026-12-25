@@ -2,12 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Map::Fn_Refuses_Malformed_Coverage` of `Map::Test::Map`; the parent router contract applies.
+//! - Leaf `Map::Fn_Refuses_Malformed_Coverage` of `Map::Test::Map`; the parent
+//!   router contract applies.
 
 /// Proves malformed `Coverage.json` is refused instead of silently ignored.
 #[test]
 fn Fn() {
-	let (Root, WaterDir) = crate::Support::Setup::Fn(Some("{\"surfaces\":[\"A/B\"]}"));
+	let (Root, WaterDir) =
+		crate::Support::Setup::Fn(Some("{\"surfaces\":[\"A/B\"]}"));
 
 	std::fs::write(WaterDir.join("Coverage.json"), "not json")
 		.expect("write malformed coverage");
@@ -24,9 +26,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use tempfile::TempDir;
-
 use ::Map::Map;
-
 use Hosted::JSON;

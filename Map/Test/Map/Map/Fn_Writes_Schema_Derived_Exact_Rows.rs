@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Map::Fn_Writes_Schema_Derived_Exact_Rows` of `Map::Test::Map`; the parent router contract applies.
+//! - Leaf `Map::Fn_Writes_Schema_Derived_Exact_Rows` of `Map::Test::Map`; the
+//!   parent router contract applies.
 
 /// Proves dictionary surfaces yield sorted unique exact schema rows with no
 /// file or manual provenance.
@@ -19,7 +20,8 @@ fn Fn() {
 
 	assert_eq!(Map::Fn(&WaterDir).expect("map written"), 2);
 
-	let Value = JSON::Read::Fn(&crate::Support::Map_Path::Fn(&WaterDir)).expect("map parses");
+	let Value = JSON::Read::Fn(&crate::Support::Map_Path::Fn(&WaterDir))
+		.expect("map parses");
 
 	let Rows = Value
 		.get("files")
@@ -77,9 +79,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use tempfile::TempDir;
-
 use ::Map::Map;
-
 use Hosted::JSON;
