@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::Refuses_Product_Research_Dependency` of `ResearchKeys::Test::Boundary`; the parent router contract applies.
+//! - Leaf `Refuse::Refuses_Product_Research_Dependency` of
+//!   `ResearchKeys::Test::Boundary`; the parent router contract applies.
 
 /// Proves a product manifest dependency on `ResearchKeys` fails the gate.
 #[test]

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::Refuses_Product_Keys_Artifact` of `ResearchKeys::Test::Boundary`; the parent router contract applies.
+//! - Leaf `Refuse::Refuses_Product_Keys_Artifact` of
+//!   `ResearchKeys::Test::Boundary`; the parent router contract applies.
 
 /// Proves a `Keys.json` artifact under product `Generated` fails the gate.
 #[test]
