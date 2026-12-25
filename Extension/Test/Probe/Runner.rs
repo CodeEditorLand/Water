@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows`; each child owns its test.
+//! - Declares `Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows`; each
+//!   child owns its test.
 
 //! ## Limits
 //!
