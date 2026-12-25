@@ -91,7 +91,6 @@ pub async fn Fn(Target:&str) -> Result<String, String> {
 /// Checks pass-through, refusals and `/json/list` resolution.
 #[cfg(test)]
 mod Tests {
-
 	/// Asserts a `ws://` target is returned unchanged.
 	#[tokio::test]
 	async fn Passes_Ws_Urls_Through() {

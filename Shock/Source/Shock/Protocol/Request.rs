@@ -53,9 +53,9 @@ pub async fn Fn(
 		.await?;
 
 		for _ in 0..128 {
-			if let Ok(Value) =
-				Tabular::Record::JSON::Decode::Parse::Fn(&crate::Shock::ReadText::Fn(Stream).await?)
-			{
+			if let Ok(Value) = Tabular::Record::JSON::Decode::Parse::Fn(
+				&crate::Shock::ReadText::Fn(Stream).await?,
+			) {
 				if Value.get("id").and_then(|Item| Item.as_u64()) == Some(ID) {
 					if let Some(Error) = Value.get("error") {
 						return Err(format!("Inspector_Error:{}", Error));
@@ -81,7 +81,6 @@ pub async fn Fn(
 /// Shared one-connection WebSocket test server for the Shock tests.
 #[cfg(test)]
 pub mod TestSupport {
-
 	/// Starts a one-connection WebSocket server that answers each client text
 	/// frame with the next reply, returning the ws URL and the seen requests.
 	///
