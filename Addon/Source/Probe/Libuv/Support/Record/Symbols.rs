@@ -19,6 +19,11 @@ pub(in crate::Probe::Libuv) struct Struct {
 }
 
 use super::super::Function::{
-	Default_Loop_Fn, Get_Type_Fn, Is_Closing_Fn, Loop_Alive_Fn, Loop_Now_Fn,
-	Type_Name_Fn, Walk_Fn,
+	Default_Loop_Fn,
+	Get_Type_Fn,
+	Is_Closing_Fn,
+	Loop_Alive_Fn,
+	Loop_Now_Fn,
+	Type_Name_Fn,
+	Walk_Fn,
 };
