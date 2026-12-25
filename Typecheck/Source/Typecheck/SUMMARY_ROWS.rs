@@ -6,7 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - Fixed bound; `Summary::Fn` reports `truncated` when `rowsTotal` exceeds it.
+//! - Fixed bound; `Summary::Fn` reports `truncated` when `rowsTotal` exceeds
+//!   it.
 
 /// Maximum diagnostic rows copied into a `Summary`.
 pub(super) const Const:usize = 64;

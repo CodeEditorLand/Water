@@ -12,7 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Leaked once per `Check::Fn` via `Box::leak`; tsrs keeps process-wide state.
+//! - Leaked once per `Check::Fn` via `Box::leak`; tsrs keeps process-wide
+//!   state.
 
 pub(super) mod ImplSystem;
 
