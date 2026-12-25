@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `ExtHost::ExtHost_Frame_Encodes_Control_Header_And_Body` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `ExtHost::ExtHost_Frame_Encodes_Control_Header_And_Body` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `ExtHost::Frame` and `Control_Frame` encode a 13-byte control header
 /// and body.
@@ -23,7 +24,8 @@ fn Fn() {
 
 	assert_eq!(&Frame[13..], b"hi");
 
-	let Control = ExtHost::Frame::Codec::Control_Frame::Fn(r#"{"type":"auth"}"#);
+	let Control =
+		ExtHost::Frame::Codec::Control_Frame::Fn(r#"{"type":"auth"}"#);
 
 	assert_eq!(Control[0], 2);
 

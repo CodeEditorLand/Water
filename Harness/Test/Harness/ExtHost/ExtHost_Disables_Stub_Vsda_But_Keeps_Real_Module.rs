@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `ExtHost::ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `ExtHost::ExtHost_Disables_Stub_Vsda_But_Keeps_Real_Module` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `ExtHost::Disable_Stub_Vsda` moves a stub `vsda` to `vsda.disabled`
 /// and keeps a real module.
