@@ -30,7 +30,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Declared = crate::Identity::Union::Fn(&Model, &Dictionary);
 
-	let Emitted = Emitted_Of::Fn(WaterDir, &Schema_Declared, &Dictionary_Distinct)?;
+	let Emitted =
+		Emitted_Of::Fn(WaterDir, &Schema_Declared, &Dictionary_Distinct)?;
 
 	let (Observed, Unmatched) =
 		Observed_Of::Fn(WaterDir, &Schema_Declared, &Dictionary_Distinct)?;
@@ -113,5 +114,7 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 
-use super::Artifact::Write_Artifacts;
-use super::Input::{Emitted_Of, Observed_Of};
+use super::{
+	Artifact::Write_Artifacts,
+	Input::{Emitted_Of, Observed_Of},
+};
