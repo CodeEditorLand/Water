@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Tables::Surfaces` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Tables::Surfaces` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 impl Struct {
 	/// Returns the sorted unique surface names carried by the optional policy
@@ -28,6 +29,7 @@ impl Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;

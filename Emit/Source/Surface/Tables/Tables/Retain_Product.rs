@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Tables::Retain_Product` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Tables::Retain_Product` of `Emit::Tables`; the parent router
+//!   contract applies.
 
 impl Struct {
 	/// Retains only policy and shortcut rows whose surface is in `Product`.
@@ -18,6 +19,7 @@ impl Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
