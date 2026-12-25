@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Last(&self) -> Option<(u64, u64)>`: the last event key, used as
-//!   a baseline mark before a run.
+//! - `Struct::Last(&self) -> Option<(u64, u64)>`: the last event key, used as a
+//!   baseline mark before a run.
 //!
 //! ## Limits
 //!

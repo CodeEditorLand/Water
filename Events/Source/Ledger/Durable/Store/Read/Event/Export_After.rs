@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Export_After(&self, Mark) -> Result<Vec<Event::Struct>,
-//!   String>`: events strictly after `Mark` in deterministic `(session, seq)`
-//!   order.
+//! - `Struct::Export_After(&self, Mark) -> Result<Vec<Event::Struct>, String>`:
+//!   events strictly after `Mark` in deterministic `(session, seq)` order.
 //! - Refuses a row decode failure (`Row_Decode_Failed`) (mechanism: `Result`).
 //!
 //! ## Limits
@@ -28,9 +27,9 @@ impl Struct {
 			}
 
 			Out.push(Event {
-				Row:crate::Record::Row::Struct::From_JSON(&String::from_utf8_lossy(
-					Bytes.as_slice(),
-				))
+				Row:crate::Record::Row::Struct::From_JSON(
+					&String::from_utf8_lossy(Bytes.as_slice()),
+				)
 				.map_err(|Error| format!("Row_Decode_Failed: {}", Error))?,
 				Seq:Key.1,
 				Session:Key.0,
@@ -41,5 +40,4 @@ impl Struct {
 	}
 }
 
-use crate::Ledger::Durable::Event::Struct as Event;
-use crate::Ledger::Durable::Store::Struct;
+use crate::Ledger::Durable::{Event::Struct as Event, Store::Struct};

@@ -17,5 +17,4 @@ impl Struct {
 	}
 }
 
-use crate::Ledger::Durable::Event::Struct as Event;
-use crate::Ledger::Durable::Store::Struct;
+use crate::Ledger::Durable::{Event::Struct as Event, Store::Struct};
