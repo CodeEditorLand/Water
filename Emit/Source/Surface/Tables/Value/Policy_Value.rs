@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Value::Policy_Value` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Value::Policy_Value` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Composes one policy row as a typed inline object value.
 pub(crate) fn Fn(Row:&PolicyRow) -> Syntactic::TypeScript::Model::Value::Enum {
@@ -18,6 +19,7 @@ pub(crate) fn Fn(Row:&PolicyRow) -> Syntactic::TypeScript::Model::Value::Enum {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;

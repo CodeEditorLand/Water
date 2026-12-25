@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Value::UI_Value` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Value::UI_Value` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Composes one UI scenario row as a typed inline object value.
 pub(crate) fn Fn(Row:&UIRow) -> Syntactic::TypeScript::Model::Value::Enum {
@@ -39,6 +40,7 @@ pub(crate) fn Fn(Row:&UIRow) -> Syntactic::TypeScript::Model::Value::Enum {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;

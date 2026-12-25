@@ -2,10 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Value::Shape_Value` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Value::Shape_Value` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Composes one protocol shape row as a typed inline object value.
-pub(crate) fn Fn(Shape:&ProtocolShape) -> Syntactic::TypeScript::Model::Value::Enum {
+pub(crate) fn Fn(
+	Shape:&ProtocolShape,
+) -> Syntactic::TypeScript::Model::Value::Enum {
 	let Methods:Vec<Value> = Shape
 		.Methods
 		.iter()
@@ -22,6 +25,7 @@ pub(crate) fn Fn(Shape:&ProtocolShape) -> Syntactic::TypeScript::Model::Value::E
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
