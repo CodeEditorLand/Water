@@ -2,14 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::Refuses_Missing_Ledger` of `ResearchKeys::Test::Keys`; the parent router contract applies.
+//! - Leaf `Refuse::Refuses_Missing_Ledger` of `ResearchKeys::Test::Keys`; the
+//!   parent router contract applies.
 
 /// Proves a missing ledger is refused with `Ledger_Missing`.
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
-	let Error = Keys::Entry::Fn::Fn(Dir.path()).expect_err("missing ledgers must refuse");
+	let Error = Keys::Entry::Fn::Fn(Dir.path())
+		.expect_err("missing ledgers must refuse");
 
 	assert!(Error.starts_with("Ledger_Missing:"), "{Error}");
 
@@ -19,5 +21,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use ResearchKeys::{Keys, Row::Row};
