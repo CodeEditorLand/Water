@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Model::Fixture_Schema_Model` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Support::Model::Fixture_Schema_Model` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 /// Reads the fixture `Schema.json` into a schema model.
 pub fn Fn() -> Model {
@@ -16,7 +17,5 @@ pub fn Fn() -> Model {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;
