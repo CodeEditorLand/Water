@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Arguments` of `Harness::Harness::Stage::Launch::Settings`; the parent router contract applies.
+//! - Leaf `Arguments` of `Harness::Harness::Stage::Launch::Settings`; the
+//!   parent router contract applies.
 
 impl Struct {
 	/// The argument vector for one server launch.

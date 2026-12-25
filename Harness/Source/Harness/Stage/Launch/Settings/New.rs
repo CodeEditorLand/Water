@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `New` of `Harness::Harness::Stage::Launch::Settings`; the parent router contract applies.
+//! - Leaf `New` of `Harness::Harness::Stage::Launch::Settings`; the parent
+//!   router contract applies.
 
 impl Struct {
 	/// Builds the server launch settings for one harness run.
