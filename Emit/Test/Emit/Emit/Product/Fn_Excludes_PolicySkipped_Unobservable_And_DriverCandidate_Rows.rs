@@ -63,8 +63,9 @@ fn Fn() {
 
 	for Excluded in [PolicySkipped, Unobservable, Driver, Control] {
 		assert!(
-			!SurfacesFlat
-				.contains(&crate::Support::Text::Squash::Fn(&format!("Row{{Surface:\"{Excluded}\""))),
+			!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(
+				&format!("Row{{Surface:\"{Excluded}\"")
+			)),
 			"non-product row must be excluded: {SurfacesText}"
 		);
 
@@ -83,5 +84,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

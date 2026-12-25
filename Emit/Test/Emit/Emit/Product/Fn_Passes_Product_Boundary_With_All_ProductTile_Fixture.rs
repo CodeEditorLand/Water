@@ -12,8 +12,13 @@ fn Fn() {
 
 	let B = "VSCodeAPI/window/showWarningMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(A, "exact"), crate::Support::Fixture::Row::Fn(B, "exact")], Some(&[A, B]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(A, "exact"),
+			crate::Support::Fixture::Row::Fn(B, "exact"),
+		],
+		Some(&[A, B]),
+	);
 
 	let Report =
 		::Emit::Gate::Require::Fn(&WaterDir, &[A.to_string(), B.to_string()])
@@ -49,5 +54,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

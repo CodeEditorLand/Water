@@ -1,4 +1,4 @@
-//! # Emit::Test::Emit::Product::Write_Element_Excludes_Non_Product_Surface_Before_Writing: Checks a non-product `SurfaceTable.json` row is excluded before writing, so only `ProductTile` rows reach an explicitly 
+//! # Emit::Test::Emit::Product::Write_Element_Excludes_Non_Product_Surface_Before_Writing: Checks a non-product `SurfaceTable.json` row is excluded before writing, so only `ProductTile` rows reach an explicitly
 //!
 //! ## Contract
 //!
@@ -10,8 +10,10 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, _Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let Wind = Root.path().join("Element/Wind");
 
@@ -23,7 +25,10 @@ fn Fn() {
 	))
 		.expect("write surface table");
 
-	crate::Support::Fixture::Write_RouteState::Fn(&WaterDir, &[Surface.to_string()]);
+	crate::Support::Fixture::Write_RouteState::Fn(
+		&WaterDir,
+		&[Surface.to_string()],
+	);
 
 	assert_eq!(
 		::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
@@ -51,5 +56,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Product::Fn_Excludes_Non_Product_Rows_Before_Writing` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Product::Fn_Excludes_Non_Product_Rows_Before_Writing` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks non-product rows are excluded before writing, so only `ProductTile`
 /// rows reach the generated tree.
@@ -15,7 +16,11 @@ fn Fn() {
 	let C = "VSCodeAPI/window/showWarningMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
-		&[crate::Support::Fixture::Row::Fn(A, "exact"), crate::Support::Fixture::Row::Fn(B, "exact"), crate::Support::Fixture::Row::Fn(C, "exact")],
+		&[
+			crate::Support::Fixture::Row::Fn(A, "exact"),
+			crate::Support::Fixture::Row::Fn(B, "exact"),
+			crate::Support::Fixture::Row::Fn(C, "exact"),
+		],
 		Some(&[A, B, C]),
 	);
 
@@ -70,14 +75,17 @@ fn Fn() {
 	let SurfacesFlat = crate::Support::Text::Squash::Fn(&SurfacesText);
 
 	assert!(
-		SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!("Row{{Surface:\"{A}\""))),
+		SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
+			"Row{{Surface:\"{A}\""
+		))),
 		"{SurfacesText}"
 	);
 
 	for Excluded in [B, C] {
 		assert!(
-			!SurfacesFlat
-				.contains(&crate::Support::Text::Squash::Fn(&format!("Row{{Surface:\"{Excluded}\""))),
+			!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(
+				&format!("Row{{Surface:\"{Excluded}\"")
+			)),
 			"non-product row must be excluded: {SurfacesText}"
 		);
 
@@ -91,5 +99,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

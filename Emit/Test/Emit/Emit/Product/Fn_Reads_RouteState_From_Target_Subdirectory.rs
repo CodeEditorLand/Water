@@ -2,15 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Product::Fn_Reads_RouteState_From_Target_Subdirectory` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Product::Fn_Reads_RouteState_From_Target_Subdirectory` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks the ledger is also accepted at `<WaterDir>/Target/RouteState.json`.
 #[test]
 fn Fn() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let Target = WaterDir.join("Target");
 
@@ -24,11 +27,16 @@ fn Fn() {
 
 	assert_eq!(Emit::Fn(&Mountain, &WaterDir).expect("emit"), 5);
 
-	assert!(crate::Support::Override::Generated::Fn(&Mountain).join("Surfaces.rs").is_file());
+	assert!(
+		crate::Support::Override::Generated::Fn(&Mountain)
+			.join("Surfaces.rs")
+			.is_file()
+	);
 
 	drop(Root);
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
