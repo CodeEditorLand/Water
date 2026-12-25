@@ -10,14 +10,16 @@
 //!   install/attach/switch, activation, drain, durable store merge and
 //!   full-ledger export (`Events::From_Store::Fn`), process-group cleanup and
 //!   log capture.
-//! - `Store_Open::Fn(WaterDir) -> Result<(Arc<Mutex<Store>>, Option<(u64, u64)>),
-//!   String>`: opens the durable events ledger and returns its last mark.
+//! - `Store_Open::Fn(WaterDir) -> Result<(Arc<Mutex<Store>>, Option<(u64,
+//!   u64)>), String>`: opens the durable events ledger and returns its last
+//!   mark.
 //! - `MUST` keep the same refusal labels as `Harness::Fn` and always reach
 //!   cleanup after a successful launch.
 //! - MUST NOT leak the server child or extension host: `Child::Guard::Struct`
 //!   kills the whole process group and reaps on `Stop` and in `Drop`.
 //! - Refuses a per-target Shock outcome that is an `Error:` string as
-//!   `Attach_Failed` / `Switch_Failed` (mechanism: `Drain::Check_Outcomes::Fn`).
+//!   `Attach_Failed` / `Switch_Failed` (mechanism:
+//!   `Drain::Check_Outcomes::Fn`).
 //!
 //! ## Limits
 //!

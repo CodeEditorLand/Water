@@ -9,8 +9,8 @@
 //!   `Element/Rest/Target/Microsoft/VSCode`.
 //! - `Land::Fn() -> PathBuf`: the Land workspace root, two parents above
 //!   `Core::Home::Root::Fn()` (`Element/Water`).
-//! - `Probe::Fn() -> PathBuf`: `<Land>/Target/debug/probe.node`, where
-//!   `cargo build -p Addon` leaves the default addon.
+//! - `Probe::Fn() -> PathBuf`: `<Land>/Target/debug/probe.node`, where `cargo
+//!   build -p Addon` leaves the default addon.
 //!
 //! ## Limits
 //!
