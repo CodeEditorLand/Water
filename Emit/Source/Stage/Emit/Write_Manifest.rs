@@ -38,5 +38,8 @@ pub(crate) fn Fn(
 use bbtree::unsync::BBTreeSet;
 
 use super::Support::Manifests::{
-	Manifest, Manifest_Text, Previous_Manifest, Safe_Relative,
+	Manifest,
+	Manifest_Text,
+	Previous_Manifest,
+	Safe_Relative,
 };
