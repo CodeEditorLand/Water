@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Scenario::Collects_Suite_And_Test_Literals_With_Skip_And_Only` of `Policy::Test::Scenario`; the parent router contract applies.
+//! - Leaf `Scenario::Collects_Suite_And_Test_Literals_With_Skip_And_Only` of
+//!   `Policy::Test::Scenario`; the parent router contract applies.
 
 /// Proves literal suite/test rows, template titles, skip/only flags and
 /// dynamic-title exclusion.

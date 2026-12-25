@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Scenario::Missing_Test_Root_Is_Empty` of `Policy::Test::Scenario`; the parent router contract applies.
+//! - Leaf `Scenario::Missing_Test_Root_Is_Empty` of `Policy::Test::Scenario`;
+//!   the parent router contract applies.
 
 /// Proves an Editor without the API test root yields no scenarios.
 #[test]

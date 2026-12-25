@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Scenario::Refuses_Unparsable_Test_File` of `Policy::Test::Scenario`; the parent router contract applies.
+//! - Leaf `Scenario::Refuses_Unparsable_Test_File` of `Policy::Test::Scenario`;
+//!   the parent router contract applies.
 
 /// Proves an unparsable test file is refused with its path.
 #[test]

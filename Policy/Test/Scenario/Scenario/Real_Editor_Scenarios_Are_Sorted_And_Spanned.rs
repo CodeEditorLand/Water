@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Scenario::Real_Editor_Scenarios_Are_Sorted_And_Spanned` of `Policy::Test::Scenario`; the parent router contract applies.
+//! - Leaf `Scenario::Real_Editor_Scenarios_Are_Sorted_And_Spanned` of
+//!   `Policy::Test::Scenario`; the parent router contract applies.
 
 /// Proves the real VS Code test tree yields sorted, deduplicated rows with
 /// exact spans and valid positions.
