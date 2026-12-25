@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Write_Artifacts` of `Reverse::Reverse::Artifact`; the parent router contract applies.
+//! - Leaf `Write_Artifacts` of `Reverse::Reverse::Artifact`; the parent router
+//!   contract applies.
 
 /// Writes every declared surface stub plus `Module.rs` and `Matrix.rs`, and
 /// returns their paths relative to `WaterDir` in deterministic order.

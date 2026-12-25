@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Artifacts_Of` of `Reverse::Reverse::Artifact`; the parent router contract applies.
+//! - Leaf `Artifacts_Of` of `Reverse::Reverse::Artifact`; the parent router
+//!   contract applies.
 
 /// Sorted reverse artifact paths relative to `WaterDir`: one stub per declared
 /// surface plus `Module.rs` and `Matrix.rs`.

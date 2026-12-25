@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Insert` of `Reverse::Reverse::Artifact`; the parent router contract applies.
+//! - Leaf `Insert` of `Reverse::Reverse::Artifact`; the parent router contract
+//!   applies.
 
 /// Inserts a non-empty exact name verbatim.
 fn Fn(Set:&mut BBTreeSet<String>, Name:&str) {
