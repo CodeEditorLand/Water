@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Consts::CONFIGURE` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Consts::CONFIGURE` of `Node::Test::Build`; the parent
+//!   router contract applies.
 
 /// A `./configure` stand-in that fails, so the build stops at
 /// `Configure_Failed`.
