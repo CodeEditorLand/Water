@@ -98,9 +98,9 @@ use serde_json::Value;
 
 use crate::{
 	Classify,
+	Contract::Model::Output::Struct as Output,
 	Corroborate,
 	Events,
-	Contract::Model::Output::Struct as Output,
 	Parse,
 	Route,
 	RouteRecord,
