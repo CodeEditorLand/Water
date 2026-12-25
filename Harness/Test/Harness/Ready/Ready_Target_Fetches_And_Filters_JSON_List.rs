@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Ready::Ready_Target_Fetches_And_Filters_JSON_List` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Ready::Ready_Target_Fetches_And_Filters_JSON_List` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Ready::Target` fetches a JSON target list and filters it to node
 /// targets with URLs.
@@ -12,8 +13,10 @@ async fn Fn() {
 
 	assert_eq!(
 		(loop {
-			match Ready::Inspector::Target::Fn(&Listener.local_addr().unwrap().to_string())
-				.await
+			match Ready::Inspector::Target::Fn(
+				&Listener.local_addr().unwrap().to_string(),
+			)
+			.await
 			{
 				Ok(URLs) => break URLs,
 

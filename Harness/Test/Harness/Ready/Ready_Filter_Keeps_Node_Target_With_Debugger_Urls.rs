@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Ready::Ready_Filter_Keeps_Node_Target_With_Debugger_Urls` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Ready::Ready_Filter_Keeps_Node_Target_With_Debugger_Urls` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Ready::Filter` keeps distinct node/untyped targets with debugger
 /// URLs, drops page and URL-less entries, and deduplicates URLs.
