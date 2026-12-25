@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Field::Count_Field` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Field::Count_Field` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Reads an optional non-negative integer field.
 pub(crate) fn Fn(
@@ -24,6 +25,7 @@ pub(crate) fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;

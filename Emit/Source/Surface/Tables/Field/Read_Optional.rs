@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Field::Read_Optional` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Field::Read_Optional` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Reads an optional JSON artifact, parsing errors under `Prefix`.
 pub(crate) fn Fn(
@@ -25,6 +26,7 @@ pub(crate) fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;

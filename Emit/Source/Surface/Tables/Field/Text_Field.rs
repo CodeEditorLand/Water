@@ -2,10 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Field::Text_Field` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Field::Text_Field` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Reads a required string field.
-pub(crate) fn Fn(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String> {
+pub(crate) fn Fn(
+	Value:&Value,
+
+	Name:&str,
+
+	Prefix:&str,
+) -> Result<String, String> {
 	Value
 		.get(Name)
 		.and_then(Value::as_str)
@@ -14,6 +21,7 @@ pub(crate) fn Fn(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String>
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
