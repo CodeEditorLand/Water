@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parity::Deterministic_Output_Across_Runs` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Parity::Deterministic_Output_Across_Runs` of `Parity::Test::Parity`;
+//!   the parent router contract applies.
 
 /// Proves `Parity.json`, `receipts/Parity.json` and all receipts are
 /// byte-identical across repeated runs.
@@ -17,10 +18,30 @@ fn Fn() {
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
 		&[
-			crate::Support::Events::Event::Fn("VSCodeAPI/languages/registerHoverProvider", 4, 8, false),
-			crate::Support::Events::Event::Fn("setNotebookTypeResolver", 2, 4, true),
-			crate::Support::Events::Event::Fn("VSCodeAPI/tasks/fetchTasks", 3, 1, false),
-			crate::Support::Events::Event::Fn("VSCodeAPI/tasks/fetchTasks", 3, 2, false),
+			crate::Support::Events::Event::Fn(
+				"VSCodeAPI/languages/registerHoverProvider",
+				4,
+				8,
+				false,
+			),
+			crate::Support::Events::Event::Fn(
+				"setNotebookTypeResolver",
+				2,
+				4,
+				true,
+			),
+			crate::Support::Events::Event::Fn(
+				"VSCodeAPI/tasks/fetchTasks",
+				3,
+				1,
+				false,
+			),
+			crate::Support::Events::Event::Fn(
+				"VSCodeAPI/tasks/fetchTasks",
+				3,
+				2,
+				false,
+			),
 		],
 	);
 
@@ -56,7 +77,10 @@ fn Fn() {
 			.expect("second replay file")
 	);
 
-	assert_eq!(crate::Support::Surfaces::Receipts::Fn(&Dir), crate::Support::Surfaces::Receipts::Fn(&Dir));
+	assert_eq!(
+		crate::Support::Surfaces::Receipts::Fn(&Dir),
+		crate::Support::Surfaces::Receipts::Fn(&Dir)
+	);
 
 	assert!(!FirstText.is_empty());
 
@@ -68,21 +92,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

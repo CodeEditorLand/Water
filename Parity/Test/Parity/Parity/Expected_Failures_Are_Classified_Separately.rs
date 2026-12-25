@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parity::Expected_Failures_Are_Classified_Separately` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Parity::Expected_Failures_Are_Classified_Separately` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves expected fuzz/ui/synthetic failure flows classify as `expected`,
 /// while real errors with ok flows and conflicting duplicate `ResultBytes`
@@ -24,7 +25,13 @@ fn Fn() {
 				true,
 				"fuzz/fail",
 			),
-			crate::Support::Events::Event_Flow::Fn("setNotebookTypeResolver", 2, 0, true, "ui/fail"),
+			crate::Support::Events::Event_Flow::Fn(
+				"setNotebookTypeResolver",
+				2,
+				0,
+				true,
+				"ui/fail",
+			),
 			crate::Support::Events::Event_Flow::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
 				3,
@@ -87,8 +94,20 @@ fn Fn() {
 				true,
 				"flow",
 			),
-			crate::Support::Events::Event_Flow::Fn("setNotebookTypeResolver", 2, 4, false, "flow"),
-			crate::Support::Events::Event_Flow::Fn("setNotebookTypeResolver", 2, 8, false, "flow"),
+			crate::Support::Events::Event_Flow::Fn(
+				"setNotebookTypeResolver",
+				2,
+				4,
+				false,
+				"flow",
+			),
+			crate::Support::Events::Event_Flow::Fn(
+				"setNotebookTypeResolver",
+				2,
+				8,
+				false,
+				"flow",
+			),
 		],
 	);
 
@@ -109,21 +128,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parity::Classifies_Match_Mismatch_And_Unexercised` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Parity::Classifies_Match_Mismatch_And_Unexercised` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves declared/alias/field counts and match/mismatch/unexercised
 /// classification, plus the `Parity.json` top-level and count key sets.
@@ -15,14 +16,44 @@ fn Fn() {
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
 		&vec![
-			crate::Support::Events::Event::Fn("completionProvider", 4, 8, false),
-			crate::Support::Events::Event::Fn("VSCodeAPI/languages/registerHoverProvider", 4, 8, false),
+			crate::Support::Events::Event::Fn(
+				"completionProvider",
+				4,
+				8,
+				false,
+			),
+			crate::Support::Events::Event::Fn(
+				"VSCodeAPI/languages/registerHoverProvider",
+				4,
+				8,
+				false,
+			),
 			crate::Support::Events::Event::Fn("hoverProvider", 2, 4, false),
 			crate::Support::Events::Event::Fn("hoverProvider", 2, 4, false),
-			crate::Support::Events::Event::Fn("VSCodeAPI/tasks/registerTaskProvider", 1, 0, true),
-			crate::Support::Events::Event::Fn("VSCodeAPI/tasks/fetchTasks", 3, 1, false),
-			crate::Support::Events::Event::Fn("VSCodeAPI/tasks/fetchTasks", 3, 2, false),
-			crate::Support::Events::Event::Fn("Node/fs/readFileSync", 1, 0, false),
+			crate::Support::Events::Event::Fn(
+				"VSCodeAPI/tasks/registerTaskProvider",
+				1,
+				0,
+				true,
+			),
+			crate::Support::Events::Event::Fn(
+				"VSCodeAPI/tasks/fetchTasks",
+				3,
+				1,
+				false,
+			),
+			crate::Support::Events::Event::Fn(
+				"VSCodeAPI/tasks/fetchTasks",
+				3,
+				2,
+				false,
+			),
+			crate::Support::Events::Event::Fn(
+				"Node/fs/readFileSync",
+				1,
+				0,
+				false,
+			),
 		],
 	);
 
@@ -57,7 +88,10 @@ fn Fn() {
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Value, "/match"), vec!["registerHoverProvider"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Value, "/match"),
+		vec!["registerHoverProvider"]
+	);
 
 	assert!(crate::Support::Text::Strings::Fn(&Value, "/expected").is_empty());
 
@@ -150,21 +184,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

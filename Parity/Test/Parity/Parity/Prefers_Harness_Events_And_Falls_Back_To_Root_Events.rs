@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parity::Prefers_Harness_Events_And_Falls_Back_To_Root_Events` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Parity::Prefers_Harness_Events_And_Falls_Back_To_Root_Events` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves `Harness/Events.json` takes precedence over root `Events.json` and
 /// the receipt digests only the file used.
@@ -14,17 +15,30 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-		&[crate::Support::Events::Event::Fn("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
+		&[crate::Support::Events::Event::Fn(
+			"VSCodeAPI/languages/registerHoverProvider",
+			4,
+			8,
+			false,
+		)],
 	);
 
 	JSON::Write::Fn(
 		&Dir.join("Events.json"),
-		&json!([crate::Support::Events::Event::Fn("setNotebookTypeResolver", 2, 4, false)]),
+		&json!([crate::Support::Events::Event::Fn(
+			"setNotebookTypeResolver",
+			2,
+			4,
+			false
+		)]),
 	)
 	.expect("write root events");
 
 	assert_eq!(
-		crate::Support::Text::Strings::Fn(&Parity::Fn::Fn::Fn(&Dir).expect("harness run"), "/match"),
+		crate::Support::Text::Strings::Fn(
+			&Parity::Fn::Fn::Fn(&Dir).expect("harness run"),
+			"/match"
+		),
 		vec!["registerHoverProvider"]
 	);
 
@@ -39,7 +53,10 @@ fn Fn() {
 		.expect("remove harness events");
 
 	assert_eq!(
-		crate::Support::Text::Strings::Fn(&Parity::Fn::Fn::Fn(&Dir).expect("root run"), "/match"),
+		crate::Support::Text::Strings::Fn(
+			&Parity::Fn::Fn::Fn(&Dir).expect("root run"),
+			"/match"
+		),
 		vec!["setNotebookTypeResolver"]
 	);
 
@@ -54,21 +71,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

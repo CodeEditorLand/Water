@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parity::Refuses_Missing_Inputs_And_Invalid_Artifacts` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Parity::Refuses_Missing_Inputs_And_Invalid_Artifacts` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves missing schema, dictionary, events or reverse artifacts and
 /// malformed events, schema, ports or reverse stubs are refused with the
@@ -14,7 +15,10 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
+	);
 
 	std::fs::remove_file(Dir.join("Schema.json")).expect("remove schema");
 
@@ -27,7 +31,10 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
+	);
 
 	std::fs::remove_file(Dir.join("Dictionary.json"))
 		.expect("remove dictionary");
@@ -50,7 +57,10 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
+	);
 
 	std::fs::remove_dir_all(Dir.join("Reverse")).expect("remove reverse");
 
@@ -77,7 +87,10 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
+	);
 
 	std::fs::write(Dir.join("Schema.json"), "{ not json")
 		.expect("write bad schema");
@@ -91,7 +104,10 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[json!({ "Flow": "flow" })]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[json!({ "Flow": "flow" })],
+	);
 
 	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("portless event");
 
@@ -101,7 +117,10 @@ fn Fn() {
 	);
 
 	// Empty Port.
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("", 1, 0, false)]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[crate::Support::Events::Event::Fn("", 1, 0, false)],
+	);
 
 	let Error = Parity::Fn::Fn::Fn(&Dir).expect_err("empty port");
 
@@ -112,7 +131,10 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
+	);
 
 	std::fs::write(
 		Dir.join("Reverse/Mountain/Generated/hoverProvider.rs"),
@@ -132,7 +154,10 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
+	);
 
 	std::fs::remove_file(
 		Dir.join("Reverse/Mountain/Generated/hoverProvider.rs"),
@@ -151,7 +176,10 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	crate::Support::Events::Write_Events_Harness::Fn(&Dir, &[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)]);
+	crate::Support::Events::Write_Events_Harness::Fn(
+		&Dir,
+		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
+	);
 
 	let Surfaces = Dir
 		.join("Mountain")
@@ -174,21 +202,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

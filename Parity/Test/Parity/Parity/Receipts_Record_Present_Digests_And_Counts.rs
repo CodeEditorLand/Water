@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parity::Receipts_Record_Present_Digests_And_Counts` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Parity::Receipts_Record_Present_Digests_And_Counts` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves receipts record the same counts and lowercase sha256 digests for
 /// every present optional and required input.
@@ -16,7 +17,12 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-		&[crate::Support::Events::Event::Fn("VSCodeAPI/languages/registerHoverProvider", 4, 8, false)],
+		&[crate::Support::Events::Event::Fn(
+			"VSCodeAPI/languages/registerHoverProvider",
+			4,
+			8,
+			false,
+		)],
 	);
 
 	let Value = Parity::Fn::Fn::Fn(&Dir).expect("parity");
@@ -83,21 +89,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
