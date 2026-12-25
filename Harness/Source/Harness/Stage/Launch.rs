@@ -20,8 +20,8 @@
 //!   `startParams`, which `ExtensionHostConnection.start` turns into
 //!   `--inspect=<port>`.
 //! - `MUST` spawn the child with `process_group(0)` on Unix so the server and
-//!   the extension host it forks share a process group `Child::Guard::Struct::Stop`
-//!   can kill as a tree.
+//!   the extension host it forks share a process group
+//!   `Child::Guard::Struct::Stop` can kill as a tree.
 //! - `MUST` redirect the server child's stdout and stderr to
 //!   `<LogDir>/Server.log` (the forked extension host inherits them) so the run
 //!   leaves logs under `WaterDir/Harness/`.

@@ -5,8 +5,8 @@
 //! - `Protocol::Frame::Fn(Type, ID, AckID, Body) -> Vec<u8>`: encodes one
 //!   `PersistentProtocol` frame (13-byte header: type, id, ack, length).
 //! - `Protocol::Rpc_Request::Fn(Req, Proxy, Method, Args) -> Vec<u8>` and
-//!   `Protocol::Rpc_Reply_JSON::Fn(Req, Value) -> Vec<u8>`: encode `RPCProtocol`
-//!   JSON-args requests and `ReplyOKJSON` replies.
+//!   `Protocol::Rpc_Reply_JSON::Fn(Req, Value) -> Vec<u8>`: encode
+//!   `RPCProtocol` JSON-args requests and `ReplyOKJSON` replies.
 //! - `Protocol::Parse_Request::Fn(Body) -> Option<(u32, u8, String)>`: decodes
 //!   the common request header (`type`, request id, proxy id, method) from a
 //!   JSON-args or mixed-args request body.

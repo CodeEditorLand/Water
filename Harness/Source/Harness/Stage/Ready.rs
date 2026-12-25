@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Inspector::Fn::Fn(Port, ExtPort, Process) -> Result<Vec<String>, String>`:
-//!   polls the main inspector (`127.0.0.1:<Port>`) and, when supplied, the
-//!   extension-host inspector (`127.0.0.1:<ExtPort>`) until each answers,
-//!   checking the child for an early exit on every tick; returns the filtered
-//!   debugger URLs with the main target first and the extension-host target
-//!   second.
-//! - `Inspector::Address::Fn(Port) -> String`: the inspector address for `Port`.
+//! - `Inspector::Fn::Fn(Port, ExtPort, Process) -> Result<Vec<String>,
+//!   String>`: polls the main inspector (`127.0.0.1:<Port>`) and, when
+//!   supplied, the extension-host inspector (`127.0.0.1:<ExtPort>`) until each
+//!   answers, checking the child for an early exit on every tick; returns the
+//!   filtered debugger URLs with the main target first and the extension-host
+//!   target second.
+//! - `Inspector::Address::Fn(Port) -> String`: the inspector address for
+//!   `Port`.
 //! - `Inspector::Filter::Fn(Value) -> Vec<String>`: keeps targets whose `type`
 //!   is absent or `node` and whose `webSocketDebuggerUrl` is non-empty,
 //!   de-duplicated in response order.
