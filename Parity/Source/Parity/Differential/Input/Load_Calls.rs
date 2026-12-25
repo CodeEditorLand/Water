@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Load_Calls` of `Parity::Parity::Differential::Input`; the parent router contract applies.
+//! - Leaf `Load_Calls` of `Parity::Parity::Differential::Input`; the parent
+//!   router contract applies.
 
 /// Reads the raw recorded event rows into deterministic call records.
 pub(in crate::Parity::Comparison::Differential) fn Fn(
 	Path:&Path,
+
 	Value:&Value,
 ) -> Result<Vec<Call>, String> {
 	let Rows = Core::Input::Events::Rows::Fn(Path, Value)?;

@@ -2,10 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Policy_Of` of `Parity::Parity::Differential::Input`; the parent router contract applies.
+//! - Leaf `Policy_Of` of `Parity::Parity::Differential::Input`; the parent
+//!   router contract applies.
 
 /// Reads policy strategy/effect counts when `Policy.json` is present.
-pub(in crate::Parity::Comparison::Differential) fn Fn(WaterDir:&Path) -> Result<Value, String> {
+pub(in crate::Parity::Comparison::Differential) fn Fn(
+	WaterDir:&Path,
+) -> Result<Value, String> {
 	let Path = WaterDir.join("Policy.json");
 
 	if !Path.is_file() {

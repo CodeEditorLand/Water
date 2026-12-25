@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Digests_Of` of `Parity::Parity::Differential::Input`; the parent router contract applies.
+//! - Leaf `Digests_Of` of `Parity::Parity::Differential::Input`; the parent
+//!   router contract applies.
 
 /// SHA-256 digests of the present differential inputs and canonical cases.
 pub(in crate::Parity::Comparison::Differential) fn Fn(
