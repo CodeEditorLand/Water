@@ -17,7 +17,11 @@
 
 /// Compiles `Source` with Rest through a local tokio runtime and returns the
 /// emitted JavaScript text.
-pub(super) fn Fn(Source:&Path, Literal:&syn::LitStr) -> Result<String, syn::Error> {
+pub(super) fn Fn(
+	Source:&Path,
+
+	Literal:&syn::LitStr,
+) -> Result<String, syn::Error> {
 	let Dir = Source
 		.parent()
 		.map(|Item| Item.to_path_buf())
@@ -48,8 +52,11 @@ pub(super) fn Fn(Source:&Path, Literal:&syn::LitStr) -> Result<String, syn::Erro
 
 	let Options = Rest::Configuration::Request::Compile::Struct {
 		Config,
+
 		Entry:vec![vec![Dir.to_string_lossy().to_string()]],
+
 		Exclude:vec!["node_modules".to_string(), ".d.ts".to_string()],
+
 		Output:Out.to_string_lossy().to_string(),
 		..Rest::Configuration::Request::Compile::Struct::default()
 	};

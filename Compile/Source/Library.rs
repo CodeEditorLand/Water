@@ -26,8 +26,8 @@
 //!   directory when compilation fails.
 //! - `Template` validates the template with Rest's transpile; the substituted
 //!   output is validated by the generator's own TypeScript check.
-//! - The two `#[proc_macro]` entry points MUST stay in the crate root; only
-//!   the private helpers live in child modules.
+//! - The two `#[proc_macro]` entry points MUST stay in the crate root; only the
+//!   private helpers live in child modules.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
