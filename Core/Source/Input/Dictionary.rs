@@ -5,12 +5,13 @@
 //! - `Fn(<WaterDir>) -> Result<BBTreeSet<String>, String>`: reads
 //!   `<WaterDir>/Dictionary.json` `surfaces` into exact deduplicated names via
 //!   `Surface::Dictionary_Checked`.
-//! - `Augment::Fn(<WaterDir>) -> Result<usize, String>`: reads `Dictionary.json`,
-//!   unions every observed surface from `Hosted::Coverage::ObservedIn::Fn`
-//!   (`<WaterDir>/Coverage.json`, else `<WaterDir>/Target/Coverage.json`),
-//!   drops every non-canonical bare name (keeping only `Hosted::Coverage::
-//!   Canonical` path surfaces containing `/`), writes the sorted unique
-//!   `surfaces` back to `Dictionary.json`, and returns the count.
+//! - `Augment::Fn(<WaterDir>) -> Result<usize, String>`: reads
+//!   `Dictionary.json`, unions every observed surface from
+//!   `Hosted::Coverage::ObservedIn::Fn` (`<WaterDir>/Coverage.json`, else
+//!   `<WaterDir>/Target/Coverage.json`), drops every non-canonical bare name
+//!   (keeping only `Hosted::Coverage:: Canonical` path surfaces containing
+//!   `/`), writes the sorted unique `surfaces` back to `Dictionary.json`, and
+//!   returns the count.
 //! - Refuses a missing, unreadable, malformed or empty dictionary
 //!   (`Dictionary_Missing` or a path-prefixed parse error; mechanism: `Result`)
 //!   and malformed coverage in `Augment` (path-prefixed error).
