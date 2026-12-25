@@ -36,9 +36,7 @@ fn Fn() {
 	let TypeRoots = Config["compilerOptions"]["typeRoots"].as_array().unwrap();
 
 	assert!(
-		TypeRoots
-			.iter()
-			.any(|Each| Each.as_str() == Some("./node_modules"))
+		TypeRoots.iter().any(|Each| Each.as_str() == Some("./node_modules"))
 	);
 
 	assert!(
@@ -68,6 +66,7 @@ fn Fn() {
 
 use Hosted::File;
 
-use super::Scratch::Fn as Scratch;
-
-use super::super::{Development_Tsconfig, Support::Stubs};
+use super::{
+	super::{Development_Tsconfig, Support::Stubs},
+	Scratch::Fn as Scratch,
+};

@@ -28,9 +28,7 @@ fn Fn() {
 	let Out = Root.join("Out");
 
 	let Roots:BBTreeMap<String, String> =
-		[("left-pad".to_string(), "1.0.0".to_string())]
-			.into_iter()
-			.collect();
+		[("left-pad".to_string(), "1.0.0".to_string())].into_iter().collect();
 
 	let Package = serde_json::json!({
 		"dependencies": Roots,
@@ -85,6 +83,7 @@ fn Fn() {
 use bbtree::unsync::BBTreeMap;
 use Hosted::{File, JSON};
 
-use super::Scratch::Fn as Scratch;
-
-use super::super::{Manifest, Support::Up_To_Date};
+use super::{
+	super::{Manifest, Support::Up_To_Date},
+	Scratch::Fn as Scratch,
+};
