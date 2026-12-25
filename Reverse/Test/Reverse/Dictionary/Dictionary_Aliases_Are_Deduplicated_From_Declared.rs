@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Dictionary::Dictionary_Aliases_Are_Deduplicated_From_Declared` of `Reverse::Test::Reverse`; the parent router contract applies.
+//! - Leaf `Dictionary::Dictionary_Aliases_Are_Deduplicated_From_Declared` of
+//!   `Reverse::Test::Reverse`; the parent router contract applies.
 
 /// Asserts callable-method aliases are excluded from the union while
 /// field-named dictionary paths stay distinct.
@@ -32,7 +33,10 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Map::Fn(&Dir);
 
-	crate::Support::Fixture::Write_Events_Root::Fn(&Dir, &["VSCodeAPI/languages/registerHoverProvider"]);
+	crate::Support::Fixture::Write_Events_Root::Fn(
+		&Dir,
+		&["VSCodeAPI/languages/registerHoverProvider"],
+	);
 
 	let Value = Reverse::Fn::Fn(&Dir).expect("reverse");
 
@@ -42,11 +46,20 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "declared"), Some(7));
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "dictionary_only"), Some(2));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "dictionary_only"),
+		Some(2)
+	);
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "dictionary_observed"), Some(0));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "dictionary_observed"),
+		Some(0)
+	);
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Value, "schema_observed"), Some(1));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Value, "schema_observed"),
+		Some(1)
+	);
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "observed"), Some(1));
 
@@ -60,7 +73,10 @@ fn Fn() {
 		vec!["VSCodeAPI/languages/hoverProvider", "VSCodeAPI/tasks/fetchTasks"]
 	);
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Value, "/observed"), vec!["registerHoverProvider"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Value, "/observed"),
+		vec!["registerHoverProvider"]
+	);
 
 	let Schema = Declared::Fn(&crate::Support::Fixture::Model::Fn());
 
@@ -91,13 +107,9 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use ::Reverse::{
 	Identity::{
 		Aliases,
@@ -112,13 +124,10 @@ use ::Reverse::{
 	},
 	Reverse,
 };
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
