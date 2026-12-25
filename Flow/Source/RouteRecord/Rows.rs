@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Delegates to `Policy::RouteRecord::Rows::Fn`; the route spec table is owned
-//!   by Policy.
+//! - Delegates to `Policy::RouteRecord::Rows::Fn`; the route spec table is
+//!   owned by Policy.
 
 /// Returns the canonical route/variant rows.
 pub fn Fn() -> Vec<Policy::RouteRecord::Row::Struct> {
