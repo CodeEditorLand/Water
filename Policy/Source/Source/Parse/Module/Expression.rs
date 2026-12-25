@@ -4,12 +4,16 @@
 //!
 //! - `Callee_Target` extracts a call target chain from a callee expression.
 //! - `Assignment_Target_Chain` extracts an assignment target chain.
-//! - `Proxy_Key_From_Expression` reads `getProxy(MainContext.X)` from an expression.
+//! - `Proxy_Key_From_Expression` reads `getProxy(MainContext.X)` from an
+//!   expression.
 //! - `Infer_Var_Init` infers a variable initializer shape from the AST.
-//! - `Argument_Expression` returns the expression inside an `Argument`, when it is one.
-//! - `Unwrap_Expression` unwraps parentheses/assertions/await around an expression.
+//! - `Argument_Expression` returns the expression inside an `Argument`, when it
+//!   is one.
+//! - `Unwrap_Expression` unwraps parentheses/assertions/await around an
+//!   expression.
 //! - `New_Class_From_Expression` reads `return new Class(...)` class name.
-//! - `Simple_Type_Name` reads a simple type reference name from a type annotation.
+//! - `Simple_Type_Name` reads a simple type reference name from a type
+//!   annotation.
 //!
 //! ## Limits
 //!

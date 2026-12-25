@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Structure_Collector` collects imports, declarations, classes and namespaces.
+//! - `Structure_Collector` collects imports, declarations, classes and
+//!   namespaces.
 //! - `Function_Collector` collects per-function call/taint/proxy facts.
 //! - `Facts` holds expression facts used for return-dependence taint.
-//! - `Facts_Collector` gathers calls and identifier references in one expression.
+//! - `Facts_Collector` gathers calls and identifier references in one
+//!   expression.
 //! - `Command_Collector` collects command registrations in a workbench module.
 //!
 //! ## Limits

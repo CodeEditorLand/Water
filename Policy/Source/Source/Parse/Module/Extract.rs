@@ -2,13 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Collect_Namespace_Object` collects every method/getter in an API namespace object literal.
-//! - `Collect_Function_Body` collects one function declaration/method/expression body.
+//! - `Collect_Namespace_Object` collects every method/getter in an API
+//!   namespace object literal.
+//! - `Collect_Function_Body` collects one function
+//!   declaration/method/expression body.
 //! - `Collect_Arrow_Function` collects an arrow function body.
-//! - `Collect_Expression_Function` collects a property-value expression as a returned expression function.
-//! - `Compute_Return_Used` computes the call span starts whose results flow into a return.
-//! - `Facts_Of_Expression` collects calls and identifier references in one expression.
-//! - `Service_Accessor_Interface` extracts the service interface from a `...get(IService)` call.
+//! - `Collect_Expression_Function` collects a property-value expression as a
+//!   returned expression function.
+//! - `Compute_Return_Used` computes the call span starts whose results flow
+//!   into a return.
+//! - `Facts_Of_Expression` collects calls and identifier references in one
+//!   expression.
+//! - `Service_Accessor_Interface` extracts the service interface from a
+//!   `...get(IService)` call.
 //! - `Service_Accessor_Target` extracts `(<expr>.get(IService)).method`.
 //! - `Type_Query_Name` reads `typeof vscode.<namespace>` from a type query.
 //! - `Module_Export_Name` reads an import/export name.
@@ -33,7 +39,8 @@
 //!
 //! ## Limits
 //!
-//! - Only the AST shapes matched here are recognized, not arbitrary computed expressions.
+//! - Only the AST shapes matched here are recognized, not arbitrary computed
+//!   expressions.
 
 pub mod Accessors;
 
@@ -42,9 +49,6 @@ pub mod Collectors;
 pub mod Facts;
 
 pub use Accessors::Service_Accessor_Target;
-
 pub(in crate::Source::Parse::Module) use Accessors::Service_Accessor_Interface;
-
 pub(in crate::Source::Parse::Module) use Collectors::*;
-
 pub(in crate::Source::Parse::Module) use Facts::*;
