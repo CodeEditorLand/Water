@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: OnceLock<Mutex<Option<(PathBuf, Arc<Database>)>>>`: one
-//!   `(PathBuf, Arc<Database>)` entry cached per process and reused when
-//!   `Root` matches.
+//! - `Const: OnceLock<Mutex<Option<(PathBuf, Arc<Database>)>>>`: one `(PathBuf,
+//!   Arc<Database>)` entry cached per process and reused when `Root` matches.
 //!
 //! ## Limits
 //!
