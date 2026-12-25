@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Guard` of `Harness::Harness::Process::Child`; the parent router contract applies.
+//! - Leaf `Guard` of `Harness::Harness::Process::Child`; the parent router
+//!   contract applies.
 
 /// Owns one spawned server child.
 pub struct Struct {
