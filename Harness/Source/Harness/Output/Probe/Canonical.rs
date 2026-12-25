@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Canonical` of `Harness::Harness::Output::Probe`; the parent router contract applies.
+//! - Leaf `Canonical` of `Harness::Harness::Output::Probe`; the parent router
+//!   contract applies.
 
 /// Resolves an existing path to an absolute canonical path, falling back to
 /// the input unchanged when canonicalization fails.

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Resolve` of `Harness::Harness::Output::Probe`; the parent router contract applies.
+//! - Leaf `Resolve` of `Harness::Harness::Output::Probe`; the parent router
+//!   contract applies.
 
 /// Pure resolution step (`Given` is the explicit path or env value).
 ///

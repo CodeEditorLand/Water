@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Path` of `Harness::Harness::Output::Probe`; the parent router contract applies.
+//! - Leaf `Path` of `Harness::Harness::Output::Probe`; the parent router
+//!   contract applies.
 
 /// Resolves from `WATER_PROBE_PATH`, or `WaterDir` and the Land default.
 ///

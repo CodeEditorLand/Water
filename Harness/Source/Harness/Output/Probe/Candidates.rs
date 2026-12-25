@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Candidates` of `Harness::Harness::Output::Probe`; the parent router contract applies.
+//! - Leaf `Candidates` of `Harness::Harness::Output::Probe`; the parent router
+//!   contract applies.
 
 /// Candidate addon paths in priority order, including the Land default.
 pub fn Fn(WaterDir:&Path) -> Vec<PathBuf> {

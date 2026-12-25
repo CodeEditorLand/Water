@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Resolve_With` of `Harness::Harness::Output::Probe`; the parent router contract applies.
+//! - Leaf `Resolve_With` of `Harness::Harness::Output::Probe`; the parent
+//!   router contract applies.
 
 /// Pure resolution step with an explicit fallback path (for tests and callers
 /// that resolve the Land default elsewhere).
