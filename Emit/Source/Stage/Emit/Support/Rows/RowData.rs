@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: one resolved surface row: a generated map row or an authored
-//!   override row emitted into the override mirror (`Surface`, `Tile`,
-//!   `Match`, `Provider`, `State`).
+//!   override row emitted into the override mirror (`Surface`, `Tile`, `Match`,
+//!   `Provider`, `State`).
 //!
 //! ## Limits
 //!

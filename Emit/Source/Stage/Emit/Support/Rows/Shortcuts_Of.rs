@@ -36,12 +36,13 @@ pub(in super::super::super) fn Fn(
 		let Surface =
 			Item.get("Surface").and_then(|Item| Item.as_str()).unwrap_or("");
 
-		let Provider = Item
-			.get("Provider")
-			.and_then(|Item| Item.as_str())
-			.unwrap_or("Native");
-
-		if Surface.is_empty() || Provider != "Native" {
+		if Surface.is_empty()
+			|| Item
+				.get("Provider")
+				.and_then(|Item| Item.as_str())
+				.unwrap_or("Native")
+				!= "Native"
+		{
 			continue;
 		}
 
@@ -70,16 +71,18 @@ pub(in super::super::super) fn Fn(
 			let Args =
 				Entry.get("Args").and_then(|Item| Item.as_str()).unwrap_or("");
 
-			let Result = Entry
-				.get("Result")
-				.and_then(|Item| Item.as_str())
-				.unwrap_or("");
-
 			if Args.is_empty() {
 				continue;
 			}
 
-			Row.Entries.insert((Args.to_string(), Result.to_string()));
+			Row.Entries.insert((
+				Args.to_string(),
+				Entry
+					.get("Result")
+					.and_then(|Item| Item.as_str())
+					.unwrap_or("")
+					.to_string(),
+			));
 		}
 	}
 
