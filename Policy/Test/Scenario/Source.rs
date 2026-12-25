@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text`; each child owns its test.
+//! - Declares `Test_Source_Helpers_Compute_Paths_Positions_And_Collapsed_Text`;
+//!   each child owns its test.
 
 //! ## Limits
 //!
