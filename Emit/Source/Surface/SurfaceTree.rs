@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Surfaces::Fn(<WaterDir>) -> Result<Vec<String>, String>`: the sorted unique
-//!   exact `id` and canonical `surface` identities from
+//! - `Surfaces::Fn(<WaterDir>) -> Result<Vec<String>, String>`: the sorted
+//!   unique exact `id` and canonical `surface` identities from
 //!   `<WaterDir>/SurfaceTable.json` (dictionary aliases contribute both the
 //!   exact product `id` and the canonical schema symbol).
-//! - `Elements::Fn()` -> &'static [&'static str]`: the sorted Element names that
-//!   consume the shared TypeScript surface tree. The list is empty: `Wind`
+//! - `Elements::Fn()` -> &'static [&'static str]`: the sorted Element names
+//!   that consume the shared TypeScript surface tree. The list is empty: `Wind`
 //!   dropped its generated tree and no Element consumes one; `Emit::Fn` loops
 //!   this list and skips absent dirs.
-//! - `Write_Element::Fn(<Element>, <WaterDir>, <Name>) -> Result<usize, String>`
-//!   reads `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Artifact::Table::Fn`
-//!   identity rows) plus optional
+//! - `Write_Element::Fn(<Element>, <WaterDir>, <Name>) -> Result<usize,
+//!   String>` reads `<WaterDir>/SurfaceTable.json` (the shared
+//!   `Core::Surface::Artifact::Table::Fn` identity rows) plus optional
 //!   `<WaterDir>/{Policy,Shortcuts,UI,Protocol}.json` and writes
 //!   `<Element>/Configuration/Generated/SurfaceTable.ts`, `Module.ts` and the
 //!   present typed tables `Policy.ts`/`Shortcuts.ts`/`UI.ts`/ `Protocol.ts`,
@@ -22,13 +22,12 @@
 //!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` by patching
 //!   the authored `SurfaceTable.ts` skeleton through the TypeScript machine:
 //!   OXC parses the skeleton, replaces only the `SURFACE_TABLE` initialiser
-//!   with a typed `Model::Value::Enum`, renders it through OXC codegen and typechecks
-//!   the result with tsrs.
+//!   with a typed `Model::Value::Enum`, renders it through OXC codegen and
+//!   typechecks the result with tsrs.
 //! - `MUST` emit the present typed tables from `Emit::Tables::Read::Fn` /
-//!   `Emit::Tables::Write::Fn` and re-export
-//!   every emitted module from `Module.ts` in sorted order through a TypeScript
-//!   `Model::Module::Struct` (authored re-export text sections) parsed and typechecked
-//!   by the machine.
+//!   `Emit::Tables::Write::Fn` and re-export every emitted module from
+//!   `Module.ts` in sorted order through a TypeScript `Model::Module::Struct`
+//!   (authored re-export text sections) parsed and typechecked by the machine.
 //! - `MUST` scaffold `<Element>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.
@@ -67,9 +66,15 @@
 //! `Surfaces` and `Write_Element`; each leaf owns its item.
 
 pub mod Elements;
+
 pub mod Manifest;
+
 pub mod Read;
+
 pub mod Source;
+
 pub mod SurfaceTable_Skeleton;
+
 pub mod Surfaces;
+
 pub mod Write_Element;

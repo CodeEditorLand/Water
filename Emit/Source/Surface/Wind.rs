@@ -7,9 +7,10 @@
 //!   callers. Wind no longer consumes a generated tree and `Emit::Fn` does not
 //!   call this delegate (`SurfaceTree::Elements::Fn()` is empty); the function
 //!   remains for direct use and contract tests. It reads
-//!   `<WaterDir>/SurfaceTable.json` (the shared `Core::Surface::Artifact::Table::Fn`
-//!   identity rows) and writes `<Wind>/Configuration/Generated/SurfaceTable.ts`
-//!   and `Module.ts`, returning the number of generated files emitted.
+//!   `<WaterDir>/SurfaceTable.json` (the shared
+//!   `Core::Surface::Artifact::Table::Fn` identity rows) and writes
+//!   `<Wind>/Configuration/Generated/SurfaceTable.ts` and `Module.ts`,
+//!   returning the number of generated files emitted.
 //! - `MUST` emit `SurfaceTable.ts` with the product-filtered shared rows, a
 //!   `SurfaceRow` interface, a literal `SurfaceID` union derived from the rows,
 //!   `SURFACE_IDS`, a `SURFACE_BY_ID` registry and `FindSurface` through the
