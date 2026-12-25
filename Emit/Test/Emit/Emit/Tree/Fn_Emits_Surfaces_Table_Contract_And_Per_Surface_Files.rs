@@ -2,15 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Tree::Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Tree::Fn_Emits_Surfaces_Table_Contract_And_Per_Surface_Files`
+//!   of `Emit::Test`; the parent router contract applies.
 
 /// Checks the emitted files, row table, contract runtime and default module.
 #[test]
 fn Fn() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
@@ -33,7 +36,10 @@ fn Fn() {
 
 		assert!(Path.is_file(), "missing emitted {Name}");
 
-		crate::Support::Text::Parse::Fn(Name, &std::fs::read_to_string(&Path).expect("read"));
+		crate::Support::Text::Parse::Fn(
+			Name,
+			&std::fs::read_to_string(&Path).expect("read"),
+		);
 	}
 
 	let SurfacesText =
@@ -178,21 +184,27 @@ fn Fn() {
 	let ModuleFlat = crate::Support::Text::Squash::Fn(&Module);
 
 	assert!(
-		ModuleFlat.contains(&crate::Support::Text::Squash::Fn("#[path = \"Contract.rs\"]")),
+		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(
+			"#[path = \"Contract.rs\"]"
+		)),
 		"{Module}"
 	);
 
 	assert!(ModuleFlat.contains("pubmodContract;"), "{Module}");
 
 	assert!(
-		ModuleFlat.contains(&crate::Support::Text::Squash::Fn("#[path = \"Surfaces.rs\"]")),
+		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(
+			"#[path = \"Surfaces.rs\"]"
+		)),
 		"{Module}"
 	);
 
 	assert!(ModuleFlat.contains("pubmodSurfaces;"), "{Module}");
 
 	assert!(
-		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(&format!("#[path = \"{Surface}.rs\"]"))),
+		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
+			"#[path = \"{Surface}.rs\"]"
+		))),
 		"{Module}"
 	);
 
@@ -222,5 +234,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

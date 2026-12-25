@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Tree::Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Tree::Fn_Manifest_Cleans_Stale_And_Keeps_Manual_Files` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks manifest-driven stale cleanup and preservation of manual files.
 #[test]
@@ -11,8 +12,10 @@ fn Fn() {
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(First, "exact")], Some(&[First, Second]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(First, "exact")],
+		Some(&[First, Second]),
+	);
 
 	let Overlay = WaterDir.join("Generated").join("Water");
 
@@ -42,7 +45,10 @@ fn Fn() {
 
 	std::fs::remove_file(Overlay.join("Overlay.md")).expect("remove overlay");
 
-	crate::Support::Fixture::Write_Map::Fn(&WaterDir, &[crate::Support::Fixture::Row::Fn(Second, "exact")]);
+	crate::Support::Fixture::Write_Map::Fn(
+		&WaterDir,
+		&[crate::Support::Fixture::Row::Fn(Second, "exact")],
+	);
 
 	assert_eq!(
 		Emit::Fn(&Mountain, &WaterDir).expect("second emit"),
@@ -91,5 +97,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

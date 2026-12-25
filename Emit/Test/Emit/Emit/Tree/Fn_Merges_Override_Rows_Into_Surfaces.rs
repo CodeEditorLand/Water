@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Tree::Fn_Merges_Override_Rows_Into_Surfaces` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Tree::Fn_Merges_Override_Rows_Into_Surfaces` of `Emit::Test`;
+//!   the parent router contract applies.
 
 /// Checks override rows emit into the override mirror by `Surface`, stay
 /// sorted, and never rewrite generated rows.
@@ -12,8 +13,10 @@ fn Fn() {
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(First, "exact")], Some(&[First, Second]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(First, "exact")],
+		Some(&[First, Second]),
+	);
 
 	crate::Support::Override::Write_Overrides::Fn(
 		&WaterDir,
@@ -48,7 +51,11 @@ fn Fn() {
 	let SurfacesFlat = crate::Support::Text::Squash::Fn(&SurfacesText);
 
 	assert_eq!(
-		SurfacesFlat.matches(&crate::Support::Text::Squash::Fn(&format!("Surface:\"{First}\""))).count(),
+		SurfacesFlat
+			.matches(&crate::Support::Text::Squash::Fn(&format!(
+				"Surface:\"{First}\""
+			)))
+			.count(),
 		1,
 		"generated row must appear once: {SurfacesText}"
 	);
@@ -65,7 +72,9 @@ fn Fn() {
 	);
 
 	assert!(
-		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!("Surface:\"{Second}\""))),
+		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
+			"Surface:\"{Second}\""
+		))),
 		"{SurfacesText}"
 	);
 
@@ -98,10 +107,14 @@ fn Fn() {
 
 	assert!(
 		OverrideFlat
-			.find(&crate::Support::Text::Squash::Fn(&format!("Row{{Surface:\"{First}\"")))
+			.find(&crate::Support::Text::Squash::Fn(&format!(
+				"Row{{Surface:\"{First}\""
+			)))
 			.expect("first row")
 			< OverrideFlat
-				.find(&crate::Support::Text::Squash::Fn(&format!("Row{{Surface:\"{Second}\"")))
+				.find(&crate::Support::Text::Squash::Fn(&format!(
+					"Row{{Surface:\"{Second}\""
+				)))
 				.expect("second row"),
 		"override rows must be sorted by Surface"
 	);
@@ -127,5 +140,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

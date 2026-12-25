@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Tree::Fn_Output_Is_Deterministic` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Tree::Fn_Output_Is_Deterministic` of `Emit::Test`; the parent
+//!   router contract applies.
 
 /// Checks byte-identical output across independent and reordered runs.
 #[test]
@@ -11,11 +12,21 @@ fn Fn() {
 
 	let B = "VSCodeAPI/window/showWarningMessage";
 
-	let (RootOne, MountainOne, WaterOne) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(B, "exact"), crate::Support::Fixture::Row::Fn(A, "exact")], Some(&[A, B]));
+	let (RootOne, MountainOne, WaterOne) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(B, "exact"),
+			crate::Support::Fixture::Row::Fn(A, "exact"),
+		],
+		Some(&[A, B]),
+	);
 
-	let (RootTwo, MountainTwo, WaterTwo) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(A, "exact"), crate::Support::Fixture::Row::Fn(B, "exact")], Some(&[A, B]));
+	let (RootTwo, MountainTwo, WaterTwo) = crate::Support::Fixture::Setup::Fn(
+		&[
+			crate::Support::Fixture::Row::Fn(A, "exact"),
+			crate::Support::Fixture::Row::Fn(B, "exact"),
+		],
+		Some(&[A, B]),
+	);
 
 	assert_eq!(Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 6);
 
@@ -49,10 +60,14 @@ fn Fn() {
 
 	assert!(
 		SurfacesFlat
-			.find(&crate::Support::Text::Squash::Fn(&format!("Row{{Surface:\"{A}\"")))
+			.find(&crate::Support::Text::Squash::Fn(&format!(
+				"Row{{Surface:\"{A}\""
+			)))
 			.expect("A row")
 			< SurfacesFlat
-				.find(&crate::Support::Text::Squash::Fn(&format!("Row{{Surface:\"{B}\"")))
+				.find(&crate::Support::Text::Squash::Fn(&format!(
+					"Row{{Surface:\"{B}\""
+				)))
 				.expect("B row"),
 		"table must be sorted by Surface"
 	);
@@ -73,7 +88,13 @@ fn Fn() {
 	let MatrixBefore =
 		std::fs::read_to_string(OutOne.join("Matrix.rs")).expect("matrix");
 
-	crate::Support::Fixture::Write_Map::Fn(&WaterOne, &[crate::Support::Fixture::Row::Fn(A, "exact"), crate::Support::Fixture::Row::Fn(B, "exact")]);
+	crate::Support::Fixture::Write_Map::Fn(
+		&WaterOne,
+		&[
+			crate::Support::Fixture::Row::Fn(A, "exact"),
+			crate::Support::Fixture::Row::Fn(B, "exact"),
+		],
+	);
 
 	Emit::Fn(&MountainOne, &WaterOne).expect("re-emit");
 
@@ -98,5 +119,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

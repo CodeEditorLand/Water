@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Tree::emitted_tile_is_inlined_and_stable` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Tree::emitted_tile_is_inlined_and_stable` of `Emit::Test`; the
+//!   parent router contract applies.
 
 /// A generated Rust tile with a single-use binding is written inlined, and a
 /// second write leaves the bytes unchanged.
@@ -28,5 +29,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

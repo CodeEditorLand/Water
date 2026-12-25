@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Tree::Emit_Preserves_And_Indexes_Destination_Authored_Files` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Tree::Emit_Preserves_And_Indexes_Destination_Authored_Files`
+//!   of `Emit::Test`; the parent router contract applies.
 
 /// Proves pre-existing hand-authored override modules in the destination tree
 /// are preserved and indexed into `Override/Module.rs` and
@@ -11,14 +12,18 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
-	let (_Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (_Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let OverrideOut =
 		Mountain.join("Configuration").join("Override").join("Water");
 
-	std::fs::create_dir_all(crate::Support::Override::Override_Root::Fn(&WaterDir))
-		.expect("create source override root");
+	std::fs::create_dir_all(crate::Support::Override::Override_Root::Fn(
+		&WaterDir,
+	))
+	.expect("create source override root");
 
 	std::fs::create_dir_all(&OverrideOut).expect("create destination override");
 
@@ -54,13 +59,16 @@ fn Fn() {
 		.expect("override matrix");
 
 	assert!(
-		crate::Support::Text::Squash::Fn(&Matrix).contains(&crate::Support::Text::Squash::Fn(
-			"(\"Mountain/HandAuthored\", \"VSCodeAPI/hand\", \"override\",)"
-		)),
+		crate::Support::Text::Squash::Fn(&Matrix).contains(
+			&crate::Support::Text::Squash::Fn(
+				"(\"Mountain/HandAuthored\", \"VSCodeAPI/hand\", \"override\",)"
+			)
+		),
 		"destination-authored row must be in the matrix: {Matrix}"
 	);
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

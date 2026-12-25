@@ -2,15 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Tree::Fn_Emits_Override_Readme_Example_And_Row_Merge` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Tree::Fn_Emits_Override_Readme_Example_And_Row_Merge` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks the override README example, copied override module and row merge.
 #[test]
 fn Fn() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let OverrideRoot = crate::Support::Override::Override_Root::Fn(&WaterDir);
 
@@ -94,21 +97,26 @@ fn Fn() {
 		.expect("override matrix");
 
 	assert!(
-		crate::Support::Text::Squash::Fn(&OverrideMatrix).contains(&crate::Support::Text::Squash::Fn(&format!(
-			"(\"Mountain/{Surface}\", \"{Surface}\", \"exact\",)"
-		))),
+		crate::Support::Text::Squash::Fn(&OverrideMatrix).contains(
+			&crate::Support::Text::Squash::Fn(&format!(
+				"(\"Mountain/{Surface}\", \"{Surface}\", \"exact\",)"
+			))
+		),
 		"{OverrideMatrix}"
 	);
 
-	let SurfacesText =
-		std::fs::read_to_string(crate::Support::Override::Generated::Fn(&Mountain).join("Surfaces.rs"))
-			.expect("surfaces");
+	let SurfacesText = std::fs::read_to_string(
+		crate::Support::Override::Generated::Fn(&Mountain).join("Surfaces.rs"),
+	)
+	.expect("surfaces");
 
 	assert!(
-		crate::Support::Text::Squash::Fn(&SurfacesText).contains(&crate::Support::Text::Squash::Fn(&format!(
-			"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
+		crate::Support::Text::Squash::Fn(&SurfacesText).contains(
+			&crate::Support::Text::Squash::Fn(&format!(
+				"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
 			 exact\",Provider:\"Passthrough\",State:\"ProductTile\""
-		))),
+			))
+		),
 		"{SurfacesText}"
 	);
 
@@ -122,10 +130,12 @@ fn Fn() {
 	.expect("override surfaces");
 
 	assert!(
-		crate::Support::Text::Squash::Fn(&OverrideText).contains(&crate::Support::Text::Squash::Fn(&format!(
-			"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
+		crate::Support::Text::Squash::Fn(&OverrideText).contains(
+			&crate::Support::Text::Squash::Fn(&format!(
+				"Row{{Surface:\"{Surface}\",Tile:\"Mountain/{Surface}\",Match:\"\
 			 exact\",Provider:\"Native\",State:\"Override\""
-		))),
+			))
+		),
 		"{OverrideText}"
 	);
 
@@ -133,5 +143,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
