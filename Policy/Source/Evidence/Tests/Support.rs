@@ -6,10 +6,10 @@
 //! - `Collect_Both` runs both collectors over one parsed program.
 //! - `Sort_Scenarios` sorts scenario rows by file, span start, kind and name
 //!   and drops equal rows.
-//! - `Insert_Evidence` keeps `Mock` evidence only in files that also contain
-//!   an interactive reference, then inserts rows keyed by file and span facts.
-//! - `Deduped` removes rows sharing file, span start, kind and name, keeping the
-//!   first in sorted order.
+//! - `Insert_Evidence` keeps `Mock` evidence only in files that also contain an
+//!   interactive reference, then inserts rows keyed by file and span facts.
+//! - `Deduped` removes rows sharing file, span start, kind and name, keeping
+//!   the first in sorted order.
 //!
 //! ## Limits
 //!
