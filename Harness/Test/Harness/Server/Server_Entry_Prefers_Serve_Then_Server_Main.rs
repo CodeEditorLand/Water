@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Server::Server_Entry_Prefers_Serve_Then_Server_Main` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Server::Server_Entry_Prefers_Serve_Then_Server_Main` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Server::Entry` refuses a missing entry and prefers `serve.js` over
 /// `out/server-main.js`.
@@ -10,13 +11,19 @@
 fn Fn() {
 	let Root = tempfile::tempdir().unwrap();
 
-	assert_eq!(Server::Tree::Entry::Fn(Root.path()).unwrap_err(), "Server_Entry_Missing");
+	assert_eq!(
+		Server::Tree::Entry::Fn(Root.path()).unwrap_err(),
+		"Server_Entry_Missing"
+	);
 
 	std::fs::create_dir_all(Root.path().join("out")).unwrap();
 
 	std::fs::write(Root.path().join("out/server-main.js"), "//").unwrap();
 
-	assert_eq!(Server::Tree::Entry::Fn(Root.path()).unwrap(), "out/server-main.js");
+	assert_eq!(
+		Server::Tree::Entry::Fn(Root.path()).unwrap(),
+		"out/server-main.js"
+	);
 
 	std::fs::write(Root.path().join("serve.js"), "//").unwrap();
 

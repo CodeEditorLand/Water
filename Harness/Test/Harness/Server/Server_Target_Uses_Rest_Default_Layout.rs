@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Server::Server_Target_Uses_Rest_Default_Layout` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Server::Server_Target_Uses_Rest_Default_Layout` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Server::Target` ends in `Target/Microsoft/VSCode`.
 #[test]
 fn Fn() {
 	assert!(
-		Server::Tree::Target::Fn(Path::new("/rest")).ends_with("Target/Microsoft/VSCode")
+		Server::Tree::Target::Fn(Path::new("/rest"))
+			.ends_with("Target/Microsoft/VSCode")
 	);
 }
 

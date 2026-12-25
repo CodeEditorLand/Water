@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Server::Server_Reusable_Tree_Requires_Entry_And_Manifest` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Server::Server_Reusable_Tree_Requires_Entry_And_Manifest` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Server::Reusable_Tree` requires both an entry and
 /// `extensions.manifest.json`.

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Server::Server_Reusable_Resolves_Rest_Target_Tree` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Server::Server_Reusable_Resolves_Rest_Target_Tree` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Server::Reusable` finds a tree under
 /// `<Rest>/Target/Microsoft/VSCode` unless `WATER_REBUILD=1`.
