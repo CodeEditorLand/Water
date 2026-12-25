@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Observed_Of` of `Reverse::Reverse::Input`; the parent router contract applies.
+//! - Leaf `Observed_Of` of `Reverse::Reverse::Input`; the parent router
+//!   contract applies.
 
 /// Observed normalized surfaces and raw unmatched ports from the events file.
 pub(in crate::Reverse) fn Fn(

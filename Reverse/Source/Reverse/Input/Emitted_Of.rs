@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emitted_Of` of `Reverse::Reverse::Input`; the parent router contract applies.
+//! - Leaf `Emitted_Of` of `Reverse::Reverse::Input`; the parent router contract
+//!   applies.
 
 /// Emitted surfaces from exact `Map/Mountain.json` rows (`surface`,
 /// `candidate`, `tile`). Fuzzy/none rows are gap rows and are not emitted.
