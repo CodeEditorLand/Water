@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Read::Policy_Rows` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Read::Policy_Rows` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Reads and validates `<WaterDir>/Policy.json`.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
@@ -64,11 +65,16 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
 
-use crate::Tables::Field::Flag_Field::Fn as Flag_Field;
-use crate::Tables::Row::PolicyRow::Struct as PolicyRow;
-use crate::Tables::Field::Read_Optional::Fn as Read_Optional;
-use crate::Tables::Field::Text_Field::Fn as Text_Field;
+use crate::Tables::{
+	Field::{
+		Flag_Field::Fn as Flag_Field,
+		Read_Optional::Fn as Read_Optional,
+		Text_Field::Fn as Text_Field,
+	},
+	Row::PolicyRow::Struct as PolicyRow,
+};
