@@ -54,9 +54,6 @@ pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
 	Ok(Shared)
 }
 
-use std::{
-	path::Path,
-	sync::Arc,
-};
+use std::{path::Path, sync::Arc};
 
 use redb::Database;

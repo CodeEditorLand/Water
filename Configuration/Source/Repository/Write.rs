@@ -5,13 +5,14 @@
 //! - `Canonical::Fn(Tile:&crate::Tile::Struct) -> String`: renders the tile
 //!   through the private `Row` view with `serde_json` and appends `\n`; a
 //!   serialization error falls back to an empty body (`unwrap_or_default`).
-//! - `Fn(Repository:&crate::Repository::Handle::Struct, Tile:&crate::Tile::Struct) ->
-//!   Result<String, String>`: chooses the clone path when `Depth > 0 &&
-//!   Parent.is_some()` and the base path otherwise, reads the current `Tile`
-//!   table value at `Tile.ID` (missing table treated as `None`), applies
-//!   `Repository::Merge`, returns `Ok("Unchanged")` on a digest match,
-//!   otherwise inserts the row into redb in one write transaction, commits,
-//!   writes the projection file via `File::Write`, and returns `Ok("Written")`.
+//! - `Fn(Repository:&crate::Repository::Handle::Struct,
+//!   Tile:&crate::Tile::Struct) -> Result<String, String>`: chooses the clone
+//!   path when `Depth > 0 && Parent.is_some()` and the base path otherwise,
+//!   reads the current `Tile` table value at `Tile.ID` (missing table treated
+//!   as `None`), applies `Repository::Merge`, returns `Ok("Unchanged")` on a
+//!   digest match, otherwise inserts the row into redb in one write
+//!   transaction, commits, writes the projection file via `File::Write`, and
+//!   returns `Ok("Written")`.
 //! - Refuses a conflicting row with `Digest_Conflict` propagated from
 //!   `Repository::Merge` (mechanism: `Result`/`?`).
 //! - Refuses database, table, or file errors with their error strings
