@@ -4,9 +4,9 @@
 //!
 //! - `Struct`: one collected libuv loop snapshot: `Available` (true when libuv
 //!   symbols resolved and the loop was walked), `Handles` (collected handle
-//!   type names, at most `Max_Handles::Const`), `Alive` (true when `uv_loop_alive`
-//!   reported pending work) and `Now` (loop time in milliseconds from
-//!   `uv_now`).
+//!   type names, at most `Max_Handles::Const`), `Alive` (true when
+//!   `uv_loop_alive` reported pending work) and `Now` (loop time in
+//!   milliseconds from `uv_now`).
 //!
 //! ## Limits
 //!

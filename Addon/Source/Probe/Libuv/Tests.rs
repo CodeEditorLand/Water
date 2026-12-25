@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Checks that formatting sorts names and counts duplicates, an empty list
-//!   formats as the empty string, collecting outside a Node host degrades to
-//!   an unavailable snapshot, and recording while unarmed returns the count.
+//!   formats as the empty string, collecting outside a Node host degrades to an
+//!   unavailable snapshot, and recording while unarmed returns the count.
 //! - Leaves: `Format_Counts_And_Sorts_Handles`, `Format_Empty_Is_Empty`,
 //!   `Collect_Without_Node_Is_Unavailable_And_Empty`,
 //!   `Snapshot_When_Unarmed_Returns_Count`.

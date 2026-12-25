@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn() -> Snapshot::Struct`: resolves the libuv symbols and walks the
-//!   default loop, returning up to `Max_Handles::Const` handle type names (closing
-//!   handles suffixed `:closing`), whether the loop is alive and `uv_now`; an
-//!   unavailable libuv degrades to an unavailable snapshot.
-//! - `MUST` degrade to an unavailable snapshot when any libuv symbol is
-//!   missing (mechanism: `Option` from `Resolve::Fn`).
+//!   default loop, returning up to `Max_Handles::Const` handle type names
+//!   (closing handles suffixed `:closing`), whether the loop is alive and
+//!   `uv_now`; an unavailable libuv degrades to an unavailable snapshot.
+//! - `MUST` degrade to an unavailable snapshot when any libuv symbol is missing
+//!   (mechanism: `Option` from `Resolve::Fn`).
 //!
 //! ## Limits
 //!
@@ -58,6 +58,7 @@ pub fn Fn() -> Snapshot {
 	Snapshot { Available:true, Handles:State.Handles, Alive, Now }
 }
 
-use super::Snapshot::Struct as Snapshot;
-use super::Support::Record::Walk_State::Struct as WalkState;
-use super::Support::{Resolve, Walk};
+use super::{
+	Snapshot::Struct as Snapshot,
+	Support::{Record::Walk_State::Struct as WalkState, Resolve, Walk},
+};

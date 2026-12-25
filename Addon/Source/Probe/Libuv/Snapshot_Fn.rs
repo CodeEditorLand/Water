@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> napi::Result<u32>` (`uv_snapshot`): records one `Libuv/handles`
-//!   row through `Native::Record` when armed and returns the number of
-//!   handles; unavailable libuv records `unavailable` in the args.
+//!   row through `Native::Record` when armed and returns the number of handles;
+//!   unavailable libuv records `unavailable` in the args.
 //! - Refuses a ring push, live or durable append failure as a typed napi error
 //!   (mechanism: `napi::Result` via `map_err`).
 //!
