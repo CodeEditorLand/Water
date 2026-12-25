@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::EventRow` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Support::EventRow` of `Harness::Test::Harness`; the parent router
+//!   contract applies.
 
 /// Builds one serialized event row for store tests.
 pub fn Fn(Port:&str, PID:u32) -> serde_json::Value {

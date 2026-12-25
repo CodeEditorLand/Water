@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::EditorTree` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Support::EditorTree` of `Harness::Test::Harness`; the parent router
+//!   contract applies.
 
 /// Creates a temp Editor tree with `src/` and an empty `package.json`.
 pub fn Fn() -> tempfile::TempDir {

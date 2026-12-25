@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::EventMeta` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Support::EventMeta` of `Harness::Test::Harness`; the parent router
+//!   contract applies.
 
 /// Builds durable-store session metadata for tests.
 pub fn Fn(Path:&str, Parser:&str) -> ::Events::Ledger::Durable::Meta::Struct {
