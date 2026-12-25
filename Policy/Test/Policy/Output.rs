@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `DeterminismByteIdentical`, `CorroborationEvidenceFromEditorTests`; each child owns its test.
+//! - Declares `DeterminismByteIdentical`,
+//!   `CorroborationEvidenceFromEditorTests`; each child owns its test.
 
 //! ## Limits
 //!
@@ -10,5 +11,6 @@
 
 #[path = "Output/DeterminismByteIdentical.rs"]
 pub mod DeterminismByteIdentical;
+
 #[path = "Output/CorroborationEvidenceFromEditorTests.rs"]
 pub mod CorroborationEvidenceFromEditorTests;

@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `CountsMatchPolicy`, `ExactClassifications`; each child owns its test.
+//! - Declares `CountsMatchPolicy`, `ExactClassifications`; each child owns its
+//!   test.
 
 //! ## Limits
 //!
@@ -10,5 +11,6 @@
 
 #[path = "Counts/CountsMatchPolicy.rs"]
 pub mod CountsMatchPolicy;
+
 #[path = "Counts/ExactClassifications.rs"]
 pub mod ExactClassifications;

@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `RefusesMissingEditor`, `RefusesMissingSource`; each child owns its test.
+//! - Declares `RefusesMissingEditor`, `RefusesMissingSource`; each child owns
+//!   its test.
 
 //! ## Limits
 //!
@@ -10,5 +11,6 @@
 
 #[path = "Refuse/RefusesMissingEditor.rs"]
 pub mod RefusesMissingEditor;
+
 #[path = "Refuse/RefusesMissingSource.rs"]
 pub mod RefusesMissingSource;

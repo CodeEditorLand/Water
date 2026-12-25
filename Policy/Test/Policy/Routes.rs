@@ -2,7 +2,9 @@
 
 //! ## Contract
 //!
-//! - Declares `RouteRowsCoverShapesAndDictionaryNodes`, `MissingDictionaryKeepsShapeRows`, `RefusesMalformedDictionary`; each child owns its test.
+//! - Declares `RouteRowsCoverShapesAndDictionaryNodes`,
+//!   `MissingDictionaryKeepsShapeRows`, `RefusesMalformedDictionary`; each
+//!   child owns its test.
 
 //! ## Limits
 //!
@@ -10,7 +12,9 @@
 
 #[path = "Routes/RouteRowsCoverShapesAndDictionaryNodes.rs"]
 pub mod RouteRowsCoverShapesAndDictionaryNodes;
+
 #[path = "Routes/MissingDictionaryKeepsShapeRows.rs"]
 pub mod MissingDictionaryKeepsShapeRows;
+
 #[path = "Routes/RefusesMalformedDictionary.rs"]
 pub mod RefusesMalformedDictionary;
