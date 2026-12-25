@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Gate::Naming_Gate_Refuses_Unknown_Identifier` of `Reverse::Test::Reverse`; the parent router contract applies.
+//! - Leaf `Gate::Naming_Gate_Refuses_Unknown_Identifier` of
+//!   `Reverse::Test::Reverse`; the parent router contract applies.
 
 /// Asserts gate acceptance and refusal messages and exact normalization
 /// without case folding or token overlap.
@@ -114,13 +115,9 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use ::Reverse::{
 	Identity::{
 		Aliases,
@@ -135,13 +132,10 @@ use ::Reverse::{
 	},
 	Reverse,
 };
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
