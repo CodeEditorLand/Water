@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Generator::Write_Matches_Checked_In_Fixture` of `ResearchKeys::Test::Keys`; the parent router contract applies.
+//! - Leaf `Generator::Write_Matches_Checked_In_Fixture` of
+//!   `ResearchKeys::Test::Keys`; the parent router contract applies.
 
 /// Proves `Write` is deterministic and matches the checked-in fixture.
 #[test]
@@ -11,11 +12,13 @@ fn Fn() {
 
 	let First_Dir = tempfile::tempdir().expect("temp dir");
 
-	let First = Keys::Entry::Write::Fn(&Water, First_Dir.path()).expect("write keys");
+	let First =
+		Keys::Entry::Write::Fn(&Water, First_Dir.path()).expect("write keys");
 
 	let Second_Dir = tempfile::tempdir().expect("temp dir");
 
-	let Second = Keys::Entry::Write::Fn(&Water, Second_Dir.path()).expect("write keys");
+	let Second =
+		Keys::Entry::Write::Fn(&Water, Second_Dir.path()).expect("write keys");
 
 	assert_eq!(First.Total, 3665);
 
@@ -58,15 +61,19 @@ fn Fn() {
 
 	assert_eq!(
 		Json_First,
-		Hosted::File::Bytes::Fn(&crate::Support::Crate_Root::Fn().join("Keys.json"))
-			.expect("checked-in Keys.json exists"),
+		Hosted::File::Bytes::Fn(
+			&crate::Support::Crate_Root::Fn().join("Keys.json")
+		)
+		.expect("checked-in Keys.json exists"),
 		"checked-in Keys.json must be fresh"
 	);
 
 	assert_eq!(
 		Rust_First,
-		Hosted::File::Bytes::Fn(&crate::Support::Crate_Root::Fn().join("Keys.rs"))
-			.expect("checked-in Keys.rs exists"),
+		Hosted::File::Bytes::Fn(
+			&crate::Support::Crate_Root::Fn().join("Keys.rs")
+		)
+		.expect("checked-in Keys.rs exists"),
 		"checked-in Keys.rs must be fresh"
 	);
 }
@@ -74,5 +81,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use ResearchKeys::{Keys, Row::Row};
