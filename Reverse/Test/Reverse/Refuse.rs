@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Refuses_Missing_Inputs_And_Malformed_JSON`; each child owns its test.
+//! - Declares `Refuses_Missing_Inputs_And_Malformed_JSON`; each child owns its
+//!   test.
 
 //! ## Limits
 //!

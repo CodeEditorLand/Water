@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Naming_Gate_Refuses_Unknown_Identifier`; each child owns its test.
+//! - Declares `Naming_Gate_Refuses_Unknown_Identifier`; each child owns its
+//!   test.
 
 //! ## Limits
 //!

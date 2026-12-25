@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Dictionary_Aliases_Are_Deduplicated_From_Declared`; each child owns its test.
+//! - Declares `Dictionary_Aliases_Are_Deduplicated_From_Declared`; each child
+//!   owns its test.
 
 //! ## Limits
 //!
