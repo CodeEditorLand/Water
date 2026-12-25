@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Read::Unobservable_Witnesses` of `Flow::Corroboration`; the parent router contract applies.
+//! - Leaf `Read::Unobservable_Witnesses` of `Flow::Corroboration`; the parent
+//!   router contract applies.
 
 pub(in crate::Corroboration) fn Fn(
 	Target:&Path,
@@ -59,15 +60,25 @@ pub(in crate::Corroboration) fn Fn(
 }
 
 use std::path::{Path, PathBuf};
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
-use crate::Corroboration::Row::Struct as Row;
-use crate::Corroboration::Target::Target_Dir::Fn as Target_Dir;
-use crate::Corroboration::Target::Witness_Of::Fn as Witness_Of;
-use crate::Corroboration::Read::Policy_Witnesses::Fn as Policy_Witnesses;
-use crate::Corroboration::Target::Normalize_Oracle::Fn as Normalize_Oracle;
-use crate::Corroboration::Read::Oracle_Surfaces::Fn as Oracle_Surfaces;
-use crate::Corroboration::Read::Replay_Surfaces::Fn as Replay_Surfaces;
-use crate::Corroboration::Read::Probe_Ports::Fn as Probe_Ports;
-use crate::Corroboration::Rows_Of::Fn as Rows_Of;
-use crate::RouteState::Input::Strings_Of::Fn as Strings_Of;
+
+use crate::{
+	Corroboration::{
+		Read::{
+			Oracle_Surfaces::Fn as Oracle_Surfaces,
+			Policy_Witnesses::Fn as Policy_Witnesses,
+			Probe_Ports::Fn as Probe_Ports,
+			Replay_Surfaces::Fn as Replay_Surfaces,
+		},
+		Row::Struct as Row,
+		Rows_Of::Fn as Rows_Of,
+		Target::{
+			Normalize_Oracle::Fn as Normalize_Oracle,
+			Target_Dir::Fn as Target_Dir,
+			Witness_Of::Fn as Witness_Of,
+		},
+	},
+	RouteState::Input::Strings_Of::Fn as Strings_Of,
+};
