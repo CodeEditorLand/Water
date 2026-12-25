@@ -22,7 +22,10 @@ pub(super) fn Fn(Ledger:&mut Value) -> Result<(usize, usize), String> {
 	let mut Lists:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for State in super::States::Fn() {
-		Lists.insert(RouteState::Switch::State_Name::Fn(State).to_string(), Vec::new());
+		Lists.insert(
+			RouteState::Switch::State_Name::Fn(State).to_string(),
+			Vec::new(),
+		);
 	}
 
 	let mut Corroboration_Rows:usize = 0;
@@ -48,11 +51,12 @@ pub(super) fn Fn(Ledger:&mut Value) -> Result<(usize, usize), String> {
 		Lists
 			.entry(
 				RouteState::Switch::State_Name::Fn(
-					RouteState::Switch::State_Parse::Fn(State_Text).ok_or_else(|| {
-						format!(
-							"Promotion refused: Unknown_State: {Surface} = {State_Text}"
-						)
-					})?,
+					RouteState::Switch::State_Parse::Fn(State_Text)
+						.ok_or_else(|| {
+							format!(
+								"Promotion refused: Unknown_State: {Surface} = {State_Text}"
+							)
+						})?,
 				)
 				.to_string(),
 			)
