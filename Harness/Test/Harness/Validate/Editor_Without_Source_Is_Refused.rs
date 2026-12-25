@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::Editor_Without_Source_Is_Refused` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Validate::Editor_Without_Source_Is_Refused` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves an Editor without `src/` is refused as `Editor_Source_Missing`.
 #[tokio::test]

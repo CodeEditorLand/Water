@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::Editor_Without_Package_JSON_Is_Refused` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Validate::Editor_Without_Package_JSON_Is_Refused` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves an Editor without `package.json` is refused as
 /// `Editor_Package_Missing`.

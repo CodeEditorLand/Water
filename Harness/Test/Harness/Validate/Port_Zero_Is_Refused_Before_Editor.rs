@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::Port_Zero_Is_Refused_Before_Editor` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Validate::Port_Zero_Is_Refused_Before_Editor` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves port `0` is refused as `Port_Invalid` before the Editor is checked.
 #[tokio::test]

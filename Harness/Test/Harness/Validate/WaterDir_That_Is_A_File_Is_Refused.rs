@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::WaterDir_That_Is_A_File_Is_Refused` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Validate::WaterDir_That_Is_A_File_Is_Refused` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves a file at the Water directory path is refused as `WaterDir_Invalid`.
 #[tokio::test]

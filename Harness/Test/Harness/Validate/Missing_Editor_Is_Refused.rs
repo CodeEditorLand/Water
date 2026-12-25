@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::Missing_Editor_Is_Refused` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Validate::Missing_Editor_Is_Refused` of `Harness::Test::Harness`;
+//!   the parent router contract applies.
 
 /// Proves a missing Editor directory is refused as `Editor_Missing`.
 #[tokio::test]

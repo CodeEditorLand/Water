@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::Port_Validation_Accepts_Non_Zero` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Validate::Port_Validation_Accepts_Non_Zero` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Validate::Port` refuses `0` and accepts `1..=65535`.
 #[test]

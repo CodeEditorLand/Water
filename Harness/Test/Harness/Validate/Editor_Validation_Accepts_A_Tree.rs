@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::Editor_Validation_Accepts_A_Tree` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Validate::Editor_Validation_Accepts_A_Tree` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Validate::Editor` accepts a tree with `src/` and refuses a missing
 /// path.

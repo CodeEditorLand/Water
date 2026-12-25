@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::WaterDir_Validation_Refuses_Empty_Path` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Validate::WaterDir_Validation_Refuses_Empty_Path` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Validate::WaterDir` refuses an empty path.
 #[test]
