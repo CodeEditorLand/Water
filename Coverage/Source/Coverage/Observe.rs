@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Emitted_Of::Fn`: emitted surfaces from exact map rows and generated
-//!   Water artifacts.
+//! - `Emitted_Of::Fn`: emitted surfaces from exact map rows and generated Water
+//!   artifacts.
 //! - `Observed_Of::Fn`: observed normalized surfaces from events when present,
 //!   otherwise tile receipt surfaces; unmatched ports are kept verbatim.
 //! - `Normalize_Port::Fn`: normalizes one observed port through its canonical
