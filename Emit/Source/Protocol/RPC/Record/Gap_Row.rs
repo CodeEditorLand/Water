@@ -18,6 +18,7 @@ pub(crate) struct Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream;
 use quote::quote;

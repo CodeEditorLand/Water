@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Record::Method_Row` of `Emit::RPC`; the parent router contract applies.
+//! - Leaf `Record::Method_Row` of `Emit::RPC`; the parent router contract
+//!   applies.
 
 /// One resolved `ExtHostRPC/<Shape>/$<method>` row.
 pub(crate) struct Struct {
@@ -20,6 +21,7 @@ pub(crate) struct Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream;
 use quote::quote;

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Record::Method_Rows` of `Emit::RPC`; the parent router contract applies.
+//! - Leaf `Record::Method_Rows` of `Emit::RPC`; the parent router contract
+//!   applies.
 
 /// Collects method rows for resolved shapes from rows and `shapeMethods`.
 pub(crate) fn Fn(
@@ -62,10 +63,13 @@ pub(crate) fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream;
 use quote::quote;
 
-use crate::RPC::Record::Method_Row::Struct as Method_Row;
-use crate::RPC::Row::Struct as Row;
-use crate::RPC::Side_Of::Fn as Side_Of;
+use crate::RPC::{
+	Record::Method_Row::Struct as Method_Row,
+	Row::Struct as Row,
+	Side_Of::Fn as Side_Of,
+};
