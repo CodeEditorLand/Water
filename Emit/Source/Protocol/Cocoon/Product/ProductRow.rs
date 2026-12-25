@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Product::ProductRow` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Product::ProductRow` of `Emit::Cocoon`; the parent router contract
+//!   applies.
 
 /// One validated `RouteState.json` product row.
 pub(crate) struct Struct {
@@ -17,5 +18,6 @@ pub(crate) struct Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;

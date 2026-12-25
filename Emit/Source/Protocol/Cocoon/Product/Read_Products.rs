@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Product::Read_Products` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Product::Read_Products` of `Emit::Cocoon`; the parent router
+//!   contract applies.
 
 /// Reads `RouteState.json` and validates every `MainContext` surface row.
 pub(crate) fn Fn(
@@ -97,8 +98,11 @@ pub(crate) fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
-use crate::Cocoon::Product::ProductRow::Struct as ProductRow;
-use crate::Cocoon::Protocol::Read_Json::Fn as Read_Json;
+use crate::Cocoon::{
+	Product::ProductRow::Struct as ProductRow,
+	Protocol::Read_Json::Fn as Read_Json,
+};
