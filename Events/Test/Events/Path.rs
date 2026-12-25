@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Default_Path_Is_Harness_Events_Redb_Without_Env`; each child owns its test.
+//! - Declares `Default_Path_Is_Harness_Events_Redb_Without_Env`; each child
+//!   owns its test.
 
 //! ## Limits
 //!
