@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Cocoon::Write_Cocoon_Fixture` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Cocoon::Write_Cocoon_Fixture` of `Emit::Test`; the parent
+//!   router contract applies.
 
 /// Writes the minimal Cocoon emitter inputs (Protocol, Policy, Events and
 /// corroborated RouteState rows) for three fixture shapes.
@@ -66,5 +67,6 @@ pub(crate) fn Fn(WaterDir:&Path) {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
