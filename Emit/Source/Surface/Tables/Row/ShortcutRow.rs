@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Row::ShortcutRow` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Row::ShortcutRow` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// One shortcut entry row: a surface plus one `(Args, Result)` pair.
 pub(crate) struct Struct {
@@ -23,6 +24,7 @@ pub(crate) struct Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;

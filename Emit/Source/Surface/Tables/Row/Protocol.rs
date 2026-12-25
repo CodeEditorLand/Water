@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Row::Protocol` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Row::Protocol` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// Validated protocol shapes, flat methods and counts.
 pub(crate) struct Struct {
@@ -14,9 +15,12 @@ pub(crate) struct Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
 
-use crate::Tables::Row::ProtocolCounts::Struct as ProtocolCounts;
-use crate::Tables::Row::ProtocolShape::Struct as ProtocolShape;
+use crate::Tables::Row::{
+	ProtocolCounts::Struct as ProtocolCounts,
+	ProtocolShape::Struct as ProtocolShape,
+};

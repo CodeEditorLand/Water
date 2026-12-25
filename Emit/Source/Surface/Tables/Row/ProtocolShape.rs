@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Row::ProtocolShape` of `Emit::Tables`; the parent router contract applies.
+//! - Leaf `Row::ProtocolShape` of `Emit::Tables`; the parent router contract
+//!   applies.
 
 /// One protocol shape row with its sorted method list.
 pub(crate) struct Struct {
@@ -14,6 +15,7 @@ pub(crate) struct Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
