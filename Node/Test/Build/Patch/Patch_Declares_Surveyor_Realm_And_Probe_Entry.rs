@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Patch::Patch_Declares_Surveyor_Realm_And_Probe_Entry` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Patch::Patch_Declares_Surveyor_Realm_And_Probe_Entry` of
+//!   `Node::Test::Build`; the parent router contract applies.
 
 /// Proves the patch text declares the `surveyor` builtin, the probe load, the
 /// realm policy entry and both file hunks.
 #[test]
 fn Fn() {
-	let Text = std::fs::read_to_string(crate::Support::Files::Patch::Fn()).expect("read patch");
+	let Text = std::fs::read_to_string(crate::Support::Files::Patch::Fn())
+		.expect("read patch");
 
 	assert!(Text.contains("surveyor"), "patch lacks surveyor builtin");
 

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Patch::Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Patch::Patch_Applies_To_Scratch_Copy_And_Clean_Removes_Surveyor` of
+//!   `Node::Test::Build`; the parent router contract applies.
 
 /// Proves the patch applies with git2, `Reset` leaves `lib/surveyor.js`
 /// untracked, and `Clean` removes it.
@@ -12,9 +13,13 @@ fn Fn() {
 
 	let Repo = Root.path().join("node");
 
-	let (Realm, Execution) = crate::Support::Repo::Fixture::Fn(&Repo, crate::Support::Consts::CONFIGURE::Const);
+	let (Realm, Execution) = crate::Support::Repo::Fixture::Fn(
+		&Repo,
+		crate::Support::Consts::CONFIGURE::Const,
+	);
 
-	Water::Node::Apply::Fn(&Repo, &crate::Support::Files::Patch::Fn()).expect("apply patch");
+	Water::Node::Apply::Fn(&Repo, &crate::Support::Files::Patch::Fn())
+		.expect("apply patch");
 
 	let Surveyor = Repo.join("lib/surveyor.js");
 
