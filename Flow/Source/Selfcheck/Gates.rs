@@ -4,8 +4,8 @@
 //!
 //! - `Naming` gates every emitted identifier against the schema symbols or
 //!   dictionary surfaces and every exact map row against a declared surface.
-//! - `Fixture_Round_Trip` regenerates the TypeScript fixtures from `Schema.json`
-//!   and proves they reparse to the same interfaces and methods.
+//! - `Fixture_Round_Trip` regenerates the TypeScript fixtures from
+//!   `Schema.json` and proves they reparse to the same interfaces and methods.
 //! - `Fixture_Determinism` generates the TypeScript fixture texts twice and
 //!   compares their bytes.
 //!
