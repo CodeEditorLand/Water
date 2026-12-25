@@ -34,13 +34,14 @@ fn Fn() {
 
 	assert_eq!(Third[0].Port, "Addon/C");
 
-	let Reopened =
-		Events::Ledger::Durable::Store::Struct::Open(&File).unwrap();
+	let Reopened = Events::Ledger::Durable::Store::Struct::Open(&File).unwrap();
 
 	assert_eq!(Reopened.Count_All(), 3);
 
 	assert_eq!(Reopened.Cursor(1), 3);
 }
 
-use super::super::{Drain, Flush, Open, Record};
-use super::Support::Row;
+use super::{
+	super::{Drain, Flush, Open, Record},
+	Support::Row,
+};
