@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path:&str) -> Result<(), String>`: trims `Path`; an empty path
-//!   returns `Ok` without opening, the same path is a no-op, and any other
-//!   path opens the store and registers a `probe` session (`Path`
-//!   `pid:<pid>`, `Revision` `"1"`), replacing any prior store.
+//! - `Fn(Path:&str) -> Result<(), String>`: trims `Path`; an empty path returns
+//!   `Ok` without opening, the same path is a no-op, and any other path opens
+//!   the store and registers a `probe` session (`Path` `pid:<pid>`, `Revision`
+//!   `"1"`), replacing any prior store.
 //! - Refuses a poisoned mutex (`Ledger_Poisoned`) and propagates the
-//!   `Events::Ledger::Durable` open/register error string (mechanism:
-//!   `Result` and `?`).
+//!   `Events::Ledger::Durable` open/register error string (mechanism: `Result`
+//!   and `?`).
 //!
 //! ## Limits
 //!
@@ -55,5 +55,7 @@ pub fn Fn(Path:&str) -> Result<(), String> {
 	Ok(())
 }
 
-use Events::Ledger::Durable::Meta::Struct as Meta;
-use Events::Ledger::Durable::Store::Struct as Durable_Store;
+use Events::Ledger::Durable::{
+	Meta::Struct as Meta,
+	Store::Struct as Durable_Store,
+};

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the open durable store (when one is configured), the
-//!   registered session id for this process and the path of the open store.
+//! - `Struct`: the open durable store (when one is configured), the registered
+//!   session id for this process and the path of the open store.
 //!
 //! ## Limits
 //!

@@ -5,8 +5,7 @@
 //! - `Fn() -> Result<(), String>`: syncs the open journal; no-op when no store
 //!   is open.
 //! - Refuses a poisoned mutex (`Ledger_Poisoned`) and propagates the
-//!   `Events::Ledger::Durable` sync error string (mechanism: `Result` and
-//!   `?`).
+//!   `Events::Ledger::Durable` sync error string (mechanism: `Result` and `?`).
 //!
 //! ## Limits
 //!

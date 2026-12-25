@@ -12,7 +12,8 @@
 
 /// Locks the process-wide runtime, returning `Ledger_Poisoned` if the mutex is
 /// poisoned.
-pub(super) fn Fn() -> Result<MutexGuard<'static, super::Runtime::Struct>, String> {
+pub(super) fn Fn() -> Result<MutexGuard<'static, super::Runtime::Struct>, String>
+{
 	super::State::Const
 		.get_or_init(|| {
 			Mutex::new(super::Runtime::Struct {

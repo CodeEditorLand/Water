@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Result<Option<Vec<Events::Record::Row::Struct>>, String>`:
-//!   drains rows since the session cursor when a store is open, otherwise
-//!   returns `Ok(None)`.
+//! - `Fn() -> Result<Option<Vec<Events::Record::Row::Struct>>, String>`: drains
+//!   rows since the session cursor when a store is open, otherwise returns
+//!   `Ok(None)`.
 //! - Refuses a poisoned mutex (`Ledger_Poisoned`) and propagates the
 //!   `Events::Ledger::Durable` drain error string (mechanism: `Result` and
 //!   `?`).
