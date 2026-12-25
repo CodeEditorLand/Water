@@ -7,7 +7,9 @@ fn Fn() {
 
 	assert_eq!(
 		unsafe {
-			super::super::Read::Fn(CString::new("Libuv/fs/open").unwrap().as_ptr())
+			super::super::Read::Fn(
+				CString::new("Libuv/fs/open").unwrap().as_ptr(),
+			)
 		},
 		"Libuv/fs/open"
 	);
