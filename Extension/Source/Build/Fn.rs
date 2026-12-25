@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fn` of `LibraryExtension::Build`; the parent router contract applies.
+//! - Leaf `Fn` of `LibraryExtension::Build`; the parent router contract
+//!   applies.
 
 /// Writes the base extension package into `Out` from `WaterDir`.
 ///
