@@ -10,8 +10,8 @@
 //!   exact `Map/Mountain.json` row fields (`candidate`/`surface`/`tile`) plus
 //!   JSON keys, string values and `.rs` stems under
 //!   `<WaterDir>/Generated/Water/**`, and `observed` as normalized ports from
-//!   `Harness/Events.json` else `Events.json`, otherwise tile receipt
-//!   `Surface` values under `Tile/`.
+//!   `Harness/Events.json` else `Events.json`, otherwise tile receipt `Surface`
+//!   values under `Tile/`.
 //! - `MUST` normalize observed ports schema-first: an exact schema symbol or
 //!   final `/` segment equal to one, then the same against dictionary surfaces;
 //!   unmatched ports stay verbatim in `unmatched`.
@@ -50,7 +50,8 @@
 //! - `Port::Normalize::Fn(Port:&str, Declared:&BBTreeSet<String>) ->
 //!   Option<String>`: delegates to `Core::Surface::Name::Normalize::Fn`.
 //! - `Port::Normalize_Preferred::Fn(Port, Schema, Dictionary) ->
-//!   Option<String>`: delegates to `Core::Surface::Name::Normalize_Preferred::Fn`.
+//!   Option<String>`: delegates to
+//!   `Core::Surface::Name::Normalize_Preferred::Fn`.
 //! - Refuses a missing, unreadable or malformed `Schema.json`, a missing or
 //!   empty `Dictionary.json` (`Dictionary_Missing`), or an Editor missing the
 //!   two schema TypeScript sources (mechanism: `Result`).
@@ -85,7 +86,8 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 
 	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
 
-	let Declared = Core::Surface::Union::Union_Declared_All::Fn(&Model, &Dictionary);
+	let Declared =
+		Core::Surface::Union::Union_Declared_All::Fn(&Model, &Dictionary);
 
 	let Emitted = Observe::Emitted_Of::Fn(WaterDir)?;
 
@@ -99,16 +101,18 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 
 	let Unobservable = Observe::Unobservable_Of::Fn(WaterDir)?;
 
-	let Route_Declared = Observe::Route_Declared_Of::Fn(WaterDir, &Model, &Dictionary);
+	let Route_Declared =
+		Observe::Route_Declared_Of::Fn(WaterDir, &Model, &Dictionary);
 
-	let (Observed, Unmatched, Control, Observed_Present) = Observe::Observed_Of::Fn(
-		WaterDir,
-		&Schema_Declared,
-		&Dictionary,
-		&Route_Declared,
-		&Shape_Of,
-		&Proxy_Order,
-	)?;
+	let (Observed, Unmatched, Control, Observed_Present) =
+		Observe::Observed_Of::Fn(
+			WaterDir,
+			&Schema_Declared,
+			&Dictionary,
+			&Route_Declared,
+			&Shape_Of,
+			&Proxy_Order,
+		)?;
 
 	let Route_Observed:BBTreeSet<String> = Route_Declared
 		.iter()

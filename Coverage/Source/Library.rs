@@ -7,15 +7,15 @@
 //!   Shape_Of_Method, Proxy_Order_Of}::Fn` so
 //!   `Parity::Parity::Fn::Normalize_Event_Port::Fn` normalizes observed gRPC
 //!   ports to the same `ExtHostRPC/<Shape>` surfaces as coverage.
-//! - `MUST` build as a standalone crate: `Coverage::Coverage::Fn` reads `Schema.json` (or
-//!   parses the Editor via `Schema`) union `Dictionary.json`,
+//! - `MUST` build as a standalone crate: `Coverage::Coverage::Fn` reads
+//!   `Schema.json` (or parses the Editor via `Schema`) union `Dictionary.json`,
 //!   `Map/Mountain.json`, `Generated/Water/**`, optional observed events
 //!   (`Harness/Events.json` else `Events.json`) or tile receipts
 //!   (`Tile/**/*.json`), optional `Unobservable.json` classification rows
 //!   (`{Surface, Witness}`), `Policy.json` `surfaces[].Surface` coverage and
 //!   writes `<WaterDir>/Coverage.json` with the legacy ledger and the route
-//!   partition; `Coverage::Coverage::Gate::Check::Fn` gates the route partition (`gap == 0`,
-//!   `policyMissing == 0`, `unmatched == 0`).
+//!   partition; `Coverage::Coverage::Gate::Check::Fn` gates the route partition
+//!   (`gap == 0`, `policyMissing == 0`, `unmatched == 0`).
 //!
 //! ## Limits
 //!
