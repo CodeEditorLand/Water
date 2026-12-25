@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Render` of `LibraryExtension::Synthetic::Codegen`; the parent router contract applies.
+//! - Leaf `Render` of `LibraryExtension::Synthetic::Codegen`; the parent router
+//!   contract applies.
 
 /// Renders the statement list as one CommonJS program through OXC.
 pub(super) fn Fn<'a>(
@@ -64,5 +65,4 @@ use oxc_ast::{
 };
 use oxc_codegen::Codegen;
 use oxc_span::{SPAN, SourceType};
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};

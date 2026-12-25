@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Commands_Function` of `LibraryExtension::Synthetic::Codegen`; the parent router contract applies.
+//! - Leaf `Commands_Function` of `LibraryExtension::Synthetic::Codegen`; the
+//!   parent router contract applies.
 
 /// Builds the command-registration function with one push per method.
 pub(super) fn Fn<'a>(
@@ -60,7 +61,11 @@ pub(super) fn Fn<'a>(
 
 		Body.push(Expression_Statement::Fn(
 			Call_Expression::Fn(
-				Member::Fn(Identifier::Fn("Commands", Allocator), "push", Allocator),
+				Member::Fn(
+					Identifier::Fn("Commands", Allocator),
+					"push",
+					Allocator,
+				),
 				Arguments_Of::Fn(vec![Registered], Allocator),
 				Allocator,
 			),
@@ -101,20 +106,21 @@ use oxc_ast::{
 };
 use oxc_codegen::Codegen;
 use oxc_span::{SPAN, SourceType};
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
-use super::Expression::{
-	Arguments_Of,
-	Arrow_Call,
-	Call_Expression,
-	Identifier,
-	Member,
-	String_Expression,
-};
-use super::Statement::{
-	Const_Statement,
-	Expression_Statement,
-	Function_Declaration,
-	Return_Statement,
+use super::{
+	Expression::{
+		Arguments_Of,
+		Arrow_Call,
+		Call_Expression,
+		Identifier,
+		Member,
+		String_Expression,
+	},
+	Statement::{
+		Const_Statement,
+		Expression_Statement,
+		Function_Declaration,
+		Return_Statement,
+	},
 };

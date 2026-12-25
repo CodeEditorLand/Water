@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Statements` of `LibraryExtension::Synthetic::Codegen`; the parent router contract applies.
+//! - Leaf `Statements` of `LibraryExtension::Synthetic::Codegen`; the parent
+//!   router contract applies.
 
 /// Builds every schema-derived statement in source order.
 pub(super) fn Fn<'a>(
@@ -31,7 +32,7 @@ pub(super) fn Fn<'a>(
 			oxc_allocator::Vec::new_in(&Builder);
 
 		for Param in Params {
-		Arguments.push(Parse::Sample_Arg::Fn(Param, Allocator));
+			Arguments.push(Parse::Sample_Arg::Fn(Param, Allocator));
 		}
 
 		let Callee = Member::Fn(
@@ -53,7 +54,8 @@ pub(super) fn Fn<'a>(
 		));
 	}
 
-	let Comment_Controller = crate::Synthetic::Package::Comment_Controller::Fn(Model);
+	let Comment_Controller =
+		crate::Synthetic::Package::Comment_Controller::Fn(Model);
 
 	if let Some(Controller) = Comment_Controller {
 		let mut Arguments:oxc_allocator::Vec<'a, Argument<'a>> =
@@ -130,7 +132,10 @@ pub(super) fn Fn<'a>(
 				Allocator.alloc_str(&Method.Name),
 				&Builder,
 			),
-			Identifier::Fn(&format!("__WaterSynthetic_{}", Method.Name), Allocator),
+			Identifier::Fn(
+				&format!("__WaterSynthetic_{}", Method.Name),
+				Allocator,
+			),
 			false,
 			&Builder,
 		));
@@ -196,23 +201,24 @@ use oxc_ast::{
 };
 use oxc_codegen::Codegen;
 use oxc_span::{SPAN, SourceType};
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
-use super::Commands_Function;
-use super::Expression::{
-	Arguments_Of,
-	Array_Expression,
-	Call_Expression,
-	Identifier,
-	Member,
-	Object_Expression,
-	String_Expression,
-};
-use super::Statement::{
-	Const_Statement,
-	Expression_Statement,
-	Function_Declaration,
-	Return_Statement,
+use super::{
+	Commands_Function,
+	Expression::{
+		Arguments_Of,
+		Array_Expression,
+		Call_Expression,
+		Identifier,
+		Member,
+		Object_Expression,
+		String_Expression,
+	},
+	Statement::{
+		Const_Statement,
+		Expression_Statement,
+		Function_Declaration,
+		Return_Statement,
+	},
 };
 use crate::Synthetic::Parse;

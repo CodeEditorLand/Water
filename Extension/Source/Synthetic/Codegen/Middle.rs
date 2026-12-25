@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Middle` of `LibraryExtension::Synthetic::Codegen`; the parent router contract applies.
+//! - Leaf `Middle` of `LibraryExtension::Synthetic::Codegen`; the parent router
+//!   contract applies.
 
 /// Renders the schema-derived middle section of `extension.js` through OXC.
 ///
@@ -16,9 +17,7 @@ pub(in crate::Synthetic) fn Fn(
 ) -> Result<String, String> {
 	let Allocator = Allocator::default();
 
-	let Built = Statements::Fn(Model, Methods, &Allocator)?;
-
-	Ok(Render::Fn(Built, &Allocator))
+	Ok(Render::Fn(Statements::Fn(Model, Methods, &Allocator)?, &Allocator))
 }
 
 use oxc_allocator::Allocator;
@@ -46,7 +45,6 @@ use oxc_ast::{
 };
 use oxc_codegen::Codegen;
 use oxc_span::{SPAN, SourceType};
-use Schema::Schema::Shape::Method::Struct as Method;
-use Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{Render, Statements};
