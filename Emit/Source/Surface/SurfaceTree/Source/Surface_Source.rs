@@ -2,31 +2,46 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Source::Surface_Source` of `Emit::SurfaceTree`; the parent router contract applies.
+//! - Leaf `Source::Surface_Source` of `Emit::SurfaceTree`; the parent router
+//!   contract applies.
 
 /// Renders `Configuration/Generated/SurfaceTable.ts` through the TypeScript
 /// machine.
 pub(crate) fn Fn(Rows:&[Row]) -> Result<String, String> {
-	let RowItems:Vec<Value> = Rows.iter().map(Row_Value).collect();
+	use Syntactic::TypeScript::Model::{
+		Type::Enum as Type,
+		Value::Enum as Value,
+	};
 
-	let Table = Value::Satisfies(
-		Box::new(Value::AsConst(Box::new(Value::Array(RowItems)))),
-		Type::ReadonlyArray(Box::new(Type::Named("SurfaceRow".to_string()))),
-	);
+	Machine::Entry::Run::Fn(SurfaceTable_Skeleton, &{
+		let Eliminated:[(String, Value); 1] = [(
+			"SURFACE_TABLE".to_string(),
+			Value::Satisfies(
+				Box::new(Value::AsConst(Box::new(Value::Array({
+					let Eliminated:Vec<Value> =
+						Rows.iter().map(Row_Value).collect();
 
-	let Patches:[(String, Value); 1] = [("SURFACE_TABLE".to_string(), Table)];
+					Eliminated
+				})))),
+				Type::ReadonlyArray(Box::new(Type::Named(
+					"SurfaceRow".to_string(),
+				))),
+			),
+		)];
 
-	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
-
-	Machine::Entry::Run::Fn(SurfaceTable_Skeleton, &Patches)
-		.map_err(|Error| format!("SurfaceTable.ts:{}", Error))
+		Eliminated
+	})
+	.map_err(|Error| format!("SurfaceTable.ts:{}", Error))
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
 
-use crate::SurfaceTree::Read::Row::Struct as Row;
-use crate::SurfaceTree::Source::Row_Value::Fn as Row_Value;
-use crate::SurfaceTree::SurfaceTable_Skeleton::Const as SurfaceTable_Skeleton;
+use crate::SurfaceTree::{
+	Read::Row::Struct as Row,
+	Source::Row_Value::Fn as Row_Value,
+	SurfaceTable_Skeleton::Const as SurfaceTable_Skeleton,
+};

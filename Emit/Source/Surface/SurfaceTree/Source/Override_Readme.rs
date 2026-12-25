@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Source::Override_Readme` of `Emit::SurfaceTree`; the parent router contract applies.
+//! - Leaf `Source::Override_Readme` of `Emit::SurfaceTree`; the parent router
+//!   contract applies.
 
 /// Renders the override scaffold README for `Name`.
 pub(crate) fn Fn(Name:&str) -> String {
@@ -35,6 +36,7 @@ pub(crate) fn Fn(Name:&str) -> String {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
