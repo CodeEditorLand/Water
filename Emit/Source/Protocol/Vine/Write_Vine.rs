@@ -5,13 +5,7 @@
 //! - Leaf `Write_Vine` of `Emit::Vine`; the parent router contract applies.
 
 /// Writes Vine's generated RPC/proto tree and returns the number of files.
-pub fn Fn(
-	Vine:&Path,
-
-	Rows:&[Row],
-
-	WaterDir:&Path,
-) -> Result<usize, String> {
+pub fn Fn(Vine:&Path, Rows:&[Row], WaterDir:&Path) -> Result<usize, String> {
 	let Out = match crate::Tree::Generated::Fn(Vine, "Vine") {
 		Some(Out) => Out,
 
@@ -28,7 +22,10 @@ pub fn Fn(
 
 	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 
-	crate::Write::Fn(&Out.join("RPC.rs"), &crate::RPC::Source::Vine_Source::Fn(Rows)?)?;
+	crate::Write::Fn(
+		&Out.join("RPC.rs"),
+		&crate::RPC::Source::Vine_Source::Fn(Rows)?,
+	)?;
 
 	Emitted.insert("RPC.rs".into());
 
@@ -49,7 +46,10 @@ pub fn Fn(
 }
 
 use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
 
-use crate::Vine::Proto_Source_At::Fn as Proto_Source_At;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::{
+	RPC::Row::Struct as Row,
+	Vine::Proto_Source_At::Fn as Proto_Source_At,
+};

@@ -55,8 +55,13 @@ pub(crate) fn Fn(
 }
 
 use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
 
-use crate::Vine::Source::Proto_Header::Const as PROTO_HEADER;
-use crate::Vine::Shape::ShapeEntry::Struct as ShapeEntry;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::{
+	RPC::Row::Struct as Row,
+	Vine::{
+		Shape::ShapeEntry::Struct as ShapeEntry,
+		Source::Proto_Header::Const as PROTO_HEADER,
+	},
+};

@@ -6,7 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the parent router contract applies.
+//! - Nothing at this level: declaration file; the parent router contract
+//!   applies.
 
 pub mod Valid_Identifier;
+
 pub mod Valid_Method;

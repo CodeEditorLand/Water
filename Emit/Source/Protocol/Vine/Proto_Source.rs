@@ -14,8 +14,10 @@ pub fn Fn(Rows:&[Row]) -> Result<String, String> {
 }
 
 use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
 
-use crate::Vine::Shape::Collect::Fn as Collect;
-use crate::Vine::Render::Fn as Render;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::{
+	RPC::Row::Struct as Row,
+	Vine::{Render::Fn as Render, Shape::Collect::Fn as Collect},
+};
