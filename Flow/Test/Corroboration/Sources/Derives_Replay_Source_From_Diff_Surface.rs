@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Sources::Derives_Replay_Source_From_Diff_Surface` of `Flow::Test::Corroboration`; the parent router contract applies.
+//! - Leaf `Sources::Derives_Replay_Source_From_Diff_Surface` of
+//!   `Flow::Test::Corroboration`; the parent router contract applies.
 
 /// Proves replay diffs map surfaces and Replay collapses into Probe lineage.
 #[test]
@@ -76,9 +77,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, RouteState};

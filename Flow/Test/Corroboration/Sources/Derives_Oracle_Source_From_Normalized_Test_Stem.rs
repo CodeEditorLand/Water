@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Sources::Derives_Oracle_Source_From_Normalized_Test_Stem` of `Flow::Test::Corroboration`; the parent router contract applies.
+//! - Leaf `Sources::Derives_Oracle_Source_From_Normalized_Test_Stem` of
+//!   `Flow::Test::Corroboration`; the parent router contract applies.
 
 /// Proves oracle derivation maps a normalized suite/test-file stem to a
 /// normalized surface leaf (case-insensitive, `Shape` removed).
@@ -80,9 +81,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, RouteState};
