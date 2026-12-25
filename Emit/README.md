@@ -1,6 +1,6 @@
 # Emit
 
-`Emit::Emit` reads `<WaterDir>/Map/Mountain.json` and writes Mountain's
+`Emit::Emit` reads `<WaterDir>/Map/Mountain.json` and writes [Mountain][Mountain] ⛰️'s
 `Configuration/Generated/Water/` tree. Each map row and authored override row is
 checked against the VS Code surfaces in `<WaterDir>/Dictionary.json` before any
 file is written. Rows are also filtered to the `ProductTile` set in
@@ -135,21 +135,21 @@ are written to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and
 `Water.proto` under the fenced `Emit/Source/Vine.md`, `VineModule.md` and
 `VineProto.md` headers. `Water.proto` is a deterministic proto3 `ExtHostRPC`
 service with one method per `ExtHostRPC/<Shape>` row. Each method is named with
-the exact shape name and sorted by shape. Vine's tree is a row/lookup scaffold
+the exact shape name and sorted by shape. [Vine][Vine] 🌿's tree is a row/lookup scaffold
 for proto and handler generation. The emitter also writes a sorted
 `.Water_Emit.json` manifest there.
 
 ## Per-Element Generated/Override tree contract
 
 `Emit::Tree::Rows::Fn()` declares the owner, Element-relative paths and Cargo
-features for every tree Water writes. `Emit::Tree::Document::Fn()` renders the
+features for every tree [Water][Water] 💧 writes. `Emit::Tree::Document::Fn()` renders the
 same rows as Markdown.
 
 | Element  | Owner      | Generated                       | Override                       | Features                            |
 | -------- | ---------- | ------------------------------- | ------------------------------ | ----------------------------------- |
-| Cocoon   | Water Emit | `Configuration/Generated`       | -                              | `Water_Generated`                   |
-| Mountain | Water Emit | `Configuration/Generated/Water` | `Configuration/Override/Water` | `Water_Generated`, `Water_Override` |
-| Vine     | Water Emit | `Configuration/Generated`       | -                              | `Water_Generated`                   |
+| [Cocoon][Cocoon] 🦋   | [Water][Water] 💧 Emit | `Configuration/Generated`       | -                              | `Water_Generated`                   |
+| [Mountain][Mountain] ⛰️ | [Water][Water] 💧 Emit | `Configuration/Generated/Water` | `Configuration/Override/Water` | `Water_Generated`, `Water_Override` |
+| [Vine][Vine] 🌿     | [Water][Water] 💧 Emit | `Configuration/Generated`       | -                              | `Water_Generated`                   |
 
 Rules: the named owner writes the tree. Generated files are never hand-edited.
 Each tree compiles only behind its named feature. Authored overrides win over
@@ -160,8 +160,8 @@ empty `Override`.
 
 `Emit/Source/Surface/SurfaceTree.rs` (`Write_Element::Fn`) writes the shared
 TypeScript surface tree for each Element in `SurfaceTree::Elements::Fn()`. The
-list is empty at HEAD: `Wind` dropped its generated tree
-(`Configuration/Generated` is dead output removed from `Emit`; Wind's tracked
+list is empty at HEAD: [`Wind`][Wind] 🍃 dropped its generated tree
+(`Configuration/Generated` is dead output removed from `Emit`; [Wind][Wind] 🍃's tracked
 reader is `Source/Configuration/{Route,RouteCatalog}.ts`).
 `Emit/Source/Surface/Wind.rs` remains a thin delegate for explicit callers, and
 `Emit::Fn` loops the list and skips absent directories, so no per-Element shared
@@ -170,16 +170,16 @@ tree is emitted.
 Each tree is
 `<Element>/Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}`.
 It also includes `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` when the
-matching Water ledgers exist. `SurfaceTable.ts` carries the rows from
+matching [Water][Water] 💧 ledgers exist. `SurfaceTable.ts` carries the rows from
 `<WaterDir>/SurfaceTable.json` and exports `SurfaceRow`, `SurfaceID`,
 `SURFACE_IDS`, `SURFACE_BY_ID` and `FindSurface`. The emitter scaffolds
 `<Element>/Configuration/Override/README.md` when it is absent. It never
 overwrites authored override files. `.Water_Emit.json` removes stale generated
 files while preserving non-manifest files.
 
-No Element consumes a generated shared surface tree at HEAD: Wind dropped its
+No Element consumes a generated shared surface tree at HEAD: [Wind][Wind] 🍃 dropped its
 target (its tracked reader is `Source/Configuration/{Route,RouteCatalog}.ts`)
-and Sky resolves its workbench surface locally. `SurfaceTree::Elements::Fn()` is
+and [Sky][Sky] 🌌 resolves its workbench surface locally. `SurfaceTree::Elements::Fn()` is
 empty, so `Emit::Fn` emits no per-Element shared tree; `Write_Element::Fn` stays
 available for explicit callers and contract tests.
 
@@ -190,13 +190,13 @@ sorts their rows, refusing malformed input as `Policy_Invalid`,
 `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` beside `SurfaceTable.ts`
 and `Module.ts` in `<Element>/Configuration/Generated/` when an Element consumer
 is listed. `Module.ts` re-exports every emitted module in sorted order.
-`.Water_Emit.json` removes stale typed tables. Wind's `package.json` exports
+`.Water_Emit.json` removes stale typed tables. [Wind][Wind] 🍃's `package.json` exports
 `./Configuration/Defines.js` and the wildcard `./*`.
 
 Evidence: `cargo test -p Emit --offline` covers the emitted contract, gate
 refusals, deterministic output, override precedence, shortcut promotion, RPC and
-Vine generation, typed tables and manifest cleanup. The `Emit` suite's
-expectations match the dropped Wind target (`Elements()` is empty, the Wind
+[Vine][Vine] 🌿 generation, typed tables and manifest cleanup. The `Emit` suite's
+expectations match the dropped [Wind][Wind] 🍃 target (`Elements()` is empty, the [Wind][Wind] 🍃
 `Emit::Tree` row is gone, and explicit `SurfaceTree::Write_Element::Fn` tests
 cover the generator); the generated Rust tree is compile-tested by
 `Fn_Generated_Tree_Compiles`. Consuming Elements run their own test and
@@ -209,7 +209,7 @@ into `Configuration/Override/Water/` and win over Generated at runtime. The
 primary mechanism is rows in `<WaterDir>/Override/Water/Overrides.rs`. The
 override source is resolved as `<WaterDir>/Override/Water` when that directory
 exists, else the sibling `<WaterDir>/../Override/Water` (the `Target` output
-layout beside the Water source tree), via `Emit::Emit::Override_Root::Fn`.
+layout beside the [Water][Water] 💧 source tree), via `Emit::Emit::Override_Root::Fn`.
 
 ```rust
 use crate::Generated::Index::Surfaces::Row;
@@ -233,7 +233,7 @@ per selected map row. Omitted fields inherit the generated map row when present;
 otherwise `Tile = "Mountain/<Surface>"`, `Match = "override"`,
 `Provider = "Passthrough"` (or `Native` when a shortcut exists) and
 `State = "Override"`. `Override/Water/Module.rs` indexes `Surfaces` first plus
-one module per authored override `.rs` file, whether copied from the Water
+one module per authored override `.rs` file, whether copied from the [Water][Water] 💧
 source or already present in `Configuration/Override/Water/`;
 `Override/Water/Matrix.rs` lists one `(Tile, Surface, Match)` row per authored
 override file. Pre-existing authored files are never deleted. `Overrides.rs`
@@ -241,3 +241,27 @@ itself is row input and is not copied. When the override tree exists, the
 emitter writes the `Surfaces.rs` mirror (possibly empty), the
 `Module.rs`/`Matrix.rs` indexes and `Configuration/Override/Water/README.md` (if
 absent) documenting both mechanisms and the same `Contract::Surface` trait.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

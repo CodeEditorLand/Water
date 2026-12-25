@@ -1,13 +1,13 @@
-# Water \ Harness: live VS Code server orchestration
+# [Water][Water] 💧 \ Harness: live VS Code server orchestration
 
-`Harness` is the end-to-end live-run harness for the Water probe. One call runs
+`Harness` is the end-to-end live-run harness for the [Water][Water] 💧 probe. One call runs
 the whole chain and returns the drained events as JSON:
 
 ```rust
 Harness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, String>
 ```
 
-- `Editor`: the VS Code checkout (`Dependency/Microsoft/Dependency/Editor`).
+- [`Editor`][Editor] 💻: the VS Code checkout (`Dependency/Microsoft/Dependency/Editor`).
 - `WaterDir`: the harness output root, normally `Element/Water/Target`.
 - `Port`: the node inspector port (`127.0.0.1:<Port>`).
 
@@ -19,11 +19,11 @@ Harness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, 
    through `Environment::Environment::Fn` into
    `<WaterDir>/Harness/Environment/production`.
 3. **Server build / reuse** (`Harness::Harness::Server`): the build is skipped
-   when Rest's `Layout::Default` target already has `serve.js` (or
+   when [Rest][Rest] ⛱️'s `Layout::Default` target already has `serve.js` (or
    `out/server-main.js`) and `extensions.manifest.json`. The harness prints
    `server reused` in that case. Set `WATER_REBUILD=1` to force
    `Rest::Server::Run::Fn::Fn`, which prints `server built`. A build runs as a
-   library, not through the Rest CLI, from `Element/Rest` under a serialised
+   library, not through the [Rest][Rest] ⛱️ CLI, from `Element/Rest` under a serialised
    working-directory guard.
 4. **Synthetic** (`Harness::Harness::Synthetic`): when `<WaterDir>/Schema.json`
    exists, the harness builds `Extension::Build::Synthetic::Fn::Fn` into
@@ -153,6 +153,30 @@ produced in either process are drained.
 ## Rule
 
 Every `.ts`/`.js` that is included, parsed, read, ingested or run from Rust must
-be compiled by Rest and live beside the `.rs` file that uses it. This crate
+be compiled by [Rest][Rest] ⛱️ and live beside the `.rs` file that uses it. This crate
 builds no JavaScript in Rust and shells out only to `node`, the external runtime
 the harness exists to drive.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

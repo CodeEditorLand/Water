@@ -63,8 +63,32 @@
   `Provider`, `DocumentSelector`, `Metadata`, `SemanticTokensLegend`); any other
   type becomes `undefined`, and the sample is built as an OXC AST expression.
 - Parameter names and optionality are carried but not used by `Sample_Arg`,
-  apart from rest detection (`Rest`), which becomes a spread argument.
+  apart from rest detection ([`Rest`][Rest] ⛱️), which becomes a spread argument.
 - `Model.API` truncates an argument list only when a first-overload entry exists
   and has fewer parameters than the signature.
 - Only `comments.createCommentController` is emitted as an extra API call site;
   other schema API entries are not yet invoked by the synthetic runner.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

@@ -1,8 +1,8 @@
-# Water \ Node: custom Node patch + build
+# [Water][Water] 💧 \ Node: custom Node patch + build
 
 Node is cloned at `Land/Dependency/Development/Dependency/node` (fork
-`DependencyCodeEditorLand/node`). Water stores the patch and applies it before
-building Node. The built Node is provisioned into the Water environment.
+`DependencyCodeEditorLand/node`). [Water][Water] 💧 stores the patch and applies it before
+building Node. The built Node is provisioned into the [Water][Water] 💧 environment.
 
 ## Layout
 
@@ -93,14 +93,14 @@ libuv hooks and the addon handle snapshot work without it.
   `#[path = "../Build.rs"] pub mod Build;`. `Build.rs` routes to `Build::Fn`,
   `Build::Clean` and `Build/Support/{Git,Toolchain,Tool}`; the helpers keep
   their own local git2 `Apply`/`Reset`/`Tracked` and
-  `Ensure`/`Canonical`/`Compiler`/`Ninja_Available` code (no `Water` runtime
-  dependency; `Water` is a dev-dependency only) so `Water → Node` is acyclic.
+  `Ensure`/`Canonical`/`Compiler`/`Ninja_Available` code (no [`Water`][Water] 💧 runtime
+  dependency; [`Water`][Water] 💧 is a dev-dependency only) so `Water → Node` is acyclic.
   The CLI verb is
   `Water NodeBuild --Repo <Repo> --Patch <Patch> --Prefix <Prefix>`
   (`tokio::task::spawn_blocking` around `Node::Build::Fn::Fn`).
 - **Runtime vs compile-time**: the addon path (`probe.node` + `Script/Attach`)
   works without a custom Node; the custom Node adds `node:surveyor` (no
-  `NODE_OPTIONS`, no `--require`), and later deep libuv/symbol hooks. Water
+  `NODE_OPTIONS`, no `--require`), and later deep libuv/symbol hooks. [Water][Water] 💧
   keeps both: `Water shock` for stock Node/Electron, custom Node for full
   coverage.
 
@@ -188,9 +188,33 @@ Unrun / not verified here:
 
 ## Rules
 
-- Water never edits `Dependency/.../node` permanently: the patch is stored in
-  `Element/Water/Node/Patch/` and applied by Water's own build helper; the
+- [Water][Water] 💧 never edits `Dependency/.../node` permanently: the patch is stored in
+  `Element/Water/Node/Patch/` and applied by [Water][Water] 💧's own build helper; the
   checkout is reset with `Water::Node::Reset::Fn` (`checkout_head(force)`) after
   building.
-- No Land build hook: the Node build is a Water command, run separately; the
+- No Land build hook: the Node build is a [Water][Water] 💧 command, run separately; the
   environment is ephemeral.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

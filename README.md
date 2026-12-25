@@ -37,12 +37,12 @@
 	</tr>
 </table>
 
-# **Water**
+# [**Water**][Water] 💧
 
-**Water** is the Splash repository and probe for the **Land** Code Editor: a
+[**Water**][Water] 💧 is the Splash repository and probe for the [**Land**][Land] 🏞️ Code Editor: a
 `VS Code` parity ledger and generator. It owns the parity ledgers and the `Keys`
 research crate, reads parsed ledgers and observations, and never writes
-Mountain's source tree or a local classification.
+[Mountain][Mountain] ⛰️'s source tree or a local classification.
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Water/tree/Current/LICENSE)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
@@ -83,26 +83,26 @@ Mountain's source tree or a local classification.
 
 > **The `VS Code` workbench declares thousands of API surfaces across
 > `vscode.d.ts`, `extHost.protocol.ts` and the provider registries, while
-> `Mountain` ⛰️ implements a hand-written subset. Nothing keeps a single ledger
+> [`Mountain`][Mountain] ⛰️ implements a hand-written subset. Nothing keeps a single ledger
 > of what is declared, what was generated, what was actually observed at
 > runtime, and what is still missing - so parity is guessed, not proven.**
 
 _"Every surface is named by `VS Code`, emitted by generation, observed in a live
 run, and reconciled against the gap - until the flow digest stops moving."_
 
-**Role and ownership.** Water/Route plane, owner `Water`: Water is the Splash
+**Role and ownership.** Water/Route plane, owner [`Water`][Water] 💧: [Water][Water] 💧 is the Splash
 repository and probe for Land. It owns `Target/Coverage.json`,
 `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`,
 `Target/Replay.json`, `Target/Parity.json` and the `Research/Keys` crate. It may
-read parsed ledgers and observations; it never writes Mountain `Source/**` or a
+read parsed ledgers and observations; it never writes [Mountain][Mountain] ⛰️ `Source/**` or a
 local classification.
 
-**Water** models the editor's communication fabric as a technology-agnostic
+[**Water**][Water] 💧 models the editor's communication fabric as a technology-agnostic
 graph, keeps every unit of work as a durable file-backed row, and drives a
 two-way loop between the `VS Code` declaration and the running editor:
 
 - **Forward** - parse the `VS Code` schema, derive the FeatureSurface map, map
-  the schema surfaces to tiles, and emit Mountain's
+  the schema surfaces to tiles, and emit [Mountain][Mountain] ⛰️'s
   `Element/Mountain/Configuration/Generated/Water/` tree.
 - **Reverse** - attach a probe addon to a live `VS Code` server, record every
   surface call in Rust memory, drain the events, normalize them against the
@@ -110,7 +110,7 @@ two-way loop between the `VS Code` declaration and the running editor:
 - **Reconcile** - compute the declared / emitted / observed / gap ledger and run
   the whole pipeline to a digest-stable fixpoint.
 
-Water is what turns `VS Code` compatibility from a guess into a ledger. It
+[Water][Water] 💧 is what turns `VS Code` compatibility from a guess into a ledger. It
 records every API surface the workbench declares, what was generated, and what
 was observed in a live run. The remaining gap is explicit, so the editor's
 `VS Code` parity can be checked instead of assumed.
@@ -122,25 +122,25 @@ joined by directed `Wire` rows and selected into a legal `Weave`. A `Wafer` is
 the working row while developing; a `Tile` is the durable row written to the
 repository (`Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json`). A
 `Seep` validates one crossing of a wire, a `Layer` wraps a tile in an onion
-chain, `Water` is the repository, and `Splash` is the process that diffs the
+chain, [`Water`][Water] 💧 is the repository, and `Splash` is the process that diffs the
 gap, promotes tiles and runs one full loop pass. `Core::Input` owns the shared
 readers (`Schema`, `Dictionary`, `Events`, `Rows`), `Core::Surface` owns exact
 surface identity, and `Core::Surface::Artifact::Table::Fn` writes the shared
-Rust/TypeScript/JSON identity table (`Target/SurfaceTable.*`). Water owns the
-`FeatureSurface` map and emits Mountain's
+Rust/TypeScript/JSON identity table (`Target/SurfaceTable.*`). [Water][Water] 💧 owns the
+`FeatureSurface` map and emits [Mountain][Mountain] ⛰️'s
 `Element/Mountain/Configuration/Generated/Water/` tree;
-`SurfaceTree::Elements::Fn()` is empty, so Water writes no shared TypeScript
-surface tree. Wind reads its route manifest at
+`SurfaceTree::Elements::Fn()` is empty, so [Water][Water] 💧 writes no shared TypeScript
+surface tree. [Wind][Wind] 🍃 reads its route manifest at
 `Element/Wind/Source/Configuration/Route.ts` and
-`Element/Wind/Source/Configuration/RouteCatalog.ts`, and Sky resolves Wind's
+`Element/Wind/Source/Configuration/RouteCatalog.ts`, and [Sky][Sky] 🌌 resolves [Wind][Wind] 🍃's
 route catalog through its `@codeeditorland/wind` dependency.
 
-**Water is engineered to:**
+**[Water][Water] 💧 is engineered to:**
 
 1. **Model the Fabric** - Declare ports, wires, weaves, seeps and layers so
    transport legality and technology selection are checked by rules, not by
    convention (`Fabric`, `Seep`, `Layer`).
-2. **Generate the Trees** - Turn the `VS Code` schema and the Mountain name map
+2. **Generate the Trees** - Turn the `VS Code` schema and the [Mountain][Mountain] ⛰️ name map
    into `Element/Mountain/Configuration/Generated/Water/` (`Surfaces.rs` with
    the `NATIVE` handler table, `Contract.rs`, `Module.rs`, `Matrix.rs`, `RPC.rs`
    and `Route.rs`), the `Element/Mountain/Configuration/Override/Water/` mirror
@@ -159,10 +159,10 @@ route catalog through its `@codeeditorland/wind` dependency.
    file-backed revisions (`Flow::Flow::Revision`) and generating
    `Target/Docs/GOALS.md` (`Flow::Flow::Docs`).
 
-> [!NOTE] **Fidelity:** Water is the generation pipeline (probes -> Tiles ->
+> [!NOTE] **Fidelity:** [Water][Water] 💧 is the generation pipeline (probes -> Tiles ->
 > exported representations). Reading `VS Code` source and porting it by hand is
 > equally faithful when it follows the same declaration; it is not less faithful
-> than Water.
+> than [Water][Water] 💧.
 
 ---
 
@@ -177,7 +177,7 @@ route catalog through its `@codeeditorland/wind` dependency.
 
 - **Durable Repository.**
 
-    Water is a repository: tiles, layers, events, profiles, receipts and
+    [Water][Water] 💧 is a repository: tiles, layers, events, profiles, receipts and
     decisions live as files whose path is their identity, with
     `Target/Water.redb` tables (`Tile`, `Receipt`) and
     `Target/Tile/<Route>/<slug>.json` projections. Canonical JSON is sealed by
@@ -218,7 +218,7 @@ route catalog through its `@codeeditorland/wind` dependency.
 
 - **Generated Tree.**
 
-    `Emit` writes Mountain's `Element/Mountain/Configuration/Generated/Water/`
+    `Emit` writes [Mountain][Mountain] ⛰️'s `Element/Mountain/Configuration/Generated/Water/`
     tree using `quote`/`proc-macro2` (never `format!` Rust source):
     `Surfaces.rs` (sorted `Row` table plus the `NATIVE` handler table from
     `Shortcuts.json`), `Contract.rs` (the generic `Surface` trait + `Registry`),
@@ -271,15 +271,15 @@ route catalog through its `@codeeditorland/wind` dependency.
     override files are never overwritten. Generated and override trees are
     tracked.
 
-- **Mountain Parity Receipt.**
+- **[Mountain][Mountain] ⛰️ Parity Receipt.**
 
-    Mountain's `ProviderLookup` test suite
+    [Mountain][Mountain] ⛰️'s `ProviderLookup` test suite
     (`Element/Mountain/Test/ProviderLookup/`) writes
-    `Target/receipts/Mountain.json` with `status: verified`. Mountain compiles
+    `Target/receipts/Mountain.json` with `status: verified`. [Mountain][Mountain] ⛰️ compiles
     the generated tree behind `Water_Generated` and the override tree behind
     `Water_Override`.
 
-- **Mountain RPC Route Gate.**
+- **[Mountain][Mountain] ⛰️ RPC Route Gate.**
 
     `Element/Mountain/Test/RPC_Route_Gate.rs` gates the generated RPC dispatch.
     `RPC::Generated::Gate::Reporting::Check::Fn` refuses unresolved dispatch,
@@ -313,7 +313,7 @@ route catalog through its `@codeeditorland/wind` dependency.
 - **Two Kinds of Parity.**
 
     The route partition, the hard gate and the separation of parities are
-    defined by the Water route standard. Structural / coverage / identity parity
+    defined by the [Water][Water] 💧 route standard. Structural / coverage / identity parity
     is the `Target/Coverage.json` route partition:
     `declared = observed union policySkipped union unobservable union control union gap`,
     with `gap == 0`, `policyMissing == 0` and `unmatched == 0` enforced by
@@ -447,9 +447,9 @@ route catalog through its `@codeeditorland/wind` dependency.
 
 - **Schema Model.**
 
-    The parser lives in Rest (`Rest::Schema`); Water reaches it through the
+    The parser lives in [Rest][Rest] ⛱️ (`Rest::Schema`); [Water][Water] 💧 reaches it through the
     `Schema` crate's re-export facade, so the `Schema::Schema::...` module root
-    stays and item paths follow Rest's hierarchy
+    stays and item paths follow [Rest][Rest] ⛱️'s hierarchy
     (`Schema::Schema::Shape::Model::Struct`,
     `Schema::Schema::Inventory::Parse::Protocol::Fn`).
     `Schema::Schema::Parse::Fn_With_API::Fn` populates `Model.Types` from
@@ -482,7 +482,7 @@ route catalog through its `@codeeditorland/wind` dependency.
     emitted identifiers and exact map rows against
     `Schema.json`/`Dictionary.json`, regenerates the TypeScript fixtures from
     the schema and reparses them, checks `Policy.json` and `Target/receipts/`,
-    and runs the Water crate test suites via cargo metadata (with a
+    and runs the [Water][Water] 💧 crate test suites via cargo metadata (with a
     `WATER_SELFCHECK_TESTS` recursion guard). It writes `Target/Selfcheck.json`.
     A failing gate is recorded as `ok: false` while the sweep continues. The CLI
     exits 0 when `ok` is true and 1 otherwise.
@@ -497,7 +497,7 @@ route catalog through its `@codeeditorland/wind` dependency.
 - **Live Harness.**
 
     `Harness` composes the whole live run. `Harness::Harness::Supervisor` owns
-    argument validation, ephemeral `production` environment, Rest server cache
+    argument validation, ephemeral `production` environment, [Rest][Rest] ⛱️ server cache
     build/reuse, synthetic extension materialisation, inspector ports, node
     launch, extension-host handshake/activation, probe install/attach/switch,
     drain, durable store merge/export, process-group cleanup and log capture. It
@@ -556,15 +556,15 @@ route catalog through its `@codeeditorland/wind` dependency.
 
 - **Compile-Time TypeScript.**
 
-    `Compile::Probe!` compiles a `.ts` file with **Rest as a library** at
+    `Compile::Probe!` compiles a `.ts` file with **[Rest][Rest] ⛱️ as a library** at
     compile time and expands to the emitted JavaScript string literal. No build
-    script, no separate step, no Rest binary.
+    script, no separate step, no [Rest][Rest] ⛱️ binary.
 
 ---
 
 ## Current Shape 📊
 
-Water is a Rust Element: `Cargo.toml` declares the `Water` binary at
+[Water][Water] 💧 is a Rust Element: `Cargo.toml` declares the [`Water`][Water] 💧 binary at
 `Configuration/Source/Binary.rs` and the `LibraryWater` library at
 `Configuration/Source/Library.rs`; there is no pnpm package manifest at the
 Element root. The Element carries 24 Cargo manifests, including the root crate
@@ -572,8 +572,8 @@ and the standalone `Research/Keys` crate.
 
 | Attribute       | Value                                                                                                                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language        | Rust (edition 2024), with TypeScript assets compiled by Rest                                                                                                                            |
-| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; `Water` (bin) at `Configuration/Source/Binary.rs`                                                                           |
+| Language        | Rust (edition 2024), with TypeScript assets compiled by [Rest][Rest] ⛱️                                                                                                                            |
+| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; [`Water`][Water] 💧 (bin) at `Configuration/Source/Binary.rs`                                                                           |
 | Source          | `Configuration/Source` holds 16 module directories and 35 top-level `.rs` files (100 `.rs` files total)                                                                                 |
 | Model           | `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`                                                                                                                        |
 | Repository      | `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256                                                                                               |
@@ -586,16 +586,16 @@ The checked-in generated trees carry:
 
 | Element           | Root                                              | Files                                                                                                                                                                           | Rows                                                                                                                                                                                 |
 | ----------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Mountain          | `Element/Mountain/Configuration/Generated/Water/` | 411 files (409 `.rs` / 2 `.json`)                                                                                                                                               | 402 surface rows (28 `Native` / 374 `Passthrough`), 28 `NATIVE` handlers, 172 `ExtHostRPC` / 7 `Node` / 223 `VSCodeAPI` tile modules; `RPC.rs` 172 handler rows; `Route.rs` 176 rows |
-| Mountain override | `Element/Mountain/Configuration/Override/Water/`  | 4 files: `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the authored `Element/Mountain/Configuration/Override/Water/VSCodeAPI/languages/registerDefinitionProvider.rs` copy | 195 rows (108 `Discard` / 46 `Native` / 41 `Relay`)                                                                                                                                  |
-| Vine              | `Element/Vine/Configuration/Generated/`           | 3 generated files plus `.Water_Emit.json`                                                                                                                                       | 172 handler rows, 172 proto RPCs                                                                                                                                                     |
-| Cocoon            | `Element/Cocoon/Configuration/Generated/`         | `MainContext.ts` plus `.Water_Emit.json`                                                                                                                                        | 89 shapes / 565 methods (565 `Relay` / 0 `Upstream`)                                                                                                                                 |
+| [Mountain][Mountain] ⛰️          | `Element/Mountain/Configuration/Generated/Water/` | 411 files (409 `.rs` / 2 `.json`)                                                                                                                                               | 402 surface rows (28 `Native` / 374 `Passthrough`), 28 `NATIVE` handlers, 172 `ExtHostRPC` / 7 `Node` / 223 `VSCodeAPI` tile modules; `RPC.rs` 172 handler rows; `Route.rs` 176 rows |
+| [Mountain][Mountain] ⛰️ override | `Element/Mountain/Configuration/Override/Water/`  | 4 files: `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the authored `Element/Mountain/Configuration/Override/Water/VSCodeAPI/languages/registerDefinitionProvider.rs` copy | 195 rows (108 `Discard` / 46 `Native` / 41 `Relay`)                                                                                                                                  |
+| [Vine][Vine] 🌿              | `Element/Vine/Configuration/Generated/`           | 3 generated files plus `.Water_Emit.json`                                                                                                                                       | 172 handler rows, 172 proto RPCs                                                                                                                                                     |
+| [Cocoon][Cocoon] 🦋            | `Element/Cocoon/Configuration/Generated/`         | `MainContext.ts` plus `.Water_Emit.json`                                                                                                                                        | 89 shapes / 565 methods (565 `Relay` / 0 `Upstream`)                                                                                                                                 |
 
 The current ledgers and inputs carry:
 
 | Input        | Current value                                                                                                                                                                               |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Map          | `Target/Map/Mountain.json`: 403 exact rows, route `Mountain`                                                                                                                                |
+| Map          | `Target/Map/Mountain.json`: 403 exact rows, route [`Mountain`][Mountain] ⛰️                                                                                                                                |
 | Dictionary   | `Target/Dictionary.json`: 403 unique surfaces                                                                                                                                               |
 | Policy       | `Target/Policy.json`: 550 surfaces                                                                                                                                                          |
 | Schema       | `Target/Schema.json`: 1 interface, 35 methods, 156 API functions; 306 interfaces, 123 classes, 65 enums, 20 aliases, 15 namespaces, 93 variables, 156 functions and 55 events under `types` |
@@ -609,7 +609,7 @@ The current ledgers and inputs carry:
 > ledgers;
 > `Target/{Flow,Parity,Oracle,RouteState,Coverage,Reverse,Policy}.json`,
 > `Target/SurfaceTable.{json,rs,ts}`, `Target/Protocol.json` and
-> `Target/Schema.json` are written by the matching `Water` commands. Do not
+> `Target/Schema.json` are written by the matching [`Water`][Water] 💧 commands. Do not
 > hand-edit them; run `Water Flow` (which also writes `GOALS.md`) or
 > `Water Docs --DocsDir <dir>` to refresh the docs. `Flow::Flow::Docs::Text::Fn`
 > is numbers-only by contract (fixed headings, no paths, links or timestamps).
@@ -646,42 +646,42 @@ crates must not depend on or import it.
 
 ## Boundaries 🚧
 
-- **Owned ledgers.** Water owns the route partition and parity ledgers at
+- **Owned ledgers.** [Water][Water] 💧 owns the route partition and parity ledgers at
   `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`,
   `Target/RouteState.json`, `Target/Replay.json` and `Target/Parity.json`, plus
   `Research/Keys/Keys.json` and `Research/Keys/Keys.rs`. It may read parsed
-  ledgers and observations; it never writes Mountain `Source/**` or a local
+  ledgers and observations; it never writes [Mountain][Mountain] ⛰️ `Source/**` or a local
   classification.
-- **Generated trees only.** Water writes
+- **Generated trees only.** [Water][Water] 💧 writes
   `Element/Mountain/Configuration/Generated/Water/`,
   `Element/Mountain/Configuration/Override/Water/`,
   `Element/Vine/Configuration/Generated/` and
-  `Element/Cocoon/Configuration/Generated/`. Mountain owns its source, policy,
-  state and health monitor; Mountain compiles the generated tree behind
-  `Water_Generated` and the override tree behind `Water_Override`; Vine and
-  Cocoon compile the generated trees behind `Water_Generated`. Runtime lookup
+  `Element/Cocoon/Configuration/Generated/`. [Mountain][Mountain] ⛰️ owns its source, policy,
+  state and health monitor; [Mountain][Mountain] ⛰️ compiles the generated tree behind
+  `Water_Generated` and the override tree behind `Water_Override`; [Vine][Vine] 🌿 and
+  [Cocoon][Cocoon] 🦋 compile the generated trees behind `Water_Generated`. Runtime lookup
   prefers the override table.
-- **Rest owns the compiled VS Code tree.** Water reaches the schema parser
-  through the `Schema` re-export facade (`Rest::Schema`) and reads Rest's
-  declared fact tables under `Element/Rest/Generated/Fact/` when present. Water
+- **[Rest][Rest] ⛱️ owns the compiled VS Code tree.** [Water][Water] 💧 reaches the schema parser
+  through the `Schema` re-export facade (`Rest::Schema`) and reads [Rest][Rest] ⛱️'s
+  declared fact tables under `Element/Rest/Generated/Fact/` when present. [Water][Water] 💧
   does not compile or own the `VS Code` tree.
-- **Wind and Sky.** Wind owns its route manifest at
+- **[Wind][Wind] 🍃 and [Sky][Sky] 🌌.** [Wind][Wind] 🍃 owns its route manifest at
   `Element/Wind/Source/Configuration/Route.ts` and
-  `Element/Wind/Source/Configuration/RouteCatalog.ts`; Sky consumes it through
-  `@codeeditorland/wind`. Water writes no shared TypeScript surface tree because
+  `Element/Wind/Source/Configuration/RouteCatalog.ts`; [Sky][Sky] 🌌 consumes it through
+  `@codeeditorland/wind`. [Water][Water] 💧 writes no shared TypeScript surface tree because
   `SurfaceTree::Elements::Fn()` returns an empty list.
-- **Cocoon and Vine.** Cocoon and Vine compile Water's generated protocol and
-  RPC rows. The Vine gRPC contract is loopback-only, token-authenticated and
+- **[Cocoon][Cocoon] 🦋 and [Vine][Vine] 🌿.** [Cocoon][Cocoon] 🦋 and [Vine][Vine] 🌿 compile [Water][Water] 💧's generated protocol and
+  RPC rows. The [Vine][Vine] 🌿 gRPC contract is loopback-only, token-authenticated and
   optionally TLS-wrapped.
-- **Common.** Common supplies `ProviderType::Enum` and shared schema types for
-  the FeatureSurface map. SideCar receives the patched Node binary from `Node`.
-  Maintain owns the build, update and format CLI.
-- **Telemetry.** Telemetry is OTLP-only and dev-opt-in. Water emits no telemetry
+- **[Common][Common] 🧑🏻‍🏭.** [Common][Common] 🧑🏻‍🏭 supplies `ProviderType::Enum` and shared schema types for
+  the FeatureSurface map. [SideCar][SideCar] 🚃 receives the patched Node binary from `Node`.
+  [Maintain][Maintain] 💪🏻 owns the build, update and format CLI.
+- **Telemetry.** Telemetry is OTLP-only and dev-opt-in. [Water][Water] 💧 emits no telemetry
   spans; its probe events are local ledger data.
 - **Builds and outputs.** Builds are single-Variant through
-  `Maintain Build --Variant <name>`; Water crates also build with Cargo for
+  `Maintain Build --Variant <name>`; [Water][Water] 💧 crates also build with Cargo for
   development. `Target/` is build output and is gitignored: write ledgers with
-  the matching `Water` command rather than hand-editing them.
+  the matching [`Water`][Water] 💧 command rather than hand-editing them.
 
 ### Product Boundary 🛡️
 
@@ -689,7 +689,7 @@ crates must not depend on or import it.
   `Override` trees never reference `ResearchKeys`, `Research/Keys`, `Keys.json`,
   `Keys.rs` or `Classification.json`; there is no product `pub use` facade and
   no local `Classification.json` or `RouteState.json` under
-  `Element/Mountain/Configuration/`. `Mountain::RPC::Gate` reads Water's
+  `Element/Mountain/Configuration/`. `Mountain::RPC::Gate` reads [Water][Water] 💧's
   `Target/Coverage.json` route.
 - **Emit product gate.** `Emit::Gate::Require::Fn` reads `RouteState.json` (or
   `Target/RouteState.json`), requires schema `RouteState/0.0.1` and corroborated
@@ -702,7 +702,7 @@ crates must not depend on or import it.
   `Gap`/`Disagreement`; `Water Route --Promote` promotes corroborated rows and
   `RouteState::Fn::Fn` preserves promoted `ProductTile` rows while corroborated,
   gated and not in the gap, refusing `ProductTile_Corroboration_Lost` otherwise.
-  Mountain's `Boundary` counts a `ProductTile` as corroborated when it is in
+  [Mountain][Mountain] ⛰️'s `Boundary` counts a `ProductTile` as corroborated when it is in
   `states.Corroborated` or carries a `promotions` entry with
   `Corroborated && Gate && To == "ProductTile"` (the `Promoted` set, checked in
   `Element/Mountain/Configuration/Source/Boundary/Report.rs`).
@@ -714,7 +714,7 @@ crates must not depend on or import it.
 | Principle                      | Description                                                                                                                                                                                                                          | Key Components                             |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | **VS Code Names Everything**   | `VS Code` is the only naming authority. `surface` = `VSCodeAPI/<namespace>/<method>` or `ExtHostRPC/<Shape>/$method`, `tile` = `Mountain/<surface>`, generated file = `Element/Mountain/Configuration/Generated/Water/<surface>.rs`. | `Token`, `Map`, `Surface`, `Emit`          |
-| **All JavaScript Is Compiled** | Every `.ts`/`.js` included, parsed, read, ingested or run from Rust is compiled by **Rest** and lives beside the `.rs` file that uses it. No JavaScript expression is built in Rust.                                                 | `Compile`, `Addon`, `Script`, `Extension`  |
+| **All JavaScript Is Compiled** | Every `.ts`/`.js` included, parsed, read, ingested or run from Rust is compiled by [**Rest**][Rest] ⛱️ and lives beside the `.rs` file that uses it. No JavaScript expression is built in Rust.                                                 | `Compile`, `Addon`, `Script`, `Extension`  |
 | **Parameters Are Data**        | Parameters cross the boundary as data (`globalThis.__WaterParams`, CDP `Runtime.callFunctionOn` arguments); the code is compiled TypeScript.                                                                                         | `Events::Parameters`, `Shock`, `Addon`     |
 | **Deterministic Repository**   | Path is identity; canonical JSON sealed by SHA-256; idempotent upserts; sorted `BTreeSet` outputs; `Digest_Conflict` on two different digests for one key.                                                                           | `Repository`, `Seal`, `Coverage`, `Parity` |
 | **Two-Way Reconciliation**     | Forward generation and reverse observation meet in one ledger. The loop runs until the digest stops moving.                                                                                                                          | `Flow`, `Coverage`, `Reverse`, `Parity`    |
@@ -795,9 +795,9 @@ graph LR
 
 | Path                           | Protocol / Mechanism                                                                                 | Use Case                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Editor 📄 → Water 💧 (forward) | Source parse + Rest library                                                                          | Schema, surface map, policy and generated tree               |
-| Water 💧 → Mountain ⛰️         | `Element/Mountain/Configuration/Generated/Water/` + `Element/Mountain/Configuration/Override/Water/` | Generated row table, contract runtime and authored overrides |
-| Harness 💧 → Rest 🌊           | In-process library call                                                                              | Server build or reuse for the live run                       |
+| [Editor][Editor] 💻 📄 → [Water][Water] 💧 (forward) | Source parse + [Rest][Rest] ⛱️ library                                                                          | Schema, surface map, policy and generated tree               |
+| [Water][Water] 💧 → [Mountain][Mountain] ⛰️         | `Element/Mountain/Configuration/Generated/Water/` + `Element/Mountain/Configuration/Override/Water/` | Generated row table, contract runtime and authored overrides |
+| Harness 💧 → [Rest][Rest] ⛱️           | In-process library call                                                                              | Server build or reuse for the live run                       |
 | Harness 💧 → Node 💻           | `node --inspect` + inspector                                                                         | Launch the server and extension host under the inspector     |
 | Shock 💧 → Addon 🔌            | CDP `Runtime.evaluate`                                                                               | Load `probe.node`, switch, call and drain events             |
 | Addon 🔌 → Events 💧           | In-process Rust memory + journal                                                                     | Ring-bounded event store and durable ledger                  |
@@ -810,8 +810,8 @@ graph LR
 
 | Component       | Path                                          | Description                                                                                                                                                                                                                                                                                                                                                                     |
 | --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library Entry   | `Configuration/Source/Library.rs`             | Declares the Water modules and re-exports the generator/probe crates under their `LibraryWater::*` names.                                                                                                                                                                                                                                                                       |
-| CLI             | `Configuration/Source/Binary.rs`              | `Water` CLI: `Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Dictionary`, `SurfaceTable`, `Emit`, `Environment`, `Typecheck`, `Surface`, `Schema`, `Coverage`, `Route`, `Corroborate`, `RouteState`, `Routes`, `Reverse`, `Parity`, `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`, `Policy`, `Oracle`.                                                      |
+| Library Entry   | `Configuration/Source/Library.rs`             | Declares the [Water][Water] 💧 modules and re-exports the generator/probe crates under their `LibraryWater::*` names.                                                                                                                                                                                                                                                                       |
+| CLI             | `Configuration/Source/Binary.rs`              | [`Water`][Water] 💧 CLI: `Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Dictionary`, `SurfaceTable`, `Emit`, `Environment`, `Typecheck`, `Surface`, `Schema`, `Coverage`, `Route`, `Corroborate`, `RouteState`, `Routes`, `Reverse`, `Parity`, `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`, `Policy`, `Oracle`.                                                      |
 | Fabric Model    | `Configuration/Source/Fabric.rs`              | Ports, wires and weaves; `Legal`, `Enumerate`, `Strand`.                                                                                                                                                                                                                                                                                                                        |
 | Wafer / Tile    | `Configuration/Source/Wafer.rs`, `Tile.rs`    | Development working row and durable repository row; state machine transitions.                                                                                                                                                                                                                                                                                                  |
 | Splash          | `Configuration/Source/Splash.rs`              | `Diff`, `Promote` and one full `Run` pass.                                                                                                                                                                                                                                                                                                                                      |
@@ -823,22 +823,22 @@ graph LR
 | Core            | `Core/` (`Core`)                              | Light generation core: `Home`, `Input` (`Schema`/`Dictionary`/`Events`/`Rows`), `Join`, `Surface` identity owner + `Core::Surface::Artifact::Table::Fn` (`Target/SurfaceTable.{json,rs,ts}`), plus `Map`, `Surface` (`FeatureSurface`), `Emit`, `Token`.                                                                                                                        |
 | Map             | `Map/` (`Map`)                                | Schema surface name map (`Target/Map/Mountain.json`; 403 exact rows, no fuzzy matching).                                                                                                                                                                                                                                                                                        |
 | Surface         | `Surface/` (`Surface`)                        | FeatureSurface map (`Element/Mountain/Configuration/Generated/Water/<Interface>.{rs,json}`); `Core::Surface` is the identity owner.                                                                                                                                                                                                                                             |
-| Emit            | `Emit/` (`Emit`)                              | Mountain `Element/Mountain/Configuration/Generated/Water/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface, `RPC`, `Route`), `Element/Mountain/Configuration/Override/Water/` overlay and the explicit `SurfaceTree::Write_Element::Fn` generator; `SurfaceTree::Elements::Fn()` is empty, so no shared `SurfaceTable.ts`/`Module.ts` tree is emitted. |
+| Emit            | `Emit/` (`Emit`)                              | [Mountain][Mountain] ⛰️ `Element/Mountain/Configuration/Generated/Water/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface, `RPC`, `Route`), `Element/Mountain/Configuration/Override/Water/` overlay and the explicit `SurfaceTree::Write_Element::Fn` generator; `SurfaceTree::Elements::Fn()` is empty, so no shared `SurfaceTable.ts`/`Module.ts` tree is emitted. |
 | Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                                                                                                                                                                |
 | Environment     | `Environment/` (`Environment`)                | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                                                                                                                                                                       |
 | Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                                                                                                                                                                    |
 | Harness         | `Harness/` (`Harness`)                        | Live `VS Code` server orchestration; `Supervisor` owns env, server cache, inspector ports, attach/switch/activation, drain, store merge/export and process-group cleanup.                                                                                                                                                                                                       |
 | Node            | `Node/` (`Node`)                              | Node patch apply (`git2`), build and provision.                                                                                                                                                                                                                                                                                                                                 |
-| Schema          | `Schema/` (`Schema`)                          | Re-export facade over Rest's `Rest::Schema` parser: `languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types` inventory and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`); the parser files live in `Element/Rest/Configuration/Source/Schema.rs` and `Element/Rest/Configuration/Source/Schema/**`.                                   |
+| Schema          | `Schema/` (`Schema`)                          | Re-export facade over [Rest][Rest] ⛱️'s `Rest::Schema` parser: `languageFeatures.ts` + `extHost.api.impl.ts` + `vscode.d.ts` `types` inventory and `extHost.protocol.ts` shape signatures (`Host_Method`, `Shape_Signatures`); the parser files live in `Element/Rest/Configuration/Source/Schema.rs` and `Element/Rest/Configuration/Source/Schema/**`.                                   |
 | Coverage        | `Coverage/` (`Coverage`)                      | Declared/emitted/observed/gap ledger (`Target/Coverage.json`).                                                                                                                                                                                                                                                                                                                  |
-| Reverse         | `Reverse/` (`Reverse`)                        | Observed-to-schema normalization, `Target/Reverse.json`, Mountain stubs.                                                                                                                                                                                                                                                                                                        |
+| Reverse         | `Reverse/` (`Reverse`)                        | Observed-to-schema normalization, `Target/Reverse.json`, [Mountain][Mountain] ⛰️ stubs.                                                                                                                                                                                                                                                                                                        |
 | Parity          | `Parity/` (`Parity`)                          | Replay parity classification (`Target/Parity.json`), receipts (`Target/receipts/Parity.json`), `Replay`, `Shortcuts` (`Target/Shortcuts.json`), `Differential`, `UI`, `CrossProcess` and the bounded test-suite `Oracle` (`Target/Oracle.json` + `Target/receipts/Oracle.json`).                                                                                                |
 | Policy          | `Policy/` (`Policy`)                          | Deterministic AST call-fact classification (`Target/Policy.json`) and `Corroborate` test-span evidence.                                                                                                                                                                                                                                                                         |
 | Flow            | `Flow/` (`Flow`)                              | Two-way fixpoint (`Target/Flow.json`), `Docs` (`Target/Docs/GOALS.md`), `Revision` (`Target/revisions/*.json`) and `Selfcheck` (`Target/Selfcheck.json`).                                                                                                                                                                                                                       |
 | Events          | `Events/` (`Events`)                          | Probe memory: `Row`, ring `Store`, `Armed`, durable bbtree journal (`Durable`), live socket protocol (`Live`), `Parameters`, `Serialize`.                                                                                                                                                                                                                                       |
 | Addon           | `Addon/` (`probe.node`)                       | napi-rs shell over `Events`: install, record, drain, open, flush, `Compile::Probe!("Probe.ts")`.                                                                                                                                                                                                                                                                                |
-| Compile         | `Compile/` (proc macro)                       | `Compile::Probe!`: compile `.ts` with Rest as a library at build time.                                                                                                                                                                                                                                                                                                          |
-| Script          | `Script/` (`Script`)                          | Injected scripts as separate `.ts` files compiled by Rest (`Attach`, `Call`, `Drain`, `Switch`).                                                                                                                                                                                                                                                                                |
+| Compile         | `Compile/` (proc macro)                       | `Compile::Probe!`: compile `.ts` with [Rest][Rest] ⛱️ as a library at build time.                                                                                                                                                                                                                                                                                                          |
+| Script          | `Script/` (`Script`)                          | Injected scripts as separate `.ts` files compiled by [Rest][Rest] ⛱️ (`Attach`, `Call`, `Drain`, `Switch`).                                                                                                                                                                                                                                                                                |
 | Extension       | `Extension/` (`Extension`)                    | Procedural reverse-probe extension and synthetic provider call sites.                                                                                                                                                                                                                                                                                                           |
 | Example         | `Example/`                                    | Miniature demo fabrics and record/passthrough examples.                                                                                                                                                                                                                                                                                                                         |
 
@@ -846,15 +846,15 @@ graph LR
 
 ## Crates 🧩
 
-Paths are relative to the Water Element root.
+Paths are relative to the [Water][Water] 💧 Element root.
 
 | Crate                                 | Path                                      | Role                                                                                                                                                                                                                                                                                                        |
 | ------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Water`                               | `.`                                       | Water itself (rlib + bin): model, unit, repository, Splash loop, CLI and `LibraryWater::*` re-exports.                                                                                                                                                                                                      |
+| [`Water`][Water] 💧                               | `.`                                       | [Water][Water] itself (rlib + bin): model, unit, repository, Splash loop, CLI and `LibraryWater::*` re-exports.                                                                                                                                                                                                      |
 | `Core`                                | `Core/`                                   | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity + `Core::Surface::Artifact::Table::Fn`; re-exports `Map`/`Surface`/`Emit`/`Token`.                                                                                                                                        |
 | `Map`                                 | `Map/`                                    | Schema surface name map (`Target/Map/Mountain.json`; 403 exact rows).                                                                                                                                                                                                                                       |
 | `Surface`                             | `Surface/`                                | FeatureSurface map (`Element/Mountain/Configuration/Generated/Water/<Interface>.{rs,json}`); `Core::Surface` owns identity.                                                                                                                                                                                 |
-| `Emit`                                | `Emit/`                                   | Mountain `Element/Mountain/Configuration/Generated/Water/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`, `RPC`, `Route`), `Element/Mountain/Configuration/Override/Water/` overlay and the explicit `SurfaceTree::Write_Element::Fn` generator (`Elements::Fn()` empty).                       |
+| `Emit`                                | `Emit/`                                   | [Mountain][Mountain] ⛰️ `Element/Mountain/Configuration/Generated/Water/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`, `RPC`, `Route`), `Element/Mountain/Configuration/Override/Water/` overlay and the explicit `SurfaceTree::Write_Element::Fn` generator (`Elements::Fn()` empty).                       |
 | `Shock`                               | `Shock/`                                  | The probe from the outside (inspector attach, call, drain, switch).                                                                                                                                                                                                                                         |
 | `Environment`                         | `Environment/`                            | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                                                                                                   |
 | `Typecheck`                           | `Typecheck/`                              | `tsrs` in-process type-checking.                                                                                                                                                                                                                                                                            |
@@ -868,15 +868,15 @@ Paths are relative to the Water Element root.
 | `Flow`                                | `Flow/`                                   | Two-way fixpoint (`Target/Flow.json`), `Docs`, `Revision` and selfcheck gates (`Target/Selfcheck.json`).                                                                                                                                                                                                    |
 | `Events`                              | `Events/`                                 | Probe memory: `Row`, `Store`, `Armed`, durable journal (`Durable`), live socket (`Live`), `Parameters`.                                                                                                                                                                                                     |
 | `Addon`                               | `Addon/`                                  | napi-rs `cdylib` (`probe.node`): one file per concept plus `Probe.ts` and `build.rs`.                                                                                                                                                                                                                       |
-| `Compile`                             | `Compile/`                                | Proc macro `Compile::Probe!`: compile a `.ts` file with Rest as a library.                                                                                                                                                                                                                                  |
-| `Script`                              | `Script/`                                 | Injected scripts (`Attach`, `Call`, `Drain`, `Switch`) as `.ts` files compiled by Rest.                                                                                                                                                                                                                     |
+| `Compile`                             | `Compile/`                                | Proc macro `Compile::Probe!`: compile a `.ts` file with [Rest][Rest] ⛱️ as a library.                                                                                                                                                                                                                                  |
+| `Script`                              | `Script/`                                 | Injected scripts (`Attach`, `Call`, `Drain`, `Switch`) as `.ts` files compiled by [Rest][Rest] ⛱️.                                                                                                                                                                                                                     |
 | `Extension`                           | `Extension/`                              | Procedural reverse-probe extension, policy strategy maps, typed args from `API.json`, synthetic providers.                                                                                                                                                                                                  |
 | `ExampleRecord`, `ExamplePassthrough` | `Example/Record/`, `Example/Passthrough/` | Example crates for the recorded and passthrough paths.                                                                                                                                                                                                                                                      |
 
-The `Water` model crate (`Configuration/Source`) and the `Core`, `Map`,
-`Surface` and `Emit` crates carry no `Rest` or napi dependency; `Schema` is a
-re-export facade over Rest's schema parser (`Rest::Schema`), `Policy` uses
-Rest's parser helpers, and the addon is the only native edge.
+The [`Water`][Water] 💧 model crate (`Configuration/Source`) and the `Core`, `Map`,
+`Surface` and `Emit` crates carry no [`Rest`][Rest] ⛱️ or napi dependency; `Schema` is a
+re-export facade over [Rest][Rest] ⛱️'s schema parser (`Rest::Schema`), `Policy` uses
+[Rest][Rest] ⛱️'s parser helpers, and the addon is the only native edge.
 
 ---
 
@@ -967,32 +967,32 @@ Water/
 
 ## In the Land Project 🔌
 
-**Water** is the generation, probing and reconciliation layer of the **Land**
+[**Water**][Water] 💧 is the generation, probing and reconciliation layer of the [**Land**][Land] 🏞️
 Code Editor. It reads the vendored `VS Code` tree, produces the generated rows
-and overlays that **Mountain** ⛰️ compiles, probes a live server started by
-**Rest** 🌊 and **SideCar** 🚃, and keeps the declared / emitted / observed
+and overlays that [**Mountain**][Mountain] ⛰️ compiles, probes a live server started by
+[**Rest**][Rest] ⛱️ and [**SideCar**][SideCar] 🚃, and keeps the declared / emitted / observed
 ledger deterministic so the loop can converge.
 
-**Water** sits alongside **Rest** 🌊 (the bundler and server build pipeline),
-**Common** 🧩 (the shared abstract foundation and `ProviderType` definitions),
-**Cocoon** 🦋 (the extension host), **Sky** 🌌 (the workbench UI), **Vine** 🌿
-(the gRPC protocol definitions and transport), **Wind** 🍃 (the Electron→Tauri
-compatibility layer and route manifest owner) and **Air** 🪁 (the background
+[**Water**][Water] 💧 sits alongside [**Rest**][Rest] ⛱️ (the bundler and server build pipeline),
+[**Common**][Common] 🧑🏻‍🏭 (the shared abstract foundation and `ProviderType` definitions),
+[**Cocoon**][Cocoon] 🦋 (the extension host), [**Sky**][Sky] 🌌 (the workbench UI), [**Vine**][Vine] 🌿
+(the gRPC protocol definitions and transport), [**Wind**][Wind] 🍃 (the Electron→Tauri
+compatibility layer and route manifest owner) and [**Air**][Air] 🪁 (the background
 daemon).
 
 ### Integration 🔗
 
-| Consumer        | How Water is Used                                                                                                                                                                                                                                                             |
+| Consumer        | How [Water][Water] 💧 is Used                                                                                                                                                                                                                                                             |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Water/` behind `Water_Generated` (full emitted tree: 402 rows / 409 `.rs` files across 411 files) and `Element/Mountain/Configuration/Override/Water/` behind `Water_Override`; runtime lookup prefers the override table. |
-| **Rest** 🌊     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                   |
-| **Common** 🧩   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                    |
-| **Cocoon** 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run and compiles the generated `Element/Cocoon/Configuration/Generated/MainContext.ts` table.                                                                                   |
-| **Sky** 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension; consumes `@codeeditorland/wind`.                                                                                                                                                        |
-| **Vine** 🌿     | Compiles the generated `Element/Vine/Configuration/Generated/` RPC/proto tree; the gRPC contract is loopback-only, token-authenticated and optionally TLS-wrapped.                                                                                                            |
-| **Wind** 🍃     | Owns its route manifest at `Element/Wind/Source/Configuration/Route.ts` and `Element/Wind/Source/Configuration/RouteCatalog.ts`.                                                                                                                                              |
-| **SideCar** 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                     |
-| **Air** 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                          |
+| [**Mountain**][Mountain] ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Water/` behind `Water_Generated` (full emitted tree: 402 rows / 409 `.rs` files across 411 files) and `Element/Mountain/Configuration/Override/Water/` behind `Water_Override`; runtime lookup prefers the override table. |
+| [**Rest**][Rest] ⛱️     | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                   |
+| [**Common**][Common] 🧑🏻‍🏭   | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                    |
+| [**Cocoon**][Cocoon] 🦋   | The extension host under test; receives the synthetic `water-probe` extension during the live run and compiles the generated `Element/Cocoon/Configuration/Generated/MainContext.ts` table.                                                                                   |
+| [**Sky**][Sky] 🌌      | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension; consumes `@codeeditorland/wind`.                                                                                                                                                        |
+| [**Vine**][Vine] 🌿     | Compiles the generated `Element/Vine/Configuration/Generated/` RPC/proto tree; the gRPC contract is loopback-only, token-authenticated and optionally TLS-wrapped.                                                                                                            |
+| [**Wind**][Wind] 🍃     | Owns its route manifest at `Element/Wind/Source/Configuration/Route.ts` and `Element/Wind/Source/Configuration/RouteCatalog.ts`.                                                                                                                                              |
+| [**SideCar**][SideCar] 🚃  | The Node binary the patched Node is provisioned into; `Node` returns `<Prefix>/bin/node`.                                                                                                                                                                                     |
+| [**Air**][Air] 🪁      | The background daemon that shares the workspace crate conventions and token helpers.                                                                                                                                                                                          |
 
 ### Naming Authority 🧭
 
@@ -1002,21 +1002,21 @@ daemon).
 - `tile` = `Mountain/<surface>`
 - generated file = `Element/Mountain/Configuration/Generated/Water/<surface>.rs`
 
-The map is schema-derived only and carries no Mountain file paths. Generated and
-FeatureSurface artifacts are owned by Mountain
+The map is schema-derived only and carries no [Mountain][Mountain] ⛰️ file paths. Generated and
+FeatureSurface artifacts are owned by [Mountain][Mountain] ⛰️
 (`Element/Mountain/Configuration/Generated/Water/`, overlaid from
-`Element/Mountain/Configuration/Override/Water/`); Water keeps its data map
+`Element/Mountain/Configuration/Override/Water/`); [Water][Water] 💧 keeps its data map
 (`Target/Map/Mountain.json`) and `Target/` outputs, including the shared
 identity table `Target/SurfaceTable.{json,rs,ts}`. `SurfaceTree::Elements::Fn()`
-returns an empty list, so Water writes no shared TypeScript surface tree; Wind
+returns an empty list, so [Water][Water] 💧 writes no shared TypeScript surface tree; [Wind][Wind] 🍃
 reads its route manifest at `Element/Wind/Source/Configuration/Route.ts` and
-`Element/Wind/Source/Configuration/RouteCatalog.ts`, and Sky resolves Wind's
+`Element/Wind/Source/Configuration/RouteCatalog.ts`, and [Sky][Sky] 🌌 resolves [Wind][Wind] 🍃's
 route catalog through its `@codeeditorland/wind` dependency.
 
 ### The Rest Rule 📏
 
 Every `.ts`/`.js` that is included, parsed, read, ingested or run from Rust must
-be compiled by **Rest** and live beside the `.rs` file that uses it (e.g.
+be compiled by [**Rest**][Rest] ⛱️ and live beside the `.rs` file that uses it (e.g.
 `Addon/Probe.ts`, `Script/Attach/Attach.ts`, `Script/Drain/Drain.ts`,
 `Script/Call/Call.ts`, `Script/Switch/Switch.ts`) - even the smallest string or
 expression parsed/evaluated. No JavaScript expression is built in Rust:
@@ -1074,7 +1074,7 @@ RUST_LOG=debug cargo test
 
 ### CLI 📟
 
-Run the binary from the Water Element root with `cargo run -p Water -- <Verb>`.
+Run the binary from the [Water][Water] 💧 Element root with `cargo run -p Water -- <Verb>`.
 Flags are spelled with their long names; the parser owns the command surface
 (`Configuration/Source/CLI/Verb.rs`).
 
@@ -1142,7 +1142,7 @@ println!("promoted={} receipts={}", Report.Active, Report.Receipt);
 
 | Crate                                     | Purpose                                                        |
 | ----------------------------------------- | -------------------------------------------------------------- |
-| `clap`                                    | CLI parsing for the `Water` binary                             |
+| `clap`                                    | CLI parsing for the [`Water`][Water] 💧 binary                             |
 | `serde`, `serde_json`                     | Canonical JSON rows, parameters and reports                    |
 | `sha2`                                    | Content digests and repository seals                           |
 | `redb`                                    | Durable store for tiles and the event ledger                   |
@@ -1150,31 +1150,31 @@ println!("promoted={} receipts={}", Report.Active, Report.Receipt);
 | `tokio`                                   | Async runtime for Shock, Harness and the CLI                   |
 | `quote`, `proc-macro2`                    | Emitting Rust source for the generated tree                    |
 | `napi` / `napi-build`                     | The `probe.node` addon                                         |
-| `Rest`                                    | Compile-time TypeScript compilation (`Compile::Probe!`)        |
+| [`Rest`][Rest] ⛱️                                    | Compile-time TypeScript compilation (`Compile::Probe!`)        |
 | `tsrs`                                    | In-process type-checking                                       |
 | `oxc_*`                                   | AST parsing for `Schema` and `Policy`                          |
 | `bbtree`                                  | Ordered event tables in `Events::Ledger::Durable`              |
 | `syn`, `prettyplease`                     | Rust source rendering/reading in `Hosted::Code` and `Emit`     |
 | `Hosted`, `Lexical`, `Spatial`, `Tabular` | Workspace substrates for JSON, token helpers, paths and tables |
-| `Common`                                  | Shared workspace types (workspace-internal crate)              |
+| [`Common`][Common] 🧑🏻‍🏭                                  | Shared workspace types (workspace-internal crate)              |
 
 ---
 
 ## Compatibility 🔌
 
-Water is designed to be compatible with:
+[Water][Water] 💧 is designed to be compatible with:
 
 | Target          | Integration                                                                                                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Mountain** ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Water/` behind `Water_Generated` and `Element/Mountain/Configuration/Override/Water/` behind `Water_Override`; runtime lookup prefers the override table. |
-| **Rest** 🌊     | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.                                                                                                                 |
-| **Common** 🧩   | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                                                                                                                            |
-| **Cocoon** 🦋   | Extension host under test; hosts the synthetic `water-probe` extension and compiles the generated `Element/Cocoon/Configuration/Generated/MainContext.ts` table.                                             |
-| **Sky** 🌌      | Workbench whose `vscode` API is wrapped by the probe; consumes `@codeeditorland/wind`.                                                                                                                       |
-| **Vine** 🌿     | Compiles the generated `Element/Vine/Configuration/Generated/` RPC/proto tree.                                                                                                                               |
-| **Wind** 🍃     | Owns its route manifest at `Element/Wind/Source/Configuration/Route.ts` and `Element/Wind/Source/Configuration/RouteCatalog.ts`.                                                                             |
-| **SideCar** 🚃  | Receives the patched Node binary from `Node`.                                                                                                                                                                |
-| **Air** 🪁      | Shares workspace crate conventions and substrate dependencies.                                                                                                                                               |
+| [**Mountain**][Mountain] ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Water/` behind `Water_Generated` and `Element/Mountain/Configuration/Override/Water/` behind `Water_Override`; runtime lookup prefers the override table. |
+| [**Rest**][Rest] ⛱️     | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.                                                                                                                 |
+| [**Common**][Common] 🧑🏻‍🏭   | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                                                                                                                            |
+| [**Cocoon**][Cocoon] 🦋   | Extension host under test; hosts the synthetic `water-probe` extension and compiles the generated `Element/Cocoon/Configuration/Generated/MainContext.ts` table.                                             |
+| [**Sky**][Sky] 🌌      | Workbench whose `vscode` API is wrapped by the probe; consumes `@codeeditorland/wind`.                                                                                                                       |
+| [**Vine**][Vine] 🌿     | Compiles the generated `Element/Vine/Configuration/Generated/` RPC/proto tree.                                                                                                                               |
+| [**Wind**][Wind] 🍃     | Owns its route manifest at `Element/Wind/Source/Configuration/Route.ts` and `Element/Wind/Source/Configuration/RouteCatalog.ts`.                                                                             |
+| [**SideCar**][SideCar] 🚃  | Receives the patched Node binary from `Node`.                                                                                                                                                                |
+| [**Air**][Air] 🪁      | Shares workspace crate conventions and substrate dependencies.                                                                                                                                               |
 
 ---
 
@@ -1202,21 +1202,21 @@ Water is designed to be compatible with:
   complete documentation index
 - [CHANGELOG](https://github.com/CodeEditorLand/Water/tree/Current/CHANGELOG.md) -
   version history
-- **Rest** 🌊 - bundler and server build pipeline -
+- [**Rest**][Rest] ⛱️ - bundler and server build pipeline -
   [GitHub](https://github.com/CodeEditorLand/Rest)
-- **Common** 🧩 - shared abstract foundation -
+- [**Common**][Common] 🧑🏻‍🏭 - shared abstract foundation -
   [GitHub](https://github.com/CodeEditorLand/Common)
-- **Mountain** ⛰️ - main application process -
+- [**Mountain**][Mountain] ⛰️ - main application process -
   [GitHub](https://github.com/CodeEditorLand/Mountain)
-- **Cocoon** 🦋 - extension host -
+- [**Cocoon**][Cocoon] 🦋 - extension host -
   [GitHub](https://github.com/CodeEditorLand/Cocoon)
-- **Sky** 🌌 - workbench UI layer -
+- [**Sky**][Sky] 🌌 - workbench UI layer -
   [GitHub](https://github.com/CodeEditorLand/Sky)
-- **Vine** 🌿 - gRPC protocol definitions and transport -
+- [**Vine**][Vine] 🌿 - gRPC protocol definitions and transport -
   [GitHub](https://github.com/CodeEditorLand/Vine)
-- **Wind** 🍃 - Electron→Tauri compatibility layer and route manifest owner -
+- [**Wind**][Wind] 🍃 - Electron→Tauri compatibility layer and route manifest owner -
   [GitHub](https://github.com/CodeEditorLand/Wind)
-- **SideCar** 🚃 - prebuilt Node sidecar -
+- [**SideCar**][SideCar] 🚃 - prebuilt Node sidecar -
   [GitHub](https://github.com/CodeEditorLand/SideCar)
 
 ---
@@ -1241,7 +1241,7 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+[**Land**][Land] 🏞️ is proud to be an open-source endeavor. Our journey is significantly
 supported by the organizations and projects that believe in the future of
 open-source software.
 
@@ -1308,3 +1308,27 @@ This project is funded through
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Water) |
 [Report an Issue](https://github.com/CodeEditorLand/Water/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

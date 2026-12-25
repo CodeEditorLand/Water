@@ -1,19 +1,19 @@
-# Water - Architecture
+# [Water][Water] 💧 - Architecture
 
-**Water** is the Splash repository and probe of the **Land** Code Editor. It
+[**Water**][Water] 💧 is the Splash repository and probe of the [**Land**][Land] 🏞️ Code Editor. It
 models the editor's communication fabric as a technology-agnostic graph, keeps
 every unit of work as a durable file-backed row, and drives a two-way loop
 between the `VS Code` declaration and the running editor:
 
 - **Forward** parses the `VS Code` schema, derives the `FeatureSurface` map,
-  maps schema surfaces to tiles and emits Mountain's generated tree.
+  maps schema surfaces to tiles and emits [Mountain][Mountain] ⛰️'s generated tree.
 - **Reverse** attaches a probe addon to a live `VS Code` server, records surface
   calls, drains events, normalizes them against the schema and classifies replay
   parity.
 - **Reconcile** computes the declared / emitted / observed / gap ledger and runs
   the whole pipeline to a digest-stable fixpoint.
 
-Paths in this document are relative to the Water Element root unless they name a
+Paths in this document are relative to the [Water][Water] 💧 Element root unless they name a
 sibling Element. `<Mountain>`, `<Vine>`, `<Cocoon>`, `<Wind>`, `<Rest>` and
 `<Common>` are placeholders for those Element roots.
 
@@ -37,19 +37,19 @@ sibling Element. `<Mountain>`, `<Vine>`, `<Cocoon>`, `<Wind>`, `<Rest>` and
 
 | Attribute       | Value                                                                                                                                                                             |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language        | Rust (edition 2024), with TypeScript assets compiled by Rest                                                                                                                      |
-| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; `Water` (bin) at `Configuration/Source/Binary.rs`                                                                     |
+| Language        | Rust (edition 2024), with TypeScript assets compiled by [Rest][Rest] ⛱️                                                                                                                      |
+| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; [`Water`][Water] 💧 (bin) at `Configuration/Source/Binary.rs`                                                                     |
 | Model           | `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`                                                                                                                  |
 | Repository      | `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256                                                                                         |
 | Owned ledgers   | `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json`                                    |
 | Generated trees | `<Mountain>/Configuration/Generated/Water/`, `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`, `<Cocoon>/Configuration/Generated/`                   |
 | Shared identity | `Target/SurfaceTable.{json,rs,ts}` written by `Core::Surface::Artifact::Table::Fn`                                                                                                |
-| Upstream        | Rest's compiled `VS Code` tree and schema parser; the vendored Editor checkout; Rest's declared fact tables                                                                       |
-| Downstream      | Mountain compiles the generated tree behind `Water_Generated` and the override tree behind `Water_Override`; Vine and Cocoon compile the generated trees behind `Water_Generated` |
+| Upstream        | [Rest][Rest] ⛱️'s compiled `VS Code` tree and schema parser; the vendored Editor checkout; [Rest][Rest]'s declared fact tables                                                                       |
+| Downstream      | [Mountain][Mountain] ⛰️ compiles the generated tree behind `Water_Generated` and the override tree behind `Water_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile the generated trees behind `Water_Generated` |
 
-Water is the generation, probing and reconciliation layer of Land. It reads the
-vendored `VS Code` tree, produces the generated rows and overlays that Mountain
-compiles, probes a live server started by Rest and SideCar, and keeps the
+[Water][Water] 💧 is the generation, probing and reconciliation layer of Land. It reads the
+vendored `VS Code` tree, produces the generated rows and overlays that [Mountain][Mountain] ⛰️
+compiles, probes a live server started by [Rest][Rest] ⛱️ and [SideCar][SideCar] 🚃, and keeps the
 declared / emitted / observed ledger deterministic so the loop converges.
 
 ```mermaid
@@ -127,7 +127,7 @@ The architecture chain is
 is the `Fabric`: `Port` rows joined by directed `Wire` rows and selected into a
 legal `Weave`. `Wafer` is the working row while developing; `Tile` is the
 durable row written to the repository. `Seep` validates one crossing of a wire,
-`Layer` wraps a tile in an onion chain, `Water` is the repository, and `Splash`
+`Layer` wraps a tile in an onion chain, [`Water`][Water] 💧 is the repository, and `Splash`
 is the process that diffs the gap, promotes tiles and runs one full loop pass.
 
 ```mermaid
@@ -276,7 +276,7 @@ over `Tile|Active|Clone|Gap|Profile|Receipt`.
 
 ## Forward Pipeline ➡️
 
-Forward turns the `VS Code` declaration into the generated rows Mountain
+Forward turns the `VS Code` declaration into the generated rows [Mountain][Mountain] ⛰️
 compiles. The fixpoint driver runs the stages in this order: schema →
 `Core::Surface::Artifact::Table::Fn` → surface → map → emit → UI scenarios →
 coverage → reverse → parity.
@@ -307,7 +307,7 @@ graph LR
 `extHost.api.impl.ts` and writes `Target/Schema.json`. `Water VSCode` parses the
 `VS Code` repository into a `Fabric` and writes `Fabric.json`,
 `Dictionary.json`, `Protocol.json`, `Promoter.json`, `Parameters.json`,
-`UI.json` and one tile. `VSCode::Parse::Fn` prefers Rest's declared fact tables
+`UI.json` and one tile. `VSCode::Parse::Fn` prefers [Rest][Rest] ⛱️'s declared fact tables
 under `<Rest>/Generated/Fact/` (`vscode-dts.json`, `vscode-protocol.json`,
 `vscode-schema.json`) when all three are present and falls back to the OXC parse
 of `vscode.d.ts`, `extHost.protocol.ts`, `languageFeatures.ts` and
@@ -349,7 +349,7 @@ carry identical `id`, `surface`, `kind`, `namespace`, `name`, `declared` and
 observed surfaces from Coverage, retains canonical names and writes one exact
 row per surface to `Target/Map/Mountain.json` with `candidate` and `surface`
 equal to the surface, `tile` as `Mountain/<surface>`, `match` as `exact` and
-`score` as `1`. It never scans Mountain sources and never performs fuzzy
+`score` as `1`. It never scans [Mountain][Mountain] ⛰️ sources and never performs fuzzy
 matching.
 
 `Emit::Emit::Fn` reads `Target/Map/Mountain.json`, `Dictionary.json`,
@@ -358,8 +358,8 @@ matching.
 and authored override row against the dictionary, validates `Protocol.json` and
 `Overrides.rs`, and requires every destination surface to be a corroborated
 `ProductTile` with `Corroborated` and `Gate` in the ledger. It then writes the
-Mountain generated tree, the Override/Water mirror, the Vine generated tree and
-the Cocoon generated tree, and records a sorted `.Water_Emit.json` manifest per
+[Mountain][Mountain] ⛰️ generated tree, the Override/Water mirror, the [Vine][Vine] 🌿 generated tree and
+the [Cocoon][Cocoon] 🦋 generated tree, and records a sorted `.Water_Emit.json` manifest per
 tree. See [Generated Trees](#generated-trees) for the file contracts.
 
 `Emit::Emit::Fn` also reads `Shortcuts.json` and promotes matching generated
@@ -367,7 +367,7 @@ rows to `Provider = "Native"`; `Surfaces::NATIVE` records each shortcut's
 `(Surface, Kind, Args, Result)` sorted by `Surface` then `Args`. Authored
 override rows are never merged into the generated table: the generated table
 keeps `State = "ProductTile"` and override precedence lives in the separate
-override mirror, which Mountain prefers under `Water_Override`.
+override mirror, which [Mountain][Mountain] ⛰️ prefers under `Water_Override`.
 
 ### Policy
 
@@ -424,7 +424,7 @@ graph LR
 ### Harness
 
 `Harness::Harness::Fn(Editor, WaterDir, Port)` composes the live run in order:
-argument validation, an ephemeral `production` environment, a Rest server build
+argument validation, an ephemeral `production` environment, a [Rest][Rest] ⛱️ server build
 or reuse, optional synthetic extension materialisation, node launch under the
 inspector, the extension-host connection handshake, inspector
 resolution/attach/switch for the main and extension-host targets, activation of
@@ -434,7 +434,7 @@ the synthetic extension, drain, child cleanup and log capture into
 The run writes `Target/Harness/Events.json` and `Target/Harness/Events.redb`.
 
 The synthetic `water-probe` extension is built from `Extension.ts` (compiled by
-Rest), `Dictionary.json` and `Policy.json`. It builds strategy maps (`FuzzSkip`,
+[Rest][Rest] ⛱️), `Dictionary.json` and `Policy.json`. It builds strategy maps (`FuzzSkip`,
 `Fuzzable`, `Mock`, `Sandbox`), generated argument samples from `API.json`,
 schema-derived `languages.register*Provider` call sites and deterministic
 sequential fuzz, UI drive and synthetic execution in selection order.
@@ -477,7 +477,7 @@ target and do not abort the batch.
 drained events (`Target/Harness/Events.json`, else `Target/Events.json`) and
 `Target/Map/Mountain.json`. It normalizes every observed port 1:1 against schema
 declared names first and dictionary-only surfaces second, writes
-`Target/Reverse.json`, and writes one Mountain stub per declared schema surface
+`Target/Reverse.json`, and writes one [Mountain][Mountain] ⛰️ stub per declared schema surface
 under `Target/Reverse/Mountain/Generated/` plus `Module.rs` and `Matrix.rs`. It
 classifies each surface as `observed`, `emitted`, `declared_only` or
 `unmatched`; dictionary-only surfaces are listed under `dictionary_only` and get
@@ -627,7 +627,7 @@ returns stale rows to `Gap`; `Emits_Product` is true only for `ProductTile`.
 before any write and requires schema `RouteState/0.0.1`. Every selected surface,
 every authored override row, every shared surface-table row and every shared
 policy/shortcut table row is filtered to the ledger's `ProductTile` set; every
-Cocoon protocol surface is requested unfiltered. A missing ledger refuses as
+[Cocoon][Cocoon] 🦋 protocol surface is requested unfiltered. A missing ledger refuses as
 `RouteState_Missing`, an invalid one as `RouteState_Invalid:<reason>`, and any
 non-product requested surface as
 `Emit refused: Non_Product_Surface: total=<n> product=<n> refused=<n> sample=<first five sorted surfaces>`.
@@ -654,7 +654,7 @@ writes `Target/Selfcheck.json`:
 | `fixture_determinism` | Two fixture renders are byte-identical.                                                                                                       |
 | `policy`              | `Policy.json` exists.                                                                                                                         |
 | `receipts`            | `Target/receipts/` exists and holds at least one file.                                                                                        |
-| `tests`               | Runs `cargo test --no-fail-fast` for every Water workspace crate and sums the pass/fail counts.                                               |
+| `tests`               | Runs `cargo test --no-fail-fast` for every [Water][Water] 💧 workspace crate and sums the pass/fail counts.                                               |
 
 A failing gate is recorded as `ok: false` with its error as `detail` while the
 sweep continues; `ok` is true only when every check passes. The CLI exits 0 when
@@ -666,23 +666,23 @@ selfcheck runs.
 ## Generated Trees 🏭
 
 `Emit::Tree::Rows::Fn()` declares the owner, Element-relative paths and Cargo
-features for every tree Water writes. Generated files are never hand-edited;
+features for every tree [Water][Water] 💧 writes. Generated files are never hand-edited;
 each tree compiles only behind its named feature, and authored overrides win
 over generated rows for the same surface.
 
 > [!IMPORTANT]
 >
-> Generated files are written by `Water Emit`; never hand-edit them. Water's
+> Generated files are written by `Water Emit`; never hand-edit them. [Water][Water] 💧's
 > writes into sibling Element trees are limited to the generated and override
 > roots declared by `Emit::Tree`.
 
 | Element  | Owner      | Generated root                              | Override root                              | Features                            |
 | -------- | ---------- | ------------------------------------------- | ------------------------------------------ | ----------------------------------- |
-| Cocoon   | Water Emit | `<Cocoon>/Configuration/Generated/`         | -                                          | `Water_Generated`                   |
-| Mountain | Water Emit | `<Mountain>/Configuration/Generated/Water/` | `<Mountain>/Configuration/Override/Water/` | `Water_Generated`, `Water_Override` |
-| Vine     | Water Emit | `<Vine>/Configuration/Generated/`           | -                                          | `Water_Generated`                   |
+| [Cocoon][Cocoon] 🦋   | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`         | -                                          | `Water_Generated`                   |
+| [Mountain][Mountain] ⛰️ | [Water][Water] 💧 Emit | `<Mountain>/Configuration/Generated/Water/` | `<Mountain>/Configuration/Override/Water/` | `Water_Generated`, `Water_Override` |
+| [Vine][Vine] 🌿     | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`           | -                                          | `Water_Generated`                   |
 
-### Mountain generated tree
+### [Mountain][Mountain] ⛰️ generated tree
 
 The checked-in tree carries 411 files: 409 `.rs` files and 2 `.json` files
 (`ILanguageFeaturesService.json` and `.Water_Emit.json`). It holds 402 surface
@@ -710,7 +710,7 @@ returns `Err("Relay:<surface>")`; `Discard` returns `Ok("")`; the default
 
 ### Override/Water overlay
 
-Authored override files live under `Override/Water/` in the Water Element:
+Authored override files live under `Override/Water/` in the [Water][Water] 💧 Element:
 `Overrides.rs` holds the override rows, `README.md` documents the overlay, and
 authored override tile `.rs` files live beside them. `Emit` copies authored
 override `.rs` files (excluding `Module.rs`, `Matrix.rs`, `Overrides.rs`,
@@ -731,22 +731,22 @@ The checked-in override tree carries 195 rows (108 `Discard` / 46 `Native` / 41
 `Relay`), the `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the copy of
 `Override/Water/VSCodeAPI/languages/registerDefinitionProvider.rs`. The
 generated `Surfaces.rs` table keeps one `ProductTile` row per selected map row
-and is not rewritten by overrides; Mountain's `ProviderLookup` prefers the
+and is not rewritten by overrides; [Mountain][Mountain] ⛰️'s `ProviderLookup` prefers the
 override table under `Water_Override`, then falls back to the generated table.
 
-### Vine generated tree
+### [Vine][Vine] 🌿 generated tree
 
 When a sibling `<Vine>` directory exists, Emit writes the same RPC rows and
 digest to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and `Water.proto`
 plus `.Water_Emit.json` (3 generated files plus the manifest). `RPC.rs` carries
 172 sorted `Handler` rows (`Surface`, `Shape`, `Side`, `Tile`, `Match`,
 `Provider`, `State`) with `DIGEST`, `COUNT`, `HANDLERS`, `Find` and `Known`; the
-digest equals Mountain's `Generated::RPC::DIGEST` for the same rows.
+digest equals [Mountain][Mountain] ⛰️'s `Generated::RPC::DIGEST` for the same rows.
 `Water.proto` is a deterministic proto3 `ExtHostRPC` service with one method per
 `ExtHostRPC/<Shape>` row (172 RPCs), sorted by shape. `Module.rs` indexes the
 generated `RPC` module.
 
-### Cocoon generated tree
+### [Cocoon][Cocoon] 🦋 generated tree
 
 When a sibling `<Cocoon>` directory exists, Emit writes
 `<Cocoon>/Configuration/Generated/MainContext.ts` plus `.Water_Emit.json`. The
@@ -766,8 +766,8 @@ the optional `Policy.ts`, `Shortcuts.ts`, `UI.ts`, `Protocol.ts` tables) for
 each Element in `SurfaceTree::Elements::Fn()`. The list is empty:
 `SurfaceTree::Elements::Fn()` returns an empty slice, so Emit writes no shared
 TypeScript surface tree and `Emit/Source/Surface/Wind.rs` is an explicit
-delegate for callers and contract tests. Wind reads its route manifest from
-`<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; Sky resolves Wind's route
+delegate for callers and contract tests. [Wind][Wind] 🍃 reads its route manifest from
+`<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; [Sky][Sky] 🌌 resolves [Wind][Wind] 🍃's route
 catalog through `@codeeditorland/wind`.
 
 ### Manifest cleanup
@@ -789,7 +789,7 @@ is not in the dictionary (`Emit refused: Non_Schema_Surface:<name>`), a
 malformed authored `Overrides.rs` (`Override_Invalid:<reason>`), a malformed
 `Protocol.json` (`Protocol_Invalid:<reason>`), and any non-product row from the
 RouteState ledger. `Emit --Check` emits into a temporary tree and compares the
-declared `<Mountain>/Configuration/Generated/Water` tree and, when a Water
+declared `<Mountain>/Configuration/Generated/Water` tree and, when a [Water][Water] 💧
 overlay exists, the `<Mountain>/Configuration/Override/Water` tree with the
 committed trees (R22 gate); an absent committed tree is not a difference.
 
@@ -797,37 +797,37 @@ committed trees (R22 gate); an absent committed tree is not a difference.
 
 ## Ownership Boundaries 🚧
 
-- **Water** owns the route partition and parity ledgers at
+- [**Water**][Water] 💧 owns the route partition and parity ledgers at
   `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`,
   `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json` and the
   `Research/Keys` crate. It reads parsed ledgers and observations and never
-  writes Mountain `Source/**` or a local classification. It writes generated
+  writes [Mountain][Mountain] ⛰️ `Source/**` or a local classification. It writes generated
   trees only under `<Mountain>/Configuration/Generated/Water/`,
   `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`
   and `<Cocoon>/Configuration/Generated/`.
-- **Mountain** owns its source, policy, state and health monitor. It compiles
+- [**Mountain**][Mountain] ⛰️ owns its source, policy, state and health monitor. It compiles
   the generated and override trees behind `Water_Generated` and
   `Water_Override`; runtime lookup prefers the override table.
-- **Rest** owns the compiled `VS Code` tree and the schema parser
-  (`Rest::Schema`); Water reaches the parser through the `Schema` re-export
-  facade and reads Rest's declared fact tables under `<Rest>/Generated/Fact/`
-  when present. Water does not compile or own the `VS Code` tree.
-- **Cocoon** hosts the vanilla extension host and compiles the generated
-  `MainContext.ts` table; **Vine** compiles the generated RPC/proto rows. The
-  Vine gRPC contract is loopback-only, token-authenticated and optionally
+- [**Rest**][Rest] ⛱️ owns the compiled `VS Code` tree and the schema parser
+  (`Rest::Schema`); [Water][Water] 💧 reaches the parser through the `Schema` re-export
+  facade and reads [Rest][Rest] ⛱️'s declared fact tables under `<Rest>/Generated/Fact/`
+  when present. [Water][Water] 💧 does not compile or own the `VS Code` tree.
+- [**Cocoon**][Cocoon] 🦋 hosts the vanilla extension host and compiles the generated
+  `MainContext.ts` table; [**Vine**][Vine] 🌿 compiles the generated RPC/proto rows. The
+  [Vine][Vine] 🌿 gRPC contract is loopback-only, token-authenticated and optionally
   TLS-wrapped.
-- **Wind** owns its route manifest at
-  `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; **Sky** consumes it
-  through `@codeeditorland/wind`. Water emits no shared TypeScript surface tree
+- [**Wind**][Wind] 🍃 owns its route manifest at
+  `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; [**Sky**][Sky] 🌌 consumes it
+  through `@codeeditorland/wind`. [Water][Water] 💧 emits no shared TypeScript surface tree
   because `SurfaceTree::Elements::Fn()` returns an empty list.
-- **Common** supplies `ProviderType::Enum` and shared schema types for the
-  FeatureSurface map. **SideCar** receives the patched Node binary from `Node`.
-  **Maintain** owns the build, update and format CLI.
+- [**Common**][Common] 🧑🏻‍🏭 supplies `ProviderType::Enum` and shared schema types for the
+  FeatureSurface map. [**SideCar**][SideCar] 🚃 receives the patched Node binary from `Node`.
+  [**Maintain**][Maintain] 💪🏻 owns the build, update and format CLI.
 - **Telemetry** is OTLP-only and dev-opt-in; span timestamps are Unix-epoch
-  nanoseconds. Water emits no telemetry spans; its probe events are local ledger
+  nanoseconds. [Water][Water] 💧 emits no telemetry spans; its probe events are local ledger
   data. **Builds** are single-Variant through `Maintain Build --Variant <name>`;
-  Water crates also build with Cargo for development. `Target/` is build output
-  and is gitignored: regenerate ledgers with the matching `Water` command rather
+  [Water][Water] 💧 crates also build with Cargo for development. `Target/` is build output
+  and is gitignored: regenerate ledgers with the matching [`Water`][Water] 💧 command rather
   than hand-editing them.
 
 ---
@@ -857,7 +857,7 @@ selfcheck sweep records every gate and reports the aggregate `ok`.
 - [README.md](./README.md) - current shape, source map, boundaries and commands
 - [DeepDive.md](./DeepDive.md) - module-by-module contracts, data shapes, limits
   and gates
-- [README.md](../../README.md) - Water Element overview, integration and CLI
+- [README.md](../../README.md) - [Water][Water] 💧 Element overview, integration and CLI
   reference
 - [Emit/README.md](../../Emit/README.md) - emitted contract, row table, override
   overlay and per-Element tree contract
@@ -878,3 +878,27 @@ selfcheck sweep records every gate and reports the aggregate `ok`.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Water) |
 [Report an Issue](https://github.com/CodeEditorLand/Water/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
