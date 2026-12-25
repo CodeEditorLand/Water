@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Check::Check_Refuses_DriverCandidate_To_ProductTile_Jump` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Check::Check_Refuses_DriverCandidate_To_ProductTile_Jump` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves `Check` refuses a `DriverCandidate -> ProductTile` jump recorded in
 /// the ledger.
@@ -50,9 +51,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
