@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Rows_Since`, `Take_Since`, `Count` and `Count_All`, the
-//!   session row readers and counters on `Struct`.
+//! - Declares `Rows_Since`, `Take_Since`, `Count` and `Count_All`, the session
+//!   row readers and counters on `Struct`.
 //!
 //! ## Limits
 //!

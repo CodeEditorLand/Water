@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Sessions`, `Cursor` and `Last_Seq`, the session metadata,
-//!   cursor and sequence readers on `Struct`.
+//! - Declares `Sessions`, `Cursor` and `Last_Seq`, the session metadata, cursor
+//!   and sequence readers on `Struct`.
 //!
 //! ## Limits
 //!
