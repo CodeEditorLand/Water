@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Copy_Table` of `LibraryExtension::Build::Package`; the parent router contract applies.
+//! - Leaf `Copy_Table` of `LibraryExtension::Build::Package`; the parent router
+//!   contract applies.
 
 /// Copies the shared `SurfaceTable.json` and `SurfaceTable.ts` beside
 /// `extension.js` when present in `WaterDir`.

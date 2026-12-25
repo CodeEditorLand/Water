@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Build_Base` of `LibraryExtension::Build::Package`; the parent router contract applies.
+//! - Leaf `Build_Base` of `LibraryExtension::Build::Package`; the parent router
+//!   contract applies.
 
 /// Shared base package writer: dictionary copy, Rest-compiled `extension.js`,
 /// generated `FuzzSkip.json`, and `package.json`.

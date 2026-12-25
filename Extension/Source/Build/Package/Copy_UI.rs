@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Copy_UI` of `LibraryExtension::Build::Package`; the parent router contract applies.
+//! - Leaf `Copy_UI` of `LibraryExtension::Build::Package`; the parent router
+//!   contract applies.
 
 /// Copies the generated `WaterDir/UI.json` scenario table to
 /// `Out/UIScenarios.json` when present.
