@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Run::Run_Typed_Args` of `LibraryExtension::Test::Synthetic`; the parent router contract applies.
+//! - Leaf `Support::Run::Run_Typed_Args` of
+//!   `LibraryExtension::Test::Synthetic`; the parent router contract applies.
 
 /// Installs the `vscode` stub into `Out/node_modules`, runs the typed-args
 /// harness with `node` for `Surfaces`, and parses its JSON output.
@@ -11,8 +12,11 @@ pub fn Fn(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 
 	std::fs::create_dir_all(&Stub).expect("create vscode stub dir");
 
-	std::fs::copy(crate::Support::Path::Fixture_VSCode_Stub::Fn(), Stub.join("index.js"))
-		.expect("copy vscode stub");
+	std::fs::copy(
+		crate::Support::Path::Fixture_VSCode_Stub::Fn(),
+		Stub.join("index.js"),
+	)
+	.expect("copy vscode stub");
 
 	let Output = std::process::Command::new("node")
 		.arg(crate::Support::Path::Fixture_Typed_Args_Harness::Fn())
@@ -35,7 +39,5 @@ pub fn Fn(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use ::Schema::Schema::Shape::Model::Struct as Model;
