@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Tree` of `Surface::Test::Surface`; the parent router contract applies.
+//! - Leaf `Support::Tree` of `Surface::Test::Surface`; the parent router
+//!   contract applies.
 
 /// Builds a temporary Land-shaped tree: `Element/Common` with the fixture
 /// ProviderType and the vendored-Editor-shaped schema paths populated with
@@ -27,8 +28,11 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 	std::fs::create_dir_all(&Dto).expect("create DTO dir");
 
-	std::fs::copy(crate::Support::ProviderType_Fixture::Fn(), Dto.join("ProviderType.rs"))
-		.expect("copy ProviderType fixture");
+	std::fs::copy(
+		crate::Support::ProviderType_Fixture::Fn(),
+		Dto.join("ProviderType.rs"),
+	)
+	.expect("copy ProviderType fixture");
 
 	let Editor = Root
 		.path()
@@ -85,15 +89,7 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use tempfile::TempDir;
-
-use ::Schema::Fixture;
-
-use ::Schema::Schema;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
-
+use ::Schema::{Fixture, Schema, Schema::Shape::Model::Struct as Model};
 use Hosted::JSON;
-
 use ::Surface::Surface;
