@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Validate::Valid_Method` of `Emit::Vine`; the parent router contract applies.
+//! - Leaf `Validate::Valid_Method` of `Emit::Vine`; the parent router contract
+//!   applies.
 
 /// Whether `Text` is an exact `$` method name.
 pub(crate) fn Fn(Text:&str) -> bool {
@@ -14,7 +15,10 @@ pub(crate) fn Fn(Text:&str) -> bool {
 }
 
 use std::path::{Path, PathBuf};
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use crate::RPC::Row::Struct as Row;
 
-use crate::Vine::Validate::Valid_Identifier::Fn as Valid_Identifier;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::{
+	RPC::Row::Struct as Row,
+	Vine::Validate::Valid_Identifier::Fn as Valid_Identifier,
+};
