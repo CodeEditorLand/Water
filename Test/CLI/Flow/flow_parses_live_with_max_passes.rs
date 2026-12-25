@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Flow::flow_parses_live_with_max_passes` of `Water::Test::CLI`; the parent router contract applies.
+//! - Leaf `Flow::flow_parses_live_with_max_passes` of `Water::Test::CLI`; the
+//!   parent router contract applies.
 
 /// `Flow --MaxPasses 1 --Live` parses both flags together.
 #[test]
@@ -34,5 +35,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};

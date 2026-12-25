@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Flow::flow_parses_live_flag` of `Water::Test::CLI`; the parent router contract applies.
+//! - Leaf `Flow::flow_parses_live_flag` of `Water::Test::CLI`; the parent
+//!   router contract applies.
 
 /// `Flow --Live` parses with the default pass cap.
 #[test]
@@ -36,5 +37,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};
