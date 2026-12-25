@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Command` of `Harness::Harness::ExtHost::Session::Contract`; the parent router contract applies.
+//! - Leaf `Command` of `Harness::Harness::ExtHost::Session::Contract`; the
+//!   parent router contract applies.
 
 /// A request the harness sends over the extension-host connection.
 pub(in crate::Harness::ExtHost::Session) enum Enum {
