@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Cocoon::Refuse::Cocoon_Refuses_Malformed_Policy_And_Events` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Cocoon::Refuse::Cocoon_Refuses_Malformed_Policy_And_Events` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks the Cocoon emitter refuses malformed Policy and Events artifacts
 /// before writing.
@@ -83,5 +84,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

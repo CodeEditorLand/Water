@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Cocoon::Refuse::Cocoon_Refuses_Non_Product_And_Missing_Inputs` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Cocoon::Refuse::Cocoon_Refuses_Non_Product_And_Missing_Inputs` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks the Cocoon emitter refuses non-product rows and missing/malformed
 /// inputs before writing.
@@ -95,5 +96,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

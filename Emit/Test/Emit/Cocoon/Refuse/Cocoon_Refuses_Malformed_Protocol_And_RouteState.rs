@@ -1,8 +1,9 @@
-//! # Emit::Test::Cocoon::Refuse::Cocoon_Refuses_Malformed_Protocol_And_RouteState: Checks the Cocoon emitter refuses malformed Protocol and RouteState artifacts, missing corroboration and duplicate rows 
+//! # Emit::Test::Cocoon::Refuse::Cocoon_Refuses_Malformed_Protocol_And_RouteState: Checks the Cocoon emitter refuses malformed Protocol and RouteState artifacts, missing corroboration and duplicate rows
 //!
 //! ## Contract
 //!
-//! - Leaf `Cocoon::Refuse::Cocoon_Refuses_Malformed_Protocol_And_RouteState` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Cocoon::Refuse::Cocoon_Refuses_Malformed_Protocol_And_RouteState` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks the Cocoon emitter refuses malformed Protocol and RouteState
 /// artifacts, missing corroboration and duplicate rows before writing.
@@ -152,5 +153,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
