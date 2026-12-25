@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Summary` of `Flow::Test::RouteRecord`; the parent router contract applies.
+//! - Leaf `Support::Summary` of `Flow::Test::RouteRecord`; the parent router
+//!   contract applies.
 
 /// Reads the generator-emitted Water summary manifest.
 pub fn Fn() -> Value {
@@ -13,5 +14,4 @@ pub fn Fn() -> Value {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tempfile::TempDir;
