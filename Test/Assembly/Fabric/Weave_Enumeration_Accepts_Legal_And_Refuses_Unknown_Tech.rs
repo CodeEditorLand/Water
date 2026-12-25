@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fabric::Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Fabric::Weave_Enumeration_Accepts_Legal_And_Refuses_Unknown_Tech` of
+//!   `Water::Test::Assembly`; the parent router contract applies.
 
 /// Asserts a legal tech selection enumerates and an unknown tech is refused.
 #[test]
@@ -32,7 +33,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -51,7 +51,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;
