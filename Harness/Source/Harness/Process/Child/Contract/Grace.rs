@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Grace` of `Harness::Harness::Process::Child::Contract`; the parent router contract applies.
+//! - Leaf `Grace` of `Harness::Harness::Process::Child::Contract`; the parent
+//!   router contract applies.
 
 /// How long `Stop` waits after `SIGTERM` before sending `SIGKILL`.
 pub(in crate::Harness::Process::Child) const Const:Duration =
