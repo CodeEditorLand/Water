@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Inputs::Malformed_Unobservable_Is_Refused` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Inputs::Malformed_Unobservable_Is_Refused` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves malformed `Unobservable.json` rows are refused.
 #[test]
@@ -27,9 +28,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
