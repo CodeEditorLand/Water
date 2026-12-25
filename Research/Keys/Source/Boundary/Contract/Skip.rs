@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Skip` of `ResearchKeys::Boundary::Contract`; the parent router contract applies.
+//! - Leaf `Skip` of `ResearchKeys::Boundary::Contract`; the parent router
+//!   contract applies.
 
 /// Directories skipped while scanning product crates.
 pub(in crate::Boundary) const Const:&[&str] = &[

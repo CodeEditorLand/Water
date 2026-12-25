@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Report` of `ResearchKeys::Boundary::Contract`; the parent router contract applies.
+//! - Leaf `Report` of `ResearchKeys::Boundary::Contract`; the parent router
+//!   contract applies.
 
 /// Result of a passing boundary scan.
 #[derive(Debug, Clone, PartialEq, Eq)]
