@@ -51,9 +51,11 @@ impl System for Struct {
 	}
 }
 
-use std::io::Write;
-use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::{
+	io::Write,
+	sync::Arc,
+	time::{Duration, Instant},
+};
 
 use tsrs_ast::Diagnostic;
 use tsrs_core::P;
