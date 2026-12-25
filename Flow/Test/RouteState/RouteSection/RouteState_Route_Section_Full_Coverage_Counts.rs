@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `RouteSection::RouteState_Route_Section_Full_Coverage_Counts` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `RouteSection::RouteState_Route_Section_Full_Coverage_Counts` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves the canonical `RouteRecord` fallback populates the full emitted route
 /// section with `4` `ProductTile`, `172` `DriverCandidate` and `999`
@@ -23,7 +24,10 @@ fn Fn() {
 		})
 	);
 
-	assert_eq!(Value["counts"]["routeTotal"], json!(crate::Support::Text::Route_Total::Fn()));
+	assert_eq!(
+		Value["counts"]["routeTotal"],
+		json!(crate::Support::Text::Route_Total::Fn())
+	);
 
 	assert_eq!(Value["counts"]["routeProductTile"], json!(4));
 
@@ -31,7 +35,10 @@ fn Fn() {
 
 	assert_eq!(Value["counts"]["routeClassified"], json!(999));
 
-	assert_eq!(Value["inputs"]["Policy"]["routes"], json!(crate::Support::Text::Route_Total::Fn()));
+	assert_eq!(
+		Value["inputs"]["Policy"]["routes"],
+		json!(crate::Support::Text::Route_Total::Fn())
+	);
 
 	let Routes = Value["routes"].as_array().expect("routes");
 
@@ -70,12 +77,21 @@ fn Fn() {
 	);
 
 	for ID in ["R1", "R2", "R3", "R42"] {
-		assert_eq!(crate::Support::Text::Route_Entry::Fn(&Value, ID)["State"], json!("ProductTile"));
+		assert_eq!(
+			crate::Support::Text::Route_Entry::Fn(&Value, ID)["State"],
+			json!("ProductTile")
+		);
 	}
 
-	assert_eq!(crate::Support::Text::Route_Entry::Fn(&Value, "R4")["State"], json!("Classified"));
+	assert_eq!(
+		crate::Support::Text::Route_Entry::Fn(&Value, "R4")["State"],
+		json!("Classified")
+	);
 
-	assert_eq!(crate::Support::Text::Route_Entry::Fn(&Value, "R17")["State"], json!("Classified"));
+	assert_eq!(
+		crate::Support::Text::Route_Entry::Fn(&Value, "R17")["State"],
+		json!("Classified")
+	);
 
 	assert_eq!(
 		Routes
@@ -133,9 +149,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

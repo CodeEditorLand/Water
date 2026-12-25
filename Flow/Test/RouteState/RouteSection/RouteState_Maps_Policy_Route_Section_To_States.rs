@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `RouteSection::RouteState_Maps_Policy_Route_Section_To_States` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `RouteSection::RouteState_Maps_Policy_Route_Section_To_States` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves explicit `Policy.json` `routes` rows map to the route section with
 /// sorted IDs, `routeCounts`, `inputs.Policy.routes` and per-state rows.
@@ -102,15 +103,19 @@ fn Fn() {
 		"{Invalid_Route}"
 	);
 
-	let Valid_Combination =
-		crate::Support::Text::Route_Entry::Fn(&Value, "Combination/Tauri/Static/CocoonNode/TauriIPC");
+	let Valid_Combination = crate::Support::Text::Route_Entry::Fn(
+		&Value,
+		"Combination/Tauri/Static/CocoonNode/TauriIPC",
+	);
 
 	assert_eq!(Valid_Combination["State"], json!("DriverCandidate"));
 
 	assert_eq!(Valid_Combination["Classification"], json!("ValidVariant"));
 
-	let Invalid_Combination =
-		crate::Support::Text::Route_Entry::Fn(&Value, "Combination/Electron/Static/CocoonNode/TauriIPC");
+	let Invalid_Combination = crate::Support::Text::Route_Entry::Fn(
+		&Value,
+		"Combination/Electron/Static/CocoonNode/TauriIPC",
+	);
 
 	assert_eq!(Invalid_Combination["State"], json!("Classified"));
 
@@ -132,9 +137,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

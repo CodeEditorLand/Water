@@ -31,7 +31,10 @@ fn Fn() {
 		json!("ProductTile")
 	);
 
-	assert_eq!(crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/observed")["Product"], json!(true));
+	assert_eq!(
+		crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/observed")["Product"],
+		json!(true)
+	);
 
 	assert_eq!(
 		crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/policyCandidate")["State"],
@@ -44,9 +47,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
