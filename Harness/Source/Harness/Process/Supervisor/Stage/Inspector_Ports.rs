@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Inspector_Ports` of `Harness::Harness::Process::Supervisor::Stage`; the parent router contract applies.
+//! - Leaf `Inspector_Ports` of `Harness::Harness::Process::Supervisor::Stage`;
+//!   the parent router contract applies.
 
 /// Allocates the server port and the distinct extension-host inspector port.
 pub(in crate::Harness::Process::Supervisor) fn Fn(

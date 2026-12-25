@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Finish` of `Harness::Harness::Process::Supervisor::Stage`; the parent router contract applies.
+//! - Leaf `Finish` of `Harness::Harness::Process::Supervisor::Stage`; the
+//!   parent router contract applies.
 
 /// Combines the post-launch outcome, child stop and log capture results.
 pub(in crate::Harness::Process::Supervisor) fn Fn(

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Server_Cache` of `Harness::Harness::Process::Supervisor::Stage`; the parent router contract applies.
+//! - Leaf `Server_Cache` of `Harness::Harness::Process::Supervisor::Stage`; the
+//!   parent router contract applies.
 
 /// Builds or reuses Rest's custom server tree (`Element/Rest/Target/Microsoft/
 /// VSCode`) and resolves its entry; the probe targets this build, not
