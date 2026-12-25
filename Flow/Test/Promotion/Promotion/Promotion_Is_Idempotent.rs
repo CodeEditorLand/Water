@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Promotion::Promotion_Is_Idempotent` of `Flow::Test::Promotion`; the parent router contract applies.
+//! - Leaf `Promotion::Promotion_Is_Idempotent` of `Flow::Test::Promotion`; the
+//!   parent router contract applies.
 
 /// Proves a second promotion run is idempotent and does not duplicate the
 /// promotion record.
@@ -28,9 +29,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, Promotion, RouteState};

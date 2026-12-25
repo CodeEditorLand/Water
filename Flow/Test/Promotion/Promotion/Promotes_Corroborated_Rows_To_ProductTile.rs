@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Promotion::Promotes_Corroborated_Rows_To_ProductTile` of `Flow::Test::Promotion`; the parent router contract applies.
+//! - Leaf `Promotion::Promotes_Corroborated_Rows_To_ProductTile` of
+//!   `Flow::Test::Promotion`; the parent router contract applies.
 
 /// Proves corroborated rows promote to `ProductTile` with evidence, updated
 /// states/counts and a recorded promotion.
@@ -72,9 +73,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, Promotion, RouteState};
