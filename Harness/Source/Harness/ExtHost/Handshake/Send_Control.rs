@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Send_Control` of `Harness::Harness::ExtHost::Handshake`; the parent router contract applies.
+//! - Leaf `Send_Control` of `Harness::Harness::ExtHost::Handshake`; the parent
+//!   router contract applies.
 
 /// Sends one JSON `Control` message over the socket.
 pub(in crate::Harness::ExtHost) async fn Fn(
@@ -23,5 +24,4 @@ use serde_json::Value;
 use tokio::{io::AsyncWriteExt, net::TcpStream};
 
 use crate::Harness::ExtHost::Frame::Codec::Control_Frame;
-
 use super::Contract::StepTimeout;

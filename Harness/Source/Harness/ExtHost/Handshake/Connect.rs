@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Connect` of `Harness::Harness::ExtHost::Handshake`; the parent router contract applies.
+//! - Leaf `Connect` of `Harness::Harness::ExtHost::Handshake`; the parent
+//!   router contract applies.
 
 /// Waits until the server accepts TCP connections on `ServerPort`.
 pub(in crate::Harness::ExtHost) async fn Fn(
@@ -19,7 +20,8 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 			return Err(format!("Server_Exited: {}", Status));
 		}
 
-		match tokio::time::timeout(Poll::Const, TcpStream::connect(&Address)).await
+		match tokio::time::timeout(Poll::Const, TcpStream::connect(&Address))
+			.await
 		{
 			Ok(Ok(Stream)) => return Ok(Stream),
 
@@ -39,5 +41,4 @@ use std::time::Instant;
 use tokio::net::TcpStream;
 
 use crate::Harness::Child::Guard::Struct as Guard;
-
 use super::Contract::{ListenTimeout, Poll};

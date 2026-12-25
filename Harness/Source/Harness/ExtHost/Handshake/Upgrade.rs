@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Upgrade` of `Harness::Harness::ExtHost::Handshake`; the parent router contract applies.
+//! - Leaf `Upgrade` of `Harness::Harness::ExtHost::Handshake`; the parent
+//!   router contract applies.
 
 /// Sends the HTTP WebSocket upgrade and verifies the `101` response.
 pub(in crate::Harness::ExtHost) async fn Fn(
@@ -17,7 +18,8 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 				"GET /?skipWebSocketFrames=true HTTP/1.1\r\nHost: \
 		 127.0.0.1:{}\r\nUpgrade: websocket\r\nConnection: \
 		 Upgrade\r\nSec-WebSocket-Key: {}\r\nSec-WebSocket-Version: 13\r\n\r\n",
-				ServerPort, Key::Const
+				ServerPort,
+				Key::Const
 			)
 			.as_bytes(),
 		),
@@ -34,8 +36,12 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 		let Read =
 			tokio::time::timeout(StepTimeout::Const, Stream.read(&mut Chunk))
 				.await
-				.map_err(|_| "ExtHost_Connect_Failed: upgrade timeout".to_string())?
-				.map_err(|Error| format!("ExtHost_Connect_Failed: {}", Error))?;
+				.map_err(|_| {
+					"ExtHost_Connect_Failed: upgrade timeout".to_string()
+				})?
+				.map_err(|Error| {
+					format!("ExtHost_Connect_Failed: {}", Error)
+				})?;
 
 		if Read == 0 {
 			return Err("ExtHost_Connect_Failed: closed during upgrade".into());

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Read_Control` of `Harness::Harness::ExtHost::Handshake`; the parent router contract applies.
+//! - Leaf `Read_Control` of `Harness::Harness::ExtHost::Handshake`; the parent
+//!   router contract applies.
 
 /// Reads frames until the next JSON `Control` message.
 pub(in crate::Harness::ExtHost) async fn Fn(
@@ -11,10 +12,13 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 	loop {
 		let mut Header = [0u8; HeaderLength::Const];
 
-		tokio::time::timeout(StepTimeout::Const, Stream.read_exact(&mut Header))
-			.await
-			.map_err(|_| "ExtHost_Handshake_Failed: read timeout".to_string())?
-			.map_err(|Error| format!("ExtHost_Handshake_Failed: {}", Error))?;
+		tokio::time::timeout(
+			StepTimeout::Const,
+			Stream.read_exact(&mut Header),
+		)
+		.await
+		.map_err(|_| "ExtHost_Handshake_Failed: read timeout".to_string())?
+		.map_err(|Error| format!("ExtHost_Handshake_Failed: {}", Error))?;
 
 		let Type = Header[0];
 
@@ -29,14 +33,13 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 		let mut Body = vec![0u8; Length];
 
 		if Length > 0 {
-			tokio::time::timeout(StepTimeout::Const, Stream.read_exact(&mut Body))
-				.await
-				.map_err(|_| {
-					"ExtHost_Handshake_Failed: read timeout".to_string()
-				})?
-				.map_err(|Error| {
-					format!("ExtHost_Handshake_Failed: {}", Error)
-				})?;
+			tokio::time::timeout(
+				StepTimeout::Const,
+				Stream.read_exact(&mut Body),
+			)
+			.await
+			.map_err(|_| "ExtHost_Handshake_Failed: read timeout".to_string())?
+			.map_err(|Error| format!("ExtHost_Handshake_Failed: {}", Error))?;
 		}
 
 		if Type != Control::Const {
@@ -53,5 +56,4 @@ use serde_json::Value;
 use tokio::{io::AsyncReadExt, net::TcpStream};
 
 use crate::Harness::ExtHost::Frame::Contract::{Control, HeaderLength};
-
 use super::Contract::StepTimeout;
