@@ -19,7 +19,9 @@ pub(in super::super::super) fn Fn(Path:&std::path::Path) -> BBTreeSet<String> {
 		return BBTreeSet::new();
 	};
 
-	Tabular::Record::JSON::Field::Strings::Fn(&Value, "files").into_iter().collect()
+	Tabular::Record::JSON::Field::Strings::Fn(&Value, "files")
+		.into_iter()
+		.collect()
 }
 
 use bbtree::unsync::BBTreeSet;

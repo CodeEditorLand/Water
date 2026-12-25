@@ -2,11 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Relative:&str) -> bool`: whether `Relative` is a safe in-tree
-//!   relative path: every host path component is normal, so `..`, an absolute
-//!   path or a drive/UNC prefix is refused. On Windows a backslash is a
-//!   separator and is checked as one; on POSIX it is an ordinary filename
-//!   character.
+//! - `Fn(Relative:&str) -> bool`: whether `Relative` is a safe in-tree relative
+//!   path: every host path component is normal, so `..`, an absolute path or a
+//!   drive/UNC prefix is refused. On Windows a backslash is a separator and is
+//!   checked as one; on POSIX it is an ordinary filename character.
 //!
 //! ## Limits
 //!
