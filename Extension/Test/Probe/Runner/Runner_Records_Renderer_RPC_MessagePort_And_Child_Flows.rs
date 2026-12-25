@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Runner::Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows` of `LibraryExtension::Test::Probe`; the parent router contract applies.
+//! - Leaf `Runner::Runner_Records_Renderer_RPC_MessagePort_And_Child_Flows` of
+//!   `LibraryExtension::Test::Probe`; the parent router contract applies.
 
 /// Runs the compiled runner against a recording native and fake host.
 #[test]
@@ -17,13 +18,17 @@ fn Fn() {
 
 	let Child = Dir.path().join("Child.js");
 
-	std::fs::write(&Probe, crate::Support::Compiled::Probe_JS::Const).expect("write Probe.js");
+	std::fs::write(&Probe, crate::Support::Compiled::Probe_JS::Const)
+		.expect("write Probe.js");
 
-	std::fs::write(&Runner, crate::Support::Compiled::Runner_JS::Const).expect("write Runner.js");
+	std::fs::write(&Runner, crate::Support::Compiled::Runner_JS::Const)
+		.expect("write Runner.js");
 
-	std::fs::write(&Preload, crate::Support::Compiled::Preload_JS::Const).expect("write Preload.js");
+	std::fs::write(&Preload, crate::Support::Compiled::Preload_JS::Const)
+		.expect("write Preload.js");
 
-	std::fs::write(&Child, crate::Support::Compiled::Child_JS::Const).expect("write Child.js");
+	std::fs::write(&Child, crate::Support::Compiled::Child_JS::Const)
+		.expect("write Child.js");
 
 	let Output = std::process::Command::new("node")
 		.arg(&Runner)
@@ -182,7 +187,5 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use ::LibraryExtension::Build;
