@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Target` of `Harness::Harness::Process::Server::Tree`; the parent router contract applies.
+//! - Leaf `Target` of `Harness::Harness::Process::Server::Tree`; the parent
+//!   router contract applies.
 
 /// Rest's `Layout::Default` target tree for `RestRoot` (unresolved):
 /// `Element/Rest/Target/Microsoft/VSCode`.

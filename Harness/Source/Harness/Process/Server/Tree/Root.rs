@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Root` of `Harness::Harness::Process::Server::Tree`; the parent router contract applies.
+//! - Leaf `Root` of `Harness::Harness::Process::Server::Tree`; the parent
+//!   router contract applies.
 
 /// Resolves Rest's `Layout::Default` target into the absolute tree root.
 ///

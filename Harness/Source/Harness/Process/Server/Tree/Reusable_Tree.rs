@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Reusable_Tree` of `Harness::Harness::Process::Server::Tree`; the parent router contract applies.
+//! - Leaf `Reusable_Tree` of `Harness::Harness::Process::Server::Tree`; the
+//!   parent router contract applies.
 
 /// True when `Tree` already holds a runnable server tree: `serve.js` or
 /// `out/server-main.js` plus `extensions.manifest.json`.

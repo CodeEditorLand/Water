@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Reusable` of `Harness::Harness::Process::Server::Tree`; the parent router contract applies.
+//! - Leaf `Reusable` of `Harness::Harness::Process::Server::Tree`; the parent
+//!   router contract applies.
 
 /// True when the built server tree can be reused (`WATER_REBUILD=1` forces a
 /// rebuild).

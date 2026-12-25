@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Entry` of `Harness::Harness::Process::Server::Tree`; the parent router contract applies.
+//! - Leaf `Entry` of `Harness::Harness::Process::Server::Tree`; the parent
+//!   router contract applies.
 
 /// Picks the server entry relative to `ServerRoot`.
 ///
