@@ -5,10 +5,10 @@
 //! - `Fn(Surface, Records) -> Enum`: classifies one observed surface with its
 //!   canonical identity. `Node/*` rows are aggregate builtin runtime-boundary
 //!   surfaces: different builtin methods legitimately return different result
-//!   byte counts for the same argument count, and operational fs/network
-//!   errors are environment dependent, not VS Code API parity mismatches. A
-//!   `Node/*` surface with any recorded error classifies as `Expected`;
-//!   otherwise `Match`.
+//!   byte counts for the same argument count, and operational fs/network errors
+//!   are environment dependent, not VS Code API parity mismatches. A `Node/*`
+//!   surface with any recorded error classifies as `Expected`; otherwise
+//!   `Match`.
 //!
 //! ## Limits
 //!
