@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Map_Path` of `Map::Test::Map`; the parent router contract applies.
+//! - Leaf `Support::Map_Path` of `Map::Test::Map`; the parent router contract
+//!   applies.
 
 /// The map output path `<WaterDir>/Map/Mountain.json`.
 pub fn Fn(WaterDir:&Path) -> PathBuf {
@@ -12,9 +13,6 @@ pub fn Fn(WaterDir:&Path) -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use tempfile::TempDir;
-
 use ::Map::Map;
-
 use Hosted::JSON;

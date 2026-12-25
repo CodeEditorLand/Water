@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Write_Coverage` of `Map::Test::Map`; the parent router contract applies.
+//! - Leaf `Support::Write_Coverage` of `Map::Test::Map`; the parent router
+//!   contract applies.
 
 /// Writes `<WaterDir>/Coverage.json` with a top-level `observed` array.
 pub fn Fn(WaterDir:&Path, Observed:&[&str]) {
@@ -16,9 +17,6 @@ pub fn Fn(WaterDir:&Path, Observed:&[&str]) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use tempfile::TempDir;
-
 use ::Map::Map;
-
 use Hosted::JSON;

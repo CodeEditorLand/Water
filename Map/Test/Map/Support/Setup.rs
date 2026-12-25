@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Setup` of `Map::Test::Map`; the parent router contract applies.
+//! - Leaf `Support::Setup` of `Map::Test::Map`; the parent router contract
+//!   applies.
 
 /// Builds a temporary `WaterDir` with an optional `Dictionary.json`.
 pub fn Fn(Dictionary:Option<&str>) -> (TempDir, PathBuf) {
@@ -23,9 +24,6 @@ pub fn Fn(Dictionary:Option<&str>) -> (TempDir, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use tempfile::TempDir;
-
 use ::Map::Map;
-
 use Hosted::JSON;
