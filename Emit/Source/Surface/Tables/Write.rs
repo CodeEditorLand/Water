@@ -44,14 +44,18 @@ pub fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use Syntactic::TypeScript::Machine;
 
-use crate::Tables::Source::Policy_Source::Fn as Policy_Source;
-use crate::Tables::Row::Protocol::Struct as Protocol;
-use crate::Tables::Source::Protocol_Source::Fn as Protocol_Source;
-use crate::Tables::Source::Shortcuts_Source::Fn as Shortcuts_Source;
-use crate::Tables::Tables::Struct as Tables;
-use crate::Tables::Row::UI::Struct as UI;
-use crate::Tables::Source::UI_Source::Fn as UI_Source;
+use crate::Tables::{
+	Row::{Protocol::Struct as Protocol, UI::Struct as UI},
+	Source::{
+		Policy_Source::Fn as Policy_Source,
+		Protocol_Source::Fn as Protocol_Source,
+		Shortcuts_Source::Fn as Shortcuts_Source,
+		UI_Source::Fn as UI_Source,
+	},
+	Tables::Struct as Tables,
+};
