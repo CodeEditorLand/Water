@@ -2,13 +2,17 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Helper::Matching` of `LibraryExtension::Test::Probe`; the parent router contract applies.
+//! - Leaf `Support::Helper::Matching` of `LibraryExtension::Test::Probe`; the
+//!   parent router contract applies.
 
 /// Events whose `Port` and `Flow` match, optionally restricted to one `PID`.
 pub fn Fn<'A>(
 	Events:&'A [Value],
+
 	Port:&str,
+
 	Flow:&str,
+
 	Pid:Option<u64>,
 ) -> Vec<&'A Value> {
 	Events
@@ -24,7 +28,5 @@ pub fn Fn<'A>(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use ::LibraryExtension::Build;

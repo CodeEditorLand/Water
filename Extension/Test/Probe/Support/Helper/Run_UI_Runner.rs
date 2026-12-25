@@ -2,13 +2,15 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Helper::Run_UI_Runner` of `LibraryExtension::Test::Probe`; the parent router contract applies.
+//! - Leaf `Support::Helper::Run_UI_Runner` of `LibraryExtension::Test::Probe`;
+//!   the parent router contract applies.
 
 /// Runs the compiled UI runner against `Out/extension.js` and parses its JSON.
 pub fn Fn(Dir:&std::path::Path, Out:&std::path::Path) -> Value {
 	let Runner = Dir.join("UIRunner.js");
 
-	std::fs::write(&Runner, crate::Support::Compiled::UI_Runner_JS::Const).expect("write UI runner");
+	std::fs::write(&Runner, crate::Support::Compiled::UI_Runner_JS::Const)
+		.expect("write UI runner");
 
 	let Output = std::process::Command::new("node")
 		.arg(&Runner)
@@ -29,7 +31,5 @@ pub fn Fn(Dir:&std::path::Path, Out:&std::path::Path) -> Value {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use ::LibraryExtension::Build;

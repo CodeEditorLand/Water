@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Helper::Build_UI_Extension` of `LibraryExtension::Test::Probe`; the parent router contract applies.
+//! - Leaf `Support::Helper::Build_UI_Extension` of
+//!   `LibraryExtension::Test::Probe`; the parent router contract applies.
 
 /// Writes a minimal Water dir (`Dictionary.json`, `Policy.json`, optional
 /// `UI.json`), builds the extension into `Out`, and installs the compiled
@@ -39,14 +40,15 @@ pub fn Fn(
 
 	std::fs::create_dir_all(&Stub).expect("create vscode stub dir");
 
-	std::fs::write(Stub.join("index.js"), crate::Support::Compiled::UI_VSCode_JS::Const)
-		.expect("write vscode stub");
+	std::fs::write(
+		Stub.join("index.js"),
+		crate::Support::Compiled::UI_VSCode_JS::Const,
+	)
+	.expect("write vscode stub");
 
 	Out
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use ::LibraryExtension::Build;

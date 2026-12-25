@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Helper::Stack` of `LibraryExtension::Test::Probe`; the parent router contract applies.
+//! - Leaf `Support::Helper::Stack` of `LibraryExtension::Test::Probe`; the
+//!   parent router contract applies.
 
 /// Stack strings of one event row.
 pub fn Fn(Event:&Value) -> Vec<String> {
@@ -16,7 +17,5 @@ pub fn Fn(Event:&Value) -> Vec<String> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use ::LibraryExtension::Build;
