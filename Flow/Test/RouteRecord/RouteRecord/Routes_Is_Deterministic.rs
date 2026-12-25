@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `RouteRecord::Routes_Is_Deterministic` of `Flow::Test::RouteRecord`; the parent router contract applies.
+//! - Leaf `RouteRecord::Routes_Is_Deterministic` of `Flow::Test::RouteRecord`;
+//!   the parent router contract applies.
 
 /// Proves deterministic bytes across repeated runs and distinct directories.
 #[test]
@@ -26,5 +27,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tempfile::TempDir;

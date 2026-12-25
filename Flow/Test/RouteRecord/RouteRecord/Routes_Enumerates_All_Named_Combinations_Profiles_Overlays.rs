@@ -13,31 +13,62 @@ fn Fn() {
 
 	let Summary = crate::Support::Summary::Fn();
 
-	assert_eq!(crate::Support::Count::Fn(&Value, "total"), crate::Support::Expected::Fn(&Summary, "total"));
-	assert_eq!(crate::Support::Count::Fn(&Value, "routes"), crate::Support::Expected::Fn(&Summary, "routes"));
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "total"),
+		crate::Support::Expected::Fn(&Summary, "total")
+	);
+
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "routes"),
+		crate::Support::Expected::Fn(&Summary, "routes")
+	);
+
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinations"),
 		crate::Support::Expected::Fn(&Summary, "combinations")
 	);
+
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinationsValid"),
 		crate::Support::Expected::Fn(&Summary, "combinationsValid")
 	);
+
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinationsInvalid"),
 		crate::Support::Expected::Fn(&Summary, "combinationsInvalid")
 	);
-	assert_eq!(crate::Support::Count::Fn(&Value, "profiles"), crate::Support::Expected::Fn(&Summary, "profiles"));
-	assert_eq!(crate::Support::Count::Fn(&Value, "overlays"), crate::Support::Expected::Fn(&Summary, "overlays"));
-	assert_eq!(crate::Support::Count::Fn(&Value, "valid"), crate::Support::Expected::Fn(&Summary, "valid"));
-	assert_eq!(crate::Support::Count::Fn(&Value, "invalid"), crate::Support::Expected::Fn(&Summary, "invalid"));
-	assert_eq!(crate::Support::Count::Fn(&Value, "gate"), crate::Support::Expected::Fn(&Summary, "gate"));
+
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "profiles"),
+		crate::Support::Expected::Fn(&Summary, "profiles")
+	);
+
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "overlays"),
+		crate::Support::Expected::Fn(&Summary, "overlays")
+	);
+
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "valid"),
+		crate::Support::Expected::Fn(&Summary, "valid")
+	);
+
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "invalid"),
+		crate::Support::Expected::Fn(&Summary, "invalid")
+	);
+
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "gate"),
+		crate::Support::Expected::Fn(&Summary, "gate")
+	);
 
 	let Rows = Value["rows"].as_array().expect("rows array");
 
 	let Total = crate::Support::Expected::Fn(&Summary, "total") as usize;
 
 	assert_eq!(Rows.len(), Total);
+
 	assert_eq!(Value["routes"].as_array().expect("routes alias").len(), Total);
 
 	let IDs:Vec<&str> =
@@ -57,12 +88,16 @@ fn Fn() {
 			.unwrap_or_else(|| panic!("missing named route {ID}"));
 
 		assert_eq!(Row["Kind"].as_str(), Some("Route"));
+
 		assert_eq!(Row["Route"].as_str(), Some(ID.as_str()));
+
 		assert!(matches!(
 			Row["Status"].as_str(),
 			Some("Valid" | "Invalid" | "Gate")
 		));
+
 		assert!(!Row["Reason"].as_str().unwrap_or("").is_empty());
+
 		assert!(!Row["Evidence"].as_str().unwrap_or("").is_empty());
 	}
 
@@ -71,7 +106,10 @@ fn Fn() {
 		.filter(|Row| Row["Kind"].as_str() == Some("Combination"))
 		.collect();
 
-	assert_eq!(Combinations.len(), crate::Support::Expected::Fn(&Summary, "combinations") as usize);
+	assert_eq!(
+		Combinations.len(),
+		crate::Support::Expected::Fn(&Summary, "combinations") as usize
+	);
 
 	let Valid:Vec<&&Value> = Combinations
 		.iter()
@@ -83,7 +121,11 @@ fn Fn() {
 		.filter(|Row| Row["Status"].as_str() == Some("Invalid"))
 		.collect();
 
-	assert_eq!(Valid.len(), crate::Support::Expected::Fn(&Summary, "combinationsValid") as usize);
+	assert_eq!(
+		Valid.len(),
+		crate::Support::Expected::Fn(&Summary, "combinationsValid") as usize
+	);
+
 	assert_eq!(
 		Invalid.len(),
 		crate::Support::Expected::Fn(&Summary, "combinationsInvalid") as usize
@@ -103,7 +145,10 @@ fn Fn() {
 		.filter(|Row| Row["Kind"].as_str() == Some("Profile"))
 		.collect();
 
-	assert_eq!(Profiles.len(), crate::Support::Expected::Fn(&Summary, "profiles") as usize);
+	assert_eq!(
+		Profiles.len(),
+		crate::Support::Expected::Fn(&Summary, "profiles") as usize
+	);
 
 	for (Name, _) in Policy::RouteRecord::Constants::Profiles::Const {
 		assert!(
@@ -119,7 +164,10 @@ fn Fn() {
 		.filter(|Row| Row["Kind"].as_str() == Some("Overlay"))
 		.collect();
 
-	assert_eq!(Overlays.len(), crate::Support::Expected::Fn(&Summary, "overlays") as usize);
+	assert_eq!(
+		Overlays.len(),
+		crate::Support::Expected::Fn(&Summary, "overlays") as usize
+	);
 
 	for (Name, _) in Policy::RouteRecord::Constants::Overlays::Const {
 		assert!(
@@ -136,5 +184,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tempfile::TempDir;
