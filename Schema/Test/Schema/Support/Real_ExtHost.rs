@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Real_ExtHost` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Support::Real_ExtHost` of `Schema::Test::Schema`; the parent router
+//!   contract applies.
 
 /// Path to the vendored VS Code `extHost.api.impl.ts`.
 pub fn Fn() -> PathBuf {

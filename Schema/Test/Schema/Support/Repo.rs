@@ -2,10 +2,13 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Repo` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Support::Repo` of `Schema::Test::Schema`; the parent router contract
+//!   applies.
 
 /// Returns the repository root three levels above the crate manifest.
-pub fn Fn() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..") }
+pub fn Fn() -> PathBuf {
+	Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
 
 use std::path::{Path, PathBuf};
 

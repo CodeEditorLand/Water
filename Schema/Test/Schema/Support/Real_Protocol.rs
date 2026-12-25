@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Real_Protocol` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Support::Real_Protocol` of `Schema::Test::Schema`; the parent router
+//!   contract applies.
 
 /// Path to the vendored VS Code `extHost.protocol.ts`.
 pub fn Fn() -> PathBuf {

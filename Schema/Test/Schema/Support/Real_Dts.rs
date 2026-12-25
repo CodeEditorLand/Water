@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Real_Dts` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Support::Real_Dts` of `Schema::Test::Schema`; the parent router
+//!   contract applies.
 
 /// Path to the vendored VS Code `vscode.d.ts`.
 pub fn Fn() -> PathBuf {

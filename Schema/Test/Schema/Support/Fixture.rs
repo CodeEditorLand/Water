@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Support::Fixture` of `Schema::Test::Schema`; the parent router
+//!   contract applies.
 
 /// Path to a fixture file under `Test/Fixtures`.
 pub fn Fn(Name:&str) -> PathBuf {
