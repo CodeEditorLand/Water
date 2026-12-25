@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Write_RouteState` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Write_RouteState` of `Emit::Test`; the parent
+//!   router contract applies.
 
 /// Writes a valid R2P2 `RouteState.json` whose listed surfaces are all
 /// corroborated `ProductTile` rows, optionally with a `routes` section.
@@ -74,6 +75,7 @@ pub(crate) fn Fn(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};

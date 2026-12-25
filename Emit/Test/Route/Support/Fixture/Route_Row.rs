@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Route_Row` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Route_Row` of `Emit::Test`; the parent router
+//!   contract applies.
 
 /// Builds one route ledger row.
 pub(crate) fn Fn(
@@ -35,6 +36,7 @@ pub(crate) fn Fn(
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};

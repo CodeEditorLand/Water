@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Setup` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Setup` of `Emit::Test`; the parent router contract
+//!   applies.
 
 /// Creates a temporary Mountain/Water layout with one dictionary surface, an
 /// optional route section and the canonical reverse output ledger.
@@ -22,7 +23,10 @@ pub(crate) fn Fn(
 
 	std::fs::create_dir_all(WaterDir.join("Map")).expect("create Map");
 
-	let Rows:Vec<String> = Surfaces.iter().map(|Item| crate::Support::Fixture::Map_Row::Fn(Item)).collect();
+	let Rows:Vec<String> = Surfaces
+		.iter()
+		.map(|Item| crate::Support::Fixture::Map_Row::Fn(Item))
+		.collect();
 
 	std::fs::write(
 		WaterDir.join("Map/Mountain.json"),
@@ -57,6 +61,7 @@ pub(crate) fn Fn(
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};
