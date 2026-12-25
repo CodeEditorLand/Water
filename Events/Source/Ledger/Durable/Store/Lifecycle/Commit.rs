@@ -13,7 +13,11 @@
 
 impl Struct {
 	/// Appends journal text and syncs it; truncates the file back on failure.
-	pub(in crate::Ledger::Durable::Store) fn Commit(&mut self, Text:&str) -> Result<(), String> {
+	pub(in crate::Ledger::Durable::Store) fn Commit(
+		&mut self,
+
+		Text:&str,
+	) -> Result<(), String> {
 		let Start = self
 			.File
 			.metadata()

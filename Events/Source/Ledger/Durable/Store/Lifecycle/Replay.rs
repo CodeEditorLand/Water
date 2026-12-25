@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Replay(&mut self, Text)`: replays journal lines into the
-//!   tables; malformed/truncated lines are ignored so a crash-torn tail does
-//!   not block reopening.
+//! - `Struct::Replay(&mut self, Text)`: replays journal lines into the tables;
+//!   malformed/truncated lines are ignored so a crash-torn tail does not block
+//!   reopening.
 //!
 //! ## Limits
 //!
@@ -103,5 +103,4 @@ impl Struct {
 	}
 }
 
-use crate::Ledger::Durable::Meta::Struct as Meta;
-use crate::Ledger::Durable::Store::Struct;
+use crate::Ledger::Durable::{Meta::Struct as Meta, Store::Struct};
