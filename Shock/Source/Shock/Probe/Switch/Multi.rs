@@ -4,10 +4,10 @@
 //!
 //! - `Fn(<Target>, <Mode>) -> Result<Vec<(String, String)>, String>`: validates
 //!   `<Mode>` through `ValidateMode::Fn`, trims and drops blank targets,
-//!   switches every target concurrently through `Fn::Fn`, and returns
-//!   `(target, outcome)` pairs in target order.
-//! - `MUST` encode a per-target failure with `Failure::Text` (`Error:<message>`)
-//!   and continue the batch.
+//!   switches every target concurrently through `Fn::Fn`, and returns `(target,
+//!   outcome)` pairs in target order.
+//! - `MUST` encode a per-target failure with `Failure::Text`
+//!   (`Error:<message>`) and continue the batch.
 //!
 //! ## Limits
 //!
