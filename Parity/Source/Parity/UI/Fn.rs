@@ -97,7 +97,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		}
 	}
 
-	let (Scenario_Source, Scenarios) = Scenarios_Of::Fn(WaterDir, &EventsValue)?;
+	let (Scenario_Source, Scenarios) =
+		Scenarios_Of::Fn(WaterDir, &EventsValue)?;
 
 	let Scenario_IDs:BBTreeSet<String> = Scenarios
 		.iter()

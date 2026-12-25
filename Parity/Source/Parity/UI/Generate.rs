@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Generate` of `Parity::Parity::UI`; the parent router contract applies.
+//! - Leaf `Generate` of `Parity::Parity::UI`; the parent router contract
+//!   applies.
 
 /// Generates deterministic UI scenarios from `<Repo>/extensions/*/package.json`
 /// contribution manifests and writes `<WaterDir>/UI.json`.
