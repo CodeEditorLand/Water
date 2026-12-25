@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Surface` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Support::Surface` of `Policy::Test::Fixture`; the parent router
+//!   contract applies.
 
 pub fn Fn<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 	Value["surfaces"]

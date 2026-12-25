@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Editor` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Support::Editor` of `Policy::Test::Fixture`; the parent router
+//!   contract applies.
 
 pub fn Fn(Root:&Path) -> PathBuf {
 	let Editor = Root.join("Editor");
@@ -17,8 +18,11 @@ pub fn Fn(Root:&Path) -> PathBuf {
 	)
 	.expect("protocol");
 
-	fs::write(Common.join("extHost.helper.ts"), crate::Support::Fixture::Fn("extHost.helper.ts"))
-		.expect("helper");
+	fs::write(
+		Common.join("extHost.helper.ts"),
+		crate::Support::Fixture::Fn("extHost.helper.ts"),
+	)
+	.expect("helper");
 
 	fs::write(
 		Common.join("extHost.api.impl.ts"),

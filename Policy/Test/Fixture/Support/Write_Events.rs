@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Write_Events` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Support::Write_Events` of `Policy::Test::Fixture`; the parent router
+//!   contract applies.
 
 pub fn Fn(Out:&Path, Text:&str) {
 	let Harness = Out.join("Harness");

@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Support::Fixture` of `Policy::Test::Fixture`; the parent router
+//!   contract applies.
 
 pub fn Fn(Name:&str) -> String {
 	let Path =

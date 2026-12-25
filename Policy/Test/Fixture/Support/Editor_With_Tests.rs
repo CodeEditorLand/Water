@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Editor_With_Tests` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Support::Editor_With_Tests` of `Policy::Test::Fixture`; the parent
+//!   router contract applies.
 
 /// Adds fixture test files under a synthetic Editor test tree.
 pub fn Fn(Root:&Path) -> PathBuf {
@@ -12,11 +13,17 @@ pub fn Fn(Root:&Path) -> PathBuf {
 
 	fs::create_dir_all(&Tests).expect("api test dir");
 
-	fs::write(Tests.join("a.ts"), crate::Support::Fixture::Fn("TestCorroborate.ts"))
-		.expect("interactive test fixture");
+	fs::write(
+		Tests.join("a.ts"),
+		crate::Support::Fixture::Fn("TestCorroborate.ts"),
+	)
+	.expect("interactive test fixture");
 
-	fs::write(Tests.join("b.ts"), crate::Support::Fixture::Fn("TestCorroborateNoInteractive.ts"))
-		.expect("non-interactive test fixture");
+	fs::write(
+		Tests.join("b.ts"),
+		crate::Support::Fixture::Fn("TestCorroborateNoInteractive.ts"),
+	)
+	.expect("non-interactive test fixture");
 
 	Editor
 }
