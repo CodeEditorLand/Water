@@ -2,14 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parse::Parse_Real_VSCode_Files` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Parse::Parse_Real_VSCode_Files` of `Schema::Test::Schema`; the
+//!   parent router contract applies.
 
 /// Asserts the real files yield 32 fields, one interface method and 35
 /// distinct methods with exact targets.
 #[test]
 fn Fn() {
-	let Model = Schema::Parse::Fn(&crate::Support::Real_Features::Fn(), &crate::Support::Real_ExtHost::Fn())
-		.expect("vendored VS Code files parse");
+	let Model = Schema::Parse::Fn(
+		&crate::Support::Real_Features::Fn(),
+		&crate::Support::Real_ExtHost::Fn(),
+	)
+	.expect("vendored VS Code files parse");
 
 	assert_eq!(Model.Interfaces.len(), 1);
 

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parse::Parse_Fixture_Near_Duplicates` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Parse::Parse_Fixture_Near_Duplicates` of `Schema::Test::Schema`; the
+//!   parent router contract applies.
 
 /// Asserts fixture near-duplicates keep exact names and targets distinct.
 #[test]

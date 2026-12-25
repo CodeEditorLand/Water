@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parse::Missing_Interface_Refused` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Parse::Missing_Interface_Refused` of `Schema::Test::Schema`; the
+//!   parent router contract applies.
 
 /// Asserts a file without `ILanguageFeaturesService` is refused naming the
 /// interface.

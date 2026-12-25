@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parse::Missing_Languages_Refused` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Parse::Missing_Languages_Refused` of `Schema::Test::Schema`; the
+//!   parent router contract applies.
 
 /// Asserts a file without the `languages` object is refused naming it.
 #[test]
