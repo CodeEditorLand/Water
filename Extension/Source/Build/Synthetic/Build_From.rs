@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Build_From` of `LibraryExtension::Build::Synthetic`; the parent router contract applies.
+//! - Leaf `Build_From` of `LibraryExtension::Build::Synthetic`; the parent
+//!   router contract applies.
 
 /// Shared schema-read then synthetic-package writer.
 pub(super) fn Fn(

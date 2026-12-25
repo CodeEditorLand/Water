@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `With_WaterDir` of `LibraryExtension::Build::Synthetic`; the parent router contract applies.
+//! - Leaf `With_WaterDir` of `LibraryExtension::Build::Synthetic`; the parent
+//!   router contract applies.
 
 /// Reads `Schema` (`Schema.json`) and writes the synthetic extension
 /// package from `WaterDir` (`Dictionary.json` and `Policy.json`), or from
