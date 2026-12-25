@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Build::Build_Refuses_Checkout_Without_Configure` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Build::Build_Refuses_Checkout_Without_Configure` of
+//!   `Node::Test::Build`; the parent router contract applies.
 
 /// Proves `Node::Build::Fn::Fn` refuses a directory without `configure` as
 /// `Repo_Invalid`.
@@ -13,7 +14,11 @@ fn Fn() {
 	let Prefix = Root.path().join("prefix");
 
 	assert_eq!(
-		Node::Build::Fn::Fn(Root.path(), &crate::Support::Files::Patch::Fn(), &Prefix),
+		Node::Build::Fn::Fn(
+			Root.path(),
+			&crate::Support::Files::Patch::Fn(),
+			&Prefix
+		),
 		Err("Repo_Invalid".to_string())
 	);
 }

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Build::Build_Refuses_Missing_Patch_On_Configure_Fixture` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Build::Build_Refuses_Missing_Patch_On_Configure_Fixture` of
+//!   `Node::Test::Build`; the parent router contract applies.
 
 /// Proves `Node::Build::Fn::Fn` refuses a missing patch as `Patch_Missing` once
 /// `configure` is present.
@@ -14,9 +15,16 @@ fn Fn() {
 
 	std::fs::create_dir_all(&Repo).expect("create repo");
 
-	crate::Support::Repo::Write::Fn(&Repo, "configure", crate::Support::Consts::CONFIGURE::Const);
+	crate::Support::Repo::Write::Fn(
+		&Repo,
+		"configure",
+		crate::Support::Consts::CONFIGURE::Const,
+	);
 
-	crate::Support::Repo::Commit::Fn(&Repo, &[("configure", crate::Support::Consts::CONFIGURE::Const)]);
+	crate::Support::Repo::Commit::Fn(
+		&Repo,
+		&[("configure", crate::Support::Consts::CONFIGURE::Const)],
+	);
 
 	assert_eq!(
 		Node::Build::Fn::Fn(
