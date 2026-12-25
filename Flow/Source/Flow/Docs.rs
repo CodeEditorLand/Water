@@ -33,8 +33,12 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 
 	let Path = DocsDir.join("GOALS.md");
 
-	let Body = Eliminate::Stage::Emit::Form::Fn(&Path, &Text::Fn(WaterDir)?, "Water Flow")
-		.map_err(|Each| Each.to_string())?;
+	let Body = Eliminate::Stage::Emit::Form::Fn(
+		&Path,
+		&Text::Fn(WaterDir)?,
+		"Water Flow",
+	)
+	.map_err(|Each| Each.to_string())?;
 
 	Hosted::File::WriteChanged::Fn(&Path, &Body)?;
 
