@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Digest::Method_Digest` of `Emit::RPC`; the parent router contract applies.
+//! - Leaf `Digest::Method_Digest` of `Emit::RPC`; the parent router contract
+//!   applies.
 
 /// Deterministic SHA-256 hex digest over the method rows.
 pub(crate) fn Fn(Rows:&[Method_Row]) -> String {
@@ -18,10 +19,13 @@ pub(crate) fn Fn(Rows:&[Method_Row]) -> String {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream;
 use quote::quote;
 
-use crate::RPC::Digest::Digest::Fn as Digest;
-use crate::RPC::Record::Method_Row::Struct as Method_Row;
-use crate::RPC::Row::Struct as Row;
+use crate::RPC::{
+	Digest::Digest::Fn as Digest,
+	Record::Method_Row::Struct as Method_Row,
+	Row::Struct as Row,
+};
