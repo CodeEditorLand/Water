@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Source::Method_Value` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Source::Method_Value` of `Emit::Cocoon`; the parent router contract
+//!   applies.
 
 /// Composes one method row as a typed compact object value.
 pub(crate) fn Fn(Row:&MethodRow) -> Syntactic::TypeScript::Model::Value::Enum {
@@ -18,6 +19,7 @@ pub(crate) fn Fn(Row:&MethodRow) -> Syntactic::TypeScript::Model::Value::Enum {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 

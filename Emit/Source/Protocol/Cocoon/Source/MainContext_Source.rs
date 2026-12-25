@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Source::MainContext_Source` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Source::MainContext_Source` of `Emit::Cocoon`; the parent router
+//!   contract applies.
 
 /// Renders `Configuration/Generated/MainContext.ts` through the TypeScript
 /// machine.
@@ -17,8 +18,6 @@ pub(crate) fn Fn(
 
 	Upstream:usize,
 ) -> Result<String, String> {
-	let ShapeItems:Vec<Value> = Shapes.iter().map(Shape_Value).collect();
-
 	let MethodItems:Vec<Value> = Methods.iter().map(Method_Value).collect();
 
 	let Shape_Type = Type::ReadonlyArray(Box::new(Type::Named(
@@ -33,7 +32,12 @@ pub(crate) fn Fn(
 		(
 			"MAIN_CONTEXT_ROWS".to_string(),
 			Value::Satisfies(
-				Box::new(Value::AsConst(Box::new(Value::Array(ShapeItems)))),
+				Box::new(Value::AsConst(Box::new(Value::Array({
+					let Eliminated:Vec<Value> =
+						Shapes.iter().map(Shape_Value).collect();
+
+					Eliminated
+				})))),
 				Shape_Type,
 			),
 		),
@@ -51,17 +55,24 @@ pub(crate) fn Fn(
 		("DIGEST".to_string(), Value::String(Digest.to_string())),
 	];
 
-	use Syntactic::TypeScript::Model::{Type::Enum as Type, Value::Enum as Value};
+	use Syntactic::TypeScript::Model::{
+		Type::Enum as Type,
+		Value::Enum as Value,
+	};
 
 	Syntactic::TypeScript::Machine::Entry::Run::Fn(Skeleton, &Patches)
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
-use crate::Cocoon::Row::MethodRow::Struct as MethodRow;
-use crate::Cocoon::Source::Method_Value::Fn as Method_Value;
-use crate::Cocoon::Row::ShapeRow::Struct as ShapeRow;
-use crate::Cocoon::Source::Shape_Value::Fn as Shape_Value;
-use crate::Cocoon::Source::Skeleton::Const as Skeleton;
+use crate::Cocoon::{
+	Row::{MethodRow::Struct as MethodRow, ShapeRow::Struct as ShapeRow},
+	Source::{
+		Method_Value::Fn as Method_Value,
+		Shape_Value::Fn as Shape_Value,
+		Skeleton::Const as Skeleton,
+	},
+};
