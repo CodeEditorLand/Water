@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Is_Text` of `ResearchKeys::Boundary`; the parent router contract applies.
+//! - Leaf `Is_Text` of `ResearchKeys::Boundary`; the parent router contract
+//!   applies.
 
 /// Whether a product source file has a text extension we scan for tokens.
 pub(super) fn Fn(Path:&PathBuf) -> bool {

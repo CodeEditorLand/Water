@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Check` of `ResearchKeys::Boundary`; the parent router contract applies.
+//! - Leaf `Check` of `ResearchKeys::Boundary`; the parent router contract
+//!   applies.
 
 /// Checks that product and research/driver planes are physically separated.
 ///
@@ -169,6 +170,7 @@ use std::path::Path;
 
 use Hosted::Walk;
 
-use super::Contract::Report::Struct as Report;
-use super::Contract::{Forbidden, Product_Crates, Skip};
-use super::Is_Text;
+use super::{
+	Contract::{Forbidden, Product_Crates, Report::Struct as Report, Skip},
+	Is_Text,
+};

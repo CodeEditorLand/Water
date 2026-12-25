@@ -6,8 +6,8 @@
 //!   research keys.
 //! - `Forbidden::Const`: forbidden tokens in product manifests and product
 //!   source trees.
-//! - `Text_Extensions::Const`: text extensions scanned under product source
-//!   and generated/override trees.
+//! - `Text_Extensions::Const`: text extensions scanned under product source and
+//!   generated/override trees.
 //! - `Skip::Const`: directories skipped while scanning product crates.
 //! - `Report::Struct`: result of a passing boundary scan.
 
