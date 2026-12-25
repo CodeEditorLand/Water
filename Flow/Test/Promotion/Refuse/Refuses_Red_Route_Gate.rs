@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::Refuses_Red_Route_Gate` of `Flow::Test::Promotion`; the parent router contract applies.
+//! - Leaf `Refuse::Refuses_Red_Route_Gate` of `Flow::Test::Promotion`; the
+//!   parent router contract applies.
 
 /// Proves a red route gate is refused before any promotion.
 #[test]
@@ -33,9 +34,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, Promotion, RouteState};

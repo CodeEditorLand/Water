@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::Refuses_DriverCandidate_Promotion` of `Flow::Test::Promotion`; the parent router contract applies.
+//! - Leaf `Refuse::Refuses_DriverCandidate_Promotion` of
+//!   `Flow::Test::Promotion`; the parent router contract applies.
 
 /// Proves a corroboration row for a `DriverCandidate` surface is refused
 /// through `Promote`'s no-jump rule.
@@ -63,9 +64,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, Promotion, RouteState};

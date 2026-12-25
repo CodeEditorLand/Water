@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::Refuses_Missing_Corroboration` of `Flow::Test::Promotion`; the parent router contract applies.
+//! - Leaf `Refuse::Refuses_Missing_Corroboration` of `Flow::Test::Promotion`;
+//!   the parent router contract applies.
 
 /// Proves missing `Corroboration.json` is refused.
 #[test]
@@ -19,9 +20,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, Promotion, RouteState};
