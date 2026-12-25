@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Output::DeterminismByteIdentical` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Output::DeterminismByteIdentical` of `Policy::Test::Policy`; the
+//!   parent router contract applies.
 
 #[test]
 fn Fn() {
@@ -10,9 +11,11 @@ fn Fn() {
 
 	let Second = tempfile::tempdir().expect("second out");
 
-	::Policy::Policy::Fn(&crate::Support::Editor::Fn(), First.path()).expect("first policy");
+	::Policy::Policy::Fn(&crate::Support::Editor::Fn(), First.path())
+		.expect("first policy");
 
-	::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Second.path()).expect("second policy");
+	::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Second.path())
+		.expect("second policy");
 
 	assert_eq!(
 		std::fs::read(First.path().join("Policy.json"))
