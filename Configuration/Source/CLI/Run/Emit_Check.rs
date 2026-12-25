@@ -56,11 +56,10 @@ pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 				continue;
 			}
 
-			let Dest = TempOverride.join(Relative);
-
-			Hosted::File::Copy::Fn(&Item, &Dest).map_err(|Error| {
-				format!("emit check seed override: {Error}")
-			})?;
+			Hosted::File::Copy::Fn(&Item, &TempOverride.join(Relative))
+				.map_err(|Error| {
+					format!("emit check seed override: {Error}")
+				})?;
 		}
 	}
 
