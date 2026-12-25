@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Call` of `Parity::Parity::Differential::Contract`; the parent router contract applies.
+//! - Leaf `Call` of `Parity::Parity::Differential::Contract`; the parent router
+//!   contract applies.
 
 /// One recorded call reduced for differential replay.
 pub(in crate::Parity::Comparison::Differential) struct Struct {

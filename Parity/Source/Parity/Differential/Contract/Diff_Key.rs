@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Diff_Key` of `Parity::Parity::Differential::Contract`; the parent router contract applies.
+//! - Leaf `Diff_Key` of `Parity::Parity::Differential::Contract`; the parent
+//!   router contract applies.
 
 /// One differential diff entry keyed without its seed.
 pub(in crate::Parity::Comparison::Differential) type Type =
