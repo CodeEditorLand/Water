@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Failure` encodes per-target failures as `Error:<message>` or a JSON
-//!   error object.
+//! - `Failure` encodes per-target failures as `Error:<message>` or a JSON error
+//!   object.
 //! - `Multi` runs one operation across targets concurrently, preserving order.
 //! - `MultiDrain` drains several targets concurrently.
 //!
