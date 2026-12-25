@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Collector::ImplVisit` of `Policy::Evidence::Corroborate`; the parent router contract applies.
+//! - Leaf `Collector::ImplVisit` of `Policy::Evidence::Corroborate`; the parent
+//!   router contract applies.
 
 impl<'a> Visit<'a> for Struct<'a> {
 	/// Records `.skip()` calls, `mock`/`stub` calls and interactive callees.
@@ -59,6 +60,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 }
 
 use std::path::Path;
+
 use oxc_ast::ast::{
 	CallExpression,
 	Expression,
@@ -71,10 +73,15 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
-use crate::Test_Source;
-use crate::Evidence::Corroborate::Interactive::Const as Interactive;
-use crate::Evidence::Corroborate::Evidence::Struct as Evidence;
-use crate::Evidence::Corroborate::Collect_Program::Fn as Collect_Program;
-use crate::Evidence::Corroborate::Collector::Struct as Collector;
-use crate::Evidence::Corroborate::Callee_Name::Fn as Callee_Name;
+
+use crate::{
+	Evidence::Corroborate::{
+		Callee_Name::Fn as Callee_Name,
+		Collect_Program::Fn as Collect_Program,
+		Collector::Struct as Collector,
+		Evidence::Struct as Evidence,
+		Interactive::Const as Interactive,
+	},
+	Test_Source,
+};
 use super::Struct;
