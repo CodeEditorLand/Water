@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Util::_Unused` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Util::_Unused` of `Node::Test::Build`; the parent router
+//!   contract applies.
 
 /// Keeps the `TempDir` import used under every configuration.
 #[allow(dead_code)]
