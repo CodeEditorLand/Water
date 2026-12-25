@@ -2,12 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Surface_Source` of `Reverse::Reverse::Emit`; the parent router contract applies.
+//! - Leaf `Surface_Source` of `Reverse::Reverse::Emit`; the parent router
+//!   contract applies.
 
 /// One surface stub: `SURFACE`/`STATUS` consts, a trait named by the exact
 /// surface name, and its impl for the shared `Surface` marker.
 pub(in crate::Reverse) fn Fn(
 	Surface:&str,
+
 	Status:&str,
 ) -> Result<String, String> {
 	let Trait = Hosted::Code::Ident::Fn(Surface);
