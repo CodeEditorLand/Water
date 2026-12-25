@@ -98,9 +98,9 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use serde_json::json;
 use tempfile::TempDir;
-use ::Coverage::Coverage;
+use Coverage::Coverage;
 use Hosted::JSON;
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

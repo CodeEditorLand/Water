@@ -16,21 +16,21 @@ fn Fn() {
 	crate::Support::Fixture::Write_Schema::Fn(&Dir);
 
 	// Dictionary missing.
-	let Error = Reverse::Fn::Fn(&Dir).expect_err("missing dictionary");
+	let Error = Reverse::Reverse::Fn::Fn(&Dir).expect_err("missing dictionary");
 
 	assert!(Error.contains("Dictionary_Missing"), "unexpected error: {Error}");
 
 	crate::Support::Fixture::Write_Dictionary::Fn(&Dir);
 
 	// Map missing.
-	let Error = Reverse::Fn::Fn(&Dir).expect_err("missing map");
+	let Error = Reverse::Reverse::Fn::Fn(&Dir).expect_err("missing map");
 
 	assert!(Error.contains("Map_Missing"), "unexpected error: {Error}");
 
 	crate::Support::Fixture::Write_Map::Fn(&Dir);
 
 	// Events missing (neither Harness/Events.json nor Events.json).
-	let Error = Reverse::Fn::Fn(&Dir).expect_err("missing events");
+	let Error = Reverse::Reverse::Fn::Fn(&Dir).expect_err("missing events");
 
 	assert!(Error.contains("Events_Missing"), "unexpected error: {Error}");
 
@@ -38,7 +38,7 @@ fn Fn() {
 	std::fs::write(Dir.join("Events.json"), "{ not json")
 		.expect("write bad events");
 
-	let Error = Reverse::Fn::Fn(&Dir).expect_err("bad events");
+	let Error = Reverse::Reverse::Fn::Fn(&Dir).expect_err("bad events");
 
 	assert!(Error.contains("Events.json"), "unexpected error: {Error}");
 
@@ -50,7 +50,7 @@ fn Fn() {
 	JSON::Write::Fn(&Dir.join("Events.json"), &json!([{ "Flow": "flow" }]))
 		.expect("write portless event");
 
-	let Error = Reverse::Fn::Fn(&Dir).expect_err("portless event");
+	let Error = Reverse::Reverse::Fn::Fn(&Dir).expect_err("portless event");
 
 	assert!(
 		Error.contains("missing string `Port`"),
@@ -60,7 +60,7 @@ fn Fn() {
 	// Empty Port.
 	crate::Support::Fixture::Write_Events_Root::Fn(&Dir, &[""]);
 
-	let Error = Reverse::Fn::Fn(&Dir).expect_err("empty port");
+	let Error = Reverse::Reverse::Fn::Fn(&Dir).expect_err("empty port");
 
 	assert!(Error.contains("empty `Port`"), "unexpected error: {Error}");
 
@@ -73,7 +73,7 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Events_Root::Fn(&Bare, &["hoverProvider"]);
 
-	let Error = Reverse::Fn::Fn(&Bare).expect_err("missing schema");
+	let Error = Reverse::Reverse::Fn::Fn(&Bare).expect_err("missing schema");
 
 	assert!(Error.contains("Schema.json"), "unexpected error: {Error}");
 
@@ -81,7 +81,7 @@ fn Fn() {
 	std::fs::write(Bare.join("Schema.json"), "{ not json")
 		.expect("write bad schema");
 
-	let Error = Reverse::Fn::Fn(&Bare).expect_err("bad schema");
+	let Error = Reverse::Reverse::Fn::Fn(&Bare).expect_err("bad schema");
 
 	assert!(Error.contains("Schema.json"), "unexpected error: {Error}");
 }
@@ -92,7 +92,7 @@ use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::{Code, JSON};
-use ::Reverse::{
+use Reverse::{
 	Identity::{
 		Aliases,
 		Callable,
@@ -104,9 +104,8 @@ use ::Reverse::{
 		Symbols,
 		Union,
 	},
-	Reverse,
 };
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

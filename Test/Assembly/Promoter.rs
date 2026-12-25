@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic`; each child owns its test.
+//! - Declares `Promoter_Classify_Matches_Prefix_And_Falls_Back_To_Semantic`;
+//!   each child owns its test.
 
 //! ## Limits
 //!

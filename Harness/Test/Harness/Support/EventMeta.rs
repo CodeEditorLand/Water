@@ -6,8 +6,8 @@
 //!   contract applies.
 
 /// Builds durable-store session metadata for tests.
-pub fn Fn(Path:&str, Parser:&str) -> ::Events::Ledger::Durable::Meta::Struct {
-	::Events::Ledger::Durable::Meta::Struct {
+pub fn Fn(Path:&str, Parser:&str) -> Events::Ledger::Durable::Meta::Struct {
+	Events::Ledger::Durable::Meta::Struct {
 		Parser:Parser.to_string(),
 
 		Path:Path.to_string(),
@@ -21,13 +21,11 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,
 	Environment,
-	Events,
 	ExtHost,
 	Home,
 	Launch,

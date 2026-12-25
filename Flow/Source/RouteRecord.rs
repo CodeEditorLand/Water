@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir:&Path) -> Result<Value, String>`: resolves the target
-//!   directory through `Hosted::File::ResolveMarked::Fn` (`WaterDir` when it holds
-//!   `Coverage.json` / `RouteState.json` / `Routes.json` / `Policy.json`,
+//!   directory through `Hosted::File::ResolveMarked::Fn` (`WaterDir` when it
+//!   holds `Coverage.json` / `RouteState.json` / `Routes.json` / `Policy.json`,
 //!   otherwise `WaterDir/Target`), builds the deterministic route/variant
 //!   document from `Policy::RouteRecord::Document::Fn()` (all `R1`-`R43` named
 //!   routes, all `1080` four-dimension combinations with `120` valid and `960`

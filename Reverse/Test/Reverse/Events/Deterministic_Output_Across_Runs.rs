@@ -27,14 +27,14 @@ fn Fn() {
 		],
 	);
 
-	let First = Reverse::Fn::Fn(&Dir).expect("first run");
+	let First = Reverse::Reverse::Fn::Fn(&Dir).expect("first run");
 
 	let FirstText =
 		std::fs::read_to_string(Dir.join("Reverse.json")).expect("first file");
 
 	let FirstSnapshot = crate::Support::Text::Snapshot::Fn(&Dir);
 
-	assert_eq!(First, Reverse::Fn::Fn(&Dir).expect("second run"));
+	assert_eq!(First, Reverse::Reverse::Fn::Fn(&Dir).expect("second run"));
 
 	assert_eq!(
 		FirstText,
@@ -54,7 +54,7 @@ use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::{Code, JSON};
-use ::Reverse::{
+use Reverse::{
 	Identity::{
 		Aliases,
 		Callable,
@@ -66,9 +66,8 @@ use ::Reverse::{
 		Symbols,
 		Union,
 	},
-	Reverse,
 };
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

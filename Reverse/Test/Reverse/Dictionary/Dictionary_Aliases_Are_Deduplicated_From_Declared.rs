@@ -38,7 +38,7 @@ fn Fn() {
 		&["VSCodeAPI/languages/registerHoverProvider"],
 	);
 
-	let Value = Reverse::Fn::Fn(&Dir).expect("reverse");
+	let Value = Reverse::Reverse::Fn::Fn(&Dir).expect("reverse");
 
 	// Schema declared (5 incl. fields) + distinct dictionary surfaces (2:
 	// hoverProvider path, fetchTasks) = 7; the alias is reported separately.
@@ -110,7 +110,7 @@ use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::{Code, JSON};
-use ::Reverse::{
+use Reverse::{
 	Identity::{
 		Aliases,
 		Callable,
@@ -122,9 +122,8 @@ use ::Reverse::{
 		Symbols,
 		Union,
 	},
-	Reverse,
 };
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

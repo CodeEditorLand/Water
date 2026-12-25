@@ -25,7 +25,7 @@ fn Fn() {
 		.expect("write overlay");
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("first emit"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("first emit"),
 		6,
 		"surfaces + contract + module + matrix + surface + overlay"
 	);
@@ -51,7 +51,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("second emit"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("second emit"),
 		5,
 		"surfaces + contract + module + matrix + surface"
 	);
@@ -99,4 +99,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

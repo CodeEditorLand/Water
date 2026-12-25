@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Declares the Water-side owner of the custom Node story: `Build::Fn::Fn` applies
-//!   `Patch/Node.patch` with `Water::Node::Apply::Fn` (git2, never shell git), runs
-//!   `./configure` / `make` / `make install` through `std::process::Command`,
-//!   resets the checkout with `Water::Node::Reset::Fn`, removes the patch's
-//!   untracked `lib/surveyor.js`, and returns `<Prefix>/bin/node`.
+//! - Declares the Water-side owner of the custom Node story: `Build::Fn::Fn`
+//!   applies `Patch/Node.patch` with `Water::Node::Apply::Fn` (git2, never
+//!   shell git), runs `./configure` / `make` / `make install` through
+//!   `std::process::Command`, resets the checkout with
+//!   `Water::Node::Reset::Fn`, removes the patch's untracked `lib/surveyor.js`,
+//!   and returns `<Prefix>/bin/node`.
 //!
 //! ## Limits
 //!

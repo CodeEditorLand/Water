@@ -9,7 +9,7 @@
 /// drained and store-exported events share the same keys.
 pub(in crate::Harness::Output::Events) fn Fn(Value:Value) -> Value {
 	if Value.get("Port").and_then(|Item| Item.as_str()).is_some() {
-		if let Ok(Row) = ::Events::Record::Row::Struct::From_Value(&Value) {
+		if let Ok(Row) = Events::Record::Row::Struct::From_Value(&Value) {
 			return Row.To_Value();
 		}
 	}

@@ -31,7 +31,7 @@ test('concat' + 'x', () => {});
 
 	let Editor = Root.path().join("Editor");
 
-	let Rows = ::Policy::Scenario::Fn::Fn(&Editor).expect("scenarios");
+	let Rows = Policy::Scenario::Fn::Fn(&Editor).expect("scenarios");
 
 	let Summary:Vec<(&str, &str, bool, bool, usize, usize)> = Rows
 		.iter()
@@ -94,7 +94,7 @@ test('concat' + 'x', () => {});
 
 	assert_eq!(
 		Rows,
-		::Policy::Scenario::Fn::Fn(&Editor).expect("second scenarios")
+		Policy::Scenario::Fn::Fn(&Editor).expect("second scenarios")
 	);
 }
 

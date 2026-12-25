@@ -12,9 +12,9 @@
 //!   `<WaterDir>/Harness/`.
 //! - Each stage MUST remain a small module; this file owns only the order and
 //!   the cleanup guarantee.
-//! - MUST NOT leak a server child or extension host: `Child::Guard::Struct` kills the
-//!   whole process group and reaps on `Stop` and in `Drop`, and `Fn` always
-//!   reaches `Stop` after a successful launch.
+//! - MUST NOT leak a server child or extension host: `Child::Guard::Struct`
+//!   kills the whole process group and reaps on `Stop` and in `Drop`, and `Fn`
+//!   always reaches `Stop` after a successful launch.
 //! - MUST refuse a per-target Shock outcome that is an `Error:` string as
 //!   `Attach_Failed` / `Switch_Failed`.
 //! - MUST NOT let a stage fail silently: every failure carries a labelled error
@@ -57,12 +57,9 @@ pub async fn Fn(
 	Supervisor::Fn::Fn(Editor, WaterDir, Port).await
 }
 
-pub use Output::{Events, Live, Logs, Probe};
-
-pub use Process::{Child, Environment, Home, Server, Supervisor};
-
-pub use Stage::{Activate, CDP, Launch, Ready, Synthetic, Validate};
-
 use std::path::Path;
 
+pub use Output::{Events, Live, Logs, Probe};
+pub use Process::{Child, Environment, Home, Server, Supervisor};
+pub use Stage::{Activate, CDP, Launch, Ready, Synthetic, Validate};
 use serde_json::Value;

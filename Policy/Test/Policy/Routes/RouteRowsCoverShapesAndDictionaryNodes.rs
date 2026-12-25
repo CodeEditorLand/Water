@@ -11,7 +11,7 @@ fn Fn() {
 
 	crate::Support::Write_Dictionary::Fn(Out.path());
 
-	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
+	let Value = Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
 		.expect("policy");
 
 	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");

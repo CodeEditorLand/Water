@@ -15,7 +15,7 @@ fn Fn() {
 
 	crate::Support::Write_Events::Fn(&Invalid_JSON, "{ not json");
 
-	let Error = ::Policy::Policy::Fn(&Editor, &Invalid_JSON)
+	let Error = Policy::Policy::Fn(&Editor, &Invalid_JSON)
 		.expect_err("invalid JSON must refuse");
 
 	assert!(Error.contains("Events_Invalid"), "unexpected refusal: {}", Error);
@@ -24,7 +24,7 @@ fn Fn() {
 
 	crate::Support::Write_Events::Fn(&Invalid_Row, r#"{"events":[1]}"#);
 
-	let Error = ::Policy::Policy::Fn(&Editor, &Invalid_Row)
+	let Error = Policy::Policy::Fn(&Editor, &Invalid_Row)
 		.expect_err("non-object event row must refuse");
 
 	assert!(
@@ -40,7 +40,7 @@ fn Fn() {
 		r#"{"events":[{"Port":"VSCodeAPI/workspace/pick","Stack":"bad"}]}"#,
 	);
 
-	let Error = ::Policy::Policy::Fn(&Editor, &Invalid_Stack)
+	let Error = Policy::Policy::Fn(&Editor, &Invalid_Stack)
 		.expect_err("non-array Stack must refuse");
 
 	assert!(

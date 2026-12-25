@@ -9,9 +9,9 @@
 //!   fire-and-forget `Interactive` to `Notify` downgrade, and builds
 //!   `Policy.json`; `Route` adds declared `ExtHostRPC/<Shape>` and
 //!   `Node/<builtin>` rows before `Classify::Entry::Assemble::Fn`.
-//! - `Policy::Policy::Fn(<Editor>, <Out>) -> Result<Value, String>`: parses, applies
-//!   observed events when present, classifies, writes `<Out>/Policy.json` and
-//!   returns the document.
+//! - `Policy::Policy::Fn(<Editor>, <Out>) -> Result<Value, String>`: parses,
+//!   applies observed events when present, classifies, writes
+//!   `<Out>/Policy.json` and returns the document.
 //! - `MUST` sort every list and map before output so repeated runs agree.
 //! - Refuses missing or unparsable source files and missing protocol shape
 //!   interfaces (mechanism: `Result` naming the path and detail).
@@ -53,9 +53,6 @@ pub mod Surface;
 pub mod Evidence;
 
 pub use Contract::{Key_Name, Match, Model, Rules};
-
 pub use Evidence::{Corroborate, Scenario, Test_Source, Tests};
-
 pub use Source::{Digest, Events, Graph, Host, Parse, Slice};
-
 pub use Surface::{Classify, Policy, Route, RouteRecord};

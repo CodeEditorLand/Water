@@ -13,7 +13,7 @@ fn Fn() {
 
 	let Expected = Dir.join("debug").join("probe.node");
 
-	let Error = Flow::Entry::Live_Probe::Fn(&Editor, &Dir, 2, "")
+	let Error = Flow::Flow::Entry::Live_Probe::Fn(&Editor, &Dir, 2, "")
 		.expect_err("live flow must refuse without a probe");
 
 	assert!(
@@ -29,7 +29,7 @@ fn Fn() {
 
 	let Explicit = Dir.join("absent").join("probe.node");
 
-	let Error = Flow::Entry::Live_Probe::Fn(
+	let Error = Flow::Flow::Entry::Live_Probe::Fn(
 		&Editor,
 		&Dir,
 		2,
@@ -53,8 +53,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::JSON;
-use ::Flow::{Flow, Selfcheck};
-use ::Schema::Schema::Shape::{
+use Flow::{Selfcheck};
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

@@ -9,7 +9,7 @@
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	if ::Events::Ledger::Durable::Env::Fn().is_none() {
+	if Events::Ledger::Durable::Env::Fn().is_none() {
 		assert_eq!(
 			Path::Fn(Dir.path()),
 			Dir.path().join("Harness").join("Events.redb")
@@ -17,7 +17,7 @@ fn Fn() {
 	}
 }
 
-use ::Events::{
+use Events::{
 	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
 	Record::{Row, Serialize},
 };

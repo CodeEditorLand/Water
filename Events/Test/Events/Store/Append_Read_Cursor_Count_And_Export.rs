@@ -99,7 +99,7 @@ fn Fn() {
 	assert_eq!(Sessions[1].1.Path, "pid:2");
 }
 
-use ::Events::{
+use Events::{
 	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
 	Record::{Row, Serialize},
 };

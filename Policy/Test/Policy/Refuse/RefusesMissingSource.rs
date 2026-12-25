@@ -20,7 +20,7 @@ fn Fn() {
 
 	let Out = Root.path().join("Out");
 
-	let Error = ::Policy::Policy::Fn(&Editor, &Out)
+	let Error = Policy::Policy::Fn(&Editor, &Out)
 		.expect_err("missing protocol source must refuse");
 
 	assert!(

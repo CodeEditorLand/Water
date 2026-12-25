@@ -23,13 +23,13 @@ pub fn Fn() -> Model {
 		"api/common/extHost.api.impl.ts"
 	));
 
-	Schema::Parse::Fn(&Features, &ExtHost).expect("real schema parses")
+	Schema::Schema::Parse::Fn(&Features, &ExtHost).expect("real schema parses")
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use tempfile::TempDir;
-use ::Schema::{Fixture, Schema, Schema::Shape::Model::Struct as Model};
+use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
 use Hosted::JSON;
-use ::Surface::Surface;
+use Surface::Surface;

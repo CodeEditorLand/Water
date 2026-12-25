@@ -30,10 +30,10 @@ fn Fn() {
 	);
 
 	let First_Value =
-		::Policy::Policy::Fn(&Editor, &First).expect("first policy");
+		Policy::Policy::Fn(&Editor, &First).expect("first policy");
 
 	let Second_Value =
-		::Policy::Policy::Fn(&Editor, &Second).expect("second policy");
+		Policy::Policy::Fn(&Editor, &Second).expect("second policy");
 
 	assert_eq!(
 		First_Value["surfaces"], Second_Value["surfaces"],

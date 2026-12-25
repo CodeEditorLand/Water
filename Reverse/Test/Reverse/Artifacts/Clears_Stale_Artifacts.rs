@@ -31,7 +31,7 @@ fn Fn() {
 
 	std::fs::write(&Stale, "// stale\n").expect("write stale stub");
 
-	let _ = Reverse::Fn::Fn(&Dir).expect("reverse");
+	let _ = Reverse::Reverse::Fn::Fn(&Dir).expect("reverse");
 
 	assert!(!Stale.exists(), "stale stub survived the run");
 }
@@ -42,7 +42,7 @@ use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::{Code, JSON};
-use ::Reverse::{
+use Reverse::{
 	Identity::{
 		Aliases,
 		Callable,
@@ -54,9 +54,8 @@ use ::Reverse::{
 		Symbols,
 		Union,
 	},
-	Reverse,
 };
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

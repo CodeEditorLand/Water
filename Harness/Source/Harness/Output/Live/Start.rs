@@ -15,7 +15,7 @@
 pub fn Fn(
 	WaterDir:&Path,
 
-	Store:Arc<Mutex<::Events::Ledger::Durable::Store::Struct>>,
+	Store:Arc<Mutex<Events::Ledger::Durable::Store::Struct>>,
 ) -> Result<Guard, String> {
 	#[cfg(not(unix))]
 	{

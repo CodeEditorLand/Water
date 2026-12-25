@@ -7,19 +7,19 @@
 
 #[test]
 fn Fn() {
-	::Events::Ring::Armed::Set::Fn(true);
+	Events::Ring::Armed::Set::Fn(true);
 
-	assert!(::Events::Ring::Armed::Get::Fn());
+	assert!(Events::Ring::Armed::Get::Fn());
 
 	let Row_A = crate::Support::Row::Fn("Fallback/A", 3);
 
 	let Row_B = crate::Support::Row::Fn("Fallback/B", 3);
 
-	::Events::Ring::Push::Fn(Row_A.clone()).unwrap();
+	Events::Ring::Push::Fn(Row_A.clone()).unwrap();
 
-	::Events::Ring::Push::Fn(Row_B.clone()).unwrap();
+	Events::Ring::Push::Fn(Row_B.clone()).unwrap();
 
-	let Rows = ::Events::Ring::Take::Fn().unwrap();
+	let Rows = Events::Ring::Take::Fn().unwrap();
 
 	assert_eq!(Rows.len(), 2);
 
@@ -35,10 +35,10 @@ fn Fn() {
 
 	assert_eq!(Parsed[0]["ArgsBytes"], 10);
 
-	assert!(::Events::Ring::Take::Fn().unwrap().is_empty());
+	assert!(Events::Ring::Take::Fn().unwrap().is_empty());
 }
 
-use ::Events::{
+use Events::{
 	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
 	Record::{Row, Serialize},
 };

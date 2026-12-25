@@ -53,8 +53,8 @@ A separate unified diff adds the C++ call-site sink for a rebuilt Node:
    `water_hook::Record` next to the libuv operation.
 
 `Patch/Native.patch` has six diff sections: the header plus five call sites. It
-applies cleanly with `git apply --check` and `Water::Node::Apply::Fn` (git2) to the
-current checkout (`86c68e6449cefc7038cb7a33f9cab3d87de0dcd9`). A custom Node
+applies cleanly with `git apply --check` and `Water::Node::Apply::Fn` (git2) to
+the current checkout (`86c68e6449cefc7038cb7a33f9cab3d87de0dcd9`). A custom Node
 built before this patch has the `surveyor` builtin but none of the C++ call
 sites. Recording the `Libuv/fs/open`, `Libuv/*/spawn`, `Libuv/pipe_wrap/open`
 and `Libuv/tcp_wrap/connect` rows requires a Node C++ rebuild with
@@ -63,12 +63,13 @@ libuv hooks and the addon handle snapshot work without it.
 
 ## Apply, build, provision
 
-- **Apply/Reset** (`Configuration/Source/Node/{Apply,Reset}.rs`): `Water::Node::Apply::Fn` opens
-  the checkout with `git2::Repository::open`, builds `git2::Diff::from_buffer`
-  and applies with `Repository::apply`. `Water::Node::Reset::Fn` restores the
-  workdir with `checkout_head(force)`. Never use `git apply` or a shell command.
-  The `Water Node --Repo <Repo> --Patch <Patch> [--Reset]` verb is already wired
-  to these.
+- **Apply/Reset** (`Configuration/Source/Node/{Apply,Reset}.rs`):
+  `Water::Node::Apply::Fn` opens the checkout with `git2::Repository::open`,
+  builds `git2::Diff::from_buffer` and applies with `Repository::apply`.
+  `Water::Node::Reset::Fn` restores the workdir with `checkout_head(force)`.
+  Never use `git apply` or a shell command. The
+  `Water Node --Repo <Repo> --Patch <Patch> [--Reset]` verb is already wired to
+  these.
 - **Build/provision** (`Node/Build.rs`, crate `Node`):
   `Node::Build::Fn::Fn(Repo, Patch, Prefix)`:
     1. checks `Repo/configure` exists (`Repo_Invalid` otherwise);
@@ -89,9 +90,9 @@ libuv hooks and the addon handle snapshot work without it.
 - **Crate wiring**: `Element/Water/Node` is the workspace crate `Node`
   (`Element/Water/Node/Cargo.toml`, member in root `Cargo.toml`).
   `Source/Library.rs` includes `Build.rs` as
-  `#[path = "../Build.rs"] pub mod Build;`. `Build.rs` routes to
-  `Build::Fn`, `Build::Clean` and `Build/Support/{Git,Toolchain,Tool}`; the
-  helpers keep their own local git2 `Apply`/`Reset`/`Tracked` and
+  `#[path = "../Build.rs"] pub mod Build;`. `Build.rs` routes to `Build::Fn`,
+  `Build::Clean` and `Build/Support/{Git,Toolchain,Tool}`; the helpers keep
+  their own local git2 `Apply`/`Reset`/`Tracked` and
   `Ensure`/`Canonical`/`Compiler`/`Ninja_Available` code (no `Water` runtime
   dependency; `Water` is a dev-dependency only) so `Water → Node` is acyclic.
   The CLI verb is

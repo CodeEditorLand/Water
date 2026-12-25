@@ -58,7 +58,7 @@ fn Fn() {
 		Eliminate::Stage::Emit::Form::Fn(
 			&Out.join("extension.js"),
 			Compiled::Text,
-			::LibraryExtension::Producer,
+			LibraryExtension::Producer,
 		)
 		.expect("render extension.js")
 	);
@@ -120,5 +120,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+use Schema::Schema::Shape::Model::Struct as Model;

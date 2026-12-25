@@ -71,4 +71,4 @@ pub(crate) fn Fn(WaterDir:&Path, Product:&[String]) {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

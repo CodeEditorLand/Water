@@ -62,7 +62,7 @@ fn Fn() {
 	.expect("write route state");
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
 		5,
 		"one ProductTile surface + contract + module + matrix"
 	);
@@ -101,4 +101,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

@@ -12,17 +12,17 @@ use tempfile::TempDir;
 
 use Hosted::JSON;
 
-use ::Flow::{Flow, Selfcheck};
+use Flow::{Selfcheck};
 
-use ::Schema::Schema::Shape::Field::Struct as Field;
+use Schema::Schema::Shape::Field::Struct as Field;
 
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
+use Schema::Schema::Shape::Interface::Struct as Interface;
 
-use ::Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Method::Struct as Method;
 
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+use Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
 /// Proves the incremental revision record resumes on an unchanged tree and
 /// reports added surfaces when the stored revision is missing one.
@@ -30,7 +30,7 @@ use ::Schema::Schema::Shape::Model::Struct as Model;
 fn Fn() {
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
-	Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("first flow");
+	Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("first flow");
 
 	let Latest = Dir.join("revisions/Latest.json");
 
@@ -38,7 +38,7 @@ fn Fn() {
 
 	let First = JSON::Read::Fn(&Latest).expect("revision parses");
 
-	let Second = Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("second flow");
+	let Second = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("second flow");
 
 	assert_eq!(
 		Second.pointer("/revision/resumed").and_then(Value::as_bool),
@@ -77,7 +77,7 @@ fn Fn() {
 	)
 	.expect("write mutated revision");
 
-	let Check = Flow::Revision::Check::Fn(&Editor, &Dir).expect("revision check");
+	let Check = Flow::Flow::Revision::Check::Fn(&Editor, &Dir).expect("revision check");
 
 	assert!(
 		Check

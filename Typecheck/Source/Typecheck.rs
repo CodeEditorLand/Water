@@ -9,8 +9,8 @@
 //!   `line`, `col`, `code`, `category`, `source`, `message`; line and col are
 //!   1-based), writes `<Dir>/diagnostics.json` through `Hosted::JSON`, and
 //!   returns the report.
-//! - `Fn::Fn(<Dir>) -> Result<String, String>`: calls `Check::Fn` and returns an
-//!   empty string when the report is `ok`, otherwise
+//! - `Fn::Fn(<Dir>) -> Result<String, String>`: calls `Check::Fn` and returns
+//!   an empty string when the report is `ok`, otherwise
 //!   `tsrs:<status>:<count>:<path>`.
 //! - `Summary::Fn(<Path>) -> Result<Value, String>`: reads an existing
 //!   `diagnostics.json` report and returns a deterministic summary with
@@ -53,7 +53,6 @@ mod SUMMARY_ROWS;
 /// Checks config refusal, structured diagnostic output and a clean project.
 #[cfg(test)]
 mod Tests {
-
 	/// Unique suffix counter for scratch directories.
 	static Counter:AtomicUsize = AtomicUsize::new(0);
 
@@ -110,7 +109,8 @@ mod Tests {
 	}
 
 	/// Asserts TS2322 is recorded with file, 1-based line/col, category and
-	/// message, the report is written, and `Fn::Fn` refuses with `tsrs:` status.
+	/// message, the report is written, and `Fn::Fn` refuses with `tsrs:`
+	/// status.
 	#[test]
 	fn Diagnostics_Are_Written_As_Structured_JSON() {
 		let _Guard = Lock.lock().unwrap_or_else(|Error| Error.into_inner());
@@ -161,7 +161,9 @@ mod Tests {
 				.is_some_and(|Message| !Message.is_empty())
 		);
 
-		assert!(Fn::Fn(&Root).unwrap_err().starts_with("tsrs:DiagnosticsPresent"));
+		assert!(
+			Fn::Fn(&Root).unwrap_err().starts_with("tsrs:DiagnosticsPresent")
+		);
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}
@@ -190,8 +192,8 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 
-	/// Asserts `Summary::Fn` reports an absent report, then digests and bounds a
-	/// written diagnostics report deterministically.
+	/// Asserts `Summary::Fn` reports an absent report, then digests and bounds
+	/// a written diagnostics report deterministically.
 	#[test]
 	fn Summary_Reads_Diagnostics_Report_And_Absent_Is_Empty() {
 		let _Guard = Lock.lock().unwrap_or_else(|Error| Error.into_inner());
@@ -236,8 +238,8 @@ mod Tests {
 	}
 
 	use std::sync::{
-		atomic::{AtomicUsize, Ordering},
 		Mutex,
+		atomic::{AtomicUsize, Ordering},
 	};
 
 	use Hosted::JSON;

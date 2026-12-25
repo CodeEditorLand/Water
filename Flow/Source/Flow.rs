@@ -2,19 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Entry::Fn::Fn(Editor:&Path, WaterDir:&Path, MaxPasses:u32) -> Result<Value,
-//!   String>`: runs the fixpoint passes and writes `<WaterDir>/Flow.json`;
-//!   `WATER_FLOW_LIVE=1` opts into the live harness. `Entry::Live::Fn(Editor, WaterDir,
-//!   MaxPasses)` forces the live harness, `Entry::Live_Probe::Fn(Editor, WaterDir,
-//!   MaxPasses, Given)` forces it with an explicit probe path.
-//! - `MUST` run one forward pass in order: schema (`Schema::Schema::Operation::Fn::Fn`) ->
-//!   shared surface table (`Core::Surface::Artifact::Table::Fn`) -> surface
+//! - `Entry::Fn::Fn(Editor:&Path, WaterDir:&Path, MaxPasses:u32) ->
+//!   Result<Value, String>`: runs the fixpoint passes and writes
+//!   `<WaterDir>/Flow.json`; `WATER_FLOW_LIVE=1` opts into the live harness.
+//!   `Entry::Live::Fn(Editor, WaterDir, MaxPasses)` forces the live harness,
+//!   `Entry::Live_Probe::Fn(Editor, WaterDir, MaxPasses, Given)` forces it with
+//!   an explicit probe path.
+//! - `MUST` run one forward pass in order: schema
+//!   (`Schema::Schema::Operation::Fn::Fn`) -> shared surface table
+//!   (`Core::Surface::Artifact::Table::Fn`) -> surface
 //!   (`Surface::Surface::Fn::Fn`) -> map (`Map::Map::Fn`) -> emit
 //!   (`Emit::Emit::Fn`) -> UI scenarios (`Parity::Parity::UI::Generate::Fn`) ->
 //!   coverage -> reverse -> parity, then, when live, the harness, a re-read of
 //!   `<WaterDir>/Harness/Events.json` and coverage -> reverse -> parity again
 //!   (mechanism: `Pass_Fn`). The schema model is parsed once per run and reused
-//!   by the schema write and surface stages (`Schema::Schema::Operation::Model_Fn::Fn`,
+//!   by the schema write and surface stages
+//!   (`Schema::Schema::Operation::Model_Fn::Fn`,
 //!   `Schema::Schema::Operation::Fn_With_Model::Fn`,
 //!   `Surface::Surface::Fn_With_Model::Fn`).
 //! - `MUST` digest each pass over the present `Files::Entries` files

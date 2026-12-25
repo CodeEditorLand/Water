@@ -2,17 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<Common>, <Mountain>, <WaterDir>) -> Result<usize, String>`: parses
-//!   `ProviderType::Enum` variants from
-//!   `<Common>/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs`,
-//!   parses the VS Code schema (`languageFeatures.ts`, `extHost.api.impl.ts`
-//!   under the derived Land root's vendored Editor tree), derives the field ->
-//!   `VSCodeAPI/languages/<method>` map, gates it, writes
+//! - `Fn::Fn(<Common>, <Mountain>, <WaterDir>) -> Result<usize, String>`:
+//!   parses `ProviderType::Enum` variants from
+//!   `<Common>/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/
+//!   ProviderType.rs`, parses the VS Code schema (`languageFeatures.ts`,
+//!   `extHost.api.impl.ts` under the derived Land root's vendored Editor tree),
+//!   derives the field -> `VSCodeAPI/languages/<method>` map, gates it, writes
 //!   `<WaterDir>/Generated/Water/<Interface>.rs` and `.json`, and returns the
 //!   map length.
-//! - `Fn_With_Model::Fn(<Common>, <WaterDir>, <Model>) -> Result<usize, String>`:
-//!   same generation from an already parsed schema model without re-parsing the
-//!   Editor sources, for callers that reuse one model across stages.
+//! - `Fn_With_Model::Fn(<Common>, <WaterDir>, <Model>) -> Result<usize,
+//!   String>`: same generation from an already parsed schema model without
+//!   re-parsing the Editor sources, for callers that reuse one model across
+//!   stages.
 //! - `Variant_Fields::Fn() -> &'static [(&'static str, &'static str)]`: the
 //!   `ProviderType::Enum` variant -> exact `ILanguageFeaturesService` field
 //!   table.
@@ -24,10 +25,10 @@
 //! - `Gate_Protocol::Fn(<Map>, <ShapeMethods>, <Shape>) -> Result<(), String>`:
 //!   naming gate requiring every method to be an exact `$` method of the named
 //!   shape parsed from `extHost.protocol.ts`.
-//! - `Map_Of::Fn(<Model>, <Variants>) -> Result<BBTreeMap<String, String>, String>`
-//!   and `Map_With::Fn(<Model>, <Variants>, <Pairs>) -> Result<...>`: derive the
-//!   exact field -> surface map from the parsed schema for the variants
-//!   present; `Map_With::Fn` takes an explicit variant -> field table.
+//! - `Map_Of::Fn(<Model>, <Variants>) -> Result<BBTreeMap<String, String>,
+//!   String>` and `Map_With::Fn(<Model>, <Variants>, <Pairs>) -> Result<...>`:
+//!   derive the exact field -> surface map from the parsed schema for the
+//!   variants present; `Map_With::Fn` takes an explicit variant -> field table.
 //! - `Gate::Fn(<Map>, <Model>, <Artifact>) -> Result<(), String>`: naming gate
 //!   requiring `<Artifact>` to be a schema interface name, every map key a
 //!   schema field name and every surface method a schema method name.
@@ -82,6 +83,7 @@ pub mod Map;
 
 pub mod Source;
 
-pub use self::Gates::{Gate, Gate_Protocol};
-
-pub use self::Map::{Map_Of, Map_With};
+pub use self::{
+	Gates::{Gate, Gate_Protocol},
+	Map::{Map_Of, Map_With},
+};

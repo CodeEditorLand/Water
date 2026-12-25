@@ -37,7 +37,7 @@ fn Fn() {
 	std::fs::write(
 		Facts.join("vscode-dts.json"),
 		serde_json::to_string_pretty(
-			&::Schema::Schema::Inventory::Dts::Struct {
+			&Schema::Schema::Inventory::Dts::Struct {
 				Namespaces:2,
 
 				Declarations:3,
@@ -64,7 +64,7 @@ fn Fn() {
 	std::fs::write(
 		Facts.join("vscode-protocol.json"),
 		serde_json::to_string_pretty(&serde_json::json!({
-			"inventory": ::Schema::Schema::Inventory::Protocol::Struct {
+			"inventory": Schema::Schema::Inventory::Protocol::Struct {
 			Dollar_Methods:5,
 
 			Proxy_Identifiers:2,
@@ -84,7 +84,7 @@ fn Fn() {
 
 			Shapes:2,
 		},
-			"protocol": ::Schema::Schema::Protocol::Struct::default(),
+			"protocol": Schema::Schema::Protocol::Struct::default(),
 			"proxies": [],
 		}))
 		.unwrap(),
@@ -93,16 +93,16 @@ fn Fn() {
 
 	std::fs::write(
 		Facts.join("vscode-schema.json"),
-		serde_json::to_string_pretty(&::Schema::Schema::Shape::Model::Struct {
+		serde_json::to_string_pretty(&Schema::Schema::Shape::Model::Struct {
 			Interfaces:vec![],
 
-			Methods:vec![::Schema::Schema::Shape::Method::Struct {
+			Methods:vec![Schema::Schema::Shape::Method::Struct {
 				Name:"registerHoverProvider".to_string(),
 
 				Namespace:"languages".to_string(),
 
 				Params:vec![
-					::Schema::Schema::Shape::Method_Param::Struct {
+					Schema::Schema::Shape::Method_Param::Struct {
 						Name:"selector".to_string(),
 
 						Type:"DocumentSelector".to_string(),
@@ -111,7 +111,7 @@ fn Fn() {
 
 						Rest:false,
 					},
-					::Schema::Schema::Shape::Method_Param::Struct {
+					Schema::Schema::Shape::Method_Param::Struct {
 						Name:"provider".to_string(),
 
 						Type:"HoverProvider".to_string(),

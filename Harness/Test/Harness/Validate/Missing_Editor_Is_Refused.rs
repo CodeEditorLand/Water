@@ -11,7 +11,7 @@ async fn Fn() {
 	let Water = tempfile::tempdir().unwrap();
 
 	assert_eq!(
-		Harness::Fn(&Water.path().join("no-editor-here"), Water.path(), 9333)
+		Harness::Harness::Fn(&Water.path().join("no-editor-here"), Water.path(), 9333)
 			.await
 			.unwrap_err(),
 		"Editor_Missing"
@@ -23,8 +23,7 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,

@@ -17,7 +17,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
 		6,
 		"1 surface + contract + module + matrix + route + surfaces"
 	);
@@ -39,7 +39,7 @@ fn Fn() {
 
 	let Selection = Route::Read::Fn(&WaterDir).expect("read routes");
 
-	let Artifacts = ::Emit::Summary::Reverse_Artifacts::Fn(&WaterDir);
+	let Artifacts = Emit::Summary::Reverse_Artifacts::Fn(&WaterDir);
 
 	assert_eq!(
 		Artifacts,
@@ -47,7 +47,7 @@ fn Fn() {
 		"reverse artifact list must come from the reverse pass output"
 	);
 
-	assert_eq!(Summary, ::Emit::Summary::Document::Fn(&Selection, &Artifacts));
+	assert_eq!(Summary, Emit::Summary::Document::Fn(&Selection, &Artifacts));
 
 	assert_eq!(
 		Summary["reverse"]["artifacts"],
@@ -214,4 +214,4 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Emit::{Emit, Route};
+use Emit::{Route};

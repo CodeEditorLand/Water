@@ -29,4 +29,4 @@ pub fn Fn<'A>(
 
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
-use ::LibraryExtension::Build;
+use LibraryExtension::Build;

@@ -19,10 +19,10 @@
 //! - Proves offline pass records carry no `live` marker.
 //! - Proves `Flow::Entry::Live_Probe::Fn` refuses a missing probe with
 //!   `Probe_Missing:<path>` before running any pass or writing `Flow.json`.
-//! - Proves `Selfcheck::Fn::Fn` reports `ok: true` with every gate in order when
-//!   the gates and `Policy.json` hold, records `ok: false` checks while still
-//!   writing `Selfcheck.json` when `Policy.json`, `RouteState.json` or all
-//!   inputs are missing, and fails the `naming` check when an emitted
+//! - Proves `Selfcheck::Fn::Fn` reports `ok: true` with every gate in order
+//!   when the gates and `Policy.json` hold, records `ok: false` checks while
+//!   still writing `Selfcheck.json` when `Policy.json`, `RouteState.json` or
+//!   all inputs are missing, and fails the `naming` check when an emitted
 //!   identifier is not in the schema or dictionary. The bounded `tests` gate is
 //!   reported last and skips with a passing detail while running inside this
 //!   test binary.

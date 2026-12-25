@@ -44,7 +44,7 @@ fn Fn() {
 		.expect("write override Surfaces.rs");
 
 	let (Providers, _) =
-		::Parity::Parity::Replay::Surfaces_Of::Fn(&Dir).expect("surfaces");
+		Parity::Parity::Replay::Surfaces_Of::Fn(&Dir).expect("surfaces");
 
 	assert_eq!(Providers.len(), 3);
 
@@ -69,7 +69,7 @@ fn Fn() {
 	std::fs::write(&OverridePath, "not rust {")
 		.expect("write malformed override");
 
-	let Error = ::Parity::Parity::Replay::Surfaces_Of::Fn(&Dir)
+	let Error = Parity::Parity::Replay::Surfaces_Of::Fn(&Dir)
 		.expect_err("malformed override must be refused");
 
 	assert!(Error.contains("Surfaces.rs"), "unexpected error: {Error}");
@@ -80,9 +80,8 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Parity::Parity;
 use Hosted::JSON;
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

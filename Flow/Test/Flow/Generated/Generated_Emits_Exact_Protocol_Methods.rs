@@ -12,17 +12,17 @@ use tempfile::TempDir;
 
 use Hosted::JSON;
 
-use ::Flow::{Flow, Selfcheck};
+use Flow::{Selfcheck};
 
-use ::Schema::Schema::Shape::Field::Struct as Field;
+use Schema::Schema::Shape::Field::Struct as Field;
 
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
+use Schema::Schema::Shape::Interface::Struct as Interface;
 
-use ::Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Method::Struct as Method;
 
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+use Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
 /// Proves generated code emits the fixture variants' exact provider methods
 /// verbatim and never their drifted spellings.
@@ -30,7 +30,7 @@ use ::Schema::Schema::Shape::Model::Struct as Model;
 fn Fn() {
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
-	Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("flow");
+	Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("flow");
 
 	let Snippet = std::fs::read_to_string(
 		Dir.join("Generated").join("Water").join("ILanguageFeaturesService.rs"),

@@ -11,7 +11,7 @@ fn Fn() {
 
 	let Missing = Out.path().join("NoSuchEditor");
 
-	let Error = ::Policy::Policy::Fn(&Missing, Out.path())
+	let Error = Policy::Policy::Fn(&Missing, Out.path())
 		.expect_err("missing Editor must refuse");
 
 	assert!(Error.contains("Editor_Missing"), "unexpected refusal: {}", Error);

@@ -23,7 +23,7 @@ fn Fn() {
 
 	let Staging = Root.path().join("Staging");
 
-	::Schema::Fixture::Fn(&crate::Support::Model::Model::Fn(), &Staging)
+	Schema::Fixture::Fn(&crate::Support::Model::Model::Fn(), &Staging)
 		.expect("generate TS fixtures");
 
 	let FeaturesDir = Editor
@@ -98,9 +98,9 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use serde_json::json;
 use tempfile::TempDir;
-use ::Coverage::Coverage;
+use Coverage::Coverage;
 use Hosted::JSON;
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

@@ -32,7 +32,7 @@ fn Fn() {
 	)
 	.expect("write mutated route");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse non-product");
 
 	assert!(
@@ -56,7 +56,7 @@ fn Fn() {
 	)
 	.expect("write short policy");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse missing policy row");
 
 	assert!(
@@ -75,7 +75,7 @@ fn Fn() {
 
 	std::fs::remove_file(&Protocol).expect("remove protocol");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse missing protocol");
 
 	assert!(Error.contains("Protocol_Missing"), "unexpected error: {Error}");
@@ -83,7 +83,7 @@ fn Fn() {
 	std::fs::write(&Protocol, r#"{"proxyOrder":[]}"#)
 		.expect("write bad protocol");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse empty proxyOrder");
 
 	assert!(
@@ -98,4 +98,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

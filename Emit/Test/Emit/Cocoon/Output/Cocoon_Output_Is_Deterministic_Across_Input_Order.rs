@@ -21,7 +21,7 @@ fn Fn() {
 
 	crate::Support::Cocoon::Write_Cocoon_Fixture::Fn(&WaterDir);
 
-	::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit cocoon");
+	Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit cocoon");
 
 	let File = Cocoon.join("Configuration/Generated/MainContext.ts");
 
@@ -97,7 +97,7 @@ fn Fn() {
 	)
 	.expect("rewrite route");
 
-	::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect("re-emit cocoon");
 
 	assert_eq!(
@@ -116,4 +116,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

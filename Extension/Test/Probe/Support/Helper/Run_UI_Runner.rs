@@ -32,4 +32,4 @@ pub fn Fn(Dir:&std::path::Path, Out:&std::path::Path) -> Value {
 
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
-use ::LibraryExtension::Build;
+use LibraryExtension::Build;

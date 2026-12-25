@@ -29,9 +29,9 @@ fn Fn() {
 		Some(&[Main, Host]),
 	);
 
-	assert_eq!(Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 7);
+	assert_eq!(Emit::Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 7);
 
-	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
+	assert_eq!(Emit::Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
 
 	let One = std::fs::read_to_string(
 		crate::Support::Override::Generated::Fn(&MountainOne).join("RPC.rs"),
@@ -58,7 +58,7 @@ fn Fn() {
 		),
 	);
 
-	Emit::Fn(&MountainOne, &WaterOne).expect("re-emit");
+	Emit::Emit::Fn(&MountainOne, &WaterOne).expect("re-emit");
 
 	let After = std::fs::read_to_string(
 		crate::Support::Override::Generated::Fn(&MountainOne).join("RPC.rs"),
@@ -109,4 +109,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

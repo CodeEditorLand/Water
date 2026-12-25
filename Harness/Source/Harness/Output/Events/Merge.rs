@@ -15,7 +15,7 @@
 /// Returns the store's error when `Export_After`, `Register` or `Append`
 /// fails.
 pub fn Fn(
-	Store:&mut ::Events::Ledger::Durable::Store::Struct,
+	Store:&mut Events::Ledger::Durable::Store::Struct,
 
 	Mark:Option<(u64, u64)>,
 
@@ -33,7 +33,7 @@ pub fn Fn(
 		Counts.insert(Key, Entry + 1);
 	}
 
-	let mut Pending:BBTreeMap<String, Vec<::Events::Record::Row::Struct>> =
+	let mut Pending:BBTreeMap<String, Vec<Events::Record::Row::Struct>> =
 		BBTreeMap::new();
 
 	for (Target, Text) in Drained {
@@ -43,7 +43,7 @@ pub fn Fn(
 		};
 
 		for Item in Items {
-			let Ok(Row) = ::Events::Record::Row::Struct::From_Value(&Item)
+			let Ok(Row) = Events::Record::Row::Struct::From_Value(&Item)
 			else {
 				continue;
 			};
@@ -76,7 +76,7 @@ pub fn Fn(
 			continue;
 		}
 
-		let Meta = ::Events::Ledger::Durable::Meta::Struct {
+		let Meta = Events::Ledger::Durable::Meta::Struct {
 			Parser:"drain".to_string(),
 
 			Path:Target.clone(),

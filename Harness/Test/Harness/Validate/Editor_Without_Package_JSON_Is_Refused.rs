@@ -14,7 +14,7 @@ async fn Fn() {
 	std::fs::create_dir_all(Editor.path().join("src")).unwrap();
 
 	assert_eq!(
-		Harness::Fn(Editor.path(), tempfile::tempdir().unwrap().path(), 9333)
+		Harness::Harness::Fn(Editor.path(), tempfile::tempdir().unwrap().path(), 9333)
 			.await
 			.unwrap_err(),
 		"Editor_Package_Missing"
@@ -26,8 +26,7 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,

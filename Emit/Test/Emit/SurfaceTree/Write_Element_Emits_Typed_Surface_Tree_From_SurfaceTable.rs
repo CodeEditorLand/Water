@@ -32,7 +32,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+		Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 			.expect("emit"),
 		3,
 		"SurfaceTable, Module and override README"
@@ -100,7 +100,7 @@ fn Fn() {
 		"{ModuleText}"
 	);
 
-	::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+	Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 		.expect("re-emit");
 
 	assert_eq!(
@@ -119,4 +119,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

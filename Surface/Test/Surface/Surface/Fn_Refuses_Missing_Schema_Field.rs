@@ -26,6 +26,6 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use tempfile::TempDir;
-use ::Schema::{Fixture, Schema, Schema::Shape::Model::Struct as Model};
+use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
 use Hosted::JSON;
-use ::Surface::Surface;
+use Surface::Surface;

@@ -108,12 +108,12 @@ fn Fn() {
 
 use bbtree::unsync::BBTreeSet;
 use serde_json::json;
-use ::Core::{
+use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-use ::Schema::Schema::{
+use Schema::Schema::{
 	API,
 	Shape::{
 		Field::Struct as Field,

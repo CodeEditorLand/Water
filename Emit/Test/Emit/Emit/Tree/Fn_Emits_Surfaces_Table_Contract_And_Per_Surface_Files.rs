@@ -16,7 +16,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
 		5,
 		"surfaces + contract + module + matrix + per-surface"
 	);
@@ -236,4 +236,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

@@ -38,7 +38,7 @@ fn Fn() {
 	)
 	.expect("write policy");
 
-	::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+	Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 		.expect("emit");
 
 	let Out = Wind.join("Configuration/Generated");
@@ -47,7 +47,7 @@ fn Fn() {
 
 	std::fs::remove_file(WaterDir.join("Policy.json")).expect("remove policy");
 
-	::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+	Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 		.expect("re-emit without policy");
 
 	assert!(!Out.join("Policy.ts").exists(), "stale Policy.ts must be removed");
@@ -72,4 +72,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

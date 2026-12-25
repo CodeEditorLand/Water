@@ -17,7 +17,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse"),
 		"Dictionary_Missing"
 	);
 
@@ -29,4 +29,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

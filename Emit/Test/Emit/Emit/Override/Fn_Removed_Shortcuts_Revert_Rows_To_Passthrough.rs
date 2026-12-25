@@ -33,7 +33,7 @@ fn Fn() {
 		),
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit with shortcut");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit with shortcut");
 
 	let Out = crate::Support::Override::Generated::Fn(&Mountain);
 
@@ -50,7 +50,7 @@ fn Fn() {
 	std::fs::remove_file(WaterDir.join("Shortcuts.json"))
 		.expect("remove shortcuts");
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit without shortcut");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit without shortcut");
 
 	let After =
 		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");
@@ -80,4 +80,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

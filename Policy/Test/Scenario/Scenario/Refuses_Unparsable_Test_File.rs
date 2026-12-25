@@ -12,7 +12,7 @@ fn Fn() {
 
 	let Editor = Root.path().join("Editor");
 
-	let Error = ::Policy::Scenario::Fn::Fn(&Editor).expect_err("parse refusal");
+	let Error = Policy::Scenario::Fn::Fn(&Editor).expect_err("parse refusal");
 
 	assert!(Error.contains("Sample.test.ts"), "unexpected error: {Error}");
 

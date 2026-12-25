@@ -50,11 +50,11 @@ fn Fn() {
 	);
 
 	assert!(
-		::Emit::SurfaceTree::Elements::Fn().is_empty(),
+		Emit::SurfaceTree::Elements::Fn().is_empty(),
 		"no Element consumes the shared SurfaceTree at HEAD"
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	let WindGenerated = Wind.join("Configuration/Generated");
 
@@ -105,4 +105,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

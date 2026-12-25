@@ -26,7 +26,7 @@ fn Fn() {
 		.expect("remove events");
 
 	assert_eq!(
-		::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+		Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 			.expect("emit cocoon"),
 		1
 	);
@@ -56,4 +56,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

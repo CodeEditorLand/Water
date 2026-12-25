@@ -11,7 +11,7 @@
 fn Fn() {
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
-	let Value = Flow::Entry::Fn::Fn(&Editor, &Dir, 5).expect("flow");
+	let Value = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 5).expect("flow");
 
 	assert_eq!(Value.get("stable").and_then(Value::as_bool), Some(true));
 
@@ -36,7 +36,7 @@ fn Fn() {
 
 	assert_eq!(First.len(), 64);
 
-	assert_eq!(Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"), First);
+	assert_eq!(Flow::Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"), First);
 
 	assert_eq!(
 		Passes[1].pointer("/coverage/declared").and_then(Value::as_u64),
@@ -93,8 +93,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::JSON;
-use ::Flow::{Flow, Selfcheck};
-use ::Schema::Schema::Shape::{
+use Flow::{Selfcheck};
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

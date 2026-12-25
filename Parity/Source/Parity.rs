@@ -23,21 +23,20 @@
 //! - `MUST` classify each declared surface using exact schema-first
 //!   normalization (verbatim port or final `/` segment, schema symbols before
 //!   dictionary surfaces, via `Core::Surface::Name::Normalize_Preferred::Fn`),
-//!   with the
-//!   Coverage canonical-port mapping as fallback for observed gRPC ports
-//!   (`ExtHostRPC/<numeric id>/$method` -> `ExtHostRPC/<proxyOrder[Index]>`,
-//!   `ExtHostRPC/MainThread<X>/$method` -> `ExtHostRPC/MainThread<X>Shape`,
-//!   `ExtHostRPC/<context>/$method` -> the single shape declaring `$method`,
-//!   via `Coverage::Coverage::Port::{Canonical_Port, Canonical_Port_By_Method}::Fn`
-//!   and
-//!   `Protocol.json` `proxyOrder`/`shapeMethods`): `unexercised` when no event
-//!   was recorded, `observed` when at least one was, and `match` / `expected` /
-//!   `mismatch` through `Classify::Fn` - a real mismatch is any event with
-//!   `Error: true` whose `Flow` is not an expected failure (`fuzz/fail`,
-//!   `ui/fail`, `synthetic/fail`, or any `Flow` containing `/fail`), or
-//!   duplicate call records for the same surface and `ArgsBytes` that disagree
-//!   on `ResultBytes`; a surface with no real mismatch but at least one
-//!   expected failure is `expected`.
+//!   with the Coverage canonical-port mapping as fallback for observed gRPC
+//!   ports (`ExtHostRPC/<numeric id>/$method` ->
+//!   `ExtHostRPC/<proxyOrder[Index]>`, `ExtHostRPC/MainThread<X>/$method` ->
+//!   `ExtHostRPC/MainThread<X>Shape`, `ExtHostRPC/<context>/$method` -> the
+//!   single shape declaring `$method`, via
+//!   `Coverage::Coverage::Port::{Canonical_Port, Canonical_Port_By_Method}::Fn`
+//!   and `Protocol.json` `proxyOrder`/`shapeMethods`): `unexercised` when no
+//!   event was recorded, `observed` when at least one was, and `match` /
+//!   `expected` / `mismatch` through `Classify::Fn` - a real mismatch is any
+//!   event with `Error: true` whose `Flow` is not an expected failure
+//!   (`fuzz/fail`, `ui/fail`, `synthetic/fail`, or any `Flow` containing
+//!   `/fail`), or duplicate call records for the same surface and `ArgsBytes`
+//!   that disagree on `ResultBytes`; a surface with no real mismatch but at
+//!   least one expected failure is `expected`.
 //! - `MUST` emit `<WaterDir>/Parity.json` as `{aliases:[], candidate,
 //!   counts:{declared,aliases,fields,observed,
 //!   unexercised,match,expected,mismatch}, expected:[], feasible, independent,
@@ -93,5 +92,4 @@ pub mod Analysis;
 pub mod Comparison;
 
 pub use Analysis::*;
-
 pub use Comparison::*;

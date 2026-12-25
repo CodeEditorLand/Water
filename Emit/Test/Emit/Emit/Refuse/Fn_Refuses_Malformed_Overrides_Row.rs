@@ -20,7 +20,7 @@ fn Fn() {
 		"pub const OVERRIDES:&[Row] = &[Row { Surface: 42 }];",
 	);
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Error = Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
 	assert!(Error.contains("Override_Invalid:"), "unexpected error: {Error}");
 
@@ -32,4 +32,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

@@ -9,9 +9,9 @@
 //!   `Session_Unknown` refusal on `Append`.
 //! - Covers `Ledger::Durable::Path::Fn`: `WATER_EVENTS_STORE` wins, otherwise
 //!   `<WaterDir>/Harness/Events.redb`.
-//! - Covers the in-memory ring fallback (`Ring::Armed::Set::Fn`/`Get::Fn`, `Ring::Push::Fn`,
-//!   `Ring::Take::Fn`, `Record::Serialize::Fn`) and the `Live` line codec round-trip with its
-//!   `not-json` refusal.
+//! - Covers the in-memory ring fallback (`Ring::Armed::Set::Fn`/`Get::Fn`,
+//!   `Ring::Push::Fn`, `Ring::Take::Fn`, `Record::Serialize::Fn`) and the
+//!   `Live` line codec round-trip with its `not-json` refusal.
 //! - `MUST` fail the test when a rule does not hold (mechanism: `assert!` /
 //!   `assert_eq!`).
 //!

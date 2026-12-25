@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir:&Path) -> Result<Value, String>`: resolves the target
-//!   directory through `Hosted::File::ResolveMarked::Fn` (`WaterDir` when it holds
-//!   `Coverage.json` / `RouteState.json`, otherwise `WaterDir/Target`), reads
-//!   `Coverage.json` `route` (`declared`, `observed`, `policySkipped`,
+//!   directory through `Hosted::File::ResolveMarked::Fn` (`WaterDir` when it
+//!   holds `Coverage.json` / `RouteState.json`, otherwise `WaterDir/Target`),
+//!   reads `Coverage.json` `route` (`declared`, `observed`, `policySkipped`,
 //!   `unobservable`, `control`, `gap`, `policyMissing`, `unmatched`),
 //!   `Policy.json` `surfaces[]`, optional `Unobservable.json` (`{Surface,
 //!   Witness}` rows), optional `Corroboration.json` (`{Surface, Sources,

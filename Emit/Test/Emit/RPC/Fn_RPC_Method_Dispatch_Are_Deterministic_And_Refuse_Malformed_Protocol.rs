@@ -38,9 +38,9 @@ fn Fn() {
 		r#"{"shapeMethods":{"MainThreadCommandsShape":["$registerCommand"],"ExtHostCommandsShape":["$executeCommand","$registerCommand"]}}"#,
 	);
 
-	assert_eq!(Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 7);
+	assert_eq!(Emit::Emit::Fn(&MountainOne, &WaterOne).expect("emit one"), 7);
 
-	assert_eq!(Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
+	assert_eq!(Emit::Emit::Fn(&MountainTwo, &WaterTwo).expect("emit two"), 7);
 
 	assert_eq!(
 		std::fs::read_to_string(
@@ -63,7 +63,7 @@ fn Fn() {
 
 	crate::Support::Override::Write_Protocol::Fn(&WaterDir, "{ not json");
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Error = Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
 	assert!(Error.contains("Protocol_Invalid:"), "unexpected error: {Error}");
 
@@ -77,7 +77,7 @@ fn Fn() {
 		r#"{"shapeMethods":[]}"#,
 	);
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Error = Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
 	assert!(
 		Error.contains("Protocol_Invalid:shapeMethods"),
@@ -96,4 +96,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

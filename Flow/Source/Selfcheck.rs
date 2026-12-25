@@ -5,17 +5,17 @@
 //! - `Fn(WaterDir) -> Result<Value, String>`: runs the gates in fixed order and
 //!   writes `<WaterDir>/Selfcheck.json`:
 //!   - `coverage`: `Coverage::Coverage::Fn(WaterDir, WaterDir)`.
-//!   - `route`: `Coverage::Coverage::Gate::Check::Fn(WaterDir)`; the hard route gate
-//!     requires `route/gap == 0` and `unmatched == 0` over the `Coverage.json`
-//!     partition (`declared = observed union policySkipped union unobservable
-//!     union control union gap`).
-//!   - `route_state`: `Flow::RouteState::Check::Fn(WaterDir)` validates the R2P2
-//!     ledger (`RouteState.json` or `Target/RouteState.json`), its switch
+//!   - `route`: `Coverage::Coverage::Gate::Check::Fn(WaterDir)`; the hard route
+//!     gate requires `route/gap == 0` and `unmatched == 0` over the
+//!     `Coverage.json` partition (`declared = observed union policySkipped
+//!     union unobservable union control union gap`).
+//!   - `route_state`: `Flow::RouteState::Check::Fn(WaterDir)` validates the
+//!     R2P2 ledger (`RouteState.json` or `Target/RouteState.json`), its switch
 //!     invariants, corroboration evidence and product boundary.
 //!   - `reverse` and `reverse_determinism`: `Reverse::Reverse::Fn::Fn` twice,
 //!     comparing the raw bytes of `Reverse.json`.
-//!   - `parity` and `parity_determinism`: `Parity::Parity::Fn::Fn::Fn` twice, comparing
-//!     the raw bytes of `Parity.json`.
+//!   - `parity` and `parity_determinism`: `Parity::Parity::Fn::Fn::Fn` twice,
+//!     comparing the raw bytes of `Parity.json`.
 //!   - `naming`: every emitted identifier (reverse stub stems,
 //!     `Generated/Water` stems and JSON keys, and exact map rows) must be
 //!     present in `Schema.json` or `Dictionary.json`; each `Generated/Water`
@@ -58,8 +58,8 @@
 //!   and remove it before returning.
 //! - The `tests` gate discovers Water crates from `cargo metadata --no-deps`
 //!   (manifest path under `Element/Water`) and sets `WATER_SELFCHECK_TESTS=1`
-//!   on the child `cargo test`, so a test that calls `Selfcheck::Fn::Fn` does not
-//!   recurse.
+//!   on the child `cargo test`, so a test that calls `Selfcheck::Fn::Fn` does
+//!   not recurse.
 
 mod Counter;
 

@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Ledger`, `Parameters`,
-//!   `Record`, `Ring` and `Socket` own the implementation.
+//! - Nothing at this level: declaration file; `Ledger`, `Parameters`, `Record`,
+//!   `Ring` and `Socket` own the implementation.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

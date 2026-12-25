@@ -4,10 +4,10 @@
 //!
 //! - `Fn(WaterDir:&Path) -> Result<Value, String>`: reads the existing
 //!   `RouteState.json` ledger and `Corroboration.json` rows, requires
-//!   `Coverage::Coverage::Gate::Check::Fn` green for the resolved target directory, and calls
-//!   `RouteState::Switch::Promote::Fn(From, ProductTile, true, true)` for every
-//!   corroborated row (`Independent && Agree`) whose current state is
-//!   `Observed` or `Corroborated`.
+//!   `Coverage::Coverage::Gate::Check::Fn` green for the resolved target
+//!   directory, and calls `RouteState::Switch::Promote::Fn(From, ProductTile,
+//!   true, true)` for every corroborated row (`Independent && Agree`) whose
+//!   current state is `Observed` or `Corroborated`.
 //! - `MUST` write each promoted row with `State: "ProductTile"`, `Product:
 //!   true`, `Gate: true`, `Corroborated: true` and `From` set to the prior
 //!   state name, then recompute `states`, `counts` (including corroboration
@@ -29,8 +29,8 @@
 //!
 //! - Promotion is monotonic: it never demotes a row and is idempotent for rows
 //!   already `ProductTile`.
-//! - `Coverage::Coverage::Gate::Check::Fn` gates the route partition (`gap`, `policyMissing`,
-//!   `unmatched`); it does not re-run coverage generation.
+//! - `Coverage::Coverage::Gate::Check::Fn` gates the route partition (`gap`,
+//!   `policyMissing`, `unmatched`); it does not re-run coverage generation.
 
 mod Recompute;
 
@@ -44,10 +44,11 @@ mod Target_Dir;
 ///
 /// # Errors
 ///
-/// Returns `Promotion refused: ...` when `Coverage::Coverage::Gate::Check::Fn` is red, the
-/// corroboration ledger is missing or invalid, a corroborated row cannot be
-/// promoted through `RouteState::Switch::Promote::Fn`, no corroborated row exists, or the
-/// rewritten ledger fails `RouteState::Check::Fn`.
+/// Returns `Promotion refused: ...` when `Coverage::Coverage::Gate::Check::Fn`
+/// is red, the corroboration ledger is missing or invalid, a corroborated row
+/// cannot be promoted through `RouteState::Switch::Promote::Fn`, no
+/// corroborated row exists, or the rewritten ledger fails
+/// `RouteState::Check::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Target = Target_Dir::Fn(WaterDir);
 
@@ -55,7 +56,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.map_err(|Error| format!("Promotion refused: Route_Gate: {Error}"))?;
 
 	let (Corroboration, Present) =
-	crate::Corroboration::Rows_Of::Fn(WaterDir, &Target)
+		crate::Corroboration::Rows_Of::Fn(WaterDir, &Target)
 			.map_err(|Error| format!("Promotion refused: {Error}"))?;
 
 	if !Present {
@@ -117,8 +118,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 					|| format!("Promotion refused: State_Missing: {Surface}"),
 				)?;
 
-			let State =
-				RouteState::Switch::State_Parse::Fn(State_Text).ok_or_else(|| {
+			let State = RouteState::Switch::State_Parse::Fn(State_Text)
+				.ok_or_else(|| {
 					format!(
 						"Promotion refused: Unknown_State: {Surface} = {State_Text}"
 					)
@@ -159,10 +160,15 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				));
 			}
 
-				RouteState::Switch::Promote::Fn(State, State::ProductTile, true, true)
-				.map_err(|Error| format!("Promotion refused: {Error}"))?;
+			RouteState::Switch::Promote::Fn(
+				State,
+				State::ProductTile,
+				true,
+				true,
+			)
+			.map_err(|Error| format!("Promotion refused: {Error}"))?;
 
-				let From = RouteState::Switch::State_Name::Fn(State);
+			let From = RouteState::Switch::State_Name::Fn(State);
 
 			if !Row.get("Corroboration").is_some_and(|Item| Item.is_object()) {
 				Row["Corroboration"] = json!({
@@ -250,6 +256,4 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 
-use crate::RouteState;
-
-use crate::RouteState::State::Enum as State;
+use crate::{RouteState, RouteState::State::Enum as State};

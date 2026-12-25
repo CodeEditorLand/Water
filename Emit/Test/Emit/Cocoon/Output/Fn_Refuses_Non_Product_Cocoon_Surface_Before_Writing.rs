@@ -31,7 +31,7 @@ fn Fn() {
 		],
 	);
 
-	let Error = Emit::Fn(&Mountain, &WaterDir)
+	let Error = Emit::Emit::Fn(&Mountain, &WaterDir)
 		.expect_err("must refuse non-product Cocoon surface");
 
 	assert!(
@@ -60,4 +60,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

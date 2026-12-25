@@ -5,14 +5,14 @@
 //! - Leaf `Events::Events_From_Store_Exports_Full_Ledger` of
 //!   `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Events::From_Store` exports the full durable ledger: every session
+/// Proves `Harness_Events::From_Store` exports the full durable ledger: every session
 /// is grouped by its recorded path, including sessions not named in `Target`,
 /// with matching `counts` and flattened `events`.
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let mut Store = ::Events::Ledger::Durable::Store::Struct::Open(
+	let mut Store = Events::Ledger::Durable::Store::Struct::Open(
 		&Dir.path().join("Events.redb"),
 	)
 	.unwrap();
@@ -29,11 +29,11 @@ fn Fn() {
 		.Append(
 			TargetSession,
 			&[
-				::Events::Record::Row::Struct::From_Value(
+				Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("A", 1),
 				)
 				.unwrap(),
-				::Events::Record::Row::Struct::From_Value(
+				Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("B", 1),
 				)
 				.unwrap(),
@@ -44,14 +44,14 @@ fn Fn() {
 	Store
 		.Append(
 			ExtraSession,
-			&[::Events::Record::Row::Struct::From_Value(
+			&[Events::Record::Row::Struct::From_Value(
 				&crate::Support::EventRow::Fn("C", 11),
 			)
 			.unwrap()],
 		)
 		.unwrap();
 
-	let Context = Events::Context::Struct {
+	let Context = Harness_Events::Context::Struct {
 		Editor:Path::new("/editor"),
 
 		Installed:0,
@@ -67,7 +67,7 @@ fn Fn() {
 
 	let Target = vec!["ws://target/1".to_string()];
 
-	let Value = Events::From_Store::Fn(&Context, &Target, &Store).unwrap();
+	let Value = Harness_Events::From_Store::Fn(&Context, &Target, &Store).unwrap();
 
 	let Drained = Value["drained"].as_array().unwrap();
 
@@ -99,13 +99,12 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,
 	Environment,
-	Events,
+	Events as Harness_Events,
 	ExtHost,
 	Home,
 	Launch,

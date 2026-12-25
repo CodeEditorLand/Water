@@ -25,7 +25,7 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 
 	Prepared:Option<&Synthetic::Prepared::Struct>,
 
-	Store:&Arc<Mutex<::Events::Ledger::Durable::Store::Struct>>,
+	Store:&Arc<Mutex<Events::Ledger::Durable::Store::Struct>>,
 
 	Mark:Option<(u64, u64)>,
 ) -> Result<Value, String> {
@@ -51,10 +51,10 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 		let mut Ledger =
 			Store.lock().map_err(|_| "Events_Store_Poisoned".to_string())?;
 
-		Events::Merge::Fn(&mut Ledger, Mark, &Target, &Drained)?;
+		crate::Harness::Events::Merge::Fn(&mut Ledger, Mark, &Target, &Drained)?;
 	}
 
-	let Context = Events::Context::Struct {
+	let Context = crate::Harness::Events::Context::Struct {
 		Editor,
 
 		Installed,
@@ -75,7 +75,7 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 		let Ledger =
 			Store.lock().map_err(|_| "Events_Store_Poisoned".to_string())?;
 
-		Events::From_Store::Fn(&Context, &Target, &Ledger)?
+		crate::Harness::Events::From_Store::Fn(&Context, &Target, &Ledger)?
 	};
 
 	CDP::Write::Fn(&Context, &Value)?;
@@ -90,5 +90,5 @@ use std::{
 
 use serde_json::Value;
 
-use crate::Harness::{CDP, Child, Events, ExtHost, Probe, Ready, Synthetic};
+use crate::Harness::{CDP, Child, ExtHost, Probe, Ready, Synthetic};
 use super::super::Drain::{Check_Outcomes, Drain_Until};

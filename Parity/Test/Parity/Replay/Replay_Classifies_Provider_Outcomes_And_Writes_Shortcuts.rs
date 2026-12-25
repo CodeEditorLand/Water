@@ -221,9 +221,9 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Parity::Parity;
+use Parity::Parity;
 use Hosted::JSON;
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

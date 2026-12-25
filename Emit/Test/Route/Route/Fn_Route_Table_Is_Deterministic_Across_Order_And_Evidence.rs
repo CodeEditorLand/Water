@@ -23,9 +23,9 @@ fn Fn() {
 	let (Root_Two, Mountain_Two, Water_Two) =
 		crate::Support::Fixture::Setup::Fn(&[Surface], Some(&Reversed));
 
-	assert_eq!(Emit::Fn(&Mountain_One, &Water_One).expect("emit one"), 6);
+	assert_eq!(Emit::Emit::Fn(&Mountain_One, &Water_One).expect("emit one"), 6);
 
-	assert_eq!(Emit::Fn(&Mountain_Two, &Water_Two).expect("emit two"), 6);
+	assert_eq!(Emit::Emit::Fn(&Mountain_Two, &Water_Two).expect("emit two"), 6);
 
 	let One = std::fs::read_to_string(
 		crate::Support::Text::Generated::Fn(&Mountain_One).join("Route.rs"),
@@ -50,7 +50,7 @@ fn Fn() {
 	let (Root_Three, Mountain_Three, Water_Three) =
 		crate::Support::Fixture::Setup::Fn(&[Surface], Some(&Changed));
 
-	Emit::Fn(&Mountain_Three, &Water_Three).expect("emit three");
+	Emit::Emit::Fn(&Mountain_Three, &Water_Three).expect("emit three");
 
 	assert_ne!(
 		Before,
@@ -76,4 +76,4 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Emit::{Emit, Route};
+use Emit::{Route};

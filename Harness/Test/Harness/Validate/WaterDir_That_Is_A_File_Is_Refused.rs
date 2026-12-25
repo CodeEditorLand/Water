@@ -17,7 +17,7 @@ async fn Fn() {
 	std::fs::write(&Water, "file").unwrap();
 
 	assert_eq!(
-		Harness::Fn(Editor.path(), &Water, 9333).await.unwrap_err(),
+		Harness::Harness::Fn(Editor.path(), &Water, 9333).await.unwrap_err(),
 		"WaterDir_Invalid"
 	);
 }
@@ -27,8 +27,7 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,

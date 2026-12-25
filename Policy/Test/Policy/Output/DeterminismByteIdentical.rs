@@ -11,10 +11,10 @@ fn Fn() {
 
 	let Second = tempfile::tempdir().expect("second out");
 
-	::Policy::Policy::Fn(&crate::Support::Editor::Fn(), First.path())
+	Policy::Policy::Fn(&crate::Support::Editor::Fn(), First.path())
 		.expect("first policy");
 
-	::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Second.path())
+	Policy::Policy::Fn(&crate::Support::Editor::Fn(), Second.path())
 		.expect("second policy");
 
 	assert_eq!(

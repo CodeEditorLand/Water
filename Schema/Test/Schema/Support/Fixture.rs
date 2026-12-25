@@ -12,4 +12,4 @@ pub fn Fn(Name:&str) -> PathBuf {
 
 use std::path::{Path, PathBuf};
 
-use ::Schema::Schema;
+use Schema::Schema;

@@ -13,4 +13,4 @@ pub(crate) fn Fn(WaterDir:&Path) -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

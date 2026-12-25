@@ -23,7 +23,7 @@ fn Fn() {
 		Some(&Routes),
 	);
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Error = Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
 	assert!(
 		Error.contains("Emit refused: No_Valid_Route_Rows"),
@@ -42,4 +42,4 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Emit::{Emit, Route};
+use Emit::{Route};

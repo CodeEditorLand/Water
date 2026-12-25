@@ -30,7 +30,7 @@ pub fn Fn(Port:&str, PID:u64) -> Row::Struct {
 	}
 }
 
-use ::Events::{
+use Events::{
 	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
 	Record::{Row, Serialize},
 };

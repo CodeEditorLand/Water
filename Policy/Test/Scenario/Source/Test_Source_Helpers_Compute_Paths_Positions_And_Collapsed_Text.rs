@@ -10,7 +10,7 @@
 fn Fn() {
 	let Editor = Path::new("/tmp/Editor");
 
-	let Root = ::Policy::Test_Source::Root(Editor);
+	let Root = Policy::Test_Source::Root(Editor);
 
 	assert_eq!(
 		Root,
@@ -23,20 +23,20 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		::Policy::Test_Source::Relative::Fn(
+		Policy::Test_Source::Relative::Fn(
 			Editor,
 			&Root.join("Sample.test.ts")
 		),
 		"src/vs/workbench/api/test/Sample.test.ts"
 	);
 
-	assert_eq!(::Policy::Test_Source::Position::Fn("ab\ncd\n", 0), (1, 1));
+	assert_eq!(Policy::Test_Source::Position::Fn("ab\ncd\n", 0), (1, 1));
 
-	assert_eq!(::Policy::Test_Source::Position::Fn("ab\ncd\n", 3), (2, 1));
+	assert_eq!(Policy::Test_Source::Position::Fn("ab\ncd\n", 3), (2, 1));
 
-	assert_eq!(::Policy::Test_Source::Position::Fn("ab\ncd\n", 4), (2, 2));
+	assert_eq!(Policy::Test_Source::Position::Fn("ab\ncd\n", 4), (2, 2));
 
-	assert_eq!(::Policy::Test_Source::Collapsed::Fn(" a \n\t b ", 0, 8), "a b");
+	assert_eq!(Policy::Test_Source::Collapsed::Fn(" a \n\t b ", 0, 8), "a b");
 }
 
 use std::path::{Path, PathBuf};

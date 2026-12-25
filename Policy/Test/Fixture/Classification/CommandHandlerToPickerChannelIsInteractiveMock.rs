@@ -13,7 +13,7 @@ fn Fn() {
 
 	let Out = Root.path().join("Out");
 
-	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
+	let Value = Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
 	for (Surface_Name, Command_Id) in [
 		("VSCodeAPI/workspace/pickFolder", "_workbench.pickFixtureFolder"),

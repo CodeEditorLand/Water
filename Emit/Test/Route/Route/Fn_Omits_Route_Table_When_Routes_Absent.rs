@@ -15,7 +15,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
 		5,
 		"1 surface + contract + module + matrix + surfaces"
 	);
@@ -44,4 +44,4 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Emit::{Emit, Route};
+use Emit::{Route};

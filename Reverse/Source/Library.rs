@@ -10,9 +10,9 @@
 //!   `<WaterDir>/Events.json`) and `<WaterDir>/Map/Mountain.json`, writes
 //!   `<WaterDir>/Reverse.json` and emits Mountain-side stubs for schema
 //!   surfaces under `<WaterDir>/Reverse/Mountain/Generated/`.
-//! - `Reverse::Reverse::Artifact::Artifacts_Of::Fn` owns the sorted reverse artifact path
-//!   list reported in `Reverse.json` `artifacts`; `Emit::Summary` consumes that
-//!   output instead of keeping a second artifact literal.
+//! - `Reverse::Reverse::Artifact::Artifacts_Of::Fn` owns the sorted reverse
+//!   artifact path list reported in `Reverse.json` `artifacts`; `Emit::Summary`
+//!   consumes that output instead of keeping a second artifact literal.
 //!
 //! ## Limits
 //!

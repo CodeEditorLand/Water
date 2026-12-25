@@ -40,9 +40,8 @@ fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use ::Schema::{
+use Schema::{
 	Fixture,
-	Schema,
 	Schema::Shape::{
 		Field::Struct as Field,
 		Interface::Struct as Interface,

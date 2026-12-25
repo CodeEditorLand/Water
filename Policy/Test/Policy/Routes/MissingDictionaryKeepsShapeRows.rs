@@ -9,7 +9,7 @@
 fn Fn() {
 	let Out = tempfile::tempdir().expect("temp out");
 
-	let Value = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
+	let Value = Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
 		.expect("policy");
 
 	let Surfaces = Value["surfaces"].as_array().expect("surfaces array");

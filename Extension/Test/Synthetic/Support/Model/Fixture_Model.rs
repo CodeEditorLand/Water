@@ -7,7 +7,7 @@
 
 /// Parses the fixture sources into a schema model.
 pub fn Fn() -> Model {
-	::Schema::Schema::Parse::Fn(
+	Schema::Schema::Parse::Fn(
 		&crate::Support::Path::Fixture_Features::Fn(),
 		&crate::Support::Path::Fixture_ExtHost::Fn(),
 	)
@@ -17,5 +17,5 @@ pub fn Fn() -> Model {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+use Schema::Schema::Shape::Model::Struct as Model;

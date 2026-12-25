@@ -8,10 +8,13 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns its refusals
-//!   and inputs.
+//! - Nothing at this level: declaration file; each child owns its refusals and
+//!   inputs.
 
 pub mod Emit;
+
 pub mod Gate;
+
 pub mod Tree;
+
 pub mod Write;

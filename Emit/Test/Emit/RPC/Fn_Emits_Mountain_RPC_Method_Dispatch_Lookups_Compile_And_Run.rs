@@ -29,7 +29,7 @@ fn Fn() {
 		r#"{"shapeMethods":{"ExtHostCommandsShape":["$executeCommand"],"MainThreadCommandsShape":["$registerCommand"]}}"#,
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	let SourcePath = Root.path().join("Lookup.rs");
 
@@ -95,4 +95,4 @@ fn main() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

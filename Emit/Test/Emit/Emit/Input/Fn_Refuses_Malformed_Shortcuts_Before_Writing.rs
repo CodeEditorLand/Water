@@ -18,7 +18,7 @@ fn Fn() {
 	crate::Support::Override::Write_Shortcuts::Fn(&WaterDir, "{ not json");
 
 	assert!(
-		!Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse").is_empty()
+		!Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse").is_empty()
 	);
 
 	assert!(
@@ -32,4 +32,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

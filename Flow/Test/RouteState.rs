@@ -16,11 +16,11 @@
 //!   illegal product rows.
 //! - Proves optional `Unobservable.json` / `Policy.json` absence, `Target/`
 //!   resolution and missing `Coverage.json` refusal.
-//! - Proves rerunning `RouteState::Fn::Fn` after an explicit promotion preserves
-//!   valid promoted `ProductTile` rows and promotion history without promoting
-//!   unpromoted rows, and refuses `ProductTile_Corroboration_Lost` without
-//!   rewriting the ledger when corroboration, independence, agreement or the
-//!   route gap check no longer holds.
+//! - Proves rerunning `RouteState::Fn::Fn` after an explicit promotion
+//!   preserves valid promoted `ProductTile` rows and promotion history without
+//!   promoting unpromoted rows, and refuses `ProductTile_Corroboration_Lost`
+//!   without rewriting the ledger when corroboration, independence, agreement
+//!   or the route gap check no longer holds.
 //! - Proves the build-organization route section: explicit `Policy.json`
 //!   `routes` and the canonical `RouteRecord` fallback map valid named routes
 //!   to `ProductTile`, valid combinations/profiles/overlays to

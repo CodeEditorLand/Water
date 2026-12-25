@@ -17,7 +17,7 @@ pub fn Fn(
 
 	Target:&[String],
 
-	Store:&::Events::Ledger::Durable::Store::Struct,
+	Store:&Events::Ledger::Durable::Store::Struct,
 ) -> Result<Value, String> {
 	let mut Path_By:BBTreeMap<u64, String> = BBTreeMap::new();
 

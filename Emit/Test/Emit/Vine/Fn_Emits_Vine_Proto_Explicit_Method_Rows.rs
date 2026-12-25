@@ -14,7 +14,7 @@ fn Fn() {
 	let Method = "$doThing";
 
 	let Rows = vec![
-		::Emit::RPC::Row::Struct {
+		Emit::RPC::Row::Struct {
 			Surface:format!("ExtHostRPC/{Shape}"),
 
 			Shape:Shape.to_string(),
@@ -29,7 +29,7 @@ fn Fn() {
 
 			State:"Generated".to_string(),
 		},
-		::Emit::RPC::Row::Struct {
+		Emit::RPC::Row::Struct {
 			Surface:format!("ExtHostRPC/{Shape}/{Method}"),
 
 			Shape:format!("{Shape}/{Method}"),
@@ -46,7 +46,7 @@ fn Fn() {
 		},
 	];
 
-	let Proto = ::Emit::Vine::Proto_Source::Fn(&Rows).expect("proto source");
+	let Proto = Emit::Vine::Proto_Source::Fn(&Rows).expect("proto source");
 
 	assert!(
 		Proto.contains(&format!(
@@ -71,4 +71,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

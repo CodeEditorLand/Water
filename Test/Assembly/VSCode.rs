@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `VSCode_Parse_Builds_Fabric_From_Fixture`, `VSCode_Parse_Prefers_Rest_Fact_Tables`; each child owns its test.
+//! - Declares `VSCode_Parse_Builds_Fabric_From_Fixture`,
+//!   `VSCode_Parse_Prefers_Rest_Fact_Tables`; each child owns its test.
 
 //! ## Limits
 //!
@@ -10,5 +11,6 @@
 
 #[path = "VSCode/VSCode_Parse_Builds_Fabric_From_Fixture.rs"]
 pub mod VSCode_Parse_Builds_Fabric_From_Fixture;
+
 #[path = "VSCode/VSCode_Parse_Prefers_Rest_Fact_Tables.rs"]
 pub mod VSCode_Parse_Prefers_Rest_Fact_Tables;

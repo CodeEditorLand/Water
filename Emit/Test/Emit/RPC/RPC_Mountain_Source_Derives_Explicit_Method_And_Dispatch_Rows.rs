@@ -18,7 +18,7 @@ fn Fn() {
 	let Method_Surface = format!("ExtHostRPC/{Shape}/{Method}");
 
 	let Rows = vec![
-		::Emit::RPC::Row::Struct {
+		Emit::RPC::Row::Struct {
 			Surface:Shape_Surface.clone(),
 
 			Shape:Shape.to_string(),
@@ -33,7 +33,7 @@ fn Fn() {
 
 			State:"Generated".to_string(),
 		},
-		::Emit::RPC::Row::Struct {
+		Emit::RPC::Row::Struct {
 			Surface:Method_Surface.clone(),
 
 			Shape:format!("{Shape}/{Method}"),
@@ -50,7 +50,7 @@ fn Fn() {
 		},
 	];
 
-	let Text = ::Emit::RPC::Source::Mountain_Source::Fn(&Rows)
+	let Text = Emit::RPC::Source::Mountain_Source::Fn(&Rows)
 		.expect("mountain source");
 
 	let Flat = crate::Support::Text::Squash::Fn(&Text);
@@ -73,7 +73,7 @@ fn Fn() {
 
 	assert_eq!(
 		Text,
-		::Emit::RPC::Source::Mountain_Source::Fn(&Rows).expect("again"),
+		Emit::RPC::Source::Mountain_Source::Fn(&Rows).expect("again"),
 		"Mountain source must be deterministic"
 	);
 }
@@ -81,4 +81,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

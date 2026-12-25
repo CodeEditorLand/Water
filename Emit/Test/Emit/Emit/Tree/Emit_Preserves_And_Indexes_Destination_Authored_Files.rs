@@ -36,7 +36,7 @@ fn Fn() {
 	)
 	.expect("write hand-authored override");
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	assert!(HandPath.is_file(), "hand-authored file must be preserved");
 
@@ -71,4 +71,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

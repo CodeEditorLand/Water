@@ -45,7 +45,7 @@ fn Fn() {
 	);
 
 	assert!(
-		::Emit::SurfaceTree::Write_Element::Fn(&Element, &WaterDir, "Wind")
+		Emit::SurfaceTree::Write_Element::Fn(&Element, &WaterDir, "Wind")
 			.expect("write element surface tree")
 			>= 1
 	);
@@ -71,4 +71,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

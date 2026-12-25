@@ -30,7 +30,7 @@ fn Fn() {
 		.expect("create Vine");
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
 		11,
 		"4 generated files + 3 surfaces + rpc + 3 vine files"
 	);
@@ -119,7 +119,7 @@ fn Fn() {
 		],
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
 
 	assert_eq!(
 		std::fs::read_to_string(&VineRPCPath).expect("vine rpc again"),
@@ -156,4 +156,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

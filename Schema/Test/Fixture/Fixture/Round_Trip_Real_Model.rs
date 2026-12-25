@@ -24,7 +24,7 @@ fn Fn() {
 
 	assert!(ExtHost.is_file(), "extHost.api.impl.ts missing");
 
-	let Reparsed = Schema::Parse::Fn(&Features, &ExtHost)
+	let Reparsed = Schema::Schema::Parse::Fn(&Features, &ExtHost)
 		.expect("generated fixture parses");
 
 	assert_eq!(Reparsed, Model);
@@ -113,9 +113,8 @@ fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use ::Schema::{
+use Schema::{
 	Fixture,
-	Schema,
 	Schema::Shape::{
 		Field::Struct as Field,
 		Interface::Struct as Interface,

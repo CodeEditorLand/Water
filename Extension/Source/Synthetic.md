@@ -33,9 +33,10 @@
   map and commands are built as OXC AST nodes and rendered by `oxc_codegen`
   (`Synthetic::Codegen::Middle::Fn`), and generated prose lives in
   `Extension/Assets/Synthetic/*.md`.
-- `MUST` consume the structured `Schema::Schema::Shape::Method::Struct::Params` rows through
-  `Synthetic::Parse::Params`; sample arguments are OXC `Argument` AST nodes
-  (`Synthetic::Parse::Sample_Arg` / `API_Arg`), never hand-printed TypeScript.
+- `MUST` consume the structured `Schema::Schema::Shape::Method::Struct::Params`
+  rows through `Synthetic::Parse::Params`; sample arguments are OXC `Argument`
+  AST nodes (`Synthetic::Parse::Sample_Arg` / `API_Arg`), never hand-printed
+  TypeScript.
 - `MUST` record each synthetic call through `__WaterNative.record` with the
   exact `VSCodeAPI/languages/<method>` or
   `VSCodeAPI/comments/createCommentController` surface as `Port`, `synthetic/ok`

@@ -830,14 +830,11 @@
 
 				Args: any,
 			): any {
-				const Mapped =
-					this.__WaterRpcSidesById &&
-					typeof Proxy === "number" &&
-					this.__WaterRpcSidesById.get(Proxy);
-
 				return Wrap(
 					"ExtHostRPC/" +
-						(Mapped ||
+						((this.__WaterRpcSidesById &&
+							typeof Proxy === "number" &&
+							this.__WaterRpcSidesById.get(Proxy)) ||
 							(typeof Proxy === "string" ? Proxy : Side(Proxy))) +
 						"/" +
 						(typeof Method === "string"

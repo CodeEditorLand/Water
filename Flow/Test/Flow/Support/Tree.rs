@@ -66,7 +66,7 @@ pub fn Fn() -> (TempDir, PathBuf, PathBuf) {
 
 	let Staging = Base.join("GeneratedSchema");
 
-	::Schema::Fixture::Fn(&crate::Support::Model::Fn(), &Staging)
+	Schema::Fixture::Fn(&crate::Support::Model::Fn(), &Staging)
 		.expect("schema fixture generated");
 
 	std::fs::copy(
@@ -231,8 +231,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::JSON;
-use ::Flow::{Flow, Selfcheck};
-use ::Schema::Schema::Shape::{
+use Flow::{Selfcheck};
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

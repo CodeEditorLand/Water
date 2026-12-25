@@ -14,9 +14,9 @@ fn Fn() {
 
 	std::fs::create_dir_all(&Editor).expect("create editor");
 
-	assert!(::Policy::Scenario::Fn::Fn(&Editor).expect("empty").is_empty());
+	assert!(Policy::Scenario::Fn::Fn(&Editor).expect("empty").is_empty());
 
-	assert!(::Policy::Test_Source::Files::Fn(&Editor).is_empty());
+	assert!(Policy::Test_Source::Files::Fn(&Editor).is_empty());
 }
 
 use std::path::{Path, PathBuf};

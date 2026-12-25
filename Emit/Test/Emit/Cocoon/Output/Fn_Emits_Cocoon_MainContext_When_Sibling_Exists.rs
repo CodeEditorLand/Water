@@ -33,7 +33,7 @@ fn Fn() {
 		],
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	let File = Cocoon.join("Configuration/Generated/MainContext.ts");
 
@@ -47,4 +47,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

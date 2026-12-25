@@ -4,7 +4,7 @@
 //!
 //! - Leaf `Events::Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target` of `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Events::Merge` dedupes live rows, records the drain target session
+/// Proves `Harness_Events::Merge` dedupes live rows, records the drain target session
 /// and persists across reopen.
 #[test]
 fn Fn() {
@@ -13,7 +13,7 @@ fn Fn() {
 	let File = Dir.path().join("Events.redb");
 
 	let mut Store =
-		::Events::Ledger::Durable::Store::Struct::Open(&File).unwrap();
+		Events::Ledger::Durable::Store::Struct::Open(&File).unwrap();
 
 	let Live = Store
 		.Register(&crate::Support::EventMeta::Fn("pid:9", "probe"))
@@ -22,7 +22,7 @@ fn Fn() {
 	Store
 		.Append(
 			Live,
-			&[::Events::Record::Row::Struct::From_Value(
+			&[Events::Record::Row::Struct::From_Value(
 				&crate::Support::EventRow::Fn("Live", 9),
 			)
 			.unwrap()],
@@ -38,7 +38,7 @@ fn Fn() {
 		.unwrap(),
 	)];
 
-	Events::Merge::Fn(
+	Harness_Events::Merge::Fn(
 		&mut Store,
 		None,
 		&vec!["ws://target/1".to_string()],
@@ -66,7 +66,7 @@ fn Fn() {
 	assert_eq!(Store.Count(Sessions[1].0), 1);
 
 	assert_eq!(
-		::Events::Ledger::Durable::Store::Struct::Open(&File)
+		Events::Ledger::Durable::Store::Struct::Open(&File)
 			.unwrap()
 			.Count_All(),
 		2
@@ -78,13 +78,12 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,
 	Environment,
-	Events,
+	Events as Harness_Events,
 	ExtHost,
 	Home,
 	Launch,

@@ -19,5 +19,5 @@ pub fn Fn(Package:&serde_json::Value) -> BBTreeSet<String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+use Schema::Schema::Shape::Model::Struct as Model;

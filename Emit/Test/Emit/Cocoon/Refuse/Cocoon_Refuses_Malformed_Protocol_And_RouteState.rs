@@ -28,7 +28,7 @@ fn Fn() {
 
 	std::fs::write(&Protocol, "{ not json").expect("write bad protocol");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse malformed protocol");
 
 	assert!(Error.contains("Protocol_Invalid:"), "unexpected error: {Error}");
@@ -40,7 +40,7 @@ fn Fn() {
 	)
 	.expect("write duplicate shape protocol");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse duplicate protocol shape");
 
 	assert!(
@@ -55,7 +55,7 @@ fn Fn() {
 	)
 	.expect("write duplicate method protocol");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse duplicate protocol method");
 
 	assert!(
@@ -72,7 +72,7 @@ fn Fn() {
 	)
 	.expect("write non-dollar protocol method");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse non-dollar protocol method");
 
 	assert!(
@@ -88,7 +88,7 @@ fn Fn() {
 
 	std::fs::write(&Route, "{ not json").expect("write bad route");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse malformed route");
 
 	assert!(Error.contains("RouteState_Invalid:"), "unexpected error: {Error}");
@@ -100,7 +100,7 @@ fn Fn() {
 	)
 	.expect("write route without corroboration");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse missing corroboration object");
 
 	assert!(
@@ -117,7 +117,7 @@ fn Fn() {
 	)
 	.expect("write route without witness");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse empty corroboration witness");
 
 	assert!(
@@ -134,7 +134,7 @@ fn Fn() {
 	)
 	.expect("write route not independent");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse non-independent corroboration");
 
 	assert!(
@@ -155,4 +155,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

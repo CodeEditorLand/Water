@@ -29,7 +29,7 @@ fn Fn() {
 	)
 	.expect("write map");
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Error = Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
 	assert!(
 		Error.contains("Non_Schema_Surface:BogusSurface"),
@@ -44,4 +44,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

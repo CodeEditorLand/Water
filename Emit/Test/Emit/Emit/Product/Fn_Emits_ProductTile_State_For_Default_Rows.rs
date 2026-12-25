@@ -29,7 +29,7 @@ fn Fn() {
 		),
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	let SurfacesText = std::fs::read_to_string(
 		crate::Support::Override::Generated::Fn(&Mountain).join("Surfaces.rs"),
@@ -93,4 +93,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

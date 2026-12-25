@@ -23,7 +23,7 @@ fn Fn() {
 	crate::Support::Cocoon::Write_Cocoon_Fixture::Fn(&WaterDir);
 
 	assert_eq!(
-		::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+		Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 			.expect("emit cocoon"),
 		1
 	);
@@ -60,7 +60,7 @@ fn Fn() {
 
 	assert!(Manifest.contains("\"MainContext.ts\""), "manifest: {Manifest}");
 
-	::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit again");
+	Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit again");
 
 	assert_eq!(Text, std::fs::read_to_string(&File).expect("read again"));
 }
@@ -68,4 +68,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

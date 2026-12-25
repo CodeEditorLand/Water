@@ -11,7 +11,7 @@
 fn Fn() {
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
-	let Value = Flow::Entry::Fn::Fn(&Editor, &Dir, 1).expect("flow");
+	let Value = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 1).expect("flow");
 
 	assert_eq!(Value.get("stable").and_then(Value::as_bool), Some(false));
 
@@ -22,7 +22,7 @@ fn Fn() {
 		Some(1)
 	);
 
-	let Error = Flow::Entry::Fn::Fn(&Editor, &Dir, 0)
+	let Error = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 0)
 		.expect_err("zero passes must refuse");
 
 	assert!(Error.contains("MaxPasses_Must_Be_Positive"), "{Error}");
@@ -33,8 +33,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::JSON;
-use ::Flow::{Flow, Selfcheck};
-use ::Schema::Schema::Shape::{
+use Flow::{Selfcheck};
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

@@ -28,7 +28,7 @@ fn Fn() {
 
 	std::fs::write(&Policy, "{ not json").expect("write bad policy");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse malformed policy");
 
 	assert!(Error.contains("Policy_Invalid:"), "unexpected error: {Error}");
@@ -40,7 +40,7 @@ fn Fn() {
 	)
 	.expect("write policy without witness");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse missing policy witness");
 
 	assert!(
@@ -59,7 +59,7 @@ fn Fn() {
 
 	std::fs::write(&Events, "{ not json").expect("write bad events");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse malformed events");
 
 	assert!(Error.contains("Events_Invalid:"), "unexpected error: {Error}");
@@ -67,7 +67,7 @@ fn Fn() {
 	std::fs::write(&Events, r#"{"events":{}}"#)
 		.expect("write bad events shape");
 
-	let Error = ::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+	let Error = Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 		.expect_err("must refuse events without array");
 
 	assert!(
@@ -86,4 +86,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

@@ -44,7 +44,7 @@ fn Fn() {
 	.expect("write override");
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
 		7,
 		"surface + surfaces + contract + module + matrix + override copy + \
 		 override mirror"
@@ -145,4 +145,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

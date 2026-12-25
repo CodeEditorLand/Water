@@ -14,13 +14,14 @@
 //! - `MUST` fail when a surface, flow id or child PID propagation is missing
 //!   (mechanism: `assert!`/`assert_eq!`).
 //! - Compiles `Test/UI/Runner/Runner.ts` and `Test/UI/VSCode/VSCode.ts` through
-//!   `Compile::Probe!`, builds the extension with `LibraryExtension::Build::Fn::Fn`
-//!   so `UI.json` copies to `UIScenarios.json`, and runs `node Runner.js
-//!   <extension.js>`; proves the driver loads deduped/sorted scenarios, skips
-//!   unsafe commands and unknown kinds, drives at most 32 safe scenarios with
-//!   `Step = Scenario.Id` (view `Container` fallback included), records `ui/ok`
-//!   rows on `VSCodeAPI/commands/executeCommand`, and falls back to the fixed
-//!   UI sequence when no scenario table exists.
+//!   `Compile::Probe!`, builds the extension with
+//!   `LibraryExtension::Build::Fn::Fn` so `UI.json` copies to
+//!   `UIScenarios.json`, and runs `node Runner.js <extension.js>`; proves the
+//!   driver loads deduped/sorted scenarios, skips unsafe commands and unknown
+//!   kinds, drives at most 32 safe scenarios with `Step = Scenario.Id` (view
+//!   `Container` fallback included), records `ui/ok` rows on
+//!   `VSCodeAPI/commands/executeCommand`, and falls back to the fixed UI
+//!   sequence when no scenario table exists.
 //!
 //! ## Limits
 //!

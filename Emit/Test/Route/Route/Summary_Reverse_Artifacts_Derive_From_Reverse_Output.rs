@@ -14,7 +14,7 @@ fn Fn() {
 	let Dir = Root.path();
 
 	assert!(
-		::Emit::Summary::Reverse_Artifacts::Fn(Dir).is_empty(),
+		Emit::Summary::Reverse_Artifacts::Fn(Dir).is_empty(),
 		"no reverse output yields no artifacts"
 	);
 
@@ -29,7 +29,7 @@ fn Fn() {
 		.expect("write matrix");
 
 	assert_eq!(
-		::Emit::Summary::Reverse_Artifacts::Fn(Dir),
+		Emit::Summary::Reverse_Artifacts::Fn(Dir),
 		vec![
 			"Reverse/Mountain/Generated/Matrix.rs".to_string(),
 			"Reverse/Mountain/Generated/hoverProvider.rs".to_string(),
@@ -50,7 +50,7 @@ fn Fn() {
 	.expect("write reverse ledger");
 
 	assert_eq!(
-		::Emit::Summary::Reverse_Artifacts::Fn(Dir),
+		Emit::Summary::Reverse_Artifacts::Fn(Dir),
 		vec![
 			"Reverse/Mountain/Generated/Matrix.rs".to_string(),
 			"Reverse/Mountain/Generated/Module.rs".to_string(),
@@ -63,4 +63,4 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use ::Emit::{Emit, Route};
+use Emit::{Route};

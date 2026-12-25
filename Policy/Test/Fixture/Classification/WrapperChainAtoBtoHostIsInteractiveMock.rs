@@ -13,7 +13,7 @@ fn Fn() {
 
 	let Out = Root.path().join("Out");
 
-	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
+	let Value = Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
 	let Row = crate::Support::Surface::Fn(&Value, "VSCodeAPI/workspace/pick");
 

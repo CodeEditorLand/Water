@@ -59,6 +59,10 @@ pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
 
 use std::path::{Path, PathBuf};
 
-use super::Clean;
-use super::Support::Git::{Apply, Reset, Tracked};
-use super::Support::Toolchain::{Build, Canonical};
+use super::{
+	Clean,
+	Support::{
+		Git::{Apply, Reset, Tracked},
+		Toolchain::{Build, Canonical},
+	},
+};

@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Layer_Chain_Orders_And_Refuses_Collision`; each child owns its test.
+//! - Declares `Layer_Chain_Orders_And_Refuses_Collision`; each child owns its
+//!   test.
 
 //! ## Limits
 //!

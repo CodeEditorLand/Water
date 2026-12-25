@@ -57,7 +57,7 @@ export interface MainThreadThemingShape {
 	std::fs::create_dir_all(Vine.join("Configuration/Source"))
 		.expect("create Vine");
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit");
 
 	let VineOut = Vine.join("Configuration").join("Generated");
 
@@ -104,7 +104,7 @@ export interface MainThreadThemingShape {
 		],
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("re-emit");
 
 	assert_eq!(
 		std::fs::read_to_string(&ProtoPath).expect("proto again"),
@@ -118,4 +118,4 @@ export interface MainThreadThemingShape {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

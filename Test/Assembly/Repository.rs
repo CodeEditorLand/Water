@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Repository_Merge_Is_Idempotent_And_Refuses_Conflict`; each child owns its test.
+//! - Declares `Repository_Merge_Is_Idempotent_And_Refuses_Conflict`; each child
+//!   owns its test.
 
 //! ## Limits
 //!

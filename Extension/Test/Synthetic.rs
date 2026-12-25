@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Covers `Synthetic::Fn::Fn`, `Synthetic::With_Policy::Fn`, `Build::Synthetic::Fn::Fn`,
-//!   `Build::Fn::Fn`, `Build::With_Policy::Fn` and `Build::Policy::Parse_Policy::Fn`: generated
-//!   `package.json` commands and `extension.js` call sites carry exactly the
-//!   schema's `languages.register*Provider` names, no invented or
-//!   near-duplicate names.
+//! - Covers `Synthetic::Fn::Fn`, `Synthetic::With_Policy::Fn`,
+//!   `Build::Synthetic::Fn::Fn`, `Build::Fn::Fn`, `Build::With_Policy::Fn` and
+//!   `Build::Policy::Parse_Policy::Fn`: generated `package.json` commands and
+//!   `extension.js` call sites carry exactly the schema's
+//!   `languages.register*Provider` names, no invented or near-duplicate names.
 //! - Covers the fuzzer activation contract in the compiled `Extension.ts`:
 //!   strategy maps loaded from `FuzzSkip.json`, sequential execution in
 //!   selection order without wall-clock timeouts, deadlines or concurrency,
@@ -18,9 +18,10 @@
 //! - Covers `API.json` emission from the fixture schema and typed-argument
 //!   synthesis through the `node` harness (`typed-args.cjs` +
 //!   `vscode-stub.js`).
-//! - `UI_Scenarios_Copy_From_Generated_Table` proves `Build::Package::Copy_UI::Fn` and the
-//!   base/synthetic builds copy `WaterDir/UI.json` to `Out/UIScenarios.json`
-//!   and copy nothing when the source is absent.
+//! - `UI_Scenarios_Copy_From_Generated_Table` proves
+//!   `Build::Package::Copy_UI::Fn` and the base/synthetic builds copy
+//!   `WaterDir/UI.json` to `Out/UIScenarios.json` and copy nothing when the
+//!   source is absent.
 //! - `MUST` fail when a generated identifier is absent from the schema, a base
 //!   command is missing, the Rest-only build breaks, or a policy is not refused
 //!   (mechanism: `assert!`/`assert_eq!`).

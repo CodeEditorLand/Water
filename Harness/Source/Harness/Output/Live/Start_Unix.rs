@@ -8,7 +8,7 @@
 pub(super) fn Fn(
 	WaterDir:&Path,
 
-	Store:Arc<Mutex<::Events::Ledger::Durable::Store::Struct>>,
+	Store:Arc<Mutex<Events::Ledger::Durable::Store::Struct>>,
 ) -> Result<Guard, String> {
 	let Socket = Socket::Fn(WaterDir);
 
@@ -58,7 +58,7 @@ pub(super) fn Fn(
 									};
 
 									let Ok((PID, Meta, Row)) =
-										::Events::Socket::Live::Decode::Fn(&Text)
+										Events::Socket::Live::Decode::Fn(&Text)
 
 									else {
 										continue;

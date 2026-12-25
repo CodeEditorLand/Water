@@ -16,5 +16,5 @@ pub fn Fn(Out:&Path) -> serde_json::Value {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+use Schema::Schema::Shape::Model::Struct as Model;

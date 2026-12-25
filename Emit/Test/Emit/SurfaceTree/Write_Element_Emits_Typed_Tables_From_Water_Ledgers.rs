@@ -33,7 +33,7 @@ fn Fn() {
 	))
 		.expect("write surface table");
 
-	::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+	Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 		.expect("emit baseline");
 
 	let Out = Wind.join("Configuration/Generated");
@@ -97,7 +97,7 @@ fn Fn() {
 }"#,
 	);
 
-	::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+	Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 		.expect("emit with ledgers");
 
 	for File in [
@@ -236,7 +236,7 @@ fn Fn() {
 	.map(|File| std::fs::read_to_string(Out.join(File)).expect("read"))
 	.collect::<Vec<_>>();
 
-	::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+	Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 		.expect("re-emit");
 
 	for (File, Before) in [
@@ -261,4 +261,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

@@ -11,7 +11,7 @@
 fn Fn() {
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
-	let First = Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("first flow");
+	let First = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("first flow");
 
 	let First_Digest = First
 		.pointer("/passes/0/digest")
@@ -22,7 +22,7 @@ fn Fn() {
 	JSON::Write::Fn(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
 		.expect("write Policy.json");
 
-	let Second = Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("second flow");
+	let Second = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("second flow");
 
 	let Second_Digest = Second
 		.pointer("/passes/0/digest")
@@ -47,7 +47,7 @@ fn Fn() {
 	)
 	.expect("rewrite Policy.json");
 
-	let Third = Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("third flow");
+	let Third = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("third flow");
 
 	let Third_Digest = Third
 		.pointer("/passes/0/digest")
@@ -61,7 +61,7 @@ fn Fn() {
 
 	assert_eq!(
 		Third_Digest,
-		Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"),
+		Flow::Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"),
 		"last pass digest must match the current directory"
 	);
 }
@@ -71,8 +71,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::JSON;
-use ::Flow::{Flow, Selfcheck};
-use ::Schema::Schema::Shape::{
+use Flow::{Selfcheck};
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

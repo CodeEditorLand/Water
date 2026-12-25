@@ -142,8 +142,8 @@ for proto and handler generation. The emitter also writes a sorted
 ## Per-Element Generated/Override tree contract
 
 `Emit::Tree::Rows::Fn()` declares the owner, Element-relative paths and Cargo
-features for every tree Water writes. `Emit::Tree::Document::Fn()` renders the same
-rows as Markdown.
+features for every tree Water writes. `Emit::Tree::Document::Fn()` renders the
+same rows as Markdown.
 
 | Element  | Owner      | Generated                       | Override                       | Features                            |
 | -------- | ---------- | ------------------------------- | ------------------------------ | ----------------------------------- |
@@ -158,13 +158,14 @@ empty `Override`.
 
 ### Shared TS surface tree
 
-`Emit/Source/Surface/SurfaceTree.rs` (`Write_Element::Fn`) writes the shared TypeScript
-surface tree for each Element in `SurfaceTree::Elements::Fn()`. The list is empty at
-HEAD: `Wind` dropped its generated tree (`Configuration/Generated` is dead
-output removed from `Emit`; Wind's tracked reader is
-`Source/Configuration/{Route,RouteCatalog}.ts`). `Emit/Source/Surface/Wind.rs` remains a
-thin delegate for explicit callers, and `Emit::Fn` loops the list and skips
-absent directories, so no per-Element shared tree is emitted.
+`Emit/Source/Surface/SurfaceTree.rs` (`Write_Element::Fn`) writes the shared
+TypeScript surface tree for each Element in `SurfaceTree::Elements::Fn()`. The
+list is empty at HEAD: `Wind` dropped its generated tree
+(`Configuration/Generated` is dead output removed from `Emit`; Wind's tracked
+reader is `Source/Configuration/{Route,RouteCatalog}.ts`).
+`Emit/Source/Surface/Wind.rs` remains a thin delegate for explicit callers, and
+`Emit::Fn` loops the list and skips absent directories, so no per-Element shared
+tree is emitted.
 
 Each tree is
 `<Element>/Configuration/Generated/{SurfaceTable.ts,Module.ts,.Water_Emit.json}`.
@@ -196,8 +197,8 @@ Evidence: `cargo test -p Emit --offline` covers the emitted contract, gate
 refusals, deterministic output, override precedence, shortcut promotion, RPC and
 Vine generation, typed tables and manifest cleanup. The `Emit` suite's
 expectations match the dropped Wind target (`Elements()` is empty, the Wind
-`Emit::Tree` row is gone, and explicit `SurfaceTree::Write_Element::Fn` tests cover
-the generator); the generated Rust tree is compile-tested by
+`Emit::Tree` row is gone, and explicit `SurfaceTree::Write_Element::Fn` tests
+cover the generator); the generated Rust tree is compile-tested by
 `Fn_Generated_Tree_Compiles`. Consuming Elements run their own test and
 type-check commands.
 

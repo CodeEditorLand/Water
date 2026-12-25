@@ -12,17 +12,17 @@ use tempfile::TempDir;
 
 use Hosted::JSON;
 
-use ::Flow::{Flow, Selfcheck};
+use Flow::{Selfcheck};
 
-use ::Schema::Schema::Shape::Field::Struct as Field;
+use Schema::Schema::Shape::Field::Struct as Field;
 
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
+use Schema::Schema::Shape::Interface::Struct as Interface;
 
-use ::Schema::Schema::Shape::Method::Struct as Method;
+use Schema::Schema::Shape::Method::Struct as Method;
 
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
+use Schema::Schema::Shape::Method_Param::Struct as Method_Param;
 
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use Schema::Schema::Shape::Model::Struct as Model;
 
 /// Proves generated goals contain flow, coverage and parity numbers without
 /// file pointers.
@@ -30,11 +30,11 @@ use ::Schema::Schema::Shape::Model::Struct as Model;
 fn Fn() {
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
-	Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("flow");
+	Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("flow");
 
 	let DocsDir = Dir.join("docs");
 
-	let Value = Flow::Docs::Fn(&Dir, &DocsDir).expect("docs");
+	let Value = Flow::Flow::Docs::Fn(&Dir, &DocsDir).expect("docs");
 
 	let Text = Value.get("text").and_then(Value::as_str).expect("text");
 

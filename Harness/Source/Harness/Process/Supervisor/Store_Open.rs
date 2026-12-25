@@ -14,13 +14,13 @@
 pub fn Fn(
 	WaterDir:&Path,
 ) -> Result<
-	(Arc<Mutex<::Events::Ledger::Durable::Store::Struct>>, Option<(u64, u64)>),
+	(Arc<Mutex<Events::Ledger::Durable::Store::Struct>>, Option<(u64, u64)>),
 	String,
 > {
-	let StorePath = ::Events::Ledger::Durable::Path::Fn(WaterDir);
+	let StorePath = Events::Ledger::Durable::Path::Fn(WaterDir);
 
 	let Store = Arc::new(Mutex::new(
-		::Events::Ledger::Durable::Store::Struct::Open(&StorePath)
+		Events::Ledger::Durable::Store::Struct::Open(&StorePath)
 			.map_err(|Error| format!("Events_Store_Failed: {}", Error))?,
 	));
 

@@ -33,7 +33,7 @@ fn Fn() {
 	assert_eq!(Store.Export().unwrap()[0].Row.Port, "A");
 }
 
-use ::Events::{
+use Events::{
 	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
 	Record::{Row, Serialize},
 };

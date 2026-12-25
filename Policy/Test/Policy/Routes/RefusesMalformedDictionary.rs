@@ -12,7 +12,7 @@ fn Fn() {
 	std::fs::write(Out.path().join("Dictionary.json"), "{ not json")
 		.expect("write malformed Dictionary.json");
 
-	let Error = ::Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
+	let Error = Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
 		.expect_err("malformed Dictionary.json must refuse");
 
 	assert!(

@@ -25,7 +25,7 @@ fn Fn() {
 	)
 	.expect("move route state");
 
-	assert_eq!(Emit::Fn(&Mountain, &WaterDir).expect("emit"), 5);
+	assert_eq!(Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"), 5);
 
 	assert!(
 		crate::Support::Override::Generated::Fn(&Mountain)
@@ -39,4 +39,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

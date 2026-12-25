@@ -29,9 +29,8 @@ pub fn Fn(Left:&str, Right:&str) -> bool {
 
 use std::path::{Path, PathBuf};
 
-use ::Schema::{
+use Schema::{
 	Fixture,
-	Schema,
 	Schema::Shape::{
 		Field::Struct as Field,
 		Interface::Struct as Interface,

@@ -22,5 +22,5 @@ pub fn Fn(Model:&Model) -> Vec<String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+use Schema::Schema::Shape::Model::Struct as Model;

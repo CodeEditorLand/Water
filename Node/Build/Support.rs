@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares `Git` (patch apply, reset and tracked-file check), `Toolchain`
-//!   (configure/make/ninja build and path helpers) and `Tool` (compiler,
-//!   ccache and ninja probes).
+//!   (configure/make/ninja build and path helpers) and `Tool` (compiler, ccache
+//!   and ninja probes).
 //!
 //! ## Limits
 //!

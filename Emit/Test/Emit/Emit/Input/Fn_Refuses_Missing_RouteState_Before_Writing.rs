@@ -18,7 +18,7 @@ fn Fn() {
 	std::fs::remove_file(WaterDir.join("RouteState.json"))
 		.expect("remove route state");
 
-	let Error = Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
+	let Error = Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse");
 
 	assert!(Error.contains("RouteState_Missing"), "unexpected error: {Error}");
 
@@ -33,4 +33,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

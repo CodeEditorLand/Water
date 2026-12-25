@@ -48,7 +48,13 @@ pub mod Probe;
 pub mod Batch;
 
 pub use Batch::{Failure, Multi, MultiDrain};
-
 pub use Probe::{Attach, Call, Drain, Evaluate, Switch};
-
-pub use Protocol::{Connect, Parse, ReadText, Request, Resolve, SendPong, SendText};
+pub use Protocol::{
+	Connect,
+	Parse,
+	ReadText,
+	Request,
+	Resolve,
+	SendPong,
+	SendText,
+};

@@ -27,7 +27,7 @@ fn Fn() {
 		.expect("move route state");
 
 	assert_eq!(
-		::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+		Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 			.expect("emit cocoon from Target"),
 		1
 	);
@@ -45,4 +45,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

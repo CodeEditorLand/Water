@@ -29,7 +29,7 @@ fn Fn() {
 		],
 	);
 
-	let Value = Reverse::Fn::Fn(&Dir).expect("reverse");
+	let Value = Reverse::Reverse::Fn::Fn(&Dir).expect("reverse");
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "declared"), Some(7));
 
@@ -85,7 +85,7 @@ use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::{Code, JSON};
-use ::Reverse::{
+use Reverse::{
 	Identity::{
 		Aliases,
 		Callable,
@@ -97,9 +97,8 @@ use ::Reverse::{
 		Symbols,
 		Union,
 	},
-	Reverse,
 };
-use ::Schema::Schema::Shape::{
+use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
 	Method::Struct as Method,

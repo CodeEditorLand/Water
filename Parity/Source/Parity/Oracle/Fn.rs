@@ -16,9 +16,9 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}
 
-	let (Scenarios, Corroboration) = ::Policy::Tests::Both::Fn(Editor)?;
+	let (Scenarios, Corroboration) = Policy::Tests::Both::Fn(Editor)?;
 
-	let Files = ::Policy::Test_Source::Files::Fn(Editor);
+	let Files = Policy::Test_Source::Files::Fn(Editor);
 
 	let mut Per_File:BBTreeMap<String, (usize, usize, usize)> =
 		BBTreeMap::new();
@@ -43,7 +43,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 		let Bytes = Hosted::File::Bytes::Fn(Path)
 			.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-		let Relative = ::Policy::Test_Source::Relative::Fn(Editor, Path);
+		let Relative = Policy::Test_Source::Relative::Fn(Editor, Path);
 
 		let (Suites, Tests, Skipped) =
 			Per_File.get(&Relative).copied().unwrap_or_default();
@@ -60,7 +60,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 	let DiagnosticsPath = WaterDir.join("diagnostics.json");
 
-	let Diagnostics = ::Typecheck::Typecheck::Summary::Fn(&DiagnosticsPath)?;
+	let Diagnostics = Typecheck::Typecheck::Summary::Fn(&DiagnosticsPath)?;
 
 	let ExecutionPath = WaterDir.join("OracleExecution.json");
 
@@ -238,7 +238,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 		"digests": Digests,
 		"execution": Execution,
 		"gap": Gap,
-		"policy": Policy::Fn(),
+		"policy": super::Policy::Fn(),
 		"scenarios": Scenarios,
 		"sources": Sources
 	});
@@ -258,5 +258,4 @@ use serde_json::{Value, json};
 use super::{
 	Contract::Receipt,
 	Execution::{Execution_Count, Execution_Summary, Optional_Digest},
-	Policy,
 };

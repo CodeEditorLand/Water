@@ -9,7 +9,7 @@
 fn Fn() {
 	let Meta = crate::Support::MakeMeta::Fn("pid:42");
 
-	let Encoded = ::Events::Socket::Live::Encode::Fn(
+	let Encoded = Events::Socket::Live::Encode::Fn(
 		42,
 		&Meta,
 		&crate::Support::Row::Fn("Live/A", 42),
@@ -18,7 +18,7 @@ fn Fn() {
 	assert!(Encoded.ends_with('\n'));
 
 	let (PID, Decoded_Meta, Decoded_Row) =
-		::Events::Socket::Live::Decode::Fn(Encoded.trim()).unwrap();
+		Events::Socket::Live::Decode::Fn(Encoded.trim()).unwrap();
 
 	assert_eq!(PID, 42);
 
@@ -28,10 +28,10 @@ fn Fn() {
 
 	assert_eq!(Decoded_Row.Stack, vec!["A", "B"]);
 
-	assert!(::Events::Socket::Live::Decode::Fn("not-json").is_err());
+	assert!(Events::Socket::Live::Decode::Fn("not-json").is_err());
 }
 
-use ::Events::{
+use Events::{
 	Ledger::Durable::{Meta::Struct as Meta, Path, Store::Struct as Store},
 	Record::{Row, Serialize},
 };

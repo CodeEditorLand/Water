@@ -40,7 +40,7 @@ fn Fn() {
 	// The emitted map is exactly the schema's first-overload parameter map
 	// derived from fixture facts (no hardcoded API list).
 	let Expected = serde_json::to_value(
-		::Schema::Schema::Operation::API_Params::Fn(&Model),
+		Schema::Schema::Operation::API_Params::Fn(&Model),
 	)
 	.expect("API_Params serializes");
 
@@ -133,5 +133,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-use ::LibraryExtension::{Build, Extension as Compiled, Synthetic};
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+use Schema::Schema::Shape::Model::Struct as Model;

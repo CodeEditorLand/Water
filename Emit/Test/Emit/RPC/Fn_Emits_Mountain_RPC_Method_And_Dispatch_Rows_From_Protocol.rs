@@ -28,7 +28,7 @@ fn Fn() {
 		Some(&[API, Main, Host, Theming]),
 	);
 
-	Emit::Fn(&Mountain, &WaterDir).expect("emit without protocol");
+	Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit without protocol");
 
 	let Out = crate::Support::Override::Generated::Fn(&Mountain);
 
@@ -62,7 +62,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit with protocol"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit with protocol"),
 		9,
 		"4 surfaces + contract + module + matrix + rpc"
 	);
@@ -246,4 +246,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

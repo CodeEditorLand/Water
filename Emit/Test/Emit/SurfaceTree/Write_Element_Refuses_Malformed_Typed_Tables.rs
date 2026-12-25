@@ -61,7 +61,7 @@ fn Fn() {
 		std::fs::write(WaterDir.join(File), Text).expect("write bad table");
 
 		let Error =
-			::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+			Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 				.expect_err("must refuse");
 
 		assert!(Error.contains(Expected), "{File}: unexpected error: {Error}");
@@ -76,4 +76,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

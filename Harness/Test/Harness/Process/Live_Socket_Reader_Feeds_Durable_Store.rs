@@ -13,7 +13,7 @@ async fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
 
 	let Store = Arc::new(Mutex::new(
-		::Events::Ledger::Durable::Store::Struct::Open(
+		Events::Ledger::Durable::Store::Struct::Open(
 			&Dir.path().join("Events.redb"),
 		)
 		.unwrap(),
@@ -25,12 +25,12 @@ async fn Fn() {
 
 	let Meta = crate::Support::EventMeta::Fn("pid:11", "probe");
 
-	let Row = ::Events::Record::Row::Struct::From_Value(
+	let Row = Events::Record::Row::Struct::From_Value(
 		&crate::Support::EventRow::Fn("Socket/A", 11),
 	)
 	.unwrap();
 
-	let Line = ::Events::Socket::Live::Encode::Fn(11, &Meta, &Row);
+	let Line = Events::Socket::Live::Encode::Fn(11, &Meta, &Row);
 
 	let mut Stream = tokio::net::UnixStream::connect(&Socket).await.unwrap();
 
@@ -75,13 +75,11 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,
 	Environment,
-	Events,
 	ExtHost,
 	Home,
 	Launch,

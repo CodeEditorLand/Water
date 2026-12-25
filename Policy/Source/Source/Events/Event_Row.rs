@@ -10,7 +10,7 @@ pub(in crate::Source::Events) fn Fn(
 
 	Path:&Path,
 ) -> Result<Observed_Row, String> {
-	let Row = ::Events::Record::Row::Struct::From_Value_Observed(Event)
+	let Row = Events::Record::Row::Struct::From_Value_Observed(Event)
 		.map_err(|Error| {
 			format!(
 				"Events_Invalid: {}: {}",

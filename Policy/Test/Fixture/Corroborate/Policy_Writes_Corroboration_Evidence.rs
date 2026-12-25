@@ -14,14 +14,14 @@ fn Fn() {
 
 	let Out = Root.path().join("Out");
 
-	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
+	let Value = Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
 	let Corroboration =
 		Value["corroboration"].as_array().expect("corroboration array");
 
 	assert_eq!(
 		Corroboration.len(),
-		::Policy::Corroborate::Fn::Fn(&Editor).expect("corroboration").len()
+		Policy::Corroborate::Fn::Fn(&Editor).expect("corroboration").len()
 	);
 
 	for Row in Corroboration {

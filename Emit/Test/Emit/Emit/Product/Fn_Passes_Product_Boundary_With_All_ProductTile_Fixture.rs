@@ -21,7 +21,7 @@ fn Fn() {
 	);
 
 	let Report =
-		::Emit::Gate::Require::Fn(&WaterDir, &[A.to_string(), B.to_string()])
+		Emit::Gate::Require::Fn(&WaterDir, &[A.to_string(), B.to_string()])
 			.expect("gate must pass");
 
 	assert_eq!(Report.Total, 2);
@@ -37,7 +37,7 @@ fn Fn() {
 	assert_eq!(Report.Ledger_ProductTile, 2);
 
 	assert_eq!(
-		Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
 		6,
 		"two surfaces + contract + module + matrix"
 	);
@@ -56,4 +56,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};

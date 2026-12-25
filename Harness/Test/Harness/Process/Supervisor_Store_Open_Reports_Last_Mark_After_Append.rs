@@ -26,7 +26,7 @@ fn Fn() {
 		Ledger
 			.Append(
 				Session,
-				&[::Events::Record::Row::Struct::From_Value(
+				&[Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("A", 1),
 				)
 				.unwrap()],
@@ -51,13 +51,11 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,
 	Environment,
-	Events,
 	ExtHost,
 	Home,
 	Launch,

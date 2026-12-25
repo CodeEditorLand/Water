@@ -5,13 +5,13 @@
 //! - Leaf `Events::Events_Export_From_Store_Keeps_Events_JSON_Shape` of
 //!   `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Events::From_Store` exports the same JSON shape and keys as
-/// `Events::Fn`.
+/// Proves `Harness_Events::From_Store` exports the same JSON shape and keys as
+/// `Harness_Events::Fn`.
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
 
-	let mut Store = ::Events::Ledger::Durable::Store::Struct::Open(
+	let mut Store = Events::Ledger::Durable::Store::Struct::Open(
 		&Dir.path().join("Events.redb"),
 	)
 	.unwrap();
@@ -24,11 +24,11 @@ fn Fn() {
 		.Append(
 			Session,
 			&[
-				::Events::Record::Row::Struct::From_Value(
+				Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("A", 1),
 				)
 				.unwrap(),
-				::Events::Record::Row::Struct::From_Value(
+				Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("B", 1),
 				)
 				.unwrap(),
@@ -36,7 +36,7 @@ fn Fn() {
 		)
 		.unwrap();
 
-	let Context = Events::Context::Struct {
+	let Context = Harness_Events::Context::Struct {
 		Editor:Path::new("/editor"),
 
 		Installed:3,
@@ -52,7 +52,7 @@ fn Fn() {
 
 	let Target = vec!["ws://target/1".to_string()];
 
-	let Value = Events::From_Store::Fn(&Context, &Target, &Store).unwrap();
+	let Value = Harness_Events::From_Store::Fn(&Context, &Target, &Store).unwrap();
 
 	let Expected_Keys = [
 		"counts",
@@ -87,7 +87,7 @@ fn Fn() {
 
 	assert_eq!(
 		Value,
-		Events::Fn::Fn(
+		Harness_Events::Fn::Fn(
 			&Context,
 			&Target,
 			&vec![(
@@ -107,13 +107,12 @@ use std::{
 	process::{Command, Stdio},
 };
 
-use ::Harness::Harness::{
-	self,
+use Harness::Harness::{
 	Activate,
 	CDP,
 	Child,
 	Environment,
-	Events,
+	Events as Harness_Events,
 	ExtHost,
 	Home,
 	Launch,

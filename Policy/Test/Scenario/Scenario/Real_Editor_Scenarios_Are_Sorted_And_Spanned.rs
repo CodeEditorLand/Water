@@ -11,7 +11,7 @@
 fn Fn() {
 	let Editor = crate::Support::Editor::Fn();
 
-	let Rows = ::Policy::Scenario::Fn::Fn(&Editor).expect("real scenarios");
+	let Rows = Policy::Scenario::Fn::Fn(&Editor).expect("real scenarios");
 
 	assert!(Rows.len() > 1000, "expected many scenarios, got {}", Rows.len());
 

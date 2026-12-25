@@ -13,7 +13,7 @@ fn Fn() {
 
 	let Editor = crate::Support::Editor_With_Tests::Fn(Root.path());
 
-	let Rows = ::Policy::Corroborate::Fn::Fn(&Editor).expect("corroboration");
+	let Rows = Policy::Corroborate::Fn::Fn(&Editor).expect("corroboration");
 
 	assert!(!Rows.is_empty());
 
@@ -45,7 +45,7 @@ fn Fn() {
 
 	// The second file has no interactive reference, so only its skip row
 	// survives.
-	let Second:Vec<&::Policy::Corroborate::Evidence::Struct> = Rows
+	let Second:Vec<&Policy::Corroborate::Evidence::Struct> = Rows
 		.iter()
 		.filter(|Row| Row.File == "src/vs/workbench/api/test/b.ts")
 		.collect();

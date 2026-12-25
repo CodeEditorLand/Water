@@ -15,7 +15,7 @@ fn Fn() {
 
 	Fixture::Fn(&Model, Dir.path()).expect("schema fixture generated");
 
-	let Generated = Schema::Parse::Fn(
+	let Generated = Schema::Schema::Parse::Fn(
 		&Dir.path().join("languageFeatures.ts"),
 		&Dir.path().join("extHost.api.impl.ts"),
 	)
@@ -59,6 +59,6 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use tempfile::TempDir;
-use ::Schema::{Fixture, Schema, Schema::Shape::Model::Struct as Model};
+use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
 use Hosted::JSON;
-use ::Surface::Surface;
+use Surface::Surface;

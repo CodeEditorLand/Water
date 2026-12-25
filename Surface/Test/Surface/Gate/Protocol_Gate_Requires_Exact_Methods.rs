@@ -20,7 +20,7 @@ fn Fn() {
 		std::fs::read_to_string(&ProtocolPath).expect("protocol readable");
 
 	let Inventory =
-		::Schema::Schema::Inventory::Parse::Protocol::Fn(&Text, &ProtocolPath)
+		Schema::Schema::Inventory::Parse::Protocol::Fn(&Text, &ProtocolPath)
 			.expect("protocol parses");
 
 	let Shape_Methods = &Inventory.Shape_Methods;
@@ -113,6 +113,6 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use tempfile::TempDir;
-use ::Schema::{Fixture, Schema, Schema::Shape::Model::Struct as Model};
+use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
 use Hosted::JSON;
-use ::Surface::Surface;
+use Surface::Surface;

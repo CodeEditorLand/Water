@@ -18,7 +18,7 @@ fn Fn() {
 		r#"{"events":[{"Port":"ExtHostRPC/MainThreadBulkEdits/$tryApplyWorkspaceEdit","Stack":["VSCodeAPI/workspace/observed","ExtHostRPC/MainThreadBulkEdits/$tryApplyWorkspaceEdit"]}]}"#,
 	);
 
-	let Value = ::Policy::Policy::Fn(&Editor, &Out).expect("policy");
+	let Value = Policy::Policy::Fn(&Editor, &Out).expect("policy");
 
 	let Row =
 		crate::Support::Surface::Fn(&Value, "VSCodeAPI/workspace/observed");

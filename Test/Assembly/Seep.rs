@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Seep_Refuses_Surface_To_Capability`, `Seep_Accepts_Surface_To_Boundary`; each child owns its test.
+//! - Declares `Seep_Refuses_Surface_To_Capability`,
+//!   `Seep_Accepts_Surface_To_Boundary`; each child owns its test.
 
 //! ## Limits
 //!
@@ -10,5 +11,6 @@
 
 #[path = "Seep/Seep_Refuses_Surface_To_Capability.rs"]
 pub mod Seep_Refuses_Surface_To_Capability;
+
 #[path = "Seep/Seep_Accepts_Surface_To_Boundary.rs"]
 pub mod Seep_Accepts_Surface_To_Boundary;

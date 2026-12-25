@@ -60,7 +60,7 @@ pub(super) fn Fn(
 			continue;
 		};
 
-		let Parsed = ::Events::Record::Row::Struct::From_Value(Row).map_err(
+		let Parsed = Events::Record::Row::Struct::From_Value(Row).map_err(
 			|Error| format!("{}: event {}: {}", Path.display(), Index, Error),
 		)?;
 

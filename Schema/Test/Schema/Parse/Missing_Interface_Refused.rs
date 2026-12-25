@@ -24,4 +24,4 @@ fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use ::Schema::Schema;
+use Schema::Schema;

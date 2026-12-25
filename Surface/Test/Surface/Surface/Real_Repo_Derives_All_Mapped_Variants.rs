@@ -20,7 +20,7 @@ fn Fn() {
 		 extHost.api.impl.ts",
 	);
 
-	let Model = ::Schema::Schema::Parse::Fn(&Features, &ExtHost)
+	let Model = Schema::Schema::Parse::Fn(&Features, &ExtHost)
 		.expect("real schema parses");
 
 	let Variants:Vec<String> = Surface::Variant_Fields::Fn()
@@ -82,6 +82,6 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use tempfile::TempDir;
-use ::Schema::{Fixture, Schema, Schema::Shape::Model::Struct as Model};
+use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
 use Hosted::JSON;
-use ::Surface::Surface;
+use Surface::Surface;

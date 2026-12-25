@@ -34,7 +34,7 @@ fn Fn() {
 	std::fs::write(Generated.join("Manual.ts"), "manual")
 		.expect("write manual");
 
-	::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit");
+	Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit");
 
 	assert!(!Generated.join("Old.ts").exists());
 
@@ -46,4 +46,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use ::Emit::{Emit, Write};
+use Emit::{Write};
