@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Artifacts::Artifacts_Are_Valid_Rust_Keyed_By_Surface` of `Reverse::Test::Reverse`; the parent router contract applies.
+//! - Leaf `Artifacts::Artifacts_Are_Valid_Rust_Keyed_By_Surface` of
+//!   `Reverse::Test::Reverse`; the parent router contract applies.
 
 /// Asserts each stub parses as Rust, is keyed by the exact surface name, and
 /// agrees with `Module.rs` and `Matrix.rs`.
@@ -18,7 +19,10 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Map::Fn(&Dir);
 
-	crate::Support::Fixture::Write_Events_Root::Fn(&Dir, &["VSCodeAPI/languages/registerHoverProvider"]);
+	crate::Support::Fixture::Write_Events_Root::Fn(
+		&Dir,
+		&["VSCodeAPI/languages/registerHoverProvider"],
+	);
 
 	let _ = Reverse::Fn::Fn(&Dir).expect("reverse");
 
@@ -26,9 +30,11 @@ fn Fn() {
 
 	let Summary = crate::Support::Text::Summary::Fn();
 
-	let Expected_Artifacts = crate::Support::Text::Expected_Artifacts::Fn(&Summary);
+	let Expected_Artifacts =
+		crate::Support::Text::Expected_Artifacts::Fn(&Summary);
 
-	let Surfaces = crate::Support::Text::Expected_Surfaces::Fn(&Expected_Artifacts);
+	let Surfaces =
+		crate::Support::Text::Expected_Surfaces::Fn(&Expected_Artifacts);
 
 	for Surface in &Surfaces {
 		let Text =
@@ -133,13 +139,9 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use ::Reverse::{
 	Identity::{
 		Aliases,
@@ -154,13 +156,10 @@ use ::Reverse::{
 	},
 	Reverse,
 };
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
