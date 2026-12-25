@@ -2,13 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Refuse::Fn_Refuses_Non_Schema_Declared_Surface` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Refuse::Fn_Refuses_Non_Schema_Declared_Surface` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks that a non-schema map `surface` field is refused before writing.
 #[test]
 fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
-		&[crate::Support::Fixture::Row::Fn("VSCodeAPI/languages/registerHoverProvider", "exact")],
+		&[crate::Support::Fixture::Row::Fn(
+			"VSCodeAPI/languages/registerHoverProvider",
+			"exact",
+		)],
 		Some(&["VSCodeAPI/languages/registerHoverProvider"]),
 	);
 
@@ -38,5 +42,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

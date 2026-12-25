@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Refuse::Fn_Refuses_Non_Schema_Surface_Before_Writing` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Refuse::Fn_Refuses_Non_Schema_Surface_Before_Writing` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks that a non-schema candidate is refused before any write.
 #[test]
@@ -28,5 +29,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

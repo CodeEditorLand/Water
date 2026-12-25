@@ -2,13 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Emit::Refuse::Fn_Refuses_Empty_Dictionary` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Emit::Refuse::Fn_Refuses_Empty_Dictionary` of `Emit::Test`; the
+//!   parent router contract applies.
 
 /// Checks `Dictionary_Missing` when the dictionary has no surfaces.
 #[test]
 fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
-		&[crate::Support::Fixture::Row::Fn("VSCodeAPI/window/showInformationMessage", "exact")],
+		&[crate::Support::Fixture::Row::Fn(
+			"VSCodeAPI/window/showInformationMessage",
+			"exact",
+		)],
 		Some(&[]),
 	);
 
@@ -23,5 +27,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
