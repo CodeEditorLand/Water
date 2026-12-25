@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Path` of `Harness::Harness::Stage::CDP`; the parent router contract applies.
+//! - Leaf `Path` of `Harness::Harness::Stage::CDP`; the parent router contract
+//!   applies.
 
 /// Sidecar path under the harness output root.
 pub fn Fn(WaterDir:&Path) -> PathBuf {

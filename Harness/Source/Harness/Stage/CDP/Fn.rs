@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fn` of `Harness::Harness::Stage::CDP`; the parent router contract applies.
+//! - Leaf `Fn` of `Harness::Harness::Stage::CDP`; the parent router contract
+//!   applies.
 
 /// Builds the filtered CDP and renderer events document.
 ///

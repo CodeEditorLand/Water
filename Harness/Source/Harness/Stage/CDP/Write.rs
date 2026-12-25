@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Write` of `Harness::Harness::Stage::CDP`; the parent router contract applies.
+//! - Leaf `Write` of `Harness::Harness::Stage::CDP`; the parent router contract
+//!   applies.
 
 /// Builds and writes `<WaterDir>/Harness/CDP.json`.
 ///
