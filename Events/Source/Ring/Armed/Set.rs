@@ -9,8 +9,6 @@
 //! - Never fails; it only toggles the atomic flag.
 
 /// Sets the switch.
-pub fn Fn(Enabled:bool) {
-	super::Flag::Const.store(Enabled, Ordering::SeqCst);
-}
+pub fn Fn(Enabled:bool) { super::Flag::Const.store(Enabled, Ordering::SeqCst); }
 
 use std::sync::atomic::Ordering;
