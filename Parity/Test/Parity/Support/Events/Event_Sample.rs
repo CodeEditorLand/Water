@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Events::Event_Sample` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Support::Events::Event_Sample` of `Parity::Test::Parity`; the parent
+//!   router contract applies.
 
 /// One recorded event row with bounded `Args`/`Result` text samples.
 pub fn Fn(Port:&str, Error:bool, Args:&str, Result:&str) -> Value {
@@ -23,21 +24,14 @@ pub fn Fn(Port:&str, Error:bool, Args:&str, Result:&str) -> Value {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
