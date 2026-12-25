@@ -189,15 +189,13 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				false => {
 					match Emit::Emit::Fn(&Mountain, &WaterDir) {
 						Ok(Count) => {
-							let Root = Emit::Tree::For::Fn("Mountain")
-								.map(|Contract| Contract.Generated)
-								.unwrap_or("Configuration/Generated/Water");
-
 							println!(
 								"emitted {} file(s) -> {}/{}",
 								Count,
 								Mountain.display(),
-								Root
+								Emit::Tree::For::Fn("Mountain")
+									.map(|Contract| Contract.Generated)
+									.unwrap_or("Configuration/Generated/Water")
 							);
 
 							Ok(())
