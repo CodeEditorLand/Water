@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Ptr:*const c_char) -> String`: reads a nullable C string into an
-//!   owned `String` (null becomes empty).
+//! - `Fn(Ptr:*const c_char) -> String`: reads a nullable C string into an owned
+//!   `String` (null becomes empty).
 //!
 //! ## Limits
 //!

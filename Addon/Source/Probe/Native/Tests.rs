@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Checks that null and valid C strings decode without panicking and that
-//!   the C-ABI entry accepts null pointers and an unarmed flag without
-//!   panicking.
+//! - Checks that null and valid C strings decode without panicking and that the
+//!   C-ABI entry accepts null pointers and an unarmed flag without panicking.
 //! - Leaves: `Read_Handles_Null_And_CString`,
 //!   `C_Abi_Is_Safe_When_Unarmed_And_Null`.
 //!

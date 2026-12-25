@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Port, Args, Result, Error)`: `extern "C"` entry point for a patched
-//!   Node C++ hook; reads C strings (null becomes empty), ignores every
-//!   failure and never unwinds across the FFI boundary.
+//!   Node C++ hook; reads C strings (null becomes empty), ignores every failure
+//!   and never unwinds across the FFI boundary.
 //!
 //! ## Limits
 //!
