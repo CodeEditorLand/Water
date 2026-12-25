@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: optional metadata used to fill a joined row: `Kind` (callable
-//!   or field), `Namespace` (owning interface or namespace name) and `Name`
-//!   (leaf name).
+//! - `Struct`: optional metadata used to fill a joined row: `Kind` (callable or
+//!   field), `Namespace` (owning interface or namespace name) and `Name` (leaf
+//!   name).
 //!
 //! ## Limits
 //!
