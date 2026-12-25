@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Port, Shape_Of, Proxy_Order) -> Option<String>`: maps runtime ports
-//!   to their canonical declared identity: `ExtHostRPC/<numeric id>/$method`
-//!   -> `ExtHostRPC/<Shape>`, `ExtHostRPC/MainThread<X>/$method` ->
+//! - `Fn(Port, Shape_Of, Proxy_Order) -> Option<String>`: maps runtime ports to
+//!   their canonical declared identity: `ExtHostRPC/<numeric id>/$method` ->
+//!   `ExtHostRPC/<Shape>`, `ExtHostRPC/MainThread<X>/$method` ->
 //!   `ExtHostRPC/MainThread<X>Shape`, `Node/<builtin>/<method>` ->
 //!   `Node/<builtin>`.
 //!

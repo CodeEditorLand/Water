@@ -4,9 +4,9 @@
 //!
 //! - `Fn(Port, Schema, Dictionary) -> Option<String>`: normalizes one observed
 //!   `Port` preferring schema-declared symbols over dictionary-only surfaces:
-//!   an exact schema symbol or final `/` segment equal to a schema symbol
-//!   wins, then the same match against dictionary surfaces. Returns `None`
-//!   otherwise (unmatched).
+//!   an exact schema symbol or final `/` segment equal to a schema symbol wins,
+//!   then the same match against dictionary surfaces. Returns `None` otherwise
+//!   (unmatched).
 //!
 //! ## Limits
 //!
