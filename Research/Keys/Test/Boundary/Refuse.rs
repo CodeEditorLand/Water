@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Refuses_Product_Research_Dependency`, `Refuses_Product_Keys_Artifact`; each child owns its test.
+//! - Declares `Refuses_Product_Research_Dependency`,
+//!   `Refuses_Product_Keys_Artifact`; each child owns its test.
 
 //! ## Limits
 //!
