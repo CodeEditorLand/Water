@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serialization view of a `Tile` row; field order defines JSON
-//!   key order.
+//! - `Struct`: serialization view of a `Tile` row; field order defines JSON key
+//!   order.
 //!
 //! ## Limits
 //!
