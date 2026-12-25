@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Write` of `Flow::Test::Promotion`; the parent router contract applies.
+//! - Leaf `Support::Write` of `Flow::Test::Promotion`; the parent router
+//!   contract applies.
 
 /// Writes a fixture JSON file through the shared host owner.
 pub fn Fn(Dir:&Path, Name:&str, Value:&Value) {
@@ -12,9 +13,6 @@ pub fn Fn(Dir:&Path, Name:&str, Value:&Value) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, Promotion, RouteState};

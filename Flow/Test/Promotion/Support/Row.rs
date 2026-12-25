@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Row` of `Flow::Test::Promotion`; the parent router contract applies.
+//! - Leaf `Support::Row` of `Flow::Test::Promotion`; the parent router contract
+//!   applies.
 
 /// Finds one ledger row by surface.
 pub fn Fn<'A>(Value:&'A Value, Surface:&str) -> &'A Value {
@@ -17,9 +18,6 @@ pub fn Fn<'A>(Value:&'A Value, Surface:&str) -> &'A Value {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, Promotion, RouteState};
