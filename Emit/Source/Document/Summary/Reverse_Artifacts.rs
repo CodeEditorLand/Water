@@ -15,14 +15,14 @@
 
 /// Derives the sorted reverse-pass artifact list relative to `WaterDir`.
 ///
-/// The reverse pass owns the artifact paths: `Reverse::Reverse::Fn::Fn` writes them
-/// to `<WaterDir>/Reverse.json` under `artifacts` and materializes the stubs
-/// under `<WaterDir>/Reverse/Mountain/Generated`. This reads that output rather
-/// than keeping a second literal copy of the list.
+/// The reverse pass owns the artifact paths: `Reverse::Reverse::Fn::Fn` writes
+/// them to `<WaterDir>/Reverse.json` under `artifacts` and materializes the
+/// stubs under `<WaterDir>/Reverse/Mountain/Generated`. This reads that output
+/// rather than keeping a second literal copy of the list.
 pub fn Fn(WaterDir:&Path) -> Vec<String> {
-	let Ledger = WaterDir.join("Reverse.json");
-
-	if let Some(Text) = Hosted::File::ReadOptional::Fn(&Ledger) {
+	if let Some(Text) =
+		Hosted::File::ReadOptional::Fn(&WaterDir.join("Reverse.json"))
+	{
 		if let Ok(Value) = Tabular::Record::JSON::Decode::Parse::Fn(&Text) {
 			if let Some(Items) =
 				Value.get("artifacts").and_then(serde_json::Value::as_array)
