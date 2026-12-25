@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Differential::Differential_Receipt_Records_Seeds_Digests_And_Counts` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `Differential::Differential_Receipt_Records_Seeds_Digests_And_Counts`
+//!   of `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves the differential receipt records the fixed seeds, parity counts,
 /// policy counts, input digests and deterministic repeated output.
@@ -50,8 +51,18 @@ fn Fn() {
 				"a",
 				"r",
 			),
-			crate::Support::Events::Event_Sample::Fn("setNotebookTypeResolver", false, "b", "r"),
-			crate::Support::Events::Event_Sample::Fn("VSCodeAPI/tasks/fetchTasks", false, "c", "r"),
+			crate::Support::Events::Event_Sample::Fn(
+				"setNotebookTypeResolver",
+				false,
+				"b",
+				"r",
+			),
+			crate::Support::Events::Event_Sample::Fn(
+				"VSCodeAPI/tasks/fetchTasks",
+				false,
+				"c",
+				"r",
+			),
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
 				false,
@@ -212,7 +223,9 @@ fn Fn() {
 	] {
 		assert_eq!(
 			Digests.get(Key).and_then(Value::as_str),
-			Some(crate::Support::Text::Digest_File::Fn(&Dir.join(Name)).as_str()),
+			Some(
+				crate::Support::Text::Digest_File::Fn(&Dir.join(Name)).as_str()
+			),
 			"digest drifted for {Key}"
 		);
 	}
@@ -243,21 +256,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
