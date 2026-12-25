@@ -40,7 +40,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -59,7 +58,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;
