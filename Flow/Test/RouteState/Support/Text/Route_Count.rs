@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Text::Route_Count` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Support::Text::Route_Count` of `Flow::Test::RouteState`; the parent
+//!   router contract applies.
 
 /// Reads one generator-emitted route count from `Emit/Summary.json`.
 pub fn Fn(Key:&str) -> u64 {
@@ -18,9 +19,6 @@ pub fn Fn(Key:&str) -> u64 {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
