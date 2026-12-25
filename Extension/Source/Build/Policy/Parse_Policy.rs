@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Parse_Policy` of `LibraryExtension::Build::Policy`; the parent router contract applies.
+//! - Leaf `Parse_Policy` of `LibraryExtension::Build::Policy`; the parent
+//!   router contract applies.
 
 /// Parses `Policy.json` text into validated surface rows.
 ///
@@ -92,5 +93,7 @@ pub fn Fn(Text:&str) -> Result<Vec<Policy_Surface>, String> {
 	Ok(Out)
 }
 
-use super::Optional_String;
-use super::super::Policy::Policy_Surface::Struct as Policy_Surface;
+use super::{
+	super::Policy::Policy_Surface::Struct as Policy_Surface,
+	Optional_String,
+};

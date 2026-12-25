@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Is_Skip` of `LibraryExtension::Build::Policy`; the parent router contract applies.
+//! - Leaf `Is_Skip` of `LibraryExtension::Build::Policy`; the parent router
+//!   contract applies.
 
 /// Whether a surface is excluded from execution: Skip strategy, legacy Skip
 /// flag, or External effect (never invoked by the extension).

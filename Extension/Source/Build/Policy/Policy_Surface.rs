@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Policy_Surface` of `LibraryExtension::Build::Policy`; the parent router contract applies.
+//! - Leaf `Policy_Surface` of `LibraryExtension::Build::Policy`; the parent
+//!   router contract applies.
 
 /// One surface row read from `Policy.json`.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Optional_String` of `LibraryExtension::Build::Policy`; the parent router contract applies.
+//! - Leaf `Optional_String` of `LibraryExtension::Build::Policy`; the parent
+//!   router contract applies.
 
 /// Reads an optional string field from a policy entry, rejecting non-strings.
 pub(super) fn Fn(

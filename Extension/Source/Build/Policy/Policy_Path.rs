@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Policy_Path` of `LibraryExtension::Build::Policy`; the parent router contract applies.
+//! - Leaf `Policy_Path` of `LibraryExtension::Build::Policy`; the parent router
+//!   contract applies.
 
 /// Resolves the policy path: explicit when given, otherwise
 /// `<WaterDir>/Policy.json`.

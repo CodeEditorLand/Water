@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Entry` of `LibraryExtension::Build::Policy`; the parent router contract applies.
+//! - Leaf `Entry` of `LibraryExtension::Build::Policy`; the parent router
+//!   contract applies.
 
 /// One strategy map entry: exact surface plus its policy classifications.
 pub(super) fn Fn(Surface:&Policy_Surface) -> serde_json::Value {
