@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Generator::RouteState_Consumes_Generated_Corroboration` of `Flow::Test::Corroboration`; the parent router contract applies.
+//! - Leaf `Generator::RouteState_Consumes_Generated_Corroboration` of
+//!   `Flow::Test::Corroboration`; the parent router contract applies.
 
-/// Proves `RouteState::Fn::Fn` consumes the generated ledger into `Corroborated`
-/// rows and never promotes automatically.
+/// Proves `RouteState::Fn::Fn` consumes the generated ledger into
+/// `Corroborated` rows and never promotes automatically.
 #[test]
 fn Fn() {
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
@@ -30,9 +31,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, RouteState};

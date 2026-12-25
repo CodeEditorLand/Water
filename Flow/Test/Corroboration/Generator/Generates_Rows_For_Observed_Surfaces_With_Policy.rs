@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Generator::Generates_Rows_For_Observed_Surfaces_With_Policy` of `Flow::Test::Corroboration`; the parent router contract applies.
+//! - Leaf `Generator::Generates_Rows_For_Observed_Surfaces_With_Policy` of
+//!   `Flow::Test::Corroboration`; the parent router contract applies.
 
 /// Proves one row per observed surface with a Policy witness and none for a
 /// missing Policy row.
@@ -38,9 +39,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, RouteState};

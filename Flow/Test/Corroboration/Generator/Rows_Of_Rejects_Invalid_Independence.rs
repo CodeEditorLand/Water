@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Generator::Rows_Of_Rejects_Invalid_Independence` of `Flow::Test::Corroboration`; the parent router contract applies.
+//! - Leaf `Generator::Rows_Of_Rejects_Invalid_Independence` of
+//!   `Flow::Test::Corroboration`; the parent router contract applies.
 
 /// Proves `Rows_Of` refuses `Independent:true` with `Agree:false` and with
 /// fewer than two distinct known source lineages.
@@ -62,9 +63,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, RouteState};

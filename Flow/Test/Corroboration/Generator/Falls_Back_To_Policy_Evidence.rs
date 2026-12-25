@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Generator::Falls_Back_To_Policy_Evidence` of `Flow::Test::Corroboration`; the parent router contract applies.
+//! - Leaf `Generator::Falls_Back_To_Policy_Evidence` of
+//!   `Flow::Test::Corroboration`; the parent router contract applies.
 
 /// Proves `Evidence` is the witness fallback when `Reason` is empty.
 #[test]
@@ -43,9 +44,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, RouteState};

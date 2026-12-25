@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Generator::Missing_Policy_Leaves_Single_Source_Not_Independent` of `Flow::Test::Corroboration`; the parent router contract applies.
+//! - Leaf `Generator::Missing_Policy_Leaves_Single_Source_Not_Independent` of
+//!   `Flow::Test::Corroboration`; the parent router contract applies.
 
 /// Proves missing `Policy.json` leaves only the probe source and is not
 /// independent.
@@ -32,9 +33,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Corroboration, RouteState};
