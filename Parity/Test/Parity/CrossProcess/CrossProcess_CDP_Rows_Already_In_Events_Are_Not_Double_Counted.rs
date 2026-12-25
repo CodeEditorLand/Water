@@ -90,7 +90,10 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Receipt, "rpc"), Some(0));
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Receipt, "/crossProcessFlows"), vec!["cdp/shared"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Receipt, "/crossProcessFlows"),
+		vec!["cdp/shared"]
+	);
 
 	assert_eq!(
 		Receipt.pointer("/variants/CDP/events").and_then(Value::as_u64),
@@ -111,21 +114,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

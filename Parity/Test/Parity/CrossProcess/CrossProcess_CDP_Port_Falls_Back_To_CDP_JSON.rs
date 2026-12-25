@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `CrossProcess::CrossProcess_CDP_Port_Falls_Back_To_CDP_JSON` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `CrossProcess::CrossProcess_CDP_Port_Falls_Back_To_CDP_JSON` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves the CDP variant falls back to the `Harness/CDP.json` port when the
 /// events metadata carries no inspector port.
@@ -61,7 +62,10 @@ fn Fn() {
 		Some(9222)
 	);
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Receipt, "/variants/CDP/flows"), vec!["cdp/1"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Receipt, "/variants/CDP/flows"),
+		vec!["cdp/1"]
+	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/variants/CDP/targets"),
@@ -69,7 +73,10 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		crate::Support::Text::Strings::Fn(&Receipt, "/variants/Renderer/targets"),
+		crate::Support::Text::Strings::Fn(
+			&Receipt,
+			"/variants/Renderer/targets"
+		),
 		vec!["ws://127.0.0.1:58403/b"]
 	);
 
@@ -82,21 +89,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};

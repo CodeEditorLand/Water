@@ -84,7 +84,10 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Receipt, "pids"), Some(2));
 
-	assert_eq!(crate::Support::Text::Count::Fn(&Receipt, "crossProcessFlows"), Some(1));
+	assert_eq!(
+		crate::Support::Text::Count::Fn(&Receipt, "crossProcessFlows"),
+		Some(1)
+	);
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Receipt, "cdp"), Some(3));
 
@@ -94,7 +97,10 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Receipt, "targets"), Some(3));
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Receipt, "/crossProcessFlows"), vec!["cdp/shared"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Receipt, "/crossProcessFlows"),
+		vec!["cdp/shared"]
+	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/variants/CDP/flows"),
@@ -116,10 +122,16 @@ fn Fn() {
 		vec!["ws://127.0.0.1:9222/cdp", "ws://127.0.0.1:9231/a"]
 	);
 
-	assert_eq!(crate::Support::Text::Strings::Fn(&Receipt, "/variants/Renderer/flows"), vec!["ui/ok"]);
+	assert_eq!(
+		crate::Support::Text::Strings::Fn(&Receipt, "/variants/Renderer/flows"),
+		vec!["ui/ok"]
+	);
 
 	assert_eq!(
-		crate::Support::Text::Strings::Fn(&Receipt, "/variants/Renderer/targets"),
+		crate::Support::Text::Strings::Fn(
+			&Receipt,
+			"/variants/Renderer/targets"
+		),
 		vec!["ws://127.0.0.1:58403/b"]
 	);
 
@@ -137,21 +149,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
