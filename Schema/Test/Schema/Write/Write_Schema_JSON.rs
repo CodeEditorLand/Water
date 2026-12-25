@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Write::Write_Schema_JSON` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Write::Write_Schema_JSON` of `Schema::Test::Schema`; the parent
+//!   router contract applies.
 
 /// Asserts `Schema.json` carries the expected interfaces, methods and API
 /// entries.
@@ -11,8 +12,12 @@ fn Fn() {
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	assert_eq!(
-		Schema::Operation::Fn::Fn(&crate::Support::Real_Features::Fn(), &crate::Support::Real_ExtHost::Fn(), Dir.path())
-			.expect("Schema.json written"),
+		Schema::Operation::Fn::Fn(
+			&crate::Support::Real_Features::Fn(),
+			&crate::Support::Real_ExtHost::Fn(),
+			Dir.path()
+		)
+		.expect("Schema.json written"),
 		32 + 1 + 35
 	);
 

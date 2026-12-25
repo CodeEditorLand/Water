@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Write::API_Params_Map` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Write::API_Params_Map` of `Schema::Test::Schema`; the parent router
+//!   contract applies.
 
 /// Asserts `API_Params` maps 123 keys and keeps the first overload's
 /// parameters.
