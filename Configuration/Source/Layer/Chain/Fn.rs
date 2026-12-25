@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Layer:&[crate::Layer::Struct]) ->
-//!   Result<Vec<crate::Layer::Struct>, String>`: returns the layers sorted
-//!   ascending by `Precedence` (stable sort).
+//! - `Fn(Layer:&[crate::Layer::Struct]) -> Result<Vec<crate::Layer::Struct>,
+//!   String>`: returns the layers sorted ascending by `Precedence` (stable
+//!   sort).
 //! - Refuses duplicate `Precedence` with `Precedence_Collision` (mechanism:
 //!   `Result` after the sorted adjacent-pair scan).
 //!
