@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fn` of `Harness::Harness::Stage::Launch`; the parent router contract applies.
+//! - Leaf `Fn` of `Harness::Harness::Stage::Launch`; the parent router contract
+//!   applies.
 
 /// Spawns the server child in `ServerRoot`.
 ///

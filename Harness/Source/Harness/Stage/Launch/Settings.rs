@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Settings` of `Harness::Harness::Stage::Launch`; the parent router contract applies.
+//! - Leaf `Settings` of `Harness::Harness::Stage::Launch`; the parent router
+//!   contract applies.
 
 /// The server launch settings.
 #[derive(Debug, Clone)]
