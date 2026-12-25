@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Parse_Json` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Protocol::Parse_Json` of `Emit::Cocoon`; the parent router contract
+//!   applies.
 
 /// Reads and parses one required JSON artifact at `Path`.
 pub(crate) fn Fn(Path:&Path, Prefix:&str) -> Result<Value, String> {
@@ -15,5 +16,6 @@ pub(crate) fn Fn(Path:&Path, Prefix:&str) -> Result<Value, String> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Read_Json` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Protocol::Read_Json` of `Emit::Cocoon`; the parent router contract
+//!   applies.
 
 /// Reads and parses a required JSON artifact under `Prefix`; the R2P2 ledger
 /// falls back to `<WaterDir>/Target/RouteState.json`.
@@ -31,6 +32,7 @@ pub(crate) fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 

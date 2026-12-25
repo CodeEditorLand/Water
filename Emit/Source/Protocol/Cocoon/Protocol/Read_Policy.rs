@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Read_Policy` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Protocol::Read_Policy` of `Emit::Cocoon`; the parent router contract
+//!   applies.
 
 /// Reads `Policy.json` and returns the `Reason`/`Evidence` witness per surface.
 pub(crate) fn Fn(
@@ -59,8 +60,11 @@ pub(crate) fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
-use crate::Cocoon::Protocol::Read_Json::Fn as Read_Json;
-use crate::Cocoon::Protocol::Text_Field::Fn as Text_Field;
+use crate::Cocoon::Protocol::{
+	Read_Json::Fn as Read_Json,
+	Text_Field::Fn as Text_Field,
+};

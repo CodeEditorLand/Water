@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Resolve_Shape` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Protocol::Resolve_Shape` of `Emit::Cocoon`; the parent router
+//!   contract applies.
 
 /// Resolves one observed `MainThread` port name to a declared shape.
 pub(crate) fn Fn(Name:&str, Known:&BBTreeSet<String>) -> Option<String> {
@@ -36,5 +37,6 @@ pub(crate) fn Fn(Name:&str, Known:&BBTreeSet<String>) -> Option<String> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;

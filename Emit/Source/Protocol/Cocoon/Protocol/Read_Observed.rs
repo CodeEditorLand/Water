@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Read_Observed` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Protocol::Read_Observed` of `Emit::Cocoon`; the parent router
+//!   contract applies.
 
 /// Reads observed `MainThread` method pairs from `Harness/Events.json`.
 ///
@@ -73,8 +74,11 @@ pub(crate) fn Fn(
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
-use crate::Cocoon::Protocol::Parse_Json::Fn as Parse_Json;
-use crate::Cocoon::Protocol::Resolve_Shape::Fn as Resolve_Shape;
+use crate::Cocoon::Protocol::{
+	Parse_Json::Fn as Parse_Json,
+	Resolve_Shape::Fn as Resolve_Shape,
+};

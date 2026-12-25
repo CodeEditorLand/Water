@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Read_Protocol` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Protocol::Read_Protocol` of `Emit::Cocoon`; the parent router
+//!   contract applies.
 
 /// Reads `proxyOrder` shape names and `shapeMethods` method lists.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
@@ -71,6 +72,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 

@@ -2,10 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Protocol::Text_Field` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Protocol::Text_Field` of `Emit::Cocoon`; the parent router contract
+//!   applies.
 
 /// Reads a required non-empty string field.
-pub(crate) fn Fn(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String> {
+pub(crate) fn Fn(
+	Value:&Value,
+
+	Name:&str,
+
+	Prefix:&str,
+) -> Result<String, String> {
 	Value
 		.get(Name)
 		.and_then(Value::as_str)
@@ -15,5 +22,6 @@ pub(crate) fn Fn(Value:&Value, Name:&str, Prefix:&str) -> Result<String, String>
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
