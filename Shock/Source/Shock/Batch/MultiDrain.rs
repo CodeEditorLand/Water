@@ -32,7 +32,7 @@ pub async fn Fn(Target:&[String]) -> Result<Vec<(String, String)>, String> {
 			let Outcome = match crate::Shock::Drain::Fn(Target).await {
 				Ok(Value) => Value,
 
-			Err(Error) => crate::Shock::Failure::JSON::Fn(&Error),
+				Err(Error) => crate::Shock::Failure::JSON::Fn(&Error),
 			};
 
 			(Target.to_string(), Outcome)
