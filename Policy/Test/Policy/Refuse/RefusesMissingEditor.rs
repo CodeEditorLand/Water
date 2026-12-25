@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::RefusesMissingEditor` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Refuse::RefusesMissingEditor` of `Policy::Test::Policy`; the parent
+//!   router contract applies.
 
 #[test]
 fn Fn() {

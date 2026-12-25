@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Refuse::RefusesMissingSource` of `Policy::Test::Policy`; the parent router contract applies.
+//! - Leaf `Refuse::RefusesMissingSource` of `Policy::Test::Policy`; the parent
+//!   router contract applies.
 
 #[test]
 fn Fn() {
