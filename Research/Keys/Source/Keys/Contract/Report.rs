@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Report` of `ResearchKeys::Keys::Contract`; the parent router contract applies.
+//! - Leaf `Report` of `ResearchKeys::Keys::Contract`; the parent router
+//!   contract applies.
 
 /// Summary of one generated Keys fixture.
 #[derive(Debug, Clone, PartialEq, Eq)]
