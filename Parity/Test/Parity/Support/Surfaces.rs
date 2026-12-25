@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Write_Surfaces`, `Write_Native`, `Receipts`; each child owns its fixture.
+//! - Declares `Write_Surfaces`, `Write_Native`, `Receipts`; each child owns its
+//!   fixture.
 
 //! ## Limits
 //!
@@ -10,7 +11,9 @@
 
 #[path = "Surfaces/Write_Surfaces.rs"]
 pub mod Write_Surfaces;
+
 #[path = "Surfaces/Write_Native.rs"]
 pub mod Write_Native;
+
 #[path = "Surfaces/Receipts.rs"]
 pub mod Receipts;
