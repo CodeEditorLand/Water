@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Model>, <Dictionary>) -> BBTreeSet<String>`: delegates to
-//!   `Core::Surface::Dictionary::Aliases::Fn`, returning dictionary surfaces whose final
-//!   `/`-separated segment names a schema callable method.
+//!   `Core::Surface::Dictionary::Aliases::Fn`, returning dictionary surfaces
+//!   whose final `/`-separated segment names a schema callable method.
 //!
 //! ## Limits
 //!

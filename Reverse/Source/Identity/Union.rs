@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Model>, <Dictionary>) -> BBTreeSet<String>`: delegates to
-//!   `Core::Surface::Union::Union_Declared::Fn`, returning exact schema declared names
-//!   unioned with exact dictionary surfaces, excluding dictionary aliases of
-//!   schema callable methods.
+//!   `Core::Surface::Union::Union_Declared::Fn`, returning exact schema
+//!   declared names unioned with exact dictionary surfaces, excluding
+//!   dictionary aliases of schema callable methods.
 //!
 //! ## Limits
 //!

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Port>, <Schema>, <Dictionary>) -> Option<String>`: delegates to
-//!   `Core::Surface::Name::Normalize_Preferred::Fn`, where schema symbols win over
-//!   dictionary-only surfaces.
+//!   `Core::Surface::Name::Normalize_Preferred::Fn`, where schema symbols win
+//!   over dictionary-only surfaces.
 //! - Refuses a gap row with `None` (mechanism: `Option`).
 //!
 //! ## Limits
