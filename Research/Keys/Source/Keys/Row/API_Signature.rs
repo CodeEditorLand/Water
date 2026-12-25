@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `API_Signature` of `ResearchKeys::Keys::Row`; the parent router contract applies.
+//! - Leaf `API_Signature` of `ResearchKeys::Keys::Row`; the parent router
+//!   contract applies.
 
 /// Builds the Schema API function signature from its ledger params and return.
 pub(in crate::Keys) fn Fn(

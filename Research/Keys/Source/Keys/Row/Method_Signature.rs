@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Method_Signature` of `ResearchKeys::Keys::Row`; the parent router contract applies.
+//! - Leaf `Method_Signature` of `ResearchKeys::Keys::Row`; the parent router
+//!   contract applies.
 
 /// Builds the Protocol method signature from its ledger params and return.
 pub(in crate::Keys) fn Fn(
@@ -27,8 +28,11 @@ pub(in crate::Keys) fn Fn(
 
 		let Optional = Ledger::Bool::Fn(Param, "optional", &Param_Label)?;
 
-		let Prefix =
-			if Ledger::Bool::Fn(Param, "rest", &Param_Label)? { "..." } else { "" };
+		let Prefix = if Ledger::Bool::Fn(Param, "rest", &Param_Label)? {
+			"..."
+		} else {
+			""
+		};
 
 		let Suffix = if Optional { "?" } else { "" };
 
