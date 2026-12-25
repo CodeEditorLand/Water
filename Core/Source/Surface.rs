@@ -10,9 +10,10 @@
 //! - `Schema::API::Fn(Model)` returns exported `Model.API` functions keyed
 //!   `Namespace.Name`; `Schema::Declared_All::Fn(Model)` is `Declared` union
 //!   `API`.
-//! - `Dictionary::Dictionary::Fn(Value)` / `Dictionary::Dictionary_Checked::Fn(Value)`
-//!   extract exact `Dictionary.json` surfaces (`surfaces` array),
-//!   deduplicated, sorted, non-empty.
+//! - `Dictionary::Dictionary::Fn(Value)` /
+//!   `Dictionary::Dictionary_Checked::Fn(Value)` extract exact
+//!   `Dictionary.json` surfaces (`surfaces` array), deduplicated, sorted,
+//!   non-empty.
 //! - `Dictionary::Aliases::Fn(Model, Dictionary)` reports dictionary paths
 //!   whose final `/` segment names a schema callable method;
 //!   `Union::Union_Declared::Fn` excludes those aliases while
