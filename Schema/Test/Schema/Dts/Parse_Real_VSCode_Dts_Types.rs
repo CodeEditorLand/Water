@@ -2,14 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Dts::Parse_Real_VSCode_Dts_Types` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Dts::Parse_Real_VSCode_Dts_Types` of `Schema::Test::Schema`; the
+//!   parent router contract applies.
 
 /// Asserts the real `vscode.d.ts` yields exact `Types` declaration counts,
 /// order and membership, and that a missing module block is refused.
 #[test]
 fn Fn() {
-	let Types =
-		Schema::Parse::Types::Fn(&crate::Support::Real_Dts::Fn()).expect("vscode.d.ts types parse");
+	let Types = Schema::Parse::Types::Fn(&crate::Support::Real_Dts::Fn())
+		.expect("vscode.d.ts types parse");
 
 	assert_eq!(Types.Interfaces.len(), 306);
 

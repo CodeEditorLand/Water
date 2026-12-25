@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Dts::Parse_VSCode_Dts_API` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Dts::Parse_VSCode_Dts_API` of `Schema::Test::Schema`; the parent
+//!   router contract applies.
 
 /// Asserts the real `vscode.d.ts` yields 156 sorted API entries across 16
 /// namespaces.
 #[test]
 fn Fn() {
-	let API = Schema::Parse::API::Fn(&crate::Support::Real_Dts::Fn()).expect("vscode.d.ts parses");
+	let API = Schema::Parse::API::Fn(&crate::Support::Real_Dts::Fn())
+		.expect("vscode.d.ts parses");
 
 	assert_eq!(API.len(), 156);
 

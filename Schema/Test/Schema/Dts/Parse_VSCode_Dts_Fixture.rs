@@ -2,14 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Dts::Parse_VSCode_Dts_Fixture` of `Schema::Test::Schema`; the parent router contract applies.
+//! - Leaf `Dts::Parse_VSCode_Dts_Fixture` of `Schema::Test::Schema`; the parent
+//!   router contract applies.
 
 /// Asserts the fixture `vscode.d.ts` preserves overloads, params and
 /// optionality.
 #[test]
 fn Fn() {
-	let API = Schema::Parse::API::Fn(&crate::Support::Fixture::Fn("vscode.d.ts"))
-		.expect("fixture vscode.d.ts parses");
+	let API =
+		Schema::Parse::API::Fn(&crate::Support::Fixture::Fn("vscode.d.ts"))
+			.expect("fixture vscode.d.ts parses");
 
 	let Keys:Vec<(&str, &str)> = API
 		.iter()
