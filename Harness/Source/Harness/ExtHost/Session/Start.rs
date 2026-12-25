@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Start` of `Harness::Harness::ExtHost::Session`; the parent router contract applies.
+//! - Leaf `Start` of `Harness::Harness::ExtHost::Session`; the parent router
+//!   contract applies.
 
 /// Waits for `ServerPort`, performs the handshake, returns the live session.
 ///
@@ -89,21 +90,26 @@ pub async fn Fn(
 		Commands,
 		DebugPort,
 		Initialized:InitReceiver,
-		Task:tokio::spawn(Session_Loop::Fn(Stream, InitData, Receiver, InitWatch)),
+		Task:tokio::spawn(Session_Loop::Fn(
+			Stream, InitData, Receiver, InitWatch,
+		)),
 	})
 }
 
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, watch};
 
-use crate::Harness::Child;
-use crate::Harness::ExtHost::Handshake::Contract::ExtensionHost;
-use crate::Harness::ExtHost::Handshake::{
-	Connect,
-	Read_Control,
-	Send_Control,
-	Upgrade,
+use crate::Harness::{
+	Child,
+	ExtHost::{
+		Handshake::{
+			Connect,
+			Contract::ExtensionHost,
+			Read_Control,
+			Send_Control,
+			Upgrade,
+		},
+		Session::Contract::Session::Struct as Session,
+	},
 };
-use crate::Harness::ExtHost::Session::Contract::Session::Struct as Session;
-
 use super::{Nonce, Session_Loop};

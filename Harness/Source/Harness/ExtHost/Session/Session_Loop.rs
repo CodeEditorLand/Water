@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Session_Loop` of `Harness::Harness::ExtHost::Session`; the parent router contract applies.
+//! - Leaf `Session_Loop` of `Harness::Harness::ExtHost::Session`; the parent
+//!   router contract applies.
 
 /// The extension-host connection loop: reads `PersistentProtocol` frames,
 /// acknowledges them, answers `MainThread*` RPC requests and sends the
@@ -197,8 +198,14 @@ use tokio::{
 	sync::{mpsc, watch},
 };
 
-use crate::Harness::ExtHost::Frame::Codec::Take_Frames;
-use crate::Harness::ExtHost::Session::Contract::Command::Enum as Command;
-use crate::Harness::Stage::Activate::Contract as Activate_Contract;
-use crate::Harness::Stage::Activate::Data as Activate_Data;
-use crate::Harness::Stage::Activate::Protocol as Activate_Protocol;
+use crate::Harness::{
+	ExtHost::{
+		Frame::Codec::Take_Frames,
+		Session::Contract::Command::Enum as Command,
+	},
+	Stage::Activate::{
+		Contract as Activate_Contract,
+		Data as Activate_Data,
+		Protocol as Activate_Protocol,
+	},
+};

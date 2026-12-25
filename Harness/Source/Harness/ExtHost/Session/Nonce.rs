@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Nonce` of `Harness::Harness::ExtHost::Session`; the parent router contract applies.
+//! - Leaf `Nonce` of `Harness::Harness::ExtHost::Session`; the parent router
+//!   contract applies.
 
 /// Builds the handshake auth nonce from the process id and wall clock.
 pub(super) fn Fn() -> String {
