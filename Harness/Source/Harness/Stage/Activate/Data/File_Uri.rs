@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `File_Uri` of `Harness::Harness::Stage::Activate::Data`; the parent router contract applies.
+//! - Leaf `File_Uri` of `Harness::Harness::Stage::Activate::Data`; the parent
+//!   router contract applies.
 
 /// One file URI in the shape `URI.revive` accepts.
 pub fn Fn(Path:&Path) -> Value {

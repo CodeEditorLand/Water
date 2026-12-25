@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Init_Data` of `Harness::Harness::Stage::Activate::Data`; the parent router contract applies.
+//! - Leaf `Init_Data` of `Harness::Harness::Stage::Activate::Data`; the parent
+//!   router contract applies.
 
 /// Builds the `ExtensionHostInitData` JSON sent as the first message.
 ///

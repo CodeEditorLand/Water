@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Extension_Description` of `Harness::Harness::Stage::Activate::Data`; the parent router contract applies.
+//! - Leaf `Extension_Description` of `Harness::Harness::Stage::Activate::Data`;
+//!   the parent router contract applies.
 
 /// Builds the `ExtensionDescription` for the synthetic extension from its
 /// `package.json`.

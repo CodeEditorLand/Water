@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Uri_Components` of `Harness::Harness::Stage::Activate::Data`; the parent router contract applies.
+//! - Leaf `Uri_Components` of `Harness::Harness::Stage::Activate::Data`; the
+//!   parent router contract applies.
 
 /// Splits `Path` into the URI `authority` and forward-slash `path` that
 /// `URI.revive` expects. POSIX paths are already URI paths; on Windows a drive
