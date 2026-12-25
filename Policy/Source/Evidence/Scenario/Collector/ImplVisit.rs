@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Collector::ImplVisit` of `Policy::Evidence::Scenario`; the parent router contract applies.
+//! - Leaf `Collector::ImplVisit` of `Policy::Evidence::Scenario`; the parent
+//!   router contract applies.
 
 impl<'a> Visit<'a> for Struct<'a> {
 	/// Records literal `suite` and `test` calls, including `.skip`/`.only`.
@@ -18,6 +19,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 }
 
 use std::path::Path;
+
 use oxc_ast::ast::{
 	Argument,
 	CallExpression,
@@ -28,11 +30,16 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
-use crate::Test_Source;
-use crate::Evidence::Scenario::Scenario::Struct as Scenario;
-use crate::Evidence::Scenario::Collect_Program::Fn as Collect_Program;
-use crate::Evidence::Scenario::Collector::Struct as Collector;
-use crate::Evidence::Scenario::Callee::Fn as Callee;
-use crate::Evidence::Scenario::First_Title::Fn as First_Title;
-use crate::Evidence::Scenario::Template_Title::Fn as Template_Title;
+
+use crate::{
+	Evidence::Scenario::{
+		Callee::Fn as Callee,
+		Collect_Program::Fn as Collect_Program,
+		Collector::Struct as Collector,
+		First_Title::Fn as First_Title,
+		Scenario::Struct as Scenario,
+		Template_Title::Fn as Template_Title,
+	},
+	Test_Source,
+};
 use super::Struct;
