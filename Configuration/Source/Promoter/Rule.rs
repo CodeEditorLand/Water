@@ -5,8 +5,8 @@
 //! - `Struct`: one rule with `Match` (exact port id or prefix ending in `*`),
 //!   `Class` (`mechanical`, `semantic` or `passthrough`), `Template` (factory
 //!   template name) and `Parity` (`recorded`, `passthrough`, `nullack`).
-//! - `To_Value::Fn(&self) -> serde_json::Value`: the wire object with
-//!   lowercase keys `match`, `class`, `template` and `parity`.
+//! - `To_Value::Fn(&self) -> serde_json::Value`: the wire object with lowercase
+//!   keys `match`, `class`, `template` and `parity`.
 //! - Refuses nothing at this level: plain data row (mechanism: type).
 //!
 //! ## Limits
