@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Diff_Class` of `Parity::Parity::Differential::Classify`; the parent router contract applies.
+//! - Leaf `Diff_Class` of `Parity::Parity::Differential::Classify`; the parent
+//!   router contract applies.
 
 /// Classifies one differential diff by primary cause.
 pub(in crate::Parity::Comparison::Differential) fn Fn(

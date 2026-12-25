@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Tile_Chain` of `Parity::Parity::Differential::Classify`; the parent router contract applies.
+//! - Leaf `Tile_Chain` of `Parity::Parity::Differential::Classify`; the parent
+//!   router contract applies.
 
 /// Generated tile chain text for one surface row.
 pub(in crate::Parity::Comparison::Differential) fn Fn(
 	Surface:&str,
+
 	Row:Option<&Row>,
 ) -> String {
 	match Row {
