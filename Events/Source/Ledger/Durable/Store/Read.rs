@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Event`: `Struct::Export`, `Struct::Export_After` and `Struct::Last`
-//!   read event rows and the baseline mark.
+//! - `Event`: `Struct::Export`, `Struct::Export_After` and `Struct::Last` read
+//!   event rows and the baseline mark.
 //! - `Rows`: `Struct::Rows_Since`, `Struct::Take_Since`, `Struct::Count` and
 //!   `Struct::Count_All` read and count rows for a session.
 //! - `Session`: `Struct::Sessions`, `Struct::Cursor` and `Struct::Last_Seq`

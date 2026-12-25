@@ -7,8 +7,8 @@
 //! - `Append::Fn`: commits a batch in one journal write and returns the
 //!   assigned sequence numbers.
 //! - `Set_Cursor::Fn`: persists the cursor for a session in the journal.
-//! - `Drain::Fn`: drains rows since the stored cursor, advancing and
-//!   persisting the cursor.
+//! - `Drain::Fn`: drains rows since the stored cursor, advancing and persisting
+//!   the cursor.
 //!
 //! ## Limits
 //!
