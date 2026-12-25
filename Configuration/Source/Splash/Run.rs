@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Fabric:&crate::Fabric::Struct, Repository:&crate::Repository::Handle::Struct,
+//! - `Fn(Fabric:&crate::Fabric::Struct,
+//!   Repository:&crate::Repository::Handle::Struct,
 //!   Events:&[crate::Event::Struct]) -> Result<crate::Report::Struct, String>`:
 //!   folds events into profiles, loads promoter rules, diffs declared `Surface`
 //!   ports against observed event ports, and walks events: a re-entry (port
@@ -13,8 +14,8 @@
 //!   layer at precedence 5 and `Guard` layer at precedence 10 to the first
 //!   wafer and validates the chain, converts wafers to `Tile` rows, writes each
 //!   tile through `Repository::Write`, writes each receipt digest to
-//!   `Repository::Path::Receipt::Fn`, and returns the `Report` counts with a sha256
-//!   digest over `Tile|Active|Clone|Gap|Profile|Receipt`.
+//!   `Repository::Path::Receipt::Fn`, and returns the `Report` counts with a
+//!   sha256 digest over `Tile|Active|Clone|Gap|Profile|Receipt`.
 //! - Refuses a layer precedence collision via `Layer::Chain::Fn::Fn`
 //!   (`Precedence_Collision`), a conflicting tile write via
 //!   `Repository::Write::Fn` (`Digest_Conflict`), a clone depth over 8 via
