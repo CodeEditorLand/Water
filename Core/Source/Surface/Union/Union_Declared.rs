@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Model, Dictionary) -> BBTreeSet<Surface::Type>`: declared surfaces
-//!   for normalization: exact schema declared names union the exact
+//! - `Fn(Model, Dictionary) -> BBTreeSet<Surface::Type>`: declared surfaces for
+//!   normalization: exact schema declared names union the exact
 //!   `Dictionary.json` surfaces, deduplicated and sorted. Dictionary surfaces
 //!   aliasing a schema callable method are excluded.
 //!
