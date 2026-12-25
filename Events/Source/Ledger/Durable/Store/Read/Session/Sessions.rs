@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Sessions(&self) -> Vec<(u64, Meta::Struct)>`: session metadata
-//!   in session-id order.
+//! - `Struct::Sessions(&self) -> Vec<(u64, Meta::Struct)>`: session metadata in
+//!   session-id order.
 //!
 //! ## Limits
 //!
@@ -16,5 +16,4 @@ impl Struct {
 	}
 }
 
-use crate::Ledger::Durable::Meta::Struct as Meta;
-use crate::Ledger::Durable::Store::Struct;
+use crate::Ledger::Durable::{Meta::Struct as Meta, Store::Struct};
