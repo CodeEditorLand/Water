@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Policy::Policy_Output_Includes_Routes` of `Policy::Test::RouteRecord`; the parent router contract applies.
+//! - Leaf `Policy::Policy_Output_Includes_Routes` of
+//!   `Policy::Test::RouteRecord`; the parent router contract applies.
 
 /// Proves `Policy::Policy::Fn` writes the `routes` array without changing the
 /// surface partition.
@@ -12,7 +13,8 @@ fn Fn() {
 
 	crate::Support::Write_Dictionary::Fn(Out.path());
 
-	let Value = Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path()).expect("policy");
+	let Value = Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
+		.expect("policy");
 
 	assert_eq!(
 		Value["surfaces"].as_array().expect("surfaces").len(),
@@ -22,7 +24,11 @@ fn Fn() {
 
 	let Routes = Value["routes"].as_array().expect("routes array");
 
-	assert_eq!(Routes.len(), crate::Support::Expected::Fn(&crate::Support::Summary::Fn(), "total") as usize);
+	assert_eq!(
+		Routes.len(),
+		crate::Support::Expected::Fn(&crate::Support::Summary::Fn(), "total")
+			as usize
+	);
 
 	let IDs:Vec<&str> =
 		Routes.iter().filter_map(|Row| Row["ID"].as_str()).collect();
