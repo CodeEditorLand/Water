@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Files::Native_Patch` of `Node::Test::Build`; the parent router contract applies.
+//! - Leaf `Support::Files::Native_Patch` of `Node::Test::Build`; the parent
+//!   router contract applies.
 
 /// The `Patch/Native.patch` file beside this crate.
 pub fn Fn() -> PathBuf {
