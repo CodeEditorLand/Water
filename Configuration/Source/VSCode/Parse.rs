@@ -6,8 +6,8 @@
 //!   declared fact tables under `<Land>/Element/Rest/Generated/Fact/` when
 //!   `vscode-dts.json` (Dts inventory), `vscode-protocol.json` (protocol +
 //!   inventory) and `vscode-schema.json`
-//!   (`Schema::Schema::Shape::Model::Struct`) are all present:
-//!   reads those files instead of parsing `vscode.d.ts`, `extHost.protocol.ts`,
+//!   (`Schema::Schema::Shape::Model::Struct`) are all present: reads those
+//!   files instead of parsing `vscode.d.ts`, `extHost.protocol.ts`,
 //!   `languageFeatures.ts` or `extHost.api.impl.ts`. Falls back to the OXC
 //!   parse path (`Schema::Schema::Inventory::Parse::Fn`,
 //!   `Schema::Schema::Parse::Fn`,
@@ -206,7 +206,8 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		}
 	}
 
-	let WorkbenchContribs = CountDirs::Fn(&Repo.join("src/vs/workbench/contrib"));
+	let WorkbenchContribs =
+		CountDirs::Fn(&Repo.join("src/vs/workbench/contrib"));
 
 	let EditorContribs = CountDirs::Fn(&Repo.join("src/vs/editor/contrib"));
 
