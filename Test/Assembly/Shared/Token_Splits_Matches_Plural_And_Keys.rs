@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Shared::Token_Splits_Matches_Plural_And_Keys` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Shared::Token_Splits_Matches_Plural_And_Keys` of
+//!   `Water::Test::Assembly`; the parent router contract applies.
 
 /// Asserts token splitting, plural-tolerant comparison and key extraction.
 #[test]
@@ -33,7 +34,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -52,7 +52,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;

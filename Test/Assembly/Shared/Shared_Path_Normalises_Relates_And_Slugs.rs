@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Shared::Shared_Path_Normalises_Relates_And_Slugs` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Shared::Shared_Path_Normalises_Relates_And_Slugs` of
+//!   `Water::Test::Assembly`; the parent router contract applies.
 
 /// Asserts shared path helpers normalise, relate, strip suffixes and slug.
 #[test]
@@ -16,7 +17,10 @@ fn Fn() {
 		Some("Configuration/Source/Map.rs")
 	);
 
-	assert_eq!(SharedPath::Relative::Fn(crate::Support::SharedPath_Root::Fn(), &File), None);
+	assert_eq!(
+		SharedPath::Relative::Fn(crate::Support::SharedPath_Root::Fn(), &File),
+		None
+	);
 
 	assert_eq!(
 		SharedPath::Relative_Or::Fn(Root, &File),
@@ -39,7 +43,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -58,7 +61,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;
