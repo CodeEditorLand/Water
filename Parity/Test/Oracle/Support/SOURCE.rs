@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::SOURCE` of `Parity::Test::Oracle`; the parent router contract applies.
+//! - Leaf `Support::SOURCE` of `Parity::Test::Oracle`; the parent router
+//!   contract applies.
 
 /// Test file content with one suite, two tests, one skipped test, an
 /// interactive call, a mock and `.skip()` calls.
