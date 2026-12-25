@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<Editor>) -> Result<Vec<Evidence>, String>`: parses every `.ts` file
 //!   under `<Editor>/src/vs/workbench/api/test` with Rest/OXC (once per file,
-//!   shared with `Scenario` via `Tests::For_File::Fn`) and records interactive API
-//!   references, `.skip()` calls and `mock`/`stub` uses with exact byte spans,
-//!   1-based line/column and collapsed source text.
+//!   shared with `Scenario` via `Tests::For_File::Fn`) and records interactive
+//!   API references, `.skip()` calls and `mock`/`stub` uses with exact byte
+//!   spans, 1-based line/column and collapsed source text.
 //! - `MUST` keep `Interactive` and `Skip` evidence for every file, and keep
 //!   `Mock` evidence only in files that also contain an interactive reference.
 //! - `MUST` sort evidence by file, span start, kind and name, and dedupe equal
