@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Seep::Seep_Refuses_Surface_To_Capability` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Seep::Seep_Refuses_Surface_To_Capability` of
+//!   `Water::Test::Assembly`; the parent router contract applies.
 
 /// Asserts surface-to-capability seep is refused without transport or host.
 #[test]
@@ -41,7 +42,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -60,7 +60,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;

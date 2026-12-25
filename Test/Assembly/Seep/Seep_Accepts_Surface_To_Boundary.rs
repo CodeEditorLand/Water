@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Seep::Seep_Accepts_Surface_To_Boundary` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Seep::Seep_Accepts_Surface_To_Boundary` of `Water::Test::Assembly`;
+//!   the parent router contract applies.
 
 /// Asserts surface-to-boundary seep yields a request row with a 64-char
 /// digest.
@@ -27,7 +28,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -46,7 +46,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;
