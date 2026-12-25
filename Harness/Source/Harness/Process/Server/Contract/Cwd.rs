@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Cwd` of `Harness::Harness::Process::Server::Contract`; the parent router contract applies.
+//! - Leaf `Cwd` of `Harness::Harness::Process::Server::Contract`; the parent
+//!   router contract applies.
 
 /// Serialises the process-wide working-directory change across concurrent
 /// harness calls in one process.

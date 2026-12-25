@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `CwdGuard` of `Harness::Harness::Process::Server::Contract`; the parent router contract applies.
+//! - Leaf `CwdGuard` of `Harness::Harness::Process::Server::Contract`; the
+//!   parent router contract applies.
 
 /// Restores the working directory when the build scope ends.
 pub(in crate::Harness::Process::Server) struct Struct {
