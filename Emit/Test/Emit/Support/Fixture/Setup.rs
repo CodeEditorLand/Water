@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture::Setup` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Fixture::Setup` of `Emit::Test`; the parent router contract
+//!   applies.
 
 /// Creates the temporary Mountain/Water layout and optional dictionary.
 pub(crate) fn Fn(
 	Rows:&[String],
+
 	Dictionary:Option<&[&str]>,
 ) -> (TempDir, PathBuf, PathBuf) {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -50,5 +52,6 @@ pub(crate) fn Fn(
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
