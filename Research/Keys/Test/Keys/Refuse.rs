@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Refuses_Missing_Ledger`, `Refuses_Malformed_Ledger`; each child owns its test.
+//! - Declares `Refuses_Missing_Ledger`, `Refuses_Malformed_Ledger`; each child
+//!   owns its test.
 
 //! ## Limits
 //!

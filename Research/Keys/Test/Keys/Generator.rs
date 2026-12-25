@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Keys_Deterministic_And_Counts`, `Write_Matches_Checked_In_Fixture`; each child owns its test.
+//! - Declares `Keys_Deterministic_And_Counts`,
+//!   `Write_Matches_Checked_In_Fixture`; each child owns its test.
 
 //! ## Limits
 //!
