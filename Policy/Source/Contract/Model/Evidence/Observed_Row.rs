@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Evidence::Observed_Row` of `Policy::Contract::Model`; the parent router contract applies.
+//! - Leaf `Evidence::Observed_Row` of `Policy::Contract::Model`; the parent
+//!   router contract applies.
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct Struct {
@@ -16,15 +17,24 @@ pub struct Struct {
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde::{Deserialize, Serialize};
-use crate::Contract::Model::Classification::Effect::Enum as Effect;
-use crate::Contract::Model::Classification::Strategy::Enum as Strategy;
-use crate::Contract::Model::Classification::Matcher::Struct as Matcher;
-use crate::Contract::Model::Classification::Rule::Struct as Rule;
-use crate::Contract::Model::Structure::Graph::Struct as Graph;
-use crate::Contract::Model::Structure::Symbol::Struct as Symbol;
-use crate::Contract::Model::Structure::Edge::Struct as Edge;
-use crate::Contract::Model::Structure::Input_Digest::Struct as Input_Digest;
-use crate::Contract::Model::Evidence::Surface_Evidence::Struct as Surface_Evidence;
-use crate::Contract::Model::Evidence::Observed_Summary::Struct as Observed_Summary;
-use crate::Contract::Model::Evidence::Counts::Struct as Counts;
-use crate::Contract::Model::Output::Struct as Output;
+
+use crate::Contract::Model::{
+	Classification::{
+		Effect::Enum as Effect,
+		Matcher::Struct as Matcher,
+		Rule::Struct as Rule,
+		Strategy::Enum as Strategy,
+	},
+	Evidence::{
+		Counts::Struct as Counts,
+		Observed_Summary::Struct as Observed_Summary,
+		Surface_Evidence::Struct as Surface_Evidence,
+	},
+	Output::Struct as Output,
+	Structure::{
+		Edge::Struct as Edge,
+		Graph::Struct as Graph,
+		Input_Digest::Struct as Input_Digest,
+		Symbol::Struct as Symbol,
+	},
+};
