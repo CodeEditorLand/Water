@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Text::Checked_Summary` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Text::Checked_Summary` of `Emit::Test`; the parent router
+//!   contract applies.
 
 /// The checked-in `Emit/Summary.json` manifest.
 pub(crate) fn Fn() -> Value {
@@ -11,6 +12,7 @@ pub(crate) fn Fn() -> Value {
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};

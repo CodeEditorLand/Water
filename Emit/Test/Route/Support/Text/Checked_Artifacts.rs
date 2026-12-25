@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Support::Text::Checked_Artifacts` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Support::Text::Checked_Artifacts` of `Emit::Test`; the parent router
+//!   contract applies.
 
 /// The canonical reverse-pass artifact paths pinned by `Emit/Summary.json`;
 /// tests derive the reverse fixture from that single checked-in list instead
@@ -17,6 +18,7 @@ pub(crate) fn Fn() -> Vec<String> {
 }
 
 use std::path::{Path, PathBuf};
+
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use ::Emit::{Emit, Route};
