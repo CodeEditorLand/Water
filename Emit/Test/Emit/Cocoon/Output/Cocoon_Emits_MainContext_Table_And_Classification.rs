@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Cocoon::Output::Cocoon_Emits_MainContext_Table_And_Classification` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Cocoon::Output::Cocoon_Emits_MainContext_Table_And_Classification`
+//!   of `Emit::Test`; the parent router contract applies.
 
 /// Checks the Cocoon emitter writes the typed `MainContext.ts` table with
 /// per-method classification, alias normalization, counts, manifest and
@@ -22,7 +23,8 @@ fn Fn() {
 	crate::Support::Cocoon::Write_Cocoon_Fixture::Fn(&WaterDir);
 
 	assert_eq!(
-		::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit cocoon"),
+		::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+			.expect("emit cocoon"),
 		1
 	);
 
@@ -64,5 +66,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

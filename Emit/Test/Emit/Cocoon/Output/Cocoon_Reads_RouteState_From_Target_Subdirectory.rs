@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Cocoon::Output::Cocoon_Reads_RouteState_From_Target_Subdirectory` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Cocoon::Output::Cocoon_Reads_RouteState_From_Target_Subdirectory` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks the Cocoon emitter reads `RouteState.json` from the `Target`
 /// subdirectory when the direct ledger is absent.
@@ -42,5 +43,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

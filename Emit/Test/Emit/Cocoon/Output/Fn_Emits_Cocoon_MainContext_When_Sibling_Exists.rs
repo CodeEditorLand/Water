@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Cocoon::Output::Fn_Emits_Cocoon_MainContext_When_Sibling_Exists` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Cocoon::Output::Fn_Emits_Cocoon_MainContext_When_Sibling_Exists` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks `Emit::Fn` writes the sibling `Cocoon/Configuration/Generated/`
 /// `MainContext.ts` when a Cocoon directory exists.
@@ -10,8 +11,10 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let Cocoon = Root.path().join("Element/Cocoon");
 
@@ -42,5 +45,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

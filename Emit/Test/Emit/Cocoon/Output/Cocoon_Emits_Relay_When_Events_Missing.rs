@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Cocoon::Output::Cocoon_Emits_Relay_When_Events_Missing` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Cocoon::Output::Cocoon_Emits_Relay_When_Events_Missing` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks the Cocoon emitter treats a missing `Harness/Events.json` as no
 /// observations: every declared method is still emitted as `Relay` with
@@ -25,7 +26,8 @@ fn Fn() {
 		.expect("remove events");
 
 	assert_eq!(
-		::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit cocoon"),
+		::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+			.expect("emit cocoon"),
 		1
 	);
 
@@ -52,5 +54,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

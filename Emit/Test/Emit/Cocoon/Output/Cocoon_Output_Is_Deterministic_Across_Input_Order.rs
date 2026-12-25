@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Cocoon::Output::Cocoon_Output_Is_Deterministic_Across_Input_Order` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `Cocoon::Output::Cocoon_Output_Is_Deterministic_Across_Input_Order`
+//!   of `Emit::Test`; the parent router contract applies.
 
 /// Checks the Cocoon emitter output is byte-identical when protocol, policy,
 /// events and route rows arrive in a different order.
@@ -96,7 +97,8 @@ fn Fn() {
 	)
 	.expect("rewrite route");
 
-	::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("re-emit cocoon");
+	::Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
+		.expect("re-emit cocoon");
 
 	assert_eq!(
 		First,
@@ -112,5 +114,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

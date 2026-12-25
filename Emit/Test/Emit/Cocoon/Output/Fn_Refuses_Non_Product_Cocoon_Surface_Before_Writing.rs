@@ -10,8 +10,10 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let Cocoon = Root.path().join("Element/Cocoon");
 
@@ -43,7 +45,9 @@ fn Fn() {
 	);
 
 	assert!(
-		!crate::Support::Override::Generated::Fn(&Mountain).join("Surfaces.rs").exists(),
+		!crate::Support::Override::Generated::Fn(&Mountain)
+			.join("Surfaces.rs")
+			.exists(),
 		"Mountain must not be written before the Cocoon gate passes"
 	);
 
@@ -54,5 +58,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
