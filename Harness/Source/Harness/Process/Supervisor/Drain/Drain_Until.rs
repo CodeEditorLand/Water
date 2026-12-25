@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Drain_Until` of `Harness::Harness::Process::Supervisor::Drain`; the parent router contract applies.
+//! - Leaf `Drain_Until` of `Harness::Harness::Process::Supervisor::Drain`; the
+//!   parent router contract applies.
 
 /// Drains every target until events arrive and then go quiet, accumulating
 /// each batch because `Shock::Shock::Drain` clears the store.

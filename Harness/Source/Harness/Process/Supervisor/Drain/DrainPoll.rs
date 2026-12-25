@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `DrainPoll` of `Harness::Harness::Process::Supervisor::Drain`; the parent router contract applies.
+//! - Leaf `DrainPoll` of `Harness::Harness::Process::Supervisor::Drain`; the
+//!   parent router contract applies.
 
 /// Delay between drain polls.
 pub(in crate::Harness::Process::Supervisor) const Const:Duration =

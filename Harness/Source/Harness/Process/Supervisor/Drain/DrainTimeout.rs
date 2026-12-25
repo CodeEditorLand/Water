@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `DrainTimeout` of `Harness::Harness::Process::Supervisor::Drain`; the parent router contract applies.
+//! - Leaf `DrainTimeout` of `Harness::Harness::Process::Supervisor::Drain`; the
+//!   parent router contract applies.
 
 /// Upper bound on waiting for activated extensions to produce events.
 pub(in crate::Harness::Process::Supervisor) const Const:Duration =
