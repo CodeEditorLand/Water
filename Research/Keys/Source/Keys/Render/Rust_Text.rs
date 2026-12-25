@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Rust_Text` of `ResearchKeys::Keys::Render`; the parent router contract applies.
-//! - `Fn(Rows)` builds the `Row` struct and `KEYS` const as `quote!` tokens
-//!   and formats them with `Hosted::Code::Pretty::Fn` under the fixed module
+//! - Leaf `Rust_Text` of `ResearchKeys::Keys::Render`; the parent router
+//!   contract applies.
+//! - `Fn(Rows)` builds the `Row` struct and `KEYS` const as `quote!` tokens and
+//!   formats them with `Hosted::Code::Pretty::Fn` under the fixed module
 //!   documentation header.
 //!
 //! ## Limits
@@ -59,24 +60,25 @@ pub(in crate::Keys) fn Fn(Rows:&[Row]) -> String {
 		})
 		.collect::<Vec<_>>();
 
-	let Tokens = quote! {
-		#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-		pub struct Row {
-			pub Kind: &'static str,
-			pub Key: &'static str,
-			pub Source: &'static str,
-			pub Shape: &'static str,
-			pub Method: &'static str,
-			pub Signature: &'static str,
-			pub Proposed: bool,
-			pub Gate: &'static str,
-			pub Provenance: &'static str,
-		}
+	Hosted::Code::Pretty::Fn(
+		quote! {
+			#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+			pub struct Row {
+				pub Kind: &'static str,
+				pub Key: &'static str,
+				pub Source: &'static str,
+				pub Shape: &'static str,
+				pub Method: &'static str,
+				pub Signature: &'static str,
+				pub Proposed: bool,
+				pub Gate: &'static str,
+				pub Provenance: &'static str,
+			}
 
-		pub const KEYS: &[Row] = &[#(#Items),*];
-	};
-
-	Hosted::Code::Pretty::Fn(Tokens, HEADER)
+			pub const KEYS: &[Row] = &[#(#Items),*];
+		},
+		HEADER,
+	)
 }
 
 use quote::quote;

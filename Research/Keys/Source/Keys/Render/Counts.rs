@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Counts` of `ResearchKeys::Keys::Render`; the parent router contract applies.
+//! - Leaf `Counts` of `ResearchKeys::Keys::Render`; the parent router contract
+//!   applies.
 
 /// Counts rows by one string field.
 pub(in crate::Keys) fn Fn<F>(Rows:&[Row], Field:F) -> BTreeMap<String, usize>
