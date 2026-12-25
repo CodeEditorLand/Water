@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Example::Example_Runs_Full_Loop` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Example::Example_Runs_Full_Loop` of `Water::Test::Assembly`; the
+//!   parent router contract applies.
 
 /// Asserts the full Example loop reports expected counts and writes its tile
 /// and clone files.
@@ -33,7 +34,9 @@ fn Fn() {
 
 	assert_eq!(Report.Digest.len(), 64);
 
-	assert!(Repository::Path::Fn::Fn(&Root, "R3", "Node/fs/readFileSync").exists());
+	assert!(
+		Repository::Path::Fn::Fn(&Root, "R3", "Node/fs/readFileSync").exists()
+	);
 
 	assert!(
 		Repository::Path::Clone::Fn(
@@ -60,7 +63,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -79,7 +81,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;
