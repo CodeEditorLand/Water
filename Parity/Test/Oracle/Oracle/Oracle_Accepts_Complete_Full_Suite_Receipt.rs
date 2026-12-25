@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Oracle::Oracle_Accepts_Complete_Full_Suite_Receipt` of `Parity::Test::Oracle`; the parent router contract applies.
+//! - Leaf `Oracle::Oracle_Accepts_Complete_Full_Suite_Receipt` of
+//!   `Parity::Test::Oracle`; the parent router contract applies.
 
 /// Proves a `status:full` receipt covering every parsed file, suite and test
 /// with zero failures turns the gap into `fullSuite:true` / `bounded:false`.
@@ -71,9 +72,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity::Oracle;
-
 use Hosted::JSON;

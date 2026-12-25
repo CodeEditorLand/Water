@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Oracle::Oracle_Refuses_Malformed_Execution_Receipt` of `Parity::Test::Oracle`; the parent router contract applies.
+//! - Leaf `Oracle::Oracle_Refuses_Malformed_Execution_Receipt` of
+//!   `Parity::Test::Oracle`; the parent router contract applies.
 
 /// Proves malformed, incomplete and count-inconsistent execution receipts
 /// refuse before any output is written.
@@ -14,7 +15,8 @@ fn Fn() {
 
 	std::fs::write(&Path, "{ not json").expect("write malformed execution");
 
-	let Error = Oracle::Fn::Fn(&Editor, &Water).expect_err("bad execution JSON");
+	let Error =
+		Oracle::Fn::Fn(&Editor, &Water).expect_err("bad execution JSON");
 
 	assert!(
 		Error.contains("OracleExecution.json"),
@@ -24,7 +26,8 @@ fn Fn() {
 	std::fs::write(&Path, json!({ "runner": "mocha" }).to_string())
 		.expect("write incomplete execution");
 
-	let Error = Oracle::Fn::Fn(&Editor, &Water).expect_err("incomplete execution");
+	let Error =
+		Oracle::Fn::Fn(&Editor, &Water).expect_err("incomplete execution");
 
 	assert!(
 		Error.contains("OracleExecution.json"),
@@ -63,9 +66,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity::Oracle;
-
 use Hosted::JSON;

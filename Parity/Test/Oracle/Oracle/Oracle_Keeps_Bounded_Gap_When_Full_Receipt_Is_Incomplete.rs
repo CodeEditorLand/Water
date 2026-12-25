@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Oracle::Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete` of `Parity::Test::Oracle`; the parent router contract applies.
+//! - Leaf `Oracle::Oracle_Keeps_Bounded_Gap_When_Full_Receipt_Is_Incomplete` of
+//!   `Parity::Test::Oracle`; the parent router contract applies.
 
 /// Proves a `status:full` receipt that does not cover every parsed file, suite
 /// and test cannot claim `gap.fullSuite:true`.
@@ -56,9 +57,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity::Oracle;
-
 use Hosted::JSON;

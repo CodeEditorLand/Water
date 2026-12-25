@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Oracle::Oracle_Summarizes_Diagnostics_And_Optional_Digests` of `Parity::Test::Oracle`; the parent router contract applies.
+//! - Leaf `Oracle::Oracle_Summarizes_Diagnostics_And_Optional_Digests` of
+//!   `Parity::Test::Oracle`; the parent router contract applies.
 
 /// Proves diagnostics are summarized to 64 rows and present input digests are
 /// recorded.
@@ -55,7 +56,10 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Count::Fn(&Value, "diagnostics"), Some(70));
 
-	assert_eq!(crate::Support::Count::Fn(&Value, "diagnosticsPresent"), Some(1));
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "diagnosticsPresent"),
+		Some(1)
+	);
 
 	assert_eq!(crate::Support::Count::Fn(&Value, "diagnosticsRows"), Some(70));
 
@@ -102,7 +106,9 @@ fn Fn() {
 
 	assert_eq!(
 		Digests.get("events").and_then(Value::as_str),
-		Some(Hosted::Digest::File::Fn(&Events).expect("events digest").as_str())
+		Some(
+			Hosted::Digest::File::Fn(&Events).expect("events digest").as_str()
+		)
 	);
 
 	assert_eq!(
@@ -123,9 +129,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity::Oracle;
-
 use Hosted::JSON;

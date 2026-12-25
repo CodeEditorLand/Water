@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Oracle::Oracle_Writes_Deterministic_Metadata_Receipt` of `Parity::Test::Oracle`; the parent router contract applies.
+//! - Leaf `Oracle::Oracle_Writes_Deterministic_Metadata_Receipt` of
+//!   `Parity::Test::Oracle`; the parent router contract applies.
 
 /// Proves the oracle writes deterministic metadata and receipt with the
 /// explicit execution gap.
@@ -26,7 +27,10 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Count::Fn(&Value, "corroboration"), Some(4));
 
-	assert_eq!(crate::Support::Count::Fn(&Value, "corroborationInteractive"), Some(1));
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "corroborationInteractive"),
+		Some(1)
+	);
 
 	assert_eq!(crate::Support::Count::Fn(&Value, "corroborationMock"), Some(1));
 
@@ -34,7 +38,10 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Count::Fn(&Value, "diagnostics"), Some(0));
 
-	assert_eq!(crate::Support::Count::Fn(&Value, "diagnosticsPresent"), Some(0));
+	assert_eq!(
+		crate::Support::Count::Fn(&Value, "diagnosticsPresent"),
+		Some(0)
+	);
 
 	assert_eq!(crate::Support::Count::Fn(&Value, "diagnosticsRows"), Some(0));
 
@@ -190,9 +197,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity::Oracle;
-
 use Hosted::JSON;

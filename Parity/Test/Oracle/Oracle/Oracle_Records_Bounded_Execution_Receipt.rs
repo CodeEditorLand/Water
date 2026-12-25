@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Oracle::Oracle_Records_Bounded_Execution_Receipt` of `Parity::Test::Oracle`; the parent router contract applies.
+//! - Leaf `Oracle::Oracle_Records_Bounded_Execution_Receipt` of
+//!   `Parity::Test::Oracle`; the parent router contract applies.
 
 /// Proves a supplied `OracleExecution.json` is summarized, digested and turns
 /// the gap into a bounded execution gap while keeping `fullSuite:false`.
@@ -159,9 +160,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity::Oracle;
-
 use Hosted::JSON;
