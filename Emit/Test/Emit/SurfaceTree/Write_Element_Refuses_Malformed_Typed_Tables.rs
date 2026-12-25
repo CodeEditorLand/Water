@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `SurfaceTree::Write_Element_Refuses_Malformed_Typed_Tables` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `SurfaceTree::Write_Element_Refuses_Malformed_Typed_Tables` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks malformed optional table artifacts refuse before any Wind file is
 /// written.
@@ -10,8 +11,10 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, _Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let Wind = Root.path().join("Element/Wind");
 
@@ -71,5 +74,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

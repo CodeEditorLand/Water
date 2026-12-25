@@ -10,8 +10,10 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, _Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let Wind = Root.path().join("Element/Wind");
 
@@ -36,7 +38,8 @@ fn Fn() {
 	)
 	.expect("write policy");
 
-	::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind").expect("emit");
+	::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+		.expect("emit");
 
 	let Out = Wind.join("Configuration/Generated");
 
@@ -67,5 +70,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

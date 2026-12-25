@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `SurfaceTree::Write_Element_Emits_Typed_Tables_From_Water_Ledgers` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `SurfaceTree::Write_Element_Emits_Typed_Tables_From_Water_Ledgers` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks the explicit `SurfaceTree::Write_Element::Fn` tree carries the typed
 /// policy, shortcut, UI and protocol tables from Water's ledger artifacts,
@@ -15,7 +16,10 @@ fn Fn() {
 	let Second = "VSCodeAPI/window/showWarningMessage";
 
 	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
-		&[crate::Support::Fixture::Row::Fn(First, "exact"), crate::Support::Fixture::Row::Fn(Second, "exact")],
+		&[
+			crate::Support::Fixture::Row::Fn(First, "exact"),
+			crate::Support::Fixture::Row::Fn(Second, "exact"),
+		],
 		Some(&[First, Second]),
 	);
 
@@ -255,5 +259,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

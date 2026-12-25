@@ -11,8 +11,10 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, _Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let Wind = Root.path().join("Element/Wind");
 
@@ -29,10 +31,12 @@ fn Fn() {
 		&[Surface.to_string(), "workspace.save".to_string()],
 	);
 
-	let Count = ::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
-		.expect("emit");
-
-	assert_eq!(Count, 3, "SurfaceTable, Module and override README");
+	assert_eq!(
+		::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+			.expect("emit"),
+		3,
+		"SurfaceTable, Module and override README"
+	);
 
 	let Out = Wind.join("Configuration/Generated");
 
@@ -113,5 +117,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

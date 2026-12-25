@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `SurfaceTree::Fn_Emits_No_Shared_Surface_Tree` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `SurfaceTree::Fn_Emits_No_Shared_Surface_Tree` of `Emit::Test`; the
+//!   parent router contract applies.
 
 /// Checks `Emit::Fn` emits no shared TypeScript surface tree:
 /// `SurfaceTree::Elements::Fn()` is empty, so neither Wind nor other Elements
@@ -12,8 +13,10 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	std::fs::write(WaterDir.join("SurfaceTable.json"), format!(
 		r#"{{"surfaces":[{{"declared":true,"id":"{Surface}","kind":"callable","name":"registerHoverProvider","namespace":"VSCodeAPI/languages","observed":true,"surface":"{Surface}"}}]}}"#
@@ -100,5 +103,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

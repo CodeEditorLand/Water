@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `SurfaceTree::Tree_Contract_Declares_Element_Trees` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `SurfaceTree::Tree_Contract_Declares_Element_Trees` of `Emit::Test`;
+//!   the parent router contract applies.
 
 /// Checks the declared per-Element Generated/Override tree contract.
 #[test]
@@ -23,7 +24,8 @@ fn Fn() {
 
 	assert_eq!(Cocoon.Features, "Water_Generated");
 
-	let Mountain = ::Emit::Tree::For::Fn("Mountain").expect("Mountain contract");
+	let Mountain =
+		::Emit::Tree::For::Fn("Mountain").expect("Mountain contract");
 
 	assert_eq!(Mountain.Owner, "Water Emit");
 
@@ -71,5 +73,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

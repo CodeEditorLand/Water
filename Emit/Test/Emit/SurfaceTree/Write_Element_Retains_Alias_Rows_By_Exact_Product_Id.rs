@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `SurfaceTree::Write_Element_Retains_Alias_Rows_By_Exact_Product_Id` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `SurfaceTree::Write_Element_Retains_Alias_Rows_By_Exact_Product_Id`
+//!   of `Emit::Test`; the parent router contract applies.
 
-/// Proves `SurfaceTree::Write_Element::Fn` retains a dictionary alias row by its
-/// exact product `id` even when only the canonical `surface` is not a
+/// Proves `SurfaceTree::Write_Element::Fn` retains a dictionary alias row by
+/// its exact product `id` even when only the canonical `surface` is not a
 /// `ProductTile`, while dropping rows that are not product-relevant.
 #[test]
 fn Fn() {
@@ -38,12 +39,16 @@ fn Fn() {
 	)
 	.expect("write surface table");
 
-	crate::Support::Fixture::Write_RouteState::Fn(&WaterDir, &[AliasID.to_string()]);
+	crate::Support::Fixture::Write_RouteState::Fn(
+		&WaterDir,
+		&[AliasID.to_string()],
+	);
 
-	let Count = ::Emit::SurfaceTree::Write_Element::Fn(&Element, &WaterDir, "Wind")
-		.expect("write element surface tree");
-
-	assert!(Count >= 1);
+	assert!(
+		::Emit::SurfaceTree::Write_Element::Fn(&Element, &WaterDir, "Wind")
+			.expect("write element surface tree")
+			>= 1
+	);
 
 	let Table = std::fs::read_to_string(
 		Element.join("Configuration/Generated/SurfaceTable.ts"),
@@ -64,5 +69,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};

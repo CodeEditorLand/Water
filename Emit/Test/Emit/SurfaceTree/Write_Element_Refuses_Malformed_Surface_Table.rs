@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `SurfaceTree::Write_Element_Refuses_Malformed_Surface_Table` of `Emit::Test`; the parent router contract applies.
+//! - Leaf `SurfaceTree::Write_Element_Refuses_Malformed_Surface_Table` of
+//!   `Emit::Test`; the parent router contract applies.
 
 /// Checks `SurfaceTree::Write_Element::Fn` refuses a malformed shared surface
 /// table.
@@ -10,8 +11,10 @@
 fn Fn() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
-	let (Root, _Mountain, WaterDir) =
-		crate::Support::Fixture::Setup::Fn(&[crate::Support::Fixture::Row::Fn(Surface, "exact")], Some(&[Surface]));
+	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
+		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+		Some(&[Surface]),
+	);
 
 	let Wind = Root.path().join("Element/Wind");
 
@@ -25,8 +28,9 @@ fn Fn() {
 	)
 	.expect("write surface table");
 
-	let Error = ::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
-		.expect_err("must refuse");
+	let Error =
+		::Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+			.expect_err("must refuse");
 
 	assert!(
 		Error.contains("SurfaceTable_Invalid:kind:weird"),
@@ -40,5 +44,6 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
+
 use tempfile::TempDir;
 use ::Emit::{Emit, Write};
