@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Process::Live_Socket_Reader_Feeds_Durable_Store` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Process::Live_Socket_Reader_Feeds_Durable_Store` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves the live Unix-socket reader feeds rows into the durable store and
 /// removes the socket on stop.
@@ -12,8 +13,10 @@ async fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
 
 	let Store = Arc::new(Mutex::new(
-		::Events::Ledger::Durable::Store::Struct::Open(&Dir.path().join("Events.redb"))
-			.unwrap(),
+		::Events::Ledger::Durable::Store::Struct::Open(
+			&Dir.path().join("Events.redb"),
+		)
+		.unwrap(),
 	));
 
 	let mut Guard = Live::Start::Fn(Dir.path(), Store.clone()).unwrap();
@@ -22,8 +25,10 @@ async fn Fn() {
 
 	let Meta = crate::Support::EventMeta::Fn("pid:11", "probe");
 
-	let Row =
-		::Events::Record::Row::Struct::From_Value(&crate::Support::EventRow::Fn("Socket/A", 11)).unwrap();
+	let Row = ::Events::Record::Row::Struct::From_Value(
+		&crate::Support::EventRow::Fn("Socket/A", 11),
+	)
+	.unwrap();
 
 	let Line = ::Events::Socket::Live::Encode::Fn(11, &Meta, &Row);
 

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Process::Supervisor_Store_Open_Returns_Empty_Mark` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Process::Supervisor_Store_Open_Returns_Empty_Mark` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves the supervisor opens the durable store under `WaterDir` and reports
 /// the empty last mark on a fresh directory.

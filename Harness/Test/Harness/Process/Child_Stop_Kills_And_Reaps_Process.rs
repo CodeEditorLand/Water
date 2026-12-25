@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Process::Child_Stop_Kills_And_Reaps_Process` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Process::Child_Stop_Kills_And_Reaps_Process` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Child::Guard::Stop` kills and reaps a process and is idempotent.
 #[cfg(unix)]

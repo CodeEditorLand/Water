@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Process::Supervisor_Store_Open_Reports_Last_Mark_After_Append` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Process::Supervisor_Store_Open_Reports_Last_Mark_After_Append` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Supervisor::Store_Open` reports the last `(session, seq)` mark
 /// after rows are appended and the store is reopened.
@@ -18,14 +19,17 @@ fn Fn() {
 	let Session = {
 		let mut Ledger = Store.lock().unwrap();
 
-		let Session =
-			Ledger.Register(&crate::Support::EventMeta::Fn("ws://target/1", "probe")).unwrap();
+		let Session = Ledger
+			.Register(&crate::Support::EventMeta::Fn("ws://target/1", "probe"))
+			.unwrap();
 
 		Ledger
 			.Append(
 				Session,
-				&[::Events::Record::Row::Struct::From_Value(&crate::Support::EventRow::Fn("A", 1))
-					.unwrap()],
+				&[::Events::Record::Row::Struct::From_Value(
+					&crate::Support::EventRow::Fn("A", 1),
+				)
+				.unwrap()],
 			)
 			.unwrap();
 

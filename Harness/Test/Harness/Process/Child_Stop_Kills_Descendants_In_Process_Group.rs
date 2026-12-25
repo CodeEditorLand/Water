@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Process::Child_Stop_Kills_Descendants_In_Process_Group` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Process::Child_Stop_Kills_Descendants_In_Process_Group` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Child::Guard::Stop` kills descendants in the process group.
 #[cfg(unix)]

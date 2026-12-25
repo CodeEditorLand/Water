@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Process::Logs_Capture_Copies_ExtHost_And_Server_Logs_Into_Harness` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Process::Logs_Capture_Copies_ExtHost_And_Server_Logs_Into_Harness`
+//!   of `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Logs::Capture` copies ExtHost and server remote logs into the
 /// harness directory.
