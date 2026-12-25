@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Function` of `LibraryExtension::Synthetic::Codegen::Comments`; the parent router contract applies.
+//! - Leaf `Function` of `LibraryExtension::Synthetic::Codegen::Comments`; the
+//!   parent router contract applies.
 
 /// Synthetic function name for the schema-derived comments controller call.
 pub(in crate::Synthetic::Codegen) const Const:&str =
