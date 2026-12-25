@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Scenarios_From_Package` of `Parity::Parity::UI::Scenarios`; the parent router contract applies.
+//! - Leaf `Scenarios_From_Package` of `Parity::Parity::UI::Scenarios`; the
+//!   parent router contract applies.
 
 /// Builds deterministic scenarios from `contributes.commands`, `menus` and
 /// `views`.

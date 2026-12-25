@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Slashed` of `Parity::Parity::UI::Scenarios`; the parent router contract applies.
+//! - Leaf `Slashed` of `Parity::Parity::UI::Scenarios`; the parent router
+//!   contract applies.
 
 /// A path as portable serialized text: a Windows verbatim `\\?\` prefix is
 /// dropped and separators are forward slashes on every host.

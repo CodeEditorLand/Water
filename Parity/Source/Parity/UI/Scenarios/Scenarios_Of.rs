@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Scenarios_Of` of `Parity::Parity::UI::Scenarios`; the parent router contract applies.
+//! - Leaf `Scenarios_Of` of `Parity::Parity::UI::Scenarios`; the parent router
+//!   contract applies.
 
 /// Loads generated scenarios from `UI.json`, `UIScenarios.json` or a package's
 /// `contributes` (`commands`, `menus`, `views`).
