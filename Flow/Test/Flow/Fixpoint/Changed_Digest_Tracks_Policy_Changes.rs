@@ -11,7 +11,8 @@
 fn Fn() {
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
-	let First = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("first flow");
+	let First =
+		Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("first flow");
 
 	let First_Digest = First
 		.pointer("/passes/0/digest")
@@ -22,7 +23,8 @@ fn Fn() {
 	JSON::Write::Fn(&Dir.join("Policy.json"), &json!({ "surfaces": [] }))
 		.expect("write Policy.json");
 
-	let Second = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("second flow");
+	let Second =
+		Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("second flow");
 
 	let Second_Digest = Second
 		.pointer("/passes/0/digest")
@@ -47,7 +49,8 @@ fn Fn() {
 	)
 	.expect("rewrite Policy.json");
 
-	let Third = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("third flow");
+	let Third =
+		Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 3).expect("third flow");
 
 	let Third_Digest = Third
 		.pointer("/passes/0/digest")
@@ -71,7 +74,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::JSON;
-use Flow::{Selfcheck};
+use Flow::Selfcheck;
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

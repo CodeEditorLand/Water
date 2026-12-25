@@ -1,15 +1,15 @@
 # [Water][Water] 💧 - Deep Dive
 
-[**Water**][Water] 💧 is the Splash repository and probe of the [**Land**][Land] 🏞️ Code Editor. This
-document is the module-by-module reference for the [Water][Water] 💧 model crate under
-`Configuration/Source/`: the sixteen module directories, their files, data
-shapes, contracts, refusals, limits and gates, plus the supporting row modules
-that complete the crate.
+[**Water**][Water] 💧 is the Splash repository and probe of the
+[**Land**][Land] 🏞️ Code Editor. This document is the module-by-module reference
+for the [Water][Water] 💧 model crate under `Configuration/Source/`: the sixteen
+module directories, their files, data shapes, contracts, refusals, limits and
+gates, plus the supporting row modules that complete the crate.
 
-Paths are relative to the [Water][Water] 💧 Element root. `<Mountain>`, `<Vine>`,
-`<Cocoon>`, `<Wind>`, `<Rest>` and `<Common>` are placeholders for sibling
-Element roots. `Target/` is the [Water][Water] 💧 output directory and repository root by
-convention.
+Paths are relative to the [Water][Water] 💧 Element root. `<Mountain>`,
+`<Vine>`, `<Cocoon>`, `<Wind>`, `<Rest>` and `<Common>` are placeholders for
+sibling Element roots. `Target/` is the [Water][Water] 💧 output directory and
+repository root by convention.
 
 ---
 
@@ -40,17 +40,17 @@ convention.
 ## CLI 📟
 
 The parser tree and the dispatch. `CLI.rs` declares `Root`, `Run`, `Verb` and
-`Version`; `CLI::Root::Struct` is the clap parser named [`Water`][Water] 💧 with one
-optional verb, and `CLI::Run::Fn` dispatches each parsed verb to the crate that
-owns it.
+`Version`; `CLI::Root::Struct` is the clap parser named [`Water`][Water] 💧 with
+one optional verb, and `CLI::Run::Fn` dispatches each parsed verb to the crate
+that owns it.
 
 ### Files 📁
 
 | Path                                           | Role                                                                                                                                                      |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/CLI.rs`                  | Declaration file: exposes `Root`, `Run`, `Verb` and `Version`.                                                                                            |
-| `Configuration/Source/CLI/Root.rs`             | `Struct`: the clap root parser [`Water`][Water] 💧 with one optional `Verb`; no global flags.                                                                         |
-| `Configuration/Source/CLI/Verb.rs`             | `Enum`: the closed set of [Water][Water] 💧 verbs, one variant per command spelling.                                                                                  |
+| `Configuration/Source/CLI/Root.rs`             | `Struct`: the clap root parser [`Water`][Water] 💧 with one optional `Verb`; no global flags.                                                             |
+| `Configuration/Source/CLI/Verb.rs`             | `Enum`: the closed set of [Water][Water] 💧 verbs, one variant per command spelling.                                                                      |
 | `Configuration/Source/CLI/Run.rs`              | `Fn`: the exhaustive dispatcher; `None` returns `Ok(())` without doing anything.                                                                          |
 | `Configuration/Source/CLI/Version.rs`          | `Identity`: version string from `LAND_BUILD_IDENTITY` when emitted, else `CARGO_PKG_VERSION`.                                                             |
 | `Configuration/Source/CLI/Run/Drain.rs`        | Drains in-memory events from inspector targets, folds events, and runs `Splash::Run`.                                                                     |
@@ -72,11 +72,12 @@ owns it.
 - `CLI::Run::Fn` matches `CLI::Verb::Enum` exhaustively; a verb cannot be parsed
   and silently ignored. A verb failure returns its error, `Main` prints
   `Error: <cause>` and exits 1.
-- `Emit --Check` is the R22 gate: it emits into a temporary [Mountain][Mountain] ⛰️ tree, seeds
-  authored override modules from the committed tree, and compares the declared
-  `<Mountain>/Configuration/Generated/Water` tree and, when a [Water][Water] 💧 overlay
-  exists, the `<Mountain>/Configuration/Override/Water` tree with the committed
-  trees. An absent committed tree is not a difference.
+- `Emit --Check` is the R22 gate: it emits into a temporary
+  [Mountain][Mountain] ⛰️ tree, seeds authored override modules from the
+  committed tree, and compares the declared
+  `<Mountain>/Configuration/Generated/Water` tree and, when a [Water][Water] 💧
+  overlay exists, the `<Mountain>/Configuration/Override/Water` tree with the
+  committed trees. An absent committed tree is not a difference.
 - `VSCode` writes `Fabric.json`, `Dictionary.json`, `Protocol.json`,
   `Promoter.json`, `Parameters.json`, `UI.json` and one tile into the
   repository. `Drain` runs `Shock::Shock::MultiDrain` and `Splash::Run` over the
@@ -95,8 +96,9 @@ owns it.
 
 ## Export 📦
 
-[Water][Water] 💧's custom export dialect and payload contracts, scanned by [Exchange][Exchange] 🔁. The
-two constants declare the parity dialect and its three payload contracts.
+[Water][Water] 💧's custom export dialect and payload contracts, scanned by
+[Exchange][Exchange] 🔁. The two constants declare the parity dialect and its
+three payload contracts.
 
 ### Files 📁
 
@@ -704,8 +706,8 @@ The conversion is total.
 ## VSCode 🧩
 
 The `VS Code` repository adapter: parse the vendored tree into a `Fabric` and a
-`Report` of counts. The parser itself lives in [Rest][Rest] ⛱️ (`Rest::Schema`); [Water][Water] 💧
-reaches it through the `Schema` re-export facade.
+`Report` of counts. The parser itself lives in [Rest][Rest] ⛱️ (`Rest::Schema`);
+[Water][Water] 💧 reaches it through the `Schema` re-export facade.
 
 ### Files 📁
 
@@ -728,11 +730,12 @@ reaches it through the `Schema` re-export facade.
 
 ### Contract 📜
 
-- `Parse::Fn` prefers [Rest][Rest] ⛱️'s declared fact tables under `<Rest>/Generated/Fact/`
-  when `vscode-dts.json`, `vscode-protocol.json` and `vscode-schema.json` are
-  all present. It reads those files instead of parsing `vscode.d.ts`,
-  `extHost.protocol.ts`, `languageFeatures.ts` or `extHost.api.impl.ts`, and
-  falls back to the OXC parse path when any of the three tables is absent.
+- `Parse::Fn` prefers [Rest][Rest] ⛱️'s declared fact tables under
+  `<Rest>/Generated/Fact/` when `vscode-dts.json`, `vscode-protocol.json` and
+  `vscode-schema.json` are all present. It reads those files instead of parsing
+  `vscode.d.ts`, `extHost.protocol.ts`, `languageFeatures.ts` or
+  `extHost.api.impl.ts`, and falls back to the OXC parse path when any of the
+  three tables is absent.
 - It locates the Land root by walking `Repo`'s ancestors for the fact directory;
   it never reads facts from a hard-coded checkout path.
 - It builds `Port` and `Wire` rows for each `VSCodeAPI/<Namespace>/<Name>`
@@ -756,15 +759,16 @@ reaches it through the `Schema` re-export facade.
 
 ### Limits ⚠️
 
-- The declared fact tables are generated at runtime by [Rest][Rest] ⛱️'s `facts` verb and
-  may be absent; absence of any one of the three tables falls back to the full
-  parse.
+- The declared fact tables are generated at runtime by [Rest][Rest] ⛱️'s `facts`
+  verb and may be absent; absence of any one of the three tables falls back to
+  the full parse.
 - `vscode-api.json` and `vscode-types.json` are not read here: the Dts
   inventory, protocol inventory and schema model carry the counts and the
   `languages` methods this adapter needs.
 - Declaration and shape counts come from OXC AST nodes via
   `Schema::Schema::Inventory::{Dts, Protocol}::Struct` (or the same inventory
-  serialized by [Rest][Rest] ⛱️); feature directories are only counted, not inspected.
+  serialized by [Rest][Rest] ⛱️); feature directories are only counted, not
+  inspected.
 - `Parse` reads `languageFeatures.ts` and `extHost.api.impl.ts` only when both
   exist; otherwise it returns an empty method list.
 
@@ -906,8 +910,8 @@ The selfcheck gate names and order are: `coverage`, `route`, `route_state`,
 - [README.md](./README.md) - current shape, source map, boundaries and commands
 - [Architecture.md](./Architecture.md) - model, pipelines, generated trees and
   ownership boundaries
-- [README.md](../../README.md) - [Water][Water] 💧 Element overview, integration and CLI
-  reference
+- [README.md](../../README.md) - [Water][Water] 💧 Element overview, integration
+  and CLI reference
 - [Emit/README.md](../../Emit/README.md) - emitted contract and override overlay
 - [Harness/README.md](../../Harness/README.md) - live server pipeline
 - [Node/README.md](../../Node/README.md) - Node patch, build and provision

@@ -23,10 +23,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Policy::Test_Source::Relative::Fn(
-			Editor,
-			&Root.join("Sample.test.ts")
-		),
+		Policy::Test_Source::Relative::Fn(Editor, &Root.join("Sample.test.ts")),
 		"src/vs/workbench/api/test/Sample.test.ts"
 	);
 

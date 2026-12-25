@@ -86,4 +86,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use Emit::{Write};
+use Emit::Write;

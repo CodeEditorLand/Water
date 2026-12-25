@@ -43,8 +43,7 @@ pub fn Fn(
 		};
 
 		for Item in Items {
-			let Ok(Row) = Events::Record::Row::Struct::From_Value(&Item)
-			else {
+			let Ok(Row) = Events::Record::Row::Struct::From_Value(&Item) else {
 				continue;
 			};
 

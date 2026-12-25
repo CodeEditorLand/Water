@@ -5,9 +5,9 @@
 //! - Leaf `Events::Events_From_Store_Exports_Full_Ledger` of
 //!   `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Harness_Events::From_Store` exports the full durable ledger: every session
-/// is grouped by its recorded path, including sessions not named in `Target`,
-/// with matching `counts` and flattened `events`.
+/// Proves `Harness_Events::From_Store` exports the full durable ledger: every
+/// session is grouped by its recorded path, including sessions not named in
+/// `Target`, with matching `counts` and flattened `events`.
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();
@@ -67,7 +67,8 @@ fn Fn() {
 
 	let Target = vec!["ws://target/1".to_string()];
 
-	let Value = Harness_Events::From_Store::Fn(&Context, &Target, &Store).unwrap();
+	let Value =
+		Harness_Events::From_Store::Fn(&Context, &Target, &Store).unwrap();
 
 	let Drained = Value["drained"].as_array().unwrap();
 

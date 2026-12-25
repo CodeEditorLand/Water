@@ -10,8 +10,8 @@ pub(in crate::Source::Events) fn Fn(
 
 	Path:&Path,
 ) -> Result<Observed_Row, String> {
-	let Row = Events::Record::Row::Struct::From_Value_Observed(Event)
-		.map_err(|Error| {
+	let Row = Events::Record::Row::Struct::From_Value_Observed(Event).map_err(
+		|Error| {
 			format!(
 				"Events_Invalid: {}: {}",
 				Path.display(),
@@ -23,7 +23,8 @@ pub(in crate::Source::Events) fn Fn(
 					_ => "event Stack is not an array",
 				})
 			)
-		})?;
+		},
+	)?;
 
 	Ok(Observed_Row { Port:Row.Port, Stack:Row.Stack })
 }

@@ -43,18 +43,16 @@ use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use Hosted::{Code, JSON};
-use Reverse::{
-	Identity::{
-		Aliases,
-		Callable,
-		Declared,
-		Gate,
-		Normalize,
-		Preferred,
-		Status,
-		Symbols,
-		Union,
-	},
+use Reverse::Identity::{
+	Aliases,
+	Callable,
+	Declared,
+	Gate,
+	Normalize,
+	Preferred,
+	Status,
+	Symbols,
+	Union,
 };
 use Schema::Schema::Shape::{
 	Field::Struct as Field,

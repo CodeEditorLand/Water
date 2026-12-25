@@ -28,9 +28,8 @@ fn Fn() {
 	)
 	.expect("write surface table");
 
-	let Error =
-		Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
-			.expect_err("must refuse");
+	let Error = Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
+		.expect_err("must refuse");
 
 	assert!(
 		Error.contains("SurfaceTable_Invalid:kind:weird"),
@@ -46,4 +45,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use Emit::{Write};
+use Emit::Write;

@@ -39,10 +39,9 @@ fn Fn() {
 
 	// The emitted map is exactly the schema's first-overload parameter map
 	// derived from fixture facts (no hardcoded API list).
-	let Expected = serde_json::to_value(
-		Schema::Schema::Operation::API_Params::Fn(&Model),
-	)
-	.expect("API_Params serializes");
+	let Expected =
+		serde_json::to_value(Schema::Schema::Operation::API_Params::Fn(&Model))
+			.expect("API_Params serializes");
 
 	assert_eq!(API, Expected);
 

@@ -4,8 +4,8 @@
 //!
 //! - Leaf `Events::Events_Merge_Into_Store_Dedupes_Live_Rows_And_Records_Target` of `Harness::Test::Harness`; the parent router contract applies.
 
-/// Proves `Harness_Events::Merge` dedupes live rows, records the drain target session
-/// and persists across reopen.
+/// Proves `Harness_Events::Merge` dedupes live rows, records the drain target
+/// session and persists across reopen.
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().unwrap();

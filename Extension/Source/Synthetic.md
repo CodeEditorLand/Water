@@ -63,7 +63,8 @@
   `Provider`, `DocumentSelector`, `Metadata`, `SemanticTokensLegend`); any other
   type becomes `undefined`, and the sample is built as an OXC AST expression.
 - Parameter names and optionality are carried but not used by `Sample_Arg`,
-  apart from rest detection ([`Rest`][Rest] ⛱️), which becomes a spread argument.
+  apart from rest detection ([`Rest`][Rest] ⛱️), which becomes a spread
+  argument.
 - `Model.API` truncates an argument list only when a first-overload entry exists
   and has fewer parameters than the signature.
 - Only `comments.createCommentController` is emitted as an extra API call site;

@@ -14,9 +14,13 @@ async fn Fn() {
 	std::fs::create_dir_all(Editor.path().join("src")).unwrap();
 
 	assert_eq!(
-		Harness::Harness::Fn(Editor.path(), tempfile::tempdir().unwrap().path(), 9333)
-			.await
-			.unwrap_err(),
+		Harness::Harness::Fn(
+			Editor.path(),
+			tempfile::tempdir().unwrap().path(),
+			9333
+		)
+		.await
+		.unwrap_err(),
 		"Editor_Package_Missing"
 	);
 }

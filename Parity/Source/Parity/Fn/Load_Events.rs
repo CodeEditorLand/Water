@@ -60,9 +60,10 @@ pub(super) fn Fn(
 			continue;
 		};
 
-		let Parsed = Events::Record::Row::Struct::From_Value(Row).map_err(
-			|Error| format!("{}: event {}: {}", Path.display(), Index, Error),
-		)?;
+		let Parsed =
+			Events::Record::Row::Struct::From_Value(Row).map_err(|Error| {
+				format!("{}: event {}: {}", Path.display(), Index, Error)
+			})?;
 
 		let Record = Record {
 			ArgsBytes:Parsed.ArgsBytes,

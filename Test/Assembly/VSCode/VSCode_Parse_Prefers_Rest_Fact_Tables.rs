@@ -36,20 +36,18 @@ fn Fn() {
 
 	std::fs::write(
 		Facts.join("vscode-dts.json"),
-		serde_json::to_string_pretty(
-			&Schema::Schema::Inventory::Dts::Struct {
-				Namespaces:2,
+		serde_json::to_string_pretty(&Schema::Schema::Inventory::Dts::Struct {
+			Namespaces:2,
 
-				Declarations:3,
+			Declarations:3,
 
-				Members:4,
+			Members:4,
 
-				Surface:vec![
-					("workspace".to_string(), "openTextDocument".to_string()),
-					("env".to_string(), "appName".to_string()),
-				],
-			},
-		)
+			Surface:vec![
+				("workspace".to_string(), "openTextDocument".to_string()),
+				("env".to_string(), "appName".to_string()),
+			],
+		})
 		.unwrap(),
 	)
 	.unwrap();

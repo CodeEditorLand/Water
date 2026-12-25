@@ -21,4 +21,4 @@ pub(crate) fn Fn(Candidate:&str, Match:&str) -> String {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use Emit::{Write};
+use Emit::Write;

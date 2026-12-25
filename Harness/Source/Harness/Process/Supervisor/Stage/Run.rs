@@ -51,7 +51,12 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 		let mut Ledger =
 			Store.lock().map_err(|_| "Events_Store_Poisoned".to_string())?;
 
-		crate::Harness::Events::Merge::Fn(&mut Ledger, Mark, &Target, &Drained)?;
+		crate::Harness::Events::Merge::Fn(
+			&mut Ledger,
+			Mark,
+			&Target,
+			&Drained,
+		)?;
 	}
 
 	let Context = crate::Harness::Events::Context::Struct {

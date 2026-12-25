@@ -23,4 +23,4 @@ pub(crate) fn Fn(WaterDir:&Path, Rows:&[String]) {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use Emit::{Write};
+use Emit::Write;

@@ -97,8 +97,7 @@ fn Fn() {
 	)
 	.expect("rewrite route");
 
-	Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
-		.expect("re-emit cocoon");
+	Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("re-emit cocoon");
 
 	assert_eq!(
 		First,
@@ -116,4 +115,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use Emit::{Write};
+use Emit::Write;

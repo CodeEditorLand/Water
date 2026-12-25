@@ -1,13 +1,14 @@
 # [Water][Water] 💧 \ Harness: live VS Code server orchestration
 
-`Harness` is the end-to-end live-run harness for the [Water][Water] 💧 probe. One call runs
-the whole chain and returns the drained events as JSON:
+`Harness` is the end-to-end live-run harness for the [Water][Water] 💧 probe.
+One call runs the whole chain and returns the drained events as JSON:
 
 ```rust
 Harness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, String>
 ```
 
-- [`Editor`][Editor] 💻: the VS Code checkout (`Dependency/Microsoft/Dependency/Editor`).
+- [`Editor`][Editor] 💻: the VS Code checkout
+  (`Dependency/Microsoft/Dependency/Editor`).
 - `WaterDir`: the harness output root, normally `Element/Water/Target`.
 - `Port`: the node inspector port (`127.0.0.1:<Port>`).
 
@@ -23,8 +24,8 @@ Harness::Harness::Fn(Editor, WaterDir, Port).await -> Result<serde_json::Value, 
    `out/server-main.js`) and `extensions.manifest.json`. The harness prints
    `server reused` in that case. Set `WATER_REBUILD=1` to force
    `Rest::Server::Run::Fn::Fn`, which prints `server built`. A build runs as a
-   library, not through the [Rest][Rest] ⛱️ CLI, from `Element/Rest` under a serialised
-   working-directory guard.
+   library, not through the [Rest][Rest] ⛱️ CLI, from `Element/Rest` under a
+   serialised working-directory guard.
 4. **Synthetic** (`Harness::Harness::Synthetic`): when `<WaterDir>/Schema.json`
    exists, the harness builds `Extension::Build::Synthetic::Fn::Fn` into
    `<server-root>/extensions/water-probe` before launch. Otherwise the stage is
@@ -153,9 +154,9 @@ produced in either process are drained.
 ## Rule
 
 Every `.ts`/`.js` that is included, parsed, read, ingested or run from Rust must
-be compiled by [Rest][Rest] ⛱️ and live beside the `.rs` file that uses it. This crate
-builds no JavaScript in Rust and shells out only to `node`, the external runtime
-the harness exists to drive.
+be compiled by [Rest][Rest] ⛱️ and live beside the `.rs` file that uses it. This
+crate builds no JavaScript in Rust and shells out only to `node`, the external
+runtime the harness exists to drive.
 
 ---
 

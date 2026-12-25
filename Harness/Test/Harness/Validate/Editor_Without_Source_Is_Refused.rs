@@ -13,9 +13,13 @@ async fn Fn() {
 	std::fs::write(Editor.path().join("package.json"), "{}").unwrap();
 
 	assert_eq!(
-		Harness::Harness::Fn(Editor.path(), tempfile::tempdir().unwrap().path(), 9333)
-			.await
-			.unwrap_err(),
+		Harness::Harness::Fn(
+			Editor.path(),
+			tempfile::tempdir().unwrap().path(),
+			9333
+		)
+		.await
+		.unwrap_err(),
 		"Editor_Source_Missing"
 	);
 }

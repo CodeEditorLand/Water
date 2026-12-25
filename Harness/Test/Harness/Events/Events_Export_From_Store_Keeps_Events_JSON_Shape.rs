@@ -52,7 +52,8 @@ fn Fn() {
 
 	let Target = vec!["ws://target/1".to_string()];
 
-	let Value = Harness_Events::From_Store::Fn(&Context, &Target, &Store).unwrap();
+	let Value =
+		Harness_Events::From_Store::Fn(&Context, &Target, &Store).unwrap();
 
 	let Expected_Keys = [
 		"counts",

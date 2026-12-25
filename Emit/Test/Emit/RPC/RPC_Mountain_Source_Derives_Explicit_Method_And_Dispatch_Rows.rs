@@ -50,8 +50,8 @@ fn Fn() {
 		},
 	];
 
-	let Text = Emit::RPC::Source::Mountain_Source::Fn(&Rows)
-		.expect("mountain source");
+	let Text =
+		Emit::RPC::Source::Mountain_Source::Fn(&Rows).expect("mountain source");
 
 	let Flat = crate::Support::Text::Squash::Fn(&Text);
 
@@ -81,4 +81,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use Emit::{Write};
+use Emit::Write;
