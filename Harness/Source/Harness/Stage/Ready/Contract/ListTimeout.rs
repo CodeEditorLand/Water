@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `ListTimeout` of `Harness::Harness::Stage::Ready::Contract`; the parent router contract applies.
+//! - Leaf `ListTimeout` of `Harness::Harness::Stage::Ready::Contract`; the
+//!   parent router contract applies.
 
 /// HTTP timeout for one `/json/list` request.
 pub(in crate::Harness::Stage::Ready) const Const:Duration =

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Poll` of `Harness::Harness::Stage::Ready::Contract`; the parent router contract applies.
+//! - Leaf `Poll` of `Harness::Harness::Stage::Ready::Contract`; the parent
+//!   router contract applies.
 
 /// Delay between readiness polls.
 pub(in crate::Harness::Stage::Ready) const Const:Duration =
