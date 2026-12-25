@@ -10,5 +10,4 @@
 //! - Fixed duration; it covers both send and read.
 
 /// Round-trip timeout for one request/response exchange.
-pub(super) const Const:std::time::Duration =
-	std::time::Duration::from_secs(10);
+pub(super) const Const:std::time::Duration = std::time::Duration::from_secs(10);
