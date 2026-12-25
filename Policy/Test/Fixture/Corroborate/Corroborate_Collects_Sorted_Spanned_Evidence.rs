@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Corroborate::Corroborate_Collects_Sorted_Spanned_Evidence` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Corroborate::Corroborate_Collects_Sorted_Spanned_Evidence` of
+//!   `Policy::Test::Fixture`; the parent router contract applies.
 
 /// Proves corroboration keeps interactive, skip and mock rows with spans in
 /// interactive files and drops mock rows from files without interactive APIs.

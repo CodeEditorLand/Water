@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Corroborate::Policy_Writes_Corroboration_Evidence` of `Policy::Test::Fixture`; the parent router contract applies.
+//! - Leaf `Corroborate::Policy_Writes_Corroboration_Evidence` of
+//!   `Policy::Test::Fixture`; the parent router contract applies.
 
 /// Proves `Policy.json` carries the corroboration rows with camelCase keys.
 #[test]
