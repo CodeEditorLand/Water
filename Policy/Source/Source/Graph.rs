@@ -4,8 +4,9 @@
 //!
 //! - `Build::Fn(<Input>) -> Result<Graph, String>`: resolves parsed modules and
 //!   protocol into the merged graph model.
-//! - `Resolve::Resolve_Import_Path::Fn(<From_Module>, <Source>) -> Option<String>`: resolves
-//!   a relative TypeScript import to a module path key.
+//! - `Resolve::Resolve_Import_Path::Fn(<From_Module>, <Source>) ->
+//!   Option<String>`: resolves a relative TypeScript import to a module path
+//!   key.
 //! - `MUST` create one `VSCodeAPI/<ns>/<method>` surface root per API namespace
 //!   method, record every protocol shape interface name in `Graph::Shapes`, and
 //!   create symbol nodes `<module>#<name>` / `<module>#<Class>.<method>`.
@@ -22,7 +23,8 @@
 //! - Calls to JavaScript globals, parameters and local variables are ignored.
 //! - Resolution depth for classes, functions and variable initializers is
 //!   capped at 8.
-//! - `Build::Fn` currently never returns `Err`; the `Result` signature is reserved.
+//! - `Build::Fn` currently never returns `Err`; the `Result` signature is
+//!   reserved.
 
 pub mod Input;
 
