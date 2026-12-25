@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Mode` of `Parity::Parity::Oracle::Contract`; the parent router contract applies.
+//! - Leaf `Mode` of `Parity::Parity::Oracle::Contract`; the parent router
+//!   contract applies.
 
 /// Supported Oracle policy mode.
-pub(in crate::Parity::Comparison::Oracle) const Const:&str = "bounded-mocha-subset";
+pub(in crate::Parity::Comparison::Oracle) const Const:&str =
+	"bounded-mocha-subset";

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Acceptance` of `Parity::Parity::Oracle::Contract`; the parent router contract applies.
+//! - Leaf `Acceptance` of `Parity::Parity::Oracle::Contract`; the parent router
+//!   contract applies.
 
 /// Acceptance criteria before a supplied receipt may claim the full suite.
 pub(in crate::Parity::Comparison::Oracle) const Const:&[&str] = &[

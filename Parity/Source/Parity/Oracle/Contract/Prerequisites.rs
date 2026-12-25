@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Prerequisites` of `Parity::Parity::Oracle::Contract`; the parent router contract applies.
+//! - Leaf `Prerequisites` of `Parity::Parity::Oracle::Contract`; the parent
+//!   router contract applies.
 
 /// Prerequisites for a full-suite receipt.
 pub(in crate::Parity::Comparison::Oracle) const Const:&[&str] = &[
