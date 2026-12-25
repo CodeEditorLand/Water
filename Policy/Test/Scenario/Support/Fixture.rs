@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Fixture` of `Policy::Test::Scenario`; the parent router contract applies.
+//! - Leaf `Support::Fixture` of `Policy::Test::Scenario`; the parent router
+//!   contract applies.
 
 /// Builds a temporary Editor with one `Sample.test.ts` under the API test
 /// root.

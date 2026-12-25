@@ -2,7 +2,8 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Editor` of `Policy::Test::Scenario`; the parent router contract applies.
+//! - Leaf `Support::Editor` of `Policy::Test::Scenario`; the parent router
+//!   contract applies.
 
 /// Returns the real VS Code Editor dependency root.
 pub fn Fn() -> PathBuf {
