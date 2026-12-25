@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Route::route_parses_water_dir` of `Water::Test::CLI`; the parent router contract applies.
+//! - Leaf `Route::route_parses_water_dir` of `Water::Test::CLI`; the parent
+//!   router contract applies.
 
 /// `Route --WaterDir` parses the water directory flag and defaults `--Promote`
 /// to false.
@@ -30,5 +31,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};
