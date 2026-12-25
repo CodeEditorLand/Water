@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(At:&Path, Text:&str) -> Result<(), String>`: run
-//!   `Eliminate::Stage::Emit::Write(At, Text, <Producer>)`, which inlines, formats and
-//!   stamps the text by `At`'s extension and writes it only when the bytes
-//!   changed.
+//!   `Eliminate::Stage::Emit::Write(At, Text, <Producer>)`, which inlines,
+//!   formats and stamps the text by `At`'s extension and writes it only when
+//!   the bytes changed.
 //! - Refuses a parse failure or a write failure as `Err(String)` naming `At`.
 //!
 //! ## Limits

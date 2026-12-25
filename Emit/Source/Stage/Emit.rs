@@ -39,9 +39,10 @@
 //! - `MUST` write the sibling
 //!   `<Mountain>/../<Element>/Configuration/Generated/` typed `SurfaceTable.ts`
 //!   and `Module.ts` from `<WaterDir>/SurfaceTable.json` for every Element in
-//!   `SurfaceTree::Elements::Fn()` when that Element directory exists (mechanism:
-//!   `SurfaceTree::Write_Element::Fn`). The list is empty at HEAD because `Wind`
-//!   dropped its generated tree; no shared TS surface tree is emitted.
+//!   `SurfaceTree::Elements::Fn()` when that Element directory exists
+//!   (mechanism: `SurfaceTree::Write_Element::Fn`). The list is empty at HEAD
+//!   because `Wind` dropped its generated tree; no shared TS surface tree is
+//!   emitted.
 //! - `MUST` write the sibling `<Mountain>/../Cocoon/Configuration/Generated/`
 //!   typed `MainContext.ts` (89 `MainContext` shapes, 565 methods, per-method
 //!   `Relay`/`Upstream` classification, `DIGEST`) from
@@ -96,14 +97,14 @@
 //!   `<WaterDir>/Target/RouteState.json`) and gate every emitted row before
 //!   writing Mountain, Vine or Cocoon generated trees (`Gate::Require`): every
 //!   selected surface, every authored override row and, while
-//!   `SurfaceTree::Elements::Fn()` is non-empty, every shared `SurfaceTable.json`
-//!   surface and every shared policy/shortcut table surface is filtered to the
-//!   ledger's `ProductTile` set, while every Cocoon protocol surface is
-//!   requested unfiltered, then `MUST` be `ProductTile` with `Corroborated` and
-//!   `Gate`; a missing ledger refuses as `RouteState_Missing`, an invalid one
-//!   as `RouteState_Invalid:<reason>`, and any non-product requested surface as
-//!   `Emit refused: Non_Product_Surface: total=<n> product=<n> refused=<n>
-//!   sample=<first five sorted surfaces>`.
+//!   `SurfaceTree::Elements::Fn()` is non-empty, every shared
+//!   `SurfaceTable.json` surface and every shared policy/shortcut table surface
+//!   is filtered to the ledger's `ProductTile` set, while every Cocoon protocol
+//!   surface is requested unfiltered, then `MUST` be `ProductTile` with
+//!   `Corroborated` and `Gate`; a missing ledger refuses as
+//!   `RouteState_Missing`, an invalid one as `RouteState_Invalid:<reason>`, and
+//!   any non-product requested surface as `Emit refused: Non_Product_Surface:
+//!   total=<n> product=<n> refused=<n> sample=<first five sorted surfaces>`.
 //!
 //! ## Limits
 //!
@@ -208,15 +209,15 @@ pub fn Fn(
 			.unwrap_or("ProductTile")
 			.to_string();
 
-		Selected
-			.entry(Candidate.to_string())
-			.or_insert(Support::Rows::RowData::Struct {
+		Selected.entry(Candidate.to_string()).or_insert(
+			Support::Rows::RowData::Struct {
 				Surface:Candidate.to_string(),
 				Tile,
 				Match:Match.to_string(),
 				Provider,
 				State,
-			});
+			},
+		);
 	}
 
 	let Shortcuts = Support::Rows::Shortcuts_Of::Fn(WaterDir)?;
@@ -247,7 +248,8 @@ pub fn Fn(
 	if OverrideRowsPath.is_file() {
 		let OverrideText = Hosted::File::Read::Fn(&OverrideRowsPath)?;
 
-		for Override in Support::Overrides::Parse_Overrides::Fn(&OverrideText)? {
+		for Override in Support::Overrides::Parse_Overrides::Fn(&OverrideText)?
+		{
 			let Surface = Override
 				.Surface
 				.clone()
@@ -311,8 +313,6 @@ pub fn Fn(
 					}
 				});
 
-			let State = Override.State.unwrap_or_else(|| "Override".into());
-
 			Overrides_Data.insert(
 				Surface.clone(),
 				Support::Rows::RowData::Struct {
@@ -320,7 +320,7 @@ pub fn Fn(
 					Tile,
 					Match,
 					Provider,
-					State,
+					State:Override.State.unwrap_or_else(|| "Override".into()),
 				},
 			);
 		}
@@ -376,7 +376,7 @@ pub fn Fn(
 		.filter(|Dir| Dir.is_dir());
 
 	if Cocoon_Dir.is_some() {
-	Gate_Surfaces.extend(crate::Cocoon::Surfaces::Fn(WaterDir)?);
+		Gate_Surfaces.extend(crate::Cocoon::Surfaces::Fn(WaterDir)?);
 	}
 
 	let Gate_List:Vec<String> = Gate_Surfaces.into_iter().collect();
@@ -427,42 +427,41 @@ pub fn Fn(
 
 		let Relative = format!("{}.rs", Surface);
 
-		let Path = Out.join(&Relative);
-
 		let ModuleName = Surface.replace('/', "_");
 
 		let Module = Hosted::Code::Ident::Fn(&ModuleName);
 
-		let Body = Hosted::Code::Pretty::Fn(
-			quote! {
-				/// Tile id.
-				pub const TILE:&str = #Tile;
+		crate::Write::Fn(
+			&Out.join(&Relative),
+			&Hosted::Code::Pretty::Fn(
+				quote! {
+					/// Tile id.
+					pub const TILE:&str = #Tile;
 
-				/// Matched VS Code surface.
-				pub const SURFACE:&str = #Surface;
+					/// Matched VS Code surface.
+					pub const SURFACE:&str = #Surface;
 
-				/// Match kind.
-				pub const MATCH:&str = #Match;
+					/// Match kind.
+					pub const MATCH:&str = #Match;
 
-				/// Generated default implementation of the surface contract.
-				pub struct Default;
+					/// Generated default implementation of the surface contract.
+					pub struct Default;
 
-				impl Surface for Default {
-					const TILE:&'static str = self::TILE;
+					impl Surface for Default {
+						const TILE:&'static str = self::TILE;
 
-					const SURFACE:&'static str = self::SURFACE;
+						const SURFACE:&'static str = self::SURFACE;
 
-					fn Handle(&self, Args:&str) -> Result<String, String> {
-						Err(format!("Passthrough:{}", self::SURFACE))
+						fn Handle(&self, Args:&str) -> Result<String, String> {
+							Err(format!("Passthrough:{}", self::SURFACE))
+						}
 					}
-				}
 
-				use super::Contract::Surface;
-			},
-			&format!("//! # {}", Surface),
-		);
-
-		crate::Write::Fn(&Path, &Body)?;
+					use super::Contract::Surface;
+				},
+				&format!("//! # {}", Surface),
+			),
+		)?;
 
 		Emitted.insert(Relative.clone());
 
@@ -488,13 +487,13 @@ pub fn Fn(
 	}
 
 	if !RPCRows.is_empty() {
-		let RPCFile =
-			crate::RPC::Source::Mountain_Source_With::Fn(
+		crate::Write::Fn(
+			&Out.join("RPC.rs"),
+			&crate::RPC::Source::Mountain_Source_With::Fn(
 				&RPCRows,
 				&Shape_Methods,
-			)?;
-
-		crate::Write::Fn(&Out.join("RPC.rs"), &RPCFile)?;
+			)?,
+		)?;
 
 		Emitted.insert("RPC.rs".into());
 
@@ -532,156 +531,159 @@ pub fn Fn(
 		}
 	}
 
-	let SurfacesFile = Hosted::Code::Pretty::Fn(
-		quote! {
-			/// One generated surface row: dispatch metadata for a surface.
-			#[allow(non_snake_case)]
-			#[derive(Clone, Copy, Debug)]
-			pub struct Row {
-				/// Matched VS Code surface.
-				pub Surface:&'static str,
+	crate::Write::Fn(
+		&Out.join("Surfaces.rs"),
+		&Hosted::Code::Pretty::Fn(
+			quote! {
+				/// One generated surface row: dispatch metadata for a surface.
+				#[allow(non_snake_case)]
+				#[derive(Clone, Copy, Debug)]
+				pub struct Row {
+					/// Matched VS Code surface.
+					pub Surface:&'static str,
 
-				/// Tile id.
-				pub Tile:&'static str,
+					/// Tile id.
+					pub Tile:&'static str,
 
-				/// Match kind.
-				pub Match:&'static str,
+					/// Match kind.
+					pub Match:&'static str,
 
-				/// Dispatch provider (`Native`, `Relay`, `Discard`, or
-				/// `Passthrough`).
-				pub Provider:&'static str,
+					/// Dispatch provider (`Native`, `Relay`, `Discard`, or
+					/// `Passthrough`).
+					pub Provider:&'static str,
 
-				/// Row state (`ProductTile` or `Override`).
-				pub State:&'static str,
-			}
+					/// Row state (`ProductTile` or `Override`).
+					pub State:&'static str,
+				}
 
-			/// The single generated surface table, sorted by `Surface`.
-			pub const SURFACES:&[Row] = &[
-				#(#SurfaceRows),*
-			];
+				/// The single generated surface table, sorted by `Surface`.
+				pub const SURFACES:&[Row] = &[
+					#(#SurfaceRows),*
+				];
 
-			/// One generated Native handler entry: deterministic
-			/// `(Surface, Args) -> Result` recorded from a parity shortcut.
-			#[allow(non_snake_case)]
-			#[derive(Clone, Copy, Debug)]
-			pub struct Handler {
-				/// Native surface name.
-				pub Surface:&'static str,
+				/// One generated Native handler entry: deterministic
+				/// `(Surface, Args) -> Result` recorded from a parity shortcut.
+				#[allow(non_snake_case)]
+				#[derive(Clone, Copy, Debug)]
+				pub struct Handler {
+					/// Native surface name.
+					pub Surface:&'static str,
 
-				/// Handler kind (`handler`, `grammar`, `default` or `pure`).
-				pub Kind:&'static str,
+					/// Handler kind (`handler`, `grammar`, `default` or `pure`).
+					pub Kind:&'static str,
 
-				/// Recorded call arguments sample.
-				pub Args:&'static str,
+					/// Recorded call arguments sample.
+					pub Args:&'static str,
 
-				/// Recorded call result sample.
-				pub Result:&'static str,
-			}
+					/// Recorded call result sample.
+					pub Result:&'static str,
+				}
 
-			/// The generated Native handler table, sorted by `Surface` then
-			/// `Args`.
-			pub const NATIVE:&[Handler] = &[
-				#(#NativeRows),*
-			];
-		},
-		"",
-	);
-
-	crate::Write::Fn(&Out.join("Surfaces.rs"), &SurfacesFile)?;
+				/// The generated Native handler table, sorted by `Surface` then
+				/// `Args`.
+				pub const NATIVE:&[Handler] = &[
+					#(#NativeRows),*
+				];
+			},
+			"",
+		),
+	)?;
 
 	Emitted.insert("Surfaces.rs".into());
 
 	Count += 1;
 
-	let ContractFile = Hosted::Code::Pretty::Fn(
-		quote! {
-			/// Generic surface contract implemented by every generated tile
-			/// and authored override.
-			#[allow(non_snake_case)]
-			pub trait Surface {
-				/// Tile id.
-				const TILE:&'static str;
+	crate::Write::Fn(
+		&Out.join("Contract.rs"),
+		&Hosted::Code::Pretty::Fn(
+			quote! {
+				/// Generic surface contract implemented by every generated tile
+				/// and authored override.
+				#[allow(non_snake_case)]
+				pub trait Surface {
+					/// Tile id.
+					const TILE:&'static str;
 
-				/// Matched VS Code surface.
-				const SURFACE:&'static str;
+					/// Matched VS Code surface.
+					const SURFACE:&'static str;
 
-				/// Handle a call against this surface.
-				fn Handle(&self, Args:&str) -> Result<String, String>;
-			}
-
-			/// Registry backed by the generated row table.
-			pub struct Registry;
-
-			#[allow(non_snake_case)]
-			impl Registry {
-				/// Row table derived from `Surfaces::SURFACES`.
-				pub const TABLE:&'static [super::Surfaces::Row] =
-					super::Surfaces::SURFACES;
-
-				/// Find the row for `Surface`.
-				pub fn Find(
-					Surface:&str,
-				) -> Option<&'static super::Surfaces::Row> {
-					Self::TABLE.iter().find(|Row| Row.Surface == Surface)
+					/// Handle a call against this surface.
+					fn Handle(&self, Args:&str) -> Result<String, String>;
 				}
 
-				/// Replay a `Native` call through the generated handler
-				/// table keyed by `(Surface, Args)`.
-				pub fn Native(
-					Surface:&str,
+				/// Registry backed by the generated row table.
+				pub struct Registry;
 
-					Args:&str,
-				) -> Result<String, String> {
-					let mut Matches = super::Surfaces::NATIVE
-						.iter()
-						.filter(|Item| {
-							Item.Surface == Surface && Item.Args == Args
-						});
+				#[allow(non_snake_case)]
+				impl Registry {
+					/// Row table derived from `Surfaces::SURFACES`.
+					pub const TABLE:&'static [super::Surfaces::Row] =
+						super::Surfaces::SURFACES;
 
-					let Some(First) = Matches.next() else {
-						return Err("Native_Miss".to_string());
-					};
-
-					if Matches.next().is_some() {
-						return Err("Native_Ambiguous".to_string());
+					/// Find the row for `Surface`.
+					pub fn Find(
+						Surface:&str,
+					) -> Option<&'static super::Surfaces::Row> {
+						Self::TABLE.iter().find(|Row| Row.Surface == Surface)
 					}
 
-					Ok(First.Result.to_string())
-				}
+					/// Replay a `Native` call through the generated handler
+					/// table keyed by `(Surface, Args)`.
+					pub fn Native(
+						Surface:&str,
 
-				/// Dispatch to the provider recorded for `Surface` in
-				/// `Surfaces.rs`.
-				pub fn Handle(
-					Surface:&str,
+						Args:&str,
+					) -> Result<String, String> {
+						let mut Matches = super::Surfaces::NATIVE
+							.iter()
+							.filter(|Item| {
+								Item.Surface == Surface && Item.Args == Args
+							});
 
-					Args:&str,
-				) -> Result<String, String> {
-					let Some(Row) = Self::Find(Surface) else {
-						return Err(format!("Unknown_Surface:{}", Surface));
-					};
+						let Some(First) = Matches.next() else {
+							return Err("Native_Miss".to_string());
+						};
 
-					match (Row.Provider, Row.State) {
-						("Native", _) => Self::Native(Surface, Args),
-						("Relay", _) => Err(format!("Relay:{}", Surface)),
-						("Discard", _) => Ok(String::new()),
-						(_, _) => Err(format!("Passthrough:{}", Surface)),
+						if Matches.next().is_some() {
+							return Err("Native_Ambiguous".to_string());
+						}
+
+						Ok(First.Result.to_string())
+					}
+
+					/// Dispatch to the provider recorded for `Surface` in
+					/// `Surfaces.rs`.
+					pub fn Handle(
+						Surface:&str,
+
+						Args:&str,
+					) -> Result<String, String> {
+						let Some(Row) = Self::Find(Surface) else {
+							return Err(format!("Unknown_Surface:{}", Surface));
+						};
+
+						match (Row.Provider, Row.State) {
+							("Native", _) => Self::Native(Surface, Args),
+							("Relay", _) => Err(format!("Relay:{}", Surface)),
+							("Discard", _) => Ok(String::new()),
+							(_, _) => Err(format!("Passthrough:{}", Surface)),
+						}
 					}
 				}
-			}
-		},
-		"",
-	);
-
-	crate::Write::Fn(&Out.join("Contract.rs"), &ContractFile)?;
+			},
+			"",
+		),
+	)?;
 
 	Emitted.insert("Contract.rs".into());
 
 	Count += 1;
 
 	if !Route_Selection.Rows.is_empty() {
-		let RouteFile = crate::Route::Mountain_Source::Fn(&Route_Selection);
-
-		crate::Write::Fn(&Out.join("Route.rs"), &RouteFile)?;
+		crate::Write::Fn(
+			&Out.join("Route.rs"),
+			&crate::Route::Mountain_Source::Fn(&Route_Selection),
+		)?;
 
 		Emitted.insert("Route.rs".into());
 
@@ -689,12 +691,10 @@ pub fn Fn(
 			.and_then(|Path| Path.parent().map(|Parent| Parent.to_path_buf()))
 			.unwrap_or_else(|| WaterDir.to_path_buf());
 
-		let Reverse_Artifacts = crate::Summary::Reverse_Artifacts::Fn(WaterDir);
-
 		crate::Summary::Write::Fn(
 			&Summary_Dir,
 			&Route_Selection,
-			&Reverse_Artifacts,
+			&crate::Summary::Reverse_Artifacts::Fn(WaterDir),
 		)?;
 
 		Modules.push(quote! {
@@ -706,27 +706,31 @@ pub fn Fn(
 		Count += 1;
 	}
 
-	let ModuleFile = Hosted::Code::Pretty::Fn(
-		quote! { #(#Modules)* },
-		&Hosted::Markdown::Block::FenceBody::Fn(include_str!("../Module.md")),
-	);
-
-	crate::Write::Fn(&Out.join("Module.rs"), &ModuleFile)?;
+	crate::Write::Fn(
+		&Out.join("Module.rs"),
+		&Hosted::Code::Pretty::Fn(
+			quote! { #(#Modules)* },
+			&Hosted::Markdown::Block::FenceBody::Fn(include_str!(
+				"../Module.md"
+			)),
+		),
+	)?;
 
 	Emitted.insert("Module.rs".into());
 
 	Count += 1;
 
-	let MatrixFile = Hosted::Code::Pretty::Fn(
-		quote! {
-			pub const TILE:&[(&str, &str, &str)] = &[
-				#(#Matrix),*
-			];
-		},
-		"",
-	);
-
-	crate::Write::Fn(&Out.join("Matrix.rs"), &MatrixFile)?;
+	crate::Write::Fn(
+		&Out.join("Matrix.rs"),
+		&Hosted::Code::Pretty::Fn(
+			quote! {
+				pub const TILE:&[(&str, &str, &str)] = &[
+					#(#Matrix),*
+				];
+			},
+			"",
+		),
+	)?;
 
 	Emitted.insert("Matrix.rs".into());
 
@@ -762,14 +766,12 @@ pub fn Fn(
 
 		for Item in Items {
 			if let Ok(Relative) = Item.strip_prefix(&GeneratedRoot) {
-				let Dest = Out.join(Relative);
+				Hosted::File::Copy::Fn(&Item, &Out.join(Relative))?;
 
-				Hosted::File::Copy::Fn(&Item, &Dest)?;
-
-				let RelativeText =
-					Spatial::Path::Relative_Or::Fn(&GeneratedRoot, &Item);
-
-				Emitted.insert(RelativeText);
+				Emitted.insert(Spatial::Path::Relative_Or::Fn(
+					&GeneratedRoot,
+					&Item,
+				));
 
 				Count += 1;
 			}
@@ -841,37 +843,38 @@ pub fn Fn(
 				})
 				.collect();
 
-			let SurfacesFile = Hosted::Code::Pretty::Fn(
-				quote! {
-					/// One emitted surface row.
-					pub struct Row {
-						/// Surface name.
-						pub Surface:&'static str,
+			crate::Write::Fn(
+				&OverrideOut.join("Surfaces.rs"),
+				&Hosted::Code::Pretty::Fn(
+					quote! {
+						/// One emitted surface row.
+						pub struct Row {
+							/// Surface name.
+							pub Surface:&'static str,
 
-						/// Tile id.
-						pub Tile:&'static str,
+							/// Tile id.
+							pub Tile:&'static str,
 
-						/// Match kind.
-						pub Match:&'static str,
+							/// Match kind.
+							pub Match:&'static str,
 
-						/// Provider kind.
-						pub Provider:&'static str,
+							/// Provider kind.
+							pub Provider:&'static str,
 
-						/// Emission state.
-						pub State:&'static str,
-					}
+							/// Emission state.
+							pub State:&'static str,
+						}
 
-					/// Emitted surface rows, sorted by surface.
-					pub const SURFACES:&[Row] = &[
-						#(#OverrideSurfaceRows),*
-					];
-				},
-				"//! # Surfaces\n//! Authored override surface table (surface, \
+						/// Emitted surface rows, sorted by surface.
+						pub const SURFACES:&[Row] = &[
+							#(#OverrideSurfaceRows),*
+						];
+					},
+					"//! # Surfaces\n//! Authored override surface table (surface, \
 				 tile, match, provider, state)\n//! mirrored from \
 				 `Water/Override/Water/Overrides.rs`; rows sorted by surface.",
-			);
-
-			crate::Write::Fn(&OverrideOut.join("Surfaces.rs"), &SurfacesFile)?;
+				),
+			)?;
 
 			OverrideModules.push(quote! {
 				/// Authored override surface row table.
@@ -887,7 +890,8 @@ pub fn Fn(
 				continue;
 			};
 
-			let RelativeText = Spatial::Path::Relative_Or::Fn(&OverrideRoot, Item);
+			let RelativeText =
+				Spatial::Path::Relative_Or::Fn(&OverrideRoot, Item);
 
 			if !RelativeText.ends_with(".rs")
 				|| RelativeText == "Module.rs"
@@ -899,9 +903,7 @@ pub fn Fn(
 				continue;
 			}
 
-			let Dest = OverrideOut.join(Relative);
-
-			Hosted::File::Copy::Fn(Item, &Dest)?;
+			Hosted::File::Copy::Fn(Item, &OverrideOut.join(Relative))?;
 
 			Indexed.insert(RelativeText.clone());
 
@@ -945,7 +947,8 @@ pub fn Fn(
 				continue;
 			};
 
-			let RelativeText = Spatial::Path::Relative_Or::Fn(&OverrideOut, &Item);
+			let RelativeText =
+				Spatial::Path::Relative_Or::Fn(&OverrideOut, &Item);
 
 			if RelativeText == "Module.rs"
 				|| RelativeText == "Matrix.rs"
