@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Object` of `ResearchKeys::Ledger`; the parent router contract applies.
+//! - Leaf `Object` of `ResearchKeys::Ledger`; the parent router contract
+//!   applies.
 
 /// Requires a JSON object field.
 ///

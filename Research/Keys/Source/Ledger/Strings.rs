@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Strings` of `ResearchKeys::Ledger`; the parent router contract applies.
+//! - Leaf `Strings` of `ResearchKeys::Ledger`; the parent router contract
+//!   applies.
 
 /// Requires a string array field.
 ///
@@ -10,13 +11,7 @@
 ///
 /// Returns `Ledger_Malformed` when `Key` is absent, not an array, or contains
 /// a non-string item.
-pub fn Fn(
-	Doc:&Value,
-
-	Key:&str,
-
-	Label:&str,
-) -> Result<Vec<String>, String> {
+pub fn Fn(Doc:&Value, Key:&str, Label:&str) -> Result<Vec<String>, String> {
 	let Items = Array::Fn(Doc, Key, Label)?;
 
 	let mut Out = Vec::with_capacity(Items.len());
