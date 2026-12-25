@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Value` of `Parity::Parity::Differential::Case`; the parent router contract applies.
+//! - Leaf `Value` of `Parity::Parity::Differential::Case`; the parent router
+//!   contract applies.
 
 impl Struct {
 	/// Canonical JSON value for the receipt.

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `New` of `Parity::Parity::Differential::Case`; the parent router contract applies.
+//! - Leaf `New` of `Parity::Parity::Differential::Case`; the parent router
+//!   contract applies.
 
 impl Struct {
 	/// Builds a case with a SHA-256 digest over its canonical fields.
