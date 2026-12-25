@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Token::Shape_Tokens` of `Emit::RPC`; the parent router contract applies.
+//! - Leaf `Token::Shape_Tokens` of `Emit::RPC`; the parent router contract
+//!   applies.
 
 /// Builds the shape `Handler` table tokens shared by Mountain and Vine.
 pub(crate) fn Fn(Rows:&[Row]) -> TokenStream {
@@ -88,9 +89,9 @@ pub(crate) fn Fn(Rows:&[Row]) -> TokenStream {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::TokenStream;
 use quote::quote;
 
-use crate::RPC::Digest::Digest::Fn as Digest;
-use crate::RPC::Row::Struct as Row;
+use crate::RPC::{Digest::Digest::Fn as Digest, Row::Struct as Row};
