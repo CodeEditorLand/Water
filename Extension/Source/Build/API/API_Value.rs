@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `API_Value` of `LibraryExtension::Build::API`; the parent router contract applies.
+//! - Leaf `API_Value` of `LibraryExtension::Build::API`; the parent router
+//!   contract applies.
 
 /// Renders the generated `API.json` value: the first-overload parameter map
 /// from `Schema.json`'s `api` section, keyed `Namespace.Name`.

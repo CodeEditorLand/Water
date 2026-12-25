@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Write_API_Data` of `LibraryExtension::Build::API`; the parent router contract applies.
+//! - Leaf `Write_API_Data` of `LibraryExtension::Build::API`; the parent router
+//!   contract applies.
 
 /// Writes the generated `API.json` beside `extension.js` so the fuzzer can
 /// synthesize typed arguments for `VSCodeAPI/<ns>/<method>` surfaces.
