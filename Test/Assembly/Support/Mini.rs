@@ -2,41 +2,62 @@
 
 //! ## Contract
 //!
-//! - Leaf `Support::Mini` of `Water::Test::Assembly`; the parent router contract applies.
+//! - Leaf `Support::Mini` of `Water::Test::Assembly`; the parent router
+//!   contract applies.
 
 /// A minimal fabric: four ports and two wires for the rule tests.
 pub fn Fn() -> Fabric::Struct {
 	let Port = vec![
 		Port::Struct {
 			ID:"A/Surface".into(),
+
 			Role:Role::Enum::Surface,
+
 			Transports:vec!["RPCProtocol".into()],
+
 			Techs:vec!["JS".into()],
+
 			In:vec![],
+
 			Out:vec![],
 		},
 		Port::Struct {
 			ID:"B/Boundary".into(),
+
 			Role:Role::Enum::Boundary,
+
 			Transports:vec!["RPCProtocol".into()],
+
 			Techs:vec!["Node".into()],
+
 			In:vec![],
+
 			Out:vec![],
 		},
 		Port::Struct {
 			ID:"C/Surface".into(),
+
 			Role:Role::Enum::Surface,
+
 			Transports:vec!["RPCProtocol".into()],
+
 			Techs:vec!["Node".into()],
+
 			In:vec![],
+
 			Out:vec![],
 		},
 		Port::Struct {
 			ID:"D/Capability".into(),
+
 			Role:Role::Enum::Capability,
+
 			Transports:vec!["RPCProtocol".into(), "InProcess".into()],
+
 			Techs:vec!["OS".into()],
+
 			In:vec![],
+
 			Out:vec![],
 		},
 	];
@@ -72,7 +93,6 @@ pub fn Fn() -> Fabric::Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -91,7 +111,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;
