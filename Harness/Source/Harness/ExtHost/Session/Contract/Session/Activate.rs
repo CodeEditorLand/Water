@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Activate` of `Harness::Harness::ExtHost::Session::Contract::Session`; the parent router contract applies.
+//! - Leaf `Activate` of
+//!   `Harness::Harness::ExtHost::Session::Contract::Session`; the parent router
+//!   contract applies.
 
 impl Struct {
 	/// Waits for the extension host to finish `Initialized`, then sends
@@ -47,6 +49,7 @@ impl Struct {
 use std::time::Duration;
 
 use super::Struct;
-use crate::Harness::ExtHost::Session::Contract::Command::Enum as Command;
-use crate::Harness::Stage::Activate::Contract::ExtHostWorkspace;
-use crate::Harness::Stage::Activate::Data::Workspace_Args;
+use crate::Harness::{
+	ExtHost::Session::Contract::Command::Enum as Command,
+	Stage::Activate::{Contract::ExtHostWorkspace, Data::Workspace_Args},
+};
