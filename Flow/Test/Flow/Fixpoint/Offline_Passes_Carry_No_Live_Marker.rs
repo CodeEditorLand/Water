@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Fixpoint::Offline_Passes_Carry_No_Live_Marker` of `Flow::Test::Flow`; the parent router contract applies.
+//! - Leaf `Fixpoint::Offline_Passes_Carry_No_Live_Marker` of
+//!   `Flow::Test::Flow`; the parent router contract applies.
 
 /// Proves no pass record carries a `live` marker.
 #[test]
@@ -24,19 +25,13 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Flow, Selfcheck};
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
