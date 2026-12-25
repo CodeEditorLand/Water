@@ -23,10 +23,16 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	}
 
 	if Type.contains("Metadata") {
-		let Properties:oxc_allocator::Vec<'a, ObjectPropertyKind<'a>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		return Expression::new_object_expression(
+			SPAN,
+			{
+				let Eliminated:oxc_allocator::Vec<'a, ObjectPropertyKind<'a>> =
+					oxc_allocator::Vec::new_in(&Builder);
 
-		return Expression::new_object_expression(SPAN, Properties, &Builder);
+				Eliminated
+			},
+			&Builder,
+		);
 	}
 
 	if Type.contains("SemanticTokensLegend") {
@@ -34,11 +40,18 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 			oxc_allocator::Vec::new_in(&Builder);
 
 		for Key in ["tokenTypes", "tokenModifiers"] {
-			let Elements:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
-				oxc_allocator::Vec::new_in(&Builder);
+			let Value = Expression::new_array_expression(
+				SPAN,
+				{
+					let Eliminated:oxc_allocator::Vec<
+						'a,
+						ArrayExpressionElement<'a>,
+					> = oxc_allocator::Vec::new_in(&Builder);
 
-			let Value =
-				Expression::new_array_expression(SPAN, Elements, &Builder);
+					Eliminated
+				},
+				&Builder,
+			);
 
 			Properties.push(ObjectPropertyKind::new_object_property(
 				SPAN,
@@ -138,7 +151,13 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 
 use oxc_allocator::Allocator;
 use oxc_ast::{
-	ast::{Argument, ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey},
+	ast::{
+		Argument,
+		ArrayExpressionElement,
+		Expression,
+		ObjectPropertyKind,
+		PropertyKey,
+	},
 	builder::AstBuilder,
 };
 use oxc_span::SPAN;
