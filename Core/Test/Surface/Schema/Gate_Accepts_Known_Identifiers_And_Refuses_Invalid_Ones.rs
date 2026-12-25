@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Schema::Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Schema::Gate_Accepts_Known_Identifiers_And_Refuses_Invalid_Ones` of
+//!   `Core::Test::Surface`; the parent router contract applies.
 
 /// Checks `Gate`/`Gate_All` acceptance and refusal messages.
 #[test]
@@ -25,9 +26,12 @@ fn Fn() {
 
 	assert!(Unknown.contains("not a declared surface"), "{Unknown}");
 
-	let Invalid =
-		Surface::Name::Gate::Fn("VSCodeAPI/tasks/fetchTasks", &Model, &Dictionary)
-			.expect_err("path is not a Rust identifier");
+	let Invalid = Surface::Name::Gate::Fn(
+		"VSCodeAPI/tasks/fetchTasks",
+		&Model,
+		&Dictionary,
+	)
+	.expect_err("path is not a Rust identifier");
 
 	assert!(Invalid.contains("not a valid Rust identifier"), "{Invalid}");
 
@@ -48,15 +52,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{

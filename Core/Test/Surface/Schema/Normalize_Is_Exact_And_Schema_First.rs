@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Schema::Normalize_Is_Exact_And_Schema_First` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Schema::Normalize_Is_Exact_And_Schema_First` of
+//!   `Core::Test::Surface`; the parent router contract applies.
 
 /// Checks exact normalization, schema-first preference and unmatched `None`.
 #[test]
@@ -35,7 +36,11 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Surface::Name::Normalize_Preferred::Fn("Other/fetchTasks", &Schema, &Dictionary),
+		Surface::Name::Normalize_Preferred::Fn(
+			"Other/fetchTasks",
+			&Schema,
+			&Dictionary
+		),
 		Some("fetchTasks".to_string())
 	);
 
@@ -57,15 +62,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{

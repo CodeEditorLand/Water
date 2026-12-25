@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Schema::Aliases_Exclude_Callable_Paths_But_Not_Fields` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Schema::Aliases_Exclude_Callable_Paths_But_Not_Fields` of
+//!   `Core::Test::Surface`; the parent router contract applies.
 
 /// Checks that aliases exclude callable paths and keep fields, and that the
 /// union variants differ on aliases.
@@ -43,15 +44,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{

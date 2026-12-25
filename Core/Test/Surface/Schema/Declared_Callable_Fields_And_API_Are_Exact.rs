@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Schema::Declared_Callable_Fields_And_API_Are_Exact` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Schema::Declared_Callable_Fields_And_API_Are_Exact` of
+//!   `Core::Test::Surface`; the parent router contract applies.
 
 /// Checks the exact declared, callable, field, API and symbol sets.
 #[test]
@@ -10,7 +11,10 @@ fn Fn() {
 	let Model = crate::Support::Model::Fn();
 
 	assert_eq!(
-		Surface::Schema::Declared::Fn(&Model).iter().cloned().collect::<Vec<_>>(),
+		Surface::Schema::Declared::Fn(&Model)
+			.iter()
+			.cloned()
+			.collect::<Vec<_>>(),
 		vec![
 			"completionProvider",
 			"hoverProvider",
@@ -20,7 +24,10 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Surface::Schema::Callable::Fn(&Model).iter().cloned().collect::<Vec<_>>(),
+		Surface::Schema::Callable::Fn(&Model)
+			.iter()
+			.cloned()
+			.collect::<Vec<_>>(),
 		vec!["registerHoverProvider", "setNotebookTypeResolver"]
 	);
 
@@ -35,11 +42,13 @@ fn Fn() {
 	);
 
 	assert!(
-		Surface::Schema::Declared_All::Fn(&Model).contains("window.showInformationMessage")
+		Surface::Schema::Declared_All::Fn(&Model)
+			.contains("window.showInformationMessage")
 	);
 
 	assert!(
-		Surface::Schema::Symbols::Fn(&Model).contains("ILanguageFeaturesService"),
+		Surface::Schema::Symbols::Fn(&Model)
+			.contains("ILanguageFeaturesService"),
 		"symbols include interface names"
 	);
 
@@ -50,15 +59,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{
