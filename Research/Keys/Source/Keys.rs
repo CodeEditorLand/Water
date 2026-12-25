@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Entry::Fn::Fn(<WaterDir>) -> Result<Vec<Row>, String>`: reads the existing
-//!   Water ledgers `Protocol.json` (`shapeNames`, `shapeMethods`,
-//!   `shapeSignatures`, `proxyOrder`), `Schema.json` (`types`, `api`, `methods`),
-//!   `Dictionary.json` (`surfaces`), `Policy.json` (`surfaces`) and
+//! - `Entry::Fn::Fn(<WaterDir>) -> Result<Vec<Row>, String>`: reads the
+//!   existing Water ledgers `Protocol.json` (`shapeNames`, `shapeMethods`,
+//!   `shapeSignatures`, `proxyOrder`), `Schema.json` (`types`, `api`,
+//!   `methods`), `Dictionary.json` (`surfaces`), `Policy.json` (`surfaces`) and
 //!   `Map/Mountain.json` (`files`), derives one sorted `Row` per source key and
 //!   refuses missing or malformed ledgers.
 //! - `Entry::Write::Fn(<WaterDir>, <OutDir>) -> Result<Report, String>`: writes

@@ -5,8 +5,8 @@
 //! - `ResearchKeys [<WaterDir> [<OutDir>]]`: generates `Keys.json` and
 //!   `Keys.rs` from the existing Water ledgers (defaults:
 //!   `Element/Water/Target` and this crate root).
-//! - `ResearchKeys boundary [<LandRoot>]`: runs `Boundary::Check::Fn` and prints
-//!   the separation report.
+//! - `ResearchKeys boundary [<LandRoot>]`: runs `Boundary::Check::Fn` and
+//!   prints the separation report.
 //! - Refuses with exit code 1 and prints the exact error on any ledger or
 //!   boundary refusal.
 //!

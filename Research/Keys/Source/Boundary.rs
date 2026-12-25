@@ -5,9 +5,9 @@
 //! - `Check::Fn(<LandRoot>) -> Result<Report, String>`: scans every product
 //!   Element crate (`Mountain`, `Wind`, `Sky`, `Cocoon`, `Worker`, `Common`,
 //!   `Air` and the rest of the product build), refusing any
-//!   dependency/import/reference to `Research/Keys`, `ResearchKeys`, `Keys.json`
-//!   or `Keys.rs`, any exact `Keys.json`/`Keys.rs` artifact under a product
-//!   crate, and any workspace member path naming `Research` or `Keys`.
+//!   dependency/import/reference to `Research/Keys`, `ResearchKeys`,
+//!   `Keys.json` or `Keys.rs`, any exact `Keys.json`/`Keys.rs` artifact under a
+//!   product crate, and any workspace member path naming `Research` or `Keys`.
 //! - `MUST` read product manifests, product `Source/**`,
 //!   `Configuration/Source/**`, `Configuration/Generated/**` and
 //!   `Configuration/Override/**`, and require the research fixture to live
