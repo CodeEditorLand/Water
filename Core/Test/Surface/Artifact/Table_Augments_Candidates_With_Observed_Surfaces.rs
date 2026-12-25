@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Artifact::Table_Augments_Candidates_With_Observed_Surfaces` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Artifact::Table_Augments_Candidates_With_Observed_Surfaces` of
+//!   `Core::Test::Surface`; the parent router contract applies.
 
 /// Checks `Surface::Table` augments the candidate dictionary with observed
 /// surfaces, drops bare names from the dictionary while keeping schema-declared
@@ -36,7 +37,11 @@ fn Fn() {
 		"ExtHostRPC/MainThreadChatAgentsShape2".to_string(),
 	]);
 
-	assert_eq!(Count, Surface::Artifact::Rows::Fn(&crate::Support::Model::Fn(), &Mutated).len());
+	assert_eq!(
+		Count,
+		Surface::Artifact::Rows::Fn(&crate::Support::Model::Fn(), &Mutated)
+			.len()
+	);
 
 	let JSON_First =
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
@@ -132,7 +137,10 @@ fn Fn() {
 		"no dictionary-derived bare row may reach the surface table"
 	);
 
-	assert_eq!(Surface::Artifact::Table::Fn(Dir.path()).expect("table again"), Count);
+	assert_eq!(
+		Surface::Artifact::Table::Fn(Dir.path()).expect("table again"),
+		Count
+	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
@@ -154,15 +162,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{

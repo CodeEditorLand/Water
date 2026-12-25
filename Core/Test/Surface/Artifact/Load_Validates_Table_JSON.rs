@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Artifact::Load_Validates_Table_JSON` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Artifact::Load_Validates_Table_JSON` of `Core::Test::Surface`; the
+//!   parent router contract applies.
 
 /// Checks `Load::Fn` accepts valid table JSON and refuses every malformed
 /// shape with a path-naming error.
@@ -55,7 +56,8 @@ fn Fn() {
 
 	let Missing = Dir.path().join("missing.json");
 
-	let Error = Surface::Artifact::Load::Fn(&Missing).expect_err("missing file");
+	let Error =
+		Surface::Artifact::Load::Fn(&Missing).expect_err("missing file");
 
 	assert!(Error.contains("missing.json"), "{Error}");
 
@@ -70,8 +72,8 @@ fn Fn() {
 	Hosted::JSON::Write::Fn(&No_Surfaces, &json!({}))
 		.expect("write no surfaces");
 
-	let Error =
-		Surface::Artifact::Load::Fn(&No_Surfaces).expect_err("missing surfaces array");
+	let Error = Surface::Artifact::Load::Fn(&No_Surfaces)
+		.expect_err("missing surfaces array");
 
 	assert!(Error.contains("missing `surfaces` array"), "{Error}");
 
@@ -132,23 +134,20 @@ fn Fn() {
 		Hosted::JSON::Write::Fn(&Path, &json!({ "surfaces": [Item] }))
 			.expect("write invalid table");
 
-		let Error =
-			Surface::Artifact::Load::Fn(&Path).expect_err("malformed entry must refuse");
+		let Error = Surface::Artifact::Load::Fn(&Path)
+			.expect_err("malformed entry must refuse");
 
 		assert!(Error.contains("surfaces[0]"), "{Name}: {Error}");
 	}
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{

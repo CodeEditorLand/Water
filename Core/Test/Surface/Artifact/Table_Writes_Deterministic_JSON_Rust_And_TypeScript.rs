@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Artifact::Table_Writes_Deterministic_JSON_Rust_And_TypeScript` of `Core::Test::Surface`; the parent router contract applies.
+//! - Leaf `Artifact::Table_Writes_Deterministic_JSON_Rust_And_TypeScript` of
+//!   `Core::Test::Surface`; the parent router contract applies.
 
 /// Checks that the shared table writes byte-identical JSON, Rust and
 /// TypeScript artifacts across repeated runs and that JSON rows round-trip
@@ -28,7 +29,11 @@ fn Fn() {
 	let Ts_First = std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
 		.expect("read SurfaceTable.ts");
 
-	assert_eq!(Count, Surface::Artifact::Rows::Fn(&crate::Support::Model::Fn(), &Dictionary).len());
+	assert_eq!(
+		Count,
+		Surface::Artifact::Rows::Fn(&crate::Support::Model::Fn(), &Dictionary)
+			.len()
+	);
 
 	let Value:serde_json::Value =
 		serde_json::from_str(&JSON_First).expect("valid SurfaceTable.json");
@@ -59,8 +64,9 @@ fn Fn() {
 
 	assert!(!Ts_First.contains("__ROWS__"));
 
-	let Loaded = Surface::Artifact::Load::Fn(&Dir.path().join("SurfaceTable.json"))
-		.expect("load table");
+	let Loaded =
+		Surface::Artifact::Load::Fn(&Dir.path().join("SurfaceTable.json"))
+			.expect("load table");
 
 	assert_eq!(Loaded.len(), Count);
 
@@ -68,7 +74,10 @@ fn Fn() {
 
 	assert_eq!(Loaded[0].Kind.As_Str(), Items[0]["kind"].as_str().unwrap());
 
-	assert_eq!(Surface::Artifact::Table::Fn(Dir.path()).expect("table again"), Count);
+	assert_eq!(
+		Surface::Artifact::Table::Fn(Dir.path()).expect("table again"),
+		Count
+	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
@@ -89,22 +98,21 @@ fn Fn() {
 	);
 
 	assert!(
-		Surface::Artifact::Table::Fn(tempfile::tempdir().expect("empty dir").path())
-			.is_err(),
+		Surface::Artifact::Table::Fn(
+			tempfile::tempdir().expect("empty dir").path()
+		)
+		.is_err(),
 		"missing Schema.json must refuse"
 	);
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use ::Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use ::Schema::Schema::{
 	API,
 	Shape::{
