@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Start_Unix` of `Harness::Harness::Output::Live`; the parent router contract applies.
+//! - Leaf `Start_Unix` of `Harness::Harness::Output::Live`; the parent router
+//!   contract applies.
 
 pub(super) fn Fn(
 	WaterDir:&Path,
@@ -108,11 +109,12 @@ pub(super) fn Fn(
 	Ok(Guard { Sender:Some(Sender), Task:Some(Task), Socket:Some(Socket) })
 }
 
-use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::{
+	path::Path,
+	sync::{Arc, Mutex},
+};
 
 use bbtree::unsync::BBTreeMap;
 use tokio::sync::watch;
 
-use super::Guard::Struct as Guard;
-use super::Socket;
+use super::{Guard::Struct as Guard, Socket};

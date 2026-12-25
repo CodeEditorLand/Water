@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Socket` of `Harness::Harness::Output::Live`; the parent router contract applies.
+//! - Leaf `Socket` of `Harness::Harness::Output::Live`; the parent router
+//!   contract applies.
 
 /// The socket path for one harness run (short deterministic path under the
 /// temp dir so `sockaddr_un` stays below `SUN_LEN` on macOS).

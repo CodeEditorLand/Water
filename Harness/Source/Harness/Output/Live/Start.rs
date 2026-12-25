@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Start` of `Harness::Harness::Output::Live`; the parent router contract applies.
+//! - Leaf `Start` of `Harness::Harness::Output::Live`; the parent router
+//!   contract applies.
 
 /// Starts the live socket reader feeding `Store`.
 ///
@@ -29,7 +30,9 @@ pub fn Fn(
 	}
 }
 
-use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::{
+	path::Path,
+	sync::{Arc, Mutex},
+};
 
 use super::Guard::Struct as Guard;
