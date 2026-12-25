@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Paths::Probe_Candidates_Include_Land_Target_Debug_Probe` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Paths::Probe_Candidates_Include_Land_Target_Debug_Probe` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves probe candidates start with Water `probe.node` and
 /// `debug/probe.node` and include the Land debug probe.

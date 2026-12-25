@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Paths::Home_Points_At_The_Water_Harness_Rest_And_Land_Probe` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Paths::Home_Points_At_The_Water_Harness_Rest_And_Land_Probe` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Home` paths end at the Water harness, Rest, Land and debug probe
 /// locations.

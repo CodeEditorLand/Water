@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Paths::Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Paths::Probe_Resolve_Returns_Absolute_Path_For_Relative_Water_Dir`
+//!   of `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves a relative `WaterDir` resolves to an absolute canonical probe path.
 #[test]

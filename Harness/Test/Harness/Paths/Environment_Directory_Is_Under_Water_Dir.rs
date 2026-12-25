@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Paths::Environment_Directory_Is_Under_Water_Dir` of `Harness::Test::Harness`; the parent router contract applies.
+//! - Leaf `Paths::Environment_Directory_Is_Under_Water_Dir` of
+//!   `Harness::Test::Harness`; the parent router contract applies.
 
 /// Proves `Environment::Directory` resolves to
 /// `<Water>/Harness/Environment/production`.
