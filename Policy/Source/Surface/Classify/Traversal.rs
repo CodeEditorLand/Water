@@ -3,10 +3,14 @@
 //! ## Contract
 //!
 //! - `Closure` holds closure and shortest-path facts for one surface.
-//! - `Compute_Closure` computes sorted BFS over `Graph::Adjacency` with cycle guard.
-//! - `Return_Flows` returns whether every edge on the witness path carries the call result.
-//! - `Witness_Evidence` builds evidence labels for the edges of the witness path.
-//! - `Edge_Label` formats one edge label with its provenance sources and return flag.
+//! - `Compute_Closure` computes sorted BFS over `Graph::Adjacency` with cycle
+//!   guard.
+//! - `Return_Flows` returns whether every edge on the witness path carries the
+//!   call result.
+//! - `Witness_Evidence` builds evidence labels for the edges of the witness
+//!   path.
+//! - `Edge_Label` formats one edge label with its provenance sources and return
+//!   flag.
 //!
 //! ## Limits
 //!
