@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Switch::Promote_Refuses_DriverCandidate_To_ProductTile` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Switch::Promote_Refuses_DriverCandidate_To_ProductTile` of
+//!   `Flow::Test::RouteState`; the parent router contract applies.
 
 /// Proves `DriverCandidate -> ProductTile` is refused even with evidence.
 #[test]
@@ -21,9 +22,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Switch::Only_ProductTile_Emits_Product` of `Flow::Test::RouteState`; the parent router contract applies.
+//! - Leaf `Switch::Only_ProductTile_Emits_Product` of `Flow::Test::RouteState`;
+//!   the parent router contract applies.
 
 /// Proves only `ProductTile` emits product rows.
 #[test]
@@ -23,9 +24,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use ::Flow::{Promotion, RouteState, RouteState::State::Enum as State};
