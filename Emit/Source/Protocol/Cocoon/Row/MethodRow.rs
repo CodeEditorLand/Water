@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Row::MethodRow` of `Emit::Cocoon`; the parent router contract applies.
+//! - Leaf `Row::MethodRow` of `Emit::Cocoon`; the parent router contract
+//!   applies.
 
 /// One `MainContext` method row.
 pub(crate) struct Struct {
@@ -23,5 +24,6 @@ pub(crate) struct Struct {
 }
 
 use std::path::Path;
+
 use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
