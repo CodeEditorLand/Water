@@ -109,7 +109,10 @@ mod Tests {
 		])
 		.await;
 
-		assert_eq!(crate::Shock::Switch::Fn::Fn(&URL, "on").await.unwrap(), "on");
+		assert_eq!(
+			crate::Shock::Switch::Fn::Fn(&URL, "on").await.unwrap(),
+			"on"
+		);
 
 		let Seen = Server.await.unwrap();
 
@@ -125,7 +128,8 @@ mod Tests {
 			Some(Script::Switch::Text)
 		);
 
-		let Second = Tabular::Record::JSON::Decode::Parse::Fn(&Seen[1]).unwrap();
+		let Second =
+			Tabular::Record::JSON::Decode::Parse::Fn(&Seen[1]).unwrap();
 
 		assert_eq!(
 			Second.get("method").and_then(|Item| Item.as_str()),

@@ -53,7 +53,8 @@ mod Tests {
 
 		let Seen = Server.await.unwrap();
 
-		let Request = Tabular::Record::JSON::Decode::Parse::Fn(&Seen[0]).unwrap();
+		let Request =
+			Tabular::Record::JSON::Decode::Parse::Fn(&Seen[0]).unwrap();
 
 		assert_eq!(
 			Request.get("method").and_then(|Item| Item.as_str()),

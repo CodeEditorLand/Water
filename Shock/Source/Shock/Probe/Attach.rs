@@ -69,8 +69,11 @@ mod Tests {
 	#[test]
 	fn Uses_Given_Probe_Path() {
 		assert_eq!(
-			super::ResolveProbe::Fn(std::path::Path::new("."), " /abs/probe.node ")
-				.unwrap(),
+			super::ResolveProbe::Fn(
+				std::path::Path::new("."),
+				" /abs/probe.node "
+			)
+			.unwrap(),
 			"/abs/probe.node"
 		);
 	}

@@ -105,7 +105,8 @@ mod Tests {
 
 		let Seen = Server.await.unwrap();
 
-		let Second = Tabular::Record::JSON::Decode::Parse::Fn(&Seen[1]).unwrap();
+		let Second =
+			Tabular::Record::JSON::Decode::Parse::Fn(&Seen[1]).unwrap();
 
 		assert_eq!(
 			Second
