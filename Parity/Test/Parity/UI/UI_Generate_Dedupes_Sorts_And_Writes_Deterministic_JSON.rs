@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `UI::UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_JSON` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `UI::UI_Generate_Dedupes_Sorts_And_Writes_Deterministic_JSON` of
+//!   `Parity::Test::Parity`; the parent router contract applies.
 
-/// Proves `Parity::UI::Generate::Fn` walks sorted extension packages, dedupes and
-/// sorts scenarios by `Id`, counts kinds, and writes byte-identical `UI.json`
-/// across runs.
+/// Proves `Parity::UI::Generate::Fn` walks sorted extension packages, dedupes
+/// and sorts scenarios by `Id`, counts kinds, and writes byte-identical
+/// `UI.json` across runs.
 #[test]
 fn Fn() {
 	let Root = tempfile::tempdir().expect("temp dir");
@@ -70,8 +71,8 @@ fn Fn() {
 	)
 	.expect("write alpha package");
 
-	let First =
-		Parity::UI::Generate::Fn(&Repo, &WaterDir).expect("generate UI scenarios");
+	let First = Parity::UI::Generate::Fn(&Repo, &WaterDir)
+		.expect("generate UI scenarios");
 
 	assert_eq!(
 		First,
@@ -134,21 +135,14 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use ::Parity::Parity;
-
 use Hosted::JSON;
-
-use ::Schema::Schema::Shape::Field::Struct as Field;
-
-use ::Schema::Schema::Shape::Interface::Struct as Interface;
-
-use ::Schema::Schema::Shape::Method::Struct as Method;
-
-use ::Schema::Schema::Shape::Method_Param::Struct as Method_Param;
-
-use ::Schema::Schema::Shape::Model::Struct as Model;
+use ::Schema::Schema::Shape::{
+	Field::Struct as Field,
+	Interface::Struct as Interface,
+	Method::Struct as Method,
+	Method_Param::Struct as Method_Param,
+	Model::Struct as Model,
+};
