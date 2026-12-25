@@ -2,18 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Resolve_Call` resolves one call fact in the context of its function and module.
-//! - `Resolve_Host` adds a host edge, validating channel + method against the protocol.
+//! - `Resolve_Call` resolves one call fact in the context of its function and
+//!   module.
+//! - `Resolve_Host` adds a host edge, validating channel + method against the
+//!   protocol.
 //! - `Resolve_Class_Member` resolves a member call on a class instance.
 //! - `Resolve_Type_Member` resolves a member call on a type name.
-//! - `Resolve_Var_Type` resolves a variable initializer to a class instance or service interface.
+//! - `Resolve_Var_Type` resolves a variable initializer to a class instance or
+//!   service interface.
 //! - `Resolve_Class` resolves a class/interface name to a class declaration.
-//! - `Resolve_Function` resolves a function name to a top-level function declaration.
-//! - `Resolve_Import_Path` resolves a relative TypeScript import to a module path key.
+//! - `Resolve_Function` resolves a function name to a top-level function
+//!   declaration.
+//! - `Resolve_Import_Path` resolves a relative TypeScript import to a module
+//!   path key.
 //!
 //! ## Limits
 //!
-//! - Resolution depth for classes, functions and variable initializers is capped at 8.
+//! - Resolution depth for classes, functions and variable initializers is
+//!   capped at 8.
 
 pub(in crate::Source::Graph) mod Resolve_Call;
 

@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Resolved` is the call edge, unresolved facts and pseudo host produced by one call.
+//! - `Resolved` is the call edge, unresolved facts and pseudo host produced by
+//!   one call.
 //! - `Proxy_Key` finds a lexical proxy context key for a receiver name/field.
 //! - `Resolved_Type` is a resolved receiver type.
-//! - `Init_Is_Type` returns whether an initializer is an explicit type annotation.
+//! - `Init_Is_Type` returns whether an initializer is an explicit type
+//!   annotation.
 //! - `Is_Builtin` recognizes JavaScript/TypeScript globals and runtime helpers.
 //!
 //! ## Limits
