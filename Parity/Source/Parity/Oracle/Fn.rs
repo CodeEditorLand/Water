@@ -255,6 +255,8 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 use serde_json::{Value, json};
 
-use super::Contract::Receipt;
-use super::Execution::{Execution_Count, Execution_Summary, Optional_Digest};
-use super::Policy;
+use super::{
+	Contract::Receipt,
+	Execution::{Execution_Count, Execution_Summary, Optional_Digest},
+	Policy,
+};

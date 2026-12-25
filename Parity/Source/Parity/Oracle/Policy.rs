@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Policy` of `Parity::Parity::Oracle`; the parent router contract applies.
+//! - Leaf `Policy` of `Parity::Parity::Oracle`; the parent router contract
+//!   applies.
 
 /// Encodes the bounded Oracle policy in the receipt.
 pub(super) fn Fn() -> Value {

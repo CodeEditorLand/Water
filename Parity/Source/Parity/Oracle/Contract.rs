@@ -6,9 +6,8 @@
 //! - `Cases::Const`: maximum execution case rows copied into the receipt.
 //! - `Mode::Const`: supported Oracle policy mode.
 //! - `Scope::Const`: scope of the bounded supported mocha subset.
-//! - `Command::Const`, `Prerequisites::Const` and `Acceptance::Const`: the
-//!   full VS Code unit-test harness command, prerequisites and acceptance
-//!   criteria.
+//! - `Command::Const`, `Prerequisites::Const` and `Acceptance::Const`: the full
+//!   VS Code unit-test harness command, prerequisites and acceptance criteria.
 
 #[path = "Contract/Acceptance.rs"]
 pub mod Acceptance;
