@@ -5,12 +5,12 @@
 //! - `Struct`: bbtree tables over an append-only journal: journal `Path`,
 //!   append `File`, `Events` (`(session, seq)` -> row JSON bytes), `Sessions`
 //!   (session id -> `Meta::Struct`), `Cursors` (session id -> next sequence to
-//!   drain), `NextSession` (next session id to allocate, 1-based) and
-//!   `NextSeq` (next sequence per session, derived from `Events`).
+//!   drain), `NextSession` (next session id to allocate, 1-based) and `NextSeq`
+//!   (next sequence per session, derived from `Events`).
 //! - `Lifecycle::{Open, Location, Replay, Commit, Sync}` own the journal
 //!   lifecycle; `Write::{Register, Append, Set_Cursor, Drain}` persist ledger
-//!   state; `Read::{Rows_Since, Take_Since, Last_Seq, Cursor, Count,
-//!   Count_All, Sessions, Export, Export_After, Last}` read it.
+//!   state; `Read::{Rows_Since, Take_Since, Last_Seq, Cursor, Count, Count_All,
+//!   Sessions, Export, Export_After, Last}` read it.
 //! - `MUST` sync the journal before mutating the in-memory tables; a failed
 //!   write truncates the journal back to its previous length.
 //! - `MUST` keep replay tolerant of a crash-torn tail line.
