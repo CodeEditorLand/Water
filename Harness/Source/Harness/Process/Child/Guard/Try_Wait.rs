@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Try_Wait` of `Harness::Harness::Process::Child::Guard`; the parent router contract applies.
+//! - Leaf `Try_Wait` of `Harness::Harness::Process::Child::Guard`; the parent
+//!   router contract applies.
 
 impl Struct {
 	/// Non-blocking exit check (`Ok(None)` when still running or already

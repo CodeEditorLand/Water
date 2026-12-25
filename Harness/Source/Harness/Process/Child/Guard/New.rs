@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `New` of `Harness::Harness::Process::Child::Guard`; the parent router contract applies.
+//! - Leaf `New` of `Harness::Harness::Process::Child::Guard`; the parent router
+//!   contract applies.
 
 impl Struct {
 	/// Takes ownership of a spawned child.

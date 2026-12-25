@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Stop` of `Harness::Harness::Process::Child::Guard`; the parent router contract applies.
+//! - Leaf `Stop` of `Harness::Harness::Process::Child::Guard`; the parent
+//!   router contract applies.
 
 impl Struct {
 	/// Kills the whole process tree and reaps the child; idempotent.

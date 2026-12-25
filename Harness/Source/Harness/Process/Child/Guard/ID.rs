@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `ID` of `Harness::Harness::Process::Child::Guard`; the parent router contract applies.
+//! - Leaf `ID` of `Harness::Harness::Process::Child::Guard`; the parent router
+//!   contract applies.
 
 impl Struct {
 	/// The child's process id while still owned.
