@@ -27,9 +27,9 @@ impl Struct {
 			self.Events.range((Session, Cursor)..=(Session, u64::MAX))
 		{
 			Out.push(
-				crate::Record::Row::Struct::From_JSON(&String::from_utf8_lossy(
-					Bytes.as_slice(),
-				))
+				crate::Record::Row::Struct::From_JSON(
+					&String::from_utf8_lossy(Bytes.as_slice()),
+				)
 				.map_err(|Error| format!("Row_Decode_Failed: {}", Error))?,
 			);
 		}
