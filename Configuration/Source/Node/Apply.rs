@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Repo:&Path, Patch:&Path) -> Result<(), String>`: opens `Repo` with
 //!   `git2::Repository::open`, reads `Patch` bytes, builds a `git2::Diff` with
-//!   `Diff::from_buffer` and applies it to the workdir with
-//!   `Repository::apply` (`ApplyLocation::WorkDir`).
+//!   `Diff::from_buffer` and applies it to the workdir with `Repository::apply`
+//!   (`ApplyLocation::WorkDir`).
 //! - Refuses a missing or unreadable `Patch` with `Patch_Missing` and an
 //!   unopenable repository or a patch that fails to parse or apply with the
 //!   git2 error string (mechanism: `Result`/`map_err`).
