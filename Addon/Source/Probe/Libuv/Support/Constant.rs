@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Max_Handles` (snapshot handle bound) and `Rtl_Now`
-//!   (`RTLD_NOW` value on Unix).
+//! - Declares `Max_Handles` (snapshot handle bound) and `Rtl_Now` (`RTLD_NOW`
+//!   value on Unix).
 //!
 //! ## Limits
 //!

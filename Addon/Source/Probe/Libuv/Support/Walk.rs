@@ -4,6 +4,7 @@
 /// `Max_Handles::Const`.
 pub(in crate::Probe::Libuv) unsafe extern "C" fn Fn(
 	Handle:*mut c_void,
+
 	Arg:*mut c_void,
 ) {
 	if Handle.is_null() || Arg.is_null() {
@@ -37,5 +38,4 @@ pub(in crate::Probe::Libuv) unsafe extern "C" fn Fn(
 
 use std::ffi::{CStr, c_void};
 
-use super::Constant::Max_Handles;
-use super::Record::Walk_State::Struct as WalkState;
+use super::{Constant::Max_Handles, Record::Walk_State::Struct as WalkState};

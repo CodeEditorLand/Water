@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Symbols` (resolved libuv function table) and `Walk_State`
-//!   (state shared with the `uv_walk` callback).
+//! - Declares `Symbols` (resolved libuv function table) and `Walk_State` (state
+//!   shared with the `uv_walk` callback).
 //!
 //! ## Limits
 //!
