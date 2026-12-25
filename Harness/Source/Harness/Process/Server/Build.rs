@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Leaf `Build` of `Harness::Harness::Process::Server`; the parent router contract applies.
+//! - Leaf `Build` of `Harness::Harness::Process::Server`; the parent router
+//!   contract applies.
 
 /// Compiles Rest's custom server tree through the Rest library, or reuses the
 /// built tree when `Reusable` holds. The harness never launches upstream's
@@ -13,7 +14,8 @@
 /// Returns `Rest_Directory_Missing` when `RestRoot` is not a directory or
 /// cannot be entered, `Product_Not_Server: <value>` when `Product` is set to
 /// another product, `Cwd_Unavailable` when the current directory cannot be
-/// read, and `Server_Build_Failed: <message>` when `Rest::Server::Run::Fn::Fn` fails.
+/// read, and `Server_Build_Failed: <message>` when `Rest::Server::Run::Fn::Fn`
+/// fails.
 pub async fn Fn(RestRoot:&Path) -> Result<(), String> {
 	if !RestRoot.is_dir() {
 		return Err("Rest_Directory_Missing".into());
@@ -52,6 +54,7 @@ pub async fn Fn(RestRoot:&Path) -> Result<(), String> {
 
 use std::path::Path;
 
-use super::Contract::Cwd;
-use super::Contract::CwdGuard::Struct as CwdGuard;
-use super::Tree::Reusable;
+use super::{
+	Contract::{Cwd, CwdGuard::Struct as CwdGuard},
+	Tree::Reusable,
+};
