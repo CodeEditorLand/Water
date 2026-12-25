@@ -11,5 +11,4 @@
 
 /// HTTP timeout for `/json/list`, so a black-holed inspector cannot stall a
 /// batch.
-pub(super) const Const:std::time::Duration =
-	std::time::Duration::from_secs(5);
+pub(super) const Const:std::time::Duration = std::time::Duration::from_secs(5);
