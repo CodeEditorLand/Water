@@ -10,7 +10,6 @@
 /// path gains a leading `/` (`C:\x` -> `/C:/x`) and a UNC path moves its server
 /// into the authority (`\\server\share\x` -> `server`, `/share/x`).
 pub(super) fn Fn(Path:&Path) -> (String, String) {
-
 	#[cfg(windows)]
 	{
 		let Raw = Path.to_string_lossy().to_string();

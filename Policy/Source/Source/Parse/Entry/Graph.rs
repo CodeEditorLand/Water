@@ -12,7 +12,6 @@ pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> { super::Fn::Fn(Editor) }
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::{Protocol, Protocol::Struct as Protocol_Struct};
 
 use crate::{

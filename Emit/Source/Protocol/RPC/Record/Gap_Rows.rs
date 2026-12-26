@@ -14,7 +14,6 @@ pub(crate) fn Fn(
 
 	Dispatch:&[Dispatch_Row],
 ) -> Vec<Gap_Row> {
-
 	let Dispatched:BBTreeSet<&str> =
 		Dispatch.iter().map(|Row| Row.Shape.as_str()).collect();
 
@@ -22,17 +21,13 @@ pub(crate) fn Fn(
 
 	for Row in Rows {
 		let Some((Shape, Method)) = Hosted::ExtHostRPC::Split::Fn(&Row.Surface)
-
 		else {
 			continue;
 		};
 
 		if Method.is_some()
-
 			|| !Shape.starts_with("MainThread")
-
 			|| Dispatched.contains(Shape.as_str())
-
 		{
 			continue;
 		}
@@ -47,7 +42,6 @@ pub(crate) fn Fn(
 
 		By_Surface.insert(
 			Row.Surface.clone(),
-
 			Gap_Row {
 				Surface:Row.Surface.clone(),
 				Shape,
@@ -62,9 +56,7 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
 
 use crate::RPC::{

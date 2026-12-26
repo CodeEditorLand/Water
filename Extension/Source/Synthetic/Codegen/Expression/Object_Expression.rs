@@ -12,17 +12,14 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	Expression::new_object_expression(SPAN, Properties, &Builder)
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{Expression, ObjectPropertyKind},
 	builder::AstBuilder,
 };
-
 use oxc_span::SPAN;

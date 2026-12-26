@@ -9,14 +9,12 @@
 /// sampled calls, assigns namespace kinds and digests `Policy.json`.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
-
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/commands/customCommand",
@@ -32,7 +30,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Dir.join("Policy.json"),
-
 		&json!({
 			"surfaces": [
 				{ "Effect": "Pure", "Surface": "VSCodeAPI/commands/customCommand" },
@@ -49,115 +46,71 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&vec![
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/commands/customCommand",
-
 				false,
-
 				"{\"x\":1}",
-
 				"{\"y\":2}",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/commands/customCommand",
-
 				false,
-
 				"{\"x\":1}",
-
 				"{\"y\":2}",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/languages/customGrammar",
-
 				false,
-
 				"g",
-
 				"ok",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/configuration/customDefault",
-
 				false,
-
 				"d",
-
 				"ok",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
-
 				false,
-
 				"f",
-
 				"ok",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
-
 				false,
-
 				"",
-
 				"",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/conflict",
-
 				false,
-
 				"c",
-
 				"1",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/conflict",
-
 				false,
-
 				"c",
-
 				"2",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/failing",
-
 				false,
-
 				"e",
-
 				"ok",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/failing",
-
 				true,
-
 				"e",
-
 				"",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
-
 				false,
-
 				"r",
-
 				"ok",
 			),
 		],
@@ -170,13 +123,11 @@ fn Fn() {
 
 	assert_eq!(
 		Shortcuts.pointer("/counts/proposed").and_then(Value::as_u64),
-
 		Some(4)
 	);
 
 	assert_eq!(
 		Shortcuts.pointer("/counts/entries").and_then(Value::as_u64),
-
 		Some(4)
 	);
 
@@ -190,7 +141,6 @@ fn Fn() {
 		.map(|Item| {
 			(
 				Item.get("Surface").and_then(Value::as_str).expect("surface"),
-
 				Item.get("Kind").and_then(Value::as_str).expect("kind"),
 			)
 		})
@@ -198,14 +148,10 @@ fn Fn() {
 
 	assert_eq!(
 		Pairs,
-
 		vec![
 			("VSCodeAPI/commands/customCommand", "handler"),
-
 			("VSCodeAPI/configuration/customDefault", "default"),
-
 			("VSCodeAPI/languages/customGrammar", "grammar"),
-
 			("VSCodeAPI/tasks/fetchTasks", "pure")
 		]
 	);
@@ -229,7 +175,6 @@ fn Fn() {
 			.pointer("/digests/Policy.json")
 			.and_then(Value::as_str)
 			.expect("Policy.json digest"),
-
 		crate::Support::Text::Digest_File::Fn(&Dir.join("Policy.json"))
 			.as_str()
 	);
@@ -238,15 +183,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

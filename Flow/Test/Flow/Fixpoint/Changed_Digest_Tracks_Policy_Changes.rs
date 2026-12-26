@@ -9,7 +9,6 @@
 /// and the last pass digest matches the current directory.
 #[test]
 fn Fn() {
-
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
 	let First =
@@ -35,21 +34,17 @@ fn Fn() {
 
 	assert_ne!(
 		First_Digest, Second_Digest,
-
 		"Policy.json must enter the digest"
 	);
 
 	assert_eq!(
 		Second.get("stable").and_then(Value::as_bool),
-
 		Some(true),
-
 		"policy-bearing flow still reaches a fixpoint"
 	);
 
 	JSON::Write::Fn(
 		&Dir.join("Policy.json"),
-
 		&json!({ "surfaces": [{ "Surface": "VSCodeAPI/tasks/fetchTasks" }] }),
 	)
 	.expect("rewrite Policy.json");
@@ -64,15 +59,12 @@ fn Fn() {
 
 	assert_ne!(
 		Second_Digest, Third_Digest,
-
 		"changed policy must change digest"
 	);
 
 	assert_eq!(
 		Third_Digest,
-
 		Flow::Flow::Digest::Digest_Fn::Fn(&Dir).expect("digest"),
-
 		"last pass digest must match the current directory"
 	);
 }
@@ -80,13 +72,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::Selfcheck;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

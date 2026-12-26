@@ -5,7 +5,6 @@
 //! - Leaf `Fn` of `Flow::Selfcheck`; the parent router contract applies.
 
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let mut Checks:Vec<Value> = Vec::new();
 
 	// Coverage gate.
@@ -41,13 +40,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 					Determinism(
 						&mut Checks,
-
 						"reverse_determinism",
-
 						&First,
-
 						Reverse::Reverse::Fn::Fn(WaterDir),
-
 						&WaterDir.join("Reverse.json"),
 					);
 				},
@@ -57,11 +52,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 					Check(
 						&mut Checks,
-
 						"reverse_determinism",
-
 						false,
-
 						"Reverse.json unreadable",
 					);
 				},
@@ -86,13 +78,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 					Determinism(
 						&mut Checks,
-
 						"parity_determinism",
-
 						&First,
-
 						Parity::Parity::Fn::Fn::Fn(WaterDir),
-
 						&WaterDir.join("Parity.json"),
 					);
 				},
@@ -102,11 +90,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 					Check(
 						&mut Checks,
-
 						"parity_determinism",
-
 						false,
-
 						"Parity.json unreadable",
 					);
 				},
@@ -193,7 +178,6 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::Selfcheck::{

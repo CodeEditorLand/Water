@@ -8,7 +8,6 @@
 pub(in crate::Evidence::Corroborate) fn Fn(
 	Callee:&Expression<'_>,
 ) -> Option<String> {
-
 	match Callee {
 		Expression::Identifier(ID) => Some(ID.name.to_string()),
 
@@ -31,11 +30,8 @@ use oxc_ast::ast::{
 	TSTypeName,
 	TSTypeReference,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

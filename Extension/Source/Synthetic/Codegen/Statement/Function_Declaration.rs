@@ -14,23 +14,18 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Statement<'a> {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	let Params = FormalParameters::boxed(
 		SPAN,
-
 		FormalParameterKind::FormalParameter,
-
 		{
 			let Eliminated:oxc_allocator::Vec<'a, FormalParameter<'a>> =
 				oxc_allocator::Vec::new_in(&Builder);
 
 			Eliminated
 		},
-
 		None,
-
 		&Builder,
 	);
 
@@ -43,16 +38,13 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	let Body = FunctionBody::boxed(
 		SPAN,
-
 		{
 			let Eliminated:oxc_allocator::Vec<'a, oxc_ast::ast::Directive<'a>> =
 				oxc_allocator::Vec::new_in(&Builder);
 
 			Eliminated
 		},
-
 		Body_Statements,
-
 		&Builder,
 	);
 
@@ -60,33 +52,21 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Statement::new_function_declaration(
 		SPAN,
-
 		FunctionType::FunctionDeclaration,
-
 		Some(ID),
-
 		false,
-
 		false,
-
 		false,
-
 		None,
-
 		None,
-
 		Params,
-
 		None,
-
 		Some(Body),
-
 		&Builder,
 	)
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		BindingIdentifier,
@@ -99,5 +79,4 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_span::SPAN;

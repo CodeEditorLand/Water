@@ -9,7 +9,6 @@
 /// without corroboration and gate.
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Fixture::Fn();
 
 	RouteState::Fn::Fn(&Dir).expect("ledger");
@@ -48,7 +47,6 @@ fn Fn() {
 
 	assert!(
 		Error.contains("ProductTile_Requires_Corroboration_And_Gate"),
-
 		"{Error}"
 	);
 }
@@ -56,9 +54,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -12,7 +12,6 @@ pub(in crate::Reverse) fn Fn(
 
 	Status:&str,
 ) -> Result<String, String> {
-
 	let Trait = Hosted::Code::Ident::Fn(Surface);
 
 	Render::Fn(
@@ -34,7 +33,6 @@ pub(in crate::Reverse) fn Fn(
 
 			impl #Trait for super::Surface {}
 		},
-
 		&format!("//! # {Surface}"),
 	)
 }

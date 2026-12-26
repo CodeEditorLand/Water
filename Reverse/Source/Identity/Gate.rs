@@ -25,10 +25,8 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<(), String> {
-
 	Core::Surface::Name::Gate_All::Fn(Surfaces, Model, Dictionary)
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;

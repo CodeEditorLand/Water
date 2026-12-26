@@ -14,7 +14,6 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// sha256 over the schema source files.
 	#[serde(rename = "fileSha")]
 	pub File_SHA:String,
@@ -33,13 +32,9 @@ pub struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use sha2::Digest as _;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Flow::Revision::{

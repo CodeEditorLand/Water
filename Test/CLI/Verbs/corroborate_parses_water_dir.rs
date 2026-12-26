@@ -8,14 +8,10 @@
 /// `Corroborate --WaterDir` parses the water directory flag.
 #[test]
 fn Fn() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Corroborate",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Corroborate");
@@ -32,5 +28,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};

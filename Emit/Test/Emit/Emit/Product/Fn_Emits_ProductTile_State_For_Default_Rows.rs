@@ -9,7 +9,6 @@
 /// land in the separate override mirror with `State: "Override"`.
 #[test]
 fn Fn() {
-
 	let Default = "VSCodeAPI/window/showInformationMessage";
 
 	let Overridden = "VSCodeAPI/window/showWarningMessage";
@@ -17,16 +16,13 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(Default, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Overridden, "exact"),
 		],
-
 		Some(&[Default, Overridden]),
 	);
 
 	crate::Support::Override::Write_Overrides::Fn(
 		&WaterDir,
-
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{Overridden}\", \
 			 Provider: \"Native\", State: \"Override\" }}];"
@@ -47,7 +43,6 @@ fn Fn() {
 			"Row{{Surface:\"{Default}\",Tile:\"Mountain/{Default}\",Match:\
 			 \"exact\",Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -56,13 +51,11 @@ fn Fn() {
 			"Row{{Surface:\"{Overridden}\",Tile:\"Mountain/{Overridden}\",Match:\
 			 \"exact\",Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
-
 		"{SurfacesText}"
 	);
 
 	assert!(
 		!SurfacesFlat.contains("State:\"Generated\""),
-
 		"no row may carry the retired Generated state: {SurfacesText}"
 	);
 
@@ -82,7 +75,6 @@ fn Fn() {
 			 \"exact\",Provider:\"Native\",State:\"Override\""
 			))
 		),
-
 		"{OverrideText}"
 	);
 
@@ -92,7 +84,6 @@ fn Fn() {
 				"Surface:\"{Default}\""
 			))
 		),
-
 		"an un-authored surface must not enter the override mirror: {OverrideText}"
 	);
 
@@ -102,5 +93,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

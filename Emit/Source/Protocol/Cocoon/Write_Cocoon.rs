@@ -15,7 +15,6 @@
 /// `Emit refused: Non_Product_Surface: ...` when an input is absent, malformed
 /// or not a promoted `ProductTile`.
 pub fn Fn(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
-
 	let Shapes = Read_Protocol(WaterDir)?;
 
 	let Surfaces:BBTreeSet<String> = Shapes
@@ -67,7 +66,6 @@ pub fn Fn(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 
 			Canonical.push_str(&format!(
 				"{}\t{}\t{}\t{}\n",
-
 				Surface, Method, Kind, Evidence
 			));
 
@@ -130,7 +128,6 @@ pub fn Fn(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::Cocoon::{

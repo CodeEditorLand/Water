@@ -19,7 +19,6 @@
 /// Drains events since the cursor (or the whole ring) as a JSON array string.
 #[napi(js_name = "drain")]
 pub fn Fn() -> napi::Result<String> {
-
 	Events::Record::Serialize::Fn(
 		&(match crate::Store::Ledger::Drain::Fn().map_err(|Error| {
 			napi::Error::from_reason(format!("Events_Drain_Failed: {}", Error))

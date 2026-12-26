@@ -8,10 +8,8 @@
 /// Asserts fixture near-duplicates keep exact names and targets distinct.
 #[test]
 fn Fn() {
-
 	let Model = Schema::Parse::Fn(
 		&crate::Support::Fixture::Fn("languageFeatures.ts"),
-
 		&crate::Support::Fixture::Fn("extHost.api.impl.ts"),
 	)
 	.expect("fixture files parse");
@@ -28,7 +26,6 @@ fn Fn() {
 			.iter()
 			.map(|Field| Field.Name.as_str())
 			.collect::<Vec<_>>(),
-
 		vec!["hoverProvider", "codeActionProvider", "documentDropEditProvider"]
 	);
 
@@ -43,14 +40,10 @@ fn Fn() {
 
 	assert_eq!(
 		MethodNames,
-
 		vec![
 			"registerCodeActionsProvider",
-
 			"registerDocumentPasteEditProvider",
-
 			"registerInlineCompletionItemProvider",
-
 			"registerDocumentDropEditProvider"
 		]
 	);
@@ -67,7 +60,6 @@ fn Fn() {
 
 	assert_eq!(
 		Paste.Target,
-
 		vec!["registerDocumentPasteEditProvider".to_string()]
 	);
 
@@ -78,7 +70,6 @@ fn Fn() {
 			.find(|Method| Method.Name == "registerCodeActionsProvider")
 			.expect("method")
 			.Target,
-
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -91,7 +82,6 @@ fn Fn() {
 			})
 			.expect("method")
 			.Target,
-
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -102,7 +92,6 @@ fn Fn() {
 			.find(|Method| Method.Name == "registerDocumentDropEditProvider")
 			.expect("method")
 			.Target,
-
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 }

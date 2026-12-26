@@ -19,7 +19,6 @@ pub(crate) fn Fn(
 
 	Evidence:&str,
 ) -> Value {
-
 	json!({
 		"Compile": "Static",
 		"Evidence": Evidence,
@@ -39,7 +38,5 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Emit::Route;

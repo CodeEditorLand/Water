@@ -8,21 +8,16 @@
 /// Proves receipts include only files that are present.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&[crate::Support::Events::Event::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			4,
-
 			8,
-
 			false,
 		)],
 	);
@@ -41,12 +36,9 @@ fn Fn() {
 
 	assert_eq!(
 		Keys,
-
 		BBTreeSet::from([
 			"Harness/Events.json",
-
 			"Dictionary.json",
-
 			"Schema.json"
 		])
 	);
@@ -55,15 +47,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

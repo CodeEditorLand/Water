@@ -11,7 +11,6 @@ pub(super) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Statement<'a> {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	let Empty:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
@@ -19,38 +18,30 @@ pub(super) fn Fn<'a>(
 
 	let mut Body:Vec<Statement<'a>> = vec![Const_Statement::Fn(
 		"Commands",
-
 		super::Expression::Array_Expression::Fn(Empty, Allocator),
-
 		Allocator,
 	)];
 
 	for Method in Methods {
 		let Command = String_Expression::Fn(
 			&format!("waterProbe.call.{}", Method.Name),
-
 			Allocator,
 		);
 
 		let Surface = String_Expression::Fn(
 			&format!("VSCodeAPI/languages/{}", Method.Name),
-
 			Allocator,
 		);
 
 		let Caller = Member::Fn(
 			Identifier::Fn("__WaterSyntheticCalls", Allocator),
-
 			&Method.Name,
-
 			Allocator,
 		);
 
 		let Handler = Arrow_Call::Fn(
 			Identifier::Fn("__WaterSyntheticCall", Allocator),
-
 			Arguments_Of::Fn(vec![Surface, Caller], Allocator),
-
 			Allocator,
 		);
 
@@ -58,19 +49,13 @@ pub(super) fn Fn<'a>(
 			Member::Fn(
 				Member::Fn(
 					Identifier::Fn("VSCode", Allocator),
-
 					"commands",
-
 					Allocator,
 				),
-
 				"registerCommand",
-
 				Allocator,
 			),
-
 			Arguments_Of::Fn(vec![Command, Handler], Allocator),
-
 			Allocator,
 		);
 
@@ -78,24 +63,18 @@ pub(super) fn Fn<'a>(
 			Call_Expression::Fn(
 				Member::Fn(
 					Identifier::Fn("Commands", Allocator),
-
 					"push",
-
 					Allocator,
 				),
-
 				Arguments_Of::Fn(vec![Registered], Allocator),
-
 				Allocator,
 			),
-
 			Allocator,
 		));
 	}
 
 	Body.push(Return_Statement::Fn(
 		Identifier::Fn("Commands", Allocator),
-
 		Allocator,
 	));
 
@@ -103,7 +82,6 @@ pub(super) fn Fn<'a>(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		Argument,
@@ -126,11 +104,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_codegen::Codegen;
-
 use oxc_span::{SPAN, SourceType};
-
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{

@@ -8,10 +8,7 @@
 /// Exact schema-declared surface names used by the fixture model.
 pub const Const:[&str; 4] = [
 	"hoverProvider",
-
 	"completionProvider",
-
 	"setNotebookTypeResolver",
-
 	"registerHoverProvider",
 ];

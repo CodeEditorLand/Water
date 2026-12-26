@@ -13,7 +13,6 @@ pub fn Fn(
 
 	Scenarios:Option<&Value>,
 ) -> std::path::PathBuf {
-
 	let WaterDir = Dir.join("Water");
 
 	std::fs::create_dir_all(&WaterDir).expect("create water dir");
@@ -24,7 +23,6 @@ pub fn Fn(
 	std::fs::copy(
 		std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("Test/Fixtures/Policy.json"),
-
 		WaterDir.join("Policy.json"),
 	)
 	.expect("copy policy fixture");
@@ -44,7 +42,6 @@ pub fn Fn(
 
 	std::fs::write(
 		Stub.join("index.js"),
-
 		crate::Support::Compiled::UI_VSCode_JS::Const,
 	)
 	.expect("write vscode stub");
@@ -53,7 +50,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use LibraryExtension::Build;

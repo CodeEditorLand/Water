@@ -16,11 +16,9 @@
 /// Validates the ledger and returns its `ProductTile` surface set plus total
 /// ledger row count.
 pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
-
 	let Path = crate::Route::Ledger_Path::Fn(WaterDir).ok_or_else(|| {
 		format!(
 			"RouteState_Missing: {}",
-
 			WaterDir.join("RouteState.json").display()
 		)
 	})?;
@@ -62,7 +60,6 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		if !Listed_Product.insert(Surface.to_string()) {
 			return Err(format!(
 				"RouteState_Invalid:duplicate_product:{}",
-
 				Surface
 			));
 		}
@@ -89,7 +86,6 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		if !States::Const.contains(&State) {
 			return Err(format!(
 				"RouteState_Invalid:unknown_state:{}:{}",
-
 				Surface, State
 			));
 		}
@@ -100,25 +96,20 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		let Gate = Row.get("Gate").and_then(Value::as_bool).unwrap_or(false);
 
 		if Row.get("Product").and_then(Value::as_bool).unwrap_or(false)
-
 			!= (State == "ProductTile")
-
 		{
 			return Err(format!(
 				"RouteState_Invalid:product_flag_mismatch:{}",
-
 				Surface
 			));
 		}
 
 		if State == "ProductTile" {
 			if Row.get("From").and_then(Value::as_str).unwrap_or("")
-
 				== "DriverCandidate"
 			{
 				return Err(format!(
 					"RouteState_Invalid:driver_candidate_to_product_tile:{}",
-
 					Surface
 				));
 			}
@@ -126,7 +117,6 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 			if !(Corroborated && Gate) {
 				return Err(format!(
 					"RouteState_Invalid:product_tile_requires_corroboration_and_gate:{}",
-
 					Surface
 				));
 			}
@@ -144,7 +134,6 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 			if Count as usize != Row_Product.len() {
 				return Err(format!(
 					"RouteState_Invalid:count_mismatch:ProductTile:{}",
-
 					Count
 				));
 			}
@@ -154,7 +143,6 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 			if Count as usize != Rows.len() {
 				return Err(format!(
 					"RouteState_Invalid:count_mismatch:total:{}",
-
 					Count
 				));
 			}
@@ -167,7 +155,6 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use super::{Row_Text, Schema, States};

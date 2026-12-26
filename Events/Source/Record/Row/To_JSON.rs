@@ -10,7 +10,6 @@
 //! - Delegates the wire shape to `Struct::To_Value`.
 
 impl Struct {
-
 	/// Serializes the row as one JSON object string; `{}` if serialization
 	/// fails.
 	pub fn To_JSON(&self) -> String {

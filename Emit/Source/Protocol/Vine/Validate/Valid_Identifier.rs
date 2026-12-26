@@ -8,13 +8,11 @@
 /// Whether `Text` is a proto identifier: leading letter/underscore, then
 /// alphanumerics/underscores.
 pub(crate) fn Fn(Text:&str) -> bool {
-
 	let mut Chars = Text.chars();
 
 	match Chars.next() {
 		Some(First) => {
 			(First.is_ascii_alphabetic() || First == '_')
-
 				&& Chars.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
 		},
 

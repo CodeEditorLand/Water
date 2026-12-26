@@ -22,14 +22,12 @@ pub async fn Fn(
 
 	InitData:Value,
 ) -> Result<Session, String> {
-
 	let Stream = Connect::Fn(ServerPort, Process).await?;
 
 	let mut Stream = Upgrade::Fn(Stream, ServerPort).await?;
 
 	Send_Control::Fn(
 		&mut Stream,
-
 		&json!({
 			"auth":"00000000000000000000",
 			"data":Nonce::Fn(),
@@ -48,7 +46,6 @@ pub async fn Fn(
 		if Value["type"] == "error" {
 			return Err(format!(
 				"ExtHost_Handshake_Failed: {}",
-
 				Value["reason"].as_str().unwrap_or("auth")
 			));
 		}
@@ -56,7 +53,6 @@ pub async fn Fn(
 
 	Send_Control::Fn(
 		&mut Stream,
-
 		&json!({
 			"args":{
 				"language":"en",
@@ -81,7 +77,6 @@ pub async fn Fn(
 		if Value["type"] == "error" {
 			return Err(format!(
 				"ExtHost_Start_Failed: {}",
-
 				Value["reason"].as_str().unwrap_or("connection refused")
 			));
 		}
@@ -102,7 +97,6 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tokio::sync::{mpsc, watch};
 
 use crate::Harness::{
@@ -118,5 +112,4 @@ use crate::Harness::{
 		Session::Contract::Session::Struct as Session,
 	},
 };
-
 use super::{Nonce, Session_Loop};

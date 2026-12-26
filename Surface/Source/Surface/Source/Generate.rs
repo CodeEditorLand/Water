@@ -23,7 +23,6 @@ pub(crate) fn Fn(
 
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Result<usize, String> {
-
 	let Interface =
 		Model.Interfaces.first().ok_or("schema has no interface")?;
 
@@ -45,9 +44,7 @@ pub(crate) fn Fn(
 
 			Eliminated
 		},
-
 		Shape_Methods,
-
 		"ExtHostLanguageFeaturesShape",
 	)?;
 
@@ -63,9 +60,7 @@ pub(crate) fn Fn(
 
 			Eliminated
 		},
-
 		Shape_Methods,
-
 		"ExtHostLanguageFeaturesShape",
 	)?;
 
@@ -75,7 +70,6 @@ pub(crate) fn Fn(
 		let Some((_, FieldName)) = super::super::Variant_Fields::Fn()
 			.iter()
 			.find(|(Name, _)| *Name == Variant.as_str())
-
 		else {
 			continue;
 		};
@@ -99,7 +93,6 @@ pub(crate) fn Fn(
 		let Some((_, Method)) = super::super::Provide_Methods::Fn()
 			.iter()
 			.find(|(Name, _)| *Name == Variant.as_str())
-
 		else {
 			continue;
 		};
@@ -155,7 +148,6 @@ pub(crate) fn Fn(
 				}
 			}
 		},
-
 		"",
 	);
 
@@ -171,7 +163,6 @@ pub(crate) fn Fn(
 
 			if matches!(
 				Path.extension().and_then(|Extension| Extension.to_str()),
-
 				Some("rs" | "json")
 			) {
 				let _ = std::fs::remove_file(Path);
@@ -181,9 +172,7 @@ pub(crate) fn Fn(
 
 	Eliminate::Stage::Emit::Write(
 		&Generated.join(format!("{Artifact}.rs")),
-
 		&Snippet,
-
 		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -196,5 +185,4 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use Schema::Schema::Shape::Model::Struct as Model;

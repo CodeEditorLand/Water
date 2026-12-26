@@ -9,20 +9,14 @@
 /// overrides for every scope and empty folders/scopes.
 #[test]
 fn Fn() {
-
 	let Config = Activate::Data::Config_Data::Fn();
 
 	for Key in [
 		"defaults",
-
 		"policy",
-
 		"application",
-
 		"userLocal",
-
 		"userRemote",
-
 		"workspace",
 	] {
 		assert_eq!(Config[Key]["contents"], serde_json::json!({}));

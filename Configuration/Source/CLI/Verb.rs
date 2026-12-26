@@ -27,7 +27,6 @@
 /// The Water verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
-
 	/// Run the miniature demo
 	#[command(name = "Demo")]
 	Demo {

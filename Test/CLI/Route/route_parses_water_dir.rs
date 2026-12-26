@@ -9,14 +9,10 @@
 /// to false.
 #[test]
 fn Fn() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Route",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Route");
@@ -35,5 +31,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};

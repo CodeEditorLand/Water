@@ -16,7 +16,6 @@
 /// Converts a Wafer into the preserved Tile row, sealing `Digest` from the
 /// source Wafer.
 pub fn Fn(Wafer:&crate::Wafer::Struct) -> crate::Tile::Struct {
-
 	crate::Tile::Struct {
 		Depth:Wafer.Depth,
 

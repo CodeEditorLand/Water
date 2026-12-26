@@ -6,7 +6,6 @@
 //!   applies.
 
 pub fn Fn() -> Vec<Rule> {
-
 	vec![
 		Rule {
 			Effect:Effect::Interactive,
@@ -19,29 +18,17 @@ pub fn Fn() -> Vec<Rule> {
 
 			Any:vec![
 				Channel_Matcher("MainThreadQuickOpen"),
-
 				Channel_Matcher("MainThreadQuickPick"),
-
 				Channel_Matcher("MainThreadDialogs"),
-
 				Channel_Matcher("MainThreadDiaglogs"),
-
 				Channel_Matcher("MainThreadDialogService"),
-
 				Channel_Matcher("WorkbenchQuickInput"),
-
 				Channel_Matcher("WorkbenchDialogService"),
-
 				Method_Matcher("$showInputBox"),
-
 				Method_Matcher("$showQuickPick"),
-
 				Method_Matcher("$showOpenDialog"),
-
 				Method_Matcher("$showSaveDialog"),
-
 				Method_Matcher("$showWorkspaceFolderPick"),
-
 				Matcher {
 					Channel:None,
 
@@ -56,7 +43,6 @@ pub fn Fn() -> Vec<Rule> {
 				},
 			],
 		},
-
 		Rule {
 			Effect:Effect::External,
 
@@ -78,7 +64,6 @@ pub fn Fn() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:None,
 
@@ -91,7 +76,6 @@ pub fn Fn() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:Some("MainThreadWindow".to_string()),
 
@@ -101,7 +85,6 @@ pub fn Fn() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:Some("MainThreadUriOpeners".to_string()),
 
@@ -113,7 +96,6 @@ pub fn Fn() -> Vec<Rule> {
 				},
 			],
 		},
-
 		Rule {
 			Effect:Effect::Mutating,
 
@@ -131,7 +113,6 @@ pub fn Fn() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:Some("MainThreadBulkEdits".to_string()),
 
@@ -141,7 +122,6 @@ pub fn Fn() -> Vec<Rule> {
 
 					Return:None,
 				},
-
 				Matcher {
 					Channel:None,
 
@@ -156,7 +136,6 @@ pub fn Fn() -> Vec<Rule> {
 				},
 			],
 		},
-
 		Rule {
 			Effect:Effect::Notify,
 
@@ -166,11 +145,8 @@ pub fn Fn() -> Vec<Rule> {
 
 			Any:vec![
 				Channel_Matcher("MainThreadMessageService"),
-
 				Channel_Matcher("MainThreadNotifications"),
-
 				Method_Matcher("$showMessage"),
-
 				Method_Matcher("$showNotification"),
 			],
 		},

@@ -8,7 +8,6 @@
 /// Renders `Configuration/Generated/Protocol.ts` through the TypeScript
 /// machine.
 pub(crate) fn Fn(Protocol:&Protocol) -> Result<String, String> {
-
 	let ShapeEntries:Vec<Value> =
 		Protocol.Shapes.iter().map(Shape_Value).collect();
 
@@ -23,34 +22,24 @@ pub(crate) fn Fn(Protocol:&Protocol) -> Result<String, String> {
 	let Counts = Value::InlineObject(vec![
 		(
 			"dollarMethods".to_string(),
-
 			Value::Number(Protocol.Counts.DollarMethods as f64),
 		),
-
 		(
 			"proxyIdentifiers".to_string(),
-
 			Value::Number(Protocol.Counts.ProxyIdentifiers as f64),
 		),
-
 		(
 			"registerMethods".to_string(),
-
 			Value::Number(Protocol.Counts.RegisterMethods as f64),
 		),
-
 		(
 			"shapeMethods".to_string(),
-
 			Value::Number(Protocol.Counts.ShapeMethods as f64),
 		),
-
 		(
 			"shapeNames".to_string(),
-
 			Value::Number(Protocol.Counts.ShapeNames as f64),
 		),
-
 		("shapes".to_string(), Value::Number(Protocol.Counts.Shapes as f64)),
 	]);
 
@@ -63,12 +52,10 @@ pub(crate) fn Fn(Protocol:&Protocol) -> Result<String, String> {
 		let Eliminated:[(String, Value); 3] = [
 			(
 				"PROTOCOL_SHAPES".to_string(),
-
 				Value::Satisfies(
 					Box::new(Value::AsConst(Box::new(Value::Array(
 						ShapeEntries,
 					)))),
-
 					Type::ReadonlyArray(Box::new(Type::Named(
 						"ProtocolShapeRow".to_string(),
 					))),
@@ -76,12 +63,10 @@ pub(crate) fn Fn(Protocol:&Protocol) -> Result<String, String> {
 			),
 			(
 				"PROTOCOL_METHODS".to_string(),
-
 				Value::Satisfies(
 					Box::new(Value::AsConst(Box::new(Value::Array(
 						MethodEntries,
 					)))),
-
 					Type::ReadonlyArray(Box::new(Type::Named(
 						"ProtocolMethodRow".to_string(),
 					))),
@@ -98,9 +83,7 @@ pub(crate) fn Fn(Protocol:&Protocol) -> Result<String, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::{

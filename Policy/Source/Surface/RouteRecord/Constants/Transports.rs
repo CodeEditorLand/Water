@@ -8,26 +8,17 @@
 /// Core transport dimension values (Variants §8, plus Vine gRPC and gRPC-web).
 pub const Const:[&str; 9] = [
 	"ServerWS",
-
 	"TauriIPC",
-
 	"TauriChannel",
-
 	"TauriEvents",
-
 	"WebSocketDirect",
-
 	"VineGRPC",
-
 	"VineGRPCWeb",
-
 	"ElectronIPC",
-
 	"None",
 ];
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
 
 use crate::Surface::RouteRecord::{

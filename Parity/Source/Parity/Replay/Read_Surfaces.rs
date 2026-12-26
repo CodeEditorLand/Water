@@ -14,7 +14,6 @@ pub(super) fn Fn(
 
 	Native:&mut BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>>,
 ) -> Result<(), String> {
-
 	let Text = Hosted::File::Read::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 

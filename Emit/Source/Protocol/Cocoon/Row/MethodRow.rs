@@ -7,7 +7,6 @@
 
 /// One `MainContext` method row.
 pub(crate) struct Struct {
-
 	/// Non-empty classification evidence.
 	pub(crate) Evidence:String,
 
@@ -27,5 +26,4 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;

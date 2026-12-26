@@ -23,7 +23,6 @@
 /// The Extension verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
-
 	/// Build the extension package
 	#[command(name = "Build")]
 	Build {

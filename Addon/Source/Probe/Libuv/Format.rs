@@ -11,7 +11,6 @@
 
 /// Formats handle names as sorted `name=count` pairs joined by commas.
 pub fn Fn(Handles:&[String]) -> String {
-
 	let mut Counts:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Name in Handles {

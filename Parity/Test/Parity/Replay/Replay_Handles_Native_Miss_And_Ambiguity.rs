@@ -9,7 +9,6 @@
 /// results for one `Args` and `Native_Miss` when no non-error result exists.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -20,7 +19,6 @@ fn Fn() {
 
 	Events.insert(
 		"S".to_string(),
-
 		vec![
 			Record::Struct {
 				ArgsBytes:1,
@@ -30,7 +28,6 @@ fn Fn() {
 				Args:"a".to_string(),
 				Result:"r1".to_string(),
 			},
-
 			Record::Struct {
 				ArgsBytes:1,
 				ResultBytes:2,
@@ -39,7 +36,6 @@ fn Fn() {
 				Args:"a".to_string(),
 				Result:"r2".to_string(),
 			},
-
 			Record::Struct {
 				ArgsBytes:1,
 				ResultBytes:0,
@@ -55,7 +51,6 @@ fn Fn() {
 
 	assert_eq!(
 		Value.get("basis").and_then(Value::as_str),
-
 		Some("recorded_samples_vs_generated_native_table")
 	);
 
@@ -65,13 +60,11 @@ fn Fn() {
 
 	assert_eq!(
 		Value.pointer("/counts/mismatch").and_then(Value::as_u64),
-
 		Some(3)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/skipped").and_then(Value::as_u64),
-
 		Some(0)
 	);
 
@@ -87,7 +80,6 @@ fn Fn() {
 
 	assert_eq!(
 		Replayed,
-
 		vec!["Err:Native_Ambiguous", "Err:Native_Ambiguous", "Err:Native_Miss"]
 	);
 
@@ -100,43 +92,34 @@ fn Fn() {
 
 	assert_eq!(
 		Classes,
-
 		vec!["Native_Ambiguous", "Native_Ambiguous", "Native_Miss"]
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/expected").and_then(Value::as_u64),
-
 		Some(0)
 	);
 
 	assert_eq!(
 		Value.pointer("/classes/Native_Ambiguous").and_then(Value::as_u64),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/classes/Native_Miss").and_then(Value::as_u64),
-
 		Some(1)
 	);
 
 	use bbtree::unsync::BBTreeMap;
-
 	use Parity::Parity::{Record, Replay};
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

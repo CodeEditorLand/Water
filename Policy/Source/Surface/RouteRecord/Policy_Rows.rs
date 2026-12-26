@@ -7,7 +7,6 @@
 //!   deterministic SHA-256 `Digest`.
 
 pub fn Fn() -> Vec<Policy_Row> {
-
 	let mut Out:Vec<Policy_Row> = Rows()
 		.into_iter()
 		.map(|Row| {
@@ -65,7 +64,6 @@ pub fn Fn() -> Vec<Policy_Row> {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
 
 use crate::Surface::RouteRecord::{

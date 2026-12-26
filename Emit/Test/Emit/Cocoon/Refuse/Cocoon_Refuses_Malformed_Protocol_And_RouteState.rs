@@ -9,7 +9,6 @@
 /// artifacts, missing corroboration and duplicate rows before writing.
 #[test]
 fn Fn() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -46,7 +45,6 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Protocol_Invalid:duplicate:MainThreadCommandsShape"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -64,7 +62,6 @@ fn Fn() {
 		Error.contains(
 			"Protocol_Invalid:duplicate_method:MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
@@ -80,7 +77,6 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Protocol_Invalid:method:MainThreadCommandsShape"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -99,7 +95,6 @@ fn Fn() {
 
 	std::fs::write(
 		&Route,
-
 		Original_Route
 			.replace("\"Corroboration\": {", "\"Ignored_Corroboration\": {"),
 	)
@@ -112,13 +107,11 @@ fn Fn() {
 		Error.contains(
 			"RouteState_Invalid:corroboration:ExtHostRPC/MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
 	std::fs::write(
 		&Route,
-
 		Original_Route
 			.replace("\"Witness\": \"fixture witness\"", "\"Witness\": \"\""),
 	)
@@ -131,13 +124,11 @@ fn Fn() {
 		Error.contains(
 			"RouteState_Invalid:witness:ExtHostRPC/MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
 	std::fs::write(
 		&Route,
-
 		Original_Route
 			.replace("\"Independent\": true", "\"Independent\": false"),
 	)
@@ -150,7 +141,6 @@ fn Fn() {
 		Error.contains(
 			"RouteState_Invalid:non_product:ExtHostRPC/MainThreadCommandsShape"
 		),
-
 		"unexpected error: {Error}"
 	);
 
@@ -158,7 +148,6 @@ fn Fn() {
 
 	assert!(
 		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
-
 		"malformed inputs must not write MainContext.ts"
 	);
 }
@@ -166,5 +155,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

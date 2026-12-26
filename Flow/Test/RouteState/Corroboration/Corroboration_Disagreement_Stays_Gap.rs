@@ -9,14 +9,11 @@
 /// `Disagreement` classification and witness.
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Fixture::Fn();
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir,
-
 		"Corroboration.json",
-
 		&json!([
 			{
 				"Agree": false,
@@ -50,19 +47,16 @@ fn Fn() {
 
 	assert_eq!(
 		Value["states"]["Gap"],
-
 		json!(["VSCodeAPI/gap", "VSCodeAPI/observed"])
 	);
 
 	assert_eq!(
 		Value["classifications"]["disagreement"],
-
 		json!(["VSCodeAPI/observed"])
 	);
 
 	assert_eq!(
 		Value["corroboration"]["disagreements"],
-
 		json!(["VSCodeAPI/observed"])
 	);
 
@@ -80,7 +74,6 @@ fn Fn() {
 
 	assert_eq!(
 		Observed["Witness"],
-
 		json!("oracle result disagrees with the recorded replay")
 	);
 
@@ -92,9 +85,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

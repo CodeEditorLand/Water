@@ -6,7 +6,6 @@
 //!   contract applies.
 
 impl<'a> Struct<'a> {
-
 	pub(in crate::Evidence::Scenario) fn Add(
 		&mut self,
 
@@ -49,11 +48,8 @@ use oxc_ast::ast::{
 	Program,
 	TemplateLiteral,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -67,5 +63,4 @@ use crate::{
 	},
 	Test_Source,
 };
-
 use super::Struct;

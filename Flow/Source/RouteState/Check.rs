@@ -12,7 +12,6 @@
 //!   and gate).
 
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
-
 	let Target = Target_Dir(WaterDir);
 
 	let Path = Target.join("RouteState.json");
@@ -20,27 +19,23 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 	let Value = Hosted::JSON::Read::Fn(&Path).map_err(|Error| {
 		format!(
 			"RouteState refused: Ledger_Unreadable: {}: {Error}",
-
 			Path.display()
 		)
 	})?;
 
 	let Some(Surfaces) = Value.get("surfaces").and_then(|Item| Item.as_array())
-
 	else {
 		return Err("RouteState refused: Surfaces_Missing".into());
 	};
 
 	let Some(Counts_Value) =
 		Value.get("counts").and_then(|Item| Item.as_object())
-
 	else {
 		return Err("RouteState refused: Counts_Missing".into());
 	};
 
 	let Some(States_Value) =
 		Value.get("states").and_then(|Item| Item.as_object())
-
 	else {
 		return Err("RouteState refused: States_Missing".into());
 	};
@@ -149,7 +144,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 				.and_then(|Item| Item.as_array())
 				.map(|Items| {
 					!Items.is_empty()
-
 						&& Items.iter().all(|Item| {
 							Item.as_str()
 								.map(|Text| !Text.trim().is_empty())
@@ -166,7 +160,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 					.get("Agree")
 					.and_then(|Item| Item.as_bool())
 					.is_some())
-
 			{
 				return Err(format!(
 					"RouteState refused: Corroboration_Malformed: {Surface}"
@@ -212,9 +205,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 		if State == State::ProductTile {
 			if Row.get("From").and_then(|Item| Item.as_str()).unwrap_or("")
-
 				== State_Name(State::DriverCandidate)
-
 			{
 				return Err(format!(
 					"RouteState refused: DriverCandidate_To_ProductTile: \
@@ -239,9 +230,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 		if State == State::Corroborated {
 			if Row.get("From").and_then(|Item| Item.as_str()).unwrap_or("")
-
 				== State_Name(State::DriverCandidate)
-
 			{
 				return Err(format!(
 					"RouteState refused: \
@@ -250,7 +239,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 			}
 
 			if Corroboration.is_none()
-
 				|| !Corroboration_Independent
 				|| !Corroboration_Agree
 			{
@@ -272,7 +260,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 		if State == State::Observed
 			&& Corroboration.is_some()
-
 			&& Corroboration_Independent
 			&& Corroboration_Agree
 			&& Corroboration_Family_Independent
@@ -297,7 +284,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 			if !matches!(
 				Classification,
-
 				"PolicySkipped" | "Unobservable" | "Control"
 			) {
 				return Err(format!(
@@ -312,7 +298,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 				.unwrap_or("")
 				.trim()
 				.is_empty()
-
 			{
 				return Err(format!(
 					"RouteState refused: Classified_Missing_Witness: {Surface}"
@@ -324,7 +309,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 			.get("Classification")
 			.and_then(|Item| Item.as_str())
 			.unwrap_or("")
-
 			== "Disagreement"
 		{
 			if State != State::Gap {
@@ -346,7 +330,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 				.unwrap_or("")
 				.trim()
 				.is_empty()
-
 			{
 				return Err(format!(
 					"RouteState refused: Disagreement_Missing_Witness: \
@@ -365,15 +348,10 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 	for State in [
 		State::DriverCandidate,
-
 		State::Observed,
-
 		State::Classified,
-
 		State::Corroborated,
-
 		State::ProductTile,
-
 		State::Gap,
 	] {
 		let Key = State_Name(State);
@@ -410,7 +388,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 				"RouteState refused: Count_Mismatch: {Key} expected {} found \
 				 {}",
 				Expected_Names.len(),
-
 				Listed_Count
 			));
 		}
@@ -424,9 +401,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 	if Total != Surfaces.len() {
 		return Err(format!(
 			"RouteState refused: Count_Mismatch: total expected {} found {}",
-
 			Surfaces.len(),
-
 			Total
 		));
 	}
@@ -459,7 +434,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 	Check_Count(
 		"corroborationDisagreementGaps",
-
 		Corroboration_Disagreement_Gaps,
 	)?;
 
@@ -519,7 +493,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 			if !matches!(
 				Route_State,
-
 				"ProductTile" | "Classified" | "DriverCandidate"
 			) {
 				return Err(format!(
@@ -541,7 +514,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 					.unwrap_or("")
 					.trim()
 					.is_empty()
-
 				{
 					return Err(format!(
 						"RouteState refused: Route_Classified_Missing_Reason: \
@@ -570,23 +542,17 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 		"routeState total {} DriverCandidate {} Observed {} Classified {} \
 		 Corroborated {} ProductTile {} Gap {}",
 		Surfaces.len(),
-
 		Expected
 			.get(State_Name(State::DriverCandidate))
 			.map(Vec::len)
 			.unwrap_or(0),
-
 		Expected.get(State_Name(State::Observed)).map(Vec::len).unwrap_or(0),
-
 		Expected.get(State_Name(State::Classified)).map(Vec::len).unwrap_or(0),
-
 		Expected
 			.get(State_Name(State::Corroborated))
 			.map(Vec::len)
 			.unwrap_or(0),
-
 		Expected.get(State_Name(State::ProductTile)).map(Vec::len).unwrap_or(0),
-
 		Expected.get(State_Name(State::Gap)).map(Vec::len).unwrap_or(0),
 	))
 }
@@ -594,7 +560,6 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{

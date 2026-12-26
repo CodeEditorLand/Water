@@ -9,7 +9,6 @@
 /// `<WaterDir>/Harness/CDP.json`.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Context = Events::Context::Struct {
@@ -62,13 +61,11 @@ fn Fn() {
 
 	assert_eq!(
 		First,
-
 		CDP::Write::Fn(&Context, &Events).expect("second CDP write")
 	);
 
 	assert_eq!(
 		std::fs::read(&Path).expect("sidecar bytes"),
-
 		std::fs::read(&Path).expect("sidecar bytes")
 	);
 

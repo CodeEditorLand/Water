@@ -7,7 +7,6 @@
 
 /// Builds the fixture schema model used by coverage tests.
 pub fn Fn() -> Model {
-
 	Model {
 		Interfaces:vec![Interface {
 			Name:"ILanguageFeaturesService".into(),
@@ -20,7 +19,6 @@ pub fn Fn() -> Model {
 
 					Readonly:true,
 				},
-
 				Field {
 					Name:"completionProvider".into(),
 
@@ -71,7 +69,6 @@ pub fn Fn() -> Model {
 
 					Rest:false,
 				},
-
 				Method_Param {
 					Name:"provider".into(),
 
@@ -101,15 +98,10 @@ pub fn Fn() -> Model {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use Coverage::Coverage;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

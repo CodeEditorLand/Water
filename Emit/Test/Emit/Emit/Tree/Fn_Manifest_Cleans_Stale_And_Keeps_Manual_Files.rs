@@ -8,14 +8,12 @@
 /// Checks manifest-driven stale cleanup and preservation of manual files.
 #[test]
 fn Fn() {
-
 	let First = "VSCodeAPI/window/showInformationMessage";
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(First, "exact")],
-
 		Some(&[First, Second]),
 	);
 
@@ -28,9 +26,7 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("first emit"),
-
 		6,
-
 		"surfaces + contract + module + matrix + surface + overlay"
 	);
 
@@ -51,27 +47,22 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Map::Fn(
 		&WaterDir,
-
 		&[crate::Support::Fixture::Row::Fn(Second, "exact")],
 	);
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("second emit"),
-
 		5,
-
 		"surfaces + contract + module + matrix + surface"
 	);
 
 	assert!(
 		!Out.join(format!("{First}.rs")).exists(),
-
 		"stale per-surface file must be deleted"
 	);
 
 	assert!(
 		!Out.join("Overlay.md").exists(),
-
 		"stale copied overlay must be deleted"
 	);
 
@@ -79,7 +70,6 @@ fn Fn() {
 
 	assert!(
 		Out.join("Manual.rs").is_file(),
-
 		"non-manifest file must be preserved"
 	);
 
@@ -109,5 +99,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

@@ -8,21 +8,18 @@
 /// then the Land fallback.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Missing = Root.path().join("missing-probe.node");
 
 	assert_eq!(
 		Probe::Resolve_With::Fn(Root.path(), "  ", &Missing),
-
 		Err("Probe_Missing".into())
 	);
 
 	assert_eq!(
 		Probe::Resolve_With::Fn(Root.path(), " /abs/probe.node ", &Missing)
 			.unwrap(),
-
 		"/abs/probe.node"
 	);
 
@@ -36,7 +33,6 @@ fn Fn() {
 
 	assert_eq!(
 		Probe::Resolve_With::Fn(Root.path(), "", &LandProbe).unwrap(),
-
 		std::fs::canonicalize(&LandProbe).unwrap().to_string_lossy()
 	);
 
@@ -44,7 +40,6 @@ fn Fn() {
 
 	assert_eq!(
 		Probe::Resolve_With::Fn(Root.path(), "", &LandProbe).unwrap(),
-
 		std::fs::canonicalize(Root.path().join("probe.node"))
 			.unwrap()
 			.to_string_lossy()
@@ -58,7 +53,6 @@ fn Fn() {
 
 	assert_eq!(
 		Probe::Resolve_With::Fn(Debug.path(), "", &LandProbe).unwrap(),
-
 		std::fs::canonicalize(Debug.path().join("debug/probe.node"))
 			.unwrap()
 			.to_string_lossy()

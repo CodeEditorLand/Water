@@ -7,7 +7,6 @@
 
 /// One policy row: a surface classified by effect, strategy and channel.
 pub(crate) struct Struct {
-
 	/// Host channel the surface reaches (empty for pure surfaces).
 	pub(crate) Channel:String,
 
@@ -27,7 +26,5 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;

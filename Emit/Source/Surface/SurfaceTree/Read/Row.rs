@@ -7,7 +7,6 @@
 
 /// One shared surface identity row read from `SurfaceTable.json`.
 pub(crate) struct Struct {
-
 	/// Exact surface identity.
 	pub(crate) ID:String,
 
@@ -33,7 +32,5 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;

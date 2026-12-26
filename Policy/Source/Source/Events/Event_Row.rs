@@ -10,14 +10,11 @@ pub(in crate::Source::Events) fn Fn(
 
 	Path:&Path,
 ) -> Result<Observed_Row, String> {
-
 	let Row = Events::Record::Row::Struct::From_Value_Observed(Event).map_err(
 		|Error| {
 			format!(
 				"Events_Invalid: {}: {}",
-
 				Path.display(),
-
 				(match Error.as_str() {
 					"Row_Not_Object" => "event row is not an object",
 
@@ -35,7 +32,6 @@ pub(in crate::Source::Events) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::{

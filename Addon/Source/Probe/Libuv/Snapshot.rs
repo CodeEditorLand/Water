@@ -14,7 +14,6 @@
 
 /// One collected libuv loop snapshot.
 pub struct Struct {
-
 	/// True when libuv symbols resolved and the loop was walked.
 	pub Available:bool,
 

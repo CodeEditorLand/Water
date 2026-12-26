@@ -11,7 +11,6 @@
 
 /// Extracts a string literal from an override row field expression.
 pub(in super::super::super) fn Fn(Expr:&syn::Expr) -> Option<String> {
-
 	match Expr {
 		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
 			Some(Value.value())

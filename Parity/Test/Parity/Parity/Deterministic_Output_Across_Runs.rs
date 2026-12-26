@@ -9,7 +9,6 @@
 /// byte-identical across repeated runs.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -18,45 +17,29 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&[
 			crate::Support::Events::Event::Fn(
 				"VSCodeAPI/languages/registerHoverProvider",
-
 				4,
-
 				8,
-
 				false,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"setNotebookTypeResolver",
-
 				2,
-
 				4,
-
 				true,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
-
 				3,
-
 				1,
-
 				false,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
-
 				3,
-
 				2,
-
 				false,
 			),
 		],
@@ -78,28 +61,24 @@ fn Fn() {
 
 	assert_eq!(
 		FirstText,
-
 		std::fs::read_to_string(Dir.join("Parity.json"))
 			.expect("second parity file")
 	);
 
 	assert_eq!(
 		FirstReceipt,
-
 		std::fs::read_to_string(Dir.join("receipts/Parity.json"))
 			.expect("second receipt")
 	);
 
 	assert_eq!(
 		FirstReplay,
-
 		std::fs::read_to_string(Dir.join("Replay.json"))
 			.expect("second replay file")
 	);
 
 	assert_eq!(
 		crate::Support::Surfaces::Receipts::Fn(&Dir),
-
 		crate::Support::Surfaces::Receipts::Fn(&Dir)
 	);
 
@@ -113,15 +92,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

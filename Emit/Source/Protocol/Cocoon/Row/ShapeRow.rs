@@ -7,7 +7,6 @@
 
 /// One `MainContext` shape row.
 pub(crate) struct Struct {
-
 	/// Sorted `$` methods declared on the shape.
 	pub(crate) Methods:Vec<String>,
 
@@ -30,5 +29,4 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;

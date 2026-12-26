@@ -7,7 +7,6 @@
 
 /// Parses an emitted Rust file and panics with its name when it is invalid.
 pub(crate) fn Fn(Name:&str, Text:&str) {
-
 	syn::parse_file(Text).unwrap_or_else(|Error| {
 		panic!("emitted {Name} does not parse: {Error}")
 	});
@@ -16,7 +15,5 @@ pub(crate) fn Fn(Name:&str, Text:&str) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Emit::Route;

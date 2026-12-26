@@ -6,7 +6,6 @@
 //!   contract applies.
 
 impl Struct {
-
 	pub(in crate::Source::Graph) fn Resolve_All(&mut self) {
 		let Nodes:Vec<String> = self.All_Functions.keys().cloned().collect();
 
@@ -24,19 +23,12 @@ impl Struct {
 			for Call in &Function.Calls {
 				let Resolved = Resolve_Call(
 					&Module_Path,
-
 					Class_Name.as_deref(),
-
 					&Function,
-
 					Call,
-
 					&self.Modules,
-
 					&self.Protocol,
-
 					&self.Graph.Command_Handlers,
-
 					&self.Namespaces,
 				);
 
@@ -63,7 +55,6 @@ impl Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,
@@ -109,5 +100,4 @@ use crate::{
 		},
 	},
 };
-
 use super::Struct;

@@ -7,7 +7,6 @@
 
 /// Reads and validates `<WaterDir>/Shortcuts.json` into entry rows.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
-
 	let Some(Value) =
 		Read_Optional(WaterDir, "Shortcuts.json", "Shortcuts_Invalid")?
 	else {
@@ -45,7 +44,6 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 			.to_string();
 
 		if !matches!(Kind.as_str(), "default" | "grammar" | "handler" | "pure")
-
 		{
 			return Err(format!("Shortcuts_Invalid:kind:{}", Kind));
 		}
@@ -99,9 +97,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<ShortcutRow>>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::{

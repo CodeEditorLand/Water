@@ -21,7 +21,6 @@ pub(super) fn Fn(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<BBTreeMap<String, Vec<Record>>, String> {
-
 	let Text = Hosted::File::Read::Fn(Path)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
@@ -37,9 +36,7 @@ pub(super) fn Fn(
 			|| {
 				format!(
 					"{}: event {} missing string `Port`",
-
 					Path.display(),
-
 					Index
 				)
 			},
@@ -48,22 +45,16 @@ pub(super) fn Fn(
 		if Port.is_empty() {
 			return Err(format!(
 				"{}: event {} has an empty `Port`",
-
 				Path.display(),
-
 				Index
 			));
 		}
 
 		let Some(Surface) = Normalize_Event_Port::Fn(
 			Port,
-
 			Schema,
-
 			Dictionary,
-
 			Shape_Of,
-
 			Proxy_Order,
 		) else {
 			continue;
@@ -97,9 +88,7 @@ pub(super) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
 use crate::Parity::Record::Struct as Record;
-
 use super::Normalize_Event_Port;

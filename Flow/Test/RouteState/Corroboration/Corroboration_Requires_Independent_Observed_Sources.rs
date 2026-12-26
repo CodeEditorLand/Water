@@ -10,14 +10,11 @@
 /// `Classified`.
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Fixture::Fn();
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir,
-
 		"Corroboration.json",
-
 		&json!([
 			{
 				"Agree": true,
@@ -57,7 +54,6 @@ fn Fn() {
 
 	assert_eq!(
 		Value["corroboration"]["notIndependent"],
-
 		json!(["VSCodeAPI/observed"])
 	);
 
@@ -86,9 +82,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

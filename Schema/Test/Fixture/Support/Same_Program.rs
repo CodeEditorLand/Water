@@ -9,15 +9,12 @@
 /// schema uses and normalizing through `oxc_codegen` (comments and
 /// whitespace irrelevant, no hand-rolled stripping).
 pub fn Fn(Left:&str, Right:&str) -> bool {
-
 	fn Normalize(Text:&str) -> String {
 		let Allocator = oxc_allocator::Allocator::default();
 
 		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 			&Allocator,
-
 			Text,
-
 			"fixture.ts",
 		);
 

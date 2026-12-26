@@ -11,12 +11,10 @@
 /// Checks that an unsupported role returns `Role_Unknown`.
 #[test]
 fn Fn() {
-
 	let Root = Scratch("role");
 
 	assert_eq!(
 		super::super::Fn(&Root, &Root.join("Out"), "unknown"),
-
 		Err("Role_Unknown".into())
 	);
 

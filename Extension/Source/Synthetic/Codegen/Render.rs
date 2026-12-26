@@ -11,7 +11,6 @@ pub(super) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> String {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	let mut Body:oxc_allocator::Vec<'a, Statement<'a>> =
@@ -29,19 +28,12 @@ pub(super) fn Fn<'a>(
 
 	let Program = Program::new(
 		SPAN,
-
 		SourceType::cjs(),
-
 		"",
-
 		Comments,
-
 		None,
-
 		Directives,
-
 		Body,
-
 		&Builder,
 	);
 
@@ -49,7 +41,6 @@ pub(super) fn Fn<'a>(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		Argument,
@@ -72,9 +63,6 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_codegen::Codegen;
-
 use oxc_span::{SPAN, SourceType};
-
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};

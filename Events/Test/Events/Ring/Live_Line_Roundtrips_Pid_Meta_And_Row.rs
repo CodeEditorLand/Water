@@ -7,14 +7,11 @@
 
 #[test]
 fn Fn() {
-
 	let Meta = crate::Support::MakeMeta::Fn("pid:42");
 
 	let Encoded = Events::Socket::Live::Encode::Fn(
 		42,
-
 		&Meta,
-
 		&crate::Support::Row::Fn("Live/A", 42),
 	);
 

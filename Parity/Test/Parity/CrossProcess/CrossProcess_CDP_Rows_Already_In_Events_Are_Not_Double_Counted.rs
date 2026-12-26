@@ -9,7 +9,6 @@
 /// still appended.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -29,9 +28,7 @@ fn Fn() {
 
 	let Items = vec![
 		Row("CDP/switch", "cdp/shared", 10),
-
 		Row("VSCodeAPI/window/showInformationMessage", "ui/ok", 12),
-
 		Row("Node/fs/readFileSync", "flow", 10),
 	];
 
@@ -42,7 +39,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&EventsPath,
-
 		&json!({
 			"drained": [{
 				"events": Items.clone(),
@@ -62,7 +58,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&CDP_Path,
-
 		&json!({
 			"events": [
 				Row("CDP/switch", "cdp/shared", 10),
@@ -97,25 +92,21 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/crossProcessFlows"),
-
 		vec!["cdp/shared"]
 	);
 
 	assert_eq!(
 		Receipt.pointer("/variants/CDP/events").and_then(Value::as_u64),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/variants/Renderer/events").and_then(Value::as_u64),
-
 		Some(1)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/digests/cdpEvents").and_then(Value::as_str),
-
 		Some(crate::Support::Text::Digest_File::Fn(&CDP_Path).as_str())
 	);
 }
@@ -123,15 +114,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

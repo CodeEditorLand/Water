@@ -7,7 +7,6 @@
 
 /// Owns one spawned server child.
 pub struct Struct {
-
 	pub(in crate::Harness::Process::Child) Inner:Option<std::process::Child>,
 }
 

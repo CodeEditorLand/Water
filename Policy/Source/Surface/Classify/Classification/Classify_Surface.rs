@@ -12,7 +12,6 @@ pub(in crate::Surface::Classify) fn Fn(
 
 	Surface:&str,
 ) -> Surface_Evidence {
-
 	let Closure = Compute_Closure(Graph, Surface);
 
 	let mut Target:Vec<Target> = Vec::new();
@@ -56,13 +55,9 @@ pub(in crate::Surface::Classify) fn Fn(
 	for Target in &Target {
 		Evidence.push(format!(
 			"{} => {} [{}] ({})",
-
 			Target.Path.join(" -> "),
-
 			Target.Effect.Key(),
-
 			Target.Strategy.Key(),
-
 			Target.Reason
 		));
 	}
@@ -124,7 +119,6 @@ pub(in crate::Surface::Classify) fn Fn(
 		let mut Reason = Witness.Reason.clone();
 
 		if Effect == Effect::Interactive && !Return_Flows(Graph, &Witness.Path)
-
 		{
 			Effect = Effect::Notify;
 
@@ -160,7 +154,6 @@ pub(in crate::Surface::Classify) fn Fn(
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::json;
 
 use crate::{

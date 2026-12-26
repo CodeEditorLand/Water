@@ -11,7 +11,6 @@
 
 /// Reads `<WaterDir>/Protocol.json` `shapeMethods` as method -> shapes.
 pub fn Fn(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
-
 	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	let Path = WaterDir.join("Protocol.json");
@@ -25,7 +24,6 @@ pub fn Fn(WaterDir:&Path) -> BBTreeMap<String, Vec<String>> {
 	};
 
 	let Some(Map) = Value.get("shapeMethods").and_then(|Item| Item.as_object())
-
 	else {
 		return Out;
 	};

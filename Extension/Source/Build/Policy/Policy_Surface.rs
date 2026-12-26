@@ -8,7 +8,6 @@
 /// One surface row read from `Policy.json`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Exact dictionary surface (Port) name.
 	pub Surface:String,
 

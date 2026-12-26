@@ -12,7 +12,6 @@
 ///
 /// Returns the copy error of `Hosted::File::Copy`.
 pub fn Fn(WaterDir:&Path, Out:&Path) -> Result<(), String> {
-
 	for Name in ["SurfaceTable.json", "SurfaceTable.ts"] {
 		let From = WaterDir.join(Name);
 

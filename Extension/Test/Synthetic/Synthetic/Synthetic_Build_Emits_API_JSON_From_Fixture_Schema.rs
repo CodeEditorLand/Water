@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fixture_Schema_Model::Fn();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -21,13 +20,10 @@ fn Fn() {
 	assert_eq!(
 		Build::Synthetic::Fn::Fn(
 			&crate::Support::Path::Fixture_Schema::Fn(),
-
 			&Dictionary,
-
 			&Out
 		)
 		.expect("synthetic build from fixture schema"),
-
 		1
 	);
 
@@ -97,37 +93,25 @@ fn Fn() {
 
 	for Needle in [
 		"\"API.json\"",
-
 		"function LoadAPIParams(",
-
 		"function BuildTypedArgs(",
-
 		"function TypedSample(",
-
 		"function SurfaceMethodKey(",
-
 		"VSCode.Uri.file(\"/tmp/water-probe\")",
-
 		"new VSCode.Position(0, 0)",
-
 		"new VSCode.Range(0, 0, 0, 0)",
-
 		"CancellationTokenSource",
-
 		"Typed !== null",
-
 		"SampleFor(Member, Index)",
 	] {
 		assert!(
 			Extension_Text.contains(Needle),
-
 			"generated extension missing typed-args logic: {Needle}"
 		);
 	}
 
 	assert!(
 		!Extension_Text.contains("\"window.showInformationMessage\""),
-
 		"API method list must not be hardcoded in extension.js"
 	);
 
@@ -148,7 +132,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

@@ -11,7 +11,6 @@
 
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Non-empty source names that agree on the surface.
 	pub Sources:Vec<String>,
 
@@ -28,7 +27,6 @@ pub struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::{

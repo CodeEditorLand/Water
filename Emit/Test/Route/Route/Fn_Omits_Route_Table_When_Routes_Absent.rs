@@ -9,18 +9,14 @@
 /// preserves the existing file count.
 #[test]
 fn Fn() {
-
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&["VSCodeAPI/window/showInformationMessage"],
-
 		None,
 	);
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		5,
-
 		"1 surface + contract + module + matrix + surfaces"
 	);
 
@@ -30,7 +26,6 @@ fn Fn() {
 
 	assert!(
 		!WaterDir.join("Summary.json").exists(),
-
 		"Summary.json must not be emitted"
 	);
 
@@ -39,7 +34,6 @@ fn Fn() {
 
 	assert!(
 		!crate::Support::Text::Squash::Fn(&Module).contains("pubmodRoute;"),
-
 		"Route must not be indexed: {Module}"
 	);
 
@@ -49,7 +43,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Emit::Route;

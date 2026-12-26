@@ -4,7 +4,6 @@
 /// survive reopen with count and cursor preserved.
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let File = Dir.path().join("Harness").join("Events.redb");

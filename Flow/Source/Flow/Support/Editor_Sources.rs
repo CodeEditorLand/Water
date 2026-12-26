@@ -6,7 +6,6 @@
 //!   applies.
 
 pub(in crate::Flow) fn Fn(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
-
 	let Features = Path::new("vs")
 		.join("editor")
 		.join("common")

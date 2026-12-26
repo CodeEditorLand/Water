@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let File = Dir.path().join("Events.redb");
@@ -28,10 +27,8 @@ fn Fn() {
 		Store
 			.Append(
 				One,
-
 				&[
 					crate::Support::Row::Fn("X", 1),
-
 					crate::Support::Row::Fn("Z", 1),
 				],
 			)
@@ -60,7 +57,6 @@ fn Fn() {
 
 	assert_eq!(
 		First_Text,
-
 		serde_json::to_string(
 			&Reopened
 				.Export()

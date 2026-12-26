@@ -18,10 +18,8 @@ pub(super) fn Fn(
 
 	Proxy_Order:&[String],
 ) -> Option<String> {
-
 	if let Some(Name) =
 		Core::Surface::Name::Normalize_Preferred::Fn(Port, Schema, Dictionary)
-
 	{
 		return Some(Name);
 	}
@@ -29,17 +27,13 @@ pub(super) fn Fn(
 	for Canonical in [
 		Coverage::Coverage::Port::Canonical_Port::Fn(
 			Port,
-
 			Shape_Of,
-
 			Proxy_Order,
 		),
-
 		Coverage::Coverage::Port::Canonical_Port_By_Method::Fn(Port, Shape_Of),
 	]
 	.into_iter()
 	.flatten()
-
 	{
 		if let Some(Name) = Core::Surface::Name::Normalize_Preferred::Fn(
 			&Canonical, Schema, Dictionary,

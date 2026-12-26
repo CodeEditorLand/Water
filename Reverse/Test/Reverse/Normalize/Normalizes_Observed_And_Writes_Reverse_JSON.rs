@@ -9,7 +9,6 @@
 /// and the sorted artifact list for one reverse run.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -22,7 +21,6 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Events_Root::Fn(
 		&Dir,
-
 		&["VSCodeAPI/languages/registerHoverProvider", "completionProvider"],
 	);
 
@@ -36,13 +34,11 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "schema_observed"),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "dictionary_observed"),
-
 		Some(0)
 	);
 
@@ -50,13 +46,11 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "declared_only"),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "dictionary_only"),
-
 		Some(2)
 	);
 
@@ -72,13 +66,11 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "artifacts"),
-
 		Some(Expected_Artifacts.len() as u64)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "artifacts"),
-
 		Summary["reverse"]["counts"]["artifacts"].as_u64()
 	);
 
@@ -86,22 +78,18 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/observed"),
-
 		vec!["completionProvider", "registerHoverProvider"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/declared_only"),
-
 		vec!["hoverProvider", "setNotebookTypeResolver"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/dictionary_only"),
-
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider"
 		]
 	);
@@ -122,27 +110,19 @@ fn Fn() {
 
 	assert_eq!(
 		Keys,
-
 		BBTreeSet::from([
 			"counts",
-
 			"aliases",
-
 			"observed",
-
 			"unmatched",
-
 			"declared_only",
-
 			"dictionary_only",
-
 			"artifacts"
 		])
 	);
 
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Reverse.json")).expect("Reverse.json parses"),
-
 		Value
 	);
 
@@ -152,7 +132,6 @@ fn Fn() {
 			Dir.join("Reverse/Mountain/Generated")
 				.join(format!("{Surface}.rs"))
 				.is_file(),
-
 			"missing stub for {Surface}"
 		);
 	}
@@ -175,13 +154,9 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -193,7 +168,6 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

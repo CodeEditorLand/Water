@@ -6,7 +6,6 @@
 
 /// Validated UI scenarios and their derived counts.
 pub(crate) struct Struct {
-
 	/// Sorted scenario rows.
 	pub(crate) Rows:Vec<UIRow>,
 }
@@ -14,9 +13,7 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::Row::UIRow::Struct as UIRow;

@@ -6,7 +6,6 @@
 //!   router contract applies.
 
 impl Struct {
-
 	/// Non-blocking exit check (`Ok(None)` when still running or already
 	/// stopped).
 	///

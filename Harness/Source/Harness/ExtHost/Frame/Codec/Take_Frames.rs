@@ -9,7 +9,6 @@
 pub(in crate::Harness::ExtHost) fn Fn(
 	Buffer:&mut Vec<u8>,
 ) -> Result<Vec<(u8, u32, Vec<u8>)>, ()> {
-
 	let mut Out = Vec::new();
 
 	loop {
@@ -24,7 +23,6 @@ pub(in crate::Harness::ExtHost) fn Fn(
 
 		let Length =
 			u32::from_be_bytes([Buffer[9], Buffer[10], Buffer[11], Buffer[12]])
-
 				as usize;
 
 		if Length > 16 * 1024 * 1024 {

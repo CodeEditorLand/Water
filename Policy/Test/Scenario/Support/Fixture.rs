@@ -8,7 +8,6 @@
 /// Builds a temporary Editor with one `Sample.test.ts` under the API test
 /// root.
 pub fn Fn(Source:&str) -> TempDir {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root

@@ -9,7 +9,6 @@
 /// host: a rooted forward-slash `path` and a `file://` `external` URL.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Dir = Root.path().join("Harness").join("Server");
@@ -30,19 +29,16 @@ fn Fn() {
 
 	assert!(
 		!Path_Text.contains('\\'),
-
 		"URI path must use forward slashes: {Path_Text}"
 	);
 
 	assert!(
 		External.starts_with("file://"),
-
 		"external must be a file URL: {External}"
 	);
 
 	assert!(
 		!External.contains('\\'),
-
 		"external must use forward slashes: {External}"
 	);
 }

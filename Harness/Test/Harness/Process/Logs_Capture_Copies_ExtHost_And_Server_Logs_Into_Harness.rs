@@ -9,7 +9,6 @@
 /// harness directory.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let LogsDir =
@@ -29,13 +28,11 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(Harness.join("ExtHost.log")).unwrap(),
-
 		"ext"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Harness.join("Server.Remote.log")).unwrap(),
-
 		"agent"
 	);
 }

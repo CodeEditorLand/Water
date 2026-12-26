@@ -8,7 +8,6 @@
 /// The server launch settings.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Entry file relative to Rest's built `ServerRoot` (`serve.js` or
 	/// `out/server-main.js`).
 	pub Entry:String,

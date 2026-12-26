@@ -14,7 +14,6 @@
 /// emitted into the override mirror.
 #[derive(Clone)]
 pub(in super::super::super) struct Struct {
-
 	/// Matched surface name.
 	pub(in super::super::super) Surface:String,
 

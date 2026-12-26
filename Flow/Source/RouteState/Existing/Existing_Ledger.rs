@@ -6,7 +6,6 @@
 //!   contract applies.
 
 pub(in crate::RouteState) struct Struct {
-
 	pub(in crate::RouteState) Promoted:BBTreeMap<String, Existing_Promoted_Row>,
 
 	pub(in crate::RouteState) Promotions:Vec<Value>,
@@ -17,7 +16,6 @@ pub(in crate::RouteState) struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{

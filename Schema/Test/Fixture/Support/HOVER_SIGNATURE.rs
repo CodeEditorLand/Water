@@ -8,6 +8,5 @@
 /// Exact `registerHoverProvider` signature expected in the minimal fixture.
 pub const Const:&str = concat!(
 	"registerHoverProvider(selector: vscode.DocumentSelector, ",
-
 	"provider: vscode.HoverProvider): vscode.Disposable"
 );

@@ -6,7 +6,6 @@
 //!   contract applies.
 
 pub(in crate::RouteState) struct Struct {
-
 	pub(in crate::RouteState) Sources:Vec<String>,
 
 	pub(in crate::RouteState) Independent:bool,
@@ -19,7 +18,6 @@ pub(in crate::RouteState) struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{

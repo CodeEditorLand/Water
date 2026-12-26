@@ -21,7 +21,6 @@ pub async fn Fn(
 
 	Process:&mut Child::Guard::Struct,
 ) -> Result<Vec<String>, String> {
-
 	let MainAddress = Address::Fn(Port);
 
 	let ExtAddress = ExtPort.map(Address::Fn);
@@ -40,9 +39,7 @@ pub async fn Fn(
 		}
 
 		if Main.is_none()
-
 			&& TcpStream::connect_timeout(&Socket, Connect::Const).is_ok()
-
 		{
 			if let Ok(URLs) = Target::Fn(&MainAddress).await {
 				if !URLs.is_empty() {
@@ -95,7 +92,6 @@ use std::{
 };
 
 use crate::Harness::Child;
-
 use super::{
 	super::Contract::{Connect, Poll, Timeout},
 	Address,

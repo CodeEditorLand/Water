@@ -12,7 +12,6 @@
 /// Implementation detail: splits a comma-separated environment variable into
 /// trimmed non-empty items; an unset variable yields an empty list.
 pub(super) fn Fn(Name:&str) -> Vec<String> {
-
 	std::env::var(Name)
 		.map(|Item| {
 			Item.split(',')

@@ -8,7 +8,6 @@
 pub(in crate::Evidence::Scenario) fn Fn(
 	Call:&CallExpression<'_>,
 ) -> Option<String> {
-
 	match Call.arguments.first()? {
 		Argument::StringLiteral(Literal) => {
 			Literal.value.as_str().map(|Each| Each.to_string())
@@ -29,11 +28,8 @@ use oxc_ast::ast::{
 	Program,
 	TemplateLiteral,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

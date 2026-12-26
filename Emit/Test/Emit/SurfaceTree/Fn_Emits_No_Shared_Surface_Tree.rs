@@ -11,12 +11,10 @@
 /// `MainContext.ts` still emits.
 #[test]
 fn Fn() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
-
 		Some(&[Surface]),
 	);
 
@@ -43,21 +41,16 @@ fn Fn() {
 
 	crate::Support::Cocoon::Write_Cocoon_RouteState::Fn(
 		&WaterDir,
-
 		&[
 			Surface.to_string(),
-
 			"ExtHostRPC/MainThreadCommandsShape".to_string(),
-
 			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
-
 			"ExtHostRPC/MainThreadThemingShape".to_string(),
 		],
 	);
 
 	assert!(
 		Emit::SurfaceTree::Elements::Fn().is_empty(),
-
 		"no Element consumes the shared SurfaceTree at HEAD"
 	);
 
@@ -67,13 +60,11 @@ fn Fn() {
 
 	assert!(
 		!WindGenerated.join("SurfaceTable.ts").exists(),
-
 		"Wind must not receive the shared SurfaceTable.ts"
 	);
 
 	assert!(
 		!WindGenerated.join("Module.ts").exists(),
-
 		"Wind must not receive the shared Module.ts"
 	);
 
@@ -82,13 +73,11 @@ fn Fn() {
 
 	assert!(
 		CocoonGenerated.join("MainContext.ts").is_file(),
-
 		"Cocoon MainContext.ts must be emitted"
 	);
 
 	assert!(
 		!CocoonGenerated.join("SurfaceTable.ts").exists(),
-
 		"Cocoon must not receive the shared SurfaceTable.ts"
 	);
 
@@ -103,13 +92,11 @@ fn Fn() {
 
 		assert!(
 			!Generated.join("SurfaceTable.ts").exists(),
-
 			"{Element} must not receive a duplicate SurfaceTable.ts"
 		);
 
 		assert!(
 			!Generated.join("Module.ts").exists(),
-
 			"{Element} must not receive a duplicate Module.ts"
 		);
 	}
@@ -118,5 +105,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

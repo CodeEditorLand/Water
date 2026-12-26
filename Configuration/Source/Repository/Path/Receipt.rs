@@ -11,7 +11,6 @@
 
 /// Path for a receipt row.
 pub fn Fn(Root:&std::path::Path, ID:&str) -> std::path::PathBuf {
-
 	Root.join("receipts")
 		.join(format!("{}.json", Spatial::Path::Slug::Fn(ID, &['/', ':', '.'])))
 }

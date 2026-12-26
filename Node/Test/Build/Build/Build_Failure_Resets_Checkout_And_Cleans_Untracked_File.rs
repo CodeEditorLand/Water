@@ -9,39 +9,32 @@
 /// the checkout and removes `lib/surveyor.js`.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("node");
 
 	let (Realm, Execution) = crate::Support::Repo::Fixture::Fn(
 		&Repo,
-
 		crate::Support::Consts::CONFIGURE::Const,
 	);
 
 	assert_eq!(
 		Node::Build::Fn::Fn(
 			&Repo,
-
 			&crate::Support::Files::Patch::Fn(),
-
 			&Root.path().join("prefix")
 		),
-
 		Err("Configure_Failed".to_string())
 	);
 
 	assert!(
 		!Repo.join("lib/surveyor.js").is_file(),
-
 		"failed build left lib/surveyor.js behind"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Repo.join("lib/internal/bootstrap/realm.js"))
 			.expect("read realm"),
-
 		Realm
 	);
 
@@ -50,7 +43,6 @@ fn Fn() {
 			Repo.join("lib/internal/process/pre_execution.js")
 		)
 		.expect("read pre_execution"),
-
 		Execution
 	);
 }

@@ -15,7 +15,6 @@
 /// `pnpm<ext>` on `PATH` for the `PATHEXT` suffixes (a `.cmd` shim is not
 /// found from the bare name). Falls back to the bare name.
 pub(in super::super) fn Fn() -> std::ffi::OsString {
-
 	#[cfg(windows)]
 	{
 		if let Some(Path) = std::env::var_os("PATH") {

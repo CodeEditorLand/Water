@@ -3,7 +3,6 @@
 /// Builds a recorded row for `Port` with deterministic sizes and one stack
 /// frame.
 pub(in super::super) fn Fn(Port:&str) -> Events::Record::Row::Struct {
-
 	Events::Record::Row::Struct {
 		Args:String::new(),
 

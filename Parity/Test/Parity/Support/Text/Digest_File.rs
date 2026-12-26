@@ -7,7 +7,6 @@
 
 /// Returns lowercase hex sha256 of a file's bytes.
 pub fn Fn(Path:&Path) -> String {
-
 	let Bytes = std::fs::read(Path).expect("read digest input");
 
 	let Hash = sha2::Sha256::digest(&Bytes);
@@ -20,15 +19,10 @@ pub fn Fn(Path:&Path) -> String {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

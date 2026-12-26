@@ -9,7 +9,6 @@
 /// the path, shape and channel named.
 #[test]
 fn Fn() {
-
 	let No_Context = crate::Support::Fixture::Fn("vscode.d.ts");
 
 	let Text = std::fs::read_to_string(&No_Context).expect("dts readable");

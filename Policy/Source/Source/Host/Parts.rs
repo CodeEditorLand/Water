@@ -15,7 +15,6 @@
 
 /// Splits a host node id into its channel and method, when valid.
 pub fn Fn(Node:&str) -> Option<(&str, &str)> {
-
 	let Rest = Node
 		.strip_prefix("ExtHostRPC/")
 		.or_else(|| Node.strip_prefix("Workbench/"))?;

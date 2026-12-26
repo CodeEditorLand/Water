@@ -7,10 +7,8 @@
 
 /// Path to the vendored VS Code `extHost.api.impl.ts`.
 pub fn Fn() -> PathBuf {
-
 	crate::Support::Repo::Fn().join(concat!(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/",
-
 		"api/common/extHost.api.impl.ts"
 	))
 }

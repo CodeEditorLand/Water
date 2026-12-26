@@ -16,7 +16,6 @@ pub(in crate::Synthetic) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Argument<'a> {
-
 	if Param.Rest {
 		let Builder = AstBuilder::new(Allocator);
 
@@ -27,11 +26,8 @@ pub(in crate::Synthetic) fn Fn<'a>(
 			Elements.push(ArrayExpressionElement::from(
 				Expression::new_string_literal(
 					SPAN,
-
 					Allocator.alloc_str("."),
-
 					None,
-
 					&Builder,
 				),
 			));
@@ -46,12 +42,9 @@ pub(in crate::Synthetic) fn Fn<'a>(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{Argument, ArrayExpressionElement, Expression},
 	builder::AstBuilder,
 };
-
 use oxc_span::SPAN;
-
 use Schema::Schema::Shape::Method_Param::Struct as Method_Param;

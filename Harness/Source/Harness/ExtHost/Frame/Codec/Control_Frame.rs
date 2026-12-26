@@ -9,5 +9,4 @@
 pub fn Fn(Body:&str) -> Vec<u8> { Frame::Fn(Control, Body.as_bytes()) }
 
 use super::Frame;
-
 use crate::Harness::ExtHost::Frame::Contract::Control::Const as Control;

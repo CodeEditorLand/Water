@@ -7,21 +7,16 @@
 
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fixture_Model::Fn();
 
 	let Expected = crate::Support::Model::Expected_Methods::Fn(&Model);
 
 	assert_eq!(
 		Expected,
-
 		vec![
 			"registerCodeActionsProvider",
-
 			"registerDocumentPasteEditProvider",
-
 			"registerInlineCompletionItemProvider",
-
 			"registerDocumentDropEditProvider"
 		]
 	);
@@ -37,7 +32,6 @@ fn Fn() {
 	assert_eq!(
 		Synthetic::Fn::Fn(&Model, &Dictionary, &Out)
 			.expect("fixture synthetic package writes"),
-
 		4
 	);
 
@@ -50,32 +44,24 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&FuzzSkip),
-
 		vec!["VSCodeAPI/env/openExternal"]
 	);
 
 	assert_eq!(
 		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&FuzzSkip),
-
 		vec![
 			"VSCodeAPI/commands/executeCommand",
-
 			"VSCodeAPI/window/activeTextEditor"
 		]
 	);
 
 	assert_eq!(
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&FuzzSkip, "Mock"),
-
 		vec![
 			"VSCodeAPI/window/showInputBox",
-
 			"VSCodeAPI/window/showOpenDialog",
-
 			"VSCodeAPI/window/showQuickPick",
-
 			"VSCodeAPI/window/showSaveDialog",
-
 			"VSCodeAPI/window/showWorkspaceFolderPick"
 		]
 	);
@@ -84,7 +70,6 @@ fn Fn() {
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
 			&FuzzSkip, "Sandbox"
 		),
-
 		vec!["VSCodeAPI/workspace/applyEdit"]
 	);
 
@@ -114,11 +99,8 @@ fn Fn() {
 	// Near-duplicate names absent from the fixture must not be invented.
 	for Absent in [
 		"registerCodeActionProvider",
-
 		"registerInlineCompletionsProvider",
-
 		"registerDocumentOnDropEditProvider",
-
 		"registerHoverProvider",
 	] {
 		assert!(
@@ -126,7 +108,6 @@ fn Fn() {
 				&Extension_Text
 			)
 			.contains(Absent),
-
 			"extension.js invented {Absent}"
 		);
 
@@ -135,7 +116,6 @@ fn Fn() {
 				&Package_Text
 			)
 			.contains(Absent),
-
 			"package.json invented {Absent}"
 		);
 	}
@@ -153,7 +133,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

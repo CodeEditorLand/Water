@@ -11,7 +11,6 @@
 /// Returns a path-prefixed parse error for malformed events, scenario or
 /// package JSON, or the receipt write error.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let EventsPath = Core::Input::Events::Events::Fn(WaterDir)?;
 
 	let EventsValue = Hosted::JSON::Read::Fn(&EventsPath)
@@ -88,11 +87,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		if Error || Flow.contains("/fail") {
 			Failures.insert((
 				Name,
-
 				Port.to_string(),
-
 				Flow.to_string(),
-
 				Row.get("Result")
 					.and_then(Value::as_str)
 					.unwrap_or("")
@@ -155,7 +151,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Hosted::JSON::Write::Fn(
 		&WaterDir.join("receipts").join("UI.json"),
-
 		&Value,
 	)?;
 
@@ -165,7 +160,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use super::Scenarios::Scenarios_Of;

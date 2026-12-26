@@ -18,7 +18,6 @@ pub fn Fn(
 
 	Prepared:Option<&crate::Harness::Synthetic::Prepared::Struct>,
 ) -> Result<Value, String> {
-
 	let User = WaterDir.join("Harness").join("Server").join("User");
 
 	let mut All:Vec<Value> = Vec::new();
@@ -38,7 +37,6 @@ pub fn Fn(
 
 		Activation.insert(
 			ID.to_lowercase(),
-
 			Value::Array(
 				Description
 					.get("activationEvents")

@@ -25,7 +25,6 @@ pub unsafe fn Fn(
 
 	Items:&[String],
 ) -> napi::Result<napi::sys::napi_value> {
-
 	let mut Result:napi::sys::napi_value = std::ptr::null_mut();
 
 	crate::Napi::Check::Fn(unsafe {

@@ -7,7 +7,6 @@
 
 /// Reads one pinned route summary count.
 pub fn Fn(Summary:&Value, Key:&str) -> u64 {
-
 	Summary["route"]["counts"][Key].as_u64().unwrap_or_else(|| {
 		panic!("missing route summary count {Key}: {Summary}")
 	})
@@ -16,5 +15,4 @@ pub fn Fn(Summary:&Value, Key:&str) -> u64 {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tempfile::TempDir;

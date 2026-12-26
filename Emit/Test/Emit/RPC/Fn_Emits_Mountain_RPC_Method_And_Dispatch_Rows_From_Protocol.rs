@@ -10,7 +10,6 @@
 /// digest unchanged, and emit sorted rows with independent digests.
 #[test]
 fn Fn() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -22,14 +21,10 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(API, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Theming, "exact"),
 		],
-
 		Some(&[API, Main, Host, Theming]),
 	);
 
@@ -46,19 +41,16 @@ fn Fn() {
 
 	assert!(
 		BaseFlat.contains("pubconstMETHOD_COUNT:usize=0usize;"),
-
 		"{BaseRPC}"
 	);
 
 	assert!(
 		BaseFlat.contains("pubconstDISPATCH_COUNT:usize=0usize;"),
-
 		"{BaseRPC}"
 	);
 
 	crate::Support::Override::Write_Protocol::Fn(
 		&WaterDir,
-
 		r#"{
   "shapeMethods": {
     "ExtHostCommandsShape": ["$registerCommand", "$executeCommand"],
@@ -71,9 +63,7 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit with protocol"),
-
 		9,
-
 		"4 surfaces + contract + module + matrix + rpc"
 	);
 
@@ -83,9 +73,7 @@ fn Fn() {
 
 	assert_eq!(
 		BaseDigest,
-
 		crate::Support::Text::Digest_Of::Fn(&Text),
-
 		"shape Handler DIGEST must not change when methods arrive"
 	);
 
@@ -93,41 +81,23 @@ fn Fn() {
 
 	for Field in [
 		"pubstructMethod",
-
 		"pubconstMETHOD_DIGEST:&str",
-
 		"pubconstMETHOD_COUNT:usize",
-
 		"pubconstMETHODS:&[Method]=&[",
-
 		"pubfnFind_Method(Surface:&str)->Option<&'staticMethod>",
-
 		"pubfnMethod_Known(Surface:&str)->bool",
-
 		"pubstructDispatch",
-
 		"pubconstDISPATCH_DIGEST:&str",
-
 		"pubconstDISPATCH_COUNT:usize",
-
 		"pubconstDISPATCH:&[Dispatch]=&[",
-
 		"pubfnFind_Dispatch(Surface:&str)->Option<&'staticDispatch>",
-
 		"pubfnDispatch_Method(Shape:&str,Method:&str)->Option<&'staticDispatch>",
-
 		"pubstructGap",
-
 		"pubconstGAP_DIGEST:&str",
-
 		"pubconstGAP_COUNT:usize",
-
 		"pubconstGAPS:&[Gap]=&[",
-
 		"pubfnFind_Gap(Surface:&str)->Option<&'staticGap>",
-
 		"pubfnGap_Shape(Shape:&str)->Option<&'staticGap>",
-
 		"pubfnGap_Known(Surface:&str)->bool",
 	] {
 		assert!(Flat.contains(Field), "missing {Field}: {Text}");
@@ -153,7 +123,6 @@ fn Fn() {
 		!Flat.contains(&crate::Support::Text::Squash::Fn(
 			"Method{Surface:\"ExtHostRPC/MainThreadThemingShape/$apply\""
 		)),
-
 		"zero-method shape must not get rows: {Text}"
 	);
 
@@ -161,7 +130,6 @@ fn Fn() {
 		!Flat.contains(&crate::Support::Text::Squash::Fn(
 			"Shape:\"UnrelatedShape\""
 		)),
-
 		"unresolved shape methods must be ignored: {Text}"
 	);
 
@@ -177,7 +145,6 @@ fn Fn() {
 		!Flat.contains(&crate::Support::Text::Squash::Fn(
 			"Dispatch{Surface:\"ExtHostRPC/ExtHostCommandsShape/$executeCommand\""
 		)),
-
 		"ExtHost methods must not enter the MainThread dispatch table: {Text}"
 	);
 
@@ -201,7 +168,6 @@ fn Fn() {
 						"Method{Surface:\"ExtHostRPC/MainThreadCommandsShape/$registerCommand\"",
 					))
 					.expect("main row"),
-
 		"method rows must be sorted by Surface: {Text}"
 	);
 
@@ -240,7 +206,6 @@ fn Fn() {
 		!Flat.contains(&crate::Support::Text::Squash::Fn(
 			"Dispatch{Surface:\"ExtHostRPC/MainThreadThemingShape"
 		)),
-
 		"zero-method MainThread shape must not get dispatch rows: {Text}"
 	);
 
@@ -257,15 +222,10 @@ fn Fn() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"GeneratedMethods",
 		])
 		.arg("-o")
@@ -276,9 +236,7 @@ fn Fn() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated tree with RPC method/dispatch rows must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -288,5 +246,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

@@ -15,7 +15,6 @@ pub fn Fn(
 
 	MaxPasses:u32,
 ) -> Result<Value, String> {
-
 	let Given = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
 	Run(Editor, WaterDir, MaxPasses, true, &Given)

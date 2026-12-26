@@ -13,7 +13,6 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	let Body = ArrowFunctionBody::new_call_expression(
@@ -22,18 +21,14 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	let Params = FormalParameters::boxed(
 		SPAN,
-
 		FormalParameterKind::ArrowFormalParameters,
-
 		{
 			let Eliminated:oxc_allocator::Vec<'a, FormalParameter<'a>> =
 				oxc_allocator::Vec::new_in(&Builder);
 
 			Eliminated
 		},
-
 		None,
-
 		&Builder,
 	);
 
@@ -43,7 +38,6 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		Argument,
@@ -55,5 +49,4 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_span::SPAN;

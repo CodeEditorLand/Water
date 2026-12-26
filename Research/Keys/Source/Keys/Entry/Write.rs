@@ -11,7 +11,6 @@
 ///
 /// Returns any ledger refusal from `Fn`, or a write error from `Hosted`.
 pub fn Fn(WaterDir:&Path, OutDir:&Path) -> Result<Report, String> {
-
 	let Rows = super::Fn::Fn(WaterDir)?;
 
 	let JSON_Path = OutDir.join("Keys.json");

@@ -18,7 +18,6 @@
 /// Opens the durable store at `Path` and registers this process's session; an
 /// empty path or the already-open path is a no-op.
 pub fn Fn(Path:&str) -> Result<(), String> {
-
 	let Path = Path.trim();
 
 	if Path.is_empty() {

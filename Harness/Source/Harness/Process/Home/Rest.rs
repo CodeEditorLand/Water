@@ -8,7 +8,6 @@
 /// The `Element/Rest` directory: the owner of `Rest::Server::Run::Fn::Fn` and
 /// its relative `Layout::Default` paths.
 pub fn Fn() -> PathBuf {
-
 	Root::Fn()
 		.parent()
 		.and_then(Path::parent)

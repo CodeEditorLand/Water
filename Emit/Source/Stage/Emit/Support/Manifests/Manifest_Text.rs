@@ -11,7 +11,6 @@
 
 /// Renders the manifest JSON (sorted file list) deterministically.
 pub(in super::super::super) fn Fn(Files:&BBTreeSet<String>) -> String {
-
 	let Value = serde_json::json!({ "files": Files });
 
 	let mut Out = serde_json::to_string_pretty(&Value)

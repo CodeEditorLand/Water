@@ -7,7 +7,6 @@
 
 /// Encodes one VS Code IPC protocol frame.
 pub fn Fn(Type:u8, Body:&[u8]) -> Vec<u8> {
-
 	let mut Out = Vec::with_capacity(HeaderLength + Body.len());
 
 	Out.push(Type);

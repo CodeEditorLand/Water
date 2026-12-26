@@ -17,7 +17,6 @@ pub fn Fn(
 
 	Native:&BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>>,
 ) -> Result<String, String> {
-
 	match Provider {
 		"Native" => {
 			if let Some(Entries) = Native.get(Surface) {
@@ -34,7 +33,6 @@ pub fn Fn(
 
 			let Some(Results) =
 				Index.get(&(Surface.to_string(), Args.to_string()))
-
 			else {
 				return Err("Native_Miss".to_string());
 			};

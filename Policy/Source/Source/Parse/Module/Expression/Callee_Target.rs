@@ -6,7 +6,6 @@
 //!   chain.
 
 pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
-
 	match Expression {
 		Expression::Identifier(ID) => Some(ID.name.to_string()),
 
@@ -15,9 +14,7 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 		Expression::StaticMemberExpression(Member) => {
 			Some(format!(
 				"{}.{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.property.name
 			))
 		},
@@ -25,9 +22,7 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 		Expression::PrivateFieldExpression(Member) => {
 			Some(format!(
 				"{}.#{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.field.name
 			))
 		},
@@ -65,9 +60,7 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	ArrowFunctionBody,
@@ -98,13 +91,9 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::GetSpan;
-
 use oxc_syntax::scope::ScopeFlags;
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{
@@ -154,5 +143,4 @@ use crate::Source::Parse::Module::{
 		Parse_Protocol::Fn as Parse_Protocol,
 	},
 };
-
 use self::Fn as Callee_Target;

@@ -9,7 +9,6 @@
 /// `Repo_Invalid`.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Prefix = Root.path().join("prefix");
@@ -17,12 +16,9 @@ fn Fn() {
 	assert_eq!(
 		Node::Build::Fn::Fn(
 			Root.path(),
-
 			&crate::Support::Files::Patch::Fn(),
-
 			&Prefix
 		),
-
 		Err("Repo_Invalid".to_string())
 	);
 }

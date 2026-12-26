@@ -28,7 +28,6 @@ pub mod Relative;
 
 /// Root directory of the VS Code API test files.
 pub fn Root(Editor:&Path) -> PathBuf {
-
 	Editor.join("src").join("vs").join("workbench").join("api").join("test")
 }
 

@@ -7,7 +7,6 @@
 //!   top-level array.
 
 pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
-
 	let Value:Value = serde_json::from_str(Text).map_err(|Error| {
 		format!("Events_Invalid: {}: {}", Path.display(), Error)
 	})?;
@@ -25,7 +24,6 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 	if let Some(Drained) = Value.get("drained").and_then(Value::as_array) {
 		for Entry in Drained {
 			if let Some(Events) = Entry.get("events").and_then(Value::as_array)
-
 			{
 				for Event in Events {
 					Rows.push(Event_Row(Event, Path)?);
@@ -48,7 +46,6 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 
 	Err(format!(
 		"Events_Invalid: {}: expected events array or drained array",
-
 		Path.display()
 	))
 }
@@ -56,7 +53,6 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Observed_Row>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::{

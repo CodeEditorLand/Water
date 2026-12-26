@@ -6,7 +6,6 @@
 
 /// Validated route selection for the product route table.
 pub struct Struct {
-
 	/// Selected product/valid rows sorted by `ID`.
 	pub Rows:Vec<Row>,
 
@@ -47,11 +46,8 @@ pub struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
-
 use serde_json::Value;
 
 use crate::Route::Row::Struct as Row;

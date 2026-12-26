@@ -14,7 +14,6 @@
 
 /// Appends one row to the durable store when one is open.
 pub fn Fn(Row:Events::Record::Row::Struct) -> Result<(), String> {
-
 	let mut Guard = super::Lock::Fn()?;
 
 	let Session = Guard.Session;

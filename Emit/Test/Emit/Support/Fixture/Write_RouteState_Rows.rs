@@ -8,7 +8,6 @@
 /// Writes a valid R2P2 `RouteState.json` from `(Surface, State)` rows; only
 /// `ProductTile` rows carry `Product`, `Corroborated` and `Gate` true.
 pub(crate) fn Fn(WaterDir:&Path, Rows:&[(&str, &str)]) {
-
 	let mut Sorted = Rows.to_vec();
 
 	Sorted.sort_by(|Left, Right| Left.0.cmp(Right.0));
@@ -55,7 +54,6 @@ pub(crate) fn Fn(WaterDir:&Path, Rows:&[(&str, &str)]) {
 
 	std::fs::write(
 		WaterDir.join("RouteState.json"),
-
 		serde_json::to_string_pretty(&serde_json::json!({
 			"counts": {
 				"Classified": 0,
@@ -87,5 +85,4 @@ pub(crate) fn Fn(WaterDir:&Path, Rows:&[(&str, &str)]) {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

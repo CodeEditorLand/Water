@@ -11,10 +11,8 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 
 	Value:&Value,
 ) -> Result<(), String> {
-
 	tokio::time::timeout(
 		StepTimeout::Const,
-
 		Stream.write_all(&Control_Frame::Fn(&Value.to_string())),
 	)
 	.await
@@ -23,9 +21,7 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 }
 
 use serde_json::Value;
-
 use tokio::{io::AsyncWriteExt, net::TcpStream};
 
 use crate::Harness::ExtHost::Frame::Codec::Control_Frame;
-
 use super::Contract::StepTimeout;

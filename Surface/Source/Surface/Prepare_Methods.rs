@@ -12,12 +12,9 @@
 /// The prepare operation -> exact `extHost.protocol.ts`
 /// `ExtHostLanguageFeaturesShape` method.
 pub fn Fn() -> &'static [(&'static str, &'static str)] {
-
 	&[
 		("PrepareCallHierarchy", "$prepareCallHierarchy"),
-
 		("PrepareRename", "$resolveRenameLocation"),
-
 		("PrepareTypeHierarchy", "$prepareTypeHierarchy"),
 	]
 }

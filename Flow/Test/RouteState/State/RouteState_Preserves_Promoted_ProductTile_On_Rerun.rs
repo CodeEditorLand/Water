@@ -10,7 +10,6 @@
 /// without promoting unpromoted rows.
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Promoted::Fn();
 
 	let Promoted_Ledger =
@@ -20,7 +19,6 @@ fn Fn() {
 
 	assert_eq!(
 		Promoted_Ledger["promotions"].as_array().expect("promotions").len(),
-
 		1
 	);
 
@@ -60,7 +58,6 @@ fn Fn() {
 
 	assert_eq!(
 		Observed["Witness"],
-
 		json!("oracle test and replay agree with the probe event")
 	);
 
@@ -70,13 +67,11 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Row::Fn(&Rerun, "VSCodeAPI/policyCandidate")["State"],
-
 		json!("DriverCandidate")
 	);
 
 	assert_eq!(
 		crate::Support::Text::Row::Fn(&Rerun, "VSCodeAPI/policySkipped")["State"],
-
 		json!("Classified")
 	);
 
@@ -88,9 +83,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

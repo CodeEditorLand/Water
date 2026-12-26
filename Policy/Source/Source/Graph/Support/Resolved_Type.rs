@@ -6,7 +6,6 @@
 //!   router contract applies.
 
 pub(in crate::Source::Graph) enum Enum {
-
 	/// A class instance in a module (`Target_Path`, `Target_Class`).
 	Instance(String, String),
 
@@ -15,7 +14,6 @@ pub(in crate::Source::Graph) enum Enum {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

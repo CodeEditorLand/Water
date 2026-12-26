@@ -8,12 +8,10 @@
 /// Checks `Gate`/`Gate_All` acceptance and refusal messages.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"fetchTasks".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
@@ -30,9 +28,7 @@ fn Fn() {
 
 	let Invalid = Surface::Name::Gate::Fn(
 		"VSCodeAPI/tasks/fetchTasks",
-
 		&Model,
-
 		&Dictionary,
 	)
 	.expect_err("path is not a Rust identifier");
@@ -41,9 +37,7 @@ fn Fn() {
 
 	let Set:BBTreeSet<String> = BBTreeSet::from([
 		"registerHoverProvider".to_string(),
-
 		"notInSchema".to_string(),
-
 		"hover-provider".to_string(),
 	]);
 
@@ -58,15 +52,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use Schema::Schema::{
 	API,
 	Shape::{

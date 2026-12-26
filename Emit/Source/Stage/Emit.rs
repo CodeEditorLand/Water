@@ -139,7 +139,6 @@ pub fn Fn(
 
 	WaterDir:&std::path::Path,
 ) -> Result<usize, String> {
-
 	let Value =
 		Hosted::Map::Read::Fn(&WaterDir.join("Map").join("Mountain.json"))
 			.map_err(|Error| {
@@ -182,7 +181,6 @@ pub fn Fn(
 		if !Surfaces.contains(Candidate) {
 			return Err(format!(
 				"Emit refused: Non_Schema_Surface:{}",
-
 				Candidate
 			));
 		}
@@ -191,7 +189,6 @@ pub fn Fn(
 			if !Declared.is_empty() && !Surfaces.contains(Declared) {
 				return Err(format!(
 					"Emit refused: Non_Schema_Surface:{}",
-
 					Declared
 				));
 			}
@@ -264,7 +261,6 @@ pub fn Fn(
 			if !Surfaces.contains(&Surface) {
 				return Err(format!(
 					"Emit refused: Non_Schema_Surface:{}",
-
 					Surface
 				));
 			}
@@ -272,7 +268,6 @@ pub fn Fn(
 			if Overrides_Data.contains_key(&Surface) {
 				return Err(format!(
 					"Override_Invalid:Duplicate_Surface:{}",
-
 					Surface
 				));
 			}
@@ -280,12 +275,10 @@ pub fn Fn(
 			if let Some(Provider) = Override.Provider.as_deref() {
 				if !matches!(
 					Provider,
-
 					"Native" | "Relay" | "Discard" | "Passthrough"
 				) {
 					return Err(format!(
 						"Override_Invalid:Provider:{}",
-
 						Provider
 					));
 				}
@@ -322,7 +315,6 @@ pub fn Fn(
 
 			Overrides_Data.insert(
 				Surface.clone(),
-
 				Support::Rows::RowData::Struct {
 					Surface,
 					Tile,
@@ -410,7 +402,6 @@ pub fn Fn(
 			#[path = "Contract.rs"]
 			pub mod Contract;
 		},
-
 		quote! {
 			#[path = "Surfaces.rs"]
 			pub mod Surfaces;
@@ -442,7 +433,6 @@ pub fn Fn(
 
 		crate::Write::Fn(
 			&Out.join(&Relative),
-
 			&Hosted::Code::Pretty::Fn(
 				quote! {
 					/// Tile id.
@@ -469,7 +459,6 @@ pub fn Fn(
 
 					use super::Contract::Surface;
 				},
-
 				&format!("//! # {}", Surface),
 			),
 		)?;
@@ -500,10 +489,8 @@ pub fn Fn(
 	if !RPCRows.is_empty() {
 		crate::Write::Fn(
 			&Out.join("RPC.rs"),
-
 			&crate::RPC::Source::Mountain_Source_With::Fn(
 				&RPCRows,
-
 				&Shape_Methods,
 			)?,
 		)?;
@@ -546,7 +533,6 @@ pub fn Fn(
 
 	crate::Write::Fn(
 		&Out.join("Surfaces.rs"),
-
 		&Hosted::Code::Pretty::Fn(
 			quote! {
 				/// One generated surface row: dispatch metadata for a surface.
@@ -599,7 +585,6 @@ pub fn Fn(
 					#(#NativeRows),*
 				];
 			},
-
 			"",
 		),
 	)?;
@@ -610,7 +595,6 @@ pub fn Fn(
 
 	crate::Write::Fn(
 		&Out.join("Contract.rs"),
-
 		&Hosted::Code::Pretty::Fn(
 			quote! {
 				/// Generic surface contract implemented by every generated tile
@@ -687,7 +671,6 @@ pub fn Fn(
 					}
 				}
 			},
-
 			"",
 		),
 	)?;
@@ -699,7 +682,6 @@ pub fn Fn(
 	if !Route_Selection.Rows.is_empty() {
 		crate::Write::Fn(
 			&Out.join("Route.rs"),
-
 			&crate::Route::Mountain_Source::Fn(&Route_Selection),
 		)?;
 
@@ -711,9 +693,7 @@ pub fn Fn(
 
 		crate::Summary::Write::Fn(
 			&Summary_Dir,
-
 			&Route_Selection,
-
 			&crate::Summary::Reverse_Artifacts::Fn(WaterDir),
 		)?;
 
@@ -728,10 +708,8 @@ pub fn Fn(
 
 	crate::Write::Fn(
 		&Out.join("Module.rs"),
-
 		&Hosted::Code::Pretty::Fn(
 			quote! { #(#Modules)* },
-
 			&Hosted::Markdown::Block::FenceBody::Fn(include_str!(
 				"../Module.md"
 			)),
@@ -744,14 +722,12 @@ pub fn Fn(
 
 	crate::Write::Fn(
 		&Out.join("Matrix.rs"),
-
 		&Hosted::Code::Pretty::Fn(
 			quote! {
 				pub const TILE:&[(&str, &str, &str)] = &[
 					#(#Matrix),*
 				];
 			},
-
 			"",
 		),
 	)?;
@@ -764,7 +740,6 @@ pub fn Fn(
 		.parent()
 		.map(|Parent| Parent.join("Vine"))
 		.filter(|Vine| Vine.is_dir())
-
 	{
 		Count += crate::Vine::Write_Vine::Fn(&Vine, &RPCRows, WaterDir)?;
 	}
@@ -774,7 +749,6 @@ pub fn Fn(
 			.parent()
 			.map(|Parent| Parent.join(Element))
 			.filter(|Dir| Dir.is_dir())
-
 		{
 			Count +=
 				crate::SurfaceTree::Write_Element::Fn(&Dir, WaterDir, Element)?;
@@ -796,7 +770,6 @@ pub fn Fn(
 
 				Emitted.insert(Spatial::Path::Relative_Or::Fn(
 					&GeneratedRoot,
-
 					&Item,
 				));
 
@@ -823,12 +796,9 @@ pub fn Fn(
 
 			let _ = crate::Write::Fn(
 				&Readme,
-
 				&crate::Readme::Fn(
 					Example,
-
 					&format!("Mountain/{}", Example),
-
 					"exact",
 				),
 			);
@@ -875,7 +845,6 @@ pub fn Fn(
 
 			crate::Write::Fn(
 				&OverrideOut.join("Surfaces.rs"),
-
 				&Hosted::Code::Pretty::Fn(
 					quote! {
 						/// One emitted surface row.
@@ -901,7 +870,6 @@ pub fn Fn(
 							#(#OverrideSurfaceRows),*
 						];
 					},
-
 					"//! # Surfaces\n//! Authored override surface table (surface, \
 				 tile, match, provider, state)\n//! mirrored from \
 				 `Water/Override/Water/Overrides.rs`; rows sorted by surface.",
@@ -926,13 +894,11 @@ pub fn Fn(
 				Spatial::Path::Relative_Or::Fn(&OverrideRoot, Item);
 
 			if !RelativeText.ends_with(".rs")
-
 				|| RelativeText == "Module.rs"
 				|| RelativeText == "Matrix.rs"
 				|| RelativeText == "Overrides.rs"
 				|| RelativeText == "Surfaces.rs"
 				|| RelativeText.ends_with(".json")
-
 			{
 				continue;
 			}
@@ -957,7 +923,6 @@ pub fn Fn(
 				Hosted::Code::Const::Fn(&Text, "TILE").unwrap_or_else(|| {
 					format!(
 						"Mountain/{}",
-
 						Spatial::Path::Strip_Suffix::Fn(&RelativeText, ".rs")
 					)
 				});
@@ -990,7 +955,6 @@ pub fn Fn(
 				|| RelativeText == "Overrides.rs"
 				|| RelativeText == "Surfaces.rs"
 				|| Indexed.contains(&RelativeText)
-
 			{
 				continue;
 			}
@@ -1011,7 +975,6 @@ pub fn Fn(
 				Hosted::Code::Const::Fn(&Text, "TILE").unwrap_or_else(|| {
 					format!(
 						"Mountain/{}",
-
 						Spatial::Path::Strip_Suffix::Fn(&RelativeText, ".rs")
 					)
 				});
@@ -1032,10 +995,8 @@ pub fn Fn(
 
 			crate::Write::Fn(
 				&OverrideOut.join("Module.rs"),
-
 				&Hosted::Code::Pretty::Fn(
 					quote! { #(#OverrideModules)* },
-
 					"// # Override::Module: the authored override module index\n//\n\
 					 // ## Contract\n//\n// - Declares `Surfaces` (the emitted \
 					 override row table) and one module per authored override \
@@ -1050,14 +1011,12 @@ pub fn Fn(
 
 			crate::Write::Fn(
 				&OverrideOut.join("Matrix.rs"),
-
 				&Hosted::Code::Pretty::Fn(
 					quote! {
 						pub const TILE:&[(&str, &str, &str)] = &[
 							#(#OverrideRows),*
 						];
 					},
-
 					"// # Override::Matrix: the authored override tile table\n//\n\
 					 // ## Contract\n//\n// - `TILE`: rows of `(tile, surface, \
 					 match)` for each authored override `.rs` module; every row \
@@ -1080,7 +1039,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::TokenStream;
-
 use quote::quote;

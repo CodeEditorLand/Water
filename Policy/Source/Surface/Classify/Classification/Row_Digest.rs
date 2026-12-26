@@ -6,7 +6,6 @@
 //!   parent router contract applies.
 
 pub(in crate::Surface::Classify) fn Fn(Row:&Surface_Evidence) -> String {
-
 	let Value = json!({
 		"Callees": Row.Callees,
 		"Channel": Row.Channel,
@@ -29,7 +28,6 @@ pub(in crate::Surface::Classify) fn Fn(Row:&Surface_Evidence) -> String {
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::json;
 
 use crate::{

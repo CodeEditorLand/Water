@@ -37,7 +37,6 @@ pub mod Rows;
 ///
 /// Returns the write refusal from `Hosted::JSON::Write` naming the path.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let Target = Target_Dir::Fn(WaterDir);
 
 	let Document = Policy::RouteRecord::Document::Fn();

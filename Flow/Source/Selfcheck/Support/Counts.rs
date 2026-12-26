@@ -6,7 +6,6 @@
 //!   applies.
 
 pub(in crate::Selfcheck) fn Fn(Text:&str) -> (usize, usize, usize) {
-
 	let mut Passed = 0usize;
 
 	let mut Failed = 0usize;
@@ -52,7 +51,6 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::Selfcheck::{

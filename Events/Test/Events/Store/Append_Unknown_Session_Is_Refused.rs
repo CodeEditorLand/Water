@@ -7,14 +7,12 @@
 
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let mut Store = Store::Open(&Dir.path().join("Events.redb")).unwrap();
 
 	assert_eq!(
 		Store.Append(99, &[crate::Support::Row::Fn("A", 1)]).unwrap_err(),
-
 		"Session_Unknown"
 	);
 }

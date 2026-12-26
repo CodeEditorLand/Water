@@ -7,7 +7,6 @@
 
 /// The live extension-host connection; keeps the socket open until dropped.
 pub struct Struct {
-
 	/// The actual extension-host inspector port reported by the server.
 	pub DebugPort:u16,
 

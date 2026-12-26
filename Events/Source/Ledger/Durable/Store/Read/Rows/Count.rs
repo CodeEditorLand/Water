@@ -10,7 +10,6 @@
 //! - Counts the in-memory table range; no journal replay.
 
 impl Struct {
-
 	/// Number of rows stored for `Session`.
 	pub fn Count(&self, Session:u64) -> usize {
 		self.Events.range((Session, 0)..=(Session, u64::MAX)).count()

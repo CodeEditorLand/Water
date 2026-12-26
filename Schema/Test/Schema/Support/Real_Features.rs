@@ -7,7 +7,6 @@
 
 /// Path to the vendored VS Code `languageFeatures.ts`.
 pub fn Fn() -> PathBuf {
-
 	crate::Support::Repo::Fn().join(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/\
 		 languageFeatures.ts",

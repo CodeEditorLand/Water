@@ -9,14 +9,12 @@
 /// shape with a path-naming error.
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Valid = Dir.path().join("SurfaceTable.json");
 
 	Hosted::JSON::Write::Fn(
 		&Valid,
-
 		&json!({
 			"surfaces": [
 				{
@@ -81,10 +79,8 @@ fn Fn() {
 
 	let Cases = [
 		("non-object", json!("bad")),
-
 		(
 			"missing-id",
-
 			json!({
 				"declared": true,
 				"kind": "callable",
@@ -94,10 +90,8 @@ fn Fn() {
 				"surface": "x"
 			}),
 		),
-
 		(
 			"empty-name",
-
 			json!({
 				"declared": true,
 				"id": "x",
@@ -108,10 +102,8 @@ fn Fn() {
 				"surface": "x"
 			}),
 		),
-
 		(
 			"bad-kind",
-
 			json!({
 				"declared": true,
 				"id": "x",
@@ -122,10 +114,8 @@ fn Fn() {
 				"surface": "x"
 			}),
 		),
-
 		(
 			"bad-declared",
-
 			json!({
 				"declared": "yes",
 				"id": "x",
@@ -152,15 +142,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use Schema::Schema::{
 	API,
 	Shape::{

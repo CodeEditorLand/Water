@@ -6,22 +6,16 @@
 //!   router contract applies.
 
 pub(in crate::Surface::Classify) fn Fn(Surfaces:&[Surface_Evidence]) -> Counts {
-
 	let mut Effects:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Strategies:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Effect in [
 		Effect::Pure,
-
 		Effect::Read,
-
 		Effect::Notify,
-
 		Effect::Interactive,
-
 		Effect::Mutating,
-
 		Effect::External,
 	] {
 		Effects.insert(Effect.Key().to_string(), 0);
@@ -51,7 +45,6 @@ pub(in crate::Surface::Classify) fn Fn(Surfaces:&[Surface_Evidence]) -> Counts {
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::json;
 
 use crate::{

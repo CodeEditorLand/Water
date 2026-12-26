@@ -6,7 +6,6 @@
 
 /// Writes Vine's generated RPC/proto tree and returns the number of files.
 pub fn Fn(Vine:&Path, Rows:&[Row], WaterDir:&Path) -> Result<usize, String> {
-
 	let Out = match crate::Tree::Generated::Fn(Vine, "Vine") {
 		Some(Out) => Out,
 
@@ -25,7 +24,6 @@ pub fn Fn(Vine:&Path, Rows:&[Row], WaterDir:&Path) -> Result<usize, String> {
 
 	crate::Write::Fn(
 		&Out.join("RPC.rs"),
-
 		&crate::RPC::Source::Vine_Source::Fn(Rows)?,
 	)?;
 
@@ -33,7 +31,6 @@ pub fn Fn(Vine:&Path, Rows:&[Row], WaterDir:&Path) -> Result<usize, String> {
 
 	crate::Write::Fn(
 		&Out.join("Module.rs"),
-
 		&crate::RPC::Source::Vine_Module_Source::Fn(),
 	)?;
 

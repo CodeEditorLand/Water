@@ -17,7 +17,6 @@ pub(super) fn Fn(
 
 	Given:&str,
 ) -> Result<String, String> {
-
 	let Given = Given.trim();
 
 	if !Given.is_empty() {

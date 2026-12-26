@@ -8,7 +8,6 @@
 //!   `executeCommand('<id>')` targets, and hashes every pinned source file.
 
 pub fn Fn(Editor:&Path) -> Result<Parsed, String> {
-
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}
@@ -30,7 +29,6 @@ pub fn Fn(Editor:&Path) -> Result<Parsed, String> {
 	if !Protocol_Path.is_file() {
 		return Err(format!(
 			"Source_Missing: {}",
-
 			Relative(Editor, &Protocol_Path)
 		));
 	}
@@ -39,17 +37,13 @@ pub fn Fn(Editor:&Path) -> Result<Parsed, String> {
 
 	for Entry in Hosted::Walk::Entries::Fn(&Common) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
-
 		else {
 			continue;
 		};
 
 		if Entry.is_file()
-
 			&& Name.starts_with("extHost")
-
 			&& Name.ends_with(".ts")
-
 		{
 			Files.push(Entry);
 		}
@@ -175,7 +169,6 @@ pub fn Fn(Editor:&Path) -> Result<Parsed, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::{Protocol, Protocol::Struct as Protocol_Struct};
 
 use crate::{

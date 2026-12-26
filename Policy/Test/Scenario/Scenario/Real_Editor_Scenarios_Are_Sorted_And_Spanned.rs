@@ -9,7 +9,6 @@
 /// exact spans and valid positions.
 #[test]
 fn Fn() {
-
 	let Editor = crate::Support::Editor::Fn();
 
 	let Rows = Policy::Scenario::Fn::Fn(&Editor).expect("real scenarios");
@@ -27,11 +26,8 @@ fn Fn() {
 	Sorted.sort_by(|Left, Right| {
 		(&Left.File, Left.Start, &Left.Kind, &Left.Name).cmp(&(
 			&Right.File,
-
 			Right.Start,
-
 			&Right.Kind,
-
 			&Right.Name,
 		))
 	});
@@ -48,9 +44,7 @@ fn Fn() {
 	for Row in Rows.iter() {
 		assert!(
 			Row.File.starts_with("src/vs/workbench/api/test/"),
-
 			"unexpected file {}",
-
 			Row.File
 		);
 
@@ -69,9 +63,7 @@ fn Fn() {
 
 		assert!(
 			Slice.starts_with("suite") || Slice.starts_with("test"),
-
 			"unexpected span text in {}: {Slice}",
-
 			Row.File
 		);
 	}

@@ -7,7 +7,6 @@
 
 /// Reads and parses the generated `FuzzSkip.json` of `Out`.
 pub fn Fn(Out:&Path) -> serde_json::Value {
-
 	let Text = std::fs::read_to_string(Out.join("FuzzSkip.json"))
 		.expect("read FuzzSkip.json");
 
@@ -17,7 +16,5 @@ pub fn Fn(Out:&Path) -> serde_json::Value {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

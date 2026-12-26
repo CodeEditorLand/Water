@@ -7,7 +7,6 @@
 
 /// Writes Vine's generated RPC tree and returns the number of files written.
 pub fn Fn(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
-
 	let Out = match crate::Tree::Generated::Fn(Vine, "Vine") {
 		Some(Out) => Out,
 
@@ -30,9 +29,7 @@ pub fn Fn(Vine:&Path, Rows:&[Row]) -> Result<usize, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
 
 use crate::RPC::{

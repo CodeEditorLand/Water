@@ -6,7 +6,6 @@
 //!   `revisions/Latest.json` and `revisions/<FileSHA>.json`.
 
 pub fn Fn(WaterDir:&Path, Record:&Record) -> Result<(), String> {
-
 	let Dir = WaterDir.join("revisions");
 
 	Hosted::File::Ensure::Fn(&Dir)?;
@@ -16,7 +15,6 @@ pub fn Fn(WaterDir:&Path, Record:&Record) -> Result<(), String> {
 	if !Record.File_SHA.is_empty() {
 		Hosted::JSON::Write::Fn(
 			&Dir.join(format!("{}.json", Record.File_SHA)),
-
 			Record,
 		)?;
 	}
@@ -27,13 +25,9 @@ pub fn Fn(WaterDir:&Path, Record:&Record) -> Result<(), String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use sha2::Digest as _;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Flow::Revision::{

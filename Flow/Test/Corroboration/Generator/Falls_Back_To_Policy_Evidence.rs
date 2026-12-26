@@ -8,14 +8,11 @@
 /// Proves `Evidence` is the witness fallback when `Reason` is empty.
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	crate::Support::Write::Fn(
 		&Dir,
-
 		"Policy.json",
-
 		&json!({
 			"surfaces": [
 				{
@@ -40,7 +37,6 @@ fn Fn() {
 
 	assert_eq!(
 		Rows[0]["Witness"],
-
 		json!("VSCodeAPI/observed => read [fuzz] (evidence witness)")
 	);
 }
@@ -48,9 +44,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Corroboration, RouteState};

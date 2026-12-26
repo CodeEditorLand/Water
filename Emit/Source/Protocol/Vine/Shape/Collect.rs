@@ -6,7 +6,6 @@
 
 /// Collects shape rows and explicit method rows keyed by exact shape name.
 pub(crate) fn Fn(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
-
 	let mut By_Shape:BBTreeMap<String, ShapeEntry> = BBTreeMap::new();
 
 	for Row in Rows {
@@ -50,7 +49,6 @@ pub(crate) fn Fn(Rows:&[Row]) -> Result<BBTreeMap<String, ShapeEntry>, String> {
 				if !Valid_Method(Method) {
 					return Err(format!(
 						"Vine_Proto_Invalid:Method:{}",
-
 						Row.Surface
 					));
 				}

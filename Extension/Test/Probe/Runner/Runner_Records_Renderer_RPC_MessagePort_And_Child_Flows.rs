@@ -8,7 +8,6 @@
 /// Runs the compiled runner against a recording native and fake host.
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Probe = Dir.path().join("Probe.js");
@@ -47,9 +46,7 @@ fn Fn() {
 
 	assert!(
 		Output.status.success(),
-
 		"probe runner failed: {}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -70,15 +67,11 @@ fn Fn() {
 	assert!(
 		!crate::Support::Helper::Matching::Fn(
 			Events,
-
 			"VSCodeAPI/window/showInformationMessage",
-
 			"flow/render",
-
 			Some(Parent_Pid)
 		)
 		.is_empty(),
-
 		"missing renderer event under flow/render"
 	);
 
@@ -86,26 +79,19 @@ fn Fn() {
 	assert!(
 		!crate::Support::Helper::Matching::Fn(
 			Events,
-
 			"ExtHostRPC/ExtHostCommands/ping",
-
 			"flow/render",
-
 			Some(Parent_Pid)
 		)
 		.is_empty(),
-
 		"missing direct RPC event under flow/render"
 	);
 
 	// Nested RPC call inherits the renderer flow and stack from executeCommand.
 	let Nested = crate::Support::Helper::Matching::Fn(
 		Events,
-
 		"ExtHostRPC/ExtHostCommands/ping",
-
 		"flow/render",
-
 		Some(Parent_Pid),
 	)
 	.into_iter()
@@ -121,15 +107,11 @@ fn Fn() {
 	assert!(
 		!crate::Support::Helper::Matching::Fn(
 			Events,
-
 			"ExtHostRPC/MainThreadWindow/notify",
-
 			"flow/render",
-
 			Some(Parent_Pid)
 		)
 		.is_empty(),
-
 		"missing remote RPC event under flow/render"
 	);
 
@@ -137,15 +119,11 @@ fn Fn() {
 	assert!(
 		!crate::Support::Helper::Matching::Fn(
 			Events,
-
 			"MessagePort/postMessage",
-
 			"flow/render",
-
 			Some(Parent_Pid)
 		)
 		.is_empty(),
-
 		"missing MessagePort event under flow/render"
 	);
 
@@ -153,15 +131,11 @@ fn Fn() {
 	assert!(
 		!crate::Support::Helper::Matching::Fn(
 			Events,
-
 			"Node/child_process/fork",
-
 			"flow/child",
-
 			Some(Parent_Pid)
 		)
 		.is_empty(),
-
 		"missing child_process fork event under flow/child"
 	);
 
@@ -181,9 +155,7 @@ fn Fn() {
 	for Event in Child_Events.iter() {
 		assert_eq!(
 			Event.get("Flow").and_then(Value::as_str),
-
 			Some("flow/child"),
-
 			"child event flow drifted: {Event}"
 		);
 	}
@@ -197,7 +169,6 @@ fn Fn() {
 	assert!(
 		Child_Surfaces.contains("Node/fs/readFileSync")
 			|| Child_Surfaces.contains("Node/os/platform"),
-
 		"child events missing wrapped builtin surfaces: {Child_Surfaces:?}"
 	);
 
@@ -211,13 +182,10 @@ fn Fn() {
 
 	assert!(
 		Flow_Pids.len() >= 2 && Flow_Pids.contains(&Parent_Pid),
-
 		"flow/child did not span parent and child PIDs: {Flow_Pids:?}"
 	);
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use LibraryExtension::Build;

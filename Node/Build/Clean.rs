@@ -13,7 +13,6 @@
 /// restores tracked files but leaves new untracked files behind. Keeps the
 /// file when the current HEAD already tracks it (patch committed).
 pub fn Fn(Repo:&Path) {
-
 	if !Tracked::Fn(Repo) {
 		let _ = std::fs::remove_file(Repo.join("lib").join("surveyor.js"));
 	}

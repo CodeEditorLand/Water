@@ -9,7 +9,6 @@
 /// and body.
 #[test]
 fn Fn() {
-
 	let Frame = ExtHost::Frame::Codec::Frame::Fn(2, b"hi");
 
 	assert_eq!(Frame.len(), 13 + 2);
@@ -20,7 +19,6 @@ fn Fn() {
 
 	assert_eq!(
 		u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]),
-
 		2
 	);
 

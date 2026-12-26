@@ -8,12 +8,10 @@
 /// Checks that malformed `Shortcuts.json` refuses before any write.
 #[test]
 fn Fn() {
-
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(A, "exact")],
-
 		Some(&[A]),
 	);
 
@@ -27,7 +25,6 @@ fn Fn() {
 
 	assert!(
 		!crate::Support::Override::Generated::Fn(&Mountain).exists(),
-
 		"nothing must be written when shortcuts are malformed"
 	);
 
@@ -37,5 +34,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

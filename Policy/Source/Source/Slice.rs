@@ -13,7 +13,6 @@
 
 /// Slices a span and collapses whitespace runs to single spaces.
 pub fn Fn(Text:&str, Span:Span) -> String {
-
 	Schema::Schema::Collect::Slice::Fn(Text, Span)
 }
 

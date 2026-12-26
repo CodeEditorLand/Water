@@ -20,7 +20,6 @@ pub(crate) fn Fn(
 
 	Emitted:&BBTreeSet<String>,
 ) -> Result<(), String> {
-
 	let ManifestPath = Out.join(Manifest::Const);
 
 	let Previous = Previous_Manifest::Fn(&ManifestPath);

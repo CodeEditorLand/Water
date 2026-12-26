@@ -7,7 +7,6 @@
 
 /// One readonly `LanguageFeatureRegistry<Type>` field of the fixture model.
 pub fn Fn(Name:&str, Type:&str) -> Field {
-
 	Field {
 		Name:Name.into(),
 
@@ -20,13 +19,9 @@ pub fn Fn(Name:&str, Type:&str) -> Field {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::Selfcheck;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

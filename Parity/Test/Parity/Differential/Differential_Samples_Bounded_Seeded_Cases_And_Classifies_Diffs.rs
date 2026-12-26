@@ -8,24 +8,20 @@
 /// seed and classify result/error/chain diffs plus expected failures.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Surfaces::Write_Surfaces::Fn(
 		&Dir,
-
 		&[
 			("registerHoverProvider", "Native"),
-
 			("setNotebookTypeResolver", "Discard"),
 		],
 	);
 
 	crate::Support::Surfaces::Write_Native::Fn(
 		&Dir,
-
 		&[("registerHoverProvider", "pure", "a", "r")],
 	);
 
@@ -44,7 +40,6 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&[
 			json!({
 				"Args": "a",
@@ -58,9 +53,7 @@ fn Fn() {
 				"ResultBytes": 1,
 				"Stack": ["registerHoverProvider"]
 			}),
-
 			Error_Row,
-
 			json!({
 				"Args": "e",
 				"ArgsBytes": 1,
@@ -108,43 +101,32 @@ fn Fn() {
 
 	assert!(Cases.iter().any(|Item| {
 		Item.get("Surface").and_then(Value::as_str)
-
 			== Some("registerHoverProvider")
-
 			&& Item.get("Match").and_then(Value::as_bool) == Some(true)
-
 			&& Kinds_Of(Item).is_empty()
 	}));
 
 	assert!(Cases.iter().any(|Item| {
 		Item.get("Surface").and_then(Value::as_str)
-
 			== Some("registerHoverProvider")
-
 			&& Item.get("Match").and_then(Value::as_bool) == Some(false)
-
 			&& Kinds_Of(Item).iter().any(|Kind| Kind == "Result")
-
 			&& Kinds_Of(Item).iter().any(|Kind| Kind == "Error")
 	}));
 
 	assert!(Cases.iter().any(|Item| {
 		Item.get("Surface").and_then(Value::as_str)
-
 			== Some("VSCodeAPI/tasks/fetchTasks")
-
 			&& Kinds_Of(Item).iter().any(|Kind| Kind == "Chain")
 	}));
 
 	assert_eq!(
 		Receipt.pointer("/classes/Native_Mismatch").and_then(Value::as_u64),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/classes/Expected_Failure").and_then(Value::as_u64),
-
 		Some(2)
 	);
 
@@ -159,13 +141,9 @@ fn Fn() {
 
 	assert!(Diffs.iter().any(|Item| {
 		Item.get("Surface").and_then(Value::as_str)
-
 			== Some("VSCodeAPI/tasks/fetchTasks")
-
 			&& Item.get("Class").and_then(Value::as_str)
-
 				== Some("Expected_Failure")
-
 			&& Item.get("Expected").and_then(Value::as_bool) == Some(true)
 	}));
 
@@ -200,11 +178,8 @@ fn Fn() {
 			.map(|Index| {
 				crate::Support::Events::Event_Sample::Fn(
 					"VSCodeAPI/languages/registerHoverProvider",
-
 					false,
-
 					&format!("a{Index}"),
-
 					"r",
 				)
 			})
@@ -230,7 +205,6 @@ fn Fn() {
 			.and_then(Value::as_array)
 			.expect("cases array")
 			.len(),
-
 		288
 	);
 
@@ -242,7 +216,6 @@ fn Fn() {
 
 		crate::Support::Text::Assert_Digest::Fn(
 			Seed.get("digest").and_then(Value::as_str).expect("seed digest"),
-
 			"bounded seed digest",
 		);
 	}
@@ -252,7 +225,6 @@ fn Fn() {
 
 	assert_eq!(
 		Receipt.pointer("/digests/cases").and_then(Value::as_str),
-
 		Some(crate::Support::Text::Digest_Bytes::Fn(&Cases_Text).as_str())
 	);
 }
@@ -260,15 +232,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

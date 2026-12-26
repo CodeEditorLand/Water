@@ -6,14 +6,12 @@
 //!   router contract applies.
 
 pub(in crate::RouteState) struct Struct {
-
 	pub(in crate::RouteState) From:String,
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{

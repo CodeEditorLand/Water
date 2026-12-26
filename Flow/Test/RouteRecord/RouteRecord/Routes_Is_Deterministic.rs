@@ -8,7 +8,6 @@
 /// Proves deterministic bytes across repeated runs and distinct directories.
 #[test]
 fn Fn() {
-
 	let (_Temp_A, Dir_A) = crate::Support::Fixture::Fn();
 
 	let (_Temp_B, Dir_B) = crate::Support::Fixture::Fn();
@@ -21,7 +20,6 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read(Dir_A.join("Routes.json")).expect("bytes A"),
-
 		std::fs::read(Dir_B.join("Routes.json")).expect("bytes B")
 	);
 }
@@ -29,5 +27,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tempfile::TempDir;

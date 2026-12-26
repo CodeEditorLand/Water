@@ -7,7 +7,6 @@
 
 /// Restores the working directory when the build scope ends.
 pub(in crate::Harness::Process::Server) struct Struct {
-
 	pub(in crate::Harness::Process::Server) Previous:PathBuf,
 }
 

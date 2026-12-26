@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	let Missing = Out.path().join("NoSuchEditor");

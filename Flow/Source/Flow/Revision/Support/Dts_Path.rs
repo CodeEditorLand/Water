@@ -6,7 +6,6 @@
 //!   contract applies.
 
 pub(in crate::Flow::Revision) fn Fn(Editor:&Path) -> PathBuf {
-
 	for Base in [Editor.join("src"), Editor.to_path_buf()] {
 		let Candidate = Base.join("vscode-dts").join("vscode.d.ts");
 
@@ -21,13 +20,9 @@ pub(in crate::Flow::Revision) fn Fn(Editor:&Path) -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use sha2::Digest as _;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Flow::Revision::{

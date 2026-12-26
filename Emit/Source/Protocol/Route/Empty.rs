@@ -7,7 +7,6 @@
 /// Returns an empty selection used when the ledger carries no `routes`
 /// section.
 pub(crate) fn Fn() -> Selection {
-
 	Selection {
 		Rows:Vec::new(),
 
@@ -38,11 +37,8 @@ pub(crate) fn Fn() -> Selection {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
-
 use serde_json::Value;
 
 use crate::Route::Selection::Struct as Selection;

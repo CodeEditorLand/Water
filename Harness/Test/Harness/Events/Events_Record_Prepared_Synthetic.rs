@@ -8,7 +8,6 @@
 /// Proves `Events::Fn` records prepared synthetic extension methods and path.
 #[test]
 fn Fn() {
-
 	let Prepared = Synthetic::Prepared::Struct {
 		Methods:5,
 

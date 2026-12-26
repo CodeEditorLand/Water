@@ -9,14 +9,11 @@
 /// alias resolution for callables and fields.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
-
 		"VSCodeAPI/languages/hoverProvider".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
@@ -34,9 +31,7 @@ fn Fn() {
 
 	assert_eq!(
 		IDs.len(),
-
 		IDs.iter().collect::<BBTreeSet<_>>().len(),
-
 		"each exact Id must appear once"
 	);
 
@@ -109,15 +104,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use Schema::Schema::{
 	API,
 	Shape::{

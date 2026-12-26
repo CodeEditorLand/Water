@@ -16,7 +16,6 @@ pub(in crate::Source::Graph) fn Fn(
 
 	Out:&mut Resolved,
 ) {
-
 	let Canonical = Protocol
 		.Aliases
 		.get(&Context_Key)
@@ -41,7 +40,6 @@ pub(in crate::Source::Graph) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

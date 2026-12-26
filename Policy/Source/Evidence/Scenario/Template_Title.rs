@@ -8,7 +8,6 @@
 pub(in crate::Evidence::Scenario) fn Fn(
 	Template:&TemplateLiteral<'_>,
 ) -> Option<String> {
-
 	if !Template.expressions.is_empty() || Template.quasis.len() != 1 {
 		return None;
 	}
@@ -30,11 +29,8 @@ use oxc_ast::ast::{
 	Program,
 	TemplateLiteral,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

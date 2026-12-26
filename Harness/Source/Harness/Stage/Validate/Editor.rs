@@ -18,7 +18,6 @@
 /// `Editor_Package_Missing` when `package.json` is absent, and
 /// `Editor_Source_Missing` when `src/` is absent.
 pub fn Fn(Editor:&Path) -> Result<(), String> {
-
 	if !Editor.is_dir() {
 		return Err("Editor_Missing".into());
 	}

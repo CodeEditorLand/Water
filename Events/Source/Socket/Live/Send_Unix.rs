@@ -13,7 +13,6 @@
 /// cached connection after a failed write.
 #[cfg(unix)]
 pub(super) fn Fn(Row:&crate::Record::Row::Struct) {
-
 	static Client:OnceLock<Mutex<Option<UnixStream>>> = OnceLock::new();
 
 	let Ok(Socket) = std::env::var("WATER_EVENTS_SOCK") else {

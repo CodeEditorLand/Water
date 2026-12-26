@@ -30,7 +30,6 @@
 /// Returns `Config_Missing:<path>` when `<Dir>/tsconfig.json` is missing, or a
 /// JSON write error when `diagnostics.json` cannot be written.
 pub fn Fn(Dir:&Path) -> Result<serde_json::Value, String> {
-
 	let Config = Dir.join("tsconfig.json");
 
 	if !Config.is_file() {
@@ -44,14 +43,10 @@ pub fn Fn(Dir:&Path) -> Result<serde_json::Value, String> {
 
 	let Result = execute::command_line(
 		&Ctx,
-
 		System,
-
 		vec![
 			"--noEmit".to_string(),
-
 			"-p".to_string(),
-
 			Config.to_string_lossy().to_string(),
 		],
 	);
@@ -79,9 +74,7 @@ pub fn Fn(Dir:&Path) -> Result<serde_json::Value, String> {
 use std::path::Path;
 
 use Hosted::JSON;
-
 use tsrs_core::context::Context;
-
 use tsrs_execute::{execute, tsc, tsc::ExitStatus};
 
 use super::Capturing;

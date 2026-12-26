@@ -13,7 +13,6 @@
 /// One parity-proven shortcut row from `<WaterDir>/Shortcuts.json`.
 #[derive(Default)]
 pub(in super::super::super) struct Struct {
-
 	/// Handler kind (`handler`, `grammar`, `default` or `pure`).
 	pub(in super::super::super) Kind:String,
 

@@ -24,7 +24,6 @@ mod Producer;
 ///
 /// Returns `Err` when the text does not parse or the write fails.
 pub fn Fn(At:&Path, Text:&str) -> Result<(), String> {
-
 	Eliminate::Stage::Emit::Write(At, Text, Producer::Const)
 		.map(|_| ())
 		.map_err(|Each| format!("{}: {Each}", At.display()))

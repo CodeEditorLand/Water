@@ -42,7 +42,6 @@ pub fn Fn(
 
 	Why:&str,
 ) -> Result<crate::Wafer::Struct, String> {
-
 	let mut NextWafer = Wafer.clone();
 
 	NextWafer.State = match (Wafer.State, Event) {
@@ -105,9 +104,7 @@ pub fn Fn(
 		_ => {
 			return Err(format!(
 				"Refused: {} --{}-->",
-
 				Wafer.State.Str(),
-
 				Event
 			));
 		},

@@ -8,7 +8,6 @@
 /// The logged `pre_execution.js` source with its setup and tail around filler
 /// lines.
 pub fn Fn() -> String {
-
 	let mut Text = crate::Support::Repo::Filler::Fn(91);
 
 	Text.push_str(crate::Support::Consts::FALLBACK_EXECUTION_SETUP::Const);

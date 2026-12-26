@@ -92,5 +92,4 @@ pub mod Analysis;
 pub mod Comparison;
 
 pub use Analysis::*;
-
 pub use Comparison::*;

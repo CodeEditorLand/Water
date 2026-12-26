@@ -22,7 +22,6 @@ pub(super) mod New;
 /// A `tsrs_execute::tsc::System` that delegates to the OS system but collects
 /// diagnostics through `diagnostic_sink` as structured JSON records.
 pub(super) struct Struct {
-
 	/// The OS system that answers every other `System` method.
 	Inner:sys::OsSys,
 

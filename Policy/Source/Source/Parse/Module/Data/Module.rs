@@ -11,7 +11,6 @@
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Struct {
-
 	/// Path relative to the Editor root (`src/vs/...`).
 	pub Path:String,
 
@@ -41,9 +40,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use oxc_allocator::Allocator;
-
 use oxc_ast::ast::{
 	Argument,
 	ArrowFunctionBody,
@@ -74,13 +71,9 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::GetSpan;
-
 use oxc_syntax::scope::ScopeFlags;
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

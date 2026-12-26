@@ -8,7 +8,6 @@
 /// Writes one Element's generated surface tree and returns the number of files
 /// emitted.
 pub fn Fn(Element:&Path, WaterDir:&Path, Name:&str) -> Result<usize, String> {
-
 	let mut Rows = Read_Rows(WaterDir)?;
 
 	let mut Tables = crate::Tables::Read::Read::Fn(WaterDir)?;
@@ -50,7 +49,6 @@ pub fn Fn(Element:&Path, WaterDir:&Path, Name:&str) -> Result<usize, String> {
 
 	crate::Write::Fn(
 		&Generated.join("SurfaceTable.ts"),
-
 		&Surface_Source(&Rows)?,
 	)?;
 
@@ -62,7 +60,6 @@ pub fn Fn(Element:&Path, WaterDir:&Path, Name:&str) -> Result<usize, String> {
 
 	crate::Write::Fn(
 		&Generated.join("Module.ts"),
-
 		&Module_Source(&Emitted, &Generated.join("Module.ts"))?,
 	)?;
 
@@ -90,9 +87,7 @@ pub fn Fn(Element:&Path, WaterDir:&Path, Name:&str) -> Result<usize, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;
 
 use crate::SurfaceTree::{

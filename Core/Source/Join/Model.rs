@@ -22,18 +22,14 @@ pub fn Fn(
 
 	Observed:&BBTreeSet<Surface::Type>,
 ) -> Vec<Row::Struct> {
-
 	crate::Join::Meta::Fn(
 		Declared,
-
 		Observed,
-
 		&crate::Surface::Schema::Metadata::Fn(Model),
 	)
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::Identity::{Row, Surface};

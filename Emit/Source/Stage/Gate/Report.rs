@@ -12,7 +12,6 @@
 
 /// Outcome of a passing product-boundary check.
 pub struct Struct {
-
 	/// Number of unique requested surfaces.
 	pub Total:usize,
 

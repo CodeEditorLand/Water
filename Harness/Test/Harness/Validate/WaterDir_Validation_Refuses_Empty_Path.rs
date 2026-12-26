@@ -8,10 +8,8 @@
 /// Proves `Validate::WaterDir` refuses an empty path.
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Validate::WaterDir::Fn(Path::new("")),
-
 		Err("WaterDir_Invalid".into())
 	);
 }

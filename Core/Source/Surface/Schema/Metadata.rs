@@ -14,7 +14,6 @@
 
 /// Metadata for schema-declared surfaces, used to fill joined rows.
 pub fn Fn(Model:&Model) -> BBTreeMap<Surface::Type, Meta::Struct> {
-
 	let mut Out:BBTreeMap<Surface::Type, Meta::Struct> = BBTreeMap::new();
 
 	for Interface in Model.Interfaces.iter() {
@@ -25,7 +24,6 @@ pub fn Fn(Model:&Model) -> BBTreeMap<Surface::Type, Meta::Struct> {
 
 			Out.insert(
 				Field.Name.clone(),
-
 				Meta::Struct {
 					Kind:Kind::Enum::Field,
 
@@ -79,7 +77,6 @@ pub fn Fn(Model:&Model) -> BBTreeMap<Surface::Type, Meta::Struct> {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::Identity::{Kind, Meta, Surface};

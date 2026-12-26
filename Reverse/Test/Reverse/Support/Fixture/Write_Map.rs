@@ -7,7 +7,6 @@
 
 /// Writes `Map/Mountain.json` with exact, fuzzy and none rows.
 pub fn Fn(Dir:&Path) {
-
 	let Map = json!({
 		"files": [
 			{
@@ -53,13 +52,9 @@ pub fn Fn(Dir:&Path) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -71,7 +66,6 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

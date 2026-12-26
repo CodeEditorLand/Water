@@ -14,7 +14,6 @@
 /// `Synthetic_Manifest_Invalid` when it is not a JSON object with string
 /// `publisher` and `name` fields.
 pub fn Fn(Path:&Path) -> Result<Value, String> {
-
 	let ManifestPath = Path.join("package.json");
 
 	let Text = std::fs::read_to_string(&ManifestPath)
@@ -29,12 +28,10 @@ pub fn Fn(Path:&Path) -> Result<Value, String> {
 
 	let ID = format!(
 		"{}.{}",
-
 		Object
 			.get("publisher")
 			.and_then(Value::as_str)
 			.ok_or_else(|| "Synthetic_Manifest_Invalid".to_string())?,
-
 		Object
 			.get("name")
 			.and_then(Value::as_str)
@@ -47,7 +44,6 @@ pub fn Fn(Path:&Path) -> Result<Value, String> {
 
 	Description.insert(
 		"identifier".to_string(),
-
 		json!({ "_lower": ID.to_lowercase(), "value": ID }),
 	);
 

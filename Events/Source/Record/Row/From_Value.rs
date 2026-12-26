@@ -17,7 +17,6 @@
 //! - `Stack` drops non-string items without notice.
 
 impl Struct {
-
 	/// Parses a row from its wire object; only a missing or mistyped `Port`
 	/// is refused (`Row_Port_Missing`), every other field falls back to its
 	/// default.

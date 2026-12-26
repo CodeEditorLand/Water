@@ -12,11 +12,9 @@
 /// `Emit refused: No_Valid_Route_Rows` when the ledger/routes section is
 /// missing, malformed or contains no product/valid route row.
 pub fn Fn(WaterDir:&Path) -> Result<Selection, String> {
-
 	let Path = Ledger_Path(WaterDir).ok_or_else(|| {
 		format!(
 			"RouteState_Missing: {}",
-
 			WaterDir.join("RouteState.json").display()
 		)
 	})?;
@@ -80,7 +78,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Selection, String> {
 		if !matches!(Kind, "Route" | "Combination" | "Profile" | "Overlay") {
 			return Err(format!(
 				"RouteState_Invalid:route_kind:{}:{}",
-
 				ID, Kind
 			));
 		}
@@ -88,7 +85,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Selection, String> {
 		if !matches!(Status, "Valid" | "Invalid" | "Gate") {
 			return Err(format!(
 				"RouteState_Invalid:route_status:{}:{}",
-
 				ID, Status
 			));
 		}
@@ -96,7 +92,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Selection, String> {
 		if !matches!(State, "ProductTile" | "Classified" | "DriverCandidate") {
 			return Err(format!(
 				"RouteState_Invalid:route_state:{}:{}",
-
 				ID, State
 			));
 		}
@@ -104,7 +99,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Selection, String> {
 		if State == "ProductTile" && Status != "Valid" {
 			return Err(format!(
 				"RouteState_Invalid:route_product_invalid:{}",
-
 				ID
 			));
 		}
@@ -145,7 +139,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Selection, String> {
 
 		if Status == "Valid"
 			&& matches!(State, "ProductTile" | "DriverCandidate")
-
 		{
 			Rows.push(Row {
 				ID:ID.to_string(),
@@ -213,11 +206,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Selection, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
-
 use serde_json::Value;
 
 use crate::Route::{

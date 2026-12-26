@@ -9,7 +9,6 @@
 //! - Returns the stored path verbatim.
 
 impl Struct {
-
 	/// The journal path this store owns.
 	pub fn Location(&self) -> &FSPath { &self.Path }
 }

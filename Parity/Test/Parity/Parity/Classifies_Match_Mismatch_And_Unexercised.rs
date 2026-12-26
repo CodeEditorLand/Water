@@ -9,76 +9,49 @@
 /// classification, plus the `Parity.json` top-level and count key sets.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&vec![
 			crate::Support::Events::Event::Fn(
 				"completionProvider",
-
 				4,
-
 				8,
-
 				false,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"VSCodeAPI/languages/registerHoverProvider",
-
 				4,
-
 				8,
-
 				false,
 			),
-
 			crate::Support::Events::Event::Fn("hoverProvider", 2, 4, false),
-
 			crate::Support::Events::Event::Fn("hoverProvider", 2, 4, false),
-
 			crate::Support::Events::Event::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
-
 				1,
-
 				0,
-
 				true,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
-
 				3,
-
 				1,
-
 				false,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
-
 				3,
-
 				2,
-
 				false,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"Node/fs/readFileSync",
-
 				1,
-
 				0,
-
 				false,
 			),
 		],
@@ -112,13 +85,11 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/aliases"),
-
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/match"),
-
 		vec!["registerHoverProvider"]
 	);
 
@@ -126,17 +97,14 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/mismatch"),
-
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider"
 		]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/unexercised"),
-
 		vec!["setNotebookTypeResolver"]
 	);
 
@@ -149,43 +117,29 @@ fn Fn() {
 
 	assert_eq!(
 		Top,
-
 		BBTreeSet::from([
 			"aliases",
-
 			"candidate",
-
 			"counts",
-
 			"expected",
-
 			"feasible",
-
 			"independent",
-
 			"match",
-
 			"mismatch",
-
 			"proven",
-
 			"reference",
-
 			"status",
-
 			"unexercised"
 		])
 	);
 
 	assert_eq!(
 		Value.get("reference").and_then(Value::as_str),
-
 		Some("pinned VS Code")
 	);
 
 	assert_eq!(
 		Value.get("candidate").and_then(Value::as_str),
-
 		Some("emitted Rust")
 	);
 
@@ -209,29 +163,20 @@ fn Fn() {
 
 	assert_eq!(
 		CountKeys,
-
 		BBTreeSet::from([
 			"aliases",
-
 			"declared",
-
 			"expected",
-
 			"fields",
-
 			"match",
-
 			"mismatch",
-
 			"observed",
-
 			"unexercised"
 		])
 	);
 
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Parity.json")).expect("Parity.json parses"),
-
 		Value
 	);
 }
@@ -239,15 +184,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

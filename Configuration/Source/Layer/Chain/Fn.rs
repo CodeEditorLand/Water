@@ -20,7 +20,6 @@
 pub fn Fn(
 	Layer:&[crate::Layer::Struct],
 ) -> Result<Vec<crate::Layer::Struct>, String> {
-
 	let mut Sorted = Layer.to_vec();
 
 	Sorted.sort_by_key(|Item| Item.Precedence);

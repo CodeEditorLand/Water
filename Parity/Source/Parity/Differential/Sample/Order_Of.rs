@@ -11,7 +11,6 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	Seed:u64,
 ) -> Vec<usize> {
-
 	if Length == 0 {
 		return Vec::new();
 	}

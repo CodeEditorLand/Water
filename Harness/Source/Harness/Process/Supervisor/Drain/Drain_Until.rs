@@ -10,7 +10,6 @@
 pub(in crate::Harness::Process::Supervisor) async fn Fn(
 	Target:&[String],
 ) -> Result<Vec<(String, String)>, String> {
-
 	let Deadline = Instant::now() + DrainTimeout::Const;
 
 	let mut Accum:Vec<(String, Vec<Value>)> =
@@ -28,7 +27,6 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 		for (Target, Text) in Pairs {
 			let Some(Index) =
 				Accum.iter().position(|(Known, _)| Known == &Target)
-
 			else {
 				continue;
 			};
@@ -75,7 +73,6 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 	for (Index, (Target, Items)) in Accum.into_iter().enumerate() {
 		Out.push((
 			Target,
-
 			if Items.is_empty() {
 				LastRaw[Index].take().unwrap_or_else(|| {
 					serde_json::to_string(&json!([])).unwrap()

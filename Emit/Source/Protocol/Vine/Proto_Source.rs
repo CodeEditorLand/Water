@@ -6,7 +6,6 @@
 
 /// Renders `Water.proto` from explicit rows only (no source lookup).
 pub fn Fn(Rows:&[Row]) -> Result<String, String> {
-
 	let Entries = Collect(Rows)?;
 
 	let Source:BBTreeMap<String, Vec<String>> = BBTreeMap::new();

@@ -6,7 +6,6 @@
 //!   router contract applies.
 
 pub(crate) fn Fn<'a>(Text:&'a str, Program:&Program<'a>) -> Vec<Evidence> {
-
 	let mut Collector = Collector { Text, Rows:Vec::new() };
 
 	Collector.visit_program(Program);
@@ -25,11 +24,8 @@ use oxc_ast::ast::{
 	TSTypeName,
 	TSTypeReference,
 };
-
 use oxc_ast_visit::{Visit, walk};
-
 use oxc_span::{GetSpan, Span};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

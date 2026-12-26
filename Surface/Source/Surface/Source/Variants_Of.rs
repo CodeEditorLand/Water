@@ -16,7 +16,6 @@
 /// Returns an empty list when the source does not parse or has no top-level
 /// `Enum` item.
 pub(super) fn Fn(Text:&str) -> Vec<String> {
-
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};

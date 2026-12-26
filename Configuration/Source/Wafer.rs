@@ -28,7 +28,6 @@ pub mod Transition;
 /// A port resolved for one weave.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Key: `<Route>/<Surface>`.
 	pub ID:String,
 

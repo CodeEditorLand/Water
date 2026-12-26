@@ -7,7 +7,6 @@
 
 /// One recorded event row with bounded `Args`/`Result` text samples.
 pub fn Fn(Port:&str, Error:bool, Args:&str, Result:&str) -> Value {
-
 	json!({
 		"Args": Args,
 		"ArgsBytes": Args.len(),
@@ -25,15 +24,10 @@ pub fn Fn(Port:&str, Error:bool, Args:&str, Result:&str) -> Value {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

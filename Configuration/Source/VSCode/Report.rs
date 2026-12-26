@@ -22,7 +22,6 @@
 /// Result of parsing the VS Code repository.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Namespaces in `vscode.d.ts`.
 	pub Namespaces:usize,
 

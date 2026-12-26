@@ -7,7 +7,6 @@
 //!   malformed.
 
 pub fn Fn(WaterDir:&Path) -> Option<Record> {
-
 	let Text = std::fs::read_to_string(Latest(WaterDir)).ok()?;
 
 	serde_json::from_str(&Text).ok()
@@ -16,13 +15,9 @@ pub fn Fn(WaterDir:&Path) -> Option<Record> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use sha2::Digest as _;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Flow::Revision::{

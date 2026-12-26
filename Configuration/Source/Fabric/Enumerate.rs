@@ -28,7 +28,6 @@ pub fn Fn(
 
 	Selection:&BBTreeMap<String, String>,
 ) -> Result<crate::Weave::Struct, String> {
-
 	for Port in Fabric.Port.iter() {
 		let Some(Tech) = Selection.get(&Port.ID) else {
 			return Err(format!("Weave_Missing_Port:{}", Port.ID));
@@ -45,7 +44,6 @@ pub fn Fn(
 		}) {
 			return Err(format!(
 				"Weave_Illegal_Wire:{}->{}",
-
 				Wire.From, Wire.To
 			));
 		}

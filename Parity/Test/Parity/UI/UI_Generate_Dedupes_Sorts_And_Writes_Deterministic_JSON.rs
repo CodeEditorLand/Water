@@ -10,7 +10,6 @@
 /// `UI.json` across runs.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("Repo");
@@ -28,7 +27,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Repo.join("extensions/beta/package.json"),
-
 		&json!({
 			"contributes": {
 				"commands": [
@@ -50,7 +48,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Repo.join("extensions/alpha/package.json"),
-
 		&json!({
 			"contributes": {
 				"commands": [
@@ -79,18 +76,14 @@ fn Fn() {
 
 	assert_eq!(
 		First,
-
 		Parity::UI::Generate::Fn(&Repo, &WaterDir)
 			.expect("regenerate UI scenarios"),
-
 		"UI generation value is deterministic"
 	);
 
 	assert_eq!(
 		std::fs::read(WaterDir.join("UI.json")).expect("read UI.json"),
-
 		std::fs::read(WaterDir.join("UI.json")).expect("reread UI.json"),
-
 		"UI.json bytes are deterministic"
 	);
 
@@ -114,29 +107,20 @@ fn Fn() {
 
 	assert_eq!(
 		IDs,
-
 		vec![
 			"command:alpha.run",
-
 			"command:middle.run",
-
 			"command:zeta.run",
-
 			"menu:editor/context:middle.run",
-
 			"menu:view/title:zeta.run",
-
 			"view:alpha:alpha.view",
-
 			"view:beta:beta.view",
 		]
 	);
 
 	assert_eq!(
 		Scenarios[0].get("Title").and_then(Value::as_str),
-
 		Some("Alpha Run"),
-
 		"alphabetically first package wins a duplicate Id"
 	);
 
@@ -144,7 +128,6 @@ fn Fn() {
 
 	assert!(
 		Source.ends_with("extensions"),
-
 		"source names the extensions directory: {Source}"
 	);
 }
@@ -152,15 +135,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

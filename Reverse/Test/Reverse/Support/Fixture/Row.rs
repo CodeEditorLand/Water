@@ -7,7 +7,6 @@
 
 /// One drained event row.
 pub fn Fn(Port:&str) -> Value {
-
 	json!({
 		"ArgsBytes": 0,
 		"DurationMS": 0,
@@ -23,13 +22,9 @@ pub fn Fn(Port:&str) -> Value {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -41,7 +36,6 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

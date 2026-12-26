@@ -47,7 +47,6 @@ mod Tests {
 			crate::Shock::Switch::Fn::Fn("127.0.0.1:1", "maybe")
 				.await
 				.unwrap_err(),
-
 			"Bad_Mode"
 		);
 
@@ -55,7 +54,6 @@ mod Tests {
 			crate::Shock::Switch::Multi::Fn(&["127.0.0.1:1".into()], "maybe")
 				.await
 				.unwrap_err(),
-
 			"Bad_Mode"
 		);
 	}
@@ -77,17 +75,13 @@ mod Tests {
 
 		assert!(
 			Out[0].1.starts_with("Error:"),
-
 			"unexpected outcome: {}",
-
 			Out[0].1
 		);
 
 		assert!(
 			Out[1].1.starts_with("Error:"),
-
 			"unexpected outcome: {}",
-
 			Out[1].1
 		);
 	}
@@ -111,14 +105,12 @@ mod Tests {
 	async fn Sends_Compiled_Script_And_Mode_Over_CDP() {
 		let (URL, Server) = crate::Shock::Request::TestSupport::Serve(vec![
 			r#"{"id":1,"result":{"result":{"objectId":"obj-1"}}}"#.into(),
-
 			r#"{"id":2,"result":{"result":{"value":"on"}}}"#.into(),
 		])
 		.await;
 
 		assert_eq!(
 			crate::Shock::Switch::Fn::Fn(&URL, "on").await.unwrap(),
-
 			"on"
 		);
 
@@ -128,13 +120,11 @@ mod Tests {
 
 		assert_eq!(
 			First.get("method").and_then(|Item| Item.as_str()),
-
 			Some("Runtime.evaluate")
 		);
 
 		assert_eq!(
 			First.pointer("/params/expression").and_then(|Item| Item.as_str()),
-
 			Some(Script::Switch::Text)
 		);
 
@@ -143,7 +133,6 @@ mod Tests {
 
 		assert_eq!(
 			Second.get("method").and_then(|Item| Item.as_str()),
-
 			Some("Runtime.callFunctionOn")
 		);
 
@@ -151,7 +140,6 @@ mod Tests {
 			Second
 				.pointer("/params/functionDeclaration")
 				.and_then(|Item| Item.as_str()),
-
 			Some(Script::Call::Text)
 		);
 
@@ -159,7 +147,6 @@ mod Tests {
 			Second
 				.pointer("/params/arguments/0/value")
 				.and_then(|Item| Item.as_str()),
-
 			Some("on")
 		);
 	}

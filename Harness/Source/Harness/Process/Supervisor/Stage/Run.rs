@@ -29,20 +29,17 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 
 	Mark:Option<(u64, u64)>,
 ) -> Result<Value, String> {
-
 	let Target = Ready::Inspector::Fn::Fn(Port, ExtPort, Process).await?;
 
 	let ProbePath = Probe::Path::Fn(WaterDir)?;
 
 	Check_Outcomes::Fn(
 		"Attach_Failed",
-
 		&Shock::Shock::Multi::Fn(&Target, WaterDir, &ProbePath).await?,
 	)?;
 
 	Check_Outcomes::Fn(
 		"Switch_Failed",
-
 		&Shock::Shock::Switch::Multi::Fn(&Target, "on").await?,
 	)?;
 
@@ -56,11 +53,8 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 
 		crate::Harness::Events::Merge::Fn(
 			&mut Ledger,
-
 			Mark,
-
 			&Target,
-
 			&Drained,
 		)?;
 	}
@@ -102,5 +96,4 @@ use std::{
 use serde_json::Value;
 
 use crate::Harness::{CDP, Child, ExtHost, Probe, Ready, Synthetic};
-
 use super::super::Drain::{Check_Outcomes, Drain_Until};

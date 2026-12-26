@@ -11,5 +11,4 @@
 /// The open WebSocket stream type used by every Shock step.
 pub type Type = tokio_tungstenite::WebSocketStream<
 	tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
-
 >;

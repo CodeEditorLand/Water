@@ -7,10 +7,8 @@
 
 /// Writes the seven route-declared Node builtins into `<Out>/Dictionary.json`.
 pub fn Fn(Out:&Path) {
-
 	std::fs::write(
 		Out.join("Dictionary.json"),
-
 		serde_json::json!({ "surfaces": [
 		"Node/fs",
 		"Node/os",

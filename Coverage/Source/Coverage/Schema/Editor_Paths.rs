@@ -14,7 +14,6 @@
 /// Resolves the two schema TypeScript sources under an Editor root (repo root
 /// with `src/`, or the `src/` directory itself).
 pub fn Fn(Editor:&Path) -> Result<(PathBuf, PathBuf), String> {
-
 	let Features = Path::new("vs")
 		.join("editor")
 		.join("common")

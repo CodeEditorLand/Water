@@ -11,7 +11,6 @@
 ///
 /// Returns `Probe_Missing` when no candidate is a file.
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
-
 	let Given = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
 
 	Resolve::Fn(WaterDir, &Given)

@@ -7,7 +7,6 @@
 
 /// Whether `Text` is an exact `$` method name.
 pub(crate) fn Fn(Text:&str) -> bool {
-
 	match Text.strip_prefix('$') {
 		Some(Rest) => !Rest.is_empty() && Valid_Identifier(Rest),
 

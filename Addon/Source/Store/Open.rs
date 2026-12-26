@@ -17,7 +17,6 @@
 /// Opens the durable event store at `Path`.
 #[napi(js_name = "open")]
 pub fn Fn(Path:String) -> napi::Result<()> {
-
 	crate::Store::Ledger::Open::Fn(&Path).map_err(|Error| {
 		napi::Error::from_reason(format!("Events_Store_Open_Failed: {}", Error))
 	})

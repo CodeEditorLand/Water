@@ -13,5 +13,4 @@
 pub(super) type Type = Box<dyn Fn(P<Diagnostic>) + Send + Sync>;
 
 use tsrs_ast::Diagnostic;
-
 use tsrs_core::P;

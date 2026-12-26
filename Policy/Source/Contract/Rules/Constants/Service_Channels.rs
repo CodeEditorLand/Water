@@ -7,11 +7,8 @@
 
 pub const Const:&[(&str, &str)] = &[
 	("IQuickInputService", "WorkbenchQuickInput"),
-
 	("IFileDialogService", "WorkbenchDialogService"),
-
 	("ICommandService", "WorkbenchCommandService"),
-
 	("IWorkspaceEditingService", "WorkbenchWorkspaceEditing"),
 ];
 

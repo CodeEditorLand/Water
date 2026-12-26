@@ -10,7 +10,6 @@
 
 /// Inserts a non-empty exact name verbatim.
 pub(crate) fn Fn(Set:&mut BBTreeSet<String>, Name:&str) {
-
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}

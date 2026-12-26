@@ -8,7 +8,6 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Whether an events file was found and applied.
 	pub Present:bool,
 
@@ -28,7 +27,6 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{

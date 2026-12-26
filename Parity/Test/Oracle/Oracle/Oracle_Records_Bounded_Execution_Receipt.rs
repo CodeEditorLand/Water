@@ -9,12 +9,10 @@
 /// the gap into a bounded execution gap while keeping `fullSuite:false`.
 #[test]
 fn Fn() {
-
 	let (_Root, Editor, Water) = crate::Support::Fixture::Fn();
 
 	JSON::Write::Fn(
 		&Water.join("OracleExecution.json"),
-
 		&json!({
 			"cases": [
 				{
@@ -72,19 +70,16 @@ fn Fn() {
 
 	assert_eq!(
 		Execution.get("runner").and_then(Value::as_str),
-
 		Some("mocha 12.0.3 / Node v24.22.3")
 	);
 
 	assert_eq!(
 		Execution.get("status").and_then(Value::as_str),
-
 		Some("bounded")
 	);
 
 	assert_eq!(
 		Execution.get("digest").and_then(Value::as_str),
-
 		Some(Execution_Digest.as_str())
 	);
 
@@ -92,7 +87,6 @@ fn Fn() {
 
 	assert_eq!(
 		Execution.get("truncated").and_then(Value::as_bool),
-
 		Some(false)
 	);
 
@@ -108,12 +102,9 @@ fn Fn() {
 
 	assert_eq!(
 		Files,
-
 		vec![
 			"src/vs/workbench/api/test/Other.test.ts",
-
 			"src/vs/workbench/api/test/Sample.test.ts",
-
 			"src/vs/workbench/api/test/Sample.test.ts"
 		]
 	);
@@ -124,7 +115,6 @@ fn Fn() {
 			.expect("digests object")
 			.get("execution")
 			.and_then(Value::as_str),
-
 		Some(Execution_Digest.as_str())
 	);
 
@@ -138,7 +128,6 @@ fn Fn() {
 
 	assert_eq!(
 		Gap.get("runner").and_then(Value::as_str),
-
 		Some("mocha 12.0.3 / Node v24.22.3")
 	);
 
@@ -152,7 +141,6 @@ fn Fn() {
 	assert!(
 		Execution_Text
 			.contains("bounded subset executed: 2 files / 2 suites / 3 tests"),
-
 		"unexpected gap execution: {Execution_Text}"
 	);
 
@@ -160,13 +148,11 @@ fn Fn() {
 		Gap.get("reason")
 			.and_then(Value::as_str)
 			.is_some_and(|Text| Text.contains("full VS Code test-suite")),
-
 		"gap reason must keep the full-suite limitation"
 	);
 
 	assert_eq!(
 		JSON::Read::Fn(&Water.join("receipts/Oracle.json")).expect("receipt"),
-
 		Value
 	);
 }
@@ -174,9 +160,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity::Oracle;
-
 use Hosted::JSON;

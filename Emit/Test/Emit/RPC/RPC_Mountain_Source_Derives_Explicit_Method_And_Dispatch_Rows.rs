@@ -9,7 +9,6 @@
 /// `ExtHostRPC/<Shape>/$<method>` input rows without a protocol map.
 #[test]
 fn Fn() {
-
 	let Shape = "MainThreadThemingShape";
 
 	let Shape_Surface = format!("ExtHostRPC/{Shape}");
@@ -34,7 +33,6 @@ fn Fn() {
 
 			State:"Generated".to_string(),
 		},
-
 		Emit::RPC::Row::Struct {
 			Surface:Method_Surface.clone(),
 
@@ -75,9 +73,7 @@ fn Fn() {
 
 	assert_eq!(
 		Text,
-
 		Emit::RPC::Source::Mountain_Source::Fn(&Rows).expect("again"),
-
 		"Mountain source must be deterministic"
 	);
 }
@@ -85,5 +81,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

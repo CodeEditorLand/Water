@@ -9,7 +9,6 @@
 /// and flattened events including non-JSON text.
 #[test]
 fn Fn() {
-
 	let Context = Events::Context::Struct {
 		Editor:Path::new("/editor"),
 
@@ -29,19 +28,14 @@ fn Fn() {
 	let Drained = vec![
 		(
 			"ws://127.0.0.1:9333/devtools/page/1".to_string(),
-
 			r#"[{"Port":"A"},{"Port":"B"}]"#.to_string(),
 		),
-
 		(
 			"ws://127.0.0.1:9333/devtools/page/1".to_string(),
-
 			r#"{"error":"boom"}"#.to_string(),
 		),
-
 		(
 			"ws://127.0.0.1:9333/devtools/page/1".to_string(),
-
 			"not-json".to_string(),
 		),
 	];

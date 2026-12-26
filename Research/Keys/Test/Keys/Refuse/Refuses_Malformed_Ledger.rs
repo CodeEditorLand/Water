@@ -8,7 +8,6 @@
 /// Proves malformed JSON and a missing field are refused.
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	std::fs::write(Dir.path().join("Protocol.json"), "not json")
@@ -35,5 +34,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use ResearchKeys::{Keys, Row::Row};

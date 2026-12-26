@@ -15,7 +15,6 @@
 //! - Delegates the field defaults to `Struct::From_Value`.
 
 impl Struct {
-
 	/// Parses a row for observed-event consumers: `Port` is optional (missing
 	/// defaults to empty) but must be a string when present, and `Stack` must
 	/// be an array or null when present; every other field falls back to its
@@ -41,9 +40,7 @@ impl Struct {
 
 		match Object.get("Stack") {
 			Some(serde_json::Value::Array(_))
-
 			| Some(serde_json::Value::Null)
-
 			| None => {},
 
 			Some(_) => return Err("Row_Stack_Not_Array".to_string()),
@@ -57,7 +54,6 @@ impl Struct {
 
 		Owned.insert(
 			"Port".to_string(),
-
 			serde_json::Value::String(String::new()),
 		);
 

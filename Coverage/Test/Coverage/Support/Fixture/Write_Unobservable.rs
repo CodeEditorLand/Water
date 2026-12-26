@@ -7,7 +7,6 @@
 
 /// Writes `<Dir>/Unobservable.json` rows `{Surface, Witness}`.
 pub fn Fn(Dir:&Path, Rows:&[(&str, &str)]) {
-
 	let Items:Vec<serde_json::Value> = Rows
 		.iter()
 		.map(|(Surface, Witness)| {
@@ -25,15 +24,10 @@ pub fn Fn(Dir:&Path, Rows:&[(&str, &str)]) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use Coverage::Coverage;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

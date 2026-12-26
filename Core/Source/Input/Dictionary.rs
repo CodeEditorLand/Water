@@ -31,7 +31,6 @@ pub mod Augment;
 /// Returns `Dictionary_Missing` when the file is absent, unreadable or has no
 /// surfaces, and a path-prefixed error when the JSON is malformed.
 pub fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let Path = WaterDir.join("Dictionary.json");
 
 	let Out = Hosted::Dictionary::ReadChecked::Fn(&Path).map_err(|Error| {

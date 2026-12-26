@@ -9,14 +9,11 @@
 /// `Disagreement` row outside `Gap`.
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Fixture::Fn();
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir,
-
 		"Corroboration.json",
-
 		&json!([
 			{
 				"Agree": true,
@@ -57,9 +54,7 @@ fn Fn() {
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir_B,
-
 		"Corroboration.json",
-
 		&json!([
 			{
 				"Agree": false,
@@ -98,9 +93,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

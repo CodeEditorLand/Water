@@ -15,7 +15,6 @@ pub mod As_Str;
 /// Whether a surface is callable or a registry field slot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Enum {
-
 	/// A callable method or exported API function.
 	Callable,
 

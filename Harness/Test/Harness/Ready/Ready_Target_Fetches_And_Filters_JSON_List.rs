@@ -9,7 +9,6 @@
 /// targets with URLs.
 #[tokio::test]
 async fn Fn() {
-
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
 
 	assert_eq!(
@@ -22,9 +21,7 @@ async fn Fn() {
 				Ok(URLs) => break URLs,
 
 				Err(Error)
-
 					if tokio::time::Instant::now()
-
 						< (tokio::time::Instant::now()
 							+ std::time::Duration::from_secs(15)) =>
 				{
@@ -37,7 +34,6 @@ async fn Fn() {
 				Err(Error) => panic!("Ready_Target failed: {Error}"),
 			}
 		}),
-
 		vec!["ws://127.0.0.1:9999/devtools/page/1".to_string()]
 	);
 

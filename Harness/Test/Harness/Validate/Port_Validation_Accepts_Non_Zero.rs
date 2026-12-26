@@ -8,7 +8,6 @@
 /// Proves `Validate::Port` refuses `0` and accepts `1..=65535`.
 #[test]
 fn Fn() {
-
 	assert_eq!(Validate::Port(0), Err("Port_Invalid".into()));
 
 	assert!(Validate::Port(1).is_ok());

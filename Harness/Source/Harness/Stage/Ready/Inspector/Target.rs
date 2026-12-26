@@ -12,7 +12,6 @@
 /// Returns `connect:<message>` when the request fails and `No_Inspector_URL`
 /// when the body is not JSON or yields no debugger URL.
 pub async fn Fn(Address:&str) -> Result<Vec<String>, String> {
-
 	let URL = format!("http://{}/json/list", Address);
 
 	let Response = reqwest::Client::new()

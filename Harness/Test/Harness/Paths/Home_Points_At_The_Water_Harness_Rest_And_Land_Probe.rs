@@ -9,7 +9,6 @@
 /// locations.
 #[test]
 fn Fn() {
-
 	assert!(Home::Root::Fn().ends_with("Element/Water/Harness"));
 
 	assert!(Home::Rest::Fn().ends_with("Element/Rest"));

@@ -7,7 +7,6 @@
 
 /// The local Node checkout the fixture sources are read from.
 pub fn Fn() -> PathBuf {
-
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../../Dependency/Development/Dependency/node")
 }

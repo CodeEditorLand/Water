@@ -8,7 +8,6 @@
 /// description, location, `myExtensions` and activation events.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Extension = Root.path().join("extensions/water-probe");
@@ -54,13 +53,11 @@ fn Fn() {
 
 	assert_eq!(
 		Data["extensions"]["myExtensions"],
-
 		serde_json::json!(["water.water-probe"])
 	);
 
 	assert_eq!(
 		Data["extensions"]["activationEvents"]["water.water-probe"],
-
 		serde_json::json!(["*"])
 	);
 

@@ -21,7 +21,6 @@ pub fn Fn(
 
 	Shape_Of:&BBTreeMap<String, Vec<String>>,
 ) -> Option<String> {
-
 	let Parts:Vec<&str> = Port.split('/').collect();
 
 	if Parts.len() < 3 || Parts[0] != "ExtHostRPC" {

@@ -9,14 +9,12 @@
 #[cfg(unix)]
 #[test]
 fn Fn() {
-
 	let Ok(Spawned) = Command::new("sleep")
 		.arg("30")
 		.stdin(Stdio::null())
 		.stdout(Stdio::null())
 		.stderr(Stdio::null())
 		.spawn()
-
 	else {
 		return;
 	};
@@ -40,9 +38,7 @@ fn Fn() {
 			.status()
 			.map(|Status| Status.success())
 			.unwrap_or(false),
-
 		"process {} survived Stop",
-
 		PID
 	);
 

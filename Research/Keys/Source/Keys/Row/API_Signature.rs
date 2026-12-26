@@ -15,7 +15,6 @@ pub(in crate::Keys) fn Fn(
 
 	Label:&str,
 ) -> Result<String, String> {
-
 	let Params = Ledger::Array::Fn(Value, "params", Label)?;
 
 	let mut Parts:Vec<String> = Vec::with_capacity(Params.len());

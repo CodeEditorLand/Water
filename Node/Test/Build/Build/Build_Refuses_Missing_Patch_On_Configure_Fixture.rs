@@ -9,7 +9,6 @@
 /// `configure` is present.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("node");
@@ -18,27 +17,21 @@ fn Fn() {
 
 	crate::Support::Repo::Write::Fn(
 		&Repo,
-
 		"configure",
-
 		crate::Support::Consts::CONFIGURE::Const,
 	);
 
 	crate::Support::Repo::Commit::Fn(
 		&Repo,
-
 		&[("configure", crate::Support::Consts::CONFIGURE::Const)],
 	);
 
 	assert_eq!(
 		Node::Build::Fn::Fn(
 			&Repo,
-
 			&Root.path().join("missing.patch"),
-
 			&Root.path().join("prefix")
 		),
-
 		Err("Patch_Missing".to_string())
 	);
 }

@@ -7,7 +7,6 @@
 
 /// Counts rows by `Kind`.
 pub fn Fn(Rows:&[Row]) -> BBTreeMap<String, usize> {
-
 	let mut Out = BBTreeMap::new();
 
 	for Row in Rows {
@@ -20,5 +19,4 @@ pub fn Fn(Rows:&[Row]) -> BBTreeMap<String, usize> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use ResearchKeys::{Keys, Row::Row};

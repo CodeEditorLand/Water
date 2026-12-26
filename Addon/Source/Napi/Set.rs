@@ -30,17 +30,13 @@ pub unsafe fn Fn(
 
 	Value:napi::sys::napi_value,
 ) -> napi::Result<()> {
-
 	crate::Napi::Check::Fn(unsafe {
 		napi::sys::napi_set_named_property(
 			env,
-
 			Object,
-
 			std::ffi::CString::new(Name)
 				.map_err(|Error| napi::Error::from_reason(Error.to_string()))?
 				.as_ptr(),
-
 			Value,
 		)
 	})

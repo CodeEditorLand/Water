@@ -25,7 +25,6 @@ pub extern "C" fn Fn(
 
 	Error:bool,
 ) {
-
 	let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
 		let Port = unsafe { super::Read::Fn(Port) };
 

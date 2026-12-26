@@ -6,7 +6,6 @@
 //!   contract applies.
 
 impl Struct {
-
 	/// Canonical JSON value for the receipt.
 	pub(in crate::Parity::Comparison::Differential) fn Value(&self) -> Value {
 		json!({

@@ -12,6 +12,5 @@
 
 /// Encodes a per-target failure as a JSON object string.
 pub fn Fn(Error:&str) -> String {
-
 	serde_json::json!({ "error": Error }).to_string()
 }

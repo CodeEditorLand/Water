@@ -8,7 +8,6 @@
 /// Proves malformed `Coverage.json` is refused instead of silently ignored.
 #[test]
 fn Fn() {
-
 	let (Root, WaterDir) =
 		crate::Support::Setup::Fn(Some("{\"surfaces\":[\"A/B\"]}"));
 
@@ -27,9 +26,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use tempfile::TempDir;
-
 use Map::Map;
-
 use Hosted::JSON;

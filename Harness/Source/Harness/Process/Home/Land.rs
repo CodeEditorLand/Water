@@ -8,7 +8,6 @@
 /// The Land workspace root: `Core::Home::Root::Fn()` is `Element/Water`, so
 /// two parents up is the Land root that owns `Target/`.
 pub fn Fn() -> PathBuf {
-
 	Core::Home::Root::Fn()
 		.parent()
 		.and_then(Path::parent)

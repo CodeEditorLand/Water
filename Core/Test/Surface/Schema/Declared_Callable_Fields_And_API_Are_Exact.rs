@@ -8,7 +8,6 @@
 /// Checks the exact declared, callable, field, API and symbol sets.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fn();
 
 	assert_eq!(
@@ -16,14 +15,10 @@ fn Fn() {
 			.iter()
 			.cloned()
 			.collect::<Vec<_>>(),
-
 		vec![
 			"completionProvider",
-
 			"hoverProvider",
-
 			"registerHoverProvider",
-
 			"setNotebookTypeResolver"
 		]
 	);
@@ -33,19 +28,16 @@ fn Fn() {
 			.iter()
 			.cloned()
 			.collect::<Vec<_>>(),
-
 		vec!["registerHoverProvider", "setNotebookTypeResolver"]
 	);
 
 	assert_eq!(
 		Surface::Schema::Fields::Fn(&Model).iter().cloned().collect::<Vec<_>>(),
-
 		vec!["completionProvider", "hoverProvider"]
 	);
 
 	assert_eq!(
 		Surface::Schema::API::Fn(&Model).iter().cloned().collect::<Vec<_>>(),
-
 		vec!["window.showInformationMessage"]
 	);
 
@@ -57,27 +49,22 @@ fn Fn() {
 	assert!(
 		Surface::Schema::Symbols::Fn(&Model)
 			.contains("ILanguageFeaturesService"),
-
 		"symbols include interface names"
 	);
 
 	assert!(
 		Surface::Schema::Symbols::Fn(&Model).contains("registerHoverProvider"),
-
 		"symbols include method targets"
 	);
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use Schema::Schema::{
 	API,
 	Shape::{

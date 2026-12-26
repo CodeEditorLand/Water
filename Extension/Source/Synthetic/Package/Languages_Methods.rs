@@ -12,14 +12,12 @@
 /// Returns the exact `languages.register*Provider` methods from the schema, in
 /// schema order.
 pub fn Fn(Model:&Model) -> Vec<&Method> {
-
 	Model
 		.Methods
 		.iter()
 		.filter(|Method| {
 			Method.Namespace == "languages"
 				&& Method.Name.starts_with("register")
-
 				&& Method.Name.ends_with("Provider")
 		})
 		.collect()

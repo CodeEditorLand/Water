@@ -28,7 +28,6 @@ pub mod WaterDir;
 ///
 /// Returns `Port_Invalid` when `Port` is zero.
 pub fn Port(Port:u16) -> Result<(), String> {
-
 	if Port == 0 {
 		return Err("Port_Invalid".into());
 	}

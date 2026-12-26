@@ -9,7 +9,6 @@
 /// by `Route::Read::Fn`.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path();
@@ -28,10 +27,8 @@ fn Fn() {
 				"surfaces": [],
 				"routes": "not-an-array",
 			}),
-
 			"RouteState_Invalid:routes",
 		),
-
 		(
 			json!({
 				"schema": "RouteState/0.0.1",
@@ -45,10 +42,8 @@ fn Fn() {
 					"Evidence": "fixture",
 				}],
 			}),
-
 			"RouteState_Invalid:route:0:Reason",
 		),
-
 		(
 			json!({
 				"schema": "RouteState/0.0.1",
@@ -63,7 +58,6 @@ fn Fn() {
 					"Evidence": "fixture",
 				}],
 			}),
-
 			"RouteState_Invalid:route_kind:R1:Unknown",
 		),
 	];
@@ -71,7 +65,6 @@ fn Fn() {
 	for (Document, Expected) in Cases {
 		std::fs::write(
 			Dir.join("RouteState.json"),
-
 			serde_json::to_string_pretty(&Document).expect("json"),
 		)
 		.expect("write ledger");
@@ -87,7 +80,6 @@ fn Fn() {
 
 	std::fs::write(
 		Dir.join("RouteState.json"),
-
 		serde_json::to_string_pretty(&Base).expect("json"),
 	)
 	.expect("write base ledger");
@@ -104,7 +96,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Emit::Route;

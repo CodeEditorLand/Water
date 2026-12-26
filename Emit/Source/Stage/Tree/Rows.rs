@@ -11,7 +11,6 @@
 
 /// The declared per-Element tree contracts, sorted by `Element`.
 pub fn Fn() -> &'static [Contract::Struct] {
-
 	&[
 		Contract::Struct {
 			Element:"Cocoon",
@@ -24,7 +23,6 @@ pub fn Fn() -> &'static [Contract::Struct] {
 
 			Features:"Water_Generated",
 		},
-
 		Contract::Struct {
 			Element:"Mountain",
 
@@ -36,7 +34,6 @@ pub fn Fn() -> &'static [Contract::Struct] {
 
 			Features:"Water_Generated, Water_Override",
 		},
-
 		Contract::Struct {
 			Element:"Vine",
 

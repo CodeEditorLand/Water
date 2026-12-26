@@ -9,12 +9,10 @@
 /// with zero failures turns the gap into `fullSuite:true` / `bounded:false`.
 #[test]
 fn Fn() {
-
 	let (_Root, Editor, Water) = crate::Support::Fixture::Fn();
 
 	JSON::Write::Fn(
 		&Water.join("OracleExecution.json"),
-
 		&json!({
 			"cases": [
 				{
@@ -58,7 +56,6 @@ fn Fn() {
 		Gap.get("execution").and_then(Value::as_str).is_some_and(|Text| {
 			Text.contains("full suite executed: 1 files / 1 suites / 2 tests")
 		}),
-
 		"complete full receipt must be reported as full"
 	);
 
@@ -68,7 +65,6 @@ fn Fn() {
 			.expect("policy object")
 			.pointer("/fullSuite/supported")
 			.and_then(Value::as_bool),
-
 		Some(false)
 	);
 }
@@ -76,9 +72,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity::Oracle;
-
 use Hosted::JSON;

@@ -15,14 +15,12 @@ pub(in crate::Synthetic) fn Fn(
 
 	Methods:&[&Method],
 ) -> Result<String, String> {
-
 	let Allocator = Allocator::default();
 
 	Ok(Render::Fn(Statements::Fn(Model, Methods, &Allocator)?, &Allocator))
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_ast::{
 	ast::{
 		Argument,
@@ -45,11 +43,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-
 use oxc_codegen::Codegen;
-
 use oxc_span::{SPAN, SourceType};
-
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{Render, Statements};

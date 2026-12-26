@@ -11,7 +11,6 @@
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Stable row identifier (`R1`-`R43`, `Combination/...`, `Profile/...`,
 	/// `Overlay/...`).
 	pub ID:String,
@@ -48,7 +47,6 @@ pub struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
 
 use crate::Surface::RouteRecord::{
@@ -74,5 +72,4 @@ use crate::Surface::RouteRecord::{
 	Policy_Rows::Fn as Policy_Rows,
 	Rows::Fn as Rows,
 };
-
 use self::Struct as Row;

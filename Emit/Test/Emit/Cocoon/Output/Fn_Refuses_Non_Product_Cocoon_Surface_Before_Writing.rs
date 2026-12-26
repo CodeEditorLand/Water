@@ -8,12 +8,10 @@
 /// writing Mountain or Cocoon trees.
 #[test]
 fn Fn() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
-
 		Some(&[Surface]),
 	);
 
@@ -25,14 +23,10 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_RouteState_Rows::Fn(
 		&WaterDir,
-
 		&[
 			(Surface, "ProductTile"),
-
 			("ExtHostRPC/MainThreadCommandsShape", "ProductTile"),
-
 			("ExtHostRPC/MainThreadLanguageModelToolsShape", "ProductTile"),
-
 			("ExtHostRPC/MainThreadThemingShape", "Observed"),
 		],
 	);
@@ -42,13 +36,11 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Emit refused: Non_Product_Surface:"),
-
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		Error.contains("ExtHostRPC/MainThreadThemingShape"),
-
 		"unexpected error: {Error}"
 	);
 
@@ -56,13 +48,11 @@ fn Fn() {
 		!crate::Support::Override::Generated::Fn(&Mountain)
 			.join("Surfaces.rs")
 			.exists(),
-
 		"Mountain must not be written before the Cocoon gate passes"
 	);
 
 	assert!(
 		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
-
 		"Cocoon must not be written when the gate refuses"
 	);
 }
@@ -70,5 +60,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

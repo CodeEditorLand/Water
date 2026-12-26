@@ -8,7 +8,6 @@
 /// Proves malformed `Corroboration.json` files and rows are refused.
 #[test]
 fn Fn() {
-
 	let Cases:Vec<(Value, &str)> = vec![
 		(
 			json!([
@@ -20,10 +19,8 @@ fn Fn() {
 					"Witness": "empty sources",
 				},
 			]),
-
 			"has empty `Sources`",
 		),
-
 		(
 			json!([
 				{
@@ -34,10 +31,8 @@ fn Fn() {
 					"Witness": "empty source name",
 				},
 			]),
-
 			"`Sources` must contain non-empty strings",
 		),
-
 		(
 			json!([
 				{
@@ -47,10 +42,8 @@ fn Fn() {
 					"Witness": "missing independent",
 				},
 			]),
-
 			"missing boolean `Independent`",
 		),
-
 		(
 			json!([
 				{
@@ -61,10 +54,8 @@ fn Fn() {
 					"Witness": "non-boolean agree",
 				},
 			]),
-
 			"missing boolean `Agree`",
 		),
-
 		(
 			json!([
 				{
@@ -74,10 +65,8 @@ fn Fn() {
 					"Surface": "VSCodeAPI/observed",
 				},
 			]),
-
 			"missing non-empty string `Witness`",
 		),
-
 		(
 			json!([
 				{
@@ -96,15 +85,12 @@ fn Fn() {
 					"Witness": "second",
 				},
 			]),
-
 			"duplicate corroboration `Surface`",
 		),
-
 		(
 			json!({
 				"rows": [],
 			}),
-
 			"expected an array of corroboration rows",
 		),
 	];
@@ -123,9 +109,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = crate::Support::Editor::Fn(Root.path());

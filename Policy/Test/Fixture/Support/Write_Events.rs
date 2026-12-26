@@ -6,7 +6,6 @@
 //!   contract applies.
 
 pub fn Fn(Out:&Path, Text:&str) {
-
 	let Harness = Out.join("Harness");
 
 	fs::create_dir_all(&Harness).expect("harness dir");

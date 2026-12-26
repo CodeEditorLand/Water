@@ -14,7 +14,6 @@
 /// missing or empty, a field has the wrong type, or `Strategy` is not one of
 /// `Fuzz`, `Mock`, `Sandbox`, `Skip`.
 pub fn Fn(Text:&str) -> Result<Vec<Policy_Surface>, String> {
-
 	let Value:serde_json::Value = serde_json::from_str(Text)
 		.map_err(|Error| format!("Policy_Invalid: {Error}"))?;
 

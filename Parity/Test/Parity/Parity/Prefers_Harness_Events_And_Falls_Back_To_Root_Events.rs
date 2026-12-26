@@ -9,35 +9,26 @@
 /// the receipt digests only the file used.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&[crate::Support::Events::Event::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			4,
-
 			8,
-
 			false,
 		)],
 	);
 
 	JSON::Write::Fn(
 		&Dir.join("Events.json"),
-
 		&json!([crate::Support::Events::Event::Fn(
 			"setNotebookTypeResolver",
-
 			2,
-
 			4,
-
 			false
 		)]),
 	)
@@ -46,10 +37,8 @@ fn Fn() {
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(
 			&Parity::Fn::Fn::Fn(&Dir).expect("harness run"),
-
 			"/match"
 		),
-
 		vec!["registerHoverProvider"]
 	);
 
@@ -66,10 +55,8 @@ fn Fn() {
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(
 			&Parity::Fn::Fn::Fn(&Dir).expect("root run"),
-
 			"/match"
 		),
-
 		vec!["setNotebookTypeResolver"]
 	);
 
@@ -84,15 +71,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

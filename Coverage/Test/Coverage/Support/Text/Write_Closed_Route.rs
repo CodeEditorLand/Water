@@ -8,7 +8,6 @@
 /// Writes the minimal Water fixture whose route partition is closed: every
 /// route-declared surface is observed, with zero gap and zero unmatched.
 pub fn Fn(Dir:&Path) {
-
 	crate::Support::Model::Write_Schema::Fn(Dir);
 
 	crate::Support::Model::Write_Dictionary::Fn(Dir);
@@ -17,12 +16,9 @@ pub fn Fn(Dir:&Path) {
 
 	crate::Support::Fixture::Write_Events::Fn(
 		Dir,
-
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider",
 		],
 	);
@@ -31,15 +27,10 @@ pub fn Fn(Dir:&Path) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use Coverage::Coverage;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

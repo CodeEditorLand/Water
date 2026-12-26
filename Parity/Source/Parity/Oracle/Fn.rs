@@ -12,7 +12,6 @@
 /// Returns `Editor_Missing`, a path-prefixed test-file, diagnostics or
 /// execution parse error, or an output write error.
 pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
-
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}
@@ -115,7 +114,6 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 	let Full_Suite = Execution_Present
 		&& Execution_Status == "full"
 		&& Executed_Files as usize == Sources.len()
-
 		&& Executed_Suites as usize == Suites
 		&& Executed_Tests as usize == Tests
 		&& Executed_Failed == 0;
@@ -255,7 +253,6 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
 
 use super::{

@@ -7,14 +7,11 @@
 
 /// Parses generated `extension.js` as CommonJS to prove it is valid JavaScript.
 pub fn Fn(Text:&str) {
-
 	let Allocator = oxc_allocator::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		oxc_span::SourceType::cjs(),
 	);
 
@@ -22,9 +19,7 @@ pub fn Fn(Text:&str) {
 
 	assert!(
 		Errors.is_empty(),
-
 		"generated extension.js is not valid JavaScript: {}",
-
 		Errors.join("; ")
 	);
 }
@@ -32,7 +27,5 @@ pub fn Fn(Text:&str) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

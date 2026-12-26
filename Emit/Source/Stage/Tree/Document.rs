@@ -10,7 +10,6 @@
 
 /// Renders the contract as a Markdown table.
 pub fn Fn() -> String {
-
 	let mut Out = String::from(
 		"| Element | Owner | Generated | Override | Features |\n| --- | --- | \
 		 --- | --- | --- |\n",
@@ -21,7 +20,6 @@ pub fn Fn() -> String {
 
 		Out.push_str(&format!(
 			"| {} | {} | `{}` | `{}` | `{}` |\n",
-
 			Row.Element, Row.Owner, Row.Generated, Override, Row.Features
 		));
 	}

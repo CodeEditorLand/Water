@@ -8,7 +8,6 @@
 /// Resolves the policy path: explicit when given, otherwise
 /// `<WaterDir>/Policy.json`.
 pub fn Fn(WaterDir:&Path, Explicit:Option<&Path>) -> PathBuf {
-
 	match Explicit {
 		Some(Path) => Path.to_path_buf(),
 

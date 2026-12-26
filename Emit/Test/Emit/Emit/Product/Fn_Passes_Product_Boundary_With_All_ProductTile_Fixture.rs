@@ -8,7 +8,6 @@
 /// counts.
 #[test]
 fn Fn() {
-
 	let A = "VSCodeAPI/window/showErrorMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -16,10 +15,8 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(A, "exact"),
-
 			crate::Support::Fixture::Row::Fn(B, "exact"),
 		],
-
 		Some(&[A, B]),
 	);
 
@@ -41,9 +38,7 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		6,
-
 		"two surfaces + contract + module + matrix"
 	);
 
@@ -61,5 +56,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

@@ -7,7 +7,6 @@
 /// One resolved `ExtHostRPC/*` surface row shared by both Element trees.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Exact surface name (`ExtHostRPC/<Shape>`).
 	pub Surface:String,
 
@@ -33,7 +32,5 @@ pub struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::TokenStream;
-
 use quote::quote;

@@ -19,12 +19,9 @@ pub fn Fn(
 
 	Depth:u16,
 ) -> std::path::PathBuf {
-
 	Root.join("Tile").join(Route).join(format!(
 		"{}@{}.json",
-
 		Spatial::Path::Slug::Fn(Surface, &['/', '.', '$']),
-
 		Depth
 	))
 }

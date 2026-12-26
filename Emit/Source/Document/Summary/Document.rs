@@ -19,7 +19,6 @@ pub fn Fn(
 
 	Artifacts:&[String],
 ) -> Value {
-
 	json!({
 		"basis": "Water Emit: RouteState route selection and canonical reverse artifact contract",
 		"reverse": {

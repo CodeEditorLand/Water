@@ -18,7 +18,6 @@ pub(crate) fn Fn(
 
 	Upstream:usize,
 ) -> Result<String, String> {
-
 	let MethodItems:Vec<Value> = Methods.iter().map(Method_Value).collect();
 
 	let Shape_Type = Type::ReadonlyArray(Box::new(Type::Named(
@@ -32,7 +31,6 @@ pub(crate) fn Fn(
 	let Patches:[(String, Value); 7] = [
 		(
 			"MAIN_CONTEXT_ROWS".to_string(),
-
 			Value::Satisfies(
 				Box::new(Value::AsConst(Box::new(Value::Array({
 					let Eliminated:Vec<Value> =
@@ -40,29 +38,20 @@ pub(crate) fn Fn(
 
 					Eliminated
 				})))),
-
 				Shape_Type,
 			),
 		),
-
 		(
 			"MAIN_CONTEXT_METHODS".to_string(),
-
 			Value::Satisfies(
 				Box::new(Value::AsConst(Box::new(Value::Array(MethodItems)))),
-
 				Method_Type,
 			),
 		),
-
 		("MAIN_CONTEXT_COUNT".to_string(), Value::Number(Shapes.len() as f64)),
-
 		("METHOD_COUNT".to_string(), Value::Number(Methods.len() as f64)),
-
 		("RELAY_COUNT".to_string(), Value::Number(Relay as f64)),
-
 		("UPSTREAM_COUNT".to_string(), Value::Number(Upstream as f64)),
-
 		("DIGEST".to_string(), Value::String(Digest.to_string())),
 	];
 
@@ -77,7 +66,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::Cocoon::{

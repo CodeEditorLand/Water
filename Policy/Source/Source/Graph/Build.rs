@@ -6,7 +6,6 @@
 //!   protocol into the merged graph model.
 
 pub fn Fn(Input:Input) -> Result<Graph, String> {
-
 	let mut Builder = Builder {
 		Modules:Input.Modules,
 
@@ -45,7 +44,6 @@ pub fn Fn(Input:Input) -> Result<Graph, String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

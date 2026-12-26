@@ -14,7 +14,6 @@
 
 /// Returns the lowercase hex sha256 digest of `Text`.
 pub fn Fn(Text:&str) -> String {
-
 	let Bytes = sha2::Sha256::digest(Text.as_bytes());
 
 	Hosted::Hex::Fn(&Bytes)
