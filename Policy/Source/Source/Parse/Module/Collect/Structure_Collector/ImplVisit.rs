@@ -91,8 +91,6 @@ impl<'a> Visit<'a> for Struct<'a> {
 
 		It:&TSInterfaceDeclaration<'a>,
 	) {
-		let Name = It.id.name.to_string();
-
 		let mut Extends = Vec::new();
 
 		for Heritage in &It.extends {
@@ -101,7 +99,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 			}
 		}
 
-		self.Module.Interfaces.insert(Name, Extends);
+		self.Module.Interfaces.insert(It.id.name.to_string(), Extends);
 
 		walk::walk_ts_interface_declaration(self, It);
 	}

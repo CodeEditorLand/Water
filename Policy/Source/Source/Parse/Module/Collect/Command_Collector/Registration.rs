@@ -17,9 +17,7 @@ impl<'a> Struct<'a> {
 
 		// Two-argument form: registerCommand(id, handler)
 		if Call.arguments.len() >= 2 {
-			let ID = self.Command_ID(First);
-
-			let Some(ID) = ID else {
+			let Some(ID) = self.Command_ID(First) else {
 				return;
 			};
 

@@ -114,12 +114,12 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 			.and_then(Value::as_bool)
 			.ok_or_else(|| format!("RouteState_Invalid:Gate:{}", Surface))?;
 
-		let Product = Row
+		if Row
 			.get("Product")
 			.and_then(Value::as_bool)
-			.ok_or_else(|| format!("RouteState_Invalid:Product:{}", Surface))?;
-
-		if Product != (State == "ProductTile") {
+			.ok_or_else(|| format!("RouteState_Invalid:Product:{}", Surface))?
+			!= (State == "ProductTile")
+		{
 			return Err(format!(
 				"RouteState_Invalid:product_flag_mismatch:{}",
 				Surface
@@ -127,9 +127,7 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		}
 
 		if State == "ProductTile" {
-			let From = Row_Text::Fn(Row, "From")?;
-
-			if From == "DriverCandidate" {
+			if Row_Text::Fn(Row, "From")? == "DriverCandidate" {
 				return Err(format!(
 					"RouteState_Invalid:driver_candidate_to_product_tile:{}",
 					Surface

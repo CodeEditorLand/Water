@@ -54,11 +54,12 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 		if let Some(Rows) = Value.get("events").and_then(|Each| Each.as_array())
 		{
 			for Row in Rows.iter() {
-				let Port = Row.get("Port").and_then(|Each| Each.as_str());
-
-				if Port.is_some_and(|Each| {
-					Each.starts_with("Node/") || Each.starts_with("ExtHostRPC/")
-				}) {
+				if Row.get("Port").and_then(|Each| Each.as_str()).is_some_and(
+					|Each| {
+						Each.starts_with("Node/")
+							|| Each.starts_with("ExtHostRPC/")
+					},
+				) {
 					continue;
 				}
 

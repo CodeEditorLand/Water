@@ -28,9 +28,7 @@ fn Fn() {
 	std::fs::create_dir_all(Wind.join("Configuration/Source"))
 		.expect("create Wind");
 
-	let Others = ["Cocoon", "Common", "Sky", "Worker"];
-
-	for Element in Others {
+	for Element in ["Cocoon", "Common", "Sky", "Worker"] {
 		std::fs::create_dir_all(
 			Root.path().join("Element").join(Element).join("Source"),
 		)
