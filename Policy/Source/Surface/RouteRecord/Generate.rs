@@ -11,3 +11,6 @@ pub mod Policy_Rows;
 
 #[path = "Document.rs"]
 pub mod Document;
+
+#[path = "Check.rs"]
+pub mod Check;

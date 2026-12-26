@@ -45,6 +45,52 @@ fn Fn() {
 		Detail.contains("gap 0 policyMissing 0 unmatched 0"),
 		"unexpected detail: {Detail}"
 	);
+
+	// A ledger that omits a route partition field must be refused, never
+	// treated as an empty gap list that passes the hard gate.
+	let Ledger = Dir.join("Coverage.json");
+
+	std::fs::write(
+		&Ledger,
+		r#"{"route":{"gap":[],"policyMissing":[]},"unmatched":[]}"#,
+	)
+	.expect("write incomplete ledger");
+
+	let Error = Coverage::Gate::Check::Fn(&Dir)
+		.expect_err("missing route/gap must be refused");
+
+	assert!(
+		Error.contains("Coverage_Invalid:") && Error.contains("/route/gap"),
+		"unexpected incomplete-ledger error: {Error}"
+	);
+
+	std::fs::write(
+		&Ledger,
+		r#"{"route":{"gap":"none","policyMissing":[],"counts":{}},"unmatched":[]}"#,
+	)
+	.expect("write wrong-typed ledger");
+
+	let Error = Coverage::Gate::Check::Fn(&Dir)
+		.expect_err("non-array route/gap must be refused");
+
+	assert!(
+		Error.contains("Coverage_Invalid:") && Error.contains("/route/gap"),
+		"unexpected wrong-typed-ledger error: {Error}"
+	);
+
+	std::fs::write(
+		&Ledger,
+		r#"{"route":{"gap":[],"policyMissing":[],"counts":{}}}"#,
+	)
+	.expect("write ledger without unmatched");
+
+	let Error = Coverage::Gate::Check::Fn(&Dir)
+		.expect_err("missing unmatched must be refused");
+
+	assert!(
+		Error.contains("Coverage_Invalid:") && Error.contains("/unmatched"),
+		"unexpected missing-unmatched error: {Error}"
+	);
 }
 
 use std::path::Path;

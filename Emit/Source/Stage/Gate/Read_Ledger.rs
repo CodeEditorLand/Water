@@ -5,6 +5,14 @@
 //! - `Fn(WaterDir) -> Result<(BBTreeSet<String>, usize), String>`: validates
 //!   the ledger and returns its `ProductTile` surface set plus total ledger row
 //!   count.
+//! - `MUST` require every `surfaces[]` row to carry a non-empty string
+//!   `Surface` and `State`, the `From` field (a non-empty string for
+//!   `ProductTile` rows; `null` stays accepted on non-product rows because
+//!   `Flow::RouteState` emits it for `DriverCandidate`), and boolean
+//!   `Corroborated`, `Gate` and `Product`; a missing or wrong-typed field is
+//!   refused as `RouteState_Invalid:<field>` or
+//!   `RouteState_Invalid:<field>:<surface>`, never coerced to `false` or an
+//!   empty string.
 //! - Refuses a missing ledger as `RouteState_Missing` and a malformed or
 //!   inconsistent ledger as `RouteState_Invalid:<reason>` (mechanism:
 //!   `Result`).
@@ -12,6 +20,8 @@
 //! ## Limits
 //!
 //! - Reads the ledger independently instead of depending on `Flow::RouteState`.
+//! - `counts.ProductTile` / `counts.total` are checked only when present; the
+//!   row fields themselves are mandatory.
 
 /// Validates the ledger and returns its `ProductTile` surface set plus total
 /// ledger row count.
@@ -90,14 +100,26 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 			));
 		}
 
+		if Row.get("From").is_none() {
+			return Err("RouteState_Invalid:From".to_string());
+		}
+
 		let Corroborated =
-			Row.get("Corroborated").and_then(Value::as_bool).unwrap_or(false);
+			Row.get("Corroborated").and_then(Value::as_bool).ok_or_else(
+				|| format!("RouteState_Invalid:Corroborated:{}", Surface),
+			)?;
 
-		let Gate = Row.get("Gate").and_then(Value::as_bool).unwrap_or(false);
+		let Gate = Row
+			.get("Gate")
+			.and_then(Value::as_bool)
+			.ok_or_else(|| format!("RouteState_Invalid:Gate:{}", Surface))?;
 
-		if Row.get("Product").and_then(Value::as_bool).unwrap_or(false)
-			!= (State == "ProductTile")
-		{
+		let Product = Row
+			.get("Product")
+			.and_then(Value::as_bool)
+			.ok_or_else(|| format!("RouteState_Invalid:Product:{}", Surface))?;
+
+		if Product != (State == "ProductTile") {
 			return Err(format!(
 				"RouteState_Invalid:product_flag_mismatch:{}",
 				Surface
@@ -105,9 +127,9 @@ pub(super) fn Fn(WaterDir:&Path) -> Result<(BBTreeSet<String>, usize), String> {
 		}
 
 		if State == "ProductTile" {
-			if Row.get("From").and_then(Value::as_str).unwrap_or("")
-				== "DriverCandidate"
-			{
+			let From = Row_Text::Fn(Row, "From")?;
+
+			if From == "DriverCandidate" {
 				return Err(format!(
 					"RouteState_Invalid:driver_candidate_to_product_tile:{}",
 					Surface

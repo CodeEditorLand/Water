@@ -13,6 +13,11 @@
 //!   have `Product: true`, `Corroborated: true`, `Gate: true` and `From` other
 //!   than `DriverCandidate`; `states.ProductTile` `MUST` match the rows, and
 //!   `counts.ProductTile` / `counts.total` `MUST` match when present.
+//! - `MUST` refuse a missing or wrong-typed row field as
+//!   `RouteState_Invalid:<field>` (text fields) or
+//!   `RouteState_Invalid:<field>:<surface>` (booleans) rather than coercing it
+//!   to a default; `From: null` stays accepted on non-product rows because
+//!   `Flow::RouteState` emits it for `DriverCandidate`.
 //! - Refuses a missing ledger as `RouteState_Missing`, a malformed or
 //!   inconsistent ledger as `RouteState_Invalid:<reason>`, and any non-product
 //!   row as `Emit refused: Non_Product_Surface: total=<n> product=<n>

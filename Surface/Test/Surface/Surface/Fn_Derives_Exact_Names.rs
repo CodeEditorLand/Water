@@ -133,6 +133,21 @@ fn Fn() {
 			"variant without a schema field must be omitted: {Omitted}"
 		);
 	}
+
+	// A stale output that cannot be removed must refuse generation instead of
+	// being silently ignored; a directory named like a stale artifact cannot be
+	// removed as a file on any supported platform.
+	let Stale = WaterDir.join("Generated").join("Water").join("Stale.rs");
+
+	std::fs::create_dir_all(&Stale).expect("create unremovable stale entry");
+
+	let Error = Surface::Fn::Fn(&Common, &Mountain, &WaterDir)
+		.expect_err("unremovable stale output must refuse generation");
+
+	assert!(
+		Error.contains("Generated_Clear_Failed:"),
+		"unexpected error: {Error}"
+	);
 }
 
 use std::path::{Path, PathBuf};

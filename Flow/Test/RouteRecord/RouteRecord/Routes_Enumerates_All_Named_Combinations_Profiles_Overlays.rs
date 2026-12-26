@@ -9,6 +9,8 @@
 fn Fn() {
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
+	Policy::RouteRecord::Check::Fn().expect("route spec check passes");
+
 	let Value = Flow::RouteRecord::Fn(&Dir).expect("routes");
 
 	let Summary = crate::Support::Summary::Fn();

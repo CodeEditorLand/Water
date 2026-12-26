@@ -39,11 +39,13 @@
 //!   `ExtHostLanguageFeaturesShape` methods parsed from `extHost.protocol.ts`;
 //!   provider RPC names are never formatted from `ProviderType` display names.
 //! - `MUST` clear previous `.rs` and `.json` files in `Generated/Water` before
-//!   writing so a renamed artifact leaves no stale overlay.
+//!   writing so a renamed artifact leaves no stale overlay; an unreadable
+//!   output directory entry or an unremovable stale output is refused as
+//!   `Generated_Clear_Failed: <path>: <message>`.
 //! - Refuses a missing or empty ProviderType file (`Source_Missing`), a missing
 //!   schema interface, a mapped variant whose field or register method is
-//!   absent or ambiguous, and any emitted identifier absent from the parsed
-//!   schema (mechanism: `Result`).
+//!   absent or ambiguous, any emitted identifier absent from the parsed schema,
+//!   and an unremovable stale generated file (mechanism: `Result`).
 //!
 //! ## Limits
 //!

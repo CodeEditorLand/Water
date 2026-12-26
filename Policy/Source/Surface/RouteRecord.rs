@@ -44,6 +44,10 @@
 //!   combination count.
 //! - Does not read `Mountain/Configuration/Source/Route.rs` or the notes at
 //!   runtime; the explicit tables mirror them and are pinned by tests.
+//! - `Named_Rows` is a route inventory, not a work queue: `Gate` and `Invalid`
+//!   statuses describe Mountain's current wiring and the combination
+//!   invariants. `Check::Fn` gates the authored tables before a route document
+//!   is generated; it never promotes a `Gate` row.
 
 pub mod Spec;
 

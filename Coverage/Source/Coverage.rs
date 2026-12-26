@@ -44,8 +44,10 @@
 //!   `Observe::Unobservable_Of::Fn`).
 //! - `Gate::Check::Fn(WaterDir:&Path) -> Result<String, String>`: hard route
 //!   gate over `<WaterDir>/Coverage.json`; succeeds only when `route/gap`,
-//!   `route/policyMissing` and `unmatched` are empty, otherwise returns a
-//!   detail naming the gap, policy-missing and unmatched counts and samples
+//!   `route/policyMissing` and `unmatched` are present arrays and empty,
+//!   otherwise returns a detail naming the gap, policy-missing and unmatched
+//!   counts and samples; a missing or non-array field is refused as
+//!   `Coverage_Invalid: <path>: <pointer> is missing or not an array`
 //!   (mechanism: `Result`).
 //! - `Port::Normalize::Fn(Port:&str, Declared:&BBTreeSet<String>) ->
 //!   Option<String>`: delegates to `Core::Surface::Name::Normalize::Fn`.

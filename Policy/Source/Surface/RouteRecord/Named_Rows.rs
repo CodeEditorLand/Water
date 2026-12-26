@@ -4,6 +4,16 @@
 //!
 //! - Leaf `Named_Rows` of `Policy::Surface::RouteRecord`; the parent router
 //!   contract applies.
+//!
+//! ## Limits
+//!
+//! - A declarative route inventory only: `Gate` and `Invalid` statuses record
+//!   the current Mountain route wiring state (`declared, not implemented`,
+//!   legacy/deprecated, or refused by the combination invariants). They are
+//!   intentional data, not unfinished Water code; Water never opens a Tauri IPC
+//!   route branch or changes a runtime route's status on its own.
+//! - `R5` and `R14` stay `Gate` until Mountain wires their Tauri IPC compile
+//!   branches; their rows are preserved so no configuration is discarded.
 
 pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 	struct Named {

@@ -82,8 +82,7 @@ pub(in crate::Surface::RouteRecord) fn Fn(
 		if ExtensionHost == "ServerNode" {
 			return Err(format!(
 				"Invalid_Route: ExtensionHost={}: Workbench=None requires \
-				 ExtensionHost=CocoonNode, ExtensionHostWorker, GroveWASM or \
-				 None",
+				 ExtensionHost=CocoonNode, WebWorker, GroveWASM or None",
 				ExtensionHost
 			));
 		}

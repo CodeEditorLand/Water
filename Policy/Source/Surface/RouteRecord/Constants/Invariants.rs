@@ -12,9 +12,8 @@ pub const Const:[&str; 6] = [
 	 Compile=Server and Shell=Tauri, Browser or Node",
 	"Workbench=Desktop requires Shell=Electron, Transport=ElectronIPC, \
 	 ExtensionHost=ServerNode, CocoonNode or None and Compile=Desktop",
-	"Workbench=None requires Shell=Node, ExtensionHost=CocoonNode, \
-	 ExtensionHostWorker, GroveWASM or None and Transport=WebSocketDirect or \
-	 None",
+	"Workbench=None requires Shell=Node, ExtensionHost=CocoonNode, WebWorker, \
+	 GroveWASM or None and Transport=WebSocketDirect or None",
 	"Workbench=Static, Bundled or Sky requires ExtensionHost not ServerNode; \
 	 Shell=Electron is invalid",
 	"Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents, \

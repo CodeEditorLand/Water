@@ -10,6 +10,8 @@
 fn Fn() {
 	let Rows = Policy::RouteRecord::Rows::Fn();
 
+	Policy::RouteRecord::Check::Fn().expect("route spec check passes");
+
 	let Summary = crate::Support::Summary::Fn();
 
 	let Total = crate::Support::Expected::Fn(&Summary, "total") as usize;

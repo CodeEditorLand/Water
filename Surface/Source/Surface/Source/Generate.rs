@@ -7,11 +7,15 @@
 //!   outputs, writes `<Interface>.rs` and `.json`, and returns the map length.
 //! - `MUST` build the generated Rust snippet as `quote!` tokens formatted
 //!   through `Hosted::Code::Pretty` (mechanism: `Hosted::Code::Pretty::Fn`).
+//! - `MUST` refuse an unreadable output directory entry or a stale output that
+//!   cannot be removed as `Generated_Clear_Failed: <path>: <message>` before
+//!   writing anything, so a stale overlay never survives a rename.
 //!
 //! ## Limits
 //!
 //! - `Generated/Water` is owned by this generator: all existing `.rs` and
-//!   `.json` files there are deleted before writing.
+//!   `.json` files there are deleted before writing; a directory or other
+//!   non-file entry with one of those extensions is refused, not removed.
 
 /// Generates the map and artifacts from parsed variants and schema model.
 pub(crate) fn Fn(
@@ -156,17 +160,28 @@ pub(crate) fn Fn(
 	Hosted::File::Ensure::Fn(&Generated)?;
 
 	// Generated/Water is owned by this generator: drop previous outputs before
-	// writing so a renamed artifact cannot leave a stale overlay behind.
-	if let Ok(Entries) = std::fs::read_dir(&Generated) {
-		for Entry in Entries.flatten() {
-			let Path = Entry.path();
+	// writing so a renamed artifact cannot leave a stale overlay behind. A
+	// failure to read the directory or remove a stale output is refused rather
+	// than ignored, otherwise the new artifacts would coexist with the stale
+	// ones the contract says are cleared.
+	let Entries = std::fs::read_dir(&Generated).map_err(|Error| {
+		format!("Generated_Clear_Failed: {}: {Error}", Generated.display())
+	})?;
 
-			if matches!(
-				Path.extension().and_then(|Extension| Extension.to_str()),
-				Some("rs" | "json")
-			) {
-				let _ = std::fs::remove_file(Path);
-			}
+	for Entry in Entries {
+		let Entry = Entry.map_err(|Error| {
+			format!("Generated_Clear_Failed: {}: {Error}", Generated.display())
+		})?;
+
+		let Path = Entry.path();
+
+		if matches!(
+			Path.extension().and_then(|Extension| Extension.to_str()),
+			Some("rs" | "json")
+		) {
+			std::fs::remove_file(&Path).map_err(|Error| {
+				format!("Generated_Clear_Failed: {}: {Error}", Path.display())
+			})?;
 		}
 	}
 

@@ -16,8 +16,10 @@
 //!   routes carry `Gate` with evidence.
 //! - `MUST` sort rows by `ID` and write deterministic bytes; repeated calls and
 //!   distinct directories produce identical content.
-//! - Refuses an unwritable target through `Hosted::JSON::Write` (mechanism:
-//!   `Result`).
+//! - Refuses a drifted route spec table through
+//!   `Policy::RouteRecord::Check::Fn` (`RouteRecord check refused: ...`) before
+//!   building the document, and an unwritable target through
+//!   `Hosted::JSON::Write` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -38,6 +40,8 @@ pub mod Rows;
 /// Returns the write refusal from `Hosted::JSON::Write` naming the path.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Target = Target_Dir::Fn(WaterDir);
+
+	Policy::RouteRecord::Check::Fn()?;
 
 	let Document = Policy::RouteRecord::Document::Fn();
 
