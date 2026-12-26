@@ -24,6 +24,7 @@
 pub async fn Fn(
 	Stream:&mut crate::Shock::Connect::Stream::Type,
 ) -> Result<String, String> {
+
 	loop {
 		match Stream.next().await {
 			None => return Err("Closed".into()),
@@ -46,4 +47,5 @@ pub async fn Fn(
 }
 
 use futures_util::StreamExt;
+
 use tokio_tungstenite::tungstenite::Message;

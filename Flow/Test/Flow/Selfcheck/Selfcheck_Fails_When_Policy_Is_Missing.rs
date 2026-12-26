@@ -9,6 +9,7 @@
 /// writes `Selfcheck.json`.
 #[test]
 fn Fn() {
+
 	let (_Root, _Editor, Dir) = crate::Support::Tree::Fn();
 
 	let Value = Selfcheck::Fn::Fn(&Dir).expect("selfcheck");
@@ -25,27 +26,40 @@ fn Fn() {
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.contains("Policy.json"),
+
 		"policy detail must name Policy.json: {Policy}"
 	);
 
 	for Name in [
 		"coverage",
+
 		"route_state",
+
 		"reverse",
+
 		"reverse_determinism",
+
 		"parity",
+
 		"parity_determinism",
+
 		"naming",
+
 		"fixture_round_trip",
+
 		"fixture_determinism",
+
 		"receipts",
+
 		"tests",
 	] {
 		assert_eq!(
 			crate::Support::Check_Of::Fn(&Value, Name)
 				.get("ok")
 				.and_then(Value::as_bool),
+
 			Some(true),
+
 			"check {Name} should pass"
 		);
 	}
@@ -56,9 +70,13 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::Selfcheck;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

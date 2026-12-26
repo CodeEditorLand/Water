@@ -8,6 +8,7 @@
 
 #[test]
 fn Fn() {
+
 	let Text = Compiled::Text;
 
 	// Activation selects every safe dictionary surface, not a fixed 48 subset.
@@ -46,15 +47,22 @@ fn Fn() {
 	// Skip surfaces are loaded from generated FuzzSkip.json, not hardcoded.
 	for Surface in [
 		"VSCodeAPI/env/openExternal",
+
 		"VSCodeAPI/window/showInputBox",
+
 		"VSCodeAPI/window/showOpenDialog",
+
 		"VSCodeAPI/window/showQuickPick",
+
 		"VSCodeAPI/window/showSaveDialog",
+
 		"VSCodeAPI/window/showWorkspaceFolderPick",
+
 		"VSCodeAPI/workspace/applyEdit",
 	] {
 		assert!(
 			!Text.contains(&format!("\"{Surface}\"")),
+
 			"hardcoded skip surface {Surface} remains in compiled extension"
 		);
 	}
@@ -90,5 +98,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

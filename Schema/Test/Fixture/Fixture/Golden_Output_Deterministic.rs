@@ -9,6 +9,7 @@
 /// golden texts.
 #[test]
 fn Fn() {
+
 	let Model = crate::Support::Real_Model::Fn();
 
 	let First = tempfile::tempdir().expect("temp dir");
@@ -25,13 +26,16 @@ fn Fn() {
 
 		assert_eq!(
 			A,
+
 			std::fs::read(Second.path().join(Name))
 				.expect("second fixture file"),
+
 			"fixture output drifted for {Name}"
 		);
 
 		assert!(
 			!String::from_utf8_lossy(&A).contains("@ts-nocheck"),
+
 			"generated fixture must not need @ts-nocheck: {Name}"
 		);
 	}
@@ -47,12 +51,14 @@ fn Fn() {
 	assert_eq!(
 		std::fs::read_to_string(First.path().join("languageFeatures.ts"))
 			.expect("features text"),
+
 		Texts[0].1
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(First.path().join("extHost.api.impl.ts"))
 			.expect("extHost text"),
+
 		Texts[1].1
 	);
 
@@ -62,31 +68,46 @@ fn Fn() {
 
 	for Needle in [
 		"type LanguageFeatureRegistry<T> = unknown;",
+
 		"type HoverProvider = unknown;",
+
 		"type CompletionItemProvider = unknown;",
+
 		"interface ILanguageFeaturesService {",
+
 		"readonly hoverProvider: LanguageFeatureRegistry<HoverProvider>;",
+
 		crate::Support::NOTEBOOK_SIGNATURE::Const,
 	] {
 		assert!(
 			Features.contains(Needle),
+
 			"languageFeatures.ts missing {Needle}"
 		);
 	}
 
 	for Needle in [
 		"declare const vscode: any;",
+
 		"declare const extHostLanguageFeatures: any;",
+
 		"declare const extension: any;",
+
 		"declare function checkSelector(",
+
 		"const languages: typeof vscode.languages = {",
+
 		crate::Support::CODE_ACTIONS_SIGNATURE::Const,
+
 		"return extHostLanguageFeatures.registerCodeActionProvider();",
+
 		"return extHostLanguageFeatures.registerInlineCompletionsProvider();",
+
 		"return extHostLanguageFeatures.registerDocumentOnDropEditProvider();",
 	] {
 		assert!(
 			ExtHost.contains(Needle),
+
 			"extHost.api.impl.ts missing {Needle}"
 		);
 	}
@@ -141,6 +162,7 @@ fn Fn() {
 
 					Rest:false,
 				},
+
 				Method_Param {
 					Name:"provider".to_string(),
 
@@ -168,13 +190,16 @@ fn Fn() {
 		crate::Support::Same_Program::Fn(
 			&Fixture::Feature::Language_Features::Fn(&Minimal)
 				.expect("minimal features"),
+
 			crate::Support::MINIMAL_FEATURES::Const
 		),
+
 		"minimal features fixture AST drifted"
 	);
 
 	assert_eq!(
 		Fixture::Feature::Ext_Host::Fn(&Minimal).expect("minimal extHost"),
+
 		crate::Support::MINIMAL_EXTHOST::Const
 	);
 }

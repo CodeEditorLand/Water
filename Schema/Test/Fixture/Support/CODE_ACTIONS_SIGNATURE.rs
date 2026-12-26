@@ -8,6 +8,8 @@
 /// Exact `registerCodeActionsProvider` signature expected in the fixture.
 pub const Const:&str = concat!(
 	"registerCodeActionsProvider(selector: vscode.DocumentSelector, ",
+
 	"provider: vscode.CodeActionProvider, ",
+
 	"metadata?: vscode.CodeActionProviderMetadata): vscode.Disposable"
 );

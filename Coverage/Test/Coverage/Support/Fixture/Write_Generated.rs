@@ -7,6 +7,7 @@
 
 /// Writes the generated Water artifact whose keys are schema fields.
 pub fn Fn(Dir:&Path) {
+
 	let Path = Dir
 		.join("Generated")
 		.join("Water")
@@ -17,6 +18,7 @@ pub fn Fn(Dir:&Path) {
 
 	JSON::Write::Fn(
 		&Path,
+
 		&json!({
 			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
 		}),
@@ -27,10 +29,15 @@ pub fn Fn(Dir:&Path) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use tempfile::TempDir;
+
 use Coverage::Coverage;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

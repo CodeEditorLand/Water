@@ -8,18 +8,32 @@
 /// Product build crates that must never depend on research keys.
 pub const Const:&[&str] = &[
 	"Air",
+
 	"Cache",
+
 	"Cocoon",
+
 	"Common",
+
 	"Echo",
+
 	"Grove",
+
 	"Mist",
+
 	"Mountain",
+
 	"Mountain/Lower",
+
 	"Rest",
+
 	"SideCar",
+
 	"Sky",
+
 	"Vine",
+
 	"Wind",
+
 	"Worker",
 ];

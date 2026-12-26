@@ -9,6 +9,7 @@
 /// and keeps a real module.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().unwrap();
 
 	let Vsda = Root.path().join("node_modules/vsda");
@@ -31,6 +32,7 @@ fn Fn() {
 
 	std::fs::write(
 		RealVsda.join("index.js"),
+
 		"exports.validator = class {}; exports.signer = class {};",
 	)
 	.unwrap();

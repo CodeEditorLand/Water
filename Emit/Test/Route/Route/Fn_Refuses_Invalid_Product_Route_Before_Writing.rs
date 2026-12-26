@@ -9,17 +9,24 @@
 /// before any write.
 #[test]
 fn Fn() {
+
 	let Routes = vec![crate::Support::Fixture::Route_Row::Fn(
 		"R9",
+
 		"Route",
+
 		"Gate",
+
 		"ProductTile",
+
 		"product route with gate status",
+
 		"fixture",
 	)];
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&["VSCodeAPI/window/showInformationMessage"],
+
 		Some(&Routes),
 	);
 
@@ -27,11 +34,13 @@ fn Fn() {
 
 	assert!(
 		Error.contains("RouteState_Invalid:route_product_invalid:R9"),
+
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!crate::Support::Text::Generated::Fn(&Mountain).exists(),
+
 		"nothing must be written when a product route is invalid"
 	);
 
@@ -41,5 +50,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Emit::Route;

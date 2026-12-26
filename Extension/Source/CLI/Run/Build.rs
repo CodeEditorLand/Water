@@ -14,6 +14,7 @@ pub(super) fn Fn(
 
 	Policy:Option<&Path>,
 ) -> Result<(), String> {
+
 	match {
 		let Eliminated:Result<usize, String> = match Schema {
 			Some(Schema) => {
@@ -40,7 +41,9 @@ pub(super) fn Fn(
 			if Count > 0 {
 				println!(
 					"wrote extension package at {} ({} schema method(s))",
+
 					Out.display(),
+
 					Count
 				);
 			} else {

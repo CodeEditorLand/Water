@@ -9,6 +9,7 @@
 /// generated tree compilable.
 #[test]
 fn Fn() {
+
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -18,13 +19,16 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(A, "exact"),
+
 			crate::Support::Fixture::Row::Fn(B, "exact"),
 		],
+
 		Some(&[A, B, C]),
 	);
 
 	crate::Support::Override::Write_Shortcuts::Fn(
 		&WaterDir,
+
 		&format!(
 			r#"{{
   "counts": {{ "entries": 2, "proposed": 2 }},
@@ -53,7 +57,9 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+
 		6,
+
 		"two surfaces + contract + module + matrix"
 	);
 
@@ -69,6 +75,7 @@ fn Fn() {
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
+
 		"{SurfacesText}"
 	);
 
@@ -77,6 +84,7 @@ fn Fn() {
 			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"ProductTile\""
 		))),
+
 		"{SurfacesText}"
 	);
 
@@ -84,6 +92,7 @@ fn Fn() {
 
 	assert!(
 		SurfacesFlat.contains("pubconstNATIVE:&[Handler]=&["),
+
 		"{SurfacesText}"
 	);
 
@@ -92,6 +101,7 @@ fn Fn() {
 			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"a\\\"]\",\
 			 Result:\"first\",}}"
 		))),
+
 		"{SurfacesText}"
 	);
 
@@ -100,6 +110,7 @@ fn Fn() {
 			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\",\
 			 Result:\"last\",}}"
 		))),
+
 		"{SurfacesText}"
 	);
 
@@ -114,6 +125,7 @@ fn Fn() {
 					"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"[\\\"z\\\"]\""
 				)))
 				.expect("last handler"),
+
 		"handler rows must sort by Args"
 	);
 
@@ -121,6 +133,7 @@ fn Fn() {
 		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Row{{Surface:\"{C}\""
 		))),
+
 		"shortcut surface absent from the map must not add a row: \
 		 {SurfacesText}"
 	);
@@ -129,6 +142,7 @@ fn Fn() {
 		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Handler{{Surface:\"{C}\""
 		))),
+
 		"shortcut surface absent from the map must not add a handler: \
 		 {SurfacesText}"
 	);
@@ -138,10 +152,15 @@ fn Fn() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
+
 			"2024",
+
 			"--crate-type",
+
 			"lib",
+
 			"--crate-name",
+
 			"Generated",
 		])
 		.arg("-o")
@@ -152,7 +171,9 @@ fn Fn() {
 
 	assert!(
 		Output.status.success(),
+
 		"generated tree with Native handlers must compile:\n{}",
+
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -162,4 +183,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

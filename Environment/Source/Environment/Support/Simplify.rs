@@ -15,6 +15,7 @@
 /// and `Manifest.json` carry plain absolute paths that TypeScript and pnpm
 /// accept. On other hosts the path is unchanged.
 pub(in super::super) fn Fn(Path:PathBuf) -> PathBuf {
+
 	#[cfg(windows)]
 	{
 		let Text = Path.to_string_lossy();

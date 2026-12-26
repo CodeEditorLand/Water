@@ -10,6 +10,7 @@
 /// `Target`, with matching `counts` and flattened `events`.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().unwrap();
 
 	let mut Store = Events::Ledger::Durable::Store::Struct::Open(
@@ -28,11 +29,13 @@ fn Fn() {
 	Store
 		.Append(
 			TargetSession,
+
 			&[
 				Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("A", 1),
 				)
 				.unwrap(),
+
 				Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("B", 1),
 				)
@@ -44,6 +47,7 @@ fn Fn() {
 	Store
 		.Append(
 			ExtraSession,
+
 			&[Events::Record::Row::Struct::From_Value(
 				&crate::Support::EventRow::Fn("C", 11),
 			)

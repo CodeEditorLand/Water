@@ -7,6 +7,7 @@
 
 /// One shape row plus its resolved `$` methods.
 pub(crate) struct Struct {
+
 	/// Exact shape-level surface (`ExtHostRPC/<Shape>`).
 	pub(crate) Surface:String,
 

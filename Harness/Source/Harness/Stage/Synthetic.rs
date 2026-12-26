@@ -32,6 +32,7 @@ pub fn Prepare(
 
 	ServerRoot:&Path,
 ) -> Result<Option<Prepared::Struct>, String> {
+
 	let Schema = WaterDir.join("Schema.json");
 
 	if !Schema.is_file() {

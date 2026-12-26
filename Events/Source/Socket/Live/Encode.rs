@@ -18,8 +18,10 @@ pub fn Fn(
 
 	Row:&crate::Record::Row::Struct,
 ) -> String {
+
 	format!(
 		"{}\n",
+
 		serde_json::json!({
 			"parser": Meta.Parser,
 			"path": Meta.Path,

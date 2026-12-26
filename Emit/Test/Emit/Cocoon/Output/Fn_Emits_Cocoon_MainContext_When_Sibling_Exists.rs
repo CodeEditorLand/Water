@@ -9,10 +9,12 @@
 /// `MainContext.ts` when a Cocoon directory exists.
 #[test]
 fn Fn() {
+
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+
 		Some(&[Surface]),
 	);
 
@@ -25,10 +27,14 @@ fn Fn() {
 
 	crate::Support::Cocoon::Write_Cocoon_RouteState::Fn(
 		&WaterDir,
+
 		&[
 			Surface.to_string(),
+
 			"ExtHostRPC/MainThreadCommandsShape".to_string(),
+
 			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
+
 			"ExtHostRPC/MainThreadThemingShape".to_string(),
 		],
 	);
@@ -47,4 +53,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

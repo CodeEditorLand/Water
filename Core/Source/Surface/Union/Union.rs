@@ -14,6 +14,7 @@ pub fn Fn(
 
 	Right:&BBTreeSet<Surface::Type>,
 ) -> BBTreeSet<Surface::Type> {
+
 	let mut Out = Left.clone();
 
 	Out.extend(Right.iter().cloned());

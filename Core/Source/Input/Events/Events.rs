@@ -21,6 +21,7 @@
 /// Returns `Events_Missing: <harness> and <direct>` when neither path is a
 /// file.
 pub fn Fn(WaterDir:&Path) -> Result<PathBuf, String> {
+
 	let Harness = WaterDir.join("Harness").join("Events.json");
 
 	if Harness.is_file() {
@@ -35,7 +36,9 @@ pub fn Fn(WaterDir:&Path) -> Result<PathBuf, String> {
 
 	Err(format!(
 		"Events_Missing: {} and {}",
+
 		Harness.display(),
+
 		Direct.display()
 	))
 }

@@ -9,6 +9,7 @@
 /// `<Rest>/Target/Microsoft/VSCode` unless `WATER_REBUILD=1`.
 #[test]
 fn Fn() {
+
 	if std::env::var("WATER_REBUILD").ok().as_deref() == Some("1") {
 		return;
 	}

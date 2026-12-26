@@ -9,6 +9,7 @@
 /// `Sources` are written unsorted.
 #[test]
 fn Fn() {
+
 	let (_Temp_A, Dir_A) = crate::Support::Fixture::Fixture::Fn();
 
 	let (_Temp_B, Dir_B) = crate::Support::Fixture::Fixture::Fn();
@@ -35,12 +36,14 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read(Dir_A.join("RouteState.json")).expect("bytes"),
+
 		std::fs::read(Dir_B.join("RouteState.json")).expect("bytes")
 	);
 
 	assert_eq!(
 		crate::Support::Text::Row::Fn(&First, "VSCodeAPI/observed")["Corroboration"]
 			["Sources"],
+
 		json!(["oracle:Test/Configuration", "replay:Replay.json"])
 	);
 }
@@ -48,6 +51,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

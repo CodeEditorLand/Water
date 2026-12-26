@@ -8,6 +8,7 @@
 /// Asserts `Harness/Events.json` wins over the root `Events.json`.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -20,19 +21,23 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Events_Harness::Fn(
 		&Dir,
+
 		&["VSCodeAPI/languages/registerHoverProvider"],
 	);
 
 	crate::Support::Fixture::Write_Events_Root::Fn(
 		&Dir,
+
 		&["completionProvider"],
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(
 			&Reverse::Reverse::Fn::Fn(&Dir).expect("reverse"),
+
 			"/observed"
 		),
+
 		vec!["registerHoverProvider"]
 	);
 }
@@ -40,9 +45,13 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::{Code, JSON};
+
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -54,6 +63,7 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

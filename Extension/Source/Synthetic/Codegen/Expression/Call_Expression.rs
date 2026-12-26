@@ -14,6 +14,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	Expression::new_call_expression(
@@ -22,8 +23,10 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::{
 	ast::{Argument, Expression},
 	builder::AstBuilder,
 };
+
 use oxc_span::SPAN;

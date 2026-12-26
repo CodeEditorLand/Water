@@ -18,15 +18,22 @@ pub(in crate::Source::Graph) fn Fn(
 
 	Out:&mut Resolved,
 ) {
+
 	if let Some((Target_Path, Target_Class)) =
 		Resolve_Class(Module_Path, Type_Name, Modules, 0)
+
 	{
 		Resolve_Class_Member(
 			&Target_Path,
+
 			&Target_Class,
+
 			Method,
+
 			Modules,
+
 			ReturnUsed,
+
 			Out,
 		);
 	} else if let Some(Channel) = Rules::Service_Channel::Fn(Type_Name) {
@@ -44,6 +51,7 @@ pub(in crate::Source::Graph) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

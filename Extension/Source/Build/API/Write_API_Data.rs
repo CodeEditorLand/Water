@@ -16,6 +16,7 @@ pub fn Fn(
 
 	Model:&Schema::Schema::Shape::Model::Struct,
 ) -> Result<(), String> {
+
 	Hosted::JSON::Write::Fn(&Out.join("API.json"), &API_Value::Fn(Model))
 }
 

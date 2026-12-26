@@ -9,6 +9,7 @@
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Per-surface evidence rows, sorted by surface id.
 	pub Surfaces:Vec<Surface_Evidence>,
 
@@ -22,6 +23,7 @@ pub struct Struct {
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{

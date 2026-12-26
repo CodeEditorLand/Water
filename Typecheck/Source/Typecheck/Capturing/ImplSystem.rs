@@ -12,6 +12,7 @@
 //! - `diagnostic_sink` always returns `Some`; the other methods add no policy.
 
 impl System for Struct {
+
 	fn fs(&self) -> Arc<dyn FS> { self.Inner.fs() }
 
 	fn default_library_path(&self) -> &str { self.Inner.default_library_path() }
@@ -58,8 +59,11 @@ use std::{
 };
 
 use tsrs_ast::Diagnostic;
+
 use tsrs_core::P;
+
 use tsrs_execute::tsc::{ReadWriteCloser, System};
+
 use tsrs_vfs::FS;
 
 use super::Struct;

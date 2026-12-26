@@ -10,6 +10,7 @@ pub(in crate::Corroboration) fn Fn(
 
 	Observed:&BBTreeSet<String>,
 ) -> Result<BBTreeSet<String>, String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = Target.join("OracleExecution.json");
@@ -23,6 +24,7 @@ pub(in crate::Corroboration) fn Fn(
 	})?;
 
 	let Some(Cases) = Value.get("cases").and_then(|Item| Item.as_array())
+
 	else {
 		return Ok(Out);
 	};
@@ -57,6 +59,7 @@ pub(in crate::Corroboration) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::{

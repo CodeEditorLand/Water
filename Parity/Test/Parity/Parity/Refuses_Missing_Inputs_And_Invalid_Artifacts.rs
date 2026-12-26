@@ -10,6 +10,7 @@
 /// expected error text.
 #[test]
 fn Fn() {
+
 	// Missing schema.
 	let Root = crate::Support::Model::Fixture::Fn();
 
@@ -17,6 +18,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
@@ -33,6 +35,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
@@ -59,6 +62,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
@@ -89,6 +93,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
@@ -106,6 +111,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[json!({ "Flow": "flow" })],
 	);
 
@@ -113,12 +119,14 @@ fn Fn() {
 
 	assert!(
 		Error.contains("missing string `Port`"),
+
 		"unexpected error: {Error}"
 	);
 
 	// Empty Port.
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("", 1, 0, false)],
 	);
 
@@ -133,11 +141,13 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
 	std::fs::write(
 		Dir.join("Reverse/Mountain/Generated/hoverProvider.rs"),
+
 		"pub const SURFACE: &str = \"completionProvider\";\n",
 	)
 	.expect("write bad stub");
@@ -146,6 +156,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Reverse_Stub_Invalid"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -156,6 +167,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
@@ -168,6 +180,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Reverse_Stub_Missing"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -178,6 +191,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
@@ -202,10 +216,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

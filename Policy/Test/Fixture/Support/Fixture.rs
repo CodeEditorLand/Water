@@ -6,6 +6,7 @@
 //!   contract applies.
 
 pub fn Fn(Name:&str) -> String {
+
 	let Path =
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("Test/Fixtures").join(Name);
 

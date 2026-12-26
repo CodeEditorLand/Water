@@ -9,6 +9,7 @@
 /// C++ sources and installs every hook call site.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("node");
@@ -24,14 +25,19 @@ fn Fn() {
 		std::fs::read_to_string(Repo.join("src/water_hook.h"))
 			.expect("read water_hook.h")
 			.contains("WaterNativeRecord"),
+
 		"water_hook.h does not call WaterNativeRecord"
 	);
 
 	for (File, Marker) in [
 		("src/node_file.cc", "Libuv/fs/open"),
+
 		("src/process_wrap.cc", "Libuv/process_wrap/spawn"),
+
 		("src/spawn_sync.cc", "Libuv/spawn_sync/spawn"),
+
 		("src/pipe_wrap.cc", "Libuv/pipe_wrap/open"),
+
 		("src/tcp_wrap.cc", "Libuv/tcp_wrap/connect"),
 	] {
 		let Text = std::fs::read_to_string(Repo.join(File))
@@ -39,6 +45,7 @@ fn Fn() {
 
 		assert!(
 			Text.contains("#include \"water_hook.h\""),
+
 			"{File} does not include water_hook.h"
 		);
 

@@ -5,12 +5,15 @@
 //! - Leaf `Tests` of `Flow::Selfcheck`; the parent router contract applies.
 
 pub(in crate::Selfcheck) fn Fn() -> Result<String, String> {
+
 	let Manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	if std::env::var_os("WATER_SELFCHECK_TESTS").is_some()
+
 		|| std::env::var_os("CARGO_MANIFEST_DIR")
 			.map(|Dir| Path::new(&Dir) == Manifest)
 			.unwrap_or(false)
+
 	{
 		return Ok("skipped: nested selfcheck".to_string());
 	}
@@ -26,6 +29,7 @@ pub(in crate::Selfcheck) fn Fn() -> Result<String, String> {
 	if !Metadata.status.success() {
 		return Err(format!(
 			"tests metadata failed: {}",
+
 			Tail(&String::from_utf8_lossy(&Metadata.stderr))
 		));
 	}
@@ -98,6 +102,7 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::Selfcheck::{

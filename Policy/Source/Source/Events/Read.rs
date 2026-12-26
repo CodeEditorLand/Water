@@ -6,6 +6,7 @@
 //!   event rows.
 
 pub fn Fn(Path:&Path) -> Result<Vec<Observed_Row>, String> {
+
 	let Text = std::fs::read_to_string(Path).map_err(|Error| {
 		format!("Events_Unreadable: {}: {}", Path.display(), Error)
 	})?;
@@ -16,6 +17,7 @@ pub fn Fn(Path:&Path) -> Result<Vec<Observed_Row>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
 
 use crate::{

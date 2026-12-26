@@ -6,14 +6,17 @@
 //!   applies.
 
 pub fn Fn(Model:&Model) -> BBTreeMap<String, String> {
+
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Interface in &Model.Interfaces {
 		for Field in &Interface.Fields {
 			Out.insert(
 				format!("VSCodeAPI/{}/{}", Interface.Name, Field.Name),
+
 				format!(
 					"field|{}|{}|{}",
+
 					Interface.Name, Field.Name, Field.Type
 				),
 			);
@@ -22,8 +25,10 @@ pub fn Fn(Model:&Model) -> BBTreeMap<String, String> {
 		for Method in &Interface.Methods {
 			Out.insert(
 				format!("VSCodeAPI/{}/{}", Interface.Name, Method.Name),
+
 				format!(
 					"method|{}|{}|{}",
+
 					Interface.Name, Method.Name, Method.Signature
 				),
 			);
@@ -33,11 +38,16 @@ pub fn Fn(Model:&Model) -> BBTreeMap<String, String> {
 	for Method in &Model.Methods {
 		Out.insert(
 			format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name),
+
 			format!(
 				"method|{}|{}|{}|{}",
+
 				Method.Namespace,
+
 				Method.Name,
+
 				Method.Signature,
+
 				Method.Target.join(",")
 			),
 		);
@@ -54,11 +64,16 @@ pub fn Fn(Model:&Model) -> BBTreeMap<String, String> {
 
 		Out.insert(
 			format!("VSCodeAPI/{}/{}", API.Namespace, API.Name),
+
 			format!(
 				"api|{}|{}|{}|{}",
+
 				API.Namespace,
+
 				API.Name,
+
 				API.Returns,
+
 				Params.join(",")
 			),
 		);
@@ -70,9 +85,13 @@ pub fn Fn(Model:&Model) -> BBTreeMap<String, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
+
 use sha2::Digest as _;
+
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Flow::Revision::{

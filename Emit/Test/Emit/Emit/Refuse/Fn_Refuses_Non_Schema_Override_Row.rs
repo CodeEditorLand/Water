@@ -8,15 +8,18 @@
 /// Checks that a non-schema override row is refused before writing.
 #[test]
 fn Fn() {
+
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+
 		Some(&[Surface]),
 	);
 
 	crate::Support::Override::Write_Overrides::Fn(
 		&WaterDir,
+
 		"pub const OVERRIDES:&[Row] = &[Row { Surface: \"BogusSurface\" }];",
 	);
 
@@ -24,11 +27,13 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Non_Schema_Surface:BogusSurface"),
+
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!crate::Support::Override::Generated::Fn(&Mountain).exists(),
+
 		"nothing must be written when an override row is refused"
 	);
 
@@ -38,4 +43,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

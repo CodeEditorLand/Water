@@ -13,11 +13,14 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	let Property = oxc_ast::ast::IdentifierName::new(
 		SPAN,
+
 		Allocator.alloc_str(Name),
+
 		&Builder,
 	);
 
@@ -27,5 +30,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::{ast::Expression, builder::AstBuilder};
+
 use oxc_span::SPAN;

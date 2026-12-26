@@ -9,6 +9,7 @@
 /// bare-namespace members and function overloads in `Types`.
 #[test]
 fn Fn() {
+
 	let Types =
 		Schema::Parse::Types::Fn(&crate::Support::Fixture::Fn("vscode.d.ts"))
 			.expect("fixture vscode.d.ts types parse");
@@ -29,12 +30,18 @@ fn Fn() {
 
 	assert_eq!(
 		Types.Functions,
+
 		vec![
 			"showInformationMessage",
+
 			"showInformationMessage",
+
 			"showTextDocument",
+
 			"openTextDocument",
+
 			"executeCommand",
+
 			"createCommentController",
 		]
 	);

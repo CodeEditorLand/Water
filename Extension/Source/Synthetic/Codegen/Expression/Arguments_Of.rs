@@ -11,6 +11,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> oxc_allocator::Vec<'a, Argument<'a>> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	let mut Arguments:oxc_allocator::Vec<'a, Argument<'a>> =
@@ -24,6 +25,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::{
 	ast::{Argument, Expression},
 	builder::AstBuilder,

@@ -11,6 +11,7 @@
 /// `Container` fallback), and records one `ui/ok` row per driven scenario.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let mut Scenarios:Vec<Value> = Vec::new();
@@ -96,11 +97,13 @@ fn Fn() {
 
 	let Out = crate::Support::Helper::Build_UI_Extension::Fn(
 		Dir.path(),
+
 		Some(&Table),
 	);
 
 	assert!(
 		Out.join("UIScenarios.json").is_file(),
+
 		"build copies UI.json to UIScenarios.json"
 	);
 
@@ -134,12 +137,15 @@ fn Fn() {
 			.iter()
 			.find(|Item| {
 				Item.get("Id").and_then(Value::as_str)
+
 					== Some("command:safe.00")
 			})
 			.expect("safe.00 loaded")
 			.get("Title")
 			.and_then(Value::as_str),
+
 		Some("Safe 00"),
+
 		"first occurrence wins a duplicate Id"
 	);
 
@@ -177,6 +183,7 @@ fn Fn() {
 
 	assert_eq!(
 		Commands, Expected_Commands,
+
 		"kind-based command resolution drives menu and view fallback"
 	);
 
@@ -194,6 +201,7 @@ fn Fn() {
 
 		assert_eq!(
 			Event.get("Port").and_then(Value::as_str),
+
 			Some("VSCodeAPI/commands/executeCommand")
 		);
 
@@ -203,6 +211,7 @@ fn Fn() {
 
 		assert_eq!(
 			Event.get("ArgsText").and_then(Value::as_str),
+
 			Some(Step.as_str())
 		);
 
@@ -213,22 +222,28 @@ fn Fn() {
 				.expect("stack array")
 				.first()
 				.and_then(Value::as_str),
+
 			Some(Step.as_str()),
+
 			"recorded stack carries the scenario Id"
 		);
 	}
 
 	assert_eq!(
 		(&Events[30]).get("ArgsText").and_then(Value::as_str),
+
 		Some("menu:view/title:safe.menu")
 	);
 
 	assert_eq!(
 		(&Events[31]).get("ArgsText").and_then(Value::as_str),
+
 		Some("view:water:panel")
 	);
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use LibraryExtension::Build;

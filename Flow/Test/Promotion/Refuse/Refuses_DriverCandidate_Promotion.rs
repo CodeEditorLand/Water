@@ -9,11 +9,14 @@
 /// through `Promote`'s no-jump rule.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	crate::Support::Write::Fn(
 		&Dir,
+
 		"Policy.json",
+
 		&json!({
 			"surfaces": [
 				{
@@ -36,7 +39,9 @@ fn Fn() {
 
 	crate::Support::Write::Fn(
 		&Dir,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": true,
@@ -51,8 +56,10 @@ fn Fn() {
 	assert_eq!(
 		crate::Support::Row::Fn(
 			&RouteState::Fn::Fn(&Dir).expect("route state"),
+
 			"VSCodeAPI/policyCandidate"
 		)["State"],
+
 		json!("DriverCandidate")
 	);
 
@@ -64,6 +71,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Corroboration, Promotion, RouteState};

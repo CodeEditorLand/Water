@@ -7,6 +7,7 @@
 
 /// One validated `RouteState.json` product row.
 pub(crate) struct Struct {
+
 	/// Whether the row is corroborated (`true` required).
 	pub(crate) Corroborated:bool,
 
@@ -20,4 +21,5 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;

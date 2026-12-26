@@ -23,6 +23,7 @@ pub fn Fn(
 
 	Meta:&BBTreeMap<Surface::Type, Meta::Struct>,
 ) -> Vec<Row::Struct> {
+
 	let mut Rows:Vec<Row::Struct> = Vec::new();
 
 	let mut Seen:BBTreeSet<Surface::Type> = BBTreeSet::new();
@@ -34,8 +35,11 @@ pub fn Fn(
 
 		Rows.push(crate::Join::Row::Fn(
 			Surface,
+
 			true,
+
 			Observed.contains(Surface),
+
 			Meta.get(Surface),
 		));
 	}
@@ -47,8 +51,11 @@ pub fn Fn(
 
 		Rows.push(crate::Join::Row::Fn(
 			Surface,
+
 			false,
+
 			true,
+
 			Meta.get(Surface),
 		));
 	}

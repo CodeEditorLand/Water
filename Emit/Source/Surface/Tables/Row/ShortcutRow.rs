@@ -7,6 +7,7 @@
 
 /// One shortcut entry row: a surface plus one `(Args, Result)` pair.
 pub(crate) struct Struct {
+
 	/// Serialized argument JSON.
 	pub(crate) Args:String,
 
@@ -26,5 +27,7 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;

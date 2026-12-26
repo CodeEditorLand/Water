@@ -8,6 +8,7 @@
 /// One generated `Surfaces.rs` row: provider plus tile and state metadata.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Dispatch provider (`Native`, `Relay`, `Discard`, or `Passthrough`).
 	pub Provider:String,
 

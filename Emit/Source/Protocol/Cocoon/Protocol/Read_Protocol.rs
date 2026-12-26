@@ -7,6 +7,7 @@
 
 /// Reads `proxyOrder` shape names and `shapeMethods` method lists.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
+
 	let Value = Read_JSON(WaterDir, "Protocol.json", "Protocol")?;
 
 	let Order = Value
@@ -53,6 +54,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
 				) {
 					return Err(format!(
 						"Protocol_Invalid:duplicate_method:{}",
+
 						Shape
 					));
 				}
@@ -74,6 +76,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<(String, Vec<String>)>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
 
 use crate::Cocoon::Protocol::Read_JSON::Fn as Read_JSON;

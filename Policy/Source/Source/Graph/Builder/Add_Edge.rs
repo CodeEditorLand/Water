@@ -6,6 +6,7 @@
 //!   contract applies.
 
 impl Struct {
+
 	pub(in crate::Source::Graph) fn Add_Edge(
 		&mut self,
 
@@ -32,6 +33,7 @@ impl Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,
@@ -77,4 +79,5 @@ use crate::{
 		},
 	},
 };
+
 use super::Struct;

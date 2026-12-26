@@ -9,6 +9,7 @@
 /// `extensions.manifest.json`.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().unwrap();
 
 	assert!(!Server::Tree::Reusable_Tree::Fn(Root.path()));

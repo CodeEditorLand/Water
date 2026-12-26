@@ -23,6 +23,7 @@
 ///
 /// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
+
 	let mut Hasher = sha2::Sha256::new();
 
 	for Name in Files::Entries {

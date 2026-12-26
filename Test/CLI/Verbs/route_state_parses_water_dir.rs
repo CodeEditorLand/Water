@@ -8,10 +8,14 @@
 /// `RouteState --WaterDir` parses the water directory flag.
 #[test]
 fn Fn() {
+
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
+
 		"RouteState",
+
 		"--WaterDir",
+
 		"WaterDir",
 	])
 	.expect("parse RouteState");
@@ -28,4 +32,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
+
 use LibraryWater::CLI::{Root, Verb};

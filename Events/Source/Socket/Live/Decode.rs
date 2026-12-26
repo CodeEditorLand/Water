@@ -24,8 +24,11 @@ pub fn Fn(
 	Line:&str,
 ) -> Result<
 	(u32, crate::Ledger::Durable::Meta::Struct, crate::Record::Row::Struct),
+
 	String,
+
 > {
+
 	let Value:serde_json::Value =
 		serde_json::from_str(Line).map_err(|Error| Error.to_string())?;
 
@@ -34,7 +37,9 @@ pub fn Fn(
 			.get("pid")
 			.and_then(|Item| Item.as_u64())
 			.ok_or_else(|| "Live_PID_Missing".to_string())? as u32,
+
 		crate::Ledger::Durable::Meta::Struct::From_Value(&Value)?,
+
 		crate::Record::Row::Struct::From_Value(
 			Value.get("row").ok_or_else(|| "Live_Row_Missing".to_string())?,
 		)?,

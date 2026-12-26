@@ -13,6 +13,7 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	Cases:&[Value],
 ) -> Result<Value, String> {
+
 	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Relative = Events
@@ -24,6 +25,7 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	Digests.insert(
 		"cases".to_string(),
+
 		Hosted::Digest::Bytes::Fn(
 			serde_json::to_string(Cases)
 				.map_err(|Error| Error.to_string())?
@@ -33,11 +35,15 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	for (Key, Name) in [
 		("Policy.json", "Policy.json"),
+
 		("Parity.json", "Parity.json"),
+
 		(
 			"overrideSurfaces",
+
 			"Mountain/Configuration/Override/Water/Surfaces.rs",
 		),
+
 		("surfaces", "Mountain/Configuration/Generated/Water/Surfaces.rs"),
 	] {
 		let Path = WaterDir.join(Name);
@@ -53,4 +59,5 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;

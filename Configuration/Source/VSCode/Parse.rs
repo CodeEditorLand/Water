@@ -75,6 +75,7 @@ mod CountDirs;
 /// when `vscode.d.ts` or `extHost.protocol.ts` cannot be read on the fallback
 /// path, or when `Fabric::Enumerate` rejects the generated weave.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
+
 	let (Dts, Methods, Protocol) = match Facts::Fn(Repo) {
 		Some(Dir) => {
 			let Dts:Schema::Schema::Inventory::Dts::Struct =
@@ -111,6 +112,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	for Method in Methods.iter() {
 		if Known
 			.insert(format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name))
+
 		{
 			Surface.push((Method.Namespace.clone(), Method.Name.clone()));
 		}
@@ -145,6 +147,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	for Entry in Hosted::Walk::Entries::Fn(&Repo.join("extensions")) {
 		let Some(Value) =
 			Hosted::JSON::ReadOptional::Fn(&Entry.join("package.json"))
+
 		else {
 			continue;
 		};
@@ -153,6 +156,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 		if let Some(List) =
 			Value.get("activationEvents").and_then(|Item| Item.as_array())
+
 		{
 			ActivationEvents += List.len();
 		}
@@ -160,24 +164,28 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		if let Some(Contributes) = Value.get("contributes") {
 			if let Some(List) =
 				Contributes.get("commands").and_then(|Item| Item.as_array())
+
 			{
 				Commands += List.len();
 			}
 
 			if let Some(List) =
 				Contributes.get("languages").and_then(|Item| Item.as_array())
+
 			{
 				Languages += List.len();
 			}
 
 			if let Some(List) =
 				Contributes.get("grammars").and_then(|Item| Item.as_array())
+
 			{
 				Grammars += List.len();
 			}
 
 			if let Some(Map) =
 				Contributes.get("menus").and_then(|Item| Item.as_object())
+
 			{
 				for Item in Map.values() {
 					if let Some(List) = Item.as_array() {
@@ -188,6 +196,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 			if let Some(Map) =
 				Contributes.get("views").and_then(|Item| Item.as_object())
+
 			{
 				for Item in Map.values() {
 					if let Some(List) = Item.as_array() {
@@ -330,6 +339,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	for Port in Port.iter() {
 		Selection.insert(
 			Port.ID.clone(),
+
 			(if Port.Techs.iter().any(|Item| Item == "JS") {
 				"JS"
 			} else if Port.Techs.iter().any(|Item| Item == "Node") {

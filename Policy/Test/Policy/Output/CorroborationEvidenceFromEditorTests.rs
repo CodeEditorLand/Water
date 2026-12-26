@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Out = tempfile::tempdir().expect("temp out");
 
 	let Value = Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
@@ -25,6 +26,7 @@ fn Fn() {
 
 		assert!(
 			File.starts_with("src/vs/workbench/api/test/"),
+
 			"unexpected file {File}"
 		);
 
@@ -54,6 +56,7 @@ fn Fn() {
 		.split_whitespace()
 		.collect::<Vec<_>>()
 		.join(" "),
+
 		Sample["text"].as_str().expect("text")
 	);
 }

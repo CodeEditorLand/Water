@@ -13,6 +13,7 @@
 /// What the synthetic stage materialised.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Directory written under the server's `extensions/` tree.
 	pub Path:PathBuf,
 

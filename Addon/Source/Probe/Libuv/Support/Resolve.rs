@@ -2,6 +2,7 @@
 
 /// Resolves the libuv symbol table once per process.
 pub(in crate::Probe::Libuv) fn Fn() -> Option<Symbols> {
+
 	static Resolved:OnceLock<Option<Symbols>> = OnceLock::new();
 
 	*Resolved.get_or_init(|| {
@@ -42,6 +43,8 @@ use std::sync::OnceLock;
 
 #[cfg(unix)]
 use super::Constant::Rtl_Now;
+
 #[cfg(unix)]
 use super::Ffi::{Dlopen, Symbol};
+
 use super::Record::Symbols::Struct as Symbols;

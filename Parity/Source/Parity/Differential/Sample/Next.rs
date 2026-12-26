@@ -7,6 +7,7 @@
 
 /// Deterministic xorshift64* step.
 pub(super) fn Fn(State:&mut u64) -> u64 {
+
 	let mut X = *State;
 
 	X ^= X >> 12;

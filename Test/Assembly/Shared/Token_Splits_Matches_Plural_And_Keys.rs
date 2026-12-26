@@ -8,13 +8,16 @@
 /// Asserts token splitting, plural-tolerant comparison and key extraction.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Token::Tokens::Fn("openTextDocument"),
+
 		vec!["open", "text", "document"]
 	);
 
 	assert_eq!(
 		Token::Tokens::Fn("VSCodeAPI"),
+
 		vec!["v", "s", "code", "a", "p", "i"]
 	);
 
@@ -34,6 +37,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -52,5 +56,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

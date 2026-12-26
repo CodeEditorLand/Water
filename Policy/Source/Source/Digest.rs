@@ -19,6 +19,7 @@ pub mod Text;
 
 /// Lowercase hex sha256 over bytes.
 pub fn Hex(Bytes:&[u8]) -> String {
+
 	let Hash = sha2::Sha256::digest(Bytes);
 
 	Hosted::Hex::Fn(&Hash)

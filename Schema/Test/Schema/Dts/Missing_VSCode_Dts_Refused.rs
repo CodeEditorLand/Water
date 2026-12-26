@@ -8,13 +8,16 @@
 /// Asserts a missing file and a non-vscode module block are refused.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Missing = Dir.path().join("missing.d.ts");
 
 	let Error = Schema::Parse::Fn_With_API::Fn(
 		&crate::Support::Real_Features::Fn(),
+
 		&crate::Support::Real_ExtHost::Fn(),
+
 		&Missing,
 	)
 	.expect_err("missing vscode.d.ts refused");

@@ -11,15 +11,18 @@
 ///
 /// Panics when the real schema files cannot be parsed.
 pub fn Fn() -> Model {
+
 	let Repo = crate::Support::Repo::Fn();
 
 	let Features = Repo.join(concat!(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/",
+
 		"common/services/languageFeatures.ts"
 	));
 
 	let ExtHost = Repo.join(concat!(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/",
+
 		"api/common/extHost.api.impl.ts"
 	));
 
@@ -29,7 +32,11 @@ pub fn Fn() -> Model {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use tempfile::TempDir;
+
 use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
+
 use Hosted::JSON;
+
 use Surface::Surface;

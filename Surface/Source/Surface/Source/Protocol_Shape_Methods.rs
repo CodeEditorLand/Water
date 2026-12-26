@@ -20,6 +20,7 @@
 pub(crate) fn Fn(
 	Editor:&Path,
 ) -> Result<BBTreeMap<String, Vec<String>>, String> {
+
 	let Protocol = Editor
 		.join("vs")
 		.join("workbench")

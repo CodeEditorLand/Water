@@ -7,6 +7,7 @@
 
 /// Reads and validates `<WaterDir>/Protocol.json` into shapes and counts.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Protocol>, String> {
+
 	let Some(Value) =
 		Read_Optional(WaterDir, "Protocol.json", "Protocol_Invalid")?
 	else {
@@ -48,6 +49,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 			if !Seen.insert(Method.clone()) {
 				return Err(format!(
 					"Protocol_Invalid:duplicate_method:{}:{}",
+
 					Name, Method
 				));
 			}
@@ -88,14 +90,18 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 
 		ProxyIdentifiers:Count_Field(
 			&Value,
+
 			"proxyIdentifiers",
+
 			"Protocol_Invalid",
 		)?
 		.unwrap_or(0),
 
 		RegisterMethods:Count_Field(
 			&Value,
+
 			"registerMethods",
+
 			"Protocol_Invalid",
 		)?
 		.unwrap_or(0),
@@ -114,7 +120,9 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Protocol>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::{

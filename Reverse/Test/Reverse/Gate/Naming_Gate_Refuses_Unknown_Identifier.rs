@@ -9,12 +9,14 @@
 /// without case folding or token overlap.
 #[test]
 fn Fn() {
+
 	let Model = crate::Support::Fixture::Model::Fn();
 
 	let Symbols = Symbols::Fn(&Model);
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
+
 		"fetchTasks".to_string(),
 	]);
 
@@ -43,17 +45,20 @@ fn Fn() {
 
 	assert!(
 		Error.contains("not a valid Rust identifier"),
+
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!Error.contains("not a declared surface"),
+
 		"unexpected error: {Error}"
 	);
 
 	// Normalization is exact: no case folding, no token overlap.
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/languages/registerHoverProvider", &Symbols),
+
 		Some("registerHoverProvider".to_string())
 	);
 
@@ -61,34 +66,41 @@ fn Fn() {
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/tasks/fetchTasks", &Union),
+
 		Some("VSCodeAPI/tasks/fetchTasks".to_string())
 	);
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/languages/registerHoverProvider", &Union),
+
 		Some("registerHoverProvider".to_string())
 	);
 
 	assert_eq!(
 		Normalize::Fn("hoverProvider", &Symbols),
+
 		Some("hoverProvider".into())
 	);
 
 	assert_eq!(
 		Normalize::Fn(
 			"VSCodeAPI/languages/registerHoverProviderExtra",
+
 			&Symbols
 		),
+
 		None
 	);
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/languages/registerhoverprovider", &Symbols),
+
 		None
 	);
 
 	assert_eq!(
 		Normalize::Fn("VSCodeAPI/window/registerHoverProvider", &Symbols),
+
 		Some("registerHoverProvider".to_string())
 	);
 
@@ -115,9 +127,13 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::{Code, JSON};
+
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -129,6 +145,7 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

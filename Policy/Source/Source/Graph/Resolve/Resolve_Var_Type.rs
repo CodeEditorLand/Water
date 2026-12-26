@@ -14,6 +14,7 @@ pub(in crate::Source::Graph) fn Fn(
 
 	Depth:usize,
 ) -> Option<Resolved_Type> {
+
 	if Depth > 8 {
 		return None;
 	}
@@ -22,6 +23,7 @@ pub(in crate::Source::Graph) fn Fn(
 		Var_Init::New(Class) | Var_Init::Type(Class) => {
 			if let Some((Target_Path, Target_Class)) =
 				Resolve_Class(Module_Path, Class, Modules, 0)
+
 			{
 				Some(Resolved_Type::Instance(Target_Path, Target_Class))
 			} else if Init_Is_Type(Init) {
@@ -34,6 +36,7 @@ pub(in crate::Source::Graph) fn Fn(
 		Var_Init::Get(Interface) => {
 			if let Some((Target_Path, Target_Class)) =
 				Resolve_Class(Module_Path, Interface, Modules, 0)
+
 			{
 				Some(Resolved_Type::Instance(Target_Path, Target_Class))
 			} else {
@@ -48,12 +51,14 @@ pub(in crate::Source::Graph) fn Fn(
 		Var_Init::Call(Function_Name) => {
 			if let Some((Target_Path, Target_Name)) =
 				Resolve_Function(Module_Path, Function_Name, Modules, Depth + 1)
+
 			{
 				if let Some(Target) = Modules.get(&Target_Path) {
 					if let Some(Function) = Target.Functions.get(&Target_Name) {
 						if let Some(Class) = &Function.Returns_New {
 							if let Some((Class_Path, Class_Name)) =
 								Resolve_Class(&Target_Path, Class, Modules, 0)
+
 							{
 								return Some(Resolved_Type::Instance(
 									Class_Path, Class_Name,
@@ -72,6 +77,7 @@ pub(in crate::Source::Graph) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,
@@ -116,4 +122,5 @@ use crate::{
 		},
 	},
 };
+
 use self::Fn as Resolve_Var_Type;

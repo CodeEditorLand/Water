@@ -10,21 +10,34 @@
 /// maps to a preset, tier-only leaves the route unchanged).
 pub const Const:[(&str, Option<&str>); 13] = [
 	("Bundled", Some("Bundled")),
+
 	("Diagnostics", None),
+
 	("Extensions", None),
+
 	("Full", None),
+
 	("Node", None),
+
 	("NodeFirst", None),
+
 	("PostHog", None),
+
 	("Production", None),
+
 	("Production.Node", None),
+
 	("Production.Shim", None),
+
 	("RustOnly", None),
+
 	("Shim", None),
+
 	("Telemetry", None),
 ];
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::Surface::RouteRecord::{

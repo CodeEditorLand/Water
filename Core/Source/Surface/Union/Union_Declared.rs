@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<Surface::Type>,
 ) -> BBTreeSet<Surface::Type> {
+
 	let Aliases = crate::Surface::Dictionary::Aliases::Fn(Model, Dictionary);
 
 	let mut Out = crate::Surface::Schema::Declared::Fn(Model);
@@ -31,6 +32,7 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::Identity::Surface;

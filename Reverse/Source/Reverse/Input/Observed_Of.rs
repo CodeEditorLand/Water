@@ -13,6 +13,7 @@ pub(in crate::Reverse) fn Fn(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> Result<(BBTreeSet<String>, BBTreeSet<String>), String> {
+
 	let Path = Core::Input::Events::Events::Fn(WaterDir)?;
 
 	let Text = Hosted::File::Read::Fn(&Path)
@@ -32,7 +33,9 @@ pub(in crate::Reverse) fn Fn(
 			|| {
 				format!(
 					"{}: event {} missing string `Port`",
+
 					Path.display(),
+
 					Index
 				)
 			},
@@ -41,7 +44,9 @@ pub(in crate::Reverse) fn Fn(
 		if Port.is_empty() {
 			return Err(format!(
 				"{}: event {} has an empty `Port`",
+
 				Path.display(),
+
 				Index
 			));
 		}

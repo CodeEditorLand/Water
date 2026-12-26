@@ -9,11 +9,14 @@
 /// becomes `Corroborated`, never `ProductTile`.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Fixture::Fn();
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir,
+
 		"Corroboration.json",
+
 		&json!([
 			{
 				"Agree": true,
@@ -75,11 +78,13 @@ fn Fn() {
 
 	assert_eq!(
 		Observed["Witness"],
+
 		json!("oracle test and replay agree with the probe event")
 	);
 
 	assert_eq!(
 		Observed["Corroboration"]["Sources"],
+
 		json!(["oracle:Test/Configuration", "replay:Replay.json"])
 	);
 
@@ -99,6 +104,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

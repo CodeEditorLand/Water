@@ -18,6 +18,7 @@ pub fn Fn(
 
 	Fallback:&Path,
 ) -> Result<String, String> {
+
 	let Given = Given.trim();
 
 	if !Given.is_empty() {
@@ -32,7 +33,9 @@ pub fn Fn(
 
 	for Candidate in [
 		WaterDir.join("probe.node"),
+
 		WaterDir.join("debug").join("probe.node"),
+
 		Fallback.to_path_buf(),
 	] {
 		if Candidate.is_file() {

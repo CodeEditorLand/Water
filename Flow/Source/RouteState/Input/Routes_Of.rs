@@ -6,6 +6,7 @@
 //!   applies.
 
 pub(in crate::RouteState) fn Fn(Target:&Path) -> Result<Vec<Value>, String> {
+
 	let Policy_Path = Target.join("Policy.json");
 
 	let mut Raw:Vec<Value> = Vec::new();
@@ -18,10 +19,12 @@ pub(in crate::RouteState) fn Fn(Target:&Path) -> Result<Vec<Value>, String> {
 				format!("RouteState refused: Policy_Unreadable: {Error}")
 			})?
 			.get("routes")
+
 		{
 			let Some(Rows) = Routes_Value.as_array() else {
 				return Err(format!(
 					"RouteState refused: {}: `routes` must be an array",
+
 					Policy_Path.display()
 				));
 			};
@@ -33,6 +36,7 @@ pub(in crate::RouteState) fn Fn(Target:&Path) -> Result<Vec<Value>, String> {
 						.and_then(Value::as_str)
 						.map(|Text| !Text.trim().is_empty())
 						.unwrap_or(false)
+
 					{
 						return Err(format!(
 							"RouteState refused: {}: route row {Index} \
@@ -103,6 +107,7 @@ pub(in crate::RouteState) fn Fn(Target:&Path) -> Result<Vec<Value>, String> {
 			.and_then(Value::as_str)
 			.map(|Text| !Text.is_empty())
 			.unwrap_or(false)
+
 		{
 			Text("Strategy")
 		} else if Status == "Valid" {
@@ -165,6 +170,7 @@ pub(in crate::RouteState) fn Fn(Target:&Path) -> Result<Vec<Value>, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::RouteState::{

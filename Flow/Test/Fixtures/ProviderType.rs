@@ -13,6 +13,7 @@
 /// Provider kinds used by the flow test fixture.
 #[repr(u8)]
 pub enum Enum {
+
 	/// Completion provider.
 	Completion = 0,
 

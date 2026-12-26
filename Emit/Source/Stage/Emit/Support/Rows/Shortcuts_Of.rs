@@ -16,6 +16,7 @@
 pub(in super::super::super) fn Fn(
 	WaterDir:&Path,
 ) -> Result<BBTreeMap<String, ShortcutRow::Struct>, String> {
+
 	let Path = WaterDir.join("Shortcuts.json");
 
 	let Some(Text) = Hosted::File::ReadOptional::Fn(&Path) else {
@@ -37,10 +38,12 @@ pub(in super::super::super) fn Fn(
 			Item.get("Surface").and_then(|Item| Item.as_str()).unwrap_or("");
 
 		if Surface.is_empty()
+
 			|| Item
 				.get("Provider")
 				.and_then(|Item| Item.as_str())
 				.unwrap_or("Native")
+
 				!= "Native"
 		{
 			continue;
@@ -77,6 +80,7 @@ pub(in super::super::super) fn Fn(
 
 			Row.Entries.insert((
 				Args.to_string(),
+
 				Entry
 					.get("Result")
 					.and_then(|Item| Item.as_str())

@@ -9,6 +9,7 @@
 /// before writing.
 #[test]
 fn Fn() {
+
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -47,6 +48,7 @@ fn Fn() {
 		Error.contains(
 			"Policy_Invalid:witness:ExtHostRPC/MainThreadCommandsShape"
 		),
+
 		"unexpected error: {Error}"
 	);
 
@@ -72,6 +74,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Events_Invalid:events"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -79,6 +82,7 @@ fn Fn() {
 
 	assert!(
 		!Cocoon.join("Configuration/Generated/MainContext.ts").exists(),
+
 		"malformed inputs must not write MainContext.ts"
 	);
 }
@@ -86,4 +90,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

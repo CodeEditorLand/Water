@@ -8,14 +8,23 @@
 /// Interactive VS Code API names corroborated from tests.
 pub(in crate::Evidence::Corroborate) const Const:[&str; 10] = [
 	"showInformationMessage",
+
 	"showWarningMessage",
+
 	"showErrorMessage",
+
 	"showQuickPick",
+
 	"showInputBox",
+
 	"createQuickPick",
+
 	"createInputBox",
+
 	"showWorkspaceFolderPick",
+
 	"showOpenDialog",
+
 	"showSaveDialog",
 ];
 
@@ -30,8 +39,11 @@ use oxc_ast::ast::{
 	TSTypeName,
 	TSTypeReference,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

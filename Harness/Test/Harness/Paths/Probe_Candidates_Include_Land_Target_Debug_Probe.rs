@@ -9,6 +9,7 @@
 /// `debug/probe.node` and include the Land debug probe.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().unwrap();
 
 	let Candidates = Probe::Candidates::Fn(Root.path());

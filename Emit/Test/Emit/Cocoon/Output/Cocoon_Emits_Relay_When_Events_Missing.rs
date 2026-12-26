@@ -10,6 +10,7 @@
 /// `Rest:extHost.protocol:` evidence.
 #[test]
 fn Fn() {
+
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -28,6 +29,7 @@ fn Fn() {
 	assert_eq!(
 		Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 			.expect("emit cocoon"),
+
 		1
 	);
 
@@ -38,10 +40,15 @@ fn Fn() {
 
 	for Marker in [
 		"export const RELAY_COUNT = 4;",
+
 		"export const UPSTREAM_COUNT = 0;",
+
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$executeCommand",
+
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools",
+
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$getCommands",
+
 		"Rest:extHost.protocol:ExtHostRPC/MainThreadCommandsShape/$registerCommand",
 	] {
 		assert!(Text.contains(Marker), "missing {Marker} in:\n{Text}");
@@ -49,6 +56,7 @@ fn Fn() {
 
 	assert!(
 		!Text.contains("observed:Harness/Events.json:"),
+
 		"missing Events.json must not produce observed evidence"
 	);
 }
@@ -56,4 +64,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

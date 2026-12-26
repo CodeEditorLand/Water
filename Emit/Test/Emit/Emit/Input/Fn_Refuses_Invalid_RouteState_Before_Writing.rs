@@ -8,15 +8,18 @@
 /// Checks the product gate refuses malformed and uncorroborated ledgers.
 #[test]
 fn Fn() {
+
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+
 		Some(&[Surface]),
 	);
 
 	std::fs::write(
 		WaterDir.join("RouteState.json"),
+
 		serde_json::to_string_pretty(&serde_json::json!({
 			"counts": { "ProductTile": 1, "total": 1 },
 			"schema": "RouteState/0.0.1",
@@ -40,6 +43,7 @@ fn Fn() {
 		Error.contains(
 			"RouteState_Invalid:product_tile_requires_corroboration_and_gate:"
 		),
+
 		"unexpected error: {Error}"
 	);
 
@@ -60,4 +64,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

@@ -11,8 +11,10 @@
 ///
 /// Returns the write error of `Hosted::JSON::Write`.
 pub fn Fn(Out:&Path, Surfaces:&[Policy_Surface]) -> Result<(), String> {
+
 	Hosted::JSON::Write::Fn(
 		&Out.join("FuzzSkip.json"),
+
 		&Policy_Value::Fn(Surfaces),
 	)
 }

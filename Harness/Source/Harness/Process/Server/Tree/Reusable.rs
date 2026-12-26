@@ -8,7 +8,9 @@
 /// True when the built server tree can be reused (`WATER_REBUILD=1` forces a
 /// rebuild).
 pub fn Fn(RestRoot:&Path) -> bool {
+
 	if std::env::var("WATER_REBUILD").map(|Value| Value == "1").unwrap_or(false)
+
 	{
 		return false;
 	}

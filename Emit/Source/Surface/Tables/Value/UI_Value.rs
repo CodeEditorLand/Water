@@ -7,6 +7,7 @@
 
 /// Composes one UI scenario row as a typed inline object value.
 pub(crate) fn Fn(Row:&UIRow) -> Syntactic::TypeScript::Model::Value::Enum {
+
 	let mut Fields:Vec<(String, Value)> =
 		vec![("command".to_string(), Value::String(Row.Command.clone()))];
 
@@ -42,7 +43,9 @@ pub(crate) fn Fn(Row:&UIRow) -> Syntactic::TypeScript::Model::Value::Enum {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::Row::UIRow::Struct as UIRow;

@@ -7,6 +7,7 @@
 
 /// Runs the compiled UI runner against `Out/extension.js` and parses its JSON.
 pub fn Fn(Dir:&std::path::Path, Out:&std::path::Path) -> Value {
+
 	let Runner = Dir.join("UIRunner.js");
 
 	std::fs::write(&Runner, crate::Support::Compiled::UI_Runner_JS::Const)
@@ -22,7 +23,9 @@ pub fn Fn(Dir:&std::path::Path, Out:&std::path::Path) -> Value {
 
 	assert!(
 		Output.status.success(),
+
 		"UI runner failed: {}",
+
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -31,5 +34,7 @@ pub fn Fn(Dir:&std::path::Path, Out:&std::path::Path) -> Value {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use LibraryExtension::Build;

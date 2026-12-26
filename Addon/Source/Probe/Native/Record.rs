@@ -22,6 +22,7 @@
 /// Records one native operation row into the ring, live socket, and durable
 /// store when armed.
 pub fn Fn(Port:&str, Args:&str, Result:&str, Error:bool) -> Result<(), String> {
+
 	if !Events::Ring::Armed::Get::Fn() {
 		return Ok(());
 	}

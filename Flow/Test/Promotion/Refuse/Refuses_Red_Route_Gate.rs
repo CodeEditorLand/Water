@@ -8,6 +8,7 @@
 /// Proves a red route gate is refused before any promotion.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Prepared::Fn();
 
 	let Path = Dir.join("Coverage.json");
@@ -27,6 +28,7 @@ fn Fn() {
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("RouteState.json")).expect("ledger")["counts"]
 			["ProductTile"],
+
 		json!(0)
 	);
 }
@@ -34,6 +36,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Corroboration, Promotion, RouteState};

@@ -13,6 +13,7 @@
 /// Optional metadata used to fill a joined row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Struct {
+
 	/// Callable or field.
 	pub Kind:Kind::Enum,
 

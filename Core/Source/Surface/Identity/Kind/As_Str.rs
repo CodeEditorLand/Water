@@ -10,6 +10,7 @@
 //! - Pure label lookup; it does not parse labels back.
 
 impl Enum {
+
 	/// Stable lowercase label for reports.
 	pub fn As_Str(self) -> &'static str {
 		match self {

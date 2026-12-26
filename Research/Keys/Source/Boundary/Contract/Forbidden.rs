@@ -8,10 +8,16 @@
 /// Forbidden tokens in product manifests and product source trees.
 pub const Const:&[&str] = &[
 	"Research/Keys",
+
 	"ResearchKeys",
+
 	"Keys.json",
+
 	"Keys.rs",
+
 	"@codeeditorland/research",
+
 	"@codeeditorland/keys",
+
 	"research-keys",
 ];

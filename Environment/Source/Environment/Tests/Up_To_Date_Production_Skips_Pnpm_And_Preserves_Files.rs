@@ -11,6 +11,7 @@
 /// Checks that an up-to-date environment skips pnpm and preserves files.
 #[test]
 fn Fn() {
+
 	let Root = Scratch("uptodate");
 
 	let Editor = Root.join("Editor");
@@ -19,6 +20,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Editor.join("package.json"),
+
 		&serde_json::json!({ "dependencies": { "left-pad": "1.0.0" } }),
 	)
 	.unwrap();
@@ -42,6 +44,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Out.join("Manifest.json"),
+
 		&Manifest::Fn(&EditorAbs, "production", 2, &Roots),
 	)
 	.unwrap();
@@ -56,12 +59,14 @@ fn Fn() {
 
 	assert_eq!(
 		Up_To_Date::Fn(&Out, &Package, "production", &EditorAbs, &Roots, &[]),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Up_To_Date::Fn(
 			&Out,
+
 			&serde_json::json!({
 				"dependencies": { "left-pad": "2.0.0" },
 				"devDependencies": {},
@@ -69,11 +74,16 @@ fn Fn() {
 				"private": true,
 				"version": "1.0.0"
 			}),
+
 			"production",
+
 			&EditorAbs,
+
 			&Roots,
+
 			&[]
 		),
+
 		None
 	);
 
@@ -81,6 +91,7 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Hosted::{File, JSON};
 
 use super::{

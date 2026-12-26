@@ -6,6 +6,7 @@
 //!   contract applies.
 
 impl Struct {
+
 	/// A guard that owns no socket (non-unix or tests).
 	pub fn Empty() -> Self { Self { Sender:None, Task:None, Socket:None } }
 }

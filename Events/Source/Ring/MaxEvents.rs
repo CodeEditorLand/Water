@@ -15,6 +15,7 @@
 
 /// Returns the maximum number of rows kept in memory.
 pub fn Fn() -> usize {
+
 	std::env::var("WATER_MAX_EVENTS")
 		.ok()
 		.and_then(|Item| Item.parse::<usize>().ok())

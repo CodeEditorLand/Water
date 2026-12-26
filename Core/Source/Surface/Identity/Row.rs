@@ -14,6 +14,7 @@
 /// One deterministic surface row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Struct {
+
 	/// Full surface identity.
 	pub Surface:Surface::Type,
 

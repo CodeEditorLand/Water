@@ -10,10 +10,12 @@
 /// `Synthetic_Manifest_Invalid`.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().unwrap();
 
 	assert_eq!(
 		Activate::Data::Extension_Description::Fn(Root.path()).unwrap_err(),
+
 		"Synthetic_Manifest_Missing"
 	);
 
@@ -21,6 +23,7 @@ fn Fn() {
 
 	assert_eq!(
 		Activate::Data::Extension_Description::Fn(Root.path()).unwrap_err(),
+
 		"Synthetic_Manifest_Invalid"
 	);
 }

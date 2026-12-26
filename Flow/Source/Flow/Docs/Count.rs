@@ -11,6 +11,7 @@
 
 /// Counts an array or number field, defaulting to zero.
 pub(super) fn Fn(Value:&Value, Name:&str) -> usize {
+
 	match Value.get(Name) {
 		Some(Value::Array(Items)) => Items.len(),
 

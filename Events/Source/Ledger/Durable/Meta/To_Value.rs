@@ -10,6 +10,7 @@
 //! - Emits every field verbatim.
 
 impl Struct {
+
 	/// Wire object for session metadata.
 	pub fn To_Value(&self) -> serde_json::Value {
 		serde_json::json!({

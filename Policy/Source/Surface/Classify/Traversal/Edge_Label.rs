@@ -12,13 +12,18 @@ pub(in crate::Surface::Classify) fn Fn(
 
 	Edge:&Edge,
 ) -> String {
+
 	let Sources:Vec<&str> = Edge.Sources.iter().map(String::as_str).collect();
 
 	format!(
 		"{} -> {} [{}; returnUsed={}]",
+
 		From,
+
 		To,
+
 		if Sources.is_empty() { "none".to_string() } else { Sources.join(",") },
+
 		Edge.ReturnUsed
 	)
 }
@@ -26,6 +31,7 @@ pub(in crate::Surface::Classify) fn Fn(
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{

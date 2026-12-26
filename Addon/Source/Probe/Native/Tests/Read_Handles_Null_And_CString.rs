@@ -3,6 +3,7 @@
 /// Null and valid C strings both decode without panicking.
 #[test]
 fn Fn() {
+
 	assert_eq!(unsafe { super::super::Read::Fn(std::ptr::null()) }, "");
 
 	assert_eq!(
@@ -11,6 +12,7 @@ fn Fn() {
 				CString::new("Libuv/fs/open").unwrap().as_ptr(),
 			)
 		},
+
 		"Libuv/fs/open"
 	);
 }

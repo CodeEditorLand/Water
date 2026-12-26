@@ -9,16 +9,20 @@
 /// counts, digest, lookup and module index that compile.
 #[test]
 fn Fn() {
+
 	let Routes = crate::Support::Fixture::Fixture_Routes::Fn();
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&["VSCodeAPI/window/showInformationMessage"],
+
 		Some(&Routes),
 	);
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+
 		6,
+
 		"1 surface + contract + module + matrix + route + surfaces"
 	);
 
@@ -43,7 +47,9 @@ fn Fn() {
 
 	assert_eq!(
 		Artifacts,
+
 		crate::Support::Text::Checked_Artifacts::Fn(),
+
 		"reverse artifact list must come from the reverse pass output"
 	);
 
@@ -51,12 +57,15 @@ fn Fn() {
 
 	assert_eq!(
 		Summary["reverse"]["artifacts"],
+
 		crate::Support::Text::Checked_Summary::Fn()["reverse"]["artifacts"],
+
 		"emitted reverse artifacts must keep the 7 checked-in paths"
 	);
 
 	assert_eq!(
 		Summary["route"]["counts"]["total"].as_u64(),
+
 		Some(Selection.Total as u64)
 	);
 
@@ -68,12 +77,19 @@ fn Fn() {
 
 	for Field in [
 		"pubstructRow",
+
 		"pubconstROUTES:&[Row]=&[",
+
 		"pubconstINVARIANTS:&[&str]=&[",
+
 		"pubconstCOUNT:usize=4usize;",
+
 		"pubconstTOTAL_COUNT:usize=6usize;",
+
 		"pubconstINVALID_COUNT:usize=1usize;",
+
 		"pubconstDIGEST:&str",
+
 		"pubfnFind(ID:&str)->Option<&'staticRow>",
 	] {
 		assert!(Flat.contains(Field), "missing {Field}: {Text}");
@@ -88,6 +104,7 @@ fn Fn() {
 			 Reason:\"Tauri webview + vanilla Node server; verified HTTP 200\",\
 			 Evidence:\"Route-Matrix-2026-12-18.md §2 R2\",}"
 		)),
+
 		"{Text}"
 	);
 
@@ -112,6 +129,7 @@ fn Fn() {
 			 State:\"DriverCandidate\",Reason:\"profile maps Sidecar\",\
 			 Evidence:\"Route-Matrix-2026-12-18.md §5\",}"
 		)),
+
 		"{Text}"
 	);
 
@@ -123,11 +141,13 @@ fn Fn() {
 			 State:\"DriverCandidate\",Reason:\"overlay maps Bundled\",\
 			 Evidence:\"Variants-2026-12-18.md §6\",}"
 		)),
+
 		"{Text}"
 	);
 
 	assert!(
 		!Flat.contains(&crate::Support::Text::Squash::Fn("Row{ID:\"R4\"")),
+
 		"gate route must not enter the product table: {Text}"
 	);
 
@@ -135,6 +155,7 @@ fn Fn() {
 		!Flat.contains(&crate::Support::Text::Squash::Fn(
 			"Row{ID:\"Combination/Electron"
 		)),
+
 		"invalid combination must not enter the product table: {Text}"
 	);
 
@@ -143,6 +164,7 @@ fn Fn() {
 			"\"Invalid_Route: Shell=Electron: Workbench=Static cannot use \
 			 Shell=Electron\""
 		)),
+
 		"invalid combination reason must be preserved in INVARIANTS: {Text}"
 	);
 
@@ -165,6 +187,7 @@ fn Fn() {
 				< Flat
 					.find(&crate::Support::Text::Squash::Fn("Row{ID:\"R2\""))
 					.expect("route row"),
+
 		"route rows must be sorted by ID: {Text}"
 	);
 
@@ -179,6 +202,7 @@ fn Fn() {
 		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(
 			"#[path = \"Route.rs\"]"
 		)),
+
 		"{Module}"
 	);
 
@@ -189,10 +213,15 @@ fn Fn() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
+
 			"2024",
+
 			"--crate-type",
+
 			"lib",
+
 			"--crate-name",
+
 			"GeneratedRoute",
 		])
 		.arg("-o")
@@ -203,7 +232,9 @@ fn Fn() {
 
 	assert!(
 		Output.status.success(),
+
 		"generated tree with Route.rs must compile:\n{}",
+
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -213,5 +244,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Emit::Route;

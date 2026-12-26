@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 impl Struct {
+
 	/// Kills the whole process tree and reaps the child; idempotent.
 	///
 	/// # Errors
@@ -82,4 +83,5 @@ impl Struct {
 use std::time::Instant;
 
 use super::Struct;
+
 use crate::Harness::Process::Child::Contract::{Grace, Poll};

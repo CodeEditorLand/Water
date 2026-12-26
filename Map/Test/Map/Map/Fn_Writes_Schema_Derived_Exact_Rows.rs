@@ -9,6 +9,7 @@
 /// file or manual provenance.
 #[test]
 fn Fn() {
+
 	let First = "VSCodeAPI/languages/registerHoverProvider";
 
 	let Second = "VSCodeAPI/tasks/fetchTasks";
@@ -52,21 +53,25 @@ fn Fn() {
 
 		assert_eq!(
 			Keys,
+
 			BBTreeSet::from(["candidate", "match", "score", "surface", "tile"])
 		);
 
 		assert_eq!(
 			Row.get("candidate").and_then(|Item| Item.as_str()),
+
 			Some(Surface)
 		);
 
 		assert_eq!(
 			Row.get("tile").and_then(|Item| Item.as_str()),
+
 			Some(format!("Mountain/{Surface}").as_str())
 		);
 
 		assert_eq!(
 			Row.get("match").and_then(|Item| Item.as_str()),
+
 			Some("exact")
 		);
 
@@ -79,6 +84,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use tempfile::TempDir;
+
 use Map::Map;
+
 use Hosted::JSON;

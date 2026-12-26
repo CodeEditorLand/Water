@@ -11,6 +11,7 @@
 //! - Silently ignores malformed lines and does not report them.
 
 impl Struct {
+
 	/// Replays journal lines into the tables; malformed/truncated lines are
 	/// ignored so a crash-torn tail does not block reopening.
 	pub(super) fn Replay(&mut self, Text:&str) {
@@ -22,6 +23,7 @@ impl Struct {
 			}
 
 			let Ok(Value) = serde_json::from_str::<serde_json::Value>(Line)
+
 			else {
 				continue;
 			};
@@ -30,6 +32,7 @@ impl Struct {
 				Some("session") => {
 					let Some(ID) =
 						Value.get("id").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
@@ -48,12 +51,14 @@ impl Struct {
 				Some("event") => {
 					let Some(Session) =
 						Value.get("session").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
 
 					let Some(Seq) =
 						Value.get("seq").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
@@ -64,6 +69,7 @@ impl Struct {
 
 					let Ok(Row) =
 						crate::Record::Row::Struct::From_Value(Row_Value)
+
 					else {
 						continue;
 					};
@@ -84,12 +90,14 @@ impl Struct {
 				Some("cursor") => {
 					let Some(Session) =
 						Value.get("session").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};
 
 					let Some(Cursor) =
 						Value.get("cursor").and_then(|Item| Item.as_u64())
+
 					else {
 						continue;
 					};

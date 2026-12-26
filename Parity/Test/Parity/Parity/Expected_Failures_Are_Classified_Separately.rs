@@ -10,49 +10,75 @@
 /// classify as `mismatch`.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&vec![
 			// Expected probe failures: fuzz/ui/synthetic fail flows.
 			crate::Support::Events::Event_Flow::Fn(
 				"VSCodeAPI/languages/registerHoverProvider",
+
 				4,
+
 				0,
+
 				true,
+
 				"fuzz/fail",
 			),
+
 			crate::Support::Events::Event_Flow::Fn(
 				"setNotebookTypeResolver",
+
 				2,
+
 				0,
+
 				true,
+
 				"ui/fail",
 			),
+
 			crate::Support::Events::Event_Flow::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
+
 				3,
+
 				0,
+
 				true,
+
 				"synthetic/fail",
 			),
+
 			// Expected failure alongside a successful call still counts
 			// expected.
 			crate::Support::Events::Event_Flow::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
+
 				1,
+
 				0,
+
 				true,
+
 				"fuzz/fail",
 			),
+
 			crate::Support::Events::Event_Flow::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
+
 				1,
+
 				0,
+
 				false,
+
 				"fuzz/ok",
 			),
 		],
@@ -68,10 +94,14 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/expected"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"registerHoverProvider",
+
 			"setNotebookTypeResolver"
 		]
 	);
@@ -86,26 +116,41 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&vec![
 			crate::Support::Events::Event_Flow::Fn(
 				"VSCodeAPI/languages/registerHoverProvider",
+
 				4,
+
 				0,
+
 				true,
+
 				"flow",
 			),
+
 			crate::Support::Events::Event_Flow::Fn(
 				"setNotebookTypeResolver",
+
 				2,
+
 				4,
+
 				false,
+
 				"flow",
 			),
+
 			crate::Support::Events::Event_Flow::Fn(
 				"setNotebookTypeResolver",
+
 				2,
+
 				8,
+
 				false,
+
 				"flow",
 			),
 		],
@@ -121,6 +166,7 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/mismatch"),
+
 		vec!["registerHoverProvider", "setNotebookTypeResolver"]
 	);
 }
@@ -128,10 +174,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -6,6 +6,7 @@
 //!   assertions and `await`.
 
 pub fn Fn<'a>(mut Expression:&'a Expression<'a>) -> &'a Expression<'a> {
+
 	loop {
 		match Expression {
 			Expression::ParenthesizedExpression(Paren) => {
@@ -38,7 +39,9 @@ pub fn Fn<'a>(mut Expression:&'a Expression<'a>) -> &'a Expression<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	ArrowFunctionBody,
@@ -69,9 +72,13 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::GetSpan;
+
 use oxc_syntax::scope::ScopeFlags;
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

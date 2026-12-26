@@ -9,6 +9,7 @@
 /// probe with `Probe_Missing:<path>` and writes no `Flow.json`.
 #[test]
 fn Fn() {
+
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
 	let Expected = Dir.join("debug").join("probe.node");
@@ -18,12 +19,15 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Probe_Missing:"),
+
 		"expected typed Probe_Missing error: {Error}"
 	);
 
 	assert!(
 		Error.contains(&Expected.display().to_string()),
+
 		"expected missing probe path {}: {Error}",
+
 		Expected.display()
 	);
 
@@ -31,19 +35,24 @@ fn Fn() {
 
 	let Error = Flow::Flow::Entry::Live_Probe::Fn(
 		&Editor,
+
 		&Dir,
+
 		2,
+
 		&Explicit.to_string_lossy(),
 	)
 	.expect_err("live flow must refuse an explicit missing probe");
 
 	assert!(
 		Error.contains(&format!("Probe_Missing:{}", Explicit.display())),
+
 		"expected explicit probe path: {Error}"
 	);
 
 	assert!(
 		!Dir.join("Flow.json").is_file(),
+
 		"probe refusal must happen before writing Flow.json"
 	);
 }
@@ -51,9 +60,13 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::Selfcheck;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

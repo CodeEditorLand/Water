@@ -9,6 +9,7 @@
 /// unmatched ports are kept.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -30,9 +31,12 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"Node/fs/readFileSync",
 		],
 	);
@@ -42,16 +46,19 @@ fn Fn() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
@@ -59,26 +66,31 @@ fn Fn() {
 		Value
 			.pointer("/counts/dictionaryObserved")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/observed"),
+
 		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/unmatched"),
+
 		vec!["Node/fs/readFileSync"]
 	);
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+
 		Some(true)
 	);
 }
@@ -86,10 +98,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use tempfile::TempDir;
+
 use Coverage::Coverage;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

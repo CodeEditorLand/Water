@@ -21,6 +21,7 @@
 /// Returns `Bad_Mode` when `<Mode>` is neither `"on"` nor `"off"`, or a
 /// connect or call failure.
 pub async fn Fn(Target:&str, Mode:&str) -> Result<String, String> {
+
 	ValidateMode::Fn(Mode)?;
 
 	let mut Stream = crate::Shock::Connect::Fn(Target).await?;

@@ -8,6 +8,7 @@
 /// Decodes the common request header (`type`, request id, proxy id, method)
 /// from a JSON-args or mixed-args request body.
 pub fn Fn(Body:&[u8]) -> Option<(u32, u8, String)> {
+
 	if Body.len() < 7 {
 		return None;
 	}
@@ -30,7 +31,9 @@ pub fn Fn(Body:&[u8]) -> Option<(u32, u8, String)> {
 
 	Some((
 		Req,
+
 		Proxy,
+
 		String::from_utf8_lossy(&Body[7..7 + Length]).to_string(),
 	))
 }

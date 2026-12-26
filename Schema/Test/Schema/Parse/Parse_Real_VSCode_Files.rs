@@ -9,8 +9,10 @@
 /// distinct methods with exact targets.
 #[test]
 fn Fn() {
+
 	let Model = Schema::Parse::Fn(
 		&crate::Support::Real_Features::Fn(),
+
 		&crate::Support::Real_ExtHost::Fn(),
 	)
 	.expect("vendored VS Code files parse");
@@ -29,6 +31,7 @@ fn Fn() {
 
 	assert_eq!(
 		Interface.Methods[0].Signature,
+
 		"setNotebookTypeResolver(resolver: NotebookInfoResolver | undefined): \
 		 void"
 	);
@@ -37,6 +40,7 @@ fn Fn() {
 
 	assert_eq!(
 		Interface.Methods[0].Params,
+
 		vec![Schema::Shape::Method_Param::Struct {
 			Name:"resolver".to_string(),
 
@@ -67,40 +71,72 @@ fn Fn() {
 
 	for Expected in [
 		"referenceProvider",
+
 		"definitionProvider",
+
 		"typeDefinitionProvider",
+
 		"declarationProvider",
+
 		"implementationProvider",
+
 		"codeActionProvider",
+
 		"documentPasteEditProvider",
+
 		"renameProvider",
+
 		"newSymbolNamesProvider",
+
 		"documentFormattingEditProvider",
+
 		"documentRangeFormattingEditProvider",
+
 		"onTypeFormattingEditProvider",
+
 		"documentSymbolProvider",
+
 		"structuralDiffProvider",
+
 		"inlayHintsProvider",
+
 		"colorProvider",
+
 		"codeLensProvider",
+
 		"signatureHelpProvider",
+
 		"hoverProvider",
+
 		"documentHighlightProvider",
+
 		"multiDocumentHighlightProvider",
+
 		"documentRangeSemanticTokensProvider",
+
 		"documentSemanticTokensProvider",
+
 		"selectionRangeProvider",
+
 		"foldingRangeProvider",
+
 		"linkProvider",
+
 		"inlineCompletionsProvider",
+
 		"completionProvider",
+
 		"linkedEditingRangeProvider",
+
 		"inlineValuesProvider",
+
 		"evaluatableExpressionProvider",
+
 		"documentDropEditProvider",
 	] {
 		assert!(
 			FieldNames.contains(&Expected),
+
 			"missing interface field {Expected}"
 		);
 	}
@@ -161,6 +197,7 @@ fn Fn() {
 			.find(|Method| Method.Name == "registerCodeActionsProvider")
 			.expect("registerCodeActionsProvider method")
 			.Target,
+
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -173,6 +210,7 @@ fn Fn() {
 			})
 			.expect("registerInlineCompletionItemProvider method")
 			.Target,
+
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -183,14 +221,18 @@ fn Fn() {
 			.find(|Method| Method.Name == "registerDocumentDropEditProvider")
 			.expect("registerDocumentDropEditProvider method")
 			.Target,
+
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 
 	assert!(Model.Methods.iter().all(|Method| {
 		Method.Namespace == "languages"
 			&& Method.Name.starts_with("register")
+
 			&& Method.Name.ends_with("Provider")
+
 			&& Method.Signature.starts_with(&format!("{}(", Method.Name))
+
 			&& !Method.Target.is_empty()
 	}));
 

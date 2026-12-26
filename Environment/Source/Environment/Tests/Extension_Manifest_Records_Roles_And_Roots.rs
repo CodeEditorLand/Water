@@ -11,6 +11,7 @@
 /// Checks the `extension` manifest fields and absence of `tsconfig.json`.
 #[test]
 fn Fn() {
+
 	let Root = Scratch("extension");
 
 	let Editor = Root.join("Editor");
@@ -19,6 +20,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Editor.join("package.json"),
+
 		&serde_json::json!({ "dependencies": { "minimist": "^1.2.8" } }),
 	)
 	.unwrap();
@@ -34,6 +36,7 @@ fn Fn() {
 
 	assert_eq!(
 		Manifest["roles"],
+
 		serde_json::json!(["production", "development", "extension"])
 	);
 

@@ -6,11 +6,14 @@
 //!   parent router contract applies.
 
 impl Default for Enum {
+
 	fn default() -> Self { Var_Init::Type(String::new()) }
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	ArrowFunctionBody,
@@ -41,9 +44,13 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::GetSpan;
+
 use oxc_syntax::scope::ScopeFlags;
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{
@@ -94,4 +101,5 @@ use crate::Source::Parse::Module::{
 		Parse_Protocol::Fn as Parse_Protocol,
 	},
 };
+
 use super::Enum;

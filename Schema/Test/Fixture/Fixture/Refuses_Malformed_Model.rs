@@ -9,6 +9,7 @@
 /// with the field or interface named.
 #[test]
 fn Fn() {
+
 	let mut Model = crate::Support::Real_Model::Fn();
 
 	Model.Interfaces[0].Fields[0].Type = "unknown".to_string();

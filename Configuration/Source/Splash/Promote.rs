@@ -35,6 +35,7 @@ pub fn Fn(
 
 	Why:&str,
 ) -> Result<(crate::Wafer::Struct, crate::Receipt::Struct), String> {
+
 	let Before = Tile.State;
 
 	let mut Next = Tile.clone();
@@ -79,6 +80,7 @@ pub fn Fn(
 
 	Row.Digest = crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}",
+
 		Row.ID, Row.Tile, Row.Event, Row.Before, Row.After, Row.Why
 	));
 

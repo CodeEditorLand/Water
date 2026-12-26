@@ -17,6 +17,7 @@
 /// One observed call.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Port id.
 	pub Port:String,
 

@@ -24,6 +24,7 @@ pub mod Fn;
 
 /// The parameters the addon hands to the probe.
 pub struct Struct {
+
 	/// Maximum call depth before a clone is recorded.
 	pub MaxDepth:i32,
 

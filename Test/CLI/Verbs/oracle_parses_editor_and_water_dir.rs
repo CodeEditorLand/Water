@@ -8,12 +8,18 @@
 /// `Oracle --Editor --WaterDir` parses both flags.
 #[test]
 fn Fn() {
+
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
+
 		"Oracle",
+
 		"--Editor",
+
 		"Editor",
+
 		"--WaterDir",
+
 		"WaterDir",
 	])
 	.expect("parse Oracle");
@@ -32,4 +38,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
+
 use LibraryWater::CLI::{Root, Verb};

@@ -7,6 +7,7 @@
 
 /// Copies the fixture policy to `Dir/Policy.json` and returns its path.
 pub fn Fn(Dir:&Path) -> PathBuf {
+
 	let Path = Dir.join("Policy.json");
 
 	std::fs::copy(crate::Support::Path::Fixture_Policy::Fn(), &Path)
@@ -18,5 +19,7 @@ pub fn Fn(Dir:&Path) -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

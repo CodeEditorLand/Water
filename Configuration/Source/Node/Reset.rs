@@ -18,6 +18,7 @@
 /// Returns the git2 error string when the repository cannot be opened or the
 /// checkout fails.
 pub fn Fn(Repo:&Path) -> Result<(), String> {
+
 	let mut Repo =
 		git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;
 

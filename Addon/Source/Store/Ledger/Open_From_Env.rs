@@ -13,6 +13,7 @@
 
 /// Opens the store from `WATER_EVENTS_STORE` when set and non-empty.
 pub fn Fn() -> Result<(), String> {
+
 	match Events::Ledger::Durable::Env::Fn() {
 		Some(Path) => super::Open::Fn(&Path.to_string_lossy()),
 

@@ -13,6 +13,7 @@
 
 /// Returns the three base built-in promoter rules.
 pub fn Fn() -> Vec<crate::Promoter::Rule::Struct> {
+
 	vec![
 		crate::Promoter::Rule::Struct {
 			Match:"Node/*".into(),
@@ -23,6 +24,7 @@ pub fn Fn() -> Vec<crate::Promoter::Rule::Struct> {
 
 			Parity:"recorded".into(),
 		},
+
 		crate::Promoter::Rule::Struct {
 			Match:"ExtHostRPC/*".into(),
 
@@ -32,6 +34,7 @@ pub fn Fn() -> Vec<crate::Promoter::Rule::Struct> {
 
 			Parity:"passthrough".into(),
 		},
+
 		crate::Promoter::Rule::Struct {
 			Match:"Example/*".into(),
 

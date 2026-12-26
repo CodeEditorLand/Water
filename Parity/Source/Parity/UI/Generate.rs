@@ -16,6 +16,7 @@
 /// Returns a path-prefixed parse error for a malformed extension
 /// `package.json`, or the write error of `Hosted::JSON::Write`.
 pub fn Fn(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
+
 	let Extensions = Repo.join("extensions");
 
 	let mut By_ID:BBTreeMap<String, Value> = BBTreeMap::new();
@@ -33,6 +34,7 @@ pub fn Fn(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 		for Scenario in Scenarios_From_Package::Fn(&Package) {
 			let Some(ID) =
 				Scenario.get("Id").and_then(Value::as_str).map(str::to_string)
+
 			else {
 				continue;
 			};
@@ -80,6 +82,7 @@ pub fn Fn(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
 
 use super::Scenarios::{Scenarios_From_Package, Slashed};

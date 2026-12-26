@@ -9,6 +9,7 @@
 /// and digest, is deterministic, and compiles standalone.
 #[test]
 fn Fn() {
+
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -18,9 +19,12 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(API, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
 		],
+
 		Some(&[API, Main, Host]),
 	);
 
@@ -31,7 +35,9 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
+
 		11,
+
 		"4 generated files + 3 surfaces + rpc + 3 vine files"
 	);
 
@@ -53,6 +59,7 @@ fn Fn() {
 
 	assert!(
 		!VineRPC.contains("```"),
+
 		"fence leaked into Vine RPC.rs: {VineRPC}"
 	);
 
@@ -63,6 +70,7 @@ fn Fn() {
 
 	assert!(
 		VineModule.contains("//! # Vine::Generated::Module"),
+
 		"{VineModule}"
 	);
 
@@ -72,6 +80,7 @@ fn Fn() {
 		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(
 			"#[path = \"RPC.rs\"]"
 		)),
+
 		"{VineModule}"
 	);
 
@@ -84,7 +93,9 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Digest_Of::Fn(&MountainRPC),
+
 		crate::Support::Text::Digest_Of::Fn(&VineRPC),
+
 		"Vine and Mountain must share the RPC row digest"
 	);
 
@@ -106,15 +117,19 @@ fn Fn() {
 		!VineFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Handler{{Surface:\"{API}\""
 		))),
+
 		"Vine RPC.rs must carry only ExtHostRPC rows: {VineRPC}"
 	);
 
 	// Re-running with reordered rows stays byte-identical.
 	crate::Support::Fixture::Write_Map::Fn(
 		&WaterDir,
+
 		&[
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
+
 			crate::Support::Fixture::Row::Fn(API, "exact"),
 		],
 	);
@@ -123,7 +138,9 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&VineRPCPath).expect("vine rpc again"),
+
 		VineRPC,
+
 		"Vine RPC.rs must be deterministic"
 	);
 
@@ -132,10 +149,15 @@ fn Fn() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
+
 			"2024",
+
 			"--crate-type",
+
 			"lib",
+
 			"--crate-name",
+
 			"VineGenerated",
 		])
 		.arg("-o")
@@ -146,7 +168,9 @@ fn Fn() {
 
 	assert!(
 		Output.status.success(),
+
 		"generated Vine tree must compile:\n{}",
+
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -156,4 +180,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

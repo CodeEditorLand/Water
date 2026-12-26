@@ -8,6 +8,7 @@
 /// Proves a relative `WaterDir` resolves to an absolute canonical probe path.
 #[test]
 fn Fn() {
+
 	let Cwd = std::env::current_dir().unwrap();
 
 	let Root = tempfile::Builder::new()
@@ -23,7 +24,9 @@ fn Fn() {
 
 	let Resolved = Probe::Resolve_With::Fn(
 		Root.path().strip_prefix(&Cwd).unwrap(),
+
 		"",
+
 		&Cwd.join("missing-probe.node"),
 	)
 	.unwrap();
@@ -32,6 +35,7 @@ fn Fn() {
 
 	assert_eq!(
 		Resolved,
+
 		std::fs::canonicalize(&ProbeFile).unwrap().to_string_lossy()
 	);
 }

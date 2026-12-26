@@ -11,6 +11,7 @@
 
 /// Collapses whitespace in a byte span of `Text`.
 pub fn Fn(Text:&str, Start:usize, End:usize) -> String {
+
 	let Start = Start.min(Text.len());
 
 	let End = End.min(Text.len());

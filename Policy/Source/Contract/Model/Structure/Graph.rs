@@ -7,6 +7,7 @@
 
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
+
 	/// Surface root ids, sorted (`VSCodeAPI/<ns>/<method>`).
 	pub Surfaces:Vec<String>,
 
@@ -49,6 +50,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{

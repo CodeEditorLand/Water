@@ -7,6 +7,7 @@
 
 /// Parses the real VS Code sources when both exist, otherwise the fixtures.
 pub fn Fn() -> Model {
+
 	let Features = crate::Support::Path::Real_Features::Fn();
 
 	let ExtHost = crate::Support::Path::Real_ExtHost::Fn();
@@ -18,6 +19,7 @@ pub fn Fn() -> Model {
 
 	Schema::Schema::Parse::Fn(
 		&crate::Support::Path::Fixture_Features::Fn(),
+
 		&crate::Support::Path::Fixture_ExtHost::Fn(),
 	)
 	.expect("fixture schema parses")
@@ -26,5 +28,7 @@ pub fn Fn() -> Model {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

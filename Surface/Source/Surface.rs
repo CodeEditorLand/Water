@@ -84,6 +84,8 @@ pub mod Map;
 pub mod Source;
 
 pub use self::{
+
 	Gates::{Gate, Gate_Protocol},
+
 	Map::{Map_Of, Map_With},
 };

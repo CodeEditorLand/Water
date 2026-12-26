@@ -15,6 +15,7 @@
 
 /// Returns whether one rule matcher accepts the host method.
 pub fn Fn(Matcher:&Matcher, Method:&Host_Method) -> bool {
+
 	if let Some(Channel) = &Matcher.Channel {
 		if &Method.Channel != Channel {
 			return false;
@@ -32,6 +33,7 @@ pub fn Fn(Matcher:&Matcher, Method:&Host_Method) -> bool {
 			.ParamTypes
 			.iter()
 			.any(|Type| Method.Param_Types.contains(Type))
+
 		{
 			return false;
 		}

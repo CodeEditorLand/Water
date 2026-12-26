@@ -9,6 +9,7 @@
 /// refuse before any output is written.
 #[test]
 fn Fn() {
+
 	let (_Root, Editor, Water) = crate::Support::Fixture::Fn();
 
 	let Path = Water.join("OracleExecution.json");
@@ -20,6 +21,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("OracleExecution.json"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -31,6 +33,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("OracleExecution.json"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -38,6 +41,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Path,
+
 		&json!({
 			"cases": [],
 			"failed": 0,
@@ -59,6 +63,7 @@ fn Fn() {
 
 	assert!(
 		!Water.join("Oracle.json").exists(),
+
 		"refused run must not write Oracle.json"
 	);
 }
@@ -66,6 +71,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity::Oracle;
+
 use Hosted::JSON;

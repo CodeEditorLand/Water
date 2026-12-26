@@ -8,15 +8,24 @@
 /// `Flow --MaxPasses 1 --Live` parses both flags together.
 #[test]
 fn Fn() {
+
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
+
 		"Flow",
+
 		"--Editor",
+
 		"Editor",
+
 		"--WaterDir",
+
 		"WaterDir",
+
 		"--MaxPasses",
+
 		"1",
+
 		"--Live",
 	])
 	.expect("parse Flow --MaxPasses 1 --Live");
@@ -35,4 +44,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
+
 use LibraryWater::CLI::{Root, Verb};

@@ -10,8 +10,10 @@
 /// through `Load::Fn`.
 #[test]
 fn Fn() {
+
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
@@ -31,6 +33,7 @@ fn Fn() {
 
 	assert_eq!(
 		Count,
+
 		Surface::Artifact::Rows::Fn(&crate::Support::Model::Fn(), &Dictionary)
 			.len()
 	);
@@ -76,24 +79,28 @@ fn Fn() {
 
 	assert_eq!(
 		Surface::Artifact::Table::Fn(Dir.path()).expect("table again"),
+
 		Count
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.json"))
 			.expect("read json again"),
+
 		JSON_First
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.rs"))
 			.expect("read rs again"),
+
 		Rs_First
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join("SurfaceTable.ts"))
 			.expect("read ts again"),
+
 		Ts_First
 	);
 
@@ -102,17 +109,21 @@ fn Fn() {
 			tempfile::tempdir().expect("empty dir").path()
 		)
 		.is_err(),
+
 		"missing Schema.json must refuse"
 	);
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
+
 use Schema::Schema::{
 	API,
 	Shape::{

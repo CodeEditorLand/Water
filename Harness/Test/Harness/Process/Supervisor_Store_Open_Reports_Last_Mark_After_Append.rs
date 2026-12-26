@@ -9,6 +9,7 @@
 /// after rows are appended and the store is reopened.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().unwrap();
 
 	let (Store, Mark) =
@@ -26,6 +27,7 @@ fn Fn() {
 		Ledger
 			.Append(
 				Session,
+
 				&[Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("A", 1),
 				)

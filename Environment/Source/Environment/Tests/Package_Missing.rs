@@ -11,10 +11,12 @@
 /// Checks that a missing `package.json` returns `Package_Missing`.
 #[test]
 fn Fn() {
+
 	let Root = Scratch("package");
 
 	assert_eq!(
 		super::super::Fn(&Root, &Root.join("Out"), "development"),
+
 		Err("Package_Missing".into())
 	);
 

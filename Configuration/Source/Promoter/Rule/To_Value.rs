@@ -12,6 +12,7 @@
 //!   syntax.
 
 impl Struct {
+
 	/// The wire object for this rule (the shape `Promoter.json` stores).
 	pub fn To_Value(&self) -> serde_json::Value {
 		serde_json::json!({

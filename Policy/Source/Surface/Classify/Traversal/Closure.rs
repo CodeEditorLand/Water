@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 pub(in crate::Surface::Classify) struct Struct {
+
 	/// Sorted reachable nodes (includes the root).
 	pub(in crate::Surface::Classify) Nodes:Vec<String>,
 
@@ -19,6 +20,7 @@ pub(in crate::Surface::Classify) struct Struct {
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{

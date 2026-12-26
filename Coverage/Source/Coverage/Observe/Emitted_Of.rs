@@ -14,6 +14,7 @@
 
 /// Emitted surfaces from exact map rows and generated Water artifacts.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let MapPath = WaterDir.join("Map").join("Mountain.json");
@@ -65,6 +66,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 				Some("rs") => {
 					if let Some(Stem) =
 						File.file_stem().and_then(|Item| Item.to_str())
+
 					{
 						Insert::Fn(&mut Out, Stem);
 					}

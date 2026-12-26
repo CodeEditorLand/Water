@@ -7,6 +7,7 @@
 
 /// Builds the explicit `MainThread*Shape` gap table tokens for Mountain.
 pub(crate) fn Fn(Rows:&[Gap_Row]) -> TokenStream {
+
 	let Digest = Gap_Digest(Rows);
 
 	let Count = Rows.len();
@@ -76,7 +77,9 @@ pub(crate) fn Fn(Rows:&[Gap_Row]) -> TokenStream {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::RPC::{

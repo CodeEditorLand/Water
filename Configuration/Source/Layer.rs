@@ -22,6 +22,7 @@ pub mod Chain;
 /// Middleware row over a tile.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Key: `<tile>#<precedence>/<Kind>`.
 	pub ID:String,
 

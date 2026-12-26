@@ -12,12 +12,14 @@
 //! - Mutates the in-memory tables only after the journal commit succeeds.
 
 impl Struct {
+
 	/// Registers a session and returns its id (1-based, increasing).
 	pub fn Register(&mut self, Meta:&Meta) -> Result<u64, String> {
 		let ID = self.NextSession;
 
 		self.Commit(&format!(
 			"{}\n",
+
 			serde_json::to_string(&serde_json::json!({
 				"id": ID,
 				"op": "session",

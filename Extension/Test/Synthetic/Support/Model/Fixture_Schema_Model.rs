@@ -7,6 +7,7 @@
 
 /// Reads the fixture `Schema.json` into a schema model.
 pub fn Fn() -> Model {
+
 	serde_json::from_value(
 		Hosted::JSON::Read::Fn(&crate::Support::Path::Fixture_Schema::Fn())
 			.expect("read fixture Schema.json"),
@@ -17,5 +18,7 @@ pub fn Fn() -> Model {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

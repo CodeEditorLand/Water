@@ -21,6 +21,7 @@ pub mod Str;
 /// Port role in the Fabric.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Enum {
+
 	/// Callable surface.
 	Surface,
 

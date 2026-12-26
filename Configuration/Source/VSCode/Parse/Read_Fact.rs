@@ -15,6 +15,7 @@ pub(super) fn Fn<Data:serde::de::DeserializeOwned>(
 
 	Name:&str,
 ) -> Result<Data, String> {
+
 	serde_json::from_str(
 		&Hosted::File::Read::Fn(&Dir.join(Name))
 			.map_err(|Error| format!("{}: {}", Name, Error))?,

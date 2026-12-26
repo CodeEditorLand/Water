@@ -7,6 +7,7 @@
 //!   the loop).
 
 pub(in crate::Flow) fn Fn() -> Result<u16, String> {
+
 	match std::env::var("WATER_FLOW_PORT") {
 		Ok(Text) if !Text.is_empty() => {
 			Text.parse::<u16>()

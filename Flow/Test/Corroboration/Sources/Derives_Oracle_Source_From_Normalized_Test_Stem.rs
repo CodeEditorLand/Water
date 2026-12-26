@@ -9,6 +9,7 @@
 /// normalized surface leaf (case-insensitive, `Shape` removed).
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	let Coverage_Path = Dir.join("Coverage.json");
@@ -17,13 +18,17 @@ fn Fn() {
 
 	Coverage["route"]["declared"] = json!([
 		"VSCodeAPI/noPolicy",
+
 		"VSCodeAPI/observed",
+
 		"ExtHostRPC/ExtHostCommentsShape",
 	]);
 
 	Coverage["route"]["observed"] = json!([
 		"VSCodeAPI/noPolicy",
+
 		"VSCodeAPI/observed",
+
 		"ExtHostRPC/ExtHostCommentsShape",
 	]);
 
@@ -45,7 +50,9 @@ fn Fn() {
 
 	crate::Support::Write::Fn(
 		&Dir,
+
 		"OracleExecution.json",
+
 		&json!({
 			"cases": [
 				{
@@ -81,6 +88,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Corroboration, RouteState};

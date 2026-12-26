@@ -8,6 +8,7 @@
 /// Proves a `Keys.json` artifact under product `Generated` fails the gate.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Generated = Root
@@ -27,6 +28,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Element/Sky/Configuration/Generated/Keys.json"),
+
 		"{Error}"
 	);
 }

@@ -12,6 +12,7 @@
 /// Returns `Boundary_Violation` listing every forbidden product reference or
 /// artifact when the two planes touch.
 pub fn Fn(LandRoot:&Path) -> Result<Report, String> {
+
 	let Element = LandRoot.join("Element");
 
 	let mut Violations:Vec<String> = Vec::new();
@@ -63,6 +64,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Report, String> {
 					|| Relative_Text.starts_with("Configuration/Source/")
 					|| Relative_Text.starts_with("Configuration/Generated/")
 					|| Relative_Text.starts_with("Configuration/Override/"))
+
 			{
 				continue;
 			}
@@ -105,10 +107,13 @@ pub fn Fn(LandRoot:&Path) -> Result<Report, String> {
 
 					if (Trim.starts_with("Research")
 						|| Trim.starts_with("Keys"))
+
 						&& Trim.contains('=')
+
 					{
 						Violations.push(format!(
 							"{Display}:{}: research dependency `{Trim}`",
+
 							Index + 1
 						));
 					}
@@ -128,6 +133,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Report, String> {
 			if Trim.contains("Research") || Trim.contains("ResearchKeys") {
 				Violations.push(format!(
 					"Cargo.toml:{}: workspace includes research path `{Trim}`",
+
 					Index + 1
 				));
 			}
@@ -158,7 +164,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Report, String> {
 
 		return Err(format!(
 			"Boundary_Violation: {} violation(s): {}",
+
 			Violations.len(),
+
 			Violations.join("; ")
 		));
 	}

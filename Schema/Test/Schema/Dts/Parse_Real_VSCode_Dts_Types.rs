@@ -9,6 +9,7 @@
 /// order and membership, and that a missing module block is refused.
 #[test]
 fn Fn() {
+
 	let Types = Schema::Parse::Types::Fn(&crate::Support::Real_Dts::Fn())
 		.expect("vscode.d.ts types parse");
 
@@ -30,21 +31,36 @@ fn Fn() {
 
 	assert_eq!(
 		Types.Namespaces,
+
 		vec![
 			"tasks",
+
 			"env",
+
 			"commands",
+
 			"window",
+
 			"workspace",
+
 			"languages",
+
 			"notebooks",
+
 			"scm",
+
 			"debug",
+
 			"extensions",
+
 			"authentication",
+
 			"l10n",
+
 			"tests",
+
 			"chat",
+
 			"lm",
 		]
 	);
@@ -69,6 +85,7 @@ fn Fn() {
 	for Expected in ["TextDocument", "ExtensionContext", "Event"] {
 		assert!(
 			Types.Interfaces.iter().any(|Name| Name == Expected),
+
 			"missing interface {Expected}"
 		);
 	}
@@ -76,6 +93,7 @@ fn Fn() {
 	for Expected in ["Uri", "Disposable", "EventEmitter"] {
 		assert!(
 			Types.Classes.iter().any(|Name| Name == Expected),
+
 			"missing class {Expected}"
 		);
 	}
@@ -98,6 +116,7 @@ fn Fn() {
 			.iter()
 			.filter(|Name| *Name == "registerCommand")
 			.count(),
+
 		1
 	);
 }

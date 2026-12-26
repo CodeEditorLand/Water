@@ -16,6 +16,7 @@ pub mod New;
 /// The repository rooted at a directory.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Root directory of the Water repository.
 	pub Root:std::path::PathBuf,
 }

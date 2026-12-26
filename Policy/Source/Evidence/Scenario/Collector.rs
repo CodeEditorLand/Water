@@ -6,6 +6,7 @@
 //!   contract applies.
 
 pub(in crate::Evidence::Scenario) struct Struct<'a> {
+
 	/// Source text the spans index into.
 	pub(in crate::Evidence::Scenario) Text:&'a str,
 
@@ -26,8 +27,11 @@ use oxc_ast::ast::{
 	Program,
 	TemplateLiteral,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -15,9 +15,12 @@ pub(in crate::Synthetic) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Argument<'a> {
+
 	Argument::from(super::Sample_Type::Fn(&Param.Type, Allocator))
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Argument;
+
 use Schema::Schema::Shape::API_Param::Struct as API_Param;

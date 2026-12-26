@@ -6,6 +6,7 @@
 //!   applies.
 
 pub(in crate::Selfcheck) fn Fn(Text:&str) -> String {
+
 	let mut Lines:Vec<&str> = Text
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
@@ -24,6 +25,7 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::Selfcheck::{

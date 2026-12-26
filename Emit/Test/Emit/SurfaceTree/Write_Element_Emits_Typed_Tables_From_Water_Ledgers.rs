@@ -11,6 +11,7 @@
 /// deterministic.
 #[test]
 fn Fn() {
+
 	let First = "VSCodeAPI/window/showInformationMessage";
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
@@ -18,8 +19,10 @@ fn Fn() {
 	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(First, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Second, "exact"),
 		],
+
 		Some(&[First, Second]),
 	);
 
@@ -57,6 +60,7 @@ fn Fn() {
 
 	crate::Support::Override::Write_Shortcuts::Fn(
 		&WaterDir,
+
 		&format!(
 			r#"{{
   "shortcuts": [
@@ -84,6 +88,7 @@ fn Fn() {
 
 	crate::Support::Override::Write_Protocol::Fn(
 		&WaterDir,
+
 		r#"{
   "dollarMethods": 2,
   "proxyIdentifiers": 1,
@@ -102,10 +107,15 @@ fn Fn() {
 
 	for File in [
 		"Policy.ts",
+
 		"Protocol.ts",
+
 		"Shortcuts.ts",
+
 		"SurfaceTable.ts",
+
 		"UI.ts",
+
 		"Module.ts",
 	] {
 		assert!(Out.join(File).is_file(), "{File} must be emitted");
@@ -113,8 +123,10 @@ fn Fn() {
 
 	assert_eq!(
 		Baseline,
+
 		std::fs::read_to_string(Out.join("SurfaceTable.ts"))
 			.expect("read surface"),
+
 		"SurfaceTable.ts must stay byte-identical when typed tables are added"
 	);
 
@@ -128,6 +140,7 @@ fn Fn() {
 	assert!(
 		Policy.find(First).expect("first policy row")
 			< Policy.find(Second).expect("second policy row"),
+
 		"policy rows must be sorted by surface: {Policy}"
 	);
 
@@ -140,12 +153,14 @@ fn Fn() {
 
 	assert!(
 		Shortcuts.contains("export const SHORTCUT_TABLE = ["),
+
 		"{Shortcuts}"
 	);
 
 	assert!(
 		Shortcuts.find(First).expect("first shortcut row")
 			< Shortcuts.find(Second).expect("second shortcut row"),
+
 		"shortcut rows must be sorted by surface: {Shortcuts}"
 	);
 
@@ -166,6 +181,7 @@ fn Fn() {
 	assert!(
 		UI.find("command:showInformationMessage").expect("command scenario")
 			< UI.find("menu:window:showWarningMessage").expect("menu scenario"),
+
 		"UI scenarios must be sorted by id: {UI}"
 	);
 
@@ -176,11 +192,13 @@ fn Fn() {
 
 	assert!(
 		Protocol.contains("export const PROTOCOL_SHAPES = ["),
+
 		"{Protocol}"
 	);
 
 	assert!(
 		Protocol.contains("export const PROTOCOL_METHODS = ["),
+
 		"{Protocol}"
 	);
 
@@ -189,12 +207,14 @@ fn Fn() {
 			< Protocol
 				.find("MainThreadWindowShape")
 				.expect("main thread shape"),
+
 		"protocol shapes must be sorted by name: {Protocol}"
 	);
 
 	assert!(
 		Protocol.find("\"$showInformationMessage\"").expect("first method")
 			< Protocol.find("\"$showWarningMessage\"").expect("second method"),
+
 		"protocol methods must be sorted per shape: {Protocol}"
 	);
 
@@ -209,9 +229,13 @@ fn Fn() {
 
 	for Line in [
 		"export * from \"./Policy.js\";",
+
 		"export * from \"./Protocol.js\";",
+
 		"export * from \"./Shortcuts.js\";",
+
 		"export * from \"./SurfaceTable.js\";",
+
 		"export * from \"./UI.js\";",
 	] {
 		assert!(Module.contains(Line), "{Module}");
@@ -226,10 +250,15 @@ fn Fn() {
 
 	let Snapshot = [
 		"Policy.ts",
+
 		"Protocol.ts",
+
 		"Shortcuts.ts",
+
 		"SurfaceTable.ts",
+
 		"UI.ts",
+
 		"Module.ts",
 	]
 	.iter()
@@ -241,18 +270,26 @@ fn Fn() {
 
 	for (File, Before) in [
 		"Policy.ts",
+
 		"Protocol.ts",
+
 		"Shortcuts.ts",
+
 		"SurfaceTable.ts",
+
 		"UI.ts",
+
 		"Module.ts",
 	]
 	.iter()
 	.zip(Snapshot.iter())
+
 	{
 		assert_eq!(
 			Before,
+
 			&std::fs::read_to_string(Out.join(File)).expect("read again"),
+
 			"{File} must be deterministic"
 		);
 	}
@@ -261,4 +298,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

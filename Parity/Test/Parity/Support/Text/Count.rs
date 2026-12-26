@@ -7,16 +7,22 @@
 
 /// Reads a numeric `/counts/<Name>` value.
 pub fn Fn(Value:&Value, Name:&str) -> Option<u64> {
+
 	Value.pointer(&format!("/counts/{Name}")).and_then(|Item| Item.as_u64())
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -8,6 +8,7 @@
 /// Asserts a file without the `languages` object is refused naming it.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Empty = Dir.path().join("empty.ts");

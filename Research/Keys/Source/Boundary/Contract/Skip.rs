@@ -8,12 +8,20 @@
 /// Directories skipped while scanning product crates.
 pub(in crate::Boundary) const Const:&[&str] = &[
 	"node_modules",
+
 	"Target",
+
 	"target",
+
 	"Documentation",
+
 	".git",
+
 	"dist",
+
 	"build",
+
 	"coverage",
+
 	".next",
 ];

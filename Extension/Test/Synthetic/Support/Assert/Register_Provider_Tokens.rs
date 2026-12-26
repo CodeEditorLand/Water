@@ -7,6 +7,7 @@
 
 /// Extracts every `register...Provider` identifier token from text.
 pub fn Fn(Text:&str) -> BBTreeSet<String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Current = String::new();
@@ -16,6 +17,7 @@ pub fn Fn(Text:&str) -> BBTreeSet<String> {
 			Current.push(Character);
 		} else {
 			if Current.starts_with("register") && Current.ends_with("Provider")
+
 			{
 				Out.insert(Current.clone());
 			}
@@ -34,5 +36,7 @@ pub fn Fn(Text:&str) -> BBTreeSet<String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

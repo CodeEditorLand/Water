@@ -12,6 +12,7 @@ pub fn Fn(
 
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Result<String, String> {
+
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(MOUNTAIN_HEADER);
 
 	let Shape = Shape_Tokens(Rows);
@@ -35,6 +36,7 @@ pub fn Fn(
 			#Dispatch_Table
 			#Gap_Table
 		},
+
 		&Header,
 	))
 }
@@ -42,7 +44,9 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::RPC::{

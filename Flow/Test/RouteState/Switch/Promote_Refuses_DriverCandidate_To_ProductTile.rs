@@ -8,10 +8,14 @@
 /// Proves `DriverCandidate -> ProductTile` is refused even with evidence.
 #[test]
 fn Fn() {
+
 	let Error = RouteState::Switch::Promote::Fn(
 		State::DriverCandidate,
+
 		State::ProductTile,
+
 		true,
+
 		true,
 	)
 	.expect_err("must refuse jump");
@@ -22,6 +26,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

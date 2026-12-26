@@ -8,6 +8,7 @@
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Stable row identifier.
 	pub ID:String,
 
@@ -52,6 +53,7 @@ pub struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::Surface::RouteRecord::{

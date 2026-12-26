@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Water = Dir.path().join("water");
@@ -20,7 +21,9 @@ fn Fn() {
 
 	Build::With_Policy::Fn(
 		&Water,
+
 		&crate::Support::Path::Fixture_Policy::Fn(),
+
 		&Out,
 	)
 	.expect("build with fixture policy path");
@@ -29,24 +32,32 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&Fixture),
+
 		vec!["VSCodeAPI/env/openExternal"]
 	);
 
 	assert_eq!(
 		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&Fixture),
+
 		vec![
 			"VSCodeAPI/commands/executeCommand",
+
 			"VSCodeAPI/window/activeTextEditor"
 		]
 	);
 
 	assert_eq!(
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&Fixture, "Mock"),
+
 		vec![
 			"VSCodeAPI/window/showInputBox",
+
 			"VSCodeAPI/window/showOpenDialog",
+
 			"VSCodeAPI/window/showQuickPick",
+
 			"VSCodeAPI/window/showSaveDialog",
+
 			"VSCodeAPI/window/showWorkspaceFolderPick"
 		]
 	);
@@ -55,12 +66,14 @@ fn Fn() {
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
 			&Fixture, "Sandbox"
 		),
+
 		vec!["VSCodeAPI/workspace/applyEdit"]
 	);
 
 	for Key in ["FuzzSkip", "Mock", "Sandbox"] {
 		for Entry in
 			Fixture[Key].as_array().unwrap_or_else(|| panic!("{Key} array"))
+
 		{
 			crate::Support::Assert::Assert_Entry_Fields::Fn(Entry);
 		}
@@ -69,6 +82,7 @@ fn Fn() {
 	for Entry in Fixture["FuzzSkip"].as_array().expect("FuzzSkip array") {
 		assert!(
 			!Entry["Reason"].as_str().expect("Reason string").is_empty(),
+
 			"skip entry keeps its reason"
 		);
 	}
@@ -87,6 +101,7 @@ fn Fn() {
 
 	std::fs::write(
 		&Custom,
+
 		serde_json::json!({
 			"surfaces": [
 				{
@@ -144,33 +159,40 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&Custom_Value),
+
 		vec!["VSCodeAPI/custom/skip", "VSCodeAPI/custom/external"]
 	);
 
 	assert_eq!(
 		Custom_Value["FuzzSkip"][0]["Reason"],
+
 		serde_json::json!("custom skip reason")
 	);
 
 	// External effect is skipped even when the strategy is Fuzz.
 	assert_eq!(
 		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&Custom_Value),
+
 		vec!["VSCodeAPI/custom/run"]
 	);
 
 	assert_eq!(
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
 			&Custom_Value,
+
 			"Mock"
 		),
+
 		vec!["VSCodeAPI/custom/mock"]
 	);
 
 	assert_eq!(
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
 			&Custom_Value,
+
 			"Sandbox"
 		),
+
 		vec!["VSCodeAPI/custom/sandbox"]
 	);
 
@@ -178,6 +200,7 @@ fn Fn() {
 
 	assert_eq!(
 		Custom_Value["Sandbox"][0]["Strategy"],
+
 		serde_json::json!("Sandbox")
 	);
 
@@ -190,5 +213,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

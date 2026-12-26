@@ -7,6 +7,7 @@
 
 /// Sorted snapshot of every file under `<Dir>/receipts` (relative path, text).
 pub fn Fn(Dir:&Path) -> Vec<(String, String)> {
+
 	let Root = Dir.join("receipts");
 
 	let mut Out:Vec<(String, String)> = Vec::new();
@@ -30,6 +31,7 @@ pub fn Fn(Dir:&Path) -> Vec<(String, String)> {
 					.expect("strip receipts root")
 					.to_string_lossy()
 					.to_string(),
+
 				std::fs::read_to_string(&Path).expect("read receipt"),
 			));
 		}
@@ -41,10 +43,15 @@ pub fn Fn(Dir:&Path) -> Vec<(String, String)> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

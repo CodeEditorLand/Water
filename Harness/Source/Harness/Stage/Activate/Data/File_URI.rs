@@ -7,6 +7,7 @@
 
 /// One file URI in the shape `URI.revive` accepts.
 pub fn Fn(Path:&Path) -> Value {
+
 	let (Authority, Text) = URI_Components::Fn(Path);
 
 	let External = reqwest::Url::from_file_path(Path)

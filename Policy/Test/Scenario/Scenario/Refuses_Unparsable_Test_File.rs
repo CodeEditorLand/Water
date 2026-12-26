@@ -8,6 +8,7 @@
 /// Proves an unparsable test file is refused with its path.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Fixture::Fn("suite('broken', () => {\n");
 
 	let Editor = Root.path().join("Editor");

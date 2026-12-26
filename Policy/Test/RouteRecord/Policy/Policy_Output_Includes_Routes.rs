@@ -9,6 +9,7 @@
 /// surface partition.
 #[test]
 fn Fn() {
+
 	let Out = tempfile::tempdir().expect("temp out");
 
 	crate::Support::Write_Dictionary::Fn(Out.path());
@@ -18,7 +19,9 @@ fn Fn() {
 
 	assert_eq!(
 		Value["surfaces"].as_array().expect("surfaces").len(),
+
 		550,
+
 		"surface count must stay 550"
 	);
 
@@ -26,6 +29,7 @@ fn Fn() {
 
 	assert_eq!(
 		Routes.len(),
+
 		crate::Support::Expected::Fn(&crate::Support::Summary::Fn(), "total")
 			as usize
 	);
@@ -39,6 +43,7 @@ fn Fn() {
 		for Key in ["ID", "Kind", "Status", "Strategy", "Reason", "Digest"] {
 			assert!(
 				Row[Key].as_str().map(|Text| !Text.is_empty()).unwrap_or(false),
+
 				"route row missing {Key}: {Row}"
 			);
 		}
@@ -48,6 +53,7 @@ fn Fn() {
 				.as_array()
 				.map(|Items| !Items.is_empty())
 				.unwrap_or(false),
+
 			"route row missing Witness: {Row}"
 		);
 	}

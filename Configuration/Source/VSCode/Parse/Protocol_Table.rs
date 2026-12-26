@@ -12,6 +12,7 @@
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Struct {
+
 	/// Inventory counts and shape method/signature lists.
 	pub(super) Inventory:Schema::Schema::Inventory::Protocol::Struct,
 }

@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 impl<'a> Visit<'a> for Struct<'a> {
+
 	/// Records `.skip()` calls, `mock`/`stub` calls and interactive callees.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Name) = Callee_Name(&It.callee) {
@@ -70,8 +71,11 @@ use oxc_ast::ast::{
 	TSTypeName,
 	TSTypeReference,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -84,4 +88,5 @@ use crate::{
 	},
 	Test_Source,
 };
+
 use super::Struct;

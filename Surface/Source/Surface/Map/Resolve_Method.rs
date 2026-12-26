@@ -28,6 +28,7 @@ pub(super) fn Fn<'a>(
 
 	Methods:&'a [Method],
 ) -> Result<&'a Method, String> {
+
 	let Exact = super::Register_Name::Fn(&Field.Name);
 
 	if let Some(Method) = Methods.iter().find(|Method| Method.Name == Exact) {
@@ -37,6 +38,7 @@ pub(super) fn Fn<'a>(
 	if let Some(Method) = Methods
 		.iter()
 		.find(|Method| Method.Target.iter().any(|Target| Target == &Exact))
+
 	{
 		return Ok(Method);
 	}
@@ -44,6 +46,7 @@ pub(super) fn Fn<'a>(
 	let Some(TypeArgument) = super::Type_Argument::Fn(&Field.Type) else {
 		return Err(format!(
 			"cannot derive provider type from schema field `{}` type `{}`",
+
 			Field.Name, Field.Type
 		));
 	};
@@ -61,6 +64,7 @@ pub(super) fn Fn<'a>(
 		.iter()
 		.filter(|Method| {
 			Method.Name.ends_with(TypeArgument)
+
 				|| Method
 					.Target
 					.iter()
@@ -74,6 +78,7 @@ pub(super) fn Fn<'a>(
 		0 => {
 			Err(format!(
 				"schema has no register method for field `{}` (type `{}`)",
+
 				Field.Name, Field.Type
 			))
 		},
@@ -83,7 +88,9 @@ pub(super) fn Fn<'a>(
 				"schema has ambiguous register methods for field `{}` (type \
 				 `{}`): {}",
 				Field.Name,
+
 				Field.Type,
+
 				Matches
 					.iter()
 					.map(|Method| Method.Name.as_str())

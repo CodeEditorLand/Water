@@ -9,6 +9,7 @@
 /// entries without the `$` prefix and without a source lookup.
 #[test]
 fn Fn() {
+
 	let Shape = "ExtHostCommandsShape";
 
 	let Method = "$doThing";
@@ -29,6 +30,7 @@ fn Fn() {
 
 			State:"Generated".to_string(),
 		},
+
 		Emit::RPC::Row::Struct {
 			Surface:format!("ExtHostRPC/{Shape}/{Method}"),
 
@@ -52,11 +54,13 @@ fn Fn() {
 		Proto.contains(&format!(
 			"rpc {Shape}(RPCRequest) returns (RPCResponse);"
 		)),
+
 		"{Proto}"
 	);
 
 	assert!(
 		!Proto.contains(&format!("rpc {Shape}__doThing(")),
+
 		"per-method rpcs are pruned: {Proto}"
 	);
 
@@ -64,6 +68,7 @@ fn Fn() {
 
 	assert!(
 		!Proto.contains(&format!("rpc {Shape}/{Method}(")),
+
 		"explicit method row must not become a bogus shape method: {Proto}"
 	);
 }
@@ -71,4 +76,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

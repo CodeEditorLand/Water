@@ -9,6 +9,7 @@
 /// missing Policy row.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	let Value = Corroboration::Fn::Fn(&Dir).expect("corroboration");
@@ -21,6 +22,7 @@ fn Fn() {
 
 	assert_eq!(
 		Rows[0]["Sources"],
+
 		json!(["Harness/Events.json", "Policy.json"])
 	);
 
@@ -32,6 +34,7 @@ fn Fn() {
 
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Corroboration.json")).expect("read"),
+
 		Value
 	);
 }
@@ -39,6 +42,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Corroboration, RouteState};

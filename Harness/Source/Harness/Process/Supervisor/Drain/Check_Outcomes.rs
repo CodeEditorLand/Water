@@ -11,6 +11,7 @@ pub(in crate::Harness::Process::Supervisor) fn Fn(
 
 	Pairs:&[(String, String)],
 ) -> Result<(), String> {
+
 	for (Target, Outcome) in Pairs {
 		if Outcome.starts_with("Error:") {
 			return Err(format!("{}: {}: {}", Label, Target, Outcome));

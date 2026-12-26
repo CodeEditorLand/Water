@@ -8,6 +8,7 @@
 /// Asserts layer chains order by precedence and refuse a duplicate precedence.
 #[test]
 fn Fn() {
+
 	let Layer = vec![
 		Layer::Struct {
 			ID:"T#10/Guard".into(),
@@ -28,6 +29,7 @@ fn Fn() {
 
 			Digest:String::new(),
 		},
+
 		Layer::Struct {
 			ID:"T#5/Middleware".into(),
 
@@ -58,6 +60,7 @@ fn Fn() {
 	assert_eq!(
 		Layer::Chain::Fn::Fn(&vec![Layer[0].clone(), Layer[0].clone()])
 			.unwrap_err(),
+
 		"Precedence_Collision"
 	);
 }
@@ -65,6 +68,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -83,5 +87,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

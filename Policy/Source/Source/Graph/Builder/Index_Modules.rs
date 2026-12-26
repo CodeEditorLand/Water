@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 impl Struct {
+
 	pub(in crate::Source::Graph) fn Index_Modules(&mut self) {
 		let Paths:Vec<String> = self.Modules.keys().cloned().collect();
 
@@ -24,6 +25,7 @@ impl Struct {
 
 				self.Graph.Symbols.insert(
 					ID.clone(),
+
 					Symbol {
 						ID,
 						Module:Path.clone(),
@@ -47,6 +49,7 @@ impl Struct {
 
 					self.Graph.Symbols.insert(
 						ID.clone(),
+
 						Symbol {
 							ID,
 							Module:Path.clone(),
@@ -83,6 +86,7 @@ impl Struct {
 
 					self.Graph.Symbols.insert(
 						Surface.clone(),
+
 						Symbol {
 							ID:Surface.clone(),
 							Module:Path.clone(),
@@ -111,6 +115,7 @@ impl Struct {
 
 				self.Graph.Host.insert(
 					format!("{}.{}", Channel_Name, Method_Name),
+
 					Signature,
 				);
 			}
@@ -125,6 +130,7 @@ impl Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,
@@ -170,4 +176,5 @@ use crate::{
 		},
 	},
 };
+
 use super::Struct;

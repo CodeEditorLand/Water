@@ -8,6 +8,7 @@
 /// Writes `<Dir>/Harness/Events.json` in the drained shape
 /// `{events, drained, targets}`.
 pub fn Fn(Dir:&Path, Items:&[Value]) {
+
 	let Path = Dir.join("Harness").join("Events.json");
 
 	std::fs::create_dir_all(Path.parent().expect("harness parent"))
@@ -15,6 +16,7 @@ pub fn Fn(Dir:&Path, Items:&[Value]) {
 
 	JSON::Write::Fn(
 		&Path,
+
 		&json!({
 			"drained": [{ "events": Items, "target": "ws://127.0.0.1:9231/test" }],
 			"events": Items,
@@ -27,10 +29,15 @@ pub fn Fn(Dir:&Path, Items:&[Value]) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

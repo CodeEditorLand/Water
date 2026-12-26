@@ -11,10 +11,15 @@ pub fn Fn(Text:&str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

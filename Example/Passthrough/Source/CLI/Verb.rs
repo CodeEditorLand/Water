@@ -23,6 +23,7 @@
 /// The ExamplePassthrough verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
+
 	/// Run the passthrough example
 	#[command(name = "Run")]
 	Run {

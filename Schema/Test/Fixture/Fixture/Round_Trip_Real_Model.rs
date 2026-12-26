@@ -7,12 +7,14 @@
 
 #[test]
 fn Fn() {
+
 	let Model = crate::Support::Real_Model::Fn();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	assert_eq!(
 		Fixture::Fn(&Model, Dir.path()).expect("fixture generated"),
+
 		32 + 1 + 35
 	);
 
@@ -47,6 +49,7 @@ fn Fn() {
 
 	assert_eq!(
 		Interface.Methods[0].Signature,
+
 		crate::Support::NOTEBOOK_SIGNATURE::Const
 	);
 
@@ -66,11 +69,14 @@ fn Fn() {
 
 	for Expected in [
 		"registerCodeActionsProvider",
+
 		"registerInlineCompletionItemProvider",
+
 		"registerDocumentDropEditProvider",
 	] {
 		assert!(
 			Reparsed.Methods.iter().any(|Method| Method.Name == Expected),
+
 			"missing method {Expected}"
 		);
 	}
@@ -85,6 +91,7 @@ fn Fn() {
 
 	assert_eq!(
 		CodeActions.Target,
+
 		vec!["registerCodeActionProvider".to_string()]
 	);
 
@@ -97,6 +104,7 @@ fn Fn() {
 			})
 			.expect("registerInlineCompletionItemProvider method")
 			.Target,
+
 		vec!["registerInlineCompletionsProvider".to_string()]
 	);
 
@@ -107,6 +115,7 @@ fn Fn() {
 			.find(|Method| Method.Name == "registerDocumentDropEditProvider")
 			.expect("registerDocumentDropEditProvider method")
 			.Target,
+
 		vec!["registerDocumentOnDropEditProvider".to_string()]
 	);
 }

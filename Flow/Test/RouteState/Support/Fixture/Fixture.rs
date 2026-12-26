@@ -9,13 +9,16 @@
 /// unobservable row, one control row, one gap row and one Policy-only
 /// candidate.
 pub fn Fn() -> (TempDir, PathBuf) {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Dir = Temp.path().to_path_buf();
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir,
+
 		"Coverage.json",
+
 		&json!({
 			"route": {
 				"control": ["CDP/switch"],
@@ -48,7 +51,9 @@ pub fn Fn() -> (TempDir, PathBuf) {
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir,
+
 		"Policy.json",
+
 		&json!({
 			"surfaces": [
 				{
@@ -78,7 +83,9 @@ pub fn Fn() -> (TempDir, PathBuf) {
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir,
+
 		"Unobservable.json",
+
 		&json!([
 			{
 				"Surface": "ExtHostRPC/unobservable",
@@ -93,6 +100,9 @@ pub fn Fn() -> (TempDir, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

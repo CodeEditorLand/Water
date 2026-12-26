@@ -10,6 +10,7 @@
 /// generated table is absent.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Dictionary = crate::Support::Fixture::Write_Dictionary::Fn(Dir.path());
@@ -20,6 +21,7 @@ fn Fn() {
 
 	Hosted::JSON::Write::Fn(
 		&UI,
+
 		&serde_json::json!({
 			"counts": {
 				"commands": 1,
@@ -53,6 +55,7 @@ fn Fn() {
 	assert_eq!(
 		std::fs::read(Copy_Out.join("UIScenarios.json"))
 			.expect("read copied scenarios"),
+
 		Expected
 	);
 
@@ -64,6 +67,7 @@ fn Fn() {
 	assert_eq!(
 		std::fs::read(Base_Out.join("UIScenarios.json"))
 			.expect("read base scenarios"),
+
 		Expected
 	);
 
@@ -72,7 +76,9 @@ fn Fn() {
 
 	Build::Synthetic::Fn::Fn(
 		&crate::Support::Path::Fixture_Schema::Fn(),
+
 		&Dictionary,
+
 		&Synthetic_Out,
 	)
 	.expect("synthetic build");
@@ -80,6 +86,7 @@ fn Fn() {
 	assert_eq!(
 		std::fs::read(Synthetic_Out.join("UIScenarios.json"))
 			.expect("read synthetic scenarios"),
+
 		Expected
 	);
 
@@ -95,6 +102,7 @@ fn Fn() {
 
 	assert!(
 		!Missing_Out.join("UIScenarios.json").exists(),
+
 		"absent UI.json copies nothing"
 	);
 
@@ -105,6 +113,7 @@ fn Fn() {
 
 	assert!(
 		!Missing_Base.join("UIScenarios.json").exists(),
+
 		"base build without UI.json copies nothing"
 	);
 }
@@ -112,5 +121,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

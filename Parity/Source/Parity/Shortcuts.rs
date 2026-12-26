@@ -40,6 +40,7 @@ pub fn Fn(
 
 	Events:&BBTreeMap<String, Vec<Struct>>,
 ) -> Result<Value, String> {
+
 	let Policy_Path = WaterDir.join("Policy.json");
 
 	let mut Pure:BBTreeSet<String> = BBTreeSet::new();
@@ -64,10 +65,12 @@ pub fn Fn(
 				.unwrap_or("");
 
 			if !Surface.is_empty()
+
 				&& Item
 					.get("Effect")
 					.and_then(|Item| Item.as_str())
 					.unwrap_or("")
+
 					== "Pure"
 			{
 				Pure.insert(Surface.to_string());
@@ -153,6 +156,7 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use super::Record::Struct;

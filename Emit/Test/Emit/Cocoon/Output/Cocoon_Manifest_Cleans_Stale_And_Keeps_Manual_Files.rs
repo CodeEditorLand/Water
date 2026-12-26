@@ -8,6 +8,7 @@
 /// Checks manifest cleanup removes stale generated files and keeps manual ones.
 #[test]
 fn Fn() {
+
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -25,6 +26,7 @@ fn Fn() {
 
 	std::fs::write(
 		Generated.join(".Water_Emit.json"),
+
 		r#"{"files":["MainContext.ts","Old.ts"]}"#,
 	)
 	.expect("write old manifest");
@@ -46,4 +48,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

@@ -7,6 +7,7 @@
 
 #[derive(Debug, Clone, Default)]
 pub struct Struct {
+
 	/// Parsed modules keyed by relative path.
 	pub Modules:BBTreeMap<String, Module>,
 
@@ -30,6 +31,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

@@ -14,6 +14,7 @@ pub(in crate::Build) fn Fn(
 
 	Out:&Path,
 ) -> Result<(), String> {
+
 	let Dictionary = WaterDir.join("Dictionary.json");
 
 	let Text = Hosted::File::Read::Fn(&Dictionary)
@@ -25,14 +26,18 @@ pub(in crate::Build) fn Fn(
 
 	Eliminate::Stage::Emit::Write(
 		&Out.join("extension.js"),
+
 		crate::Extension::Text,
+
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Eliminate::Stage::Emit::Write(
 		&Out.join("Dictionary.json"),
+
 		&Text,
+
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -45,6 +50,7 @@ pub(in crate::Build) fn Fn(
 
 	Hosted::JSON::Write::Fn(
 		&Out.join("package.json"),
+
 		&serde_json::json!({
 			"activationEvents": ["*"],
 			"contributes": {
@@ -70,4 +76,5 @@ pub(in crate::Build) fn Fn(
 use std::path::{Path, PathBuf};
 
 use super::{Copy_Table, Copy_UI};
+
 use crate::Build::Policy::{Read_Policy, Write_Policy_Data};

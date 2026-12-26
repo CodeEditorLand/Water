@@ -6,6 +6,7 @@
 //!   applies.
 
 pub(in crate::Flow) fn Fn(Value:&Value) -> u64 {
+
 	Value
 		.get("events")
 		.and_then(Value::as_array)

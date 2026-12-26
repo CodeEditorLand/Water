@@ -12,6 +12,7 @@
 
 /// Reads `<WaterDir>/Policy.json` `surfaces[].Surface` names.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = WaterDir.join("Policy.json");
@@ -24,6 +25,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
 	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
+
 	else {
 		return Ok(Out);
 	};

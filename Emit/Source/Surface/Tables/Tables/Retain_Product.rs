@@ -6,6 +6,7 @@
 //!   contract applies.
 
 impl Struct {
+
 	/// Retains only policy and shortcut rows whose surface is in `Product`.
 	pub fn Retain_Product(&mut self, Product:&BBTreeSet<String>) {
 		if let Some(Rows) = &mut self.Policy {
@@ -21,7 +22,9 @@ impl Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use super::Struct;

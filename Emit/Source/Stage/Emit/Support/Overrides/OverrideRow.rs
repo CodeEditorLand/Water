@@ -14,6 +14,7 @@
 /// A row authored in `Override/Water/Overrides.rs`; absent fields inherit.
 #[derive(Default)]
 pub(in super::super::super) struct Struct {
+
 	/// Override surface (required).
 	pub(in super::super::super) Surface:Option<String>,
 

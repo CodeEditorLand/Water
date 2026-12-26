@@ -12,6 +12,7 @@
 /// Returns `Ledger_Missing` or `Ledger_Malformed` when any required ledger is
 /// absent, unreadable, malformed or missing a required field.
 pub fn Fn(WaterDir:&Path) -> Result<Vec<Row>, String> {
+
 	let mut Rows:BTreeSet<Row> = BTreeSet::new();
 
 	Protocol::Fn(WaterDir, &mut Rows)?;

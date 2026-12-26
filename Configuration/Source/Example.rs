@@ -22,6 +22,7 @@
 
 /// Runs the full demo into `Root`.
 pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
+
 	let Port = vec![
 		crate::Port::Struct {
 			ID:"VSCodeAPI/workspace/openTextDocument".into(),
@@ -36,6 +37,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 			Out:vec!["TextDocument".into()],
 		},
+
 		crate::Port::Struct {
 			ID:"Boundary/RPCProtocol".into(),
 
@@ -49,6 +51,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 			Out:vec![],
 		},
+
 		crate::Port::Struct {
 			ID:"ExtHost/MainThreadWorkspace/$openTextDocument".into(),
 
@@ -62,6 +65,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 			Out:vec!["TextDocument".into()],
 		},
+
 		crate::Port::Struct {
 			ID:"Node/fs/readFileSync".into(),
 
@@ -75,6 +79,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 			Out:vec!["Buffer".into()],
 		},
+
 		crate::Port::Struct {
 			ID:"Capability/OS.fs".into(),
 
@@ -102,6 +107,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 			Cost:1,
 		},
+
 		crate::Wire::Struct {
 			From:"Boundary/RPCProtocol".into(),
 
@@ -113,6 +119,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 			Cost:1,
 		},
+
 		crate::Wire::Struct {
 			From:"ExtHost/MainThreadWorkspace/$openTextDocument".into(),
 
@@ -124,6 +131,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 			Cost:1,
 		},
+
 		crate::Wire::Struct {
 			From:"Node/fs/readFileSync".into(),
 
@@ -141,6 +149,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	Selection.insert(
 		"VSCodeAPI/workspace/openTextDocument".to_string(),
+
 		"JS".to_string(),
 	);
 
@@ -148,6 +157,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	Selection.insert(
 		"ExtHost/MainThreadWorkspace/$openTextDocument".to_string(),
+
 		"Node".to_string(),
 	);
 
@@ -161,35 +171,52 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	if crate::Fabric::Strand::Fn(
 		&Fabric,
+
 		"VSCodeAPI/workspace/openTextDocument",
+
 		"Capability/OS.fs",
+
 		8,
 	)
 	.is_empty()
+
 	{
 		return Err("No_Strand".into());
 	}
 
 	let Seep = crate::Seep::Check::Fn(
 		&Fabric,
+
 		"VSCodeAPI/workspace/openTextDocument",
+
 		"Boundary/RPCProtocol",
+
 		"RPCProtocol",
+
 		&["Encode", "Trace", "Tee"],
+
 		"flow-1",
+
 		0,
 	)?;
 
 	if crate::Seep::Check::Fn(
 		&Fabric,
+
 		"VSCodeAPI/workspace/openTextDocument",
+
 		"Capability/OS.fs",
+
 		"InProcess",
+
 		&["Pass"],
+
 		"flow-2",
+
 		0,
 	)
 	.is_ok()
+
 	{
 		return Err("Capability_Needs_Host not enforced".into());
 	}
@@ -198,7 +225,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 	Ok(crate::Splash::Run::Fn(
 		&Fabric,
+
 		&crate::Repository::Handle::Struct::New(Root),
+
 		&vec![
 			crate::Event::Struct {
 				Port:"VSCodeAPI/workspace/openTextDocument".into(),
@@ -215,6 +244,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 				Stack:vec![],
 			},
+
 			crate::Event::Struct {
 				Port:"VSCodeAPI/workspace/openTextDocument".into(),
 
@@ -230,6 +260,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 				Stack:vec![],
 			},
+
 			crate::Event::Struct {
 				Port:"Node/fs/readFileSync".into(),
 
@@ -245,6 +276,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 				Stack:vec![],
 			},
+
 			crate::Event::Struct {
 				Port:"ExtHost/MainThreadWorkspace/$openTextDocument".into(),
 
@@ -260,6 +292,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<crate::Report::Struct, String> {
 
 				Stack:vec![],
 			},
+
 			crate::Event::Struct {
 				Port:"VSCodeAPI/workspace/openTextDocument".into(),
 

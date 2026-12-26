@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Water = Dir.path().join("water");
@@ -29,6 +30,7 @@ fn Fn() {
 
 	assert_eq!(
 		Build::With_Policy::Fn(&Water, &Missing, &Out),
+
 		Err("Policy_Missing".to_string())
 	);
 
@@ -41,6 +43,7 @@ fn Fn() {
 
 	assert_eq!(
 		Build::Synthetic::With_WaterDir::Fn(&Schema, &Water, None, &Out),
+
 		Err("Policy_Missing".to_string())
 	);
 
@@ -48,6 +51,7 @@ fn Fn() {
 	// parent.
 	assert_eq!(
 		Build::Synthetic::Fn::Fn(&Schema, &Water.join("Dictionary.json"), &Out),
+
 		Err("Policy_Missing".to_string())
 	);
 }
@@ -55,5 +59,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

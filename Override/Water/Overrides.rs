@@ -30,6 +30,7 @@
 /// Authored override rows, sorted by `Surface`.
 pub const OVERRIDES:&[Row] = &[
 	Row {
+
 		Surface:"VSCodeAPI/authentication/getAccounts",
 
 		Tile:"Mountain/VSCodeAPI/authentication/getAccounts",
@@ -40,7 +41,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/authentication/getSession",
 
 		Tile:"Mountain/VSCodeAPI/authentication/getSession",
@@ -51,7 +54,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/authentication/onDidChangeSessions",
 
 		Tile:"Mountain/VSCodeAPI/authentication/onDidChangeSessions",
@@ -62,7 +67,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/authentication/registerAuthenticationProvider",
 
 		Tile:"Mountain/VSCodeAPI/authentication/registerAuthenticationProvider",
@@ -73,7 +80,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/chat/createChatParticipant",
 
 		Tile:"Mountain/VSCodeAPI/chat/createChatParticipant",
@@ -84,7 +93,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/commands/executeCommand",
 
 		Tile:"Mountain/VSCodeAPI/commands/executeCommand",
@@ -95,7 +106,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/commands/getCommands",
 
 		Tile:"Mountain/VSCodeAPI/commands/getCommands",
@@ -106,7 +119,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/commands/registerCommand",
 
 		Tile:"Mountain/VSCodeAPI/commands/registerCommand",
@@ -117,7 +132,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/commands/registerTextEditorCommand",
 
 		Tile:"Mountain/VSCodeAPI/commands/registerTextEditorCommand",
@@ -128,7 +145,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/comments/createCommentController",
 
 		Tile:"Mountain/VSCodeAPI/comments/createCommentController",
@@ -139,7 +158,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/activeDebugConsole",
 
 		Tile:"Mountain/VSCodeAPI/debug/activeDebugConsole",
@@ -150,7 +171,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/activeDebugSession",
 
 		Tile:"Mountain/VSCodeAPI/debug/activeDebugSession",
@@ -161,7 +184,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/activeStackItem",
 
 		Tile:"Mountain/VSCodeAPI/debug/activeStackItem",
@@ -172,7 +197,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/asDebugSourceUri",
 
 		Tile:"Mountain/VSCodeAPI/debug/asDebugSourceUri",
@@ -183,7 +210,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/breakpoints",
 
 		Tile:"Mountain/VSCodeAPI/debug/breakpoints",
@@ -194,7 +223,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/onDidChangeActiveDebugSession",
 
 		Tile:"Mountain/VSCodeAPI/debug/onDidChangeActiveDebugSession",
@@ -205,7 +236,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/onDidChangeActiveStackItem",
 
 		Tile:"Mountain/VSCodeAPI/debug/onDidChangeActiveStackItem",
@@ -216,7 +249,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/onDidChangeBreakpoints",
 
 		Tile:"Mountain/VSCodeAPI/debug/onDidChangeBreakpoints",
@@ -227,7 +262,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent",
 
 		Tile:"Mountain/VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent",
@@ -238,7 +275,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/onDidStartDebugSession",
 
 		Tile:"Mountain/VSCodeAPI/debug/onDidStartDebugSession",
@@ -249,7 +288,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/debug/onDidTerminateDebugSession",
 
 		Tile:"Mountain/VSCodeAPI/debug/onDidTerminateDebugSession",
@@ -260,7 +301,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/appHost",
 
 		Tile:"Mountain/VSCodeAPI/env/appHost",
@@ -271,7 +314,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/appName",
 
 		Tile:"Mountain/VSCodeAPI/env/appName",
@@ -282,7 +327,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/appRoot",
 
 		Tile:"Mountain/VSCodeAPI/env/appRoot",
@@ -293,7 +340,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/asExternalUri",
 
 		Tile:"Mountain/VSCodeAPI/env/asExternalUri",
@@ -304,7 +353,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/clipboard",
 
 		Tile:"Mountain/VSCodeAPI/env/clipboard",
@@ -315,7 +366,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/createTelemetryLogger",
 
 		Tile:"Mountain/VSCodeAPI/env/createTelemetryLogger",
@@ -326,7 +379,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/isAppPortable",
 
 		Tile:"Mountain/VSCodeAPI/env/isAppPortable",
@@ -337,7 +392,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/isNewAppInstall",
 
 		Tile:"Mountain/VSCodeAPI/env/isNewAppInstall",
@@ -348,7 +405,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/isTelemetryEnabled",
 
 		Tile:"Mountain/VSCodeAPI/env/isTelemetryEnabled",
@@ -359,7 +418,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/language",
 
 		Tile:"Mountain/VSCodeAPI/env/language",
@@ -370,7 +431,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/logLevel",
 
 		Tile:"Mountain/VSCodeAPI/env/logLevel",
@@ -381,7 +444,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/machineId",
 
 		Tile:"Mountain/VSCodeAPI/env/machineId",
@@ -392,7 +457,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/onDidChangeLogLevel",
 
 		Tile:"Mountain/VSCodeAPI/env/onDidChangeLogLevel",
@@ -403,7 +470,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/onDidChangeShell",
 
 		Tile:"Mountain/VSCodeAPI/env/onDidChangeShell",
@@ -414,7 +483,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/onDidChangeTelemetryEnabled",
 
 		Tile:"Mountain/VSCodeAPI/env/onDidChangeTelemetryEnabled",
@@ -425,7 +496,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/remoteName",
 
 		Tile:"Mountain/VSCodeAPI/env/remoteName",
@@ -436,7 +509,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/sessionId",
 
 		Tile:"Mountain/VSCodeAPI/env/sessionId",
@@ -447,7 +522,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/shell",
 
 		Tile:"Mountain/VSCodeAPI/env/shell",
@@ -458,7 +535,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/uiKind",
 
 		Tile:"Mountain/VSCodeAPI/env/uiKind",
@@ -469,7 +548,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/env/uriScheme",
 
 		Tile:"Mountain/VSCodeAPI/env/uriScheme",
@@ -480,7 +561,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/extensions/all",
 
 		Tile:"Mountain/VSCodeAPI/extensions/all",
@@ -491,7 +574,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/extensions/onDidChange",
 
 		Tile:"Mountain/VSCodeAPI/extensions/onDidChange",
@@ -502,7 +587,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/l10n/bundle",
 
 		Tile:"Mountain/VSCodeAPI/l10n/bundle",
@@ -513,7 +600,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/l10n/uri",
 
 		Tile:"Mountain/VSCodeAPI/l10n/uri",
@@ -524,7 +613,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/createLanguageStatusItem",
 
 		Tile:"Mountain/VSCodeAPI/languages/createLanguageStatusItem",
@@ -535,7 +626,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/match",
 
 		Tile:"Mountain/VSCodeAPI/languages/match",
@@ -546,7 +639,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/onDidChangeDiagnostics",
 
 		Tile:"Mountain/VSCodeAPI/languages/onDidChangeDiagnostics",
@@ -557,7 +652,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerCallHierarchyProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerCallHierarchyProvider",
@@ -568,7 +665,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerCodeActionsProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerCodeActionsProvider",
@@ -579,7 +678,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerCodeLensProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerCodeLensProvider",
@@ -590,7 +691,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerColorProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerColorProvider",
@@ -601,7 +704,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerCompletionItemProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerCompletionItemProvider",
@@ -612,7 +717,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDeclarationProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDeclarationProvider",
@@ -623,7 +730,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDefinitionProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDefinitionProvider",
@@ -634,7 +743,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentDropEditProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentDropEditProvider",
@@ -645,7 +756,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentFormattingEditProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentFormattingEditProvider",
@@ -656,7 +769,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentHighlightProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentHighlightProvider",
@@ -667,7 +782,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentLinkProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentLinkProvider",
@@ -678,7 +795,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentPasteEditProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentPasteEditProvider",
@@ -689,7 +808,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
@@ -700,7 +821,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
@@ -711,7 +834,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
@@ -722,7 +847,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerDocumentSymbolProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerDocumentSymbolProvider",
@@ -733,7 +860,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerEvaluatableExpressionProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerEvaluatableExpressionProvider",
@@ -744,7 +873,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerFoldingRangeProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerFoldingRangeProvider",
@@ -755,7 +886,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerHoverProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerHoverProvider",
@@ -766,7 +899,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerImplementationProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerImplementationProvider",
@@ -777,7 +912,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerInlayHintsProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerInlayHintsProvider",
@@ -788,7 +925,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerInlineCompletionItemProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerInlineCompletionItemProvider",
@@ -799,7 +938,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerInlineValuesProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerInlineValuesProvider",
@@ -810,7 +951,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerLinkedEditingRangeProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerLinkedEditingRangeProvider",
@@ -821,7 +964,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
@@ -832,7 +977,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerNewSymbolNamesProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerNewSymbolNamesProvider",
@@ -843,7 +990,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
@@ -854,7 +1003,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerReferenceProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerReferenceProvider",
@@ -865,7 +1016,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerRenameProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerRenameProvider",
@@ -876,7 +1029,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerSelectionRangeProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerSelectionRangeProvider",
@@ -887,7 +1042,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerSignatureHelpProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerSignatureHelpProvider",
@@ -898,7 +1055,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerStructuralDiffProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerStructuralDiffProvider",
@@ -909,7 +1068,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerTypeDefinitionProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerTypeDefinitionProvider",
@@ -920,7 +1081,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerTypeHierarchyProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerTypeHierarchyProvider",
@@ -931,7 +1094,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/registerWorkspaceSymbolProvider",
 
 		Tile:"Mountain/VSCodeAPI/languages/registerWorkspaceSymbolProvider",
@@ -942,7 +1107,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/setLanguageConfiguration",
 
 		Tile:"Mountain/VSCodeAPI/languages/setLanguageConfiguration",
@@ -953,7 +1120,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/languages/setTextDocumentLanguage",
 
 		Tile:"Mountain/VSCodeAPI/languages/setTextDocumentLanguage",
@@ -964,7 +1133,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/lm/invokeTool",
 
 		Tile:"Mountain/VSCodeAPI/lm/invokeTool",
@@ -975,7 +1146,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/lm/onDidChangeChatModels",
 
 		Tile:"Mountain/VSCodeAPI/lm/onDidChangeChatModels",
@@ -986,7 +1159,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/lm/registerLanguageModelChatProvider",
 
 		Tile:"Mountain/VSCodeAPI/lm/registerLanguageModelChatProvider",
@@ -997,7 +1172,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/lm/registerMcpServerDefinitionProvider",
 
 		Tile:"Mountain/VSCodeAPI/lm/registerMcpServerDefinitionProvider",
@@ -1008,7 +1185,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/lm/registerTool",
 
 		Tile:"Mountain/VSCodeAPI/lm/registerTool",
@@ -1019,7 +1198,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/lm/selectChatModels",
 
 		Tile:"Mountain/VSCodeAPI/lm/selectChatModels",
@@ -1030,7 +1211,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/lm/tools",
 
 		Tile:"Mountain/VSCodeAPI/lm/tools",
@@ -1041,7 +1224,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/notebooks/createNotebookController",
 
 		Tile:"Mountain/VSCodeAPI/notebooks/createNotebookController",
@@ -1052,7 +1237,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/notebooks/createRendererMessaging",
 
 		Tile:"Mountain/VSCodeAPI/notebooks/createRendererMessaging",
@@ -1063,7 +1250,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider",
 
 		Tile:"Mountain/VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider",
@@ -1074,7 +1263,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/scm/createSourceControl",
 
 		Tile:"Mountain/VSCodeAPI/scm/createSourceControl",
@@ -1085,7 +1276,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/scm/inputBox",
 
 		Tile:"Mountain/VSCodeAPI/scm/inputBox",
@@ -1096,7 +1289,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/tasks/onDidEndTask",
 
 		Tile:"Mountain/VSCodeAPI/tasks/onDidEndTask",
@@ -1107,7 +1302,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/tasks/onDidEndTaskProcess",
 
 		Tile:"Mountain/VSCodeAPI/tasks/onDidEndTaskProcess",
@@ -1118,7 +1315,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/tasks/onDidStartTask",
 
 		Tile:"Mountain/VSCodeAPI/tasks/onDidStartTask",
@@ -1129,7 +1328,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/tasks/onDidStartTaskProcess",
 
 		Tile:"Mountain/VSCodeAPI/tasks/onDidStartTaskProcess",
@@ -1140,7 +1341,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/tasks/taskExecutions",
 
 		Tile:"Mountain/VSCodeAPI/tasks/taskExecutions",
@@ -1151,7 +1354,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/activeColorTheme",
 
 		Tile:"Mountain/VSCodeAPI/window/activeColorTheme",
@@ -1162,7 +1367,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/activeNotebookEditor",
 
 		Tile:"Mountain/VSCodeAPI/window/activeNotebookEditor",
@@ -1173,7 +1380,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/activeTerminal",
 
 		Tile:"Mountain/VSCodeAPI/window/activeTerminal",
@@ -1184,7 +1393,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/activeTextEditor",
 
 		Tile:"Mountain/VSCodeAPI/window/activeTextEditor",
@@ -1195,7 +1406,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/createOutputChannel",
 
 		Tile:"Mountain/VSCodeAPI/window/createOutputChannel",
@@ -1206,7 +1419,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/createTreeView",
 
 		Tile:"Mountain/VSCodeAPI/window/createTreeView",
@@ -1217,7 +1432,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/createWebviewPanel",
 
 		Tile:"Mountain/VSCodeAPI/window/createWebviewPanel",
@@ -1228,7 +1445,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeActiveColorTheme",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeActiveColorTheme",
@@ -1239,7 +1458,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeActiveNotebookEditor",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeActiveNotebookEditor",
@@ -1250,7 +1471,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeActiveTerminal",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeActiveTerminal",
@@ -1261,7 +1484,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeActiveTextEditor",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeActiveTextEditor",
@@ -1272,7 +1497,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeNotebookEditorSelection",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeNotebookEditorSelection",
@@ -1283,7 +1510,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges",
@@ -1294,7 +1523,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeTerminalShellIntegration",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeTerminalShellIntegration",
@@ -1305,7 +1536,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeTerminalState",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeTerminalState",
@@ -1316,7 +1549,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeTextEditorOptions",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeTextEditorOptions",
@@ -1327,7 +1562,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeTextEditorSelection",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeTextEditorSelection",
@@ -1338,7 +1575,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeTextEditorViewColumn",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeTextEditorViewColumn",
@@ -1349,7 +1588,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeTextEditorVisibleRanges",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeTextEditorVisibleRanges",
@@ -1360,7 +1601,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeVisibleNotebookEditors",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeVisibleNotebookEditors",
@@ -1371,7 +1614,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeVisibleTextEditors",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeVisibleTextEditors",
@@ -1382,7 +1627,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidChangeWindowState",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidChangeWindowState",
@@ -1393,7 +1640,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidCloseTerminal",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidCloseTerminal",
@@ -1404,7 +1653,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidEndTerminalShellExecution",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidEndTerminalShellExecution",
@@ -1415,7 +1666,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidOpenTerminal",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidOpenTerminal",
@@ -1426,7 +1679,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/onDidStartTerminalShellExecution",
 
 		Tile:"Mountain/VSCodeAPI/window/onDidStartTerminalShellExecution",
@@ -1437,7 +1692,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/registerCustomEditorProvider",
 
 		Tile:"Mountain/VSCodeAPI/window/registerCustomEditorProvider",
@@ -1448,7 +1705,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/registerFileDecorationProvider",
 
 		Tile:"Mountain/VSCodeAPI/window/registerFileDecorationProvider",
@@ -1459,7 +1718,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/registerTreeDataProvider",
 
 		Tile:"Mountain/VSCodeAPI/window/registerTreeDataProvider",
@@ -1470,7 +1731,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/registerUriHandler",
 
 		Tile:"Mountain/VSCodeAPI/window/registerUriHandler",
@@ -1481,7 +1744,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/registerWebviewPanelSerializer",
 
 		Tile:"Mountain/VSCodeAPI/window/registerWebviewPanelSerializer",
@@ -1492,7 +1757,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/registerWebviewViewProvider",
 
 		Tile:"Mountain/VSCodeAPI/window/registerWebviewViewProvider",
@@ -1503,7 +1770,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showErrorMessage",
 
 		Tile:"Mountain/VSCodeAPI/window/showErrorMessage",
@@ -1514,7 +1783,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showInformationMessage",
 
 		Tile:"Mountain/VSCodeAPI/window/showInformationMessage",
@@ -1525,7 +1796,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showInputBox",
 
 		Tile:"Mountain/VSCodeAPI/window/showInputBox",
@@ -1536,7 +1809,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showNotebookDocument",
 
 		Tile:"Mountain/VSCodeAPI/window/showNotebookDocument",
@@ -1547,7 +1822,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showOpenDialog",
 
 		Tile:"Mountain/VSCodeAPI/window/showOpenDialog",
@@ -1558,7 +1835,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showQuickPick",
 
 		Tile:"Mountain/VSCodeAPI/window/showQuickPick",
@@ -1569,7 +1848,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showSaveDialog",
 
 		Tile:"Mountain/VSCodeAPI/window/showSaveDialog",
@@ -1580,7 +1861,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showTextDocument",
 
 		Tile:"Mountain/VSCodeAPI/window/showTextDocument",
@@ -1591,7 +1874,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showWarningMessage",
 
 		Tile:"Mountain/VSCodeAPI/window/showWarningMessage",
@@ -1602,7 +1887,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/showWorkspaceFolderPick",
 
 		Tile:"Mountain/VSCodeAPI/window/showWorkspaceFolderPick",
@@ -1613,7 +1900,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/state",
 
 		Tile:"Mountain/VSCodeAPI/window/state",
@@ -1624,7 +1913,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/tabGroups",
 
 		Tile:"Mountain/VSCodeAPI/window/tabGroups",
@@ -1635,7 +1926,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/terminals",
 
 		Tile:"Mountain/VSCodeAPI/window/terminals",
@@ -1646,7 +1939,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/visibleNotebookEditors",
 
 		Tile:"Mountain/VSCodeAPI/window/visibleNotebookEditors",
@@ -1657,7 +1952,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/visibleTextEditors",
 
 		Tile:"Mountain/VSCodeAPI/window/visibleTextEditors",
@@ -1668,7 +1965,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/withProgress",
 
 		Tile:"Mountain/VSCodeAPI/window/withProgress",
@@ -1679,7 +1978,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/window/withScmProgress",
 
 		Tile:"Mountain/VSCodeAPI/window/withScmProgress",
@@ -1690,7 +1991,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/applyEdit",
 
 		Tile:"Mountain/VSCodeAPI/workspace/applyEdit",
@@ -1701,7 +2004,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/createFileSystemWatcher",
 
 		Tile:"Mountain/VSCodeAPI/workspace/createFileSystemWatcher",
@@ -1712,7 +2017,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/decode",
 
 		Tile:"Mountain/VSCodeAPI/workspace/decode",
@@ -1723,7 +2030,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/encode",
 
 		Tile:"Mountain/VSCodeAPI/workspace/encode",
@@ -1734,7 +2043,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/findFiles",
 
 		Tile:"Mountain/VSCodeAPI/workspace/findFiles",
@@ -1745,7 +2056,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/fs",
 
 		Tile:"Mountain/VSCodeAPI/workspace/fs",
@@ -1756,7 +2069,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/isAgentManaged",
 
 		Tile:"Mountain/VSCodeAPI/workspace/isAgentManaged",
@@ -1767,7 +2082,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/isTrusted",
 
 		Tile:"Mountain/VSCodeAPI/workspace/isTrusted",
@@ -1778,7 +2095,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/name",
 
 		Tile:"Mountain/VSCodeAPI/workspace/name",
@@ -1789,7 +2108,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/notebookDocuments",
 
 		Tile:"Mountain/VSCodeAPI/workspace/notebookDocuments",
@@ -1800,7 +2121,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidChangeConfiguration",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidChangeConfiguration",
@@ -1811,7 +2134,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidChangeNotebookDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidChangeNotebookDocument",
@@ -1822,7 +2147,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidChangeTextDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidChangeTextDocument",
@@ -1833,7 +2160,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidChangeWorkspaceFolders",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidChangeWorkspaceFolders",
@@ -1844,7 +2173,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidCloseNotebookDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidCloseNotebookDocument",
@@ -1855,7 +2186,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidCloseTextDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidCloseTextDocument",
@@ -1866,7 +2199,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidCreateFiles",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidCreateFiles",
@@ -1877,7 +2212,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidDeleteFiles",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidDeleteFiles",
@@ -1888,7 +2225,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidGrantWorkspaceTrust",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidGrantWorkspaceTrust",
@@ -1899,7 +2238,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidOpenNotebookDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidOpenNotebookDocument",
@@ -1910,7 +2251,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidOpenTextDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidOpenTextDocument",
@@ -1921,7 +2264,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidRenameFiles",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidRenameFiles",
@@ -1932,7 +2277,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidSaveNotebookDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidSaveNotebookDocument",
@@ -1943,7 +2290,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onDidSaveTextDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onDidSaveTextDocument",
@@ -1954,7 +2303,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onWillCreateFiles",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onWillCreateFiles",
@@ -1965,7 +2316,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onWillDeleteFiles",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onWillDeleteFiles",
@@ -1976,7 +2329,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onWillRenameFiles",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onWillRenameFiles",
@@ -1987,7 +2342,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onWillSaveNotebookDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onWillSaveNotebookDocument",
@@ -1998,7 +2355,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/onWillSaveTextDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/onWillSaveTextDocument",
@@ -2009,7 +2368,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/openNotebookDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/openNotebookDocument",
@@ -2020,7 +2381,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/openTextDocument",
 
 		Tile:"Mountain/VSCodeAPI/workspace/openTextDocument",
@@ -2031,7 +2394,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/registerFileSystemProvider",
 
 		Tile:"Mountain/VSCodeAPI/workspace/registerFileSystemProvider",
@@ -2042,7 +2407,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/registerNotebookSerializer",
 
 		Tile:"Mountain/VSCodeAPI/workspace/registerNotebookSerializer",
@@ -2053,7 +2420,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/registerTextDocumentContentProvider",
 
 		Tile:"Mountain/VSCodeAPI/workspace/registerTextDocumentContentProvider",
@@ -2064,7 +2433,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/registerTimelineProvider",
 
 		Tile:"Mountain/VSCodeAPI/workspace/registerTimelineProvider",
@@ -2075,7 +2446,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/registerWorkspaceTimelineProvider",
 
 		Tile:"Mountain/VSCodeAPI/workspace/registerWorkspaceTimelineProvider",
@@ -2086,7 +2459,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/rootPath",
 
 		Tile:"Mountain/VSCodeAPI/workspace/rootPath",
@@ -2097,7 +2472,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/save",
 
 		Tile:"Mountain/VSCodeAPI/workspace/save",
@@ -2108,7 +2485,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/saveAll",
 
 		Tile:"Mountain/VSCodeAPI/workspace/saveAll",
@@ -2119,7 +2498,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/saveAs",
 
 		Tile:"Mountain/VSCodeAPI/workspace/saveAs",
@@ -2130,7 +2511,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/textDocuments",
 
 		Tile:"Mountain/VSCodeAPI/workspace/textDocuments",
@@ -2141,7 +2524,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/updateWorkspaceFolders",
 
 		Tile:"Mountain/VSCodeAPI/workspace/updateWorkspaceFolders",
@@ -2152,7 +2537,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/workspaceFile",
 
 		Tile:"Mountain/VSCodeAPI/workspace/workspaceFile",
@@ -2163,7 +2550,9 @@ pub const OVERRIDES:&[Row] = &[
 
 		State:"Override",
 	},
+
 	Row {
+
 		Surface:"VSCodeAPI/workspace/workspaceFolders",
 
 		Tile:"Mountain/VSCodeAPI/workspace/workspaceFolders",

@@ -6,11 +6,13 @@
 //!   router contract applies.
 
 pub(in crate::Surface::Classify) fn Fn(Graph:&Graph, Path:&[String]) -> bool {
+
 	for Pair in Path.windows(2) {
 		let Some(Edge) = Graph
 			.Adjacency
 			.get(&Pair[0])
 			.and_then(|Neighbors| Neighbors.get(&Pair[1]))
+
 		else {
 			return false;
 		};
@@ -26,6 +28,7 @@ pub(in crate::Surface::Classify) fn Fn(Graph:&Graph, Path:&[String]) -> bool {
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{

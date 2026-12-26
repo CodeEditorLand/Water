@@ -9,6 +9,7 @@
 /// optionality.
 #[test]
 fn Fn() {
+
 	let API =
 		Schema::Parse::API::Fn(&crate::Support::Fixture::Fn("vscode.d.ts"))
 			.expect("fixture vscode.d.ts parses");
@@ -20,12 +21,18 @@ fn Fn() {
 
 	assert_eq!(
 		Keys,
+
 		vec![
 			("commands", "executeCommand"),
+
 			("comments", "createCommentController"),
+
 			("window", "showInformationMessage"),
+
 			("window", "showInformationMessage"),
+
 			("window", "showTextDocument"),
+
 			("workspace", "openTextDocument"),
 		]
 	);

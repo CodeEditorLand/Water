@@ -13,6 +13,7 @@
 
 /// Digest over the given pinned inputs: one `path:digest` line each.
 pub fn Fn(Inputs:&[Input_Digest]) -> String {
+
 	let mut Body = String::new();
 
 	for Input in Inputs {

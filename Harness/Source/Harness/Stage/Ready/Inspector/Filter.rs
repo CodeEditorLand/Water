@@ -8,6 +8,7 @@
 /// Keeps only `node` targets with a non-empty `webSocketDebuggerUrl`,
 /// de-duplicated in response order.
 pub fn Fn(Value:&Value) -> Vec<String> {
+
 	let Some(Items) = Value.as_array() else {
 		return Vec::new();
 	};
@@ -23,6 +24,7 @@ pub fn Fn(Value:&Value) -> Vec<String> {
 
 		let Some(URL) =
 			Item.get("webSocketDebuggerUrl").and_then(Value::as_str)
+
 		else {
 			continue;
 		};

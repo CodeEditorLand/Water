@@ -9,6 +9,7 @@
 /// realm policy entry and both file hunks.
 #[test]
 fn Fn() {
+
 	let Text = std::fs::read_to_string(crate::Support::Files::Patch::Fn())
 		.expect("read patch");
 
@@ -16,26 +17,31 @@ fn Fn() {
 
 	assert!(
 		Text.contains("WATER_PROBE_PATH"),
+
 		"patch lacks WATER_PROBE_PATH gate"
 	);
 
 	assert!(
 		Text.contains("process.dlopen"),
+
 		"patch lacks process.dlopen probe load"
 	);
 
 	assert!(
 		Text.contains("['surveyor', true, null]"),
+
 		"patch lacks realm policy entry"
 	);
 
 	assert!(
 		Text.contains("lib/internal/bootstrap/realm.js"),
+
 		"patch lacks realm.js hunk"
 	);
 
 	assert!(
 		Text.contains("lib/internal/process/pre_execution.js"),
+
 		"patch lacks pre_execution.js hunk"
 	);
 

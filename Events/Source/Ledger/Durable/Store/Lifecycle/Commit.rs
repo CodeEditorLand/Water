@@ -12,6 +12,7 @@
 //! - A failed truncate is ignored.
 
 impl Struct {
+
 	/// Appends journal text and syncs it; truncates the file back on failure.
 	pub(in crate::Ledger::Durable::Store) fn Commit(
 		&mut self,

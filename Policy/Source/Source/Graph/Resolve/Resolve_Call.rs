@@ -22,6 +22,7 @@ pub(in crate::Source::Graph) fn Fn(
 
 	Namespaces:&BBTreeMap<String, BBTreeSet<String>>,
 ) -> Resolved {
+
 	let mut Out = Resolved::default();
 
 	let Target = Call.Target.as_str();
@@ -80,6 +81,7 @@ pub(in crate::Source::Graph) fn Fn(
 
 			if let Some(Key) =
 				Proxy_Key(Module_Path, Class_Name, Function, Module, &Field_Key)
+
 			{
 				Resolve_Host(Key, Method, Protocol, Call.ReturnUsed, &mut Out);
 
@@ -97,10 +99,15 @@ pub(in crate::Source::Graph) fn Fn(
 			}) {
 				Resolve_Type_Member(
 					Module_Path,
+
 					&Type_Name,
+
 					Method,
+
 					Modules,
+
 					Call.ReturnUsed,
+
 					&mut Out,
 				);
 
@@ -121,9 +128,11 @@ pub(in crate::Source::Graph) fn Fn(
 					.Classes
 					.get(Class_Name)
 					.is_some_and(|Class| Class.Methods.contains_key(Method))
+
 				{
 					Out.Edges.push((
 						format!("{}#{}.{}", Module_Path, Class_Name, Method),
+
 						Call.ReturnUsed,
 					));
 				}
@@ -149,18 +158,22 @@ pub(in crate::Source::Graph) fn Fn(
 		if let Some(Import) = Module.Imports.get(Name) {
 			if let Some(Target_Path) =
 				Resolve_Import_Path(Module_Path, &Import.Source)
+
 			{
 				if let Some(Target) = Modules.get(&Target_Path) {
 					if !Import.Namespace
 						&& Target.Functions.contains_key(&Import.Imported)
+
 					{
 						Out.Edges.push((
 							format!("{}#{}", Target_Path, Import.Imported),
+
 							Call.ReturnUsed,
 						));
 					} else if !Import.Namespace {
 						Out.Unresolved.push(format!(
 							"Import_Unresolved: {}#{}",
+
 							Import.Source, Import.Imported
 						));
 					}
@@ -171,9 +184,13 @@ pub(in crate::Source::Graph) fn Fn(
 		}
 
 		if Function.Params.iter().any(|Param| Param == Name)
+
 			|| Is_Builtin(Name)
+
 			|| Module.Vars.contains_key(Name)
+
 			|| Function.Var_Types.contains_key(Name)
+
 		{
 			return Out;
 		}
@@ -193,6 +210,7 @@ pub(in crate::Source::Graph) fn Fn(
 			if Methods.contains(Method) {
 				Out.Edges.push((
 					format!("VSCodeAPI/{}/{}", Root, Method),
+
 					Call.ReturnUsed,
 				));
 
@@ -209,6 +227,7 @@ pub(in crate::Source::Graph) fn Fn(
 	// Lexical proxy binding on the root identifier (`proxy.$show(...)`).
 	if let Some(Key) =
 		Proxy_Key(Module_Path, Class_Name, Function, Module, Root)
+
 	{
 		Resolve_Host(Key, Method, Protocol, Call.ReturnUsed, &mut Out);
 
@@ -224,10 +243,15 @@ pub(in crate::Source::Graph) fn Fn(
 			Some(Resolved_Type::Instance(Target_Path, Target_Class)) => {
 				Resolve_Class_Member(
 					&Target_Path,
+
 					&Target_Class,
+
 					Method,
+
 					Modules,
+
 					Call.ReturnUsed,
+
 					&mut Out,
 				);
 
@@ -238,6 +262,7 @@ pub(in crate::Source::Graph) fn Fn(
 				if let Some(Channel) = Rules::Service_Channel::Fn(&Interface) {
 					Out.Edges.push((
 						format!("Workbench/{}/{}", Channel, Method),
+
 						Call.ReturnUsed,
 					));
 
@@ -261,12 +286,14 @@ pub(in crate::Source::Graph) fn Fn(
 	if let Some(Import) = Module.Imports.get(Root) {
 		if let Some(Target_Path) =
 			Resolve_Import_Path(Module_Path, &Import.Source)
+
 		{
 			if let Some(Target) = Modules.get(&Target_Path) {
 				if Import.Namespace {
 					if Target.Functions.contains_key(Method) {
 						Out.Edges.push((
 							format!("{}#{}", Target_Path, Method),
+
 							Call.ReturnUsed,
 						));
 					}
@@ -277,10 +304,15 @@ pub(in crate::Source::Graph) fn Fn(
 				if Target.Classes.contains_key(&Import.Imported) {
 					Resolve_Class_Member(
 						&Target_Path,
+
 						&Import.Imported,
+
 						Method,
+
 						Modules,
+
 						Call.ReturnUsed,
+
 						&mut Out,
 					);
 				}
@@ -294,9 +326,13 @@ pub(in crate::Source::Graph) fn Fn(
 
 	// Unknown receiver: skip globals, parameters and known locals.
 	if Is_Builtin(Root)
+
 		|| Function.Params.iter().any(|Param| Param == Root)
+
 		|| Function.Var_Types.contains_key(Root)
+
 		|| Module.Vars.contains_key(Root)
+
 	{
 		return Out;
 	}
@@ -305,6 +341,7 @@ pub(in crate::Source::Graph) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

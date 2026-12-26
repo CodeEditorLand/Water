@@ -14,9 +14,12 @@
 /// Resolves the directory holding the Water ledgers through the shared
 /// Substrate marker resolver.
 pub(super) fn Fn(WaterDir:&Path) -> PathBuf {
+
 	Hosted::File::ResolveMarked::Fn(
 		WaterDir,
+
 		"Target",
+
 		&["Coverage.json", "RouteState.json", "Routes.json", "Policy.json"],
 	)
 }

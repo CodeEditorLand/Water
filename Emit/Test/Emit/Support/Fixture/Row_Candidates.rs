@@ -7,6 +7,7 @@
 
 /// Extracts the map `candidate` values from row JSON strings.
 pub(crate) fn Fn(Rows:&[String]) -> Vec<String> {
+
 	Rows.iter()
 		.filter_map(|Row| serde_json::from_str::<serde_json::Value>(Row).ok())
 		.filter_map(|Value| {
@@ -21,4 +22,5 @@ pub(crate) fn Fn(Rows:&[String]) -> Vec<String> {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

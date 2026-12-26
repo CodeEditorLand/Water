@@ -13,6 +13,7 @@
 //! - Does not validate that the session was registered.
 
 impl Struct {
+
 	/// Drains rows for `Session` since its stored cursor, advancing and
 	/// persisting the cursor.
 	pub fn Drain(

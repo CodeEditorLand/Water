@@ -8,6 +8,7 @@
 /// Renders `Configuration/Generated/Shortcuts.ts` through the TypeScript
 /// machine.
 pub(crate) fn Fn(Rows:&[ShortcutRow]) -> Result<String, String> {
+
 	use Syntactic::TypeScript::Model::{
 		Type::Enum as Type,
 		Value::Enum as Value,
@@ -16,6 +17,7 @@ pub(crate) fn Fn(Rows:&[ShortcutRow]) -> Result<String, String> {
 	Machine::Entry::Run::Fn(Shortcuts_Skeleton, &{
 		let Eliminated:[(String, Value); 1] = [(
 			"SHORTCUT_TABLE".to_string(),
+
 			Value::Satisfies(
 				Box::new(Value::AsConst(Box::new(Value::Array({
 					let Eliminated:Vec<Value> =
@@ -23,6 +25,7 @@ pub(crate) fn Fn(Rows:&[ShortcutRow]) -> Result<String, String> {
 
 					Eliminated
 				})))),
+
 				Type::ReadonlyArray(Box::new(Type::Named(
 					"ShortcutRow".to_string(),
 				))),
@@ -37,7 +40,9 @@ pub(crate) fn Fn(Rows:&[ShortcutRow]) -> Result<String, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::{

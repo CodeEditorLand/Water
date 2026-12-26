@@ -9,10 +9,12 @@
 /// `out/server-main.js`.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().unwrap();
 
 	assert_eq!(
 		Server::Tree::Entry::Fn(Root.path()).unwrap_err(),
+
 		"Server_Entry_Missing"
 	);
 
@@ -22,6 +24,7 @@ fn Fn() {
 
 	assert_eq!(
 		Server::Tree::Entry::Fn(Root.path()).unwrap(),
+
 		"out/server-main.js"
 	);
 

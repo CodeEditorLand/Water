@@ -10,12 +10,18 @@
 
 /// Returns the six switch states in ledger order.
 pub(super) fn Fn() -> [State; 6] {
+
 	[
 		State::DriverCandidate,
+
 		State::Observed,
+
 		State::Classified,
+
 		State::Corroborated,
+
 		State::ProductTile,
+
 		State::Gap,
 	]
 }

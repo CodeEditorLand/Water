@@ -8,6 +8,7 @@
 /// Writes a valid R2P2 `RouteState.json` whose listed surfaces are
 /// corroborated `ProductTile` rows with an explicit `Corroboration` object.
 pub(crate) fn Fn(WaterDir:&Path, Product:&[String]) {
+
 	let mut Names = Product.to_vec();
 
 	Names.sort();
@@ -40,6 +41,7 @@ pub(crate) fn Fn(WaterDir:&Path, Product:&[String]) {
 
 	std::fs::write(
 		WaterDir.join("RouteState.json"),
+
 		serde_json::to_string_pretty(&serde_json::json!({
 			"counts": {
 				"Classified": 0,
@@ -71,4 +73,5 @@ pub(crate) fn Fn(WaterDir:&Path, Product:&[String]) {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

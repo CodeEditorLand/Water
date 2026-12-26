@@ -12,6 +12,7 @@
 
 /// Derives the store index kind from the surface namespace.
 pub fn Fn(Surface:&str) -> &'static str {
+
 	let Parts:Vec<&str> = Surface.split('/').collect();
 
 	if Parts.contains(&"commands") {

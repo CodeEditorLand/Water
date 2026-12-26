@@ -7,6 +7,7 @@
 
 /// Summary counts copied from `Protocol.json`.
 pub(crate) struct Struct {
+
 	/// Number of `$` method declarations.
 	pub(crate) DollarMethods:usize,
 
@@ -29,5 +30,7 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;

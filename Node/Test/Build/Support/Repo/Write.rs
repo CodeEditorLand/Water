@@ -7,6 +7,7 @@
 
 /// Writes `Text` to `Rel` under `Dir`, creating parent directories.
 pub fn Fn(Dir:&Path, Rel:&str, Text:&str) {
+
 	let Target = Dir.join(Rel);
 
 	if let Some(Parent) = Target.parent() {

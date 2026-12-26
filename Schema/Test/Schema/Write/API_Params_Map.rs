@@ -9,9 +9,12 @@
 /// parameters.
 #[test]
 fn Fn() {
+
 	let Model = Schema::Parse::Fn_With_API::Fn(
 		&crate::Support::Real_Features::Fn(),
+
 		&crate::Support::Real_ExtHost::Fn(),
+
 		&crate::Support::Real_Dts::Fn(),
 	)
 	.expect("schema with api parses");

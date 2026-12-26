@@ -12,11 +12,14 @@
 ///
 /// Returns the joined OXC parse diagnostics.
 pub(in crate::Synthetic) fn Fn(Text:&str) -> Result<(), String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Text,
+
 		SourceType::cjs(),
 	);
 
@@ -28,9 +31,11 @@ pub(in crate::Synthetic) fn Fn(Text:&str) -> Result<(), String> {
 
 	Err(format!(
 		"generated synthetic section does not parse: {}",
+
 		Messages.join("; ")
 	))
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;

@@ -8,6 +8,7 @@
 /// Builds a temporary Editor with one API test file and an empty Water
 /// directory.
 pub fn Fn() -> (TempDir, PathBuf, PathBuf) {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Editor = Root.path().join("Editor");
@@ -34,6 +35,9 @@ pub fn Fn() -> (TempDir, PathBuf, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity::Oracle;
+
 use Hosted::JSON;

@@ -10,6 +10,7 @@ pub(in crate::Source::Parse::Module) fn Fn(
 
 	Text:&str,
 ) -> BBTreeMap<String, Function> {
+
 	let mut Methods = BBTreeMap::new();
 
 	for Property in &Object.properties {
@@ -32,12 +33,19 @@ pub(in crate::Source::Parse::Module) fn Fn(
 
 						let Function = Collect_Function_Body(
 							&Name,
+
 							None,
+
 							&Function.params.items,
+
 							Body,
+
 							None,
+
 							Function.r#async,
+
 							Function.span.start,
+
 							Text,
 						);
 
@@ -47,7 +55,9 @@ pub(in crate::Source::Parse::Module) fn Fn(
 					Expression::ParenthesizedExpression(Paren) => {
 						let Function = Collect_Expression_Function(
 							&Name,
+
 							&Paren.expression,
+
 							Text,
 						);
 
@@ -74,12 +84,19 @@ pub(in crate::Source::Parse::Module) fn Fn(
 
 				let Function = Collect_Function_Body(
 					&Name,
+
 					None,
+
 					&Method.value.params.items,
+
 					Method.value.body.as_deref(),
+
 					None,
+
 					Method.value.r#async,
+
 					Method.value.span.start,
+
 					Text,
 				);
 
@@ -94,7 +111,9 @@ pub(in crate::Source::Parse::Module) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	ArrowFunctionBody,
@@ -125,9 +144,13 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::GetSpan;
+
 use oxc_syntax::scope::ScopeFlags;
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

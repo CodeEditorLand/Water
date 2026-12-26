@@ -10,6 +10,7 @@
 /// (no Rest fact tables exist above the fixture).
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("WaterFixture-{}", std::process::id()));
 
@@ -29,6 +30,7 @@ fn Fn() {
 
 	std::fs::write(
 		Root.join("src/vscode-dts/vscode.d.ts"),
+
 		"declare module 'vscode' {\n	export namespace workspace {\n		export \
 		 function openTextDocument(uri: Uri): Thenable<TextDocument>;\n	}\n}\n",
 	)
@@ -36,6 +38,7 @@ fn Fn() {
 
 	std::fs::write(
 		Root.join("src/vs/workbench/api/common/extHost.protocol.ts"),
+
 		"export interface MainThreadCommandsShape extends IDisposable {\n	\
 		 $registerCommand(id: string): void;\n	$executeCommand(id: string): \
 		 Promise<void>;\n}\nexport const MainContext = {\n	\
@@ -47,6 +50,7 @@ fn Fn() {
 
 	std::fs::write(
 		Root.join("extensions/a/package.json"),
+
 		"{\"activationEvents\":[\"onCommand:x\"],\"contributes\":{\"commands\"\
 		 :[{\"command\":\"x\",\"title\":\"X\"}],\"languages\":[{\"id\":\"a\"\
 		 }],\"grammars\":[{\"language\":\"a\",\"scopeName\":\"source.a\",\"\
@@ -100,6 +104,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -118,5 +123,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

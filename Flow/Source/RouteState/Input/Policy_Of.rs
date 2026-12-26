@@ -8,6 +8,7 @@
 pub(in crate::RouteState) fn Fn(
 	Target:&Path,
 ) -> Result<(BBTreeMap<String, Policy_Row>, bool), String> {
+
 	let mut Out:BBTreeMap<String, Policy_Row> = BBTreeMap::new();
 
 	let Path = Target.join("Policy.json");
@@ -21,6 +22,7 @@ pub(in crate::RouteState) fn Fn(
 	})?;
 
 	let Some(Rows) = Value.get("surfaces").and_then(|Item| Item.as_array())
+
 	else {
 		return Ok((Out, true));
 	};
@@ -30,6 +32,7 @@ pub(in crate::RouteState) fn Fn(
 			.get("Surface")
 			.and_then(|Item| Item.as_str())
 			.filter(|Item| !Item.trim().is_empty())
+
 		else {
 			continue;
 		};
@@ -44,10 +47,12 @@ pub(in crate::RouteState) fn Fn(
 
 		let Skip =
 			Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
+
 				|| Strategy.as_deref() == Some("Skip");
 
 		Out.insert(
 			Surface.to_string(),
+
 			Policy_Row {
 				Strategy,
 				Effect,
@@ -66,6 +71,7 @@ pub(in crate::RouteState) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::RouteState::{

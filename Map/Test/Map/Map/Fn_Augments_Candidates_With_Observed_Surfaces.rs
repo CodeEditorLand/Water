@@ -10,6 +10,7 @@
 /// bytes.
 #[test]
 fn Fn() {
+
 	let First = "ExtHostRPC/MainThreadChatAgentsShape2";
 
 	let Second = "VSCodeAPI/comments/createCommentController";
@@ -20,6 +21,7 @@ fn Fn() {
 
 	crate::Support::Write_Coverage::Fn(
 		&WaterDir,
+
 		&[Second, First, "registerHoverProvider", Second],
 	);
 
@@ -47,6 +49,7 @@ fn Fn() {
 
 	assert!(
 		!Surfaces.contains(&"registerHoverProvider"),
+
 		"bare schema symbol must not reach the map"
 	);
 
@@ -55,22 +58,26 @@ fn Fn() {
 			.iter()
 			.find(|Row| {
 				Row.get("surface").and_then(|Item| Item.as_str())
+
 					== Some(Expected)
 			})
 			.expect("observed row present");
 
 		assert_eq!(
 			Row.get("candidate").and_then(|Item| Item.as_str()),
+
 			Some(Expected)
 		);
 
 		assert_eq!(
 			Row.get("tile").and_then(|Item| Item.as_str()),
+
 			Some(format!("Mountain/{Expected}").as_str())
 		);
 
 		assert_eq!(
 			Row.get("match").and_then(|Item| Item.as_str()),
+
 			Some("exact")
 		);
 
@@ -82,7 +89,9 @@ fn Fn() {
 	assert_eq!(
 		std::fs::read(crate::Support::Map_Path::Fn(&WaterDir))
 			.expect("read map bytes again"),
+
 		Bytes,
+
 		"repeated map writes must be byte-identical"
 	);
 
@@ -92,6 +101,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use tempfile::TempDir;
+
 use Map::Map;
+
 use Hosted::JSON;

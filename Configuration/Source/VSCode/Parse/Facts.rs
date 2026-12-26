@@ -11,6 +11,7 @@
 //! - Returns the first matching ancestor only.
 
 pub(super) fn Fn(Repo:&Path) -> Option<PathBuf> {
+
 	for Ancestor in Repo.ancestors() {
 		let Dir = Ancestor
 			.join("Element")
@@ -19,8 +20,11 @@ pub(super) fn Fn(Repo:&Path) -> Option<PathBuf> {
 			.join("Fact");
 
 		if Dir.join("vscode-dts.json").is_file()
+
 			&& Dir.join("vscode-protocol.json").is_file()
+
 			&& Dir.join("vscode-schema.json").is_file()
+
 		{
 			return Some(Dir);
 		}

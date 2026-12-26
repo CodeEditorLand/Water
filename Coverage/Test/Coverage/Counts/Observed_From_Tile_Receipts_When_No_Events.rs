@@ -8,6 +8,7 @@
 /// Checks observation from `Tile/**/*.json` when no events file exists.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -32,6 +33,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&TilePath,
+
 		&json!({
 			"Id": "R3/hoverProvider",
 			"Route": "R3",
@@ -46,41 +48,52 @@ fn Fn() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
+
 		Some(0)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
+
 		Some(5)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/observed"),
+
 		vec!["hoverProvider"]
 	);
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
+
 		Some(true)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/gap/declared"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"completionProvider",
+
 			"registerHoverProvider",
+
 			"setNotebookTypeResolver"
 		]
 	);
@@ -89,10 +102,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use tempfile::TempDir;
+
 use Coverage::Coverage;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

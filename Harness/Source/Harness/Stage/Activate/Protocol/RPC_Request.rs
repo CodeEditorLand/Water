@@ -7,6 +7,7 @@
 
 /// Encodes one `RPCProtocol` JSON-args request body.
 pub fn Fn(Req:u32, Proxy:u8, Method:&str, Args:&Value) -> Vec<u8> {
+
 	let ArgsText =
 		serde_json::to_string(Args).unwrap_or_else(|_| "[]".to_string());
 

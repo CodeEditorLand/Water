@@ -9,6 +9,7 @@
 /// every present optional and required input.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -17,10 +18,14 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			4,
+
 			8,
+
 			false,
 		)],
 	);
@@ -34,15 +39,22 @@ fn Fn() {
 
 	for Key in [
 		"candidate",
+
 		"feasible",
+
 		"independent",
+
 		"proven",
+
 		"reference",
+
 		"status",
 	] {
 		assert_eq!(
 			Receipt.get(Key),
+
 			Value.get(Key),
+
 			"receipt metadata drifted for {Key}"
 		);
 	}
@@ -56,12 +68,18 @@ fn Fn() {
 
 	assert_eq!(
 		Keys,
+
 		BBTreeSet::from([
 			"Harness/Events.json",
+
 			"Coverage.json",
+
 			"Dictionary.json",
+
 			"Map/Mountain.json",
+
 			"Reverse.json",
+
 			"Schema.json"
 		])
 	);
@@ -71,7 +89,9 @@ fn Fn() {
 
 		assert_eq!(
 			Actual,
+
 			crate::Support::Text::Digest_File::Fn(&Dir.join(Name)).as_str(),
+
 			"digest drifted for {Name}"
 		);
 
@@ -81,6 +101,7 @@ fn Fn() {
 			Actual.chars().all(|Char| {
 				Char.is_ascii_hexdigit() && !Char.is_ascii_uppercase()
 			}),
+
 			"digest not lowercase hex for {Name}: {Actual}"
 		);
 	}
@@ -89,10 +110,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

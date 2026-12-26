@@ -11,6 +11,7 @@
 
 /// Accepts only `"on"` or `"off"`.
 pub(super) fn Fn(Mode:&str) -> Result<(), String> {
+
 	if Mode != "on" && Mode != "off" {
 		return Err("Bad_Mode".into());
 	}

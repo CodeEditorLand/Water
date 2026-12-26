@@ -5,6 +5,7 @@
 //! - Leaf `Fn` of `Flow::Corroboration`; the parent router contract applies.
 
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
+
 	let Target = Target_Dir(WaterDir);
 
 	let Coverage_Path = Target.join("Coverage.json");
@@ -12,6 +13,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Coverage = Hosted::JSON::Read::Fn(&Coverage_Path).map_err(|Error| {
 		format!(
 			"Corroboration refused: Coverage_Unreadable: {}: {Error}",
+
 			Coverage_Path.display()
 		)
 	})?;
@@ -22,6 +24,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.ok_or_else(|| {
 			format!(
 				"Corroboration refused: Coverage_Route_Missing: {}",
+
 				Coverage_Path.display()
 			)
 		})?;
@@ -29,6 +32,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	if !Route.get("observed").is_some_and(|Item| Item.is_array()) {
 		return Err(format!(
 			"Corroboration refused: Coverage_Observed_Missing: {}",
+
 			Coverage_Path.display()
 		));
 	}
@@ -108,6 +112,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::{

@@ -11,6 +11,7 @@
 
 /// The session metadata a probe process announces on its live lines.
 pub fn Fn() -> crate::Ledger::Durable::Meta::Struct {
+
 	crate::Ledger::Durable::Meta::Struct {
 		Parser:"probe".to_string(),
 

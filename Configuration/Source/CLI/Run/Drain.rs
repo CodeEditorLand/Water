@@ -16,6 +16,7 @@
 
 /// Run `Drain`: drain the events from the targets and run Splash.
 pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
+
 	let Pairs = match Shock::Shock::MultiDrain::Fn(Target).await {
 		Ok(Items) => Items,
 
@@ -41,6 +42,7 @@ pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 
 		for Value in Items.iter() {
 			let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str())
+
 			else {
 				continue;
 			};
@@ -117,12 +119,19 @@ pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 				"tiles={} active={} clones={} gap={} profiles={} events={} \
 				 receipts={} layers={}",
 				Report.Tile,
+
 				Report.Active,
+
 				Report.Clone,
+
 				Report.Gap,
+
 				Report.Profile,
+
 				Report.Events,
+
 				Report.Receipt,
+
 				Report.Layer
 			);
 

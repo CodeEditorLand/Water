@@ -9,6 +9,7 @@
 /// the CDP events digest.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -28,7 +29,9 @@ fn Fn() {
 
 	let Items = vec![
 		Row("VSCodeAPI/window/showInformationMessage", "ui/ok", 10),
+
 		Row("ExtHostRPC/ExtHostCommands", "rpc/1", 10),
+
 		Row("CDP/switch", "cdp/shared", 10),
 	];
 
@@ -39,6 +42,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&EventsPath,
+
 		&json!({
 			"drained": [{
 				"events": Items.clone(),
@@ -58,6 +62,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&CDP_Path,
+
 		&json!({
 				"events": vec![
 			Row("CDP/Runtime.evaluate", "cdp/shared", 20),
@@ -86,6 +91,7 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Receipt, "crossProcessFlows"),
+
 		Some(1)
 	);
 
@@ -99,49 +105,59 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/crossProcessFlows"),
+
 		vec!["cdp/shared"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/variants/CDP/flows"),
+
 		vec!["cdp/2", "cdp/shared"]
 	);
 
 	assert_eq!(
 		Receipt.pointer("/variants/CDP/events").and_then(Value::as_u64),
+
 		Some(3)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/variants/CDP/port").and_then(Value::as_u64),
+
 		Some(9231)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/variants/CDP/targets"),
+
 		vec!["ws://127.0.0.1:9222/cdp", "ws://127.0.0.1:9231/a"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/variants/Renderer/flows"),
+
 		vec!["ui/ok"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(
 			&Receipt,
+
 			"/variants/Renderer/targets"
 		),
+
 		vec!["ws://127.0.0.1:58403/b"]
 	);
 
 	assert_eq!(
 		Receipt.pointer("/digests/cdpEvents").and_then(Value::as_str),
+
 		Some(crate::Support::Text::Digest_File::Fn(&CDP_Path).as_str())
 	);
 
 	assert_eq!(
 		Receipt.pointer("/digests/events").and_then(Value::as_str),
+
 		Some(crate::Support::Text::Digest_File::Fn(&EventsPath).as_str())
 	);
 }
@@ -149,10 +165,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

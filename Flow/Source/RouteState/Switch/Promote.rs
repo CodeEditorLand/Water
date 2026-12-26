@@ -26,6 +26,7 @@ pub fn Fn(
 
 	Gate:bool,
 ) -> Result<State, String> {
+
 	if From == To {
 		return Err(format!("RouteState refused: Already_{}", State_Name(To)));
 	}
@@ -67,6 +68,7 @@ pub fn Fn(
 		if !matches!(From, State::Observed | State::Corroborated) {
 			return Err(format!(
 				"RouteState refused: ProductTile_From_{}",
+
 				State_Name(From)
 			));
 		}
@@ -85,6 +87,7 @@ pub fn Fn(
 		if !matches!(From, State::Observed | State::Classified) {
 			return Err(format!(
 				"RouteState refused: Corroborated_From_{}",
+
 				State_Name(From)
 			));
 		}
@@ -96,6 +99,7 @@ pub fn Fn(
 		if From != State::DriverCandidate {
 			return Err(format!(
 				"RouteState refused: Observed_From_{}",
+
 				State_Name(From)
 			));
 		}
@@ -107,6 +111,7 @@ pub fn Fn(
 		if !matches!(From, State::DriverCandidate | State::Observed) {
 			return Err(format!(
 				"RouteState refused: Classified_From_{}",
+
 				State_Name(From)
 			));
 		}
@@ -116,7 +121,9 @@ pub fn Fn(
 
 	Err(format!(
 		"RouteState refused: Illegal_Transition: {} -> {}",
+
 		State_Name(From),
+
 		State_Name(To)
 	))
 }
@@ -124,6 +131,7 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::RouteState::{

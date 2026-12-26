@@ -7,6 +7,7 @@
 
 /// Path to the fixture `Policy.json`.
 pub fn Fn() -> PathBuf {
+
 	crate::Support::Path::Repo::Fn()
 		.join("Element/Water/Extension/Test/Fixtures/Policy.json")
 }
@@ -14,5 +15,7 @@ pub fn Fn() -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

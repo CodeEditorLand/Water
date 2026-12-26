@@ -12,6 +12,7 @@
 /// Sets the probe switch.
 #[napi(js_name = "arm")]
 pub fn Fn(Enabled:bool) -> napi::Result<()> {
+
 	Events::Ring::Armed::Set::Fn(Enabled);
 
 	Ok(())

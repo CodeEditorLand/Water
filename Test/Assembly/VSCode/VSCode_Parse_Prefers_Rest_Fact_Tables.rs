@@ -9,6 +9,7 @@
 /// parsing any VS Code source when they are present.
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("WaterFactsFixture-{}", std::process::id()));
 
@@ -36,6 +37,7 @@ fn Fn() {
 
 	std::fs::write(
 		Facts.join("vscode-dts.json"),
+
 		serde_json::to_string_pretty(&Schema::Schema::Inventory::Dts::Struct {
 			Namespaces:2,
 
@@ -56,11 +58,13 @@ fn Fn() {
 
 	ShapeMethods.insert(
 		"MainThreadCommandsShape".to_string(),
+
 		vec!["$executeCommand".to_string()],
 	);
 
 	std::fs::write(
 		Facts.join("vscode-protocol.json"),
+
 		serde_json::to_string_pretty(&serde_json::json!({
 			"inventory": Schema::Schema::Inventory::Protocol::Struct {
 			Dollar_Methods:5,
@@ -91,6 +95,7 @@ fn Fn() {
 
 	std::fs::write(
 		Facts.join("vscode-schema.json"),
+
 		serde_json::to_string_pretty(&Schema::Schema::Shape::Model::Struct {
 			Interfaces:vec![],
 
@@ -155,20 +160,26 @@ fn Fn() {
 
 	assert_eq!(
 		Report.Protocol.Shape_Names,
+
 		vec![
 			"MainThreadCommandsShape".to_string(),
+
 			"ExtHostWorkspaceShape".to_string(),
 		]
 	);
 
 	for ID in [
 		"VSCodeAPI/workspace/openTextDocument",
+
 		"VSCodeAPI/env/appName",
+
 		"VSCodeAPI/languages/registerHoverProvider",
+
 		"ExtHostRPC/MainThreadCommandsShape",
 	] {
 		assert!(
 			Report.Fabric.Port.iter().any(|Item| Item.ID == ID),
+
 			"missing port {ID}"
 		);
 	}
@@ -181,6 +192,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -199,5 +211,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

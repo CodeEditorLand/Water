@@ -6,6 +6,7 @@
 //!   commit when available.
 
 pub fn Fn(Editor:&Path) -> Option<String> {
+
 	let Git = Editor.join(".git");
 
 	let (Git_Dir, Head_Text) = if Git.is_dir() {
@@ -41,6 +42,7 @@ pub fn Fn(Editor:&Path) -> Option<String> {
 
 		// Packed refs fallback.
 		if let Ok(Packed) = std::fs::read_to_string(Git_Dir.join("packed-refs"))
+
 		{
 			for Line in Packed.lines() {
 				if Line.starts_with('#') || Line.starts_with('^') {
@@ -58,6 +60,7 @@ pub fn Fn(Editor:&Path) -> Option<String> {
 		None
 	} else if Head.len() >= 40
 		&& Head.chars().all(|Each| Each.is_ascii_hexdigit())
+
 	{
 		Some(Head.to_string())
 	} else {
@@ -68,6 +71,7 @@ pub fn Fn(Editor:&Path) -> Option<String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::{Protocol, Protocol::Struct as Protocol_Struct};
 
 use crate::{

@@ -6,6 +6,7 @@
 //!   `Policy::Source::Parse::Module`; the parent router contract applies.
 
 impl<'a> Visit<'a> for Struct<'a> {
+
 	/// Records named, default and namespace imports with their type-only flag.
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
 		let Source = It.source.value.as_str().map(|Each| Each.to_string());
@@ -13,6 +14,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 		if let Some(Source) = Source {
 			let Type_Only = matches!(
 				It.import_kind,
+
 				oxc_ast::ast::ImportOrExportKind::Type
 			);
 
@@ -115,12 +117,19 @@ impl<'a> Visit<'a> for Struct<'a> {
 
 					let Function = Collect_Function_Body(
 						&Name,
+
 						None,
+
 						&It.params.items,
+
 						Some(Body),
+
 						None,
+
 						It.r#async,
+
 						It.span.start,
+
 						self.Text,
 					);
 
@@ -176,12 +185,19 @@ impl<'a> Visit<'a> for Struct<'a> {
 
 		let Function = Collect_Function_Body(
 			&Method_Name,
+
 			Some(Class_Name.clone()),
+
 			&It.value.params.items,
+
 			Some(Body),
+
 			None,
+
 			It.value.r#async,
+
 			It.value.span.start,
+
 			self.Text,
 		);
 
@@ -225,6 +241,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 				if let Some(Annotation) = &It.type_annotation {
 					if let Some(Type) =
 						Simple_Type_Name(&Annotation.type_annotation)
+
 					{
 						let Entry = self
 							.Module
@@ -290,6 +307,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 			} else if let Some(Annotation) = &It.type_annotation {
 				if let Some(Type) =
 					Simple_Type_Name(&Annotation.type_annotation)
+
 				{
 					self.Module.Vars.insert(Name.clone(), Var_Init::Type(Type));
 				}
@@ -305,7 +323,9 @@ impl<'a> Visit<'a> for Struct<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::{
 	Argument,
 	ArrowFunctionBody,
@@ -336,9 +356,13 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::GetSpan;
+
 use oxc_syntax::scope::ScopeFlags;
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{
@@ -389,4 +413,5 @@ use crate::Source::Parse::Module::{
 		Parse_Protocol::Fn as Parse_Protocol,
 	},
 };
+
 use super::Struct;

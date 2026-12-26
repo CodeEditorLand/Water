@@ -6,6 +6,7 @@
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Row {
+
 	pub Kind:&'static str,
 
 	pub Key:&'static str,
@@ -27,6 +28,7 @@ pub struct Row {
 
 pub const KEYS:&[Row] = &[
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"authentication.getAccounts",
@@ -45,7 +47,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"authentication.getSession",
@@ -64,7 +68,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"authentication.getSession",
@@ -83,7 +89,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"authentication.getSession",
@@ -102,7 +110,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"authentication.registerAuthenticationProvider",
@@ -121,7 +131,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"chat.createChatParticipant",
@@ -140,7 +152,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"commands.executeCommand",
@@ -159,7 +173,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"commands.getCommands",
@@ -178,7 +194,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"commands.registerCommand",
@@ -197,7 +215,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"commands.registerTextEditorCommand",
@@ -216,7 +236,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"comments.createCommentController",
@@ -235,7 +257,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"debug.addBreakpoints",
@@ -254,7 +278,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"debug.asDebugSourceUri",
@@ -273,7 +299,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"debug.registerDebugAdapterDescriptorFactory",
@@ -292,7 +320,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"debug.registerDebugAdapterTrackerFactory",
@@ -311,7 +341,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"debug.registerDebugConfigurationProvider",
@@ -330,7 +362,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"debug.removeBreakpoints",
@@ -349,7 +383,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"debug.startDebugging",
@@ -368,7 +404,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"debug.stopDebugging",
@@ -387,7 +425,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"env.asExternalUri",
@@ -406,7 +446,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"env.createTelemetryLogger",
@@ -425,7 +467,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"env.openExternal",
@@ -444,7 +488,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"extensions.getExtension",
@@ -463,7 +509,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"l10n.t",
@@ -482,7 +530,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"l10n.t",
@@ -501,7 +551,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"l10n.t",
@@ -520,7 +572,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.createDiagnosticCollection",
@@ -539,7 +593,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.createLanguageStatusItem",
@@ -558,7 +614,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.getDiagnostics",
@@ -577,7 +635,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.getDiagnostics",
@@ -596,7 +656,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.getLanguages",
@@ -615,7 +677,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.match",
@@ -634,7 +698,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerCallHierarchyProvider",
@@ -653,7 +719,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerCodeActionsProvider",
@@ -672,7 +740,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerCodeLensProvider",
@@ -691,7 +761,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerColorProvider",
@@ -710,7 +782,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerCompletionItemProvider",
@@ -729,7 +803,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDeclarationProvider",
@@ -748,7 +824,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDefinitionProvider",
@@ -767,7 +845,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentDropEditProvider",
@@ -786,7 +866,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentFormattingEditProvider",
@@ -805,7 +887,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentHighlightProvider",
@@ -824,7 +908,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentLinkProvider",
@@ -843,7 +929,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentPasteEditProvider",
@@ -862,7 +950,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentRangeFormattingEditProvider",
@@ -881,7 +971,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentRangeSemanticTokensProvider",
@@ -900,7 +992,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentSemanticTokensProvider",
@@ -919,7 +1013,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerDocumentSymbolProvider",
@@ -938,7 +1034,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerEvaluatableExpressionProvider",
@@ -957,7 +1055,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerFoldingRangeProvider",
@@ -976,7 +1076,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerHoverProvider",
@@ -995,7 +1097,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerImplementationProvider",
@@ -1014,7 +1118,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerInlayHintsProvider",
@@ -1033,7 +1139,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerInlineCompletionItemProvider",
@@ -1052,7 +1160,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerInlineValuesProvider",
@@ -1071,7 +1181,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerLinkedEditingRangeProvider",
@@ -1090,7 +1202,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerOnTypeFormattingEditProvider",
@@ -1109,7 +1223,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerReferenceProvider",
@@ -1128,7 +1244,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerRenameProvider",
@@ -1147,7 +1265,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerSelectionRangeProvider",
@@ -1166,7 +1286,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerSignatureHelpProvider",
@@ -1185,7 +1307,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerSignatureHelpProvider",
@@ -1204,7 +1328,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerTypeDefinitionProvider",
@@ -1223,7 +1349,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerTypeHierarchyProvider",
@@ -1242,7 +1370,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.registerWorkspaceSymbolProvider",
@@ -1261,7 +1391,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.setLanguageConfiguration",
@@ -1280,7 +1412,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"languages.setTextDocumentLanguage",
@@ -1299,7 +1433,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"lm.invokeTool",
@@ -1318,7 +1454,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"lm.registerLanguageModelChatProvider",
@@ -1337,7 +1475,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"lm.registerMcpServerDefinitionProvider",
@@ -1356,7 +1496,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"lm.registerTool",
@@ -1375,7 +1517,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"lm.selectChatModels",
@@ -1394,7 +1538,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"notebooks.createNotebookController",
@@ -1413,7 +1559,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"notebooks.createRendererMessaging",
@@ -1432,7 +1580,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"notebooks.registerNotebookCellStatusBarItemProvider",
@@ -1451,7 +1601,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"scm.createSourceControl",
@@ -1470,7 +1622,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"tasks.executeTask",
@@ -1489,7 +1643,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"tasks.fetchTasks",
@@ -1508,7 +1664,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"tasks.registerTaskProvider",
@@ -1527,7 +1685,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"tests.createTestController",
@@ -1546,7 +1706,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createInputBox",
@@ -1565,7 +1727,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createOutputChannel",
@@ -1584,7 +1748,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createOutputChannel",
@@ -1603,7 +1769,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createQuickPick",
@@ -1622,7 +1790,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createStatusBarItem",
@@ -1641,7 +1811,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createStatusBarItem",
@@ -1660,7 +1832,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createTerminal",
@@ -1679,7 +1853,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createTerminal",
@@ -1698,7 +1874,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createTerminal",
@@ -1717,7 +1895,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createTextEditorDecorationType",
@@ -1736,7 +1916,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createTreeView",
@@ -1755,7 +1937,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.createWebviewPanel",
@@ -1774,7 +1958,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.registerCustomEditorProvider",
@@ -1793,7 +1979,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.registerFileDecorationProvider",
@@ -1812,7 +2000,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.registerTerminalLinkProvider",
@@ -1831,7 +2021,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.registerTerminalProfileProvider",
@@ -1850,7 +2042,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.registerTreeDataProvider",
@@ -1869,7 +2063,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.registerUriHandler",
@@ -1888,7 +2084,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.registerWebviewPanelSerializer",
@@ -1907,7 +2105,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.registerWebviewViewProvider",
@@ -1926,7 +2126,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.setStatusBarMessage",
@@ -1945,7 +2147,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.setStatusBarMessage",
@@ -1964,7 +2168,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.setStatusBarMessage",
@@ -1983,7 +2189,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showErrorMessage",
@@ -2002,7 +2210,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showErrorMessage",
@@ -2021,7 +2231,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showInformationMessage",
@@ -2040,7 +2252,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showInformationMessage",
@@ -2059,7 +2273,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showInputBox",
@@ -2078,7 +2294,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showNotebookDocument",
@@ -2097,7 +2315,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showOpenDialog",
@@ -2116,7 +2336,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showQuickPick",
@@ -2135,7 +2357,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showQuickPick",
@@ -2154,7 +2378,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showQuickPick",
@@ -2173,7 +2399,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showQuickPick",
@@ -2192,7 +2420,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showSaveDialog",
@@ -2211,7 +2441,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showTextDocument",
@@ -2230,7 +2462,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showTextDocument",
@@ -2249,7 +2483,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showTextDocument",
@@ -2268,7 +2504,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showWarningMessage",
@@ -2287,7 +2525,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showWarningMessage",
@@ -2306,7 +2546,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.showWorkspaceFolderPick",
@@ -2325,7 +2567,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.withProgress",
@@ -2344,7 +2588,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"window.withScmProgress",
@@ -2363,7 +2609,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.applyEdit",
@@ -2382,7 +2630,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.asRelativePath",
@@ -2401,7 +2651,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.createFileSystemWatcher",
@@ -2420,7 +2672,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.decode",
@@ -2439,7 +2693,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.decode",
@@ -2458,7 +2714,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.decode",
@@ -2477,7 +2735,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.encode",
@@ -2496,7 +2756,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.encode",
@@ -2515,7 +2777,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.encode",
@@ -2534,7 +2798,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.findFiles",
@@ -2553,7 +2819,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.getConfiguration",
@@ -2572,7 +2840,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.getWorkspaceFolder",
@@ -2591,7 +2861,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.openNotebookDocument",
@@ -2610,7 +2882,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.openNotebookDocument",
@@ -2629,7 +2903,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.openTextDocument",
@@ -2648,7 +2924,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.openTextDocument",
@@ -2667,7 +2945,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.openTextDocument",
@@ -2686,7 +2966,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.registerFileSystemProvider",
@@ -2705,7 +2987,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.registerNotebookSerializer",
@@ -2724,7 +3008,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.registerTaskProvider",
@@ -2743,7 +3029,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.registerTextDocumentContentProvider",
@@ -2762,7 +3050,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.registerTimelineProvider",
@@ -2781,7 +3071,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.registerWorkspaceTimelineProvider",
@@ -2800,7 +3092,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.save",
@@ -2819,7 +3113,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.saveAll",
@@ -2838,7 +3134,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.saveAs",
@@ -2857,7 +3155,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Function",
 
 		Key:"workspace.updateWorkspaceFolders",
@@ -2876,7 +3176,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerCallHierarchyProvider",
@@ -2895,7 +3197,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerCodeActionsProvider",
@@ -2914,7 +3218,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerCodeLensProvider",
@@ -2933,7 +3239,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerColorProvider",
@@ -2952,7 +3260,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerCompletionItemProvider",
@@ -2971,7 +3281,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDeclarationProvider",
@@ -2990,7 +3302,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDefinitionProvider",
@@ -3009,7 +3323,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentDropEditProvider",
@@ -3028,7 +3344,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentFormattingEditProvider",
@@ -3047,7 +3365,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentHighlightProvider",
@@ -3066,7 +3386,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentLinkProvider",
@@ -3085,7 +3407,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentPasteEditProvider",
@@ -3104,7 +3428,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentRangeFormattingEditProvider",
@@ -3123,7 +3449,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentRangeSemanticTokensProvider",
@@ -3142,7 +3470,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentSemanticTokensProvider",
@@ -3161,7 +3491,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerDocumentSymbolProvider",
@@ -3180,7 +3512,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerEvaluatableExpressionProvider",
@@ -3199,7 +3533,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerFoldingRangeProvider",
@@ -3218,7 +3554,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerHoverProvider",
@@ -3237,7 +3575,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerImplementationProvider",
@@ -3256,7 +3596,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerInlayHintsProvider",
@@ -3275,7 +3617,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerInlineCompletionItemProvider",
@@ -3294,7 +3638,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerInlineValuesProvider",
@@ -3313,7 +3659,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerLinkedEditingRangeProvider",
@@ -3332,7 +3680,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerMultiDocumentHighlightProvider",
@@ -3351,7 +3701,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerNewSymbolNamesProvider",
@@ -3370,7 +3722,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerOnTypeFormattingEditProvider",
@@ -3389,7 +3743,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerReferenceProvider",
@@ -3408,7 +3764,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerRenameProvider",
@@ -3427,7 +3785,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerSelectionRangeProvider",
@@ -3446,7 +3806,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerSignatureHelpProvider",
@@ -3465,7 +3827,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerStructuralDiffProvider",
@@ -3484,7 +3848,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerTypeDefinitionProvider",
@@ -3503,7 +3869,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerTypeHierarchyProvider",
@@ -3522,7 +3890,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Provider",
 
 		Key:"languages.registerWorkspaceSymbolProvider",
@@ -3541,7 +3911,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AccessibilityInformation",
@@ -3560,7 +3932,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationForceNewSessionOptions",
@@ -3579,7 +3953,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationGetSessionOptions",
@@ -3598,7 +3974,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationGetSessionPresentationOptions",
@@ -3617,7 +3995,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationProvider",
@@ -3636,7 +4016,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationProviderAuthenticationSessionsChangeEvent",
@@ -3655,7 +4037,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationProviderInformation",
@@ -3674,7 +4058,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationProviderOptions",
@@ -3693,7 +4079,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationProviderSessionOptions",
@@ -3712,7 +4100,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationSession",
@@ -3731,7 +4121,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationSessionAccountInformation",
@@ -3750,7 +4142,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationSessionsChangeEvent",
@@ -3769,7 +4163,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AuthenticationWwwAuthenticateRequest",
@@ -3788,7 +4184,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"AutoClosingPair",
@@ -3807,7 +4205,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"BranchCoverage",
@@ -3826,7 +4226,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Breakpoint",
@@ -3845,7 +4247,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"BreakpointsChangeEvent",
@@ -3864,7 +4268,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CallHierarchyIncomingCall",
@@ -3883,7 +4289,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CallHierarchyItem",
@@ -3902,7 +4310,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CallHierarchyOutgoingCall",
@@ -3921,7 +4331,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CallHierarchyProvider",
@@ -3940,7 +4352,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CancellationError",
@@ -3959,7 +4373,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CancellationToken",
@@ -3978,7 +4394,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CancellationTokenSource",
@@ -3997,7 +4415,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CharacterPair",
@@ -4016,7 +4436,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatContext",
@@ -4035,7 +4457,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatErrorDetails",
@@ -4054,7 +4478,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatFollowup",
@@ -4073,7 +4499,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatFollowupProvider",
@@ -4092,7 +4520,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatLanguageModelToolReference",
@@ -4111,7 +4541,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatParticipant",
@@ -4130,7 +4562,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatParticipantToolToken",
@@ -4149,7 +4583,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatPromptReference",
@@ -4168,7 +4604,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatRequest",
@@ -4187,7 +4625,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatRequestHandler",
@@ -4206,7 +4646,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatRequestTurn",
@@ -4225,7 +4667,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseAnchorPart",
@@ -4244,7 +4688,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseCommandButtonPart",
@@ -4263,7 +4709,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseFileTree",
@@ -4282,7 +4730,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseFileTreePart",
@@ -4301,7 +4751,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseMarkdownPart",
@@ -4320,7 +4772,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponsePart",
@@ -4339,7 +4793,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseProgressPart",
@@ -4358,7 +4814,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseReferencePart",
@@ -4377,7 +4835,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseStream",
@@ -4396,7 +4856,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResponseTurn",
@@ -4415,7 +4877,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResult",
@@ -4434,7 +4898,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResultFeedback",
@@ -4453,7 +4919,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ChatResultFeedbackKind",
@@ -4472,7 +4940,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Clipboard",
@@ -4491,7 +4961,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CodeAction",
@@ -4510,7 +4982,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CodeActionContext",
@@ -4529,7 +5003,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CodeActionKind",
@@ -4548,7 +5024,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CodeActionProvider",
@@ -4567,7 +5045,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CodeActionProviderMetadata",
@@ -4586,7 +5066,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CodeActionTriggerKind",
@@ -4605,7 +5087,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CodeLens",
@@ -4624,7 +5108,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CodeLensProvider",
@@ -4643,7 +5129,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Color",
@@ -4662,7 +5150,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ColorInformation",
@@ -4681,7 +5171,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ColorPresentation",
@@ -4700,7 +5192,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ColorTheme",
@@ -4719,7 +5213,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ColorThemeKind",
@@ -4738,7 +5234,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Command",
@@ -4757,7 +5255,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Comment",
@@ -4776,7 +5276,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentAuthorInformation",
@@ -4795,7 +5297,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentController",
@@ -4814,7 +5318,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentMode",
@@ -4833,7 +5339,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentOptions",
@@ -4852,7 +5360,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentReaction",
@@ -4871,7 +5381,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentReply",
@@ -4890,7 +5402,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentRule",
@@ -4909,7 +5423,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentThread",
@@ -4928,7 +5444,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentThreadCollapsibleState",
@@ -4947,7 +5465,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentThreadState",
@@ -4966,7 +5486,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentingRangeProvider",
@@ -4985,7 +5507,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CommentingRanges",
@@ -5004,7 +5528,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CompletionContext",
@@ -5023,7 +5549,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CompletionItem",
@@ -5042,7 +5570,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CompletionItemKind",
@@ -5061,7 +5591,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CompletionItemLabel",
@@ -5080,7 +5612,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CompletionItemProvider",
@@ -5099,7 +5633,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CompletionItemTag",
@@ -5118,7 +5654,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CompletionList",
@@ -5137,7 +5675,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CompletionTriggerKind",
@@ -5156,7 +5696,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ConfigurationChangeEvent",
@@ -5175,7 +5717,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ConfigurationScope",
@@ -5194,7 +5738,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ConfigurationTarget",
@@ -5213,7 +5759,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomDocument",
@@ -5232,7 +5780,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomDocumentBackup",
@@ -5251,7 +5801,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomDocumentBackupContext",
@@ -5270,7 +5822,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomDocumentContentChangeEvent",
@@ -5289,7 +5843,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomDocumentEditEvent",
@@ -5308,7 +5864,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomDocumentOpenContext",
@@ -5327,7 +5885,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomEditorProvider",
@@ -5346,7 +5906,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomExecution",
@@ -5365,7 +5927,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomReadonlyEditorProvider",
@@ -5384,7 +5948,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"CustomTextEditorProvider",
@@ -5403,7 +5969,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DataTransfer",
@@ -5422,7 +5990,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DataTransferFile",
@@ -5441,7 +6011,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DataTransferItem",
@@ -5460,7 +6032,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapter",
@@ -5479,7 +6053,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterDescriptor",
@@ -5498,7 +6074,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterDescriptorFactory",
@@ -5517,7 +6095,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterExecutable",
@@ -5536,7 +6116,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterExecutableOptions",
@@ -5555,7 +6137,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterInlineImplementation",
@@ -5574,7 +6158,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterNamedPipeServer",
@@ -5593,7 +6179,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterServer",
@@ -5612,7 +6200,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterTracker",
@@ -5631,7 +6221,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugAdapterTrackerFactory",
@@ -5650,7 +6242,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugConfiguration",
@@ -5669,7 +6263,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugConfigurationProvider",
@@ -5688,7 +6284,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugConfigurationProviderTriggerKind",
@@ -5707,7 +6305,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugConsole",
@@ -5726,7 +6326,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugConsoleMode",
@@ -5745,7 +6347,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugProtocolBreakpoint",
@@ -5764,7 +6368,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugProtocolMessage",
@@ -5783,7 +6389,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugProtocolSource",
@@ -5802,7 +6410,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugSession",
@@ -5821,7 +6431,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugSessionCustomEvent",
@@ -5840,7 +6452,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugSessionOptions",
@@ -5859,7 +6473,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugStackFrame",
@@ -5878,7 +6494,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DebugThread",
@@ -5897,7 +6515,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Declaration",
@@ -5916,7 +6536,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DeclarationCoverage",
@@ -5935,7 +6557,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DeclarationProvider",
@@ -5954,7 +6578,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DecorationInstanceRenderOptions",
@@ -5973,7 +6599,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DecorationOptions",
@@ -5992,7 +6620,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DecorationRangeBehavior",
@@ -6011,7 +6641,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DecorationRenderOptions",
@@ -6030,7 +6662,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Definition",
@@ -6049,7 +6683,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DefinitionLink",
@@ -6068,7 +6704,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DefinitionProvider",
@@ -6087,7 +6725,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Diagnostic",
@@ -6106,7 +6746,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DiagnosticChangeEvent",
@@ -6125,7 +6767,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DiagnosticCollection",
@@ -6144,7 +6788,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DiagnosticRelatedInformation",
@@ -6163,7 +6809,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DiagnosticSeverity",
@@ -6182,7 +6830,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DiagnosticTag",
@@ -6201,7 +6851,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Disposable",
@@ -6220,7 +6872,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentColorProvider",
@@ -6239,7 +6893,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentDropEdit",
@@ -6258,7 +6914,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentDropEditProvider",
@@ -6277,7 +6935,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentDropEditProviderMetadata",
@@ -6296,7 +6956,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentDropOrPasteEditKind",
@@ -6315,7 +6977,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentFilter",
@@ -6334,7 +6998,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentFormattingEditProvider",
@@ -6353,7 +7019,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentHighlight",
@@ -6372,7 +7040,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentHighlightKind",
@@ -6391,7 +7061,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentHighlightProvider",
@@ -6410,7 +7082,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentLink",
@@ -6429,7 +7103,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentLinkProvider",
@@ -6448,7 +7124,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentPasteEdit",
@@ -6467,7 +7145,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentPasteEditContext",
@@ -6486,7 +7166,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentPasteEditProvider",
@@ -6505,7 +7187,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentPasteProviderMetadata",
@@ -6524,7 +7208,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentPasteTriggerKind",
@@ -6543,7 +7229,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentRangeFormattingEditProvider",
@@ -6562,7 +7250,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentRangeSemanticTokensProvider",
@@ -6581,7 +7271,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentSelector",
@@ -6600,7 +7292,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentSemanticTokensProvider",
@@ -6619,7 +7313,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentSymbol",
@@ -6638,7 +7334,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentSymbolProvider",
@@ -6657,7 +7355,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"DocumentSymbolProviderMetadata",
@@ -6676,7 +7376,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EndOfLine",
@@ -6695,7 +7397,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EnterAction",
@@ -6714,7 +7418,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EnvironmentVariableCollection",
@@ -6733,7 +7439,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EnvironmentVariableMutator",
@@ -6752,7 +7460,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EnvironmentVariableMutatorOptions",
@@ -6771,7 +7481,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EnvironmentVariableMutatorType",
@@ -6790,7 +7502,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EnvironmentVariableScope",
@@ -6809,7 +7523,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EvaluatableExpression",
@@ -6828,7 +7544,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EvaluatableExpressionProvider",
@@ -6847,7 +7565,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Event",
@@ -6866,7 +7586,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"EventEmitter",
@@ -6885,7 +7607,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Extension",
@@ -6904,7 +7628,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ExtensionContext",
@@ -6923,7 +7649,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ExtensionKind",
@@ -6942,7 +7670,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ExtensionMode",
@@ -6961,7 +7691,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ExtensionTerminalOptions",
@@ -6980,7 +7712,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileChangeEvent",
@@ -6999,7 +7733,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileChangeType",
@@ -7018,7 +7754,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileCoverage",
@@ -7037,7 +7775,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileCoverageDetail",
@@ -7056,7 +7796,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileCreateEvent",
@@ -7075,7 +7817,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileDecoration",
@@ -7094,7 +7838,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileDecorationProvider",
@@ -7113,7 +7859,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileDeleteEvent",
@@ -7132,7 +7880,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FilePermission",
@@ -7151,7 +7901,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileRenameEvent",
@@ -7170,7 +7922,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileStat",
@@ -7189,7 +7943,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileSystem",
@@ -7208,7 +7964,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileSystemError",
@@ -7227,7 +7985,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileSystemProvider",
@@ -7246,7 +8006,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileSystemWatcher",
@@ -7265,7 +8027,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileType",
@@ -7284,7 +8048,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileWillCreateEvent",
@@ -7303,7 +8069,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileWillDeleteEvent",
@@ -7322,7 +8090,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FileWillRenameEvent",
@@ -7341,7 +8111,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FoldingContext",
@@ -7360,7 +8132,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FoldingRange",
@@ -7379,7 +8153,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FoldingRangeKind",
@@ -7398,7 +8174,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FoldingRangeProvider",
@@ -7417,7 +8195,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FormattingOptions",
@@ -7436,7 +8216,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"FunctionBreakpoint",
@@ -7455,7 +8237,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"GlobPattern",
@@ -7474,7 +8258,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"GlobalEnvironmentVariableCollection",
@@ -7493,7 +8279,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Hover",
@@ -7512,7 +8300,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"HoverProvider",
@@ -7531,7 +8321,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"IconPath",
@@ -7550,7 +8342,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ImplementationProvider",
@@ -7569,7 +8363,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"IndentAction",
@@ -7588,7 +8384,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"IndentationRule",
@@ -7607,7 +8405,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlayHint",
@@ -7626,7 +8426,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlayHintKind",
@@ -7645,7 +8447,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlayHintLabelPart",
@@ -7664,7 +8468,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlayHintsProvider",
@@ -7683,7 +8489,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineCompletionContext",
@@ -7702,7 +8510,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineCompletionItem",
@@ -7721,7 +8531,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineCompletionItemProvider",
@@ -7740,7 +8552,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineCompletionList",
@@ -7759,7 +8573,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineCompletionTriggerKind",
@@ -7778,7 +8594,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineValue",
@@ -7797,7 +8615,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineValueContext",
@@ -7816,7 +8636,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineValueEvaluatableExpression",
@@ -7835,7 +8657,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineValueText",
@@ -7854,7 +8678,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineValueVariableLookup",
@@ -7873,7 +8699,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InlineValuesProvider",
@@ -7892,7 +8720,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InputBox",
@@ -7911,7 +8741,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InputBoxOptions",
@@ -7930,7 +8762,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InputBoxValidationMessage",
@@ -7949,7 +8783,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"InputBoxValidationSeverity",
@@ -7968,7 +8804,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageConfiguration",
@@ -7987,7 +8825,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelAccessInformation",
@@ -8006,7 +8846,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChat",
@@ -8025,7 +8867,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatCapabilities",
@@ -8044,7 +8888,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatInformation",
@@ -8063,7 +8909,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatMessage",
@@ -8082,7 +8930,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatMessageRole",
@@ -8101,7 +8951,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatProvider",
@@ -8120,7 +8972,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatRequestMessage",
@@ -8139,7 +8993,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatRequestOptions",
@@ -8158,7 +9014,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatResponse",
@@ -8177,7 +9035,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatSelector",
@@ -8196,7 +9056,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatTool",
@@ -8215,7 +9077,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelChatToolMode",
@@ -8234,7 +9098,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelDataPart",
@@ -8253,7 +9119,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelError",
@@ -8272,7 +9140,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelInputPart",
@@ -8291,7 +9161,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelPromptTsxPart",
@@ -8310,7 +9182,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelResponsePart",
@@ -8329,7 +9203,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelTextPart",
@@ -8348,7 +9224,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelTool",
@@ -8367,7 +9245,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelToolCallPart",
@@ -8386,7 +9266,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelToolConfirmationMessages",
@@ -8405,7 +9287,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelToolInformation",
@@ -8424,7 +9308,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelToolInvocationOptions",
@@ -8443,7 +9329,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelToolInvocationPrepareOptions",
@@ -8462,7 +9350,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelToolResult",
@@ -8481,7 +9371,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelToolResultPart",
@@ -8500,7 +9392,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageModelToolTokenizationOptions",
@@ -8519,7 +9413,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageStatusItem",
@@ -8538,7 +9434,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LanguageStatusSeverity",
@@ -8557,7 +9455,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LineCommentRule",
@@ -8576,7 +9476,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LinkedEditingRangeProvider",
@@ -8595,7 +9497,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LinkedEditingRanges",
@@ -8614,7 +9518,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Location",
@@ -8633,7 +9539,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LocationLink",
@@ -8652,7 +9560,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LogLevel",
@@ -8671,7 +9581,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"LogOutputChannel",
@@ -8690,7 +9602,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"MarkdownString",
@@ -8709,7 +9623,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"MarkedString",
@@ -8728,7 +9644,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"McpHttpServerDefinition",
@@ -8747,7 +9665,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"McpServerDefinition",
@@ -8766,7 +9686,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"McpServerDefinitionProvider",
@@ -8785,7 +9707,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"McpStdioServerDefinition",
@@ -8804,7 +9728,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Memento",
@@ -8823,7 +9749,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"MessageItem",
@@ -8842,7 +9770,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"MessageOptions",
@@ -8861,7 +9791,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCell",
@@ -8880,7 +9812,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellData",
@@ -8899,7 +9833,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellExecution",
@@ -8918,7 +9854,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellExecutionSummary",
@@ -8937,7 +9875,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellKind",
@@ -8956,7 +9896,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellOutput",
@@ -8975,7 +9917,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellOutputItem",
@@ -8994,7 +9938,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellStatusBarAlignment",
@@ -9013,7 +9959,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellStatusBarItem",
@@ -9032,7 +9980,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookCellStatusBarItemProvider",
@@ -9051,7 +10001,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookController",
@@ -9070,7 +10022,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookControllerAffinity",
@@ -9089,7 +10043,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookData",
@@ -9108,7 +10064,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookDocument",
@@ -9127,7 +10085,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookDocumentCellChange",
@@ -9146,7 +10106,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookDocumentChangeEvent",
@@ -9165,7 +10127,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookDocumentContentChange",
@@ -9184,7 +10148,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookDocumentContentOptions",
@@ -9203,7 +10169,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookDocumentShowOptions",
@@ -9222,7 +10190,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookDocumentWillSaveEvent",
@@ -9241,7 +10211,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookEdit",
@@ -9260,7 +10232,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookEditor",
@@ -9279,7 +10253,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookEditorRevealType",
@@ -9298,7 +10274,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookEditorSelectionChangeEvent",
@@ -9317,7 +10295,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookEditorVisibleRangesChangeEvent",
@@ -9336,7 +10316,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookRange",
@@ -9355,7 +10337,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookRendererMessaging",
@@ -9374,7 +10358,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"NotebookSerializer",
@@ -9393,7 +10379,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"OnEnterRule",
@@ -9412,7 +10400,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"OnTypeFormattingEditProvider",
@@ -9431,7 +10421,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"OpenDialogOptions",
@@ -9450,7 +10442,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"OutputChannel",
@@ -9469,7 +10463,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"OverviewRulerLane",
@@ -9488,7 +10484,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ParameterInformation",
@@ -9507,7 +10505,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Position",
@@ -9526,7 +10526,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"PrepareLanguageModelChatModelOptions",
@@ -9545,7 +10547,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"PreparedToolInvocation",
@@ -9564,7 +10568,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ProcessExecution",
@@ -9583,7 +10589,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ProcessExecutionOptions",
@@ -9602,7 +10610,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Progress",
@@ -9621,7 +10631,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ProgressLocation",
@@ -9640,7 +10652,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ProgressOptions",
@@ -9659,7 +10673,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ProvideLanguageModelChatResponseOptions",
@@ -9678,7 +10694,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ProviderResult",
@@ -9697,7 +10715,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Pseudoterminal",
@@ -9716,7 +10736,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickDiffProvider",
@@ -9735,7 +10757,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickInput",
@@ -9754,7 +10778,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickInputButton",
@@ -9773,7 +10799,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickInputButtonLocation",
@@ -9792,7 +10820,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickInputButtons",
@@ -9811,7 +10841,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickPick",
@@ -9830,7 +10862,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickPickItem",
@@ -9849,7 +10883,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickPickItemButtonEvent",
@@ -9868,7 +10904,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickPickItemKind",
@@ -9887,7 +10925,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"QuickPickOptions",
@@ -9906,7 +10946,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Range",
@@ -9925,7 +10967,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ReferenceContext",
@@ -9944,7 +10988,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ReferenceProvider",
@@ -9963,7 +11009,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"RelativePattern",
@@ -9982,7 +11030,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"RenameProvider",
@@ -10001,7 +11051,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"RunOptions",
@@ -10020,7 +11072,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SaveDialogOptions",
@@ -10039,7 +11093,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SecretStorage",
@@ -10058,7 +11114,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SecretStorageChangeEvent",
@@ -10077,7 +11135,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SelectedCompletionInfo",
@@ -10096,7 +11156,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Selection",
@@ -10115,7 +11177,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SelectionRange",
@@ -10134,7 +11198,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SelectionRangeProvider",
@@ -10153,7 +11219,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SemanticTokens",
@@ -10172,7 +11240,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SemanticTokensBuilder",
@@ -10191,7 +11261,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SemanticTokensEdit",
@@ -10210,7 +11282,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SemanticTokensEdits",
@@ -10229,7 +11303,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SemanticTokensLegend",
@@ -10248,7 +11324,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ShellExecution",
@@ -10267,7 +11345,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ShellExecutionOptions",
@@ -10286,7 +11366,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ShellQuotedString",
@@ -10305,7 +11387,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ShellQuoting",
@@ -10324,7 +11408,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ShellQuotingOptions",
@@ -10343,7 +11429,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SignatureHelp",
@@ -10362,7 +11450,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SignatureHelpContext",
@@ -10381,7 +11471,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SignatureHelpProvider",
@@ -10400,7 +11492,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SignatureHelpProviderMetadata",
@@ -10419,7 +11513,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SignatureHelpTriggerKind",
@@ -10438,7 +11534,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SignatureInformation",
@@ -10457,7 +11555,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SnippetString",
@@ -10476,7 +11576,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SnippetTextEdit",
@@ -10495,7 +11597,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SourceBreakpoint",
@@ -10514,7 +11618,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SourceControl",
@@ -10533,7 +11639,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SourceControlInputBox",
@@ -10552,7 +11660,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SourceControlResourceDecorations",
@@ -10571,7 +11681,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SourceControlResourceGroup",
@@ -10590,7 +11702,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SourceControlResourceState",
@@ -10609,7 +11723,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SourceControlResourceThemableDecorations",
@@ -10628,7 +11744,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"StatementCoverage",
@@ -10647,7 +11765,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"StatusBarAlignment",
@@ -10666,7 +11786,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"StatusBarItem",
@@ -10685,7 +11807,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SymbolInformation",
@@ -10704,7 +11828,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SymbolKind",
@@ -10723,7 +11849,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SymbolTag",
@@ -10742,7 +11870,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"SyntaxTokenType",
@@ -10761,7 +11891,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Tab",
@@ -10780,7 +11912,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabChangeEvent",
@@ -10799,7 +11933,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabGroup",
@@ -10818,7 +11954,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabGroupChangeEvent",
@@ -10837,7 +11975,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabGroups",
@@ -10856,7 +11996,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabInputCustom",
@@ -10875,7 +12017,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabInputNotebook",
@@ -10894,7 +12038,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabInputNotebookDiff",
@@ -10913,7 +12059,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabInputTerminal",
@@ -10932,7 +12080,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabInputText",
@@ -10951,7 +12101,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabInputTextDiff",
@@ -10970,7 +12122,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TabInputWebview",
@@ -10989,7 +12143,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Task",
@@ -11008,7 +12164,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskDefinition",
@@ -11027,7 +12185,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskEndEvent",
@@ -11046,7 +12206,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskExecution",
@@ -11065,7 +12227,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskFilter",
@@ -11084,7 +12248,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskGroup",
@@ -11103,7 +12269,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskPanelKind",
@@ -11122,7 +12290,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskPresentationOptions",
@@ -11141,7 +12311,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskProcessEndEvent",
@@ -11160,7 +12332,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskProcessStartEvent",
@@ -11179,7 +12353,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskProvider",
@@ -11198,7 +12374,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskRevealKind",
@@ -11217,7 +12395,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskScope",
@@ -11236,7 +12416,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TaskStartEvent",
@@ -11255,7 +12437,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TelemetryLogger",
@@ -11274,7 +12458,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TelemetryLoggerOptions",
@@ -11293,7 +12479,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TelemetrySender",
@@ -11312,7 +12500,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TelemetryTrustedValue",
@@ -11331,7 +12521,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Terminal",
@@ -11350,7 +12542,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalDimensions",
@@ -11369,7 +12563,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalEditorLocationOptions",
@@ -11388,7 +12584,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalExitReason",
@@ -11407,7 +12605,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalExitStatus",
@@ -11426,7 +12626,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalLink",
@@ -11445,7 +12647,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalLinkContext",
@@ -11464,7 +12668,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalLinkProvider",
@@ -11483,7 +12689,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalLocation",
@@ -11502,7 +12710,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalOptions",
@@ -11521,7 +12731,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalProfile",
@@ -11540,7 +12752,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalProfileProvider",
@@ -11559,7 +12773,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalShellExecution",
@@ -11578,7 +12794,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalShellExecutionCommandLine",
@@ -11597,7 +12815,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalShellExecutionCommandLineConfidence",
@@ -11616,7 +12836,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalShellExecutionEndEvent",
@@ -11635,7 +12857,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalShellExecutionStartEvent",
@@ -11654,7 +12878,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalShellIntegration",
@@ -11673,7 +12899,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalShellIntegrationChangeEvent",
@@ -11692,7 +12920,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalSplitLocationOptions",
@@ -11711,7 +12941,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TerminalState",
@@ -11730,7 +12962,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestController",
@@ -11749,7 +12983,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestCoverageCount",
@@ -11768,7 +13004,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestItem",
@@ -11787,7 +13025,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestItemCollection",
@@ -11806,7 +13046,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestMessage",
@@ -11825,7 +13067,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestMessageStackFrame",
@@ -11844,7 +13088,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestRun",
@@ -11863,7 +13109,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestRunProfile",
@@ -11882,7 +13130,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestRunProfileKind",
@@ -11901,7 +13151,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestRunRequest",
@@ -11920,7 +13172,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TestTag",
@@ -11939,7 +13193,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextDocument",
@@ -11958,7 +13214,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextDocumentChangeEvent",
@@ -11977,7 +13235,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextDocumentChangeReason",
@@ -11996,7 +13256,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextDocumentContentChangeEvent",
@@ -12015,7 +13277,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextDocumentContentProvider",
@@ -12034,7 +13298,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextDocumentSaveReason",
@@ -12053,7 +13319,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextDocumentShowOptions",
@@ -12072,7 +13340,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextDocumentWillSaveEvent",
@@ -12091,7 +13361,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEdit",
@@ -12110,7 +13382,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditor",
@@ -12129,7 +13403,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorCursorStyle",
@@ -12148,7 +13424,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorDecorationType",
@@ -12167,7 +13445,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorEdit",
@@ -12186,7 +13466,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorLineNumbersStyle",
@@ -12205,7 +13487,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorOptions",
@@ -12224,7 +13508,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorOptionsChangeEvent",
@@ -12243,7 +13529,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorRevealType",
@@ -12262,7 +13550,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorSelectionChangeEvent",
@@ -12281,7 +13571,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorSelectionChangeKind",
@@ -12300,7 +13592,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorViewColumnChangeEvent",
@@ -12319,7 +13613,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextEditorVisibleRangesChangeEvent",
@@ -12338,7 +13634,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TextLine",
@@ -12357,7 +13655,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ThemableDecorationAttachmentRenderOptions",
@@ -12376,7 +13676,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ThemableDecorationInstanceRenderOptions",
@@ -12395,7 +13697,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ThemableDecorationRenderOptions",
@@ -12414,7 +13718,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ThemeColor",
@@ -12433,7 +13739,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ThemeIcon",
@@ -12452,7 +13760,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Timeline",
@@ -12471,7 +13781,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TimelineItem",
@@ -12490,7 +13802,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TimelineOptions",
@@ -12509,7 +13823,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TimelineProvider",
@@ -12528,7 +13844,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TimelineTriggerKind",
@@ -12547,7 +13865,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeCheckboxChangeEvent",
@@ -12566,7 +13886,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeDataProvider",
@@ -12585,7 +13907,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeDragAndDropController",
@@ -12604,7 +13928,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeItem",
@@ -12623,7 +13949,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeItemCheckboxState",
@@ -12642,7 +13970,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeItemCollapsibleState",
@@ -12661,7 +13991,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeItemLabel",
@@ -12680,7 +14012,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeView",
@@ -12699,7 +14033,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeViewExpansionEvent",
@@ -12718,7 +14054,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeViewOptions",
@@ -12737,7 +14075,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeViewSelectionChangeEvent",
@@ -12756,7 +14096,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TreeViewVisibilityChangeEvent",
@@ -12775,7 +14117,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TypeDefinitionProvider",
@@ -12794,7 +14138,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TypeHierarchyItem",
@@ -12813,7 +14159,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"TypeHierarchyProvider",
@@ -12832,7 +14180,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"UIKind",
@@ -12851,7 +14201,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Uri",
@@ -12870,7 +14222,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"UriHandler",
@@ -12889,7 +14243,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ViewBadge",
@@ -12908,7 +14264,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"ViewColumn",
@@ -12927,7 +14285,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"Webview",
@@ -12946,7 +14306,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewOptions",
@@ -12965,7 +14327,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewPanel",
@@ -12984,7 +14348,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewPanelOnDidChangeViewStateEvent",
@@ -13003,7 +14369,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewPanelOptions",
@@ -13022,7 +14390,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewPanelSerializer",
@@ -13041,7 +14411,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewPortMapping",
@@ -13060,7 +14432,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewView",
@@ -13079,7 +14453,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewViewProvider",
@@ -13098,7 +14474,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WebviewViewResolveContext",
@@ -13117,7 +14495,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WindowState",
@@ -13136,7 +14516,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceConfiguration",
@@ -13155,7 +14537,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceEdit",
@@ -13174,7 +14558,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceEditEntryMetadata",
@@ -13193,7 +14579,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceEditMetadata",
@@ -13212,7 +14600,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceFolder",
@@ -13231,7 +14621,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceFolderPickOptions",
@@ -13250,7 +14642,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceFoldersChangeEvent",
@@ -13269,7 +14663,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceSymbolProvider",
@@ -13288,7 +14684,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"WorkspaceTimelineProvider",
@@ -13307,7 +14705,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"activeNotebookEditor",
@@ -13326,7 +14726,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"activeStackItem",
@@ -13345,7 +14747,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"activeTerminal",
@@ -13364,7 +14768,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"addBreakpoints",
@@ -13383,7 +14789,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"all",
@@ -13402,7 +14810,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"appHost",
@@ -13421,7 +14831,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"appName",
@@ -13440,7 +14852,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"appRoot",
@@ -13459,7 +14873,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"applyEdit",
@@ -13478,7 +14894,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"asDebugSourceUri",
@@ -13497,7 +14915,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"asExternalUri",
@@ -13516,7 +14936,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"asRelativePath",
@@ -13535,7 +14957,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"authentication",
@@ -13554,7 +14978,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"bundle",
@@ -13573,7 +14999,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"chat",
@@ -13592,7 +15020,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"clipboard",
@@ -13611,7 +15041,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"commands",
@@ -13630,7 +15062,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createChatParticipant",
@@ -13649,7 +15083,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createCommentController",
@@ -13668,7 +15104,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createDiagnosticCollection",
@@ -13687,7 +15125,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createFileSystemWatcher",
@@ -13706,7 +15146,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createInputBox",
@@ -13725,7 +15167,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createLanguageStatusItem",
@@ -13744,7 +15188,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createNotebookController",
@@ -13763,7 +15209,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createOutputChannel",
@@ -13782,7 +15230,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createQuickPick",
@@ -13801,7 +15251,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createRendererMessaging",
@@ -13820,7 +15272,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createSourceControl",
@@ -13839,7 +15293,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createStatusBarItem",
@@ -13858,7 +15314,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createTelemetryLogger",
@@ -13877,7 +15335,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createTerminal",
@@ -13896,7 +15356,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createTestController",
@@ -13915,7 +15377,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createTextEditorDecorationType",
@@ -13934,7 +15398,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createTreeView",
@@ -13953,7 +15419,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"createWebviewPanel",
@@ -13972,7 +15440,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"debug",
@@ -13991,7 +15461,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"decode",
@@ -14010,7 +15482,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"encode",
@@ -14029,7 +15503,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"env",
@@ -14048,7 +15524,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"executeCommand",
@@ -14067,7 +15545,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"executeTask",
@@ -14086,7 +15566,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"extensions",
@@ -14105,7 +15587,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"fetchTasks",
@@ -14124,7 +15608,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"findFiles",
@@ -14143,7 +15629,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"fs",
@@ -14162,7 +15650,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"getAccounts",
@@ -14181,7 +15671,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"getCommands",
@@ -14200,7 +15692,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"getConfiguration",
@@ -14219,7 +15713,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"getDiagnostics",
@@ -14238,7 +15734,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"getExtension",
@@ -14257,7 +15755,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"getLanguages",
@@ -14276,7 +15776,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"getSession",
@@ -14295,7 +15797,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"getWorkspaceFolder",
@@ -14314,7 +15818,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"inputBox",
@@ -14333,7 +15839,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"invokeTool",
@@ -14352,7 +15860,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"isAgentManaged",
@@ -14371,7 +15881,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"isAppPortable",
@@ -14390,7 +15902,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"isNewAppInstall",
@@ -14409,7 +15923,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"isTelemetryEnabled",
@@ -14428,7 +15944,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"isTrusted",
@@ -14447,7 +15965,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"l10n",
@@ -14466,7 +15986,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"language",
@@ -14485,7 +16007,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"languages",
@@ -14504,7 +16028,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"lm",
@@ -14523,7 +16049,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"logLevel",
@@ -14542,7 +16070,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"machineId",
@@ -14561,7 +16091,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"match",
@@ -14580,7 +16112,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"name",
@@ -14599,7 +16133,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"notebookDocuments",
@@ -14618,7 +16154,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"notebooks",
@@ -14637,7 +16175,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChange",
@@ -14656,7 +16196,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChange",
@@ -14675,7 +16217,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveColorTheme",
@@ -14694,7 +16238,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveColorTheme",
@@ -14713,7 +16259,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveDebugSession",
@@ -14732,7 +16280,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveDebugSession",
@@ -14751,7 +16301,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveNotebookEditor",
@@ -14770,7 +16322,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveNotebookEditor",
@@ -14789,7 +16343,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveStackItem",
@@ -14808,7 +16364,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveStackItem",
@@ -14827,7 +16385,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveTerminal",
@@ -14846,7 +16406,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveTerminal",
@@ -14865,7 +16427,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveTextEditor",
@@ -14884,7 +16448,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeActiveTextEditor",
@@ -14903,7 +16469,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeBreakpoints",
@@ -14922,7 +16490,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeBreakpoints",
@@ -14941,7 +16511,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeChatModels",
@@ -14960,7 +16532,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeChatModels",
@@ -14979,7 +16553,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeConfiguration",
@@ -14998,7 +16574,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeConfiguration",
@@ -15017,7 +16595,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeDiagnostics",
@@ -15036,7 +16616,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeDiagnostics",
@@ -15055,7 +16637,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeLogLevel",
@@ -15074,7 +16658,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeLogLevel",
@@ -15093,7 +16679,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeNotebookDocument",
@@ -15112,7 +16700,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeNotebookDocument",
@@ -15131,7 +16721,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeNotebookEditorSelection",
@@ -15150,7 +16742,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeNotebookEditorSelection",
@@ -15169,7 +16763,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeNotebookEditorVisibleRanges",
@@ -15188,7 +16784,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeNotebookEditorVisibleRanges",
@@ -15207,7 +16805,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeSessions",
@@ -15226,7 +16826,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeSessions",
@@ -15245,7 +16847,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeShell",
@@ -15264,7 +16868,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeShell",
@@ -15283,7 +16889,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTelemetryEnabled",
@@ -15302,7 +16910,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTelemetryEnabled",
@@ -15321,7 +16931,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTerminalShellIntegration",
@@ -15340,7 +16952,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTerminalShellIntegration",
@@ -15359,7 +16973,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTerminalState",
@@ -15378,7 +16994,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTerminalState",
@@ -15397,7 +17015,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextDocument",
@@ -15416,7 +17036,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextDocument",
@@ -15435,7 +17057,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextEditorOptions",
@@ -15454,7 +17078,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextEditorOptions",
@@ -15473,7 +17099,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextEditorSelection",
@@ -15492,7 +17120,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextEditorSelection",
@@ -15511,7 +17141,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextEditorViewColumn",
@@ -15530,7 +17162,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextEditorViewColumn",
@@ -15549,7 +17183,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextEditorVisibleRanges",
@@ -15568,7 +17204,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeTextEditorVisibleRanges",
@@ -15587,7 +17225,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeVisibleNotebookEditors",
@@ -15606,7 +17246,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeVisibleNotebookEditors",
@@ -15625,7 +17267,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeVisibleTextEditors",
@@ -15644,7 +17288,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeVisibleTextEditors",
@@ -15663,7 +17309,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeWindowState",
@@ -15682,7 +17330,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeWindowState",
@@ -15701,7 +17351,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeWorkspaceFolders",
@@ -15720,7 +17372,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidChangeWorkspaceFolders",
@@ -15739,7 +17393,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidCloseNotebookDocument",
@@ -15758,7 +17414,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidCloseNotebookDocument",
@@ -15777,7 +17435,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidCloseTerminal",
@@ -15796,7 +17456,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidCloseTerminal",
@@ -15815,7 +17477,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidCloseTextDocument",
@@ -15834,7 +17498,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidCloseTextDocument",
@@ -15853,7 +17519,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidCreateFiles",
@@ -15872,7 +17540,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidCreateFiles",
@@ -15891,7 +17561,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidDeleteFiles",
@@ -15910,7 +17582,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidDeleteFiles",
@@ -15929,7 +17603,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidEndTask",
@@ -15948,7 +17624,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidEndTask",
@@ -15967,7 +17645,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidEndTaskProcess",
@@ -15986,7 +17666,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidEndTaskProcess",
@@ -16005,7 +17687,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidEndTerminalShellExecution",
@@ -16024,7 +17708,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidEndTerminalShellExecution",
@@ -16043,7 +17729,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidGrantWorkspaceTrust",
@@ -16062,7 +17750,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidGrantWorkspaceTrust",
@@ -16081,7 +17771,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidOpenNotebookDocument",
@@ -16100,7 +17792,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidOpenNotebookDocument",
@@ -16119,7 +17813,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidOpenTerminal",
@@ -16138,7 +17834,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidOpenTerminal",
@@ -16157,7 +17855,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidOpenTextDocument",
@@ -16176,7 +17876,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidOpenTextDocument",
@@ -16195,7 +17897,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidReceiveDebugSessionCustomEvent",
@@ -16214,7 +17918,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidReceiveDebugSessionCustomEvent",
@@ -16233,7 +17939,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidRenameFiles",
@@ -16252,7 +17960,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidRenameFiles",
@@ -16271,7 +17981,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidSaveNotebookDocument",
@@ -16290,7 +18002,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidSaveNotebookDocument",
@@ -16309,7 +18023,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidSaveTextDocument",
@@ -16328,7 +18044,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidSaveTextDocument",
@@ -16347,7 +18065,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidStartDebugSession",
@@ -16366,7 +18086,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidStartDebugSession",
@@ -16385,7 +18107,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidStartTask",
@@ -16404,7 +18128,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidStartTask",
@@ -16423,7 +18149,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidStartTaskProcess",
@@ -16442,7 +18170,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidStartTaskProcess",
@@ -16461,7 +18191,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidStartTerminalShellExecution",
@@ -16480,7 +18212,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidStartTerminalShellExecution",
@@ -16499,7 +18233,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidTerminateDebugSession",
@@ -16518,7 +18254,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onDidTerminateDebugSession",
@@ -16537,7 +18275,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillCreateFiles",
@@ -16556,7 +18296,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillCreateFiles",
@@ -16575,7 +18317,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillDeleteFiles",
@@ -16594,7 +18338,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillDeleteFiles",
@@ -16613,7 +18359,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillRenameFiles",
@@ -16632,7 +18380,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillRenameFiles",
@@ -16651,7 +18401,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillSaveNotebookDocument",
@@ -16670,7 +18422,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillSaveNotebookDocument",
@@ -16689,7 +18443,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillSaveTextDocument",
@@ -16708,7 +18464,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"onWillSaveTextDocument",
@@ -16727,7 +18485,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"openExternal",
@@ -16746,7 +18506,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"openNotebookDocument",
@@ -16765,7 +18527,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"openTextDocument",
@@ -16784,7 +18548,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerAuthenticationProvider",
@@ -16803,7 +18569,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerCallHierarchyProvider",
@@ -16822,7 +18590,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerCodeActionsProvider",
@@ -16841,7 +18611,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerCodeLensProvider",
@@ -16860,7 +18632,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerColorProvider",
@@ -16879,7 +18653,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerCommand",
@@ -16898,7 +18674,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerCompletionItemProvider",
@@ -16917,7 +18695,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerCustomEditorProvider",
@@ -16936,7 +18716,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDebugAdapterDescriptorFactory",
@@ -16955,7 +18737,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDebugAdapterTrackerFactory",
@@ -16974,7 +18758,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDebugConfigurationProvider",
@@ -16993,7 +18779,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDeclarationProvider",
@@ -17012,7 +18800,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDefinitionProvider",
@@ -17031,7 +18821,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentDropEditProvider",
@@ -17050,7 +18842,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentFormattingEditProvider",
@@ -17069,7 +18863,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentHighlightProvider",
@@ -17088,7 +18884,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentLinkProvider",
@@ -17107,7 +18905,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentPasteEditProvider",
@@ -17126,7 +18926,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentRangeFormattingEditProvider",
@@ -17145,7 +18947,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentRangeSemanticTokensProvider",
@@ -17164,7 +18968,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentSemanticTokensProvider",
@@ -17183,7 +18989,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerDocumentSymbolProvider",
@@ -17202,7 +19010,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerEvaluatableExpressionProvider",
@@ -17221,7 +19031,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerFileDecorationProvider",
@@ -17240,7 +19052,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerFileSystemProvider",
@@ -17259,7 +19073,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerFoldingRangeProvider",
@@ -17278,7 +19094,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerHoverProvider",
@@ -17297,7 +19115,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerImplementationProvider",
@@ -17316,7 +19136,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerInlayHintsProvider",
@@ -17335,7 +19157,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerInlineCompletionItemProvider",
@@ -17354,7 +19178,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerInlineValuesProvider",
@@ -17373,7 +19199,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerLanguageModelChatProvider",
@@ -17392,7 +19220,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerLinkedEditingRangeProvider",
@@ -17411,7 +19241,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerMcpServerDefinitionProvider",
@@ -17430,7 +19262,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerNotebookCellStatusBarItemProvider",
@@ -17449,7 +19283,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerNotebookSerializer",
@@ -17468,7 +19304,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerOnTypeFormattingEditProvider",
@@ -17487,7 +19325,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerReferenceProvider",
@@ -17506,7 +19346,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerRenameProvider",
@@ -17525,7 +19367,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerSelectionRangeProvider",
@@ -17544,7 +19388,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerSignatureHelpProvider",
@@ -17563,7 +19409,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTaskProvider",
@@ -17582,7 +19430,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTerminalLinkProvider",
@@ -17601,7 +19451,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTerminalProfileProvider",
@@ -17620,7 +19472,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTextDocumentContentProvider",
@@ -17639,7 +19493,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTextEditorCommand",
@@ -17658,7 +19514,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTimelineProvider",
@@ -17677,7 +19535,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTool",
@@ -17696,7 +19556,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTreeDataProvider",
@@ -17715,7 +19577,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTypeDefinitionProvider",
@@ -17734,7 +19598,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerTypeHierarchyProvider",
@@ -17753,7 +19619,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerUriHandler",
@@ -17772,7 +19640,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerWebviewPanelSerializer",
@@ -17791,7 +19661,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerWebviewViewProvider",
@@ -17810,7 +19682,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerWorkspaceSymbolProvider",
@@ -17829,7 +19703,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"registerWorkspaceTimelineProvider",
@@ -17848,7 +19724,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"remoteName",
@@ -17867,7 +19745,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"removeBreakpoints",
@@ -17886,7 +19766,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"rootPath",
@@ -17905,7 +19787,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"save",
@@ -17924,7 +19808,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"saveAll",
@@ -17943,7 +19829,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"saveAs",
@@ -17962,7 +19850,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"scm",
@@ -17981,7 +19871,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"selectChatModels",
@@ -18000,7 +19892,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"sessionId",
@@ -18019,7 +19913,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"setLanguageConfiguration",
@@ -18038,7 +19934,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"setStatusBarMessage",
@@ -18057,7 +19955,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"setTextDocumentLanguage",
@@ -18076,7 +19976,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"shell",
@@ -18095,7 +19997,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showErrorMessage",
@@ -18114,7 +20018,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showInformationMessage",
@@ -18133,7 +20039,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showInputBox",
@@ -18152,7 +20060,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showNotebookDocument",
@@ -18171,7 +20081,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showOpenDialog",
@@ -18190,7 +20102,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showQuickPick",
@@ -18209,7 +20123,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showSaveDialog",
@@ -18228,7 +20144,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showTextDocument",
@@ -18247,7 +20165,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showWarningMessage",
@@ -18266,7 +20186,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"showWorkspaceFolderPick",
@@ -18285,7 +20207,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"startDebugging",
@@ -18304,7 +20228,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"state",
@@ -18323,7 +20249,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"stopDebugging",
@@ -18342,7 +20270,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"t",
@@ -18361,7 +20291,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"tabGroups",
@@ -18380,7 +20312,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"taskExecutions",
@@ -18399,7 +20333,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"tasks",
@@ -18418,7 +20354,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"terminals",
@@ -18437,7 +20375,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"tests",
@@ -18456,7 +20396,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"textDocuments",
@@ -18475,7 +20417,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"tools",
@@ -18494,7 +20438,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"uiKind",
@@ -18513,7 +20459,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"updateWorkspaceFolders",
@@ -18532,7 +20480,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"uri",
@@ -18551,7 +20501,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"uriScheme",
@@ -18570,7 +20522,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"version",
@@ -18589,7 +20543,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"visibleNotebookEditors",
@@ -18608,7 +20564,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"window",
@@ -18627,7 +20585,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"withProgress",
@@ -18646,7 +20606,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"withScmProgress",
@@ -18665,7 +20627,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"workspace",
@@ -18684,7 +20648,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"workspaceFile",
@@ -18703,7 +20669,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"API/Type",
 
 		Key:"workspaceFolders",
@@ -18722,7 +20690,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostAiEmbeddingVectorShape",
@@ -18741,7 +20711,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostAiRelatedInformationShape",
@@ -18760,7 +20732,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostAiSettingsSearchShape",
@@ -18779,7 +20753,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostAuthenticationShape",
@@ -18798,7 +20774,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostBrowserTunnelProxyShape",
@@ -18817,7 +20795,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostBrowsersShape",
@@ -18836,7 +20816,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatArtifactIntegrationsShape",
@@ -18855,7 +20837,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatContextShape",
@@ -18874,7 +20858,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatDebugShape",
@@ -18893,7 +20879,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatOutputRendererShape",
@@ -18912,7 +20900,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatQuotaShape",
@@ -18931,7 +20921,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatSessionsShape",
@@ -18950,7 +20942,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostCodeMapperShape",
@@ -18969,7 +20963,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostCommandsShape",
@@ -18988,7 +20984,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostCommentThreadsViewShape",
@@ -19007,7 +21005,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostCommentsShape",
@@ -19026,7 +21026,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostConfigurationShape",
@@ -19045,7 +21047,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostCustomEditorsShape",
@@ -19064,7 +21068,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostDataChannelsShape",
@@ -19083,7 +21089,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostDebugServiceShape",
@@ -19102,7 +21110,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostDecorationsShape",
@@ -19121,7 +21131,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostDiagnosticsShape",
@@ -19140,7 +21152,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostDocumentContentProvidersShape",
@@ -19159,7 +21173,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostDocumentSaveParticipantShape",
@@ -19178,7 +21194,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostDocumentsAndEditorsShape",
@@ -19197,7 +21215,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostDocumentsShape",
@@ -19216,7 +21236,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostEditorInsetsShape",
@@ -19235,7 +21257,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostEditorsShape",
@@ -19254,7 +21278,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostEmbeddingsShape",
@@ -19273,7 +21299,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostExtensionServiceShape",
@@ -19292,7 +21320,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostFileSystemEventServiceShape",
@@ -19311,7 +21341,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostFileSystemInfoShape",
@@ -19330,7 +21362,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostFileSystemShape",
@@ -19349,7 +21383,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostHeapServiceShape",
@@ -19368,7 +21404,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostInteractiveShape",
@@ -19387,7 +21425,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostLabelServiceShape",
@@ -19406,7 +21446,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostLanguageFeaturesShape",
@@ -19425,7 +21467,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostLanguageModelToolsShape",
@@ -19444,7 +21488,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostLanguageModelsShape",
@@ -19463,7 +21509,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostLanguagesShape",
@@ -19482,7 +21530,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostLocalizationShape",
@@ -19501,7 +21551,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostLogLevelServiceShape",
@@ -19520,7 +21572,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostManagedSocketsShape",
@@ -19539,7 +21593,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostMcpShape",
@@ -19558,7 +21614,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostMeteredConnectionShape",
@@ -19577,7 +21635,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape",
@@ -19596,7 +21656,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape",
@@ -19615,7 +21677,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentsShape",
@@ -19634,7 +21698,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookEditorsShape",
@@ -19653,7 +21719,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookKernelsShape",
@@ -19672,7 +21740,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookRenderersShape",
@@ -19691,7 +21761,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookShape",
@@ -19710,7 +21782,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostOutputServiceShape",
@@ -19729,7 +21803,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostPowerShape",
@@ -19748,7 +21824,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostProfileContentHandlersShape",
@@ -19767,7 +21845,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostProgressShape",
@@ -19786,7 +21866,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostQuickDiffShape",
@@ -19805,7 +21887,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostQuickOpenShape",
@@ -19824,7 +21908,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostSCMShape",
@@ -19843,7 +21929,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostSearchShape",
@@ -19862,7 +21950,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostSecretStateShape",
@@ -19881,7 +21971,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostShareShape",
@@ -19900,7 +21992,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostSpeechShape",
@@ -19919,7 +22013,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostStatusBarShape",
@@ -19938,7 +22034,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostStorageShape",
@@ -19957,7 +22055,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostTaskShape",
@@ -19976,7 +22076,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostTelemetryShape",
@@ -19995,7 +22097,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostTerminalServiceShape",
@@ -20014,7 +22118,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostTerminalShellIntegrationShape",
@@ -20033,7 +22139,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostTestingShape",
@@ -20052,7 +22160,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostThemingShape",
@@ -20071,7 +22181,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostTimelineShape",
@@ -20090,7 +22202,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostTreeViewsShape",
@@ -20109,7 +22223,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostTunnelServiceShape",
@@ -20128,7 +22244,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostUriOpenersShape",
@@ -20147,7 +22265,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostUrlsShape",
@@ -20166,7 +22286,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostWebviewPanelsShape",
@@ -20185,7 +22307,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostWebviewViewsShape",
@@ -20204,7 +22328,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostWebviewsShape",
@@ -20223,7 +22349,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostWindowShape",
@@ -20242,7 +22370,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/ExtHostWorkspaceShape",
@@ -20261,7 +22391,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/IChatAgentProgressShape",
@@ -20280,7 +22412,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/IExtHostEditorTabsShape",
@@ -20299,7 +22433,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadAiEmbeddingVectorShape",
@@ -20318,7 +22454,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadAiRelatedInformationShape",
@@ -20337,7 +22475,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadAiSettingsSearchShape",
@@ -20356,7 +22496,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadAuthenticationShape",
@@ -20375,7 +22517,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadBrowserTunnelProxyShape",
@@ -20394,7 +22538,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadBrowsersShape",
@@ -20413,7 +22559,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadBulkEditsShape",
@@ -20432,7 +22580,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatAgentsShape2",
@@ -20451,7 +22601,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatArtifactIntegrationsShape",
@@ -20470,7 +22622,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatContextShape",
@@ -20489,7 +22643,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatDebugShape",
@@ -20508,7 +22664,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatInputNotificationShape",
@@ -20527,7 +22685,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatOutputRendererShape",
@@ -20546,7 +22706,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatQuotaShape",
@@ -20565,7 +22727,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatSessionsShape",
@@ -20584,7 +22748,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatStatusShape",
@@ -20603,7 +22769,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadClipboardShape",
@@ -20622,7 +22790,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadCodeMapperShape",
@@ -20641,7 +22811,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadCommandsShape",
@@ -20660,7 +22832,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadCommentThreadsViewShape",
@@ -20679,7 +22853,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadCommentsShape",
@@ -20698,7 +22874,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadConfigurationShape",
@@ -20717,7 +22895,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadConsoleShape",
@@ -20736,7 +22916,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadCustomEditorsShape",
@@ -20755,7 +22937,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDataChannelsShape",
@@ -20774,7 +22958,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDebugServiceShape",
@@ -20793,7 +22979,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDecorationsShape",
@@ -20812,7 +23000,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDiaglogsShape",
@@ -20831,7 +23021,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDiagnosticsShape",
@@ -20850,7 +23042,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDocumentContentProvidersShape",
@@ -20869,7 +23063,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDocumentDiffShape",
@@ -20888,7 +23084,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDocumentsShape",
@@ -20907,7 +23105,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadDownloadServiceShape",
@@ -20926,7 +23126,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadEditorInsetsShape",
@@ -20945,7 +23147,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadEditorTabsShape",
@@ -20964,7 +23168,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadEmbeddingsShape",
@@ -20983,7 +23189,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadErrorsShape",
@@ -21002,7 +23210,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadExtensionServiceShape",
@@ -21021,7 +23231,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadFileSystemEventServiceShape",
@@ -21040,7 +23252,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadFileSystemShape",
@@ -21059,7 +23273,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadGitHubShape",
@@ -21078,7 +23294,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadInteractiveShape",
@@ -21097,7 +23315,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadLabelServiceShape",
@@ -21116,7 +23336,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadLanguageFeaturesShape",
@@ -21135,7 +23357,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadLanguageModelToolsShape",
@@ -21154,7 +23378,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadLanguageModelsShape",
@@ -21173,7 +23399,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadLanguagesShape",
@@ -21192,7 +23420,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadLocalizationShape",
@@ -21211,7 +23441,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadLoggerShape",
@@ -21230,7 +23462,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadManagedSocketsShape",
@@ -21249,7 +23483,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadMcpShape",
@@ -21268,7 +23504,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadMessageServiceShape",
@@ -21287,7 +23525,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadMeteredConnectionShape",
@@ -21306,7 +23546,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookDocumentsShape",
@@ -21325,7 +23567,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookEditorsShape",
@@ -21344,7 +23588,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookKernelsShape",
@@ -21363,7 +23609,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookRenderersShape",
@@ -21382,7 +23630,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookShape",
@@ -21401,7 +23651,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadOutputServiceShape",
@@ -21420,7 +23672,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadPowerShape",
@@ -21439,7 +23693,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadProfileContentHandlersShape",
@@ -21458,7 +23714,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadProgressShape",
@@ -21477,7 +23735,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadQuickDiffShape",
@@ -21496,7 +23756,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadQuickOpenShape",
@@ -21515,7 +23777,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadRemoteAgentHostsShape",
@@ -21534,7 +23798,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadSCMShape",
@@ -21553,7 +23819,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadSearchShape",
@@ -21572,7 +23840,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadSecretStateShape",
@@ -21591,7 +23861,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadShareShape",
@@ -21610,7 +23882,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadSpeechShape",
@@ -21629,7 +23903,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadStatusBarShape",
@@ -21648,7 +23924,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadStorageShape",
@@ -21667,7 +23945,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTaskShape",
@@ -21686,7 +23966,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTelemetryShape",
@@ -21705,7 +23987,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTerminalServiceShape",
@@ -21724,7 +24008,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTerminalShellIntegrationShape",
@@ -21743,7 +24029,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTestingShape",
@@ -21762,7 +24050,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTextEditorsShape",
@@ -21781,7 +24071,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadThemingShape",
@@ -21800,7 +24092,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTimelineShape",
@@ -21819,7 +24113,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTreeViewsShape",
@@ -21838,7 +24134,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadTunnelServiceShape",
@@ -21857,7 +24155,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadUriOpenersShape",
@@ -21876,7 +24176,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadUrlsShape",
@@ -21895,7 +24197,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadWebviewPanelsShape",
@@ -21914,7 +24218,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadWebviewViewsShape",
@@ -21933,7 +24239,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadWebviewsShape",
@@ -21952,7 +24260,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadWindowShape",
@@ -21971,7 +24281,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"ExtHostRPC/MainThreadWorkspaceShape",
@@ -21990,7 +24302,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"Node/child_process",
@@ -22009,7 +24323,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"Node/crypto",
@@ -22028,7 +24344,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"Node/fs",
@@ -22047,7 +24365,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"Node/http",
@@ -22066,7 +24386,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"Node/net",
@@ -22085,7 +24407,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"Node/os",
@@ -22104,7 +24428,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"Node/worker_threads",
@@ -22123,7 +24449,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/authentication/getAccounts",
@@ -22142,7 +24470,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/authentication/getSession",
@@ -22161,7 +24491,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/authentication/onDidChangeSessions",
@@ -22180,7 +24512,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/authentication/registerAuthenticationProvider",
@@ -22199,7 +24533,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/chat/createChatParticipant",
@@ -22218,7 +24554,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/commands/executeCommand",
@@ -22237,7 +24575,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/commands/getCommands",
@@ -22256,7 +24596,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/commands/registerCommand",
@@ -22275,7 +24617,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/commands/registerTextEditorCommand",
@@ -22294,7 +24638,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/comments/createCommentController",
@@ -22313,7 +24659,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/activeDebugConsole",
@@ -22332,7 +24680,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/activeDebugSession",
@@ -22351,7 +24701,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/activeStackItem",
@@ -22370,7 +24722,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/addBreakpoints",
@@ -22389,7 +24743,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/asDebugSourceUri",
@@ -22408,7 +24764,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/breakpoints",
@@ -22427,7 +24785,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/onDidChangeActiveDebugSession",
@@ -22446,7 +24806,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/onDidChangeActiveStackItem",
@@ -22465,7 +24827,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/onDidChangeBreakpoints",
@@ -22484,7 +24848,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent",
@@ -22503,7 +24869,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/onDidStartDebugSession",
@@ -22522,7 +24890,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/onDidTerminateDebugSession",
@@ -22541,7 +24911,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/registerDebugAdapterDescriptorFactory",
@@ -22560,7 +24932,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/registerDebugAdapterTrackerFactory",
@@ -22579,7 +24953,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/registerDebugConfigurationProvider",
@@ -22598,7 +24974,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/removeBreakpoints",
@@ -22617,7 +24995,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/startDebugging",
@@ -22636,7 +25016,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/debug/stopDebugging",
@@ -22655,7 +25037,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/appHost",
@@ -22674,7 +25058,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/appName",
@@ -22693,7 +25079,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/appRoot",
@@ -22712,7 +25100,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/asExternalUri",
@@ -22731,7 +25121,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/clipboard",
@@ -22750,7 +25142,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/createTelemetryLogger",
@@ -22769,7 +25163,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/isAppPortable",
@@ -22788,7 +25184,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/isNewAppInstall",
@@ -22807,7 +25205,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/isTelemetryEnabled",
@@ -22826,7 +25226,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/language",
@@ -22845,7 +25247,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/logLevel",
@@ -22864,7 +25268,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/machineId",
@@ -22883,7 +25289,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/onDidChangeLogLevel",
@@ -22902,7 +25310,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/onDidChangeShell",
@@ -22921,7 +25331,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/onDidChangeTelemetryEnabled",
@@ -22940,7 +25352,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/openExternal",
@@ -22959,7 +25373,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/remoteName",
@@ -22978,7 +25394,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/sessionId",
@@ -22997,7 +25415,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/shell",
@@ -23016,7 +25436,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/uiKind",
@@ -23035,7 +25457,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/env/uriScheme",
@@ -23054,7 +25478,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/extensions/all",
@@ -23073,7 +25499,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/extensions/getExtension",
@@ -23092,7 +25520,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/extensions/onDidChange",
@@ -23111,7 +25541,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/l10n/bundle",
@@ -23130,7 +25562,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/l10n/t",
@@ -23149,7 +25583,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/l10n/uri",
@@ -23168,7 +25604,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/createDiagnosticCollection",
@@ -23187,7 +25625,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/createLanguageStatusItem",
@@ -23206,7 +25646,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/getDiagnostics",
@@ -23225,7 +25667,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/getLanguages",
@@ -23244,7 +25688,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/match",
@@ -23263,7 +25709,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/onDidChangeDiagnostics",
@@ -23282,7 +25730,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerCallHierarchyProvider",
@@ -23301,7 +25751,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerCodeActionsProvider",
@@ -23320,7 +25772,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerCodeLensProvider",
@@ -23339,7 +25793,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerColorProvider",
@@ -23358,7 +25814,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerCompletionItemProvider",
@@ -23377,7 +25835,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDeclarationProvider",
@@ -23396,7 +25856,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDefinitionProvider",
@@ -23415,7 +25877,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentDropEditProvider",
@@ -23434,7 +25898,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentFormattingEditProvider",
@@ -23453,7 +25919,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentHighlightProvider",
@@ -23472,7 +25940,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentLinkProvider",
@@ -23491,7 +25961,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentPasteEditProvider",
@@ -23510,7 +25982,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
@@ -23529,7 +26003,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
@@ -23548,7 +26024,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
@@ -23567,7 +26045,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentSymbolProvider",
@@ -23586,7 +26066,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerEvaluatableExpressionProvider",
@@ -23605,7 +26087,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerFoldingRangeProvider",
@@ -23624,7 +26108,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerHoverProvider",
@@ -23643,7 +26129,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerImplementationProvider",
@@ -23662,7 +26150,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerInlayHintsProvider",
@@ -23681,7 +26171,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerInlineCompletionItemProvider",
@@ -23700,7 +26192,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerInlineValuesProvider",
@@ -23719,7 +26213,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerLinkedEditingRangeProvider",
@@ -23738,7 +26234,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
@@ -23757,7 +26255,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerNewSymbolNamesProvider",
@@ -23776,7 +26276,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
@@ -23795,7 +26297,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerReferenceProvider",
@@ -23814,7 +26318,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerRenameProvider",
@@ -23833,7 +26339,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerSelectionRangeProvider",
@@ -23852,7 +26360,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerSignatureHelpProvider",
@@ -23871,7 +26381,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerStructuralDiffProvider",
@@ -23890,7 +26402,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerTypeDefinitionProvider",
@@ -23909,7 +26423,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerTypeHierarchyProvider",
@@ -23928,7 +26444,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/registerWorkspaceSymbolProvider",
@@ -23947,7 +26465,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/setLanguageConfiguration",
@@ -23966,7 +26486,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/languages/setTextDocumentLanguage",
@@ -23985,7 +26507,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/lm/invokeTool",
@@ -24004,7 +26528,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/lm/onDidChangeChatModels",
@@ -24023,7 +26549,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/lm/registerLanguageModelChatProvider",
@@ -24042,7 +26570,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/lm/registerMcpServerDefinitionProvider",
@@ -24061,7 +26591,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/lm/registerTool",
@@ -24080,7 +26612,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/lm/selectChatModels",
@@ -24099,7 +26633,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/lm/tools",
@@ -24118,7 +26654,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/notebooks/createNotebookController",
@@ -24137,7 +26675,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/notebooks/createRendererMessaging",
@@ -24156,7 +26696,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider",
@@ -24175,7 +26717,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/scm/createSourceControl",
@@ -24194,7 +26738,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/scm/inputBox",
@@ -24213,7 +26759,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tasks/executeTask",
@@ -24232,7 +26780,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tasks/fetchTasks",
@@ -24251,7 +26801,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidEndTask",
@@ -24270,7 +26822,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidEndTaskProcess",
@@ -24289,7 +26843,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidStartTask",
@@ -24308,7 +26864,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidStartTaskProcess",
@@ -24327,7 +26885,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tasks/registerTaskProvider",
@@ -24346,7 +26906,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tasks/taskExecutions",
@@ -24365,7 +26927,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/tests/createTestController",
@@ -24384,7 +26948,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/activeColorTheme",
@@ -24403,7 +26969,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/activeNotebookEditor",
@@ -24422,7 +26990,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/activeTerminal",
@@ -24441,7 +27011,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/activeTextEditor",
@@ -24460,7 +27032,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/createInputBox",
@@ -24479,7 +27053,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/createOutputChannel",
@@ -24498,7 +27074,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/createQuickPick",
@@ -24517,7 +27095,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/createStatusBarItem",
@@ -24536,7 +27116,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/createTerminal",
@@ -24555,7 +27137,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/createTextEditorDecorationType",
@@ -24574,7 +27158,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/createTreeView",
@@ -24593,7 +27179,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/createWebviewPanel",
@@ -24612,7 +27200,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveColorTheme",
@@ -24631,7 +27221,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveNotebookEditor",
@@ -24650,7 +27242,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveTerminal",
@@ -24669,7 +27263,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveTextEditor",
@@ -24688,7 +27284,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeNotebookEditorSelection",
@@ -24707,7 +27305,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges",
@@ -24726,7 +27326,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTerminalShellIntegration",
@@ -24745,7 +27347,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTerminalState",
@@ -24764,7 +27368,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorOptions",
@@ -24783,7 +27389,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorSelection",
@@ -24802,7 +27410,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorViewColumn",
@@ -24821,7 +27431,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorVisibleRanges",
@@ -24840,7 +27452,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeVisibleNotebookEditors",
@@ -24859,7 +27473,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeVisibleTextEditors",
@@ -24878,7 +27494,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeWindowState",
@@ -24897,7 +27515,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidCloseTerminal",
@@ -24916,7 +27536,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidEndTerminalShellExecution",
@@ -24935,7 +27557,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidOpenTerminal",
@@ -24954,7 +27578,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/onDidStartTerminalShellExecution",
@@ -24973,7 +27599,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/registerCustomEditorProvider",
@@ -24992,7 +27620,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/registerFileDecorationProvider",
@@ -25011,7 +27641,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/registerTerminalLinkProvider",
@@ -25030,7 +27662,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/registerTerminalProfileProvider",
@@ -25049,7 +27683,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/registerTreeDataProvider",
@@ -25068,7 +27704,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/registerUriHandler",
@@ -25087,7 +27725,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/registerWebviewPanelSerializer",
@@ -25106,7 +27746,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/registerWebviewViewProvider",
@@ -25125,7 +27767,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/setStatusBarMessage",
@@ -25144,7 +27788,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showErrorMessage",
@@ -25163,7 +27809,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showInformationMessage",
@@ -25182,7 +27830,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showInputBox",
@@ -25201,7 +27851,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showNotebookDocument",
@@ -25220,7 +27872,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showOpenDialog",
@@ -25239,7 +27893,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showQuickPick",
@@ -25258,7 +27914,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showSaveDialog",
@@ -25277,7 +27935,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showTextDocument",
@@ -25296,7 +27956,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showWarningMessage",
@@ -25315,7 +27977,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/showWorkspaceFolderPick",
@@ -25334,7 +27998,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/state",
@@ -25353,7 +28019,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/tabGroups",
@@ -25372,7 +28040,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/terminals",
@@ -25391,7 +28061,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/visibleNotebookEditors",
@@ -25410,7 +28082,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/visibleTextEditors",
@@ -25429,7 +28103,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/withProgress",
@@ -25448,7 +28124,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/window/withScmProgress",
@@ -25467,7 +28145,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/applyEdit",
@@ -25486,7 +28166,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/asRelativePath",
@@ -25505,7 +28187,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/createFileSystemWatcher",
@@ -25524,7 +28208,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/decode",
@@ -25543,7 +28229,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/encode",
@@ -25562,7 +28250,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/findFiles",
@@ -25581,7 +28271,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/fs",
@@ -25600,7 +28292,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/getConfiguration",
@@ -25619,7 +28313,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/getWorkspaceFolder",
@@ -25638,7 +28334,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/isAgentManaged",
@@ -25657,7 +28355,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/isTrusted",
@@ -25676,7 +28376,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/name",
@@ -25695,7 +28397,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/notebookDocuments",
@@ -25714,7 +28418,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeConfiguration",
@@ -25733,7 +28439,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeNotebookDocument",
@@ -25752,7 +28460,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeTextDocument",
@@ -25771,7 +28481,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeWorkspaceFolders",
@@ -25790,7 +28502,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidCloseNotebookDocument",
@@ -25809,7 +28523,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidCloseTextDocument",
@@ -25828,7 +28544,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidCreateFiles",
@@ -25847,7 +28565,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidDeleteFiles",
@@ -25866,7 +28586,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidGrantWorkspaceTrust",
@@ -25885,7 +28607,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidOpenNotebookDocument",
@@ -25904,7 +28628,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidOpenTextDocument",
@@ -25923,7 +28649,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidRenameFiles",
@@ -25942,7 +28670,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidSaveNotebookDocument",
@@ -25961,7 +28691,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidSaveTextDocument",
@@ -25980,7 +28712,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillCreateFiles",
@@ -25999,7 +28733,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillDeleteFiles",
@@ -26018,7 +28754,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillRenameFiles",
@@ -26037,7 +28775,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillSaveNotebookDocument",
@@ -26056,7 +28796,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillSaveTextDocument",
@@ -26075,7 +28817,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/openNotebookDocument",
@@ -26094,7 +28838,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/openTextDocument",
@@ -26113,7 +28859,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/registerFileSystemProvider",
@@ -26132,7 +28880,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/registerNotebookSerializer",
@@ -26151,7 +28901,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTaskProvider",
@@ -26170,7 +28922,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTextDocumentContentProvider",
@@ -26189,7 +28943,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTimelineProvider",
@@ -26208,7 +28964,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/registerWorkspaceTimelineProvider",
@@ -26227,7 +28985,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/rootPath",
@@ -26246,7 +29006,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/save",
@@ -26265,7 +29027,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/saveAll",
@@ -26284,7 +29048,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/saveAs",
@@ -26303,7 +29069,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/textDocuments",
@@ -26322,7 +29090,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/updateWorkspaceFolders",
@@ -26341,7 +29111,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/workspaceFile",
@@ -26360,7 +29132,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Dictionary/Surface",
 
 		Key:"VSCodeAPI/workspace/workspaceFolders",
@@ -26379,7 +29153,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostAiEmbeddingVectorShape",
@@ -26398,7 +29174,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostAiRelatedInformationShape",
@@ -26417,7 +29195,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostAiSettingsSearchShape",
@@ -26436,7 +29216,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostAuthenticationShape",
@@ -26455,7 +29237,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostBrowserTunnelProxyShape",
@@ -26474,7 +29258,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostBrowsersShape",
@@ -26493,7 +29279,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostChatArtifactIntegrationsShape",
@@ -26512,7 +29300,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostChatContextShape",
@@ -26531,7 +29321,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostChatDebugShape",
@@ -26550,7 +29342,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostChatOutputRendererShape",
@@ -26569,7 +29363,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostChatQuotaShape",
@@ -26588,7 +29384,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostChatSessionsShape",
@@ -26607,7 +29405,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostCodeMapperShape",
@@ -26626,7 +29426,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostCommandsShape",
@@ -26645,7 +29447,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostCommentThreadsViewShape",
@@ -26664,7 +29468,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostCommentsShape",
@@ -26683,7 +29489,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostConfigurationShape",
@@ -26702,7 +29510,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostCustomEditorsShape",
@@ -26721,7 +29531,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostDataChannelsShape",
@@ -26740,7 +29552,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostDebugServiceShape",
@@ -26759,7 +29573,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostDecorationsShape",
@@ -26778,7 +29594,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostDiagnosticsShape",
@@ -26797,7 +29615,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostDocumentContentProvidersShape",
@@ -26816,7 +29636,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostDocumentSaveParticipantShape",
@@ -26835,7 +29657,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostDocumentsAndEditorsShape",
@@ -26854,7 +29678,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostDocumentsShape",
@@ -26873,7 +29699,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostEditorInsetsShape",
@@ -26892,7 +29720,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostEditorsShape",
@@ -26911,7 +29741,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostEmbeddingsShape",
@@ -26930,7 +29762,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostExtensionServiceShape",
@@ -26949,7 +29783,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostFileSystemEventServiceShape",
@@ -26968,7 +29804,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostFileSystemInfoShape",
@@ -26987,7 +29825,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostFileSystemShape",
@@ -27006,7 +29846,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostHeapServiceShape",
@@ -27025,7 +29867,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostInteractiveShape",
@@ -27044,7 +29888,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostLabelServiceShape",
@@ -27063,7 +29909,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostLanguageFeaturesShape",
@@ -27082,7 +29930,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostLanguageModelToolsShape",
@@ -27101,7 +29951,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostLanguageModelsShape",
@@ -27120,7 +29972,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostLanguagesShape",
@@ -27139,7 +29993,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostLocalizationShape",
@@ -27158,7 +30014,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostLogLevelServiceShape",
@@ -27177,7 +30035,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostManagedSocketsShape",
@@ -27196,7 +30056,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostMcpShape",
@@ -27215,7 +30077,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostMeteredConnectionShape",
@@ -27234,7 +30098,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape",
@@ -27253,7 +30119,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape",
@@ -27272,7 +30140,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentsShape",
@@ -27291,7 +30161,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostNotebookEditorsShape",
@@ -27310,7 +30182,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostNotebookKernelsShape",
@@ -27329,7 +30203,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostNotebookRenderersShape",
@@ -27348,7 +30224,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostNotebookShape",
@@ -27367,7 +30245,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostOutputServiceShape",
@@ -27386,7 +30266,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostPowerShape",
@@ -27405,7 +30287,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostProfileContentHandlersShape",
@@ -27424,7 +30308,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostProgressShape",
@@ -27443,7 +30329,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostQuickDiffShape",
@@ -27462,7 +30350,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostQuickOpenShape",
@@ -27481,7 +30371,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostSCMShape",
@@ -27500,7 +30392,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostSearchShape",
@@ -27519,7 +30413,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostSecretStateShape",
@@ -27538,7 +30434,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostShareShape",
@@ -27557,7 +30455,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostSpeechShape",
@@ -27576,7 +30476,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostStatusBarShape",
@@ -27595,7 +30497,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostStorageShape",
@@ -27614,7 +30518,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostTaskShape",
@@ -27633,7 +30539,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostTelemetryShape",
@@ -27652,7 +30560,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostTerminalServiceShape",
@@ -27671,7 +30581,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostTerminalShellIntegrationShape",
@@ -27690,7 +30602,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostTestingShape",
@@ -27709,7 +30623,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostThemingShape",
@@ -27728,7 +30644,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostTimelineShape",
@@ -27747,7 +30665,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostTreeViewsShape",
@@ -27766,7 +30686,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostTunnelServiceShape",
@@ -27785,7 +30707,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostUriOpenersShape",
@@ -27804,7 +30728,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostUrlsShape",
@@ -27823,7 +30749,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostWebviewPanelsShape",
@@ -27842,7 +30770,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostWebviewViewsShape",
@@ -27861,7 +30791,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostWebviewsShape",
@@ -27880,7 +30812,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostWindowShape",
@@ -27899,7 +30833,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/ExtHostWorkspaceShape",
@@ -27918,7 +30854,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/IChatAgentProgressShape",
@@ -27937,7 +30875,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/IExtHostEditorTabsShape",
@@ -27956,7 +30896,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadAiEmbeddingVectorShape",
@@ -27975,7 +30917,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadAiRelatedInformationShape",
@@ -27994,7 +30938,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadAiSettingsSearchShape",
@@ -28013,7 +30959,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadAuthenticationShape",
@@ -28032,7 +30980,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadBrowserTunnelProxyShape",
@@ -28051,7 +31001,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadBrowsersShape",
@@ -28070,7 +31022,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadBulkEditsShape",
@@ -28089,7 +31043,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatAgentsShape2",
@@ -28108,7 +31064,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatArtifactIntegrationsShape",
@@ -28127,7 +31085,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatContextShape",
@@ -28146,7 +31106,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatDebugShape",
@@ -28165,7 +31127,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatInputNotificationShape",
@@ -28184,7 +31148,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatOutputRendererShape",
@@ -28203,7 +31169,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatQuotaShape",
@@ -28222,7 +31190,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatSessionsShape",
@@ -28241,7 +31211,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadChatStatusShape",
@@ -28260,7 +31232,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadClipboardShape",
@@ -28279,7 +31253,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadCodeMapperShape",
@@ -28298,7 +31274,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadCommandsShape",
@@ -28317,7 +31295,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadCommentThreadsViewShape",
@@ -28336,7 +31316,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadCommentsShape",
@@ -28355,7 +31337,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadConfigurationShape",
@@ -28374,7 +31358,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadConsoleShape",
@@ -28393,7 +31379,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadCustomEditorsShape",
@@ -28412,7 +31400,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDataChannelsShape",
@@ -28431,7 +31421,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDebugServiceShape",
@@ -28450,7 +31442,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDecorationsShape",
@@ -28469,7 +31463,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDiaglogsShape",
@@ -28488,7 +31484,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDiagnosticsShape",
@@ -28507,7 +31505,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDocumentContentProvidersShape",
@@ -28526,7 +31526,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDocumentDiffShape",
@@ -28545,7 +31547,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDocumentsShape",
@@ -28564,7 +31568,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadDownloadServiceShape",
@@ -28583,7 +31589,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadEditorInsetsShape",
@@ -28602,7 +31610,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadEditorTabsShape",
@@ -28621,7 +31631,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadEmbeddingsShape",
@@ -28640,7 +31652,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadErrorsShape",
@@ -28659,7 +31673,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadExtensionServiceShape",
@@ -28678,7 +31694,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadFileSystemEventServiceShape",
@@ -28697,7 +31715,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadFileSystemShape",
@@ -28716,7 +31736,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadGitHubShape",
@@ -28735,7 +31757,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadInteractiveShape",
@@ -28754,7 +31778,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadLabelServiceShape",
@@ -28773,7 +31799,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadLanguageFeaturesShape",
@@ -28792,7 +31820,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadLanguageModelToolsShape",
@@ -28811,7 +31841,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadLanguageModelsShape",
@@ -28830,7 +31862,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadLanguagesShape",
@@ -28849,7 +31883,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadLocalizationShape",
@@ -28868,7 +31904,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadLoggerShape",
@@ -28887,7 +31925,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadManagedSocketsShape",
@@ -28906,7 +31946,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadMcpShape",
@@ -28925,7 +31967,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadMessageServiceShape",
@@ -28944,7 +31988,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadMeteredConnectionShape",
@@ -28963,7 +32009,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadNotebookDocumentsShape",
@@ -28982,7 +32030,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadNotebookEditorsShape",
@@ -29001,7 +32051,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadNotebookKernelsShape",
@@ -29020,7 +32072,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadNotebookRenderersShape",
@@ -29039,7 +32093,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadNotebookShape",
@@ -29058,7 +32114,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadOutputServiceShape",
@@ -29077,7 +32135,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadPowerShape",
@@ -29096,7 +32156,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadProfileContentHandlersShape",
@@ -29115,7 +32177,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadProgressShape",
@@ -29134,7 +32198,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadQuickDiffShape",
@@ -29153,7 +32219,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadQuickOpenShape",
@@ -29172,7 +32240,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadRemoteAgentHostsShape",
@@ -29191,7 +32261,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadSCMShape",
@@ -29210,7 +32282,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadSearchShape",
@@ -29229,7 +32303,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadSecretStateShape",
@@ -29248,7 +32324,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadShareShape",
@@ -29267,7 +32345,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadSpeechShape",
@@ -29286,7 +32366,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadStatusBarShape",
@@ -29305,7 +32387,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadStorageShape",
@@ -29324,7 +32408,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTaskShape",
@@ -29343,7 +32429,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTelemetryShape",
@@ -29362,7 +32450,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTerminalServiceShape",
@@ -29381,7 +32471,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTerminalShellIntegrationShape",
@@ -29400,7 +32492,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTestingShape",
@@ -29419,7 +32513,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTextEditorsShape",
@@ -29438,7 +32534,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadThemingShape",
@@ -29457,7 +32555,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTimelineShape",
@@ -29476,7 +32576,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTreeViewsShape",
@@ -29495,7 +32597,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadTunnelServiceShape",
@@ -29514,7 +32618,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadUriOpenersShape",
@@ -29533,7 +32639,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadUrlsShape",
@@ -29552,7 +32660,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadWebviewPanelsShape",
@@ -29571,7 +32681,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadWebviewViewsShape",
@@ -29590,7 +32702,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadWebviewsShape",
@@ -29609,7 +32723,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadWindowShape",
@@ -29628,7 +32744,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"ExtHostRPC/MainThreadWorkspaceShape",
@@ -29647,7 +32765,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"Node/child_process",
@@ -29666,7 +32786,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"Node/crypto",
@@ -29685,7 +32807,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"Node/fs",
@@ -29704,7 +32828,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"Node/http",
@@ -29723,7 +32849,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"Node/net",
@@ -29742,7 +32870,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"Node/os",
@@ -29761,7 +32891,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"Node/worker_threads",
@@ -29780,7 +32912,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/authentication/getAccounts",
@@ -29799,7 +32933,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/authentication/getSession",
@@ -29818,7 +32954,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/authentication/onDidChangeSessions",
@@ -29837,7 +32975,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/authentication/registerAuthenticationProvider",
@@ -29856,7 +32996,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/chat/createChatParticipant",
@@ -29875,7 +33017,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/commands/executeCommand",
@@ -29894,7 +33038,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/commands/getCommands",
@@ -29913,7 +33059,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/commands/registerCommand",
@@ -29932,7 +33080,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/commands/registerTextEditorCommand",
@@ -29951,7 +33101,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/comments/createCommentController",
@@ -29970,7 +33122,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/activeDebugConsole",
@@ -29989,7 +33143,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/activeDebugSession",
@@ -30008,7 +33164,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/activeStackItem",
@@ -30027,7 +33185,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/addBreakpoints",
@@ -30046,7 +33206,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/asDebugSourceUri",
@@ -30065,7 +33227,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/breakpoints",
@@ -30084,7 +33248,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/onDidChangeActiveDebugSession",
@@ -30103,7 +33269,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/onDidChangeActiveStackItem",
@@ -30122,7 +33290,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/onDidChangeBreakpoints",
@@ -30141,7 +33311,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent",
@@ -30160,7 +33332,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/onDidStartDebugSession",
@@ -30179,7 +33353,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/onDidTerminateDebugSession",
@@ -30198,7 +33374,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/registerDebugAdapterDescriptorFactory",
@@ -30217,7 +33395,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/registerDebugAdapterTrackerFactory",
@@ -30236,7 +33416,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/registerDebugConfigurationProvider",
@@ -30255,7 +33437,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/removeBreakpoints",
@@ -30274,7 +33458,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/startDebugging",
@@ -30293,7 +33479,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/debug/stopDebugging",
@@ -30312,7 +33500,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/appHost",
@@ -30331,7 +33521,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/appName",
@@ -30350,7 +33542,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/appRoot",
@@ -30369,7 +33563,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/asExternalUri",
@@ -30388,7 +33584,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/clipboard",
@@ -30407,7 +33605,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/createTelemetryLogger",
@@ -30426,7 +33626,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/isAppPortable",
@@ -30445,7 +33647,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/isNewAppInstall",
@@ -30464,7 +33668,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/isTelemetryEnabled",
@@ -30483,7 +33689,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/language",
@@ -30502,7 +33710,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/logLevel",
@@ -30521,7 +33731,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/machineId",
@@ -30540,7 +33752,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/onDidChangeLogLevel",
@@ -30559,7 +33773,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/onDidChangeShell",
@@ -30578,7 +33794,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/onDidChangeTelemetryEnabled",
@@ -30597,7 +33815,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/openExternal",
@@ -30616,7 +33836,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/remoteName",
@@ -30635,7 +33857,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/sessionId",
@@ -30654,7 +33878,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/shell",
@@ -30673,7 +33899,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/uiKind",
@@ -30692,7 +33920,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/env/uriScheme",
@@ -30711,7 +33941,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/extensions/all",
@@ -30730,7 +33962,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/extensions/getExtension",
@@ -30749,7 +33983,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/extensions/onDidChange",
@@ -30768,7 +34004,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/l10n/bundle",
@@ -30787,7 +34025,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/l10n/t",
@@ -30806,7 +34046,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/l10n/uri",
@@ -30825,7 +34067,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/createDiagnosticCollection",
@@ -30844,7 +34088,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/createLanguageStatusItem",
@@ -30863,7 +34109,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/getDiagnostics",
@@ -30882,7 +34130,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/getLanguages",
@@ -30901,7 +34151,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/match",
@@ -30920,7 +34172,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/onDidChangeDiagnostics",
@@ -30939,7 +34193,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerCallHierarchyProvider",
@@ -30958,7 +34214,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerCodeActionsProvider",
@@ -30977,7 +34235,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerCodeLensProvider",
@@ -30996,7 +34256,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerColorProvider",
@@ -31015,7 +34277,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerCompletionItemProvider",
@@ -31034,7 +34298,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDeclarationProvider",
@@ -31053,7 +34319,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDefinitionProvider",
@@ -31072,7 +34340,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentDropEditProvider",
@@ -31091,7 +34361,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentFormattingEditProvider",
@@ -31110,7 +34382,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentHighlightProvider",
@@ -31129,7 +34403,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentLinkProvider",
@@ -31148,7 +34424,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentPasteEditProvider",
@@ -31167,7 +34445,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
@@ -31186,7 +34466,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
@@ -31205,7 +34487,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
@@ -31224,7 +34508,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerDocumentSymbolProvider",
@@ -31243,7 +34529,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerEvaluatableExpressionProvider",
@@ -31262,7 +34550,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerFoldingRangeProvider",
@@ -31281,7 +34571,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerHoverProvider",
@@ -31300,7 +34592,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerImplementationProvider",
@@ -31319,7 +34613,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerInlayHintsProvider",
@@ -31338,7 +34634,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerInlineCompletionItemProvider",
@@ -31357,7 +34655,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerInlineValuesProvider",
@@ -31376,7 +34676,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerLinkedEditingRangeProvider",
@@ -31395,7 +34697,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
@@ -31414,7 +34718,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerNewSymbolNamesProvider",
@@ -31433,7 +34739,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
@@ -31452,7 +34760,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerReferenceProvider",
@@ -31471,7 +34781,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerRenameProvider",
@@ -31490,7 +34802,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerSelectionRangeProvider",
@@ -31509,7 +34823,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerSignatureHelpProvider",
@@ -31528,7 +34844,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerStructuralDiffProvider",
@@ -31547,7 +34865,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerTypeDefinitionProvider",
@@ -31566,7 +34886,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerTypeHierarchyProvider",
@@ -31585,7 +34907,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/registerWorkspaceSymbolProvider",
@@ -31604,7 +34928,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/setLanguageConfiguration",
@@ -31623,7 +34949,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/languages/setTextDocumentLanguage",
@@ -31642,7 +34970,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/lm/invokeTool",
@@ -31661,7 +34991,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/lm/onDidChangeChatModels",
@@ -31680,7 +35012,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/lm/registerLanguageModelChatProvider",
@@ -31699,7 +35033,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/lm/registerMcpServerDefinitionProvider",
@@ -31718,7 +35054,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/lm/registerTool",
@@ -31737,7 +35075,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/lm/selectChatModels",
@@ -31756,7 +35096,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/lm/tools",
@@ -31775,7 +35117,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/notebooks/createNotebookController",
@@ -31794,7 +35138,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/notebooks/createRendererMessaging",
@@ -31813,7 +35159,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider",
@@ -31832,7 +35180,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/scm/createSourceControl",
@@ -31851,7 +35201,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/scm/inputBox",
@@ -31870,7 +35222,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tasks/executeTask",
@@ -31889,7 +35243,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tasks/fetchTasks",
@@ -31908,7 +35264,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tasks/onDidEndTask",
@@ -31927,7 +35285,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tasks/onDidEndTaskProcess",
@@ -31946,7 +35306,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tasks/onDidStartTask",
@@ -31965,7 +35327,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tasks/onDidStartTaskProcess",
@@ -31984,7 +35348,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tasks/registerTaskProvider",
@@ -32003,7 +35369,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tasks/taskExecutions",
@@ -32022,7 +35390,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/tests/createTestController",
@@ -32041,7 +35411,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/activeColorTheme",
@@ -32060,7 +35432,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/activeNotebookEditor",
@@ -32079,7 +35453,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/activeTerminal",
@@ -32098,7 +35474,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/activeTextEditor",
@@ -32117,7 +35495,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/createInputBox",
@@ -32136,7 +35516,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/createOutputChannel",
@@ -32155,7 +35537,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/createQuickPick",
@@ -32174,7 +35558,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/createStatusBarItem",
@@ -32193,7 +35579,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/createTerminal",
@@ -32212,7 +35600,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/createTextEditorDecorationType",
@@ -32231,7 +35621,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/createTreeView",
@@ -32250,7 +35642,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/createWebviewPanel",
@@ -32269,7 +35663,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveColorTheme",
@@ -32288,7 +35684,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveNotebookEditor",
@@ -32307,7 +35705,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveTerminal",
@@ -32326,7 +35726,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveTextEditor",
@@ -32345,7 +35747,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeNotebookEditorSelection",
@@ -32364,7 +35768,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges",
@@ -32383,7 +35789,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeTerminalShellIntegration",
@@ -32402,7 +35810,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeTerminalState",
@@ -32421,7 +35831,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorOptions",
@@ -32440,7 +35852,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorSelection",
@@ -32459,7 +35873,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorViewColumn",
@@ -32478,7 +35894,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorVisibleRanges",
@@ -32497,7 +35915,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeVisibleNotebookEditors",
@@ -32516,7 +35936,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeVisibleTextEditors",
@@ -32535,7 +35957,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidChangeWindowState",
@@ -32554,7 +35978,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidCloseTerminal",
@@ -32573,7 +35999,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidEndTerminalShellExecution",
@@ -32592,7 +36020,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidOpenTerminal",
@@ -32611,7 +36041,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/onDidStartTerminalShellExecution",
@@ -32630,7 +36062,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/registerCustomEditorProvider",
@@ -32649,7 +36083,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/registerFileDecorationProvider",
@@ -32668,7 +36104,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/registerTerminalLinkProvider",
@@ -32687,7 +36125,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/registerTerminalProfileProvider",
@@ -32706,7 +36146,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/registerTreeDataProvider",
@@ -32725,7 +36167,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/registerUriHandler",
@@ -32744,7 +36188,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/registerWebviewPanelSerializer",
@@ -32763,7 +36209,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/registerWebviewViewProvider",
@@ -32782,7 +36230,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/setStatusBarMessage",
@@ -32801,7 +36251,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showErrorMessage",
@@ -32820,7 +36272,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showInformationMessage",
@@ -32839,7 +36293,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showInputBox",
@@ -32858,7 +36314,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showNotebookDocument",
@@ -32877,7 +36335,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showOpenDialog",
@@ -32896,7 +36356,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showQuickPick",
@@ -32915,7 +36377,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showSaveDialog",
@@ -32934,7 +36398,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showTextDocument",
@@ -32953,7 +36419,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showWarningMessage",
@@ -32972,7 +36440,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/showWorkspaceFolderPick",
@@ -32991,7 +36461,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/state",
@@ -33010,7 +36482,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/tabGroups",
@@ -33029,7 +36503,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/terminals",
@@ -33048,7 +36524,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/visibleNotebookEditors",
@@ -33067,7 +36545,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/visibleTextEditors",
@@ -33086,7 +36566,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/withProgress",
@@ -33105,7 +36587,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/window/withScmProgress",
@@ -33124,7 +36608,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/applyEdit",
@@ -33143,7 +36629,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/asRelativePath",
@@ -33162,7 +36650,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/createFileSystemWatcher",
@@ -33181,7 +36671,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/decode",
@@ -33200,7 +36692,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/encode",
@@ -33219,7 +36713,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/findFiles",
@@ -33238,7 +36734,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/fs",
@@ -33257,7 +36755,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/getConfiguration",
@@ -33276,7 +36776,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/getWorkspaceFolder",
@@ -33295,7 +36797,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/isAgentManaged",
@@ -33314,7 +36818,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/isTrusted",
@@ -33333,7 +36839,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/name",
@@ -33352,7 +36860,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/notebookDocuments",
@@ -33371,7 +36881,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidChangeConfiguration",
@@ -33390,7 +36902,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidChangeNotebookDocument",
@@ -33409,7 +36923,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidChangeTextDocument",
@@ -33428,7 +36944,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidChangeWorkspaceFolders",
@@ -33447,7 +36965,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidCloseNotebookDocument",
@@ -33466,7 +36986,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidCloseTextDocument",
@@ -33485,7 +37007,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidCreateFiles",
@@ -33504,7 +37028,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidDeleteFiles",
@@ -33523,7 +37049,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidGrantWorkspaceTrust",
@@ -33542,7 +37070,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidOpenNotebookDocument",
@@ -33561,7 +37091,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidOpenTextDocument",
@@ -33580,7 +37112,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidRenameFiles",
@@ -33599,7 +37133,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidSaveNotebookDocument",
@@ -33618,7 +37154,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onDidSaveTextDocument",
@@ -33637,7 +37175,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onWillCreateFiles",
@@ -33656,7 +37196,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onWillDeleteFiles",
@@ -33675,7 +37217,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onWillRenameFiles",
@@ -33694,7 +37238,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onWillSaveNotebookDocument",
@@ -33713,7 +37259,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/onWillSaveTextDocument",
@@ -33732,7 +37280,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/openNotebookDocument",
@@ -33751,7 +37301,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/openTextDocument",
@@ -33770,7 +37322,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/registerFileSystemProvider",
@@ -33789,7 +37343,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/registerNotebookSerializer",
@@ -33808,7 +37364,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/registerTaskProvider",
@@ -33827,7 +37385,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/registerTextDocumentContentProvider",
@@ -33846,7 +37406,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/registerTimelineProvider",
@@ -33865,7 +37427,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/registerWorkspaceTimelineProvider",
@@ -33884,7 +37448,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/rootPath",
@@ -33903,7 +37469,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/save",
@@ -33922,7 +37490,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/saveAll",
@@ -33941,7 +37511,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/saveAs",
@@ -33960,7 +37532,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/textDocuments",
@@ -33979,7 +37553,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/updateWorkspaceFolders",
@@ -33998,7 +37574,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/workspaceFile",
@@ -34017,7 +37595,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Map/Tile",
 
 		Key:"VSCodeAPI/workspace/workspaceFolders",
@@ -34036,7 +37616,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostAiEmbeddingVectorShape",
@@ -34055,7 +37637,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostAiRelatedInformationShape",
@@ -34074,7 +37658,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostAiSettingsSearchShape",
@@ -34093,7 +37679,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostAuthenticationShape",
@@ -34112,7 +37700,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostBrowserTunnelProxyShape",
@@ -34131,7 +37721,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostBrowsersShape",
@@ -34150,7 +37742,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatAgentsShape2",
@@ -34169,7 +37763,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatArtifactIntegrationsShape",
@@ -34188,7 +37784,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatContextShape",
@@ -34207,7 +37805,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatDebugShape",
@@ -34226,7 +37826,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatOutputRendererShape",
@@ -34245,7 +37847,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatQuotaShape",
@@ -34264,7 +37868,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostChatSessionsShape",
@@ -34283,7 +37889,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostCodeMapperShape",
@@ -34302,7 +37910,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostCommandsShape",
@@ -34321,7 +37931,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostCommentThreadsViewShape",
@@ -34340,7 +37952,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostCommentsShape",
@@ -34359,7 +37973,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostConfigurationShape",
@@ -34378,7 +37994,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostCustomEditorsShape",
@@ -34397,7 +38015,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostDataChannelsShape",
@@ -34416,7 +38036,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostDebugServiceShape",
@@ -34435,7 +38057,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostDecorationsShape",
@@ -34454,7 +38078,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostDiagnosticsShape",
@@ -34473,7 +38099,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostDocumentContentProvidersShape",
@@ -34492,7 +38120,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostDocumentSaveParticipantShape",
@@ -34511,7 +38141,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostDocumentsAndEditorsShape",
@@ -34530,7 +38162,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostDocumentsShape",
@@ -34549,7 +38183,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostEditorInsetsShape",
@@ -34568,7 +38204,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostEditorsShape",
@@ -34587,7 +38225,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostEmbeddingsShape",
@@ -34606,7 +38246,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostExtensionServiceShape",
@@ -34625,7 +38267,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostFileSystemEventServiceShape",
@@ -34644,7 +38288,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostFileSystemInfoShape",
@@ -34663,7 +38309,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostFileSystemShape",
@@ -34682,7 +38330,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostHeapServiceShape",
@@ -34701,7 +38351,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostInteractiveShape",
@@ -34720,7 +38372,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostLabelServiceShape",
@@ -34739,7 +38393,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostLanguageFeaturesShape",
@@ -34758,7 +38414,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostLanguageModelToolsShape",
@@ -34777,7 +38435,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostLanguageModelsShape",
@@ -34796,7 +38456,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostLanguagesShape",
@@ -34815,7 +38477,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostLocalizationShape",
@@ -34834,7 +38498,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostLogLevelServiceShape",
@@ -34853,7 +38519,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostManagedSocketsShape",
@@ -34872,7 +38540,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostMcpShape",
@@ -34891,7 +38561,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostMeteredConnectionShape",
@@ -34910,7 +38582,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape",
@@ -34929,7 +38603,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape",
@@ -34948,7 +38624,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookDocumentsShape",
@@ -34967,7 +38645,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookEditorsShape",
@@ -34986,7 +38666,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookKernelsShape",
@@ -35005,7 +38687,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookRenderersShape",
@@ -35024,7 +38708,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostNotebookShape",
@@ -35043,7 +38729,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostOutputServiceShape",
@@ -35062,7 +38750,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostPowerShape",
@@ -35081,7 +38771,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostProfileContentHandlersShape",
@@ -35100,7 +38792,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostProgressShape",
@@ -35119,7 +38813,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostQuickDiffShape",
@@ -35138,7 +38834,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostQuickOpenShape",
@@ -35157,7 +38855,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostSCMShape",
@@ -35176,7 +38876,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostSearchShape",
@@ -35195,7 +38897,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostSecretStateShape",
@@ -35214,7 +38918,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostShareShape",
@@ -35233,7 +38939,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostSpeechShape",
@@ -35252,7 +38960,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostStatusBarShape",
@@ -35271,7 +38981,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostStorageShape",
@@ -35290,7 +39002,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostTaskShape",
@@ -35309,7 +39023,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostTelemetryShape",
@@ -35328,7 +39044,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostTerminalServiceShape",
@@ -35347,7 +39065,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostTerminalShellIntegrationShape",
@@ -35366,7 +39086,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostTestingShape",
@@ -35385,7 +39107,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostThemingShape",
@@ -35404,7 +39128,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostTimelineShape",
@@ -35423,7 +39149,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostTreeViewsShape",
@@ -35442,7 +39170,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostTunnelServiceShape",
@@ -35461,7 +39191,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostUriOpenersShape",
@@ -35480,7 +39212,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostUrlsShape",
@@ -35499,7 +39233,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostWebviewPanelsShape",
@@ -35518,7 +39254,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostWebviewViewsShape",
@@ -35537,7 +39275,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostWebviewsShape",
@@ -35556,7 +39296,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostWindowShape",
@@ -35575,7 +39317,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/ExtHostWorkspaceShape",
@@ -35594,7 +39338,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/IChatAgentProgressShape",
@@ -35613,7 +39359,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/IExtHostEditorTabsShape",
@@ -35632,7 +39380,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadAiEmbeddingVectorShape",
@@ -35651,7 +39401,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadAiRelatedInformationShape",
@@ -35670,7 +39422,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadAiSettingsSearchShape",
@@ -35689,7 +39443,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadAuthenticationShape",
@@ -35708,7 +39464,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadBrowserTunnelProxyShape",
@@ -35727,7 +39485,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadBrowsersShape",
@@ -35746,7 +39506,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadBulkEditsShape",
@@ -35765,7 +39527,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatAgentsShape2",
@@ -35784,7 +39548,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatArtifactIntegrationsShape",
@@ -35803,7 +39569,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatContextShape",
@@ -35822,7 +39590,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatDebugShape",
@@ -35841,7 +39611,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatInputNotificationShape",
@@ -35860,7 +39632,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatOutputRendererShape",
@@ -35879,7 +39653,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatQuotaShape",
@@ -35898,7 +39674,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatSessionsShape",
@@ -35917,7 +39695,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadChatStatusShape",
@@ -35936,7 +39716,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadClipboardShape",
@@ -35955,7 +39737,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadCodeMapperShape",
@@ -35974,7 +39758,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadCommandsShape",
@@ -35993,7 +39779,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadCommentThreadsViewShape",
@@ -36012,7 +39800,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadCommentsShape",
@@ -36031,7 +39821,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadConfigurationShape",
@@ -36050,7 +39842,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadConsoleShape",
@@ -36069,7 +39863,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadCustomEditorsShape",
@@ -36088,7 +39884,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDataChannelsShape",
@@ -36107,7 +39905,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDebugServiceShape",
@@ -36126,7 +39926,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDecorationsShape",
@@ -36145,7 +39947,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDiaglogsShape",
@@ -36164,7 +39968,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDiagnosticsShape",
@@ -36183,7 +39989,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDocumentContentProvidersShape",
@@ -36202,7 +40010,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDocumentDiffShape",
@@ -36221,7 +40031,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDocumentsShape",
@@ -36240,7 +40052,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadDownloadServiceShape",
@@ -36259,7 +40073,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadEditorInsetsShape",
@@ -36278,7 +40094,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadEditorTabsShape",
@@ -36297,7 +40115,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadEmbeddingsShape",
@@ -36316,7 +40136,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadErrorsShape",
@@ -36335,7 +40157,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadExtensionServiceShape",
@@ -36354,7 +40178,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadFileSystemEventServiceShape",
@@ -36373,7 +40199,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadFileSystemShape",
@@ -36392,7 +40220,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadGitHubShape",
@@ -36411,7 +40241,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadInteractiveShape",
@@ -36430,7 +40262,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadLabelServiceShape",
@@ -36449,7 +40283,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadLanguageFeaturesShape",
@@ -36468,7 +40304,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadLanguageModelToolsShape",
@@ -36487,7 +40325,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadLanguageModelsShape",
@@ -36506,7 +40346,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadLanguagesShape",
@@ -36525,7 +40367,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadLocalizationShape",
@@ -36544,7 +40388,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadLoggerShape",
@@ -36563,7 +40409,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadManagedSocketsShape",
@@ -36582,7 +40430,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadMcpShape",
@@ -36601,7 +40451,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadMessageServiceShape",
@@ -36620,7 +40472,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadMeteredConnectionShape",
@@ -36639,7 +40493,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookDocumentsShape",
@@ -36658,7 +40514,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookEditorsShape",
@@ -36677,7 +40535,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookKernelsShape",
@@ -36696,7 +40556,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookRenderersShape",
@@ -36715,7 +40577,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadNotebookShape",
@@ -36734,7 +40598,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadOutputServiceShape",
@@ -36753,7 +40619,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadPowerShape",
@@ -36772,7 +40640,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadProfileContentHandlersShape",
@@ -36791,7 +40661,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadProgressShape",
@@ -36810,7 +40682,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadQuickDiffShape",
@@ -36829,7 +40703,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadQuickOpenShape",
@@ -36848,7 +40724,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadRemoteAgentHostsShape",
@@ -36867,7 +40745,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadSCMShape",
@@ -36886,7 +40766,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadSearchShape",
@@ -36905,7 +40787,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadSecretStateShape",
@@ -36924,7 +40808,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadShareShape",
@@ -36943,7 +40829,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadSpeechShape",
@@ -36962,7 +40850,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadStatusBarShape",
@@ -36981,7 +40871,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadStorageShape",
@@ -37000,7 +40892,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTaskShape",
@@ -37019,7 +40913,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTelemetryShape",
@@ -37038,7 +40934,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTerminalServiceShape",
@@ -37057,7 +40955,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTerminalShellIntegrationShape",
@@ -37076,7 +40976,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTestingShape",
@@ -37095,7 +40997,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTextEditorsShape",
@@ -37114,7 +41018,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadThemingShape",
@@ -37133,7 +41039,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTimelineShape",
@@ -37152,7 +41060,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTreeViewsShape",
@@ -37171,7 +41081,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadTunnelServiceShape",
@@ -37190,7 +41102,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadUriOpenersShape",
@@ -37209,7 +41123,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadUrlsShape",
@@ -37228,7 +41144,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadWebviewPanelsShape",
@@ -37247,7 +41165,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadWebviewViewsShape",
@@ -37266,7 +41186,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadWebviewsShape",
@@ -37285,7 +41207,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadWindowShape",
@@ -37304,7 +41228,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"ExtHostRPC/MainThreadWorkspaceShape",
@@ -37323,7 +41249,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"Node/child_process",
@@ -37342,7 +41270,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"Node/crypto",
@@ -37361,7 +41291,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"Node/fs",
@@ -37380,7 +41312,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"Node/http",
@@ -37399,7 +41333,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"Node/net",
@@ -37418,7 +41354,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"Node/os",
@@ -37437,7 +41375,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"Node/worker_threads",
@@ -37456,7 +41396,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/ai/getRelatedInformation",
@@ -37475,7 +41417,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/ai/registerEmbeddingVectorProvider",
@@ -37494,7 +41438,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/ai/registerRelatedInformationProvider",
@@ -37513,7 +41459,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/ai/registerSettingsSearchProvider",
@@ -37532,7 +41480,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/authentication/getAccounts",
@@ -37551,7 +41501,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/authentication/getSession",
@@ -37570,7 +41522,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/authentication/hasSession",
@@ -37589,7 +41543,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/authentication/onDidChangeSessions",
@@ -37608,7 +41564,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/authentication/registerAuthenticationProvider",
@@ -37627,7 +41585,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/createChatParticipant",
@@ -37646,7 +41606,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/createChatSessionItemController",
@@ -37665,7 +41627,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/createDynamicChatParticipant",
@@ -37684,7 +41648,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/createInputNotification",
@@ -37703,7 +41669,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/getCustomAgents",
@@ -37722,7 +41690,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/getHooks",
@@ -37741,7 +41711,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/getInstructions",
@@ -37760,7 +41732,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/getPlugins",
@@ -37779,7 +41753,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/getSkills",
@@ -37798,7 +41774,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/getSlashCommands",
@@ -37817,7 +41795,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/onDidChangeCustomAgents",
@@ -37836,7 +41816,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/onDidChangeHooks",
@@ -37855,7 +41837,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/onDidChangeInstructions",
@@ -37874,7 +41858,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/onDidChangePlugins",
@@ -37893,7 +41879,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/onDidChangeSkills",
@@ -37912,7 +41900,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/onDidChangeSlashCommands",
@@ -37931,7 +41921,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/onDidDisposeChatSession",
@@ -37950,7 +41942,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/onDidReceiveChatDebugEvent",
@@ -37969,7 +41963,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerArtifactIntegrationProvider",
@@ -37988,7 +41984,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatAttachContextProvider",
@@ -38007,7 +42005,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatDebugLogProvider",
@@ -38026,7 +42026,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatExplicitContextProvider",
@@ -38045,7 +42047,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatOutputRenderer",
@@ -38064,7 +42068,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatParticipantDetectionProvider",
@@ -38083,7 +42089,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatResourceContextProvider",
@@ -38102,7 +42110,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatSessionContentProvider",
@@ -38121,7 +42131,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatSessionCustomizationProvider",
@@ -38140,7 +42152,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatSessionItemProvider",
@@ -38159,7 +42173,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatTabContextProvider",
@@ -38178,7 +42194,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerChatWorkspaceContextProvider",
@@ -38197,7 +42215,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerCustomAgentProvider",
@@ -38216,7 +42236,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerHookProvider",
@@ -38235,7 +42257,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerInstructionsProvider",
@@ -38254,7 +42278,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerMappedEditsProvider",
@@ -38273,7 +42299,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerMappedEditsProvider2",
@@ -38292,7 +42320,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerPromptFileProvider",
@@ -38311,7 +42341,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerRemoteAgentHost",
@@ -38330,7 +42362,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/registerSkillProvider",
@@ -38349,7 +42383,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/chat/updateQuotas",
@@ -38368,7 +42404,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/commands/executeCommand",
@@ -38387,7 +42425,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/commands/getCommands",
@@ -38406,7 +42446,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/commands/registerCommand",
@@ -38425,7 +42467,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/commands/registerDiffInformationCommand",
@@ -38444,7 +42488,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/commands/registerTextEditorCommand",
@@ -38463,7 +42509,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/comments/createCommentController",
@@ -38482,7 +42530,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/comments/createCommentThreadsView",
@@ -38501,7 +42551,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/activeDebugConsole",
@@ -38520,7 +42572,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/activeDebugSession",
@@ -38539,7 +42593,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/activeStackItem",
@@ -38558,7 +42614,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/addBreakpoints",
@@ -38577,7 +42635,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/asDebugSourceUri",
@@ -38596,7 +42656,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/breakpoints",
@@ -38615,7 +42677,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/onDidChangeActiveDebugSession",
@@ -38634,7 +42698,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/onDidChangeActiveStackItem",
@@ -38653,7 +42719,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/onDidChangeBreakpoints",
@@ -38672,7 +42740,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/onDidReceiveDebugSessionCustomEvent",
@@ -38691,7 +42761,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/onDidStartDebugSession",
@@ -38710,7 +42782,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/onDidTerminateDebugSession",
@@ -38729,7 +42803,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/registerDebugAdapterDescriptorFactory",
@@ -38748,7 +42824,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/registerDebugAdapterTrackerFactory",
@@ -38767,7 +42845,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/registerDebugConfigurationProvider",
@@ -38786,7 +42866,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/registerDebugVisualizationProvider",
@@ -38805,7 +42887,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/registerDebugVisualizationTreeProvider",
@@ -38824,7 +42908,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/removeBreakpoints",
@@ -38843,7 +42929,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/startDebugging",
@@ -38862,7 +42950,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/debug/stopDebugging",
@@ -38881,7 +42971,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/appCommit",
@@ -38900,7 +42992,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/appHost",
@@ -38919,7 +43013,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/appName",
@@ -38938,7 +43034,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/appQuality",
@@ -38957,7 +43055,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/appRoot",
@@ -38976,7 +43076,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/asExternalUri",
@@ -38995,7 +43097,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/clipboard",
@@ -39014,7 +43118,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/createTelemetryLogger",
@@ -39033,7 +43139,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/devDeviceId",
@@ -39052,7 +43160,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/getDataChannel",
@@ -39071,7 +43181,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/isAppPortable",
@@ -39090,7 +43202,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/isMeteredConnection",
@@ -39109,7 +43223,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/isNewAppInstall",
@@ -39128,7 +43244,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/isTelemetryEnabled",
@@ -39147,7 +43265,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/language",
@@ -39166,7 +43286,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/logLevel",
@@ -39185,7 +43307,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/machineId",
@@ -39204,7 +43328,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/onDidChangeLogLevel",
@@ -39223,7 +43349,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/onDidChangeMeteredConnection",
@@ -39242,7 +43370,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/onDidChangeShell",
@@ -39261,7 +43391,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/onDidChangeTelemetryConfiguration",
@@ -39280,7 +43412,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/onDidChangeTelemetryEnabled",
@@ -39299,7 +43433,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/openExternal",
@@ -39318,7 +43454,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/power",
@@ -39337,7 +43475,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/remoteAuthority",
@@ -39356,7 +43496,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/remoteName",
@@ -39375,7 +43517,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/sessionId",
@@ -39394,7 +43538,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/shell",
@@ -39413,7 +43559,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/telemetryConfiguration",
@@ -39432,7 +43580,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/uiKind",
@@ -39451,7 +43601,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/env/uriScheme",
@@ -39470,7 +43622,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/extensions/all",
@@ -39489,7 +43643,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/extensions/allAcrossExtensionHosts",
@@ -39508,7 +43664,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/extensions/getExtension",
@@ -39527,7 +43685,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/extensions/onDidChange",
@@ -39546,7 +43706,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/interactive/transferActiveChat",
@@ -39565,7 +43727,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/l10n/bundle",
@@ -39584,7 +43748,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/l10n/t",
@@ -39603,7 +43769,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/l10n/uri",
@@ -39622,7 +43790,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/computeFullSyntaxHighlighting",
@@ -39641,7 +43811,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/createDiagnosticCollection",
@@ -39660,7 +43832,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/createLanguageStatusItem",
@@ -39679,7 +43853,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/getDiagnostics",
@@ -39698,7 +43874,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/getLanguages",
@@ -39717,7 +43895,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/getTokenInformationAtPosition",
@@ -39736,7 +43916,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/inlineCompletionsUnificationState",
@@ -39755,7 +43937,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/match",
@@ -39774,7 +43958,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/onDidChangeCompletionsUnificationState",
@@ -39793,7 +43979,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/onDidChangeDiagnostics",
@@ -39812,7 +44000,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/onDidChangeSyntaxHighlighting",
@@ -39831,7 +44021,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerCallHierarchyProvider",
@@ -39850,7 +44042,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerCodeActionsProvider",
@@ -39869,7 +44063,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerCodeLensProvider",
@@ -39888,7 +44084,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerColorProvider",
@@ -39907,7 +44105,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerCompletionItemProvider",
@@ -39926,7 +44126,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDeclarationProvider",
@@ -39945,7 +44147,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDefinitionProvider",
@@ -39964,7 +44168,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentDropEditProvider",
@@ -39983,7 +44189,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentFormattingEditProvider",
@@ -40002,7 +44210,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentHighlightProvider",
@@ -40021,7 +44231,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentLinkProvider",
@@ -40040,7 +44252,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentPasteEditProvider",
@@ -40059,7 +44273,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider",
@@ -40078,7 +44294,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
@@ -40097,7 +44315,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentSemanticTokensProvider",
@@ -40116,7 +44336,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerDocumentSymbolProvider",
@@ -40135,7 +44357,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerEvaluatableExpressionProvider",
@@ -40154,7 +44378,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerFoldingRangeProvider",
@@ -40173,7 +44399,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerHoverProvider",
@@ -40192,7 +44420,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerImplementationProvider",
@@ -40211,7 +44441,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerInlayHintsProvider",
@@ -40230,7 +44462,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerInlineCompletionItemProvider",
@@ -40249,7 +44483,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerInlineValuesProvider",
@@ -40268,7 +44504,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerLinkedEditingRangeProvider",
@@ -40287,7 +44525,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerMultiDocumentHighlightProvider",
@@ -40306,7 +44546,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerNewSymbolNamesProvider",
@@ -40325,7 +44567,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerOnTypeFormattingEditProvider",
@@ -40344,7 +44588,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerReferenceProvider",
@@ -40363,7 +44609,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerRenameProvider",
@@ -40382,7 +44630,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerSelectionRangeProvider",
@@ -40401,7 +44651,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerSignatureHelpProvider",
@@ -40420,7 +44672,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerStructuralDiffProvider",
@@ -40439,7 +44693,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerTypeDefinitionProvider",
@@ -40458,7 +44714,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerTypeHierarchyProvider",
@@ -40477,7 +44735,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/registerWorkspaceSymbolProvider",
@@ -40496,7 +44756,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/setLanguageConfiguration",
@@ -40515,7 +44777,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/languages/setTextDocumentLanguage",
@@ -40534,7 +44798,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/computeEmbeddings",
@@ -40553,7 +44819,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/embeddingModels",
@@ -40572,7 +44840,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/fileIsIgnored",
@@ -40591,7 +44861,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/getModelProxy",
@@ -40610,7 +44882,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/invokeTool",
@@ -40629,7 +44903,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/isModelProxyAvailable",
@@ -40648,7 +44924,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/mcpServerDefinitions",
@@ -40667,7 +44945,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/onDidChangeChatModels",
@@ -40686,7 +44966,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/onDidChangeChatRequestTools",
@@ -40705,7 +44987,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/onDidChangeEmbeddingModels",
@@ -40724,7 +45008,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/onDidChangeMcpServerDefinitions",
@@ -40743,7 +45029,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/onDidChangeModelProxyAvailability",
@@ -40762,7 +45050,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/registerEmbeddingsProvider",
@@ -40781,7 +45071,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/registerIgnoredFileProvider",
@@ -40800,7 +45092,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/registerLanguageModelChatProvider",
@@ -40819,7 +45113,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/registerLanguageModelProxyProvider",
@@ -40838,7 +45134,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/registerMcpServerDefinitionProvider",
@@ -40857,7 +45155,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/registerTool",
@@ -40876,7 +45176,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/registerToolDefinition",
@@ -40895,7 +45197,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/selectChatModels",
@@ -40914,7 +45218,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/lm/tools",
@@ -40933,7 +45239,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/notebooks/createNotebookController",
@@ -40952,7 +45260,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/notebooks/createNotebookControllerDetectionTask",
@@ -40971,7 +45281,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/notebooks/createRendererMessaging",
@@ -40990,7 +45302,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/notebooks/registerKernelSourceActionProvider",
@@ -41009,7 +45323,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/notebooks/registerNotebookCellStatusBarItemProvider",
@@ -41028,7 +45344,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/scm/createSourceControl",
@@ -41047,7 +45365,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/scm/inputBox",
@@ -41066,7 +45386,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/speech/registerSpeechProvider",
@@ -41085,7 +45407,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/speech/registerVoiceLiveSessionProvider",
@@ -41104,7 +45428,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/executeTask",
@@ -41123,7 +45449,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/fetchTasks",
@@ -41142,7 +45470,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidEndTask",
@@ -41161,7 +45491,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidEndTaskProblemMatchers",
@@ -41180,7 +45512,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidEndTaskProcess",
@@ -41199,7 +45533,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidStartTask",
@@ -41218,7 +45554,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidStartTaskProblemMatchers",
@@ -41237,7 +45575,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/onDidStartTaskProcess",
@@ -41256,7 +45596,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/registerTaskProvider",
@@ -41275,7 +45617,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tasks/taskExecutions",
@@ -41294,7 +45638,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tests/createTestController",
@@ -41313,7 +45659,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tests/createTestObserver",
@@ -41332,7 +45680,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tests/onDidChangeTestResults",
@@ -41351,7 +45701,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tests/registerTestFollowupProvider",
@@ -41370,7 +45722,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tests/runTests",
@@ -41389,7 +45743,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/tests/testResults",
@@ -41408,7 +45764,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/activeBrowserTab",
@@ -41427,7 +45785,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/activeChatPanelSessionResource",
@@ -41446,7 +45806,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/activeColorTheme",
@@ -41465,7 +45827,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/activeNotebookEditor",
@@ -41484,7 +45848,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/activeTerminal",
@@ -41503,7 +45869,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/activeTextEditor",
@@ -41522,7 +45890,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/browserTabs",
@@ -41541,7 +45911,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createChatStatusItem",
@@ -41560,7 +45932,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createInputBox",
@@ -41579,7 +45953,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createLinkPresentationWatcher",
@@ -41598,7 +45974,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createOutputChannel",
@@ -41617,7 +45995,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createQuickPick",
@@ -41636,7 +46016,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createSourceControlDiffInformation",
@@ -41655,7 +46037,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createStatusBarItem",
@@ -41674,7 +46058,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createTerminal",
@@ -41693,7 +46079,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createTextEditorDecorationType",
@@ -41712,7 +46100,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createTreeView",
@@ -41731,7 +46121,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createWebviewPanel",
@@ -41750,7 +46142,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/createWebviewTextEditorInset",
@@ -41769,7 +46163,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/linkPresentationRules",
@@ -41788,7 +46184,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/nativeHandle",
@@ -41807,7 +46205,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveBrowserTab",
@@ -41826,7 +46226,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveChatPanelSessionResource",
@@ -41845,7 +46247,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveColorTheme",
@@ -41864,7 +46268,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveNotebookEditor",
@@ -41883,7 +46289,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveTerminal",
@@ -41902,7 +46310,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeActiveTextEditor",
@@ -41921,7 +46331,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeBrowserTabState",
@@ -41940,7 +46352,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeLinkPresentationRules",
@@ -41959,7 +46373,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeNotebookEditorSelection",
@@ -41978,7 +46394,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeNotebookEditorVisibleRanges",
@@ -41997,7 +46415,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTerminalDimensions",
@@ -42016,7 +46436,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTerminalShellIntegration",
@@ -42035,7 +46457,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTerminalState",
@@ -42054,7 +46478,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorDiffInformation",
@@ -42073,7 +46499,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorOptions",
@@ -42092,7 +46520,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorSelection",
@@ -42111,7 +46541,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorViewColumn",
@@ -42130,7 +46562,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeTextEditorVisibleRanges",
@@ -42149,7 +46583,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeVisibleNotebookEditors",
@@ -42168,7 +46604,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeVisibleTextEditors",
@@ -42187,7 +46625,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidChangeWindowState",
@@ -42206,7 +46646,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidCloseBrowserTab",
@@ -42225,7 +46667,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidCloseTerminal",
@@ -42244,7 +46688,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidEndTerminalShellExecution",
@@ -42263,7 +46709,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidExecuteTerminalCommand",
@@ -42282,7 +46730,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidOpenBrowserTab",
@@ -42301,7 +46751,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidOpenTerminal",
@@ -42320,7 +46772,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidStartTerminalShellExecution",
@@ -42339,7 +46793,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/onDidWriteTerminalData",
@@ -42358,7 +46814,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/openBrowserTab",
@@ -42377,7 +46835,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerCustomEditorProvider",
@@ -42396,7 +46856,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerExternalUriOpener",
@@ -42415,7 +46877,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerFileDecorationProvider",
@@ -42434,7 +46898,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerLinkPresentationProvider",
@@ -42453,7 +46919,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerProfileContentHandler",
@@ -42472,7 +46940,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerQuickDiffProvider",
@@ -42491,7 +46961,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerShareProvider",
@@ -42510,7 +46982,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerTerminalCompletionProvider",
@@ -42529,7 +47003,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerTerminalLinkProvider",
@@ -42548,7 +47024,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerTerminalProfileProvider",
@@ -42567,7 +47045,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerTerminalQuickFixProvider",
@@ -42586,7 +47066,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerTreeDataProvider",
@@ -42605,7 +47087,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerUriHandler",
@@ -42624,7 +47108,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerWebviewPanelSerializer",
@@ -42643,7 +47129,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/registerWebviewViewProvider",
@@ -42662,7 +47150,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/setStatusBarMessage",
@@ -42681,7 +47171,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showErrorMessage",
@@ -42700,7 +47192,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showInformationMessage",
@@ -42719,7 +47213,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showInputBox",
@@ -42738,7 +47234,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showNotebookDocument",
@@ -42757,7 +47255,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showOpenDialog",
@@ -42776,7 +47276,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showQuickPick",
@@ -42795,7 +47297,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showSaveDialog",
@@ -42814,7 +47318,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showTextDocument",
@@ -42833,7 +47339,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showWarningMessage",
@@ -42852,7 +47360,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/showWorkspaceFolderPick",
@@ -42871,7 +47381,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/state",
@@ -42890,7 +47402,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/tabGroups",
@@ -42909,7 +47423,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/terminals",
@@ -42928,7 +47444,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/visibleNotebookEditors",
@@ -42947,7 +47465,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/visibleTextEditors",
@@ -42966,7 +47486,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/withProgress",
@@ -42985,7 +47507,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/window/withScmProgress",
@@ -43004,7 +47528,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/applyEdit",
@@ -43023,7 +47549,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/applyEditSequence",
@@ -43042,7 +47570,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/asRelativePath",
@@ -43061,7 +47591,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/createFileSystemWatcher",
@@ -43080,7 +47612,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/decode",
@@ -43099,7 +47633,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/encode",
@@ -43118,7 +47654,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/findFiles",
@@ -43137,7 +47675,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/findFiles2",
@@ -43156,7 +47696,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/findTextInFiles",
@@ -43175,7 +47717,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/findTextInFiles2",
@@ -43194,7 +47738,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/fs",
@@ -43213,7 +47759,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/getCanonicalUri",
@@ -43232,7 +47780,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/getConfiguration",
@@ -43251,7 +47801,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/getRemoteExecServer",
@@ -43270,7 +47822,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/getTextDiff",
@@ -43289,7 +47843,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/getWorkspaceFolder",
@@ -43308,7 +47864,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/isAgentManaged",
@@ -43327,7 +47885,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/isResourceTrusted",
@@ -43346,7 +47906,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/isTrusted",
@@ -43365,7 +47927,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/mode",
@@ -43384,7 +47948,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/name",
@@ -43403,7 +47969,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/notebookDocuments",
@@ -43422,7 +47990,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeConfiguration",
@@ -43441,7 +48011,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeMode",
@@ -43460,7 +48032,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeNotebookDocument",
@@ -43479,7 +48053,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeTextDocument",
@@ -43498,7 +48074,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeTextDocumentReadonly",
@@ -43517,7 +48095,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeTunnels",
@@ -43536,7 +48116,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeWorkspaceFolderLocations",
@@ -43555,7 +48137,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeWorkspaceFolders",
@@ -43574,7 +48158,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidChangeWorkspaceTrustedFolders",
@@ -43593,7 +48179,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidCloseNotebookDocument",
@@ -43612,7 +48200,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidCloseTextDocument",
@@ -43631,7 +48221,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidCreateFiles",
@@ -43650,7 +48242,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidDeleteFiles",
@@ -43669,7 +48263,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidGrantWorkspaceTrust",
@@ -43688,7 +48284,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidOpenNotebookDocument",
@@ -43707,7 +48305,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidOpenTextDocument",
@@ -43726,7 +48326,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidRenameFiles",
@@ -43745,7 +48347,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidSaveNotebookDocument",
@@ -43764,7 +48368,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onDidSaveTextDocument",
@@ -43783,7 +48389,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillCreateEditSessionIdentity",
@@ -43802,7 +48410,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillCreateFiles",
@@ -43821,7 +48431,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillDeleteFiles",
@@ -43840,7 +48452,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillRenameFiles",
@@ -43859,7 +48473,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillSaveNotebookDocument",
@@ -43878,7 +48494,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/onWillSaveTextDocument",
@@ -43897,7 +48515,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/openNotebookDocument",
@@ -43916,7 +48536,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/openTextDocument",
@@ -43935,7 +48557,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/openTunnel",
@@ -43954,7 +48578,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerAITextSearchProvider",
@@ -43973,7 +48599,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerCanonicalUriProvider",
@@ -43992,7 +48620,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerEditSessionIdentityProvider",
@@ -44011,7 +48641,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerFileSearchProvider",
@@ -44030,7 +48662,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerFileSearchProvider2",
@@ -44049,7 +48683,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerFileSystemProvider",
@@ -44068,7 +48704,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerNotebookSerializer",
@@ -44087,7 +48725,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerPortAttributesProvider",
@@ -44106,7 +48746,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerRemoteAuthorityResolver",
@@ -44125,7 +48767,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerResourceLabelFormatter",
@@ -44144,7 +48788,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTaskProvider",
@@ -44163,7 +48809,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTextDocumentContentProvider",
@@ -44182,7 +48830,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTextSearchProvider",
@@ -44201,7 +48851,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTextSearchProvider2",
@@ -44220,7 +48872,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTimelineProvider",
@@ -44239,7 +48893,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerTunnelProvider",
@@ -44258,7 +48914,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/registerWorkspaceTimelineProvider",
@@ -44277,7 +48935,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/requestResourceTrust",
@@ -44296,7 +48956,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/requestWorkspaceTrust",
@@ -44315,7 +48977,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/rootPath",
@@ -44334,7 +48998,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/save",
@@ -44353,7 +49019,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/saveAll",
@@ -44372,7 +49040,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/saveAs",
@@ -44391,7 +49061,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/textDocuments",
@@ -44410,7 +49082,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/tunnels",
@@ -44429,7 +49103,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/updateWorkspaceFolders",
@@ -44448,7 +49124,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/workspaceFile",
@@ -44467,7 +49145,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"Policy/Surface",
 
 		Key:"VSCodeAPI/workspace/workspaceFolders",
@@ -44486,7 +49166,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onCDPSessionClosed",
@@ -44505,7 +49187,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onCDPSessionMessage",
@@ -44524,7 +49208,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onChatModelsChange",
@@ -44543,7 +49229,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onColorThemeChange",
@@ -44562,7 +49250,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onContentChange",
@@ -44581,7 +49271,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onCoreDebugEvent",
@@ -44600,7 +49292,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidAccept",
@@ -44619,7 +49313,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidActivateExtension",
@@ -44638,7 +49334,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChange",
@@ -44657,7 +49355,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeActive",
@@ -44676,7 +49376,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeActiveBrowserTab",
@@ -44695,7 +49397,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeActiveNativeWindowHandle",
@@ -44714,7 +49418,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeArtifacts",
@@ -44733,7 +49439,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeAuthenticationSessions",
@@ -44752,7 +49460,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeAutomation",
@@ -44771,7 +49481,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeBrowserTabState",
@@ -44790,7 +49502,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeChatSessionItemState",
@@ -44809,7 +49523,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeChatSessionOptions",
@@ -44828,7 +49544,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeChatSessionProviderOptions",
@@ -44847,7 +49565,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeCustomAgents",
@@ -44866,7 +49586,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeCustomEditorOutline",
@@ -44885,7 +49607,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeCustomTextEditorSelection",
@@ -44904,7 +49628,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeCustomizations",
@@ -44923,7 +49649,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeDetails",
@@ -44942,7 +49670,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeDynamicAuthProviderTokens",
@@ -44961,7 +49691,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeHistoryProviderCurrentHistoryItemRefs",
@@ -44980,7 +49712,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeHistoryProviderHistoryItemRefs",
@@ -44999,7 +49733,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeHooks",
@@ -45018,7 +49754,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeInstructions",
@@ -45037,7 +49775,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeIntegration",
@@ -45056,7 +49796,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeIsConnectionMetered",
@@ -45075,7 +49817,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeMcpServerDefinitions",
@@ -45094,7 +49838,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeOnBatteryPower",
@@ -45113,7 +49859,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangePassword",
@@ -45132,7 +49880,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangePlugins",
@@ -45151,7 +49901,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangePromptFiles",
@@ -45170,7 +49922,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeProvider",
@@ -45189,7 +49943,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeSelection",
@@ -45208,7 +49964,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeSkills",
@@ -45227,7 +49985,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeSlashCommands",
@@ -45246,7 +50006,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeSpeedLimit",
@@ -45265,7 +50027,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeState",
@@ -45284,7 +50048,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeTelemetryLevel",
@@ -45303,7 +50069,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeThermalState",
@@ -45322,7 +50090,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeTools",
@@ -45341,7 +50111,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeValue",
@@ -45360,7 +50132,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeWebviewPanelViewStates",
@@ -45379,7 +50153,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeWebviewViewVisibility",
@@ -45398,7 +50174,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeWindowActive",
@@ -45417,7 +50195,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeWindowFocus",
@@ -45436,7 +50216,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidChangeWorkspaceTrustedFolders",
@@ -45455,7 +50237,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidCloseBrowserTab",
@@ -45474,7 +50258,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidCommitChatSessionItem",
@@ -45493,7 +50279,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidDispose",
@@ -45512,7 +50300,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidDisposeWebviewPanel",
@@ -45531,7 +50321,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidEdit",
@@ -45550,7 +50342,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidEndTaskProblemMatchers",
@@ -45569,7 +50363,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidEndTaskProcess",
@@ -45588,7 +50384,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidGrantWorkspaceTrust",
@@ -45607,7 +50405,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidHide",
@@ -45626,7 +50426,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidLockScreen",
@@ -45645,7 +50447,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidManagedSocketClose",
@@ -45664,7 +50468,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidManagedSocketEnd",
@@ -45683,7 +50489,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidManagedSocketHaveData",
@@ -45702,7 +50510,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidOpenBrowserTab",
@@ -45721,7 +50531,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidPublishLog",
@@ -45740,7 +50552,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidReceiveData",
@@ -45759,7 +50573,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidReceiveMessage",
@@ -45778,7 +50594,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidReceiveMessage",
@@ -45797,7 +50615,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidResume",
@@ -45816,7 +50636,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidRunFileOperation",
@@ -45835,7 +50657,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidStartTask",
@@ -45854,7 +50678,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidStartTaskProblemMatchers",
@@ -45873,7 +50699,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidStartTaskProcess",
@@ -45892,7 +50720,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidSuspend",
@@ -45911,7 +50741,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidTriggerButton",
@@ -45930,7 +50762,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidTriggerItemButton",
@@ -45949,7 +50783,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidTunnelsChange",
@@ -45968,7 +50804,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidUnlockScreen",
@@ -45987,7 +50825,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onDidUnregisterAuthenticationProvider",
@@ -46006,7 +50846,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onExtensionActivationError",
@@ -46025,7 +50867,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onExtensionRuntimeError",
@@ -46044,7 +50888,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onFileEvent",
@@ -46063,7 +50909,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onFileSystemChange",
@@ -46082,7 +50930,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onFoundNewCandidates",
@@ -46101,7 +50951,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onGarbageCollection",
@@ -46120,7 +50972,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onInputBoxValueChange",
@@ -46139,7 +50993,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onItemSelected",
@@ -46158,7 +51014,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onLMProviderChange",
@@ -46177,7 +51035,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onMessage",
@@ -46196,7 +51056,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onMissingCsp",
@@ -46215,7 +51077,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onMoveCustomEditor",
@@ -46234,7 +51098,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onSave",
@@ -46253,7 +51119,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onSaveAs",
@@ -46272,7 +51140,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onUnexpectedError",
@@ -46291,7 +51161,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onVirtualDocumentChange",
@@ -46310,7 +51182,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onWillActivateExtension",
@@ -46329,7 +51203,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onWillCreateEditSessionIdentity",
@@ -46348,7 +51224,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onWillRunFileOperation",
@@ -46367,7 +51245,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onWillShutdown",
@@ -46386,7 +51266,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Event",
 
 		Key:"$onWillStartTask",
@@ -46405,7 +51287,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$OnDidEndTask",
@@ -46424,7 +51308,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptAction",
@@ -46443,7 +51329,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptActiveChatSession",
@@ -46462,7 +51350,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptActiveTerminalChanged",
@@ -46481,7 +51371,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptBreakpointsDelta",
@@ -46500,7 +51392,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptChatDebugEvent",
@@ -46519,7 +51413,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptCommentThreads",
@@ -46538,7 +51434,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptConfigurationChanged",
@@ -46557,7 +51455,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDAError",
@@ -46576,7 +51476,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDAExit",
@@ -46595,7 +51497,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDAMessage",
@@ -46614,7 +51518,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDebugSessionActiveChanged",
@@ -46633,7 +51539,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDebugSessionCustomEvent",
@@ -46652,7 +51560,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDebugSessionNameChanged",
@@ -46671,7 +51581,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDebugSessionStarted",
@@ -46690,7 +51602,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDebugSessionTerminated",
@@ -46709,7 +51623,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDefaultProfile",
@@ -46728,7 +51644,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDidExecuteCommand",
@@ -46747,7 +51665,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDiff",
@@ -46766,7 +51686,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDirtyStateChanged",
@@ -46785,7 +51707,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDirtyStateChanged",
@@ -46804,7 +51728,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDocumentAndEditorsDelta",
@@ -46823,7 +51749,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptDocumentsAndEditorsDelta",
@@ -46842,7 +51770,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptEditorDiffInformation",
@@ -46861,7 +51791,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptEditorPositionData",
@@ -46880,7 +51812,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptEditorPropertiesChanged",
@@ -46899,7 +51833,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptEditorPropertiesChanged",
@@ -46918,7 +51854,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptEditorTabModel",
@@ -46937,7 +51875,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptEditorViewColumns",
@@ -46956,7 +51896,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptEmbeddingModels",
@@ -46975,7 +51917,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptEncodingChanged",
@@ -46994,7 +51938,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptFeedback",
@@ -47013,7 +51959,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptInlineCompletionsUnificationState",
@@ -47032,7 +51980,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptKernelMessageFromRenderer",
@@ -47051,7 +52001,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptLanguageIds",
@@ -47070,7 +52022,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptLinkPresentation",
@@ -47089,7 +52043,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptLinkPresentationProviderData",
@@ -47108,7 +52064,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptLinkPresentationRules",
@@ -47127,7 +52085,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptMarkersChange",
@@ -47146,7 +52106,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptModelChanged",
@@ -47165,7 +52127,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptModelChanged",
@@ -47184,7 +52148,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptModelLanguageChanged",
@@ -47203,7 +52169,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptModelSaved",
@@ -47222,7 +52190,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptModelSaved",
@@ -47241,7 +52211,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptNotebookAssociation",
@@ -47260,7 +52232,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProcessAckDataEvent",
@@ -47279,7 +52253,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProcessInput",
@@ -47298,7 +52274,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProcessRequestCwd",
@@ -47317,7 +52295,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProcessRequestInitialCwd",
@@ -47336,7 +52316,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProcessRequestLatency",
@@ -47355,7 +52337,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProcessResize",
@@ -47374,7 +52358,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProcessShutdown",
@@ -47393,7 +52379,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProgressCanceled",
@@ -47412,7 +52400,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptProviderInfos",
@@ -47431,7 +52421,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptReadonlyStateChanged",
@@ -47450,7 +52442,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptResponseDone",
@@ -47469,7 +52463,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptResponsePart",
@@ -47488,7 +52484,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptSourceControlDiffInformation",
@@ -47507,7 +52505,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptStackFrameFocus",
@@ -47526,7 +52526,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptStaticEntries",
@@ -47545,7 +52547,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptSyntaxHighlightingThemeChanged",
@@ -47564,7 +52568,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTabGroupUpdate",
@@ -47583,7 +52589,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTabOperation",
@@ -47602,7 +52610,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalClosed",
@@ -47621,7 +52631,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalDimensions",
@@ -47640,7 +52652,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalInteraction",
@@ -47659,7 +52673,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalMaximumDimensions",
@@ -47678,7 +52694,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalOpened",
@@ -47697,7 +52715,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalProcessData",
@@ -47716,7 +52736,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalProcessId",
@@ -47735,7 +52757,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalSelection",
@@ -47754,7 +52778,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalShellType",
@@ -47773,7 +52799,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptTerminalTitleChange",
@@ -47792,7 +52820,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptToolProgress",
@@ -47811,7 +52841,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptValue",
@@ -47830,7 +52862,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptWorkspaceData",
@@ -47849,7 +52883,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acceptWorkspaceFolderLocations",
@@ -47868,7 +52904,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acquireDetails",
@@ -47887,7 +52925,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acquireExtensionLock",
@@ -47906,7 +52946,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$acquireNetworkProxy",
@@ -47925,7 +52967,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$activate",
@@ -47944,7 +52988,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$activateAutomation",
@@ -47963,7 +53009,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$activateByEvent",
@@ -47982,7 +53030,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$activateExtension",
@@ -48001,7 +53051,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$activateLink",
@@ -48020,7 +53072,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$addKernel",
@@ -48039,7 +53093,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$addKernelDetectionTask",
@@ -48058,7 +53114,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$addKernelSourceActionProvider",
@@ -48077,7 +53135,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$addOrUpdateChatSessionItem",
@@ -48096,7 +53156,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$addTestsToRun",
@@ -48115,7 +53177,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$appendCoverage",
@@ -48134,7 +53198,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$appendDebugConsole",
@@ -48153,7 +53219,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$appendOutputToRun",
@@ -48172,7 +53240,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$appendTestMessagesInRun",
@@ -48191,7 +53261,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$applyCandidateFilter",
@@ -48210,7 +53282,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$applyTestRunUpdates",
@@ -48229,7 +53303,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$asBrowserUri",
@@ -48248,7 +53324,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$asExternalUri",
@@ -48267,7 +53345,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$backup",
@@ -48286,7 +53366,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$beginNotebookExecution",
@@ -48305,7 +53387,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$canOpenUri",
@@ -48324,7 +53408,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$cancelCells",
@@ -48343,7 +53429,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$cancelExtensionTestRun",
@@ -48362,7 +53450,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$cancelKeywordRecognitionSession",
@@ -48381,7 +53471,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$cancelLanguageModelChatRequest",
@@ -48400,7 +53492,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$cancelLanguageModelChatRequest",
@@ -48419,7 +53513,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$cancelSpeechToTextSession",
@@ -48438,7 +53534,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$cancelTextToSpeechSession",
@@ -48457,7 +53555,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$captureCustomTextEditorViewState",
@@ -48476,7 +53576,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$changeCheckboxState",
@@ -48495,7 +53597,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$changeLanguage",
@@ -48514,7 +53618,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$changeMany",
@@ -48533,7 +53639,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$checkExists",
@@ -48552,7 +53660,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$checkMcpServerAllowed",
@@ -48571,7 +53681,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$clear",
@@ -48590,7 +53702,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$clearCache",
@@ -48609,7 +53723,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$close",
@@ -48628,7 +53744,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$close",
@@ -48647,7 +53765,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$closeBrowserTab",
@@ -48666,7 +53786,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$closeCDPSession",
@@ -48685,7 +53807,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$closeGroup",
@@ -48704,7 +53828,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$closeNetworkConnection",
@@ -48723,7 +53849,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$closeTab",
@@ -48742,7 +53870,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$closeTerminal",
@@ -48761,7 +53891,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$closeTunnel",
@@ -48780,7 +53912,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$closeTunnel",
@@ -48799,7 +53933,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$completeExecution",
@@ -48818,7 +53954,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$completeNotebookExecution",
@@ -48837,7 +53975,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$computeDocumentDiff",
@@ -48856,7 +53996,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$computeEmbeddings",
@@ -48875,7 +54017,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$computeFullSyntaxHighlighting",
@@ -48894,7 +54038,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$configureRunProfile",
@@ -48913,7 +54059,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$copy",
@@ -48932,7 +54080,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$copy",
@@ -48951,7 +54101,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$countTokens",
@@ -48970,7 +54122,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$countTokensForInvocation",
@@ -48989,7 +54143,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$countTokensForInvocation",
@@ -49008,7 +54164,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createAppUri",
@@ -49027,7 +54185,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createCommentThread",
@@ -49046,7 +54206,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createCommentThread",
@@ -49065,7 +54227,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createCommentThreadTemplate",
@@ -49084,7 +54248,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createCommentThreadsView",
@@ -49103,7 +54269,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createContributedProfileTerminal",
@@ -49122,7 +54290,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createCustomDocument",
@@ -49141,7 +54311,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createEditorInset",
@@ -49160,7 +54332,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createExecution",
@@ -49179,7 +54353,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createGist",
@@ -49198,7 +54374,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createGitHubPullRequest",
@@ -49217,7 +54395,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createGitHubRepository",
@@ -49236,7 +54416,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createIntegration",
@@ -49255,7 +54437,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createKeywordRecognitionSession",
@@ -49274,7 +54458,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createLinkPresentationWatcher",
@@ -49293,7 +54479,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createLinkPresentationWatcher",
@@ -49312,7 +54500,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createLogger",
@@ -49331,7 +54521,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createNotebookExecution",
@@ -49350,7 +54542,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createOrUpdate",
@@ -49369,7 +54563,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createSession",
@@ -49388,7 +54584,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createSessionFromChallenges",
@@ -49407,7 +54605,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createSourceControlDiffInformation",
@@ -49426,7 +54626,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createSpeechToTextSession",
@@ -49445,7 +54647,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createTaskId",
@@ -49464,7 +54668,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createTerminal",
@@ -49483,7 +54689,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createTextToSpeechSession",
@@ -49502,7 +54710,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createVoiceLiveSession",
@@ -49521,7 +54731,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$createWebviewPanel",
@@ -49540,7 +54752,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$customDebugAdapterRequest",
@@ -49559,7 +54773,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$customExecutionComplete",
@@ -49578,7 +54794,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$cwdChange",
@@ -49597,7 +54815,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$dataToNotebook",
@@ -49616,7 +54836,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$delete",
@@ -49635,7 +54857,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$delete",
@@ -49654,7 +54878,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$deleteCommentThread",
@@ -49673,7 +54899,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$deleteCommentThread",
@@ -49692,7 +54920,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$deleteMcpCollection",
@@ -49711,7 +54941,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$deletePassword",
@@ -49730,7 +54962,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$deltaExtensions",
@@ -49749,7 +54983,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$deregisterLogger",
@@ -49768,7 +55004,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$deserializeWebviewPanel",
@@ -49787,7 +55025,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$detectChatParticipant",
@@ -49806,7 +55046,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disableAutomation",
@@ -49825,7 +55067,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$dispose",
@@ -49844,7 +55088,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$dispose",
@@ -49863,7 +55109,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$dispose",
@@ -49882,7 +55130,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeAutomation",
@@ -49901,7 +55151,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeChatSessionContent",
@@ -49920,7 +55172,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeCommentThreadsView",
@@ -49939,7 +55193,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeCustomDocument",
@@ -49958,7 +55214,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeCustomTextEditorNavigation",
@@ -49977,7 +55235,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeDebugVisualizers",
@@ -49996,7 +55256,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeDetails",
@@ -50015,7 +55277,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeEditorInset",
@@ -50034,7 +55298,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeEdits",
@@ -50053,7 +55319,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeEntry",
@@ -50072,7 +55340,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeEntry",
@@ -50091,7 +55361,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeIntegration",
@@ -50110,7 +55382,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeLinkPresentationWatcher",
@@ -50129,7 +55403,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeLinkPresentationWatcher",
@@ -50148,7 +55424,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeNotification",
@@ -50167,7 +55445,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeRun",
@@ -50186,7 +55466,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeSourceControlDiffInformation",
@@ -50205,7 +55487,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeTestFollowups",
@@ -50224,7 +55508,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeTree",
@@ -50243,7 +55529,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeVisualizedTree",
@@ -50262,7 +55550,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeWebview",
@@ -50281,7 +55571,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$disposeWebviewView",
@@ -50300,7 +55592,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$download",
@@ -50319,7 +55613,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$drainExtensionLocks",
@@ -50338,7 +55634,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$editVisualizerTreeItem",
@@ -50357,7 +55655,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitCellStatusBarEvent",
@@ -50376,7 +55676,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitCodeLensEvent",
@@ -50395,7 +55697,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitDocumentRangeSemanticTokensEvent",
@@ -50414,7 +55718,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitDocumentSemanticTokensEvent",
@@ -50433,7 +55739,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitFoldingRangeEvent",
@@ -50452,7 +55760,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitInlayHintsEvent",
@@ -50471,7 +55781,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitInlineCompletionModelInfoChange",
@@ -50490,7 +55802,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitInlineCompletionProviderOptionsChange",
@@ -50509,7 +55823,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitInlineCompletionsChange",
@@ -50528,7 +55844,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitInlineValuesEvent",
@@ -50547,7 +55865,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitKeywordRecognitionEvent",
@@ -50566,7 +55886,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitNotebookKernelSourceActionsChangeEvent",
@@ -50585,7 +55907,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitSpeechToTextEvent",
@@ -50604,7 +55928,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitTextToSpeechEvent",
@@ -50623,7 +55949,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitTimelineChangeEvent",
@@ -50642,7 +55970,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$emitWorkspaceTimelineChangeEvent",
@@ -50661,7 +55991,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$enableExtensionHostSearch",
@@ -50680,7 +56012,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$endNetworkConnection",
@@ -50699,7 +56033,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$ensureActivation",
@@ -50718,7 +56054,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$ensureProvider",
@@ -50737,7 +56075,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeCells",
@@ -50756,7 +56096,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeChatContextItemCommand",
@@ -50775,7 +56117,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeChatContextItemCommand",
@@ -50794,7 +56138,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeCommand",
@@ -50813,7 +56159,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeCommand",
@@ -50832,7 +56180,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeContributedCommand",
@@ -50851,7 +56201,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeDebugVisualizerCommand",
@@ -50870,7 +56222,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeResourceCommand",
@@ -50889,7 +56243,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeTask",
@@ -50908,7 +56264,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$executeTestFollowup",
@@ -50927,7 +56285,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$expandEnvironmentVariables",
@@ -50946,7 +56306,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$expandTest",
@@ -50965,7 +56327,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$exportChatDebugLog",
@@ -50984,7 +56348,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$extensionTestsExecute",
@@ -51003,7 +56369,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$fetchBuiltInBundleUri",
@@ -51022,7 +56390,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$fetchBundleContents",
@@ -51041,7 +56411,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$fetchTasks",
@@ -51060,7 +56432,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$fileIsIgnored",
@@ -51079,7 +56453,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$findExecutable",
@@ -51098,7 +56474,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$finishedExtensionTestRun",
@@ -51117,7 +56495,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$finishedTestRunTask",
@@ -51136,7 +56516,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$fireCommandActivationEvent",
@@ -51155,7 +56537,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$flush",
@@ -51174,7 +56558,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$forkChatSession",
@@ -51193,7 +56579,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$forkGitHubRepository",
@@ -51212,7 +56600,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$forwardPort",
@@ -51231,7 +56621,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$freeInlineCompletionsList",
@@ -51250,7 +56642,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getAIName",
@@ -51269,7 +56663,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getAccounts",
@@ -51288,7 +56684,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getAiRelatedInformation",
@@ -51307,7 +56705,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getAnonymousClient",
@@ -51326,7 +56726,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getAvailableDebugSessionResources",
@@ -51345,7 +56747,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getCanonicalURI",
@@ -51364,7 +56768,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getChildren",
@@ -51383,7 +56789,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getClient",
@@ -51402,7 +56810,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getCodeRelatedToTest",
@@ -51421,7 +56831,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getCommands",
@@ -51440,7 +56852,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getContributedCommandMetadata",
@@ -51459,7 +56873,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getCoverageDetails",
@@ -51478,7 +56894,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getCoverageDetails",
@@ -51497,7 +56915,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getCurrentThermalState",
@@ -51516,7 +56936,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getDebugProtocolBreakpoint",
@@ -51535,7 +56957,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getDiffInformation",
@@ -51554,7 +56978,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getEditSessionIdentifier",
@@ -51573,7 +56999,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getExtension",
@@ -51592,7 +57020,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getGist",
@@ -51611,7 +57041,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getGitHubCommitAuthor",
@@ -51630,7 +57062,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getGitHubRepository",
@@ -51649,7 +57083,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getGitHubRepositoryViewerInfo",
@@ -51668,7 +57104,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getGitHubUser",
@@ -51687,7 +57125,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getInitialState",
@@ -51706,7 +57146,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getKeys",
@@ -51725,7 +57167,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getPassword",
@@ -51744,7 +57188,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getSession",
@@ -51763,7 +57209,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getSessions",
@@ -51782,7 +57230,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getSessionsForDynamicAuthProvider",
@@ -51801,7 +57251,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getSessionsFromChallenges",
@@ -51820,7 +57272,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getSystemIdleState",
@@ -51839,7 +57293,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getSystemIdleTime",
@@ -51858,7 +57314,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getTaskExecution",
@@ -51877,7 +57335,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getTestsRelatedToCode",
@@ -51896,7 +57356,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getTimeline",
@@ -51915,7 +57377,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getTokenForProviderId",
@@ -51934,7 +57398,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getTokenFromServerMetadata",
@@ -51953,7 +57419,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getTools",
@@ -51972,7 +57440,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getTunnels",
@@ -51991,7 +57461,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getVisualizerTreeItem",
@@ -52010,7 +57482,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getVisualizerTreeItemChildren",
@@ -52029,7 +57503,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$getWorkspaceFolderLocations",
@@ -52048,7 +57524,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleAnchorResolve",
@@ -52067,7 +57545,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleAnchorResolve",
@@ -52086,7 +57566,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleDrag",
@@ -52105,7 +57587,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleDrop",
@@ -52124,7 +57608,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleExternalUri",
@@ -52143,7 +57629,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleFileMatch",
@@ -52162,7 +57650,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleInlineCompletionDidShow",
@@ -52181,7 +57671,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleInlineCompletionEndOfLifetime",
@@ -52200,7 +57692,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleInlineCompletionPartialAccept",
@@ -52219,7 +57713,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleInlineCompletionRejection",
@@ -52238,7 +57734,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleInlineCompletionSetCurrentModelId",
@@ -52257,7 +57755,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleInlineCompletionSetProviderOption",
@@ -52276,7 +57776,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleKeywordResult",
@@ -52295,7 +57797,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleProgress",
@@ -52314,7 +57818,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleProgressChunk",
@@ -52333,7 +57839,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleProgressChunk",
@@ -52352,7 +57860,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleProgressComplete",
@@ -52371,7 +57881,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleQuestionCarouselAnswer",
@@ -52390,7 +57902,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleSearchResult",
@@ -52409,7 +57923,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleTelemetry",
@@ -52428,7 +57944,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleTextMatch",
@@ -52447,7 +57965,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleTextSearchResult",
@@ -52466,7 +57986,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$handleToolStream",
@@ -52485,7 +58007,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$hasResolve",
@@ -52504,7 +58028,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$hasTunnelProvider",
@@ -52523,7 +58049,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$hide",
@@ -52542,7 +58070,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$hideCommentThread",
@@ -52561,7 +58091,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$importChatDebugLog",
@@ -52580,7 +58112,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$initEnvironmentVariableCollections",
@@ -52599,7 +58133,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$initializeConfiguration",
@@ -52618,7 +58154,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$initializeExtensionStorage",
@@ -52637,7 +58175,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$initializeIsConnectionMetered",
@@ -52656,7 +58196,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$initializeTelemetryLevel",
@@ -52675,7 +58217,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$initializeWorkspace",
@@ -52694,7 +58238,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$input",
@@ -52713,7 +58259,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$interruptChatSessionActiveResponse",
@@ -52732,7 +58280,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$invokeAgent",
@@ -52751,7 +58301,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$invokeChatSessionRequestHandler",
@@ -52770,7 +58322,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$invokeCompletionProvider",
@@ -52789,7 +58343,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$invokeTool",
@@ -52808,7 +58364,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$invokeTool",
@@ -52827,7 +58385,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$isFileIgnored",
@@ -52846,7 +58406,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$isOnBatteryPower",
@@ -52865,7 +58427,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$isPowerSaveBlockerStarted",
@@ -52884,7 +58448,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$isResourceTrusted",
@@ -52903,7 +58469,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$jsonTasksSupported",
@@ -52922,7 +58490,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$listGitHubAssignableUsers",
@@ -52941,7 +58511,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$listGitHubBranches",
@@ -52960,7 +58532,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$listGitHubPullRequests",
@@ -52979,7 +58553,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$listGitHubRepositories",
@@ -52998,7 +58574,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$listGitHubRulesetConnection",
@@ -53017,7 +58595,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$loadCertificates",
@@ -53036,7 +58616,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$loadMoreDetails",
@@ -53055,7 +58637,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$log",
@@ -53074,7 +58658,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$logExtensionHostMessage",
@@ -53093,7 +58679,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$logMcpAuthSetup",
@@ -53112,7 +58700,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$logResolveTreeNodeFailure",
@@ -53131,7 +58721,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$lookupAuthorization",
@@ -53150,7 +58742,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$lookupKerberosAuthorization",
@@ -53169,7 +58763,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$mapCode",
@@ -53188,7 +58784,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$markTestRetired",
@@ -53207,7 +58805,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$match",
@@ -53226,7 +58826,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$mkdir",
@@ -53245,7 +58847,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$mkdir",
@@ -53264,7 +58868,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$moveTab",
@@ -53283,7 +58889,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$newChatSessionItem",
@@ -53302,7 +58910,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$notebookToData",
@@ -53321,7 +58931,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$open",
@@ -53340,7 +58952,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$openBrowserTab",
@@ -53359,7 +58973,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$openNetworkConnection",
@@ -53378,7 +58994,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$openRemoteSocket",
@@ -53397,7 +59015,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$openTunnel",
@@ -53416,7 +59036,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$openUri",
@@ -53435,7 +59057,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$openUri",
@@ -53454,7 +59078,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$participateInSave",
@@ -53473,7 +59099,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$participateInSave",
@@ -53492,7 +59120,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$postMessage",
@@ -53511,7 +59141,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$postMessage",
@@ -53530,7 +59162,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$postMessage",
@@ -53549,7 +59183,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$postMessage",
@@ -53568,7 +59204,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$postRendererMessage",
@@ -53587,7 +59225,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$prepareAction",
@@ -53606,7 +59246,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$prepareCallHierarchy",
@@ -53625,7 +59267,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$prepareDocumentPaste",
@@ -53644,7 +59288,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$prepareToolInvocation",
@@ -53663,7 +59309,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$prepareTypeHierarchy",
@@ -53682,7 +59330,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$progressEnd",
@@ -53701,7 +59351,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$progressReport",
@@ -53720,7 +59372,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$promptForClientRegistration",
@@ -53739,7 +59393,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$promptForResourceClientSecret",
@@ -53758,7 +59414,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideAITextSearchResults",
@@ -53777,7 +59435,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideAiEmbeddingVector",
@@ -53796,7 +59456,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideAiRelatedInformation",
@@ -53815,7 +59477,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideArtifactGroups",
@@ -53834,7 +59498,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideArtifacts",
@@ -53853,7 +59519,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideCallHierarchyIncomingCalls",
@@ -53872,7 +59540,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideCallHierarchyOutgoingCalls",
@@ -53891,7 +59561,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideCanonicalUri",
@@ -53910,7 +59582,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideChatDebugLog",
@@ -53929,7 +59603,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideChatSessionContent",
@@ -53948,7 +59624,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideChatSessionCustomizations",
@@ -53967,7 +59645,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideChatSessionInputState",
@@ -53986,7 +59666,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideChatSessionProviderOptions",
@@ -54005,7 +59687,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideChatSummary",
@@ -54024,7 +59708,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideChatTitle",
@@ -54043,7 +59729,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideCodeActions",
@@ -54062,7 +59750,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideCodeLenses",
@@ -54081,7 +59771,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideColorPresentations",
@@ -54100,7 +59792,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideCommentingRanges",
@@ -54119,7 +59813,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideCompletionItems",
@@ -54138,7 +59834,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideCustomAgents",
@@ -54157,7 +59855,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDebugAdapter",
@@ -54176,7 +59876,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDebugConfigurations",
@@ -54195,7 +59897,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDebugVisualizers",
@@ -54214,7 +59918,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDeclaration",
@@ -54233,7 +59939,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDecorations",
@@ -54252,7 +59960,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDefinition",
@@ -54271,7 +59981,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentColors",
@@ -54290,7 +60002,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentFormattingEdits",
@@ -54309,7 +60023,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentHighlights",
@@ -54328,7 +60044,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentLinks",
@@ -54347,7 +60065,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentOnDropEdits",
@@ -54366,7 +60086,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentRangeFormattingEdits",
@@ -54385,7 +60107,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentRangeSemanticTokens",
@@ -54404,7 +60128,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentRangesFormattingEdits",
@@ -54423,7 +60149,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentSemanticTokens",
@@ -54442,7 +60170,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideDocumentSymbols",
@@ -54461,7 +60191,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideEditSessionIdentityMatch",
@@ -54480,7 +60212,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideEmbeddings",
@@ -54499,7 +60233,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideEvaluatableExpression",
@@ -54518,7 +60254,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideExplicitChatContext",
@@ -54537,7 +60275,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideFileSearchResults",
@@ -54556,7 +60296,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideFoldingRanges",
@@ -54575,7 +60317,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideFollowups",
@@ -54594,7 +60338,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideHandleOptionsChange",
@@ -54613,7 +60359,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideHistoryItemChanges",
@@ -54632,7 +60380,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideHistoryItemRefs",
@@ -54651,7 +60401,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideHistoryItems",
@@ -54670,7 +60422,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideHooks",
@@ -54689,7 +60443,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideHover",
@@ -54708,7 +60464,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideImplementation",
@@ -54727,7 +60485,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideInlayHints",
@@ -54746,7 +60506,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideInlineCompletions",
@@ -54765,7 +60527,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideInlineValues",
@@ -54784,7 +60548,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideInstructions",
@@ -54803,7 +60569,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideKernelSourceActions",
@@ -54822,7 +60590,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideLanguageModelChatInfo",
@@ -54841,7 +60611,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideLinkedEditingRanges",
@@ -54860,7 +60632,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideLinks",
@@ -54879,7 +60653,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideMultiDocumentHighlights",
@@ -54898,7 +60674,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideNewSymbolNames",
@@ -54917,7 +60695,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideNotebookCellStatusBarItems",
@@ -54936,7 +60716,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideOnTypeFormattingEdits",
@@ -54955,7 +60737,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideOriginalResource",
@@ -54974,7 +60758,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideOriginalResource",
@@ -54993,7 +60779,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$providePasteEdits",
@@ -55012,7 +60800,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$providePlugins",
@@ -55031,7 +60821,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$providePortAttributes",
@@ -55050,7 +60842,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$providePrompt",
@@ -55069,7 +60863,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$providePromptFiles",
@@ -55088,7 +60884,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideReferences",
@@ -55107,7 +60905,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideRenameEdits",
@@ -55126,7 +60926,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideResourceChatContext",
@@ -55145,7 +60947,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideSecondaryOriginalResource",
@@ -55164,7 +60968,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideSelectionRanges",
@@ -55183,7 +60989,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideShare",
@@ -55202,7 +61010,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideSignatureHelp",
@@ -55221,7 +61031,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideSkills",
@@ -55240,7 +61052,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideSlashCommands",
@@ -55259,7 +61073,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideSourceFolders",
@@ -55278,7 +61094,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideStructuralDiff",
@@ -55297,7 +61115,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTasks",
@@ -55316,7 +61136,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTerminalCompletions",
@@ -55335,7 +61157,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTerminalQuickFixes",
@@ -55354,7 +61178,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTestFollowups",
@@ -55373,7 +61199,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTextDocumentContent",
@@ -55392,7 +61220,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTextSearchResults",
@@ -55411,7 +61241,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTokenLength",
@@ -55430,7 +61262,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTooltip",
@@ -55449,7 +61283,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTypeDefinition",
@@ -55468,7 +61304,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTypeHierarchySubtypes",
@@ -55487,7 +61325,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideTypeHierarchySupertypes",
@@ -55506,7 +61346,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideVariables",
@@ -55525,7 +61367,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideWorkspaceChatContext",
@@ -55544,7 +61388,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$provideWorkspaceSymbols",
@@ -55563,7 +61409,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$publicLog",
@@ -55582,7 +61430,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$publicLog2",
@@ -55601,7 +61451,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$publishDiff",
@@ -55620,7 +61472,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$publishTestResults",
@@ -55639,7 +61493,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$publishTestRunProfile",
@@ -55658,7 +61514,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$read",
@@ -55677,7 +61535,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$readFile",
@@ -55696,7 +61556,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$readFile",
@@ -55715,7 +61577,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$readNetworkConnection",
@@ -55734,7 +61598,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$readProfile",
@@ -55753,7 +61619,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$readText",
@@ -55772,7 +61640,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$readdir",
@@ -55791,7 +61661,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$readdir",
@@ -55810,7 +61682,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$receiveVariable",
@@ -55829,7 +61703,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$reconcileAction",
@@ -55848,7 +61724,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$reconcileAutomationRun",
@@ -55867,7 +61745,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$redo",
@@ -55886,7 +61766,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$refresh",
@@ -55905,7 +61787,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$refreshChatSessionItems",
@@ -55924,7 +61808,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$refreshTests",
@@ -55943,7 +61829,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseCallHierarchy",
@@ -55962,7 +61850,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseClient",
@@ -55981,7 +61871,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseCodeActions",
@@ -56000,7 +61892,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseCodeLenses",
@@ -56019,7 +61913,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseCompletionItems",
@@ -56038,7 +61934,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseCustomTextEditorViewState",
@@ -56057,7 +61955,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseDocumentLinks",
@@ -56076,7 +61976,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseDocumentOnDropEdits",
@@ -56095,7 +61997,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseDocumentSemanticTokens",
@@ -56114,7 +62018,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseDragOperation",
@@ -56133,7 +62039,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseExtensionLock",
@@ -56152,7 +62060,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseHover",
@@ -56171,7 +62081,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseInlayHints",
@@ -56190,7 +62102,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseNetworkProxy",
@@ -56209,7 +62123,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseNotebookCellStatusBarItems",
@@ -56228,7 +62144,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releasePasteEdits",
@@ -56247,7 +62165,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseSession",
@@ -56266,7 +62186,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseSignatureHelp",
@@ -56285,7 +62207,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseTypeHierarchy",
@@ -56304,7 +62228,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$releaseWorkspaceSymbols",
@@ -56323,7 +62249,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$remoteSocketDrain",
@@ -56342,7 +62270,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$remoteSocketEnd",
@@ -56361,7 +62291,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$remoteSocketWrite",
@@ -56380,7 +62312,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeConfigurationOption",
@@ -56399,7 +62333,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeKernel",
@@ -56418,7 +62354,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeKernelDetectionTask",
@@ -56437,7 +62375,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeKernelSourceActionProvider",
@@ -56456,7 +62396,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeLanguageStatus",
@@ -56475,7 +62417,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeSession",
@@ -56494,7 +62438,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeSession",
@@ -56513,7 +62459,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeTestProfile",
@@ -56532,7 +62480,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$removeTextEditorDecorationType",
@@ -56551,7 +62501,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$rename",
@@ -56570,7 +62522,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$rename",
@@ -56589,7 +62543,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$renderChatOutput",
@@ -56608,7 +62564,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$reportResponseDone",
@@ -56627,7 +62585,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$reportResponsePart",
@@ -56646,7 +62606,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$requestResourceTrust",
@@ -56665,7 +62627,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$requestWorkspaceTrust",
@@ -56684,7 +62648,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolve",
@@ -56703,7 +62669,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveAuthority",
@@ -56722,7 +62690,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveChatDebugLogEvent",
@@ -56741,7 +62711,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveChatSessionItem",
@@ -56760,7 +62732,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveCodeAction",
@@ -56779,7 +62753,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveCodeLens",
@@ -56798,7 +62774,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveCompletionItem",
@@ -56817,7 +62795,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveCustomEditor",
@@ -56836,7 +62816,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveCustomEditorInlineDiff",
@@ -56855,7 +62837,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveCustomEditorOutline",
@@ -56874,7 +62858,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveCustomEditorSideBySideDiff",
@@ -56893,7 +62879,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveCustomTextEditorNavigation",
@@ -56912,7 +62900,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveDebugConfiguration",
@@ -56931,7 +62921,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveDebugConfigurationWithSubstitutedVariables",
@@ -56950,7 +62942,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveDebugVisualizer",
@@ -56969,7 +62963,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveDecoding",
@@ -56988,7 +62984,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveDocumentLink",
@@ -57007,7 +63005,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveDocumentOnDropFileData",
@@ -57026,7 +63026,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveDropFileData",
@@ -57045,7 +63047,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveEncoding",
@@ -57064,7 +63068,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveExplicitChatContext",
@@ -57083,7 +63089,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveHistoryItem",
@@ -57102,7 +63110,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveHistoryItemChangeRangeChatContext",
@@ -57121,7 +63131,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveHistoryItemChatContext",
@@ -57140,7 +63152,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveHistoryItemRefsCommonAncestor",
@@ -57159,7 +63173,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveInlayHint",
@@ -57178,7 +63194,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveMcpLaunch",
@@ -57197,7 +63215,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveMcpPolicyVariables",
@@ -57216,7 +63236,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolvePasteEdit",
@@ -57235,7 +63257,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolvePasteFileData",
@@ -57254,7 +63278,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveProxy",
@@ -57273,7 +63299,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveRenameLocation",
@@ -57292,7 +63320,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveResourceChatContext",
@@ -57311,7 +63341,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveTask",
@@ -57330,7 +63362,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveVariables",
@@ -57349,7 +63383,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveWebviewView",
@@ -57368,7 +63404,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$resolveWorkspaceSymbol",
@@ -57387,7 +63425,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$restoreCustomTextEditorViewState",
@@ -57406,7 +63446,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$reveal",
@@ -57425,7 +63467,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$reveal",
@@ -57444,7 +63488,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$reveal",
@@ -57463,7 +63509,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$revealCommentThread",
@@ -57482,7 +63530,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$revealCommentThread",
@@ -57501,7 +63551,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$revealCustomEditorOutlineSymbol",
@@ -57520,7 +63572,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$revealCustomTextEditorRange",
@@ -57539,7 +63593,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$revert",
@@ -57558,7 +63614,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$runAction",
@@ -57577,7 +63635,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$runAutomation",
@@ -57596,7 +63656,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$runCommentThreadAction",
@@ -57615,7 +63677,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$runControllerTests",
@@ -57634,7 +63698,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$runInTerminal",
@@ -57653,7 +63719,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$runItemAction",
@@ -57672,7 +63740,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$runTests",
@@ -57691,7 +63761,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$save",
@@ -57710,7 +63782,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$saveAll",
@@ -57729,7 +63803,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$saveNotebook",
@@ -57748,7 +63824,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$saveProfile",
@@ -57767,7 +63845,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$searchGitHubRepositories",
@@ -57786,7 +63866,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$searchInNotebooks",
@@ -57805,7 +63887,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$selectChatModels",
@@ -57824,7 +63908,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendCDPMessage",
@@ -57843,7 +63929,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendDAMessage",
@@ -57862,7 +63950,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendDidChangeDynamicProviderInfo",
@@ -57881,7 +63971,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendDidChangeSessions",
@@ -57900,7 +63992,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendMessage",
@@ -57919,7 +64013,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendProcessData",
@@ -57938,7 +64034,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendProcessExit",
@@ -57957,7 +64055,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendProcessProperty",
@@ -57976,7 +64076,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendProcessReady",
@@ -57995,7 +64097,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sendText",
@@ -58014,7 +64118,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$sessionCached",
@@ -58033,7 +64139,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setActiveComment",
@@ -58052,7 +64160,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setBadge",
@@ -58071,7 +64181,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setCandidateFilter",
@@ -58090,7 +64202,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setCandidatePortSource",
@@ -58109,7 +64223,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setDebugSessionName",
@@ -58128,7 +64244,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setDefaultRunProfiles",
@@ -58147,7 +64265,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setEntry",
@@ -58166,7 +64286,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setEntry",
@@ -58185,7 +64307,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setEnvironmentVariableCollection",
@@ -58204,7 +64328,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setError",
@@ -58223,7 +64349,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setExpanded",
@@ -58242,7 +64370,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setHtml",
@@ -58261,7 +64391,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setHtml",
@@ -58280,7 +64412,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setIconPath",
@@ -58299,7 +64433,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setInputBoxEnablement",
@@ -58318,7 +64454,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setInputBoxPlaceholder",
@@ -58337,7 +64475,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setInputBoxValue",
@@ -58356,7 +64496,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setInputBoxVisibility",
@@ -58375,7 +64517,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setItems",
@@ -58394,7 +64538,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setLanguageConfiguration",
@@ -58413,7 +64559,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setLanguageStatus",
@@ -58432,7 +64580,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setLogLevel",
@@ -58451,7 +64601,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setMessage",
@@ -58470,7 +64622,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setNotification",
@@ -58489,7 +64643,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setOptions",
@@ -58508,7 +64664,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setOptions",
@@ -58527,7 +64685,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setPassword",
@@ -58546,7 +64706,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setPerformanceMarks",
@@ -58565,7 +64727,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setRemoteEnvironment",
@@ -58584,7 +64748,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setRemoteTunnelService",
@@ -58603,7 +64769,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setRequestTools",
@@ -58622,7 +64790,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setSelectedSourceControl",
@@ -58641,7 +64811,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setSelectionAndFocus",
@@ -58660,7 +64832,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setSessionsForDynamicAuthProvider",
@@ -58679,7 +64853,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setTitle",
@@ -58698,7 +64874,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setTitle",
@@ -58717,7 +64895,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setTunnelProvider",
@@ -58736,7 +64916,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setValidationProviderIsEnabled",
@@ -58755,7 +64937,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setValue",
@@ -58774,7 +64958,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setVisibility",
@@ -58793,7 +64979,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setVisible",
@@ -58812,7 +65000,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setVisibleChannel",
@@ -58831,7 +65021,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setWebviewViewBadge",
@@ -58850,7 +65042,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setWebviewViewDescription",
@@ -58869,7 +65063,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setWebviewViewTitle",
@@ -58888,7 +65084,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setWordDefinitions",
@@ -58907,7 +65105,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$setYieldRequested",
@@ -58926,7 +65126,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$shellEnvChange",
@@ -58945,7 +65147,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$shellExecutionData",
@@ -58964,7 +65168,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$shellExecutionEnd",
@@ -58983,7 +65189,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$shellExecutionStart",
@@ -59002,7 +65210,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$shellIntegrationChange",
@@ -59021,7 +65231,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$show",
@@ -59040,7 +65252,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$show",
@@ -59059,7 +65273,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$show",
@@ -59078,7 +65294,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$showContinueNotification",
@@ -59097,7 +65315,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$showDeviceCodeModal",
@@ -59116,7 +65336,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$showMessage",
@@ -59135,7 +65357,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$showOpenDialog",
@@ -59154,7 +65378,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$showSaveDialog",
@@ -59173,7 +65399,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$showValidationMessage",
@@ -59192,7 +65420,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$signIn",
@@ -59211,7 +65441,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$spliceResourceStates",
@@ -59230,7 +65462,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startCDPSession",
@@ -59249,7 +65483,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startChatRequest",
@@ -59268,7 +65504,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startContinuousRun",
@@ -59287,7 +65525,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startDASession",
@@ -59306,7 +65546,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startDebugging",
@@ -59325,7 +65567,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startExtensionHost",
@@ -59344,7 +65588,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startExtensionTerminal",
@@ -59363,7 +65609,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startFileSearch",
@@ -59382,7 +65630,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startLinkProvider",
@@ -59401,7 +65651,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startMcp",
@@ -59420,7 +65672,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startPowerSaveBlocker",
@@ -59439,7 +65693,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startProgress",
@@ -59458,7 +65714,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startSearch",
@@ -59477,7 +65735,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startSendingCommandEvents",
@@ -59496,7 +65756,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startSendingDataEvents",
@@ -59515,7 +65777,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startTextSearch",
@@ -59534,7 +65798,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startedExtensionTestRun",
@@ -59553,7 +65819,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$startedTestRunTask",
@@ -59572,7 +65840,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stat",
@@ -59591,7 +65861,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stat",
@@ -59610,7 +65882,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stopDASession",
@@ -59629,7 +65903,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stopDebugging",
@@ -59648,7 +65924,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stopLinkProvider",
@@ -59667,7 +65945,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stopMcp",
@@ -59686,7 +65966,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stopPowerSaveBlocker",
@@ -59705,7 +65987,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stopSendingCommandEvents",
@@ -59724,7 +66008,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$stopSendingDataEvents",
@@ -59743,7 +66029,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$subscribeToCoreDebugEvents",
@@ -59762,7 +66050,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$subscribeToDiffs",
@@ -59781,7 +66071,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$substituteVariables",
@@ -59800,7 +66092,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$substituteVariables",
@@ -59819,7 +66113,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$supportsAutomaticNewSymbolNamesTriggerKind",
@@ -59838,7 +66134,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$syncTests",
@@ -59857,7 +66155,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$synthesizeSpeech",
@@ -59876,7 +66176,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$terminateTask",
@@ -59895,7 +66197,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$test_down",
@@ -59914,7 +66218,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$test_latency",
@@ -59933,7 +66239,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$test_up",
@@ -59952,7 +66260,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$toggleReaction",
@@ -59971,7 +66281,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tokensAtPosition",
@@ -59990,7 +66302,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$transferActiveChatSession",
@@ -60009,7 +66323,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryApplyEdits",
@@ -60028,7 +66344,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryApplyWorkspaceEdit",
@@ -60047,7 +66365,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryApplyWorkspaceEditSequence",
@@ -60066,7 +66386,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryCreateDocument",
@@ -60085,7 +66407,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryCreateNotebook",
@@ -60104,7 +66428,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryHideEditor",
@@ -60123,7 +66449,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryInsertSnippet",
@@ -60142,7 +66470,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryOpenDocument",
@@ -60161,7 +66491,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryOpenNotebook",
@@ -60180,7 +66512,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryRevealRange",
@@ -60199,7 +66533,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryRevealRange",
@@ -60218,7 +66554,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$trySaveDocument",
@@ -60237,7 +66575,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$trySaveNotebook",
@@ -60256,7 +66596,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$trySetDecorations",
@@ -60275,7 +66617,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$trySetDecorationsFast",
@@ -60294,7 +66638,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$trySetOptions",
@@ -60313,7 +66659,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$trySetSelections",
@@ -60332,7 +66680,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$trySetSelections",
@@ -60351,7 +66701,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryShowEditor",
@@ -60370,7 +66722,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryShowNotebookDocument",
@@ -60389,7 +66743,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryShowTextDocument",
@@ -60408,7 +66764,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$tryStartChatRequest",
@@ -60427,7 +66785,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$undo",
@@ -60446,7 +66806,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregister",
@@ -60465,7 +66827,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterAgent",
@@ -60484,7 +66848,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterAgentCompletionsProvider",
@@ -60503,7 +66869,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterAiEmbeddingVectorProvider",
@@ -60522,7 +66890,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterAiRelatedInformationProvider",
@@ -60541,7 +66911,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterAiSettingsSearchProvider",
@@ -60560,7 +66932,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterAuthenticationProvider",
@@ -60579,7 +66953,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterBreakpoints",
@@ -60598,7 +66974,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterCanonicalUriProvider",
@@ -60617,7 +66995,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterChatContextProvider",
@@ -60636,7 +67016,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterChatDebugLogProvider",
@@ -60655,7 +67037,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterChatOutputRenderer",
@@ -60674,7 +67058,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterChatParticipantDetectionProvider",
@@ -60693,7 +67079,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterChatSessionContentProvider",
@@ -60712,7 +67100,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterChatSessionCustomizationProvider",
@@ -60731,7 +67121,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterChatSessionItemController",
@@ -60750,7 +67142,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterCodeMapperProvider",
@@ -60769,7 +67163,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterCommand",
@@ -60788,7 +67184,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterCommentController",
@@ -60807,7 +67205,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterCompletionProvider",
@@ -60826,7 +67226,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterDebugAdapterDescriptorFactory",
@@ -60845,7 +67247,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterDebugConfigurationProvider",
@@ -60864,7 +67268,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterDebugVisualizer",
@@ -60883,7 +67289,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterDebugVisualizerTree",
@@ -60902,7 +67310,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterDecorationProvider",
@@ -60921,7 +67331,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterEditSessionIdentityProvider",
@@ -60940,7 +67352,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterEditorProvider",
@@ -60959,7 +67373,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterEmbeddingProvider",
@@ -60978,7 +67394,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterFileIgnoreProvider",
@@ -60997,7 +67415,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterGroup",
@@ -61016,7 +67436,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterLinkPresentationProvider",
@@ -61035,7 +67457,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterNotebookCellStatusBarItemProvider",
@@ -61054,7 +67478,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterNotebookSerializer",
@@ -61073,7 +67499,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterPortsAttributesProvider",
@@ -61092,7 +67520,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterProfileContentHandler",
@@ -61111,7 +67541,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterProfileProvider",
@@ -61130,7 +67562,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterPromptFileProvider",
@@ -61149,7 +67583,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterProvider",
@@ -61168,7 +67604,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterProvider",
@@ -61187,7 +67625,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterProvider",
@@ -61206,7 +67646,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterProvider",
@@ -61225,7 +67667,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterProvider",
@@ -61244,7 +67688,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterQuickDiffProvider",
@@ -61263,7 +67709,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterQuickFixProvider",
@@ -61282,7 +67730,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterRemoteAgentHost",
@@ -61301,7 +67751,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterResourceLabelFormatter",
@@ -61320,7 +67772,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterSerializer",
@@ -61339,7 +67793,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterShareProvider",
@@ -61358,7 +67814,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterSocketFactory",
@@ -61377,7 +67835,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterSourceControl",
@@ -61396,7 +67856,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterTaskProvider",
@@ -61415,7 +67877,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterTestController",
@@ -61434,7 +67898,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterTextContentProvider",
@@ -61453,7 +67919,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterTimelineProvider",
@@ -61472,7 +67940,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterTool",
@@ -61491,7 +67961,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterUriHandler",
@@ -61510,7 +67982,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterUriOpener",
@@ -61529,7 +68003,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterWebviewViewProvider",
@@ -61548,7 +68024,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unregisterWorkspaceTimelineProvider",
@@ -61567,7 +68045,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unsubscribeFromCoreDebugEvents",
@@ -61586,7 +68066,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unsubscribeFromDiffs",
@@ -61605,7 +68087,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unwatch",
@@ -61624,7 +68108,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$unwatch",
@@ -61643,7 +68129,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$update",
@@ -61662,7 +68150,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateAgent",
@@ -61681,7 +68171,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateChatSessionInputState",
@@ -61700,7 +68192,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateChatSessionItemControllerCapabilities",
@@ -61719,7 +68213,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateChatSessionItems",
@@ -61738,7 +68234,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateCommentControllerFeatures",
@@ -61757,7 +68255,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateCommentThread",
@@ -61776,7 +68276,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateCommentThread",
@@ -61795,7 +68297,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateCommentThreadTemplate",
@@ -61814,7 +68318,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateCommentingRanges",
@@ -61833,7 +68339,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateConfigurationOption",
@@ -61852,7 +68360,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateController",
@@ -61871,7 +68381,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateExecution",
@@ -61890,7 +68402,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateGroup",
@@ -61909,7 +68423,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateGroupLabel",
@@ -61928,7 +68444,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateKernel",
@@ -61947,7 +68465,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateModelAccesslist",
@@ -61966,7 +68486,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateNotebookPriority",
@@ -61985,7 +68507,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateQuotas",
@@ -62004,7 +68528,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateRemoteConnectionData",
@@ -62023,7 +68549,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateSourceControl",
@@ -62042,7 +68570,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateTestRunConfig",
@@ -62061,7 +68591,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateTestStateInRun",
@@ -62080,7 +68612,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateWorkspaceContextItems",
@@ -62099,7 +68633,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$updateWorkspaceFolders",
@@ -62118,7 +68654,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$upsertMcpCollection",
@@ -62137,7 +68675,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$validateDetectedEncoding",
@@ -62156,7 +68696,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$validateInput",
@@ -62175,7 +68717,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$validateInput",
@@ -62194,7 +68738,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$variablesUpdated",
@@ -62213,7 +68759,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$waitForInitialCollectionProviders",
@@ -62232,7 +68780,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$waitForUriHandler",
@@ -62251,7 +68801,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$watch",
@@ -62270,7 +68822,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$watch",
@@ -62289,7 +68843,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$willAddInteractiveDocument",
@@ -62308,7 +68864,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$willRemoveInteractiveDocument",
@@ -62327,7 +68885,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$write",
@@ -62346,7 +68906,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$writeAutomationState",
@@ -62365,7 +68927,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$writeFile",
@@ -62384,7 +68948,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$writeFile",
@@ -62403,7 +68969,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$writeNetworkConnection",
@@ -62422,7 +68990,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"$writeText",
@@ -62441,7 +69011,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"getBundle",
@@ -62460,7 +69032,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"getBundleUri",
@@ -62479,7 +69053,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"getMessage",
@@ -62498,7 +69074,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Method",
 
 		Key:"initializeLocalizedMessages",
@@ -62517,7 +69095,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadAiEmbeddingVectorShape",
@@ -62536,7 +69116,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadAiRelatedInformationShape",
@@ -62555,7 +69137,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadAiSettingsSearchShape",
@@ -62574,7 +69158,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadAuthenticationShape",
@@ -62593,7 +69179,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadBrowserTunnelProxyShape",
@@ -62612,7 +69200,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadBrowsersShape",
@@ -62631,7 +69221,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadBulkEditsShape",
@@ -62650,7 +69242,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatAgentsShape2",
@@ -62669,7 +69263,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatArtifactIntegrationsShape",
@@ -62688,7 +69284,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatContextShape",
@@ -62707,7 +69305,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatDebugShape",
@@ -62726,7 +69326,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatInputNotificationShape",
@@ -62745,7 +69347,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatOutputRendererShape",
@@ -62764,7 +69368,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatQuotaShape",
@@ -62783,7 +69389,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatSessionsShape",
@@ -62802,7 +69410,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadChatStatusShape",
@@ -62821,7 +69431,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadClipboardShape",
@@ -62840,7 +69452,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadCodeMapperShape",
@@ -62859,7 +69473,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadCommandsShape",
@@ -62878,7 +69494,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadCommentThreadsViewShape",
@@ -62897,7 +69515,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadCommentsShape",
@@ -62916,7 +69536,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadConfigurationShape",
@@ -62935,7 +69557,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadConsoleShape",
@@ -62954,7 +69578,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadCustomEditorsShape",
@@ -62973,7 +69599,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDataChannelsShape",
@@ -62992,7 +69620,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDebugServiceShape",
@@ -63011,7 +69641,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDecorationsShape",
@@ -63030,7 +69662,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDiaglogsShape",
@@ -63049,7 +69683,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDiagnosticsShape",
@@ -63068,7 +69704,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDocumentContentProvidersShape",
@@ -63087,7 +69725,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDocumentDiffShape",
@@ -63106,7 +69746,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDocumentsShape",
@@ -63125,7 +69767,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadDownloadServiceShape",
@@ -63144,7 +69788,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadEditorInsetsShape",
@@ -63163,7 +69809,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadEditorTabsShape",
@@ -63182,7 +69830,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadEmbeddingsShape",
@@ -63201,7 +69851,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadErrorsShape",
@@ -63220,7 +69872,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadExtensionServiceShape",
@@ -63239,7 +69893,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadFileSystemEventServiceShape",
@@ -63258,7 +69914,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadFileSystemShape",
@@ -63277,7 +69935,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadGitHubShape",
@@ -63296,7 +69956,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadInteractiveShape",
@@ -63315,7 +69977,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadLabelServiceShape",
@@ -63334,7 +69998,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadLanguageFeaturesShape",
@@ -63353,7 +70019,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadLanguageModelToolsShape",
@@ -63372,7 +70040,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadLanguageModelsShape",
@@ -63391,7 +70061,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadLanguagesShape",
@@ -63410,7 +70082,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadLocalizationShape",
@@ -63429,7 +70103,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadLoggerShape",
@@ -63448,7 +70124,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadManagedSocketsShape",
@@ -63467,7 +70145,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadMcpShape",
@@ -63486,7 +70166,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadMessageServiceShape",
@@ -63505,7 +70187,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadMeteredConnectionShape",
@@ -63524,7 +70208,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadNotebookDocumentsShape",
@@ -63543,7 +70229,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadNotebookEditorsShape",
@@ -63562,7 +70250,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadNotebookKernelsShape",
@@ -63581,7 +70271,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadNotebookRenderersShape",
@@ -63600,7 +70292,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadNotebookShape",
@@ -63619,7 +70313,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadOutputServiceShape",
@@ -63638,7 +70334,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadPowerShape",
@@ -63657,7 +70355,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadProfileContentHandlersShape",
@@ -63676,7 +70376,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadProgressShape",
@@ -63695,7 +70397,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadQuickDiffShape",
@@ -63714,7 +70418,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadQuickOpenShape",
@@ -63733,7 +70439,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadRemoteAgentHostsShape",
@@ -63752,7 +70460,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadSCMShape",
@@ -63771,7 +70481,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadSearchShape",
@@ -63790,7 +70502,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadSecretStateShape",
@@ -63809,7 +70523,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadShareShape",
@@ -63828,7 +70544,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadSpeechShape",
@@ -63847,7 +70565,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadStatusBarShape",
@@ -63866,7 +70586,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadStorageShape",
@@ -63885,7 +70607,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTaskShape",
@@ -63904,7 +70628,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTelemetryShape",
@@ -63923,7 +70649,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTerminalServiceShape",
@@ -63942,7 +70670,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTerminalShellIntegrationShape",
@@ -63961,7 +70691,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTestingShape",
@@ -63980,7 +70712,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTextEditorsShape",
@@ -63999,7 +70733,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadThemingShape",
@@ -64018,7 +70754,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTimelineShape",
@@ -64037,7 +70775,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTreeViewsShape",
@@ -64056,7 +70796,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadTunnelServiceShape",
@@ -64075,7 +70817,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadUriOpenersShape",
@@ -64094,7 +70838,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadUrlsShape",
@@ -64113,7 +70859,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadWebviewPanelsShape",
@@ -64132,7 +70880,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadWebviewViewsShape",
@@ -64151,7 +70901,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadWebviewsShape",
@@ -64170,7 +70922,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadWindowShape",
@@ -64189,7 +70943,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Proxy",
 
 		Key:"MainThreadWorkspaceShape",
@@ -64208,7 +70964,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$register",
@@ -64227,7 +70985,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerAITextSearchProvider",
@@ -64246,7 +71006,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerAgent",
@@ -64265,7 +71027,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerAgentCompletionsProvider",
@@ -64284,7 +71048,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerAiEmbeddingVectorProvider",
@@ -64303,7 +71069,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerAiRelatedInformationProvider",
@@ -64322,7 +71090,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerAiSettingsSearchProvider",
@@ -64341,7 +71111,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerAuthenticationProvider",
@@ -64360,7 +71132,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerBreakpoints",
@@ -64379,7 +71153,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCallHierarchyProvider",
@@ -64398,7 +71174,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCandidateFinder",
@@ -64417,7 +71195,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCanonicalUriProvider",
@@ -64436,7 +71216,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatDebugLogProvider",
@@ -64455,7 +71237,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatExplicitContextProvider",
@@ -64474,7 +71258,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatOutputRenderer",
@@ -64493,7 +71279,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatParticipantDetectionProvider",
@@ -64512,7 +71300,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatResourceContextProvider",
@@ -64531,7 +71321,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatSessionContentProvider",
@@ -64550,7 +71342,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatSessionCustomizationProvider",
@@ -64569,7 +71363,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatSessionItemController",
@@ -64588,7 +71384,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerChatWorkspaceContextProvider",
@@ -64607,7 +71405,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCodeActionSupport",
@@ -64626,7 +71426,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCodeLensSupport",
@@ -64645,7 +71447,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCodeMapperProvider",
@@ -64664,7 +71468,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCommand",
@@ -64683,7 +71489,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCommentController",
@@ -64702,7 +71510,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCompletionProvider",
@@ -64721,7 +71531,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCompletionsProvider",
@@ -64740,7 +71552,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerCustomEditorProvider",
@@ -64759,7 +71573,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDebugAdapterDescriptorFactory",
@@ -64778,7 +71594,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDebugConfigurationProvider",
@@ -64797,7 +71615,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDebugTypes",
@@ -64816,7 +71636,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDebugVisualizer",
@@ -64835,7 +71657,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDebugVisualizerTree",
@@ -64854,7 +71678,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDeclarationSupport",
@@ -64873,7 +71699,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDecorationProvider",
@@ -64892,7 +71720,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDefinitionSupport",
@@ -64911,7 +71741,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDocumentColorProvider",
@@ -64930,7 +71762,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDocumentFormattingSupport",
@@ -64949,7 +71783,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDocumentHighlightProvider",
@@ -64968,7 +71804,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDocumentLinkProvider",
@@ -64987,7 +71825,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDocumentOnDropEditProvider",
@@ -65006,7 +71846,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDocumentRangeSemanticTokensProvider",
@@ -65025,7 +71867,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDocumentSemanticTokensProvider",
@@ -65044,7 +71888,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDocumentSymbolProvider",
@@ -65063,7 +71909,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDynamicAuthProvider",
@@ -65082,7 +71930,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerDynamicAuthenticationProvider",
@@ -65101,7 +71951,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerEditSessionIdentityProvider",
@@ -65120,7 +71972,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerEmbeddingProvider",
@@ -65139,7 +71993,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerEvaluatableExpressionProvider",
@@ -65158,7 +72014,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerExtensionStorageKeysToSync",
@@ -65177,7 +72035,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerFileIgnoreProvider",
@@ -65196,7 +72056,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerFileSearchProvider",
@@ -65215,7 +72077,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerFileSystemProvider",
@@ -65234,7 +72098,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerFoldingRangeProvider",
@@ -65253,7 +72119,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerGroups",
@@ -65272,7 +72140,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerHoverProvider",
@@ -65291,7 +72161,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerImplementationSupport",
@@ -65310,7 +72182,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerInlayHintsProvider",
@@ -65329,7 +72203,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerInlineCompletionsSupport",
@@ -65348,7 +72224,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerInlineValuesProvider",
@@ -65367,7 +72245,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerLanguageModelProvider",
@@ -65386,7 +72266,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerLinkPresentationProvider",
@@ -65405,7 +72287,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerLinkedEditingRangeProvider",
@@ -65424,7 +72308,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerLogger",
@@ -65443,7 +72329,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerMultiDocumentHighlightProvider",
@@ -65462,7 +72350,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerNavigateTypeSupport",
@@ -65481,7 +72371,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerNewSymbolNamesProvider",
@@ -65500,7 +72392,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerNotebookCellStatusBarItemProvider",
@@ -65519,7 +72413,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerNotebookSerializer",
@@ -65538,7 +72434,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerOnTypeFormattingSupport",
@@ -65557,7 +72455,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerPasteEditProvider",
@@ -65576,7 +72476,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerPortsAttributesProvider",
@@ -65595,7 +72497,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerProcessSupport",
@@ -65614,7 +72518,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerProfileContentHandler",
@@ -65633,7 +72539,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerProfileProvider",
@@ -65652,7 +72560,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerPromptFileProvider",
@@ -65671,7 +72581,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerProvider",
@@ -65690,7 +72602,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerProvider",
@@ -65709,7 +72623,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerQuickDiffProvider",
@@ -65728,7 +72644,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerQuickFixProvider",
@@ -65747,7 +72665,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerRangeFormattingSupport",
@@ -65766,7 +72686,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerReferenceSupport",
@@ -65785,7 +72707,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerRemoteAgentHost",
@@ -65804,7 +72728,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerRenameSupport",
@@ -65823,7 +72749,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerResourceLabelFormatter",
@@ -65842,7 +72770,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerResourceLabelFormatter",
@@ -65861,7 +72791,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerSelectionRangeProvider",
@@ -65880,7 +72812,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerSerializer",
@@ -65899,7 +72833,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerShareProvider",
@@ -65918,7 +72854,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerSignatureHelpProvider",
@@ -65937,7 +72875,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerSocketFactory",
@@ -65956,7 +72896,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerSourceControl",
@@ -65975,7 +72917,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerStructuralDiffProvider",
@@ -65994,7 +72938,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerSupportedExecutions",
@@ -66013,7 +72959,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTaskProvider",
@@ -66032,7 +72980,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTaskSystem",
@@ -66051,7 +73001,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTestController",
@@ -66070,7 +73022,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTextContentProvider",
@@ -66089,7 +73043,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTextEditorDecorationType",
@@ -66108,7 +73064,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTextEditorProvider",
@@ -66127,7 +73085,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTextSearchProvider",
@@ -66146,7 +73106,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTimelineProvider",
@@ -66165,7 +73127,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTool",
@@ -66184,7 +73148,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerToolWithDefinition",
@@ -66203,7 +73169,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTreeViewDataProvider",
@@ -66222,7 +73190,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTypeDefinitionSupport",
@@ -66241,7 +73211,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerTypeHierarchyProvider",
@@ -66260,7 +73232,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerUriHandler",
@@ -66279,7 +73253,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerUriOpener",
@@ -66298,7 +73274,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerVoiceLiveSessionProvider",
@@ -66317,7 +73295,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerWebviewViewProvider",
@@ -66336,7 +73316,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerWorkspaceTimelineProvider",
@@ -66355,7 +73337,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Register",
 
 		Key:"$registerXaaAuthProvider",
@@ -66374,7 +73358,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostAiEmbeddingVectorShape",
@@ -66393,7 +73379,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostAiRelatedInformationShape",
@@ -66412,7 +73400,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostAiSettingsSearchShape",
@@ -66431,7 +73421,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostAuthenticationShape",
@@ -66450,7 +73442,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostBrowserTunnelProxyShape",
@@ -66469,7 +73463,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostBrowsersShape",
@@ -66488,7 +73484,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostChatAgentsShape2",
@@ -66507,7 +73505,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostChatArtifactIntegrationsShape",
@@ -66526,7 +73526,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostChatContextShape",
@@ -66545,7 +73547,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostChatDebugShape",
@@ -66564,7 +73568,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostChatOutputRendererShape",
@@ -66583,7 +73589,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostChatQuotaShape",
@@ -66602,7 +73610,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostChatSessionsShape",
@@ -66621,7 +73631,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostCodeMapperShape",
@@ -66640,7 +73652,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostCommandsShape",
@@ -66659,7 +73673,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostCommentThreadsViewShape",
@@ -66678,7 +73694,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostCommentsShape",
@@ -66697,7 +73715,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostConfigurationShape",
@@ -66716,7 +73736,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostCustomEditorsShape",
@@ -66735,7 +73757,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostDataChannelsShape",
@@ -66754,7 +73778,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostDebugServiceShape",
@@ -66773,7 +73799,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostDecorationsShape",
@@ -66792,7 +73820,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostDiagnosticsShape",
@@ -66811,7 +73841,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostDocumentContentProvidersShape",
@@ -66830,7 +73862,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostDocumentSaveParticipantShape",
@@ -66849,7 +73883,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostDocumentsAndEditorsShape",
@@ -66868,7 +73904,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostDocumentsShape",
@@ -66887,7 +73925,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostEditorInsetsShape",
@@ -66906,7 +73946,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostEditorsShape",
@@ -66925,7 +73967,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostEmbeddingsShape",
@@ -66944,7 +73988,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostExtensionServiceShape",
@@ -66963,7 +74009,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostFileSystemEventServiceShape",
@@ -66982,7 +74030,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostFileSystemInfoShape",
@@ -67001,7 +74051,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostFileSystemShape",
@@ -67020,7 +74072,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostHeapServiceShape",
@@ -67039,7 +74093,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostInteractiveShape",
@@ -67058,7 +74114,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostLabelServiceShape",
@@ -67077,7 +74135,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostLanguageFeaturesShape",
@@ -67096,7 +74156,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostLanguageModelToolsShape",
@@ -67115,7 +74177,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostLanguageModelsShape",
@@ -67134,7 +74198,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostLanguagesShape",
@@ -67153,7 +74219,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostLocalizationShape",
@@ -67172,7 +74240,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostLogLevelServiceShape",
@@ -67191,7 +74261,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostManagedSocketsShape",
@@ -67210,7 +74282,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostMcpShape",
@@ -67229,7 +74303,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostMeteredConnectionShape",
@@ -67248,7 +74324,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostNotebookDocumentSaveParticipantShape",
@@ -67267,7 +74345,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostNotebookDocumentsAndEditorsShape",
@@ -67286,7 +74366,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostNotebookDocumentsShape",
@@ -67305,7 +74387,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostNotebookEditorsShape",
@@ -67324,7 +74408,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostNotebookKernelsShape",
@@ -67343,7 +74429,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostNotebookRenderersShape",
@@ -67362,7 +74450,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostNotebookShape",
@@ -67381,7 +74471,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostOutputServiceShape",
@@ -67400,7 +74492,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostPowerShape",
@@ -67419,7 +74513,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostProfileContentHandlersShape",
@@ -67438,7 +74534,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostProgressShape",
@@ -67457,7 +74555,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostQuickDiffShape",
@@ -67476,7 +74576,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostQuickOpenShape",
@@ -67495,7 +74597,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostSCMShape",
@@ -67514,7 +74618,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostSearchShape",
@@ -67533,7 +74639,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostSecretStateShape",
@@ -67552,7 +74660,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostShareShape",
@@ -67571,7 +74681,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostSpeechShape",
@@ -67590,7 +74702,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostStatusBarShape",
@@ -67609,7 +74723,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostStorageShape",
@@ -67628,7 +74744,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostTaskShape",
@@ -67647,7 +74765,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostTelemetryShape",
@@ -67666,7 +74786,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostTerminalServiceShape",
@@ -67685,7 +74807,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostTerminalShellIntegrationShape",
@@ -67704,7 +74828,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostTestingShape",
@@ -67723,7 +74849,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostThemingShape",
@@ -67742,7 +74870,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostTimelineShape",
@@ -67761,7 +74891,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostTreeViewsShape",
@@ -67780,7 +74912,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostTunnelServiceShape",
@@ -67799,7 +74933,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostUriOpenersShape",
@@ -67818,7 +74954,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostUrlsShape",
@@ -67837,7 +74975,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostWebviewPanelsShape",
@@ -67856,7 +74996,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostWebviewViewsShape",
@@ -67875,7 +75017,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostWebviewsShape",
@@ -67894,7 +75038,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostWindowShape",
@@ -67913,7 +75059,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"ExtHostWorkspaceShape",
@@ -67932,7 +75080,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"IChatAgentProgressShape",
@@ -67951,7 +75101,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"IExtHostEditorTabsShape",
@@ -67970,7 +75122,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadAiEmbeddingVectorShape",
@@ -67989,7 +75143,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadAiRelatedInformationShape",
@@ -68008,7 +75164,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadAiSettingsSearchShape",
@@ -68027,7 +75185,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadAuthenticationShape",
@@ -68046,7 +75206,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadBrowserTunnelProxyShape",
@@ -68065,7 +75227,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadBrowsersShape",
@@ -68084,7 +75248,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadBulkEditsShape",
@@ -68103,7 +75269,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatAgentsShape2",
@@ -68122,7 +75290,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatArtifactIntegrationsShape",
@@ -68141,7 +75311,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatContextShape",
@@ -68160,7 +75332,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatDebugShape",
@@ -68179,7 +75353,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatInputNotificationShape",
@@ -68198,7 +75374,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatOutputRendererShape",
@@ -68217,7 +75395,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatQuotaShape",
@@ -68236,7 +75416,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatSessionsShape",
@@ -68255,7 +75437,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadChatStatusShape",
@@ -68274,7 +75458,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadClipboardShape",
@@ -68293,7 +75479,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadCodeMapperShape",
@@ -68312,7 +75500,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadCommandsShape",
@@ -68331,7 +75521,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadCommentThreadsViewShape",
@@ -68350,7 +75542,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadCommentsShape",
@@ -68369,7 +75563,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadConfigurationShape",
@@ -68388,7 +75584,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadConsoleShape",
@@ -68407,7 +75605,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadCustomEditorsShape",
@@ -68426,7 +75626,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDataChannelsShape",
@@ -68445,7 +75647,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDebugServiceShape",
@@ -68464,7 +75668,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDecorationsShape",
@@ -68483,7 +75689,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDiaglogsShape",
@@ -68502,7 +75710,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDiagnosticsShape",
@@ -68521,7 +75731,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDocumentContentProvidersShape",
@@ -68540,7 +75752,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDocumentDiffShape",
@@ -68559,7 +75773,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDocumentsShape",
@@ -68578,7 +75794,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadDownloadServiceShape",
@@ -68597,7 +75815,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadEditorInsetsShape",
@@ -68616,7 +75836,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadEditorTabsShape",
@@ -68635,7 +75857,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadEmbeddingsShape",
@@ -68654,7 +75878,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadErrorsShape",
@@ -68673,7 +75899,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadExtensionServiceShape",
@@ -68692,7 +75920,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadFileSystemEventServiceShape",
@@ -68711,7 +75941,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadFileSystemShape",
@@ -68730,7 +75962,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadGitHubShape",
@@ -68749,7 +75983,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadInteractiveShape",
@@ -68768,7 +76004,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadLabelServiceShape",
@@ -68787,7 +76025,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadLanguageFeaturesShape",
@@ -68806,7 +76046,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadLanguageModelToolsShape",
@@ -68825,7 +76067,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadLanguageModelsShape",
@@ -68844,7 +76088,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadLanguagesShape",
@@ -68863,7 +76109,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadLocalizationShape",
@@ -68882,7 +76130,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadLoggerShape",
@@ -68901,7 +76151,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadManagedSocketsShape",
@@ -68920,7 +76172,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadMcpShape",
@@ -68939,7 +76193,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadMessageServiceShape",
@@ -68958,7 +76214,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadMeteredConnectionShape",
@@ -68977,7 +76235,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadNotebookDocumentsShape",
@@ -68996,7 +76256,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadNotebookEditorsShape",
@@ -69015,7 +76277,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadNotebookKernelsShape",
@@ -69034,7 +76298,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadNotebookRenderersShape",
@@ -69053,7 +76319,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadNotebookShape",
@@ -69072,7 +76340,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadOutputServiceShape",
@@ -69091,7 +76361,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadPowerShape",
@@ -69110,7 +76382,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadProfileContentHandlersShape",
@@ -69129,7 +76403,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadProgressShape",
@@ -69148,7 +76424,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadQuickDiffShape",
@@ -69167,7 +76445,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadQuickOpenShape",
@@ -69186,7 +76466,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadRemoteAgentHostsShape",
@@ -69205,7 +76487,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadSCMShape",
@@ -69224,7 +76508,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadSearchShape",
@@ -69243,7 +76529,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadSecretStateShape",
@@ -69262,7 +76550,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadShareShape",
@@ -69281,7 +76571,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadSpeechShape",
@@ -69300,7 +76592,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadStatusBarShape",
@@ -69319,7 +76613,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadStorageShape",
@@ -69338,7 +76634,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTaskShape",
@@ -69357,7 +76655,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTelemetryShape",
@@ -69376,7 +76676,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTerminalServiceShape",
@@ -69395,7 +76697,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTerminalShellIntegrationShape",
@@ -69414,7 +76718,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTestingShape",
@@ -69433,7 +76739,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTextEditorsShape",
@@ -69452,7 +76760,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadThemingShape",
@@ -69471,7 +76781,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTimelineShape",
@@ -69490,7 +76802,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTreeViewsShape",
@@ -69509,7 +76823,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadTunnelServiceShape",
@@ -69528,7 +76844,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadUriOpenersShape",
@@ -69547,7 +76865,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadUrlsShape",
@@ -69566,7 +76886,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadWebviewPanelsShape",
@@ -69585,7 +76907,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadWebviewViewsShape",
@@ -69604,7 +76928,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadWebviewsShape",
@@ -69623,7 +76949,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadWindowShape",
@@ -69642,7 +76970,9 @@ pub const KEYS:&[Row] = &[
 
 		Provenance:"source-key",
 	},
+
 	Row {
+
 		Kind:"RPC/Shape",
 
 		Key:"MainThreadWorkspaceShape",

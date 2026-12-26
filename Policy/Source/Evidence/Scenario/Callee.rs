@@ -8,6 +8,7 @@
 pub(in crate::Evidence::Scenario) fn Fn(
 	Callee:&Expression<'_>,
 ) -> Option<(String, bool, bool)> {
+
 	match Callee {
 		Expression::Identifier(ID) => {
 			let Name = ID.name.as_str();
@@ -52,8 +53,11 @@ use oxc_ast::ast::{
 	Program,
 	TemplateLiteral,
 };
+
 use oxc_ast_visit::{Visit, walk};
+
 use oxc_span::{GetSpan, Span};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

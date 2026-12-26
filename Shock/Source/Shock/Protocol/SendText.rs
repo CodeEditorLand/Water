@@ -20,6 +20,7 @@ pub async fn Fn(
 
 	Text:&str,
 ) -> Result<(), String> {
+
 	Stream
 		.send(Message::Text(Text.into()))
 		.await
@@ -27,4 +28,5 @@ pub async fn Fn(
 }
 
 use futures_util::SinkExt;
+
 use tokio_tungstenite::tungstenite::Message;

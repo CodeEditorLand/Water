@@ -7,6 +7,7 @@
 //!   contract applies.
 
 impl Drop for Struct {
+
 	fn drop(&mut self) { let _ = std::env::set_current_dir(&self.Previous); }
 }
 

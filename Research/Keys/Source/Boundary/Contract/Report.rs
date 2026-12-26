@@ -8,6 +8,7 @@
 /// Result of a passing boundary scan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Product crate roots that exist and were scanned.
 	pub ProductCrates:Vec<String>,
 

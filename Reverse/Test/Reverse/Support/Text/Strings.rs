@@ -7,6 +7,7 @@
 
 /// Reads a string array from a JSON pointer.
 pub fn Fn(Value:&Value, Pointer:&str) -> Vec<String> {
+
 	Value
 		.pointer(Pointer)
 		.and_then(|Item| Item.as_array())
@@ -19,9 +20,13 @@ pub fn Fn(Value:&Value, Pointer:&str) -> Vec<String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::{Code, JSON};
+
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -33,6 +38,7 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

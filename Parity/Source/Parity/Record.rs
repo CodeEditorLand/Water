@@ -12,6 +12,7 @@
 
 /// One recorded call record reduced to the fields the parity proxy compares.
 pub struct Struct {
+
 	/// Byte size of the serialised call arguments.
 	pub ArgsBytes:u64,
 

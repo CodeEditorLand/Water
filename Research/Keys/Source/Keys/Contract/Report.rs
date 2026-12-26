@@ -8,6 +8,7 @@
 /// Summary of one generated Keys fixture.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Number of sorted rows.
 	pub Total:usize,
 

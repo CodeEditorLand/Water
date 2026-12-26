@@ -9,6 +9,7 @@
 /// `ExtHostRPC/<Shape>` row, sorted, deterministic, and valid proto3.
 #[test]
 fn Fn() {
+
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -20,10 +21,14 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(API, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Interface, "exact"),
 		],
+
 		Some(&[API, Main, Host, Interface]),
 	);
 
@@ -56,6 +61,7 @@ fn Fn() {
 
 	assert!(
 		!Proto.contains("showInformationMessage"),
+
 		"non-RPC surface must not appear in Water.proto: {Proto}"
 	);
 
@@ -66,7 +72,9 @@ fn Fn() {
 
 	let mut Methods = [
 		"ExtHostCommandsShape",
+
 		"IExtHostEditorTabsShape",
+
 		"MainThreadCommandsShape",
 	];
 
@@ -89,6 +97,7 @@ fn Fn() {
 			VineRPCFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 				"Shape:\"{Shape}\""
 			))),
+
 			"handler row missing for {Shape}: {VineRPC}"
 		);
 	}
@@ -96,10 +105,14 @@ fn Fn() {
 	// Re-running with reordered rows stays byte-identical.
 	crate::Support::Fixture::Write_Map::Fn(
 		&WaterDir,
+
 		&[
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Interface, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
+
 			crate::Support::Fixture::Row::Fn(API, "exact"),
 		],
 	);
@@ -108,7 +121,9 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&ProtoPath).expect("proto again"),
+
 		Proto,
+
 		"Vine Water.proto must be deterministic"
 	);
 
@@ -118,17 +133,23 @@ fn Fn() {
 	match std::process::Command::new("protoc")
 		.args([
 			"--descriptor_set_out",
+
 			Descriptor.to_str().expect("descriptor path"),
+
 			"--proto_path",
+
 			VineOut.to_str().expect("vine out"),
 		])
 		.arg(&ProtoPath)
 		.output()
+
 	{
 		Ok(Output) => {
 			assert!(
 				Output.status.success(),
+
 				"generated Water.proto must compile:\n{}",
+
 				String::from_utf8_lossy(&Output.stderr)
 			);
 		},
@@ -144,4 +165,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

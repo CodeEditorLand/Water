@@ -14,6 +14,7 @@
 ///
 /// Same as `Fn`.
 pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
+
 	super::Fn(Editor, Out)
 }
 

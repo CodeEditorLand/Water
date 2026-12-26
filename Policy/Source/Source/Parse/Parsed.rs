@@ -8,6 +8,7 @@
 //!   `executeCommand('<id>')` targets, and hashes every pinned source file.
 
 pub struct Struct {
+
 	/// Parsed modules keyed by path relative to the Editor root.
 	pub Modules:BBTreeMap<String, Parsed_Module>,
 
@@ -30,6 +31,7 @@ pub struct Struct {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::{Protocol, Protocol::Struct as Protocol_Struct};
 
 use crate::{
@@ -56,4 +58,5 @@ use crate::{
 		},
 	},
 };
+
 use self::Struct as Parsed;

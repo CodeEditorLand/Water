@@ -8,6 +8,7 @@
 pub(in crate::RouteState) fn Fn(
 	Target:&Path,
 ) -> Result<Option<Existing_Ledger>, String> {
+
 	let Path = Target.join("RouteState.json");
 
 	if !Path.is_file() {
@@ -21,6 +22,7 @@ pub(in crate::RouteState) fn Fn(
 	if !Value.is_object() {
 		return Err(format!(
 			"RouteState refused: {}: expected a route-state object",
+
 			Path.display()
 		));
 	}
@@ -32,6 +34,7 @@ pub(in crate::RouteState) fn Fn(
 		let Some(Rows) = Rows_Value.as_array() else {
 			return Err(format!(
 				"RouteState refused: {}: `surfaces` must be an array",
+
 				Path.display()
 			));
 		};
@@ -46,6 +49,7 @@ pub(in crate::RouteState) fn Fn(
 						"RouteState refused: {}: existing row {} missing \
 						 non-empty string `Surface`",
 						Path.display(),
+
 						Index
 					)
 				})?;
@@ -56,10 +60,12 @@ pub(in crate::RouteState) fn Fn(
 						"RouteState refused: {}: existing row {} missing \
 						 string `State`",
 						Path.display(),
+
 						Index
 					)
 				},
 			)? != State_Name(State::ProductTile)
+
 			{
 				continue;
 			}
@@ -82,7 +88,9 @@ pub(in crate::RouteState) fn Fn(
 					.get("Product")
 					.and_then(|Item| Item.as_bool())
 					.unwrap_or(false))
+
 				|| !matches!(From, "Observed" | "Corroborated")
+
 			{
 				return Err(format!(
 					"RouteState refused: Existing_ProductTile_Invalid: \
@@ -99,6 +107,7 @@ pub(in crate::RouteState) fn Fn(
 
 			Promoted.insert(
 				Surface.to_string(),
+
 				Existing_Promoted_Row { From:From.to_string() },
 			);
 		}
@@ -112,6 +121,7 @@ pub(in crate::RouteState) fn Fn(
 				Item.as_array().cloned().ok_or_else(|| {
 					format!(
 						"RouteState refused: {}: `{Key}` must be an array",
+
 						Path.display()
 					)
 				})
@@ -129,6 +139,7 @@ pub(in crate::RouteState) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::RouteState::{

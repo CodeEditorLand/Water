@@ -9,6 +9,7 @@
 /// states/counts and a recorded promotion.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Prepared::Fn();
 
 	let Summary = Promotion::Fn(&Dir).expect("promotion");
@@ -73,6 +74,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Corroboration, Promotion, RouteState};

@@ -11,6 +11,7 @@
 
 /// The absolute Generated directory for `Element` under `Root`, when declared.
 pub fn Fn(Root:&Path, Element:&str) -> Option<PathBuf> {
+
 	super::For::Fn(Element).map(|Row| Root.join(Row.Generated))
 }
 

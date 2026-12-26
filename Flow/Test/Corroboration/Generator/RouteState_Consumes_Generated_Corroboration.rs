@@ -9,6 +9,7 @@
 /// `Corroborated` rows and never promotes automatically.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	Corroboration::Fn::Fn(&Dir).expect("corroboration");
@@ -31,6 +32,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Corroboration, RouteState};

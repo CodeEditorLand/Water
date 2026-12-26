@@ -6,6 +6,7 @@
 //!   contract applies.
 
 pub fn Fn(Graph:&Graph) -> Result<Classified, String> {
+
 	let Rules = Rules::Default::Fn();
 
 	let mut Surfaces:Vec<Surface_Evidence> = Vec::new();
@@ -20,6 +21,7 @@ pub fn Fn(Graph:&Graph) -> Result<Classified, String> {
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{

@@ -12,6 +12,7 @@
 #[cfg(unix)]
 #[repr(C)]
 pub(super) struct Struct {
+
 	/// Pathname of the shared object containing the address.
 	pub(super) dli_fname:*const c_char,
 

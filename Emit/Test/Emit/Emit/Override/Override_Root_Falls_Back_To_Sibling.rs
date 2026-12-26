@@ -11,6 +11,7 @@
 /// otherwise returns the direct path.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let WaterDir = Root.path().join("Water");
@@ -21,7 +22,9 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Override_Root::Fn(&WaterDir),
+
 		Direct,
+
 		"missing trees resolve to the direct path"
 	);
 
@@ -29,7 +32,9 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Override_Root::Fn(&WaterDir),
+
 		Sibling,
+
 		"sibling override tree is used when the direct tree is absent"
 	);
 
@@ -37,7 +42,9 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Override_Root::Fn(&WaterDir),
+
 		Direct,
+
 		"direct override tree wins over the sibling"
 	);
 }
@@ -45,4 +52,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

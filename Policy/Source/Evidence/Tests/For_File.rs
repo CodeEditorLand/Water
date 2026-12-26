@@ -11,11 +11,14 @@ pub fn Fn(
 
 	Path:&Path,
 ) -> Result<(Vec<Scenario>, Vec<Evidence>), String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		&Path.to_string_lossy(),
 	);
 
@@ -25,7 +28,9 @@ pub fn Fn(
 
 		return Err(format!(
 			"{}: parse errors: {}",
+
 			Path.display(),
+
 			Errors.join("; ")
 		));
 	}
@@ -36,7 +41,9 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use oxc_allocator::Allocator;
+
 use oxc_ast::ast::Program;
 
 use crate::{

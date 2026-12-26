@@ -9,10 +9,12 @@
 /// written.
 #[test]
 fn Fn() {
+
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+
 		Some(&[Surface]),
 	);
 
@@ -33,22 +35,33 @@ fn Fn() {
 	for (File, Text, Expected) in [
 		(
 			"Policy.json",
+
 			r#"{"surfaces":[{"Surface":"x","Effect":"Wrong","Strategy":"Fuzz","Skip":false,"Channel":""}]}"#,
+
 			"Policy_Invalid:effect:Wrong",
 		),
+
 		(
 			"Shortcuts.json",
+
 			r#"{"shortcuts":[{"Surface":"x","Provider":"Native","Kind":"wrong","Entries":[]}]}"#,
+
 			"Shortcuts_Invalid:kind:wrong",
 		),
+
 		(
 			"UI.json",
+
 			r#"{"scenarios":[{"Id":"x","Kind":"wrong","Command":"x"}]}"#,
+
 			"UI_Invalid:kind:wrong",
 		),
+
 		(
 			"Protocol.json",
+
 			r#"{"shapeMethods":[]}"#,
+
 			"Protocol_Invalid:shapeMethods",
 		),
 	] {
@@ -68,6 +81,7 @@ fn Fn() {
 
 		assert!(
 			!Wind.join("Configuration/Generated/SurfaceTable.ts").exists(),
+
 			"{File}: nothing must be written when a table is malformed"
 		);
 	}
@@ -76,4 +90,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

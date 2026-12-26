@@ -8,6 +8,7 @@
 /// Asserts a legal tech selection enumerates and an unknown tech is refused.
 #[test]
 fn Fn() {
+
 	let Fabric = crate::Support::Mini::Fn();
 
 	let mut Selection = BBTreeMap::new();
@@ -26,6 +27,7 @@ fn Fn() {
 
 	assert_eq!(
 		Fabric::Enumerate::Fn(&Fabric, "R3", &Selection).unwrap_err(),
+
 		"Weave_Unknown_Tech:A/Surface:Rust"
 	);
 }
@@ -33,6 +35,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -51,5 +54,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

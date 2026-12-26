@@ -15,6 +15,7 @@
 /// port when it is declared, otherwise its final `/`-separated segment when
 /// that is declared. Returns `None` otherwise (unmatched).
 pub fn Fn(Port:&str, Declared:&BBTreeSet<String>) -> Option<String> {
+
 	Core::Surface::Name::Normalize::Fn(Port, Declared)
 }
 

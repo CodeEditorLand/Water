@@ -13,6 +13,7 @@ pub(super) fn Fn(
 
 	Index:usize,
 ) -> Result<String, String> {
+
 	match Object.get(Key) {
 		Some(Value) => {
 			Value.as_str().map(str::to_string).ok_or_else(|| {

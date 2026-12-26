@@ -17,6 +17,7 @@ pub fn Fn<'a>(
 
 	Label:&str,
 ) -> Result<&'a Vec<Value>, String> {
+
 	Doc.get(Key).and_then(Value::as_array).ok_or_else(|| {
 		format!("Ledger_Malformed: {Label}: `{Key}` must be an array")
 	})

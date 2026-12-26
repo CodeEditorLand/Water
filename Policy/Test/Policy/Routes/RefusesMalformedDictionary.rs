@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Out = tempfile::tempdir().expect("temp out");
 
 	std::fs::write(Out.path().join("Dictionary.json"), "{ not json")
@@ -18,7 +19,9 @@ fn Fn() {
 	assert!(
 		Error.contains("Dictionary_Invalid")
 			&& Error.contains("Dictionary.json"),
+
 		"unexpected refusal: {}",
+
 		Error
 	);
 }

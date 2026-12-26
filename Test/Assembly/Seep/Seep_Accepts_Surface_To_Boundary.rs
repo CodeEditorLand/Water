@@ -9,13 +9,20 @@
 /// digest.
 #[test]
 fn Fn() {
+
 	let Row = Seep::Check::Fn(
 		&crate::Support::Mini::Fn(),
+
 		"A/Surface",
+
 		"B/Boundary",
+
 		"RPCProtocol",
+
 		&["Encode", "Trace"],
+
 		"flow-1",
+
 		0,
 	)
 	.unwrap();
@@ -28,6 +35,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -46,5 +54,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

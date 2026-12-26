@@ -7,6 +7,7 @@
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Struct {
+
 	/// Whether the callee's result is returned/used by the caller.
 	pub ReturnUsed:bool,
 
@@ -15,6 +16,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{

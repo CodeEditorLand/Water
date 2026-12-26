@@ -16,6 +16,7 @@
 /// Returns `WaterDir_Invalid` when the path is empty or exists as a
 /// non-directory.
 pub fn Fn(WaterDir:&Path) -> Result<(), String> {
+
 	if WaterDir.as_os_str().is_empty() {
 		return Err("WaterDir_Invalid".into());
 	}

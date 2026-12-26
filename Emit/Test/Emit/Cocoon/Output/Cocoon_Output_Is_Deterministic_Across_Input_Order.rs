@@ -9,6 +9,7 @@
 /// events and route rows arrive in a different order.
 #[test]
 fn Fn() {
+
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -34,6 +35,7 @@ fn Fn() {
 
 	std::fs::write(
 		WaterDir.join("Protocol.json"),
+
 		r#"{
   "proxyOrder": [
     "MainThreadThemingShape",
@@ -68,6 +70,7 @@ fn Fn() {
 
 	std::fs::write(
 		WaterDir.join("Harness/Events.json"),
+
 		r#"{
   "events": [
     {"Port":"ExtHostRPC/MainThreadCommandsShape"},
@@ -87,12 +90,14 @@ fn Fn() {
 
 	if let Some(Rows) =
 		Value.get_mut("surfaces").and_then(|Item| Item.as_array_mut())
+
 	{
 		Rows.reverse();
 	}
 
 	std::fs::write(
 		&Route,
+
 		serde_json::to_string_pretty(&Value).expect("serialize route"),
 	)
 	.expect("rewrite route");
@@ -101,13 +106,17 @@ fn Fn() {
 
 	assert_eq!(
 		First,
+
 		std::fs::read_to_string(&File).expect("read MainContext again"),
+
 		"MainContext.ts must be deterministic across input order"
 	);
 
 	assert_eq!(
 		First_Manifest,
+
 		std::fs::read_to_string(&Manifest).expect("read manifest again"),
+
 		".Water_Emit.json must be deterministic across input order"
 	);
 }
@@ -115,4 +124,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

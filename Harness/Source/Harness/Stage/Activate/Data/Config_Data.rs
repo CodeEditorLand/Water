@@ -8,6 +8,7 @@
 /// The `Configuration` data `ExtHostConfiguration.$initializeConfiguration`
 /// parses: six empty models, no folders and no configuration scopes.
 pub fn Fn() -> Value {
+
 	let Model = || json!({ "contents": {}, "keys": [], "overrides": [] });
 
 	json!({

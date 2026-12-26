@@ -12,6 +12,7 @@
 /// Exported `Model.API` functions keyed `Namespace.Name` (callables outside
 /// the language-feature ledger).
 pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
+
 	let mut Out:BBTreeSet<Surface::Type> = BBTreeSet::new();
 
 	for Item in Model.API.iter() {
@@ -26,6 +27,7 @@ pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::Identity::Surface;

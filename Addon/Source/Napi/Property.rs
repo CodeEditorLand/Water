@@ -27,6 +27,7 @@ pub unsafe fn Fn(
 
 	Name:&str,
 ) -> napi::Result<napi::sys::napi_value> {
+
 	let CName = std::ffi::CString::new(Name)
 		.map_err(|Error| napi::Error::from_reason(Error.to_string()))?;
 
@@ -35,8 +36,11 @@ pub unsafe fn Fn(
 	crate::Napi::Check::Fn(unsafe {
 		napi::sys::napi_get_named_property(
 			env,
+
 			Object,
+
 			CName.as_ptr(),
+
 			&mut Value,
 		)
 	})?;

@@ -9,6 +9,7 @@
 /// `extHost.protocol.ts` and keeps zero-method shapes at shape level only.
 #[test]
 fn Fn() {
+
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -20,10 +21,14 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(API, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Theming, "exact"),
 		],
+
 		Some(&[API, Main, Host, Theming]),
 	);
 
@@ -37,6 +42,7 @@ fn Fn() {
 
 	std::fs::write(
 		&Protocol,
+
 		r#"export interface ExtHostCommandsShape {
 	$executeCommand(commandId: string, ...args: any[]): Promise<unknown>;
 	$registerCommand(commandId: string): void;
@@ -67,7 +73,9 @@ export interface MainThreadThemingShape {
 
 	for Needle in [
 		"rpc MainThreadCommandsShape(RPCRequest) returns (RPCResponse);",
+
 		"rpc ExtHostCommandsShape(RPCRequest) returns (RPCResponse);",
+
 		"rpc MainThreadThemingShape(RPCRequest) returns (RPCResponse);",
 	] {
 		assert!(Proto.contains(Needle), "missing {Needle}: {Proto}");
@@ -77,11 +85,13 @@ export interface MainThreadThemingShape {
 		!Proto.lines().any(|Line| {
 			Line.trim_start().starts_with("rpc ") && Line.contains("__")
 		}),
+
 		"per-method rpcs are pruned; proto stays shape-level only: {Proto}"
 	);
 
 	assert!(
 		!Proto.contains("showInformationMessage"),
+
 		"non-RPC surface must not appear in Water.proto: {Proto}"
 	);
 
@@ -90,16 +100,21 @@ export interface MainThreadThemingShape {
 			< Proto
 				.find("rpc MainThreadCommandsShape(")
 				.expect("main thread shape"),
+
 		"shapes must be sorted: {Proto}"
 	);
 
 	// Re-running with reordered rows stays byte-identical.
 	crate::Support::Fixture::Write_Map::Fn(
 		&WaterDir,
+
 		&[
 			crate::Support::Fixture::Row::Fn(Theming, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
+
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
+
 			crate::Support::Fixture::Row::Fn(API, "exact"),
 		],
 	);
@@ -108,7 +123,9 @@ export interface MainThreadThemingShape {
 
 	assert_eq!(
 		std::fs::read_to_string(&ProtoPath).expect("proto again"),
+
 		Proto,
+
 		"Vine Water.proto with source methods must be deterministic"
 	);
 
@@ -118,4 +135,5 @@ export interface MainThreadThemingShape {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;
