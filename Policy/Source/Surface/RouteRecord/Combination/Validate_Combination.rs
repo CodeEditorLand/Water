@@ -120,13 +120,13 @@ pub(in crate::Surface::RouteRecord) fn Fn(
 				"TauriIPC"
 					| "TauriChannel"
 					| "TauriEvents"
-					| "VineGRPC"
-					| "VineGRPCWeb"
+					| "VinegRPC"
+					| "VinegRPCWeb"
 			) {
 				return Err(format!(
 					"Invalid_Route: Transport={}: Shell=Tauri requires \
-					 Transport=TauriIPC, TauriChannel, TauriEvents, VineGRPC \
-					 or VineGRPCWeb",
+					 Transport=TauriIPC, TauriChannel, TauriEvents, VinegRPC \
+					 or VinegRPCWeb",
 					Transport
 				));
 			}
@@ -143,11 +143,11 @@ pub(in crate::Surface::RouteRecord) fn Fn(
 		}
 
 		if Shell == "Browser" {
-			if !matches!(Transport, "WebSocketDirect" | "VineGRPCWeb" | "None")
+			if !matches!(Transport, "WebSocketDirect" | "VinegRPCWeb" | "None")
 			{
 				return Err(format!(
 					"Invalid_Route: Transport={}: Shell=Browser requires \
-					 Transport=WebSocketDirect, VineGRPCWeb or None",
+					 Transport=WebSocketDirect, VinegRPCWeb or None",
 					Transport
 				));
 			}

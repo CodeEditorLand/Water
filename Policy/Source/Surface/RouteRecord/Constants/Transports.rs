@@ -12,8 +12,8 @@ pub const Const:[&str; 9] = [
 	"TauriChannel",
 	"TauriEvents",
 	"WebSocketDirect",
-	"VineGRPC",
-	"VineGRPCWeb",
+	"VinegRPC",
+	"VinegRPCWeb",
 	"ElectronIPC",
 	"None",
 ];

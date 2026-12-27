@@ -17,9 +17,9 @@ pub const Const:[&str; 6] = [
 	"Workbench=Static, Bundled or Sky requires ExtensionHost not ServerNode; \
 	 Shell=Electron is invalid",
 	"Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents, \
-	 VineGRPC or VineGRPCWeb; TauriEvents requires Workbench=Sky",
+	 VinegRPC or VinegRPCWeb; TauriEvents requires Workbench=Sky",
 	"Shell=Browser with Workbench=Static, Bundled or Sky requires \
-	 Transport=WebSocketDirect, VineGRPCWeb or None; Shell=Node requires \
+	 Transport=WebSocketDirect, VinegRPCWeb or None; Shell=Node requires \
 	 Transport=WebSocketDirect or None; ExtensionHost=CocoonNode requires \
 	 WebSocketDirect when Transport=None",
 ];
