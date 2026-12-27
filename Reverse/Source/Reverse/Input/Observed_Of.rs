@@ -28,15 +28,14 @@ pub(in crate::Reverse) fn Fn(
 	let mut Unmatched:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Index, Row) in Rows.iter().enumerate() {
-		let Port = Hosted::JSON::Field::Str::Fn(Row, "Port").ok_or_else(
-			|| {
+		let Port =
+			Hosted::JSON::Field::Str::Fn(Row, "Port").ok_or_else(|| {
 				format!(
 					"{}: event {} missing string `Port`",
 					Path.display(),
 					Index
 				)
-			},
-		)?;
+			})?;
 
 		if Port.is_empty() {
 			return Err(format!(

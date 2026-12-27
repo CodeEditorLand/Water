@@ -13,8 +13,6 @@
 //! - Unkeyed and not constant-time; does not verify or compare digests.
 
 /// Returns the lowercase hex sha256 digest of `Text`.
-pub fn Fn(Text:&str) -> String {
-	Hosted::Digest::Bytes::Fn(Text.as_bytes())
-}
+pub fn Fn(Text:&str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
 
 use sha2::Digest as _;

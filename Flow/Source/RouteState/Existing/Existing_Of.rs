@@ -50,16 +50,14 @@ pub(in crate::RouteState) fn Fn(
 					)
 				})?;
 
-			if Hosted::JSON::Field::Str::Fn(Row, "State").ok_or_else(
-				|| {
-					format!(
-						"RouteState refused: {}: existing row {} missing \
+			if Hosted::JSON::Field::Str::Fn(Row, "State").ok_or_else(|| {
+				format!(
+					"RouteState refused: {}: existing row {} missing \
 						 string `State`",
-						Path.display(),
-						Index
-					)
-				},
-			)? != State_Name(State::ProductTile)
+					Path.display(),
+					Index
+				)
+			})? != State_Name(State::ProductTile)
 			{
 				continue;
 			}

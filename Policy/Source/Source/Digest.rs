@@ -18,9 +18,7 @@ pub mod Inputs;
 pub mod Text;
 
 /// Lowercase hex sha256 over bytes.
-pub fn Hex(Bytes:&[u8]) -> String {
-	Hosted::Digest::Bytes::Fn(Bytes)
-}
+pub fn Hex(Bytes:&[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }
 
 use sha2::Digest as _;
 

@@ -34,7 +34,7 @@ pub(in super::super::super) fn Fn(
 
 	for Item in List {
 		let Surface =
-			Hosted::JSON::Field::Str::Fn(Item, "Surface").unwrap_or("");
+			Hosted::JSON::Field::Str::Fn(&Item, "Surface").unwrap_or("");
 
 		if Surface.is_empty()
 			|| Item
@@ -47,7 +47,7 @@ pub(in super::super::super) fn Fn(
 		}
 
 		let Kind =
-			Hosted::JSON::Field::Str::Fn(Item, "Kind").unwrap_or("pure");
+			Hosted::JSON::Field::Str::Fn(&Item, "Kind").unwrap_or("pure");
 
 		let Row = Out.entry(Surface.to_string()).or_insert_with(|| {
 			ShortcutRow::Struct {
@@ -69,7 +69,7 @@ pub(in super::super::super) fn Fn(
 
 		for Entry in Entries {
 			let Args =
-				Hosted::JSON::Field::Str::Fn(Entry, "Args").unwrap_or("");
+				Hosted::JSON::Field::Str::Fn(&Entry, "Args").unwrap_or("");
 
 			if Args.is_empty() {
 				continue;

@@ -43,10 +43,10 @@ pub(super) fn Fn(Ledger:&mut Value) -> Result<(usize, usize), String> {
 			.filter(|Item| !Item.trim().is_empty())
 			.ok_or_else(|| "Promotion refused: Surface_Missing".to_string())?;
 
-		let State_Text =
-			Hosted::JSON::Field::Str::Fn(Row, "State").ok_or_else(
-				|| format!("Promotion refused: State_Missing: {Surface}"),
-			)?;
+		let State_Text = Hosted::JSON::Field::Str::Fn(Row, "State")
+			.ok_or_else(|| {
+				format!("Promotion refused: State_Missing: {Surface}")
+			})?;
 
 		Lists
 			.entry(

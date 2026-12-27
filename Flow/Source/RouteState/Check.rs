@@ -81,10 +81,10 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 		Last = Some(Surface.to_string());
 
-		let State_Name_Value =
-			Hosted::JSON::Field::Str::Fn(Row, "State").ok_or_else(
-				|| format!("RouteState refused: row {Surface} missing State"),
-			)?;
+		let State_Name_Value = Hosted::JSON::Field::Str::Fn(Row, "State")
+			.ok_or_else(|| {
+				format!("RouteState refused: row {Surface} missing State")
+			})?;
 
 		let State = State_Parse(State_Name_Value).ok_or_else(|| {
 			format!(
