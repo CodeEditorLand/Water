@@ -18,7 +18,10 @@ impl Struct {
 		let Target = Arc::clone(&Collected);
 
 		let Sink:super::super::Sink::Type = Box::new(move |Diagnostic| {
-			Target.lock().unwrap().push(super::super::Record::Fn(&Diagnostic));
+			Target
+				.lock()
+				.unwrap_or_else(Hosted::Poison::Recover::Fn)
+				.push(super::super::Record::Fn(&Diagnostic));
 		});
 
 		Self { Inner:sys::new_system(), Collected, Sink }

@@ -39,7 +39,11 @@ pub async fn Fn(
 	let User = WaterDir.join("Harness").join("Server").join("User");
 
 	for Sub in ["globalStorage", "logs", "workspaceStorage"] {
-		let _ = std::fs::create_dir_all(User.join(Sub));
+		let Dir = User.join(Sub);
+
+		std::fs::create_dir_all(&Dir).map_err(|Error| {
+			format!("create directory {}: {Error}", Dir.display())
+		})?;
 	}
 
 	let InitData = Activate::Data::Init_Data::Fn(

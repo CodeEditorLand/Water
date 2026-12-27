@@ -74,9 +74,7 @@ pub(in crate::Harness::Process::Supervisor) async fn Fn(
 		Out.push((
 			Target,
 			if Items.is_empty() {
-				LastRaw[Index].take().unwrap_or_else(|| {
-					serde_json::to_string(&json!([])).unwrap()
-				})
+				LastRaw[Index].take().unwrap_or_else(|| "[]".to_string())
 			} else {
 				serde_json::to_string(&Items)
 					.unwrap_or_else(|_| "[]".to_string())

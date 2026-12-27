@@ -55,7 +55,11 @@ pub fn Fn(Dir:&Path) -> Result<serde_json::Value, String> {
 
 	let Succeeded = Result.status == ExitStatus::Success;
 
-	let Diagnostics = System.Collected.lock().unwrap().clone();
+	let Diagnostics = System
+		.Collected
+		.lock()
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
+		.clone();
 
 	let Report = serde_json::json!({
 		"count": Diagnostics.len(),

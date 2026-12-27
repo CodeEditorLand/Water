@@ -9,9 +9,8 @@
 pub fn Fn(Path:&Path) -> Value {
 	let (Authority, Text) = URI_Components::Fn(Path);
 
-	let External = reqwest::Url::from_file_path(Path)
-		.map(|URL| URL.to_string())
-		.unwrap_or_else(|_| format!("file://{}{}", Authority, Text));
+	let External = Hosted::URL::Try_From_Path::Fn(Path)
+		.unwrap_or_else(|| format!("file://{}{}", Authority, Text));
 
 	json!({
 		"$mid": 1,

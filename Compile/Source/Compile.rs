@@ -41,7 +41,12 @@ pub(super) fn Fn(
 
 	let _ = std::fs::remove_dir_all(&Out);
 
-	let _ = std::fs::create_dir_all(&Out);
+	std::fs::create_dir_all(&Out).map_err(|Error| {
+		syn::Error::new(
+			Literal.span(),
+			format!("create {}: {Error}", Out.display()),
+		)
+	})?;
 
 	let mut Config = Rest::Configuration::Request::Compiler::Struct::default();
 
