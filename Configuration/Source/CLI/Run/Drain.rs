@@ -75,9 +75,7 @@ pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 					.get("Error")
 					.and_then(|Item| Item.as_bool())
 					.unwrap_or(false),
-				Flow:Value
-					.get("Flow")
-					.and_then(|Item| Item.as_str())
+				Flow:Hosted::JSON::Field::Str::Fn(&Value, "Flow")
 					.unwrap_or("flow")
 					.into(),
 				Stack,
