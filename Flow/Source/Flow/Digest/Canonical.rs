@@ -63,7 +63,9 @@ pub fn Fn(Name:&str, Path:&Path) -> Result<Vec<u8>, String> {
 					continue;
 				}
 
-				if let Some(Port) = Port {
+				if let Some(Port) =
+					Hosted::JSON::Field::Str::Fn(Row, "Port")
+				{
 					if !Port.is_empty() {
 						Ports.insert(Port.to_string());
 					}

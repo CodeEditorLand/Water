@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Repo:&Path) -> Result<(Inventory::Dts::Struct,
-//!   Vec<Shape::Method::Struct>, Inventory::Protocol::Struct), String>`: parses
-//!   `vscode.d.ts`, the language-feature sources and `extHost.protocol.ts` with
-//!   the OXC schema parser.
+//!   Vec<Shape::Method::Struct>, Vec<Schema::Schema::API::Struct>,
+//!   Inventory::Protocol::Struct), String>`: parses `vscode.d.ts`, the
+//!   language-feature sources and `extHost.protocol.ts` with the OXC schema
+//!   parser, plus the schema `API` functions from `vscode.d.ts`.
 //! - `MUST` refuse a missing or unreadable source with the file label
 //!   (mechanism: `Result` from `Hosted::File::Read::Fn` mapped to `String`).
 //!
@@ -20,6 +21,7 @@ pub(super) fn Fn(
 	(
 		Schema::Schema::Inventory::Dts::Struct,
 		Vec<Schema::Schema::Shape::Method::Struct>,
+		Vec<Schema::Schema::API::Struct>,
 		Schema::Schema::Inventory::Protocol::Struct,
 	),
 	String,
@@ -58,6 +60,11 @@ pub(super) fn Fn(
 		Vec::new()
 	};
 
+	// `vscode.d.ts` also declares bare namespaces (`namespace comments`), whose
+	// functions the Dts inventory does not list as exported surfaces; the
+	// schema API parser includes them so the dictionary stays complete.
+	let API = Schema::Schema::Parse::API::Fn(&DtsPath)?;
+
 	let ProtocolPath =
 		Repo.join("src/vs/workbench/api/common/extHost.protocol.ts");
 
@@ -67,6 +74,7 @@ pub(super) fn Fn(
 	Ok((
 		Dts,
 		Methods,
+		API,
 		Schema::Schema::Inventory::Parse::Protocol::Fn(
 			&ProtocolText,
 			&ProtocolPath,

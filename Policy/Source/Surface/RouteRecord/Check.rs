@@ -46,7 +46,7 @@ pub fn Fn() -> Result<(), String> {
 
 	let mut Numbers:Vec<usize> = Vec::new();
 
-	for Row in Rows::Fn().into_iter().filter(|Row| Row.Kind == "Route") {
+	for Row in Rows().into_iter().filter(|Row| Row.Kind == "Route") {
 		if !Seen.insert(Row.ID.clone()) {
 			Violations
 				.push(format!("named route `{}` is declared twice", Row.ID));

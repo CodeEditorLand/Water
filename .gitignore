@@ -49,3 +49,40 @@ Thumbs.db
 
 # Test fixture logs are tracked source
 !Node/Test/Assets/*.log
+
+Water.redb
+Harness/Events.redb
+Harness/Events.json
+
+# Generated Water ledgers and harness evidence are machine-ephemeral and can
+# contain local editor paths, usernames or session state. Regenerate, never commit.
+/Policy.json
+/Summary.json
+/Coverage.json
+/Corroboration.json
+/RouteState.json
+/Dictionary.json
+/Fabric.json
+/Parameters.json
+/Promoter.json
+/Protocol.json
+/Schema.json
+/SurfaceTable.json
+/SurfaceTable.rs
+/SurfaceTable.ts
+/Tile/
+/Map/Mountain.json
+/UI.json
+/Harness/CDP.json
+/Harness/Environment/
+
+# Machine-local runtime state, databases, debug symbols and notes.
+*.redb
+*.sqlite
+*.sqlite3
+*.db
+*.pdb
+*.dmp
+*.node
+.notes/
+.inspections/

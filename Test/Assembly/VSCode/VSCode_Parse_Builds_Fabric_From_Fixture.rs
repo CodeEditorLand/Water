@@ -30,7 +30,9 @@ fn Fn() {
 	std::fs::write(
 		Root.join("src/vscode-dts/vscode.d.ts"),
 		"declare module 'vscode' {\n	export namespace workspace {\n		export \
-		 function openTextDocument(uri: Uri): Thenable<TextDocument>;\n	}\n}\n",
+		 function openTextDocument(uri: Uri): Thenable<TextDocument>;\n	}\n	\
+		 namespace comments {\n		export function createCommentController(id: \
+		 string, label: string): CommentController;\n	}\n}\n",
 	)
 	.unwrap();
 
@@ -58,7 +60,7 @@ fn Fn() {
 
 	assert_eq!(Report.Namespaces, 1);
 
-	assert_eq!(Report.Members, 1);
+	assert_eq!(Report.Members, 2);
 
 	assert_eq!(Report.Shapes, 1);
 
@@ -92,6 +94,15 @@ fn Fn() {
 			.Port
 			.iter()
 			.any(|Item| Item.ID == "VSCodeAPI/workspace/openTextDocument")
+	);
+
+	assert!(
+		Report
+			.Fabric
+			.Port
+			.iter()
+			.any(|Item| Item.ID == "VSCodeAPI/comments/createCommentController"),
+		"bare namespace API function must be a dictionary surface"
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);

@@ -129,7 +129,15 @@ fn Fn() {
 				Target:vec![],
 			}],
 
-			API:vec![],
+			API:vec![Schema::Schema::API::Struct {
+				Namespace:"comments".to_string(),
+
+				Name:"createCommentController".to_string(),
+
+				Params:vec![],
+
+				Returns:"CommentController".to_string(),
+			}],
 
 			Types:Default::default(),
 		})
@@ -165,6 +173,7 @@ fn Fn() {
 		"VSCodeAPI/workspace/openTextDocument",
 		"VSCodeAPI/env/appName",
 		"VSCodeAPI/languages/registerHoverProvider",
+		"VSCodeAPI/comments/createCommentController",
 		"ExtHostRPC/MainThreadCommandsShape",
 	] {
 		assert!(

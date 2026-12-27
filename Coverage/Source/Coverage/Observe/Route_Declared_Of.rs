@@ -5,8 +5,9 @@
 //! - `Fn(WaterDir, Model, Dictionary) -> BBTreeSet<String>`: candidate surfaces
 //!   from the dictionary plus schema namespace methods and exported API
 //!   functions, keyed by their exact `VSCodeAPI/<ns>/<name>` path; also
-//!   `Protocol.json` shapes (`shapeSignatures`, falling back to `shapeMethods`
-//!   keys) as `ExtHostRPC/<Shape>`.
+//!   `Protocol.json` canonical RPC shapes (`shapeNames` union `proxyOrder`,
+//!   falling back to `shapeSignatures`/`shapeMethods` keys for older ledgers)
+//!   as `ExtHostRPC/<Shape>`.
 //!
 //! ## Limits
 //!
@@ -27,20 +28,48 @@ pub(crate) fn Fn(
 
 	if let Ok(Text) = Hosted::File::Read::Fn(&Protocol_Path) {
 		if let Ok(Value) = Hosted::JSON::Parse::Fn(&Text) {
-			// `shapeSignatures` covers every `*Shape` interface (including
-			// digit-suffixed shapes); `shapeMethods` is the fallback when a
-			// producer writes only the exact `$` method lists.
-			let Shapes = Value
-				.get("shapeSignatures")
-				.and_then(|Item| Item.as_object())
-				.or_else(|| {
-					Value.get("shapeMethods").and_then(|Item| Item.as_object())
-				});
+			// Canonical RPC surfaces are the plain `shapeNames` plus the
+			// `MainContext` `proxyOrder` proxies. Rich `shapeSignatures` also
+			// lists non-proxy digit-suffixed ExtHost interfaces, so use it (or
+			// `shapeMethods`) only as a fallback for older ledgers.
+			let mut Shapes:BBTreeSet<String> = BBTreeSet::new();
 
-			if let Some(Shapes) = Shapes {
-				for Shape in Shapes.keys() {
-					Insert::Fn(&mut Out, &format!("ExtHostRPC/{Shape}"));
+			let mut Canonical = false;
+
+			for Key in ["shapeNames", "proxyOrder"] {
+				if let Some(Items) = Value.get(Key).and_then(|Item| Item.as_array())
+				{
+					Canonical = true;
+
+					for Item in Items {
+						if let Some(Name) = Item
+							.as_str()
+							.filter(|Name| !Name.trim().is_empty())
+						{
+							Shapes.insert(Name.to_string());
+						}
+					}
 				}
+			}
+
+			if !Canonical {
+				if let Some(Map) = Value
+					.get("shapeSignatures")
+					.and_then(|Item| Item.as_object())
+					.or_else(|| {
+						Value.get("shapeMethods").and_then(|Item| Item.as_object())
+					})
+				{
+					for Shape in Map.keys() {
+						if !Shape.trim().is_empty() {
+							Shapes.insert(Shape.clone());
+						}
+					}
+				}
+			}
+
+			for Shape in Shapes.iter() {
+				Insert::Fn(&mut Out, &format!("ExtHostRPC/{Shape}"));
 			}
 		}
 	}

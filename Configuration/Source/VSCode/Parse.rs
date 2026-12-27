@@ -18,7 +18,11 @@
 //!   `<Land>/Dependency/Microsoft/Dependency/Editor`, so Land is four levels
 //!   up); it never reads facts from a hard-coded checkout path.
 //! - `MUST` build `Port`/`Wire` rows for each `VSCodeAPI/<Namespace>/<Name>`
-//!   surface and each `ExtHostRPC/<Shape>` surface, wired to
+//!   surface (the `vscode.d.ts` inventory plus every schema `languages`
+//!   method and every schema `API` function) and each `ExtHostRPC/<Shape>`
+//!   surface (every plain shape name plus every `MainContext` `proxyOrder`
+//!   shape, so digit-suffixed proxies such as `MainThreadChatAgentsShape2`
+//!   are covered), wired to
 //!   `Boundary/RPCProtocol` → `Host/ExtHost` → `Capability/OS`, plus
 //!   `Node/<builtin>` surfaces for the fixed builtin list.
 //! - `MUST` produce one weave `R3` via `Fabric::Enumerate::Fn` with one
@@ -75,7 +79,7 @@ mod CountDirs;
 /// when `vscode.d.ts` or `extHost.protocol.ts` cannot be read on the fallback
 /// path, or when `Fabric::Enumerate` rejects the generated weave.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
-	let (Dts, Methods, Protocol) = match Facts::Fn(Repo) {
+	let (Dts, Methods, API, Protocol) = match Facts::Fn(Repo) {
 		Some(Dir) => {
 			let Dts:Schema::Schema::Inventory::Dts::Struct =
 				Read_Fact::Fn(&Dir, "vscode-dts.json")?;
@@ -86,7 +90,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 			let Model:Schema::Schema::Shape::Model::Struct =
 				Read_Fact::Fn(&Dir, "vscode-schema.json")?;
 
-			(Dts, Model.Methods, Table.Inventory)
+			(Dts, Model.Methods, Model.API, Table.Inventory)
 		},
 
 		None => Fallback::Fn(Repo)?,
@@ -116,9 +120,42 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		}
 	}
 
+	// The Dts inventory records exported namespaces only, while `vscode.d.ts`
+	// declares some API namespaces bare (`namespace comments { ... }`). The
+	// schema model's `API` includes functions from both exported and bare
+	// namespaces, so union those API surfaces into the fabric too; otherwise
+	// the dictionary omits declared surfaces such as
+	// `VSCodeAPI/comments/createCommentController` and Emit refuses the
+	// authored override rows that reference them.
+	for Function in API.iter() {
+		if Function.Namespace.is_empty() || Function.Name.is_empty() {
+			continue;
+		}
+
+		if Known
+			.insert(format!("VSCodeAPI/{}/{}", Function.Namespace, Function.Name))
+		{
+			Surface.push((Function.Namespace.clone(), Function.Name.clone()));
+		}
+	}
+
 	let Shapes = Protocol.Shapes;
 
-	let ShapeNames = Protocol.Shape_Names.clone();
+	let mut ShapeNames = Protocol.Shape_Names.clone();
+
+	let mut Known_Shapes:BBTreeSet<String> =
+		ShapeNames.iter().cloned().collect();
+
+	// `Shape_Names` holds only plain `*Shape` interface names; digit-suffixed
+	// MainContext proxies such as `MainThreadChatAgentsShape2` are recorded in
+	// `Proxy_Order` and must be dictionary/fabric surfaces too.
+	for Shape in Protocol.Proxy_Order.iter() {
+		if Shape.is_empty() || !Known_Shapes.insert(Shape.clone()) {
+			continue;
+		}
+
+		ShapeNames.push(Shape.clone());
+	}
 
 	let DollarMethods = Protocol.Dollar_Methods;
 
