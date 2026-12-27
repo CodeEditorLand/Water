@@ -8,9 +8,9 @@
 impl<'a> Visit<'a> for Struct<'a> {
 	/// Records named, default and namespace imports with their type-only flag.
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
-		let Source = It.source.value.as_str().map(|Each| Each.to_string());
-
-		if let Some(Source) = Source {
+		if let Some(Source) =
+			It.source.value.as_str().map(|Each| Each.to_string())
+		{
 			let Type_Only = matches!(
 				It.import_kind,
 				oxc_ast::ast::ImportOrExportKind::Type
@@ -281,9 +281,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 				self.Module.Proxy_Bindings.insert(Name.clone(), Key);
 			}
 
-			let Inferred = Infer_Var_Init(Init);
-
-			if let Some(Inferred) = Inferred {
+			if let Some(Inferred) = Infer_Var_Init(Init) {
 				self.Module.Vars.insert(Name.clone(), Inferred);
 			} else if let Some(Annotation) = &It.type_annotation {
 				if let Some(Type) =

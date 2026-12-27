@@ -113,9 +113,10 @@ pub fn Fn() -> Result<(), String> {
 
 	Numbers.sort_unstable();
 
-	let Expected:Vec<usize> = (1..=Numbers.len()).collect();
-
-	if Numbers != Expected {
+	if Numbers != {
+		let Eliminated:Vec<usize> = (1..=Numbers.len()).collect();
+		Eliminated
+	} {
 		Violations.push(format!(
 			"named route ids are not the contiguous sequence R1..R{}",
 			Numbers.len()
