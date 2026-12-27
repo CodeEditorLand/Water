@@ -343,9 +343,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						println!(
 							"route {} -> promotion promoted {} ProductTile {} \
 							 total {} -> {}/RouteState.json",
-							Value
-								.get("gate")
-								.and_then(|Item| Item.as_str())
+							Hosted::JSON::Field::Str::Fn(&Value, "gate")
 								.unwrap_or(""),
 							Field("promoted"),
 							Field("productTile"),
@@ -560,10 +558,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							.and_then(|Item| Item.as_u64())
 							.unwrap_or(0);
 
-						let Digest = Item
-							.get("digest")
-							.and_then(|Item| Item.as_str())
-							.unwrap_or("");
+						let Digest =
+							Hosted::JSON::Field::Str::Fn(Item, "digest")
+								.unwrap_or("");
 
 						let Coverage =
 							Item.get("coverage").cloned().unwrap_or_default();
@@ -594,10 +591,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						);
 
 						if let Some(Live_Item) = Item.get("live") {
-							let Exit = Live_Item
-								.get("exit")
-								.and_then(|Item| Item.as_str())
-								.unwrap_or("");
+							let Exit =
+								Hosted::JSON::Field::Str::Fn(Live_Item, "exit")
+									.unwrap_or("");
 
 							println!(
 								"  pass {} live events={} exit={}",
@@ -637,15 +633,12 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 					);
 
 					for Item in Checks.iter() {
-						let Name = Item
-							.get("name")
-							.and_then(|Item| Item.as_str())
+						let Name = Hosted::JSON::Field::Str::Fn(Item, "name")
 							.unwrap_or("");
 
-						let Detail = Item
-							.get("detail")
-							.and_then(|Item| Item.as_str())
-							.unwrap_or("");
+						let Detail =
+							Hosted::JSON::Field::Str::Fn(Item, "detail")
+								.unwrap_or("");
 
 						println!(
 							"  [{}] {}: {}",
@@ -684,9 +677,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				Ok(Value) => {
 					println!(
 						"docs digest={} -> {}/GOALS.md",
-						Value
-							.get("digest")
-							.and_then(|Item| Item.as_str())
+						Hosted::JSON::Field::Str::Fn(&Value, "digest")
 							.unwrap_or(""),
 						DocsDir.display()
 					);
@@ -743,10 +734,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						.map(|Items| Items.len())
 						.unwrap_or(0);
 
-					let ServerRoot = Value
-						.get("serverRoot")
-						.and_then(|Item| Item.as_str())
-						.unwrap_or("");
+					let ServerRoot =
+						Hosted::JSON::Field::Str::Fn(&Value, "serverRoot")
+							.unwrap_or("");
 
 					let Path = WaterDir.join("Harness").join("Events.json");
 
