@@ -16,7 +16,7 @@ pub(in crate::Parity::Comparison::UI) fn Fn(Path:&Path) -> String {
 		None => Text.strip_prefix(r"\\?\").unwrap_or(Text.as_ref()).to_string(),
 	};
 
-	Plain.replace('\\', "/")
+	Hosted::Path::Slash::Fn(&Plain)
 }
 
 use std::path::Path;

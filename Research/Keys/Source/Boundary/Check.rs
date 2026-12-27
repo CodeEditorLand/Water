@@ -36,7 +36,8 @@ pub fn Fn(LandRoot:&Path) -> Result<Report, String> {
 		for File in Files {
 			let Relative = File.strip_prefix(&Dir).unwrap_or(&File);
 
-			let Relative_Text = Relative.to_string_lossy().replace('\\', "/");
+			let Relative_Text =
+				Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 			let Name =
 				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");

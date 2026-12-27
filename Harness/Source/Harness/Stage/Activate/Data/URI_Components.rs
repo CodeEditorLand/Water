@@ -22,7 +22,7 @@ pub(super) fn Fn(Path:&Path) -> (String, String) {
 			None => Raw.strip_prefix(r"\\?\").unwrap_or(&Raw).to_string(),
 		};
 
-		let Slashed = Plain.replace('\\', "/");
+		let Slashed = Hosted::Path::Slash::Fn(&Plain);
 
 		if let Some(Rest) = Slashed.strip_prefix("//") {
 			match Rest.split_once('/') {

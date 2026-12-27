@@ -47,7 +47,7 @@ pub fn Fn(WaterDir:&Path) -> Vec<String> {
 				.into_iter()
 				.filter_map(|Item| {
 					Item.strip_prefix(WaterDir).ok().map(|Relative| {
-						Relative.to_string_lossy().replace('\\', "/")
+						Hosted::Path::Slash::Fn(&Relative.to_string_lossy())
 					})
 				})
 				.collect();

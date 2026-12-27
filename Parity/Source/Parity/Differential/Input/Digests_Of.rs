@@ -17,7 +17,7 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	let Relative = Events
 		.strip_prefix(WaterDir)
-		.map(|Item| Item.to_string_lossy().replace('\\', "/"))
+		.map(|Item| Hosted::Path::Slash::Fn(&Item.to_string_lossy()))
 		.unwrap_or_else(|_| Events.to_string_lossy().to_string());
 
 	Digests.insert(Relative, Hosted::Digest::File::Fn(Events)?);
