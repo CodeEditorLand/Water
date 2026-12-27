@@ -15,7 +15,7 @@
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// sha256 over the schema source files.
-	#[serde(rename = "fileSha")]
+	#[serde(rename = "fileSha", alias = "fileSHA")]
 	pub File_SHA:String,
 
 	/// Parser/rules version that produced the model.

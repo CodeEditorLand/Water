@@ -40,7 +40,7 @@ pub(in crate::RouteState) fn Fn(
 			.map(String::from);
 
 		let Effect =
-			Row.get("Effect").and_then(|Item| Item.as_str()).map(String::from);
+			Hosted::JSON::Field::Str::Fn(Row, "Effect").map(String::from);
 
 		let Skip =
 			Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)

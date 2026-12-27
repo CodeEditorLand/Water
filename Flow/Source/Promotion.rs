@@ -114,7 +114,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			let Row = &mut Surfaces[*At];
 
 			let State_Text =
-				Row.get("State").and_then(|Item| Item.as_str()).ok_or_else(
+				Hosted::JSON::Field::Str::Fn(Row, "State").ok_or_else(
 					|| format!("Promotion refused: State_Missing: {Surface}"),
 				)?;
 

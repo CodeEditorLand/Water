@@ -42,10 +42,10 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 
 	Hosted::File::WriteChanged::Fn(&Path, &Body)?;
 
-	let Digest = sha2::Sha256::digest(Body.as_bytes());
+	let Digest = Hosted::Digest::Bytes::Fn(Body.as_bytes());
 
 	Ok(
-		json!({ "digest": crate::Flow::Digest::Hex::Fn(&Digest), "path": Path.display().to_string(), "text": Body }),
+		json!({ "digest": Digest, "path": Path.display().to_string(), "text": Body }),
 	)
 }
 

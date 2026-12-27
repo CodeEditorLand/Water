@@ -65,7 +65,9 @@ pub async fn Fn(
 				return Err("Inspector_Timeout".into());
 			}
 
-			eprintln!("ext host target not found before deadline");
+			Hosted::BestEffort_Stderr!(
+				"ext host target not found before deadline"
+			);
 
 			break;
 		}

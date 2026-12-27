@@ -30,13 +30,13 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 
 	for Row in Rows {
 		if !(Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
-			|| Row.get("Strategy").and_then(|Item| Item.as_str())
+			|| Hosted::JSON::Field::Str::Fn(Row, "Strategy")
 				== Some("Skip"))
 		{
 			continue;
 		}
 
-		if let Some(Name) = Row.get("Surface").and_then(|Item| Item.as_str()) {
+		if let Some(Name) = Hosted::JSON::Field::Str::Fn(Row, "Surface") {
 			Insert::Fn(&mut Out, Name);
 		}
 	}

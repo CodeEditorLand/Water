@@ -33,7 +33,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		Out.insert(
 			Name.to_string(),
-			Value::String(Hex::Fn(&sha2::Sha256::digest(&Bytes))),
+			Value::String(Hosted::Digest::Bytes::Fn(&Bytes)),
 		);
 	}
 

@@ -40,7 +40,7 @@ pub async fn Fn(Target:&[String], Root:&Path) -> Result<(), String> {
 		let mut Count = 0usize;
 
 		for Value in Items.iter() {
-			let Some(Port) = Value.get("Port").and_then(|Item| Item.as_str())
+			let Some(Port) = Hosted::JSON::Field::Str::Fn(Value, "Port")
 			else {
 				continue;
 			};

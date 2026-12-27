@@ -54,7 +54,10 @@ pub fn Disable_Stub_Vsda(ServerRoot:&Path) -> Result<(), String> {
 	std::fs::rename(&Vsda, &Disabled)
 		.map_err(|Error| format!("ExtHost_Prepare_Failed: {}", Error))?;
 
-	eprintln!("disabled stub vsda module at {}", Vsda.display());
+	Hosted::BestEffort_Stderr!(
+		"disabled stub vsda module at {}",
+		Vsda.display()
+	);
 
 	Ok(())
 }

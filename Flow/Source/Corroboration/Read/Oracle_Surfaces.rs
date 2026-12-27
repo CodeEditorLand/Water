@@ -30,7 +30,7 @@ pub(in crate::Corroboration) fn Fn(
 	let mut Tokens:BBTreeSet<String> = BBTreeSet::new();
 
 	for Case in Cases {
-		if let Some(File) = Case.get("file").and_then(|Item| Item.as_str()) {
+		if let Some(File) = Hosted::JSON::Field::Str::Fn(Case, "file") {
 			let Leaf = File.rsplit('/').next().unwrap_or(File);
 
 			Tokens.insert(Normalize_Oracle(
@@ -38,7 +38,7 @@ pub(in crate::Corroboration) fn Fn(
 			));
 		}
 
-		if let Some(Suite) = Case.get("suite").and_then(|Item| Item.as_str()) {
+		if let Some(Suite) = Hosted::JSON::Field::Str::Fn(Case, "suite") {
 			Tokens.insert(Normalize_Oracle(Suite));
 		}
 	}

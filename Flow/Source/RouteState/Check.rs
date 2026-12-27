@@ -82,7 +82,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 		Last = Some(Surface.to_string());
 
 		let State_Name_Value =
-			Row.get("State").and_then(|Item| Item.as_str()).ok_or_else(
+			Hosted::JSON::Field::Str::Fn(Row, "State").ok_or_else(
 				|| format!("RouteState refused: row {Surface} missing State"),
 			)?;
 
@@ -204,7 +204,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 		}
 
 		if State == State::ProductTile {
-			if Row.get("From").and_then(|Item| Item.as_str()).unwrap_or("")
+			if Hosted::JSON::Field::Str::Fn(Row, "From").unwrap_or("")
 				== State_Name(State::DriverCandidate)
 			{
 				return Err(format!(
@@ -229,7 +229,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 		}
 
 		if State == State::Corroborated {
-			if Row.get("From").and_then(|Item| Item.as_str()).unwrap_or("")
+			if Hosted::JSON::Field::Str::Fn(Row, "From").unwrap_or("")
 				== State_Name(State::DriverCandidate)
 			{
 				return Err(format!(
@@ -480,7 +480,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 			Route_Last = Some(ID.to_string());
 
 			let Status =
-				Row.get("Status").and_then(|Item| Item.as_str()).unwrap_or("");
+				Hosted::JSON::Field::Str::Fn(Row, "Status").unwrap_or("");
 
 			if !matches!(Status, "Valid" | "Invalid" | "Gate") {
 				return Err(format!(
@@ -489,7 +489,7 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 			}
 
 			let Route_State =
-				Row.get("State").and_then(|Item| Item.as_str()).unwrap_or("");
+				Hosted::JSON::Field::Str::Fn(Row, "State").unwrap_or("");
 
 			if !matches!(
 				Route_State,

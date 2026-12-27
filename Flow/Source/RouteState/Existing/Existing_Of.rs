@@ -50,7 +50,7 @@ pub(in crate::RouteState) fn Fn(
 					)
 				})?;
 
-			if Row.get("State").and_then(|Item| Item.as_str()).ok_or_else(
+			if Hosted::JSON::Field::Str::Fn(Row, "State").ok_or_else(
 				|| {
 					format!(
 						"RouteState refused: {}: existing row {} missing \
