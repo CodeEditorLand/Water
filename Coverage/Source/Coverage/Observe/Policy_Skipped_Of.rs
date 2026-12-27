@@ -23,12 +23,10 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {}", Path.display(), Error))?;
 
-	let Rows = Value
-		.get("surfaces")
-		.and_then(|Item| Item.as_array())
-		.ok_or_else(|| {
-			format!("{}: missing array `surfaces`", Path.display())
-		})?;
+	let Rows =
+		Value.get("surfaces").and_then(|Item| Item.as_array()).ok_or_else(
+			|| format!("{}: missing array `surfaces`", Path.display()),
+		)?;
 
 	for Row in Rows {
 		if !(Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)

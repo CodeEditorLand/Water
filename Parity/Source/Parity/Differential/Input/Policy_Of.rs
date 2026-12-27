@@ -26,11 +26,10 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 	let Value = Hosted::JSON::Parse::Fn(&Text)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 
-	let Surfaces = Value
-		.get("surfaces")
-		.and_then(Value::as_array)
-		.cloned()
-		.ok_or_else(|| format!("{}: missing array `surfaces`", Path.display()))?;
+	let Surfaces =
+		Value.get("surfaces").and_then(Value::as_array).cloned().ok_or_else(
+			|| format!("{}: missing array `surfaces`", Path.display()),
+		)?;
 
 	let mut Strategies:BBTreeMap<String, u64> = BBTreeMap::new();
 

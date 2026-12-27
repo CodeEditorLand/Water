@@ -33,9 +33,9 @@
 //!   unobservable union control union gap`; a control surface is never also a
 //!   gap) and `unmatched` stays verbatim (mechanism:
 //!   `Observe::Route_Declared_Of::Fn`, `Route_Gap`). Bucket precedence is
-//!   `observed` > `policySkipped` > `unobservable` > `gap`, with `control`
-//!   kept disjoint from every other bucket, so a surface present in several
-//!   evidence files is classified once.
+//!   `observed` > `policySkipped` > `unobservable` > `gap`, with `control` kept
+//!   disjoint from every other bucket, so a surface present in several evidence
+//!   files is classified once.
 //! - `MUST` read `<WaterDir>/Policy.json` `surfaces[].Surface` as the Policy
 //!   coverage set and compute `route/policyMissing` as every route-declared
 //!   surface absent from it, excluding `control` and `policySkipped`

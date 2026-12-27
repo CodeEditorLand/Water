@@ -115,6 +115,7 @@ pub fn Fn() -> Result<(), String> {
 
 	if Numbers != {
 		let Eliminated:Vec<usize> = (1..=Numbers.len()).collect();
+
 		Eliminated
 	} {
 		Violations.push(format!(
