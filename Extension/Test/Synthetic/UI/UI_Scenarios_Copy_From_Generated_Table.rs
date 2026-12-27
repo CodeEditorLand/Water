@@ -30,7 +30,7 @@ fn Fn() {
 			"scenarios": [
 				{
 					"Command": "water.hello",
-					"Id": "command:water.hello",
+					"ID": "command:water.hello",
 					"Kind": "command",
 					"Title": "Water Hello"
 				}

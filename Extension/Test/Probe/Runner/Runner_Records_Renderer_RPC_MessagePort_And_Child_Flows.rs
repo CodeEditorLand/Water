@@ -60,7 +60,7 @@ fn Fn() {
 		.and_then(Value::as_array)
 		.expect("runner events array");
 
-	let Parent_Pid =
+	let Parent_PID =
 		Value.get("pid").and_then(Value::as_u64).expect("parent PID");
 
 	// Renderer call under the active `flow/render` flow.
@@ -69,7 +69,7 @@ fn Fn() {
 			Events,
 			"VSCodeAPI/window/showInformationMessage",
 			"flow/render",
-			Some(Parent_Pid)
+			Some(Parent_PID)
 		)
 		.is_empty(),
 		"missing renderer event under flow/render"
@@ -81,7 +81,7 @@ fn Fn() {
 			Events,
 			"ExtHostRPC/ExtHostCommands/ping",
 			"flow/render",
-			Some(Parent_Pid)
+			Some(Parent_PID)
 		)
 		.is_empty(),
 		"missing direct RPC event under flow/render"
@@ -92,7 +92,7 @@ fn Fn() {
 		Events,
 		"ExtHostRPC/ExtHostCommands/ping",
 		"flow/render",
-		Some(Parent_Pid),
+		Some(Parent_PID),
 	)
 	.into_iter()
 	.find(|Each| {
@@ -109,7 +109,7 @@ fn Fn() {
 			Events,
 			"ExtHostRPC/MainThreadWindow/notify",
 			"flow/render",
-			Some(Parent_Pid)
+			Some(Parent_PID)
 		)
 		.is_empty(),
 		"missing remote RPC event under flow/render"
@@ -121,7 +121,7 @@ fn Fn() {
 			Events,
 			"MessagePort/postMessage",
 			"flow/render",
-			Some(Parent_Pid)
+			Some(Parent_PID)
 		)
 		.is_empty(),
 		"missing MessagePort event under flow/render"
@@ -133,7 +133,7 @@ fn Fn() {
 			Events,
 			"Node/child_process/fork",
 			"flow/child",
-			Some(Parent_Pid)
+			Some(Parent_PID)
 		)
 		.is_empty(),
 		"missing child_process fork event under flow/child"
@@ -146,7 +146,7 @@ fn Fn() {
 		.filter(|Each| {
 			Each.get("PID")
 				.and_then(Value::as_u64)
-				.is_some_and(|Pid| Pid != Parent_Pid)
+				.is_some_and(|PID| PID != Parent_PID)
 		})
 		.collect();
 
@@ -172,7 +172,7 @@ fn Fn() {
 		"child events missing wrapped builtin surfaces: {Child_Surfaces:?}"
 	);
 
-	let Flow_Pids:BBTreeSet<u64> = Events
+	let Flow_PIDs:BBTreeSet<u64> = Events
 		.iter()
 		.filter(|Each| {
 			Each.get("Flow").and_then(Value::as_str) == Some("flow/child")
@@ -181,8 +181,8 @@ fn Fn() {
 		.collect();
 
 	assert!(
-		Flow_Pids.len() >= 2 && Flow_Pids.contains(&Parent_Pid),
-		"flow/child did not span parent and child PIDs: {Flow_Pids:?}"
+		Flow_PIDs.len() >= 2 && Flow_PIDs.contains(&Parent_PID),
+		"flow/child did not span parent and child PIDs: {Flow_PIDs:?}"
 	);
 }
 

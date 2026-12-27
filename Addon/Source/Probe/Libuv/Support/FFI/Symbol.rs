@@ -1,4 +1,4 @@
-//! # Addon::Probe::Libuv::Support::Ffi::Symbol: one dlsym lookup as a typed pointer
+//! # Addon::Probe::Libuv::Support::FFI::Symbol: one dlsym lookup as a typed pointer
 
 /// Resolves one symbol from `Handle` as a `T` function pointer.
 #[cfg(unix)]

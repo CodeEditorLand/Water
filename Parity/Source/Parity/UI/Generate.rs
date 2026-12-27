@@ -32,7 +32,7 @@ pub fn Fn(Repo:&Path, WaterDir:&Path) -> Result<Value, String> {
 
 		for Scenario in Scenarios_From_Package::Fn(&Package) {
 			let Some(ID) =
-				Scenario.get("Id").and_then(Value::as_str).map(str::to_string)
+				Scenario.get("ID").and_then(Value::as_str).map(str::to_string)
 			else {
 				continue;
 			};

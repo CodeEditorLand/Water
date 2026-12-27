@@ -47,12 +47,12 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Second.pointer("/revision/fileSha").and_then(Value::as_str),
+		Second.pointer("/revision/fileSHA").and_then(Value::as_str),
 		Some(
 			First
-				.get("fileSha")
+				.get("fileSHA")
 				.and_then(Value::as_str)
-				.expect("fileSha")
+				.expect("fileSHA")
 				.to_string()
 				.as_str()
 		)
@@ -69,7 +69,7 @@ fn Fn() {
 	JSON::Write::Fn(
 		&Latest,
 		&json!({
-			"fileSha": Mutated.get("fileSha").cloned().unwrap_or_default(),
+			"fileSHA": Mutated.get("fileSHA").cloned().unwrap_or_default(),
 			"modelRevision": Mutated.get("modelRevision").cloned().unwrap_or_default(),
 			"parserVersion": Mutated.get("parserVersion").cloned().unwrap_or_default(),
 			"surfaces": Map,

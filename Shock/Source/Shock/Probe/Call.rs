@@ -52,7 +52,7 @@ pub async fn Fn(
 		.to_string();
 
 	if ObjectID.is_empty() {
-		return Err("No_Object_Id".into());
+		return Err("No_Object_ID".into());
 	}
 
 	let Second = crate::Shock::Request::Fn(

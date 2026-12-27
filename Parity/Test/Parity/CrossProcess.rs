@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - Declares `CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets`,
+//! - Declares `CrossProcess_Receipt_Records_Flows_PIDs_Kinds_And_Targets`,
 //!   `CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest`,
 //!   `CrossProcess_CDP_Port_Falls_Back_To_CDP_JSON`,
 //!   `CrossProcess_CDP_Rows_Already_In_Events_Are_Not_Double_Counted`; each
@@ -12,8 +12,8 @@
 //!
 //! - Nothing at this level: declaration file.
 
-#[path = "CrossProcess/CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets.rs"]
-pub mod CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets;
+#[path = "CrossProcess/CrossProcess_Receipt_Records_Flows_PIDs_Kinds_And_Targets.rs"]
+pub mod CrossProcess_Receipt_Records_Flows_PIDs_Kinds_And_Targets;
 
 #[path = "CrossProcess/CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest.rs"]
 pub mod CrossProcess_Receipt_Merges_CDP_Targets_Flows_And_Digest;

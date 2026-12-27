@@ -16,7 +16,7 @@
 
 pub(in crate::Probe::Libuv) mod Constant;
 
-pub(in crate::Probe::Libuv) mod Ffi;
+pub(in crate::Probe::Libuv) mod FFI;
 
 pub(in crate::Probe::Libuv) mod Function;
 

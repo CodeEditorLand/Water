@@ -101,7 +101,7 @@ fn Fn() {
 		Some(1)
 	);
 
-	let Pids:Vec<u64> = Receipt
+	let PIDs:Vec<u64> = Receipt
 		.get("pids")
 		.and_then(Value::as_array)
 		.expect("pids array")
@@ -109,7 +109,7 @@ fn Fn() {
 		.map(|Item| Item.as_u64().expect("pid"))
 		.collect();
 
-	assert_eq!(Pids, vec![42]);
+	assert_eq!(PIDs, vec![42]);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/observed"),
@@ -130,7 +130,7 @@ fn Fn() {
 
 	let Scenario_IDs:Vec<&str> = Scenarios
 		.iter()
-		.map(|Item| Item.get("Id").and_then(Value::as_str).expect("id"))
+		.map(|Item| Item.get("ID").and_then(Value::as_str).expect("id"))
 		.collect();
 
 	assert_eq!(

@@ -20,7 +20,7 @@ fn Fn() {
 
 		Scenarios.push(serde_json::json!({
 			"Command": format!("safe.{Suffix}"),
-			"Id": format!("command:safe.{Suffix}"),
+			"ID": format!("command:safe.{Suffix}"),
 			"Kind": "command",
 			"Title": format!("Safe {Suffix}"),
 		}));
@@ -29,7 +29,7 @@ fn Fn() {
 	// Duplicate ID later in the file; the first occurrence must win.
 	Scenarios.push(serde_json::json!({
 		"Command": "safe.00",
-		"Id": "command:safe.00",
+		"ID": "command:safe.00",
 		"Kind": "command",
 		"Title": "Duplicate",
 	}));
@@ -37,21 +37,21 @@ fn Fn() {
 	// Unsafe commands and unknown kinds are loaded but never driven.
 	Scenarios.push(serde_json::json!({
 		"Command": "workbench.action.quit",
-		"Id": "command:workbench.action.quit",
+		"ID": "command:workbench.action.quit",
 		"Kind": "command",
 		"Title": "Quit",
 	}));
 
 	Scenarios.push(serde_json::json!({
 		"Command": "workbench.action.closeActiveEditor",
-		"Id": "command:workbench.action.closeActiveEditor",
+		"ID": "command:workbench.action.closeActiveEditor",
 		"Kind": "command",
 		"Title": "Close",
 	}));
 
 	Scenarios.push(serde_json::json!({
 		"Command": "water.widget",
-		"Id": "widget:water",
+		"ID": "widget:water",
 		"Kind": "widget",
 		"Title": "Widget",
 	}));
@@ -60,7 +60,7 @@ fn Fn() {
 	// fallback; `view:zz:panel` is the 33rd drivable scenario cut by the bound.
 	Scenarios.push(serde_json::json!({
 		"Command": "safe.menu",
-		"Id": "menu:view/title:safe.menu",
+		"ID": "menu:view/title:safe.menu",
 		"Kind": "menu",
 		"Menu": "view/title",
 		"Title": "view == water",
@@ -68,7 +68,7 @@ fn Fn() {
 
 	Scenarios.push(serde_json::json!({
 		"Container": "water",
-		"Id": "view:water:panel",
+		"ID": "view:water:panel",
 		"Kind": "view",
 		"Title": "Water Panel",
 		"View": "water.panel",
@@ -77,7 +77,7 @@ fn Fn() {
 	Scenarios.push(serde_json::json!({
 		"Command": "safe.zz",
 		"Container": "zz",
-		"Id": "view:zz:panel",
+		"ID": "view:zz:panel",
 		"Kind": "view",
 		"Title": "Zz Panel",
 		"View": "zz.panel",
@@ -112,7 +112,7 @@ fn Fn() {
 	let IDs:Vec<String> = Loaded
 		.iter()
 		.map(|Item| {
-			Item.get("Id")
+			Item.get("ID")
 				.and_then(Value::as_str)
 				.expect("loaded id")
 				.to_string()
@@ -127,20 +127,20 @@ fn Fn() {
 
 	Sorted.dedup();
 
-	assert_eq!(IDs, Sorted, "loaded scenarios are deduped and sorted by Id");
+	assert_eq!(IDs, Sorted, "loaded scenarios are deduped and sorted by ID");
 
 	assert_eq!(
 		Loaded
 			.iter()
 			.find(|Item| {
-				Item.get("Id").and_then(Value::as_str)
+				Item.get("ID").and_then(Value::as_str)
 					== Some("command:safe.00")
 			})
 			.expect("safe.00 loaded")
 			.get("Title")
 			.and_then(Value::as_str),
 		Some("Safe 00"),
-		"first occurrence wins a duplicate Id"
+		"first occurrence wins a duplicate ID"
 	);
 
 	let Steps:Vec<String> = Result
@@ -158,7 +158,7 @@ fn Fn() {
 
 	Expected.push("view:water:panel:ok".to_string());
 
-	assert_eq!(Steps, Expected, "bounded to 32 safe scenarios by Id");
+	assert_eq!(Steps, Expected, "bounded to 32 safe scenarios by ID");
 
 	let Commands:Vec<String> = Result
 		.get("commands")
@@ -214,7 +214,7 @@ fn Fn() {
 				.first()
 				.and_then(Value::as_str),
 			Some(Step.as_str()),
-			"recorded stack carries the scenario Id"
+			"recorded stack carries the scenario ID"
 		);
 	}
 

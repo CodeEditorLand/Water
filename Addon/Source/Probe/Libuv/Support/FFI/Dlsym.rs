@@ -1,4 +1,4 @@
-//! # Addon::Probe::Libuv::Support::Ffi::Dlsym: dlsym foreign binding
+//! # Addon::Probe::Libuv::Support::FFI::Dlsym: dlsym foreign binding
 
 #[cfg(unix)]
 unsafe extern "C" {

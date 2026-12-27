@@ -117,7 +117,7 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	}
 
 	for (Needle, Helper) in [
-		("Uri", "__WaterSyntheticUri"),
+		("Uri", "__WaterSyntheticURI"),
 		("Position", "__WaterSyntheticPosition"),
 		("Range", "__WaterSyntheticRange"),
 		("Location", "__WaterSyntheticLocation"),

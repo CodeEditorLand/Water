@@ -1,4 +1,4 @@
-//! # Addon::Probe::Libuv::Support::Ffi: libuv foreign-function bindings
+//! # Addon::Probe::Libuv::Support::FFI: libuv foreign-function bindings
 //!
 //! ## Contract
 //!

@@ -21,7 +21,7 @@
 //! - Refuses a missing Rest directory or a `Product` gate that is not `Server`
 //!   (`Rest_Directory_Missing`, `Product_Not_Server`), a failed build
 //!   (`Server_Build_Failed: <reason>`), a current-directory read failure
-//!   (`Cwd_Unavailable`) and a missing tree or entry (`Server_Tree_Missing`,
+//!   (`CWD_Unavailable`) and a missing tree or entry (`Server_Tree_Missing`,
 //!   `Server_Entry_Missing`) (mechanism: `Result`).
 //!
 //! ## Limits

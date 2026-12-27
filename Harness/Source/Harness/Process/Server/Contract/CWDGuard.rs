@@ -1,8 +1,8 @@
-//! # Harness::Harness::Process::Server::Contract::CwdGuard: Cwd Guard
+//! # Harness::Harness::Process::Server::Contract::CWDGuard: CWD Guard
 //!
 //! ## Contract
 //!
-//! - Leaf `CwdGuard` of `Harness::Harness::Process::Server::Contract`; the
+//! - Leaf `CWDGuard` of `Harness::Harness::Process::Server::Contract`; the
 //!   parent router contract applies.
 
 /// Restores the working directory when the build scope ends.

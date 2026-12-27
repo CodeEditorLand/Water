@@ -102,7 +102,7 @@ fn Fn() {
 
 	let IDs:Vec<&str> = Scenarios
 		.iter()
-		.map(|Item| Item.get("Id").and_then(Value::as_str).expect("id"))
+		.map(|Item| Item.get("ID").and_then(Value::as_str).expect("id"))
 		.collect();
 
 	assert_eq!(
@@ -121,7 +121,7 @@ fn Fn() {
 	assert_eq!(
 		Scenarios[0].get("Title").and_then(Value::as_str),
 		Some("Alpha Run"),
-		"alphabetically first package wins a duplicate Id"
+		"alphabetically first package wins a duplicate ID"
 	);
 
 	let Source = First.get("source").and_then(Value::as_str).expect("source");

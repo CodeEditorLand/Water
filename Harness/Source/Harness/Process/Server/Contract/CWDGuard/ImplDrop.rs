@@ -1,9 +1,9 @@
-//! # Harness::Harness::Process::Server::Contract::CwdGuard::ImplDrop: ImplDrop
+//! # Harness::Harness::Process::Server::Contract::CWDGuard::ImplDrop: ImplDrop
 //!
 //! ## Contract
 //!
 //! - Leaf `ImplDrop` of
-//!   `Harness::Harness::Process::Server::Contract::CwdGuard`; the parent router
+//!   `Harness::Harness::Process::Server::Contract::CWDGuard`; the parent router
 //!   contract applies.
 
 impl Drop for Struct {

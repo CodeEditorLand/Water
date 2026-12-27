@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Cwd::Const`: serialises the process-wide working-directory change across
+//! - `CWD::Const`: serialises the process-wide working-directory change across
 //!   concurrent harness calls in one process.
-//! - `CwdGuard::Struct`: restores the working directory when the build scope
+//! - `CWDGuard::Struct`: restores the working directory when the build scope
 //!   ends.
 
-pub mod Cwd;
+pub mod CWD;
 
-pub mod CwdGuard;
+pub mod CWDGuard;

@@ -27,12 +27,12 @@ fn Fn() {
 
 	Sorted.sort();
 
-	assert_eq!(IDs, Sorted, "rows must be sorted by Id");
+	assert_eq!(IDs, Sorted, "rows must be sorted by ID");
 
 	assert_eq!(
 		IDs.len(),
 		IDs.iter().collect::<BBTreeSet<_>>().len(),
-		"each exact Id must appear once"
+		"each exact ID must appear once"
 	);
 
 	let Alias = Rows

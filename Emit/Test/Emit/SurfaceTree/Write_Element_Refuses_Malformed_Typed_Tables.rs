@@ -43,7 +43,7 @@ fn Fn() {
 		),
 		(
 			"UI.json",
-			r#"{"scenarios":[{"Id":"x","Kind":"wrong","Command":"x"}]}"#,
+			r#"{"scenarios":[{"ID":"x","Kind":"wrong","Command":"x"}]}"#,
 			"UI_Invalid:kind:wrong",
 		),
 		(

@@ -8,11 +8,11 @@
 /// Proves a relative `WaterDir` resolves to an absolute canonical probe path.
 #[test]
 fn Fn() {
-	let Cwd = std::env::current_dir().unwrap();
+	let CWD = std::env::current_dir().unwrap();
 
 	let Root = tempfile::Builder::new()
 		.prefix(".probe-relative-")
-		.tempdir_in(&Cwd)
+		.tempdir_in(&CWD)
 		.unwrap();
 
 	std::fs::create_dir_all(Root.path().join("debug")).unwrap();
@@ -22,9 +22,9 @@ fn Fn() {
 	std::fs::write(&ProbeFile, "x").unwrap();
 
 	let Resolved = Probe::Resolve_With::Fn(
-		Root.path().strip_prefix(&Cwd).unwrap(),
+		Root.path().strip_prefix(&CWD).unwrap(),
 		"",
-		&Cwd.join("missing-probe.node"),
+		&CWD.join("missing-probe.node"),
 	)
 	.unwrap();
 

@@ -1,8 +1,8 @@
-//! # Events::Test::Events::Ring::Live_Line_Roundtrips_Pid_Meta_And_Row: Live_Line_Roundtrips_Pid_Meta_And_Row
+//! # Events::Test::Events::Ring::Live_Line_Roundtrips_PID_Meta_And_Row: Live_Line_Roundtrips_PID_Meta_And_Row
 //!
 //! ## Contract
 //!
-//! - Leaf `Ring::Live_Line_Roundtrips_Pid_Meta_And_Row` of
+//! - Leaf `Ring::Live_Line_Roundtrips_PID_Meta_And_Row` of
 //!   `Events::Test::Events`; the parent router contract applies.
 
 #[test]

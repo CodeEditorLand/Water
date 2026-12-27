@@ -99,7 +99,7 @@ pub(in crate::Flow) fn Fn(
 		Last_Revision = json!({
 			"added": Added,
 			"changed": Changed,
-			"fileSha": Current_Revision.File_SHA,
+			"fileSHA": Current_Revision.File_SHA,
 			"modelRevision": Current_Revision.Model_Revision,
 			"parserVersion": Current_Revision.Parser_Version,
 			"removed": Removed,

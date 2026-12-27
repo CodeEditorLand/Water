@@ -4,8 +4,8 @@
 //!
 //! - `Check(<Editor>, <WaterDir>) -> Result<Value, String>`: compares the
 //!   current revision with the loaded one and returns `{resumed, added,
-//!   removed, changed, fileSha, parserVersion, modelRevision}`; `resumed` is
-//!   true only when fileSha, parserVersion, modelRevision and the surface
+//!   removed, changed, fileSHA, parserVersion, modelRevision}`; `resumed` is
+//!   true only when fileSHA, parserVersion, modelRevision and the surface
 //!   fingerprints all match.
 
 pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
@@ -31,7 +31,7 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Value, String> {
 	Ok(json!({
 		"added": Added,
 		"changed": Changed,
-		"fileSha": Current.File_SHA,
+		"fileSHA": Current.File_SHA,
 		"modelRevision": Current.Model_Revision,
 		"parserVersion": Current.Parser_Version,
 		"removed": Removed,

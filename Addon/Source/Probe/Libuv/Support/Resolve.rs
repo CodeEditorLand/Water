@@ -43,5 +43,5 @@ use std::sync::OnceLock;
 #[cfg(unix)]
 use super::Constant::Rtl_Now;
 #[cfg(unix)]
-use super::Ffi::{Dlopen, Symbol};
+use super::FFI::{Dlopen, Symbol};
 use super::Record::Symbols::Struct as Symbols;

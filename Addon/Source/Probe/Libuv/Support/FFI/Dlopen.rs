@@ -1,4 +1,4 @@
-//! # Addon::Probe::Libuv::Support::Ffi::Dlopen: dlopen foreign binding
+//! # Addon::Probe::Libuv::Support::FFI::Dlopen: dlopen foreign binding
 
 #[cfg(unix)]
 unsafe extern "C" {

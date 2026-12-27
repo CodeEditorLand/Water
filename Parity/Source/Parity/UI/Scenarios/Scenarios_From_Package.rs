@@ -29,7 +29,7 @@ pub fn Fn(Package:&Value) -> Vec<Value> {
 
 			Out.push(json!({
 				"Command": Command,
-				"Id": format!("command:{Command}"),
+				"ID": format!("command:{Command}"),
 				"Kind": "command",
 				"Title": Item
 				.get("title")
@@ -59,7 +59,7 @@ pub fn Fn(Package:&Value) -> Vec<Value> {
 
 				Out.push(json!({
 					"Command": Command,
-					"Id": format!("menu:{Location}:{Command}"),
+					"ID": format!("menu:{Location}:{Command}"),
 					"Kind": "menu",
 					"Menu": Location,
 					"Title": Item
@@ -87,7 +87,7 @@ pub fn Fn(Package:&Value) -> Vec<Value> {
 				Out.push(json!({
 					"Command": format!("workbench.view.extension.{Container}"),
 					"Container": Container,
-					"Id": format!("view:{Container}:{ID}"),
+					"ID": format!("view:{Container}:{ID}"),
 					"Kind": "view",
 					"Title": Item.get("name").and_then(Value::as_str).unwrap_or(""),
 					"View": ID,
@@ -97,9 +97,9 @@ pub fn Fn(Package:&Value) -> Vec<Value> {
 	}
 
 	Out.sort_by(|Left, Right| {
-		Left.get("Id")
+		Left.get("ID")
 			.and_then(Value::as_str)
-			.cmp(&Right.get("Id").and_then(Value::as_str))
+			.cmp(&Right.get("ID").and_then(Value::as_str))
 	});
 
 	Out

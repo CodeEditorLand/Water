@@ -24,7 +24,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let mut Flows:BBTreeMap<String, u64> = BBTreeMap::new();
 
-	let mut Pids:BBTreeSet<u64> = BBTreeSet::new();
+	let mut PIDs:BBTreeSet<u64> = BBTreeSet::new();
 
 	let mut Ok_Count = 0u64;
 
@@ -56,8 +56,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 			Surfaces.insert(Port.to_string());
 		}
 
-		if let Some(Pid) = Row.get("PID").and_then(Value::as_u64) {
-			Pids.insert(Pid);
+		if let Some(PID) = Row.get("PID").and_then(Value::as_u64) {
+			PIDs.insert(PID);
 		}
 
 		let Step =
@@ -103,7 +103,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Scenario_IDs:BBTreeSet<String> = Scenarios
 		.iter()
 		.filter_map(|Item| {
-			Item.get("Id").and_then(Value::as_str).map(str::to_string)
+			Item.get("ID").and_then(Value::as_str).map(str::to_string)
 		})
 		.collect();
 
@@ -142,7 +142,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		"flows": Flows,
 		"missing": Missing.iter().collect::<Vec<&String>>(),
 		"observed": Observed.iter().collect::<Vec<&String>>(),
-		"pids": Pids.iter().copied().collect::<Vec<u64>>(),
+		"pids": PIDs.iter().copied().collect::<Vec<u64>>(),
 		"scenarios": Scenarios,
 		"source": Scenario_Source,
 		"steps": Steps.iter().collect::<Vec<&String>>(),

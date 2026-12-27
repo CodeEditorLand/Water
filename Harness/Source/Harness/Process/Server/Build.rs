@@ -13,7 +13,7 @@
 ///
 /// Returns `Rest_Directory_Missing` when `RestRoot` is not a directory or
 /// cannot be entered, `Product_Not_Server: <value>` when `Product` is set to
-/// another product, `Cwd_Unavailable` when the current directory cannot be
+/// another product, `CWD_Unavailable` when the current directory cannot be
 /// read, and `Server_Build_Failed: <message>` when `Rest::Server::Run::Fn::Fn`
 /// fails.
 pub async fn Fn(RestRoot:&Path) -> Result<(), String> {
@@ -33,15 +33,15 @@ pub async fn Fn(RestRoot:&Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-	let _Lock = Cwd::Const.lock().await;
+	let _Lock = CWD::Const.lock().await;
 
 	let Previous =
-		std::env::current_dir().map_err(|_| "Cwd_Unavailable".to_string())?;
+		std::env::current_dir().map_err(|_| "CWD_Unavailable".to_string())?;
 
 	std::env::set_current_dir(RestRoot)
 		.map_err(|_| "Rest_Directory_Missing".to_string())?;
 
-	let _Guard = CwdGuard { Previous };
+	let _Guard = CWDGuard { Previous };
 
 	Rest::Server::Run::Fn::Fn()
 		.await
@@ -55,6 +55,6 @@ pub async fn Fn(RestRoot:&Path) -> Result<(), String> {
 use std::path::Path;
 
 use super::{
-	Contract::{Cwd, CwdGuard::Struct as CwdGuard},
+	Contract::{CWD, CWDGuard::Struct as CWDGuard},
 	Tree::Reusable,
 };

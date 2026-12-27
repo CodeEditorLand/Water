@@ -1,8 +1,8 @@
-//! # Parity::Test::Parity::CrossProcess::CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets: CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets
+//! # Parity::Test::Parity::CrossProcess::CrossProcess_Receipt_Records_Flows_PIDs_Kinds_And_Targets: CrossProcess_Receipt_Records_Flows_PIDs_Kinds_And_Targets
 //!
 //! ## Contract
 //!
-//! - Leaf `CrossProcess::CrossProcess_Receipt_Records_Flows_Pids_Kinds_And_Targets` of `Parity::Test::Parity`; the parent router contract applies.
+//! - Leaf `CrossProcess::CrossProcess_Receipt_Records_Flows_PIDs_Kinds_And_Targets` of `Parity::Test::Parity`; the parent router contract applies.
 
 /// Proves the cross-process receipt groups flows by PID, classifies process
 /// kinds and splits CDP versus renderer targets from run metadata.
@@ -12,13 +12,13 @@ fn Fn() {
 
 	let Dir = Root.path().join("Water");
 
-	let Row = |Port:&str, Flow:&str, Pid:u64| {
+	let Row = |Port:&str, Flow:&str, PID:u64| {
 		json!({
 			"ArgsBytes": 0,
 			"DurationMS": 0,
 			"Error": false,
 			"Flow": Flow,
-			"PID": Pid,
+			"PID": PID,
 			"Port": Port,
 			"ResultBytes": 0,
 			"Stack": []

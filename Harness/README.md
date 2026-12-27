@@ -136,7 +136,7 @@ produced in either process are drained.
 `Port_Invalid`, `Editor_Missing`, `Editor_Package_Missing`,
 `Editor_Source_Missing`, `WaterDir_Invalid`, `WaterDir_Unwritable`,
 `Environment_Failed: ...`, `Rest_Directory_Missing`, `Product_Not_Server: ...`,
-`Cwd_Unavailable`, `Server_Build_Failed: ...`, `Server_Tree_Missing`,
+`CWD_Unavailable`, `Server_Build_Failed: ...`, `Server_Tree_Missing`,
 `Server_Entry_Missing`, `Dictionary_Missing`, `Synthetic_Build_Failed: ...`,
 `Node_Missing: ...`, `Node_Spawn_Failed: ...`, `Server_Exited: ...`,
 `Inspector_Timeout`, `Child_Status_Failed`, `Probe_Missing`,

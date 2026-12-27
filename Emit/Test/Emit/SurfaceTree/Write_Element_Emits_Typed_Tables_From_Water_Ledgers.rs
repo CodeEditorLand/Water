@@ -74,8 +74,8 @@ fn Fn() {
 			r#"{{
   "counts": {{"commands":1,"menus":1,"scenarios":2,"views":0}},
   "scenarios": [
-    {{"Id":"menu:window:showWarningMessage","Kind":"menu","Command":"{Second}","Menu":"window","Title":"always"}},
-    {{"Id":"command:showInformationMessage","Kind":"command","Command":"{First}","Title":"Show"}}
+    {{"ID":"menu:window:showWarningMessage","Kind":"menu","Command":"{Second}","Menu":"window","Title":"always"}},
+    {{"ID":"command:showInformationMessage","Kind":"command","Command":"{First}","Title":"Show"}}
   ]
 }}"#
 		),

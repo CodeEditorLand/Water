@@ -153,7 +153,7 @@ fn Fn() {
 
 	assert!(Extension_Text.contains("Promise.resolve(Value)"));
 
-	assert!(Extension_Text.contains("function __WaterSyntheticUri("));
+	assert!(Extension_Text.contains("function __WaterSyntheticURI("));
 
 	assert!(Extension_Text.contains("function __WaterSyntheticPosition("));
 

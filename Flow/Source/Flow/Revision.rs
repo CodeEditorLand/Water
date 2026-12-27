@@ -12,8 +12,8 @@
 //!   `revisions/Latest.json` and `revisions/<FileSHA>.json`.
 //! - `Check(<Editor>, <WaterDir>) -> Result<Value, String>`: compares the
 //!   current revision with the loaded one and returns `{resumed, added,
-//!   removed, changed, fileSha, parserVersion, modelRevision}`; `resumed` is
-//!   true only when fileSha, parserVersion, modelRevision and the surface
+//!   removed, changed, fileSHA, parserVersion, modelRevision}`; `resumed` is
+//!   true only when fileSHA, parserVersion, modelRevision and the surface
 //!   fingerprints all match.
 //! - `Diff(<Old>, <New>) -> (Vec<String>, Vec<String>, Vec<String>)`: sorted
 //!   added, removed and changed surface ids.
