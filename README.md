@@ -528,7 +528,7 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     (`{counts,scenarios,source}`). `Extension::Build::Package::Copy_UI::Fn`
     copies `UI.json` to `<Out>/UIScenarios.json` when present in both base and
     synthetic builds. `Extension.ts` loads the copied table, drives at most
-    `MaxUIScenarios = 32` safe scenarios by `Kind` with `Step = Scenario.Id`
+    `MaxUIScenarios = 32` safe scenarios by `Kind` with `Step = Scenario.ID`
     (recording `ui/ok` or `ui/fail`), and falls back to the fixed UI sequence
     when no scenario file or scenarios are present. Receipt
     `Target/receipts/UI.json` records the observed scenarios and the missing

@@ -31,7 +31,7 @@ const LaunchPath = LaunchArg
 			"Target/debug/bundle/macos/Mountain.app/Contents/MacOS/Mountain",
 		);
 const LogPath = Arg("log", join(tmpdir(), `terminal-check-${Date.now()}.log`));
-const JsonOut = Has("json");
+const JSONOut = Has("json");
 const Sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const add = (name, status, detail) =>
@@ -278,7 +278,7 @@ if (!health) {
 		hasCreate && hasSpawn ? "PASS" : "FAIL",
 		`createProcessOk=${hasCreate} spawnOk=${hasSpawn} startOk=${/localPty:start ok=true/.test(logText)} resize=${/localPty:resize/.test(logText)} input=${/localPty:input|localPty:processBinary/.test(logText)} log=${LogPath}`,
 	);
-	if (JsonOut)
+	if (JSONOut)
 		console.log(
 			JSON.stringify(
 				{
@@ -294,7 +294,7 @@ if (!health) {
 }
 
 const failed = checks.filter((c) => c.status === "FAIL");
-if (!JsonOut) {
+if (!JSONOut) {
 	console.log(`Terminal check - ${LaunchPath}`);
 	console.log(`               - debug=${Debug} log=${LogPath}`);
 	for (const c of checks)

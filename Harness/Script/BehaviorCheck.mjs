@@ -52,7 +52,7 @@ const FolderPath = FolderArg
 		? FolderArg
 		: resolve(RepoRoot, FolderArg)
 	: RepoRoot;
-const JsonOut = Has("json");
+const JSONOut = Has("json");
 
 const Sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -587,7 +587,7 @@ if (!health) {
 // ---------- report ----------
 const failed = checks.filter((c) => c.status === "FAIL");
 const skipped = checks.filter((c) => c.status === "SKIP");
-if (JsonOut) {
+if (JSONOut) {
 	console.log(
 		JSON.stringify(
 			{ checks, folder: FolderPath, launch: LaunchPath, log: LogPath },

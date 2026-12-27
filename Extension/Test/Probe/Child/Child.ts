@@ -15,12 +15,12 @@
  * - Test harness only; it does not load `probe.node` or a real VS Code host.
  */
 (function (): void {
-	const Fs: any = require("node:fs");
+	const FS: any = require("node:fs");
 
 	const OS: any = require("node:os");
 
 	try {
-		Fs.readFileSync(__filename, "utf8");
+		FS.readFileSync(__filename, "utf8");
 
 		OS.platform();
 	} catch (Error) {}

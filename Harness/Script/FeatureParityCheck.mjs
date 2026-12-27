@@ -68,7 +68,7 @@ const LogPath = Arg(
 	join(tmpdir(), `feature-parity-check-${Date.now()}.log`),
 );
 const FolderArg = Arg("folder", "");
-const JsonOut = Has("json");
+const JSONOut = Has("json");
 
 // ---------- scratch workspace ----------
 const Stamp = `${process.pid}-${Date.now().toString(36)}`;
@@ -1179,7 +1179,7 @@ const checks = CheckOrder.map(
 );
 const failed = checks.filter((c) => c.status === "FAIL");
 const skipped = checks.filter((c) => c.status === "SKIP");
-if (JsonOut) {
+if (JSONOut) {
 	console.log(
 		JSON.stringify(
 			{

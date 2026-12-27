@@ -22,7 +22,7 @@ const Module: any = process.getBuiltinModule("node:module");
 
 const Vm: any = process.getBuiltinModule("node:vm");
 
-const Fs: any = process.getBuiltinModule("node:fs");
+const FS: any = process.getBuiltinModule("node:fs");
 
 const ProbePath: string = process.argv[2] || "";
 
@@ -101,7 +101,7 @@ const RPCModule: any = { RPCProtocol: FakeRPCProtocol };
 const VSCodeStub: any = {
 	commands: {
 		executeCommand(Name: string): string {
-			const RPC: any = (globalThis as any).__TestRpc;
+			const RPC: any = (globalThis as any).__TestRPC;
 
 			if (RPC && typeof RPC.ping === "function") RPC.ping("nested");
 
@@ -145,7 +145,7 @@ const VSCodeStub: any = {
 };
 
 if (ProbePath) {
-	Vm.runInThisContext(Fs.readFileSync(ProbePath, "utf8"), {
+	Vm.runInThisContext(FS.readFileSync(ProbePath, "utf8"), {
 		filename: "Probe.js",
 	});
 }
@@ -159,7 +159,7 @@ if (ProbePath) {
 
 	const ProxyObj: any = Protocol.getProxy({ sid: "ExtHostCommands" });
 
-	(globalThis as any).__TestRpc = ProxyObj;
+	(globalThis as any).__TestRPC = ProxyObj;
 
 	ProxyObj.ping("direct");
 

@@ -23,10 +23,10 @@ const Has = (name) => process.argv.includes(`--${name}`);
 const Debug = Arg("debug", "http://127.0.0.1:9933").replace(/\/$/, "");
 const LogPath = Arg("log", "");
 const Preset = Arg("preset", "");
-const Pid = Arg("pid", "");
+const PID = Arg("pid", "");
 const Sidecars = Arg("sidecars", "");
 const LaunchPath = Arg("launch", "");
-const JsonOut = Has("json");
+const JSONOut = Has("json");
 
 // ---------- verification manifest loader (Target/Verify/Manifest.json) ----------
 // Optional manifest-driven expectations. When the manifest is absent every
@@ -110,7 +110,7 @@ const ExpectedResourceRequired = Array.isArray(ResourcesExpected.required)
 			(s) => typeof s === "string" && s.length > 0,
 		)
 	: [];
-const IpcAllowNoop = new Set(
+const IPCAllowNoop = new Set(
 	Array.isArray(Manifest?.ipc?.allowNoop)
 		? Manifest.ipc.allowNoop.filter((s) => typeof s === "string")
 		: [],
@@ -120,7 +120,7 @@ const IpcAllowNoop = new Set(
 // debug facility, waits for `/health`, and kills it on exit.
 let Launched = null;
 let EffectiveLog = LogPath;
-let EffectivePid = Pid;
+let EffectivePID = PID;
 if (LaunchPath) {
 	EffectiveLog = LogPath || join(tmpdir(), `app-verify-${Date.now()}.log`);
 	const out = (await import("node:fs")).openSync(EffectiveLog, "w");
@@ -129,7 +129,7 @@ if (LaunchPath) {
 		env: { ...process.env, DebugServer: "1", Inspect: "1", Trace: "all" },
 		stdio: ["ignore", out, out],
 	});
-	EffectivePid = String(Launched.pid);
+	EffectivePID = String(Launched.pid);
 	const deadline = Date.now() + 30000;
 	let ready = false;
 	while (Date.now() < deadline) {
@@ -250,9 +250,9 @@ const CRAWLER = String.raw`
 		const head = (r.text || "").trimStart().slice(0, 120).toLowerCase();
 		const kind = kindOf(u, r.ct || "");
 		node.kind = kind;
-		const looksHtml = head.startsWith("<!doctype") || head.startsWith("<html") || head.startsWith("<head") || head.startsWith("<body") || head.startsWith("<script") || head.startsWith("<div") || head.startsWith("<!--");
-		node.looksHtml = looksHtml;
-		if (kind !== "html" && looksHtml) out.htmlFallbacks.push({ url: u, kind, head: head.slice(0, 80) });
+		const looksHTML = head.startsWith("<!doctype") || head.startsWith("<html") || head.startsWith("<head") || head.startsWith("<body") || head.startsWith("<script") || head.startsWith("<div") || head.startsWith("<!--");
+		node.looksHTML = looksHTML;
+		if (kind !== "html" && looksHTML) out.htmlFallbacks.push({ url: u, kind, head: head.slice(0, 80) });
 		if (kind === "css" && !(r.text || "").includes("{")) out.failures.push({ url: u, error: "css without rules" });
 		if (kind === "json") { try { JSON.parse(r.text); } catch (e) { out.failures.push({ url: u, error: "invalid json" }); } }
 		if (kind === "js" || kind === "css" || kind === "html") {
@@ -346,8 +346,8 @@ try {
 try {
 	graph = JSON.parse(await EvalJS(CRAWLER));
 	const nodes = Object.values(graph.nodes || {});
-	const jsBad = nodes.filter((n) => n.kind === "js" && n.looksHtml);
-	const cssBad = nodes.filter((n) => n.kind === "css" && n.looksHtml);
+	const jsBad = nodes.filter((n) => n.kind === "js" && n.looksHTML);
+	const cssBad = nodes.filter((n) => n.kind === "css" && n.looksHTML);
 	add(
 		"resources.fetched",
 		(graph.failures || []).length === 0,
@@ -470,7 +470,7 @@ if (EffectiveLog) {
 			.split("\n")
 			.filter((l) => l.includes("ok=false"))
 			.filter((l) => {
-				return !IpcAllowNoop.has(
+				return !IPCAllowNoop.has(
 					(l.match(/done: (\S+) ok=false/) || [])[1] || "",
 				);
 			});
@@ -499,11 +499,11 @@ if (DocumentMarker) {
 	);
 }
 
-if (EffectivePid && ExpectedSidecars) {
+if (EffectivePID && ExpectedSidecars) {
 	try {
 		let out = "";
 		try {
-			out = execSync(`pgrep -P ${EffectivePid} 2>/dev/null || true`, {
+			out = execSync(`pgrep -P ${EffectivePID} 2>/dev/null || true`, {
 				encoding: "utf8",
 			}).trim();
 		} catch (e) {}
@@ -545,7 +545,7 @@ const chainOf = (url) => {
 	}
 	return out.reverse();
 };
-if (JsonOut) {
+if (JSONOut) {
 	console.log(
 		JSON.stringify(
 			{

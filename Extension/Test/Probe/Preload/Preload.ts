@@ -18,7 +18,7 @@
  * - Returns silently when `WATER_PROBE_JS` is empty.
  */
 (function (): void {
-	const Fs: any = process.getBuiltinModule("node:fs");
+	const FS: any = process.getBuiltinModule("node:fs");
 
 	const Vm: any = process.getBuiltinModule("node:vm");
 
@@ -87,7 +87,7 @@
 		ProbePath: process.env.WATER_PRELOAD_PATH || "",
 	};
 
-	Vm.runInThisContext(Fs.readFileSync(ProbePath, "utf8"), {
+	Vm.runInThisContext(FS.readFileSync(ProbePath, "utf8"), {
 		filename: "Probe.js",
 	});
 })();

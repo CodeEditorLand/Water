@@ -12,7 +12,7 @@
  * - `MUST` drive every non-skipped dictionary surface once, in deterministic order, by its policy strategy (`Fuzz`, `Mock`, `Sandbox`, `Skip`), awaiting each step to settlement without wall-clock timeouts, deadlines, concurrency or random inputs.
  * - `MUST` guard `commands.executeCommand` to the `waterProbe.find` probe command.
  * - `MUST` record each call through `__WaterNative.record` with the exact surface as the port.
- * - `MUST` load generated UI scenarios from `UIScenarios.json` beside the compiled extension, dedupe and sort them by `Id`, drive at most `MaxUIScenarios` safe scenarios by `Kind` (`command`, `menu`, `view`) with `Step` equal to the scenario `Id`, and fall back to the fixed UI sequence when no scenario file or scenarios are present.
+ * - `MUST` load generated UI scenarios from `UIScenarios.json` beside the compiled extension, dedupe and sort them by `ID`, drive at most `MaxUIScenarios` safe scenarios by `Kind` (`command`, `menu`, `view`) with `Step` equal to the scenario `ID`, and fall back to the fixed UI sequence when no scenario file or scenarios are present.
  *
  * ## Limits
  *
@@ -23,7 +23,7 @@
 
 const VSCode: any = require("vscode");
 
-const Fs: any = require("fs");
+const FS: any = require("fs");
 
 const DictionaryPath: string = require("path").join(
 	__dirname,
@@ -35,7 +35,7 @@ const DictionaryPath: string = require("path").join(
 function LoadTableSurfaces(): string[] | null {
 	try {
 		const Raw: any = JSON.parse(
-			Fs.readFileSync(
+			FS.readFileSync(
 				require("path").join(__dirname, "SurfaceTable.json"),
 
 				"utf8",
@@ -66,7 +66,7 @@ function LoadSurfaces(): string[] {
 	if (From_Table !== null) return From_Table;
 
 	try {
-		const Raw: any = JSON.parse(Fs.readFileSync(DictionaryPath, "utf8"));
+		const Raw: any = JSON.parse(FS.readFileSync(DictionaryPath, "utf8"));
 
 		return Array.isArray(Raw.surfaces) ? Raw.surfaces : [];
 	} catch (Error) {
@@ -228,7 +228,7 @@ const APIPath: string = require("path").join(__dirname, "API.json");
 /** Read and validate the typed parameter map from `API.json`. */
 function LoadAPIParams(): { [Key: string]: any[] } {
 	try {
-		const Raw: any = JSON.parse(Fs.readFileSync(APIPath, "utf8"));
+		const Raw: any = JSON.parse(FS.readFileSync(APIPath, "utf8"));
 
 		if (Raw && typeof Raw === "object" && !Array.isArray(Raw)) {
 			const Out: { [Key: string]: any[] } = {};
@@ -1200,11 +1200,11 @@ function IsDrivableUIScenario(Scenario: any): boolean {
 	return IsSafeUICommand(UICommandOf(Scenario));
 }
 
-/** Load generated scenarios from `UIScenarios.json`, deduped and sorted by `Id`. */
+/** Load generated scenarios from `UIScenarios.json`, deduped and sorted by `ID`. */
 function LoadUIScenarios(): any[] {
 	try {
 		const Raw: any = JSON.parse(
-			Fs.readFileSync(
+			FS.readFileSync(
 				require("path").join(__dirname, "UIScenarios.json"),
 
 				"utf8",
@@ -1222,7 +1222,7 @@ function LoadUIScenarios(): any[] {
 		for (const Item of Items) {
 			if (!Item || typeof Item !== "object") continue;
 
-			const ID: string = typeof Item.Id === "string" ? Item.Id : "";
+			const ID: string = typeof Item.ID === "string" ? Item.ID : "";
 
 			if (!ID || ByID[ID]) continue;
 
@@ -1344,7 +1344,7 @@ async function UIDrive(Native: any): Promise<any> {
 
 			if (!IsDrivableUIScenario(Scenario)) continue;
 
-			const ID: string = Scenario.Id;
+			const ID: string = Scenario.ID;
 
 			Driven += 1;
 

@@ -42,7 +42,7 @@ const LogPath = Arg("log", join(tmpdir(), `search-check-${Date.now()}.log`));
 const FolderPath = Arg("folder", RepoRoot);
 const Query = Arg("query", "needle");
 const Attach = Has("attach");
-const JsonOut = Has("json");
+const JSONOut = Has("json");
 
 const Sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -257,7 +257,7 @@ if (!health) {
 	);
 }
 const failed = checks.filter((c) => c.status === "FAIL");
-if (JsonOut)
+if (JSONOut)
 	console.log(
 		JSON.stringify(
 			{ checks, folder: FolderPath, log: LogPath, query: Query },

@@ -6,7 +6,7 @@
  * ## Contract
  *
  * - `__WaterSyntheticDescribe(<Error>) -> string`: bounded (160 chars) error text.
- * - `__WaterSyntheticUri()`, `__WaterSyntheticPosition()`, `__WaterSyntheticRange()`, `__WaterSyntheticLocation()`: sample VS Code values.
+ * - `__WaterSyntheticURI()`, `__WaterSyntheticPosition()`, `__WaterSyntheticRange()`, `__WaterSyntheticLocation()`: sample VS Code values.
  * - `__WaterSyntheticWorkspaceEdit() -> any`: a real `WorkspaceEdit` when available, else `{ changes: {} }`.
  * - `__WaterSyntheticDispose(<Resource>) -> void`: calls `Resource.dispose()` when it is a function, swallowing errors.
  *
@@ -26,7 +26,7 @@ function __WaterSyntheticDescribe(Error: any): string {
 }
 
 /** Sample file URI for synthetic calls. */
-function __WaterSyntheticUri(): any {
+function __WaterSyntheticURI(): any {
 	return VSCode.Uri.parse("file:///water/synthetic.ts");
 }
 
@@ -43,7 +43,7 @@ function __WaterSyntheticRange(): any {
 /** Sample location at the sample URI and position. */
 function __WaterSyntheticLocation(): any {
 	return new VSCode.Location(
-		__WaterSyntheticUri(),
+		__WaterSyntheticURI(),
 
 		__WaterSyntheticPosition(),
 	);

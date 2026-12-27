@@ -774,25 +774,25 @@
 
 				const Sid = Side(Identifier);
 
-				if (!this.__WaterRpcSides) {
-					this.__WaterRpcSides = new Map();
+				if (!this.__WaterRPCSides) {
+					this.__WaterRPCSides = new Map();
 				}
 
-				this.__WaterRpcSides.set(Sid, true);
+				this.__WaterRPCSides.set(Sid, true);
 
-				if (!this.__WaterRpcSidesById) {
-					this.__WaterRpcSidesById = new Map();
+				if (!this.__WaterRPCSidesByID) {
+					this.__WaterRPCSidesByID = new Map();
 				}
 
 				if (Identifier && typeof Identifier.nid === "number") {
-					this.__WaterRpcSidesById.set(Identifier.nid, Sid);
+					this.__WaterRPCSidesByID.set(Identifier.nid, Sid);
 				}
 
-				if (typeof this.__WaterRpcProxies === "undefined") {
-					this.__WaterRpcProxies = new WeakMap();
+				if (typeof this.__WaterRPCProxies === "undefined") {
+					this.__WaterRPCProxies = new WeakMap();
 				}
 
-				const Cached = this.__WaterRpcProxies.get(Source);
+				const Cached = this.__WaterRPCProxies.get(Source);
 
 				if (Cached) return Cached;
 
@@ -814,7 +814,7 @@
 					},
 				});
 
-				this.__WaterRpcProxies.set(Source, Wrapped);
+				this.__WaterRPCProxies.set(Source, Wrapped);
 
 				return Wrapped;
 			};
@@ -832,9 +832,9 @@
 			): any {
 				return Wrap(
 					"ExtHostRPC/" +
-						((this.__WaterRpcSidesById &&
+						((this.__WaterRPCSidesByID &&
 							typeof Proxy === "number" &&
-							this.__WaterRpcSidesById.get(Proxy)) ||
+							this.__WaterRPCSidesByID.get(Proxy)) ||
 							(typeof Proxy === "string" ? Proxy : Side(Proxy))) +
 						"/" +
 						(typeof Method === "string"
@@ -859,7 +859,7 @@
 
 		(globalThis as any).__WaterESMHooks = true;
 
-		(globalThis as any).__WaterHookRpc = (RPCProtocol: any): void => {
+		(globalThis as any).__WaterHookRPC = (RPCProtocol: any): void => {
 			if (RPCProtocol) HookRPC(RPCProtocol);
 		};
 
@@ -891,7 +891,7 @@
 							shortCircuit: true,
 							source:
 								Source +
-								'\n;if (typeof globalThis.__WaterHookRpc === "function" && typeof RPCProtocol !== "undefined") globalThis.__WaterHookRpc(RPCProtocol);\n',
+								'\n;if (typeof globalThis.__WaterHookRPC === "function" && typeof RPCProtocol !== "undefined") globalThis.__WaterHookRPC(RPCProtocol);\n',
 						};
 					} catch (Error) {
 						return Result;
