@@ -9,7 +9,7 @@
 pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Callee:Expression<'a>,
 
-	Arguments:oxc_allocator::Vec<'a, Argument<'a>>,
+	Arguments:Syntactic::TypeScript::Oxc::Vec<'a, Argument<'a>>,
 
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
@@ -23,8 +23,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		SPAN,
 		FormalParameterKind::ArrowFormalParameters,
 		{
-			let Eliminated:oxc_allocator::Vec<'a, FormalParameter<'a>> =
-				oxc_allocator::Vec::new_in(&Builder);
+			let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, FormalParameter<'a>> =
+				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			Eliminated
 		},
@@ -37,8 +37,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		Argument,
 		ArrowFunctionBody,
@@ -49,4 +49,4 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_span::SPAN;
+use Syntactic::TypeScript::Oxc::SPAN;

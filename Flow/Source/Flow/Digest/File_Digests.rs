@@ -37,8 +37,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		);
 	}
 
-	use sha2::Digest as _;
-
 	Ok(Value::Object(Out))
 }
 

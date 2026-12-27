@@ -20,6 +20,4 @@ pub mod Text;
 /// Lowercase hex sha256 over bytes.
 pub fn Hex(Bytes:&[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }
 
-use sha2::Digest as _;
-
 use crate::Contract::Model::Structure::Input_Digest::Struct as Input_Digest;

@@ -10,7 +10,7 @@
 /// whitespace irrelevant, no hand-rolled stripping).
 pub fn Fn(Left:&str, Right:&str) -> bool {
 	fn Normalize(Text:&str) -> String {
-		let Allocator = oxc_allocator::Allocator::default();
+		let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 			&Allocator,
@@ -18,8 +18,10 @@ pub fn Fn(Left:&str, Right:&str) -> bool {
 			"fixture.ts",
 		);
 
-		oxc_codegen::Codegen::new()
-			.with_options(oxc_codegen::CodegenOptions::minify())
+		Syntactic::TypeScript::Oxc::Codegen::Codegen::new()
+			.with_options(
+				Syntactic::TypeScript::Oxc::Codegen::CodegenOptions::minify(),
+			)
 			.build(&Parsed.program)
 			.code
 	}

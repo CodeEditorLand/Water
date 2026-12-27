@@ -26,8 +26,7 @@ pub(in crate::Evidence::Tests) fn Fn(Rows:&mut Vec<Scenario>) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Program;
+use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Program};
 
 use crate::{
 	Corroborate,

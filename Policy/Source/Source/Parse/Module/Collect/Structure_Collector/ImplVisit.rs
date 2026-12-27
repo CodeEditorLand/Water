@@ -13,7 +13,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 		{
 			let Type_Only = matches!(
 				It.import_kind,
-				oxc_ast::ast::ImportOrExportKind::Type
+				Syntactic::TypeScript::Oxc::Ast::ast::ImportOrExportKind::Type
 			);
 
 			if let Some(Specifiers) = &It.specifiers {
@@ -26,7 +26,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 								|| matches!(
 									Spec.import_kind,
 
-									oxc_ast::ast::ImportOrExportKind::Type
+									Syntactic::TypeScript::Oxc::Ast::ast::ImportOrExportKind::Type
 								);
 
 							self.Module.Imports.insert(
@@ -216,7 +216,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 	fn visit_property_definition(
 		&mut self,
 
-		It:&oxc_ast::ast::PropertyDefinition<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::PropertyDefinition<'a>,
 	) {
 		if let Some(Class_Name) = self.Class_Stack.last().cloned() {
 			if let Some(Field_Name) = crate::Key_Name::Fn(&It.key) {
@@ -301,8 +301,8 @@ impl<'a> Visit<'a> for Struct<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	ArrowFunctionBody,
 	ArrowFunctionExpression,
@@ -332,9 +332,9 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-use oxc_syntax::scope::ScopeFlags;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::Syntax::scope::ScopeFlags;
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

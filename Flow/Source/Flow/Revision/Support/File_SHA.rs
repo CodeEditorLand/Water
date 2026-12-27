@@ -8,7 +8,7 @@
 pub(in crate::Flow::Revision) fn Fn(
 	Paths:&[PathBuf],
 ) -> Result<String, String> {
-	let mut Hasher = sha2::Sha256::new();
+	let mut Hasher = Hosted::Digest::Stream::Struct::New();
 
 	for Path in Paths {
 		let Name =
@@ -17,18 +17,16 @@ pub(in crate::Flow::Revision) fn Fn(
 		let Bytes = Hosted::File::Bytes::Fn(Path)
 			.unwrap_or_else(|_| b"<missing>".to_vec());
 
-		Hasher.update(Name.as_bytes());
+		Hasher.Update(Name.as_bytes());
 
-		Hasher.update([0u8]);
+		Hasher.Update(&[0u8]);
 
-		Hasher.update((Bytes.len() as u64).to_le_bytes());
+		Hasher.Update(&(Bytes.len() as u64).to_le_bytes());
 
-		Hasher.update(&Bytes);
+		Hasher.Update(&Bytes);
 	}
 
-	let Hash = Hasher.finalize();
-
-	Ok(crate::Flow::Digest::Hex::Fn(&Hash))
+	Ok(Hasher.Finish())
 }
 
 use std::path::{Path, PathBuf};
@@ -36,7 +34,6 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use sha2::Digest as _;
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Flow::Revision::{

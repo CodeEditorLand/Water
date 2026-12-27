@@ -25,8 +25,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	let Declarator =
 		VariableDeclarator::new(SPAN, ID, None, Some(Value), false, &Builder);
 
-	let mut Declarations:oxc_allocator::Vec<'a, VariableDeclarator<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let mut Declarations:Syntactic::TypeScript::Oxc::Vec<'a, VariableDeclarator<'a>> =
+		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	Declarations.push(Declarator);
 
@@ -39,8 +39,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		BindingPattern,
 		Expression,
@@ -50,4 +50,4 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_span::SPAN;
+use Syntactic::TypeScript::Oxc::SPAN;

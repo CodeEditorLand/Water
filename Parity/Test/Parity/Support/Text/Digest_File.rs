@@ -7,13 +7,7 @@
 
 /// Returns lowercase hex sha256 of a file's bytes.
 pub fn Fn(Path:&Path) -> String {
-	let Bytes = std::fs::read(Path).expect("read digest input");
-
-	let Hash = sha2::Sha256::digest(&Bytes);
-
-	use sha2::Digest as _;
-
-	Hosted::Hex::Fn(&Hash)
+	Hosted::Digest::File::Fn(Path).expect("read digest input")
 }
 
 use std::path::Path;

@@ -20,8 +20,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		SPAN,
 		FormalParameterKind::FormalParameter,
 		{
-			let Eliminated:oxc_allocator::Vec<'a, FormalParameter<'a>> =
-				oxc_allocator::Vec::new_in(&Builder);
+			let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, FormalParameter<'a>> =
+				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			Eliminated
 		},
@@ -29,8 +29,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		&Builder,
 	);
 
-	let mut Body_Statements:oxc_allocator::Vec<'a, Statement<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let mut Body_Statements:Syntactic::TypeScript::Oxc::Vec<'a, Statement<'a>> =
+		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	for Each in Statements {
 		Body_Statements.push(Each);
@@ -39,8 +39,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	let Body = FunctionBody::boxed(
 		SPAN,
 		{
-			let Eliminated:oxc_allocator::Vec<'a, oxc_ast::ast::Directive<'a>> =
-				oxc_allocator::Vec::new_in(&Builder);
+			let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, Syntactic::TypeScript::Oxc::Ast::ast::Directive<'a>> =
+				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			Eliminated
 		},
@@ -66,8 +66,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		BindingIdentifier,
 		FormalParameter,
@@ -79,4 +79,4 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_span::SPAN;
+use Syntactic::TypeScript::Oxc::SPAN;

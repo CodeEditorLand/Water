@@ -19,8 +19,8 @@ pub(in crate::Synthetic) fn Fn<'a>(
 	if Param.Rest {
 		let Builder = AstBuilder::new(Allocator);
 
-		let mut Elements:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		let mut Elements:Syntactic::TypeScript::Oxc::Vec<'a, ArrayExpressionElement<'a>> =
+			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		if Param.Type.contains("string") {
 			Elements.push(ArrayExpressionElement::from(
@@ -41,10 +41,10 @@ pub(in crate::Synthetic) fn Fn<'a>(
 	Argument::from(super::Sample_Type::Fn(&Param.Type, Allocator))
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{Argument, ArrayExpressionElement, Expression},
 	builder::AstBuilder,
 };
-use oxc_span::SPAN;
+use Syntactic::TypeScript::Oxc::SPAN;
 use Schema::Schema::Shape::Method_Param::Struct as Method_Param;

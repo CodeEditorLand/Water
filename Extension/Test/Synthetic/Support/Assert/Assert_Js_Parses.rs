@@ -7,12 +7,12 @@
 
 /// Parses generated `extension.js` as CommonJS to prove it is valid JavaScript.
 pub fn Fn(Text:&str) {
-	let Allocator = oxc_allocator::Allocator::default();
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
 		Text,
-		oxc_span::SourceType::cjs(),
+		Syntactic::TypeScript::Oxc::SourceType::cjs(),
 	);
 
 	let Errors = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);

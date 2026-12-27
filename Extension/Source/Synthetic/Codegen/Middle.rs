@@ -20,8 +20,8 @@ pub(in crate::Synthetic) fn Fn(
 	Ok(Render::Fn(Statements::Fn(Model, Methods, &Allocator)?, &Allocator))
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		Argument,
 		ArrayExpressionElement,
@@ -43,8 +43,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_codegen::Codegen;
-use oxc_span::{SPAN, SourceType};
+use Syntactic::TypeScript::Oxc::Codegen::Codegen;
+use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{Render, Statements};

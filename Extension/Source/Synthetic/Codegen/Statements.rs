@@ -28,8 +28,8 @@ pub(super) fn Fn<'a>(
 			}
 		}
 
-		let mut Arguments:oxc_allocator::Vec<'a, Argument<'a>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		let mut Arguments:Syntactic::TypeScript::Oxc::Vec<'a, Argument<'a>> =
+			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		for Param in Params {
 			Arguments.push(Parse::Sample_Arg::Fn(Param, Allocator));
@@ -58,8 +58,8 @@ pub(super) fn Fn<'a>(
 		crate::Synthetic::Package::Comment_Controller::Fn(Model);
 
 	if let Some(Controller) = Comment_Controller {
-		let mut Arguments:oxc_allocator::Vec<'a, Argument<'a>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		let mut Arguments:Syntactic::TypeScript::Oxc::Vec<'a, Argument<'a>> =
+			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		for Param in &Controller.Params {
 			Arguments.push(Parse::API_Arg::Fn(Param, Allocator));
@@ -105,8 +105,8 @@ pub(super) fn Fn<'a>(
 		));
 	}
 
-	let mut Method_Items:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let mut Method_Items:Syntactic::TypeScript::Oxc::Vec<'a, ArrayExpressionElement<'a>> =
+		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	for Method in Methods {
 		Method_Items.push(ArrayExpressionElement::from(String_Expression::Fn(
@@ -121,8 +121,8 @@ pub(super) fn Fn<'a>(
 		Allocator,
 	));
 
-	let mut Call_Properties:oxc_allocator::Vec<'a, ObjectPropertyKind<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let mut Call_Properties:Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>> =
+		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	for Method in Methods {
 		Call_Properties.push(ObjectPropertyKind::new_object_property(
@@ -147,8 +147,8 @@ pub(super) fn Fn<'a>(
 		Allocator,
 	));
 
-	let mut Extra_Properties:oxc_allocator::Vec<'a, ObjectPropertyKind<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let mut Extra_Properties:Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>> =
+		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	if Comment_Controller.is_some() {
 		Extra_Properties.push(ObjectPropertyKind::new_object_property(
@@ -176,8 +176,8 @@ pub(super) fn Fn<'a>(
 	Ok(Out)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		Argument,
 		ArrayExpressionElement,
@@ -199,8 +199,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_codegen::Codegen;
-use oxc_span::{SPAN, SourceType};
+use Syntactic::TypeScript::Oxc::Codegen::Codegen;
+use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{

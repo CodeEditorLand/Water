@@ -13,8 +13,8 @@ pub(super) fn Fn<'a>(
 ) -> Statement<'a> {
 	let Builder = AstBuilder::new(Allocator);
 
-	let Empty:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let Empty:Syntactic::TypeScript::Oxc::Vec<'a, ArrayExpressionElement<'a>> =
+		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	let mut Body:Vec<Statement<'a>> = vec![Const_Statement::Fn(
 		"Commands",
@@ -81,8 +81,8 @@ pub(super) fn Fn<'a>(
 	Function_Declaration::Fn("__WaterSyntheticCommands", Body, Allocator)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		Argument,
 		ArrayExpressionElement,
@@ -104,8 +104,8 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_codegen::Codegen;
-use oxc_span::{SPAN, SourceType};
+use Syntactic::TypeScript::Oxc::Codegen::Codegen;
+use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{

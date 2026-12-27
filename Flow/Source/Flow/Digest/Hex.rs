@@ -8,7 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Encoding only: callers hash with `sha2` and pass the digest bytes here.
+//! - Encoding only: callers hash with `Hosted::Digest` (or `super::Digest_Fn`)
+//!   and pass the digest bytes here.
 
 /// Lower-case hex encoding of bytes.
 pub fn Fn(Bytes:&[u8]) -> String { Hosted::Hex::Fn(Bytes) }

@@ -20,7 +20,7 @@ pub(super) fn Fn(Diagnostic:&Diagnostic) -> serde_json::Value {
 	let (Line, Col) = match (&File, Diagnostic.pos()) {
 		(Some(File), Some(Position)) => {
 			let (Line, Col) =
-				tsrs_scanner::get_ecma_line_and_utf16_character_of_position(
+				Syntactic::TypeScript::Oxc::Tsrs::Scanner::get_ecma_line_and_utf16_character_of_position(
 					&**File, Position,
 				);
 
@@ -41,4 +41,4 @@ pub(super) fn Fn(Diagnostic:&Diagnostic) -> serde_json::Value {
 	})
 }
 
-use tsrs_ast::Diagnostic;
+use Syntactic::TypeScript::Oxc::Tsrs::Ast::Diagnostic;

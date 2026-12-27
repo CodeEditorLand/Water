@@ -44,8 +44,8 @@ pub(super) fn Params(Method:&Method) -> Result<&[Method_Param], String> {
 	Ok(&Method.Params)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		Argument,
 		ArrayExpressionElement,
@@ -55,7 +55,7 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_span::SPAN;
+use Syntactic::TypeScript::Oxc::SPAN;
 use Schema::Schema::Shape::{
 	API_Param::Struct as API_Param,
 	Method::Struct as Method,

@@ -53,4 +53,3 @@ use std::path::Path;
 
 use Hosted::Markdown;
 use serde_json::{Value, json};
-use sha2::Digest as _;

@@ -21,11 +21,7 @@ path = "Source/Library.rs"
 [dependencies]
 # --- Workspace crates ---
 Hosted = { workspace = true }
+Syntactic = { workspace = true }
 
 # --- External crates ---
 serde_json = { workspace = true }
-tsrs_ast = { workspace = true }
-tsrs_core = { workspace = true }
-tsrs_execute = { workspace = true }
-tsrs_scanner = { workspace = true }
-tsrs_vfs = { workspace = true }

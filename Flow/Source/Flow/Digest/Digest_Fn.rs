@@ -23,7 +23,7 @@
 ///
 /// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
-	let mut Hasher = sha2::Sha256::new();
+	let mut Hasher = Hosted::Digest::Stream::Struct::New();
 
 	for Name in Files::Entries {
 		let Path = WaterDir.join(Name);
@@ -34,22 +34,18 @@ pub fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 		let Bytes = Canonical::Fn(Name, &Path)?;
 
-		Hasher.update(Name.as_bytes());
+		Hasher.Update(Name.as_bytes());
 
-		Hasher.update([0u8]);
+		Hasher.Update(&[0u8]);
 
-		Hasher.update((Bytes.len() as u64).to_le_bytes());
+		Hasher.Update(&(Bytes.len() as u64).to_le_bytes());
 
-		Hasher.update(&Bytes);
+		Hasher.Update(&Bytes);
 	}
 
-	let Hash = Hasher.finalize();
-
-	use sha2::Digest as _;
-
-	Ok(Hex::Fn(&Hash))
+	Ok(Hasher.Finish())
 }
 
 use std::path::Path;
 
-use super::{Canonical, Files, Hex};
+use super::{Canonical, Files};

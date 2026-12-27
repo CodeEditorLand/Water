@@ -19,7 +19,7 @@ pub mod ImplVisit;
 
 use std::path::Path;
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	CallExpression,
 	Expression,
 	IdentifierReference,
@@ -28,8 +28,8 @@ use oxc_ast::ast::{
 	TSTypeName,
 	TSTypeReference,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::{GetSpan, Span};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
 
 use crate::{

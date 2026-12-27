@@ -16,4 +16,4 @@ pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
 	Schema::Schema::Collect::Key_Name::Fn(Key)
 }
 
-use oxc_ast::ast::PropertyKey;
+use Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey;

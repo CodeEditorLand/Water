@@ -16,4 +16,4 @@ pub fn Fn(Text:&str, Span:Span) -> String {
 	Schema::Schema::Collect::Slice::Fn(Text, Span)
 }
 
-use oxc_span::Span;
+use Syntactic::TypeScript::Oxc::Span;

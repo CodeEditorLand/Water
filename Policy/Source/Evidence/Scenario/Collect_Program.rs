@@ -8,22 +8,22 @@
 pub(crate) fn Fn<'a>(Text:&'a str, Program:&Program<'a>) -> Vec<Scenario> {
 	let mut Collector = Collector { Text, Rows:Vec::new() };
 
-	Collector.visit_program(Program);
+	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 
 	Collector.Rows
 }
 
 use std::path::Path;
 
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	CallExpression,
 	Expression,
 	Program,
 	TemplateLiteral,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::{GetSpan, Span};
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -30,6 +30,6 @@ impl Struct {
 
 use std::sync::{Arc, Mutex};
 
-use tsrs_execute::sys;
+use Syntactic::TypeScript::Oxc::Tsrs::Execute::sys;
 
 use super::Struct;

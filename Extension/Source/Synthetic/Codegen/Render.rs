@@ -13,18 +13,22 @@ pub(super) fn Fn<'a>(
 ) -> String {
 	let Builder = AstBuilder::new(Allocator);
 
-	let mut Body:oxc_allocator::Vec<'a, Statement<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let mut Body:Syntactic::TypeScript::Oxc::Vec<'a, Statement<'a>> =
+		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	for Each in Statements {
 		Body.push(Each);
 	}
 
-	let Comments:oxc_allocator::Vec<'a, oxc_ast::ast::Comment> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let Comments:Syntactic::TypeScript::Oxc::Vec<
+		'a,
+		Syntactic::TypeScript::Oxc::Ast::ast::Comment,
+	> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
-	let Directives:oxc_allocator::Vec<'a, oxc_ast::ast::Directive<'a>> =
-		oxc_allocator::Vec::new_in(&Builder);
+	let Directives:Syntactic::TypeScript::Oxc::Vec<
+		'a,
+		Syntactic::TypeScript::Oxc::Ast::ast::Directive<'a>,
+	> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	let Program = Program::new(
 		SPAN,
@@ -37,32 +41,34 @@ pub(super) fn Fn<'a>(
 		&Builder,
 	);
 
-	Codegen::new().build(&Program).code
+	Syntactic::TypeScript::Emit::Program::Fn(&Program)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
-	ast::{
-		Argument,
-		ArrayExpressionElement,
-		ArrowFunctionBody,
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-		FunctionBody,
-		FunctionType,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		VariableDeclarationKind,
-		VariableDeclarator,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{
+			Argument,
+			ArrayExpressionElement,
+			ArrowFunctionBody,
+			BindingIdentifier,
+			BindingPattern,
+			Expression,
+			FormalParameter,
+			FormalParameterKind,
+			FormalParameters,
+			FunctionBody,
+			FunctionType,
+			ObjectPropertyKind,
+			Program,
+			PropertyKey,
+			Statement,
+			VariableDeclarationKind,
+			VariableDeclarator,
+		},
+		builder::AstBuilder,
 	},
-	builder::AstBuilder,
+	SPAN,
+	SourceType,
 };
-use oxc_codegen::Codegen;
-use oxc_span::{SPAN, SourceType};
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};

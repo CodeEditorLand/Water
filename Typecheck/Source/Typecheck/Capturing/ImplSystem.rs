@@ -57,9 +57,9 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use tsrs_ast::Diagnostic;
-use tsrs_core::P;
-use tsrs_execute::tsc::{ReadWriteCloser, System};
-use tsrs_vfs::FS;
+use Syntactic::TypeScript::Oxc::Tsrs::Ast::Diagnostic;
+use Syntactic::TypeScript::Oxc::Tsrs::Core::P;
+use Syntactic::TypeScript::Oxc::Tsrs::Execute::tsc::{ReadWriteCloser, System};
+use Syntactic::TypeScript::Oxc::Tsrs::Vfs::FS;
 
 use super::Struct;

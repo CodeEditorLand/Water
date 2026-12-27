@@ -26,8 +26,8 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 		return Expression::new_object_expression(
 			SPAN,
 			{
-				let Eliminated:oxc_allocator::Vec<'a, ObjectPropertyKind<'a>> =
-					oxc_allocator::Vec::new_in(&Builder);
+				let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>> =
+					Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 				Eliminated
 			},
@@ -36,17 +36,17 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	}
 
 	if Type.contains("SemanticTokensLegend") {
-		let mut Properties:oxc_allocator::Vec<'a, ObjectPropertyKind<'a>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		let mut Properties:Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>> =
+			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		for Key in ["tokenTypes", "tokenModifiers"] {
 			let Value = Expression::new_array_expression(
 				SPAN,
 				{
-					let Eliminated:oxc_allocator::Vec<
+					let Eliminated:Syntactic::TypeScript::Oxc::Vec<
 						'a,
 						ArrayExpressionElement<'a>,
-					> = oxc_allocator::Vec::new_in(&Builder);
+					> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 					Eliminated
 				},
@@ -70,8 +70,8 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	}
 
 	if Type.contains("Provider") {
-		let mut Arguments:oxc_allocator::Vec<'a, Argument<'a>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		let mut Arguments:Syntactic::TypeScript::Oxc::Vec<'a, Argument<'a>> =
+			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		Arguments.push(Argument::from(Expression::new_string_literal(
 			SPAN,
@@ -92,8 +92,8 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	}
 
 	if Type.contains("string[]") {
-		let mut Elements:oxc_allocator::Vec<'a, ArrayExpressionElement<'a>> =
-			oxc_allocator::Vec::new_in(&Builder);
+		let mut Elements:Syntactic::TypeScript::Oxc::Vec<'a, ArrayExpressionElement<'a>> =
+			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		Elements.push(ArrayExpressionElement::from(
 			Expression::new_string_literal(
@@ -123,8 +123,8 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 		("Location", "__WaterSyntheticLocation"),
 	] {
 		if Type.contains(Needle) {
-			let Arguments:oxc_allocator::Vec<'a, Argument<'a>> =
-				oxc_allocator::Vec::new_in(&Builder);
+			let Arguments:Syntactic::TypeScript::Oxc::Vec<'a, Argument<'a>> =
+				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			let Callee = Expression::new_identifier(
 				SPAN,
@@ -149,8 +149,8 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	Expression::new_identifier(SPAN, Allocator.alloc_str("undefined"), &Builder)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{
 		Argument,
 		ArrayExpressionElement,
@@ -160,4 +160,4 @@ use oxc_ast::{
 	},
 	builder::AstBuilder,
 };
-use oxc_span::SPAN;
+use Syntactic::TypeScript::Oxc::SPAN;

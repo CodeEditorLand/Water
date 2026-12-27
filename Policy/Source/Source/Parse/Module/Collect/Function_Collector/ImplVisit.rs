@@ -103,7 +103,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 	fn visit_assignment_expression(
 		&mut self,
 
-		It:&oxc_ast::ast::AssignmentExpression<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::AssignmentExpression<'a>,
 	) {
 		let Facts = Facts_Of_Expression(&It.right);
 
@@ -128,7 +128,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 	fn visit_return_statement(
 		&mut self,
 
-		It:&oxc_ast::ast::ReturnStatement<'a>,
+		It:&Syntactic::TypeScript::Oxc::Ast::ast::ReturnStatement<'a>,
 	) {
 		if let Some(Argument) = &It.argument {
 			self.Returns.push(Facts_Of_Expression(Argument));
@@ -146,8 +146,8 @@ impl<'a> Visit<'a> for Struct<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	ArrowFunctionBody,
 	ArrowFunctionExpression,
@@ -177,9 +177,9 @@ use oxc_ast::ast::{
 	TSTypeQueryExprName,
 	VariableDeclarator,
 };
-use oxc_ast_visit::{Visit, walk};
-use oxc_span::GetSpan;
-use oxc_syntax::scope::ScopeFlags;
+use Syntactic::TypeScript::Traverse::{Visit, walk};
+use Syntactic::TypeScript::Oxc::GetSpan;
+use Syntactic::TypeScript::Oxc::Syntax::scope::ScopeFlags;
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

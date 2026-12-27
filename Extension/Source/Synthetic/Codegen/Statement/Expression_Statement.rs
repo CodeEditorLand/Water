@@ -17,9 +17,9 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Statement::new_expression_statement(SPAN, Value, &Builder)
 }
 
-use oxc_allocator::Allocator;
-use oxc_ast::{
+use Syntactic::TypeScript::Oxc::Allocator;
+use Syntactic::TypeScript::Oxc::Ast::{
 	ast::{Expression, Statement},
 	builder::AstBuilder,
 };
-use oxc_span::SPAN;
+use Syntactic::TypeScript::Oxc::SPAN;

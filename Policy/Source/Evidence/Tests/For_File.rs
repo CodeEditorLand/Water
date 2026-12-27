@@ -36,8 +36,7 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Program;
+use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Program};
 
 use crate::{
 	Corroborate,

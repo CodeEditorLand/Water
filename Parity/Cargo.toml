@@ -32,7 +32,6 @@ Typecheck = { workspace = true }
 # --- External crates ---
 bbtree = { workspace = true }
 serde_json = { workspace = true }
-sha2 = { workspace = true }
 syn = { workspace = true }
 
 [dev-dependencies]
