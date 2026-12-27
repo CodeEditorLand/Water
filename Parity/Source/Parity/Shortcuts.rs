@@ -55,7 +55,9 @@ pub fn Fn(
 			.get("surfaces")
 			.and_then(|Item| Item.as_array())
 			.cloned()
-			.unwrap_or_default();
+			.ok_or_else(|| {
+				format!("{}: missing array `surfaces`", Policy_Path.display())
+			})?;
 
 		for Item in Surfaces {
 			let Surface = Item

@@ -26,7 +26,12 @@ pub(in crate::Parity::Comparison::UI) fn Fn(
 				.get("scenarios")
 				.and_then(Value::as_array)
 				.cloned()
-				.unwrap_or_default();
+				.ok_or_else(|| {
+					format!(
+						"{}: missing array `scenarios`",
+						Candidate.display()
+					)
+				})?;
 
 			return Ok((Slashed::Fn(&Candidate), Items));
 		}

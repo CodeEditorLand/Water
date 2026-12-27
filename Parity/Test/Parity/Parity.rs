@@ -10,7 +10,9 @@
 //!   `Receipts_Record_Present_Digests_And_Counts`,
 //!   `Receipts_Only_Include_Present_Files`,
 //!   `Prefers_Harness_Events_And_Falls_Back_To_Root_Events`,
-//!   `Refuses_Missing_Inputs_And_Invalid_Artifacts`; each child owns its test.
+//!   `Refuses_Missing_Inputs_And_Invalid_Artifacts`,
+//!   `Refuses_Wrong_Typed_Policy_And_Scenario_Ledgers`; each child owns its
+//!   test.
 
 //! ## Limits
 //!
@@ -42,3 +44,6 @@ pub mod Prefers_Harness_Events_And_Falls_Back_To_Root_Events;
 
 #[path = "Parity/Refuses_Missing_Inputs_And_Invalid_Artifacts.rs"]
 pub mod Refuses_Missing_Inputs_And_Invalid_Artifacts;
+
+#[path = "Parity/Refuses_Wrong_Typed_Policy_And_Scenario_Ledgers.rs"]
+pub mod Refuses_Wrong_Typed_Policy_And_Scenario_Ledgers;

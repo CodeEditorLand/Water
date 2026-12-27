@@ -30,7 +30,7 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 		.get("surfaces")
 		.and_then(Value::as_array)
 		.cloned()
-		.unwrap_or_default();
+		.ok_or_else(|| format!("{}: missing array `surfaces`", Path.display()))?;
 
 	let mut Strategies:BBTreeMap<String, u64> = BBTreeMap::new();
 

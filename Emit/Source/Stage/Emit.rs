@@ -79,8 +79,9 @@
 //!   leaving non-manifest files alone; a recorded path is only removed when
 //!   every host path component is normal (no `..`, root or drive prefix, and
 //!   backslashes are separators on Windows).
-//! - Refuses a missing map (`Map_Missing`) or missing/empty dictionary
-//!   (`Dictionary_Missing`) (mechanism: `Result`).
+//! - Refuses a missing map (`Map_Missing`), a map without a `files` array
+//!   (`Map_Invalid`) or a missing/empty dictionary (`Dictionary_Missing`)
+//!   (mechanism: `Result`).
 //! - Refuses a map or override row whose candidate/surface is not in the
 //!   dictionary (`Emit refused: Non_Schema_Surface:<name>`) before writing
 //!   (mechanism: `Result`).
@@ -153,7 +154,12 @@ pub fn Fn(
 
 	let Rows:Vec<serde_json::Value> = Hosted::Map::Rows::Fn(&Value)
 		.map(|Rows| Rows.to_vec())
-		.unwrap_or_default();
+		.ok_or_else(|| {
+			format!(
+				"Map_Invalid: {}: missing `files` array",
+				WaterDir.join("Map").join("Mountain.json").display()
+			)
+		})?;
 
 	let Surfaces = Hosted::Dictionary::ReadUnchecked::Fn(
 		&WaterDir.join("Dictionary.json"),

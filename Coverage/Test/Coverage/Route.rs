@@ -6,7 +6,9 @@
 //!   `Refuses_Malformed_Unobservable_Rows`,
 //!   `Refuses_Empty_Unobservable_Witness`, `Policy_Missing_Fails_Route_Check`,
 //!   `Policy_Complete_Passes_Route_Check`,
-//!   `Control_Port_Is_Partitioned_Out_Of_Gap`; each child owns its test.
+//!   `Control_Port_Is_Partitioned_Out_Of_Gap`,
+//!   `Route_Partition_Is_Exclusive_Across_Observed_Policy_And_Unobservable`,
+//!   `Refuses_Malformed_Policy_Surfaces`; each child owns its test.
 
 //! ## Limits
 //!
@@ -29,3 +31,9 @@ pub mod Policy_Complete_Passes_Route_Check;
 
 #[path = "Route/Control_Port_Is_Partitioned_Out_Of_Gap.rs"]
 pub mod Control_Port_Is_Partitioned_Out_Of_Gap;
+
+#[path = "Route/Route_Partition_Is_Exclusive_Across_Observed_Policy_And_Unobservable.rs"]
+pub mod Route_Partition_Is_Exclusive_Across_Observed_Policy_And_Unobservable;
+
+#[path = "Route/Refuses_Malformed_Policy_Surfaces.rs"]
+pub mod Refuses_Malformed_Policy_Surfaces;

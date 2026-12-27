@@ -32,7 +32,10 @@
 //!   control or gap (`declared = observed union policySkipped union
 //!   unobservable union control union gap`; a control surface is never also a
 //!   gap) and `unmatched` stays verbatim (mechanism:
-//!   `Observe::Route_Declared_Of::Fn`, `Route_Gap`).
+//!   `Observe::Route_Declared_Of::Fn`, `Route_Gap`). Bucket precedence is
+//!   `observed` > `policySkipped` > `unobservable` > `gap`, with `control`
+//!   kept disjoint from every other bucket, so a surface present in several
+//!   evidence files is classified once.
 //! - `MUST` read `<WaterDir>/Policy.json` `surfaces[].Surface` as the Policy
 //!   coverage set and compute `route/policyMissing` as every route-declared
 //!   surface absent from it, excluding `control` and `policySkipped`
@@ -116,20 +119,29 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 			&Proxy_Order,
 		)?;
 
+	// The route buckets are mutually exclusive: observed wins over
+	// policySkipped and unobservable, policySkipped wins over unobservable,
+	// control stays out of every other bucket, and the remainder is gap.
+	// Every route-declared surface lands in exactly one bucket.
 	let Route_Observed:BBTreeSet<String> = Route_Declared
 		.iter()
 		.filter(|Item| {
-			Observed.contains(*Item)
-				|| Observed
-					.iter()
-					.any(|Name| Item.ends_with(&format!("/{Name}")))
+			!Control.contains(*Item)
+				&& (Observed.contains(*Item)
+					|| Observed
+						.iter()
+						.any(|Name| Item.ends_with(&format!("/{Name}"))))
 		})
 		.cloned()
 		.collect();
 
 	let Route_Policy:BBTreeSet<String> = Policy_Skipped
 		.iter()
-		.filter(|Item| Route_Declared.contains(*Item))
+		.filter(|Item| {
+			Route_Declared.contains(*Item)
+				&& !Route_Observed.contains(*Item)
+				&& !Control.contains(*Item)
+		})
 		.cloned()
 		.collect();
 
@@ -145,7 +157,12 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 
 	let Route_Unobservable:BBTreeSet<String> = Unobservable
 		.iter()
-		.filter(|Item| Route_Declared.contains(*Item))
+		.filter(|Item| {
+			Route_Declared.contains(*Item)
+				&& !Route_Observed.contains(*Item)
+				&& !Route_Policy.contains(*Item)
+				&& !Control.contains(*Item)
+		})
 		.cloned()
 		.collect();
 

@@ -42,7 +42,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 	}
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Numbers:Vec<usize> = Vec::new();
 
@@ -130,7 +130,7 @@ pub fn Fn() -> Result<(), String> {
 	}
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Surface::RouteRecord::{
 	Combination::{
