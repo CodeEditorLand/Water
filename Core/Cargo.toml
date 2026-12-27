@@ -21,7 +21,6 @@ path = "Source/Library.rs"
 [dependencies]
 # --- Workspace crates ---
 Eliminate = { workspace = true }
-Emit = { workspace = true }
 Hosted = { workspace = true }
 Map = { workspace = true }
 Schema = { workspace = true }

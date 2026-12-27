@@ -22,7 +22,6 @@ path = "Source/Library.rs"
 # --- Workspace crates ---
 Eliminate = { workspace = true }
 Hosted = { workspace = true }
-Lexical = { workspace = true }
 Schema = { workspace = true }
 
 # --- External crates ---

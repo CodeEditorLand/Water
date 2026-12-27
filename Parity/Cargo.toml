@@ -25,7 +25,6 @@ Coverage = { workspace = true }
 Events = { workspace = true }
 Hosted = { workspace = true }
 Policy = { workspace = true }
-Reverse = { workspace = true }
 Schema = { workspace = true }
 Typecheck = { workspace = true }
 
