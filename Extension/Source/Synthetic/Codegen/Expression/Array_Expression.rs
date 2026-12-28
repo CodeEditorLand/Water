@@ -17,9 +17,11 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Expression::new_array_expression(SPAN, Elements, &Builder)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{ArrayExpressionElement, Expression},
-	builder::AstBuilder,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{ArrayExpressionElement, Expression},
+		builder::AstBuilder,
+	},
+	SPAN,
 };
-use Syntactic::TypeScript::Oxc::SPAN;

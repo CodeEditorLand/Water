@@ -37,14 +37,14 @@ pub(crate) fn Fn(
 			let mut Canonical = false;
 
 			for Key in ["shapeNames", "proxyOrder"] {
-				if let Some(Items) = Value.get(Key).and_then(|Item| Item.as_array())
+				if let Some(Items) =
+					Value.get(Key).and_then(|Item| Item.as_array())
 				{
 					Canonical = true;
 
 					for Item in Items {
-						if let Some(Name) = Item
-							.as_str()
-							.filter(|Name| !Name.trim().is_empty())
+						if let Some(Name) =
+							Item.as_str().filter(|Name| !Name.trim().is_empty())
 						{
 							Shapes.insert(Name.to_string());
 						}
@@ -57,9 +57,10 @@ pub(crate) fn Fn(
 					.get("shapeSignatures")
 					.and_then(|Item| Item.as_object())
 					.or_else(|| {
-						Value.get("shapeMethods").and_then(|Item| Item.as_object())
-					})
-				{
+						Value
+							.get("shapeMethods")
+							.and_then(|Item| Item.as_object())
+					}) {
 					for Shape in Map.keys() {
 						if !Shape.trim().is_empty() {
 							Shapes.insert(Shape.clone());

@@ -23,8 +23,10 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Arguments
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{Argument, Expression},
-	builder::AstBuilder,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{Argument, Expression},
+		builder::AstBuilder,
+	},
 };

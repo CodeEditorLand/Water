@@ -20,40 +20,44 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Argument,
-	ArrowFunctionBody,
-	ArrowFunctionExpression,
-	AssignmentTarget,
-	BindingPattern,
-	CallExpression,
-	Class as Oxc_Class,
-	ClassElement,
-	Expression,
-	FormalParameter,
-	Function as Oxc_Function,
-	FunctionBody,
-	FunctionType,
-	ImportDeclaration,
-	ImportDeclarationSpecifier,
-	MethodDefinition,
-	ObjectExpression,
-	ObjectMethodKind,
-	ObjectPropertyKind,
-	Program,
-	PropertyKey,
-	Statement,
-	TSInterfaceDeclaration,
-	TSType,
-	TSTypeName,
-	TSTypeQuery,
-	TSTypeQueryExprName,
-	VariableDeclarator,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Allocator,
+		Ast::ast::{
+			Argument,
+			ArrowFunctionBody,
+			ArrowFunctionExpression,
+			AssignmentTarget,
+			BindingPattern,
+			CallExpression,
+			Class as Oxc_Class,
+			ClassElement,
+			Expression,
+			FormalParameter,
+			Function as Oxc_Function,
+			FunctionBody,
+			FunctionType,
+			ImportDeclaration,
+			ImportDeclarationSpecifier,
+			MethodDefinition,
+			ObjectExpression,
+			ObjectMethodKind,
+			ObjectPropertyKind,
+			Program,
+			PropertyKey,
+			Statement,
+			TSInterfaceDeclaration,
+			TSType,
+			TSTypeName,
+			TSTypeQuery,
+			TSTypeQueryExprName,
+			VariableDeclarator,
+		},
+		GetSpan,
+		Syntax::scope::ScopeFlags,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::GetSpan;
-use Syntactic::TypeScript::Oxc::Syntax::scope::ScopeFlags;
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

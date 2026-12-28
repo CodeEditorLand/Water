@@ -16,6 +16,8 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Expression::new_identifier(SPAN, Allocator.alloc_str(Name), &Builder)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{ast::Expression, builder::AstBuilder};
-use Syntactic::TypeScript::Oxc::SPAN;
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{ast::Expression, builder::AstBuilder},
+	SPAN,
+};

@@ -15,15 +15,20 @@ pub(crate) fn Fn<'a>(Text:&'a str, Program:&Program<'a>) -> Vec<Scenario> {
 
 use std::path::Path;
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Argument,
-	CallExpression,
-	Expression,
-	Program,
-	TemplateLiteral,
+use Syntactic::TypeScript::{
+	Oxc::{
+		Ast::ast::{
+			Argument,
+			CallExpression,
+			Expression,
+			Program,
+			TemplateLiteral,
+		},
+		GetSpan,
+		Span,
+	},
+	Traverse::{Visit, walk},
 };
-use Syntactic::TypeScript::Traverse::{Visit, walk};
-use Syntactic::TypeScript::Oxc::{GetSpan, Span};
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -20,8 +20,10 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		SPAN,
 		FormalParameterKind::FormalParameter,
 		{
-			let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, FormalParameter<'a>> =
-				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+			let Eliminated:Syntactic::TypeScript::Oxc::Vec<
+				'a,
+				FormalParameter<'a>,
+			> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			Eliminated
 		},
@@ -39,8 +41,10 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	let Body = FunctionBody::boxed(
 		SPAN,
 		{
-			let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, Syntactic::TypeScript::Oxc::Ast::ast::Directive<'a>> =
-				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+			let Eliminated:Syntactic::TypeScript::Oxc::Vec<
+				'a,
+				Syntactic::TypeScript::Oxc::Ast::ast::Directive<'a>,
+			> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			Eliminated
 		},
@@ -66,17 +70,19 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{
-		BindingIdentifier,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-		FunctionBody,
-		FunctionType,
-		Statement,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{
+			BindingIdentifier,
+			FormalParameter,
+			FormalParameterKind,
+			FormalParameters,
+			FunctionBody,
+			FunctionType,
+			Statement,
+		},
+		builder::AstBuilder,
 	},
-	builder::AstBuilder,
+	SPAN,
 };
-use Syntactic::TypeScript::Oxc::SPAN;

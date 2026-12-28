@@ -97,11 +97,9 @@ fn Fn() {
 	);
 
 	assert!(
-		Report
-			.Fabric
-			.Port
-			.iter()
-			.any(|Item| Item.ID == "VSCodeAPI/comments/createCommentController"),
+		Report.Fabric.Port.iter().any(|Item| {
+			Item.ID == "VSCodeAPI/comments/createCommentController"
+		}),
 		"bare namespace API function must be a dictionary surface"
 	);
 

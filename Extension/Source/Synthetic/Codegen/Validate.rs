@@ -32,5 +32,4 @@ pub(in crate::Synthetic) fn Fn(Text:&str) -> Result<(), String> {
 	))
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::SourceType;
+use Syntactic::TypeScript::Oxc::{Allocator, SourceType};

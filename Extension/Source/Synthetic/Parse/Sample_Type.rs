@@ -26,8 +26,10 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 		return Expression::new_object_expression(
 			SPAN,
 			{
-				let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>> =
-					Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+				let Eliminated:Syntactic::TypeScript::Oxc::Vec<
+					'a,
+					ObjectPropertyKind<'a>,
+				> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 				Eliminated
 			},
@@ -36,8 +38,10 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	}
 
 	if Type.contains("SemanticTokensLegend") {
-		let mut Properties:Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>> =
-			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+		let mut Properties:Syntactic::TypeScript::Oxc::Vec<
+			'a,
+			ObjectPropertyKind<'a>,
+		> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		for Key in ["tokenTypes", "tokenModifiers"] {
 			let Value = Expression::new_array_expression(
@@ -92,8 +96,10 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	}
 
 	if Type.contains("string[]") {
-		let mut Elements:Syntactic::TypeScript::Oxc::Vec<'a, ArrayExpressionElement<'a>> =
-			Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+		let mut Elements:Syntactic::TypeScript::Oxc::Vec<
+			'a,
+			ArrayExpressionElement<'a>,
+		> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		Elements.push(ArrayExpressionElement::from(
 			Expression::new_string_literal(
@@ -149,15 +155,17 @@ pub(super) fn Fn<'a>(Type:&str, Allocator:&'a Allocator) -> Expression<'a> {
 	Expression::new_identifier(SPAN, Allocator.alloc_str("undefined"), &Builder)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{
-		Argument,
-		ArrayExpressionElement,
-		Expression,
-		ObjectPropertyKind,
-		PropertyKey,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{
+			Argument,
+			ArrayExpressionElement,
+			Expression,
+			ObjectPropertyKind,
+			PropertyKey,
+		},
+		builder::AstBuilder,
 	},
-	builder::AstBuilder,
+	SPAN,
 };
-use Syntactic::TypeScript::Oxc::SPAN;

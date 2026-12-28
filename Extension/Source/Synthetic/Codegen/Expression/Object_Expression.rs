@@ -17,9 +17,11 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	Expression::new_object_expression(SPAN, Properties, &Builder)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{Expression, ObjectPropertyKind},
-	builder::AstBuilder,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{Expression, ObjectPropertyKind},
+		builder::AstBuilder,
+	},
+	SPAN,
 };
-use Syntactic::TypeScript::Oxc::SPAN;

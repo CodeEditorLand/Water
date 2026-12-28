@@ -105,8 +105,10 @@ pub(super) fn Fn<'a>(
 		));
 	}
 
-	let mut Method_Items:Syntactic::TypeScript::Oxc::Vec<'a, ArrayExpressionElement<'a>> =
-		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+	let mut Method_Items:Syntactic::TypeScript::Oxc::Vec<
+		'a,
+		ArrayExpressionElement<'a>,
+	> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	for Method in Methods {
 		Method_Items.push(ArrayExpressionElement::from(String_Expression::Fn(
@@ -121,8 +123,10 @@ pub(super) fn Fn<'a>(
 		Allocator,
 	));
 
-	let mut Call_Properties:Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>> =
-		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+	let mut Call_Properties:Syntactic::TypeScript::Oxc::Vec<
+		'a,
+		ObjectPropertyKind<'a>,
+	> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	for Method in Methods {
 		Call_Properties.push(ObjectPropertyKind::new_object_property(
@@ -147,8 +151,10 @@ pub(super) fn Fn<'a>(
 		Allocator,
 	));
 
-	let mut Extra_Properties:Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>> =
-		Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+	let mut Extra_Properties:Syntactic::TypeScript::Oxc::Vec<
+		'a,
+		ObjectPropertyKind<'a>,
+	> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	if Comment_Controller.is_some() {
 		Extra_Properties.push(ObjectPropertyKind::new_object_property(
@@ -176,31 +182,34 @@ pub(super) fn Fn<'a>(
 	Ok(Out)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{
-		Argument,
-		ArrayExpressionElement,
-		ArrowFunctionBody,
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-		FunctionBody,
-		FunctionType,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		VariableDeclarationKind,
-		VariableDeclarator,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{
+			Argument,
+			ArrayExpressionElement,
+			ArrowFunctionBody,
+			BindingIdentifier,
+			BindingPattern,
+			Expression,
+			FormalParameter,
+			FormalParameterKind,
+			FormalParameters,
+			FunctionBody,
+			FunctionType,
+			ObjectPropertyKind,
+			Program,
+			PropertyKey,
+			Statement,
+			VariableDeclarationKind,
+			VariableDeclarator,
+		},
+		builder::AstBuilder,
 	},
-	builder::AstBuilder,
+	Codegen::Codegen,
+	SPAN,
+	SourceType,
 };
-use Syntactic::TypeScript::Oxc::Codegen::Codegen;
-use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{

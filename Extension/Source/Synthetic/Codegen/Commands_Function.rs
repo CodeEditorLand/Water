@@ -81,31 +81,34 @@ pub(super) fn Fn<'a>(
 	Function_Declaration::Fn("__WaterSyntheticCommands", Body, Allocator)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{
-		Argument,
-		ArrayExpressionElement,
-		ArrowFunctionBody,
-		BindingIdentifier,
-		BindingPattern,
-		Expression,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
-		FunctionBody,
-		FunctionType,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-		Statement,
-		VariableDeclarationKind,
-		VariableDeclarator,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{
+			Argument,
+			ArrayExpressionElement,
+			ArrowFunctionBody,
+			BindingIdentifier,
+			BindingPattern,
+			Expression,
+			FormalParameter,
+			FormalParameterKind,
+			FormalParameters,
+			FunctionBody,
+			FunctionType,
+			ObjectPropertyKind,
+			Program,
+			PropertyKey,
+			Statement,
+			VariableDeclarationKind,
+			VariableDeclarator,
+		},
+		builder::AstBuilder,
 	},
-	builder::AstBuilder,
+	Codegen::Codegen,
+	SPAN,
+	SourceType,
 };
-use Syntactic::TypeScript::Oxc::Codegen::Codegen;
-use Syntactic::TypeScript::Oxc::{SPAN, SourceType};
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{

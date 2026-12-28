@@ -23,8 +23,10 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 		SPAN,
 		FormalParameterKind::ArrowFormalParameters,
 		{
-			let Eliminated:Syntactic::TypeScript::Oxc::Vec<'a, FormalParameter<'a>> =
-				Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
+			let Eliminated:Syntactic::TypeScript::Oxc::Vec<
+				'a,
+				FormalParameter<'a>,
+			> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 			Eliminated
 		},
@@ -37,16 +39,18 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 	)
 }
 
-use Syntactic::TypeScript::Oxc::Allocator;
-use Syntactic::TypeScript::Oxc::Ast::{
-	ast::{
-		Argument,
-		ArrowFunctionBody,
-		Expression,
-		FormalParameter,
-		FormalParameterKind,
-		FormalParameters,
+use Syntactic::TypeScript::Oxc::{
+	Allocator,
+	Ast::{
+		ast::{
+			Argument,
+			ArrowFunctionBody,
+			Expression,
+			FormalParameter,
+			FormalParameterKind,
+			FormalParameters,
+		},
+		builder::AstBuilder,
 	},
-	builder::AstBuilder,
+	SPAN,
 };
-use Syntactic::TypeScript::Oxc::SPAN;

@@ -78,7 +78,9 @@ pub fn Fn(Dir:&Path) -> Result<serde_json::Value, String> {
 use std::path::Path;
 
 use Hosted::JSON;
-use Syntactic::TypeScript::Oxc::Tsrs::Core::context::Context;
-use Syntactic::TypeScript::Oxc::Tsrs::Execute::{execute, tsc, tsc::ExitStatus};
+use Syntactic::TypeScript::Oxc::Tsrs::{
+	Core::context::Context,
+	Execute::{execute, tsc, tsc::ExitStatus},
+};
 
 use super::Capturing;

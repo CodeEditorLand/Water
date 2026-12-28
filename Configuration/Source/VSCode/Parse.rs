@@ -18,12 +18,11 @@
 //!   `<Land>/Dependency/Microsoft/Dependency/Editor`, so Land is four levels
 //!   up); it never reads facts from a hard-coded checkout path.
 //! - `MUST` build `Port`/`Wire` rows for each `VSCodeAPI/<Namespace>/<Name>`
-//!   surface (the `vscode.d.ts` inventory plus every schema `languages`
-//!   method and every schema `API` function) and each `ExtHostRPC/<Shape>`
-//!   surface (every plain shape name plus every `MainContext` `proxyOrder`
-//!   shape, so digit-suffixed proxies such as `MainThreadChatAgentsShape2`
-//!   are covered), wired to
-//!   `Boundary/RPCProtocol` → `Host/ExtHost` → `Capability/OS`, plus
+//!   surface (the `vscode.d.ts` inventory plus every schema `languages` method
+//!   and every schema `API` function) and each `ExtHostRPC/<Shape>` surface
+//!   (every plain shape name plus every `MainContext` `proxyOrder` shape, so
+//!   digit-suffixed proxies such as `MainThreadChatAgentsShape2` are covered),
+//!   wired to `Boundary/RPCProtocol` → `Host/ExtHost` → `Capability/OS`, plus
 //!   `Node/<builtin>` surfaces for the fixed builtin list.
 //! - `MUST` produce one weave `R3` via `Fabric::Enumerate::Fn` with one
 //!   technology selected per port (`JS`, else `Node`, else `Rust`, else `OS`).
@@ -132,9 +131,10 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 			continue;
 		}
 
-		if Known
-			.insert(format!("VSCodeAPI/{}/{}", Function.Namespace, Function.Name))
-		{
+		if Known.insert(format!(
+			"VSCodeAPI/{}/{}",
+			Function.Namespace, Function.Name
+		)) {
 			Surface.push((Function.Namespace.clone(), Function.Name.clone()));
 		}
 	}

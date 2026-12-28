@@ -12,5 +12,4 @@
 /// Shared callback type for collected diagnostics.
 pub(super) type Type = Box<dyn Fn(P<Diagnostic>) + Send + Sync>;
 
-use Syntactic::TypeScript::Oxc::Tsrs::Ast::Diagnostic;
-use Syntactic::TypeScript::Oxc::Tsrs::Core::P;
+use Syntactic::TypeScript::Oxc::Tsrs::{Ast::Diagnostic, Core::P};
