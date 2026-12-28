@@ -770,9 +770,9 @@ is the sole method/ownership/wire inventory. Cocoon's authored
 `MAIN_CONTEXT_METHODS`, `MAIN_CONTEXT_COUNT`, `METHOD_COUNT`, `RELAY_COUNT`,
 `UPSTREAM_COUNT`, `MAIN_CONTEXT_BY_SURFACE`, `Find_Shape`,
 `MAIN_CONTEXT_METHOD_BY_KEY` and `Find_Method` at module load. Each derived
-method row carries `Surface`, `Shape`, `Method`, `Kind: "Relay"` and
-`Evidence`; evidence is `observed:Harness/Events.json:<key>` when Water emitted
-the key as observed, else `Rest:extHost.protocol:<key>`.
+method row carries `Surface`, `Shape`, `Method`, `Kind: "Relay"` and `Evidence`;
+evidence is `observed:Harness/Events.json:<key>` when Water emitted the key as
+observed, else `Rest:extHost.protocol:<key>`.
 
 ### Shared TypeScript surface tree
 

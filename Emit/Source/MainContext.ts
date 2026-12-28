@@ -19,7 +19,6 @@ export interface MainContextShapeMetadataRow {
 export const MAIN_CONTEXT_SHAPE_ROWS =
 	[] as unknown as readonly MainContextShapeMetadataRow[];
 
-export const MAIN_CONTEXT_OBSERVED =
-	[] as unknown as readonly string[];
+export const MAIN_CONTEXT_OBSERVED = [] as unknown as readonly string[];
 
 export const DIGEST = "";
