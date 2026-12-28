@@ -10,7 +10,6 @@
 /// product-boundary Emit gate, not a promotion shortcut: real ledgers start
 /// with zero `ProductTile` rows until promotions land.
 pub fn Fn(WaterDir:&Path, Product:&[String]) {
-
 	let mut Names = Product.to_vec();
 
 	Names.sort();
@@ -38,7 +37,6 @@ pub fn Fn(WaterDir:&Path, Product:&[String]) {
 
 	JSON::Write::Fn(
 		&WaterDir.join("RouteState.json"),
-
 		&json!({
 			"basis": "fixture RouteState ledger",
 			"classifications": {
@@ -98,13 +96,9 @@ pub fn Fn(WaterDir:&Path, Product:&[String]) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::Selfcheck;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

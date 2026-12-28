@@ -9,7 +9,6 @@
 /// second write leaves the bytes unchanged.
 #[test]
 fn Fn() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let At = Root.path().join("Tile.rs");
@@ -32,5 +31,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

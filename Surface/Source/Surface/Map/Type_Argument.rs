@@ -12,7 +12,6 @@
 /// Extracts the trimmed generic argument between `<` and `>`, or `None` when
 /// absent or empty.
 pub(super) fn Fn(Type:&str) -> Option<&str> {
-
 	let Open = Type.find('<')?;
 
 	let Close = Type.rfind('>')?;

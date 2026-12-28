@@ -16,9 +16,7 @@
 /// refused. On Windows a backslash is a separator and is checked as one; on
 /// POSIX it is an ordinary filename character.
 pub(in super::super::super) fn Fn(Relative:&str) -> bool {
-
 	!Relative.is_empty()
-
 		&& std::path::Path::new(Relative)
 			.components()
 			.all(|Part| matches!(Part, std::path::Component::Normal(_)))

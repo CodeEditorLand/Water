@@ -13,7 +13,6 @@
 
 /// Sorted `.ts` files under the VS Code API test root.
 pub fn Fn(Editor:&Path) -> Vec<PathBuf> {
-
 	let Root = super::Root(Editor);
 
 	if !Root.is_dir() {

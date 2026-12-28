@@ -9,10 +9,8 @@
 /// field name.
 #[test]
 fn Fn() {
-
 	let Model = Fixture::Text::Without_Field::Fn(
 		&crate::Support::Real_Model::Fn(),
-
 		"hoverProvider",
 	);
 
@@ -27,11 +25,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use tempfile::TempDir;
-
 use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
-
 use Hosted::JSON;
-
 use Surface::Surface;

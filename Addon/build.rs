@@ -61,7 +61,9 @@ fn main() {
 
 			let _ = std::fs::remove_file(&Link);
 
-			let _ = std::fs::copy(Profile.join(Target), &Link);
+			if let Err(Why) = std::fs::copy(Profile.join(Target), &Link) {
+				println!("cargo:warning=Addon probe link copy failed: {Why}");
+			}
 		}
 	}
 }

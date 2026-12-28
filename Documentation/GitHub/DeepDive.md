@@ -49,8 +49,8 @@ that owns it.
 | Path                                           | Role                                                                                                                                                      |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/CLI.rs`                  | Declaration file: exposes `Root`, `Run`, `Verb` and `Version`.                                                                                            |
-| `Configuration/Source/CLI/Root.rs`             | `Struct`: the clap root parser [`Water`][Water] 💧 with one optional `Verb`; no global flags.                                                              |
-| `Configuration/Source/CLI/Verb.rs`             | `Enum`: the closed set of [Water][Water] 💧 verbs, one variant per command spelling.                                                                       |
+| `Configuration/Source/CLI/Root.rs`             | `Struct`: the clap root parser [`Water`][Water] 💧 with one optional `Verb`; no global flags.                                                             |
+| `Configuration/Source/CLI/Verb.rs`             | `Enum`: the closed set of [Water][Water] 💧 verbs, one variant per command spelling.                                                                      |
 | `Configuration/Source/CLI/Run.rs`              | `Fn`: the exhaustive dispatcher; `None` returns `Ok(())` without doing anything.                                                                          |
 | `Configuration/Source/CLI/Version.rs`          | `Identity`: version string from `LAND_BUILD_IDENTITY` when emitted, else `CARGO_PKG_VERSION`.                                                             |
 | `Configuration/Source/CLI/Run/Drain.rs`        | Drains in-memory events from inspector targets, folds events, and runs `Splash::Run`.                                                                     |

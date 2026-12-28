@@ -24,7 +24,6 @@ pub fn Fn(
 
 	Out:&Path,
 ) -> Result<usize, String> {
-
 	let Dictionary_Text = Hosted::File::Read::Fn(Dictionary)
 		.map_err(|_| "Dictionary_Missing".to_string())?;
 
@@ -40,18 +39,14 @@ pub fn Fn(
 
 	Eliminate::Stage::Emit::Write(
 		&Out.join("extension.js"),
-
 		&Combined,
-
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Eliminate::Stage::Emit::Write(
 		&Out.join("Dictionary.json"),
-
 		&Dictionary_Text,
-
 		crate::Producer,
 	)
 	.map_err(|Each| Each.to_string())?;

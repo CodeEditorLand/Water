@@ -17,7 +17,6 @@
 /// Writes one row to `WATER_EVENTS_SOCK` when set; non-blocking and
 /// best-effort, never fails the caller. Does nothing off unix.
 pub fn Fn(Row:&crate::Record::Row::Struct) {
-
 	#[cfg(unix)]
 	{
 		super::Send_Unix::Fn(Row);

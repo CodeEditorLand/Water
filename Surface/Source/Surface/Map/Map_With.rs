@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Pairs:&[(&str, &str)],
 ) -> Result<BBTreeMap<String, String>, String> {
-
 	let Interface =
 		Model.Interfaces.first().ok_or("schema has no interface")?;
 
@@ -53,7 +52,6 @@ pub fn Fn(
 
 		Map.insert(
 			Field.Name.clone(),
-
 			format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name),
 		);
 	}
@@ -62,5 +60,4 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Schema::Schema::Shape::{Field::Struct as Field, Model::Struct as Model};

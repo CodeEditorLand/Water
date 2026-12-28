@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let File = Dir.path().join("Events.redb");

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Parse::Fn(Repo:&Path) -> Result<Report::Struct, String>`: prefers Rest's
-//!   declared fact rows in `Target/Knowledge.redb` (`Store::Upstream::VSCodeDTS`,
-//!   `VSCodeProtocol`, `VSCodeSchema`) for the `vscode.d.ts`
-//!   inventory, protocol inventory and schema model, and always reads
-//!   `extensions/*/package.json` and the feature directories, into a `Fabric`
-//!   plus a `Report::Struct` of counts. Falls back to parsing
+//!   declared fact rows in `Target/Knowledge.redb`
+//!   (`Store::Upstream::VSCodeDTS`, `VSCodeProtocol`, `VSCodeSchema`) for the
+//!   `vscode.d.ts` inventory, protocol inventory and schema model, and always
+//!   reads `extensions/*/package.json` and the feature directories, into a
+//!   `Fabric` plus a `Report::Struct` of counts. Falls back to parsing
 //!   `src/vscode-dts/vscode.d.ts`,
 //!   `src/vs/workbench/api/common/extHost.protocol.ts`,
 //!   `src/vs/editor/common/services/languageFeatures.ts` and

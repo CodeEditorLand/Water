@@ -6,7 +6,6 @@
 //!   contract applies.
 
 pub fn Fn(Name:&str) -> Option<State> {
-
 	match Name {
 		"DriverCandidate" => Some(State::DriverCandidate),
 
@@ -27,7 +26,6 @@ pub fn Fn(Name:&str) -> Option<State> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{

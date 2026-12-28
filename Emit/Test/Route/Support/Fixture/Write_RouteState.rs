@@ -8,7 +8,6 @@
 /// Writes a valid R2P2 `RouteState.json` whose listed surfaces are all
 /// corroborated `ProductTile` rows, optionally with a `routes` section.
 pub(crate) fn Fn(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
-
 	let mut Names:Vec<String> =
 		Surfaces.iter().map(|Item| (*Item).to_string()).collect();
 
@@ -70,7 +69,6 @@ pub(crate) fn Fn(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
 
 	std::fs::write(
 		WaterDir.join("RouteState.json"),
-
 		serde_json::to_string_pretty(&Document).expect("route state json"),
 	)
 	.expect("write route state");
@@ -79,7 +77,5 @@ pub(crate) fn Fn(WaterDir:&Path, Surfaces:&[&str], Routes:Option<&[Value]>) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Emit::Route;

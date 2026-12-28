@@ -9,11 +9,9 @@
 /// `Server_Tree_Missing`.
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Server::Tree::Root::Fn(tempfile::tempdir().unwrap().path())
 			.unwrap_err(),
-
 		"Server_Tree_Missing"
 	);
 }

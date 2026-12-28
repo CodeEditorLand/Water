@@ -6,7 +6,6 @@
 //!   `Policy::Source::Parse::Module`; the parent router contract applies.
 
 impl<'a> Struct<'a> {
-
 	pub(in crate::Source::Parse::Module) fn Expression_Handler(
 		&self,
 
@@ -20,11 +19,8 @@ impl<'a> Struct<'a> {
 			Expression::ArrowFunctionExpression(Arrow) => {
 				Some(Command_Handler::Inline(Collect_Arrow_Function(
 					&format!("Command:{}", ID),
-
 					None,
-
 					Arrow,
-
 					self.Text,
 				)))
 			},
@@ -32,19 +28,12 @@ impl<'a> Struct<'a> {
 			Expression::FunctionExpression(Function) => {
 				Some(Command_Handler::Inline(Collect_Function_Body(
 					&format!("Command:{}", ID),
-
 					None,
-
 					&Function.params.items,
-
 					Function.body.as_deref(),
-
 					None,
-
 					Function.r#async,
-
 					Function.span.start,
-
 					self.Text,
 				)))
 			},
@@ -59,7 +48,6 @@ impl<'a> Struct<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -98,7 +86,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{
@@ -149,5 +136,4 @@ use crate::Source::Parse::Module::{
 		Parse_Protocol::Fn as Parse_Protocol,
 	},
 };
-
 use super::Struct;

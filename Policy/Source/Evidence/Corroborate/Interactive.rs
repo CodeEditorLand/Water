@@ -8,23 +8,14 @@
 /// Interactive VS Code API names corroborated from tests.
 pub(in crate::Evidence::Corroborate) const Const:[&str; 10] = [
 	"showInformationMessage",
-
 	"showWarningMessage",
-
 	"showErrorMessage",
-
 	"showQuickPick",
-
 	"showInputBox",
-
 	"createQuickPick",
-
 	"createInputBox",
-
 	"showWorkspaceFolderPick",
-
 	"showOpenDialog",
-
 	"showSaveDialog",
 ];
 
@@ -46,7 +37,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

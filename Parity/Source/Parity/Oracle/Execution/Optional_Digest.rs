@@ -9,7 +9,6 @@
 pub(in crate::Parity::Comparison::Oracle) fn Fn(
 	Path:&Path,
 ) -> Result<Value, String> {
-
 	if Path.is_file() {
 		return Ok(json!(Hosted::Digest::File::Fn(Path)?));
 	}

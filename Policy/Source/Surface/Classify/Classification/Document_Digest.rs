@@ -10,7 +10,6 @@ pub(in crate::Surface::Classify) fn Fn(
 
 	Counts:&Counts,
 ) -> String {
-
 	let Value = json!({ "Counts": Counts, "Surfaces": Surfaces });
 
 	Digest::Text::Fn(&Value.to_string())
@@ -19,7 +18,6 @@ pub(in crate::Surface::Classify) fn Fn(
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::json;
 
 use crate::{

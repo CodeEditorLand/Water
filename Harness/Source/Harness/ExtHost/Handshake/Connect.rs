@@ -11,7 +11,6 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 
 	Process:&mut Guard,
 ) -> Result<TcpStream, String> {
-
 	let Address = format!("127.0.0.1:{}", ServerPort);
 
 	let Deadline = Instant::now() + ListenTimeout::Const;
@@ -42,5 +41,4 @@ use std::time::Instant;
 use tokio::net::TcpStream;
 
 use crate::Harness::Child::Guard::Struct as Guard;
-
 use super::Contract::{ListenTimeout, Poll};

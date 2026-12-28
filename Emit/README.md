@@ -145,11 +145,11 @@ scaffold for proto and handler generation. The emitter also writes a sorted
 features for every tree [Water][Water] 💧 writes. `Emit::Tree::Document::Fn()`
 renders the same rows as Markdown.
 
-| Element                 | Owner                 | Generated                       | Override                       | Features                            |
-| ----------------------- | --------------------- | ------------------------------- | ------------------------------ | ----------------------------------- |
-| [Cocoon][Cocoon] 🦋      | [Water][Water] 💧 Emit | `Configuration/Generated`       | -                              | `Water_Generated`                   |
+| Element                 | Owner                  | Generated                       | Override                       | Features                            |
+| ----------------------- | ---------------------- | ------------------------------- | ------------------------------ | ----------------------------------- |
+| [Cocoon][Cocoon] 🦋     | [Water][Water] 💧 Emit | `Configuration/Generated`       | -                              | `Water_Generated`                   |
 | [Mountain][Mountain] ⛰️ | [Water][Water] 💧 Emit | `Configuration/Generated/Water` | `Configuration/Override/Water` | `Water_Generated`, `Water_Override` |
-| [Vine][Vine] 🌿          | [Water][Water] 💧 Emit | `Configuration/Generated`       | -                              | `Water_Generated`                   |
+| [Vine][Vine] 🌿         | [Water][Water] 💧 Emit | `Configuration/Generated`       | -                              | `Water_Generated`                   |
 
 Rules: the named owner writes the tree. Generated files are never hand-edited.
 Each tree compiles only behind its named feature. Authored overrides win over

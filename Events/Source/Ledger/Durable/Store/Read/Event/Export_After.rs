@@ -11,7 +11,6 @@
 //! - Decodes every row after the mark; no incremental cache.
 
 impl Struct {
-
 	/// Events strictly after `Mark` in deterministic `(session, seq)` order.
 	pub fn Export_After(
 		&self,

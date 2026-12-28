@@ -6,7 +6,6 @@
 //!   applies.
 
 pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
-
 	crate::Tests::Evidence::Fn(Editor)
 }
 
@@ -28,7 +27,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

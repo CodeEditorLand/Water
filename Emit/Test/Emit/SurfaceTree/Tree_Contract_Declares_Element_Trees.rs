@@ -8,12 +8,9 @@
 /// Checks the declared per-Element Generated/Override tree contract.
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Emit::Tree::Rows::Fn().len(),
-
 		3,
-
 		"Cocoon, Mountain and Vine tree contracts"
 	);
 
@@ -63,7 +60,6 @@ fn Fn() {
 
 	for Needle in [
 		"| Element | Owner | Generated | Override | Features |",
-
 		"| Cocoon | Water Emit | `Configuration/Generated` | `-` | \
 		 `Water_Generated` |",
 		"| Mountain | Water Emit | `Configuration/Generated/Water` | \
@@ -78,5 +74,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

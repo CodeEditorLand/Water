@@ -14,7 +14,6 @@ pub(crate) fn Fn(
 
 	Shapes:&[(String, Vec<String>)],
 ) -> Result<BBTreeSet<String>, String> {
-
 	let Path = WaterDir.join("Harness/Events.json");
 
 	if !Path.is_file() {
@@ -77,7 +76,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::Cocoon::Protocol::{

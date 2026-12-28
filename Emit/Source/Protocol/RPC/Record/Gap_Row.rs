@@ -6,7 +6,6 @@
 
 /// One explicit `MainThread*Shape` gap row with no dispatch rows.
 pub(crate) struct Struct {
-
 	/// Exact shape surface name (`ExtHostRPC/<Shape>`).
 	pub(crate) Surface:String,
 
@@ -21,7 +20,5 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::TokenStream;
-
 use quote::quote;

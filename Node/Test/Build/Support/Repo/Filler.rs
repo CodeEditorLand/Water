@@ -7,7 +7,6 @@
 
 /// `Count` filler comment lines, used to position the logged hunks.
 pub fn Fn(Count:usize) -> String {
-
 	(0..Count).map(|Index| format!("// filler {}\n", Index)).collect()
 }
 

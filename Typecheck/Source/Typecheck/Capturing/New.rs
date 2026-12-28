@@ -11,7 +11,6 @@
 //! - Delegates to `sys::new_system()`; tsrs keeps process-wide state.
 
 impl Struct {
-
 	/// Creates a capturing system with an empty diagnostic store.
 	pub(in crate::Typecheck) fn New() -> Self {
 		let Collected = Arc::new(Mutex::new(Vec::new()));

@@ -12,7 +12,6 @@
 //! - Delegates row reads to `Rows_Since` and `Last_Seq`.
 
 impl Struct {
-
 	/// Reads rows since `Cursor` and returns `(rows, next_cursor)` without
 	/// mutating the stored cursor.
 	pub fn Take_Since(
@@ -26,7 +25,6 @@ impl Struct {
 
 		Ok((
 			Rows,
-
 			self.Last_Seq(Session)
 				.map(|Seq| Seq + 1)
 				.unwrap_or(Cursor)

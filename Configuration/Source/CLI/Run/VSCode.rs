@@ -22,7 +22,6 @@
 /// Run `VSCode`: parse the VS Code tree into fabric/dictionary/promoter/
 /// parameters.
 pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
-
 	let Report = match crate::VSCode::Parse::Fn(Repo) {
 		Ok(Item) => Item,
 
@@ -55,13 +54,9 @@ pub fn Fn(Repo:&Path, Root:&Path) -> Result<(), String> {
 		let Member = Surface.rsplit('/').next().unwrap_or("");
 
 		let Mechanical = Member.starts_with("show")
-
 			|| Member.starts_with("set")
-
 			|| Member.starts_with("log")
-
 			|| Member.starts_with("warn")
-
 			|| Member.starts_with("error");
 
 		Rules.push(serde_json::json!({ "class": if Mechanical { "mechanical" } else { "semantic" }, "match": Surface, "parity": if Mechanical { "nullack" } else { "" }, "template": if Mechanical { "discard-noop" } else { "" } }));

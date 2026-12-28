@@ -12,7 +12,6 @@
 
 /// The one struct the example observes.
 pub struct Struct {
-
 	/// The value carried by the call.
 	pub Value:String,
 }

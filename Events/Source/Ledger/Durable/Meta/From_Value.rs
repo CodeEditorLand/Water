@@ -13,7 +13,6 @@
 //! - `path` defaults to empty when absent.
 
 impl Struct {
-
 	/// Parses session metadata from its wire object.
 	pub fn From_Value(Value:&serde_json::Value) -> Result<Self, String> {
 		let Revision = Value

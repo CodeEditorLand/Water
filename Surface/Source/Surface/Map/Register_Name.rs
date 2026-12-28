@@ -11,7 +11,6 @@
 
 /// `register` + the field name with its first character upper-cased.
 pub(super) fn Fn(Field:&str) -> String {
-
 	let mut Chars = Field.chars();
 
 	match Chars.next() {

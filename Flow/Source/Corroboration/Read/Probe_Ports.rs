@@ -8,14 +8,12 @@
 pub(in crate::Corroboration) fn Fn(
 	Target:&Path,
 ) -> Result<BBTreeSet<String>, String> {
-
 	let Events_Path = Core::Input::Events::Events::Fn(Target)
 		.map_err(|Error| format!("Corroboration refused: {Error}"))?;
 
 	let Value = Hosted::JSON::Read::Fn(&Events_Path).map_err(|Error| {
 		format!(
 			"Corroboration refused: Events_Unreadable: {}: {Error}",
-
 			Events_Path.display()
 		)
 	})?;
@@ -23,7 +21,6 @@ pub(in crate::Corroboration) fn Fn(
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Some(Events) = Value.get("events").and_then(|Item| Item.as_array())
-
 	else {
 		return Ok(Out);
 	};
@@ -33,7 +30,6 @@ pub(in crate::Corroboration) fn Fn(
 			.get("Port")
 			.and_then(|Item| Item.as_str())
 			.filter(|Item| !Item.trim().is_empty())
-
 		{
 			Out.insert(Port.to_string());
 		}
@@ -45,7 +41,6 @@ pub(in crate::Corroboration) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::{

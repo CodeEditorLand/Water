@@ -9,13 +9,11 @@
 /// shape methods, exact runtime identifiers, aliases and return flags.
 #[test]
 fn Fn() {
-
 	let Text = std::fs::read_to_string(crate::Support::Real_Protocol::Fn())
 		.expect("vendored extHost.protocol.ts readable");
 
 	let Protocol = Schema::Protocol::Parse::Parse::Fn(
 		&Text,
-
 		&crate::Support::Real_Protocol::Fn(),
 	)
 	.expect("vendored extHost.protocol.ts parses");
@@ -43,13 +41,11 @@ fn Fn() {
 			.Aliases
 			.get("MainThreadLanguageModelTools")
 			.map(String::as_str),
-
 		Some("MainThreadChatSkills")
 	);
 
 	assert_eq!(
 		Protocol.Aliases.get("MainThreadChatSkills").map(String::as_str),
-
 		Some("MainThreadChatSkills")
 	);
 
@@ -59,7 +55,6 @@ fn Fn() {
 			.get("MainThreadDiaglogs")
 			.expect("MainThreadDiaglogs channel")
 			.Context_Key,
-
 		"MainThreadDialogs"
 	);
 

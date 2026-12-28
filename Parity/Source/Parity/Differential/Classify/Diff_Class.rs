@@ -13,7 +13,6 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	Row:Option<&Row>,
 ) -> &'static str {
-
 	if Expected {
 		return "Expected_Failure";
 	}

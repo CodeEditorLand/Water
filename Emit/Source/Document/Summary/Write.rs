@@ -21,10 +21,8 @@ pub fn Fn(
 
 	Artifacts:&[String],
 ) -> Result<(), String> {
-
 	crate::Write::Fn(
 		&Dir.join(super::Manifest::Const),
-
 		&super::Source::Fn(Selection, Artifacts),
 	)
 }

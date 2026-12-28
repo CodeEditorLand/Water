@@ -9,7 +9,6 @@
 /// `Harness/Extension/package.json` fallback and reports coverage against it.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -21,7 +20,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Repo.join("extensions/probe/package.json"),
-
 		&json!({
 			"contributes": {
 				"commands": [
@@ -37,7 +35,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Dir.join("Harness/Extension/package.json"),
-
 		&json!({
 			"contributes": {
 				"commands": [
@@ -58,7 +55,6 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&[json!({
 			"Args": "command:water.alpha",
 			"ArgsBytes": 18,
@@ -88,19 +84,16 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/observed"),
-
 		vec!["command:water.alpha"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/missing"),
-
 		vec!["command:water.beta"]
 	);
 
 	assert_eq!(
 		Receipt.get("source").and_then(Value::as_str),
-
 		Some(Dir.join("UI.json").to_string_lossy().replace('\\', "/").as_str())
 	);
 }
@@ -108,15 +101,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

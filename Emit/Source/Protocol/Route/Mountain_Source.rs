@@ -7,7 +7,6 @@
 
 /// Renders Mountain's `Configuration/Generated/Water/Route.rs`.
 pub fn Fn(Selection:&Selection) -> String {
-
 	let Row_Tokens:Vec<TokenStream> = Selection
 		.Rows
 		.iter()
@@ -139,7 +138,6 @@ pub fn Fn(Selection:&Selection) -> String {
 				ROUTES.iter().find(|Row| Row.ID == ID)
 			}
 		},
-
 		"",
 	)
 }
@@ -147,11 +145,8 @@ pub fn Fn(Selection:&Selection) -> String {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
-
 use serde_json::Value;
 
 use crate::Route::{

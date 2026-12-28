@@ -9,7 +9,6 @@
 /// test run and reports a passing detail.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Empty");
@@ -22,34 +21,22 @@ fn Fn() {
 
 	for Name in [
 		"coverage",
-
 		"route_state",
-
 		"reverse",
-
 		"reverse_determinism",
-
 		"parity",
-
 		"parity_determinism",
-
 		"naming",
-
 		"fixture_round_trip",
-
 		"fixture_determinism",
-
 		"policy",
-
 		"receipts",
 	] {
 		assert_eq!(
 			crate::Support::Check_Of::Fn(&Value, Name)
 				.get("ok")
 				.and_then(Value::as_bool),
-
 			Some(false),
-
 			"check {Name} must fail on missing inputs"
 		);
 	}
@@ -64,14 +51,12 @@ fn Fn() {
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.contains("skipped"),
-
 		"nested tests gate must report skipped: {Tests}"
 	);
 
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Selfcheck.json"))
 			.expect("Selfcheck.json parses"),
-
 		Value
 	);
 }
@@ -79,13 +64,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::Selfcheck;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

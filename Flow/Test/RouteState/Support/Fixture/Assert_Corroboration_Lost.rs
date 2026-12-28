@@ -8,7 +8,6 @@
 /// Asserts a promoted ledger refuses a lost-corroboration rebuild without
 /// rewriting `RouteState.json`.
 pub fn Fn(Mutate:impl Fn(&Path)) {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Promoted::Fn();
 
 	let Ledger_Path = Dir.join("RouteState.json");
@@ -26,9 +25,7 @@ pub fn Fn(Mutate:impl Fn(&Path)) {
 
 	assert_eq!(
 		Before,
-
 		std::fs::read(&Ledger_Path).expect("ledger bytes after"),
-
 		"refusal must not rewrite the ledger"
 	);
 }
@@ -36,9 +33,6 @@ pub fn Fn(Mutate:impl Fn(&Path)) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

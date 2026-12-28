@@ -9,7 +9,6 @@
 /// index and standalone compilation.
 #[test]
 fn Fn() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -21,22 +20,16 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(API, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Interface, "exact"),
 		],
-
 		Some(&[API, Main, Host, Interface]),
 	);
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		9,
-
 		"4 surfaces + contract + module + matrix + rpc"
 	);
 
@@ -58,21 +51,13 @@ fn Fn() {
 
 	for Field in [
 		"pubstructHandler",
-
 		"pubSurface:&'staticstr",
-
 		"pubShape:&'staticstr",
-
 		"pubSide:&'staticstr",
-
 		"pubconstDIGEST:&str",
-
 		"pubconstCOUNT:usize",
-
 		"pubconstHANDLERS:&[Handler]=&[",
-
 		"pubfnFind(Surface:&str)->Option<&'staticHandler>",
-
 		"pubfnKnown(Surface:&str)->bool",
 	] {
 		assert!(Flat.contains(Field), "missing {Field}: {Text}");
@@ -84,7 +69,6 @@ fn Fn() {
 			 Side:\"MainThread\",Tile:\"Mountain/{Main}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\",}}"
 		))),
-
 		"{Text}"
 	);
 
@@ -92,13 +76,10 @@ fn Fn() {
 		Flat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			concat!(
 				"Handler{{Surface:\"{Host}\",Shape:\"ExtHostCommandsShape\",",
-
 				"Side:\"ExtHost\""
 			),
-
 			Host = Host
 		))),
-
 		"{Text}"
 	);
 
@@ -106,13 +87,10 @@ fn Fn() {
 		Flat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			concat!(
 				"Handler{{Surface:\"{Interface}\",Shape:\"IExtHostEditorTabsShape\",",
-
 				"Side:\"ExtHost\""
 			),
-
 			Interface = Interface
 		))),
-
 		"{Text}"
 	);
 
@@ -120,7 +98,6 @@ fn Fn() {
 		!Flat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Handler{{Surface:\"{API}\""
 		))),
-
 		"non-RPC surface must not appear in RPC.rs: {Text}"
 	);
 
@@ -144,7 +121,6 @@ fn Fn() {
 						"Handler{{Surface:\"{Main}\""
 					)))
 					.expect("main row"),
-
 		"RPC rows must be sorted by Surface: {Text}"
 	);
 
@@ -159,7 +135,6 @@ fn Fn() {
 		ModuleFlat.contains(&crate::Support::Text::Squash::Fn(
 			"#[path = \"RPC.rs\"]"
 		)),
-
 		"{Module}"
 	);
 
@@ -170,15 +145,10 @@ fn Fn() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"GeneratedRPC",
 		])
 		.arg("-o")
@@ -189,9 +159,7 @@ fn Fn() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated tree with RPC.rs must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -201,5 +169,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

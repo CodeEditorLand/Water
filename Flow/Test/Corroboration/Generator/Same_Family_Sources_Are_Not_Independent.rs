@@ -9,7 +9,6 @@
 /// (Probe lineage) and Policy+Unobservable (Static lineage).
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	let Coverage_Path = Dir.join("Coverage.json");
@@ -18,13 +17,11 @@ fn Fn() {
 
 	Coverage["route"]["declared"] = json!([
 		"ExtHostRPC/HarnessReplayShape",
-
 		"ExtHostRPC/PolicyUnobservableShape",
 	]);
 
 	Coverage["route"]["observed"] = json!([
 		"ExtHostRPC/HarnessReplayShape",
-
 		"ExtHostRPC/PolicyUnobservableShape",
 	]);
 
@@ -48,9 +45,7 @@ fn Fn() {
 
 	crate::Support::Write::Fn(
 		&Dir,
-
 		"Harness/Events.json",
-
 		&json!({
 			"events": [
 				{
@@ -62,9 +57,7 @@ fn Fn() {
 
 	crate::Support::Write::Fn(
 		&Dir,
-
 		"Replay.json",
-
 		&json!({
 			"diffs": [
 				{
@@ -76,9 +69,7 @@ fn Fn() {
 
 	crate::Support::Write::Fn(
 		&Dir,
-
 		"Unobservable.json",
-
 		&json!([
 			{
 				"Surface": "ExtHostRPC/PolicyUnobservableShape",
@@ -98,7 +89,6 @@ fn Fn() {
 
 	assert_eq!(
 		Harness_Replay["Sources"],
-
 		json!(["Harness/Events.json", "Replay.json"])
 	);
 
@@ -115,7 +105,6 @@ fn Fn() {
 
 	assert_eq!(
 		Policy_Unobservable["Sources"],
-
 		json!(["Policy.json", "Unobservable.json"])
 	);
 
@@ -127,9 +116,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Corroboration, RouteState};

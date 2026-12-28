@@ -13,7 +13,6 @@ pub(in crate::Harness::Process::Supervisor) fn Fn(
 
 	Captured:Result<(), String>,
 ) -> Result<Value, String> {
-
 	match (Outcome, Stopped, Captured) {
 		(Err(Error), ..) => Err(Error),
 

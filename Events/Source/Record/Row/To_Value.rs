@@ -11,7 +11,6 @@
 //! - Emits every field verbatim; no sampling or truncation.
 
 impl Struct {
-
 	/// The wire object for this row (the shape `Serialize` emits and the
 	/// durable ledger stores).
 	pub fn To_Value(&self) -> serde_json::Value {

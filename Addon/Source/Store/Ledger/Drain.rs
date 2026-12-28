@@ -17,7 +17,6 @@
 /// Drains rows since the session cursor when a store is open; `None` means
 /// no store is open and the caller should use the in-memory ring.
 pub fn Fn() -> Result<Option<Vec<Events::Record::Row::Struct>>, String> {
-
 	let mut Guard = super::Lock::Fn()?;
 
 	let Session = Guard.Session;

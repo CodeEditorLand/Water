@@ -8,7 +8,6 @@
 /// Whether a surface is excluded from execution: Skip strategy, legacy Skip
 /// flag, or External effect (never invoked by the extension).
 pub(super) fn Fn(Surface:&Policy_Surface) -> bool {
-
 	Surface.Skip || Surface.Strategy == "Skip" || Surface.Effect == "External"
 }
 

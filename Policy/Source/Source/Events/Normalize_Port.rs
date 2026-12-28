@@ -7,7 +7,6 @@
 //!   `Workbench/<channel>/<method>` and `Command:<id>` ports.
 
 pub fn Fn(Graph:&Graph, Port:&str) -> Option<String> {
-
 	if Port.starts_with("VSCodeAPI/") {
 		if Graph.Surfaces.iter().any(|Surface| Surface == Port) {
 			return Some(Port.to_string());
@@ -32,11 +31,9 @@ pub fn Fn(Graph:&Graph, Port:&str) -> Option<String> {
 		let Canonical_Method = if Graph
 			.Host
 			.contains_key(&format!("{}.{}", Canonical, Method))
-
 		{
 			Method.to_string()
 		} else if Graph.Host.contains_key(&format!("{}.${}", Canonical, Method))
-
 		{
 			format!("${}", Method)
 		} else {
@@ -70,7 +67,6 @@ pub fn Fn(Graph:&Graph, Port:&str) -> Option<String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::{

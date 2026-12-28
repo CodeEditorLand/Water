@@ -12,10 +12,8 @@
 
 /// Renders a tile to canonical JSON text with a trailing newline.
 pub fn Fn(Tile:&crate::Tile::Struct) -> String {
-
 	format!(
 		"{}\n",
-
 		serde_json::to_string(&Row {
 			ID:&Tile.ID,
 

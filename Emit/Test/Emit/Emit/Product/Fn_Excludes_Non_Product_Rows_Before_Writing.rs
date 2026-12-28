@@ -9,7 +9,6 @@
 /// rows reach the generated tree.
 #[test]
 fn Fn() {
-
 	let A = "VSCodeAPI/window/showErrorMessage";
 
 	let B = "VSCodeAPI/window/showInformationMessage";
@@ -19,18 +18,14 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(A, "exact"),
-
 			crate::Support::Fixture::Row::Fn(B, "exact"),
-
 			crate::Support::Fixture::Row::Fn(C, "exact"),
 		],
-
 		Some(&[A, B, C]),
 	);
 
 	std::fs::write(
 		WaterDir.join("RouteState.json"),
-
 		serde_json::to_string_pretty(&serde_json::json!({
 			"counts": { "ProductTile": 1, "total": 3 },
 			"schema": "RouteState/0.0.1",
@@ -68,9 +63,7 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
-
 		5,
-
 		"one ProductTile surface + contract + module + matrix"
 	);
 
@@ -85,7 +78,6 @@ fn Fn() {
 		SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Row{{Surface:\"{A}\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -94,13 +86,11 @@ fn Fn() {
 			!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(
 				&format!("Row{{Surface:\"{Excluded}\"")
 			)),
-
 			"non-product row must be excluded: {SurfacesText}"
 		);
 
 		assert!(
 			!Out.join(format!("{Excluded}.rs")).exists(),
-
 			"non-product module {Excluded} must not be written"
 		);
 	}
@@ -111,5 +101,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

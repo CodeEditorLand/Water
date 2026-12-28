@@ -6,7 +6,6 @@
 //!   contract applies.
 
 pub(in crate::Selfcheck) fn Fn(WaterDir:&Path) -> Result<String, String> {
-
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
 	let Temp = Scratch_Dir("round-trip");
@@ -16,7 +15,6 @@ pub(in crate::Selfcheck) fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 		let Reparsed = Schema::Schema::Parse::Fn(
 			&Temp.join("languageFeatures.ts"),
-
 			&Temp.join("extHost.api.impl.ts"),
 		)?;
 
@@ -42,7 +40,6 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::Selfcheck::{

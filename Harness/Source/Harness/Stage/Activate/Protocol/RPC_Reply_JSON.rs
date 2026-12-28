@@ -7,7 +7,6 @@
 
 /// Encodes one `RPCProtocol` `ReplyOKJSON` body.
 pub fn Fn(Req:u32, Value:&Value) -> Vec<u8> {
-
 	let Text =
 		serde_json::to_string(Value).unwrap_or_else(|_| "null".to_string());
 

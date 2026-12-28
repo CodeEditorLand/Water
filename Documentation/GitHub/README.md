@@ -118,7 +118,7 @@ and `<Common>` are placeholders for those Element roots.
 | Path                               | Role                                                                                                                                                                                |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`  | Library root: declares the `Model`, `Unit`, `Measure`, `Runtime` and `Interface` routers, re-exports every module at the crate root, and re-exports the generator and probe crates. |
-| `Configuration/Source/Binary.rs`   | [`Water`][Water] 💧 binary entry; parses and dispatches the CLI.                                                                                                                     |
+| `Configuration/Source/Binary.rs`   | [`Water`][Water] 💧 binary entry; parses and dispatches the CLI.                                                                                                                    |
 | `Configuration/Source/CLI/`        | Parser tree and dispatch: `Root`, `Verb`, `Run`, `Version`, and `Run/{Collect,Compare_Tree,Drain,Emit_Check,VSCode}`.                                                               |
 | `Configuration/Source/Export/`     | Custom export dialect (`DIALECT.rs`) and payload contracts (`EXPORTS.rs`).                                                                                                          |
 | `Configuration/Source/Fabric/`     | `Legal`, `Enumerate`, `Strand` and `Find` over ports, wires and weaves.                                                                                                             |
@@ -136,7 +136,7 @@ and `<Common>` are placeholders for those Element roots.
 | `Configuration/Source/VSCode/`     | `Parse` ([Rest][Rest] ⛱️ fact tables or OXC fallback) and `Report` for the `VS Code` repository.                                                                                    |
 | `Configuration/Source/Wafer/`      | `New`, `Clone` and `Transition` for the working row and its state machine.                                                                                                          |
 | `Core/`                            | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity and `Core::Surface::Artifact::Table::Fn`.                                                         |
-| `Map/`                             | Exact schema surface name map (`Target/Map/Mountain.json` in the [Water][Water] 💧 output directory).                                                                                |
+| `Map/`                             | Exact schema surface name map (`Target/Map/Mountain.json` in the [Water][Water] 💧 output directory).                                                                               |
 | `Surface/`                         | `FeatureSurface` map: `ProviderType` variant to `VSCodeAPI/languages/*` surface.                                                                                                    |
 | `Emit/`                            | Mountain/Vine/Cocoon generated trees, the Override/Water overlay, manifests and the pre-write product gate.                                                                         |
 | `Coverage/`                        | Declared/emitted/observed/gap ledger, route partition and the hard route gate.                                                                                                      |
@@ -261,22 +261,22 @@ cargo run -p Water -- Demo
 
 ## Documentation 📖
 
-| Document                                                                                                              | Description                                                                             |
-| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [Architecture.md](./Architecture.md)                                                                                  | Model, forward/reverse/reconcile pipelines, generated trees and ownership gates         |
-| [DeepDive.md](./DeepDive.md)                                                                                          | Module-by-module contracts, data shapes, state machines, limits and gates               |
+| Document                                                                                                              | Description                                                                              |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [Architecture.md](./Architecture.md)                                                                                  | Model, forward/reverse/reconcile pipelines, generated trees and ownership gates          |
+| [DeepDive.md](./DeepDive.md)                                                                                          | Module-by-module contracts, data shapes, state machines, limits and gates                |
 | [README.md](../../README.md)                                                                                          | [Water][Water] 💧 Element overview, integration, CLI reference and related documentation |
-| [CHANGELOG.md](../../CHANGELOG.md)                                                                                    | Version history                                                                         |
-| [Emit/README.md](../../Emit/README.md)                                                                                | Generated contract, row table, override overlay and per-Element tree contract           |
-| [Harness/README.md](../../Harness/README.md)                                                                          | Live server pipeline, stages, outputs and cleanup guarantee                             |
-| [Node/README.md](../../Node/README.md)                                                                                | Node patch, build and provision story                                                   |
-| [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md)              | Land documentation index                                                                |
-| [Mountain Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) | Consumer of the generated and override trees                                            |
-| [Cocoon Architecture](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md)     | Consumer of the generated `MainContext.ts` table                                        |
-| [Vine Architecture](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md)         | Consumer of the generated RPC/proto tree                                                |
+| [CHANGELOG.md](../../CHANGELOG.md)                                                                                    | Version history                                                                          |
+| [Emit/README.md](../../Emit/README.md)                                                                                | Generated contract, row table, override overlay and per-Element tree contract            |
+| [Harness/README.md](../../Harness/README.md)                                                                          | Live server pipeline, stages, outputs and cleanup guarantee                              |
+| [Node/README.md](../../Node/README.md)                                                                                | Node patch, build and provision story                                                    |
+| [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md)              | Land documentation index                                                                 |
+| [Mountain Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) | Consumer of the generated and override trees                                             |
+| [Cocoon Architecture](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md)     | Consumer of the generated `MainContext.ts` table                                         |
+| [Vine Architecture](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md)         | Consumer of the generated RPC/proto tree                                                 |
 | [Wind Architecture](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md)         | Route manifest owner consumed by [Sky][Sky] 🌌                                           |
-| [Rest Architecture](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md)         | Compiled `VS Code` tree and schema parser owner                                         |
-| [Sky Architecture](https://github.com/CodeEditorLand/Sky/tree/Current/Documentation/GitHub/Architecture.md)           | Consumer of `@codeeditorland/wind`                                                      |
+| [Rest Architecture](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md)         | Compiled `VS Code` tree and schema parser owner                                          |
+| [Sky Architecture](https://github.com/CodeEditorLand/Sky/tree/Current/Documentation/GitHub/Architecture.md)           | Consumer of `@codeeditorland/wind`                                                       |
 
 ---
 

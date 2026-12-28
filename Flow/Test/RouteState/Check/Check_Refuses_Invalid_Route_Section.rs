@@ -9,37 +9,29 @@
 /// miscounted route sections.
 #[test]
 fn Fn() {
-
 	let Cases:Vec<(&str, Box<dyn Fn(&mut Value)>)> = vec![
 		(
 			"Route_Unknown_State",
-
 			Box::new(|Value| {
 				Value["routes"][0]["State"] = json!("Bogus");
 			}),
 		),
-
 		(
 			"Route_Unknown_Status",
-
 			Box::new(|Value| {
 				Value["routes"][0]["Status"] = json!("Maybe");
 			}),
 		),
-
 		(
 			"Routes_Unsorted",
-
 			Box::new(|Value| {
 				let Routes = Value["routes"].as_array_mut().expect("routes");
 
 				Routes.swap(0, 1);
 			}),
 		),
-
 		(
 			"Duplicate_Route_ID",
-
 			Box::new(|Value| {
 				let Routes = Value["routes"].as_array_mut().expect("routes");
 
@@ -48,10 +40,8 @@ fn Fn() {
 				Routes[1] = First;
 			}),
 		),
-
 		(
 			"Route_Classified_Missing_Reason",
-
 			Box::new(|Value| {
 				let Row = Value["routes"]
 					.as_array_mut()
@@ -63,10 +53,8 @@ fn Fn() {
 				Row["Reason"] = json!("");
 			}),
 		),
-
 		(
 			"Route_ProductTile_Invalid",
-
 			Box::new(|Value| {
 				let Row = Value["routes"]
 					.as_array_mut()
@@ -78,10 +66,8 @@ fn Fn() {
 				Row["Status"] = json!("Gate");
 			}),
 		),
-
 		(
 			"Count_Mismatch: routeProductTile",
-
 			Box::new(|Value| {
 				Value["counts"]["routeProductTile"] = json!(5);
 			}),
@@ -110,9 +96,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -7,7 +7,6 @@
 
 /// Reads the generator-emitted Water summary manifest.
 pub fn Fn() -> Value {
-
 	serde_json::from_str(include_str!("../../../../../Emit/Summary.json"))
 		.expect("Emit/Summary.json parses")
 }
@@ -15,13 +14,9 @@ pub fn Fn() -> Value {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -33,7 +28,6 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

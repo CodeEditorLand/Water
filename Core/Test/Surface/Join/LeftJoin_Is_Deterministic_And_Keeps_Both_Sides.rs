@@ -8,16 +8,13 @@
 /// Checks deterministic sorted left-join rows and metadata kind mapping.
 #[test]
 fn Fn() {
-
 	let Declared:BBTreeSet<String> = BBTreeSet::from([
 		"hoverProvider".to_string(),
-
 		"registerHoverProvider".to_string(),
 	]);
 
 	let Observed:BBTreeSet<String> = BBTreeSet::from([
 		"registerHoverProvider".to_string(),
-
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
 	]);
 
@@ -25,23 +22,17 @@ fn Fn() {
 
 	assert_eq!(
 		Rows.iter().map(|Row| Row.Surface.as_str()).collect::<Vec<_>>(),
-
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"hoverProvider",
-
 			"registerHoverProvider"
 		],
-
 		"rows must be sorted by surface and keep both sides"
 	);
 
 	assert_eq!(
 		Rows,
-
 		Join::Plain::Fn(&Declared, &Observed),
-
 		"repeated joins must be byte-identical"
 	);
 
@@ -97,15 +88,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use Schema::Schema::{
 	API,
 	Shape::{

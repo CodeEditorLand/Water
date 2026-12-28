@@ -10,7 +10,6 @@
 /// `ProductTile`, while dropping rows that are not product-relevant.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Element = Root.path().join("Element/Wind");
@@ -42,7 +41,6 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_RouteState::Fn(
 		&WaterDir,
-
 		&[AliasID.to_string()],
 	);
 
@@ -61,13 +59,11 @@ fn Fn() {
 
 	assert!(
 		Table.contains(Canonical),
-
 		"canonical surface must be rendered: {Table}"
 	);
 
 	assert!(
 		!Table.contains(Dropped),
-
 		"non-product row must be dropped: {Table}"
 	);
 }
@@ -75,5 +71,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

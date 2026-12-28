@@ -8,12 +8,10 @@
 /// re-exporting it from `Module.ts` for `SurfaceTree::Write_Element::Fn`.
 #[test]
 fn Fn() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
-
 		Some(&[Surface]),
 	);
 
@@ -59,7 +57,6 @@ fn Fn() {
 
 	assert!(
 		!Module.contains("Policy.js"),
-
 		"Module.ts must stop exporting Policy.js: {Module}"
 	);
 
@@ -68,7 +65,6 @@ fn Fn() {
 
 	assert!(
 		!Manifest.contains("Policy.ts"),
-
 		"manifest must drop Policy.ts: {Manifest}"
 	);
 }
@@ -76,5 +72,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

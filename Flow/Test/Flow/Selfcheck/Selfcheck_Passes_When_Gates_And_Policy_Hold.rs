@@ -9,7 +9,6 @@
 /// `Policy.json` hold, and `Selfcheck.json` matches the returned value.
 #[test]
 fn Fn() {
-
 	let (_Root, _Editor, Dir) = crate::Support::Tree::Fn();
 
 	let mut Skipped:Vec<Value> = crate::Support::Model::Fn()
@@ -39,7 +38,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Generated.join("ILanguageFeaturesService.json"),
-
 		&json!({
 			"hoverProvider": "VSCodeAPI/languages/registerHoverProvider"
 		}),
@@ -60,32 +58,19 @@ fn Fn() {
 
 	assert_eq!(
 		Names,
-
 		vec![
 			"coverage",
-
 			"route",
-
 			"route_state",
-
 			"reverse",
-
 			"reverse_determinism",
-
 			"parity",
-
 			"parity_determinism",
-
 			"naming",
-
 			"fixture_round_trip",
-
 			"fixture_determinism",
-
 			"policy",
-
 			"receipts",
-
 			"tests"
 		]
 	);
@@ -95,15 +80,12 @@ fn Fn() {
 
 		assert_eq!(
 			Check.get("ok").and_then(Value::as_bool),
-
 			Some(true),
-
 			"check {Name} failed: {Check}"
 		);
 
 		assert!(
 			Check.get("detail").and_then(Value::as_str).is_some(),
-
 			"check {Name} missing detail"
 		);
 	}
@@ -113,7 +95,6 @@ fn Fn() {
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Selfcheck.json"))
 			.expect("Selfcheck.json parses"),
-
 		Value
 	);
 }
@@ -121,13 +102,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::Selfcheck;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

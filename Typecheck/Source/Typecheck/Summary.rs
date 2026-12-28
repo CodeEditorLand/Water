@@ -20,7 +20,6 @@
 /// Returns a path-prefixed error when the report is unreadable, not UTF-8 or
 /// malformed JSON.
 pub fn Fn(Path:&Path) -> Result<serde_json::Value, String> {
-
 	if !Path.is_file() {
 		return Ok(serde_json::json!({
 			"count": 0,

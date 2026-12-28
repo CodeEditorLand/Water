@@ -5,7 +5,6 @@
 // derives method rows, per-shape methods and counts from it at module load.
 
 export interface MainContextShapeMetadataRow {
-
 	readonly Corroborated: boolean;
 
 	readonly Product: boolean;

@@ -27,7 +27,6 @@ pub async fn Fn(
 
 	Mode:&str,
 ) -> Result<Vec<(String, String)>, String> {
-
 	ValidateMode::Fn(Mode)?;
 
 	let Trimmed:Vec<&str> = Target

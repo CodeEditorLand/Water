@@ -20,7 +20,6 @@ pub async fn Fn(
 
 	Payload:&[u8],
 ) -> Result<(), String> {
-
 	Stream
 		.send(Message::Pong(Payload.to_vec().into()))
 		.await
@@ -28,5 +27,4 @@ pub async fn Fn(
 }
 
 use futures_util::SinkExt;
-
 use tokio_tungstenite::tungstenite::Message;

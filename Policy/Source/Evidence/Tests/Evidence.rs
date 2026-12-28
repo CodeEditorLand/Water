@@ -12,7 +12,6 @@
 //!   row sets from one parse per test file, for callers that need both.
 
 pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
-
 	let mut Out:BBTreeSet<Evidence> = BBTreeSet::new();
 
 	for Path in Test_Source::Files::Fn(Editor) {
@@ -22,9 +21,7 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
 
 		Insert_Evidence(
 			&Test_Source::Relative::Fn(Editor, &Path),
-
 			Collected,
-
 			&mut Out,
 		);
 	}
@@ -35,7 +32,6 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Evidence>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Program};
 
 use crate::{

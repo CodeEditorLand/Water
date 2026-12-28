@@ -10,7 +10,6 @@ pub(in crate::Surface::Classify) fn Fn(
 
 	Nodes:&[String],
 ) -> Vec<String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Node in Nodes {
@@ -27,7 +26,6 @@ pub(in crate::Surface::Classify) fn Fn(
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::json;
 
 use crate::{

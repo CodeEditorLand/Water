@@ -30,7 +30,6 @@
 /// fails, `Configure_Failed` / `Build_Failed` / `Install_Failed` when a build
 /// step exits non-zero, and `Node_Missing` when `<Prefix>/bin/node` is absent.
 pub fn Fn(Repo:&Path, Patch:&Path, Prefix:&Path) -> Result<PathBuf, String> {
-
 	if !Repo.join("configure").is_file() {
 		return Err("Repo_Invalid".into());
 	}

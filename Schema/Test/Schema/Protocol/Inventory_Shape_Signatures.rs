@@ -9,13 +9,11 @@
 /// every `*Shape` interface while keeping `Shape_Methods` exact.
 #[test]
 fn Fn() {
-
 	let Text = std::fs::read_to_string(crate::Support::Real_Protocol::Fn())
 		.expect("vendored extHost.protocol.ts readable");
 
 	let Inventory = Schema::Inventory::Parse::Protocol::Fn(
 		&Text,
-
 		&crate::Support::Real_Protocol::Fn(),
 	)
 	.expect("vendored protocol inventory parses");
@@ -84,17 +82,12 @@ fn Fn() {
 			.Shape_Methods
 			.get("MainThreadCommandsShape")
 			.map(Vec::as_slice),
-
 		Some(
 			[
 				"$registerCommand",
-
 				"$unregisterCommand",
-
 				"$fireCommandActivationEvent",
-
 				"$executeCommand",
-
 				"$getCommands",
 			]
 			.map(str::to_string)
@@ -104,7 +97,6 @@ fn Fn() {
 
 	assert_eq!(
 		Inventory.Shape_Methods.get("ExtHostChatAgentsShape2").map(Vec::len),
-
 		Some(
 			Inventory.Shape_Signatures["ExtHostChatAgentsShape2"].Methods.len()
 		)

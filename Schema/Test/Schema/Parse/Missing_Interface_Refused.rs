@@ -9,7 +9,6 @@
 /// interface.
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Empty = Dir.path().join("empty.ts");

@@ -7,7 +7,6 @@
 
 /// Builds one map row JSON string for `Candidate` with match `Match`.
 pub(crate) fn Fn(Candidate:&str, Match:&str) -> String {
-
 	format!(
 		r#"{{
 		"candidate": "{Candidate}",
@@ -22,5 +21,4 @@ pub(crate) fn Fn(Candidate:&str, Match:&str) -> String {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

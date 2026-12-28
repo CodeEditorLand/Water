@@ -11,12 +11,10 @@ pub(crate) fn Fn(
 
 	Method:&str,
 ) -> Syntactic::TypeScript::Model::Value::Enum {
-
 	use Syntactic::TypeScript::Model::Value::Enum as Value;
 
 	Value::InlineObject(vec![
 		("method".to_string(), Value::String(Method.to_string())),
-
 		("shape".to_string(), Value::String(Shape.to_string())),
 	])
 }
@@ -24,7 +22,5 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;

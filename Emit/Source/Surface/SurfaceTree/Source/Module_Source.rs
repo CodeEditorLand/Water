@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	At:&Path,
 ) -> Result<String, String> {
-
 	use Syntactic::TypeScript::Model::Module::{
 		Section::Enum as Section,
 		Struct as Module,
@@ -39,7 +38,6 @@ pub(crate) fn Fn(
 				Eliminated
 			},
 		},
-
 		At,
 	)
 	.map_err(|Error| format!("Module.ts:{}", Error))
@@ -48,7 +46,5 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;

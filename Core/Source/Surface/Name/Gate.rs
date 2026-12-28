@@ -19,7 +19,6 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<Surface::Type>,
 ) -> Result<(), String> {
-
 	let Symbols = crate::Surface::Schema::Symbols::Fn(Model);
 
 	if !Symbols.contains(Name) && !Dictionary.contains(Name) {
@@ -32,7 +31,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::Identity::Surface;

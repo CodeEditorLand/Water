@@ -8,7 +8,6 @@
 /// Sorted reverse artifact paths relative to `WaterDir`: one stub per declared
 /// surface plus `Module.rs` and `Matrix.rs`.
 pub fn Fn(Artifacts:&BBTreeSet<String>) -> Vec<String> {
-
 	let Base = crate::Reverse::Contract::Generated::Const;
 
 	let mut Paths:Vec<String> = Artifacts

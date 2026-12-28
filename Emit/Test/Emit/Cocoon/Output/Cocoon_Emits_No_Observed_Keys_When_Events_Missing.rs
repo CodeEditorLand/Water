@@ -10,7 +10,6 @@
 /// emitted (method rows are derived from `MainThreadProtocol.ts` in Cocoon).
 #[test]
 fn Fn() {
-
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -29,7 +28,6 @@ fn Fn() {
 	assert_eq!(
 		Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir)
 			.expect("emit cocoon"),
-
 		1
 	);
 
@@ -40,13 +38,9 @@ fn Fn() {
 
 	for Marker in [
 		"export const MAIN_CONTEXT_OBSERVED =",
-
 		"export const DIGEST =",
-
 		"Shape: \"MainThreadCommandsShape\"",
-
 		"Shape: \"MainThreadLanguageModelToolsShape\"",
-
 		"Shape: \"MainThreadThemingShape\"",
 	] {
 		assert!(Text.contains(Marker), "missing {Marker} in:\n{Text}");
@@ -55,7 +49,6 @@ fn Fn() {
 	assert!(
 		!Text
 			.contains("\"ExtHostRPC/MainThreadCommandsShape/$executeCommand\""),
-
 		"missing Events.json must not produce observed keys"
 	);
 }
@@ -63,5 +56,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

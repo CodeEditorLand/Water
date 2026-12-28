@@ -9,7 +9,6 @@
 /// entries, records aliases and optional/void return flags.
 #[test]
 fn Fn() {
-
 	let Path = crate::Support::Fixture::Fn("extHost.protocol.ts");
 
 	let Text =
@@ -26,13 +25,11 @@ fn Fn() {
 
 	assert_eq!(
 		Protocol.Aliases.get("MainThreadAlias").map(String::as_str),
-
 		Some("MainThreadRenamed")
 	);
 
 	assert_eq!(
 		Protocol.Aliases.get("MainThreadRenamed").map(String::as_str),
-
 		Some("MainThreadRenamed")
 	);
 
@@ -57,7 +54,6 @@ fn Fn() {
 
 	assert_eq!(
 		Run.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
-
 		vec!["CancellationToken", "WorkspaceEdit"]
 	);
 

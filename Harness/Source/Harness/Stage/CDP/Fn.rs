@@ -16,7 +16,6 @@ pub fn Fn(
 
 	EventsValue:&Value,
 ) -> Result<Value, String> {
-
 	let EventsPath = Context.WaterDir.join("Harness").join("Events.json");
 
 	let Drained =
@@ -35,7 +34,6 @@ pub fn Fn(
 			Entry.get("events").and_then(Value::as_array).ok_or_else(|| {
 				format!(
 					"{}: expected drained events array",
-
 					EventsPath.display()
 				)
 			})?;
@@ -45,7 +43,6 @@ pub fn Fn(
 
 			match Hosted::ProcessKind::Fn(
 				Row.get("Port").and_then(Value::as_str).unwrap_or(""),
-
 				Flow,
 			) {
 				"CDP" => {

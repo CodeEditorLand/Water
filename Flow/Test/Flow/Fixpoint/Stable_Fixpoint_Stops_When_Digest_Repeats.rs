@@ -9,7 +9,6 @@
 /// digests and writes `Flow.json` equal to the returned value.
 #[test]
 fn Fn() {
-
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
 	let Value = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 5).expect("flow");
@@ -32,7 +31,6 @@ fn Fn() {
 
 	assert_eq!(
 		First,
-
 		Passes[1].get("digest").and_then(Value::as_str).expect("digest 2")
 	);
 
@@ -42,38 +40,32 @@ fn Fn() {
 
 	assert_eq!(
 		Passes[1].pointer("/coverage/declared").and_then(Value::as_u64),
-
 		Some(30)
 	);
 
 	assert_eq!(
 		Passes[1].pointer("/coverage/observed").and_then(Value::as_u64),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		Passes[1].pointer("/parity/match").and_then(Value::as_u64),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		Passes[1].pointer("/parity/mismatch").and_then(Value::as_u64),
-
 		Some(0)
 	);
 
 	assert_eq!(
 		Passes[1].pointer("/parity/unexercised").and_then(Value::as_u64),
-
 		Some(13)
 	);
 
 	for Key in ["declared", "observed", "gap"] {
 		assert!(
 			Passes[0].pointer(&format!("/coverage/{Key}")).is_some(),
-
 			"missing coverage.{Key}"
 		);
 	}
@@ -81,14 +73,12 @@ fn Fn() {
 	for Key in ["match", "mismatch", "expected", "unexercised"] {
 		assert!(
 			Passes[0].pointer(&format!("/parity/{Key}")).is_some(),
-
 			"missing parity.{Key}"
 		);
 	}
 
 	assert_eq!(
 		JSON::Read::Fn(&Dir.join("Flow.json")).expect("Flow.json parses"),
-
 		Value
 	);
 
@@ -101,13 +91,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::Selfcheck;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -7,7 +7,6 @@
 
 /// Writes `Override/Water/Overrides.rs` with the given text.
 pub(crate) fn Fn(WaterDir:&Path, Text:&str) {
-
 	let Root = crate::Support::Override::Override_Root::Fn(WaterDir);
 
 	std::fs::create_dir_all(&Root).expect("create override root");
@@ -18,5 +17,4 @@ pub(crate) fn Fn(WaterDir:&Path, Text:&str) {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

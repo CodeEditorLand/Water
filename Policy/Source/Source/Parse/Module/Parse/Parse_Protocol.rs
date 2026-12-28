@@ -10,7 +10,6 @@ pub fn Fn(
 
 	Relative_Path:&str,
 ) -> Result<(Module, Schema::Schema::Protocol::Struct), String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed =
@@ -22,9 +21,7 @@ pub fn Fn(
 
 		return Err(format!(
 			"{}: parse errors: {}",
-
 			Relative_Path,
-
 			Errors.join("; ")
 		));
 	}
@@ -33,19 +30,15 @@ pub fn Fn(
 
 	Ok((
 		Module,
-
 		Schema::Schema::Protocol::Parse::Parse_Program::Fn(
 			&Parsed.program,
-
 			Text,
-
 			std::path::Path::new(Relative_Path),
 		)?,
 	))
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -84,7 +77,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

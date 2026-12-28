@@ -10,7 +10,6 @@
 //! - Clones the metadata rows.
 
 impl Struct {
-
 	/// Session metadata in session-id order.
 	pub fn Sessions(&self) -> Vec<(u64, Meta)> {
 		self.Sessions.iter().map(|(ID, Meta)| (*ID, Meta.clone())).collect()

@@ -16,7 +16,6 @@ pub fn Fn(
 
 	Settings:&Settings,
 ) -> Result<crate::Harness::Child::Guard::Struct, String> {
-
 	let Program = std::env::var("WATER_NODE")
 		.ok()
 		.filter(|Value| !Value.trim().is_empty())

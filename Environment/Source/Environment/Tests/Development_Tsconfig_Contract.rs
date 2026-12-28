@@ -11,7 +11,6 @@
 /// Checks the generated `development` tsconfig and `Stubs.d.ts` contents.
 #[test]
 fn Fn() {
-
 	let Root = Scratch("tsconfig");
 
 	let Editor = Root.join("Editor");
@@ -26,13 +25,11 @@ fn Fn() {
 
 	assert_eq!(
 		Config["extends"].as_str(),
-
 		Some(Expected.join("tsconfig.json").to_string_lossy().as_ref())
 	);
 
 	assert_eq!(
 		Config["compilerOptions"]["rootDir"].as_str(),
-
 		Some(Expected.to_string_lossy().as_ref())
 	);
 

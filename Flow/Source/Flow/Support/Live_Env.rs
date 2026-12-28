@@ -6,7 +6,6 @@
 //!   applies.
 
 pub(in crate::Flow) fn Fn() -> bool {
-
 	Hosted::Environment::Read::String("WATER_FLOW_LIVE")
 		.map(|Item| Item == "1")
 		.unwrap_or(false)

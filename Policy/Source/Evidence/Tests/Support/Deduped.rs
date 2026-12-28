@@ -6,7 +6,6 @@
 //!   contract applies.
 
 pub(in crate::Evidence::Tests) fn Fn(Rows:Vec<Evidence>) -> Vec<Evidence> {
-
 	let mut Out:Vec<Evidence> = Vec::with_capacity(Rows.len());
 
 	for Row in Rows {
@@ -28,7 +27,6 @@ pub(in crate::Evidence::Tests) fn Fn(Rows:Vec<Evidence>) -> Vec<Evidence> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Program};
 
 use crate::{

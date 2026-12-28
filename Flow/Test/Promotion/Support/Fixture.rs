@@ -8,16 +8,13 @@
 /// Builds a green-route target fixture with one observed surface backed by a
 /// Policy row and events.
 pub fn Fn() -> (TempDir, PathBuf) {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Dir = Temp.path().to_path_buf();
 
 	crate::Support::Write::Fn(
 		&Dir,
-
 		"Coverage.json",
-
 		&json!({
 			"route": {
 				"control": [],
@@ -35,9 +32,7 @@ pub fn Fn() -> (TempDir, PathBuf) {
 
 	crate::Support::Write::Fn(
 		&Dir,
-
 		"Policy.json",
-
 		&json!({
 			"surfaces": [
 				{
@@ -56,9 +51,7 @@ pub fn Fn() -> (TempDir, PathBuf) {
 
 	crate::Support::Write::Fn(
 		&Dir,
-
 		"Harness/Events.json",
-
 		&json!({
 			"events": [
 				{
@@ -74,9 +67,6 @@ pub fn Fn() -> (TempDir, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Corroboration, Promotion, RouteState};

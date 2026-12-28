@@ -6,7 +6,6 @@
 //!   contract applies.
 
 pub(in crate::Evidence::Corroborate) struct Struct<'a> {
-
 	/// Source text the spans index into.
 	pub(in crate::Evidence::Corroborate) Text:&'a str,
 
@@ -36,7 +35,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

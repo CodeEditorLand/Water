@@ -6,14 +6,12 @@
 //!   extracts `(<expr>.get(IService)).method`.
 
 pub fn Fn(Expression:&Expression<'_>) -> Option<(String, String)> {
-
 	let Expression = Unwrap_Expression(Expression);
 
 	match Expression {
 		Expression::StaticMemberExpression(Member) => {
 			Some((
 				Service_Accessor_Interface(&Member.object)?,
-
 				Member.property.name.to_string(),
 			))
 		},
@@ -21,7 +19,6 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<(String, String)> {
 		Expression::ComputedMemberExpression(Member) => {
 			let Expression::StringLiteral(Literal) =
 				Unwrap_Expression(&Member.expression)
-
 			else {
 				return None;
 			};
@@ -36,7 +33,6 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<(String, String)> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -75,7 +71,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

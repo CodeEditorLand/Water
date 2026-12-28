@@ -10,7 +10,6 @@
 //! - Total constructor; it does not create, validate, or lock `Root`.
 
 impl Struct {
-
 	/// Creates a repository handle at `Root`.
 	pub fn New(Root:impl Into<std::path::PathBuf>) -> Struct {
 		Struct { Root:Root.into() }

@@ -11,7 +11,6 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	Expression::new_identifier(SPAN, Allocator.alloc_str(Name), &Builder)

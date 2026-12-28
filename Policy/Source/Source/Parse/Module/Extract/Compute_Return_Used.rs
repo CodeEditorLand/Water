@@ -8,7 +8,6 @@
 pub(in crate::Source::Parse::Module) fn Fn(
 	Collector:&Function_Collector<'_>,
 ) -> BBTreeSet<u32> {
-
 	let mut Used_Calls:BBTreeSet<u32> = BBTreeSet::new();
 
 	let mut Used_Vars:BBTreeSet<String> = BBTreeSet::new();
@@ -63,7 +62,6 @@ pub(in crate::Source::Parse::Module) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -102,7 +100,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

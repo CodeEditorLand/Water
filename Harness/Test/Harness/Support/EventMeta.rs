@@ -7,7 +7,6 @@
 
 /// Builds durable-store session metadata for tests.
 pub fn Fn(Path:&str, Parser:&str) -> Events::Ledger::Durable::Meta::Struct {
-
 	Events::Ledger::Durable::Meta::Struct {
 		Parser:Parser.to_string(),
 

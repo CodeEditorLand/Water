@@ -9,7 +9,6 @@
 /// `policyMissing == 0` and pass `Coverage::Coverage::Gate::Check::Fn`.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -18,12 +17,9 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Policy::Fn(
 		&Dir,
-
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider",
 		],
 	);
@@ -35,7 +31,6 @@ fn Fn() {
 		Value
 			.pointer("/route/counts/policyMissing")
 			.and_then(|Item| Item.as_u64()),
-
 		Some(0)
 	);
 
@@ -48,7 +43,6 @@ fn Fn() {
 
 	assert!(
 		Detail.contains("gap 0 policyMissing 0 unmatched 0"),
-
 		"unexpected detail: {Detail}"
 	);
 
@@ -58,7 +52,6 @@ fn Fn() {
 
 	std::fs::write(
 		&Ledger,
-
 		r#"{"route":{"gap":[],"policyMissing":[]},"unmatched":[]}"#,
 	)
 	.expect("write incomplete ledger");
@@ -68,13 +61,11 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Coverage_Invalid:") && Error.contains("/route/gap"),
-
 		"unexpected incomplete-ledger error: {Error}"
 	);
 
 	std::fs::write(
 		&Ledger,
-
 		r#"{"route":{"gap":"none","policyMissing":[],"counts":{}},"unmatched":[]}"#,
 	)
 	.expect("write wrong-typed ledger");
@@ -84,13 +75,11 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Coverage_Invalid:") && Error.contains("/route/gap"),
-
 		"unexpected wrong-typed-ledger error: {Error}"
 	);
 
 	std::fs::write(
 		&Ledger,
-
 		r#"{"route":{"gap":[],"policyMissing":[],"counts":{}}}"#,
 	)
 	.expect("write ledger without unmatched");
@@ -100,7 +89,6 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Coverage_Invalid:") && Error.contains("/unmatched"),
-
 		"unexpected missing-unmatched error: {Error}"
 	);
 }
@@ -108,15 +96,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use Coverage::Coverage;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

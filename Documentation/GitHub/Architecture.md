@@ -37,16 +37,16 @@ they name a sibling Element. `<Mountain>`, `<Vine>`, `<Cocoon>`, `<Wind>`,
 
 ## Overview 📋
 
-| Attribute       | Value                                                                                                                                                                                                                  |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language        | Rust (edition 2024), with TypeScript assets compiled by [Rest][Rest] ⛱️                                                                                                                                                |
-| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; [`Water`][Water] 💧 (bin) at `Configuration/Source/Binary.rs`                                                                                               |
-| Model           | `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`                                                                                                                                                       |
-| Repository      | `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256                                                                                                                              |
-| Owned ledgers   | `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json`                                                                         |
-| Generated trees | `<Mountain>/Configuration/Generated/Water/`, `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`, `<Cocoon>/Configuration/Generated/`                                                        |
-| Shared identity | `Target/SurfaceTable.{json,rs,ts}` written by `Core::Surface::Artifact::Table::Fn`                                                                                                                                     |
-| Upstream        | [Rest][Rest] ⛱️'s compiled `VS Code` tree and schema parser; the vendored Editor checkout; [Rest][Rest]'s declared fact tables                                                                                         |
+| Attribute       | Value                                                                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Language        | Rust (edition 2024), with TypeScript assets compiled by [Rest][Rest] ⛱️                                                                                                                                                  |
+| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; [`Water`][Water] 💧 (bin) at `Configuration/Source/Binary.rs`                                                                                                |
+| Model           | `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`                                                                                                                                                         |
+| Repository      | `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256                                                                                                                                |
+| Owned ledgers   | `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json`                                                                           |
+| Generated trees | `<Mountain>/Configuration/Generated/Water/`, `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`, `<Cocoon>/Configuration/Generated/`                                                          |
+| Shared identity | `Target/SurfaceTable.{json,rs,ts}` written by `Core::Surface::Artifact::Table::Fn`                                                                                                                                       |
+| Upstream        | [Rest][Rest] ⛱️'s compiled `VS Code` tree and schema parser; the vendored Editor checkout; [Rest][Rest]'s declared fact tables                                                                                           |
 | Downstream      | [Mountain][Mountain] ⛰️ compiles the generated tree behind `Water_Generated` and the override tree behind `Water_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile the generated trees behind `Water_Generated` |
 
 [Water][Water] 💧 is the generation, probing and reconciliation layer of Land.
@@ -662,7 +662,7 @@ writes `Target/Selfcheck.json`:
 | `fixture_determinism` | Two fixture renders are byte-identical.                                                                                                       |
 | `policy`              | `Policy.json` exists.                                                                                                                         |
 | `receipts`            | `Target/receipts/` exists and holds at least one file.                                                                                        |
-| `tests`               | Runs `cargo test --no-fail-fast` for every [Water][Water] 💧 workspace crate and sums the pass/fail counts.                                    |
+| `tests`               | Runs `cargo test --no-fail-fast` for every [Water][Water] 💧 workspace crate and sums the pass/fail counts.                                   |
 
 A failing gate is recorded as `ok: false` with its error as `detail` while the
 sweep continues; `ok` is true only when every check passes. The CLI exits 0 when
@@ -684,11 +684,11 @@ overrides win over generated rows for the same surface.
 > [Water][Water] 💧's writes into sibling Element trees are limited to the
 > generated and override roots declared by `Emit::Tree`.
 
-| Element                 | Owner                 | Generated root                              | Override root                              | Features                            |
-| ----------------------- | --------------------- | ------------------------------------------- | ------------------------------------------ | ----------------------------------- |
-| [Cocoon][Cocoon] 🦋      | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`         | -                                          | `Water_Generated`                   |
+| Element                 | Owner                  | Generated root                              | Override root                              | Features                            |
+| ----------------------- | ---------------------- | ------------------------------------------- | ------------------------------------------ | ----------------------------------- |
+| [Cocoon][Cocoon] 🦋     | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`         | -                                          | `Water_Generated`                   |
 | [Mountain][Mountain] ⛰️ | [Water][Water] 💧 Emit | `<Mountain>/Configuration/Generated/Water/` | `<Mountain>/Configuration/Override/Water/` | `Water_Generated`, `Water_Override` |
-| [Vine][Vine] 🌿          | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`           | -                                          | `Water_Generated`                   |
+| [Vine][Vine] 🌿         | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`           | -                                          | `Water_Generated`                   |
 
 ### [Mountain][Mountain] ⛰️ generated tree
 

@@ -9,20 +9,17 @@
 /// sorted, and never rewrite generated rows.
 #[test]
 fn Fn() {
-
 	let First = "VSCodeAPI/window/showInformationMessage";
 
 	let Second = "VSCodeAPI/window/showWarningMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(First, "exact")],
-
 		Some(&[First, Second]),
 	);
 
 	crate::Support::Override::Write_Overrides::Fn(
 		&WaterDir,
-
 		&format!(
 			"use crate::Generated::Index::Surfaces::Row;\npub const OVERRIDES:&[Row] \
 			 = &[\n\tRow {{ Surface: \"{First}\", Provider: \"Native\", \
@@ -34,9 +31,7 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		6,
-
 		"one generated surface + contract + module + matrix + surfaces + \
 		 override mirror"
 	);
@@ -47,7 +42,6 @@ fn Fn() {
 
 	assert!(
 		!Out.join(format!("{Second}.rs")).exists(),
-
 		"an override-only surface is not emitted as a generated module"
 	);
 
@@ -62,9 +56,7 @@ fn Fn() {
 				"Surface:\"{First}\""
 			)))
 			.count(),
-
 		1,
-
 		"generated row must appear once: {SurfacesText}"
 	);
 
@@ -76,7 +68,6 @@ fn Fn() {
 			Provider:"Passthrough",
 			State:"ProductTile""#
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -84,7 +75,6 @@ fn Fn() {
 		!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Surface:\"{Second}\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -104,7 +94,6 @@ fn Fn() {
 			Provider:"Native",
 			State:"Override""#
 		))),
-
 		"{OverrideText}"
 	);
 
@@ -113,7 +102,6 @@ fn Fn() {
 			"Row{{Surface:\"{Second}\",Tile:\"Mountain/{Second}\",Match:\"\
 			 exact\",Provider:\"Discard\",State:\"Override\""
 		))),
-
 		"{OverrideText}"
 	);
 
@@ -128,19 +116,16 @@ fn Fn() {
 					"Row{{Surface:\"{Second}\""
 				)))
 				.expect("second row"),
-
 		"override rows must be sorted by Surface"
 	);
 
 	assert!(
 		!OverrideOut.join("Overrides.rs").exists(),
-
 		"row source is input, not a copied override module"
 	);
 
 	assert!(
 		OverrideOut.join("Module.rs").is_file(),
-
 		"the override index is always emitted with the mirror"
 	);
 
@@ -148,7 +133,6 @@ fn Fn() {
 		std::fs::read_to_string(OverrideOut.join("Module.rs"))
 			.expect("override module")
 			.contains("pub mod Surfaces;"),
-
 		"the override index declares the mirror"
 	);
 
@@ -158,5 +142,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

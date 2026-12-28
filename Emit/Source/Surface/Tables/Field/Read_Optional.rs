@@ -13,7 +13,6 @@ pub(crate) fn Fn(
 
 	Prefix:&str,
 ) -> Result<Option<Value>, String> {
-
 	let Path = WaterDir.join(Name);
 
 	let Some(Text) = Hosted::File::ReadOptional::Fn(&Path) else {
@@ -29,7 +28,5 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;

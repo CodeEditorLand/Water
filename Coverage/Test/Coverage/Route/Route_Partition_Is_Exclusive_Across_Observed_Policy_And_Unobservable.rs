@@ -10,7 +10,6 @@
 /// unobservable, and that the closed partition still passes the route gate.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -21,7 +20,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
-
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/tasks/fetchTasks",
@@ -35,19 +33,15 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Events::Fn(
 		&Dir,
-
 		&[
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/registerTaskProvider",
 		],
 	);
 
 	JSON::Write::Fn(
 		&Dir.join("Policy.json"),
-
 		&json!({
 			"surfaces": [
 				{
@@ -87,10 +81,8 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Unobservable::Fn(
 		&Dir,
-
 		&[
 			("VSCodeAPI/tasks/fetchTasks", "observed witness"),
-
 			("VSCodeAPI/tasks/unobservableOnly", "unobservable witness"),
 		],
 	);
@@ -100,41 +92,31 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/route/declared"),
-
 		vec![
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/policyOnly",
-
 			"VSCodeAPI/tasks/registerTaskProvider",
-
 			"VSCodeAPI/tasks/unobservableOnly"
 		]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/route/observed"),
-
 		vec![
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider"
 		]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/route/policySkipped"),
-
 		vec!["VSCodeAPI/tasks/policyOnly"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/route/unobservable"),
-
 		vec!["VSCodeAPI/tasks/unobservableOnly"]
 	);
 
@@ -142,24 +124,16 @@ fn Fn() {
 
 	for (Pointer, Count) in [
 		("/route/counts/declared", 5),
-
 		("/route/counts/observed", 3),
-
 		("/route/counts/policySkipped", 1),
-
 		("/route/counts/unobservable", 1),
-
 		("/route/counts/control", 0),
-
 		("/route/counts/gap", 0),
-
 		("/route/counts/policyMissing", 0),
 	] {
 		assert_eq!(
 			Value.pointer(Pointer).and_then(|Item| Item.as_u64()),
-
 			Some(Count),
-
 			"{Pointer}"
 		);
 	}
@@ -169,7 +143,6 @@ fn Fn() {
 
 	assert!(
 		Detail.contains("gap 0 policyMissing 0 unmatched 0"),
-
 		"unexpected detail: {Detail}"
 	);
 }
@@ -177,15 +150,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use Coverage::Coverage;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -11,7 +11,6 @@ pub(crate) fn Fn(
 
 	Surfaces:&[String],
 ) -> Result<Vec<ProductRow>, String> {
-
 	let Value = Read_JSON(WaterDir, "RouteState.json", "RouteState")?;
 
 	let Rows = Value
@@ -79,7 +78,6 @@ pub(crate) fn Fn(
 
 		By_Surface.push((
 			Surface.to_string(),
-
 			ProductRow { Corroborated, Product, State },
 		));
 	}
@@ -89,7 +87,6 @@ pub(crate) fn Fn(
 	for Surface in Surfaces {
 		let Some(Position) =
 			By_Surface.iter().position(|(Item, _)| Item == Surface)
-
 		else {
 			return Err(format!("RouteState_Invalid:missing:{}", Surface));
 		};
@@ -103,7 +100,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::Cocoon::{

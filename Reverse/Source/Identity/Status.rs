@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Emitted:&BBTreeSet<String>,
 ) -> &'static str {
-
 	if Observed.contains(Surface) {
 		"observed"
 	} else if Emitted.contains(Surface) {

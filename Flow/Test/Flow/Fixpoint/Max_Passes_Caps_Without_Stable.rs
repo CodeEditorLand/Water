@@ -9,7 +9,6 @@
 /// with `MaxPasses_Must_Be_Positive`.
 #[test]
 fn Fn() {
-
 	let (_Root, Editor, Dir) = crate::Support::Tree::Fn();
 
 	let Value = Flow::Flow::Entry::Fn::Fn(&Editor, &Dir, 1).expect("flow");
@@ -20,7 +19,6 @@ fn Fn() {
 
 	assert_eq!(
 		Value.get("passes").and_then(Value::as_array).map(Vec::len),
-
 		Some(1)
 	);
 
@@ -33,13 +31,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::Selfcheck;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

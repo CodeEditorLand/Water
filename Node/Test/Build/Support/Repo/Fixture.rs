@@ -8,22 +8,17 @@
 /// Writes and commits a scratch Node checkout with `Configure` as an
 /// executable `configure`; returns the realm and execution texts.
 pub fn Fn(Dir:&Path, Configure:&str) -> (String, String) {
-
 	let (Realm, Execution) = crate::Support::Repo::Sources::Fn();
 
 	crate::Support::Repo::Write::Fn(
 		Dir,
-
 		"lib/internal/bootstrap/realm.js",
-
 		&Realm,
 	);
 
 	crate::Support::Repo::Write::Fn(
 		Dir,
-
 		"lib/internal/process/pre_execution.js",
-
 		&Execution,
 	);
 
@@ -46,12 +41,9 @@ pub fn Fn(Dir:&Path, Configure:&str) -> (String, String) {
 
 	crate::Support::Repo::Commit::Fn(
 		Dir,
-
 		&[
 			("configure", Configure),
-
 			("lib/internal/bootstrap/realm.js", &Realm),
-
 			("lib/internal/process/pre_execution.js", &Execution),
 		],
 	);

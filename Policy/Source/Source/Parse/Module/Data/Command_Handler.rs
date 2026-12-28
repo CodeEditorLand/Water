@@ -7,7 +7,6 @@
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Inline function/arrow body collected here.
 	Inline(Function),
 
@@ -16,7 +15,6 @@ pub enum Enum {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -55,7 +53,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

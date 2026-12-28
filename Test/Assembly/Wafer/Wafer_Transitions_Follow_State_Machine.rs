@@ -9,7 +9,6 @@
 /// Retired -> Archived and refuse an invalid `Bind`.
 #[test]
 fn Fn() {
-
 	let Tile = Wafer::Struct::New("R3", "A/Surface");
 
 	assert_eq!(Tile.State, State::Enum::Unbound);
@@ -17,15 +16,11 @@ fn Fn() {
 	let Active = Wafer::Transition::Fn(
 		&Wafer::Transition::Fn(
 			&Wafer::Transition::Fn(&Tile, "Observe", "loop").unwrap(),
-
 			"Bind",
-
 			"loop",
 		)
 		.unwrap(),
-
 		"Activate",
-
 		"loop",
 	)
 	.unwrap();
@@ -36,9 +31,7 @@ fn Fn() {
 
 	let Archived = Wafer::Transition::Fn(
 		&Wafer::Transition::Fn(&Active, "Retire", "loop").unwrap(),
-
 		"Archive",
-
 		"loop",
 	)
 	.unwrap();
@@ -49,7 +42,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -68,7 +60,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;

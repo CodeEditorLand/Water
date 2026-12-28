@@ -25,7 +25,6 @@
 /// Returns the same refusals as `super::Fn` for the dictionary and a
 /// path-prefixed error when `Coverage.json` is malformed or unreadable.
 pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
-
 	let Path = WaterDir.join("Dictionary.json");
 
 	let mut Out = super::Fn(WaterDir)?;
@@ -34,9 +33,7 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 		|Error| {
 			format!(
 				"{}: {}",
-
 				WaterDir.join("Coverage.json").display(),
-
 				Error.Message()
 			)
 		},
@@ -48,7 +45,6 @@ pub fn Fn(WaterDir:&Path) -> Result<usize, String> {
 
 	Hosted::JSON::Write::Fn(
 		&Path,
-
 		&serde_json::json!({ "surfaces": Surfaces }),
 	)?;
 

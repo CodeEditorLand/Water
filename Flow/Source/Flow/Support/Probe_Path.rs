@@ -7,7 +7,6 @@
 //!   the loop).
 
 pub fn Fn(WaterDir:&Path, Given:&str) -> Result<PathBuf, String> {
-
 	let Given = Given.trim();
 
 	let Probe = if Given.is_empty() {

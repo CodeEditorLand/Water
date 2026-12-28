@@ -8,12 +8,10 @@
 /// so only `ProductTile` rows reach an explicitly written Element tree.
 #[test]
 fn Fn() {
-
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
-
 		Some(&[Surface]),
 	);
 
@@ -29,16 +27,13 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_RouteState::Fn(
 		&WaterDir,
-
 		&[Surface.to_string()],
 	);
 
 	assert_eq!(
 		Emit::SurfaceTree::Write_Element::Fn(&Wind, &WaterDir, "Wind")
 			.expect("emit product rows"),
-
 		3,
-
 		"SurfaceTable, Module and override README"
 	);
 
@@ -49,13 +44,11 @@ fn Fn() {
 
 	assert!(
 		WindSurface.contains(Surface),
-
 		"ProductTile Wind row must be emitted: {WindSurface}"
 	);
 
 	assert!(
 		!WindSurface.contains("workspace.save"),
-
 		"non-product Wind row must be excluded: {WindSurface}"
 	);
 
@@ -65,5 +58,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

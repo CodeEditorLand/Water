@@ -24,7 +24,6 @@ pub fn Fn(
 
 	Out:&Path,
 ) -> Result<usize, String> {
-
 	let Dictionary = WaterDir.join("Dictionary.json");
 
 	Build_From::Fn(Schema, &Dictionary, WaterDir, Policy, Out)

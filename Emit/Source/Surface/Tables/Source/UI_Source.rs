@@ -7,7 +7,6 @@
 
 /// Renders `Configuration/Generated/UI.ts` through the TypeScript machine.
 pub(crate) fn Fn(UI:&UI) -> Result<String, String> {
-
 	let Entries:Vec<Value> = UI.Rows.iter().map(UI_Value).collect();
 
 	let Commands = UI.Rows.iter().filter(|Row| Row.Kind == "command").count();
@@ -18,11 +17,8 @@ pub(crate) fn Fn(UI:&UI) -> Result<String, String> {
 
 	let Counts = Value::InlineObject(vec![
 		("commands".to_string(), Value::Number(Commands as f64)),
-
 		("menus".to_string(), Value::Number(Menus as f64)),
-
 		("scenarios".to_string(), Value::Number(UI.Rows.len() as f64)),
-
 		("views".to_string(), Value::Number(Views as f64)),
 	]);
 
@@ -35,10 +31,8 @@ pub(crate) fn Fn(UI:&UI) -> Result<String, String> {
 		let Eliminated:[(String, Value); 2] = [
 			(
 				"UI_SCENARIOS".to_string(),
-
 				Value::Satisfies(
 					Box::new(Value::AsConst(Box::new(Value::Array(Entries)))),
-
 					Type::ReadonlyArray(Box::new(Type::Named(
 						"UIRow".to_string(),
 					))),
@@ -55,9 +49,7 @@ pub(crate) fn Fn(UI:&UI) -> Result<String, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::{

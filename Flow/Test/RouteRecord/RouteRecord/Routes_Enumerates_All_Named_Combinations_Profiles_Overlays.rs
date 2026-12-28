@@ -7,7 +7,6 @@
 /// Proves complete coverage, counts, statuses and sorted unique rows.
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	Policy::RouteRecord::Check::Fn().expect("route spec check passes");
@@ -18,61 +17,51 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "total"),
-
 		crate::Support::Expected::Fn(&Summary, "total")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "routes"),
-
 		crate::Support::Expected::Fn(&Summary, "routes")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinations"),
-
 		crate::Support::Expected::Fn(&Summary, "combinations")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinationsValid"),
-
 		crate::Support::Expected::Fn(&Summary, "combinationsValid")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinationsInvalid"),
-
 		crate::Support::Expected::Fn(&Summary, "combinationsInvalid")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "profiles"),
-
 		crate::Support::Expected::Fn(&Summary, "profiles")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "overlays"),
-
 		crate::Support::Expected::Fn(&Summary, "overlays")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "valid"),
-
 		crate::Support::Expected::Fn(&Summary, "valid")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "invalid"),
-
 		crate::Support::Expected::Fn(&Summary, "invalid")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "gate"),
-
 		crate::Support::Expected::Fn(&Summary, "gate")
 	);
 
@@ -89,7 +78,6 @@ fn Fn() {
 
 	assert!(
 		IDs.windows(2).all(|Pair| Pair[0] < Pair[1]),
-
 		"rows must be sorted by unique ID"
 	);
 
@@ -107,7 +95,6 @@ fn Fn() {
 
 		assert!(matches!(
 			Row["Status"].as_str(),
-
 			Some("Valid" | "Invalid" | "Gate")
 		));
 
@@ -123,7 +110,6 @@ fn Fn() {
 
 	assert_eq!(
 		Combinations.len(),
-
 		crate::Support::Expected::Fn(&Summary, "combinations") as usize
 	);
 
@@ -139,13 +125,11 @@ fn Fn() {
 
 	assert_eq!(
 		Valid.len(),
-
 		crate::Support::Expected::Fn(&Summary, "combinationsValid") as usize
 	);
 
 	assert_eq!(
 		Invalid.len(),
-
 		crate::Support::Expected::Fn(&Summary, "combinationsInvalid") as usize
 	);
 
@@ -154,7 +138,6 @@ fn Fn() {
 
 		assert!(
 			Reason.starts_with("Invalid_Route: "),
-
 			"invalid combination must name the invariant: {Reason}"
 		);
 	}
@@ -166,7 +149,6 @@ fn Fn() {
 
 	assert_eq!(
 		Profiles.len(),
-
 		crate::Support::Expected::Fn(&Summary, "profiles") as usize
 	);
 
@@ -175,7 +157,6 @@ fn Fn() {
 			Profiles.iter().any(|Row| {
 				Row["ID"].as_str() == Some(format!("Profile/{Name}").as_str())
 			}),
-
 			"missing profile {Name}"
 		);
 	}
@@ -187,7 +168,6 @@ fn Fn() {
 
 	assert_eq!(
 		Overlays.len(),
-
 		crate::Support::Expected::Fn(&Summary, "overlays") as usize
 	);
 
@@ -196,7 +176,6 @@ fn Fn() {
 			Overlays.iter().any(|Row| {
 				Row["ID"].as_str() == Some(format!("Overlay/{Name}").as_str())
 			}),
-
 			"missing overlay {Name}"
 		);
 	}
@@ -207,5 +186,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-
 use tempfile::TempDir;

@@ -12,7 +12,6 @@ pub(crate) fn Fn<'A>(
 
 	Prefix:&str,
 ) -> Result<&'A str, String> {
-
 	Row.get(Name)
 		.and_then(Value::as_str)
 		.filter(|Item| !Item.trim().is_empty())
@@ -22,11 +21,8 @@ pub(crate) fn Fn<'A>(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use proc_macro2::TokenStream;
-
 use quote::quote;
-
 use serde_json::Value;
 
 use crate::Route::Row::Struct as Row;

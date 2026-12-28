@@ -10,12 +10,10 @@
 /// `Override/Matrix.rs` alongside source-copied modules.
 #[test]
 fn Fn() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (_Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
-
 		Some(&[Surface]),
 	);
 
@@ -33,7 +31,6 @@ fn Fn() {
 
 	std::fs::write(
 		&HandPath,
-
 		"pub const TILE:&str = \"Mountain/HandAuthored\";\npub const SURFACE:&str = \
 		 \"VSCodeAPI/hand\";\npub const MATCH:&str = \"override\";\n",
 	)
@@ -45,7 +42,6 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&HandPath).expect("read hand-authored"),
-
 		"pub const TILE:&str = \"Mountain/HandAuthored\";\npub const SURFACE:&str = \
 		 \"VSCodeAPI/hand\";\npub const MATCH:&str = \"override\";\n",
 		"hand-authored file must not be overwritten"
@@ -56,7 +52,6 @@ fn Fn() {
 
 	assert!(
 		Module.contains("HandAuthored"),
-
 		"destination-authored module must be indexed: {Module}"
 	);
 
@@ -69,7 +64,6 @@ fn Fn() {
 				"(\"Mountain/HandAuthored\", \"VSCodeAPI/hand\", \"override\",)"
 			)
 		),
-
 		"destination-authored row must be in the matrix: {Matrix}"
 	);
 }
@@ -77,5 +71,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

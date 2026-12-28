@@ -17,7 +17,6 @@ pub(super) fn Fn(
 
 	Out:&Path,
 ) -> Result<usize, String> {
-
 	if !Schema.is_file() {
 		return Err("Schema_Missing".to_string());
 	}

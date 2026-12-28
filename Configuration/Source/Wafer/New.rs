@@ -13,7 +13,6 @@
 //! - Total constructor; does not validate `Route` or `Surface`.
 
 impl Struct {
-
 	/// Creates a new Wafer at `Unbound` with `Upstream`/`InProcess` defaults.
 	pub fn New(Route:&str, Surface:&str) -> Struct {
 		let mut Wafer = Struct {

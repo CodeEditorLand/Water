@@ -9,20 +9,16 @@
 /// generated file is written.
 #[test]
 fn Fn() {
-
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(
 			"VSCodeAPI/window/showInformationMessage",
-
 			"exact",
 		)],
-
 		Some(&["VSCodeAPI/window/showInformationMessage"]),
 	);
 
 	std::fs::write(
 		WaterDir.join("Map").join("Mountain.json"),
-
 		r#"{"route":"Mountain"}"#,
 	)
 	.expect("write map without files");
@@ -39,5 +35,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

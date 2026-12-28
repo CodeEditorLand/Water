@@ -8,7 +8,6 @@
 pub(in crate::Source::Parse::Module) fn Fn(
 	Object:&Expression<'_>,
 ) -> Option<String> {
-
 	let Object = Unwrap_Expression(Object);
 
 	let Expression::CallExpression(Call) = Object else {
@@ -35,7 +34,6 @@ pub(in crate::Source::Parse::Module) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -74,7 +72,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

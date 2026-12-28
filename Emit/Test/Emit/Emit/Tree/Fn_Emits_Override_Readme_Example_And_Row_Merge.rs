@@ -8,12 +8,10 @@
 /// Checks the override README example, copied override module and row merge.
 #[test]
 fn Fn() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
-
 		Some(&[Surface]),
 	);
 
@@ -23,7 +21,6 @@ fn Fn() {
 
 	crate::Support::Override::Write_Overrides::Fn(
 		&WaterDir,
-
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{Surface}\", \
 			 Provider: \"Native\", State: \"Override\" }}];"
@@ -38,7 +35,6 @@ fn Fn() {
 
 	std::fs::write(
 		&OverrideFile,
-
 		format!(
 			"pub const TILE:&str = \"Mountain/{Surface}\";\npub const \
 			 SURFACE:&str = \"{Surface}\";\npub const MATCH:&str = \
@@ -49,9 +45,7 @@ fn Fn() {
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit"),
-
 		7,
-
 		"surface + surfaces + contract + module + matrix + override copy + \
 		 override mirror"
 	);
@@ -66,7 +60,6 @@ fn Fn() {
 
 	assert!(
 		Text.contains("use crate::Generated::Index::Contract::Surface;"),
-
 		"{Text}"
 	);
 
@@ -79,19 +72,16 @@ fn Fn() {
 
 	assert!(
 		OverrideOut.join(format!("{Surface}.rs")).is_file(),
-
 		"override file must be copied"
 	);
 
 	assert!(
 		!OverrideOut.join("README.md").exists(),
-
 		"README is docs, not a copied override"
 	);
 
 	assert!(
 		!OverrideOut.join("Overrides.rs").exists(),
-
 		"Overrides.rs is row input, not a copied override module"
 	);
 
@@ -100,7 +90,6 @@ fn Fn() {
 
 	assert!(
 		OverrideModule.contains("VSCodeAPI_window_showInformationMessage"),
-
 		"{OverrideModule}"
 	);
 
@@ -113,7 +102,6 @@ fn Fn() {
 				"(\"Mountain/{Surface}\", \"{Surface}\", \"exact\",)"
 			))
 		),
-
 		"{OverrideMatrix}"
 	);
 
@@ -129,7 +117,6 @@ fn Fn() {
 			 exact\",Provider:\"Passthrough\",State:\"ProductTile\""
 			))
 		),
-
 		"{SurfacesText}"
 	);
 
@@ -149,7 +136,6 @@ fn Fn() {
 			 exact\",Provider:\"Native\",State:\"Override\""
 			))
 		),
-
 		"{OverrideText}"
 	);
 
@@ -159,5 +145,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

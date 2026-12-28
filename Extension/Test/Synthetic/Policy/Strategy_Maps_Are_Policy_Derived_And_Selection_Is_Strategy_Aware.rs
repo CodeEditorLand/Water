@@ -6,7 +6,6 @@
 
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Water = Dir.path().join("water");
@@ -19,9 +18,7 @@ fn Fn() {
 
 	Build::With_Policy::Fn(
 		&Water,
-
 		&crate::Support::Path::Fixture_Policy::Fn(),
-
 		&Out,
 	)
 	.expect("build with fixture policy");
@@ -53,7 +50,6 @@ fn Fn() {
 		let Effect = Row["Effect"].as_str().expect("Effect");
 
 		if Row["Skip"].as_bool().unwrap_or(false)
-
 			|| Strategy == "Skip"
 			|| Effect == "External"
 		{
@@ -69,7 +65,6 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&Generated),
-
 		Expected_Skip
 			.iter()
 			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
@@ -78,7 +73,6 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&Generated),
-
 		Expected_Fuzz
 	);
 
@@ -86,7 +80,6 @@ fn Fn() {
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
 			&Generated, "Mock"
 		),
-
 		Expected_Mock
 			.iter()
 			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
@@ -97,7 +90,6 @@ fn Fn() {
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(
 			&Generated, "Sandbox"
 		),
-
 		Expected_Sandbox
 			.iter()
 			.map(|Row| Row["Surface"].as_str().unwrap().to_string())
@@ -106,9 +98,7 @@ fn Fn() {
 
 	for (Key, Expected) in [
 		("FuzzSkip", &Expected_Skip),
-
 		("Mock", &Expected_Mock),
-
 		("Sandbox", &Expected_Sandbox),
 	] {
 		let Actual =
@@ -123,7 +113,6 @@ fn Fn() {
 			{
 				assert_eq!(
 					Entry[Field], Row[Field],
-
 					"{Key} {Field} is derived from Policy.json"
 				);
 			}
@@ -135,70 +124,39 @@ fn Fn() {
 	// Strategy maps and per-surface dispatch are loaded from FuzzSkip.json.
 	for Needle in [
 		"function LoadFuzzSkipData(",
-
 		"Array.isArray(Raw.Fuzzable)",
-
 		"Array.isArray(Raw.Mock)",
-
 		"Array.isArray(Raw.Sandbox)",
-
 		"const StrategyBySurface",
-
 		"function RegisterStrategy(",
-
 		"RegisterStrategy(FuzzableEntries, \"Fuzz\")",
-
 		"RegisterStrategy(MockEntries, \"Mock\")",
-
 		"RegisterStrategy(SandboxEntries, \"Sandbox\")",
-
 		"RegisterStrategy(FuzzSkipEntries, \"Skip\")",
-
 		"function StrategyFor(",
-
 		"StrategyFor(Surface) !== \"Skip\"",
-
 		"function RunSurface(",
-
 		"Strategy === \"Skip\"",
-
 		"Strategy === \"Mock\"",
-
 		"Strategy === \"Sandbox\"",
-
 		"MockSurface(Surface, Native)",
-
 		"SandboxSurface(Surface, Native)",
-
 		"FuzzSurface(Surface, Native)",
-
 		"function MockSurface(",
-
 		"function SandboxSurface(",
-
 		"await Value.then(",
-
 		"SandboxIndex += 1;",
-
 		"function MinimalArgs(",
-
 		"workbench.action.closeQuickOpen",
-
 		"function IsUntitled(",
-
 		"untitled:water-sandbox-",
-
 		"Value.scheme === \"untitled\"",
-
 		"\"mock/\" + (Result.Ok ? \"ok\" : \"fail\")",
-
 		"\"sandbox/\" + (Result.Ok ? \"ok\" : \"fail\")",
-
 		"\"fuzz/\" + (Result.Ok ? \"ok\" : \"fail\")",
 	] {
 		assert!(
 			Text.contains(Needle),
-
 			"compiled extension missing strategy logic: {Needle}"
 		);
 	}
@@ -214,7 +172,6 @@ fn Fn() {
 
 		assert!(
 			!Text.contains(&format!("\"{Surface}\"")),
-
 			"hardcoded non-Fuzz surface {Surface} remains in compiled \
 			 extension"
 		);
@@ -224,7 +181,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

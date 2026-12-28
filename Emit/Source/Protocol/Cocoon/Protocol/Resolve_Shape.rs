@@ -7,10 +7,8 @@
 
 /// Resolves one observed `MainThread` port name to a declared shape.
 pub(crate) fn Fn(Name:&str, Known:&BBTreeSet<String>) -> Option<String> {
-
 	if Name == "MainThreadChatSkills"
 		&& Known.contains("MainThreadLanguageModelToolsShape")
-
 	{
 		return Some("MainThreadLanguageModelToolsShape".to_string());
 	}
@@ -41,5 +39,4 @@ pub(crate) fn Fn(Name:&str, Known:&BBTreeSet<String>) -> Option<String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;

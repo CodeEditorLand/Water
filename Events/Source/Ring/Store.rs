@@ -25,7 +25,6 @@ pub mod State;
 
 /// Returns the process-wide event store.
 pub fn Fn() -> &'static Mutex<State::Struct> {
-
 	Instance::Const.get_or_init(|| {
 		Mutex::new(State::Struct { Count:0, Map:BBTreeMap::new(), Next:0 })
 	})

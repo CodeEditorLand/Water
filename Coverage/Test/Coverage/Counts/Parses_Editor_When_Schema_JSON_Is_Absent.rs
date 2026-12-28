@@ -9,7 +9,6 @@
 /// `Schema`.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -47,14 +46,12 @@ fn Fn() {
 
 	std::fs::copy(
 		Staging.join("languageFeatures.ts"),
-
 		FeaturesDir.join("languageFeatures.ts"),
 	)
 	.expect("copy languageFeatures.ts");
 
 	std::fs::copy(
 		Staging.join("extHost.api.impl.ts"),
-
 		ExtHostDir.join("extHost.api.impl.ts"),
 	)
 	.expect("copy extHost.api.impl.ts");
@@ -63,13 +60,11 @@ fn Fn() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
-
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()),
-
 		Some(4)
 	);
 
@@ -77,31 +72,23 @@ fn Fn() {
 		Value
 			.pointer("/counts/dictionaryDeclared")
 			.and_then(|Item| Item.as_u64()),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/declared"),
-
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider",
-
 			"completionProvider",
-
 			"hoverProvider",
-
 			"registerHoverProvider",
-
 			"setNotebookTypeResolver"
 		]
 	);
 
 	assert_eq!(
 		Value.get("observedPresent").and_then(|Item| Item.as_bool()),
-
 		Some(false)
 	);
 }
@@ -109,15 +96,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use Coverage::Coverage;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -8,14 +8,10 @@
 /// `SurfaceTable --WaterDir` parses the water directory flag.
 #[test]
 fn Fn() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"SurfaceTable",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse SurfaceTable");
@@ -32,5 +28,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};

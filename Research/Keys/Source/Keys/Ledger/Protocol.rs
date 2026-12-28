@@ -11,7 +11,6 @@ pub(in crate::Keys) fn Fn(
 
 	Rows:&mut BTreeSet<Row>,
 ) -> Result<(), String> {
-
 	const LABEL:&str = "Target/Protocol.json";
 
 	let Doc = Ledger::Read::Fn(WaterDir, "Protocol.json")?;
@@ -30,7 +29,6 @@ pub(in crate::Keys) fn Fn(
 		let Items = Shape.1.as_array().ok_or_else(|| {
 			format!(
 				"Ledger_Malformed: {LABEL}: `shapeMethods.{}` must be an array",
-
 				Shape.0
 			)
 		})?;
@@ -39,7 +37,6 @@ pub(in crate::Keys) fn Fn(
 			if !Item.is_string() {
 				return Err(format!(
 					"Ledger_Malformed: {LABEL}: `shapeMethods.{}` must contain strings",
-
 					Shape.0
 				));
 			}
@@ -71,15 +68,10 @@ pub(in crate::Keys) fn Fn(
 	for Proxy in &ProxyOrder {
 		Rows.insert(Row_Of::Fn(
 			"RPC/Proxy",
-
 			Proxy,
-
 			"Target/Protocol.json#proxyOrder",
-
 			Proxy,
-
 			"",
-
 			"",
 		));
 	}
@@ -116,15 +108,10 @@ pub(in crate::Keys) fn Fn(
 				} else {
 					"RPC/Method"
 				},
-
 				&Method,
-
 				"Target/Protocol.json#shapeSignatures",
-
 				Shape,
-
 				&Method,
-
 				&Signature,
 			));
 		}

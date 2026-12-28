@@ -8,7 +8,6 @@
 /// Checks dictionary deduplication, empty-name skipping and refusal texts.
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Surface::Dictionary::Dictionary::Fn(&json!({
 			"surfaces": [
@@ -21,10 +20,8 @@ fn Fn() {
 		.iter()
 		.cloned()
 		.collect::<Vec<_>>(),
-
 		vec![
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/fetchTasks"
 		]
 	);
@@ -43,15 +40,12 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
-
 use Schema::Schema::{
 	API,
 	Shape::{

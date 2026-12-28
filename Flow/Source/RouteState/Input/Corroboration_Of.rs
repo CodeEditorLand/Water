@@ -10,7 +10,6 @@ pub(in crate::RouteState) fn Fn(
 
 	Target:&Path,
 ) -> Result<(BBTreeMap<String, Corroboration_Row>, bool), String> {
-
 	let mut Out:BBTreeMap<String, Corroboration_Row> = BBTreeMap::new();
 
 	let Target_Path = Target.join("Corroboration.json");
@@ -32,7 +31,6 @@ pub(in crate::RouteState) fn Fn(
 	let Some(Rows) = Value.as_array() else {
 		return Err(format!(
 			"RouteState refused: {}: expected an array of corroboration rows",
-
 			Path.display()
 		));
 	};
@@ -47,20 +45,17 @@ pub(in crate::RouteState) fn Fn(
 					"RouteState refused: {}: corroboration row {} missing \
 					 non-empty string `Surface`",
 					Path.display(),
-
 					Index
 				)
 			})?;
 
 		let Some(Source_Rows) =
 			Row.get("Sources").and_then(|Item| Item.as_array())
-
 		else {
 			return Err(format!(
 				"RouteState refused: {}: corroboration row {} missing array \
 				 `Sources`",
 				Path.display(),
-
 				Index
 			));
 		};
@@ -77,7 +72,6 @@ pub(in crate::RouteState) fn Fn(
 							"RouteState refused: {}: corroboration row {} \
 						 `Sources` must contain non-empty strings",
 							Path.display(),
-
 							Index
 						)
 					})?
@@ -90,7 +84,6 @@ pub(in crate::RouteState) fn Fn(
 				"RouteState refused: {}: corroboration row {} has empty \
 				 `Sources`",
 				Path.display(),
-
 				Index
 			));
 		}
@@ -103,7 +96,6 @@ pub(in crate::RouteState) fn Fn(
 					"RouteState refused: {}: corroboration row {} missing \
 					 boolean `Independent`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -116,7 +108,6 @@ pub(in crate::RouteState) fn Fn(
 					"RouteState refused: {}: corroboration row {} missing \
 					 boolean `Agree`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -130,7 +121,6 @@ pub(in crate::RouteState) fn Fn(
 					"RouteState refused: {}: corroboration row {} missing \
 					 non-empty string `Witness`",
 					Path.display(),
-
 					Index
 				)
 			})?;
@@ -148,7 +138,6 @@ pub(in crate::RouteState) fn Fn(
 				"RouteState refused: {}: corroboration row {}: \
 				 Independent_Requires_Agree",
 				Path.display(),
-
 				Index
 			));
 		}
@@ -163,7 +152,6 @@ pub(in crate::RouteState) fn Fn(
 					"RouteState refused: {}: corroboration row {}: \
 					 Independent_Requires_Two_Families",
 					Path.display(),
-
 					Index
 				));
 			}
@@ -171,7 +159,6 @@ pub(in crate::RouteState) fn Fn(
 
 		Out.insert(
 			Surface.to_string(),
-
 			Corroboration_Row {
 				Sources:Sources.into_iter().collect(),
 
@@ -190,7 +177,6 @@ pub(in crate::RouteState) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{

@@ -8,7 +8,6 @@
 /// excluded from the product tree while `ProductTile` rows emit.
 #[test]
 fn Fn() {
-
 	let Keep = "VSCodeAPI/window/showInformationMessage";
 
 	let PolicySkipped = "VSCodeAPI/env/openExternal";
@@ -22,40 +21,28 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(Keep, "exact"),
-
 			crate::Support::Fixture::Row::Fn(PolicySkipped, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Unobservable, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Driver, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Control, "exact"),
 		],
-
 		Some(&[Keep, PolicySkipped, Unobservable, Driver, Control]),
 	);
 
 	crate::Support::Fixture::Write_RouteState_Rows::Fn(
 		&WaterDir,
-
 		&[
 			(Keep, "ProductTile"),
-
 			(PolicySkipped, "Observed"),
-
 			(Unobservable, "Classified"),
-
 			(Driver, "DriverCandidate"),
-
 			(Control, "Classified"),
 		],
 	);
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect("emit product rows"),
-
 		5,
-
 		"one ProductTile surface + contract + module + matrix"
 	);
 
@@ -71,7 +58,6 @@ fn Fn() {
 			"Row{{Surface:\"{Keep}\",Tile:\"Mountain/{Keep}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
-
 		"{SurfacesText}"
 	);
 
@@ -80,20 +66,17 @@ fn Fn() {
 			!SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(
 				&format!("Row{{Surface:\"{Excluded}\"")
 			)),
-
 			"non-product row must be excluded: {SurfacesText}"
 		);
 
 		assert!(
 			!Out.join(format!("{Excluded}.rs")).exists(),
-
 			"non-product module {Excluded} must not be written"
 		);
 	}
 
 	assert!(
 		!Out.join("RPC.rs").exists(),
-
 		"unobservable RPC row must not emit RPC.rs"
 	);
 
@@ -103,5 +86,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

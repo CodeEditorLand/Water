@@ -19,7 +19,6 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<Surface::Type>,
 ) -> BBTreeSet<Surface::Type> {
-
 	let Callables = crate::Surface::Schema::Callable::Fn(Model);
 
 	Dictionary
@@ -36,7 +35,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::Identity::Surface;

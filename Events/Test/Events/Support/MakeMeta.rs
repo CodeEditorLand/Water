@@ -7,7 +7,6 @@
 
 /// Builds probe session metadata with the given source path.
 pub fn Fn(Path:&str) -> Meta {
-
 	Meta {
 		Parser:"probe".to_string(),
 

@@ -6,7 +6,6 @@
 //!   applies.
 
 pub(in crate::Source::Graph) struct Struct {
-
 	pub(in crate::Source::Graph) Modules:BBTreeMap<String, Module>,
 
 	pub(in crate::Source::Graph) Protocol:Protocol,
@@ -34,7 +33,6 @@ pub mod Index_Modules;
 pub mod Resolve_All;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

@@ -15,7 +15,6 @@ pub(in crate::Synthetic) fn Fn(
 
 	Methods:&[&Method],
 ) -> Result<String, String> {
-
 	let Allocator = Allocator::default();
 
 	Ok(Render::Fn(Statements::Fn(Model, Methods, &Allocator)?, &Allocator))
@@ -49,7 +48,6 @@ use Syntactic::TypeScript::Oxc::{
 	SPAN,
 	SourceType,
 };
-
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};
 
 use super::{Render, Statements};

@@ -21,7 +21,6 @@
 ///
 /// Returns `Store_Poisoned` when the mutex is poisoned.
 pub fn Fn() -> Result<Vec<crate::Record::Row::Struct>, String> {
-
 	let mut Guard = crate::Ring::Store::Fn()
 		.lock()
 		.map_err(|_| "Store_Poisoned".to_string())?;

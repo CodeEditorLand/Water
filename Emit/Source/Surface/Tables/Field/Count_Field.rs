@@ -13,7 +13,6 @@ pub(crate) fn Fn(
 
 	Prefix:&str,
 ) -> Result<Option<usize>, String> {
-
 	match Value.get(Name) {
 		None => Ok(None),
 
@@ -28,7 +27,5 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;

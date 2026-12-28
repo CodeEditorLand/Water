@@ -8,7 +8,6 @@
 pub(in crate::Source::Parse::Module) fn Fn(
 	Target:&AssignmentTarget<'_>,
 ) -> Option<String> {
-
 	match Target {
 		AssignmentTarget::AssignmentTargetIdentifier(ID) => {
 			Some(ID.name.to_string())
@@ -17,9 +16,7 @@ pub(in crate::Source::Parse::Module) fn Fn(
 		AssignmentTarget::StaticMemberExpression(Member) => {
 			Some(format!(
 				"{}.{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.property.name
 			))
 		},
@@ -27,9 +24,7 @@ pub(in crate::Source::Parse::Module) fn Fn(
 		AssignmentTarget::PrivateFieldExpression(Member) => {
 			Some(format!(
 				"{}.#{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.field.name
 			))
 		},
@@ -39,7 +34,6 @@ pub(in crate::Source::Parse::Module) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -78,7 +72,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

@@ -15,7 +15,6 @@
 /// Returns `Schema_Has_No_Languages_Methods`, an incomplete schema parameter
 /// from `Parse::Params`, or the OXC parse diagnostics of the assembled section.
 pub fn Fn(Model:&Model) -> Result<String, String> {
-
 	let Methods = Package::Languages_Methods::Fn(Model);
 
 	if Methods.is_empty() {

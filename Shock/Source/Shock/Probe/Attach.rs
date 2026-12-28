@@ -39,7 +39,6 @@ pub async fn Fn(
 
 	ProbePath:&str,
 ) -> Result<String, String> {
-
 	let Probe = ResolveProbe::Fn(WaterDir, ProbePath)?;
 
 	let mut Stream = crate::Shock::Connect::Fn(Target).await?;
@@ -72,11 +71,9 @@ mod Tests {
 		assert_eq!(
 			super::ResolveProbe::Fn(
 				std::path::Path::new("."),
-
 				" /abs/probe.node "
 			)
 			.unwrap(),
-
 			"/abs/probe.node"
 		);
 	}
@@ -88,7 +85,6 @@ mod Tests {
 		if std::env::var("WATER_PROBE_PATH")
 			.map(|Item| !Item.trim().is_empty())
 			.unwrap_or(false)
-
 		{
 			return;
 		}
@@ -96,11 +92,9 @@ mod Tests {
 		assert_eq!(
 			super::ResolveProbe::Fn(
 				std::path::Path::new("/nonexistent-water-dir-xyz"),
-
 				"  "
 			)
 			.unwrap_err(),
-
 			"No_Probe_Path"
 		);
 	}

@@ -6,7 +6,6 @@
 //!   Editor root with forward slashes.
 
 pub fn Fn(Editor:&Path, Path:&Path) -> String {
-
 	Path.strip_prefix(Editor)
 		.unwrap_or(Path)
 		.components()
@@ -18,7 +17,6 @@ pub fn Fn(Editor:&Path, Path:&Path) -> String {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::{Protocol, Protocol::Struct as Protocol_Struct};
 
 use crate::{

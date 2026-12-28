@@ -10,7 +10,6 @@
 /// carries the surveyor patch (so the scratch apply test still starts from an
 /// unpatched tree).
 pub fn Fn() -> (String, String) {
-
 	let Checkout = crate::Support::Files::Node::Fn();
 
 	let Realm = Checkout.join("lib/internal/bootstrap/realm.js");
@@ -18,11 +17,8 @@ pub fn Fn() -> (String, String) {
 	let Execution = Checkout.join("lib/internal/process/pre_execution.js");
 
 	if Checkout.join("configure").is_file()
-
 		&& Realm.is_file()
-
 		&& Execution.is_file()
-
 	{
 		let Realm_Text = std::fs::read_to_string(&Realm).expect("read realm");
 
@@ -30,9 +26,7 @@ pub fn Fn() -> (String, String) {
 			std::fs::read_to_string(&Execution).expect("read pre_execution");
 
 		if !Realm_Text.contains("['surveyor', true, null]")
-
 			&& !Execution_Text.contains("setupSurveyor")
-
 		{
 			return (Realm_Text, Execution_Text);
 		}
@@ -40,7 +34,6 @@ pub fn Fn() -> (String, String) {
 
 	(
 		crate::Support::Repo::Fallback_Realm::Fn(),
-
 		crate::Support::Repo::Fallback_Execution::Fn(),
 	)
 }

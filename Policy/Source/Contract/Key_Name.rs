@@ -13,7 +13,6 @@
 
 /// Reads an exact static property key name, or `None` when computed.
 pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
-
 	Schema::Schema::Collect::Key_Name::Fn(Key)
 }
 

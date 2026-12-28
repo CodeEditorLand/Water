@@ -7,7 +7,6 @@
 
 /// The `Patch/Node.patch` file beside this crate.
 pub fn Fn() -> PathBuf {
-
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("Patch/Node.patch")
 }
 

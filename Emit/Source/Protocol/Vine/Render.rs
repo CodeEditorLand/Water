@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Source:&BBTreeMap<String, Vec<String>>,
 ) -> String {
-
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(PROTO_HEADER);
 
 	let mut Out = String::new();
@@ -44,7 +43,6 @@ pub(crate) fn Fn(
 	for (Shape, Entry) in Entries.iter() {
 		Out.push_str(&format!(
 			"\t// {} ({})\n\trpc {}(RPCRequest) returns (RPCResponse);\n",
-
 			Entry.Surface, Entry.Side, Entry.Shape
 		));
 

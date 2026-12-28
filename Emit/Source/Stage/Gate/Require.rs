@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Surfaces:&[String],
 ) -> Result<Report::Struct, String> {
-
 	let (Product_Tiles, Ledger_Total) = super::Read_Ledger::Fn(WaterDir)?;
 
 	let Requested:BBTreeSet<String> = Surfaces
@@ -63,11 +62,8 @@ pub fn Fn(
 			"Emit refused: Non_Product_Surface: total={} product={} refused={} \
 			 sample={}",
 			Report.Total,
-
 			Report.Product,
-
 			Report.Refused,
-
 			Report.Sample.join(",")
 		));
 	}

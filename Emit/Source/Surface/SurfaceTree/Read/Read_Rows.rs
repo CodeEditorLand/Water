@@ -7,7 +7,6 @@
 
 /// Reads and validates `<WaterDir>/SurfaceTable.json` into id-sorted rows.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<Row>, String> {
-
 	let Path = WaterDir.join("SurfaceTable.json");
 
 	let Text = Hosted::File::Read::Fn(&Path)
@@ -73,9 +72,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Vec<Row>, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;
 
 use crate::SurfaceTree::Read::{

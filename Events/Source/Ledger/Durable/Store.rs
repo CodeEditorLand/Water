@@ -33,7 +33,6 @@ pub mod Write;
 
 /// The durable event store: bbtree tables over an append-only journal.
 pub struct Struct {
-
 	/// Journal file path.
 	Path:PathBuf,
 

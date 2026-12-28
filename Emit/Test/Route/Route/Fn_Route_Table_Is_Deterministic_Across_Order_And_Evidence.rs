@@ -9,7 +9,6 @@
 /// order and change when route evidence changes.
 #[test]
 fn Fn() {
-
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let Routes = crate::Support::Fixture::Fixture_Routes::Fn();
@@ -35,12 +34,10 @@ fn Fn() {
 
 	assert_eq!(
 		One,
-
 		std::fs::read_to_string(
 			crate::Support::Text::Generated::Fn(&Mountain_Two).join("Route.rs")
 		)
 		.expect("two route"),
-
 		"Route.rs must be deterministic across route row order"
 	);
 
@@ -57,17 +54,14 @@ fn Fn() {
 
 	assert_ne!(
 		Before,
-
 		crate::Support::Text::Named_Digest::Fn(
 			&std::fs::read_to_string(
 				crate::Support::Text::Generated::Fn(&Mountain_Three)
 					.join("Route.rs")
 			)
 			.expect("three route"),
-
 			"DIGEST"
 		),
-
 		"evidence change must change the route digest"
 	);
 
@@ -81,7 +75,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Emit::Route;

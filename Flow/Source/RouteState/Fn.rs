@@ -5,7 +5,6 @@
 //! - Leaf `Fn` of `Flow::RouteState`; the parent router contract applies.
 
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let Target = Target_Dir(WaterDir);
 
 	let Coverage_Path = Target.join("Coverage.json");
@@ -13,7 +12,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	let Coverage = Hosted::JSON::Read::Fn(&Coverage_Path).map_err(|Error| {
 		format!(
 			"RouteState refused: Coverage_Unreadable: {}: {Error}",
-
 			Coverage_Path.display()
 		)
 	})?;
@@ -24,7 +22,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 		.ok_or_else(|| {
 			format!(
 				"RouteState refused: Coverage_Route_Missing: {}",
-
 				Coverage_Path.display()
 			)
 		})?;
@@ -86,15 +83,10 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	for Set in [
 		&Route_Declared,
-
 		&Route_Observed,
-
 		&Route_Policy_Skipped,
-
 		&Route_Unobservable,
-
 		&Route_Control,
-
 		&Route_Gap,
 	] {
 		for Item in Set.iter() {
@@ -144,7 +136,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				Some(Row) if !Row.Agree => (State::Gap, "Disagreement"),
 
 				Some(Row)
-
 					if Row.Independent
 						&& Row.Agree
 						&& Hosted::SourceFamily::Independent::Fn(
@@ -241,7 +232,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 		let Preserved = if let Some(Row) =
 			Existing.as_ref().and_then(|Ledger| Ledger.Promoted.get(Surface))
-
 		{
 			if !(State == State::Corroborated
 				&& !Route_Gap.contains(Surface)
@@ -266,13 +256,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				Some(Row) => {
 					(
 						State::ProductTile,
-
 						Some(Row.From.clone()),
-
 						true,
-
 						true,
-
 						true,
 					)
 				},
@@ -280,13 +266,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				None => {
 					(
 						State,
-
 						From.map(str::to_string),
-
 						State == State::Corroborated,
-
 						false,
-
 						Emits_Product(State),
 					)
 				},
@@ -469,7 +451,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{

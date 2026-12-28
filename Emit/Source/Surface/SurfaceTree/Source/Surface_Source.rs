@@ -8,7 +8,6 @@
 /// Renders `Configuration/Generated/SurfaceTable.ts` through the TypeScript
 /// machine.
 pub(crate) fn Fn(Rows:&[Row]) -> Result<String, String> {
-
 	use Syntactic::TypeScript::Model::{
 		Type::Enum as Type,
 		Value::Enum as Value,
@@ -17,7 +16,6 @@ pub(crate) fn Fn(Rows:&[Row]) -> Result<String, String> {
 	Machine::Entry::Run::Fn(SurfaceTable_Skeleton, &{
 		let Eliminated:[(String, Value); 1] = [(
 			"SURFACE_TABLE".to_string(),
-
 			Value::Satisfies(
 				Box::new(Value::AsConst(Box::new(Value::Array({
 					let Eliminated:Vec<Value> =
@@ -25,7 +23,6 @@ pub(crate) fn Fn(Rows:&[Row]) -> Result<String, String> {
 
 					Eliminated
 				})))),
-
 				Type::ReadonlyArray(Box::new(Type::Named(
 					"SurfaceRow".to_string(),
 				))),
@@ -40,9 +37,7 @@ pub(crate) fn Fn(Rows:&[Row]) -> Result<String, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;
 
 use crate::SurfaceTree::{

@@ -11,7 +11,6 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Syntactic::TypeScript::Oxc::Vec<'a, Argument<'a>> {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	let mut Arguments:Syntactic::TypeScript::Oxc::Vec<'a, Argument<'a>> =

@@ -9,7 +9,6 @@
 pub(in crate::Keys) fn Fn<F>(Rows:&[Row], Field:F) -> BTreeMap<String, usize>
 where
 	F: Fn(&Row) -> &str, {
-
 	let mut Out:BTreeMap<String, usize> = BTreeMap::new();
 
 	for Row in Rows {

@@ -8,14 +8,12 @@
 /// Installs the `vscode` stub into `Out/node_modules`, runs the typed-args
 /// harness with `node` for `Surfaces`, and parses its JSON output.
 pub fn Fn(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
-
 	let Stub = Out.join("node_modules").join("vscode");
 
 	std::fs::create_dir_all(&Stub).expect("create vscode stub dir");
 
 	std::fs::copy(
 		crate::Support::Path::Fixture_VSCode_Stub::Fn(),
-
 		Stub.join("index.js"),
 	)
 	.expect("copy vscode stub");
@@ -29,9 +27,7 @@ pub fn Fn(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 
 	assert!(
 		Output.status.success(),
-
 		"node typed-args harness failed: {}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -43,7 +39,5 @@ pub fn Fn(Out:&Path, Surfaces:&[&str]) -> serde_json::Value {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

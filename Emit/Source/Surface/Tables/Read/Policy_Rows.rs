@@ -7,7 +7,6 @@
 
 /// Reads and validates `<WaterDir>/Policy.json`.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
-
 	let Some(Value) = Read_Optional(WaterDir, "Policy.json", "Policy_Invalid")?
 	else {
 		return Ok(None);
@@ -33,7 +32,6 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 
 		if !matches!(
 			Effect.as_str(),
-
 			"External"
 				| "Interactive"
 				| "Mutating"
@@ -69,9 +67,7 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<Option<Vec<PolicyRow>>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
-
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::{

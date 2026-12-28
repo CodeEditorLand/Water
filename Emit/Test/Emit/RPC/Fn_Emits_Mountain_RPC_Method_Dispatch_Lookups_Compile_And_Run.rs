@@ -9,7 +9,6 @@
 /// exact surface and by MainThread shape/method pair.
 #[test]
 fn Fn() {
-
 	let Main = "ExtHostRPC/MainThreadCommandsShape";
 
 	let Host = "ExtHostRPC/ExtHostCommandsShape";
@@ -19,18 +18,14 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(API, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Main, "exact"),
-
 			crate::Support::Fixture::Row::Fn(Host, "exact"),
 		],
-
 		Some(&[API, Main, Host]),
 	);
 
 	crate::Support::Override::Write_Protocol::Fn(
 		&WaterDir,
-
 		r#"{"shapeMethods":{"ExtHostCommandsShape":["$executeCommand"],"MainThreadCommandsShape":["$registerCommand"]}}"#,
 	);
 
@@ -82,9 +77,7 @@ fn main() {
 
 	assert!(
 		Output.status.success(),
-
 		"lookup harness must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -92,9 +85,7 @@ fn main() {
 
 	assert!(
 		Run.status.success(),
-
 		"lookup harness must pass:\n{}",
-
 		String::from_utf8_lossy(&Run.stderr)
 	);
 
@@ -104,5 +95,4 @@ fn main() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

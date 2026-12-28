@@ -8,7 +8,6 @@
 /// Writes one Reverse stub per schema-declared surface plus the module
 /// and matrix index files.
 pub fn Fn(Dir:&Path) {
-
 	let Out = Dir.join("Reverse").join("Mountain").join("Generated");
 
 	std::fs::create_dir_all(&Out).expect("create generated dir");
@@ -16,7 +15,6 @@ pub fn Fn(Dir:&Path) {
 	for Name in crate::Support::Model::SCHEMA_NAMES::Const {
 		std::fs::write(
 			Out.join(format!("{Name}.rs")),
-
 			format!("pub const SURFACE: &str = \"{Name}\";\n"),
 		)
 		.expect("write stub");
@@ -27,7 +25,6 @@ pub fn Fn(Dir:&Path) {
 
 	std::fs::write(
 		Out.join("Matrix.rs"),
-
 		"pub const MATRIX: &[(&str, &str)] = &[];\n",
 	)
 	.expect("write Matrix.rs");
@@ -36,15 +33,10 @@ pub fn Fn(Dir:&Path) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

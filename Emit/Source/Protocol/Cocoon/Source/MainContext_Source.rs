@@ -14,7 +14,6 @@ pub(crate) fn Fn(
 
 	Digest:&str,
 ) -> Result<String, String> {
-
 	let Observed_Items:Vec<Value> =
 		Observed.iter().map(|Key| Value::String(Key.clone())).collect();
 
@@ -28,7 +27,6 @@ pub(crate) fn Fn(
 	let Patches:[(String, Value); 3] = [
 		(
 			"MAIN_CONTEXT_SHAPE_ROWS".to_string(),
-
 			Value::Satisfies(
 				Box::new(Value::AsConst(Box::new(Value::Array({
 					let Eliminated:Vec<Value> =
@@ -36,23 +34,18 @@ pub(crate) fn Fn(
 
 					Eliminated
 				})))),
-
 				Shape_Type,
 			),
 		),
-
 		(
 			"MAIN_CONTEXT_OBSERVED".to_string(),
-
 			Value::Satisfies(
 				Box::new(Value::AsConst(Box::new(Value::Array(
 					Observed_Items,
 				)))),
-
 				Observed_Type,
 			),
 		),
-
 		("DIGEST".to_string(), Value::String(Digest.to_string())),
 	];
 
@@ -67,7 +60,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::Value;
 
 use crate::Cocoon::{

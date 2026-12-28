@@ -8,7 +8,6 @@
 /// Checks that the emitted tree compiles with `rustc --edition 2024`.
 #[test]
 fn Fn() {
-
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -16,10 +15,8 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(B, "exact"),
-
 			crate::Support::Fixture::Row::Fn(A, "exact"),
 		],
-
 		Some(&[A, B]),
 	);
 
@@ -30,7 +27,6 @@ fn Fn() {
 
 	crate::Support::Override::Write_Overrides::Fn(
 		&WaterDir,
-
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[Row {{ Surface: \"{A}\", \
 			 Provider: \"Native\", State: \"Override\" }}];"
@@ -46,15 +42,10 @@ fn Fn() {
 	let Output = std::process::Command::new("rustc")
 		.args([
 			"--edition",
-
 			"2024",
-
 			"--crate-type",
-
 			"lib",
-
 			"--crate-name",
-
 			"Generated",
 		])
 		.arg("-o")
@@ -65,9 +56,7 @@ fn Fn() {
 
 	assert!(
 		Output.status.success(),
-
 		"generated tree must compile:\n{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -77,5 +66,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-
 use Emit::Write;

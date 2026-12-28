@@ -8,7 +8,6 @@
 /// targets, and digests the compact events array.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Context = Events::Context::Struct {
@@ -74,13 +73,11 @@ fn Fn() {
 
 	assert_eq!(
 		Value["waterDir"].as_str(),
-
 		Some(Root.path().to_string_lossy().to_string().as_str())
 	);
 
 	assert_eq!(
 		Value["targets"],
-
 		serde_json::json!(["ws://127.0.0.1:63123/b", "ws://127.0.0.1:9231/a"])
 	);
 
@@ -96,7 +93,6 @@ fn Fn() {
 
 	assert_eq!(
 		Value["digest"].as_str(),
-
 		Some(
 			Hosted::Digest::Bytes::Fn(
 				serde_json::to_string(Items)
@@ -109,7 +105,6 @@ fn Fn() {
 
 	assert_eq!(
 		CDP::Fn::Fn(&Context, &Events).expect("repeat CDP split"),
-
 		Value
 	);
 }

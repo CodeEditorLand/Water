@@ -15,8 +15,8 @@ pub fn Fn(
 
 	MaxPasses:u32,
 ) -> Result<Value, String> {
-
-	let Given = Hosted::Environment::Typed::ReadWaterProbePath().unwrap_or_default();
+	let Given =
+		Hosted::Environment::Typed::ReadWaterProbePath().unwrap_or_default();
 
 	Run(Editor, WaterDir, MaxPasses, true, &Given)
 }

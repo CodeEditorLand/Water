@@ -7,7 +7,6 @@
 
 /// Writes `<Dir>/Events.json` as a plain event array.
 pub fn Fn(Dir:&Path, Ports:&[&str]) {
-
 	let Items:Vec<Value> = Ports
 		.iter()
 		.map(|Port| crate::Support::Fixture::Row::Fn(Port))
@@ -20,13 +19,9 @@ pub fn Fn(Dir:&Path, Ports:&[&str]) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::{Code, JSON};
-
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -38,7 +33,6 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

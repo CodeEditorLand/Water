@@ -14,14 +14,11 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Statement<'a> {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	let ID = BindingPattern::new_binding_identifier(
 		SPAN,
-
 		Allocator.alloc_str(Name),
-
 		&Builder,
 	);
 
@@ -30,22 +27,16 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	let mut Declarations:Syntactic::TypeScript::Oxc::Vec<
 		'a,
-
 		VariableDeclarator<'a>,
-
 	> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	Declarations.push(Declarator);
 
 	Statement::new_variable_declaration(
 		SPAN,
-
 		VariableDeclarationKind::Const,
-
 		Declarations,
-
 		false,
-
 		&Builder,
 	)
 }

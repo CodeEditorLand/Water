@@ -6,7 +6,6 @@
 //!   applies.
 
 pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
-
 	let (Features, ExtHost) = Sources(Editor)?;
 
 	let Protocol = ExtHost
@@ -42,11 +41,8 @@ pub fn Fn(Editor:&Path, WaterDir:&Path) -> Result<Record, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Flow::Revision::{

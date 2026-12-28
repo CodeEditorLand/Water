@@ -8,7 +8,6 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Host channel name (canonical proxy identifier), when constrained.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub Channel:Option<String>,
@@ -27,7 +26,6 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{

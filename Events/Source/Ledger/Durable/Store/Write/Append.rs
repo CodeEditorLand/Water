@@ -13,7 +13,6 @@
 //! - An empty batch returns `Ok(Vec::new())` without writing.
 
 impl Struct {
-
 	/// Appends a batch of rows to `Session` in one journal write; returns the
 	/// sequence numbers assigned to the rows.
 	pub fn Append(

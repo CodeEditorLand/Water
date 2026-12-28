@@ -6,7 +6,6 @@
 //!   applies.
 
 pub(in crate::Selfcheck) fn Fn(Path:&Path) -> PathBuf {
-
 	let Resolved =
 		std::fs::canonicalize(Path).unwrap_or_else(|_| Path.to_path_buf());
 
@@ -32,7 +31,6 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::Selfcheck::{

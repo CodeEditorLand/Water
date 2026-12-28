@@ -9,7 +9,6 @@
 /// a path-prefixed error and writes no `UI.json`.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("Repo");
@@ -28,13 +27,11 @@ fn Fn() {
 
 	assert!(
 		Error.starts_with(&Package.display().to_string()),
-
 		"error names the package path: {Error}"
 	);
 
 	assert!(
 		!WaterDir.join("UI.json").exists(),
-
 		"no UI.json is written on refusal"
 	);
 }
@@ -42,15 +39,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,
