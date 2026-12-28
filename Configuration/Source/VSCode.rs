@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Parse::Fn(Repo:&Path) -> Result<Report::Struct, String>`: prefers Rest's
-//!   declared fact tables (`Element/Rest/Generated/Fact/vscode-dts.json`,
-//!   `vscode-protocol.json`, `vscode-schema.json`) for the `vscode.d.ts`
+//!   declared fact rows in `Target/Knowledge.redb` (`Store::Upstream::VSCodeDTS`,
+//!   `VSCodeProtocol`, `VSCodeSchema`) for the `vscode.d.ts`
 //!   inventory, protocol inventory and schema model, and always reads
 //!   `extensions/*/package.json` and the feature directories, into a `Fabric`
 //!   plus a `Report::Struct` of counts. Falls back to parsing
@@ -26,7 +26,7 @@
 //! ## Limits
 //!
 //! - Counts come from OXC AST nodes via `Schema::Schema::Inventory` (or the
-//!   same inventory Rest serialized under `Generated/Fact`), not a full
+//!   same inventory Rest publishes as `Store::Upstream` rows), not a full
 //!   TypeScript evaluation.
 //! - Nothing at this level: declaration file; `Parse` and `Report` own the
 //!   behaviour.
