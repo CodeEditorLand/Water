@@ -88,7 +88,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Some(Enum::VSCode { Repo, Dir }) => VSCode::Fn(&Repo, &Dir),
 
 		Some(Enum::Shock { Target: TargetArg, Dir }) => {
-			let Probe = std::env::var("WATER_PROBE_PATH").unwrap_or_default();
+			let Probe = Hosted::Environment::Typed::ReadWaterProbePath().unwrap_or_default();
 
 			match Shock::Shock::Multi::Fn(
 				&crate::Target::Fn(&TargetArg),

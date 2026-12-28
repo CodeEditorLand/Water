@@ -7,8 +7,8 @@
 pub(in crate::Selfcheck) fn Fn() -> Result<String, String> {
 	let Manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	if std::env::var_os("WATER_SELFCHECK_TESTS").is_some()
-		|| std::env::var_os("CARGO_MANIFEST_DIR")
+	if Hosted::Environment::Read::Os("WATER_SELFCHECK_TESTS").is_some()
+		|| Hosted::Environment::Read::Os("CARGO_MANIFEST_DIR")
 			.map(|Dir| Path::new(&Dir) == Manifest)
 			.unwrap_or(false)
 	{

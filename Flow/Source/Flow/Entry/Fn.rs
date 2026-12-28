@@ -12,7 +12,7 @@ pub fn Fn(
 	MaxPasses:u32,
 ) -> Result<Value, String> {
 	let Given = if Live_Env() {
-		std::env::var("WATER_PROBE_PATH").unwrap_or_default()
+		Hosted::Environment::Typed::ReadWaterProbePath().unwrap_or_default()
 	} else {
 		String::new()
 	};

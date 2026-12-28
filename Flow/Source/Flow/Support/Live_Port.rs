@@ -7,8 +7,8 @@
 //!   the loop).
 
 pub(in crate::Flow) fn Fn() -> Result<u16, String> {
-	match std::env::var("WATER_FLOW_PORT") {
-		Ok(Text) if !Text.is_empty() => {
+	match Hosted::Environment::Read::String("WATER_FLOW_PORT") {
+		Some(Text) if !Text.is_empty() => {
 			Text.parse::<u16>()
 				.map_err(|_| format!("Flow refused: Port_Invalid: {Text}"))
 		},
