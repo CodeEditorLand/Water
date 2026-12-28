@@ -7,7 +7,6 @@
 
 /// Whether a product source file has a text extension we scan for tokens.
 pub(super) fn Fn(Path:&PathBuf) -> bool {
-
 	Path.extension()
 		.and_then(|Each| Each.to_str())
 		.is_some_and(|Each| Text_Extensions.contains(&Each))

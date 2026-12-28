@@ -8,7 +8,6 @@
 /// Proves `Write` is deterministic and matches the checked-in fixture.
 #[test]
 fn Fn() {
-
 	let Water = crate::Support::Target::Fn();
 
 	let First_Dir = tempfile::tempdir().expect("temp dir");
@@ -37,10 +36,8 @@ fn Fn() {
 
 	assert_eq!(
 		JSON_First,
-
 		Hosted::File::Bytes::Fn(&Second_Dir.path().join("Keys.json"))
 			.expect("read Keys.json"),
-
 		"Keys.json must be deterministic"
 	);
 
@@ -49,10 +46,8 @@ fn Fn() {
 
 	assert_eq!(
 		Rust_First,
-
 		Hosted::File::Bytes::Fn(&Second_Dir.path().join("Keys.rs"))
 			.expect("read Keys.rs"),
-
 		"Keys.rs must be deterministic"
 	);
 
@@ -66,23 +61,19 @@ fn Fn() {
 
 	assert_eq!(
 		JSON_First,
-
 		Hosted::File::Bytes::Fn(
 			&crate::Support::Crate_Root::Fn().join("Keys.json")
 		)
 		.expect("checked-in Keys.json exists"),
-
 		"checked-in Keys.json must be fresh"
 	);
 
 	assert_eq!(
 		Rust_First,
-
 		Hosted::File::Bytes::Fn(
 			&crate::Support::Crate_Root::Fn().join("Keys.rs")
 		)
 		.expect("checked-in Keys.rs exists"),
-
 		"checked-in Keys.rs must be fresh"
 	);
 }
@@ -90,5 +81,4 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use ResearchKeys::{Keys, Row::Row};

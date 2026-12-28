@@ -11,7 +11,6 @@ pub(in crate::Keys) fn Fn(
 
 	Rows:&mut BTreeSet<Row>,
 ) -> Result<(), String> {
-
 	const LABEL:&str = "Target/Schema.json";
 
 	let Doc = Ledger::Read::Fn(WaterDir, "Schema.json")?;
@@ -32,17 +31,12 @@ pub(in crate::Keys) fn Fn(
 		for Item in Items {
 			Rows.insert(Row_Of::Fn(
 				"API/Type",
-
 				Item.as_str().ok_or_else(|| {
 					format!("Ledger_Malformed: {Label}: must contain strings")
 				})?,
-
 				&format!("Target/Schema.json#types.{Family}"),
-
 				"",
-
 				"",
-
 				"",
 			));
 		}
@@ -61,15 +55,10 @@ pub(in crate::Keys) fn Fn(
 
 		Rows.insert(Row_Of::Fn(
 			"API/Function",
-
 			&format!("{Namespace}.{Name}"),
-
 			"Target/Schema.json#api",
-
 			&Namespace,
-
 			&Name,
-
 			&Signature,
 		));
 	}
@@ -93,15 +82,10 @@ pub(in crate::Keys) fn Fn(
 			} else {
 				"API/Method"
 			},
-
 			&Key,
-
 			"Target/Schema.json#methods",
-
 			&Namespace,
-
 			&Name,
-
 			&Signature,
 		));
 	}
