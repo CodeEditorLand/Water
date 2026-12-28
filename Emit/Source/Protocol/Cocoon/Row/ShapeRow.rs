@@ -1,17 +1,17 @@
-//! # Emit::Cocoon::Row::ShapeRow: One `MainContext` shape row
+//! # Emit::Cocoon::Row::ShapeRow: One Water-owned `MainContext` shape metadata row
 //!
 //! ## Contract
 //!
 //! - Leaf `Row::ShapeRow` of `Emit::Cocoon`; the parent router contract
 //!   applies.
 
-/// One `MainContext` shape row.
+/// One Water-owned `MainContext` shape metadata row.
 pub(crate) struct Struct {
-	/// Sorted `$` methods declared on the shape.
-	pub(crate) Methods:Vec<String>,
+	/// Whether the `RouteState.json` row is corroborated (`true` required).
+	pub(crate) Corroborated:bool,
 
-	/// Number of methods classified `Relay` on this shape.
-	pub(crate) Relay:usize,
+	/// Whether the `RouteState.json` row is product (`true` required).
+	pub(crate) Product:bool,
 
 	/// Shape name (`MainThread*Shape`).
 	pub(crate) Shape:String,
@@ -21,9 +21,6 @@ pub(crate) struct Struct {
 
 	/// Exact Water surface identity `ExtHostRPC/<Shape>`.
 	pub(crate) Surface:String,
-
-	/// Number of methods classified `Upstream` on this shape.
-	pub(crate) Upstream:usize,
 }
 
 use std::path::Path;

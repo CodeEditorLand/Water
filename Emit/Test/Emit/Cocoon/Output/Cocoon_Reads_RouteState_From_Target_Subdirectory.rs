@@ -37,9 +37,15 @@ fn Fn() {
 	)
 	.expect("read MainContext");
 
-	assert!(Text.contains("export const MAIN_CONTEXT_COUNT = 3;"));
+	assert!(Text.contains("export const MAIN_CONTEXT_SHAPE_ROWS"));
 
-	assert!(Text.contains("export const METHOD_COUNT = 4;"));
+	assert!(Text.contains("Shape: \"MainThreadCommandsShape\""));
+
+	assert!(Text.contains("Shape: \"MainThreadLanguageModelToolsShape\""));
+
+	assert!(Text.contains("Shape: \"MainThreadThemingShape\""));
+
+	assert!(Text.contains("export const DIGEST ="));
 }
 
 use std::path::{Path, PathBuf};

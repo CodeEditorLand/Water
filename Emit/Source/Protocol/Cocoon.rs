@@ -19,25 +19,36 @@
 //!   (`ProductTile` only) before any write; a missing ledger refuses as
 //!   `RouteState_Missing`, an invalid one as `RouteState_Invalid:<reason>`, and
 //!   a non-product surface as `Emit refused: Non_Product_Surface: ...`.
-//! - `MUST` classify every declared method deterministically as `Relay`
-//!   (workbench-owned call forwarded to Mountain/Vine): `Relay` is the default
-//!   for every declared method and `Upstream` remains a reserved table kind
-//!   that is no longer emitted. Evidence is
-//!   `observed:Harness/Events.json:<Surface>/$<m>` when the method pair is
-//!   observed in `Harness/Events.json`, else
+//! - `MUST` compute `DIGEST` over every declared method classified
+//!   deterministically as `Relay` (workbench-owned call forwarded to
+//!   Mountain/Vine): `Relay` is the default for every declared method and
+//!   `Upstream` remains a reserved table kind that is no longer emitted.
+//!   Evidence is `observed:Harness/Events.json:<Surface>/$<m>` when the method
+//!   pair is observed in `Harness/Events.json`, else
 //!   `Rest:extHost.protocol:<Surface>/$<m>` (also used when `Events.json` is
-//!   missing). `Native` replies are Cocoon's authored override
-//!   (`NativeHandlers`) and are not emitted here.
-//! - `MUST` emit `MainContextShapeRow`/`MainContextMethodRow` interfaces,
-//!   `MAIN_CONTEXT_ROWS` (sorted by `Shape`, `Methods` sorted),
-//!   `MAIN_CONTEXT_METHODS` (sorted by `Surface` then `Method`),
-//!   `MAIN_CONTEXT_COUNT`, `METHOD_COUNT`, `RELAY_COUNT`, `UPSTREAM_COUNT`,
-//!   `DIGEST` (SHA-256 of the canonical method rows `Surface\tMethod\tKind\t
-//!   Evidence\n`), `Find_Shape(Surface)` and `Find_Method(Surface, Method)` by
-//!   composing typed row values into the authored `MainContext.ts` skeleton
-//!   through the TypeScript `Read -> Compose -> Validate -> Render -> Diff`
-//!   machine; OXC AST codegen owns the row layout, and the interfaces and the
-//!   two lookup maps stay authored skeleton text and are never string-spliced.
+//!   missing); Water emits the observed keys in `MAIN_CONTEXT_OBSERVED` and
+//!   Cocoon's inventory derives the same evidence from them. `Native` replies
+//!   are Cocoon's authored override (`NativeHandlers`) and are not emitted
+//!   here.
+//! - `MUST` emit only the facts the generated
+//!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
+//!   `MainThreadMethodRows` table does not own: the
+//!   `MainContextShapeMetadataRow` interface, `MAIN_CONTEXT_SHAPE_ROWS` (sorted
+//!   by `Shape`, one `Corroborated`/`Product`/`Shape`/`State`/`Surface`
+//!   metadata row per declared shape), `MAIN_CONTEXT_OBSERVED` (sorted observed
+//!   `ExtHostRPC/<Shape>/$<method>` keys) and `DIGEST` (SHA-256 of the
+//!   canonical method rows `Surface\tMethod\tKind\tEvidence\n`). It `MUST NOT`
+//!   emit `MAIN_CONTEXT_METHODS`, per-shape `Methods`/`Relay`/`Upstream`
+//!   counts, `MAIN_CONTEXT_COUNT`/`METHOD_COUNT`/`RELAY_COUNT`/
+//!   `UPSTREAM_COUNT`, `Find_Shape` or `Find_Method`: `MainThreadProtocol.ts`
+//!   is the sole method/ownership/wire inventory and Cocoon's authored
+//!   `Source/Protocol/MainContext/Inventory.ts` derives the method rows,
+//!   per-shape methods, counts and lookup maps from it at module load. Water
+//!   composes the emitted typed values into the authored `MainContext.ts`
+//!   skeleton through the TypeScript `Read -> Compose -> Validate -> Render ->
+//!   Diff` machine; OXC AST codegen owns the row layout, and the interface and
+//!   metadata variables stay authored skeleton text and are never
+//!   string-spliced.
 //! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
 //!   recorded in the previous manifest while preserving non-manifest files.
 //! - Refuses a missing/malformed `Protocol.json`, `Policy.json` or
@@ -51,12 +62,10 @@
 //!   does not read Cocoon source or author `Native` replies.
 //! - Does not typecheck TypeScript itself; the `tsrs` validation gate and
 //!   Cocoon's own `tsconfig.check` verify the table.
-//! - The committed `Element/Cocoon/Configuration/Generated/MainContext.ts`
-//!   predates the OXC row layout: the arrays expand to one object per line with
-//!   one property per line and no trailing commas (and a `Methods` array with
-//!   more than two entries expands the same way). A `Water Emit` run is the
-//!   regeneration follow-up; `Emit` tests compare the emitted bytes with the
-//!   renderer, not with the committed file.
+//! - Water does not join the emitted shape metadata or observed keys with
+//!   `MainThreadMethodRows`; that derivation lives in Cocoon's
+//!   `Source/Protocol/MainContext/Inventory.ts` and is verified by Cocoon's
+//!   `Test/MainContext.test.ts` drift gate.
 //!
 //! Because: Cocoon's `MainContext` identifier/method set and Water-owned
 //! classification must come from Water's ledgers, not a hand-written table.

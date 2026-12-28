@@ -34,73 +34,40 @@ pub fn Fn(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 
 	let mut ShapeRows:Vec<ShapeRow> = Vec::new();
 
-	let mut MethodRows:Vec<MethodRow> = Vec::new();
-
 	let mut Canonical = String::new();
-
-	let mut Relay = 0usize;
-
-	let mut Upstream = 0usize;
 
 	for ((Shape, Methods), Product) in Shapes.iter().zip(Products.iter()) {
 		let Surface = format!("ExtHostRPC/{}", Shape);
-
-		let mut Shape_Relay = 0usize;
-
-		let mut Shape_Upstream = 0usize;
 
 		for Method in Methods.iter() {
 			let Key = format!("{}/{}", Surface, Method);
 
 			let (Kind, Evidence) = Classify_Method(&Key, &Observed);
 
-			if Kind == "Relay" {
-				Shape_Relay += 1;
-
-				Relay += 1;
-			} else {
-				Shape_Upstream += 1;
-
-				Upstream += 1;
-			}
-
 			Canonical.push_str(&format!(
 				"{}\t{}\t{}\t{}\n",
 				Surface, Method, Kind, Evidence
 			));
-
-			MethodRows.push(MethodRow {
-				Evidence,
-
-				Kind,
-
-				Method:Method.clone(),
-
-				Shape:Shape.clone(),
-
-				Surface:Surface.clone(),
-			});
 		}
 
 		ShapeRows.push(ShapeRow {
-			Methods:Methods.clone(),
+			Corroborated:Product.Corroborated,
 
-			Relay:Shape_Relay,
+			Product:Product.Product,
 
 			Shape:Shape.clone(),
 
 			State:Product.State.clone(),
 
 			Surface,
-
-			Upstream:Shape_Upstream,
 		});
 	}
 
 	let Digest = Hosted::Digest::Bytes::Fn(Canonical.as_bytes());
 
-	let Source =
-		MainContext_Source(&ShapeRows, &MethodRows, &Digest, Relay, Upstream)?;
+	let Observed_Keys:Vec<String> = Observed.iter().cloned().collect();
+
+	let Source = MainContext_Source(&ShapeRows, &Observed_Keys, &Digest)?;
 
 	let Generated = match crate::Tree::Generated::Fn(Cocoon, "Cocoon") {
 		Some(Out) => Out,
@@ -138,6 +105,6 @@ use crate::Cocoon::{
 		Read_Policy::Fn as Read_Policy,
 		Read_Protocol::Fn as Read_Protocol,
 	},
-	Row::{MethodRow::Struct as MethodRow, ShapeRow::Struct as ShapeRow},
+	Row::ShapeRow::Struct as ShapeRow,
 	Source::MainContext_Source::Fn as MainContext_Source,
 };

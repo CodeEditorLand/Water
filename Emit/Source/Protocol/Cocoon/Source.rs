@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `MainContext_Source`, `Method_Value`, `Shape_Value`, `Skeleton`;
-//!   each child owns its contract.
+//! - Declares `MainContext_Source`, `Shape_Value`, `Skeleton`; each child owns
+//!   its contract.
 //!
 //! ## Limits
 //!
@@ -11,8 +11,6 @@
 //!   applies.
 
 pub mod MainContext_Source;
-
-pub mod Method_Value;
 
 pub mod Shape_Value;
 

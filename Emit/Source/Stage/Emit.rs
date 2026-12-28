@@ -44,9 +44,10 @@
 //!   because `Wind` dropped its generated tree; no shared TS surface tree is
 //!   emitted.
 //! - `MUST` write the sibling `<Mountain>/../Cocoon/Configuration/Generated/`
-//!   typed `MainContext.ts` (89 `MainContext` shapes, 565 methods, per-method
-//!   `Relay`/`Upstream` classification, `DIGEST`) from
-//!   `<WaterDir>/Protocol.json`, `Policy.json`, `Harness/Events.json` and
+//!   typed `MainContext.ts` metadata (89 `MainContext` shape metadata rows,
+//!   observed method keys, `DIGEST`; the 565 method rows are derived from
+//!   `MainThreadProtocol.ts` by Cocoon's `Protocol/MainContext/Inventory.ts`)
+//!   from `<WaterDir>/Protocol.json`, `Policy.json`, `Harness/Events.json` and
 //!   `RouteState.json` (or `Target/RouteState.json`) when that Cocoon directory
 //!   exists (mechanism: `Cocoon::Write_Cocoon::Fn`), and `MUST` include every
 //!   Cocoon protocol surface in the pre-write `Gate::Require` set.

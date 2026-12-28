@@ -20,6 +20,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Common = { workspace = true }
 Events = { workspace = true }
 Hosted = { workspace = true }
 Rest = { workspace = true }

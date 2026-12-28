@@ -6,13 +6,14 @@
 //!   route dimension values.
 //! - `Invariants` holds the invariant rule texts validated for every
 //!   combination and emitted into the product route table.
-//! - `Presets`, `Profiles` and `Overlays` mirror the Mountain `Route.rs` tables
-//!   (`PRESETS` 23, `PROFILES` 39, `OVERLAYS` 13).
+//! - `Presets`, `Profiles` and `Overlays` re-export Common's authored
+//!   `Domain::Route` tables (`PRESETS` 23, `PROFILES` 39, `OVERLAYS` 13);
+//!   Mountain, Vine and Water no longer keep parallel copies.
 //!
 //! ## Limits
 //!
-//! - The tables are explicit constants; they do not read Mountain sources at
-//!   runtime.
+//! - The dimension and invariant tables are explicit constants; the route
+//!   record tables are compile-time re-exports of Common.
 
 #[path = "Constants/Shells.rs"]
 pub mod Shells;

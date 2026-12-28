@@ -10,27 +10,23 @@
 pub(crate) fn Fn(
 	Shapes:&[ShapeRow],
 
-	Methods:&[MethodRow],
+	Observed:&[String],
 
 	Digest:&str,
-
-	Relay:usize,
-
-	Upstream:usize,
 ) -> Result<String, String> {
-	let MethodItems:Vec<Value> = Methods.iter().map(Method_Value).collect();
+	let Observed_Items:Vec<Value> =
+		Observed.iter().map(|Key| Value::String(Key.clone())).collect();
 
 	let Shape_Type = Type::ReadonlyArray(Box::new(Type::Named(
-		"MainContextShapeRow".to_string(),
+		"MainContextShapeMetadataRow".to_string(),
 	)));
 
-	let Method_Type = Type::ReadonlyArray(Box::new(Type::Named(
-		"MainContextMethodRow".to_string(),
-	)));
+	let Observed_Type =
+		Type::ReadonlyArray(Box::new(Type::Named("string".to_string())));
 
-	let Patches:[(String, Value); 7] = [
+	let Patches:[(String, Value); 3] = [
 		(
-			"MAIN_CONTEXT_ROWS".to_string(),
+			"MAIN_CONTEXT_SHAPE_ROWS".to_string(),
 			Value::Satisfies(
 				Box::new(Value::AsConst(Box::new(Value::Array({
 					let Eliminated:Vec<Value> =
@@ -42,16 +38,14 @@ pub(crate) fn Fn(
 			),
 		),
 		(
-			"MAIN_CONTEXT_METHODS".to_string(),
+			"MAIN_CONTEXT_OBSERVED".to_string(),
 			Value::Satisfies(
-				Box::new(Value::AsConst(Box::new(Value::Array(MethodItems)))),
-				Method_Type,
+				Box::new(Value::AsConst(Box::new(Value::Array(
+					Observed_Items,
+				)))),
+				Observed_Type,
 			),
 		),
-		("MAIN_CONTEXT_COUNT".to_string(), Value::Number(Shapes.len() as f64)),
-		("METHOD_COUNT".to_string(), Value::Number(Methods.len() as f64)),
-		("RELAY_COUNT".to_string(), Value::Number(Relay as f64)),
-		("UPSTREAM_COUNT".to_string(), Value::Number(Upstream as f64)),
 		("DIGEST".to_string(), Value::String(Digest.to_string())),
 	];
 
@@ -69,10 +63,6 @@ use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 
 use crate::Cocoon::{
-	Row::{MethodRow::Struct as MethodRow, ShapeRow::Struct as ShapeRow},
-	Source::{
-		Method_Value::Fn as Method_Value,
-		Shape_Value::Fn as Shape_Value,
-		Skeleton::Const as Skeleton,
-	},
+	Row::ShapeRow::Struct as ShapeRow,
+	Source::{Shape_Value::Fn as Shape_Value, Skeleton::Const as Skeleton},
 };

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares `Cocoon_Emits_MainContext_Table_And_Classification`,
-//!   `Cocoon_Emits_Relay_When_Events_Missing`,
+//!   `Cocoon_Emits_No_Observed_Keys_When_Events_Missing`,
 //!   `Cocoon_Manifest_Cleans_Stale_And_Keeps_Manual_Files`,
 //!   `Cocoon_Output_Is_Deterministic_Across_Input_Order`,
 //!   `Cocoon_Reads_RouteState_From_Target_Subdirectory`,
@@ -18,8 +18,8 @@
 #[path = "Output/Cocoon_Emits_MainContext_Table_And_Classification.rs"]
 pub mod Cocoon_Emits_MainContext_Table_And_Classification;
 
-#[path = "Output/Cocoon_Emits_Relay_When_Events_Missing.rs"]
-pub mod Cocoon_Emits_Relay_When_Events_Missing;
+#[path = "Output/Cocoon_Emits_No_Observed_Keys_When_Events_Missing.rs"]
+pub mod Cocoon_Emits_No_Observed_Keys_When_Events_Missing;
 
 #[path = "Output/Cocoon_Manifest_Cleans_Stale_And_Keeps_Manual_Files.rs"]
 pub mod Cocoon_Manifest_Cleans_Stale_And_Keeps_Manual_Files;

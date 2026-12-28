@@ -759,13 +759,20 @@ indexes the generated `RPC` module.
 
 When a sibling `<Cocoon>` directory exists, Emit writes
 `<Cocoon>/Configuration/Generated/MainContext.ts` plus `.Water_Emit.json`. The
-table carries 89 `MainContext` shape rows and 565 method rows, with 565 `Relay`
-and 0 `Upstream` methods; it exports `MAIN_CONTEXT_ROWS`,
-`MAIN_CONTEXT_METHODS`, `RELAY_COUNT`, `UPSTREAM_COUNT`, `DIGEST`,
-`MAIN_CONTEXT_BY_SURFACE`, `Find_Shape`, `MAIN_CONTEXT_METHOD_BY_KEY` and
-`Find_Method`. Each method row carries `Surface`, `Shape`, `Method`, `Kind` and
-`Evidence`; evidence is `observed:Harness/Events.json:<key>` when observed, else
-`Rest:extHost.protocol:<key>`.
+table is a metadata projection only: it carries the 89 `MainContext` shape
+metadata rows (`MAIN_CONTEXT_SHAPE_ROWS`, with `Corroborated`, `Product`,
+`Shape`, `State` and `Surface`), the sorted observed method keys
+(`MAIN_CONTEXT_OBSERVED`) and `DIGEST` over the 565 canonical method rows. It
+emits no method rows and no per-shape method/count lists; the generated
+`Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` `MainThreadMethodRows`
+is the sole method/ownership/wire inventory. Cocoon's authored
+`Source/Protocol/MainContext/Inventory.ts` derives `MAIN_CONTEXT_ROWS`,
+`MAIN_CONTEXT_METHODS`, `MAIN_CONTEXT_COUNT`, `METHOD_COUNT`, `RELAY_COUNT`,
+`UPSTREAM_COUNT`, `MAIN_CONTEXT_BY_SURFACE`, `Find_Shape`,
+`MAIN_CONTEXT_METHOD_BY_KEY` and `Find_Method` at module load. Each derived
+method row carries `Surface`, `Shape`, `Method`, `Kind: "Relay"` and
+`Evidence`; evidence is `observed:Harness/Events.json:<key>` when Water emitted
+the key as observed, else `Rest:extHost.protocol:<key>`.
 
 ### Shared TypeScript surface tree
 
