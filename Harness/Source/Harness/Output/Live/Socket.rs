@@ -10,15 +10,9 @@
 pub fn Fn(WaterDir:&Path) -> PathBuf {
 	let Text = WaterDir.to_string_lossy();
 
-	let mut Hash:u64 = 0xCBF29CE484222325;
+	let Hash = Hosted::Digest::Fnv64::Fn(Text.as_bytes());
 
-	for Byte in Text.as_bytes() {
-		Hash ^= *Byte as u64;
-
-		Hash = Hash.wrapping_mul(0x100000001B3);
-	}
-
-	std::env::temp_dir().join(format!("water-ev-{:016x}.sock", Hash))
+	std::env::temp_dir().join(format!("water-ev-{Hash}.sock"))
 }
 
 use std::path::{Path, PathBuf};

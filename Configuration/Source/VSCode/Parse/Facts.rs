@@ -1,10 +1,11 @@
-//! # VSCode::Parse::Facts: locate Rest's declared fact directory
+//! # VSCode::Parse::Facts: locate Rest's knowledge store
 //!
 //! ## Contract
 //!
 //! - `Fn(Repo:&Path) -> Option<PathBuf>`: walks `Repo`'s ancestors for
-//!   `Element/Rest/Generated/Fact` and returns it only when `vscode-dts.json`,
-//!   `vscode-protocol.json` and `vscode-schema.json` are all present.
+//!   `Target/Knowledge.redb` and returns it only when the typed
+//!   `Store::Upstream::VSCodeDTS`, `Store::Upstream::VSCodeProtocolInventory`
+//!   and `Store::Upstream::VSCodeSchemaMeta` rows are all published.
 //!
 //! ## Limits
 //!
@@ -12,17 +13,23 @@
 
 pub(super) fn Fn(Repo:&Path) -> Option<PathBuf> {
 	for Ancestor in Repo.ancestors() {
-		let Dir = Ancestor
-			.join("Element")
-			.join("Rest")
-			.join("Generated")
-			.join("Fact");
+		let Store = Ancestor.join("Target").join("Knowledge.redb");
 
-		if Dir.join("vscode-dts.json").is_file()
-			&& Dir.join("vscode-protocol.json").is_file()
-			&& Dir.join("vscode-schema.json").is_file()
-		{
-			return Some(Dir);
+		if !Store.is_file() {
+			continue;
+		}
+
+		let Dts = Store::Upstream::VSCodeDTS::Read(&Store)
+			.is_ok_and(|Rows| !Rows.is_empty());
+
+		let Protocol = Store::Upstream::VSCodeProtocolInventory::Read(&Store)
+			.is_ok_and(|Rows| !Rows.is_empty());
+
+		let Schema = Store::Upstream::VSCodeSchemaMeta::Read(&Store)
+			.is_ok_and(|Rows| !Rows.is_empty());
+
+		if Dts && Protocol && Schema {
+			return Some(Store);
 		}
 	}
 

@@ -54,6 +54,7 @@ Reverse = { workspace = true }
 Schema = { workspace = true }
 Shock = { workspace = true }
 Spatial = { workspace = true }
+Store = { workspace = true }
 Surface = { workspace = true }
 Tabular = { workspace = true }
 Typecheck = { workspace = true }

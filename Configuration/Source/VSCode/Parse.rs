@@ -2,19 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Repo:&Path) -> Result<Report::Struct, String>`: prefers Rest's
-//!   declared fact tables under `<Land>/Element/Rest/Generated/Fact/` when
-//!   `vscode-dts.json` (Dts inventory), `vscode-protocol.json` (protocol +
-//!   inventory) and `vscode-schema.json`
-//!   (`Schema::Schema::Shape::Model::Struct`) are all present: reads those
-//!   files instead of parsing `vscode.d.ts`, `extHost.protocol.ts`,
-//!   `languageFeatures.ts` or `extHost.api.impl.ts`. Falls back to the OXC
-//!   parse path (`Schema::Schema::Inventory::Parse::Fn`,
+//! - `Fn(Repo:&Path) -> Result<Report::Struct, String>`: prefers the typed
+//!   `Store::Upstream` rows in `<Land>/Target/Knowledge.redb` when the
+//!   `VSCodeDTS` (d.ts inventory), `VSCodeProtocolInventory` (protocol
+//!   inventory) and `VSCodeSchemaMeta` (language-feature schema) rows are all
+//!   published: reads those typed rows instead of parsing `vscode.d.ts`,
+//!   `extHost.protocol.ts`, `languageFeatures.ts` or `extHost.api.impl.ts`.
+//!   Falls back to the OXC parse path (`Schema::Schema::Inventory::Parse::Fn`,
 //!   `Schema::Schema::Parse::Fn`,
 //!   `Schema::Schema::Inventory::Parse::Protocol::Fn`) when any of the three
-//!   tables is absent.
+//!   typed facts is absent.
 //! - `MUST` locate the Land root by walking `Repo`'s ancestors for
-//!   `Element/Rest/Generated/Fact` (`Repo` is normally
+//!   `Target/Knowledge.redb` (`Repo` is normally
 //!   `<Land>/Dependency/Microsoft/Dependency/Editor`, so Land is four levels
 //!   up); it never reads facts from a hard-coded checkout path.
 //! - `MUST` build `Port`/`Wire` rows for each `VSCodeAPI/<Namespace>/<Name>`
@@ -37,11 +36,10 @@
 //!
 //! ## Limits
 //!
-//! - The declared fact tables are generated at runtime by Rest's `facts` verb
-//!   and may be absent; absence of any one of `vscode-dts.json`,
-//!   `vscode-protocol.json` or `vscode-schema.json` falls back to the full
-//!   parse.
-//! - `vscode-api.json` and `vscode-types.json` are not read here: the Dts
+//! - The typed facts are published at runtime by Rest's `facts` verb and may be
+//!   absent; absence of any one of the `VSCodeDTS`, protocol inventory or
+//!   schema meta rows falls back to the full parse.
+//! - The `VSCodeAPI` and `VSCodeType` rows are not read here: the Dts
 //!   inventory, protocol inventory and schema model already carry the counts
 //!   and the `languages` methods this adapter needs.
 //! - Declaration and shape counts come from OXC AST nodes via
@@ -49,20 +47,12 @@
 //!   inventory serialized by Rest); feature directories are only counted, not
 //!   inspected.
 
-/// The declared protocol table Rest writes beside `vscode-schema.json`.
-#[path = "Parse/Protocol_Table.rs"]
-mod Protocol_Table;
-
-/// Reads one declared fact table from `Dir`, naming the table on failure.
-#[path = "Parse/Read_Fact.rs"]
-mod Read_Fact;
-
-/// Locates Rest's declared fact directory for `Repo`, or `None` when the
-/// three tables this adapter reads are not all present.
+/// Locates Rest's knowledge store for `Repo`, or `None` when the typed facts
+/// this adapter reads are not all published.
 #[path = "Parse/Facts.rs"]
 mod Facts;
 
-/// The full OXC parse path used when Rest's declared fact tables are absent.
+/// The full OXC parse path used when Rest's typed facts are absent.
 #[path = "Parse/Fallback.rs"]
 mod Fallback;
 
@@ -74,22 +64,82 @@ mod CountDirs;
 ///
 /// # Errors
 ///
-/// Returns `Err` when a present declared fact table cannot be read or decoded,
+/// Returns `Err` when a published typed fact row cannot be read or decoded,
 /// when `vscode.d.ts` or `extHost.protocol.ts` cannot be read on the fallback
 /// path, or when `Fabric::Enumerate` rejects the generated weave.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	let (Dts, Methods, API, Protocol) = match Facts::Fn(Repo) {
-		Some(Dir) => {
-			let Dts:Schema::Schema::Inventory::Dts::Struct =
-				Read_Fact::Fn(&Dir, "vscode-dts.json")?;
+		Some(Store) => {
+			let Dts = Dts_From_Store(&Store)?;
 
-			let Table:Protocol_Table::Struct =
-				Read_Fact::Fn(&Dir, "vscode-protocol.json")?;
+			let Protocol = Protocol_From_Store(&Store)?;
 
-			let Model:Schema::Schema::Shape::Model::Struct =
-				Read_Fact::Fn(&Dir, "vscode-schema.json")?;
+			let Schema = Store::Upstream::VSCodeSchema::Read(&Store)?;
 
-			(Dts, Model.Methods, Model.API, Table.Inventory)
+			let Methods:Vec<Schema::Schema::Shape::Method::Struct> = Schema
+				.Methods
+				.iter()
+				.filter(|Each| Each.Owner == "languages")
+				.map(|Each| {
+					Schema::Schema::Shape::Method::Struct {
+						Name:Each.Name.clone(),
+
+						Namespace:Each.Owner.clone(),
+
+						Params:Each
+							.Params
+							.iter()
+							.map(|Param| {
+								Schema::Schema::Shape::Method_Param::Struct {
+									Name:Param.Name.clone(),
+
+									Type:Param.Type.clone(),
+
+									Optional:Param.Optional,
+
+									Rest:Param.Rest,
+								}
+							})
+							.collect(),
+
+						Return:Each.Return.clone(),
+
+						Signature:Each.Signature.clone(),
+
+						Target:Each.Targets.clone(),
+					}
+				})
+				.collect();
+
+			let API:Vec<Schema::Schema::API::Struct> = Schema
+				.API
+				.iter()
+				.map(|Each| {
+					Schema::Schema::API::Struct {
+						Namespace:Each.Namespace.clone(),
+
+						Name:Each.Name.clone(),
+
+						Params:Each
+							.Params
+							.iter()
+							.map(|Param| {
+								Schema::Schema::Shape::API_Param::Struct {
+									Name:Param.Name.clone(),
+
+									Type:Param.Type.clone(),
+
+									Optional:Param.Optional,
+								}
+							})
+							.collect(),
+
+						Returns:Each.Returns.clone(),
+					}
+				})
+				.collect();
+
+			(Dts, Methods, API, Protocol)
 		},
 
 		None => Fallback::Fn(Repo)?,
@@ -405,6 +455,146 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		Shapes,
 		Views,
 		WorkbenchContribs,
+	})
+}
+
+/// Read the `vscode.d.ts` inventory from the typed store rows.
+fn Dts_From_Store(
+	Store:&Path,
+) -> Result<Schema::Schema::Inventory::Dts::Struct, String> {
+	let Row = Store::Upstream::VSCodeDTS::Read(Store)?
+		.into_iter()
+		.next()
+		.ok_or_else(|| String::from("vscode dts inventory row is missing"))?;
+
+	let Surface:Vec<(String, String)> =
+		Store::Upstream::VSCodeDTSSurface::Read(Store)?
+			.into_iter()
+			.map(|Each| (Each.Namespace, Each.Name))
+			.collect();
+
+	Ok(Schema::Schema::Inventory::Dts::Struct {
+		Namespaces:Row.Namespaces,
+
+		Declarations:Row.Declarations,
+
+		Members:Row.Members,
+
+		Surface,
+	})
+}
+
+/// Rebuild the protocol inventory from the typed protocol rows.
+fn Protocol_From_Store(
+	Store:&Path,
+) -> Result<Schema::Schema::Inventory::Protocol::Struct, String> {
+	let Fact = Store::Upstream::VSCodeProtocol::Read(Store)?;
+
+	let Inventory = &Fact.Inventory;
+
+	let mut Shape_Methods:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+
+	for (Name, Methods) in Inventory.ShapeMethods.iter() {
+		Shape_Methods.insert(Name.clone(), Methods.clone());
+	}
+
+	let mut Shape_Signatures:BBTreeMap<
+		String,
+		Schema::Schema::Protocol::Shape::Shape::Struct,
+	> = BBTreeMap::new();
+
+	for Shape in &Fact.Shapes {
+		let mut Methods:BBTreeMap<
+			String,
+			Schema::Schema::Protocol::Shape::Host_Method::Struct,
+		> = BBTreeMap::new();
+
+		for Method in Fact.Shape_Methods(&Shape.Name) {
+			let mut Param_Types:BBTreeSet<String> = BBTreeSet::new();
+
+			for Each in &Method.ParamTypes {
+				Param_Types.insert(Each.clone());
+			}
+
+			let mut Return_Names:BBTreeSet<String> = BBTreeSet::new();
+
+			for Each in &Method.ReturnNames {
+				Return_Names.insert(Each.clone());
+			}
+
+			Methods.insert(
+				Method.Method.clone(),
+				Schema::Schema::Protocol::Shape::Host_Method::Struct {
+					// The inventory signature view names the shape itself as
+					// the channel, not the canonical MainThread channel.
+					Channel:Shape.Name.clone(),
+
+					Method:Method.Method.clone(),
+
+					Params:Method
+						.Params
+						.iter()
+						.map(|Param| {
+							Schema::Schema::Protocol::Shape::Param_Signature::Struct {
+								Name:Param.Name.clone(),
+
+								Type:Param.Type.clone(),
+
+								Optional:Param.Optional,
+
+								Rest:Param.Rest,
+							}
+						})
+						.collect(),
+
+					Param_Types,
+
+					Return:Method.Return.clone(),
+
+					Return_Names,
+
+					Return_Optional_Thenable:Method.ReturnOptionalThenable,
+
+					Return_Void:Method.ReturnVoid,
+
+					Type_Params:Method.TypeParams.clone(),
+
+					Event:Method.Event,
+
+					Register:Method.Register,
+				},
+			);
+		}
+
+		Shape_Signatures.insert(
+			Shape.Name.clone(),
+			Schema::Schema::Protocol::Shape::Shape::Struct {
+				Name:Shape.Name.clone(),
+
+				Methods,
+			},
+		);
+	}
+
+	let Proxy_Order:Vec<String> =
+		Fact.ProxyOrder.iter().map(|Each| Each.Name.clone()).collect();
+
+	Ok(Schema::Schema::Inventory::Protocol::Struct {
+		Shapes:Inventory.Shapes,
+
+		Shape_Names:Inventory.ShapeNames.clone(),
+
+		Shape_Methods,
+
+		Shape_Signatures,
+
+		Dollar_Methods:Inventory.DollarMethods,
+
+		Register_Methods:Inventory.RegisterMethods,
+
+		Proxy_Identifiers:Inventory.ProxyIdentifiers,
+
+		Proxy_Order,
 	})
 }
 
