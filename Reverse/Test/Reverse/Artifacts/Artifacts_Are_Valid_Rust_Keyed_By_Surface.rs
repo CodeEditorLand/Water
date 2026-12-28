@@ -28,10 +28,7 @@ fn Fn() {
 
 	let Generated = Dir.join("Reverse").join("Mountain").join("Generated");
 
-	let Summary = crate::Support::Text::Summary::Fn();
-
-	let Expected_Artifacts =
-		crate::Support::Text::Expected_Artifacts::Fn(&Summary);
+	let Expected_Artifacts = crate::Support::Text::Expected_Artifacts::Fn();
 
 	let Surfaces =
 		crate::Support::Text::Expected_Surfaces::Fn(&Expected_Artifacts);

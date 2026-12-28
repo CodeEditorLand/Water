@@ -13,61 +13,59 @@ fn Fn() {
 
 	let Value = Flow::RouteRecord::Fn(&Dir).expect("routes");
 
-	let Summary = crate::Support::Summary::Fn();
-
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "total"),
-		crate::Support::Expected::Fn(&Summary, "total")
+		crate::Support::Expected::Fn("total")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "routes"),
-		crate::Support::Expected::Fn(&Summary, "routes")
+		crate::Support::Expected::Fn("routes")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinations"),
-		crate::Support::Expected::Fn(&Summary, "combinations")
+		crate::Support::Expected::Fn("combinations")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinationsValid"),
-		crate::Support::Expected::Fn(&Summary, "combinationsValid")
+		crate::Support::Expected::Fn("combinationsValid")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "combinationsInvalid"),
-		crate::Support::Expected::Fn(&Summary, "combinationsInvalid")
+		crate::Support::Expected::Fn("combinationsInvalid")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "profiles"),
-		crate::Support::Expected::Fn(&Summary, "profiles")
+		crate::Support::Expected::Fn("profiles")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "overlays"),
-		crate::Support::Expected::Fn(&Summary, "overlays")
+		crate::Support::Expected::Fn("overlays")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "valid"),
-		crate::Support::Expected::Fn(&Summary, "valid")
+		crate::Support::Expected::Fn("valid")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "invalid"),
-		crate::Support::Expected::Fn(&Summary, "invalid")
+		crate::Support::Expected::Fn("invalid")
 	);
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "gate"),
-		crate::Support::Expected::Fn(&Summary, "gate")
+		crate::Support::Expected::Fn("gate")
 	);
 
 	let Rows = Value["rows"].as_array().expect("rows array");
 
-	let Total = crate::Support::Expected::Fn(&Summary, "total") as usize;
+	let Total = crate::Support::Expected::Fn("total") as usize;
 
 	assert_eq!(Rows.len(), Total);
 
@@ -81,7 +79,7 @@ fn Fn() {
 		"rows must be sorted by unique ID"
 	);
 
-	for Index in 1..=crate::Support::Expected::Fn(&Summary, "routes") as usize {
+	for Index in 1..=crate::Support::Expected::Fn("routes") as usize {
 		let ID = format!("R{Index}");
 
 		let Row = Rows
@@ -110,7 +108,7 @@ fn Fn() {
 
 	assert_eq!(
 		Combinations.len(),
-		crate::Support::Expected::Fn(&Summary, "combinations") as usize
+		crate::Support::Expected::Fn("combinations") as usize
 	);
 
 	let Valid:Vec<&&Value> = Combinations
@@ -125,12 +123,12 @@ fn Fn() {
 
 	assert_eq!(
 		Valid.len(),
-		crate::Support::Expected::Fn(&Summary, "combinationsValid") as usize
+		crate::Support::Expected::Fn("combinationsValid") as usize
 	);
 
 	assert_eq!(
 		Invalid.len(),
-		crate::Support::Expected::Fn(&Summary, "combinationsInvalid") as usize
+		crate::Support::Expected::Fn("combinationsInvalid") as usize
 	);
 
 	for Row in Invalid {
@@ -149,7 +147,7 @@ fn Fn() {
 
 	assert_eq!(
 		Profiles.len(),
-		crate::Support::Expected::Fn(&Summary, "profiles") as usize
+		crate::Support::Expected::Fn("profiles") as usize
 	);
 
 	for (Name, _) in Policy::RouteRecord::Constants::Profiles::Const {
@@ -168,7 +166,7 @@ fn Fn() {
 
 	assert_eq!(
 		Overlays.len(),
-		crate::Support::Expected::Fn(&Summary, "overlays") as usize
+		crate::Support::Expected::Fn("overlays") as usize
 	);
 
 	for (Name, _) in Policy::RouteRecord::Constants::Overlays::Const {

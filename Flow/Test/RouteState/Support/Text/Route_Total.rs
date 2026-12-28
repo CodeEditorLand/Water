@@ -5,7 +5,8 @@
 //! - Leaf `Support::Text::Route_Total` of `Flow::Test::RouteState`; the parent
 //!   router contract applies.
 
-/// Reads the generator-emitted route total from `Emit/Summary.json`.
+/// Reads the canonical route total from the typed `Policy::RouteRecord::Rows`
+/// owner.
 pub fn Fn() -> u64 { crate::Support::Text::Route_Count::Fn("total") }
 
 use std::path::{Path, PathBuf};

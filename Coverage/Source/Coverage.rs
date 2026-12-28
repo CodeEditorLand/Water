@@ -8,8 +8,8 @@
 //! - `MUST` define `declared` as `Core::Surface::Union::Union_Declared_All::Fn`
 //!   (schema declared surfaces union every dictionary surface), `emitted` as
 //!   exact `Map/Mountain.json` row fields (`candidate`/`surface`/`tile`) plus
-//!   JSON keys, string values and `.rs` stems under
-//!   `<WaterDir>/Generated/Water/**`, and `observed` as normalized ports from
+//!   `.rs` stems under `<WaterDir>/Generated/Water/**`, and `observed` as
+//!   normalized ports from
 //!   `Harness/Events.json` else `Events.json`, otherwise tile receipt `Surface`
 //!   values under `Tile/`.
 //! - `MUST` normalize observed ports schema-first: an exact schema symbol or
@@ -62,8 +62,8 @@
 //!   two schema TypeScript sources (mechanism: `Result`).
 //! - Refuses a missing `Map/Mountain.json` (`Map_Missing`) or a map without a
 //!   `files` array (mechanism: `Result`).
-//! - Refuses malformed generated JSON, events (missing `Port`) or tile receipts
-//!   (missing `Surface`) with the file path (mechanism: `Result`).
+//! - Refuses malformed events (missing `Port`) or tile receipts (missing
+//!   `Surface`) with the file path (mechanism: `Result`).
 //!
 //! ## Limits
 //!

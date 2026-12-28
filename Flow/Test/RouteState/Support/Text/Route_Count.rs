@@ -5,15 +5,54 @@
 //! - Leaf `Support::Text::Route_Count` of `Flow::Test::RouteState`; the parent
 //!   router contract applies.
 
-/// Reads one generator-emitted route count from `Emit/Summary.json`.
+/// Reads one canonical route count from the typed `Policy::RouteRecord::Rows`
+/// owner.
 pub fn Fn(Key:&str) -> u64 {
-	let Summary:Value =
-		serde_json::from_str(include_str!("../../../../../Emit/Summary.json"))
-			.expect("Emit/Summary.json parses");
+	let Rows = Policy::RouteRecord::Rows::Fn();
 
-	Summary["route"]["counts"][Key].as_u64().unwrap_or_else(|| {
-		panic!("missing route summary count {Key}: {Summary}")
-	})
+	match Key {
+		"total" => Rows.len() as u64,
+
+		"routes" => {
+			Rows.iter().filter(|Row| Row.Kind == "Route").count() as u64
+		},
+
+		"combinations" => {
+			Rows.iter().filter(|Row| Row.Kind == "Combination").count() as u64
+		},
+
+		"combinationsValid" => Rows
+			.iter()
+			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Valid")
+			.count() as u64,
+
+		"combinationsInvalid" => Rows
+			.iter()
+			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Invalid")
+			.count() as u64,
+
+		"profiles" => {
+			Rows.iter().filter(|Row| Row.Kind == "Profile").count() as u64
+		},
+
+		"overlays" => {
+			Rows.iter().filter(|Row| Row.Kind == "Overlay").count() as u64
+		},
+
+		"valid" => {
+			Rows.iter().filter(|Row| Row.Status == "Valid").count() as u64
+		},
+
+		"invalid" => {
+			Rows.iter().filter(|Row| Row.Status == "Invalid").count() as u64
+		},
+
+		"gate" => {
+			Rows.iter().filter(|Row| Row.Status == "Gate").count() as u64
+		},
+
+		_ => panic!("missing route summary count {Key}"),
+	}
 }
 
 use std::path::{Path, PathBuf};

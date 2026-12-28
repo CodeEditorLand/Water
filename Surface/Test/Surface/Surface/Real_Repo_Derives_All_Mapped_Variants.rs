@@ -69,12 +69,16 @@ fn Fn() {
 		32
 	);
 
+	let Generated = Dir.path().join("Generated").join("Water");
+
 	assert!(
-		Dir.path()
-			.join("Generated")
-			.join("Water")
-			.join("ILanguageFeaturesService.json")
-			.is_file()
+		Generated.join("ILanguageFeaturesService.rs").is_file(),
+		"typed generated Rust missing"
+	);
+
+	assert!(
+		!Generated.join("ILanguageFeaturesService.json").exists(),
+		"JSON mirror must not be emitted"
 	);
 }
 

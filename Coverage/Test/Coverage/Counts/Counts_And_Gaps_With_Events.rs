@@ -47,7 +47,7 @@ fn Fn() {
 
 	assert_eq!(
 		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
-		Some(4)
+		Some(3)
 	);
 
 	assert_eq!(
@@ -74,7 +74,7 @@ fn Fn() {
 
 	assert_eq!(
 		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
-		Some(3)
+		Some(4)
 	);
 
 	assert_eq!(
@@ -93,9 +93,8 @@ fn Fn() {
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/emitted"),
 		vec![
+			"ILanguageFeaturesService",
 			"Mountain/registerHoverProvider",
-			"VSCodeAPI/languages/registerHoverProvider",
-			"hoverProvider",
 			"registerHoverProvider"
 		]
 	);
@@ -119,6 +118,7 @@ fn Fn() {
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
 			"VSCodeAPI/tasks/registerTaskProvider",
+			"hoverProvider",
 			"setNotebookTypeResolver"
 		]
 	);
@@ -126,8 +126,8 @@ fn Fn() {
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/gap/emitted"),
 		vec![
+			"ILanguageFeaturesService",
 			"Mountain/registerHoverProvider",
-			"VSCodeAPI/languages/registerHoverProvider"
 		]
 	);
 

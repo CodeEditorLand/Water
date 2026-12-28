@@ -1,9 +1,9 @@
-//! # Emit::Document: generated override documentation and summary manifest
+//! # Emit::Document: generated override documentation
 //!
 //! ## Contract
 //!
-//! - Declares `Readme` and `Summary`; each child owns its contract (generated
-//!   override documentation and the emitted Water route summary manifest).
+//! - Declares `Readme`; its child owns its contract (generated override
+//!   documentation).
 //!
 //! ## Limits
 //!
@@ -11,5 +11,3 @@
 //!   inputs.
 
 pub mod Readme;
-
-pub mod Summary;

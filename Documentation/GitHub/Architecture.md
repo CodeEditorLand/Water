@@ -332,14 +332,14 @@ is no fuzzy or case-insensitive matching.
 `Surface::Surface::Fn::Fn` parses the `ProviderType::Enum` variants from
 `<Common>/Configuration/Source/LanguageFeature/DTO/ProviderType.rs` and the
 `VS Code` schema, derives the field-to-`VSCodeAPI/languages/<method>` map, gates
-it and writes `Target/Generated/Water/<Interface>.rs` and `.json`.
+it and writes the typed `Target/Generated/Water/<Interface>.rs` projection.
 `Variant_Fields::Fn` maps all 32 provider variants, including
 `DocumentRangeSemanticTokens`, `NewSymbolNames` and `StructuralDiff`. The
 generated artifact base name and function name come from the parsed schema
 interface; the checked-in result is
-`<Mountain>/Configuration/Generated/Water/ILanguageFeaturesService.{rs,json}`
-with 32 provider keys and `Provide_Method` / `Prepare_Method` tables derived
-from `ExtHostLanguageFeaturesShape`.
+`<Mountain>/Configuration/Generated/Water/ILanguageFeaturesService.rs` with 32
+provider keys and `Provide_Method` / `Prepare_Method` tables derived from
+`ExtHostLanguageFeaturesShape`.
 
 `Core::Surface::Artifact::Table::Fn` reads `Schema.json` and `Dictionary.json`,
 unions observed surfaces from Coverage, drops non-canonical bare names and
@@ -692,8 +692,8 @@ overrides win over generated rows for the same surface.
 
 ### [Mountain][Mountain] ⛰️ generated tree
 
-The checked-in tree carries 411 files: 409 `.rs` files and 2 `.json` files
-(`ILanguageFeaturesService.json` and `.Water_Emit.json`). It holds 402 surface
+The checked-in tree carries 410 files: 409 `.rs` files and 1 `.json` file
+(`.Water_Emit.json`). It holds 402 surface
 rows (28 `Native` / 374 `Passthrough`) and 28 `NATIVE` handlers, plus 402
 per-surface tile modules: 172 in the `ExtHostRPC` namespace, 7 in `Node` and 223
 in `VSCodeAPI`.
@@ -707,7 +707,7 @@ in `VSCodeAPI`.
 | `Matrix.rs`                                              | The tile table `(tile, surface, match)`.                                                                                                                                                                 |
 | `RPC.rs`                                                 | Emitted when resolved rows include any `ExtHostRPC/<Shape>` surface: 172 handler rows, 1037 method rows, 565 `MainThread*Shape` dispatch rows and 3 gap rows, each table with its own digest and lookup. |
 | `Route.rs`                                               | Generated product route table sorted by `ID`: 176 rows (4 `Route`, 120 `Combination`, 39 `Profile`, 13 `Overlay`).                                                                                       |
-| `ILanguageFeaturesService.rs` / `.json`                  | FeatureSurface map from `Surface`: 32 provider variants, `Provide_Method` and `Prepare_Method` tables.                                                                                                   |
+| `ILanguageFeaturesService.rs`                            | Typed FeatureSurface map from `Surface`: 32 provider variants, `Provide_Method` and `Prepare_Method` tables (no JSON mirror).                                                                            |
 | `.Water_Emit.json`                                       | Sorted manifest of emitted files for removing stale generated files.                                                                                                                                     |
 
 The `Registry::Handle` contract is: `Native` replays through `NATIVE` and

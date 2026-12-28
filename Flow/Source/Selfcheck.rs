@@ -17,10 +17,9 @@
 //!   - `parity` and `parity_determinism`: `Parity::Parity::Fn::Fn::Fn` twice,
 //!     comparing the raw bytes of `Parity.json`.
 //!   - `naming`: every emitted identifier (reverse stub stems,
-//!     `Generated/Water` stems and JSON keys, and exact map rows) must be
-//!     present in `Schema.json` or `Dictionary.json`; each `Generated/Water`
-//!     map is gated by `Surface::Surface::Gate::Fn` and the Rust identifier set
-//!     by `Core::Surface::Name::Gate_All::Fn`.
+//!     `Generated/Water` `.rs` stems of the typed projections, and exact map
+//!     rows) must be present in `Schema.json` or `Dictionary.json`; the Rust
+//!     identifier set is gated by `Core::Surface::Name::Gate_All::Fn`.
 //!   - `fixture_round_trip`: `Schema::Fixture::Fn` regenerates the two
 //!     TypeScript fixtures from `Schema.json`, and `Schema::Schema::Parse::Fn`
 //!     reparses them; interfaces and methods must equal the stored model.

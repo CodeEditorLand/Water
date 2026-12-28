@@ -89,8 +89,8 @@ and `<Common>` are placeholders for those Element roots.
   standalone `Research/Keys` crate.
 - **Source and generated counts.** `Configuration/Source` holds 16 module
   directories and 35 top-level `.rs` files (100 `.rs` files total). The
-  checked-in generated trees carry: [Mountain][Mountain] ⛰️ 411 files / 409
-  `.rs` / 2 `.json`, 402 surface rows (28 `Native` / 374 `Passthrough`), 28
+  checked-in generated trees carry: [Mountain][Mountain] ⛰️ 410 files / 409
+  `.rs` / 1 `.json`, 402 surface rows (28 `Native` / 374 `Passthrough`), 28
   `NATIVE` handlers, and `RPC.rs` tables of 172 handlers / 1037 methods / 565
   dispatch rows / 3 gap rows; Override 195 rows (108 `Discard` / 46 `Native` /
   41 `Relay`); [Vine][Vine] 🌿 3 generated files plus the emit manifest (172

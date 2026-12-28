@@ -5,8 +5,9 @@
 //! - Leaf `Surface::Fn_Derives_Exact_Names` of `Surface::Test::Surface`; the
 //!   parent router contract applies.
 
-/// Asserts the fixture ProviderType derives 14 exact map entries and
-/// `ILanguageFeaturesService.rs`/`.json` with omitted variants absent.
+/// Asserts the fixture ProviderType derives 14 exact map entries and a typed
+/// `ILanguageFeaturesService.rs` with omitted variants absent and no JSON
+/// mirror.
 #[test]
 fn Fn() {
 	let Model = crate::Support::Real_Model::Fn();
@@ -19,18 +20,32 @@ fn Fn() {
 		14
 	);
 
-	let JSON = WaterDir
-		.join("Generated")
-		.join("Water")
-		.join("ILanguageFeaturesService.json");
+	let Variants:Vec<String> = [
+		"Completion",
+		"Hover",
+		"Definition",
+		"TypeDefinition",
+		"Implementation",
+		"References",
+		"CodeAction",
+		"DocumentFormatting",
+		"DocumentLink",
+		"InlayHint",
+		"SemanticTokens",
+		"Color",
+		"DocumentDropEdit",
+		"InlineCompletion",
+		"CallHierarchy",
+		"WorkspaceSymbol",
+		"FileDecoration",
+	]
+	.iter()
+	.map(|Variant| (*Variant).to_string())
+	.collect();
 
-	assert!(JSON.is_file(), "schema-derived artifact JSON missing");
+	let Map = Surface::Map_Of::Fn(&Model, &Variants).expect("typed map");
 
-	let Value = JSON::Read::Fn(&JSON).expect("generated JSON parses");
-
-	let Object = Value.as_object().expect("generated map is an object");
-
-	assert_eq!(Object.len(), 14);
+	assert_eq!(Map.len(), 14);
 
 	for (Key, SurfacePath) in [
 		(
@@ -79,7 +94,7 @@ fn Fn() {
 		),
 	] {
 		assert_eq!(
-			Object.get(Key).and_then(|Value| Value.as_str()),
+			Map.get(Key).map(String::as_str),
 			Some(SurfacePath),
 			"wrong surface for field {Key}"
 		);
@@ -94,14 +109,23 @@ fn Fn() {
 		"FileDecoration",
 		"FeatureSurface",
 	] {
-		assert!(!Object.contains_key(Key), "unexpected non-schema key {Key}");
+		assert!(!Map.contains_key(Key), "unexpected non-schema key {Key}");
 	}
 
+	let Generated = WaterDir.join("Generated").join("Water");
+
+	assert!(
+		Generated.join("ILanguageFeaturesService.rs").is_file(),
+		"typed generated Rust missing"
+	);
+
+	assert!(
+		!Generated.join("ILanguageFeaturesService.json").exists(),
+		"JSON mirror must not be emitted"
+	);
+
 	let Snippet = std::fs::read_to_string(
-		WaterDir
-			.join("Generated")
-			.join("Water")
-			.join("ILanguageFeaturesService.rs"),
+		Generated.join("ILanguageFeaturesService.rs"),
 	)
 	.expect("generated Rust missing");
 

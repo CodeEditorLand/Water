@@ -5,9 +5,8 @@
 //! - Proves `RouteRecord::Fn` writes `Routes.json` with all named routes, the
 //!   full four-dimension combination grid (valid and invalid rows with exact
 //!   `Invalid_Route: <Field>=...` reasons), all Mountain profiles and all
-//!   overlays; counts are derived from the generator-emitted
-//!   `Emit/Summary.json` manifest instead of hardcoded raw counts, and no
-//!   configuration is dropped.
+//!   overlays; counts are derived from the typed `Policy::RouteRecord::Rows`
+//!   owner instead of hardcoded raw counts, and no configuration is dropped.
 //! - Proves rows are sorted by `ID`, unique, and deterministic across repeated
 //!   calls and distinct directories.
 //! - Proves the target marker resolver writes under `Target/` when markers live

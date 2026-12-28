@@ -8,8 +8,7 @@
 //!   ProviderType.rs`, parses the VS Code schema (`languageFeatures.ts`,
 //!   `extHost.api.impl.ts` under the derived Land root's vendored Editor tree),
 //!   derives the field -> `VSCodeAPI/languages/<method>` map, gates it, writes
-//!   `<WaterDir>/Generated/Water/<Interface>.rs` and `.json`, and returns the
-//!   map length.
+//!   `<WaterDir>/Generated/Water/<Interface>.rs`, and returns the map length.
 //! - `Fn_With_Model::Fn(<Common>, <WaterDir>, <Model>) -> Result<usize,
 //!   String>`: same generation from an already parsed schema model without
 //!   re-parsing the Editor sources, for callers that reuse one model across
@@ -38,10 +37,10 @@
 //! - `MUST` emit `Provide_Method` and `Prepare_Method` from exact
 //!   `ExtHostLanguageFeaturesShape` methods parsed from `extHost.protocol.ts`;
 //!   provider RPC names are never formatted from `ProviderType` display names.
-//! - `MUST` clear previous `.rs` and `.json` files in `Generated/Water` before
-//!   writing so a renamed artifact leaves no stale overlay; an unreadable
-//!   output directory entry or an unremovable stale output is refused as
-//!   `Generated_Clear_Failed: <path>: <message>`.
+//! - `MUST` clear previous `.rs` files and legacy `.json` mirrors in
+//!   `Generated/Water` before writing so a renamed artifact leaves no stale
+//!   overlay; an unreadable output directory entry or an unremovable stale
+//!   output is refused as `Generated_Clear_Failed: <path>: <message>`.
 //! - Refuses a missing or empty ProviderType file (`Source_Missing`), a missing
 //!   schema interface, a mapped variant whose field or register method is
 //!   absent or ambiguous, any emitted identifier absent from the parsed schema,
@@ -49,8 +48,8 @@
 //!
 //! ## Limits
 //!
-//! - `Generated/Water` is owned by this generator: all existing `.rs` and
-//!   `.json` files there are deleted before writing.
+//! - `Generated/Water` is owned by this generator: all existing `.rs` files
+//!   and legacy `.json` mirrors there are deleted before writing.
 //! - Variants absent from `Variant_Fields::Fn` or from the derived map fall
 //!   through to `_ => None` in the generated function.
 //! - The generated Rust function is guarded by `#[cfg(feature =

@@ -12,9 +12,28 @@ fn Fn() {
 
 	Policy::RouteRecord::Check::Fn().expect("route spec check passes");
 
-	let Summary = crate::Support::Summary::Fn();
+	// Canonical route counts stay pinned as typed constants in the typed
+	// `Policy::RouteRecord::Rows` owner's test.
+	for (Key, Expected) in [
+		("total", 1175u64),
+		("routes", 43),
+		("combinations", 1080),
+		("combinationsValid", 120),
+		("combinationsInvalid", 960),
+		("profiles", 39),
+		("overlays", 13),
+		("valid", 176),
+		("invalid", 961),
+		("gate", 38),
+	] {
+		assert_eq!(
+			crate::Support::Expected::Fn(Key),
+			Expected,
+			"route count {Key}"
+		);
+	}
 
-	let Total = crate::Support::Expected::Fn(&Summary, "total") as usize;
+	let Total = crate::Support::Expected::Fn("total") as usize;
 
 	assert_eq!(Rows.len(), Total);
 
@@ -25,39 +44,39 @@ fn Fn() {
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Kind == "Route").count(),
-		crate::Support::Expected::Fn(&Summary, "routes") as usize
+		crate::Support::Expected::Fn("routes") as usize
 	);
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Kind == "Combination").count(),
-		crate::Support::Expected::Fn(&Summary, "combinations") as usize
+		crate::Support::Expected::Fn("combinations") as usize
 	);
 
 	assert_eq!(
 		Rows.iter()
 			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Valid")
 			.count(),
-		crate::Support::Expected::Fn(&Summary, "combinationsValid") as usize
+		crate::Support::Expected::Fn("combinationsValid") as usize
 	);
 
 	assert_eq!(
 		Rows.iter()
 			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Invalid")
 			.count(),
-		crate::Support::Expected::Fn(&Summary, "combinationsInvalid") as usize
+		crate::Support::Expected::Fn("combinationsInvalid") as usize
 	);
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Kind == "Profile").count(),
-		crate::Support::Expected::Fn(&Summary, "profiles") as usize
+		crate::Support::Expected::Fn("profiles") as usize
 	);
 
 	assert_eq!(
 		Rows.iter().filter(|Row| Row.Kind == "Overlay").count(),
-		crate::Support::Expected::Fn(&Summary, "overlays") as usize
+		crate::Support::Expected::Fn("overlays") as usize
 	);
 
-	for Index in 1..=crate::Support::Expected::Fn(&Summary, "routes") as usize {
+	for Index in 1..=crate::Support::Expected::Fn("routes") as usize {
 		let ID = format!("R{Index}");
 
 		assert!(

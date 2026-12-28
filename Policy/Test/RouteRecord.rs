@@ -4,8 +4,9 @@
 //!
 //! - Proves `RouteRecord::Rows::Fn` enumerates all named routes, all
 //!   four-dimension combinations (valid and invalid), all profiles and all
-//!   overlays, sorted by `ID`; counts are derived from the generator-emitted
-//!   `Emit/Summary.json` manifest instead of hardcoded raw counts.
+//!   overlays, sorted by `ID`; counts are derived from the typed
+//!   `RouteRecord::Rows` owner and the canonical counts are pinned as typed
+//!   constants instead of a checked-in JSON summary.
 //! - Proves `RouteRecord::Policy_Rows::Fn` gives every row a non-empty
 //!   `Strategy`, `Reason`, `Witness`, `Evidence` and a 64-hex `Digest`.
 //! - Proves `Policy::Policy::Fn` writes the `routes` array into `Policy.json`

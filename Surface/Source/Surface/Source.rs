@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Generate::Fn(WaterDir, Variants, Model, ShapeMethods)`: derives the map,
-//!   gates it, renders and writes the generated Rust and JSON artifacts.
+//!   gates it, renders and writes the generated typed Rust artifact.
 //! - `Protocol_Shape_Methods::Fn(Editor)`: reads every shape's exact `$`
 //!   methods from `extHost.protocol.ts`.
 //! - `Variants_From::Fn(Common)`: reads the ProviderType variants, refusing a

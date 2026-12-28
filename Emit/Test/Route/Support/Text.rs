@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Checked_Artifacts`, `Checked_Summary`, `Generated`,
-//!   `Named_Digest`, `Parse`, `Squash`; each child owns its test or fixture.
+//! - Declares `Checked_Artifacts`, `Generated`, `Named_Digest`, `Parse`,
+//!   `Squash`; each child owns its test or fixture.
 //!
 //! ## Limits
 //!
@@ -11,9 +11,6 @@
 
 #[path = "Text/Checked_Artifacts.rs"]
 pub mod Checked_Artifacts;
-
-#[path = "Text/Checked_Summary.rs"]
-pub mod Checked_Summary;
 
 #[path = "Text/Generated.rs"]
 pub mod Generated;

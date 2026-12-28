@@ -38,45 +38,14 @@ pub(in crate::Selfcheck) fn Fn(WaterDir:&Path) -> Result<String, String> {
 
 	if Generated.is_dir() {
 		for File in Hosted::Walk::Files::Fn(&Generated, None) {
-			match File.extension().and_then(|Item| Item.to_str()) {
-				Some("rs") => {
-					if let Some(Stem) =
-						File.file_stem().and_then(|Item| Item.to_str())
-					{
-						if !Stem.is_empty() {
-							Emitted.insert(Stem.to_string());
-						}
+			if File.extension().and_then(|Item| Item.to_str()) == Some("rs") {
+				if let Some(Stem) =
+					File.file_stem().and_then(|Item| Item.to_str())
+				{
+					if !Stem.is_empty() {
+						Emitted.insert(Stem.to_string());
 					}
-				},
-
-				Some("json") => {
-					let Value = Hosted::JSON::Read::Fn(&File)?;
-
-					let Object = Value.as_object().ok_or_else(|| {
-						format!("{}: expected a JSON object", File.display())
-					})?;
-
-					for Key in Object.keys() {
-						if !Key.is_empty() {
-							Emitted.insert(Key.clone());
-						}
-					}
-
-					let Map:BBTreeMap<String, String> =
-						serde_json::from_value(Value).map_err(|Error| {
-							format!("{}: {Error}", File.display())
-						})?;
-
-					Surface::Surface::Gate::Fn(
-						&Map,
-						&Model,
-						File.file_stem()
-							.and_then(|Item| Item.to_str())
-							.unwrap_or(""),
-					)?;
-				},
-
-				_ => {},
+				}
 			}
 		}
 	}

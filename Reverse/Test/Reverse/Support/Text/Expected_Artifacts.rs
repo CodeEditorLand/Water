@@ -5,9 +5,20 @@
 //! - Leaf `Support::Text::Expected_Artifacts` of `Reverse::Test::Reverse`; the
 //!   parent router contract applies.
 
-/// Sorted reverse-pass artifact paths from the emitted summary.
-pub fn Fn(Summary:&Value) -> Vec<String> {
-	crate::Support::Text::Strings::Fn(Summary, "/reverse/artifacts")
+/// The canonical reverse-pass artifact paths pinned as typed constants.
+pub const ARTIFACTS:&[&str] = &[
+	"Reverse/Mountain/Generated/Matrix.rs",
+	"Reverse/Mountain/Generated/Module.rs",
+	"Reverse/Mountain/Generated/completionProvider.rs",
+	"Reverse/Mountain/Generated/hoverProvider.rs",
+	"Reverse/Mountain/Generated/registerDefinitionProvider.rs",
+	"Reverse/Mountain/Generated/registerHoverProvider.rs",
+	"Reverse/Mountain/Generated/setNotebookTypeResolver.rs",
+];
+
+/// Sorted reverse-pass artifact paths as owned strings.
+pub fn Fn() -> Vec<String> {
+	ARTIFACTS.iter().map(|Item| (*Item).to_string()).collect()
 }
 
 use std::path::Path;

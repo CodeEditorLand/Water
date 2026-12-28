@@ -5,7 +5,8 @@
 //! - Proves exact schema-derived field keys and `VSCodeAPI/languages/<method>`
 //!   values for the `ProviderType` -> `ILanguageFeaturesService` map,
 //!   schema-derived artifact and function names (`ILanguageFeaturesService`),
-//!   and explicit omission of variants without a schema field.
+//!   explicit omission of variants without a schema field, and that only the
+//!   typed `.rs` projection is emitted (no `.json` mirror).
 //! - Proves `Gate` accepts valid schema names and refuses an invented map key,
 //!   surface method or artifact name (`Naming gate refused`).
 //! - Proves `Fn` refuses a mapped variant whose schema field is missing

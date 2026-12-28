@@ -11,8 +11,8 @@
 //!   `<WaterDir>/Reverse.json` and emits Mountain-side stubs for schema
 //!   surfaces under `<WaterDir>/Reverse/Mountain/Generated/`.
 //! - `Reverse::Reverse::Artifact::Artifacts_Of::Fn` owns the sorted reverse
-//!   artifact path list reported in `Reverse.json` `artifacts`; `Emit::Summary`
-//!   consumes that output instead of keeping a second artifact literal.
+//!   artifact path list reported in `Reverse.json` `artifacts`; consumers read
+//!   that typed output instead of a second artifact literal.
 //!
 //! ## Limits
 //!

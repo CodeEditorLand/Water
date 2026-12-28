@@ -2,8 +2,8 @@
 
 //! ## Contract
 //!
-//! - Declares `Strings`, `Count`, `Summary`, `Expected_Artifacts`,
-//!   `Expected_Surfaces`, `Snapshot`; each child owns its fixture.
+//! - Declares `Strings`, `Count`, `Expected_Artifacts`, `Expected_Surfaces`,
+//!   `Snapshot`; each child owns its fixture.
 
 //! ## Limits
 //!
@@ -14,9 +14,6 @@ pub mod Strings;
 
 #[path = "Text/Count.rs"]
 pub mod Count;
-
-#[path = "Text/Summary.rs"]
-pub mod Summary;
 
 #[path = "Text/Expected_Artifacts.rs"]
 pub mod Expected_Artifacts;

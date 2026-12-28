@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Document` (`Readme`, `Summary`), `Protocol` (`Cocoon`,
+//! - Declares the `Document` (`Readme`), `Protocol` (`Cocoon`,
 //!   `RPC`, `Route`, `Vine`), `Stage` (`Emit`, `Gate`, `Tree`, `Write`) and
 //!   `Surface` (`Escape`, `SurfaceTree`, `Tables`, `Wind`) category routers,
 //!   re-exports every module at the crate root (`Emit::Cocoon`, `Emit::Emit`,
@@ -17,9 +17,8 @@
 //!   `Override/Water` overlays and the sorted
 //!   `Configuration/Override/Water/Surfaces.rs` authored-row mirror, and writes
 //!   Vine's `Configuration/Generated/{RPC,Module}.rs` and `Water.proto` when a
-//!   sibling Vine tree exists; it also writes the Water-owned route summary
-//!   ledger `Summary.json` beside the resolved `RouteState.json` when routes
-//!   are present.
+//!   sibling Vine tree exists; the route counts stay typed on
+//!   `Route::Selection::Struct` and no route summary JSON ledger is written.
 //!
 //! ## Limits
 //!
@@ -44,7 +43,7 @@ pub mod Protocol;
 pub mod Stage;
 pub mod Surface;
 
-pub use Document::{Readme, Summary};
+pub use Document::Readme;
 pub use Protocol::{Cocoon, RPC, Route, Vine};
 pub use Stage::{Emit, Gate, Tree, Write};
 pub use Surface::{Escape, SurfaceTree, Tables, Wind};

@@ -7,7 +7,7 @@
 //! - `MUST` build as a standalone crate: derives the `ProviderType` -> VS Code
 //!   language-feature map from the parsed schema, gates every emitted
 //!   identifier against that schema and writes
-//!   `Generated/Water/<Interface>.{rs,json}`.
+//!   `Generated/Water/<Interface>.rs`.
 //! - Water re-exports the crate as `Water::Surface`; `Core` re-exports it as
 //!   `Core::FeatureSurface` (`Core::Surface` is the identity owner).
 //!

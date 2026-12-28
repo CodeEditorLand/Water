@@ -11,8 +11,8 @@
 //! - `Selection::Struct` also records the full ledger summary counts (`Total`,
 //!   `Invalid`, `Routes`, `Combinations`, `Combinations_Valid`,
 //!   `Combinations_Invalid`, `Profiles`, `Overlays`, `Valid` and `Gate`) so
-//!   `Emit::Summary` can emit the route summary manifest without re-reading the
-//!   ledger.
+//!   consumers read the route counts from the typed selection without
+//!   re-reading the ledger.
 //! - `MUST` preserve the invalid combination invariant reasons in sorted
 //!   `Invariants` and keep every selected row sorted by `ID`.
 //! - `Mountain_Source::Fn(<Selection::Struct>) -> String`: renders

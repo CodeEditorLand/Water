@@ -3,20 +3,15 @@
 //! ## Contract
 //!
 //! - Proves `Emit::Fn` emits Mountain's
-//!   `Configuration/Generated/Water/Route.rs` and the Water ledger
-//!   `Summary.json` when `RouteState.json` carries a `routes` section: only
-//!   `Valid` rows in `ProductTile` or `DriverCandidate` state become `ROUTES`
-//!   rows sorted by `ID`, invalid combination reasons become sorted
-//!   `INVARIANTS`, counts match the ledger, `DIGEST` is 64 hex, `Find(ID)` is
-//!   emitted and `Module.rs` indexes `Route`; `Summary.json` carries the route
-//!   summary counts and the reverse artifact list derived from the reverse pass
-//!   output (`Reverse.json`), pinned to the 7 checked-in `Emit/Summary.json`
-//!   paths.
+//!   `Configuration/Generated/Water/Route.rs` when `RouteState.json` carries a
+//!   `routes` section: only `Valid` rows in `ProductTile` or `DriverCandidate`
+//!   state become `ROUTES` rows sorted by `ID`, invalid combination reasons
+//!   become sorted `INVARIANTS`, counts match the ledger, `DIGEST` is 64 hex,
+//!   `Find(ID)` is emitted and `Module.rs` indexes `Route`; the route counts
+//!   stay typed on `Route::Selection::Struct` and no `Summary.json` ledger is
+//!   written.
 //! - Proves an absent `routes` section emits no `Route.rs` or `Summary.json`
 //!   and keeps the existing emitted file count unchanged.
-//! - Proves `Summary::Reverse_Artifacts` reads `Reverse.json` `artifacts`
-//!   first, falls back to the sorted generated `.rs` stubs, and returns an
-//!   empty list when no reverse output exists.
 //! - Proves malformed route rows, a non-array `routes` section, a `ProductTile`
 //!   row whose status is not `Valid` and a `routes` section with no
 //!   product/valid rows are refused before any write.

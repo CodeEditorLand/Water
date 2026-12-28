@@ -28,36 +28,17 @@ fn Fn() {
 
 	assert!(RoutePath.is_file(), "Route.rs must be emitted");
 
-	let SummaryPath = WaterDir.join("Summary.json");
-
-	assert!(SummaryPath.is_file(), "Summary.json must be emitted");
-
-	let Summary:Value = serde_json::from_str(
-		&std::fs::read_to_string(&SummaryPath).expect("read summary"),
-	)
-	.expect("Summary.json parses");
-
 	let Selection = Route::Read::Fn(&WaterDir).expect("read routes");
 
-	let Artifacts = Emit::Summary::Reverse_Artifacts::Fn(&WaterDir);
+	assert_eq!(Selection.Rows.len(), 4, "product route row count");
 
-	assert_eq!(
-		Artifacts,
-		crate::Support::Text::Checked_Artifacts::Fn(),
-		"reverse artifact list must come from the reverse pass output"
-	);
+	assert_eq!(Selection.Total, 6, "ledger route total");
 
-	assert_eq!(Summary, Emit::Summary::Document::Fn(&Selection, &Artifacts));
+	assert_eq!(Selection.Invalid, 1, "ledger invalid route count");
 
-	assert_eq!(
-		Summary["reverse"]["artifacts"],
-		crate::Support::Text::Checked_Summary::Fn()["reverse"]["artifacts"],
-		"emitted reverse artifacts must keep the 7 checked-in paths"
-	);
-
-	assert_eq!(
-		Summary["route"]["counts"]["total"].as_u64(),
-		Some(Selection.Total as u64)
+	assert!(
+		!WaterDir.join("Summary.json").exists(),
+		"Summary.json must not be emitted"
 	);
 
 	let Text = std::fs::read_to_string(&RoutePath).expect("read route");

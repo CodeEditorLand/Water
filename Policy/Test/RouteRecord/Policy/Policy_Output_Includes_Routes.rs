@@ -26,8 +26,7 @@ fn Fn() {
 
 	assert_eq!(
 		Routes.len(),
-		crate::Support::Expected::Fn(&crate::Support::Summary::Fn(), "total")
-			as usize
+		crate::Support::Expected::Fn("total") as usize
 	);
 
 	let IDs:Vec<&str> =

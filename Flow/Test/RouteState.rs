@@ -25,9 +25,9 @@
 //!   `routes` and the canonical `RouteRecord` fallback map valid named routes
 //!   to `ProductTile`, valid combinations/profiles/overlays to
 //!   `DriverCandidate`, and gated/invalid rows to `Classified`; `routeCounts`
-//!   records `4` / `172` / `999` of the route total emitted in
-//!   `Emit/Summary.json`, and the combination/profile/overlay counts are read
-//!   from the same manifest; `Check` validates the route section; and
+//!   records `4` / `172` / `999` of the route total owned by the typed
+//!   `Policy::RouteRecord::Rows`, and the combination/profile/overlay counts
+//!   are read from the same owner; `Check` validates the route section; and
 //!   rebuilding preserves promoted surface `ProductTile` rows (including the
 //!   real `Target` ledger's `402` when present).
 //!

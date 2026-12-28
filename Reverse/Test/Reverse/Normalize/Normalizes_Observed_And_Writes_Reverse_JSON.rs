@@ -56,10 +56,7 @@ fn Fn() {
 
 	assert_eq!(crate::Support::Text::Count::Fn(&Value, "unmatched"), Some(0));
 
-	let Summary = crate::Support::Text::Summary::Fn();
-
-	let Expected_Artifacts =
-		crate::Support::Text::Expected_Artifacts::Fn(&Summary);
+	let Expected_Artifacts = crate::Support::Text::Expected_Artifacts::Fn();
 
 	let Expected_Surfaces =
 		crate::Support::Text::Expected_Surfaces::Fn(&Expected_Artifacts);
@@ -67,11 +64,6 @@ fn Fn() {
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "artifacts"),
 		Some(Expected_Artifacts.len() as u64)
-	);
-
-	assert_eq!(
-		crate::Support::Text::Count::Fn(&Value, "artifacts"),
-		Summary["reverse"]["counts"]["artifacts"].as_u64()
 	);
 
 	assert!(crate::Support::Text::Strings::Fn(&Value, "/aliases").is_empty());

@@ -12,8 +12,8 @@
 //! - `MUST` fail when any count, list, ordering, artifact byte or status drifts
 //!   between runs, or when an emitted identifier is absent from the schema
 //!   (mechanism: `assert_eq!`/`assert!` panics).
-//! - Proves the reverse artifact paths and counts match the generator-emitted
-//!   `Emit/Summary.json` manifest instead of a hardcoded artifact list.
+//! - Proves the reverse artifact paths and counts match the canonical typed
+//!   artifact constants instead of a checked-in JSON summary.
 //!
 //! ## Limits
 //!

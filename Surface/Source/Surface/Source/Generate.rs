@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(WaterDir, Variants, Model, ShapeMethods) -> Result<usize, String>`:
-//!   derives the map, runs both naming gates, clears previous `.rs`/`.json`
-//!   outputs, writes `<Interface>.rs` and `.json`, and returns the map length.
+//!   derives the map, runs both naming gates, clears previous `.rs` outputs
+//!   (and legacy `.json` mirrors), writes `<Interface>.rs`, and returns the
+//!   map length.
 //! - `MUST` build the generated Rust snippet as `quote!` tokens formatted
 //!   through `Hosted::Code::Pretty` (mechanism: `Hosted::Code::Pretty::Fn`).
 //! - `MUST` refuse an unreadable output directory entry or a stale output that
@@ -13,9 +14,10 @@
 //!
 //! ## Limits
 //!
-//! - `Generated/Water` is owned by this generator: all existing `.rs` and
-//!   `.json` files there are deleted before writing; a directory or other
-//!   non-file entry with one of those extensions is refused, not removed.
+//! - `Generated/Water` is owned by this generator: all existing `.rs` files
+//!   and legacy `.json` mirrors there are deleted before writing; a directory
+//!   or other non-file entry with one of those extensions is refused, not
+//!   removed. Only the typed `.rs` projection is written.
 
 /// Generates the map and artifacts from parsed variants and schema model.
 pub(crate) fn Fn(
@@ -191,8 +193,6 @@ pub(crate) fn Fn(
 		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
-
-	Hosted::JSON::Write::Fn(&Generated.join(format!("{Artifact}.json")), &Map)?;
 
 	Ok(Map.len())
 }

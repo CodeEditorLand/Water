@@ -26,7 +26,7 @@ fn Fn() {
 
 	assert!(
 		!WaterDir.join("Summary.json").exists(),
-		"Summary.json must not be emitted"
+		"Summary.json must never be emitted"
 	);
 
 	let Module =
