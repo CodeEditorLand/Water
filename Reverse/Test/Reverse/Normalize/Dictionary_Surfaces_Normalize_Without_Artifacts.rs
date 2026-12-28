@@ -9,6 +9,7 @@
 /// stub.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -21,10 +22,14 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"Node/fs/readFileSync",
 		],
 	);
@@ -37,16 +42,19 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "schema_observed"),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "dictionary_observed"),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Count::Fn(&Value, "dictionary_only"),
+
 		Some(2)
 	);
 
@@ -54,15 +62,19 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/observed"),
+
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/registerTaskProvider",
+
 			"registerHoverProvider"
 		]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/unmatched"),
+
 		vec!["Node/fs/readFileSync"]
 	);
 
@@ -74,6 +86,7 @@ fn Fn() {
 			!Dir.join("Reverse/Mountain/Generated")
 				.join(format!("{Name}.rs"))
 				.is_file(),
+
 			"dictionary-only surface emitted an artifact: {Name}"
 		);
 	}
@@ -82,9 +95,13 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::{Code, JSON};
+
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -96,6 +113,7 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -45,17 +45,23 @@ pub fn Fn(
 
 	Tile:&crate::Tile::Struct,
 ) -> Result<String, String> {
+
 	let File = if Tile.Depth > 0 && Tile.Parent.is_some() {
 		crate::Repository::Path::Clone::Fn(
 			&Repository.Root,
+
 			&Tile.Route,
+
 			&Tile.Surface,
+
 			Tile.Depth,
 		)
 	} else {
 		crate::Repository::Path::Fn::Fn(
 			&Repository.Root,
+
 			&Tile.Route,
+
 			&Tile.Surface,
 		)
 	};
@@ -70,6 +76,7 @@ pub fn Fn(
 				.begin_read()
 				.map_err(|Error| Error.to_string())?
 				.open_table(crate::Repository::Table::Tile::Const)
+
 			{
 				Ok(Table) => {
 					Table
@@ -84,6 +91,7 @@ pub fn Fn(
 			}
 		})
 		.as_deref(),
+
 		&Text,
 	)? {
 		return Ok("Unchanged".into());

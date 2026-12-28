@@ -8,6 +8,7 @@
 /// Every verb the enum declares is named in `--help`.
 #[test]
 fn Fn() {
+
 	let Surface = Root::Struct::command();
 
 	let Listed:Vec<String> = Surface
@@ -17,36 +18,64 @@ fn Fn() {
 
 	for Expected in [
 		"Demo",
+
 		"VSCode",
+
 		"Shock",
+
 		"Switch",
+
 		"Drain",
+
 		"Map",
+
 		"Dictionary",
+
 		"SurfaceTable",
+
 		"Emit",
+
 		"Environment",
+
 		"Typecheck",
+
 		"Surface",
+
 		"Schema",
+
 		"Coverage",
+
 		"Route",
+
 		"Corroborate",
+
 		"RouteState",
+
 		"Routes",
+
 		"Reverse",
+
 		"Parity",
+
 		"Flow",
+
 		"Selfcheck",
+
 		"Docs",
+
 		"Node",
+
 		"Harness",
+
 		"NodeBuild",
+
 		"Policy",
+
 		"Oracle",
 	] {
 		assert!(
 			Listed.contains(&String::from(Expected)),
+
 			"`{Expected}` is missing from --help: {Listed:?}"
 		);
 	}
@@ -55,4 +84,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
+
 use LibraryWater::CLI::{Root, Verb};

@@ -32,10 +32,12 @@ pub(super) mod Sample_Arg;
 /// Returns an error naming the method when a parameter has an empty name or
 /// type.
 pub(super) fn Params(Method:&Method) -> Result<&[Method_Param], String> {
+
 	for Each in &Method.Params {
 		if Each.Name.is_empty() || Each.Type.is_empty() {
 			return Err(format!(
 				"method `{}` parameter `{}` is incomplete",
+
 				Method.Name, Each.Name
 			));
 		}
@@ -58,6 +60,7 @@ use Syntactic::TypeScript::Oxc::{
 	},
 	SPAN,
 };
+
 use Schema::Schema::Shape::{
 	API_Param::Struct as API_Param,
 	Method::Struct as Method,

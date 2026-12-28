@@ -6,6 +6,7 @@
 //!   applies.
 
 pub(in crate::Flow) fn Fn(Path:&Path) -> Result<Value, String> {
+
 	let Value = Hosted::JSON::Read::Fn(Path)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
 

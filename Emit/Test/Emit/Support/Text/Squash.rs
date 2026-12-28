@@ -7,10 +7,12 @@
 
 /// Removes all whitespace from `Text` for structural comparisons.
 pub(crate) fn Fn(Text:&str) -> String {
+
 	Text.chars().filter(|Each| !Each.is_whitespace()).collect()
 }
 
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

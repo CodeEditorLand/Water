@@ -23,6 +23,7 @@ pub fn Fn(
 
 	Port:&str,
 ) -> crate::Promoter::Rule::Struct {
+
 	for Rule in Rules.iter() {
 		if if let Some(Prefix) = Rule.Match.strip_suffix('*') {
 			Port.starts_with(Prefix)

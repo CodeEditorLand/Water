@@ -9,9 +9,12 @@
 /// zero or above the limit.
 #[test]
 fn Fn() {
+
 	let Base = Wafer::Transition::Fn(
 		&Wafer::Struct::New("R3", "Node/fs/readFileSync"),
+
 		"Observe",
+
 		"loop",
 	)
 	.unwrap();
@@ -32,11 +35,13 @@ fn Fn() {
 
 	assert_eq!(
 		Wafer::Clone::Fn(&Base, 0, "flow-1", 8).unwrap_err(),
+
 		"Depth_Exceeded"
 	);
 
 	assert_eq!(
 		Wafer::Clone::Fn(&Base, 9, "flow-1", 8).unwrap_err(),
+
 		"Depth_Exceeded"
 	);
 }
@@ -44,6 +49,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -62,5 +68,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

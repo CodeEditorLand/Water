@@ -11,6 +11,7 @@
 
 /// Reads the previous manifest's relative paths; empty when absent/malformed.
 pub(in super::super::super) fn Fn(Path:&std::path::Path) -> BBTreeSet<String> {
+
 	let Some(Text) = Hosted::File::ReadOptional::Fn(Path) else {
 		return BBTreeSet::new();
 	};

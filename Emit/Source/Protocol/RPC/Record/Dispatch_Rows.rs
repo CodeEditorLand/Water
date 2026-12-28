@@ -7,6 +7,7 @@
 
 /// Filters method rows to `MainThread*Shape` dispatch rows.
 pub(crate) fn Fn(Methods:&[Method_Row]) -> Vec<Dispatch_Row> {
+
 	Methods
 		.iter()
 		.filter(|Row| Row.Shape.starts_with("MainThread"))
@@ -23,7 +24,9 @@ pub(crate) fn Fn(Methods:&[Method_Row]) -> Vec<Dispatch_Row> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::RPC::{

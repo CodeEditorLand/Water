@@ -10,6 +10,7 @@ pub mod Surfaces;
 
 /// All optional typed tables read from a Water directory.
 pub struct Struct {
+
 	/// Optional policy rows.
 	pub(crate) Policy:Option<Vec<PolicyRow>>,
 
@@ -26,7 +27,9 @@ pub struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::Row::{

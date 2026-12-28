@@ -15,6 +15,7 @@
 
 /// Collects a bounded snapshot of the default libuv loop.
 pub fn Fn() -> Snapshot {
+
 	let Some(Symbols) = Resolve::Fn() else {
 		return Snapshot {
 			Available:false,
@@ -46,7 +47,9 @@ pub fn Fn() -> Snapshot {
 	unsafe {
 		(Symbols.Walk)(
 			Loop,
+
 			Some(Walk::Fn),
+
 			&mut State as *mut WalkState as *mut std::ffi::c_void,
 		)
 	};

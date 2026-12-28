@@ -9,6 +9,7 @@
 /// tests derive the reverse fixture from that single checked-in list instead
 /// of keeping another literal copy.
 pub(crate) fn Fn() -> Vec<String> {
+
 	crate::Support::Text::Checked_Summary::Fn()["reverse"]["artifacts"]
 		.as_array()
 		.expect("checked reverse artifacts")
@@ -20,5 +21,7 @@ pub(crate) fn Fn() -> Vec<String> {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Emit::Route;

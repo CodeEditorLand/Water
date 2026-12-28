@@ -7,6 +7,7 @@
 
 /// The named check record from a selfcheck value.
 pub fn Fn<'a>(Value:&'a Value, Name:&str) -> &'a Value {
+
 	Value
 		.get("checks")
 		.and_then(|Item| Item.as_array())
@@ -21,9 +22,13 @@ pub fn Fn<'a>(Value:&'a Value, Name:&str) -> &'a Value {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::Selfcheck;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

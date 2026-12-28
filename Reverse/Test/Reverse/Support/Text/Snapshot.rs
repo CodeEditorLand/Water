@@ -7,6 +7,7 @@
 
 /// Sorted snapshot of every file under `<Dir>/Reverse` (relative path, bytes).
 pub fn Fn(Dir:&Path) -> Vec<(String, String)> {
+
 	/// Walks `Dir` recursively, pushing `(relative path, text)` pairs.
 	fn Visit(Base:&Path, Dir:&Path, Out:&mut Vec<(String, String)>) {
 		let mut Entries:Vec<_> = std::fs::read_dir(Dir)
@@ -26,6 +27,7 @@ pub fn Fn(Dir:&Path) -> Vec<(String, String)> {
 						.expect("strip base")
 						.to_string_lossy()
 						.to_string(),
+
 					std::fs::read_to_string(&Path).expect("read artifact"),
 				));
 			}
@@ -44,9 +46,13 @@ pub fn Fn(Dir:&Path) -> Vec<(String, String)> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::{Code, JSON};
+
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -58,6 +64,7 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -8,6 +8,7 @@
 /// Proves a product manifest dependency on `ResearchKeys` fails the gate.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Mountain = Root.path().join("Element").join("Mountain");
@@ -24,6 +25,7 @@ fn Fn() {
 
 	std::fs::write(
 		Mountain.join("Configuration").join("Source").join("Library.rs"),
+
 		"use ResearchKeys::Row;\n",
 	)
 	.expect("write source");
@@ -38,6 +40,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Element/Mountain/Configuration/Source/Library.rs"),
+
 		"{Error}"
 	);
 }

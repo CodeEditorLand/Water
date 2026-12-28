@@ -9,22 +9,28 @@
 /// policy counts, input digests and deterministic repeated output.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Surfaces::Write_Surfaces::Fn(
 		&Dir,
+
 		&[
 			("registerHoverProvider", "Native"),
+
 			("setNotebookTypeResolver", "Discard"),
+
 			("VSCodeAPI/tasks/fetchTasks", "Relay"),
+
 			("VSCodeAPI/tasks/registerTaskProvider", "Passthrough"),
 		],
 	);
 
 	JSON::Write::Fn(
 		&Dir.join("Policy.json"),
+
 		&json!({
 			"surfaces": [
 				{
@@ -44,29 +50,45 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/languages/registerHoverProvider",
+
 				false,
+
 				"a",
+
 				"r",
 			),
+
 			crate::Support::Events::Event_Sample::Fn(
 				"setNotebookTypeResolver",
+
 				false,
+
 				"b",
+
 				"r",
 			),
+
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
+
 				false,
+
 				"c",
+
 				"r",
 			),
+
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
+
 				false,
+
 				"d",
+
 				"r",
 			),
 		],
@@ -79,31 +101,37 @@ fn Fn() {
 
 	assert_eq!(
 		Receipt.pointer("/counts/seeds").and_then(Value::as_u64),
+
 		Some(3)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/counts/events").and_then(Value::as_u64),
+
 		Some(4)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/counts/calls").and_then(Value::as_u64),
+
 		Some(12)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/counts/cases").and_then(Value::as_u64),
+
 		Some(12)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/seed/primary").and_then(Value::as_u64),
+
 		Some(459)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/seed/sample").and_then(Value::as_u64),
+
 		Some(96)
 	);
 
@@ -115,11 +143,13 @@ fn Fn() {
 			.iter()
 			.filter_map(Value::as_u64)
 			.collect::<Vec<u64>>(),
+
 		vec![459, 7, 20261220]
 	);
 
 	assert_eq!(
 		Receipt.pointer("/gap/feasible").and_then(Value::as_bool),
+
 		Some(false)
 	);
 
@@ -130,6 +160,7 @@ fn Fn() {
 				.and_then(Value::as_str)
 				.expect("gap field")
 				.is_empty(),
+
 			"empty gap field {Key}"
 		);
 	}
@@ -138,21 +169,25 @@ fn Fn() {
 
 	assert_eq!(
 		Receipt.pointer("/policy/present").and_then(Value::as_bool),
+
 		Some(true)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/policy/surfaces").and_then(Value::as_u64),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/policy/strategies/Cache").and_then(Value::as_u64),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/policy/effects/Pure").and_then(Value::as_u64),
+
 		Some(1)
 	);
 
@@ -169,6 +204,7 @@ fn Fn() {
 	for Item in Seeds.iter() {
 		crate::Support::Text::Assert_Digest::Fn(
 			Item.get("digest").and_then(Value::as_str).expect("seed digest"),
+
 			"seed digest",
 		);
 	}
@@ -206,32 +242,43 @@ fn Fn() {
 
 	assert_eq!(
 		Keys,
+
 		BBTreeSet::from([
 			"Harness/Events.json",
+
 			"Parity.json",
+
 			"Policy.json",
+
 			"cases",
+
 			"surfaces"
 		])
 	);
 
 	for (Key, Name) in [
 		("Harness/Events.json", "Harness/Events.json"),
+
 		("Parity.json", "Parity.json"),
+
 		("Policy.json", "Policy.json"),
+
 		("surfaces", "Mountain/Configuration/Generated/Water/Surfaces.rs"),
 	] {
 		assert_eq!(
 			Digests.get(Key).and_then(Value::as_str),
+
 			Some(
 				crate::Support::Text::Digest_File::Fn(&Dir.join(Name)).as_str()
 			),
+
 			"digest drifted for {Key}"
 		);
 	}
 
 	assert_eq!(
 		Digests.get("cases").and_then(Value::as_str),
+
 		Some(
 			crate::Support::Text::Digest_Bytes::Fn(
 				&serde_json::to_string(Receipt.get("cases").unwrap())
@@ -248,6 +295,7 @@ fn Fn() {
 
 	assert_eq!(
 		First,
+
 		std::fs::read_to_string(Dir.join("receipts/Differential.json"))
 			.expect("second differential receipt")
 	);
@@ -256,10 +304,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

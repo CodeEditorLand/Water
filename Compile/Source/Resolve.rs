@@ -13,6 +13,7 @@
 /// Resolves `Literal` against `CARGO_MANIFEST_DIR`, refusing a missing
 /// manifest or source file.
 pub(super) fn Fn(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
+
 	let Relative = Literal.value();
 
 	let Manifest = match std::env::var("CARGO_MANIFEST_DIR") {
@@ -21,6 +22,7 @@ pub(super) fn Fn(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
 		Err(_) => {
 			return Err(syn::Error::new(
 				Literal.span(),
+
 				"CARGO_MANIFEST_DIR is not set",
 			));
 		},
@@ -31,6 +33,7 @@ pub(super) fn Fn(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
 	if !Source.exists() {
 		return Err(syn::Error::new(
 			Literal.span(),
+
 			format!("Probe source not found: {}", Source.display()),
 		));
 	}

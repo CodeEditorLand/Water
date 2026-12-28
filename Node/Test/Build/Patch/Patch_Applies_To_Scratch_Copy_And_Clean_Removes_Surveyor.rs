@@ -9,12 +9,14 @@
 /// untracked, and `Clean` removes it.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Repo = Root.path().join("node");
 
 	let (Realm, Execution) = crate::Support::Repo::Fixture::Fn(
 		&Repo,
+
 		crate::Support::Consts::CONFIGURE::Const,
 	);
 
@@ -29,6 +31,7 @@ fn Fn() {
 		std::fs::read_to_string(Repo.join("lib/internal/bootstrap/realm.js"))
 			.expect("read patched realm")
 			.contains("['surveyor', true, null]"),
+
 		"realm entry missing after apply"
 	);
 
@@ -38,6 +41,7 @@ fn Fn() {
 		)
 		.expect("read patched pre_execution")
 		.contains("setupSurveyor();"),
+
 		"pre_execution call missing after apply"
 	);
 
@@ -51,12 +55,14 @@ fn Fn() {
 
 	assert!(
 		Surveyor.is_file(),
+
 		"Reset must leave untracked lib/surveyor.js behind"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Repo.join("lib/internal/bootstrap/realm.js"))
 			.expect("read reset realm"),
+
 		Realm
 	);
 
@@ -65,6 +71,7 @@ fn Fn() {
 			Repo.join("lib/internal/process/pre_execution.js")
 		)
 		.expect("read reset pre_execution"),
+
 		Execution
 	);
 

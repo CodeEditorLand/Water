@@ -11,6 +11,7 @@
 
 /// The Land root, derived from the Common (or Mountain) element directory.
 pub(crate) fn Fn(Common:&Path, Mountain:&Path) -> Result<PathBuf, String> {
+
 	let Common = Hosted::File::Canonical::Fn(Common);
 
 	let Mountain = Hosted::File::Canonical::Fn(Mountain);

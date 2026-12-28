@@ -14,6 +14,7 @@ pub(in crate::Source::Graph) fn Fn(
 
 	Depth:usize,
 ) -> Option<(String, String)> {
+
 	if Depth > 8 {
 		return None;
 	}
@@ -28,6 +29,7 @@ pub(in crate::Source::Graph) fn Fn(
 		if !Import.Namespace {
 			if let Some(Target_Path) =
 				Resolve_Import_Path(Module_Path, &Import.Source)
+
 			{
 				if let Some(Target) = Modules.get(&Target_Path) {
 					if Target.Functions.contains_key(&Import.Imported) {
@@ -42,6 +44,7 @@ pub(in crate::Source::Graph) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

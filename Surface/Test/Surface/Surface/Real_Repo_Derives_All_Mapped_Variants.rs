@@ -8,6 +8,7 @@
 /// Asserts all 32 mapped variants resolve and pass the gate on the real repo.
 #[test]
 fn Fn() {
+
 	let Repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
 
 	let Features = Repo.join(
@@ -36,20 +37,27 @@ fn Fn() {
 	for (Field, SurfacePath) in [
 		(
 			"documentRangeSemanticTokensProvider",
+
 			"VSCodeAPI/languages/registerDocumentRangeSemanticTokensProvider",
 		),
+
 		(
 			"newSymbolNamesProvider",
+
 			"VSCodeAPI/languages/registerNewSymbolNamesProvider",
 		),
+
 		(
 			"structuralDiffProvider",
+
 			"VSCodeAPI/languages/registerStructuralDiffProvider",
 		),
 	] {
 		assert_eq!(
 			Map.get(Field).map(String::as_str),
+
 			Some(SurfacePath),
+
 			"missing mapped schema field {Field}"
 		);
 	}
@@ -62,10 +70,13 @@ fn Fn() {
 	assert_eq!(
 		Surface::Fn::Fn(
 			&Repo.join("Element/Common"),
+
 			&Repo.join("Element/Mountain"),
+
 			Dir.path(),
 		)
 		.expect("real surface generated"),
+
 		32
 	);
 
@@ -81,7 +92,11 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use tempfile::TempDir;
+
 use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
+
 use Hosted::JSON;
+
 use Surface::Surface;

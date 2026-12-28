@@ -14,6 +14,7 @@ pub(in crate::Surface::RouteRecord) fn Fn(
 
 	Transport:&str,
 ) -> Result<(), String> {
+
 	if Workbench == "Server" {
 		if ExtensionHost != "ServerNode" {
 			return Err(format!(
@@ -102,6 +103,7 @@ pub(in crate::Surface::RouteRecord) fn Fn(
 		if Shell == "Electron" {
 			return Err(format!(
 				"Invalid_Route: Shell={}: Workbench={} cannot use Shell=Electron",
+
 				Shell, Workbench
 			));
 		}
@@ -117,6 +119,7 @@ pub(in crate::Surface::RouteRecord) fn Fn(
 		if Shell == "Tauri" {
 			if !matches!(
 				Transport,
+
 				"TauriIPC"
 					| "TauriChannel"
 					| "TauriEvents"
@@ -144,6 +147,7 @@ pub(in crate::Surface::RouteRecord) fn Fn(
 
 		if Shell == "Browser" {
 			if !matches!(Transport, "WebSocketDirect" | "VinegRPCWeb" | "None")
+
 			{
 				return Err(format!(
 					"Invalid_Route: Transport={}: Shell=Browser requires \
@@ -186,11 +190,13 @@ pub(in crate::Surface::RouteRecord) fn Fn(
 
 	Err(format!(
 		"Invalid_Route: Shell={}: Workbench={} has no valid route",
+
 		Shell, Workbench
 	))
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::Surface::RouteRecord::{

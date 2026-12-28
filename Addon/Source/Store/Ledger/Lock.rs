@@ -14,6 +14,7 @@
 /// poisoned.
 pub(super) fn Fn() -> Result<MutexGuard<'static, super::Runtime::Struct>, String>
 {
+
 	super::State::Const
 		.get_or_init(|| {
 			Mutex::new(super::Runtime::Struct {

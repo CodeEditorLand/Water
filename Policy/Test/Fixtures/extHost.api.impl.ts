@@ -20,11 +20,13 @@ import {
 
 /** Local helper called directly to exercise a same-module call edge. */
 function localHelper(): number {
+
 	return 1;
 }
 
 /** Fixture workspace API; methods delegate to local or imported helpers. */
 const workspace: typeof vscode.workspace = {
+
 	observed: (): number => {
 		return localHelper();
 	},

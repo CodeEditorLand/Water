@@ -6,6 +6,7 @@
 //!   contract applies.
 
 impl Struct {
+
 	/// Takes ownership of a spawned child.
 	pub fn New(Child:std::process::Child) -> Self { Self { Inner:Some(Child) } }
 }

@@ -31,6 +31,7 @@ mod Cache;
 /// underlying error string if `Root` cannot be created or the database cannot
 /// be opened.
 pub fn Fn(Root:&Path) -> Result<Arc<Database>, String> {
+
 	let mut Guard = Cache::Const
 		.get_or_init(|| std::sync::Mutex::new(None))
 		.lock()

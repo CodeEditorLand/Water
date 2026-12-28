@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 impl<'a> Visit<'a> for Struct<'a> {
+
 	/// Records `.skip()` calls, `mock`/`stub` calls and interactive callees.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Name) = Callee_Name(&It.callee) {
@@ -77,6 +78,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -89,4 +91,5 @@ use crate::{
 	},
 	Test_Source,
 };
+
 use super::Struct;

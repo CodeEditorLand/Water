@@ -7,9 +7,12 @@
 
 /// Candidate addon paths in priority order, including the Land default.
 pub fn Fn(WaterDir:&Path) -> Vec<PathBuf> {
+
 	vec![
 		WaterDir.join("probe.node"),
+
 		WaterDir.join("debug").join("probe.node"),
+
 		Home::Probe::Fn(),
 	]
 }

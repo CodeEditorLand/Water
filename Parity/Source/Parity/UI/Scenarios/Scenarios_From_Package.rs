@@ -8,6 +8,7 @@
 /// Builds deterministic scenarios from `contributes.commands`, `menus` and
 /// `views`.
 pub fn Fn(Package:&Value) -> Vec<Value> {
+
 	let Contributes =
 		Package.get("contributes").cloned().unwrap_or_else(|| json!({}));
 
@@ -15,6 +16,7 @@ pub fn Fn(Package:&Value) -> Vec<Value> {
 
 	if let Some(Commands) =
 		Contributes.get("commands").and_then(Value::as_array)
+
 	{
 		for Item in Commands.iter() {
 			let Command = Item

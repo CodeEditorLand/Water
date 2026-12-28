@@ -4,12 +4,16 @@
 /// panicking.
 #[test]
 fn Fn() {
+
 	Events::Ring::Armed::Set::Fn(false);
 
 	super::super::WaterNativeRecord::Fn(
 		std::ptr::null(),
+
 		std::ptr::null(),
+
 		std::ptr::null(),
+
 		false,
 	);
 }

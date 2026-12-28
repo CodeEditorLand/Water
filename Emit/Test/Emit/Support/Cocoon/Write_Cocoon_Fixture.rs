@@ -8,10 +8,12 @@
 /// Writes the minimal Cocoon emitter inputs (Protocol, Policy, Events and
 /// corroborated RouteState rows) for three fixture shapes.
 pub(crate) fn Fn(WaterDir:&Path) {
+
 	std::fs::create_dir_all(WaterDir.join("Harness")).expect("create Harness");
 
 	std::fs::write(
 		WaterDir.join("Protocol.json"),
+
 		r#"{
   "proxyOrder": [
     "MainThreadCommandsShape",
@@ -46,6 +48,7 @@ pub(crate) fn Fn(WaterDir:&Path) {
 
 	std::fs::write(
 		WaterDir.join("Harness/Events.json"),
+
 		r#"{
   "events": [
     {"Port":"ExtHostRPC/MainThreadCommandsShape/$executeCommand"},
@@ -58,9 +61,12 @@ pub(crate) fn Fn(WaterDir:&Path) {
 
 	crate::Support::Cocoon::Write_Cocoon_RouteState::Fn(
 		WaterDir,
+
 		&[
 			"ExtHostRPC/MainThreadCommandsShape".to_string(),
+
 			"ExtHostRPC/MainThreadLanguageModelToolsShape".to_string(),
+
 			"ExtHostRPC/MainThreadThemingShape".to_string(),
 		],
 	);
@@ -69,4 +75,5 @@ pub(crate) fn Fn(WaterDir:&Path) {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

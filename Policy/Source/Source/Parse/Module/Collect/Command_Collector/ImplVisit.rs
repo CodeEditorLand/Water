@@ -6,6 +6,7 @@
 //!   `Policy::Source::Parse::Module`; the parent router contract applies.
 
 impl<'a> Visit<'a> for Struct<'a> {
+
 	/// Detects `CommandsRegistry.registerCommand` calls and walks children.
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Some(Target) = Callee_Target(&It.callee) {
@@ -19,6 +20,7 @@ impl<'a> Visit<'a> for Struct<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -57,6 +59,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{
@@ -107,4 +110,5 @@ use crate::Source::Parse::Module::{
 		Parse_Protocol::Fn as Parse_Protocol,
 	},
 };
+
 use super::Struct;

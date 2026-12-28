@@ -8,6 +8,7 @@
 /// Checks refusals for missing, non-string or empty `Witness` rows.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -21,6 +22,7 @@ fn Fn() {
 	// Row missing Witness.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks" }]),
 	)
 	.expect("write missing Witness row");
@@ -33,6 +35,7 @@ fn Fn() {
 	// Row with empty Witness.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": "" }]),
 	)
 	.expect("write empty Witness row");
@@ -45,6 +48,7 @@ fn Fn() {
 	// Row with whitespace-only Witness.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": "   " }]),
 	)
 	.expect("write whitespace Witness row");
@@ -57,6 +61,7 @@ fn Fn() {
 	// Row with non-string Witness.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "VSCodeAPI/tasks/fetchTasks", "Witness": 1 }]),
 	)
 	.expect("write non-string Witness row");
@@ -70,10 +75,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use tempfile::TempDir;
+
 use Coverage::Coverage;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

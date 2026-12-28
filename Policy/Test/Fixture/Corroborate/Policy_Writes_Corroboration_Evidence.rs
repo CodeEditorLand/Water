@@ -8,6 +8,7 @@
 /// Proves `Policy.json` carries the corroboration rows with camelCase keys.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = crate::Support::Editor_With_Tests::Fn(Root.path());
@@ -21,6 +22,7 @@ fn Fn() {
 
 	assert_eq!(
 		Corroboration.len(),
+
 		Policy::Corroborate::Fn::Fn(&Editor).expect("corroboration").len()
 	);
 
@@ -30,6 +32,7 @@ fn Fn() {
 		{
 			assert!(
 				Row.get(Key).is_some(),
+
 				"missing corroboration key {Key} in {Row}"
 			);
 		}
@@ -44,6 +47,7 @@ fn Fn() {
 	assert_eq!(
 		Hosted::JSON::Read::Fn(&Out.join("Policy.json"))
 			.expect("Policy.json valid")["corroboration"],
+
 		Value["corroboration"]
 	);
 }

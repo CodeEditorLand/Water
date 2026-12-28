@@ -12,6 +12,7 @@
 //! - Syncs the data only.
 
 impl Struct {
+
 	/// Flushes the journal to disk.
 	pub fn Sync(&mut self) -> Result<(), String> {
 		self.File

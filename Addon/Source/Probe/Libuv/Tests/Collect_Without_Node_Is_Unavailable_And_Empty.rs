@@ -3,6 +3,7 @@
 /// Collecting outside a Node host degrades to an unavailable snapshot.
 #[test]
 fn Fn() {
+
 	let Current = super::super::Collect::Fn();
 
 	assert!(!Current.Available);

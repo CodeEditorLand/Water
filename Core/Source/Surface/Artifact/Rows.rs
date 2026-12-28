@@ -20,6 +20,7 @@
 /// Builds the sorted shared identity rows from the parsed schema model and
 /// dictionary surfaces.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface::Type>) -> Vec<Entry> {
+
 	let mut Map:BBTreeMap<String, Entry> = BBTreeMap::new();
 
 	for (Name, Meta) in Metadata::Fn(Model) {
@@ -27,6 +28,7 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface::Type>) -> Vec<Entry> {
 
 		Map.insert(
 			Name.clone(),
+
 			Entry {
 				ID:Name.clone(),
 
@@ -100,6 +102,7 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface::Type>) -> Vec<Entry> {
 
 		Map.insert(
 			Name.clone(),
+
 			Entry {
 				ID:Name.clone(),
 
@@ -122,9 +125,11 @@ pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<Surface::Type>) -> Vec<Entry> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use super::Entry::Struct as Entry;
+
 use crate::Surface::{
 	Dictionary::Aliases,
 	Identity::{Kind, Surface},

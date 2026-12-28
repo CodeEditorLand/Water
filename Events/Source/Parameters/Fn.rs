@@ -22,6 +22,7 @@ mod List;
 
 /// Builds the parameters from the environment and the addon path.
 pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
+
 	let Hook = List::Fn("WATER_HOOKS");
 
 	crate::Parameters::Struct {
@@ -30,8 +31,11 @@ pub fn Fn(ProbePath:&str) -> crate::Parameters::Struct {
 		Hook:if Hook.is_empty() {
 			vec![
 				"vscode".into(),
+
 				"builtins".into(),
+
 				"rpc".into(),
+
 				"child_process".into(),
 			]
 		} else {

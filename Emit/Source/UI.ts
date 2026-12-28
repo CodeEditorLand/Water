@@ -1,4 +1,5 @@
 export interface UIRow {
+
 	readonly command: string;
 
 	readonly container?: string;
@@ -25,5 +26,6 @@ export const UI_BY_ID: Readonly<Record<string, UIRow>> = Object.fromEntries(
 ) as unknown as Readonly<Record<string, UIRow>>;
 
 export function FindScenario(ID: string): UIRow | undefined {
+
 	return UI_BY_ID[ID];
 }

@@ -11,12 +11,14 @@
 /// syntax.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Surfaces::Write_Surfaces::Fn(
 		&Dir,
+
 		&[("VSCodeAPI/one", "Passthrough"), ("VSCodeAPI/two", "Native")],
 	);
 
@@ -50,19 +52,25 @@ fn Fn() {
 
 	assert_eq!(
 		Providers.get("VSCodeAPI/one").map(|Row| Row.Provider.as_str()),
+
 		Some("Relay"),
+
 		"authored override wins by surface"
 	);
 
 	assert_eq!(
 		Providers.get("VSCodeAPI/two").map(|Row| Row.Provider.as_str()),
+
 		Some("Native"),
+
 		"non-overridden generated row is kept"
 	);
 
 	assert_eq!(
 		Providers.get("VSCodeAPI/three").map(|Row| Row.Provider.as_str()),
+
 		Some("Discard"),
+
 		"authored-only override row is added"
 	);
 
@@ -78,9 +86,13 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

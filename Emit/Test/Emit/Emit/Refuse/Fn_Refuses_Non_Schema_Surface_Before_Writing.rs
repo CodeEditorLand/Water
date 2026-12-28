@@ -8,8 +8,10 @@
 /// Checks that a non-schema candidate is refused before any write.
 #[test]
 fn Fn() {
+
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn("InventedSurface", "exact")],
+
 		Some(&["VSCodeAPI/languages/registerHoverProvider"]),
 	);
 
@@ -17,11 +19,13 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Non_Schema_Surface:InventedSurface"),
+
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!crate::Support::Override::Generated::Fn(&Mountain).exists(),
+
 		"nothing must be written when the gate refuses"
 	);
 
@@ -31,4 +35,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

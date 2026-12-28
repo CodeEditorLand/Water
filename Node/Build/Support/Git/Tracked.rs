@@ -2,6 +2,7 @@
 
 /// Whether the current HEAD already tracks `lib/surveyor.js` (patch committed).
 pub(in crate::Build) fn Fn(Repo:&Path) -> bool {
+
 	git2::Repository::open(Repo)
 		.ok()
 		.map(|Repository| {

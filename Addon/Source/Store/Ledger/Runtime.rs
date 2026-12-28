@@ -11,6 +11,7 @@
 
 /// Process-wide durable store state.
 pub(super) struct Struct {
+
 	/// Open store, when one is configured.
 	pub(super) Store:Option<Durable_Store>,
 

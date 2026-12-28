@@ -7,6 +7,7 @@
 
 /// A request the harness sends over the extension-host connection.
 pub(in crate::Harness::ExtHost::Session) enum Enum {
+
 	/// An `RPCProtocol` request to `Proxy` calling `Method` with JSON `Args`.
 	Request { Proxy:u8, Method:String, Args:Value },
 }

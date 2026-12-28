@@ -10,6 +10,7 @@
 //! - Parsing is exact and case-sensitive; no serde implementation lives here.
 
 impl Enum {
+
 	/// Parses a state string, returning `None` for an unknown name.
 	pub fn From(Text:&str) -> Option<Enum> {
 		match Text {

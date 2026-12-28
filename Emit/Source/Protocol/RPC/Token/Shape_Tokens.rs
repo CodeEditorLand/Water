@@ -7,6 +7,7 @@
 
 /// Builds the shape `Handler` table tokens shared by Mountain and Vine.
 pub(crate) fn Fn(Rows:&[Row]) -> TokenStream {
+
 	let Digest = Digest(Rows);
 
 	let Count = Rows.len();
@@ -16,11 +17,17 @@ pub(crate) fn Fn(Rows:&[Row]) -> TokenStream {
 		.map(|Row| {
 			let (Surface, Shape, Side, Tile, Match, Provider, State) = (
 				&Row.Surface,
+
 				&Row.Shape,
+
 				&Row.Side,
+
 				&Row.Tile,
+
 				&Row.Match,
+
 				&Row.Provider,
+
 				&Row.State,
 			);
 
@@ -91,7 +98,9 @@ pub(crate) fn Fn(Rows:&[Row]) -> TokenStream {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::RPC::{Digest::Digest::Fn as Digest, Row::Struct as Row};

@@ -22,6 +22,7 @@
 /// Validates the authored route spec tables before a route document is
 /// generated.
 pub fn Fn() -> Result<(), String> {
+
 	let mut Violations:Vec<String> = Vec::new();
 
 	for (Name, Preset_Name) in PROFILES {
@@ -54,11 +55,13 @@ pub fn Fn() -> Result<(), String> {
 
 		if let Some(Number) =
 			Row.ID.strip_prefix('R').and_then(|Each| Each.parse::<usize>().ok())
+
 		{
 			Numbers.push(Number);
 		} else {
 			Violations.push(format!(
 				"named route `{}` is not an R<number> id",
+
 				Row.ID
 			));
 		}
@@ -66,6 +69,7 @@ pub fn Fn() -> Result<(), String> {
 		if !matches!(Row.Status.as_str(), "Valid" | "Invalid" | "Gate") {
 			Violations.push(format!(
 				"named route `{}` has unknown status `{}`",
+
 				Row.ID, Row.Status
 			));
 		}
@@ -81,8 +85,11 @@ pub fn Fn() -> Result<(), String> {
 
 		let Combination = Validate_Combination(
 			&Row.Shell,
+
 			&Row.Workbench,
+
 			&Row.ExtensionHost,
+
 			&Row.Transport,
 		);
 
@@ -120,6 +127,7 @@ pub fn Fn() -> Result<(), String> {
 	} {
 		Violations.push(format!(
 			"named route ids are not the contiguous sequence R1..R{}",
+
 			Numbers.len()
 		));
 	}

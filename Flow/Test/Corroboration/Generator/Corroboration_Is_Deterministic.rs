@@ -8,6 +8,7 @@
 /// Proves the ledger bytes are deterministic across runs and directories.
 #[test]
 fn Fn() {
+
 	let (_Temp_A, Dir_A) = crate::Support::Fixture::Fn();
 
 	let (_Temp_B, Dir_B) = crate::Support::Fixture::Fn();
@@ -20,6 +21,7 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read(Dir_A.join("Corroboration.json")).expect("bytes"),
+
 		std::fs::read(Dir_B.join("Corroboration.json")).expect("bytes")
 	);
 }
@@ -27,6 +29,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Corroboration, RouteState};

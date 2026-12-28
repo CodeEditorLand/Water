@@ -11,6 +11,7 @@ pub(crate) fn Fn(
 
 	Shape_Methods:&BBTreeMap<String, Vec<String>>,
 ) -> Vec<Method_Row> {
+
 	let Grouped = Hosted::ExtHostRPC::Group::Fn(
 		Rows.iter().map(|Row| Row.Surface.as_str()),
 	);
@@ -49,6 +50,7 @@ pub(crate) fn Fn(
 
 			By_Surface.insert(
 				Surface.clone(),
+
 				Method_Row {
 					Surface,
 					Shape:Shape.clone(),
@@ -65,7 +67,9 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::RPC::{

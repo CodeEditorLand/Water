@@ -8,12 +8,14 @@
 /// and deterministically, while bare schema symbols are pruned and ignored.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Path = Dir.path().join("Dictionary.json");
 
 	Hosted::JSON::Write::Fn(
 		&Path,
+
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/tasks/fetchTasks",
@@ -27,6 +29,7 @@ fn Fn() {
 
 	Hosted::JSON::Write::Fn(
 		&Dir.path().join("Coverage.json"),
+
 		&json!({
 			"observed": [
 				"VSCodeAPI/comments/createCommentController",
@@ -54,33 +57,43 @@ fn Fn() {
 
 	assert_eq!(
 		Surfaces,
+
 		vec![
 			"ExtHostRPC/MainThreadChatAgentsShape2",
+
 			"VSCodeAPI/comments/createCommentController",
+
 			"VSCodeAPI/env/openExternal",
+
 			"VSCodeAPI/tasks/fetchTasks"
 		]
 	);
 
 	assert_eq!(
 		Input::Dictionary::Augment::Fn(Dir.path()).expect("augment again"),
+
 		4
 	);
 
 	assert_eq!(
 		std::fs::read(&Path).expect("read dictionary bytes again"),
+
 		First,
+
 		"repeated dictionary augmentation must be byte-identical"
 	);
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use Core::{
 	Input,
 	Join,
 	Surface::{self, Identity::Kind},
 };
+
 use Schema::Schema::{
 	API,
 	Shape::{

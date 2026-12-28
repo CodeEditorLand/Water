@@ -8,6 +8,7 @@
 /// Checks that repeated runs produce identical values and output bytes.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -30,11 +31,13 @@ fn Fn() {
 
 	assert_eq!(
 		First,
+
 		Coverage::Fn(&Dir, &Root.path().join("Missing")).expect("second run")
 	);
 
 	assert_eq!(
 		FirstText,
+
 		std::fs::read_to_string(Dir.join("Coverage.json"))
 			.expect("second file")
 	);
@@ -45,10 +48,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use tempfile::TempDir;
+
 use Coverage::Coverage;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

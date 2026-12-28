@@ -15,6 +15,7 @@
 /// `diagnostics.json`; uses `(0, 0)` without a file or position and records
 /// the file name only.
 pub(super) fn Fn(Diagnostic:&Diagnostic) -> serde_json::Value {
+
 	let File = Diagnostic.file();
 
 	let (Line, Col) = match (&File, Diagnostic.pos()) {

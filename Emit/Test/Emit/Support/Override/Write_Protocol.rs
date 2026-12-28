@@ -7,6 +7,7 @@
 
 /// Writes `<WaterDir>/Protocol.json` with the given text.
 pub(crate) fn Fn(WaterDir:&Path, Text:&str) {
+
 	std::fs::write(WaterDir.join("Protocol.json"), Text)
 		.expect("write protocol");
 }
@@ -14,4 +15,5 @@ pub(crate) fn Fn(WaterDir:&Path, Text:&str) {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

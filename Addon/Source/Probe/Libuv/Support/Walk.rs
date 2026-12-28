@@ -7,6 +7,7 @@ pub(in crate::Probe::Libuv) unsafe extern "C" fn Fn(
 
 	Arg:*mut c_void,
 ) {
+
 	if Handle.is_null() || Arg.is_null() {
 		return;
 	}

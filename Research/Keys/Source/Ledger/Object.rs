@@ -17,6 +17,7 @@ pub fn Fn<'a>(
 
 	Label:&str,
 ) -> Result<&'a Map<String, Value>, String> {
+
 	Doc.get(Key).and_then(Value::as_object).ok_or_else(|| {
 		format!("Ledger_Malformed: {Label}: `{Key}` must be an object")
 	})

@@ -8,11 +8,14 @@
 /// Checks that a non-schema map `surface` field is refused before writing.
 #[test]
 fn Fn() {
+
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"exact",
 		)],
+
 		Some(&["VSCodeAPI/languages/registerHoverProvider"]),
 	);
 
@@ -22,8 +25,10 @@ fn Fn() {
 
 	std::fs::write(
 		&MapPath,
+
 		Text.replace(
 			"\"surface\": \"VSCodeAPI/languages/registerHoverProvider\"",
+
 			"\"surface\": \"BogusSurface\"",
 		),
 	)
@@ -33,6 +38,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Non_Schema_Surface:BogusSurface"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -44,4 +50,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

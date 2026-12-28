@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Out = tempfile::tempdir().expect("temp out");
 
 	crate::Support::Write_Dictionary::Fn(Out.path());
@@ -23,6 +24,7 @@ fn Fn() {
 
 	let Shape = crate::Support::Surface::Fn(
 		&Value,
+
 		"ExtHostRPC/ExtHostAuthenticationShape",
 	);
 
@@ -34,6 +36,7 @@ fn Fn() {
 
 	assert_eq!(
 		Shape["Witness"],
+
 		serde_json::json!(["ExtHostRPC/ExtHostAuthenticationShape"])
 	);
 
@@ -49,11 +52,13 @@ fn Fn() {
 
 	assert!(
 		!Shape["Reason"].as_str().unwrap_or("").is_empty(),
+
 		"route row reason must be non-empty"
 	);
 
 	assert!(
 		!Node["Reason"].as_str().unwrap_or("").is_empty(),
+
 		"node row reason must be non-empty"
 	);
 }

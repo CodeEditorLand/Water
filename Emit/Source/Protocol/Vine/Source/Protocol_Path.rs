@@ -7,6 +7,7 @@
 
 /// Walks ancestors of `Vine` for the VS Code protocol source.
 pub(crate) fn Fn(Vine:&Path) -> Option<PathBuf> {
+
 	let mut Current = Some(Vine);
 
 	while let Some(Dir) = Current {

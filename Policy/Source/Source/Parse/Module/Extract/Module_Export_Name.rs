@@ -8,6 +8,7 @@
 pub(in crate::Source::Parse::Module) fn Fn(
 	Name:&Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName<'_>,
 ) -> String {
+
 	match Name {
 		Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName::IdentifierName(ID) => {
 			ID.name.to_string()
@@ -28,6 +29,7 @@ pub(in crate::Source::Parse::Module) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -66,6 +68,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

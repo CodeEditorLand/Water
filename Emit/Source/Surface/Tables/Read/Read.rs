@@ -6,6 +6,7 @@
 
 /// Reads every optional table artifact before any file is written.
 pub fn Fn(WaterDir:&Path) -> Result<Tables, String> {
+
 	let Policy = Policy_Rows(WaterDir)?;
 
 	let Shortcuts = Shortcut_Rows(WaterDir)?;
@@ -18,7 +19,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Tables, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::{

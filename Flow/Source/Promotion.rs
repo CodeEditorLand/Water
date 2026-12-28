@@ -50,6 +50,7 @@ mod Target_Dir;
 /// corroborated row exists, or the rewritten ledger fails
 /// `RouteState::Check::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
+
 	let Target = Target_Dir::Fn(WaterDir);
 
 	let Gate = Coverage::Coverage::Gate::Check::Fn(&Target)
@@ -86,6 +87,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 				.get("Surface")
 				.and_then(|Item| Item.as_str())
 				.filter(|Item| !Item.trim().is_empty())
+
 			else {
 				continue;
 			};
@@ -138,6 +140,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 						.get("Product")
 						.and_then(|Item| Item.as_bool())
 						.unwrap_or(false))
+
 				{
 					return Err(format!(
 						"Promotion refused: ProductTile_Invalid: {Surface}"
@@ -162,8 +165,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 			RouteState::Switch::Promote::Fn(
 				State,
+
 				State::ProductTile,
+
 				true,
+
 				true,
 			)
 			.map_err(|Error| format!("Promotion refused: {Error}"))?;
@@ -222,6 +228,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 					.and_then(|Part| Part.as_str())
 					.unwrap_or("")
 					.to_string(),
+
 				Item.get("From")
 					.and_then(|Part| Part.as_str())
 					.unwrap_or("")
@@ -254,6 +261,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
 
 use crate::{RouteState, RouteState::State::Enum as State};

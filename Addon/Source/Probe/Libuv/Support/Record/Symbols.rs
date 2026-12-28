@@ -3,6 +3,7 @@
 /// Resolved libuv function table.
 #[derive(Clone, Copy)]
 pub(in crate::Probe::Libuv) struct Struct {
+
 	pub(in crate::Probe::Libuv) DefaultLoop:Default_Loop_Fn::Type,
 
 	pub(in crate::Probe::Libuv) Walk:Walk_Fn::Type,

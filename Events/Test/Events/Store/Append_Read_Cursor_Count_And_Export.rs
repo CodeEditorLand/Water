@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().unwrap();
 
 	let File = Dir.path().join("Harness").join("Events.redb");
@@ -26,12 +27,15 @@ fn Fn() {
 		Store
 			.Append(
 				First,
+
 				&[
 					crate::Support::Row::Fn("A", 1),
+
 					crate::Support::Row::Fn("B", 1)
 				]
 			)
 			.unwrap(),
+
 		vec![0, 1]
 	);
 

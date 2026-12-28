@@ -6,6 +6,7 @@
 //!   contract applies.
 
 impl Struct {
+
 	/// The child's process id while still owned.
 	pub fn ID(&self) -> Option<u32> {
 		self.Inner.as_ref().map(|Child| Child.id())

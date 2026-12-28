@@ -14,6 +14,7 @@ pub fn Fn(
 
 	Artifacts:&[String],
 ) -> String {
+
 	serde_json::to_string_pretty(&super::Document::Fn(Selection, Artifacts))
 		.unwrap_or_default()
 }

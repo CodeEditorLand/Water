@@ -3,5 +3,6 @@
 /// An empty list formats as the empty string.
 #[test]
 fn Fn() {
+
 	assert_eq!(super::super::Format::Fn(&[]), "");
 }

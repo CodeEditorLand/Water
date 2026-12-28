@@ -12,5 +12,6 @@
 
 /// Returns the canonical route/variant rows.
 pub fn Fn() -> Vec<Policy::RouteRecord::Row::Struct> {
+
 	Policy::RouteRecord::Rows::Fn()
 }

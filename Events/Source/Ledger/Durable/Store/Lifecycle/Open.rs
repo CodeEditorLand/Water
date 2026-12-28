@@ -14,6 +14,7 @@
 //! - The `.redb` file is a JSON-lines journal, not a redb database.
 
 impl Struct {
+
 	/// Opens or creates the ledger at `Path`, replaying any journal lines.
 	pub fn Open(Path:&FSPath) -> Result<Self, String> {
 		if let Some(Parent) = Path.parent() {

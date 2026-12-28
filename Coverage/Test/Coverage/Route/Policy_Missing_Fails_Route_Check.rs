@@ -10,6 +10,7 @@
 /// sample.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -18,6 +19,7 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Policy::Fn(
 		&Dir,
+
 		&["VSCodeAPI/tasks/fetchTasks", "VSCodeAPI/tasks/registerTaskProvider"],
 	);
 
@@ -28,11 +30,13 @@ fn Fn() {
 		Value
 			.pointer("/route/counts/policyMissing")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/route/policyMissing"),
+
 		vec!["VSCodeAPI/languages/registerHoverProvider"]
 	);
 
@@ -43,6 +47,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("VSCodeAPI/languages/registerHoverProvider"),
+
 		"unexpected error: {Error}"
 	);
 }
@@ -50,10 +55,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use tempfile::TempDir;
+
 use Coverage::Coverage;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

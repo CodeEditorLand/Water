@@ -9,6 +9,7 @@
 /// URLs, drops page and URL-less entries, and deduplicates URLs.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Ready::Inspector::Filter::Fn(&serde_json::json!([
 			{
@@ -44,8 +45,10 @@ fn Fn() {
 				"webSocketDebuggerUrl":"ws://127.0.0.1:9230/devtools/page/5"
 			}
 		])),
+
 		vec![
 			"ws://127.0.0.1:9229/devtools/page/1".to_string(),
+
 			"ws://127.0.0.1:9230/devtools/page/5".to_string()
 		]
 	);

@@ -6,6 +6,7 @@
 //!   service interface to its capability channel.
 
 pub fn Fn(Interface:&str) -> Option<&'static str> {
+
 	SERVICE_CHANNELS
 		.iter()
 		.find(|(Name, _)| *Name == Interface)

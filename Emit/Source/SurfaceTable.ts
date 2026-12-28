@@ -1,4 +1,5 @@
 export interface SurfaceRow {
+
 	readonly declared: boolean;
 
 	readonly id: string;
@@ -30,5 +31,6 @@ export const SURFACE_BY_ID: Readonly<Record<SurfaceID, SurfaceRow>> =
 	) as Readonly<Record<SurfaceID, SurfaceRow>>;
 
 export function FindSurface(ID: SurfaceID): SurfaceRow | undefined {
+
 	return SURFACE_BY_ID[ID];
 }

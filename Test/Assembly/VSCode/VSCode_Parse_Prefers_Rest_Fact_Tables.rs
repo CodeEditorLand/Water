@@ -10,6 +10,7 @@
 /// published.
 #[test]
 fn Fn() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("WaterFactsFixture-{}", std::process::id()));
 
@@ -36,6 +37,7 @@ fn Fn() {
 
 	Store::Upstream::VSCodeDTS::Write(
 		&Store_Path,
+
 		&[Store::Upstream::VSCodeDTS::Type {
 			Key:"vscode-dts".to_string(),
 
@@ -50,6 +52,7 @@ fn Fn() {
 
 	Store::Upstream::VSCodeDTSSurface::Write(
 		&Store_Path,
+
 		&[
 			Store::Upstream::VSCodeDTSSurface::Type {
 				Index:0,
@@ -58,6 +61,7 @@ fn Fn() {
 
 				Name:"openTextDocument".to_string(),
 			},
+
 			Store::Upstream::VSCodeDTSSurface::Type {
 				Index:1,
 
@@ -73,11 +77,13 @@ fn Fn() {
 
 	ShapeMethods.insert(
 		"MainThreadCommandsShape".to_string(),
+
 		vec!["$executeCommand".to_string()],
 	);
 
 	Store::Upstream::VSCodeProtocolInventory::Write(
 		&Store_Path,
+
 		&[Store::Upstream::VSCodeProtocolInventory::Type {
 			Key:"protocol".to_string(),
 
@@ -101,12 +107,14 @@ fn Fn() {
 
 	Store::Upstream::VSCodeProtocolShape::Write(
 		&Store_Path,
+
 		&[
 			Store::Upstream::VSCodeProtocolShape::Type {
 				Name:"MainThreadCommandsShape".to_string(),
 
 				Methods:vec!["$executeCommand".to_string()],
 			},
+
 			Store::Upstream::VSCodeProtocolShape::Type {
 				Name:"ExtHostWorkspaceShape".to_string(),
 
@@ -118,6 +126,7 @@ fn Fn() {
 
 	Store::Upstream::VSCodeProtocolMethod::Write(
 		&Store_Path,
+
 		&[Store::Upstream::VSCodeProtocolMethod::Type {
 			Owner:"MainThreadCommandsShape".to_string(),
 
@@ -150,6 +159,7 @@ fn Fn() {
 
 	Store::Upstream::VSCodeSchemaMeta::Write(
 		&Store_Path,
+
 		&[Store::Upstream::VSCodeSchemaMeta::Type {
 			Key:"schema".to_string(),
 
@@ -166,6 +176,7 @@ fn Fn() {
 
 	Store::Upstream::VSCodeSchemaMethod::Write(
 		&Store_Path,
+
 		&[Store::Upstream::VSCodeSchemaMethod::Type {
 			Owner:"languages".to_string(),
 
@@ -205,6 +216,7 @@ fn Fn() {
 
 	Store::Upstream::VSCodeSchemaAPI::Write(
 		&Store_Path,
+
 		&[Store::Upstream::VSCodeSchemaAPI::Type {
 			Index:0,
 
@@ -237,27 +249,36 @@ fn Fn() {
 
 	assert_eq!(
 		Report.Protocol.Shape_Names,
+
 		vec![
 			"MainThreadCommandsShape".to_string(),
+
 			"ExtHostWorkspaceShape".to_string(),
 		]
 	);
 
 	assert_eq!(
 		Report.Protocol.Shape_Signatures.iter().count(),
+
 		2,
+
 		"both shapes keep their parsed signature rows"
 	);
 
 	for ID in [
 		"VSCodeAPI/workspace/openTextDocument",
+
 		"VSCodeAPI/env/appName",
+
 		"VSCodeAPI/languages/registerHoverProvider",
+
 		"VSCodeAPI/comments/createCommentController",
+
 		"ExtHostRPC/MainThreadCommandsShape",
 	] {
 		assert!(
 			Report.Fabric.Port.iter().any(|Item| Item.ID == ID),
+
 			"missing port {ID}"
 		);
 	}
@@ -287,5 +308,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

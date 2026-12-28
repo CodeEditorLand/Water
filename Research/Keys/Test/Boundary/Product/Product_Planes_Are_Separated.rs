@@ -8,6 +8,7 @@
 /// Proves the real product planes are separated from research keys.
 #[test]
 fn Fn() {
+
 	let Report = Boundary::Check::Fn(&crate::Support::Land_Root::Fn())
 		.expect("boundary gate must pass");
 
@@ -15,6 +16,7 @@ fn Fn() {
 	{
 		assert!(
 			Report.ProductCrates.iter().any(|Each| Each == Name),
+
 			"product crate {Name} must be scanned"
 		);
 	}
@@ -27,8 +29,10 @@ fn Fn() {
 
 	assert_eq!(
 		Report.ResearchArtifacts,
+
 		vec![
 			"Element/Water/Research/Keys/Keys.json".to_owned(),
+
 			"Element/Water/Research/Keys/Keys.rs".to_owned(),
 		]
 	);
@@ -38,6 +42,7 @@ fn Fn() {
 			.ResearchArtifacts
 			.iter()
 			.all(|Each| Each.starts_with("Element/Water/Research/Keys/")),
+
 		"research artifacts must stay under Research/Keys"
 	);
 }

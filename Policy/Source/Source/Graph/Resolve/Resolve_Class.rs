@@ -14,6 +14,7 @@ pub(in crate::Source::Graph) fn Fn(
 
 	Depth:usize,
 ) -> Option<(String, String)> {
+
 	if Depth > 8 {
 		return None;
 	}
@@ -28,6 +29,7 @@ pub(in crate::Source::Graph) fn Fn(
 		for Parent in Extends {
 			if let Some(Found) =
 				Resolve_Class(Module_Path, Parent, Modules, Depth + 1)
+
 			{
 				return Some(Found);
 			}
@@ -38,12 +40,16 @@ pub(in crate::Source::Graph) fn Fn(
 		if !Import.Namespace {
 			if let Some(Target_Path) =
 				Resolve_Import_Path(Module_Path, &Import.Source)
+
 			{
 				if Modules.contains_key(&Target_Path) {
 					if let Some(Found) = Resolve_Class(
 						&Target_Path,
+
 						&Import.Imported,
+
 						Modules,
+
 						Depth + 1,
 					) {
 						return Some(Found);
@@ -57,6 +63,7 @@ pub(in crate::Source::Graph) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,
@@ -101,4 +108,5 @@ use crate::{
 		},
 	},
 };
+
 use self::Fn as Resolve_Class;

@@ -9,6 +9,7 @@
 /// key, method and artifact name.
 #[test]
 fn Fn() {
+
 	let Model = crate::Support::Real_Model::Fn();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -17,6 +18,7 @@ fn Fn() {
 
 	let Generated = Schema::Schema::Parse::Fn(
 		&Dir.path().join("languageFeatures.ts"),
+
 		&Dir.path().join("extHost.api.impl.ts"),
 	)
 	.expect("generated fixture schema parses");
@@ -27,6 +29,7 @@ fn Fn() {
 
 	Map.insert(
 		"hoverProvider".to_string(),
+
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
 	);
 
@@ -37,6 +40,7 @@ fn Fn() {
 
 	Bad.insert(
 		"inventedProvider".to_string(),
+
 		"VSCodeAPI/languages/registerInventedProvider".to_string(),
 	);
 
@@ -58,7 +62,11 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use tempfile::TempDir;
+
 use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
+
 use Hosted::JSON;
+
 use Surface::Surface;

@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Shape:&str,
 ) -> Result<(), String> {
+
 	let Some(Exact) = Shape_Methods.get(Shape) else {
 		return Err(format!(
 			"Naming gate refused: shape `{Shape}` is not in extHost.protocol.ts"

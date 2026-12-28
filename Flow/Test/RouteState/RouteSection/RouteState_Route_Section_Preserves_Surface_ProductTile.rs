@@ -8,6 +8,7 @@
 /// while the full route section is rebuilt, and the ledger stays valid.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Promoted::Fn();
 
 	let Value = RouteState::Fn::Fn(&Dir).expect("route state");
@@ -18,6 +19,7 @@ fn Fn() {
 
 	assert_eq!(
 		Value["routeCounts"],
+
 		json!({
 			"Classified": 999,
 			"DriverCandidate": 172,
@@ -28,16 +30,19 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/observed")["State"],
+
 		json!("ProductTile")
 	);
 
 	assert_eq!(
 		crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/observed")["Product"],
+
 		json!(true)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Row::Fn(&Value, "VSCodeAPI/policyCandidate")["State"],
+
 		json!("DriverCandidate")
 	);
 
@@ -47,6 +52,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

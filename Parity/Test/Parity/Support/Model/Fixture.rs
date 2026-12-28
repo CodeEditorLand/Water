@@ -7,6 +7,7 @@
 
 /// Base fixture: schema, dictionary and reverse stubs, no events.
 pub fn Fn() -> TempDir {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -23,10 +24,15 @@ pub fn Fn() -> TempDir {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

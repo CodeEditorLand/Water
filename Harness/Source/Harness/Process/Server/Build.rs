@@ -17,6 +17,7 @@
 /// read, and `Server_Build_Failed: <message>` when `Rest::Server::Run::Fn::Fn`
 /// fails.
 pub async fn Fn(RestRoot:&Path) -> Result<(), String> {
+
 	if !RestRoot.is_dir() {
 		return Err("Rest_Directory_Missing".into());
 	}

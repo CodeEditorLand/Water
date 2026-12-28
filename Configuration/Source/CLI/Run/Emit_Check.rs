@@ -14,6 +14,7 @@
 //!   tree is not a difference.
 
 pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
+
 	let Temp = std::env::temp_dir()
 		.join(format!("water-emit-check-{}", std::process::id()));
 
@@ -111,12 +112,16 @@ pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 	if Emit::Emit::Override_Root::Fn(WaterDir).is_dir() {
 		if let (Some(Real), Some(Fake)) = (
 			Emit::Tree::Override::Fn(Mountain, "Mountain"),
+
 			Emit::Tree::Override::Fn(&TempMountain, "Mountain"),
 		) {
 			super::Compare_Tree::Fn(
 				"Mountain/Override",
+
 				&Fake,
+
 				&Real,
+
 				&mut Diff,
 			)?;
 		}
@@ -140,7 +145,9 @@ pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 		false => {
 			Err(format!(
 				"emit tree differs from the generator ({}): {}",
+
 				Diff.len(),
+
 				Diff.join(", ")
 			))
 		},

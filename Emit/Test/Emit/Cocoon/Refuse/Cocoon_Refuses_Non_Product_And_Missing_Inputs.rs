@@ -9,6 +9,7 @@
 /// inputs before writing.
 #[test]
 fn Fn() {
+
 	let Root = TempDir::new().expect("temp");
 
 	let Cocoon = Root.path().join("Element/Cocoon");
@@ -27,6 +28,7 @@ fn Fn() {
 
 	std::fs::write(
 		&Route,
+
 		Original
 			.replace("\"State\": \"ProductTile\"", "\"State\": \"Observed\""),
 	)
@@ -37,6 +39,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("RouteState_Invalid:non_product:"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -63,6 +66,7 @@ fn Fn() {
 		Error.contains(
 			"Policy_Missing:ExtHostRPC/MainThreadLanguageModelToolsShape"
 		),
+
 		"unexpected error: {Error}"
 	);
 
@@ -89,6 +93,7 @@ fn Fn() {
 	assert!(
 		Error.contains("Protocol_Invalid:empty_proxyOrder")
 			|| Error.contains("Protocol_Invalid:shapeMethods"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -98,4 +103,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

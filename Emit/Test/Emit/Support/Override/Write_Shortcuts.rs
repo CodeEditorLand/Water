@@ -7,6 +7,7 @@
 
 /// Writes `<WaterDir>/Shortcuts.json` with the given text.
 pub(crate) fn Fn(WaterDir:&Path, Text:&str) {
+
 	std::fs::write(WaterDir.join("Shortcuts.json"), Text)
 		.expect("write shortcuts");
 }
@@ -14,4 +15,5 @@ pub(crate) fn Fn(WaterDir:&Path, Text:&str) {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

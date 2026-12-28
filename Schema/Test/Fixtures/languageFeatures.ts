@@ -15,6 +15,7 @@
 
 /** Language-feature registries and notebook-type resolver hook of the fixture workbench service. */
 export interface ILanguageFeaturesService {
+
 	/** Nominal brand that keeps this interface structurally distinct. */
 	readonly _serviceBrand: undefined;
 

@@ -16,6 +16,7 @@ pub(in crate::Source::Graph) fn Fn(
 
 	Receiver:&str,
 ) -> Option<String> {
+
 	if let Some(Key) = Function.Proxy_Bindings.get(Receiver) {
 		return Some(Key.clone());
 	}
@@ -46,6 +47,7 @@ pub(in crate::Source::Graph) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

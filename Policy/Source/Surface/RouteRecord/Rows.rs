@@ -10,6 +10,7 @@
 //!   Rows are sorted by `ID` and no configuration is discarded.
 
 pub fn Fn() -> Vec<Row> {
+
 	let mut Out:Vec<Row> = Named_Rows();
 
 	for Shell in SHELLS {
@@ -22,12 +23,16 @@ pub fn Fn() -> Vec<Row> {
 					let (Status, Reason) =
 						match Validate_Combination(
 							Shell,
+
 							Workbench,
+
 							ExtensionHost,
+
 							Transport,
 						) {
 							Ok(()) => (
 								"Valid".to_string(),
+
 								"valid route combination under Route-Matrix \
 								 invariants"
 									.to_string(),
@@ -39,6 +44,7 @@ pub fn Fn() -> Vec<Row> {
 					Out.push(Row {
 						ID:format!(
 							"Combination/{}/{}/{}/{}",
+
 							Shell, Workbench, ExtensionHost, Transport
 						),
 						Kind:"Combination".to_string(),
@@ -85,23 +91,36 @@ pub fn Fn() -> Vec<Row> {
 	for (Name, Implied) in OVERLAYS {
 		let (
 			Route,
+
 			Shell,
+
 			Workbench,
+
 			ExtensionHost,
+
 			Transport,
+
 			Compile,
+
 			Reason,
 		) = match Implied.and_then(Preset) {
 			Some((Shell, Workbench, ExtensionHost, Transport, Compile)) => {
 				(
 					Implied.unwrap_or("Unchanged").to_string(),
+
 					Shell.to_string(),
+
 					Workbench.to_string(),
+
 					ExtensionHost.to_string(),
+
 					Transport.to_string(),
+
 					Compile.to_string(),
+
 					format!(
 						"route-relevant overlay maps to preset {}; preserved",
+
 						Implied.unwrap_or("")
 					),
 				)
@@ -110,11 +129,17 @@ pub fn Fn() -> Vec<Row> {
 			None => {
 				(
 					"Unchanged".to_string(),
+
 					String::new(),
+
 					String::new(),
+
 					String::new(),
+
 					String::new(),
+
 					String::new(),
+
 					"tier-only overlay; route unchanged; preserved".to_string(),
 				)
 			},
@@ -141,6 +166,7 @@ pub fn Fn() -> Vec<Row> {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::Surface::RouteRecord::{

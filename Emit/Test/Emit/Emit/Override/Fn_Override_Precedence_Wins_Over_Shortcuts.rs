@@ -10,6 +10,7 @@
 /// inherits the shortcut `Native`.
 #[test]
 fn Fn() {
+
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -17,13 +18,16 @@ fn Fn() {
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(A, "exact"),
+
 			crate::Support::Fixture::Row::Fn(B, "exact"),
 		],
+
 		Some(&[A, B]),
 	);
 
 	crate::Support::Override::Write_Shortcuts::Fn(
 		&WaterDir,
+
 		&format!(
 			r#"{{
   "counts": {{ "entries": 2, "proposed": 2 }},
@@ -47,6 +51,7 @@ fn Fn() {
 
 	crate::Support::Override::Write_Overrides::Fn(
 		&WaterDir,
+
 		&format!(
 			"pub const OVERRIDES:&[Row] = &[\nRow {{ Surface: \"{A}\", \
 			 Provider: \"Discard\", State: \"Override\" }},\nRow {{ Surface: \
@@ -68,6 +73,7 @@ fn Fn() {
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"ProductTile\""
 		))),
+
 		"{SurfacesText}"
 	);
 
@@ -76,6 +82,7 @@ fn Fn() {
 			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"ProductTile\""
 		))),
+
 		"{SurfacesText}"
 	);
 
@@ -83,6 +90,7 @@ fn Fn() {
 		SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Handler{{Surface:\"{A}\",Kind:\"pure\",Args:\"a\",Result:\"r\",}}"
 		))),
+
 		"shortcut promotion keeps the Native handler: {SurfacesText}"
 	);
 
@@ -90,6 +98,7 @@ fn Fn() {
 		SurfacesFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Handler{{Surface:\"{B}\",Kind:\"pure\",Args:\"b\",Result:\"s\",}}"
 		))),
+
 		"{SurfacesText}"
 	);
 
@@ -109,6 +118,7 @@ fn Fn() {
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
 			 Provider:\"Discard\",State:\"Override\""
 		))),
+
 		"{OverrideText}"
 	);
 
@@ -117,6 +127,7 @@ fn Fn() {
 			"Row{{Surface:\"{B}\",Tile:\"Mountain/{B}\",Match:\"exact\",\
 			 Provider:\"Native\",State:\"Override\""
 		))),
+
 		"{OverrideText}"
 	);
 
@@ -126,4 +137,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

@@ -9,15 +9,19 @@
 /// entries.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	assert_eq!(
 		Schema::Operation::Fn::Fn(
 			&crate::Support::Real_Features::Fn(),
+
 			&crate::Support::Real_ExtHost::Fn(),
+
 			Dir.path()
 		)
 		.expect("Schema.json written"),
+
 		32 + 1 + 35
 	);
 
@@ -121,6 +125,7 @@ fn Fn() {
 			.and_then(|Each| Each.as_array())
 			.expect("types interfaces")
 			.len(),
+
 		306
 	);
 
@@ -130,6 +135,7 @@ fn Fn() {
 			.and_then(|Each| Each.as_array())
 			.expect("types classes")
 			.len(),
+
 		123
 	);
 
@@ -139,6 +145,7 @@ fn Fn() {
 			.and_then(|Each| Each.as_array())
 			.expect("types enums")
 			.len(),
+
 		65
 	);
 
@@ -148,6 +155,7 @@ fn Fn() {
 			.and_then(|Each| Each.as_array())
 			.expect("types aliases")
 			.len(),
+
 		20
 	);
 
@@ -157,6 +165,7 @@ fn Fn() {
 			.and_then(|Each| Each.as_array())
 			.expect("types events")
 			.len(),
+
 		55
 	);
 
@@ -166,6 +175,7 @@ fn Fn() {
 			.and_then(|Each| Each.as_array())
 			.expect("types namespaces")
 			.len(),
+
 		15
 	);
 
@@ -175,6 +185,7 @@ fn Fn() {
 			.and_then(|Each| Each.as_array())
 			.expect("types variables")
 			.len(),
+
 		93
 	);
 
@@ -184,6 +195,7 @@ fn Fn() {
 			.and_then(|Each| Each.as_array())
 			.expect("types functions")
 			.len(),
+
 		156
 	);
 }

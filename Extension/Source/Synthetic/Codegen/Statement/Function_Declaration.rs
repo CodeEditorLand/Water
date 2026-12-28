@@ -14,11 +14,14 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Statement<'a> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	let Params = FormalParameters::boxed(
 		SPAN,
+
 		FormalParameterKind::FormalParameter,
+
 		{
 			let Eliminated:Syntactic::TypeScript::Oxc::Vec<
 				'a,
@@ -27,7 +30,9 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 			Eliminated
 		},
+
 		None,
+
 		&Builder,
 	);
 
@@ -40,6 +45,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	let Body = FunctionBody::boxed(
 		SPAN,
+
 		{
 			let Eliminated:Syntactic::TypeScript::Oxc::Vec<
 				'a,
@@ -48,7 +54,9 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 			Eliminated
 		},
+
 		Body_Statements,
+
 		&Builder,
 	);
 
@@ -56,16 +64,27 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Statement::new_function_declaration(
 		SPAN,
+
 		FunctionType::FunctionDeclaration,
+
 		Some(ID),
+
 		false,
+
 		false,
+
 		false,
+
 		None,
+
 		None,
+
 		Params,
+
 		None,
+
 		Some(Body),
+
 		&Builder,
 	)
 }

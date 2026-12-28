@@ -11,6 +11,7 @@ pub(super) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> String {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	let mut Body:Syntactic::TypeScript::Oxc::Vec<'a, Statement<'a>> =
@@ -22,22 +23,33 @@ pub(super) fn Fn<'a>(
 
 	let Comments:Syntactic::TypeScript::Oxc::Vec<
 		'a,
+
 		Syntactic::TypeScript::Oxc::Ast::ast::Comment,
+
 	> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	let Directives:Syntactic::TypeScript::Oxc::Vec<
 		'a,
+
 		Syntactic::TypeScript::Oxc::Ast::ast::Directive<'a>,
+
 	> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 	let Program = Program::new(
 		SPAN,
+
 		SourceType::cjs(),
+
 		"",
+
 		Comments,
+
 		None,
+
 		Directives,
+
 		Body,
+
 		&Builder,
 	);
 
@@ -71,4 +83,5 @@ use Syntactic::TypeScript::Oxc::{
 	SPAN,
 	SourceType,
 };
+
 use Schema::Schema::Shape::{Method::Struct as Method, Model::Struct as Model};

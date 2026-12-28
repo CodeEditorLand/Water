@@ -7,6 +7,7 @@
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Struct {
+
 	/// Node id used in the graph.
 	pub ID:String,
 
@@ -21,6 +22,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{
@@ -43,4 +45,5 @@ use crate::Contract::Model::{
 		Input_Digest::Struct as Input_Digest,
 	},
 };
+
 use self::Struct as Symbol;

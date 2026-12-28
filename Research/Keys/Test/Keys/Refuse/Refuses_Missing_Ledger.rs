@@ -8,6 +8,7 @@
 /// Proves a missing ledger is refused with `Ledger_Missing`.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Error = Keys::Entry::Fn::Fn(Dir.path())
@@ -21,4 +22,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use ResearchKeys::{Keys, Row::Row};

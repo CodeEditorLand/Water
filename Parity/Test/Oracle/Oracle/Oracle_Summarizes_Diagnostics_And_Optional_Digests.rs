@@ -9,6 +9,7 @@
 /// recorded.
 #[test]
 fn Fn() {
+
 	let (_Root, Editor, Water) = crate::Support::Fixture::Fn();
 
 	let Rows:Vec<Value> = (0..70)
@@ -27,6 +28,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Water.join("diagnostics.json"),
+
 		&json!({
 			"count": 70,
 			"diagnostics": Rows,
@@ -43,6 +45,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Water.join("Parity.json"),
+
 		&json!({ "status": "Not_Proven" }),
 	)
 	.expect("write Parity.json");
@@ -58,6 +61,7 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "diagnosticsPresent"),
+
 		Some(1)
 	);
 
@@ -71,11 +75,13 @@ fn Fn() {
 
 	assert_eq!(
 		Diagnostics.get("truncated").and_then(Value::as_bool),
+
 		Some(true)
 	);
 
 	assert_eq!(
 		Diagnostics.get("rows").and_then(Value::as_array).map(Vec::len),
+
 		Some(64)
 	);
 
@@ -85,6 +91,7 @@ fn Fn() {
 
 	assert_eq!(
 		Diagnostics.get("digest").and_then(Value::as_str),
+
 		Some(Diagnostics_Digest.as_str())
 	);
 
@@ -92,11 +99,13 @@ fn Fn() {
 
 	assert_eq!(
 		Digests.get("diagnostics").and_then(Value::as_str),
+
 		Some(Diagnostics_Digest.as_str())
 	);
 
 	assert_eq!(
 		Digests.get("policy").and_then(Value::as_str),
+
 		Some(
 			Hosted::Digest::File::Fn(&Water.join("Policy.json"))
 				.expect("policy digest")
@@ -106,6 +115,7 @@ fn Fn() {
 
 	assert_eq!(
 		Digests.get("events").and_then(Value::as_str),
+
 		Some(
 			Hosted::Digest::File::Fn(&Events).expect("events digest").as_str()
 		)
@@ -113,6 +123,7 @@ fn Fn() {
 
 	assert_eq!(
 		Digests.get("parity").and_then(Value::as_str),
+
 		Some(
 			Hosted::Digest::File::Fn(&Water.join("Parity.json"))
 				.expect("parity digest")
@@ -122,6 +133,7 @@ fn Fn() {
 
 	assert_eq!(
 		JSON::Read::Fn(&Water.join("receipts/Oracle.json")).expect("receipt"),
+
 		Value
 	);
 }
@@ -129,6 +141,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity::Oracle;
+
 use Hosted::JSON;

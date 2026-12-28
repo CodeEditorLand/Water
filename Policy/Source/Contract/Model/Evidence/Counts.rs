@@ -8,6 +8,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Total number of surfaces.
 	pub Total:usize,
 
@@ -22,6 +23,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{

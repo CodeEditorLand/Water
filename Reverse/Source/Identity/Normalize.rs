@@ -14,6 +14,7 @@
 
 /// Normalizes a port to an exact declared surface, when one matches.
 pub fn Fn(Port:&str, Symbols:&BBTreeSet<String>) -> Option<String> {
+
 	Core::Surface::Name::Normalize::Fn(Port, Symbols)
 }
 

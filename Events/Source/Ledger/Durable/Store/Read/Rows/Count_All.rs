@@ -10,6 +10,7 @@
 //! - Counts the in-memory table length; no journal replay.
 
 impl Struct {
+
 	/// Number of rows stored across every session.
 	pub fn Count_All(&self) -> usize { self.Events.len() }
 }

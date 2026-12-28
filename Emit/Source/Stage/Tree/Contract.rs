@@ -14,6 +14,7 @@
 
 /// One Element's Generated/Override tree contract.
 pub struct Struct {
+
 	/// Element name.
 	pub Element:&'static str,
 

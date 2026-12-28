@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().unwrap();
 
 	let File = Dir.path().join("Events.redb");
@@ -22,8 +23,10 @@ fn Fn() {
 		Store
 			.Append(
 				Session,
+
 				&[
 					crate::Support::Row::Fn("A", 7),
+
 					crate::Support::Row::Fn("B", 7),
 				],
 			)
@@ -40,6 +43,7 @@ fn Fn() {
 
 	assert_eq!(
 		Store.Append(Session, &[crate::Support::Row::Fn("C", 7)]).unwrap(),
+
 		vec![2]
 	);
 
@@ -51,6 +55,7 @@ fn Fn() {
 
 	assert_eq!(
 		Store.Register(&crate::Support::MakeMeta::Fn("pid:8")).unwrap(),
+
 		Session + 1
 	);
 }

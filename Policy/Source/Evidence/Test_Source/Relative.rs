@@ -11,6 +11,7 @@
 
 /// Path relative to the Editor root with forward slashes.
 pub fn Fn(Editor:&Path, Path:&Path) -> String {
+
 	Path.strip_prefix(Editor)
 		.unwrap_or(Path)
 		.components()

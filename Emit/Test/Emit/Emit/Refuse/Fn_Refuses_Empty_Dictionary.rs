@@ -8,16 +8,20 @@
 /// Checks `Dictionary_Missing` when the dictionary has no surfaces.
 #[test]
 fn Fn() {
+
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(
 			"VSCodeAPI/window/showInformationMessage",
+
 			"exact",
 		)],
+
 		Some(&[]),
 	);
 
 	assert_eq!(
 		Emit::Emit::Fn(&Mountain, &WaterDir).expect_err("must refuse"),
+
 		"Dictionary_Missing"
 	);
 
@@ -29,4 +33,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

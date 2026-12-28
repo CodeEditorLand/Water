@@ -7,6 +7,7 @@
 
 /// A minimal fabric: four ports and two wires for the rule tests.
 pub fn Fn() -> Fabric::Struct {
+
 	let Port = vec![
 		Port::Struct {
 			ID:"A/Surface".into(),
@@ -21,6 +22,7 @@ pub fn Fn() -> Fabric::Struct {
 
 			Out:vec![],
 		},
+
 		Port::Struct {
 			ID:"B/Boundary".into(),
 
@@ -34,6 +36,7 @@ pub fn Fn() -> Fabric::Struct {
 
 			Out:vec![],
 		},
+
 		Port::Struct {
 			ID:"C/Surface".into(),
 
@@ -47,6 +50,7 @@ pub fn Fn() -> Fabric::Struct {
 
 			Out:vec![],
 		},
+
 		Port::Struct {
 			ID:"D/Capability".into(),
 
@@ -74,6 +78,7 @@ pub fn Fn() -> Fabric::Struct {
 
 			Cost:1,
 		},
+
 		Wire::Struct {
 			From:"B/Boundary".into(),
 
@@ -93,6 +98,7 @@ pub fn Fn() -> Fabric::Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -111,5 +117,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

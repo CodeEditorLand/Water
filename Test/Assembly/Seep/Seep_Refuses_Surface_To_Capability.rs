@@ -8,33 +8,48 @@
 /// Asserts surface-to-capability seep is refused without transport or host.
 #[test]
 fn Fn() {
+
 	let Fabric = crate::Support::Mini::Fn();
 
 	assert_eq!(
 		Seep::Check::Fn(
 			&Fabric,
+
 			"A/Surface",
+
 			"D/Capability",
+
 			"InProcess",
+
 			&["Pass"],
+
 			"flow-1",
+
 			0
 		)
 		.unwrap_err(),
+
 		"Transport_Unavailable"
 	);
 
 	assert_eq!(
 		Seep::Check::Fn(
 			&Fabric,
+
 			"A/Surface",
+
 			"D/Capability",
+
 			"RPCProtocol",
+
 			&["Pass"],
+
 			"flow-1",
+
 			0,
 		)
 		.unwrap_err(),
+
 		"Capability_Needs_Host"
 	);
 }
@@ -42,6 +57,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -60,5 +76,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

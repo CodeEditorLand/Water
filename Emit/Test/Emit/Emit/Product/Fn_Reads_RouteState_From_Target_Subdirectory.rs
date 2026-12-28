@@ -8,10 +8,12 @@
 /// Checks the ledger is also accepted at `<WaterDir>/Target/RouteState.json`.
 #[test]
 fn Fn() {
+
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+
 		Some(&[Surface]),
 	);
 
@@ -21,6 +23,7 @@ fn Fn() {
 
 	std::fs::rename(
 		WaterDir.join("RouteState.json"),
+
 		Target.join("RouteState.json"),
 	)
 	.expect("move route state");
@@ -39,4 +42,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

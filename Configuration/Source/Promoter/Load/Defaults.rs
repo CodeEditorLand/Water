@@ -11,6 +11,7 @@
 
 /// Returns the built-in promoter rules.
 pub fn Fn() -> Vec<crate::Promoter::Rule::Struct> {
+
 	let mut Rules = super::Base::Fn();
 
 	Rules.push(crate::Promoter::Rule::Struct {

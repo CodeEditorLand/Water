@@ -14,6 +14,7 @@
 /// Panics when temporary directories or fixture files cannot be created or
 /// copied.
 pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Common = Root.path().join("Element/Common");
@@ -30,6 +31,7 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 	std::fs::copy(
 		crate::Support::ProviderType_Fixture::Fn(),
+
 		DTO.join("ProviderType.rs"),
 	)
 	.expect("copy ProviderType fixture");
@@ -58,12 +60,14 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 
 	std::fs::copy(
 		Staging.join("languageFeatures.ts"),
+
 		FeaturesDir.join("languageFeatures.ts"),
 	)
 	.expect("copy generated languageFeatures fixture");
 
 	std::fs::copy(
 		Staging.join("extHost.api.impl.ts"),
+
 		ExtHostDir.join("extHost.api.impl.ts"),
 	)
 	.expect("copy generated extHost fixture");
@@ -71,8 +75,10 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 	std::fs::copy(
 		crate::Support::Repo::Fn().join(concat!(
 			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/",
+
 			"api/common/extHost.protocol.ts"
 		)),
+
 		ExtHostDir.join("extHost.protocol.ts"),
 	)
 	.expect("copy extHost.protocol.ts fixture");
@@ -89,7 +95,11 @@ pub fn Fn(Model:&Model) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use tempfile::TempDir;
+
 use Schema::{Fixture, Schema::Shape::Model::Struct as Model};
+
 use Hosted::JSON;
+
 use Surface::Surface;

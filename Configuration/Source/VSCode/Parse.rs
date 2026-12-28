@@ -68,6 +68,7 @@ mod CountDirs;
 /// when `vscode.d.ts` or `extHost.protocol.ts` cannot be read on the fallback
 /// path, or when `Fabric::Enumerate` rejects the generated weave.
 pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
+
 	let (Dts, Methods, API, Protocol) = match Facts::Fn(Repo) {
 		Some(Store) => {
 			let Dts = Dts_From_Store(&Store)?;
@@ -164,6 +165,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	for Method in Methods.iter() {
 		if Known
 			.insert(format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name))
+
 		{
 			Surface.push((Method.Namespace.clone(), Method.Name.clone()));
 		}
@@ -183,6 +185,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 		if Known.insert(format!(
 			"VSCodeAPI/{}/{}",
+
 			Function.Namespace, Function.Name
 		)) {
 			Surface.push((Function.Namespace.clone(), Function.Name.clone()));
@@ -232,6 +235,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	for Entry in Hosted::Walk::Entries::Fn(&Repo.join("extensions")) {
 		let Some(Value) =
 			Hosted::JSON::ReadOptional::Fn(&Entry.join("package.json"))
+
 		else {
 			continue;
 		};
@@ -240,6 +244,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 		if let Some(List) =
 			Value.get("activationEvents").and_then(|Item| Item.as_array())
+
 		{
 			ActivationEvents += List.len();
 		}
@@ -247,24 +252,28 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 		if let Some(Contributes) = Value.get("contributes") {
 			if let Some(List) =
 				Contributes.get("commands").and_then(|Item| Item.as_array())
+
 			{
 				Commands += List.len();
 			}
 
 			if let Some(List) =
 				Contributes.get("languages").and_then(|Item| Item.as_array())
+
 			{
 				Languages += List.len();
 			}
 
 			if let Some(List) =
 				Contributes.get("grammars").and_then(|Item| Item.as_array())
+
 			{
 				Grammars += List.len();
 			}
 
 			if let Some(Map) =
 				Contributes.get("menus").and_then(|Item| Item.as_object())
+
 			{
 				for Item in Map.values() {
 					if let Some(List) = Item.as_array() {
@@ -275,6 +284,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 
 			if let Some(Map) =
 				Contributes.get("views").and_then(|Item| Item.as_object())
+
 			{
 				for Item in Map.values() {
 					if let Some(List) = Item.as_array() {
@@ -417,6 +427,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 	for Port in Port.iter() {
 		Selection.insert(
 			Port.ID.clone(),
+
 			(if Port.Techs.iter().any(|Item| Item == "JS") {
 				"JS"
 			} else if Port.Techs.iter().any(|Item| Item == "Node") {
@@ -462,6 +473,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 fn Dts_From_Store(
 	Store:&Path,
 ) -> Result<Schema::Schema::Inventory::Dts::Struct, String> {
+
 	let Row = Store::Upstream::VSCodeDTS::Read(Store)?
 		.into_iter()
 		.next()
@@ -488,6 +500,7 @@ fn Dts_From_Store(
 fn Protocol_From_Store(
 	Store:&Path,
 ) -> Result<Schema::Schema::Inventory::Protocol::Struct, String> {
+
 	let Fact = Store::Upstream::VSCodeProtocol::Read(Store)?;
 
 	let Inventory = &Fact.Inventory;
@@ -500,13 +513,17 @@ fn Protocol_From_Store(
 
 	let mut Shape_Signatures:BBTreeMap<
 		String,
+
 		Schema::Schema::Protocol::Shape::Shape::Struct,
+
 	> = BBTreeMap::new();
 
 	for Shape in &Fact.Shapes {
 		let mut Methods:BBTreeMap<
 			String,
+
 			Schema::Schema::Protocol::Shape::Host_Method::Struct,
+
 		> = BBTreeMap::new();
 
 		for Method in Fact.Shape_Methods(&Shape.Name) {
@@ -524,6 +541,7 @@ fn Protocol_From_Store(
 
 			Methods.insert(
 				Method.Method.clone(),
+
 				Schema::Schema::Protocol::Shape::Host_Method::Struct {
 					// The inventory signature view names the shape itself as
 					// the channel, not the canonical MainThread channel.
@@ -568,6 +586,7 @@ fn Protocol_From_Store(
 
 		Shape_Signatures.insert(
 			Shape.Name.clone(),
+
 			Schema::Schema::Protocol::Shape::Shape::Struct {
 				Name:Shape.Name.clone(),
 

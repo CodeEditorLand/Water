@@ -26,6 +26,7 @@ declare function checkSelector(selector: any): any;
 
 /** Fixture languages API with one hover-provider registration method. */
 const languages: typeof vscode.languages = {
+
 	registerHoverProvider(
 		selector: vscode.DocumentSelector,
 

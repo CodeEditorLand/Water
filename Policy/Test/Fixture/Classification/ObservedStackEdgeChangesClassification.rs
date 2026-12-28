@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = crate::Support::Editor::Fn(Root.path());
@@ -15,6 +16,7 @@ fn Fn() {
 
 	crate::Support::Write_Events::Fn(
 		&Out,
+
 		r#"{"events":[{"Port":"ExtHostRPC/MainThreadBulkEdits/$tryApplyWorkspaceEdit","Stack":["VSCodeAPI/workspace/observed","ExtHostRPC/MainThreadBulkEdits/$tryApplyWorkspaceEdit"]}]}"#,
 	);
 
@@ -37,7 +39,9 @@ fn Fn() {
 
 	assert!(
 		Value["observed"]["edges"].as_u64().unwrap_or(0) >= 1,
+
 		"observed edges: {}",
+
 		Value["observed"]
 	);
 }

@@ -11,12 +11,14 @@
 /// an empty ledger.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
@@ -27,6 +29,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Policy.json") && Error.contains("`surfaces`"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -35,6 +38,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Policy.json") && Error.contains("`surfaces`"),
+
 		"unexpected error: {Error}"
 	);
 
@@ -44,6 +48,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[crate::Support::Events::Event::Fn("completionProvider", 4, 8, false)],
 	);
 
@@ -54,6 +59,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("UI.json") && Error.contains("`scenarios`"),
+
 		"unexpected error: {Error}"
 	);
 }
@@ -61,10 +67,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

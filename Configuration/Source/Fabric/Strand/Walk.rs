@@ -26,11 +26,13 @@ pub(super) fn Fn(
 
 	Out:&mut Vec<Vec<String>>,
 ) {
+
 	if Remaining == 0 {
 		return;
 	}
 
 	for Wire in Fabric.Wire.iter().filter(|Item| Item.From.as_str() == Current)
+
 	{
 		if Path.iter().any(|Seen| Seen == &Wire.To) {
 			continue;

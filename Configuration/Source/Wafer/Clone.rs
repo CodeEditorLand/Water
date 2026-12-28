@@ -24,6 +24,7 @@ pub fn Fn(
 
 	MaxDepth:u16,
 ) -> Result<crate::Wafer::Struct, String> {
+
 	if Depth == 0 || Depth > MaxDepth {
 		return Err("Depth_Exceeded".into());
 	}

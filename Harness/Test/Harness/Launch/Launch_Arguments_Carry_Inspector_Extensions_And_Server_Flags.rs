@@ -8,6 +8,7 @@
 /// and data flags but not extension-development flags.
 #[test]
 fn Fn() {
+
 	let Settings = Launch::Settings::Struct {
 		Entry:"serve.js".to_string(),
 
@@ -32,19 +33,32 @@ fn Fn() {
 
 	assert_eq!(
 		Args,
+
 		vec![
 			"--inspect=127.0.0.1:9333".to_string(),
+
 			"serve.js".to_string(),
+
 			"--host".to_string(),
+
 			"127.0.0.1".to_string(),
+
 			"--extensions-dir".to_string(),
+
 			"/server/extensions".to_string(),
+
 			"--port".to_string(),
+
 			"8001".to_string(),
+
 			"--without-connection-token".to_string(),
+
 			"--user-data-dir".to_string(),
+
 			"/water/Harness/Server/User".to_string(),
+
 			"--server-data-dir".to_string(),
+
 			"/water/Harness/Server/Data".to_string()
 		]
 	);

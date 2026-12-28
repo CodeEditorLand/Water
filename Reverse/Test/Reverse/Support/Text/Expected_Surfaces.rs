@@ -7,6 +7,7 @@
 
 /// Surface stub names derived from the expected artifact paths.
 pub fn Fn(Artifacts:&[String]) -> Vec<String> {
+
 	Artifacts
 		.iter()
 		.filter_map(|Path| Path.strip_prefix("Reverse/Mountain/Generated/"))
@@ -19,9 +20,13 @@ pub fn Fn(Artifacts:&[String]) -> Vec<String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::{Code, JSON};
+
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -33,6 +38,7 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

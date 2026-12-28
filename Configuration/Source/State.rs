@@ -26,6 +26,7 @@ pub mod Str;
 /// Tile state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Initial state of a new Wafer; not yet observed or bound.
 	Unbound,
 

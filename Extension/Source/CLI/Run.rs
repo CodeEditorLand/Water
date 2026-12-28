@@ -28,6 +28,7 @@ pub mod Build;
 ///
 /// Returns a message when the verb is absent or the build fails.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+
 	match Verb {
 		Some(Enum::Build { WaterDir, Out, Schema, Policy }) => {
 			Build::Fn(&WaterDir, &Out, Schema.as_deref(), Policy.as_deref())

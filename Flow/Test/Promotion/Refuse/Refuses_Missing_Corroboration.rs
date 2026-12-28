@@ -8,6 +8,7 @@
 /// Proves missing `Corroboration.json` is refused.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	RouteState::Fn::Fn(&Dir).expect("route state");
@@ -20,6 +21,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Corroboration, Promotion, RouteState};

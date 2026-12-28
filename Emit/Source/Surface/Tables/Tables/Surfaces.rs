@@ -6,6 +6,7 @@
 //!   applies.
 
 impl Struct {
+
 	/// Returns the sorted unique surface names carried by the optional policy
 	/// and shortcut tables; UI scenarios and protocol shapes are not surface
 	/// rows.
@@ -31,7 +32,9 @@ impl Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use super::Struct;

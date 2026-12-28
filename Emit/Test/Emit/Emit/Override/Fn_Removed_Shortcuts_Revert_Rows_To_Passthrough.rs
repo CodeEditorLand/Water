@@ -9,15 +9,18 @@
 /// clears the `NATIVE` table on the next emit.
 #[test]
 fn Fn() {
+
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(A, "exact")],
+
 		Some(&[A]),
 	);
 
 	crate::Support::Override::Write_Shortcuts::Fn(
 		&WaterDir,
+
 		&format!(
 			r#"{{
   "counts": {{ "entries": 1, "proposed": 1 }},
@@ -62,6 +65,7 @@ fn Fn() {
 			"Row{{Surface:\"{A}\",Tile:\"Mountain/{A}\",Match:\"exact\",\
 			 Provider:\"Passthrough\",State:\"ProductTile\""
 		))),
+
 		"{After}"
 	);
 
@@ -69,6 +73,7 @@ fn Fn() {
 		!AfterFlat.contains(&crate::Support::Text::Squash::Fn(&format!(
 			"Handler{{Surface:\"{A}\""
 		))),
+
 		"removed shortcut must clear Native handler rows: {After}"
 	);
 
@@ -80,4 +85,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

@@ -6,6 +6,7 @@
 //!   contract applies.
 
 impl Struct {
+
 	/// Stops the reader and removes the socket file.
 	pub fn Stop(&mut self) {
 		if let Some(Sender) = self.Sender.take() {

@@ -12,6 +12,7 @@ pub(in crate::Source::Parse::Module) fn Fn<'a>(
 
 	Relative_Path:&str,
 ) -> Module {
+
 	let mut Collector = Structure_Collector {
 		Text,
 
@@ -26,6 +27,7 @@ pub(in crate::Source::Parse::Module) fn Fn<'a>(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -64,6 +66,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

@@ -12,6 +12,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Statement<'a> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	Statement::new_expression_statement(SPAN, Value, &Builder)

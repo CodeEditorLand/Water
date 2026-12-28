@@ -11,6 +11,7 @@ pub(in crate::Parity::Comparison::Oracle) fn Fn(
 
 	Name:&str,
 ) -> u64 {
+
 	Execution.get(Name).and_then(Value::as_u64).unwrap_or(0)
 }
 

@@ -23,6 +23,7 @@ pub fn Fn(
 
 	Drained:&[(String, String)],
 ) -> Result<(), String> {
+
 	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Event in Store.Export_After(Mark)? {
@@ -38,6 +39,7 @@ pub fn Fn(
 
 	for (Target, Text) in Drained {
 		let Ok(Value::Array(Items)) = serde_json::from_str::<Value>(Text)
+
 		else {
 			continue;
 		};
@@ -96,4 +98,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;

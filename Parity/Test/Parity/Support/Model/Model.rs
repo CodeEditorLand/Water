@@ -8,6 +8,7 @@
 /// Builds the fixture schema model with interface fields, one interface method
 /// and one namespace method.
 pub fn Fn() -> Model {
+
 	Model {
 		Interfaces:vec![Interface {
 			Name:"ILanguageFeaturesService".into(),
@@ -20,6 +21,7 @@ pub fn Fn() -> Model {
 
 					Readonly:true,
 				},
+
 				Field {
 					Name:"completionProvider".into(),
 
@@ -70,6 +72,7 @@ pub fn Fn() -> Model {
 
 					Rest:false,
 				},
+
 				Method_Param {
 					Name:"provider".into(),
 
@@ -99,10 +102,15 @@ pub fn Fn() -> Model {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

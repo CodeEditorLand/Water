@@ -8,6 +8,7 @@
 /// Checks byte-identical output across independent and reordered runs.
 #[test]
 fn Fn() {
+
 	let A = "VSCodeAPI/window/showInformationMessage";
 
 	let B = "VSCodeAPI/window/showWarningMessage";
@@ -15,16 +16,20 @@ fn Fn() {
 	let (RootOne, MountainOne, WaterOne) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(B, "exact"),
+
 			crate::Support::Fixture::Row::Fn(A, "exact"),
 		],
+
 		Some(&[A, B]),
 	);
 
 	let (RootTwo, MountainTwo, WaterTwo) = crate::Support::Fixture::Setup::Fn(
 		&[
 			crate::Support::Fixture::Row::Fn(A, "exact"),
+
 			crate::Support::Fixture::Row::Fn(B, "exact"),
 		],
+
 		Some(&[A, B]),
 	);
 
@@ -38,17 +43,24 @@ fn Fn() {
 
 	let Names = [
 		"Surfaces.rs".to_string(),
+
 		"Contract.rs".to_string(),
+
 		"Module.rs".to_string(),
+
 		"Matrix.rs".to_string(),
+
 		format!("{A}.rs"),
+
 		format!("{B}.rs"),
 	];
 
 	for Name in Names.iter() {
 		assert_eq!(
 			std::fs::read_to_string(OutOne.join(Name)).expect("one"),
+
 			std::fs::read_to_string(OutTwo.join(Name)).expect("two"),
+
 			"nondeterministic output for {Name}"
 		);
 	}
@@ -69,12 +81,15 @@ fn Fn() {
 					"Row{{Surface:\"{B}\""
 				)))
 				.expect("B row"),
+
 		"table must be sorted by Surface"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(OutOne.join(".Water_Emit.json")).expect("m1"),
+
 		std::fs::read_to_string(OutTwo.join(".Water_Emit.json")).expect("m2"),
+
 		"nondeterministic manifest"
 	);
 
@@ -90,8 +105,10 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Map::Fn(
 		&WaterOne,
+
 		&[
 			crate::Support::Fixture::Row::Fn(A, "exact"),
+
 			crate::Support::Fixture::Row::Fn(B, "exact"),
 		],
 	);
@@ -100,16 +117,19 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(OutOne.join("Surfaces.rs")).expect("surfaces"),
+
 		SurfacesBefore
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(OutOne.join("Module.rs")).expect("module"),
+
 		ModuleBefore
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(OutOne.join("Matrix.rs")).expect("matrix"),
+
 		MatrixBefore
 	);
 
@@ -121,4 +141,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

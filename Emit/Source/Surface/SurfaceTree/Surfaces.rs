@@ -13,6 +13,7 @@
 /// Returns `SurfaceTable_Missing` or `SurfaceTable_Invalid` when the shared
 /// table is absent or malformed.
 pub fn Fn(WaterDir:&Path) -> Result<Vec<String>, String> {
+
 	let Rows = Read_Rows(WaterDir)?;
 
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
@@ -29,7 +30,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Vec<String>, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use crate::SurfaceTree::Read::{

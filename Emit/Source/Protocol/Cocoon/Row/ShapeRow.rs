@@ -7,6 +7,7 @@
 
 /// One Water-owned `MainContext` shape metadata row.
 pub(crate) struct Struct {
+
 	/// Whether the `RouteState.json` row is corroborated (`true` required).
 	pub(crate) Corroborated:bool,
 
@@ -26,4 +27,5 @@ pub(crate) struct Struct {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;

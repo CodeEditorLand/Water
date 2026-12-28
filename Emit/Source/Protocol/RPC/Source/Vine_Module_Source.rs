@@ -7,6 +7,7 @@
 
 /// Renders Vine's `Configuration/Generated/Module.rs`.
 pub fn Fn() -> String {
+
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(VINE_MODULE_HEADER);
 
 	Hosted::Code::Pretty::Fn(
@@ -15,6 +16,7 @@ pub fn Fn() -> String {
 			#[path = "RPC.rs"]
 			pub mod RPC;
 		},
+
 		&Header,
 	)
 }
@@ -22,7 +24,9 @@ pub fn Fn() -> String {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::RPC::Header::Vine_Module_Header::Const as VINE_MODULE_HEADER;

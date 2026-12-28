@@ -22,8 +22,10 @@ pub fn Fn(
 
 	Variants:&[String],
 ) -> Result<BBTreeMap<String, String>, String> {
+
 	super::Map_With::Fn(Model, Variants, super::super::Variant_Fields::Fn())
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Schema::Schema::Shape::Model::Struct as Model;

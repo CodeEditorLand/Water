@@ -19,6 +19,7 @@
 ///
 /// Returns `<path>: expected an array of events` for any other shape.
 pub fn Fn(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
+
 	match Value {
 		Value::Array(Items) => Ok(Items.clone()),
 
@@ -27,18 +28,21 @@ pub fn Fn(Path:&Path, Value:&Value) -> Result<Vec<Value>, String> {
 				.get("events")
 				.or_else(|| Object.get("Events"))
 				.and_then(|Item| Item.as_array())
+
 			{
 				return Ok(Items.clone());
 			}
 
 			if let Some(Drained) =
 				Object.get("drained").and_then(|Item| Item.as_array())
+
 			{
 				let mut Out:Vec<Value> = Vec::new();
 
 				for Entry in Drained.iter() {
 					if let Some(Items) =
 						Entry.get("events").and_then(|Item| Item.as_array())
+
 					{
 						Out.extend(Items.iter().cloned());
 					}

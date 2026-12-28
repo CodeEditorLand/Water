@@ -7,10 +7,12 @@
 
 /// Extracts the 64-hex `DIGEST` literal from generated source.
 pub(crate) fn Fn(Text:&str) -> String {
+
 	crate::Support::Text::Named_Digest::Fn(Text, "DIGEST")
 }
 
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

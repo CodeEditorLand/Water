@@ -11,6 +11,7 @@
 //! - Does not validate that the session was registered.
 
 impl Struct {
+
 	/// Persists the cursor for `Session` in the journal.
 	pub fn Set_Cursor(
 		&mut self,
@@ -21,6 +22,7 @@ impl Struct {
 	) -> Result<(), String> {
 		self.Commit(&format!(
 			"{}\n",
+
 			serde_json::to_string(&serde_json::json!({
 				"cursor": Cursor,
 				"op": "cursor",

@@ -9,10 +9,12 @@
 /// and test cannot claim `gap.fullSuite:true`.
 #[test]
 fn Fn() {
+
 	let (_Root, Editor, Water) = crate::Support::Fixture::Fn();
 
 	JSON::Write::Fn(
 		&Water.join("OracleExecution.json"),
+
 		&json!({
 			"cases": [
 				{
@@ -50,6 +52,7 @@ fn Fn() {
 		Gap.get("reason")
 			.and_then(Value::as_str)
 			.is_some_and(|Text| Text.contains("treated as a bounded subset")),
+
 		"incomplete full claim must stay bounded"
 	);
 }
@@ -57,6 +60,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity::Oracle;
+
 use Hosted::JSON;

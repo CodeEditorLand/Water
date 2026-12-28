@@ -8,10 +8,12 @@
 /// Checks the product gate refuses a missing `RouteState.json` before writing.
 #[test]
 fn Fn() {
+
 	let Surface = "VSCodeAPI/window/showInformationMessage";
 
 	let (Root, Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+
 		Some(&[Surface]),
 	);
 
@@ -24,6 +26,7 @@ fn Fn() {
 
 	assert!(
 		!crate::Support::Override::Generated::Fn(&Mountain).exists(),
+
 		"nothing must be written without a RouteState ledger"
 	);
 
@@ -33,4 +36,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

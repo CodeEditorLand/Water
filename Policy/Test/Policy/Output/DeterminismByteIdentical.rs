@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let First = tempfile::tempdir().expect("first out");
 
 	let Second = tempfile::tempdir().expect("second out");
@@ -20,8 +21,10 @@ fn Fn() {
 	assert_eq!(
 		std::fs::read(First.path().join("Policy.json"))
 			.expect("first Policy.json"),
+
 		std::fs::read(Second.path().join("Policy.json"))
 			.expect("second Policy.json"),
+
 		"two runs must be byte-identical"
 	);
 }

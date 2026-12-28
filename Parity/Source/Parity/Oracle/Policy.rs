@@ -7,6 +7,7 @@
 
 /// Encodes the bounded Oracle policy in the receipt.
 pub(super) fn Fn() -> Value {
+
 	json!({
 		"fullSuite": {
 			"acceptance": Acceptance::Const,

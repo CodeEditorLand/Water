@@ -23,6 +23,7 @@ pub mod To_Value;
 /// Session metadata stored in the `sessions` table and the journal.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Revision of the parser/probe that produced the rows.
 	pub Revision:String,
 

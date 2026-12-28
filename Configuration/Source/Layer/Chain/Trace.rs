@@ -19,6 +19,7 @@
 ///
 /// Returns `Precedence_Collision` when `Fn` refuses the layer chain.
 pub fn Fn(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
+
 	let Sorted = super::Fn::Fn(Layer)?;
 
 	let mut Out:Vec<String> = Vec::new();
@@ -26,8 +27,11 @@ pub fn Fn(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
 	for Item in Sorted.iter() {
 		Out.push(format!(
 			"enter:{}:{}:{}",
+
 			Item.Precedence,
+
 			Item.Kind.Str(),
+
 			Item.Handler
 		));
 	}
@@ -37,8 +41,11 @@ pub fn Fn(Layer:&[crate::Layer::Struct]) -> Result<Vec<String>, String> {
 	for Item in Sorted.iter().rev() {
 		Out.push(format!(
 			"exit:{}:{}:{}",
+
 			Item.Precedence,
+
 			Item.Kind.Str(),
+
 			Item.Handler
 		));
 	}

@@ -24,6 +24,7 @@
 /// Returns `Digest_Conflict` when `Current` exists with a different sha256
 /// digest than `Next`.
 pub fn Fn(Current:Option<&str>, Next:&str) -> Result<bool, String> {
+
 	let NextDigest = crate::Seal::Fn(Next);
 
 	let Some(Existing) = Current else {

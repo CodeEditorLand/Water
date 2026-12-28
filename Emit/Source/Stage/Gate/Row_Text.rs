@@ -12,6 +12,7 @@
 
 /// Reads one required non-empty string field from a ledger row.
 pub(super) fn Fn<'A>(Row:&'A Value, Name:&str) -> Result<&'A str, String> {
+
 	Row.get(Name)
 		.and_then(Value::as_str)
 		.filter(|Item| !Item.trim().is_empty())

@@ -9,10 +9,13 @@
 /// existing ledger is left untouched.
 #[test]
 fn Fn() {
+
 	crate::Support::Fixture::Assert_Corroboration_Lost::Fn(|Dir| {
 		crate::Support::Fixture::Write::Fn(
 			Dir,
+
 			"Corroboration.json",
+
 			&json!([]),
 		);
 	});
@@ -20,7 +23,9 @@ fn Fn() {
 	crate::Support::Fixture::Assert_Corroboration_Lost::Fn(|Dir| {
 		crate::Support::Fixture::Write::Fn(
 			Dir,
+
 			"Corroboration.json",
+
 			&json!([
 				{
 					"Agree": false,
@@ -36,7 +41,9 @@ fn Fn() {
 	crate::Support::Fixture::Assert_Corroboration_Lost::Fn(|Dir| {
 		crate::Support::Fixture::Write::Fn(
 			Dir,
+
 			"Corroboration.json",
+
 			&json!([
 				{
 					"Agree": true,
@@ -63,6 +70,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -9,10 +9,12 @@
 /// table.
 #[test]
 fn Fn() {
+
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
 
 	let (Root, _Mountain, WaterDir) = crate::Support::Fixture::Setup::Fn(
 		&[crate::Support::Fixture::Row::Fn(Surface, "exact")],
+
 		Some(&[Surface]),
 	);
 
@@ -33,11 +35,13 @@ fn Fn() {
 
 	assert!(
 		Error.contains("SurfaceTable_Invalid:kind:weird"),
+
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		!Wind.join("Configuration/Generated/SurfaceTable.ts").exists(),
+
 		"must not emit a malformed table"
 	);
 }
@@ -45,4 +49,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
+
 use Emit::Write;

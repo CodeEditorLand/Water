@@ -9,8 +9,10 @@
 /// `<Water>/Harness/Environment/production`.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Environment::Directory::Fn(Path::new("/water")),
+
 		PathBuf::from("/water/Harness/Environment/production")
 	);
 }

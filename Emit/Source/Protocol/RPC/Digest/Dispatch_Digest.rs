@@ -7,6 +7,7 @@
 
 /// Deterministic SHA-256 hex digest over the dispatch rows.
 pub(crate) fn Fn(Rows:&[Dispatch_Row]) -> String {
+
 	let List = Rows
 		.iter()
 		.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Method))
@@ -19,7 +20,9 @@ pub(crate) fn Fn(Rows:&[Dispatch_Row]) -> String {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use crate::RPC::{

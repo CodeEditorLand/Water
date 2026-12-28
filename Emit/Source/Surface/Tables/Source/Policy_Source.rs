@@ -7,6 +7,7 @@
 
 /// Renders `Configuration/Generated/Policy.ts` through the TypeScript machine.
 pub(crate) fn Fn(Rows:&[PolicyRow]) -> Result<String, String> {
+
 	use Syntactic::TypeScript::Model::{
 		Type::Enum as Type,
 		Value::Enum as Value,
@@ -15,6 +16,7 @@ pub(crate) fn Fn(Rows:&[PolicyRow]) -> Result<String, String> {
 	Machine::Entry::Run::Fn(Policy_Skeleton, &{
 		let Eliminated:[(String, Value); 1] = [(
 			"POLICY_TABLE".to_string(),
+
 			Value::Satisfies(
 				Box::new(Value::AsConst(Box::new(Value::Array({
 					let Eliminated:Vec<Value> =
@@ -22,6 +24,7 @@ pub(crate) fn Fn(Rows:&[PolicyRow]) -> Result<String, String> {
 
 					Eliminated
 				})))),
+
 				Type::ReadonlyArray(Box::new(Type::Named(
 					"PolicyRow".to_string(),
 				))),
@@ -36,7 +39,9 @@ pub(crate) fn Fn(Rows:&[PolicyRow]) -> Result<String, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use Syntactic::TypeScript::Machine;
 
 use crate::Tables::{

@@ -9,6 +9,7 @@
 /// `extHost.protocol.ts` when an ancestor of `Vine` provides it, else
 /// `<WaterDir>/Protocol.json`.
 pub fn Fn(Vine:&Path, Rows:&[Row], WaterDir:&Path) -> Result<String, String> {
+
 	let Entries = Collect(Rows)?;
 
 	let Source = Source_Methods(Vine, WaterDir)?;

@@ -12,6 +12,7 @@
 /// Serialization view of a `Tile` row; field order defines JSON key order.
 #[derive(Serialize)]
 pub(super) struct Struct<'a> {
+
 	pub(super) ID:&'a str,
 
 	pub(super) Route:&'a str,
