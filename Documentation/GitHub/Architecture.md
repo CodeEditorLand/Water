@@ -840,8 +840,8 @@ difference.
   `<Rest>/Generated/Fact/` when present. [Water][Water] 💧 does not compile or
   own the `VS Code` tree.
 - [**Cocoon**][Cocoon] 🦋 hosts the vanilla extension host and compiles the
-  generated `MainContext.ts` table; [**Vine**][Vine] 🌿 compiles the generated
-  RPC/proto rows. The [Vine][Vine] 🌿 gRPC contract is loopback-only,
+  Maintain-owned `Source/Protocol/Generated/MainThreadProtocol.ts` table;
+  [**Vine**][Vine] 🌿 compiles the generated RPC/proto rows. The [Vine][Vine] 🌿 gRPC contract is loopback-only,
   token-authenticated and optionally TLS-wrapped.
 - [**Wind**][Wind] 🍃 owns its route manifest at
   `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; [**Sky**][Sky] 🌌

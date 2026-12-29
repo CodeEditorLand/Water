@@ -70,8 +70,9 @@ and `<Common>` are placeholders for those Element roots.
   `Module.rs`, `Matrix.rs`, per-surface modules, `RPC.rs` and `Route.rs`) and
   the `<Mountain>/Configuration/Override/Water/` overlay. It emits
   [Vine][Vine] 🌿's `<Vine>/Configuration/Generated/` tree (`RPC.rs`,
-  `Module.rs`, `Water.proto`) and [Cocoon][Cocoon] 🦋's
-  `<Cocoon>/Configuration/Generated/` tree (`MainContext.ts`).
+  `Module.rs`, `Water.proto`). It no longer writes a [Cocoon][Cocoon] 🦋
+  generated tree: Maintain Codegen MainThreadProtocol owns
+  `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`.
 - **[Wind][Wind] 🍃 and [Sky][Sky] 🌌.** [Wind][Wind] 🍃 reads its route
   manifest from `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`;
   [Sky][Sky] 🌌 resolves [Wind][Wind] 🍃's route catalog through
@@ -272,7 +273,7 @@ cargo run -p Water -- Demo
 | [Node/README.md](../../Node/README.md)                                                                                | Node patch, build and provision story                                                    |
 | [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md)              | Land documentation index                                                                 |
 | [Mountain Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) | Consumer of the generated and override trees                                             |
-| [Cocoon Architecture](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md)     | Consumer of the generated `MainContext.ts` table                                         |
+| [Cocoon Architecture](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md)     | Consumer of the Maintain-owned `MainThreadProtocol.ts` table                             |
 | [Vine Architecture](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md)         | Consumer of the generated RPC/proto tree                                                 |
 | [Wind Architecture](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md)         | Route manifest owner consumed by [Sky][Sky] 🌌                                           |
 | [Rest Architecture](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md)         | Compiled `VS Code` tree and schema parser owner                                          |

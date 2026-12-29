@@ -8,12 +8,10 @@
 //!   generic `Contract.rs` runtime, thin per-surface default modules and
 //!   `Module.rs`/`Matrix.rs` indexes; authored `Overrides.rs` rows emit into
 //!   the separate `Override/Water/Surfaces.rs` mirror by `Surface` and never
-//!   rewrite generated rows; manifest-based cleanup removes stale generated
-//!   files while preserving non-manifest files; output is deterministic across
-//!   runs/orders.
+//!   rewrite generated rows; output is deterministic across runs/orders.
 //! - `MUST` fail on any emitted non-schema surface, missing table/per-surface
-//!   artifact, stale file left behind, deleted manual file, or nondeterministic
-//!   output (mechanism: `assert!`/`assert_eq!` panics).
+//!   artifact, deleted manual file, or nondeterministic output (mechanism:
+//!   `assert!`/`assert_eq!` panics).
 //!
 //! ## Limits
 //!
