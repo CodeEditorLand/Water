@@ -1,25 +1,27 @@
 # [Water][Water] 💧 - Deep Dive
 
 > [!NOTE]
-> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates.
+> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates. The preserved research-asset inventory and justification live in [Research.md](../../Research.md).
 
-[**Water**][Water] 💧 is the Splash repository and probe of the
+[**Water**][Water] 💧 was the Splash repository and probe of the
 [**Land**][Land] 🏞️ Code Editor. This document is the module-by-module reference
-for the [Water][Water] 💧 model crate under `Configuration/Source/`: the sixteen
-module directories, their files, data shapes, contracts, refusals, limits and
-gates, plus the supporting row modules that complete the crate.
+for the historical [Water][Water] 💧 model crate under `Configuration/Source/`:
+the sixteen module directories, their files, data shapes, contracts, refusals,
+limits and gates, plus the supporting row modules that complete the crate. The
+crate survives only as a research archive excluded from the Cargo workspace.
 
 Paths are relative to the [Water][Water] 💧 Element root. `<Mountain>`,
 `<Vine>`, `<Cocoon>`, `<Wind>`, `<Rest>` and `<Common>` are placeholders for
-sibling Element roots. `Target/` is the [Water][Water] 💧 output directory and
-repository root by convention.
+sibling Element roots. `Target/` was the [Water][Water] 💧 output directory and
+repository root by convention; it is deleted with the 2026-12-29 generation
+retirement.
 
 ---
 
 ## Table of Contents 📑
 
-1. [CLI](#cli)
-2. [Export](#export)
+1. [CLI](#cli-historical-research-source)
+2. [Export](#export-retired-declaration)
 3. [Fabric](#fabric)
 4. [Layer](#layer)
 5. [LayerKind](#layerkind)
@@ -40,12 +42,14 @@ repository root by convention.
 
 ---
 
-## CLI 📟
+## CLI 📟 (historical research source)
 
-The parser tree and the dispatch. `CLI.rs` declares `Root`, `Run`, `Verb` and
-`Version`; `CLI::Root::Struct` is the clap parser named [`Water`][Water] 💧 with
-one optional verb, and `CLI::Run::Fn` dispatches each parsed verb to the crate
-that owns it.
+The parser tree and the dispatch, retained in the research archive. `CLI.rs`
+declares `Root`, `Run`, `Verb` and `Version`; `CLI::Root::Struct` is the clap
+parser named [`Water`][Water] 💧 with one optional verb, and `CLI::Run::Fn`
+dispatched each parsed verb to the crate that owned it. The archive is excluded
+from the Cargo workspace and is not built; the generation verbs (`Emit`,
+`Surface`) are retired.
 
 ### Files 📁
 
@@ -58,29 +62,32 @@ that owns it.
 | `Configuration/Source/CLI/Version.rs`          | `Identity`: version string from `LAND_BUILD_IDENTITY` when emitted, else `CARGO_PKG_VERSION`.                                                             |
 | `Configuration/Source/CLI/Run/Drain.rs`        | Drains in-memory events from inspector targets, folds events, and runs `Splash::Run`.                                                                     |
 | `Configuration/Source/CLI/Run/VSCode.rs`       | Parses the `VS Code` repository and writes `Fabric.json`, `Dictionary.json`, `Protocol.json`, `Promoter.json`, `Parameters.json`, `UI.json` and one tile. |
-| `Configuration/Source/CLI/Run/Collect.rs`      | Recursive tree walk for the emit check: calls back with a slash-normalised relative path and file bytes.                                                  |
-| `Configuration/Source/CLI/Run/Compare_Tree.rs` | Compares one emitted tree with the committed one and pushes `changed:`/`missing:`/`extra:` rows.                                                          |
-| `Configuration/Source/CLI/Run/Emit_Check.rs`   | Emits into a temporary tree and compares it with the committed trees (R22 gate).                                                                          |
+| `Configuration/Source/CLI/Run/Collect.rs`      | Recursive tree walk for the historical emit check: calls back with a slash-normalised relative path and file bytes.                                          |
+| `Configuration/Source/CLI/Run/Compare_Tree.rs` | Compares one emitted tree with the committed one and pushes `changed:`/`missing:`/`extra:` rows (historical emit check).                                  |
+| `Configuration/Source/CLI/Run/Emit_Check.rs`   | Historical: emitted into a temporary tree and compared it with the committed trees (R22 gate); the Emit crate is deleted.                                  |
 
 ### Contract 📜
 
-- `CLI::Verb::Enum` is the closed verb set: `Demo`, `VSCode`, `Shock`, `Switch`,
-  `Drain`, `Map`, `Dictionary`, `SurfaceTable`, `Emit`, `Environment`,
+- `CLI::Verb::Enum` was the closed verb set: `Demo`, `VSCode`, `Shock`, `Switch`,
+  `Drain`, `Map`, `Dictionary`, `SurfaceTable`, `Emit` (retired), `Environment`,
   `Typecheck`, `Schema`, `Coverage`, `Route`, `Corroborate`,
   `RouteState`, `Routes`, `Reverse`, `Parity`, `Flow`, `Selfcheck`, `Docs`,
-  `Node`, `Harness`, `NodeBuild`, `Policy`, `Oracle`.
+  `Node`, `Harness`, `NodeBuild`, `Policy`, `Oracle`. The parser source survives
+  in the research archive, which is excluded from the Cargo workspace and not
+  built.
 - Every command spelling is written with `#[command(name = "...")]` and every
   long flag with `#[arg(long = "...")]`; the parser is the single definition of
   the command surface.
 - `CLI::Run::Fn` matches `CLI::Verb::Enum` exhaustively; a verb cannot be parsed
   and silently ignored. A verb failure returns its error, `Main` prints
   `Error: <cause>` and exits 1.
-- `Emit --Check` is the R22 gate: it emits into a temporary
-  [Mountain][Mountain] ⛰️ tree, seeds authored override modules from the
-  committed tree, and compares the declared
+- Historically, `Emit --Check` was the R22 gate: it emitted into a temporary
+  [Mountain][Mountain] ⛰️ tree, seeded authored override modules from the
+  committed tree, and compared the declared
   `<Mountain>/Configuration/Generated/Surface` tree and, when a [Water][Water] 💧
-  overlay exists, the `<Mountain>/Configuration/Override/Surface` tree with the
-  committed trees. An absent committed tree is not a difference.
+  overlay existed, the `<Mountain>/Configuration/Override/Surface` tree with the
+  committed trees. An absent committed tree was not a difference. The Emit
+  crate and this gate are retired (deleted 2026-12-29).
 - `VSCode` writes `Fabric.json`, `Dictionary.json`, `Protocol.json`,
   `Promoter.json`, `Parameters.json`, `UI.json` and one tile into the
   repository. `Drain` runs `Shock::Shock::MultiDrain` and `Splash::Run` over the
@@ -93,28 +100,35 @@ that owns it.
   the JSON writes ignore their errors.
 - `CLI::Run::Drain` skips a payload entry without a `Port` and skips a non-array
   payload with no message.
-- `Emit --Check` compares only trees the repository carries.
+- Historically, `Emit --Check` compared only trees the repository carried; the
+  Emit crate is deleted.
 
 ---
 
-## Export 📦
+## Export 📦 (retired declaration)
 
-[Water][Water] 💧's custom export dialect and payload contracts, scanned by
-[Exchange][Exchange] 🔁. The two constants declare the parity dialect and its
-three payload contracts.
+Historically, [Water][Water] 💧's custom export dialect and payload contracts
+were scanned by [Exchange][Exchange] 🔁. The two constants declared the parity
+dialect and its three payload contracts. The declaration is deleted: Water is a
+workspace-excluded research archive and Exchange no longer projects it as a
+current product export (see [Research.md](../../Research.md)).
 
-### Files 📁
+### Deleted files 📁
 
-| Path                                     | Role                                                            |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| `Configuration/Source/Export.rs`         | Declaration file exposing `DIALECT` and `EXPORTS`.              |
-| `Configuration/Source/Export/DIALECT.rs` | `Const`: `water.parity@0.1\|surface,route,ledger`.              |
-| `Configuration/Source/Export/EXPORTS.rs` | `Const`: the `surface`, `route` and `ledger` payload contracts. |
+| Path (deleted)                           | Historical role                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| `Configuration/Source/Export.rs`         | Declaration file exposing `DIALECT` and `EXPORTS`.                |
+| `Configuration/Source/Export/DIALECT.rs` | `Const`: `water.parity@0.1\|surface,route,ledger`.                |
+| `Configuration/Source/Export/EXPORTS.rs` | `Const`: the `surface`, `route` and `ledger` payload contracts.   |
+
+The `Export` module declaration was also removed from
+`Configuration/Source/Interface.rs` and the crate-root re-export from
+`Configuration/Source/Library.rs`.
 
 ### Contract 📜
 
-- `DIALECT::Const` is `water.parity@0.1|surface,route,ledger`.
-- `EXPORTS::Const` uses the [Exchange][Exchange] 🔁
+- `DIALECT::Const` was `water.parity@0.1|surface,route,ledger`.
+- `EXPORTS::Const` used the [Exchange][Exchange] 🔁
   `operation|inputs|outputs|requires|provides` grammar:
 
 ```text
@@ -123,13 +137,13 @@ route|water.route|water.route|filesystem|water-route
 ledger|water.ledger|water.ledger|filesystem|water-ledger
 ```
 
-- The value stays parseable by
+- The value stayed parseable by
   `Composite::Vocabulary::Dialect::Dialect::Struct::Parse`.
 
 ### Limits ⚠️
 
-- Declaration only: the module holds constants and no runtime behaviour.
-- The constants are the contract; callers own validation of exported payloads.
+- Declaration only: the deleted module held constants and no runtime behaviour.
+- The constants were the contract; callers owned validation of exported payloads.
 
 ---
 
@@ -856,7 +870,7 @@ declaration routers.
 | `Configuration/Source/Unit.rs`      | Declaration router: `Gap`, `Layer`, `LayerKind`, `Receipt`, `Seep`, `State`, `Tile`, `Wafer`.                      |
 | `Configuration/Source/Measure.rs`   | Declaration router: `Event`, `Profile`, `Report`.                                                                  |
 | `Configuration/Source/Runtime.rs`   | Declaration router: `Example`, `Node`, `Promoter`, `Repository`, `Splash`, `VSCode`.                               |
-| `Configuration/Source/Interface.rs` | Declaration router: `CLI`, `Export`, `Seal`, `Target`, `Token`.                                                    |
+| `Configuration/Source/Interface.rs` | Declaration router: `CLI`, `Seal`, `Target`, `Token`.                                                             |
 
 ### Limits ⚠️
 
@@ -884,10 +898,10 @@ declaration routers.
 | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | Route gate            | `Coverage::Coverage::Gate::Check::Fn` / `Water Route`              | Succeeds only when `route/gap`, `route/policyMissing` and `unmatched` are empty                         |
 | RouteState check      | `Flow::RouteState::Check::Fn`                                      | Row/state/count consistency, corroboration evidence/counts and product boundary                         |
-| Product boundary      | `Emit::Gate::Require::Fn`                                          | Ledger schema `RouteState/0.0.1`; every destination surface is a corroborated `ProductTile` with `Gate` |
-| Emit validation       | `Emit::Emit::Fn`                                                   | `Map_Missing`, `Dictionary_Missing`, `Non_Schema_Surface`, `Override_Invalid`, `Protocol_Invalid`       |
-| Emit determinism      | `Water Emit --Check`                                               | Temporary emitted tree differs from the committed generated/override trees                              |
-| Naming gate           | `Surface::Surface::Gate::Fn` / `Core::Surface::Name::Gate_All::Fn` | Emitted identifier or map row absent from the schema/dictionary, or not a valid Rust identifier         |
+| Product boundary      | `Emit::Gate::Require::Fn` (retired)                                | Ledger schema `RouteState/0.0.1`; every destination surface is a corroborated `ProductTile` with `Gate` |
+| Emit validation       | `Emit::Emit::Fn` (retired)                                         | `Map_Missing`, `Dictionary_Missing`, `Non_Schema_Surface`, `Override_Invalid`, `Protocol_Invalid`       |
+| Emit determinism      | Historical `Water Emit --Check` (R22; retired)                     | Temporary emitted tree differs from the committed generated/override trees                              |
+| Naming gate           | `Surface::Surface::Gate::Fn` (retired) / `Core::Surface::Name::Gate_All::Fn` | Emitted identifier or map row absent from the schema/dictionary, or not a valid Rust identifier         |
 | Fabric weave gate     | `Fabric::Enumerate::Fn`                                            | `Weave_Missing_Port`, `Weave_Unknown_Tech`, `Weave_Illegal_Wire`                                        |
 | Layer chain gate      | `Layer::Chain::Fn::Fn`                                             | `Precedence_Collision`                                                                                  |
 | Seep hop gate         | `Seep::Check::Fn`                                                  | `Unknown_Port`, `Transport_Unavailable`, `Not_Modelled`, `Capability_Needs_Host`, `Collapse_Only`       |
@@ -910,12 +924,14 @@ The selfcheck gate names and order are: `coverage`, `route`, `route_state`,
 
 ## Related Documentation 📖
 
-- [README.md](./README.md) - current shape, source map, boundaries and commands
+- [README.md](./README.md) - historical shape, source map, boundaries and
+  commands
 - [Architecture.md](./Architecture.md) - model, pipelines, generated trees and
   ownership boundaries
 - [README.md](../../README.md) - [Water][Water] 💧 Element overview, integration
-  and CLI reference
-- [Emit/README.md](../../Emit/README.md) - emitted contract and override overlay
+  and historical CLI reference
+- `Emit/README.md` (retired) - historical emitted contract and override
+  overlay; the Emit crate is deleted
 - [Harness/README.md](../../Harness/README.md) - live server pipeline
 - [Node/README.md](../../Node/README.md) - Node patch, build and provision
 - [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md)

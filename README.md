@@ -40,13 +40,14 @@
 # [**Water**][Water] 💧
 
 > [!NOTE]
-> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates.
+> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates. The preserved research-asset inventory and justification live in [Research.md](./Research.md).
 
-[**Water**][Water] 💧 is the Splash repository and probe for the
+[**Water**][Water] 💧 was the Splash repository and probe for the
 [**Land**][Land] 🏞️ Code Editor: a `VS Code` parity ledger and generator. It
-owns the parity ledgers and the `Keys` research crate, reads parsed ledgers and
-observations, and never writes [Mountain][Mountain] ⛰️'s source tree or a local
-classification.
+historically owned the parity ledgers and the `Keys` research crate, read parsed
+ledgers and observations, and never wrote [Mountain][Mountain] ⛰️'s source tree
+or a local classification. The surviving tree is a research archive excluded
+from the Cargo workspace; generation and the `Keys` crate are retired.
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Water/tree/Current/LICENSE)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
@@ -63,8 +64,8 @@ classification.
 
 1. [Overview](#overview)
 2. [Key Features](#key-features)
-3. [Current Shape](#current-shape)
-4. [Research Keys](#research-keys)
+3. [Historical Shape](#historical-shape)
+4. [Research Keys (retired)](#research-keys-retired)
 5. [Boundaries](#boundaries)
 6. [Core Architecture Principles](#core-architecture-principles)
 7. [System Architecture](#system-architecture)
@@ -95,81 +96,98 @@ classification.
 _"Every surface is named by `VS Code`, emitted by generation, observed in a live
 run, and reconciled against the gap - until the flow digest stops moving."_
 
-**Role and ownership.** Water/Route plane, owner [`Water`][Water] 💧:
-[Water][Water] 💧 is the Splash repository and probe for Land. It owns
-`Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`,
-`Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json` and the
-`Research/Keys` crate. It may read parsed ledgers and observations; it never
-writes [Mountain][Mountain] ⛰️ `Source/**` or a local classification.
+**Role and ownership (historical).** Water/Route plane, owner
+[`Water`][Water] 💧: [Water][Water] 💧 was the Splash repository and probe for
+Land. Historically it owned `Target/Coverage.json`, `Target/Policy.json`,
+`Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`,
+`Target/Parity.json` and the `Research/Keys` crate; `Target/` and
+`Research/Keys/` are deleted with the 2026-12-29 retirement. It read parsed
+ledgers and observations; it never wrote [Mountain][Mountain] ⛰️ `Source/**` or a
+local classification. The surviving tree is a research archive excluded from the
+Cargo workspace.
 
-[**Water**][Water] 💧 models the editor's communication fabric as a
-technology-agnostic graph, keeps every unit of work as a durable file-backed
-row, and drives a two-way loop between the `VS Code` declaration and the running
-editor:
+[**Water**][Water] 💧's surviving research crates model the editor's
+communication fabric as a technology-agnostic graph, keep every unit of work as
+a durable file-backed row, and historically drove a two-way loop between the
+`VS Code` declaration and the running editor:
 
-- **Forward** - parse the `VS Code` schema, derive the FeatureSurface map, map
-  the schema surfaces to tiles, and emit [Mountain][Mountain] ⛰️'s
-  `Element/Mountain/Configuration/Generated/Surface/` tree.
+- **Forward** (retired) - parsed the `VS Code` schema, derived the FeatureSurface
+  map, mapped the schema surfaces to tiles, and emitted
+  [Mountain][Mountain] ⛰️'s
+  `Element/Mountain/Configuration/Generated/Surface/` tree. Maintain Codegen
+  Surface/Protocol/LanguageFeatureSurface now own that generation.
 - **Reverse** - attach a probe addon to a live `VS Code` server, record every
   surface call in Rust memory, drain the events, normalize them against the
   schema, and classify replay parity.
 - **Reconcile** - compute the declared / emitted / observed / gap ledger and run
   the whole pipeline to a digest-stable fixpoint.
 
-[Water][Water] 💧 is what turns `VS Code` compatibility from a guess into a
-ledger. It records every API surface the workbench declares, what was generated,
-and what was observed in a live run. The remaining gap is explicit, so the
-editor's `VS Code` parity can be checked instead of assumed.
+Historically, [Water][Water] 💧 is what turned `VS Code` compatibility from a
+guess into a ledger. It recorded every API surface the workbench declares, what
+was generated, and what was observed in a live run. The remaining gap was
+explicit, so the editor's `VS Code` parity could be checked instead of assumed.
+Generation is retired (2026-12-29); the surviving crates are a research archive
+excluded from the Cargo workspace.
 
 The architecture chain is
 `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`. The core model
 is the `Fabric`: `Port` rows (a `Surface`, `Boundary`, `Host` or `Capability`)
 joined by directed `Wire` rows and selected into a legal `Weave`. A `Wafer` is
 the working row while developing; a `Tile` is the durable row written to the
-repository (`Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json`). A
-`Seep` validates one crossing of a wire, a `Layer` wraps a tile in an onion
-chain, [`Water`][Water] 💧 is the repository, and `Splash` is the process that
-diffs the gap, promotes tiles and runs one full loop pass. `Core::Input` owns
-the shared readers (`Schema`, `Dictionary`, `Events`, `Rows`), `Core::Surface`
-owns exact surface identity, and `Core::Surface::Artifact::Table::Fn` writes the
-shared Rust/TypeScript/JSON identity table (`Target/SurfaceTable.*`).
-[Water][Water] 💧 owns the `FeatureSurface` map and emits
-[Mountain][Mountain] ⛰️'s `Element/Mountain/Configuration/Generated/Surface/`
-tree; `SurfaceTree::Elements::Fn()` is empty, so [Water][Water] 💧 writes no
-shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
+repository (`Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json`; `Target/`
+is deleted). A `Seep` validates one crossing of a wire, a `Layer` wraps a tile in
+an onion chain, [`Water`][Water] 💧 is the repository, and `Splash` is the
+process that diffs the gap, promotes tiles and runs one full loop pass.
+`Core::Input` owns the shared readers (`Schema`, `Dictionary`, `Events`, `Rows`),
+`Core::Surface` owns exact surface identity, and
+`Core::Surface::Artifact::Table::Fn` historically wrote the shared
+Rust/TypeScript/JSON identity table (`Target/SurfaceTable.*`; `Target/` is
+deleted). Historically, [Water][Water] 💧 owned the `FeatureSurface` map and
+emitted [Mountain][Mountain] ⛰️'s
+`Element/Mountain/Configuration/Generated/Surface/` tree; Maintain Codegen
+LanguageFeatureSurface now owns the FeatureSurface map, and the `Surface`/`Emit`
+crates are deleted. `SurfaceTree::Elements::Fn()` was empty, so Water Emit wrote
+no shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 `Element/Wind/Source/Configuration/Route.ts` and
 `Element/Wind/Source/Configuration/RouteCatalog.ts`, and [Sky][Sky] 🌌 resolves
 [Wind][Wind] 🍃's route catalog through its `@codeeditorland/wind` dependency.
 
-**[Water][Water] 💧 is engineered to:**
+**[Water][Water] 💧 was engineered to:**
 
 1. **Model the Fabric** - Declare ports, wires, weaves, seeps and layers so
    transport legality and technology selection are checked by rules, not by
-   convention (`Fabric`, `Seep`, `Layer`).
-2. **Generate the Trees** - Turn the `VS Code` schema and the
-   [Mountain][Mountain] ⛰️ name map into
+   convention (`Fabric`, `Seep`, `Layer`). The model crates survive in the
+   research archive.
+2. **Generate the Trees (retired)** - Historically, turn the `VS Code` schema and
+   the [Mountain][Mountain] ⛰️ name map into
    `Element/Mountain/Configuration/Generated/Surface/` (`Surfaces.rs` with the
    `NATIVE` handler table, `Contract.rs`, `Module.rs`, `Matrix.rs`, `RPC.rs` and
    `Route.rs`), the `Element/Mountain/Configuration/Override/Surface/` mirror of
    the authored `Override/Surface/` overlay, and the
    `Element/Vine/Configuration/Generated/` and
-   `Element/Cocoon/Configuration/Generated/` trees.
+   `Element/Cocoon/Configuration/Generated/` trees. Water Emit and its legacy
+   outputs (`Matrix.rs`, `Route.rs`, per-surface modules, override
+   `Module.rs`/`Matrix.rs`) are retired; Maintain Codegen
+   Surface/Protocol/LanguageFeatureSurface own generation today.
 3. **Probe a Live Server** - Load a napi-rs addon into a running `VS Code`
    server, wrap `vscode`, Node builtins, `RPCProtocol` and `child_process`, and
    keep the events in Rust memory (`Addon`, `Events`, `Shock`).
 4. **Reconcile the Ledger** - Compute `Target/Coverage.json`,
    `Target/Reverse.json` and `Target/Parity.json` from the schema, the map and
-   the observed events (`Coverage`, `Reverse`, `Parity`, `Policy`).
-5. **Close the Loop** - Run schema → `Core::Surface::Artifact::Table::Fn` →
-   surface → map → emit → coverage → reverse → parity (plus an optional live
-   harness pass) until the digest repeats (`Flow`, `Selfcheck`), recording
-   file-backed revisions (`Flow::Flow::Revision`) and generating
+   the observed events (`Coverage`, `Reverse`, `Parity`, `Policy`). These were
+   historical `Target/` outputs; the research crates retain the reconciliation
+   contracts and `Target/` is deleted.
+5. **Close the Loop (historical)** - Run schema → `Core::Surface::Artifact::Table::Fn`
+   → surface → map → emit (retired) → coverage → reverse → parity (plus an
+   optional live harness pass) until the digest repeats (`Flow`, `Selfcheck`),
+   recording file-backed revisions (`Flow::Flow::Revision`) and generating
    `Target/Docs/GOALS.md` (`Flow::Flow::Docs`).
 
-> [!NOTE] **Fidelity:** [Water][Water] 💧 is the generation pipeline (probes ->
-> Tiles -> exported representations). Reading `VS Code` source and porting it by
-> hand is equally faithful when it follows the same declaration; it is not less
-> faithful than [Water][Water] 💧.
+> [!NOTE] **Fidelity:** Historically, [Water][Water] 💧 was the generation
+> pipeline (probes -> Tiles -> exported representations). Reading `VS Code`
+> source and porting it by hand is equally faithful when it follows the same
+> declaration; it is not less faithful than [Water][Water] 💧. The generation
+> pipeline is now retired.
 
 ---
 
@@ -208,72 +226,79 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 - **Name Map and FeatureSurface.**
 
     `Map` derives one exact row per `Dictionary.json` surface
-    (`Target/Map/Mountain.json`, 403 exact rows; no fuzzy matching). The
-    `FeatureSurface` map moved to Maintain Codegen LanguageFeatureSurface
+    (`Target/Map/Mountain.json`, 403 exact rows; no fuzzy matching; historical
+    output and `Target/` is deleted). The `FeatureSurface` map moved to Maintain
+    Codegen LanguageFeatureSurface
     (`Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface`); Water's
     `Surface` crate and CLI verb are removed. `Core::Surface` is the single
     identity owner (`Schema::Declared`,
     `Schema::Callable`, `Schema::Fields`, `Schema::API`,
     `Dictionary::Dictionary`, `Dictionary::Aliases`, `Union::Union`,
     `Name::Normalize`, `Name::Gate`, `Schema::Metadata`).
-    `Core::Surface::Artifact::Table::Fn` writes
+    Historically, `Core::Surface::Artifact::Table::Fn` wrote
     `Target/SurfaceTable.{json,rs,ts}` with identical rows for Rust and
-    TypeScript. Artifact names come from the parsed schema interface, never
-    hand-typed.
+    TypeScript; `Target/` is deleted. Artifact names come from the parsed schema
+    interface, never hand-typed.
 
-- **Generated Tree.**
+- **Generated Tree (historical).**
 
     Maintain Codegen Surface/Protocol/LanguageFeatureSurface now own
     [Mountain][Mountain] ⛰️'s
     `Element/Mountain/Configuration/Generated/Surface/` tree (`Surfaces.rs` with
     the `NATIVE` handler table, `Contract.rs`, slim `Module.rs`, `RPC.rs`,
-    `ILanguageFeaturesService.rs`) and the `Override/Surface/Surfaces.rs` mirror;
-    Water Emit is frozen and its legacy outputs (`Matrix.rs`, `Route.rs`,
-    per-surface modules) are retired. Optional shared TypeScript outputs
-    (`SurfaceTable.ts`/`Module.ts` and `Policy.ts`/`Shortcuts.ts`/`UI.ts`/
-    `Protocol.ts` tables written by the explicit `Write_Element::Fn` generator)
-    are rendered through the `Syntactic::TypeScript::Machine` (OXC parse of the
-    authored skeleton, typed `Model::Value::Enum`, `oxc_codegen`, round-trip and
-    tsrs gate), not by template text splicing. Cocoon's protocol table is owned
-    by Maintain Codegen MainThreadProtocol
-    (`Source/Protocol/Generated/MainThreadProtocol.ts`), not Water Emit.
-    `Override/Surface/**` (authored
-    under `Override/Surface/`) is overlaid on
-    `Element/Mountain/Configuration/Override/Surface/` (`Overrides.rs` parsed with
-    `syn`, validated against `Dictionary.json`; the source is resolved by
-    `Emit::Emit::Override_Root::Fn` from `WaterDir` or its sibling when
-    `WaterDir` is the `Target` directory). The authored table has 195 rows (108
-    `Discard` / 46 `Native` / 41 `Relay`) and is emitted as the sorted
-    `Element/Mountain/Configuration/Override/Surface/Surfaces.rs` mirror;
-    `Element/Mountain/Configuration/Generated/Surface/Surfaces.rs` keeps its 402
-    `ProductTile` rows (28 `Native` / 374 `Passthrough`) and is not rewritten by
-    overrides. At runtime `ProviderLookup` prefers
-    `Override::Surfaces::SURFACES` under `Surface_Override`, so override rows take
-    precedence over generated rows during dispatch; all 195 generated
-    `VSCodeAPI` `Passthrough` rows are covered by the 195-row override table
-    (108 `Discard` / 46 `Native` / 41 `Relay`). The effective `VSCodeAPI` table
-    is 223 rows: 74 `Native` (28 generated + 46 override) / 41 `Relay` / 108
-    `Discard` / 0 `Passthrough`. Every emitted surface (including every authored override
-    row) is gated against `Dictionary.json` and the `RouteState.json` product
-    set before anything is written. `Emit/Source/Module.md` is a fenced comment
+    `ILanguageFeaturesService.rs`) and the `Override/Surface/Surfaces.rs` mirror.
+    Water Emit is deleted and its legacy outputs (`Matrix.rs`, `Route.rs`,
+    per-surface modules, override `Module.rs`/`Matrix.rs`, and the Water
+    `Override/Surface/` authored tree) are retired. Historically, optional shared
+    TypeScript outputs (`SurfaceTable.ts`/`Module.ts` and
+    `Policy.ts`/`Shortcuts.ts`/`UI.ts`/`Protocol.ts` tables written by the
+    explicit `Write_Element::Fn` generator) were rendered through the
+    `Syntactic::TypeScript::Machine` (OXC parse of the authored skeleton, typed
+    `Model::Value::Enum`, `oxc_codegen`, round-trip and tsrs gate), not by
+    template text splicing. Cocoon's protocol table is owned by Maintain Codegen
+    MainThreadProtocol (`Source/Protocol/Generated/MainThreadProtocol.ts`), not
+    Water Emit.
+    Historically, `Override/Surface/**` (authored under `Override/Surface/`) was
+    overlaid on `Element/Mountain/Configuration/Override/Surface/` (`Overrides.rs`
+    parsed with `syn`, validated against `Dictionary.json`; the source was
+    resolved by `Emit::Emit::Override_Root::Fn` from `WaterDir` or its sibling
+    when `WaterDir` was the `Target` directory). The authored table has 195 rows
+    (108 `Discard` / 46 `Native` / 41 `Relay`) and Maintain Codegen Surface emits
+    it as the sorted `Element/Mountain/Configuration/Override/Surface/Surfaces.rs`
+    mirror; `Element/Mountain/Configuration/Generated/Surface/Surfaces.rs`
+    currently carries 403 `ProductTile` rows (28 `Native` / 375 `Passthrough`)
+    and is not rewritten by overrides. At Water Emit retirement the generated
+    table carried 402 rows (28 `Native` / 374 `Passthrough`). At runtime
+    `ProviderLookup` prefers `Override::Surfaces::SURFACES` under
+    `Surface_Override`, so override rows take precedence over generated rows
+    during dispatch; at retirement all 195 generated `VSCodeAPI` `Passthrough`
+    rows were covered by the 195-row override table (108 `Discard` / 46 `Native` /
+    41 `Relay`), and the effective `VSCodeAPI` table was 223 rows: 74 `Native`
+    (28 generated + 46 override) / 41 `Relay` / 108 `Discard` / 0 `Passthrough`.
+    The current Maintain-owned table has 403 generated rows (28 `Native` / 375
+    `Passthrough`) and the same 195 override rows, so `VSCodeAPI/env/openExternal`
+    remains the one generated `Passthrough` row not covered by the override table.
+    Historically, every emitted surface (including every authored override row)
+    was gated against `Dictionary.json` and the `RouteState.json` product set
+    before anything was written. `Emit/Source/Module.md` was a fenced comment
     block stripped by `Hosted::Markdown::Block::FenceBody::Fn`. The checked-in
-    `Element/Mountain/Configuration/Generated/Surface/` is the full emitted tree.
-    Write through `Emit` rather than hand-editing. When `RouteState.json`
-    carries a `routes` section, the route counts (`1175` total, `43` routes,
-    `1080` combinations, `39` profiles, `13` overlays, `38` gate) stay typed on
-    `Route::Selection::Struct`; `Emit` writes no route summary JSON, and the
-    Flow, Policy and Reverse tests read the typed `Policy::RouteRecord::Rows`
-    owner and typed reverse artifact constants.
-    `Emit/Source/Surface/SurfaceTree/Write_Element.rs` (`Write_Element::Fn`) is
-    the explicit generator for the shared per-Element TS surface tree
-    (`<Element>/Configuration/Generated/{SurfaceTable.ts,Module.ts}`,
-    `SurfaceID`/`FindSurface` registry). `SurfaceTree::Elements::Fn()` returns
-    an empty list, so `Emit` writes no shared TypeScript surface tree;
-    `Emit/Source/Surface/Wind.rs` is a thin delegate for explicit callers, and
-    `Emit::Fn` loops the Elements and skips absent directories. Each Element
-    whose generated tree is written gets a
+    `Element/Mountain/Configuration/Generated/Surface/` is now the Maintain-owned
+    tree; write it through Maintain Codegen Surface rather than hand-editing.
+    When `RouteState.json` carries a `routes` section, the route counts (`1175`
+    total, `43` routes, `1080` combinations, `39` profiles, `13` overlays, `38`
+    gate) stay typed on `Route::Selection::Struct`; `Emit` wrote no route summary
+    JSON, and the Flow, Policy and Reverse tests read the typed
+    `Policy::RouteRecord::Rows` owner and typed reverse artifact constants.
+    Historically, `Emit/Source/Surface/SurfaceTree/Write_Element.rs`
+    (`Write_Element::Fn`) was the explicit generator for the shared per-Element
+    TS surface tree (`<Element>/Configuration/Generated/{SurfaceTable.ts,Module.ts}`,
+    `SurfaceID`/`FindSurface` registry). `SurfaceTree::Elements::Fn()` returned an
+    empty list, so `Emit` wrote no shared TypeScript surface tree;
+    `Emit/Source/Surface/Wind.rs` was a thin delegate for explicit callers, and
+    `Emit::Fn` looped the Elements and skipped absent directories. Each Element
+    whose generated tree was written got a
     `<Element>/Configuration/Override/README.md` scaffold when absent; authored
-    override files are never overwritten. Generated and override trees are
+    override files were never overwritten. Generated and override trees were
     tracked.
 
 - **[Mountain][Mountain] ⛰️ Parity Receipt.**
@@ -293,8 +318,10 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 
 - **Probe Addon.**
 
-    `Addon` is a napi-rs `cdylib` (`probe.node`) that compiles `Addon/Probe.ts`
-    with `Compile::Probe!` at build time. It supplies parameters and owns the
+    `Addon` is a napi-rs `cdylib` (`probe.node`) in the research archive; it
+    historically compiled `Addon/Probe.ts` with `Compile::Probe!` at build time
+    (the macro moved to `Element/Maintain/Compile` as `Compile::Template!`). It
+    supplies parameters and owns the
     event store (`globalThis.__WaterNative.record` / `.drain` / `.arm` /
     `.armed` / `.open` / `.flush` plus the libuv exports `uv_handles` /
     `uv_snapshot`). Events live in Rust memory (`Events::Ring::Store`,
@@ -383,24 +410,25 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 
 - **Reverse Normalization.**
 
-    `Reverse` normalizes every observed port 1:1 against schema declared names
-    first and dictionary-only surfaces second. It writes `Target/Reverse.json`
-    and Mountain-side stub artifacts. It classifies each surface as `observed`,
-    `emitted`, `declared_only` or `unmatched`.
+    `Reverse` (research archive) normalizes every observed port 1:1 against
+    schema declared names first and dictionary-only surfaces second. Historically
+    it wrote `Target/Reverse.json` and Mountain-side stub artifacts (`Module.rs`
+    and `Matrix.rs` are retired, and `Target/` is deleted). It classifies each
+    surface as `observed`, `emitted`, `declared_only` or `unmatched`.
 
 - **Parity Classification.**
 
     `Parity` replays the recorded harness events against the declared surface
-    set. It writes `Target/Parity.json`, writes the recorded replay separately
-    as `Target/Replay.json`, writes a deterministic receipt under
-    `Target/receipts/Parity.json`, and separates aliases and interface fields
-    from the callable declared set. `Parity.json` and the receipt carry
+    set. Historically it wrote `Target/Parity.json`, wrote the recorded replay
+    separately as `Target/Replay.json`, wrote a deterministic receipt under
+    `Target/receipts/Parity.json`, and separated aliases and interface fields
+    from the callable declared set. `Parity.json` and the receipt carried
     comparison metadata from `Hosted::Comparison::Pair` (`reference`
     `pinned VS Code`, `candidate` `emitted Rust`, `independent: false`,
     `feasible: false`, `proven: false`, `status: Not_Proven`) and no `replay`
-    block. `Parity::Shortcuts` proposes recorded-deterministic
-    `Provider: Native` shortcuts (`Target/Shortcuts.json`), and `Emit` promotes
-    those rows into `Surfaces::NATIVE`.
+    block. Historically `Parity::Shortcuts` proposed recorded-deterministic
+    `Provider: Native` shortcuts (`Target/Shortcuts.json`), and the deleted
+    `Emit` promoted those rows into `Surfaces::NATIVE`.
 
 - **Differential Fuzz Receipt.**
 
@@ -444,10 +472,12 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     test files with exact byte/line/column spans. The route gate enforces
     `route/policyMissing == 0`.
 
-- **Research Keys.**
+- **Research Keys (retired).**
 
-    `Research/Keys` extracts source keys into the typed `Research/Keys/Keys.rs`
-    fixture. It is research/driver only; product crates never import it.
+    Historically, `Research/Keys` extracted source keys into the typed
+    `Research/Keys/Keys.rs` fixture. It was research/driver only; product crates
+    never imported it. The crate and fixture were deleted with the generation
+    pipeline on 2026-12-29.
 
 - **Schema Model.**
 
@@ -467,10 +497,10 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     `Target/Protocol.json` and `Target/Schema.json`.
 
 - **Fixpoint Flow and Gates.**
-
-    `Flow` runs `Schema` → `Core::Surface::Artifact::Table::Fn` → `Surface` →
-    `Map` → `Emit` → `Coverage` → `Reverse` → `Parity` pass by pass until the
-    digest repeats or the pass cap is reached (`Target/Flow.json`). It records
+    Historically, `Flow` ran `Schema` → `Core::Surface::Artifact::Table::Fn` →
+    `Surface` → `Map` → `Emit` (retired) → `Coverage` → `Reverse` → `Parity` pass
+    by pass until the digest repeats or the pass cap is reached
+    (`Target/Flow.json`; historical output). It records
     `Flow::Flow::Revision` (FileSHA, ParserVersion, ModelRevision, surface
     fingerprints) in `Target/revisions/Latest.json` + `<FileSHA>.json`.
     `Flow::Flow::Docs` writes `Target/Docs/GOALS.md` from
@@ -559,11 +589,15 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     `Native.patch` applied; the JS-level libuv binding rows and addon handle
     snapshot work without it.
 
-- **Compile-Time TypeScript.**
+- **Compile-Time TypeScript (historical).**
 
-    `Compile::Probe!` compiles a `.ts` file with **[Rest][Rest] ⛱️ as a
-    library** at compile time and expands to the emitted JavaScript string
-    literal. No build script, no separate step, no [Rest][Rest] ⛱️ binary.
+    Historically, `Compile::Probe!` compiled a `.ts` file with
+    **[Rest][Rest] ⛱️ as a library** at compile time and expanded to the emitted
+    JavaScript string literal. No build script, no separate step, no
+    [Rest][Rest] ⛱️ binary. The proc macro moved to `Element/Maintain/Compile` as
+    `Compile::Template!` (the `Probe` macro was removed); the surviving Water
+    sources retain historical `Compile::Probe!` references and are not built by
+    the workspace.
 
 ---
 
@@ -610,8 +644,8 @@ The historical ledgers and inputs carried (the `Target/` directory is deleted):
 
 | Input        | Historical value                                                                                                                                                                           |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Map          | `Target/Map/Mountain.json`: 403 exact rows, route [Mountain][Mountain] ⛰️                                                                                                                 |
 | Dictionary   | `Target/Dictionary.json`: 403 unique surfaces                                                                                                                                               |
-| Policy       | `Target/Policy.json`: 550 surfaces                                                                                                                                                          |
 | Schema       | `Target/Schema.json`: 1 interface, 35 methods, 156 API functions; 306 interfaces, 123 classes, 65 enums, 20 aliases, 15 namespaces, 93 variables, 156 functions and 55 events under `types` |
 | Protocol     | `Target/Protocol.json`: 171 shapes, 173 shape signatures, 1017 `$` methods, 109 `$register*` methods and 170 proxy identifiers                                                              |
 | Fabric       | `Target/Fabric.json`: 254 members, 15 namespaces, 437 ports, 436 wires, 171 shapes and 1 weave                                                                                              |
@@ -829,9 +863,8 @@ graph LR
 | Addon 🔌 → Events 💧                                 | In-process Rust memory + journal                                                                     | Ring-bounded event store and durable ledger                  |
 | Events 💧 → Splash 💧                                | Drained JSON                                                                                         | Reverse normalization, parity and coverage                   |
 | Flow 💧 → Selfcheck 💧                               | Library calls                                                                                        | Fixpoint digest and determinism gates                        |
----
 
-## Key Components 🧩
+---
 
 ## Key Components 🧩
 
@@ -868,6 +901,7 @@ graph LR
 | Script          | `Script/` (`Script`)                          | Injected scripts as separate `.ts` files historically compiled by [Rest][Rest] ⛱️ (`Attach`, `Call`, `Drain`, `Switch`).                                                                                                                                                                                                                                                                    |
 | Extension       | `Extension/` (`Extension`)                    | Procedural reverse-probe extension and synthetic provider call sites.                                                                                                                                                                                                                                                                                                                          |
 | Example         | `Example/`                                    | Miniature demo fabrics and record/passthrough examples.                                                                                                                                                                                                                                                                                                                                        |
+
 ---
 
 ## Crates 🧩
@@ -1233,8 +1267,6 @@ Historically, [Water][Water] 💧 was designed to be compatible with:
 | [**Air**][Air] 🪁           | Shares workspace crate conventions and substrate dependencies.                                                                                                                                               |
 
 ---
-
-## API Reference 📖
 
 ## API Reference 📖
 

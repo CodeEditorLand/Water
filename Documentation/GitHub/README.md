@@ -1,7 +1,7 @@
 # [Water][Water] 💧 - Splash Repository and Probe
 
 > [!NOTE]
-> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates.
+> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates. The preserved research-asset inventory and justification live in [Research.md](../../Research.md).
 
 [**Water**][Water] 💧 was the Splash repository and probe for the
 [**Land**][Land] 🏞️ Code Editor: a `VS Code` parity ledger and generator. It
@@ -143,7 +143,7 @@ tree is a research archive excluded from the Cargo workspace.
 | `Configuration/Source/Library.rs`  | Library root: declares the `Model`, `Unit`, `Measure`, `Runtime` and `Interface` routers, re-exports every module at the crate root, and historically re-exported the generator and probe crates. |
 | `Configuration/Source/Binary.rs`   | [`Water`][Water] 💧 binary entry; parses and dispatches the CLI.                                                                                                                    |
 | `Configuration/Source/CLI/`        | Parser tree and dispatch: `Root`, `Verb`, `Run`, `Version`, and `Run/{Collect,Compare_Tree,Drain,Emit_Check,VSCode}`.                                                               |
-| `Configuration/Source/Export/`     | Custom export dialect (`DIALECT.rs`) and payload contracts (`EXPORTS.rs`).                                                                                                          |
+| `Configuration/Source/Export/` (deleted) | Retired custom export dialect (`DIALECT.rs`) and payload contracts (`EXPORTS.rs`); deleted with the `Export` module.                                                        |
 | `Configuration/Source/Fabric/`     | `Legal`, `Enumerate`, `Strand` and `Find` over ports, wires and weaves.                                                                                                             |
 | `Configuration/Source/Layer/`      | `Chain::Fn` orders layers and `Chain::Trace` renders the onion trace.                                                                                                               |
 | `Configuration/Source/LayerKind/`  | `Str` label for the six middleware kinds.                                                                                                                                           |
@@ -182,6 +182,7 @@ tree is a research archive excluded from the Cargo workspace.
 | `Research/Keys/`                   | Retired and deleted: historically the standalone research-only `ResearchKeys` crate (typed `Keys.rs` fixture).                                                                      |
 | `Test/`                            | Crate test targets, including `Test/Assembly.rs`.                                                                                                                                   |
 | `Documentation/`                   | Rust API documentation under `Documentation/Rust/` and this GitHub documentation set.                                                                                               |
+
 ---
 
 ## Boundaries 🚧
@@ -309,6 +310,7 @@ cargo run -p Water -- Demo
 | [Wind Architecture](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md)         | Route manifest owner consumed by [Sky][Sky] 🌌                                           |
 | [Rest Architecture](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md)         | Compiled `VS Code` tree and schema parser owner                                          |
 | [Sky Architecture](https://github.com/CodeEditorLand/Sky/tree/Current/Documentation/GitHub/Architecture.md)           | Consumer of `@codeeditorland/wind`                                                       |
+
 ---
 
 **Project Maintainers:** Source Open

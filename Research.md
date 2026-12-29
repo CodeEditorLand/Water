@@ -10,11 +10,11 @@
 - **Deleted workspace integration:** Water is not a root Cargo workspace member or dependency; no workspace crate path-depends on Water. The remaining `Element/Water/Cargo.toml` and subcrate manifests are archive metadata only and are not buildable as-is (they still name deleted generation crates).
 - **Retired generation ownership:** Maintain owns the generated trees through `Maintain.Codegen.Protocol` (Mountain `Configuration/Generated/Surface/RPC.rs`, Vine `Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}`), `Maintain.Codegen.Surface` (Mountain `Configuration/Generated/Surface/{Surfaces,Contract,Module}.rs`, `Configuration/Override/Surface/Surfaces.rs`), `Maintain.Codegen.LanguageFeatureSurface` (Mountain `Configuration/Generated/Surface/ILanguageFeaturesService.rs`) and `Maintain.Codegen.MainThreadProtocol` (Cocoon `Source/Protocol/Generated/MainThreadProtocol.ts`).
 - **Retired Water registry/gate/derived-kind rows:** Maintain's `Registry` has no Water owner, `Water.Emit.*`/`Water.Surface` generator rows, findings or splice allowlist; `Gate::Fn` has no `WaterSelfcheck`/`WaterEmitCheck` rows; `Store::Derived::Kind` has no `WaterEmitState`; Hosted's Environment Registry has no `WATER_*` rows.
-- **Retired Water-owned Exchange declaration:** Water's `Configuration/Source/Export.rs` (`water.parity@0.1|surface,route,ledger`) and `Export/{DIALECT.rs,EXPORTS.rs}` (`Water/route`) are retired Water-owned export/dialect rows. Exchange must not project them as current product exports (the declaration is either removed from the archive or Exchange skips workspace-excluded research assets; see the retirement follow-up on the shared task board).
+- **Deleted Water-owned Exchange declaration:** Water's `Configuration/Source/Export.rs` (`water.parity@0.1|surface,route,ledger`), `Export/{DIALECT.rs,EXPORTS.rs}` (`Water/route`) and the `Export` module declaration in `Configuration/Source/Interface.rs`/`Library.rs` were deleted, so Exchange no longer projects `water.parity` or its `surface`/`route`/`ledger` operations.
 
 ## Preserved research assets and justification
 
-The remaining tree is kept only as historical VS Code parity/probe research evidence. None of it is referenced by a workspace build, generator, validator or runtime path. Maintain scanners and generators skip workspace-excluded Elements; Exchange and the pnpm workspace must exclude the archive as well.
+The remaining tree is kept only as historical VS Code parity/probe research evidence. None of it is referenced by a workspace build, generator, validator or runtime path. Maintain scanners and generators skip workspace-excluded Elements; Exchange no longer projects the retired Export declaration and the pnpm workspace excludes `Element/Water/**`.
 
 | Preserved asset | Files | Why preserved |
 | --- | --- | --- |
@@ -34,6 +34,6 @@ Per `Element/Water/.gitignore`, the following are local, ignored probe outputs r
 ## Invariants for the rest of the repository
 
 - No workspace crate may depend on Water or read `Element/Water` at build or runtime; Maintain owns all generation.
-- Maintain element scanners skip workspace-excluded Elements through the shared workspace-exclude filter (`WorkspaceTopology::Member::Element_Directories` / `Validate::Repository::Walk`).
-- Exchange's Element scans and the pnpm workspace must not treat `Element/Water` as a product Element or package.
+ - Maintain element scanners skip workspace-excluded Elements through the shared workspace-exclude filter (`Hosted::Workspace::Element_Directories` / `Validate::Repository::Walk`).
+- Exchange's Element scans no longer project `Element/Water` (its retired `Export` declaration is deleted) and the pnpm workspace excludes `Element/Water/**`.
 - `Element/Water` documentation is historical; current-state docs elsewhere describe Maintain as the generation owner.

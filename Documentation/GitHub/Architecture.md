@@ -1,7 +1,7 @@
 # [Water][Water] 💧 - Architecture
 
 > [!NOTE]
-> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates.
+> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates. The preserved research-asset inventory and justification live in [Research.md](../../Research.md).
 
 [**Water**][Water] 💧 was the Splash repository and probe of the
 [**Land**][Land] 🏞️ Code Editor. Its surviving research crates model the editor's
@@ -30,7 +30,7 @@ they name a sibling Element. `<Mountain>`, `<Vine>`, `<Cocoon>`, `<Wind>`,
 
 1. [Overview](#overview)
 2. [Model](#model)
-3. [Forward Pipeline](#forward-pipeline)
+3. [Forward Pipeline (retired)](#forward-pipeline-retired)
 4. [Reverse Pipeline](#reverse-pipeline)
 5. [Reconcile Loop](#reconcile-loop)
 6. [Generated Trees](#generated-trees)
@@ -367,7 +367,7 @@ from `Dictionary.json`, unions observed surfaces from Coverage, retains
 canonical names and writes one exact row per surface to
 `Target/Map/Mountain.json` with `candidate` and `surface` equal to the surface,
 `tile` as `Mountain/<surface>`, `match` as `exact` and `score` as `1`. It never
-scanned [Mountain][Mountain] ⛰️ sources and never performed fuzzy matching.
+scans [Mountain][Mountain] ⛰️ sources and never performs fuzzy matching.
 
 Historically, `Emit::Emit::Fn` read `Target/Map/Mountain.json`,
 `Dictionary.json`, `Shortcuts.json`, `Protocol.json` and the R2P2 ledger

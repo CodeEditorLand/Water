@@ -6,9 +6,9 @@
 //!   `Weave`, `Wire`), `Unit` (`Tile`, `State`, `Layer`, `LayerKind`, `Seep`,
 //!   `Wafer`, `Receipt`, `Gap`), `Measure` (`Event`, `Profile`, `Report`),
 //!   `Runtime` (`Splash`, `Example`, `Node`, `Promoter`, `Repository`,
-//!   `VSCode`) and `Interface` (`CLI`, `Export`, `Target`, `Token`, `Seal`).
+//!   `VSCode`) and `Interface` (`CLI`, `Target`, `Token`, `Seal`).
 //! - Re-exports every module at the crate root (`Atom`, `CLI`, `Wafer`,
-//!   `Event`, `Example`, `Fabric`, `Export`, `Gap`, `Layer`, `LayerKind`,
+//!   `Event`, `Example`, `Fabric`, `Gap`, `Layer`, `LayerKind`,
 //!   `Port`, `Node`, `Promoter`, `Profile`, `Receipt`, `Report`, `Repository`,
 //!   `Role`, `Seal`, `Seep`, `Splash`, `State`, `Tile`, `Token`, `Target`,
 //!   `VSCode`, `Weave`, `Wire`) so existing `LibraryWater::<Module>` paths stay
@@ -63,7 +63,7 @@ pub mod Measure;
 /// `Repository`, `Splash`, `VSCode`.
 pub mod Runtime;
 
-/// The CLI and export interface: `CLI`, `Export`, `Seal`, `Target`, `Token`.
+/// The CLI and helper interface: `CLI`, `Seal`, `Target`, `Token`.
 pub mod Interface;
 
 /// Water Element version from `CARGO_PKG_VERSION`.
@@ -73,4 +73,4 @@ pub use Model::{Atom, Fabric, Port, Role, Weave, Wire};
 pub use Unit::{Gap, Layer, LayerKind, Receipt, Seep, State, Tile, Wafer};
 pub use Measure::{Event, Profile, Report};
 pub use Runtime::{Example, Node, Promoter, Repository, Splash, VSCode};
-pub use Interface::{CLI, Export, Seal, Target, Token};
+pub use Interface::{CLI, Seal, Target, Token};
