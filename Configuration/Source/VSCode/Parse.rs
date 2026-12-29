@@ -142,6 +142,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 							}
 						})
 						.collect();
+
 					Eliminated
 				},
 				Protocol,
@@ -486,6 +487,7 @@ fn Dts_From_Store(
 					.into_iter()
 					.map(|Each| (Each.Namespace, Each.Name))
 					.collect();
+
 			Eliminated
 		},
 	})
@@ -601,6 +603,7 @@ fn Protocol_From_Store(
 		Proxy_Order:{
 			let Eliminated:Vec<String> =
 				Fact.ProxyOrder.iter().map(|Each| Each.Name.clone()).collect();
+
 			Eliminated
 		},
 	})
