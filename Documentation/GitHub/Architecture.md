@@ -1,5 +1,8 @@
 # [Water][Water] 💧 - Architecture
 
+> [!NOTE]
+> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates.
+
 [**Water**][Water] 💧 is the Splash repository and probe of the
 [**Land**][Land] 🏞️ Code Editor. It models the editor's communication fabric as
 a technology-agnostic graph, keeps every unit of work as a durable file-backed
@@ -44,10 +47,10 @@ they name a sibling Element. `<Mountain>`, `<Vine>`, `<Cocoon>`, `<Wind>`,
 | Model           | `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`                                                                                                                                                         |
 | Repository      | `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256                                                                                                                                |
 | Owned ledgers   | `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json`                                                                           |
-| Generated trees | `<Mountain>/Configuration/Generated/Water/`, `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`, `<Cocoon>/Configuration/Generated/`                                                          |
+| Generated trees | `<Mountain>/Configuration/Generated/Surface/`, `<Mountain>/Configuration/Override/Surface/`, `<Vine>/Configuration/Generated/`, `<Cocoon>/Configuration/Generated/`                                                          |
 | Shared identity | `Target/SurfaceTable.{json,rs,ts}` written by `Core::Surface::Artifact::Table::Fn`                                                                                                                                       |
 | Upstream        | [Rest][Rest] ⛱️'s compiled `VS Code` tree and schema parser; the vendored Editor checkout; [Rest][Rest]'s declared fact tables                                                                                           |
-| Downstream      | [Mountain][Mountain] ⛰️ compiles the generated tree behind `Water_Generated` and the override tree behind `Water_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile the generated trees behind `Water_Generated` |
+| Downstream      | [Mountain][Mountain] ⛰️ compiles the generated tree behind `Surface_Generated` and the override tree behind `Surface_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile the generated trees behind `Surface_Generated` |
 
 [Water][Water] 💧 is the generation, probing and reconciliation layer of Land.
 It reads the vendored `VS Code` tree, produces the generated rows and overlays
@@ -291,7 +294,7 @@ graph LR
     SCHEMA --> TABLE["Core::Surface::Artifact::Table - SurfaceTable"]
     SCHEMA --> SURFACE["Surface - FeatureSurface map"]
     COMMON["Common ProviderType"] --> SURFACE
-    SURFACE --> GENERATED["Generated/Water - FeatureSurface artifacts"]
+    SURFACE --> GENERATED["Generated/Surface - FeatureSurface artifacts"]
     TABLE --> MAP["Map - exact rows"]
     DICTIONARY["Dictionary.json"] --> MAP
     MAP --> EMIT["Emit - Mountain, Vine, Cocoon trees"]
@@ -332,12 +335,12 @@ is no fuzzy or case-insensitive matching.
 `Surface::Surface::Fn::Fn` parses the `ProviderType::Enum` variants from
 `<Common>/Configuration/Source/LanguageFeature/DTO/ProviderType.rs` and the
 `VS Code` schema, derives the field-to-`VSCodeAPI/languages/<method>` map, gates
-it and writes the typed `Target/Generated/Water/<Interface>.rs` projection.
+it and writes the typed `Target/Generated/Surface/<Interface>.rs` projection.
 `Variant_Fields::Fn` maps all 32 provider variants, including
 `DocumentRangeSemanticTokens`, `NewSymbolNames` and `StructuralDiff`. The
 generated artifact base name and function name come from the parsed schema
 interface; the checked-in result is
-`<Mountain>/Configuration/Generated/Water/ILanguageFeaturesService.rs` with 32
+`<Mountain>/Configuration/Generated/Surface/ILanguageFeaturesService.rs` with 32
 provider keys and `Provide_Method` / `Prepare_Method` tables derived from
 `ExtHostLanguageFeaturesShape`.
 
@@ -363,7 +366,7 @@ performs fuzzy matching.
 and authored override row against the dictionary, validates `Protocol.json` and
 `Overrides.rs`, and requires every destination surface to be a corroborated
 `ProductTile` with `Corroborated` and `Gate` in the ledger. It then writes the
-[Mountain][Mountain] ⛰️ generated tree, the Override/Water mirror, the
+[Mountain][Mountain] ⛰️ generated tree, the Override/Surface mirror, the
 [Vine][Vine] 🌿 generated tree and the [Cocoon][Cocoon] 🦋 generated tree. See
 [Generated Trees](#generated-trees) for the file contracts.
 
@@ -372,7 +375,7 @@ rows to `Provider = "Native"`; `Surfaces::NATIVE` records each shortcut's
 `(Surface, Kind, Args, Result)` sorted by `Surface` then `Args`. Authored
 override rows are never merged into the generated table: the generated table
 keeps `State = "ProductTile"` and override precedence lives in the separate
-override mirror, which [Mountain][Mountain] ⛰️ prefers under `Water_Override`.
+override mirror, which [Mountain][Mountain] ⛰️ prefers under `Surface_Override`.
 
 ### Policy
 
@@ -555,7 +558,7 @@ graph LR
     SCHEMA["Schema.json"] --> COVERAGE["Coverage - declared, emitted, observed, gap"]
     DICT["Dictionary.json"] --> COVERAGE
     MAP["Map/Mountain.json"] --> COVERAGE
-    GENERATED["Generated/Water"] --> COVERAGE
+    GENERATED["Generated/Surface"] --> COVERAGE
     EVENTS["Harness/Events.json"] --> COVERAGE
     POLICY["Policy.json"] --> COVERAGE
     UNOBS["Unobservable.json"] --> COVERAGE
@@ -579,7 +582,7 @@ graph LR
 `Coverage::Coverage::Fn(WaterDir, Editor)` writes `Target/Coverage.json` with
 sorted, deduplicated sets. `declared` is schema declared surfaces union every
 dictionary surface; `emitted` is the exact map rows plus JSON keys, string
-values and `.rs` stems under `Target/Generated/Water/**`; `observed` is
+values and `.rs` stems under `Target/Generated/Surface/**`; `observed` is
 normalized ports from `Target/Harness/Events.json` (else `Target/Events.json`)
 or tile receipt `Surface` values under `Target/Tile/`. Every set is a
 `BTreeSet`, so the output is deterministic.
@@ -685,9 +688,9 @@ overrides win over generated rows for the same surface.
 
 | Element                 | Owner                  | Generated root                              | Override root                              | Features                            |
 | ----------------------- | ---------------------- | ------------------------------------------- | ------------------------------------------ | ----------------------------------- |
-| [Cocoon][Cocoon] 🦋     | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`         | -                                          | `Water_Generated`                   |
-| [Mountain][Mountain] ⛰️ | [Water][Water] 💧 Emit | `<Mountain>/Configuration/Generated/Water/` | `<Mountain>/Configuration/Override/Water/` | `Water_Generated`, `Water_Override` |
-| [Vine][Vine] 🌿         | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`           | -                                          | `Water_Generated`                   |
+| [Cocoon][Cocoon] 🦋     | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`         | -                                          | `Surface_Generated`                   |
+| [Mountain][Mountain] ⛰️ | [Water][Water] 💧 Emit | `<Mountain>/Configuration/Generated/Surface/` | `<Mountain>/Configuration/Override/Surface/` | `Surface_Generated`, `Surface_Override` |
+| [Vine][Vine] 🌿         | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`           | -                                          | `Surface_Generated`                   |
 
 ### [Mountain][Mountain] ⛰️ generated tree
 
@@ -697,7 +700,7 @@ rows (28 `Native` / 374 `Passthrough`) and 28 `NATIVE` handlers, plus 402
 per-surface tile modules: 172 in the `ExtHostRPC` namespace, 7 in `Node` and 223
 in `VSCodeAPI`.
 
-| File (under `<Mountain>/Configuration/Generated/Water/`) | Role                                                                                                                                                                                                     |
+| File (under `<Mountain>/Configuration/Generated/Surface/`) | Role                                                                                                                                                                                                     |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Surfaces.rs`                                            | Sorted `Row` table `SURFACES` (`Surface`, `Tile`, `Match`, `Provider`, `State`) and the sorted `NATIVE` handler table `(Surface, Kind, Args, Result)`.                                                   |
 | `Contract.rs`                                            | Generic `Surface` trait (`TILE`, `SURFACE`, `Handle`) and `Registry` (`TABLE`, `Find`, `Native`, `Handle`) dispatching on `Provider`/`State` and `NATIVE`.                                               |
@@ -728,16 +731,16 @@ dispatch rows / 3 gaps; `Route.rs` 176 rows (4 `Route`, 120 `Combination`, 39
 [Vine][Vine] 172 handler rows / 172 proto RPCs (the proto shape set equals the
 RPC handler shape set).
 
-### Override/Water overlay
+### Override/Surface overlay
 
-Authored override files live under `Override/Water/` in the [Water][Water] 💧
+Authored override files live under `Override/Surface/` in the [Water][Water] 💧
 Element: `Overrides.rs` holds the override rows, `README.md` documents the
 overlay, and authored override tile `.rs` files live beside them. `Emit` copies
 authored override `.rs` files (excluding `Module.rs`, `Matrix.rs`,
 `Overrides.rs`, `Surfaces.rs` and `.json`) into
-`<Mountain>/Configuration/Override/Water/`, parses `Overrides.rs` with `syn`,
+`<Mountain>/Configuration/Override/Surface/`, parses `Overrides.rs` with `syn`,
 validates every row surface against the dictionary and emits the sorted
-`<Mountain>/Configuration/Override/Water/Surfaces.rs` mirror (`Row` +
+`<Mountain>/Configuration/Override/Surface/Surfaces.rs` mirror (`Row` +
 `SURFACES`, default `State = "Override"`). Omitted fields inherit the generated
 map row when present; otherwise `Tile = "Mountain/<Surface>"`,
 `Match = "override"`, `Provider = "Passthrough"` (or `Native` when a shortcut
@@ -749,21 +752,21 @@ copied.
 
 The checked-in override tree carries 195 rows (108 `Discard` / 46 `Native` / 41
 `Relay`), the `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the copy of
-`Override/Water/VSCodeAPI/languages/registerDefinitionProvider.rs`. The
+`Override/Surface/VSCodeAPI/languages/registerDefinitionProvider.rs`. The
 generated `Surfaces.rs` table keeps one `ProductTile` row per selected map row
 and is not rewritten by overrides; [Mountain][Mountain] ⛰️'s `ProviderLookup`
-prefers the override table under `Water_Override`, then falls back to the
+prefers the override table under `Surface_Override`, then falls back to the
 generated table.
 
 ### [Vine][Vine] 🌿 generated tree
 
 When a sibling `<Vine>` directory exists, Emit writes the same RPC rows and
-digest to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and `Water.proto`
+digest to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto`
 (3 generated files).
 `RPC.rs` carries 172 sorted `Handler` rows (`Surface`, `Shape`, `Side`, `Tile`,
 `Match`, `Provider`, `State`) with `DIGEST`, `COUNT`, `HANDLERS`, `Find` and
 `Known`; the digest equals [Mountain][Mountain] ⛰️'s `Generated::RPC::DIGEST`
-for the same rows. `Water.proto` is a deterministic proto3 `ExtHostRPC` service
+for the same rows. `Protocol.proto` is a deterministic proto3 `ExtHostRPC` service
 with one method per `ExtHostRPC/<Shape>` row (172 RPCs), sorted by shape.
 `Module.rs` indexes the generated `RPC` module.
 
@@ -814,8 +817,8 @@ is not in the dictionary (`Emit refused: Non_Schema_Surface:<name>`), a
 malformed authored `Overrides.rs` (`Override_Invalid:<reason>`), a malformed
 `Protocol.json` (`Protocol_Invalid:<reason>`), and any non-product row from the
 RouteState ledger. `Emit --Check` emits into a temporary tree and compares the
-declared `<Mountain>/Configuration/Generated/Water` tree and, when a
-[Water][Water] 💧 overlay exists, the `<Mountain>/Configuration/Override/Water`
+declared `<Mountain>/Configuration/Generated/Surface` tree and, when a
+[Water][Water] 💧 overlay exists, the `<Mountain>/Configuration/Override/Surface`
 tree with the committed trees (R22 gate); an absent committed tree is not a
 difference.
 
@@ -828,12 +831,12 @@ difference.
   `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json` and the
   `Research/Keys` crate. It reads parsed ledgers and observations and never
   writes [Mountain][Mountain] ⛰️ `Source/**` or a local classification. It
-  writes generated trees only under `<Mountain>/Configuration/Generated/Water/`,
-  `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`
+  writes generated trees only under `<Mountain>/Configuration/Generated/Surface/`,
+  `<Mountain>/Configuration/Override/Surface/`, `<Vine>/Configuration/Generated/`
   and `<Cocoon>/Configuration/Generated/`.
 - [**Mountain**][Mountain] ⛰️ owns its source, policy, state and health monitor.
-  It compiles the generated and override trees behind `Water_Generated` and
-  `Water_Override`; runtime lookup prefers the override table.
+  It compiles the generated and override trees behind `Surface_Generated` and
+  `Surface_Override`; runtime lookup prefers the override table.
 - [**Rest**][Rest] ⛱️ owns the compiled `VS Code` tree and the schema parser
   (`Rest::Schema`); [Water][Water] 💧 reaches the parser through the `Schema`
   re-export facade and reads [Rest][Rest] ⛱️'s declared fact tables under

@@ -39,6 +39,9 @@
 
 # [**Water**][Water] 💧
 
+> [!NOTE]
+> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates.
+
 [**Water**][Water] 💧 is the Splash repository and probe for the
 [**Land**][Land] 🏞️ Code Editor: a `VS Code` parity ledger and generator. It
 owns the parity ledgers and the `Keys` research crate, reads parsed ledgers and
@@ -106,7 +109,7 @@ editor:
 
 - **Forward** - parse the `VS Code` schema, derive the FeatureSurface map, map
   the schema surfaces to tiles, and emit [Mountain][Mountain] ⛰️'s
-  `Element/Mountain/Configuration/Generated/Water/` tree.
+  `Element/Mountain/Configuration/Generated/Surface/` tree.
 - **Reverse** - attach a probe addon to a live `VS Code` server, record every
   surface call in Rust memory, drain the events, normalize them against the
   schema, and classify replay parity.
@@ -131,7 +134,7 @@ the shared readers (`Schema`, `Dictionary`, `Events`, `Rows`), `Core::Surface`
 owns exact surface identity, and `Core::Surface::Artifact::Table::Fn` writes the
 shared Rust/TypeScript/JSON identity table (`Target/SurfaceTable.*`).
 [Water][Water] 💧 owns the `FeatureSurface` map and emits
-[Mountain][Mountain] ⛰️'s `Element/Mountain/Configuration/Generated/Water/`
+[Mountain][Mountain] ⛰️'s `Element/Mountain/Configuration/Generated/Surface/`
 tree; `SurfaceTree::Elements::Fn()` is empty, so [Water][Water] 💧 writes no
 shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 `Element/Wind/Source/Configuration/Route.ts` and
@@ -145,10 +148,10 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
    convention (`Fabric`, `Seep`, `Layer`).
 2. **Generate the Trees** - Turn the `VS Code` schema and the
    [Mountain][Mountain] ⛰️ name map into
-   `Element/Mountain/Configuration/Generated/Water/` (`Surfaces.rs` with the
+   `Element/Mountain/Configuration/Generated/Surface/` (`Surfaces.rs` with the
    `NATIVE` handler table, `Contract.rs`, `Module.rs`, `Matrix.rs`, `RPC.rs` and
-   `Route.rs`), the `Element/Mountain/Configuration/Override/Water/` mirror of
-   the authored `Override/Water/` overlay, and the
+   `Route.rs`), the `Element/Mountain/Configuration/Override/Surface/` mirror of
+   the authored `Override/Surface/` overlay, and the
    `Element/Vine/Configuration/Generated/` and
    `Element/Cocoon/Configuration/Generated/` trees.
 3. **Probe a Live Server** - Load a napi-rs addon into a running `VS Code`
@@ -222,9 +225,9 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 
     Maintain Codegen Surface/Protocol/LanguageFeatureSurface now own
     [Mountain][Mountain] ⛰️'s
-    `Element/Mountain/Configuration/Generated/Water/` tree (`Surfaces.rs` with
+    `Element/Mountain/Configuration/Generated/Surface/` tree (`Surfaces.rs` with
     the `NATIVE` handler table, `Contract.rs`, slim `Module.rs`, `RPC.rs`,
-    `ILanguageFeaturesService.rs`) and the `Override/Water/Surfaces.rs` mirror;
+    `ILanguageFeaturesService.rs`) and the `Override/Surface/Surfaces.rs` mirror;
     Water Emit is frozen and its legacy outputs (`Matrix.rs`, `Route.rs`,
     per-surface modules) are retired. Optional shared TypeScript outputs
     (`SurfaceTable.ts`/`Module.ts` and `Policy.ts`/`Shortcuts.ts`/`UI.ts`/
@@ -234,18 +237,18 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     tsrs gate), not by template text splicing. Cocoon's protocol table is owned
     by Maintain Codegen MainThreadProtocol
     (`Source/Protocol/Generated/MainThreadProtocol.ts`), not Water Emit.
-    `Override/Water/**` (authored
-    under `Override/Water/`) is overlaid on
-    `Element/Mountain/Configuration/Override/Water/` (`Overrides.rs` parsed with
+    `Override/Surface/**` (authored
+    under `Override/Surface/`) is overlaid on
+    `Element/Mountain/Configuration/Override/Surface/` (`Overrides.rs` parsed with
     `syn`, validated against `Dictionary.json`; the source is resolved by
     `Emit::Emit::Override_Root::Fn` from `WaterDir` or its sibling when
     `WaterDir` is the `Target` directory). The authored table has 195 rows (108
     `Discard` / 46 `Native` / 41 `Relay`) and is emitted as the sorted
-    `Element/Mountain/Configuration/Override/Water/Surfaces.rs` mirror;
-    `Element/Mountain/Configuration/Generated/Water/Surfaces.rs` keeps its 402
+    `Element/Mountain/Configuration/Override/Surface/Surfaces.rs` mirror;
+    `Element/Mountain/Configuration/Generated/Surface/Surfaces.rs` keeps its 402
     `ProductTile` rows (28 `Native` / 374 `Passthrough`) and is not rewritten by
     overrides. At runtime `ProviderLookup` prefers
-    `Override::Surfaces::SURFACES` under `Water_Override`, so override rows take
+    `Override::Surfaces::SURFACES` under `Surface_Override`, so override rows take
     precedence over generated rows during dispatch; all 195 generated
     `VSCodeAPI` `Passthrough` rows are covered by the 195-row override table
     (108 `Discard` / 46 `Native` / 41 `Relay`). The effective `VSCodeAPI` table
@@ -254,7 +257,7 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     row) is gated against `Dictionary.json` and the `RouteState.json` product
     set before anything is written. `Emit/Source/Module.md` is a fenced comment
     block stripped by `Hosted::Markdown::Block::FenceBody::Fn`. The checked-in
-    `Element/Mountain/Configuration/Generated/Water/` is the full emitted tree.
+    `Element/Mountain/Configuration/Generated/Surface/` is the full emitted tree.
     Write through `Emit` rather than hand-editing. When `RouteState.json`
     carries a `routes` section, the route counts (`1175` total, `43` routes,
     `1080` combinations, `39` profiles, `13` overlays, `38` gate) stay typed on
@@ -278,8 +281,8 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     [Mountain][Mountain] ⛰️'s `ProviderLookup` test suite
     (`Element/Mountain/Test/ProviderLookup/`) writes
     `Target/receipts/Mountain.json` with `status: verified`.
-    [Mountain][Mountain] ⛰️ compiles the generated tree behind `Water_Generated`
-    and the override tree behind `Water_Override`.
+    [Mountain][Mountain] ⛰️ compiles the generated tree behind `Surface_Generated`
+    and the override tree behind `Surface_Override`.
 
 - **[Mountain][Mountain] ⛰️ RPC Route Gate.**
 
@@ -581,15 +584,15 @@ including the root crate and the standalone `Research/Keys` crate.
 | Repository      | `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256                                                                                               |
 | Owned ledgers   | `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json`                                          |
 | Shared identity | `Target/SurfaceTable.{json,rs,ts}` written by `Core::Surface::Artifact::Table::Fn`                                                                                                      |
-| Generated trees | `Element/Mountain/Configuration/Generated/Water/`, `Element/Mountain/Configuration/Override/Water/`, `Element/Vine/Configuration/Generated/`, `Element/Cocoon/Configuration/Generated/` |
+| Generated trees | `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/`, `Element/Cocoon/Configuration/Generated/` |
 | CLI             | 28 verbs (`Configuration/Source/CLI/Verb.rs`)                                                                                                                                           |
 
 The checked-in generated trees carry:
 
 | Element                          | Root                                              | Files                                                                                                                                                                           | Rows                                                                                                                                                                                 |
 | -------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Mountain][Mountain] ⛰️          | `Element/Mountain/Configuration/Generated/Water/` | 409 `.rs` files                                                                                                                                                                 | 402 surface rows (28 `Native` / 374 `Passthrough`), 28 `NATIVE` handlers, 172 `ExtHostRPC` / 7 `Node` / 223 `VSCodeAPI` tile modules; `RPC.rs` 172 handler rows; `Route.rs` 176 rows |
-| [Mountain][Mountain] ⛰️ override | `Element/Mountain/Configuration/Override/Water/`  | 4 files: `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the authored `Element/Mountain/Configuration/Override/Water/VSCodeAPI/languages/registerDefinitionProvider.rs` copy | 195 rows (108 `Discard` / 46 `Native` / 41 `Relay`)                                                                                                                                  |
+| [Mountain][Mountain] ⛰️          | `Element/Mountain/Configuration/Generated/Surface/` | 409 `.rs` files                                                                                                                                                                 | 402 surface rows (28 `Native` / 374 `Passthrough`), 28 `NATIVE` handlers, 172 `ExtHostRPC` / 7 `Node` / 223 `VSCodeAPI` tile modules; `RPC.rs` 172 handler rows; `Route.rs` 176 rows |
+| [Mountain][Mountain] ⛰️ override | `Element/Mountain/Configuration/Override/Surface/`  | 4 files: `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the authored `Element/Mountain/Configuration/Override/Surface/VSCodeAPI/languages/registerDefinitionProvider.rs` copy | 195 rows (108 `Discard` / 46 `Native` / 41 `Relay`)                                                                                                                                  |
 | [Vine][Vine] 🌿                  | `Element/Vine/Configuration/Generated/`           | 3 generated files                                                                                                                                                               | 172 handler rows, 172 proto RPCs                                                                                                                                                     |
 | [Cocoon][Cocoon] 🦋              | —                                                 | no Water generated tree (Maintain Codegen MainThreadProtocol owns `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`)                                              | 89 shapes / 565 methods (565 `Relay` / 0 `Upstream`)                                                                                                                                 |
 
@@ -658,14 +661,14 @@ crates must not depend on or import it.
   read parsed ledgers and observations; it never writes [Mountain][Mountain] ⛰️
   `Source/**` or a local classification.
 - **Generated trees only.** [Water][Water] 💧 writes
-  `Element/Mountain/Configuration/Generated/Water/`,
-  `Element/Mountain/Configuration/Override/Water/`,
+  `Element/Mountain/Configuration/Generated/Surface/`,
+  `Element/Mountain/Configuration/Override/Surface/`,
   `Element/Vine/Configuration/Generated/` and
   `Element/Cocoon/Configuration/Generated/`. [Mountain][Mountain] ⛰️ owns its
   source, policy, state and health monitor; [Mountain][Mountain] ⛰️ compiles the
-  generated tree behind `Water_Generated` and the override tree behind
-  `Water_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile the
-  generated trees behind `Water_Generated`. Runtime lookup prefers the override
+  generated tree behind `Surface_Generated` and the override tree behind
+  `Surface_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile the
+  generated trees behind `Surface_Generated`. Runtime lookup prefers the override
   table.
 - **[Rest][Rest] ⛱️ owns the compiled VS Code tree.** [Water][Water] 💧 reaches
   the schema parser through the `Schema` re-export facade (`Rest::Schema`) and
@@ -723,7 +726,7 @@ crates must not depend on or import it.
 
 | Principle                      | Description                                                                                                                                                                                                                          | Key Components                             |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| **VS Code Names Everything**   | `VS Code` is the only naming authority. `surface` = `VSCodeAPI/<namespace>/<method>` or `ExtHostRPC/<Shape>/$method`, `tile` = `Mountain/<surface>`, generated file = `Element/Mountain/Configuration/Generated/Water/<surface>.rs`. | `Token`, `Map`, `Surface`, `Emit`          |
+| **VS Code Names Everything**   | `VS Code` is the only naming authority. `surface` = `VSCodeAPI/<namespace>/<method>` or `ExtHostRPC/<Shape>/$method`, `tile` = `Mountain/<surface>`, generated file = `Element/Mountain/Configuration/Generated/Surface/<surface>.rs`. | `Token`, `Map`, `Surface`, `Emit`          |
 | **All JavaScript Is Compiled** | Every `.ts`/`.js` included, parsed, read, ingested or run from Rust is compiled by [**Rest**][Rest] ⛱️ and lives beside the `.rs` file that uses it. No JavaScript expression is built in Rust.                                      | `Compile`, `Addon`, `Script`, `Extension`  |
 | **Parameters Are Data**        | Parameters cross the boundary as data (`globalThis.__WaterParams`, CDP `Runtime.callFunctionOn` arguments); the code is compiled TypeScript.                                                                                         | `Events::Parameters`, `Shock`, `Addon`     |
 | **Deterministic Repository**   | Path is identity; canonical JSON sealed by SHA-256; idempotent upserts; sorted `BTreeSet` outputs; `Digest_Conflict` on two different digests for one key.                                                                           | `Repository`, `Seal`, `Coverage`, `Parity` |
@@ -806,7 +809,7 @@ graph LR
 | Path                                                 | Protocol / Mechanism                                                                                 | Use Case                                                     |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | [Editor][Editor] 💻 📄 → [Water][Water] 💧 (forward) | Source parse + [Rest][Rest] ⛱️ library                                                               | Schema, surface map, policy and generated tree               |
-| [Water][Water] 💧 → [Mountain][Mountain] ⛰️          | `Element/Mountain/Configuration/Generated/Water/` + `Element/Mountain/Configuration/Override/Water/` | Generated row table, contract runtime and authored overrides |
+| [Water][Water] 💧 → [Mountain][Mountain] ⛰️          | `Element/Mountain/Configuration/Generated/Surface/` + `Element/Mountain/Configuration/Override/Surface/` | Generated row table, contract runtime and authored overrides |
 | Harness 💧 → [Rest][Rest] ⛱️                         | In-process library call                                                                              | Server build or reuse for the live run                       |
 | Harness 💧 → Node 💻                                 | `node --inspect` + inspector                                                                         | Launch the server and extension host under the inspector     |
 | Shock 💧 → Addon 🔌                                  | CDP `Runtime.evaluate`                                                                               | Load `probe.node`, switch, call and drain events             |
@@ -832,8 +835,8 @@ graph LR
 | Token           | `Configuration/Source/Token.rs`               | PascalCase splitting, plural-tolerant token equality, whole-name keys (logic lives in `Lexical`).                                                                                                                                                                                                                                                                                              |
 | Core            | `Core/` (`Core`)                              | Light generation core: `Home`, `Input` (`Schema`/`Dictionary`/`Events`/`Rows`), `Join`, `Surface` identity owner + `Core::Surface::Artifact::Table::Fn` (`Target/SurfaceTable.{json,rs,ts}`), plus `Map`, `Surface` (`FeatureSurface`), `Emit`, `Token`.                                                                                                                                       |
 | Map             | `Map/` (`Map`)                                | Schema surface name map (`Target/Map/Mountain.json`; 403 exact rows, no fuzzy matching).                                                                                                                                                                                                                                                                                                       |
-| Surface         | `Surface/` (`Surface`)                        | Typed FeatureSurface map (`Element/Mountain/Configuration/Generated/Water/<Interface>.rs`); `Core::Surface` is the identity owner.                                                                                                                                                                                                                                                             |
-| Emit            | `Emit/` (`Emit`)                              | [Mountain][Mountain] ⛰️ `Element/Mountain/Configuration/Generated/Water/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface, `RPC`, `Route`), `Element/Mountain/Configuration/Override/Water/` overlay and the explicit `SurfaceTree::Write_Element::Fn` generator; `SurfaceTree::Elements::Fn()` is empty, so no shared `SurfaceTable.ts`/`Module.ts` tree is emitted. |
+| Surface         | `Surface/` (`Surface`)                        | Typed FeatureSurface map (`Element/Mountain/Configuration/Generated/Surface/<Interface>.rs`); `Core::Surface` is the identity owner.                                                                                                                                                                                                                                                             |
+| Emit            | `Emit/` (`Emit`)                              | [Mountain][Mountain] ⛰️ `Element/Mountain/Configuration/Generated/Surface/` tree (`Contract`, `Surfaces` + `NATIVE`, `Module`, `Matrix`, per-surface, `RPC`, `Route`), `Element/Mountain/Configuration/Override/Surface/` overlay and the explicit `SurfaceTree::Write_Element::Fn` generator; `SurfaceTree::Elements::Fn()` is empty, so no shared `SurfaceTable.ts`/`Module.ts` tree is emitted. |
 | Shock           | `Shock/` (`Shock`)                            | Probe from the outside: inspector resolve, connect, attach, call, drain, switch.                                                                                                                                                                                                                                                                                                               |
 | Environment     | `Environment/` (`Environment`)                | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                                                                                                                                                                                      |
 | Typecheck       | `Typecheck/` (`Typecheck`)                    | In-process `tsrs` type-checking with structured diagnostics.                                                                                                                                                                                                                                                                                                                                   |
@@ -863,8 +866,8 @@ Paths are relative to the [Water][Water] 💧 Element root.
 | [`Water`][Water] 💧                   | `.`                                       | [Water][Water] itself (rlib + bin): model, unit, repository, Splash loop, CLI and `LibraryWater::*` re-exports.                                                                                                                                                                                             |
 | `Core`                                | `Core/`                                   | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity + `Core::Surface::Artifact::Table::Fn`; re-exports `Map`/`Surface`/`Emit`/`Token`.                                                                                                                                        |
 | `Map`                                 | `Map/`                                    | Schema surface name map (`Target/Map/Mountain.json`; 403 exact rows).                                                                                                                                                                                                                                       |
-| `Surface`                             | `Surface/`                                | Typed FeatureSurface map (`Element/Mountain/Configuration/Generated/Water/<Interface>.rs`); `Core::Surface` owns identity.                                                                                                                                                                                  |
-| `Emit`                                | `Emit/`                                   | [Mountain][Mountain] ⛰️ `Element/Mountain/Configuration/Generated/Water/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`, `RPC`, `Route`), `Element/Mountain/Configuration/Override/Water/` overlay and the explicit `SurfaceTree::Write_Element::Fn` generator (`Elements::Fn()` empty).        |
+| `Surface`                             | `Surface/`                                | Typed FeatureSurface map (`Element/Mountain/Configuration/Generated/Surface/<Interface>.rs`); `Core::Surface` owns identity.                                                                                                                                                                                  |
+| `Emit`                                | `Emit/`                                   | [Mountain][Mountain] ⛰️ `Element/Mountain/Configuration/Generated/Surface/` tree (`Contract`, `Surfaces`+`NATIVE`, `Module`, `Matrix`, `RPC`, `Route`), `Element/Mountain/Configuration/Override/Surface/` overlay and the explicit `SurfaceTree::Write_Element::Fn` generator (`Elements::Fn()` empty).        |
 | `Shock`                               | `Shock/`                                  | The probe from the outside (inspector attach, call, drain, switch).                                                                                                                                                                                                                                         |
 | `Environment`                         | `Environment/`                            | Ephemeral, role-scoped pnpm environments.                                                                                                                                                                                                                                                                   |
 | `Typecheck`                           | `Typecheck/`                              | `tsrs` in-process type-checking.                                                                                                                                                                                                                                                                            |
@@ -966,7 +969,7 @@ Water/
 ├── Script/                     # Attach/Call/Drain/Switch .ts compiled by Rest
 ├── Extension/                  # Procedural extension + Synthetic
 ├── Example/                    # Record / Passthrough examples
-├── Override/Water/             # Authored override rows (Overrides.rs) + README
+├── Override/Surface/             # Authored override rows (Overrides.rs) + README
 ├── Research/Keys/              # Standalone ResearchKeys crate: typed Keys.rs fixture + boundary gate
 ├── Test/Assembly.rs
 ├── Documentation/
@@ -997,7 +1000,7 @@ background daemon).
 
 | Consumer                    | How [Water][Water] 💧 is Used                                                                                                                                                                                                                                                 |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Water/` behind `Water_Generated` (full emitted tree: 402 rows / 409 `.rs` files across 410 files) and `Element/Mountain/Configuration/Override/Water/` behind `Water_Override`; runtime lookup prefers the override table. |
+| [**Mountain**][Mountain] ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Surface/` behind `Surface_Generated` (full emitted tree: 402 rows / 409 `.rs` files across 410 files) and `Element/Mountain/Configuration/Override/Surface/` behind `Surface_Override`; runtime lookup prefers the override table. |
 | [**Rest**][Rest] ⛱️         | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                   |
 | [**Common**][Common] 🧑🏻‍🏭     | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                    |
 | [**Cocoon**][Cocoon] 🦋     | The extension host under test; receives the synthetic `water-probe` extension during the live run and compiles the Maintain-owned `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` table (Water Emit no longer writes a Cocoon generated tree).                                                                                   |
@@ -1013,12 +1016,12 @@ background daemon).
 
 - `surface` = `VSCodeAPI/<namespace>/<method>` or `ExtHostRPC/<Shape>/$method`
 - `tile` = `Mountain/<surface>`
-- generated file = `Element/Mountain/Configuration/Generated/Water/<surface>.rs`
+- generated file = `Element/Mountain/Configuration/Generated/Surface/<surface>.rs`
 
 The map is schema-derived only and carries no [Mountain][Mountain] ⛰️ file
 paths. Generated and FeatureSurface artifacts are owned by
-[Mountain][Mountain] ⛰️ (`Element/Mountain/Configuration/Generated/Water/`,
-overlaid from `Element/Mountain/Configuration/Override/Water/`);
+[Mountain][Mountain] ⛰️ (`Element/Mountain/Configuration/Generated/Surface/`,
+overlaid from `Element/Mountain/Configuration/Override/Surface/`);
 [Water][Water] 💧 keeps its data map (`Target/Map/Mountain.json`) and `Target/`
 outputs, including the shared identity table `Target/SurfaceTable.{json,rs,ts}`.
 `SurfaceTree::Elements::Fn()` returns an empty list, so [Water][Water] 💧 writes
@@ -1180,7 +1183,7 @@ println!("promoted={} receipts={}", Report.Active, Report.Receipt);
 
 | Target                      | Integration                                                                                                                                                                                                  |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [**Mountain**][Mountain] ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Water/` behind `Water_Generated` and `Element/Mountain/Configuration/Override/Water/` behind `Water_Override`; runtime lookup prefers the override table. |
+| [**Mountain**][Mountain] ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Surface/` behind `Surface_Generated` and `Element/Mountain/Configuration/Override/Surface/` behind `Surface_Override`; runtime lookup prefers the override table. |
 | [**Rest**][Rest] ⛱️         | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.                                                                                                                 |
 | [**Common**][Common] 🧑🏻‍🏭     | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                                                                                                                            |
 | [**Cocoon**][Cocoon] 🦋     | Extension host under test; hosts the synthetic `water-probe` extension and compiles the Maintain-owned `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` table (Water Emit no longer writes a Cocoon generated tree).                                             |

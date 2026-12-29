@@ -1,5 +1,8 @@
 # [Water][Water] 💧 - Deep Dive
 
+> [!NOTE]
+> **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates.
+
 [**Water**][Water] 💧 is the Splash repository and probe of the
 [**Land**][Land] 🏞️ Code Editor. This document is the module-by-module reference
 for the [Water][Water] 💧 model crate under `Configuration/Source/`: the sixteen
@@ -75,8 +78,8 @@ that owns it.
 - `Emit --Check` is the R22 gate: it emits into a temporary
   [Mountain][Mountain] ⛰️ tree, seeds authored override modules from the
   committed tree, and compares the declared
-  `<Mountain>/Configuration/Generated/Water` tree and, when a [Water][Water] 💧
-  overlay exists, the `<Mountain>/Configuration/Override/Water` tree with the
+  `<Mountain>/Configuration/Generated/Surface` tree and, when a [Water][Water] 💧
+  overlay exists, the `<Mountain>/Configuration/Override/Surface` tree with the
   committed trees. An absent committed tree is not a difference.
 - `VSCode` writes `Fabric.json`, `Dictionary.json`, `Protocol.json`,
   `Promoter.json`, `Parameters.json`, `UI.json` and one tile into the
