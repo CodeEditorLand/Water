@@ -111,7 +111,8 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 				})
 				.collect();
 
-			let API:Vec<Schema::Schema::API::Struct> = Schema
+
+			(Dts, Methods, { let Eliminated: Vec<Schema::Schema::API::Struct> = Schema
 				.API
 				.iter()
 				.map(|Each| {
@@ -137,9 +138,7 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 						Returns:Each.Returns.clone(),
 					}
 				})
-				.collect();
-
-			(Dts, Methods, API, Protocol)
+				.collect(); Eliminated }, Protocol)
 		},
 
 		None => Fallback::Fn(Repo)?,
@@ -467,11 +466,6 @@ fn Dts_From_Store(
 		.next()
 		.ok_or_else(|| String::from("vscode dts inventory row is missing"))?;
 
-	let Surface:Vec<(String, String)> =
-		Store::Upstream::VSCodeDTSSurface::Read(Store)?
-			.into_iter()
-			.map(|Each| (Each.Namespace, Each.Name))
-			.collect();
 
 	Ok(Schema::Schema::Inventory::Dts::Struct {
 		Namespaces:Row.Namespaces,
@@ -480,7 +474,10 @@ fn Dts_From_Store(
 
 		Members:Row.Members,
 
-		Surface,
+		Surface: { let Eliminated: Vec<(String, String)> = Store::Upstream::VSCodeDTSSurface::Read(Store)?
+			.into_iter()
+			.map(|Each| (Each.Namespace, Each.Name))
+			.collect(); Eliminated },
 	})
 }
 
@@ -576,8 +573,6 @@ fn Protocol_From_Store(
 		);
 	}
 
-	let Proxy_Order:Vec<String> =
-		Fact.ProxyOrder.iter().map(|Each| Each.Name.clone()).collect();
 
 	Ok(Schema::Schema::Inventory::Protocol::Struct {
 		Shapes:Inventory.Shapes,
@@ -594,7 +589,7 @@ fn Protocol_From_Store(
 
 		Proxy_Identifiers:Inventory.ProxyIdentifiers,
 
-		Proxy_Order,
+		Proxy_Order: { let Eliminated: Vec<String> = Fact.ProxyOrder.iter().map(|Each| Each.Name.clone()).collect(); Eliminated },
 	})
 }
 

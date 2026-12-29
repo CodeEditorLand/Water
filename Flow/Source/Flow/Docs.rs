@@ -42,10 +42,9 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 
 	Hosted::File::WriteChanged::Fn(&Path, &Body)?;
 
-	let Digest = Hosted::Digest::Bytes::Fn(Body.as_bytes());
 
 	Ok(
-		json!({ "digest": Digest, "path": Path.display().to_string(), "text": Body }),
+		json!({ "digest": Hosted::Digest::Bytes::Fn(Body.as_bytes()), "path": Path.display().to_string(), "text": Body }),
 	)
 }
 
