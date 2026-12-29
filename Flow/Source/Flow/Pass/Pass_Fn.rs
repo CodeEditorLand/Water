@@ -4,16 +4,14 @@
 //!
 //! - `MUST` run one forward pass in order: schema
 //!   (`Schema::Schema::Operation::Fn::Fn`) -> shared surface table
-//!   (`Core::Surface::Artifact::Table::Fn`) -> surface
-//!   (`Surface::Surface::Fn::Fn`) -> map (`Map::Map::Fn`) -> emit
+//!   (`Core::Surface::Artifact::Table::Fn`) -> map (`Map::Map::Fn`) -> emit
 //!   (`Emit::Emit::Fn`) -> UI scenarios (`Parity::Parity::UI::Generate::Fn`) ->
 //!   coverage -> reverse -> parity, then, when live, the harness, a re-read of
 //!   `<WaterDir>/Harness/Events.json` and coverage -> reverse -> parity again
 //!   (mechanism: `Pass_Fn`). The schema model is parsed once per run and reused
 //!   by the schema write and surface stages
 //!   (`Schema::Schema::Operation::Model_Fn::Fn`,
-//!   `Schema::Schema::Operation::Fn_With_Model::Fn`,
-//!   `Surface::Surface::Fn_With_Model::Fn`).
+//!   `Schema::Schema::Operation::Fn_With_Model::Fn`).
 
 pub(in crate::Flow) fn Fn(
 	Editor:&Path,
@@ -50,9 +48,6 @@ pub(in crate::Flow) fn Fn(
 
 		Core::Surface::Artifact::Table::Fn(WaterDir)
 			.map_err(|Error| format!("Flow surface-table: {Error}"))?;
-
-		Surface::Surface::Fn_With_Model::Fn(Common, WaterDir, Model)
-			.map_err(|Error| format!("Flow surface: {Error}"))?;
 
 		Map::Map::Fn(WaterDir).map_err(|Error| format!("Flow map: {Error}"))?;
 

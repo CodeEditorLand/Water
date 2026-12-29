@@ -31,7 +31,6 @@ Parity = { workspace = true }
 Policy = { workspace = true }
 Reverse = { workspace = true }
 Schema = { workspace = true }
-Surface = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }

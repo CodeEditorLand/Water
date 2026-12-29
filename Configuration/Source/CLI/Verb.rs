@@ -4,7 +4,7 @@
 //!
 //! - `Enum`: the closed set of Water verbs, one variant per command spelling
 //!   (`Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Dictionary`,
-//!   `SurfaceTable`, `Emit`, `Environment`, `Typecheck`, `Surface`, `Schema`,
+//!   `SurfaceTable`, `Emit`, `Environment`, `Typecheck`, `Schema`,
 //!   `Coverage`, `Route`, `Corroborate`, `RouteState`, `Reverse`, `Parity`,
 //!   `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`, `Policy`,
 //!   `Oracle`).
@@ -151,22 +151,6 @@ pub enum Enum {
 		/// The directory holding the tsconfig to check
 		#[arg(long = "Path", alias = "path")]
 		Path:PathBuf,
-	},
-
-	/// Generate the FeatureSurface map
-	#[command(name = "Surface")]
-	Surface {
-		/// The Common root
-		#[arg(long = "Common", alias = "common")]
-		Common:PathBuf,
-
-		/// The Mountain root
-		#[arg(long = "Mountain", alias = "mountain")]
-		Mountain:PathBuf,
-
-		/// The water directory
-		#[arg(long = "WaterDir", aliases = ["waterdir", "water-dir"])]
-		WaterDir:PathBuf,
 	},
 
 	/// Write Schema.json from the Editor's VS Code schema files

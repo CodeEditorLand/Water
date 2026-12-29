@@ -44,9 +44,10 @@ and `<Common>` are placeholders for those Element roots.
   `Target/Parity.json` and the `Research/Keys` crate. It may read parsed ledgers
   and observations; it never writes [Mountain][Mountain] ⛰️ `Source/**` or a
   local classification.
-- **Forward, reverse, reconcile.** Forward parses the `VS Code` schema, derives
-  the `FeatureSurface` map, maps schema surfaces to tiles and emits
-  [Mountain][Mountain] ⛰️'s generated tree. Reverse attaches the probe addon to
+- **Forward, reverse, reconcile.** Forward parses the `VS Code` schema, maps
+  schema surfaces to tiles and (historically) emitted [Mountain][Mountain] ⛰️'s
+  generated tree; Maintain Codegen Surface/Protocol/LanguageFeatureSurface now
+  own that generation. Reverse attaches the probe addon to
   a live `VS Code` server, records surface calls, drains events, normalizes them
   against the schema and classifies replay parity. Reconcile computes the
   declared / emitted / observed / gap ledger and runs the whole pipeline to a
@@ -64,13 +65,15 @@ and `<Common>` are placeholders for those Element roots.
   (`Schema`, `Dictionary`, `Events`, `Rows`). `Core::Surface` owns exact surface
   identity. `Core::Surface::Artifact::Table::Fn` writes the shared
   Rust/TypeScript/JSON identity table at `Target/SurfaceTable.{json,rs,ts}`.
-- **Generated outputs.** [Water][Water] 💧 owns the `FeatureSurface` map and
-  emits [Mountain][Mountain] ⛰️'s `<Mountain>/Configuration/Generated/Water/`
-  tree (`Surfaces.rs` with the `NATIVE` handler table, `Contract.rs`,
-  `Module.rs`, `Matrix.rs`, per-surface modules, `RPC.rs` and `Route.rs`) and
-  the `<Mountain>/Configuration/Override/Water/` overlay. It emits
-  [Vine][Vine] 🌿's `<Vine>/Configuration/Generated/` tree (`RPC.rs`,
-  `Module.rs`, `Water.proto`). It no longer writes a [Cocoon][Cocoon] 🦋
+- **Generated outputs.** Maintain Codegen Surface/Protocol/LanguageFeatureSurface
+  own [Mountain][Mountain] ⛰️'s `<Mountain>/Configuration/Generated/Water/`
+  tree (`Surfaces.rs` with the `NATIVE` handler table, `Contract.rs`, slim
+  `Module.rs`, `RPC.rs`, `ILanguageFeaturesService.rs`) and the
+  `<Mountain>/Configuration/Override/Water/Surfaces.rs` mirror; Water's legacy
+  Emit outputs (`Matrix.rs`, `Route.rs`, per-surface modules) are retired.
+  Maintain Codegen Protocol also emits [Vine][Vine] 🌿's
+  `<Vine>/Configuration/Generated/` tree (`RPC.rs`, `Module.rs`,
+  `Water.proto`). It no longer writes a [Cocoon][Cocoon] 🦋
   generated tree: Maintain Codegen MainThreadProtocol owns
   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`.
 - **[Wind][Wind] 🍃 and [Sky][Sky] 🌌.** [Wind][Wind] 🍃 reads its route
@@ -138,7 +141,6 @@ and `<Common>` are placeholders for those Element roots.
 | `Configuration/Source/Wafer/`      | `New`, `Clone` and `Transition` for the working row and its state machine.                                                                                                          |
 | `Core/`                            | Light generation core: `Home`, `Input` shared readers, `Join`, `Surface` identity and `Core::Surface::Artifact::Table::Fn`.                                                         |
 | `Map/`                             | Exact schema surface name map (`Target/Map/Mountain.json` in the [Water][Water] 💧 output directory).                                                                               |
-| `Surface/`                         | `FeatureSurface` map: `ProviderType` variant to `VSCodeAPI/languages/*` surface.                                                                                                    |
 | `Emit/`                            | Mountain/Vine/Cocoon generated trees, the Override/Water overlay, manifests and the pre-write product gate.                                                                         |
 | `Coverage/`                        | Declared/emitted/observed/gap ledger, route partition and the hard route gate.                                                                                                      |
 | `Reverse/`                         | Observed-to-schema normalization, `Reverse.json` and Mountain-side stubs.                                                                                                           |
@@ -223,7 +225,6 @@ parser owns the command surface (`Configuration/Source/CLI/Verb.rs`).
 | `Emit`         | `cargo run -p Water -- Emit --Mountain <MountainRoot> --WaterDir <dir> [--Check]`                           |
 | `Environment`  | `cargo run -p Water -- Environment --Editor <Editor> --Out <dir> --Role development\|production\|extension` |
 | `Typecheck`    | `cargo run -p Water -- Typecheck --Path <dir>`                                                              |
-| `Surface`      | `cargo run -p Water -- Surface --Common <CommonRoot> --Mountain <MountainRoot> --WaterDir <dir>`            |
 | `Schema`       | `cargo run -p Water -- Schema --Editor <Editor> --WaterDir <dir>`                                           |
 | `Coverage`     | `cargo run -p Water -- Coverage --Editor <Editor> --WaterDir <dir>`                                         |
 | `Route`        | `cargo run -p Water -- Route --WaterDir <dir> [--Promote]`                                                  |

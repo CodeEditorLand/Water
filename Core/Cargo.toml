@@ -24,7 +24,6 @@ Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Map = { workspace = true }
 Schema = { workspace = true }
-Surface = { workspace = true }
 Syntactic = { workspace = true }
 
 # --- External crates ---

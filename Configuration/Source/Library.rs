@@ -14,7 +14,7 @@
 //!   `VSCode`, `Weave`, `Wire`) so existing `LibraryWater::<Module>` paths stay
 //!   stable.
 //! - Re-exports the generator and probe crates under their `LibraryWater::*`
-//!   names: `Map::Map`, `Surface::Surface`, `Emit::Emit`, `Shock::Shock`,
+//!   names: `Map::Map`, `Emit::Emit`, `Shock::Shock`,
 //!   `Environment::Environment`, `Typecheck::Typecheck`, and `Hosted::{Code,
 //!   File, JSON, Walk}`.
 //! - `Version:&str`: `CARGO_PKG_VERSION` of the Water crate.

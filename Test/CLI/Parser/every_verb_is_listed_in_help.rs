@@ -27,7 +27,6 @@ fn Fn() {
 		"Emit",
 		"Environment",
 		"Typecheck",
-		"Surface",
 		"Schema",
 		"Coverage",
 		"Route",

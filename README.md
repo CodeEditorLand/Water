@@ -205,13 +205,11 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 - **Name Map and FeatureSurface.**
 
     `Map` derives one exact row per `Dictionary.json` surface
-    (`Target/Map/Mountain.json`, 403 exact rows; no fuzzy matching). `Surface`
-    derives the language-feature table 1:1 from `ProviderType::Enum` and the
-    parsed `VS Code` schema; `Variant_Fields` maps all 32 provider variants,
-    including `DocumentRangeSemanticTokens`, `NewSymbolNames` and
-    `StructuralDiff` for the `documentRangeSemanticTokensProvider`,
-    `newSymbolNamesProvider` and `structuralDiffProvider` schema fields.
-    `Core::Surface` is the single identity owner (`Schema::Declared`,
+    (`Target/Map/Mountain.json`, 403 exact rows; no fuzzy matching). The
+    `FeatureSurface` map moved to Maintain Codegen LanguageFeatureSurface
+    (`Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface`); Water's
+    `Surface` crate and CLI verb are removed. `Core::Surface` is the single
+    identity owner (`Schema::Declared`,
     `Schema::Callable`, `Schema::Fields`, `Schema::API`,
     `Dictionary::Dictionary`, `Dictionary::Aliases`, `Union::Union`,
     `Name::Normalize`, `Name::Gate`, `Schema::Metadata`).
@@ -222,14 +220,13 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 
 - **Generated Tree.**
 
-    `Emit` writes [Mountain][Mountain] ⛰️'s
-    `Element/Mountain/Configuration/Generated/Water/` tree using
-    `quote`/`proc-macro2` (never `format!` Rust source): `Surfaces.rs` (sorted
-    `Row` table plus the `NATIVE` handler table from `Shortcuts.json`),
-    `Contract.rs` (the generic `Surface` trait + `Registry`), thin
-    `<Surface>.rs` modules, `Module.rs` (header from the documented
-    `Emit/Source/Module.md` Contract/Limits comment block), `Matrix.rs`,
-    `RPC.rs` and `Route.rs`. Optional shared TypeScript outputs
+    Maintain Codegen Surface/Protocol/LanguageFeatureSurface now own
+    [Mountain][Mountain] ⛰️'s
+    `Element/Mountain/Configuration/Generated/Water/` tree (`Surfaces.rs` with
+    the `NATIVE` handler table, `Contract.rs`, slim `Module.rs`, `RPC.rs`,
+    `ILanguageFeaturesService.rs`) and the `Override/Water/Surfaces.rs` mirror;
+    Water Emit is frozen and its legacy outputs (`Matrix.rs`, `Route.rs`,
+    per-surface modules) are retired. Optional shared TypeScript outputs
     (`SurfaceTable.ts`/`Module.ts` and `Policy.ts`/`Shortcuts.ts`/`UI.ts`/
     `Protocol.ts` tables written by the explicit `Write_Element::Fn` generator)
     are rendered through the `Syntactic::TypeScript::Machine` (OXC parse of the

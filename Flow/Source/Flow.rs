@@ -10,16 +10,14 @@
 //!   an explicit probe path.
 //! - `MUST` run one forward pass in order: schema
 //!   (`Schema::Schema::Operation::Fn::Fn`) -> shared surface table
-//!   (`Core::Surface::Artifact::Table::Fn`) -> surface
-//!   (`Surface::Surface::Fn::Fn`) -> map (`Map::Map::Fn`) -> emit
+//!   (`Core::Surface::Artifact::Table::Fn`) -> map (`Map::Map::Fn`) -> emit
 //!   (`Emit::Emit::Fn`) -> UI scenarios (`Parity::Parity::UI::Generate::Fn`) ->
 //!   coverage -> reverse -> parity, then, when live, the harness, a re-read of
 //!   `<WaterDir>/Harness/Events.json` and coverage -> reverse -> parity again
 //!   (mechanism: `Pass_Fn`). The schema model is parsed once per run and reused
 //!   by the schema write and surface stages
 //!   (`Schema::Schema::Operation::Model_Fn::Fn`,
-//!   `Schema::Schema::Operation::Fn_With_Model::Fn`,
-//!   `Surface::Surface::Fn_With_Model::Fn`).
+//!   `Schema::Schema::Operation::Fn_With_Model::Fn`).
 //! - `MUST` digest each pass over the present `Files::Entries` files
 //!   (`Schema.json`, `Policy.json`, `Coverage.json`, `Reverse.json`,
 //!   `Parity.json`, `Harness/Events.json`) with `Digest::Digest_Fn::Fn`, record

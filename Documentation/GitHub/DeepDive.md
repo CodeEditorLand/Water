@@ -63,7 +63,7 @@ that owns it.
 
 - `CLI::Verb::Enum` is the closed verb set: `Demo`, `VSCode`, `Shock`, `Switch`,
   `Drain`, `Map`, `Dictionary`, `SurfaceTable`, `Emit`, `Environment`,
-  `Typecheck`, `Surface`, `Schema`, `Coverage`, `Route`, `Corroborate`,
+  `Typecheck`, `Schema`, `Coverage`, `Route`, `Corroborate`,
   `RouteState`, `Routes`, `Reverse`, `Parity`, `Flow`, `Selfcheck`, `Docs`,
   `Node`, `Harness`, `NodeBuild`, `Policy`, `Oracle`.
 - Every command spelling is written with `#[command(name = "...")]` and every

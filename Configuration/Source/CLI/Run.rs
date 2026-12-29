@@ -255,23 +255,6 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			}
 		},
 
-		Some(Enum::Surface { Common, Mountain, WaterDir }) => {
-			match Surface::Surface::Fn::Fn(&Common, &Mountain, &WaterDir) {
-				Ok(Count) => {
-					println!(
-						"surface map {} variant(s) -> \
-						 {}/Generated/Water/ILanguageFeaturesService.rs",
-						Count,
-						WaterDir.display()
-					);
-
-					Ok(())
-				},
-
-				Err(Error) => Err(format!("Surface refused: {}", Error)),
-			}
-		},
-
 		Some(Enum::Schema { Editor, WaterDir }) => {
 			let LanguageFeatures = Editor
 				.join("src")
