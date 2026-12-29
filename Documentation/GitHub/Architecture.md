@@ -3,19 +3,21 @@
 > [!NOTE]
 > **Generation pipeline removed (2026-12-29).** The Water generation pipeline is retired: `Element/Water/Emit/`, `Element/Water/Target/`, `Element/Water/Research/Keys/` and `Element/Water/Compile/` are deleted (the `Compile` proc macro now lives in `Element/Maintain/Compile`), and `Element/Water` is excluded from the root Cargo workspace as a research archive. Maintain owns generation through `Maintain.Codegen.Protocol`, `Maintain.Codegen.Surface` and `Maintain.Codegen.LanguageFeatureSurface`; the generated trees are `Element/Mountain/Configuration/Generated/Surface/`, `Element/Mountain/Configuration/Override/Surface/`, `Element/Vine/Configuration/Generated/{RPC.rs,Module.rs,Protocol.proto}` and `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`. The sections below describe the historical pipeline and the remaining research crates.
 
-[**Water**][Water] 💧 is the Splash repository and probe of the
-[**Land**][Land] 🏞️ Code Editor. It models the editor's communication fabric as
-a technology-agnostic graph, keeps every unit of work as a durable file-backed
-row, and drives a two-way loop between the `VS Code` declaration and the running
-editor:
+[**Water**][Water] 💧 was the Splash repository and probe of the
+[**Land**][Land] 🏞️ Code Editor. Its surviving research crates model the editor's
+communication fabric as a technology-agnostic graph and keep every unit of work
+as a durable file-backed row; the retired pipeline drove a two-way loop between
+the `VS Code` declaration and the running editor:
 
-- **Forward** parses the `VS Code` schema, derives the `FeatureSurface` map,
-  maps schema surfaces to tiles and emits [Mountain][Mountain] ⛰️'s generated
-  tree.
+- **Forward** (retired 2026-12-29) parsed the `VS Code` schema, derived the
+  `FeatureSurface` map, mapped schema surfaces to tiles and emitted
+  [Mountain][Mountain] ⛰️'s generated tree. Maintain Codegen
+  Surface/Protocol/LanguageFeatureSurface now own that generation; the Water
+  `Surface` and `Emit` crates and their outputs are deleted.
 - **Reverse** attaches a probe addon to a live `VS Code` server, records surface
   calls, drains events, normalizes them against the schema and classifies replay
   parity.
-- **Reconcile** computes the declared / emitted / observed / gap ledger and runs
+- **Reconcile** computed the declared / emitted / observed / gap ledger and ran
   the whole pipeline to a digest-stable fixpoint.
 
 Paths in this document are relative to the [Water][Water] 💧 Element root unless
@@ -42,21 +44,23 @@ they name a sibling Element. `<Mountain>`, `<Vine>`, `<Cocoon>`, `<Wind>`,
 
 | Attribute       | Value                                                                                                                                                                                                                    |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Language        | Rust (edition 2024), with TypeScript assets compiled by [Rest][Rest] ⛱️                                                                                                                                                  |
-| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; [`Water`][Water] 💧 (bin) at `Configuration/Source/Binary.rs`                                                                                                |
+| Language        | Rust (edition 2024), with TypeScript assets historically compiled by [Rest][Rest] ⛱️                                                                                                                                    |
+| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; [`Water`][Water] 💧 (bin) at `Configuration/Source/Binary.rs` (research archive, excluded from the workspace)                                                 |
 | Model           | `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`                                                                                                                                                         |
-| Repository      | `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256                                                                                                                                |
-| Owned ledgers   | `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json`                                                                           |
-| Generated trees | `<Mountain>/Configuration/Generated/Surface/`, `<Mountain>/Configuration/Override/Surface/`, `<Vine>/Configuration/Generated/`, `<Cocoon>/Configuration/Generated/`                                                          |
-| Shared identity | `Target/SurfaceTable.{json,rs,ts}` written by `Core::Surface::Artifact::Table::Fn`                                                                                                                                       |
+| Repository      | Historical research output: `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256; `Target/` is deleted                                                                             |
+| Owned ledgers   | Historical research outputs: `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json`; `Target/` is deleted                        |
+| Generated trees | Historical Water Emit outputs; Maintain Codegen Surface/Protocol/LanguageFeatureSurface now own `<Mountain>/Configuration/Generated/Surface/`, `<Mountain>/Configuration/Override/Surface/`, `<Vine>/Configuration/Generated/` and `MainThreadProtocol.ts` |
+| Shared identity | Historical research output `Target/SurfaceTable.{json,rs,ts}` written by `Core::Surface::Artifact::Table::Fn`                                                                                                          |
 | Upstream        | [Rest][Rest] ⛱️'s compiled `VS Code` tree and schema parser; the vendored Editor checkout; [Rest][Rest]'s declared fact tables                                                                                           |
-| Downstream      | [Mountain][Mountain] ⛰️ compiles the generated tree behind `Surface_Generated` and the override tree behind `Surface_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile the generated trees behind `Surface_Generated` |
+| Downstream      | [Mountain][Mountain] ⛰️ compiles the Maintain-owned generated tree behind `Surface_Generated` and override tree behind `Surface_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile Maintain-owned generated trees |
 
-[Water][Water] 💧 is the generation, probing and reconciliation layer of Land.
-It reads the vendored `VS Code` tree, produces the generated rows and overlays
-that [Mountain][Mountain] ⛰️ compiles, probes a live server started by
-[Rest][Rest] ⛱️ and [SideCar][SideCar] 🚃, and keeps the declared / emitted /
-observed ledger deterministic so the loop converges.
+Historically, [Water][Water] 💧 was the generation, probing and reconciliation
+layer of Land. It read the vendored `VS Code` tree, produced the generated rows
+and overlays that [Mountain][Mountain] ⛰️ compiles, probed a live server started
+by [Rest][Rest] ⛱️ and [SideCar][SideCar] 🚃, and kept the declared / emitted /
+observed ledger deterministic so the loop could converge. Generation is retired
+(2026-12-29); the surviving research crates retain the model, probing and
+reconciliation contracts.
 
 ```mermaid
 graph LR
@@ -66,11 +70,11 @@ graph LR
     classDef live     fill:#f0d0ff,stroke:#9b59b6,stroke-width:1px,color:#2c0050;
     classDef external fill:#ebebeb,stroke:#888,stroke-width:1px,stroke-dasharray:5 5,color:#333;
 
-    subgraph FORWARD["Forward - declaration to generated tree"]
+    subgraph FORWARD["Forward (retired) - historical declaration to generated tree"]
         Schema["Schema - Rest schema parser"]:::forward
-        Surface["Surface - FeatureSurface map"]:::forward
+        Surface["Surface - FeatureSurface map (retired)"]:::forward
         Map["Map - exact surface to tile"]:::forward
-        Emit["Emit - Generated and Override trees"]:::forward
+        Emit["Emit - Generated and Override trees (retired)"]:::forward
         Policy["Policy - AST call-fact classification"]:::forward
         Schema --> Surface
         Schema --> Policy
@@ -108,7 +112,7 @@ graph LR
     end
 
     Editor["Editor checkout"]:::external
-    Mountain["Mountain - Generated and Override tree"]:::external
+    Mountain["Mountain - Maintain-owned Generated and Override tree"]:::external
 
     Editor --> Schema
     Editor --> Env
@@ -281,29 +285,31 @@ over `Tile|Active|Clone|Gap|Profile|Receipt`.
 
 ---
 
-## Forward Pipeline ➡️
+## Forward Pipeline (retired) ➡️
 
-Forward turns the `VS Code` declaration into the generated rows
-[Mountain][Mountain] ⛰️ compiles. The fixpoint driver runs the stages in this
+Historically, Forward turned the `VS Code` declaration into the generated rows
+[Mountain][Mountain] ⛰️ compiles. The fixpoint driver ran the stages in this
 order: schema → `Core::Surface::Artifact::Table::Fn` → surface → map → emit → UI
-scenarios → coverage → reverse → parity.
+scenarios → coverage → reverse → parity. Generation is retired (2026-12-29):
+Maintain Codegen Surface/Protocol/LanguageFeatureSurface own the generated
+trees, and the Water `Surface` and `Emit` crates are deleted.
 
 ```mermaid
 graph LR
     EDITOR["Editor checkout"] --> SCHEMA["Schema - Schema.json, Protocol.json"]
     SCHEMA --> TABLE["Core::Surface::Artifact::Table - SurfaceTable"]
-    SCHEMA --> SURFACE["Surface - FeatureSurface map"]
+    SCHEMA --> SURFACE["Surface - FeatureSurface map (retired)"]
     COMMON["Common ProviderType"] --> SURFACE
-    SURFACE --> GENERATED["Generated/Surface - FeatureSurface artifacts"]
+    SURFACE --> GENERATED["Generated/Surface - FeatureSurface artifacts (historical)"]
     TABLE --> MAP["Map - exact rows"]
     DICTIONARY["Dictionary.json"] --> MAP
-    MAP --> EMIT["Emit - Mountain, Vine, Cocoon trees"]
+    MAP --> EMIT["Emit - Mountain, Vine, Cocoon trees (retired)"]
     GENERATED --> EMIT
     SHORTCUTS["Shortcuts.json"] --> EMIT
     ROUTESTATE["RouteState.json"] --> EMIT
-    EMIT --> MOUNTAIN["Mountain Generated and Override"]
-    EMIT --> VINE["Vine Generated"]
-    EMIT --> COCOON["Cocoon Generated"]
+    EMIT --> MOUNTAIN["Mountain Generated and Override (Maintain-owned today)"]
+    EMIT --> VINE["Vine Generated (Maintain-owned today)"]
+    EMIT --> COCOON["Cocoon Generated (retired; MainThreadProtocol.ts is Maintain-owned)"]
     SCHEMA --> POLICY["Policy - Policy.json"]
     POLICY --> CORROBORATE["Corroborate - test spans"]
 ```
@@ -326,56 +332,61 @@ wired to `Boundary/RPCProtocol → Host/ExtHost → Capability/OS`, plus
 
 ### Surface identity and FeatureSurface
 
-`Core::Surface` is the single identity owner. It derives exact schema surfaces
+`Core::Surface` is the single identity owner in the surviving research `Core`
+crate. It derives exact schema surfaces
 (`Declared`, `Callable`, `Fields`, `Symbols`, `API`), extracts dictionary
 surfaces, computes aliases, normalizes observed names 1:1 and gates emitted
 identifiers. Normalization matches exact names or final `/` segments only; there
 is no fuzzy or case-insensitive matching.
 
-`Surface::Surface::Fn::Fn` parses the `ProviderType::Enum` variants from
+Historically, `Surface::Surface::Fn::Fn` parsed the `ProviderType::Enum`
+variants from
 `<Common>/Configuration/Source/LanguageFeature/DTO/ProviderType.rs` and the
-`VS Code` schema, derives the field-to-`VSCodeAPI/languages/<method>` map, gates
-it and writes the typed `Target/Generated/Surface/<Interface>.rs` projection.
-`Variant_Fields::Fn` maps all 32 provider variants, including
+`VS Code` schema, derived the field-to-`VSCodeAPI/languages/<method>` map, gated
+it and wrote the typed `Target/Generated/Surface/<Interface>.rs` projection.
+`Variant_Fields::Fn` mapped all 32 provider variants, including
 `DocumentRangeSemanticTokens`, `NewSymbolNames` and `StructuralDiff`. The
 generated artifact base name and function name come from the parsed schema
 interface; the checked-in result is
 `<Mountain>/Configuration/Generated/Surface/ILanguageFeaturesService.rs` with 32
 provider keys and `Provide_Method` / `Prepare_Method` tables derived from
-`ExtHostLanguageFeaturesShape`.
+`ExtHostLanguageFeaturesShape`. The Water `Surface` crate is retired and
+deleted; Maintain Codegen LanguageFeatureSurface now owns this map and file.
 
 `Core::Surface::Artifact::Table::Fn` reads `Schema.json` and `Dictionary.json`,
 unions observed surfaces from Coverage, drops non-canonical bare names and
 writes `Target/SurfaceTable.json`, `Target/SurfaceTable.rs` and
-`Target/SurfaceTable.ts` from one row set in sorted `id` order. The three tables
-carry identical `id`, `surface`, `kind`, `namespace`, `name`, `declared` and
-`observed` values.
+`Target/SurfaceTable.ts` from one row set in sorted `id` order (historical
+output; `Target/` is deleted). The three tables carry identical `id`, `surface`,
+`kind`, `namespace`, `name`, `declared` and `observed` values.
 
 ### Map and Emit
 
-`Map::Map::Fn` reads the deduplicated surfaces from `Dictionary.json`, unions
-observed surfaces from Coverage, retains canonical names and writes one exact
-row per surface to `Target/Map/Mountain.json` with `candidate` and `surface`
-equal to the surface, `tile` as `Mountain/<surface>`, `match` as `exact` and
-`score` as `1`. It never scans [Mountain][Mountain] ⛰️ sources and never
-performs fuzzy matching.
+`Map::Map::Fn` is a surviving research crate: it reads the deduplicated surfaces
+from `Dictionary.json`, unions observed surfaces from Coverage, retains
+canonical names and writes one exact row per surface to
+`Target/Map/Mountain.json` with `candidate` and `surface` equal to the surface,
+`tile` as `Mountain/<surface>`, `match` as `exact` and `score` as `1`. It never
+scanned [Mountain][Mountain] ⛰️ sources and never performed fuzzy matching.
 
-`Emit::Emit::Fn` reads `Target/Map/Mountain.json`, `Dictionary.json`,
-`Shortcuts.json`, `Protocol.json` and the R2P2 ledger (`RouteState.json` or
-`Target/RouteState.json`). Before any write it validates every selected map row
-and authored override row against the dictionary, validates `Protocol.json` and
-`Overrides.rs`, and requires every destination surface to be a corroborated
-`ProductTile` with `Corroborated` and `Gate` in the ledger. It then writes the
-[Mountain][Mountain] ⛰️ generated tree, the Override/Surface mirror, the
-[Vine][Vine] 🌿 generated tree and the [Cocoon][Cocoon] 🦋 generated tree. See
-[Generated Trees](#generated-trees) for the file contracts.
+Historically, `Emit::Emit::Fn` read `Target/Map/Mountain.json`,
+`Dictionary.json`, `Shortcuts.json`, `Protocol.json` and the R2P2 ledger
+(`RouteState.json` or `Target/RouteState.json`). Before any write it validated
+every selected map row and authored override row against the dictionary,
+validated `Protocol.json` and `Overrides.rs`, and required every destination
+surface to be a corroborated `ProductTile` with `Corroborated` and `Gate` in the
+ledger. It then wrote the [Mountain][Mountain] ⛰️ generated tree, the
+Override/Surface mirror, the [Vine][Vine] 🌿 generated tree and the
+[Cocoon][Cocoon] 🦋 generated tree. Water Emit is deleted; see the historical
+[Generated Trees](#generated-trees) contract and the Maintain Codegen owners.
 
-`Emit::Emit::Fn` also reads `Shortcuts.json` and promotes matching generated
-rows to `Provider = "Native"`; `Surfaces::NATIVE` records each shortcut's
-`(Surface, Kind, Args, Result)` sorted by `Surface` then `Args`. Authored
-override rows are never merged into the generated table: the generated table
-keeps `State = "ProductTile"` and override precedence lives in the separate
-override mirror, which [Mountain][Mountain] ⛰️ prefers under `Surface_Override`.
+Historically, `Emit::Emit::Fn` also read `Shortcuts.json` and promoted matching
+generated rows to `Provider = "Native"`; `Surfaces::NATIVE` recorded each
+shortcut's `(Surface, Kind, Args, Result)` sorted by `Surface` then `Args`.
+Authored override rows were never merged into the generated table: the
+generated table kept `State = "ProductTile"` and override precedence lived in
+the separate override mirror, which [Mountain][Mountain] ⛰️ prefers under
+`Surface_Override`.
 
 ### Policy
 
@@ -392,17 +403,18 @@ recorded graph rather than failing the run.
 
 ### Flow, revisions and docs
 
-`Flow::Flow::Entry::Fn` runs passes until the digest repeats or `MaxPasses`
-(default 8) is reached and writes `Target/Flow.json`. Each pass runs schema,
-surface table, surface, map, emit, UI scenarios, coverage, reverse and parity;
-with `--Live` or `WATER_FLOW_LIVE=1`, the harness runs inside the pass and
-coverage, reverse and parity run again against the fresh
+Historically `Flow::Flow::Entry::Fn` ran passes until the digest repeated or
+`MaxPasses` (default 8) was reached and wrote `Target/Flow.json`. Each pass ran
+schema, surface table, surface, map, emit (retired), UI scenarios, coverage,
+reverse and parity; with `--Live` or `WATER_FLOW_LIVE=1`, the harness ran
+inside the pass and coverage, reverse and parity ran again against the fresh
 `Target/Harness/Events.json`. `Flow::Flow::Revision` records `FileSHA`,
 `ParserVersion`, `ModelRevision` and surface fingerprints in
 `Target/revisions/Latest.json` and `<FileSHA>.json`; resume and diff report
 added, removed and changed surfaces. `Flow::Flow::Docs` writes
 `Target/Docs/GOALS.md` from flow, coverage, parity and receipt numbers; its text
-is numbers-only by contract.
+is numbers-only by contract. The `Flow` research crate survives in the archive;
+its `emit` stage is retired with the deleted Emit crate and `Target/` is gone.
 
 ---
 
@@ -450,8 +462,10 @@ order.
 
 ### Probe and Events
 
-`Addon` is a napi-rs `cdylib` (`probe.node`) that compiles `Addon/Probe.ts` with
-`Compile::Probe!` at build time. `Probe.ts` is thin: it supplies parameters
+`Addon` is a napi-rs `cdylib` (`probe.node`) in the research archive. Historically
+it compiled `Addon/Probe.ts` with `Compile::Probe!` at build time; that proc
+macro moved to `Element/Maintain/Compile` as `Compile::Template!` (the unused
+`Probe` macro was removed), and the archive is excluded from the workspace.
 through `globalThis.__WaterParams` and delegates the store to
 `globalThis.__WaterNative` (`record`, `drain`, `arm`, `armed`, `open`, `flush`,
 plus `uv_handles` and `uv_snapshot`). The probe wraps `vscode` (Proxy), Node
@@ -482,17 +496,21 @@ target and do not abort the batch.
 
 ### Reverse normalization and parity
 
-`Reverse::Reverse::Fn::Fn` reads `Schema.json`, `Dictionary.json` surfaces, the
-drained events (`Target/Harness/Events.json`, else `Target/Events.json`) and
-`Target/Map/Mountain.json`. It normalizes every observed port 1:1 against schema
-declared names first and dictionary-only surfaces second, writes
-`Target/Reverse.json`, and writes one [Mountain][Mountain] ⛰️ stub per declared
-schema surface under `Target/Reverse/Mountain/Generated/` plus `Module.rs` and
-`Matrix.rs`. It classifies each surface as `observed`, `emitted`,
-`declared_only` or `unmatched`; dictionary-only surfaces are listed under
-`dictionary_only` and get no stub. The stub traits and modules are named by the
-exact surface name, so a surface that is not a valid Rust identifier is refused
-rather than escaped.
+`Reverse::Reverse::Fn::Fn` is a surviving research crate in the archive. It
+reads `Schema.json`, `Dictionary.json` surfaces, the drained events
+(`Target/Harness/Events.json`, else `Target/Events.json`) and
+`Target/Map/Mountain.json`, normalizes every observed port 1:1 against schema
+declared names first and dictionary-only surfaces second, and writes
+`Target/Reverse.json`. Historically it also wrote one [Mountain][Mountain] ⛰️
+stub per declared schema surface under `Target/Reverse/Mountain/Generated/`
+plus `Module.rs` and `Matrix.rs`; that stub layout is retired (no product tree
+consumes it, and `Element/Water/Target/` is deleted) even though the research
+crate still models the artifact list under its `<WaterDir>` output directory.
+It classifies each surface as `observed`, `emitted`, `declared_only` or
+`unmatched`; dictionary-only surfaces are listed under `dictionary_only` and
+get no stub. The stub traits and modules are named by the exact surface name,
+so a surface that is not a valid Rust identifier is refused rather than
+escaped.
 
 `Parity::Parity::Fn::Fn` replays the recorded harness events against the
 declared surface set and writes `Target/Parity.json`, `Target/Replay.json` and
@@ -631,19 +649,21 @@ corroboration evidence/counts and the product boundary. `Promote` refuses
 `DriverCandidate -> ProductTile` and requires corroboration plus gate; `Demote`
 returns stale rows to `Gap`; `Emits_Product` is true only for `ProductTile`.
 
-### Emit gate and product boundary
+### Emit gate and product boundary (retired)
 
-`Emit::Gate::Require::Fn` reads `RouteState.json` (or `Target/RouteState.json`)
-before any write and requires schema `RouteState/0.0.1`. Every selected surface,
-every authored override row, every shared surface-table row and every shared
-policy/shortcut table row is filtered to the ledger's `ProductTile` set; every
-[Cocoon][Cocoon] 🦋 protocol surface is requested unfiltered. A missing ledger
-refuses as `RouteState_Missing`, an invalid one as
-`RouteState_Invalid:<reason>`, and any non-product requested surface as
+Historically, `Emit::Gate::Require::Fn` read `RouteState.json` (or
+`Target/RouteState.json`) before any write and required schema
+`RouteState/0.0.1`. Every selected surface, every authored override row, every
+shared surface-table row and every shared policy/shortcut table row was
+filtered to the ledger's `ProductTile` set; every [Cocoon][Cocoon] 🦋 protocol
+surface was requested unfiltered. A missing ledger refused as
+`RouteState_Missing`, an invalid one as `RouteState_Invalid:<reason>`, and any
+non-product requested surface as
 `Emit refused: Non_Product_Surface: total=<n> product=<n> refused=<n> sample=<first five sorted surfaces>`.
-`Emit` never promotes rows; it filters source-derived rows to the product set so
-`DriverCandidate`, `Classified`, `Observed`, unobservable and policy-skipped
-surfaces never reach the product tree.
+`Emit` never promoted rows; it filtered source-derived rows to the product set
+so `DriverCandidate`, `Classified`, `Observed`, unobservable and policy-skipped
+surfaces never reached the product tree. The Emit crate and this gate are
+retired (deleted 2026-12-29).
 
 ### Selfcheck
 
@@ -675,41 +695,60 @@ selfcheck runs.
 
 ## Generated Trees 🏭
 
-`Emit::Tree::Rows::Fn()` declares the owner, Element-relative paths and Cargo
-features for every tree [Water][Water] 💧 writes. Generated files are never
-hand-edited; each tree compiles only behind its named feature, and authored
-overrides win over generated rows for the same surface.
+> [!CAUTION]
+> **Historical section.** Water generation is retired (2026-12-29) and
+> `Element/Water/Emit/` is deleted. Maintain Codegen Surface, Maintain Codegen
+> Protocol and Maintain Codegen LanguageFeatureSurface own the current
+> generated trees (and Maintain Codegen MainThreadProtocol owns
+> `MainThreadProtocol.ts`). This section records the historical `Water Emit`
+> contract and its frozen migration baseline; it is not a current write path.
+
+Historically, `Emit::Tree::Rows::Fn()` declared the owner, Element-relative
+paths and Cargo features for every tree [Water][Water] 💧 wrote. Generated files
+were never hand-edited; each tree compiled only behind its named feature, and
+authored overrides won over generated rows for the same surface.
 
 > [!IMPORTANT]
 >
-> Generated files are written by `Water Emit`; never hand-edit them.
-> [Water][Water] 💧's writes into sibling Element trees are limited to the
-> generated and override roots declared by `Emit::Tree`.
+> Historical contract: generated files were written by `Water Emit`; never
+> hand-edit them. [Water][Water] 💧's writes into sibling Element trees were
+> limited to the generated and override roots declared by `Emit::Tree`.
 
-| Element                 | Owner                  | Generated root                              | Override root                              | Features                            |
-| ----------------------- | ---------------------- | ------------------------------------------- | ------------------------------------------ | ----------------------------------- |
-| [Cocoon][Cocoon] 🦋     | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`         | -                                          | `Surface_Generated`                   |
+| Element                 | Historical owner       | Historical generated root                   | Historical override root                    | Features                            |
+| ----------------------- | ---------------------- | ------------------------------------------- | ------------------------------------------- | ----------------------------------- |
+| [Cocoon][Cocoon] 🦋     | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`         | -                                           | `Surface_Generated`                 |
 | [Mountain][Mountain] ⛰️ | [Water][Water] 💧 Emit | `<Mountain>/Configuration/Generated/Surface/` | `<Mountain>/Configuration/Override/Surface/` | `Surface_Generated`, `Surface_Override` |
-| [Vine][Vine] 🌿         | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`           | -                                          | `Surface_Generated`                   |
+| [Vine][Vine] 🌿         | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`           | -                                           | `Surface_Generated`                 |
+
+The Cocoon row is historical only: by retirement Water Emit wrote no Cocoon
+generated tree; Maintain Codegen MainThreadProtocol owns
+`Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`.
 
 ### [Mountain][Mountain] ⛰️ generated tree
 
-The checked-in tree carries 409 `.rs` files (the incremental emit state is typed
-rows in `Target/Knowledge.redb`, not a file in the tree). It holds 402 surface
-rows (28 `Native` / 374 `Passthrough`) and 28 `NATIVE` handlers, plus 402
-per-surface tile modules: 172 in the `ExtHostRPC` namespace, 7 in `Node` and 223
-in `VSCodeAPI`.
+At Water Emit retirement the frozen Mountain generated tree carried 409 `.rs`
+files (the incremental emit state was typed rows in `Target/Knowledge.redb`, not
+a file in the tree). It held 402 surface rows (28 `Native` / 374 `Passthrough`)
+and 28 `NATIVE` handlers, plus 402 per-surface tile modules: 172 in the
+`ExtHostRPC` namespace, 7 in `Node` and 223 in `VSCodeAPI`.
 
-| File (under `<Mountain>/Configuration/Generated/Surface/`) | Role                                                                                                                                                                                                     |
+Today Maintain Codegen Surface/Protocol/LanguageFeatureSurface own the
+checked-in `Element/Mountain/Configuration/Generated/Surface/` tree: 5 `.rs`
+files (`Contract.rs`, `Surfaces.rs`, `RPC.rs`, `Module.rs`,
+`ILanguageFeaturesService.rs`), 403 surface rows (28 `Native` / 375
+`Passthrough`) and 28 `NATIVE` handlers. The per-surface tile modules,
+`Matrix.rs` and `Route.rs` are retired.
+
+| Historical file (under `<Mountain>/Configuration/Generated/Surface/`) | Historical role                                                                                                                                                                                          |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Surfaces.rs`                                            | Sorted `Row` table `SURFACES` (`Surface`, `Tile`, `Match`, `Provider`, `State`) and the sorted `NATIVE` handler table `(Surface, Kind, Args, Result)`.                                                   |
-| `Contract.rs`                                            | Generic `Surface` trait (`TILE`, `SURFACE`, `Handle`) and `Registry` (`TABLE`, `Find`, `Native`, `Handle`) dispatching on `Provider`/`State` and `NATIVE`.                                               |
-| `<Surface>.rs`                                           | Thin generated tile module with `TILE`, `SURFACE`, `MATCH` and a `Default` implementation returning `Passthrough:<surface>`.                                                                             |
-| `Module.rs`                                              | `#[path]` index of `Contract`, `Surfaces`, every surface module, and `RPC` and `Route` when those files are emitted.                                                                                     |
-| `Matrix.rs`                                              | The tile table `(tile, surface, match)`.                                                                                                                                                                 |
-| `RPC.rs`                                                 | Emitted when resolved rows include any `ExtHostRPC/<Shape>` surface: 172 handler rows, 1037 method rows, 565 `MainThread*Shape` dispatch rows and 3 gap rows, each table with its own digest and lookup. |
-| `Route.rs`                                               | Generated product route table sorted by `ID`: 176 rows (4 `Route`, 120 `Combination`, 39 `Profile`, 13 `Overlay`).                                                                                       |
-| `ILanguageFeaturesService.rs`                            | Typed FeatureSurface map from `Surface`: 32 provider variants, `Provide_Method` and `Prepare_Method` tables (no JSON mirror).                                                                            |
+| `Surfaces.rs`                                            | Sorted `Row` table `SURFACES` (`Surface`, `Tile`, `Match`, `Provider`, `State`) and the sorted `NATIVE` handler table `(Surface, Kind, Args, Result)`. Maintain Codegen Surface writes this file today.       |
+| `Contract.rs`                                            | Generic `Surface` trait (`TILE`, `SURFACE`, `Handle`) and `Registry` (`TABLE`, `Find`, `Native`, `Handle`) dispatching on `Provider`/`State` and `NATIVE`. Maintain Codegen Surface writes this file today. |
+| `<Surface>.rs`                                           | Retired thin generated tile module with `TILE`, `SURFACE`, `MATCH` and a `Default` implementation returning `Passthrough:<surface>`.                                                                      |
+| `Module.rs`                                              | `#[path]` index of `Contract`, `Surfaces`, every surface module, and `RPC` and `Route` when those files were emitted. Maintain Codegen Surface now writes a slim index of `Contract`, `Surfaces` and `RPC`.  |
+| `Matrix.rs`                                              | Retired tile table `(tile, surface, match)`.                                                                                                                                                             |
+| `RPC.rs`                                                 | Emitted when resolved rows included any `ExtHostRPC/<Shape>` surface: 172 handler rows, 1037 method rows, 565 `MainThread*Shape` dispatch rows and 3 gap rows, each table with its own digest and lookup. Maintain Codegen Protocol writes this file today. |
+| `Route.rs`                                               | Retired generated product route table sorted by `ID`: 176 rows (4 `Route`, 120 `Combination`, 39 `Profile`, 13 `Overlay`).                                                                                 |
+| `ILanguageFeaturesService.rs`                            | Typed FeatureSurface map from `Surface`: 32 provider variants, `Provide_Method` and `Prepare_Method` tables (no JSON mirror). Maintain Codegen LanguageFeatureSurface writes this file today.              |
 
 The `Registry::Handle` contract is: `Native` replays through `NATIVE` and
 returns `Ok(result)`, `Err("Native_Miss")` or `Err("Native_Ambiguous")`; `Relay`
@@ -717,64 +756,66 @@ returns `Err("Relay:<surface>")`; `Discard` returns `Ok("")`; the default
 `Passthrough` returns `Err("Passthrough:<surface>")`; an unknown surface returns
 `Err("Unknown_Surface:<name>")`.
 
-### Generation freeze
+### Generation freeze and retirement
 
-Water generation is frozen while [Maintain][Maintain] takes over the generated
-trees: the CLI refuses `Emit` without `--Check`, `Flow` and `Harness` before
+Water generation was frozen while [Maintain][Maintain] took over the generated
+trees: the CLI refused `Emit` without `--Check`, `Flow` and `Harness` before
 dispatch (`Configuration/Source/CLI/Freeze.rs`), so
-`Element/Water/Target/**` ledgers and the committed generated trees stay
-read-only. `Emit --Check` and `Selfcheck` remain the read-only gate paths until
-Maintain retires the Water gates. The frozen migration baseline is: 409
-[Mountain][Mountain] `.rs` files; `RPC.rs` 172 handlers / 1037 methods / 565
-dispatch rows / 3 gaps; `Route.rs` 176 rows (4 `Route`, 120 `Combination`, 39
-`Profile`, 13 `Overlay`); [Cocoon][Cocoon] 89 shapes / 565 methods;
-[Vine][Vine] 172 handler rows / 172 proto RPCs (the proto shape set equals the
-RPC handler shape set).
+`Element/Water/Target/**` ledgers and the committed generated trees stayed
+read-only until the pipeline was deleted on 2026-12-29. `Emit --Check` and
+`Selfcheck` were the read-only gate paths until Maintain retired the Water
+gates. The frozen migration baseline was: 409 [Mountain][Mountain] `.rs` files;
+`RPC.rs` 172 handlers / 1037 methods / 565 dispatch rows / 3 gaps; `Route.rs`
+176 rows (4 `Route`, 120 `Combination`, 39 `Profile`, 13 `Overlay`);
+[Cocoon][Cocoon] 89 shapes / 565 methods; [Vine][Vine] 172 handler rows / 172
+proto RPCs (the proto shape set equals the RPC handler shape set).
 
 ### Override/Surface overlay
 
-Authored override files live under `Override/Surface/` in the [Water][Water] 💧
-Element: `Overrides.rs` holds the override rows, `README.md` documents the
-overlay, and authored override tile `.rs` files live beside them. `Emit` copies
-authored override `.rs` files (excluding `Module.rs`, `Matrix.rs`,
-`Overrides.rs`, `Surfaces.rs` and `.json`) into
-`<Mountain>/Configuration/Override/Surface/`, parses `Overrides.rs` with `syn`,
-validates every row surface against the dictionary and emits the sorted
+Historically, authored override files lived under `Override/Surface/` in the
+[Water][Water] 💧 Element: `Overrides.rs` held the override rows, `README.md`
+documented the overlay, and authored override tile `.rs` files lived beside
+them. `Emit` copied authored override `.rs` files (excluding `Module.rs`,
+`Matrix.rs`, `Overrides.rs`, `Surfaces.rs` and `.json`) into
+`<Mountain>/Configuration/Override/Surface/`, parsed `Overrides.rs` with `syn`,
+validated every row surface against the dictionary and emitted the sorted
 `<Mountain>/Configuration/Override/Surface/Surfaces.rs` mirror (`Row` +
-`SURFACES`, default `State = "Override"`). Omitted fields inherit the generated
-map row when present; otherwise `Tile = "Mountain/<Surface>"`,
+`SURFACES`, default `State = "Override"`). Omitted fields inherited the
+generated map row when present; otherwise `Tile = "Mountain/<Surface>"`,
 `Match = "override"`, `Provider = "Passthrough"` (or `Native` when a shortcut
-exists) and `State = "Override"`. The override `Module.rs` indexes `Surfaces`
-first plus one module per authored override `.rs` file; the override `Matrix.rs`
-lists one `(Tile, Surface, Match)` row per authored override file. Pre-existing
-authored files are never removed, and `Overrides.rs` itself is row input, not
-copied.
+existed) and `State = "Override"`. The historical override `Module.rs` indexed
+`Surfaces` first plus one module per authored override `.rs` file; the
+historical override `Matrix.rs` listed one `(Tile, Surface, Match)` row per
+authored override file. Those `Module.rs`/`Matrix.rs` outputs and the Water
+`Override/Surface/` tree are retired and deleted.
 
-The checked-in override tree carries 195 rows (108 `Discard` / 46 `Native` / 41
-`Relay`), the `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the copy of
-`Override/Surface/VSCodeAPI/languages/registerDefinitionProvider.rs`. The
-generated `Surfaces.rs` table keeps one `ProductTile` row per selected map row
-and is not rewritten by overrides; [Mountain][Mountain] ⛰️'s `ProviderLookup`
-prefers the override table under `Surface_Override`, then falls back to the
-generated table.
+At retirement the override tree carried 195 rows (108 `Discard` / 46 `Native` /
+41 `Relay`), the `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the copy of
+`Override/Surface/VSCodeAPI/languages/registerDefinitionProvider.rs`. Today
+Maintain Codegen Surface owns the typed authored policy and writes only
+`Element/Mountain/Configuration/Override/Surface/Surfaces.rs` with the same 195
+rows (108 `Discard` / 46 `Native` / 41 `Relay`). The generated `Surfaces.rs`
+table keeps one `ProductTile` row per selected surface and is not rewritten by
+overrides; [Mountain][Mountain] ⛰️'s `ProviderLookup` prefers the override table
+under `Surface_Override`, then falls back to the generated table.
 
 ### [Vine][Vine] 🌿 generated tree
 
-When a sibling `<Vine>` directory exists, Emit writes the same RPC rows and
-digest to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto`
-(3 generated files).
-`RPC.rs` carries 172 sorted `Handler` rows (`Surface`, `Shape`, `Side`, `Tile`,
-`Match`, `Provider`, `State`) with `DIGEST`, `COUNT`, `HANDLERS`, `Find` and
-`Known`; the digest equals [Mountain][Mountain] ⛰️'s `Generated::RPC::DIGEST`
-for the same rows. `Protocol.proto` is a deterministic proto3 `ExtHostRPC` service
-with one method per `ExtHostRPC/<Shape>` row (172 RPCs), sorted by shape.
-`Module.rs` indexes the generated `RPC` module.
+Historically, when a sibling `<Vine>` directory existed, `Emit` wrote the same
+RPC rows and digest to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and
+`Protocol.proto` (3 generated files); Maintain Codegen Protocol now owns this
+tree. `RPC.rs` carries 172 sorted `Handler` rows (`Surface`, `Shape`, `Side`,
+`Tile`, `Match`, `Provider`, `State`) with `DIGEST`, `COUNT`, `HANDLERS`, `Find`
+and `Known`; the digest equals [Mountain][Mountain] ⛰️'s
+`Generated::RPC::DIGEST` for the same rows. `Protocol.proto` is a deterministic
+proto3 `ExtHostRPC` service with one method per `ExtHostRPC/<Shape>` row (172
+RPCs), sorted by shape. `Module.rs` indexes the generated `RPC` module.
 
 ### [Cocoon][Cocoon] 🦋 generated table
 
-Water Emit no longer writes a Cocoon generated tree: `Configuration/Generated`
-carries no `MainContext.ts`. Cocoon's generated protocol table is owned by
-Maintain Codegen MainThreadProtocol at
+Water Emit no longer wrote a Cocoon generated tree before it was deleted:
+`Configuration/Generated` carried no `MainContext.ts`. Cocoon's generated
+protocol table is owned by Maintain Codegen MainThreadProtocol at
 `Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`: `MainThreadMethodRows`
 is the sole method/ownership/wire inventory (565 methods), `MainThreadShapeRows`
 carries all 89 upstream `MainThread*` shape metadata rows (including the three
@@ -791,36 +832,38 @@ emitted.
 
 ### Shared TypeScript surface tree
 
-`Emit/Source/Surface/SurfaceTree/Write_Element.rs` writes a shared per-Element
-TypeScript surface tree (`SurfaceTable.ts`, `Module.ts`, and the optional
-`Policy.ts`, `Shortcuts.ts`, `UI.ts`, `Protocol.ts` tables) for each Element in
-`SurfaceTree::Elements::Fn()`. The list is empty: `SurfaceTree::Elements::Fn()`
-returns an empty slice, so Emit writes no shared TypeScript surface tree and
-`Emit/Source/Surface/Wind.rs` is an explicit delegate for callers and contract
-tests. [Wind][Wind] 🍃 reads its route manifest from
-`<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; [Sky][Sky] 🌌 resolves
-[Wind][Wind] 🍃's route catalog through `@codeeditorland/wind`.
+Historically, `Emit/Source/Surface/SurfaceTree/Write_Element.rs` wrote a shared
+per-Element TypeScript surface tree (`SurfaceTable.ts`, `Module.ts`, and the
+optional `Policy.ts`, `Shortcuts.ts`, `UI.ts`, `Protocol.ts` tables) for each
+Element in `SurfaceTree::Elements::Fn()`. The list was empty:
+`SurfaceTree::Elements::Fn()` returned an empty slice, so Emit wrote no shared
+TypeScript surface tree and `Emit/Source/Surface/Wind.rs` was an explicit
+delegate for callers and contract tests. [Wind][Wind] 🍃 reads its route manifest
+from `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; [Sky][Sky] 🌌
+resolves [Wind][Wind] 🍃's route catalog through `@codeeditorland/wind`.
 
 ### Emit-state cleanup
 
 The typed `WaterEmitState` rows and their stale-file cleanup were retired with
-Water generation; Water Emit is frozen and Maintain owns generation. The emit file count
-covers generated-tree files, the override `Surfaces.rs` mirror, authored
-override copies and sibling Element trees; override `Module.rs`, `Matrix.rs` and
-`README.md` index/docs writes are not counted.
+Water generation when the pipeline was deleted; Maintain owns generation. The
+historical emit file count covered generated-tree files, the override
+`Surfaces.rs` mirror, authored override copies and sibling Element trees;
+override `Module.rs`, `Matrix.rs` and `README.md` index/docs writes were not
+counted.
 
 ### Pre-write validation
 
-Before writing, Emit refuses a missing map (`Map_Missing`), a missing or empty
-dictionary (`Dictionary_Missing`), a map or override row whose candidate/surface
-is not in the dictionary (`Emit refused: Non_Schema_Surface:<name>`), a
-malformed authored `Overrides.rs` (`Override_Invalid:<reason>`), a malformed
-`Protocol.json` (`Protocol_Invalid:<reason>`), and any non-product row from the
-RouteState ledger. `Emit --Check` emits into a temporary tree and compares the
-declared `<Mountain>/Configuration/Generated/Surface` tree and, when a
-[Water][Water] 💧 overlay exists, the `<Mountain>/Configuration/Override/Surface`
-tree with the committed trees (R22 gate); an absent committed tree is not a
-difference.
+Historically, before writing, Emit refused a missing map (`Map_Missing`), a
+missing or empty dictionary (`Dictionary_Missing`), a map or override row whose
+candidate/surface is not in the dictionary
+(`Emit refused: Non_Schema_Surface:<name>`), a malformed authored `Overrides.rs`
+(`Override_Invalid:<reason>`), a malformed `Protocol.json`
+(`Protocol_Invalid:<reason>`), and any non-product row from the RouteState
+ledger. `Emit --Check` emitted into a temporary tree and compared the declared
+`<Mountain>/Configuration/Generated/Surface` tree and, when a
+[Water][Water] 💧 overlay existed, the
+`<Mountain>/Configuration/Override/Surface` tree with the committed trees (R22
+gate); an absent committed tree was not a difference.
 
 ---
 
