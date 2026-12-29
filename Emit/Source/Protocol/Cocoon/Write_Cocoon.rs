@@ -87,7 +87,12 @@ pub fn Fn(Cocoon:&Path, WaterDir:&Path) -> Result<usize, String> {
 
 	Emitted.insert("MainContext.ts".into());
 
-	crate::Emit::Write_Manifest::Fn(&Generated, &Emitted)?;
+	crate::Emit::Write_Manifest::Fn(
+		&Generated,
+		Cocoon,
+		"Water.Emit.Cocoon",
+		&Emitted,
+	)?;
 
 	Ok(Emitted.len())
 }

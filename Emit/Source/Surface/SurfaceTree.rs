@@ -31,8 +31,11 @@
 //! - `MUST` scaffold `<Element>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.
-//! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
-//!   recorded in the previous manifest while preserving non-manifest files.
+//! - `MUST` record the emitted file set as typed
+//!   `Store::Derived::Kind::WaterEmitState` rows (tree
+//!   `<Element>/Configuration/Generated`, producer `Water.Emit.SurfaceTree`)
+//!   and remove stale files recorded in the previous typed rows while
+//!   preserving unrecorded files.
 //! - `MUST` filter the `SurfaceTable.json` rows and optional policy/shortcut
 //!   table rows to the `ProductTile` set from `RouteState.json`: a row is
 //!   retained when its exact `id` or canonical `surface` is a `ProductTile`
@@ -62,12 +65,10 @@
 //! workbench surface locally. `Write_Element` remains available for a future
 //! consumer and for the contract tests that call it directly.
 //!
-//! Declares `Elements`, `Manifest`, `Read`, `Source`, `SurfaceTable_Skeleton`,
-//! `Surfaces` and `Write_Element`; each leaf owns its item.
+//! Declares `Elements`, `Read`, `Source`, `SurfaceTable_Skeleton`, `Surfaces`
+//! and `Write_Element`; each leaf owns its item.
 
 pub mod Elements;
-
-pub mod Manifest;
 
 pub mod Read;
 

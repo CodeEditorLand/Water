@@ -251,8 +251,9 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     `VSCodeAPI` `Passthrough` rows are covered by the 195-row override table
     (108 `Discard` / 46 `Native` / 41 `Relay`). The effective `VSCodeAPI` table
     is 223 rows: 74 `Native` (28 generated + 46 override) / 41 `Relay` / 108
-    `Discard` / 0 `Passthrough`. `.Water_Emit.json` removes files recorded in
-    the previous manifest that are absent from the new set. Every emitted
+    `Discard` / 0 `Passthrough`. The typed `WaterEmitState` rows in
+    `Target/Knowledge.redb` remove files recorded for the tree that are absent
+    from the new set. Every emitted
     surface (including every authored override row) is gated against
     `Dictionary.json` and the `RouteState.json` product set before anything is
     written. `Emit/Source/Module.md` is a fenced comment block stripped by
@@ -446,9 +447,9 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 
 - **Research Keys.**
 
-    `Research/Keys` extracts source keys into `Research/Keys/Keys.json` and
-    `Research/Keys/Keys.rs`. It is research/driver only; product crates never
-    import it.
+    `Research/Keys` extracts source keys into the typed
+    `Research/Keys/Keys.rs` fixture. It is research/driver only; product crates
+    never import it.
 
 - **Schema Model.**
 
@@ -592,10 +593,10 @@ The checked-in generated trees carry:
 
 | Element                          | Root                                              | Files                                                                                                                                                                           | Rows                                                                                                                                                                                 |
 | -------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Mountain][Mountain] ⛰️          | `Element/Mountain/Configuration/Generated/Water/` | 410 files (409 `.rs` / 1 `.json`)                                                                                                                                               | 402 surface rows (28 `Native` / 374 `Passthrough`), 28 `NATIVE` handlers, 172 `ExtHostRPC` / 7 `Node` / 223 `VSCodeAPI` tile modules; `RPC.rs` 172 handler rows; `Route.rs` 176 rows |
+| [Mountain][Mountain] ⛰️          | `Element/Mountain/Configuration/Generated/Water/` | 409 `.rs` files                                                                                                                                                                 | 402 surface rows (28 `Native` / 374 `Passthrough`), 28 `NATIVE` handlers, 172 `ExtHostRPC` / 7 `Node` / 223 `VSCodeAPI` tile modules; `RPC.rs` 172 handler rows; `Route.rs` 176 rows |
 | [Mountain][Mountain] ⛰️ override | `Element/Mountain/Configuration/Override/Water/`  | 4 files: `Surfaces.rs` mirror, `Module.rs`, `Matrix.rs` and the authored `Element/Mountain/Configuration/Override/Water/VSCodeAPI/languages/registerDefinitionProvider.rs` copy | 195 rows (108 `Discard` / 46 `Native` / 41 `Relay`)                                                                                                                                  |
-| [Vine][Vine] 🌿                  | `Element/Vine/Configuration/Generated/`           | 3 generated files plus `.Water_Emit.json`                                                                                                                                       | 172 handler rows, 172 proto RPCs                                                                                                                                                     |
-| [Cocoon][Cocoon] 🦋              | `Element/Cocoon/Configuration/Generated/`         | `MainContext.ts` plus `.Water_Emit.json`                                                                                                                                        | 89 shapes / 565 methods (565 `Relay` / 0 `Upstream`)                                                                                                                                 |
+| [Vine][Vine] 🌿                  | `Element/Vine/Configuration/Generated/`           | 3 generated files                                                                                                                                                               | 172 handler rows, 172 proto RPCs                                                                                                                                                     |
+| [Cocoon][Cocoon] 🦋              | `Element/Cocoon/Configuration/Generated/`         | `MainContext.ts`                                                                                                                                                                | 89 shapes / 565 methods (565 `Relay` / 0 `Upstream`)                                                                                                                                 |
 
 The current ledgers and inputs carry:
 
@@ -629,24 +630,23 @@ The current ledgers and inputs carry:
 ## Research Keys 🔑
 
 `Research/Keys/` is a standalone `ResearchKeys` crate (`[workspace]` opt-out,
-outside the Land workspace) that derives the research/driver `Keys` fixture from
-the existing `Target` ledgers (`Target/Protocol.json`, `Target/Schema.json`,
-`Target/Dictionary.json`, `Target/Policy.json`, `Target/Map/Mountain.json`) -
-never from VS Code TypeScript directly and never into a product tree. Current
-fixture: `Research/Keys/Keys.json` (1,170,972 bytes) and `Research/Keys/Keys.rs`
-(1,270,524 bytes), 3,665 rows / 11 kinds (`RPC/Shape` 173, `RPC/Proxy` 89,
-`RPC/Register` 114, `RPC/Event` 101, `RPC/Method` 848, `API/Type` 799,
-`API/Function` 150, `API/Provider` 35, `Dictionary/Surface` 403,
-`Policy/Surface` 550, `Map/Tile` 403); every row carries
-`Provenance: source-key`, `Gate: Research/Keys` and `Source: Target/...`.
-`Keys.json` SHA-256
-`4dc138a3a0803a495b182ed0aace90a1b7236220455a53927d4c55b74ebd2dec`; `Keys.rs`
-SHA-256 `c047010227bd48b80a5a9f5b30138fdbfa8e6ddc5d81177cd4213864df188e1b`.
-Generation is deterministic. The crate ships `Research/Keys/Test/Keys.rs` and
-`Research/Keys/Test/Boundary.rs` for deterministic generation, checked-in
-fixture parity, missing/malformed ledger refusal and the product/research
-boundary. The fixture is research/driver only and never product truth; product
-crates must not depend on or import it.
+outside the Land workspace) that derives the typed research/driver `Keys`
+fixture from the existing `Target` ledgers (`Target/Protocol.json`,
+`Target/Schema.json`, `Target/Dictionary.json`, `Target/Policy.json`,
+`Target/Map/Mountain.json`) - never from VS Code TypeScript directly and never
+into a product tree. Current fixture: `Research/Keys/Keys.rs`, 3,665 rows / 11
+kinds (`RPC/Shape` 173, `RPC/Proxy` 89, `RPC/Register` 114, `RPC/Event` 101,
+`RPC/Method` 848, `API/Type` 799, `API/Function` 150, `API/Provider` 35,
+`Dictionary/Surface` 403, `Policy/Surface` 550, `Map/Tile` 403); every row
+carries `Provenance: source-key`, `Gate: Research/Keys` and
+`Source: Target/...`. The generator reports total, per-kind and per-source
+counts plus the SHA-256 of the written `Keys.rs`; no JSON duplicate is
+emitted. Generation is deterministic. The crate ships
+`Research/Keys/Test/Keys.rs` and `Research/Keys/Test/Boundary.rs` for
+deterministic generation, typed checked-in fixture parity, missing/malformed
+ledger refusal and the product/research boundary. The fixture is
+research/driver only and never product truth; product crates must not depend
+on or import it.
 
 ---
 
@@ -655,9 +655,9 @@ crates must not depend on or import it.
 - **Owned ledgers.** [Water][Water] 💧 owns the route partition and parity
   ledgers at `Target/Coverage.json`, `Target/Policy.json`,
   `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json` and
-  `Target/Parity.json`, plus `Research/Keys/Keys.json` and
-  `Research/Keys/Keys.rs`. It may read parsed ledgers and observations; it never
-  writes [Mountain][Mountain] ⛰️ `Source/**` or a local classification.
+  `Target/Parity.json`, plus the typed `Research/Keys/Keys.rs` fixture. It may
+  read parsed ledgers and observations; it never writes
+  [Mountain][Mountain] ⛰️ `Source/**` or a local classification.
 - **Generated trees only.** [Water][Water] 💧 writes
   `Element/Mountain/Configuration/Generated/Water/`,
   `Element/Mountain/Configuration/Override/Water/`,
@@ -968,7 +968,7 @@ Water/
 ├── Extension/                  # Procedural extension + Synthetic
 ├── Example/                    # Record / Passthrough examples
 ├── Override/Water/             # Authored override rows (Overrides.rs) + README
-├── Research/Keys/              # Standalone ResearchKeys crate: Keys.json/Keys.rs fixture + boundary gate
+├── Research/Keys/              # Standalone ResearchKeys crate: typed Keys.rs fixture + boundary gate
 ├── Test/Assembly.rs
 ├── Documentation/
 ├── Cargo.toml

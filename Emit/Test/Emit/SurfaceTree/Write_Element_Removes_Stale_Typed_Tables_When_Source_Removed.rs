@@ -60,12 +60,16 @@ fn Fn() {
 		"Module.ts must stop exporting Policy.js: {Module}"
 	);
 
-	let Manifest = std::fs::read_to_string(Out.join(".Water_Emit.json"))
-		.expect("read manifest");
+	let Files = crate::Support::State::Files(Root.path(), "Wind");
 
 	assert!(
-		!Manifest.contains("Policy.ts"),
-		"manifest must drop Policy.ts: {Manifest}"
+		!Files.iter().any(|Each| Each == "Policy.ts"),
+		"typed emit state must drop Policy.ts: {Files:?}"
+	);
+
+	assert!(
+		Files.iter().any(|Each| Each == "SurfaceTable.ts"),
+		"{Files:?}"
 	);
 }
 

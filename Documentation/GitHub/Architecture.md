@@ -365,7 +365,8 @@ and authored override row against the dictionary, validates `Protocol.json` and
 `ProductTile` with `Corroborated` and `Gate` in the ledger. It then writes the
 [Mountain][Mountain] ⛰️ generated tree, the Override/Water mirror, the
 [Vine][Vine] 🌿 generated tree and the [Cocoon][Cocoon] 🦋 generated tree, and
-records a sorted `.Water_Emit.json` manifest per tree. See
+records each tree's emitted file set as typed `Store::Derived::Kind::WaterEmitState`
+rows in `Target/Knowledge.redb`. See
 [Generated Trees](#generated-trees) for the file contracts.
 
 `Emit::Emit::Fn` also reads `Shortcuts.json` and promotes matching generated
@@ -692,8 +693,8 @@ overrides win over generated rows for the same surface.
 
 ### [Mountain][Mountain] ⛰️ generated tree
 
-The checked-in tree carries 410 files: 409 `.rs` files and 1 `.json` file
-(`.Water_Emit.json`). It holds 402 surface
+The checked-in tree carries 409 `.rs` files (the incremental emit state is typed
+rows in `Target/Knowledge.redb`, not a file in the tree). It holds 402 surface
 rows (28 `Native` / 374 `Passthrough`) and 28 `NATIVE` handlers, plus 402
 per-surface tile modules: 172 in the `ExtHostRPC` namespace, 7 in `Node` and 223
 in `VSCodeAPI`.
@@ -708,7 +709,7 @@ in `VSCodeAPI`.
 | `RPC.rs`                                                 | Emitted when resolved rows include any `ExtHostRPC/<Shape>` surface: 172 handler rows, 1037 method rows, 565 `MainThread*Shape` dispatch rows and 3 gap rows, each table with its own digest and lookup. |
 | `Route.rs`                                               | Generated product route table sorted by `ID`: 176 rows (4 `Route`, 120 `Combination`, 39 `Profile`, 13 `Overlay`).                                                                                       |
 | `ILanguageFeaturesService.rs`                            | Typed FeatureSurface map from `Surface`: 32 provider variants, `Provide_Method` and `Prepare_Method` tables (no JSON mirror).                                                                            |
-| `.Water_Emit.json`                                       | Sorted manifest of emitted files for removing stale generated files.                                                                                                                                     |
+| `WaterEmitState` rows (in `Target/Knowledge.redb`)       | Typed `Tree`/`File` rows of emitted files for removing stale generated files.                                                                                                                             |
 
 The `Registry::Handle` contract is: `Native` replays through `NATIVE` and
 returns `Ok(result)`, `Err("Native_Miss")` or `Err("Native_Ambiguous")`; `Relay`
@@ -747,7 +748,8 @@ generated table.
 
 When a sibling `<Vine>` directory exists, Emit writes the same RPC rows and
 digest to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and `Water.proto`
-plus `.Water_Emit.json` (3 generated files plus the manifest). `RPC.rs` carries
+(3 generated files; the emitted set is recorded as typed `WaterEmitState`
+rows). `RPC.rs` carries
 172 sorted `Handler` rows (`Surface`, `Shape`, `Side`, `Tile`, `Match`,
 `Provider`, `State`) with `DIGEST`, `COUNT`, `HANDLERS`, `Find` and `Known`; the
 digest equals [Mountain][Mountain] ⛰️'s `Generated::RPC::DIGEST` for the same
@@ -758,7 +760,8 @@ indexes the generated `RPC` module.
 ### [Cocoon][Cocoon] 🦋 generated tree
 
 When a sibling `<Cocoon>` directory exists, Emit writes
-`<Cocoon>/Configuration/Generated/MainContext.ts` plus `.Water_Emit.json`. The
+`<Cocoon>/Configuration/Generated/MainContext.ts` and records the emitted set
+as typed `WaterEmitState` rows. The
 table is a metadata projection only: it carries the 89 `MainContext` shape
 metadata rows (`MAIN_CONTEXT_SHAPE_ROWS`, with `Corroborated`, `Product`,
 `Shape`, `State` and `Surface`), the sorted observed method keys
@@ -777,8 +780,8 @@ observed, else `Rest:extHost.protocol:<key>`.
 ### Shared TypeScript surface tree
 
 `Emit/Source/Surface/SurfaceTree/Write_Element.rs` writes a shared per-Element
-TypeScript surface tree (`SurfaceTable.ts`, `Module.ts`, `.Water_Emit.json`, and
-the optional `Policy.ts`, `Shortcuts.ts`, `UI.ts`, `Protocol.ts` tables) for
+TypeScript surface tree (`SurfaceTable.ts`, `Module.ts`, and the optional
+`Policy.ts`, `Shortcuts.ts`, `UI.ts`, `Protocol.ts` tables) for
 each Element in `SurfaceTree::Elements::Fn()`. The list is empty:
 `SurfaceTree::Elements::Fn()` returns an empty slice, so Emit writes no shared
 TypeScript surface tree and `Emit/Source/Surface/Wind.rs` is an explicit
@@ -787,11 +790,13 @@ manifest from `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`;
 [Sky][Sky] 🌌 resolves [Wind][Wind] 🍃's route catalog through
 `@codeeditorland/wind`.
 
-### Manifest cleanup
+### Emit-state cleanup
 
-Each generated tree carries a sorted `.Water_Emit.json` manifest. Emit removes
-stale files recorded in the previous manifest that are absent from the new set
-and leaves non-manifest files alone. A recorded path is removed only when every
+Each generated tree's emitted file set is recorded as typed
+`Store::Derived::Kind::WaterEmitState` rows (`Tree`, `File`) in
+`Target/Knowledge.redb`. Emit removes stale files recorded in the previous rows
+that are absent from the new set and leaves unrecorded files alone. A recorded
+path is removed only when every
 host path component is normal (no `..`, root or drive prefix, and backslashes
 are separators on Windows). The emit file count covers generated-tree files, the
 override `Surfaces.rs` mirror, authored override copies and sibling Element

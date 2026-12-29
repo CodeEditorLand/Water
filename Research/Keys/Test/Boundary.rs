@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Product_Planes_Are_Separated`: proves the real Land product crates do not
-//!   depend on or import `Research/Keys`/`Keys.json`/`Keys.rs` and that the
-//!   research fixture lives only under `Element/Water/Research/Keys`.
+//!   depend on or import `Research/Keys`/`Keys.rs` and that the typed research
+//!   fixture lives only under `Element/Water/Research/Keys`.
 //! - `Refuses_Product_Research_Dependency`: proves the gate fails on a product
 //!   manifest that depends on `ResearchKeys`.
 //! - `Refuses_Product_Keys_Artifact`: proves the gate fails when `Keys.json`

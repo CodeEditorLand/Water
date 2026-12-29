@@ -19,14 +19,18 @@ pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 
 	let _ = std::fs::remove_dir_all(&Temp);
 
-	let TempMountain = Temp.join("Mountain");
+	// Mirror the real `<LandRoot>/Element/<Name>` layout so the emitter resolves
+	// the same Land root (and temp typed store) for the sandboxed trees.
+	let TempMountain = Temp.join("Element").join("Mountain");
 
 	// Sibling trees Emit writes when their element directory exists: create
 	// empty siblings so the sandbox receives them too and each is compared.
 	// `Wind` is gone: its generated tree was dead output and `Water Emit` no
 	// longer targets it.
 	for Name in ["Mountain", "Vine", "Cocoon"] {
-		std::fs::create_dir_all(Temp.join(Name).join("Configuration"))
+		std::fs::create_dir_all(
+			Temp.join("Element").join(Name).join("Configuration"),
+		)
 			.map_err(|Cause| format!("emit check temp dir {Name}: {Cause}"))?;
 	}
 
@@ -93,7 +97,7 @@ pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 			None => continue,
 		};
 
-		let Fake = Temp.join(Name).join(Relative);
+		let Fake = Temp.join("Element").join(Name).join(Relative);
 
 		// Compare only trees the repository actually carries: an absent
 		// committed tree is not a difference.

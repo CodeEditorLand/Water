@@ -5,8 +5,9 @@
 //! - `Keys_Deterministic_And_Counts`: proves the real `Target` ledgers yield
 //!   one sorted deterministic row set with the exact kind counts and research
 //!   provenance/gate on every row.
-//! - `Write_Matches_Checked_In_Fixture`: proves `Keys.json` and `Keys.rs` are
-//!   byte-identical across runs and match the checked-in research fixture.
+//! - `Write_Matches_Checked_In_Fixture`: proves the typed `Keys.rs` fixture is
+//!   byte-identical across runs, matches the checked-in research fixture and
+//!   carries the generated rows; `Write` emits no `Keys.json`.
 //! - `Refuses_Missing_And_Malformed_Ledgers`: proves missing and malformed
 //!   ledgers are refused with `Ledger_Missing` / `Ledger_Malformed`.
 //!

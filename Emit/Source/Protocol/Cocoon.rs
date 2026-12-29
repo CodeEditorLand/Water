@@ -13,8 +13,10 @@
 //!   `ExtHostRPC/MainThread*` ports; a missing file means no observations) and
 //!   `<WaterDir>/RouteState.json` (or `<WaterDir>/Target/RouteState.json`;
 //!   per-surface `State`, `Corroborated`, `Product` and `Corroboration`), then
-//!   writes `<Cocoon>/Configuration/Generated/MainContext.ts` and its
-//!   `.Water_Emit.json` manifest, returning the number of files emitted.
+//!   writes `<Cocoon>/Configuration/Generated/MainContext.ts` and records its
+//!   emitted file set as typed `Store::Derived::Kind::WaterEmitState` rows
+//!   (tree `Element/Cocoon/Configuration/Generated`, producer `Water.Emit.Cocoon`),
+//!   returning the number of files emitted.
 //! - `MUST` gate every `MainContext` surface through `Gate::Require::Fn`
 //!   (`ProductTile` only) before any write; a missing ledger refuses as
 //!   `RouteState_Missing`, an invalid one as `RouteState_Invalid:<reason>`, and
@@ -49,8 +51,9 @@
 //!   Diff` machine; OXC AST codegen owns the row layout, and the interface and
 //!   metadata variables stay authored skeleton text and are never
 //!   string-spliced.
-//! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
-//!   recorded in the previous manifest while preserving non-manifest files.
+//! - `MUST` record the emitted file set as typed
+//!   `Store::Derived::Kind::WaterEmitState` rows and remove stale files
+//!   recorded in the previous typed rows while preserving unrecorded files.
 //! - Refuses a missing/malformed `Protocol.json`, `Policy.json` or
 //!   `RouteState.json` and a malformed `Harness/Events.json` as
 //!   `<Name>_Missing` / `<Name>_Invalid:<reason>` (mechanism: `Result`); a
@@ -70,12 +73,10 @@
 //! Because: Cocoon's `MainContext` identifier/method set and Water-owned
 //! classification must come from Water's ledgers, not a hand-written table.
 //!
-//! Declares `Classify`, `Manifest`, `Product`, `Protocol`, `Row`, `Source`,
-//! `Surfaces` and `Write_Cocoon`; each leaf owns its item.
+//! Declares `Classify`, `Product`, `Protocol`, `Row`, `Source`, `Surfaces` and
+//! `Write_Cocoon`; each leaf owns its item.
 
 pub mod Classify;
-
-pub mod Manifest;
 
 pub mod Product;
 

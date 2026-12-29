@@ -10,8 +10,9 @@
 //!   product crate, and any workspace member path naming `Research` or `Keys`.
 //! - `MUST` read product manifests, product `Source/**`,
 //!   `Configuration/Source/**`, `Configuration/Generated/**` and
-//!   `Configuration/Override/**`, and require the research fixture to live
-//!   under `Element/Water/Research/Keys` when that research root exists.
+//!   `Configuration/Override/**`, and require the typed research fixture
+//!   (`Keys.rs`) to live under `Element/Water/Research/Keys` when that research
+//!   root exists.
 //! - `MUST` skip the product-side `Configuration/Source/Boundary.rs` gate
 //!   itself, which must name forbidden artifacts to refuse them.
 //! - `MUST` return a deterministic sorted refusal naming every violation.

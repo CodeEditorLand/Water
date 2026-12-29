@@ -140,15 +140,15 @@ pub fn Fn(LandRoot:&Path) -> Result<Report, String> {
 	let ResearchRoot = Element.join("Water").join("Research").join("Keys");
 
 	if ResearchRoot.is_dir() {
-		for Name in ["Keys.json", "Keys.rs"] {
-			if ResearchRoot.join(Name).is_file() {
-				ResearchArtifacts
-					.push(format!("Element/Water/Research/Keys/{Name}"));
-			} else {
-				Violations.push(format!(
-					"Element/Water/Research/Keys/{Name}: research fixture missing"
-				));
-			}
+		let Fixture = "Keys.rs";
+
+		if ResearchRoot.join(Fixture).is_file() {
+			ResearchArtifacts
+				.push(format!("Element/Water/Research/Keys/{Fixture}"));
+		} else {
+			Violations.push(format!(
+				"Element/Water/Research/Keys/{Fixture}: research fixture missing"
+			));
 		}
 	}
 

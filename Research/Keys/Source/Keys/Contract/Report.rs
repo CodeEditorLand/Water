@@ -17,7 +17,7 @@ pub struct Struct {
 	/// Rows per `Source`.
 	pub Sources:BTreeMap<String, usize>,
 
-	/// SHA-256 of the written `Keys.json` bytes.
+	/// SHA-256 of the written typed `Keys.rs` bytes.
 	pub Digest:String,
 }
 

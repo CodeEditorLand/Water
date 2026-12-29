@@ -70,11 +70,14 @@
 //!   authored override `.rs` module present in the destination override tree
 //!   (source-copied or pre-existing) in the override `Module.rs`/`Matrix.rs`;
 //!   pre-existing authored files are never deleted.
-//! - `MUST` write the sorted manifest `.Water_Emit.json` and delete stale files
-//!   recorded in the previous manifest that are absent from the new set, while
-//!   leaving non-manifest files alone; a recorded path is only removed when
-//!   every host path component is normal (no `..`, root or drive prefix, and
-//!   backslashes are separators on Windows).
+//! - `MUST` record the emitted file set as typed
+//!   `Store::Derived::Kind::WaterEmitState` rows in `Target/Knowledge.redb`
+//!   (tree `Element/Mountain/Configuration/Generated/Water`, one `Tree`/`File` row per
+//!   emitted file, producer `Water.Emit.Emit`) and delete stale files recorded
+//!   in the previous typed rows that are absent from the new set, while leaving
+//!   unrecorded files alone; a recorded path is only removed when every host
+//!   path component is normal (no `..`, root or drive prefix, and backslashes
+//!   are separators on Windows).
 //! - Refuses a missing map (`Map_Missing`), a map without a `files` array
 //!   (`Map_Invalid`) or a missing/empty dictionary (`Dictionary_Missing`)
 //!   (mechanism: `Result`).
@@ -118,7 +121,8 @@
 //!   promotes rows. Emit filters source-derived rows to the ledger's
 //!   `ProductTile` set so `DriverCandidate`, `Classified`, `Observed` and
 //!   unobservable/policy-skipped surfaces are excluded from the product tree.
-//! - Manifest cleanup never removes files not recorded in a previous manifest.
+//! - Emit-state cleanup never removes files not recorded in the previous typed
+//!   rows.
 //! - The returned file count covers every generated-tree file, the emitted
 //!   `Override/Water/Surfaces.rs` mirror, authored override copies and sibling
 //!   Element trees; the override `Module.rs`, `Matrix.rs` and `README.md`
@@ -1023,9 +1027,14 @@ pub fn Fn(
 		}
 	}
 
-	// Remove stale files recorded in the previous manifest that are not in the
-	// new set; never touch files that were not in the manifest.
-	Write_Manifest::Fn(&Out, &Emitted)?;
+	// Remove stale files recorded in the previous typed emit state that are not
+	// in the new set, then record the new set; never touch unrecorded files.
+	Write_Manifest::Fn(
+		&Out,
+		Mountain,
+		"Water.Emit.Emit",
+		&Emitted,
+	)?;
 
 	Ok(Count)
 }

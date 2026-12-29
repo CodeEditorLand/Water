@@ -5,7 +5,7 @@
 //! - Leaf `Write` of `ResearchKeys::Keys::Entry`; the parent router contract
 //!   applies.
 
-/// Writes `Keys.json` and `Keys.rs` into `OutDir` and returns their report.
+/// Writes the typed `Keys.rs` fixture into `OutDir` and returns its report.
 ///
 /// # Errors
 ///
@@ -13,13 +13,11 @@
 pub fn Fn(WaterDir:&Path, OutDir:&Path) -> Result<Report, String> {
 	let Rows = super::Fn::Fn(WaterDir)?;
 
-	let JSON_Path = OutDir.join("Keys.json");
+	let Rust_Path = OutDir.join("Keys.rs");
 
-	Hosted::JSON::Write::Fn(&JSON_Path, &Rows)?;
+	Hosted::File::Write::Fn(&Rust_Path, &Rust_Text::Fn(&Rows))?;
 
-	Hosted::File::Write::Fn(&OutDir.join("Keys.rs"), &Rust_Text::Fn(&Rows))?;
-
-	let Bytes = Hosted::File::Bytes::Fn(&JSON_Path)?;
+	let Bytes = Hosted::File::Bytes::Fn(&Rust_Path)?;
 
 	let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
 

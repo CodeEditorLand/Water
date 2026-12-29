@@ -1,6 +1,7 @@
 # Research-only Keys fixture crate. It is intentionally outside the Land
 # workspace (`[workspace]` opts this crate out) so no product build can include
-# it. It reads Water's existing Target ledgers and emits Keys.json / Keys.rs.
+# it. It reads Water's existing Target ledgers and emits the typed Keys.rs
+# fixture.
 
 [workspace]
 
@@ -30,7 +31,6 @@ Hosted = { path = "../../../../Substrate/Hosted" }
 # --- External crates ---
 proc-macro2 = "1.0.107"
 quote = "1.0.47"
-serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 
 [dev-dependencies]

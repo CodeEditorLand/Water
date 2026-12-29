@@ -63,12 +63,15 @@ fn Fn() {
 		assert!(!Text.contains(Marker), "unexpected {Marker} in:\n{Text}");
 	}
 
-	let Manifest = std::fs::read_to_string(
-		Cocoon.join("Configuration/Generated/.Water_Emit.json"),
-	)
-	.expect("read manifest");
+	assert!(
+		!Cocoon.join("Configuration/Generated/.Water_Emit.json").exists(),
+		"typed emit state must not write a JSON manifest"
+	);
 
-	assert!(Manifest.contains("\"MainContext.ts\""), "manifest: {Manifest}");
+	assert_eq!(
+		crate::Support::State::Files(Root.path(), "Cocoon"),
+		vec!["MainContext.ts".to_string()]
+	);
 
 	Emit::Cocoon::Write_Cocoon::Fn(&Cocoon, &WaterDir).expect("emit again");
 

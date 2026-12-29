@@ -1,4 +1,4 @@
-//! # Emit::Emit::Support::Manifests::Safe_Relative: safe in-tree relative path check
+//! # Emit::Emit::Support::State::Safe_Relative: safe in-tree relative path check
 //!
 //! ## Contract
 //!

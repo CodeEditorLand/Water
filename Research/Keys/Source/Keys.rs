@@ -9,8 +9,8 @@
 //!   `Map/Mountain.json` (`files`), derives one sorted `Row` per source key and
 //!   refuses missing or malformed ledgers.
 //! - `Entry::Write::Fn(<WaterDir>, <OutDir>) -> Result<Report, String>`: writes
-//!   sorted `Keys.json` and `Keys.rs` rows under `<OutDir>` and returns total,
-//!   kind and source counts plus the SHA-256 of `Keys.json`.
+//!   the sorted typed `Keys.rs` rows under `<OutDir>` and returns total, kind
+//!   and source counts plus the SHA-256 of `Keys.rs`.
 //! - `MUST` sort rows deterministically through a `BTreeSet<Row>` and never
 //!   read VS Code TypeScript directly (ledgers only).
 //! - `MUST NOT` write product rows or touch product `Generated`, `Override` or

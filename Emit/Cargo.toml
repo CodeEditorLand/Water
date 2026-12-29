@@ -25,6 +25,7 @@ Eliminate = { workspace = true }
 Hosted = { workspace = true }
 Schema = { workspace = true }
 Spatial = { workspace = true }
+Store = { workspace = true }
 Syntactic = { workspace = true }
 Tabular = { workspace = true }
 

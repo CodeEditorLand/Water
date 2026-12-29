@@ -18,8 +18,9 @@
 //! - `MUST` scaffold `<Wind>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.
-//! - `MUST` write a sorted `.Water_Emit.json` manifest and remove stale files
-//!   recorded in the previous manifest while preserving non-manifest files.
+//! - `MUST` record the emitted file set as typed
+//!   `Store::Derived::Kind::WaterEmitState` rows and remove stale files
+//!   recorded in the previous typed rows while preserving unrecorded files.
 //! - Refuses a missing/malformed `SurfaceTable.json`, a duplicate row ID, a
 //!   non-schema surface row shape, or a non-callable/non-field kind (mechanism:
 //!   `Result`).

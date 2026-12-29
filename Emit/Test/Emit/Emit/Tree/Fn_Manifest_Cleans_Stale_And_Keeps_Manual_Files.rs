@@ -38,7 +38,10 @@ fn Fn() {
 
 	assert!(Out.join("Overlay.md").is_file());
 
-	assert!(Out.join(".Water_Emit.json").is_file());
+	assert!(
+		!Out.join(".Water_Emit.json").exists(),
+		"typed emit state must not write a JSON manifest"
+	);
 
 	std::fs::write(Out.join("Manual.rs"), "// manual fixture")
 		.expect("write manual file");
@@ -73,18 +76,23 @@ fn Fn() {
 		"non-manifest file must be preserved"
 	);
 
-	let Manifest = std::fs::read_to_string(Out.join(".Water_Emit.json"))
-		.expect("read manifest");
+	let Files = crate::Support::State::Files(Root.path(), "Mountain");
 
-	assert!(Manifest.contains("\"Surfaces.rs\""));
+	assert!(Files.iter().any(|Each| Each == "Surfaces.rs"), "{Files:?}");
 
-	assert!(Manifest.contains("\"Contract.rs\""));
+	assert!(Files.iter().any(|Each| Each == "Contract.rs"), "{Files:?}");
 
-	assert!(Manifest.contains(&format!("\"{Second}.rs\"")));
+	assert!(
+		Files.iter().any(|Each| Each == &format!("{Second}.rs")),
+		"{Files:?}"
+	);
 
-	assert!(!Manifest.contains(&format!("\"{First}.rs\"")));
+	assert!(
+		!Files.iter().any(|Each| Each == &format!("{First}.rs")),
+		"{Files:?}"
+	);
 
-	assert!(!Manifest.contains("\"Overlay.md\""));
+	assert!(!Files.iter().any(|Each| Each == "Overlay.md"), "{Files:?}");
 
 	let Surfaces =
 		std::fs::read_to_string(Out.join("Surfaces.rs")).expect("surfaces");

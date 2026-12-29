@@ -72,10 +72,16 @@ fn Fn() {
 		"table must be sorted by Surface"
 	);
 
+	assert!(
+		!OutOne.join(".Water_Emit.json").exists()
+			&& !OutTwo.join(".Water_Emit.json").exists(),
+		"typed emit state must not write a JSON manifest"
+	);
+
 	assert_eq!(
-		std::fs::read_to_string(OutOne.join(".Water_Emit.json")).expect("m1"),
-		std::fs::read_to_string(OutTwo.join(".Water_Emit.json")).expect("m2"),
-		"nondeterministic manifest"
+		crate::Support::State::Files(RootOne.path(), "Mountain"),
+		crate::Support::State::Files(RootTwo.path(), "Mountain"),
+		"nondeterministic emit state"
 	);
 
 	// Re-running with reordered rows in the same directory stays identical.

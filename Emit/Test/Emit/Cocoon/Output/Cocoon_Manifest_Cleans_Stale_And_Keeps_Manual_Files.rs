@@ -23,11 +23,11 @@ fn Fn() {
 
 	let Generated = Cocoon.join("Configuration/Generated");
 
-	std::fs::write(
-		Generated.join(".Water_Emit.json"),
-		r#"{"files":["MainContext.ts","Old.ts"]}"#,
-	)
-	.expect("write old manifest");
+	crate::Support::State::Seed(
+		Root.path(),
+		"Cocoon",
+		&["MainContext.ts", "Old.ts"],
+	);
 
 	std::fs::write(Generated.join("Old.ts"), "old").expect("write old");
 
@@ -41,6 +41,16 @@ fn Fn() {
 	assert!(Generated.join("Manual.ts").exists());
 
 	assert!(Generated.join("MainContext.ts").exists());
+
+	assert!(
+		!Generated.join(".Water_Emit.json").exists(),
+		"typed emit state must not write a JSON manifest"
+	);
+
+	assert_eq!(
+		crate::Support::State::Files(Root.path(), "Cocoon"),
+		vec!["MainContext.ts".to_string()]
+	);
 }
 
 use std::path::{Path, PathBuf};

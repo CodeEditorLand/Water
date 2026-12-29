@@ -25,12 +25,9 @@ fn Fn() {
 
 	let File = Cocoon.join("Configuration/Generated/MainContext.ts");
 
-	let Manifest = Cocoon.join("Configuration/Generated/.Water_Emit.json");
-
 	let First = std::fs::read_to_string(&File).expect("read MainContext");
 
-	let First_Manifest =
-		std::fs::read_to_string(&Manifest).expect("read manifest");
+	let First_State = crate::Support::State::Files(Root.path(), "Cocoon");
 
 	std::fs::write(
 		WaterDir.join("Protocol.json"),
@@ -106,9 +103,14 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		First_Manifest,
-		std::fs::read_to_string(&Manifest).expect("read manifest again"),
-		".Water_Emit.json must be deterministic across input order"
+		First_State,
+		crate::Support::State::Files(Root.path(), "Cocoon"),
+		"typed emit state must be deterministic across input order"
+	);
+
+	assert!(
+		!Cocoon.join("Configuration/Generated/.Water_Emit.json").exists(),
+		"typed emit state must not write a JSON manifest"
 	);
 }
 

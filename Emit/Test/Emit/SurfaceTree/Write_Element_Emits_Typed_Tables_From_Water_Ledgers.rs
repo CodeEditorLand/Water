@@ -217,11 +217,10 @@ fn Fn() {
 		assert!(Module.contains(Line), "{Module}");
 	}
 
-	let Manifest = std::fs::read_to_string(Out.join(".Water_Emit.json"))
-		.expect("read manifest");
+	let Files = crate::Support::State::Files(Root.path(), "Wind");
 
 	for File in ["Policy.ts", "Protocol.ts", "Shortcuts.ts", "UI.ts"] {
-		assert!(Manifest.contains(File), "{Manifest}");
+		assert!(Files.iter().any(|Each| Each == File), "{Files:?}");
 	}
 
 	let Snapshot = [

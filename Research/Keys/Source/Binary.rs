@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ResearchKeys [<WaterDir> [<OutDir>]]`: generates `Keys.json` and
-//!   `Keys.rs` from the existing Water ledgers (defaults:
+//! - `ResearchKeys [<WaterDir> [<OutDir>]]`: generates the typed `Keys.rs`
+//!   fixture from the existing Water ledgers (defaults:
 //!   `Element/Water/Target` and this crate root).
 //! - `ResearchKeys boundary [<LandRoot>]`: runs `Boundary::Check::Fn` and
 //!   prints the separation report.

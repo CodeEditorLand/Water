@@ -4,7 +4,8 @@
 //!
 //! - `Row` carries `{Kind, Key, Source, Shape, Method, Signature, Proposed,
 //!   Gate}` plus `Provenance` fixed to `source-key` for every research row.
-//! - `MUST` serialize with PascalCase JSON keys matching the Water ledgers.
+//! - `MUST` project into the typed `Keys.rs` fixture through
+//!   `Keys::Render::Rust_Text`.
 //! - `MUST` order deterministically (`Kind`, `Key`, `Source`, `Shape`,
 //!   `Method`, `Signature`, `Proposed`, `Gate`, `Provenance`).
 //!
@@ -14,9 +15,7 @@
 //!   `Observed` and never declares product truth.
 
 /// One research-only source key row.
-#[derive(
-	Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
-)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Row {
 	/// Key family (`RPC/Shape`, `API/Type`, `Policy/Surface`, ...).
 	pub Kind:String,
@@ -45,5 +44,3 @@ pub struct Row {
 	/// Provenance marker: always `source-key`.
 	pub Provenance:String,
 }
-
-use serde::{Deserialize, Serialize};

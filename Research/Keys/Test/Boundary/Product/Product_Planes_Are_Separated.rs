@@ -27,10 +27,7 @@ fn Fn() {
 
 	assert_eq!(
 		Report.ResearchArtifacts,
-		vec![
-			"Element/Water/Research/Keys/Keys.json".to_owned(),
-			"Element/Water/Research/Keys/Keys.rs".to_owned(),
-		]
+		vec!["Element/Water/Research/Keys/Keys.rs".to_owned()]
 	);
 
 	assert!(
