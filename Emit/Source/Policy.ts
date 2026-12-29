@@ -2,12 +2,7 @@ export interface PolicyRow {
 	readonly channel: string;
 
 	readonly effect:
-		| "External"
-		| "Interactive"
-		| "Mutating"
-		| "Notify"
-		| "Pure"
-		| "Read";
+		"External" | "Interactive" | "Mutating" | "Notify" | "Pure" | "Read";
 
 	readonly skip: boolean;
 
