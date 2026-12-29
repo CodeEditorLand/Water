@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Out, Element_Root, Producer, Emitted) -> Result<(), String>`:
-//!   resolves the Land root from the Element tree, computes the tree key as the
+//! - `Fn(Out, Element_Root, Producer, Emitted) -> Result<(), String>`: resolves
+//!   the Land root from the Element tree, computes the tree key as the
 //!   slash-normalized path of `Out` relative to the Land root
 //!   (`Spatial::Path::Relative_Or::Fn`, for example
 //!   `Element/Mountain/Configuration/Generated/Water`), removes stale files
-//!   recorded in the previous typed
-//!   `Store::Derived::Kind::WaterEmitState` rows of that tree that are not in
-//!   `Emitted`, and replaces that tree's rows in `Target/Knowledge.redb` with
-//!   one typed row per emitted file; never touches files that were not
-//!   recorded.
+//!   recorded in the previous typed `Store::Derived::Kind::WaterEmitState` rows
+//!   of that tree that are not in `Emitted`, and replaces that tree's rows in
+//!   `Target/Knowledge.redb` with one typed row per emitted file; never touches
+//!   files that were not recorded.
 //! - Refuses a tree outside an `Element` directory (`Land_Root_Missing`) and
 //!   the typed state read/write failure from `Previous_State::Fn` /
 //!   `Write_State::Fn` (mechanism: `Result`).
@@ -70,8 +69,4 @@ pub(crate) fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use super::Support::State::{
-	Previous_State,
-	Safe_Relative,
-	Write_State,
-};
+use super::Support::State::{Previous_State, Safe_Relative, Write_State};

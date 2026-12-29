@@ -24,10 +24,7 @@ fn Fn() {
 
 	let Routes = Value["routes"].as_array().expect("routes array");
 
-	assert_eq!(
-		Routes.len(),
-		crate::Support::Expected::Fn("total") as usize
-	);
+	assert_eq!(Routes.len(), crate::Support::Expected::Fn("total") as usize);
 
 	let IDs:Vec<&str> =
 		Routes.iter().filter_map(|Row| Row["ID"].as_str()).collect();

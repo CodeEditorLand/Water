@@ -67,10 +67,7 @@ fn Fn() {
 		"typed emit state must drop Policy.ts: {Files:?}"
 	);
 
-	assert!(
-		Files.iter().any(|Each| Each == "SurfaceTable.ts"),
-		"{Files:?}"
-	);
+	assert!(Files.iter().any(|Each| Each == "SurfaceTable.ts"), "{Files:?}");
 }
 
 use std::path::{Path, PathBuf};

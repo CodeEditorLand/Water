@@ -21,15 +21,21 @@ pub fn Fn(Key:&str) -> u64 {
 			Rows.iter().filter(|Row| Row.Kind == "Combination").count() as u64
 		},
 
-		"combinationsValid" => Rows
-			.iter()
-			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Valid")
-			.count() as u64,
+		"combinationsValid" => {
+			Rows.iter()
+				.filter(|Row| {
+					Row.Kind == "Combination" && Row.Status == "Valid"
+				})
+				.count() as u64
+		},
 
-		"combinationsInvalid" => Rows
-			.iter()
-			.filter(|Row| Row.Kind == "Combination" && Row.Status == "Invalid")
-			.count() as u64,
+		"combinationsInvalid" => {
+			Rows.iter()
+				.filter(|Row| {
+					Row.Kind == "Combination" && Row.Status == "Invalid"
+				})
+				.count() as u64
+		},
 
 		"profiles" => {
 			Rows.iter().filter(|Row| Row.Kind == "Profile").count() as u64
@@ -47,9 +53,7 @@ pub fn Fn(Key:&str) -> u64 {
 			Rows.iter().filter(|Row| Row.Status == "Invalid").count() as u64
 		},
 
-		"gate" => {
-			Rows.iter().filter(|Row| Row.Status == "Gate").count() as u64
-		},
+		"gate" => Rows.iter().filter(|Row| Row.Status == "Gate").count() as u64,
 
 		_ => panic!("missing route summary count {Key}"),
 	}

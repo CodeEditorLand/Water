@@ -15,8 +15,8 @@
 //!   per-surface `State`, `Corroborated`, `Product` and `Corroboration`), then
 //!   writes `<Cocoon>/Configuration/Generated/MainContext.ts` and records its
 //!   emitted file set as typed `Store::Derived::Kind::WaterEmitState` rows
-//!   (tree `Element/Cocoon/Configuration/Generated`, producer `Water.Emit.Cocoon`),
-//!   returning the number of files emitted.
+//!   (tree `Element/Cocoon/Configuration/Generated`, producer
+//!   `Water.Emit.Cocoon`), returning the number of files emitted.
 //! - `MUST` gate every `MainContext` surface through `Gate::Require::Fn`
 //!   (`ProductTile` only) before any write; a missing ledger refuses as
 //!   `RouteState_Missing`, an invalid one as `RouteState_Invalid:<reason>`, and

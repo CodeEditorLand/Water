@@ -124,10 +124,9 @@ fn Fn() {
 		"JSON mirror must not be emitted"
 	);
 
-	let Snippet = std::fs::read_to_string(
-		Generated.join("ILanguageFeaturesService.rs"),
-	)
-	.expect("generated Rust missing");
+	let Snippet =
+		std::fs::read_to_string(Generated.join("ILanguageFeaturesService.rs"))
+			.expect("generated Rust missing");
 
 	assert!(Snippet.contains("pub fn ILanguageFeaturesService"));
 

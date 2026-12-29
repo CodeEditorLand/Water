@@ -125,10 +125,7 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/gap/emitted"),
-		vec![
-			"ILanguageFeaturesService",
-			"Mountain/registerHoverProvider",
-		]
+		vec!["ILanguageFeaturesService", "Mountain/registerHoverProvider",]
 	);
 
 	assert!(

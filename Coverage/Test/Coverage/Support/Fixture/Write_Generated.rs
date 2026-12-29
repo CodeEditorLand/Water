@@ -7,10 +7,8 @@
 
 /// Writes the generated Water typed projection artifact.
 pub fn Fn(Dir:&Path) {
-	let Path = Dir
-		.join("Generated")
-		.join("Water")
-		.join("ILanguageFeaturesService.rs");
+	let Path =
+		Dir.join("Generated").join("Water").join("ILanguageFeaturesService.rs");
 
 	std::fs::create_dir_all(Path.parent().expect("generated parent"))
 		.expect("create generated dir");
@@ -25,11 +23,7 @@ pub fn ILanguageFeaturesService(feature_type: ProviderType::Enum) -> Option<&'st
 }
 "#;
 
-	Hosted::File::Write::Fn(
-		&Path,
-		Text,
-	)
-	.expect("write generated artifact");
+	Hosted::File::Write::Fn(&Path, Text).expect("write generated artifact");
 }
 
 use std::path::Path;

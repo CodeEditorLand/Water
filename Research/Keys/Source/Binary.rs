@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `ResearchKeys [<WaterDir> [<OutDir>]]`: generates the typed `Keys.rs`
-//!   fixture from the existing Water ledgers (defaults:
-//!   `Element/Water/Target` and this crate root).
+//!   fixture from the existing Water ledgers (defaults: `Element/Water/Target`
+//!   and this crate root).
 //! - `ResearchKeys boundary [<LandRoot>]`: runs `Boundary::Check::Fn` and
 //!   prints the separation report.
 //! - Refuses with exit code 1 and prints the exact error on any ledger or

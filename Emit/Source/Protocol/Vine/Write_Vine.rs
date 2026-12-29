@@ -40,12 +40,7 @@ pub fn Fn(Vine:&Path, Rows:&[Row], WaterDir:&Path) -> Result<usize, String> {
 
 	Emitted.insert("Water.proto".into());
 
-	crate::Emit::Write_Manifest::Fn(
-		&Out,
-		Vine,
-		"Water.Emit.Vine",
-		&Emitted,
-	)?;
+	crate::Emit::Write_Manifest::Fn(&Out, Vine, "Water.Emit.Vine", &Emitted)?;
 
 	Ok(3)
 }

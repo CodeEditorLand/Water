@@ -72,12 +72,12 @@
 //!   pre-existing authored files are never deleted.
 //! - `MUST` record the emitted file set as typed
 //!   `Store::Derived::Kind::WaterEmitState` rows in `Target/Knowledge.redb`
-//!   (tree `Element/Mountain/Configuration/Generated/Water`, one `Tree`/`File` row per
-//!   emitted file, producer `Water.Emit.Emit`) and delete stale files recorded
-//!   in the previous typed rows that are absent from the new set, while leaving
-//!   unrecorded files alone; a recorded path is only removed when every host
-//!   path component is normal (no `..`, root or drive prefix, and backslashes
-//!   are separators on Windows).
+//!   (tree `Element/Mountain/Configuration/Generated/Water`, one `Tree`/`File`
+//!   row per emitted file, producer `Water.Emit.Emit`) and delete stale files
+//!   recorded in the previous typed rows that are absent from the new set,
+//!   while leaving unrecorded files alone; a recorded path is only removed when
+//!   every host path component is normal (no `..`, root or drive prefix, and
+//!   backslashes are separators on Windows).
 //! - Refuses a missing map (`Map_Missing`), a map without a `files` array
 //!   (`Map_Invalid`) or a missing/empty dictionary (`Dictionary_Missing`)
 //!   (mechanism: `Result`).
@@ -1029,12 +1029,7 @@ pub fn Fn(
 
 	// Remove stale files recorded in the previous typed emit state that are not
 	// in the new set, then record the new set; never touch unrecorded files.
-	Write_Manifest::Fn(
-		&Out,
-		Mountain,
-		"Water.Emit.Emit",
-		&Emitted,
-	)?;
+	Write_Manifest::Fn(&Out, Mountain, "Water.Emit.Emit", &Emitted)?;
 
 	Ok(Count)
 }

@@ -157,7 +157,7 @@ and `<Common>` are placeholders for those Element roots.
 | `Node/`                            | Node patch apply/build/provision crate; `Node/Patch/` holds the unified patches.                                                                                                    |
 | `Example/`                         | `Record` and `Passthrough` example crates for the miniature demo.                                                                                                                   |
 | `Override/Water/`                  | Authored override rows (`Overrides.rs`), the override README and authored override tile files.                                                                                      |
-| `Research/Keys/`                   | Standalone research-only `ResearchKeys` crate (typed `Keys.rs` fixture); product crates never import it.                                                                           |
+| `Research/Keys/`                   | Standalone research-only `ResearchKeys` crate (typed `Keys.rs` fixture); product crates never import it.                                                                            |
 | `Test/`                            | Crate test targets, including `Test/Assembly.rs`.                                                                                                                                   |
 | `Documentation/`                   | Rust API documentation under `Documentation/Rust/` and this GitHub documentation set.                                                                                               |
 
@@ -169,8 +169,8 @@ and `<Common>` are placeholders for those Element roots.
   ledgers at `Target/Coverage.json`, `Target/Policy.json`,
   `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json` and
   `Target/Parity.json`, plus the typed `Research/Keys/Keys.rs` fixture. It may
-  read parsed ledgers and observations; it never writes
-  [Mountain][Mountain] ⛰️ `Source/**` or a local classification.
+  read parsed ledgers and observations; it never writes [Mountain][Mountain] ⛰️
+  `Source/**` or a local classification.
 - **Generated trees only.** [Water][Water] 💧 writes
   `<Mountain>/Configuration/Generated/Water/`,
   `<Mountain>/Configuration/Override/Water/`, `<Vine>/Configuration/Generated/`

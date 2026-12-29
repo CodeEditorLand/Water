@@ -168,16 +168,15 @@ tracked reader is `Source/Configuration/{Route,RouteCatalog}.ts`).
 `Emit::Fn` loops the list and skips absent directories, so no per-Element shared
 tree is emitted.
 
-Each tree is
-`<Element>/Configuration/Generated/{SurfaceTable.ts,Module.ts}`.
-It also includes `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` when the
+Each tree is `<Element>/Configuration/Generated/{SurfaceTable.ts,Module.ts}`. It
+also includes `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` when the
 matching [Water][Water] 💧 ledgers exist. `SurfaceTable.ts` carries the rows
 from `<WaterDir>/SurfaceTable.json` and exports `SurfaceRow`, `SurfaceID`,
 `SURFACE_IDS`, `SURFACE_BY_ID` and `FindSurface`. The emitter scaffolds
 `<Element>/Configuration/Override/README.md` when it is absent. It never
-overwrites authored override files. The typed `WaterEmitState` rows of the
-tree key `Element/<Element>/Configuration/Generated` remove stale generated
-files while preserving unrecorded files.
+overwrites authored override files. The typed `WaterEmitState` rows of the tree
+key `Element/<Element>/Configuration/Generated` remove stale generated files
+while preserving unrecorded files.
 
 No Element consumes a generated shared surface tree at HEAD: [Wind][Wind] 🍃
 dropped its target (its tracked reader is
@@ -193,8 +192,8 @@ sorts their rows, refusing malformed input as `Policy_Invalid`,
 `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` beside `SurfaceTable.ts`
 and `Module.ts` in `<Element>/Configuration/Generated/` when an Element consumer
 is listed. `Module.ts` re-exports every emitted module in sorted order. The
-typed `WaterEmitState` rows remove stale typed tables. [Wind][Wind] 🍃's `package.json`
-exports `./Configuration/Defines.js` and the wildcard `./*`.
+typed `WaterEmitState` rows remove stale typed tables. [Wind][Wind] 🍃's
+`package.json` exports `./Configuration/Defines.js` and the wildcard `./*`.
 
 Evidence: `cargo test -p Emit --offline` covers the emitted contract, gate
 refusals, deterministic output, override precedence, shortcut promotion, RPC and

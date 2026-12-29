@@ -19,8 +19,9 @@ pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 
 	let _ = std::fs::remove_dir_all(&Temp);
 
-	// Mirror the real `<LandRoot>/Element/<Name>` layout so the emitter resolves
-	// the same Land root (and temp typed store) for the sandboxed trees.
+	// Mirror the real `<LandRoot>/Element/<Name>` layout so the emitter
+	// resolves the same Land root (and temp typed store) for the sandboxed
+	// trees.
 	let TempMountain = Temp.join("Element").join("Mountain");
 
 	// Sibling trees Emit writes when their element directory exists: create
@@ -31,7 +32,7 @@ pub(super) fn Fn(Mountain:&Path, WaterDir:&Path) -> Result<(), String> {
 		std::fs::create_dir_all(
 			Temp.join("Element").join(Name).join("Configuration"),
 		)
-			.map_err(|Cause| format!("emit check temp dir {Name}: {Cause}"))?;
+		.map_err(|Cause| format!("emit check temp dir {Name}: {Cause}"))?;
 	}
 
 	// Authored override modules already present in the committed Mountain

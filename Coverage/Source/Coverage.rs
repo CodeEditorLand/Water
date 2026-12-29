@@ -9,9 +9,8 @@
 //!   (schema declared surfaces union every dictionary surface), `emitted` as
 //!   exact `Map/Mountain.json` row fields (`candidate`/`surface`/`tile`) plus
 //!   `.rs` stems under `<WaterDir>/Generated/Water/**`, and `observed` as
-//!   normalized ports from
-//!   `Harness/Events.json` else `Events.json`, otherwise tile receipt `Surface`
-//!   values under `Tile/`.
+//!   normalized ports from `Harness/Events.json` else `Events.json`, otherwise
+//!   tile receipt `Surface` values under `Tile/`.
 //! - `MUST` normalize observed ports schema-first: an exact schema symbol or
 //!   final `/` segment equal to one, then the same against dictionary surfaces;
 //!   unmatched ports stay verbatim in `unmatched`.

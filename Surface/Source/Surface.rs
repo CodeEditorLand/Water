@@ -48,8 +48,8 @@
 //!
 //! ## Limits
 //!
-//! - `Generated/Water` is owned by this generator: all existing `.rs` files
-//!   and legacy `.json` mirrors there are deleted before writing.
+//! - `Generated/Water` is owned by this generator: all existing `.rs` files and
+//!   legacy `.json` mirrors there are deleted before writing.
 //! - Variants absent from `Variant_Fields::Fn` or from the derived map fall
 //!   through to `_ => None` in the generated function.
 //! - The generated Rust function is guarded by `#[cfg(feature =

@@ -253,11 +253,10 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     is 223 rows: 74 `Native` (28 generated + 46 override) / 41 `Relay` / 108
     `Discard` / 0 `Passthrough`. The typed `WaterEmitState` rows in
     `Target/Knowledge.redb` remove files recorded for the tree that are absent
-    from the new set. Every emitted
-    surface (including every authored override row) is gated against
-    `Dictionary.json` and the `RouteState.json` product set before anything is
-    written. `Emit/Source/Module.md` is a fenced comment block stripped by
-    `Hosted::Markdown::Block::FenceBody::Fn`. The checked-in
+    from the new set. Every emitted surface (including every authored override
+    row) is gated against `Dictionary.json` and the `RouteState.json` product
+    set before anything is written. `Emit/Source/Module.md` is a fenced comment
+    block stripped by `Hosted::Markdown::Block::FenceBody::Fn`. The checked-in
     `Element/Mountain/Configuration/Generated/Water/` is the full emitted tree.
     Write through `Emit` rather than hand-editing. When `RouteState.json`
     carries a `routes` section, the route counts (`1175` total, `43` routes,
@@ -447,9 +446,8 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
 
 - **Research Keys.**
 
-    `Research/Keys` extracts source keys into the typed
-    `Research/Keys/Keys.rs` fixture. It is research/driver only; product crates
-    never import it.
+    `Research/Keys` extracts source keys into the typed `Research/Keys/Keys.rs`
+    fixture. It is research/driver only; product crates never import it.
 
 - **Schema Model.**
 
@@ -608,7 +606,7 @@ The current ledgers and inputs carry:
 | Schema       | `Target/Schema.json`: 1 interface, 35 methods, 156 API functions; 306 interfaces, 123 classes, 65 enums, 20 aliases, 15 namespaces, 93 variables, 156 functions and 55 events under `types` |
 | Protocol     | `Target/Protocol.json`: 171 shapes, 173 shape signatures, 1017 `$` methods, 109 `$register*` methods and 170 proxy identifiers                                                              |
 | Fabric       | `Target/Fabric.json`: 254 members, 15 namespaces, 437 ports, 436 wires, 171 shapes and 1 weave                                                                                              |
-| Route counts | `Policy::RouteRecord::Rows`: 1175 total, 43 routes, 1080 combinations (120 valid / 960 invalid), 39 profiles, 13 overlays, 38 gate and 7 reverse artifacts                                   |
+| Route counts | `Policy::RouteRecord::Rows`: 1175 total, 43 routes, 1080 combinations (120 valid / 960 invalid), 39 profiles, 13 overlays, 38 gate and 7 reverse artifacts                                  |
 
 > [!NOTE] **Target outputs and generated docs.** `Target/` is build output, not
 > checked-in source: `Target/Docs/GOALS.md` is written by `Flow::Flow::Docs`
@@ -640,13 +638,12 @@ kinds (`RPC/Shape` 173, `RPC/Proxy` 89, `RPC/Register` 114, `RPC/Event` 101,
 `Dictionary/Surface` 403, `Policy/Surface` 550, `Map/Tile` 403); every row
 carries `Provenance: source-key`, `Gate: Research/Keys` and
 `Source: Target/...`. The generator reports total, per-kind and per-source
-counts plus the SHA-256 of the written `Keys.rs`; no JSON duplicate is
-emitted. Generation is deterministic. The crate ships
-`Research/Keys/Test/Keys.rs` and `Research/Keys/Test/Boundary.rs` for
-deterministic generation, typed checked-in fixture parity, missing/malformed
-ledger refusal and the product/research boundary. The fixture is
-research/driver only and never product truth; product crates must not depend
-on or import it.
+counts plus the SHA-256 of the written `Keys.rs`; no JSON duplicate is emitted.
+Generation is deterministic. The crate ships `Research/Keys/Test/Keys.rs` and
+`Research/Keys/Test/Boundary.rs` for deterministic generation, typed checked-in
+fixture parity, missing/malformed ledger refusal and the product/research
+boundary. The fixture is research/driver only and never product truth; product
+crates must not depend on or import it.
 
 ---
 
@@ -656,8 +653,8 @@ on or import it.
   ledgers at `Target/Coverage.json`, `Target/Policy.json`,
   `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json` and
   `Target/Parity.json`, plus the typed `Research/Keys/Keys.rs` fixture. It may
-  read parsed ledgers and observations; it never writes
-  [Mountain][Mountain] ⛰️ `Source/**` or a local classification.
+  read parsed ledgers and observations; it never writes [Mountain][Mountain] ⛰️
+  `Source/**` or a local classification.
 - **Generated trees only.** [Water][Water] 💧 writes
   `Element/Mountain/Configuration/Generated/Water/`,
   `Element/Mountain/Configuration/Override/Water/`,
