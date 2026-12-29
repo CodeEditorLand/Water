@@ -596,6 +596,11 @@ The checked-in generated trees carry:
 | [Vine][Vine] 🌿                  | `Element/Vine/Configuration/Generated/`           | 3 generated files                                                                                                                                                               | 172 handler rows, 172 proto RPCs                                                                                                                                                     |
 | [Cocoon][Cocoon] 🦋              | `Element/Cocoon/Configuration/Generated/`         | `MainContext.ts`                                                                                                                                                                | 89 shapes / 565 methods (565 `Relay` / 0 `Upstream`)                                                                                                                                 |
 
+> Generation is frozen while [Maintain][Maintain] takes over the trees: the
+> Water CLI refuses `Emit` (without `--Check`), `Flow` and `Harness` before
+> dispatch, and `Element/Water/Target/**` stays read-only. The table above is
+> the frozen migration baseline (see `Documentation/GitHub/Architecture.md`).
+
 The current ledgers and inputs carry:
 
 | Input        | Current value                                                                                                                                                                               |

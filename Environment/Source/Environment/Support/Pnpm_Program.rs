@@ -17,7 +17,7 @@
 pub(in super::super) fn Fn() -> std::ffi::OsString {
 	#[cfg(windows)]
 	{
-		return Hosted::Environment::Toolchain::Search::Program_Os("pnpm");
+		return Hosted::Environment::Toolchain::Search::Program_OS("pnpm");
 	}
 
 	#[cfg(not(windows))]

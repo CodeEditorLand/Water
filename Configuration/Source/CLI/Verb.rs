@@ -13,6 +13,9 @@
 //!   attributes; no `rename_all`).
 //! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism: `match`
 //!   without a wildcard).
+//! - `MUST` keep the generation freeze out of the enum: frozen generation
+//!   verbs stay parseable and `CLI::Freeze::Check` refuses them before
+//!   dispatch (mechanism: `CLI::Run::Fn` calls `CLI::Freeze::Check` first).
 //! - Refuses a lowercase or derived command spelling when clap parses the
 //!   command line (mechanism: explicit `#[command(name = "...")]`).
 //!
@@ -108,7 +111,8 @@ pub enum Enum {
 		WaterDir:PathBuf,
 	},
 
-	/// Emit the generated tree (+ Override overlay)
+	/// Emit the generated tree (+ Override overlay); frozen for generation,
+	/// `--Check` stays read-only
 	#[command(name = "Emit")]
 	Emit {
 		/// The Mountain root the generated files are written into
@@ -247,7 +251,7 @@ pub enum Enum {
 		WaterDir:PathBuf,
 	},
 
-	/// Run the fixpoint flow until digest-stable
+	/// Run the fixpoint flow until digest-stable (frozen for generation)
 	#[command(name = "Flow")]
 	Flow {
 		/// The VS Code editor repository
@@ -304,6 +308,7 @@ pub enum Enum {
 	},
 
 	/// Run the live VS Code server harness and write the drained events JSON
+	/// (frozen for generation)
 	#[command(name = "Harness")]
 	Harness {
 		/// The upstream VS Code editor checkout (environment roots); the

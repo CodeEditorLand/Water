@@ -5,6 +5,9 @@
 //! - `Fn(Verb: Option<Enum>) -> Result<(), String>`: dispatch each parsed verb
 //!   to the module that owns it; `None` returns `Ok(())` without doing
 //!   anything.
+//! - `MUST` refuse frozen generation verbs (`Emit` without `--Check`, `Flow`
+//!   and `Harness`) before dispatch through `CLI::Freeze::Check` (mechanism:
+//!   the first statement in `Fn`).
 //! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
 //! - Refuses a verb failure by returning it (mechanism: `anyhow::Result`);
@@ -13,6 +16,7 @@
 //! ## Limits
 //!
 //! - Does not own verb behaviour; the generator, harness and probe crates do.
+//! - Does not own the generation freeze; `CLI::Freeze` owns it.
 //!
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.
@@ -38,6 +42,10 @@ mod Emit_Check;
 ///
 /// Returns the selected verb's error message.
 pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+	if let Some(Current) = Verb.as_ref() {
+		crate::CLI::Freeze::Check(Current)?;
+	}
+
 	match Verb {
 		Some(Enum::Demo { Dir }) => {
 			let Root = match Dir {

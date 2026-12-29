@@ -717,6 +717,20 @@ returns `Err("Relay:<surface>")`; `Discard` returns `Ok("")`; the default
 `Passthrough` returns `Err("Passthrough:<surface>")`; an unknown surface returns
 `Err("Unknown_Surface:<name>")`.
 
+### Generation freeze
+
+Water generation is frozen while [Maintain][Maintain] takes over the generated
+trees: the CLI refuses `Emit` without `--Check`, `Flow` and `Harness` before
+dispatch (`Configuration/Source/CLI/Freeze.rs`), so
+`Element/Water/Target/**` ledgers and the committed generated trees stay
+read-only. `Emit --Check` and `Selfcheck` remain the read-only gate paths until
+Maintain retires the Water gates. The frozen migration baseline is: 409
+[Mountain][Mountain] `.rs` files; `RPC.rs` 172 handlers / 1037 methods / 565
+dispatch rows / 3 gaps; `Route.rs` 176 rows (4 `Route`, 120 `Combination`, 39
+`Profile`, 13 `Overlay`); [Cocoon][Cocoon] 89 shapes / 565 methods;
+[Vine][Vine] 172 handler rows / 172 proto RPCs (the proto shape set equals the
+RPC handler shape set).
+
 ### Override/Water overlay
 
 Authored override files live under `Override/Water/` in the [Water][Water] 💧
