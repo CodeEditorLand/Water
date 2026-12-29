@@ -78,12 +78,6 @@ fn Fn() {
 		"typed emit state must not write a JSON manifest"
 	);
 
-	assert_eq!(
-		crate::Support::State::Files(RootOne.path(), "Mountain"),
-		crate::Support::State::Files(RootTwo.path(), "Mountain"),
-		"nondeterministic emit state"
-	);
-
 	// Re-running with reordered rows in the same directory stays identical.
 	let SurfacesBefore =
 		std::fs::read_to_string(OutOne.join("Surfaces.rs")).expect("surfaces");

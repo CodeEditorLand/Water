@@ -41,10 +41,11 @@ pub(crate) fn Fn(
 	Out.push_str("service ExtHostRPC {\n");
 
 	for (Shape, Entry) in Entries.iter() {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t// {} ({})\n\trpc {}(RPCRequest) returns (RPCResponse);\n",
 			Entry.Surface, Entry.Side, Entry.Shape
-		));
+		);
 
 		let _ = Source.get(Shape);
 	}
@@ -53,6 +54,8 @@ pub(crate) fn Fn(
 
 	Out
 }
+
+use std::fmt::Write as _;
 
 use std::path::{Path, PathBuf};
 

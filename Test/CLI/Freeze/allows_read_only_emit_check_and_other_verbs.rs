@@ -17,7 +17,7 @@ fn Fn() {
 	};
 
 	LibraryWater::CLI::Freeze::Check(&Read_Only)
-		.expect("Emit --Check stays allowed for the WaterEmitCheck gate");
+		.expect("Emit --Check stays allowed read-only");
 
 	for Allowed in [
 		Verb::Enum::Selfcheck { WaterDir:PathBuf::from("WaterDir") },

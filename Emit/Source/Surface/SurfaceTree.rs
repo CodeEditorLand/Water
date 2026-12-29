@@ -31,11 +31,6 @@
 //! - `MUST` scaffold `<Element>/Configuration/Override/README.md` when the
 //!   override root has no README; authored override files are never
 //!   overwritten.
-//! - `MUST` record the emitted file set as typed
-//!   `Store::Derived::Kind::WaterEmitState` rows (tree
-//!   `<Element>/Configuration/Generated`, producer `Water.Emit.SurfaceTree`)
-//!   and remove stale files recorded in the previous typed rows while
-//!   preserving unrecorded files.
 //! - `MUST` filter the `SurfaceTable.json` rows and optional policy/shortcut
 //!   table rows to the `ProductTile` set from `RouteState.json`: a row is
 //!   retained when its exact `id` or canonical `surface` is a `ProductTile`

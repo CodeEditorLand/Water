@@ -10,7 +10,8 @@ pub(crate) fn Fn(Rows:&[Row], Invariants:&[String]) -> String {
 	let mut Body = String::new();
 
 	for Row in Rows {
-		Body.push_str(&format!(
+		let _ = write!(
+			Body,
 			"{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
 			Row.ID,
 			Row.Kind,
@@ -24,7 +25,7 @@ pub(crate) fn Fn(Rows:&[Row], Invariants:&[String]) -> String {
 			Row.State,
 			Row.Reason,
 			Row.Evidence
-		));
+		);
 	}
 
 	for Invariant in Invariants {
@@ -37,6 +38,8 @@ pub(crate) fn Fn(Rows:&[Row], Invariants:&[String]) -> String {
 
 	Hosted::Digest::Bytes::Fn(Body.as_bytes())
 }
+
+use std::fmt::Write as _;
 
 use std::path::{Path, PathBuf};
 

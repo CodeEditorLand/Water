@@ -229,13 +229,15 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     `Contract.rs` (the generic `Surface` trait + `Registry`), thin
     `<Surface>.rs` modules, `Module.rs` (header from the documented
     `Emit/Source/Module.md` Contract/Limits comment block), `Matrix.rs`,
-    `RPC.rs` and `Route.rs`. TypeScript outputs
-    (`Element/Cocoon/Configuration/Generated/MainContext.ts`, plus the optional
-    shared `SurfaceTable.ts`/`Module.ts` and `Policy.ts`/`Shortcuts.ts`/`UI.ts`/
+    `RPC.rs` and `Route.rs`. Optional shared TypeScript outputs
+    (`SurfaceTable.ts`/`Module.ts` and `Policy.ts`/`Shortcuts.ts`/`UI.ts`/
     `Protocol.ts` tables written by the explicit `Write_Element::Fn` generator)
     are rendered through the `Syntactic::TypeScript::Machine` (OXC parse of the
     authored skeleton, typed `Model::Value::Enum`, `oxc_codegen`, round-trip and
-    tsrs gate), not by template text splicing. `Override/Water/**` (authored
+    tsrs gate), not by template text splicing. Cocoon's protocol table is owned
+    by Maintain Codegen MainThreadProtocol
+    (`Source/Protocol/Generated/MainThreadProtocol.ts`), not Water Emit.
+    `Override/Water/**` (authored
     under `Override/Water/`) is overlaid on
     `Element/Mountain/Configuration/Override/Water/` (`Overrides.rs` parsed with
     `syn`, validated against `Dictionary.json`; the source is resolved by
@@ -251,9 +253,7 @@ shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest at
     `VSCodeAPI` `Passthrough` rows are covered by the 195-row override table
     (108 `Discard` / 46 `Native` / 41 `Relay`). The effective `VSCodeAPI` table
     is 223 rows: 74 `Native` (28 generated + 46 override) / 41 `Relay` / 108
-    `Discard` / 0 `Passthrough`. The typed `WaterEmitState` rows in
-    `Target/Knowledge.redb` remove files recorded for the tree that are absent
-    from the new set. Every emitted surface (including every authored override
+    `Discard` / 0 `Passthrough`. Every emitted surface (including every authored override
     row) is gated against `Dictionary.json` and the `RouteState.json` product
     set before anything is written. `Emit/Source/Module.md` is a fenced comment
     block stripped by `Hosted::Markdown::Block::FenceBody::Fn`. The checked-in
@@ -1003,7 +1003,7 @@ background daemon).
 | [**Mountain**][Mountain] ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Water/` behind `Water_Generated` (full emitted tree: 402 rows / 409 `.rs` files across 410 files) and `Element/Mountain/Configuration/Override/Water/` behind `Water_Override`; runtime lookup prefers the override table. |
 | [**Rest**][Rest] ⛱️         | Compiled by `Compile::Probe!` as a library at build time; builds or reuses the server for the live harness.                                                                                                                                                                   |
 | [**Common**][Common] 🧑🏻‍🏭     | Supplies `ProviderType::Enum` and the shared schema types the surface map is derived from.                                                                                                                                                                                    |
-| [**Cocoon**][Cocoon] 🦋     | The extension host under test; receives the synthetic `water-probe` extension during the live run and compiles the generated `Element/Cocoon/Configuration/Generated/MainContext.ts` table.                                                                                   |
+| [**Cocoon**][Cocoon] 🦋     | The extension host under test; receives the synthetic `water-probe` extension during the live run and compiles the Maintain-owned `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` table (Water Emit no longer writes a Cocoon generated tree).                                                                                   |
 | [**Sky**][Sky] 🌌           | The workbench whose `vscode` API is wrapped by the probe and fuzzed by the extension; consumes `@codeeditorland/wind`.                                                                                                                                                        |
 | [**Vine**][Vine] 🌿         | Compiles the generated `Element/Vine/Configuration/Generated/` RPC/proto tree; the gRPC contract is loopback-only, token-authenticated and optionally TLS-wrapped.                                                                                                            |
 | [**Wind**][Wind] 🍃         | Owns its route manifest at `Element/Wind/Source/Configuration/Route.ts` and `Element/Wind/Source/Configuration/RouteCatalog.ts`.                                                                                                                                              |
@@ -1186,7 +1186,7 @@ println!("promoted={} receipts={}", Report.Active, Report.Receipt);
 | [**Mountain**][Mountain] ⛰️ | Compiles `Element/Mountain/Configuration/Generated/Water/` behind `Water_Generated` and `Element/Mountain/Configuration/Override/Water/` behind `Water_Override`; runtime lookup prefers the override table. |
 | [**Rest**][Rest] ⛱️         | Compiled as a library by `Compile::Probe!`; builds or reuses the server in the live harness.                                                                                                                 |
 | [**Common**][Common] 🧑🏻‍🏭     | Provides `ProviderType::Enum` and shared schema types for the FeatureSurface map.                                                                                                                            |
-| [**Cocoon**][Cocoon] 🦋     | Extension host under test; hosts the synthetic `water-probe` extension and compiles the generated `Element/Cocoon/Configuration/Generated/MainContext.ts` table.                                             |
+| [**Cocoon**][Cocoon] 🦋     | Extension host under test; hosts the synthetic `water-probe` extension and compiles the Maintain-owned `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` table (Water Emit no longer writes a Cocoon generated tree).                                             |
 | [**Sky**][Sky] 🌌           | Workbench whose `vscode` API is wrapped by the probe; consumes `@codeeditorland/wind`.                                                                                                                       |
 | [**Vine**][Vine] 🌿         | Compiles the generated `Element/Vine/Configuration/Generated/` RPC/proto tree.                                                                                                                               |
 | [**Wind**][Wind] 🍃         | Owns its route manifest at `Element/Wind/Source/Configuration/Route.ts` and `Element/Wind/Source/Configuration/RouteCatalog.ts`.                                                                             |

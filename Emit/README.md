@@ -135,9 +135,7 @@ are written to `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs` and
 `VineProto.md` headers. `Water.proto` is a deterministic proto3 `ExtHostRPC`
 service with one method per `ExtHostRPC/<Shape>` row. Each method is named with
 the exact shape name and sorted by shape. [Vine][Vine] 🌿's tree is a row/lookup
-scaffold for proto and handler generation. The emitter also records the emitted
-file set as typed `Store::Derived::Kind::WaterEmitState` rows in
-`Target/Knowledge.redb` (tree `Element/Vine/Configuration/Generated`).
+scaffold for proto and handler generation.
 
 ## Per-Element Generated/Override tree contract
 
@@ -173,9 +171,7 @@ matching [Water][Water] 💧 ledgers exist. `SurfaceTable.ts` carries the rows
 from `<WaterDir>/SurfaceTable.json` and exports `SurfaceRow`, `SurfaceID`,
 `SURFACE_IDS`, `SURFACE_BY_ID` and `FindSurface`. The emitter scaffolds
 `<Element>/Configuration/Override/README.md` when it is absent. It never
-overwrites authored override files. The typed `WaterEmitState` rows of the tree
-key `Element/<Element>/Configuration/Generated` remove stale generated files
-while preserving unrecorded files.
+overwrites authored override files.
 
 No Element consumes a generated shared surface tree at HEAD: [Wind][Wind] 🍃
 dropped its target (its tracked reader is
@@ -190,8 +186,8 @@ sorts their rows, refusing malformed input as `Policy_Invalid`,
 `Shortcuts_Invalid`, `UI_Invalid` or `Protocol_Invalid`. `Write` emits
 `Policy.ts`, `Shortcuts.ts`, `UI.ts` and `Protocol.ts` beside `SurfaceTable.ts`
 and `Module.ts` in `<Element>/Configuration/Generated/` when an Element consumer
-is listed. `Module.ts` re-exports every emitted module in sorted order. The
-typed `WaterEmitState` rows remove stale typed tables. [Wind][Wind] 🍃's
+is listed. `Module.ts` re-exports every emitted module in sorted order.
+[Wind][Wind] 🍃's
 `package.json` exports `./Configuration/Defines.js` and the wildcard `./*`.
 
 Evidence: `cargo test -p Emit --offline` covers the emitted contract, gate

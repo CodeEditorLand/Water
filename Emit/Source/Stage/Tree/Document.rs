@@ -18,11 +18,14 @@ pub fn Fn() -> String {
 	for Row in super::Rows::Fn() {
 		let Override = if Row.Override.is_empty() { "-" } else { Row.Override };
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"| {} | {} | `{}` | `{}` | `{}` |\n",
 			Row.Element, Row.Owner, Row.Generated, Override, Row.Features
-		));
+		);
 	}
 
 	Out
 }
+
+use std::fmt::Write as _;

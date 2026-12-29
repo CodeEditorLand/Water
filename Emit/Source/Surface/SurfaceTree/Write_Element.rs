@@ -79,13 +79,6 @@ pub fn Fn(Element:&Path, WaterDir:&Path, Name:&str) -> Result<usize, String> {
 		Count += 1;
 	}
 
-	crate::Emit::Write_Manifest::Fn(
-		&Generated,
-		Element,
-		"Water.Emit.SurfaceTree",
-		&Emitted,
-	)?;
-
 	Ok(Count)
 }
 

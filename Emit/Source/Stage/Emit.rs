@@ -38,14 +38,6 @@
 //!   (mechanism: `SurfaceTree::Write_Element::Fn`). The list is empty at HEAD
 //!   because `Wind` dropped its generated tree; no shared TS surface tree is
 //!   emitted.
-//! - `MUST` write the sibling `<Mountain>/../Cocoon/Configuration/Generated/`
-//!   typed `MainContext.ts` metadata (89 `MainContext` shape metadata rows,
-//!   observed method keys, `DIGEST`; the 565 method rows are derived from
-//!   `MainThreadProtocol.ts` by Cocoon's `Protocol/MainContext/Inventory.ts`)
-//!   from `<WaterDir>/Protocol.json`, `Policy.json`, `Harness/Events.json` and
-//!   `RouteState.json` (or `Target/RouteState.json`) when that Cocoon directory
-//!   exists (mechanism: `Cocoon::Write_Cocoon::Fn`), and `MUST` include every
-//!   Cocoon protocol surface in the pre-write `Gate::Require` set.
 //! - `MUST` read `<WaterDir>/Shortcuts.json` when present and promote matching
 //!   generated rows to `Provider = "Native"`; the `NATIVE` table records each
 //!   promoted shortcut's `(Surface, Kind, Args, Result)` sorted by `Surface`
@@ -70,14 +62,6 @@
 //!   authored override `.rs` module present in the destination override tree
 //!   (source-copied or pre-existing) in the override `Module.rs`/`Matrix.rs`;
 //!   pre-existing authored files are never deleted.
-//! - `MUST` record the emitted file set as typed
-//!   `Store::Derived::Kind::WaterEmitState` rows in `Target/Knowledge.redb`
-//!   (tree `Element/Mountain/Configuration/Generated/Water`, one `Tree`/`File`
-//!   row per emitted file, producer `Water.Emit.Emit`) and delete stale files
-//!   recorded in the previous typed rows that are absent from the new set,
-//!   while leaving unrecorded files alone; a recorded path is only removed when
-//!   every host path component is normal (no `..`, root or drive prefix, and
-//!   backslashes are separators on Windows).
 //! - Refuses a missing map (`Map_Missing`), a map without a `files` array
 //!   (`Map_Invalid`) or a missing/empty dictionary (`Dictionary_Missing`)
 //!   (mechanism: `Result`).
@@ -95,13 +79,12 @@
 //!   the Water source tree), else the direct path.
 //! - `MUST` read the R2P2 ledger at `<WaterDir>/RouteState.json` (or
 //!   `<WaterDir>/Target/RouteState.json`) and gate every emitted row before
-//!   writing Mountain, Vine or Cocoon generated trees (`Gate::Require`): every
+//!   writing Mountain or Vine generated trees (`Gate::Require`): every
 //!   selected surface, every authored override row and, while
 //!   `SurfaceTree::Elements::Fn()` is non-empty, every shared
 //!   `SurfaceTable.json` surface and every shared policy/shortcut table surface
-//!   is filtered to the ledger's `ProductTile` set, while every Cocoon protocol
-//!   surface is requested unfiltered, then `MUST` be `ProductTile` with
-//!   `Corroborated` and `Gate`; a missing ledger refuses as
+//!   is filtered to the ledger's `ProductTile` set, then `MUST` be
+//!   `ProductTile` with `Corroborated` and `Gate`; a missing ledger refuses as
 //!   `RouteState_Missing`, an invalid one as `RouteState_Invalid:<reason>`, and
 //!   any non-product requested surface as `Emit refused: Non_Product_Surface:
 //!   total=<n> product=<n> refused=<n> sample=<first five sorted surfaces>`.
@@ -121,14 +104,10 @@
 //!   promotes rows. Emit filters source-derived rows to the ledger's
 //!   `ProductTile` set so `DriverCandidate`, `Classified`, `Observed` and
 //!   unobservable/policy-skipped surfaces are excluded from the product tree.
-//! - Emit-state cleanup never removes files not recorded in the previous typed
-//!   rows.
 //! - The returned file count covers every generated-tree file, the emitted
 //!   `Override/Water/Surfaces.rs` mirror, authored override copies and sibling
 //!   Element trees; the override `Module.rs`, `Matrix.rs` and `README.md`
 //!   index/docs writes are not counted.
-
-pub(crate) mod Write_Manifest;
 
 mod Support;
 
@@ -366,24 +345,14 @@ pub fn Fn(
 		})
 		.collect();
 
-	// Product-boundary gate: every row destined for Mountain, Vine or
-	// Cocoon must be a corroborated ProductTile in RouteState.json before any
-	// write.
+	// Product-boundary gate: every row destined for Mountain or Vine must be
+	// a corroborated ProductTile in RouteState.json before any write.
 	let mut Gate_Surfaces:BBTreeSet<String> =
 		Selected.keys().cloned().collect();
 
 	// Authored override rows are emitted into Mountain's override tree, so
 	// they pass the same product boundary as generated rows.
 	Gate_Surfaces.extend(Overrides_Data.keys().cloned());
-
-	let Cocoon_Dir = Mountain
-		.parent()
-		.map(|Parent| Parent.join("Cocoon"))
-		.filter(|Dir| Dir.is_dir());
-
-	if Cocoon_Dir.is_some() {
-		Gate_Surfaces.extend(crate::Cocoon::Surfaces::Fn(WaterDir)?);
-	}
 
 	let Gate_List:Vec<String> = Gate_Surfaces.into_iter().collect();
 
@@ -417,8 +386,6 @@ pub fn Fn(
 	let mut Matrix:Vec<TokenStream> = Vec::new();
 
 	let mut SurfaceRows:Vec<TokenStream> = Vec::new();
-
-	let mut Emitted:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Count = 0usize;
 
@@ -469,8 +436,6 @@ pub fn Fn(
 			),
 		)?;
 
-		Emitted.insert(Relative.clone());
-
 		Modules.push(quote! {
 			/// Emitted tile module for `#Surface`.
 			#[path = #Relative]
@@ -500,8 +465,6 @@ pub fn Fn(
 				&Shape_Methods,
 			)?,
 		)?;
-
-		Emitted.insert("RPC.rs".into());
 
 		Modules.push(quote! {
 			/// Generated RPC handler rows for `ExtHostRPC/*` surfaces.
@@ -595,8 +558,6 @@ pub fn Fn(
 		),
 	)?;
 
-	Emitted.insert("Surfaces.rs".into());
-
 	Count += 1;
 
 	crate::Write::Fn(
@@ -681,8 +642,6 @@ pub fn Fn(
 		),
 	)?;
 
-	Emitted.insert("Contract.rs".into());
-
 	Count += 1;
 
 	if !Route_Selection.Rows.is_empty() {
@@ -690,8 +649,6 @@ pub fn Fn(
 			&Out.join("Route.rs"),
 			&crate::Route::Mountain_Source::Fn(&Route_Selection),
 		)?;
-
-		Emitted.insert("Route.rs".into());
 
 		Modules.push(quote! {
 			/// Generated route/variant records and invariants.
@@ -712,8 +669,6 @@ pub fn Fn(
 		),
 	)?;
 
-	Emitted.insert("Module.rs".into());
-
 	Count += 1;
 
 	crate::Write::Fn(
@@ -727,8 +682,6 @@ pub fn Fn(
 			"",
 		),
 	)?;
-
-	Emitted.insert("Matrix.rs".into());
 
 	Count += 1;
 
@@ -751,10 +704,6 @@ pub fn Fn(
 		}
 	}
 
-	if let Some(Cocoon) = Cocoon_Dir.as_deref() {
-		Count += crate::Cocoon::Write_Cocoon::Fn(Cocoon, WaterDir)?;
-	}
-
 	let GeneratedRoot = WaterDir.join("Generated").join("Water");
 
 	if GeneratedRoot.is_dir() {
@@ -763,11 +712,6 @@ pub fn Fn(
 		for Item in Items {
 			if let Ok(Relative) = Item.strip_prefix(&GeneratedRoot) {
 				Hosted::File::Copy::Fn(&Item, &Out.join(Relative))?;
-
-				Emitted.insert(Spatial::Path::Relative_Or::Fn(
-					&GeneratedRoot,
-					&Item,
-				));
 
 				Count += 1;
 			}
@@ -1026,10 +970,6 @@ pub fn Fn(
 			)?;
 		}
 	}
-
-	// Remove stale files recorded in the previous typed emit state that are not
-	// in the new set, then record the new set; never touch unrecorded files.
-	Write_Manifest::Fn(&Out, Mountain, "Water.Emit.Emit", &Emitted)?;
 
 	Ok(Count)
 }

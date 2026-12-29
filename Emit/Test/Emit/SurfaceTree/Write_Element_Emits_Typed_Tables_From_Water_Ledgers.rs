@@ -217,12 +217,6 @@ fn Fn() {
 		assert!(Module.contains(Line), "{Module}");
 	}
 
-	let Files = crate::Support::State::Files(Root.path(), "Wind");
-
-	for File in ["Policy.ts", "Protocol.ts", "Shortcuts.ts", "UI.ts"] {
-		assert!(Files.iter().any(|Each| Each == File), "{Files:?}");
-	}
-
 	let Snapshot = [
 		"Policy.ts",
 		"Protocol.ts",

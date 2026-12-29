@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the private helper categories `Overrides`, `Rows` and `State`
-//!   used by `Emit::Fn`.
+//! - Declares the private helper categories `Overrides` and `Rows` used by
+//!   `Emit::Fn`.
 //!
 //! ## Limits
 //!
@@ -12,5 +12,3 @@
 pub(super) mod Overrides;
 
 pub(super) mod Rows;
-
-pub(super) mod State;

@@ -7,8 +7,9 @@
 
 /// Checks `Emit::Fn` emits no shared TypeScript surface tree:
 /// `SurfaceTree::Elements::Fn()` is empty, so neither Wind nor other Elements
-/// receive a generated `SurfaceTable.ts`/`Module.ts`, while Cocoon's typed
-/// `MainContext.ts` still emits.
+/// receive a generated `SurfaceTable.ts`/`Module.ts`; Cocoon's typed
+/// `MainContext.ts` is no longer Water-emitted (Maintain Codegen
+/// MainThreadProtocol owns the Cocoon protocol table).
 #[test]
 fn Fn() {
 	let Surface = "VSCodeAPI/languages/registerHoverProvider";
@@ -70,8 +71,8 @@ fn Fn() {
 		Root.path().join("Element/Cocoon/Configuration/Generated");
 
 	assert!(
-		CocoonGenerated.join("MainContext.ts").is_file(),
-		"Cocoon MainContext.ts must be emitted"
+		!CocoonGenerated.join("MainContext.ts").exists(),
+		"Cocoon MainContext.ts is no longer Water-emitted"
 	);
 
 	assert!(

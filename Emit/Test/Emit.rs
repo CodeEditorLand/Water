@@ -31,8 +31,6 @@
 	clippy::single_match
 )]
 
-#[path = "Emit/Cocoon.rs"]
-pub mod Cocoon;
 #[path = "Emit/Emit.rs"]
 pub mod Emit;
 #[path = "Emit/RPC.rs"]

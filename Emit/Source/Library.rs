@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Document` (`Readme`), `Protocol` (`Cocoon`, `RPC`, `Route`,
-//!   `Vine`), `Stage` (`Emit`, `Gate`, `Tree`, `Write`) and `Surface`
+//! - Declares the `Document` (`Readme`), `Protocol` (`RPC`, `Route`, `Vine`),
+//!   `Stage` (`Emit`, `Gate`, `Tree`, `Write`) and `Surface`
 //!   (`Escape`, `SurfaceTree`, `Tables`, `Wind`) category routers, re-exports
-//!   every module at the crate root (`Emit::Cocoon`, `Emit::Emit`, ...) and
+//!   every module at the crate root (`Emit::Emit`, ...) and
 //!   uses `Hosted::{Code, File, Walk}`.
 //! - `MUST` build as a standalone crate: `Emit::Fn` reads
 //!   `<WaterDir>/Map/Mountain.json`, gates every emitted row against
@@ -44,6 +44,6 @@ pub mod Stage;
 pub mod Surface;
 
 pub use Document::Readme;
-pub use Protocol::{Cocoon, RPC, Route, Vine};
+pub use Protocol::{RPC, Route, Vine};
 pub use Stage::{Emit, Gate, Tree, Write};
 pub use Surface::{Escape, SurfaceTree, Tables, Wind};

@@ -20,10 +20,7 @@
 //!   shape-level methods emitted alone.
 //! - `Write_Vine::Fn(<Vine>, <Rows>, <WaterDir>) -> Result<usize, String>`:
 //!   writes `<Vine>/Configuration/Generated/RPC.rs`, `Module.rs`, `Water.proto`
-//!   and records the emitted file set as typed
-//!   `Store::Derived::Kind::WaterEmitState` rows (tree
-//!   `Vine/Configuration/Generated`, producer `Water.Emit.Vine`), removing
-//!   stale recorded files, and returns the number of emitted source files.
+//!   and returns the number of emitted source files.
 //! - Refuses an empty or invalid shape or method identifier as `Err(String)`
 //!   before writing (mechanism: `Result` from
 //!   `Valid_Identifier`/`Valid_Method`).
