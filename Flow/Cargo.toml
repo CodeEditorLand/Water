@@ -37,7 +37,7 @@ Surface = { workspace = true }
 bbtree = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }
