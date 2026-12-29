@@ -111,34 +111,41 @@ pub fn Fn(Repo:&Path) -> Result<crate::VSCode::Report::Struct, String> {
 				})
 				.collect();
 
+			(
+				Dts,
+				Methods,
+				{
+					let Eliminated:Vec<Schema::Schema::API::Struct> = Schema
+						.API
+						.iter()
+						.map(|Each| {
+							Schema::Schema::API::Struct {
+								Namespace:Each.Namespace.clone(),
 
-			(Dts, Methods, { let Eliminated: Vec<Schema::Schema::API::Struct> = Schema
-				.API
-				.iter()
-				.map(|Each| {
-					Schema::Schema::API::Struct {
-						Namespace:Each.Namespace.clone(),
+								Name:Each.Name.clone(),
 
-						Name:Each.Name.clone(),
-
-						Params:Each
-							.Params
-							.iter()
-							.map(|Param| {
-								Schema::Schema::Shape::API_Param::Struct {
+								Params:Each
+									.Params
+									.iter()
+									.map(|Param| {
+										Schema::Schema::Shape::API_Param::Struct {
 									Name:Param.Name.clone(),
 
 									Type:Param.Type.clone(),
 
 									Optional:Param.Optional,
 								}
-							})
-							.collect(),
+									})
+									.collect(),
 
-						Returns:Each.Returns.clone(),
-					}
-				})
-				.collect(); Eliminated }, Protocol)
+								Returns:Each.Returns.clone(),
+							}
+						})
+						.collect();
+					Eliminated
+				},
+				Protocol,
+			)
 		},
 
 		None => Fallback::Fn(Repo)?,
@@ -466,7 +473,6 @@ fn Dts_From_Store(
 		.next()
 		.ok_or_else(|| String::from("vscode dts inventory row is missing"))?;
 
-
 	Ok(Schema::Schema::Inventory::Dts::Struct {
 		Namespaces:Row.Namespaces,
 
@@ -474,10 +480,14 @@ fn Dts_From_Store(
 
 		Members:Row.Members,
 
-		Surface: { let Eliminated: Vec<(String, String)> = Store::Upstream::VSCodeDTSSurface::Read(Store)?
-			.into_iter()
-			.map(|Each| (Each.Namespace, Each.Name))
-			.collect(); Eliminated },
+		Surface:{
+			let Eliminated:Vec<(String, String)> =
+				Store::Upstream::VSCodeDTSSurface::Read(Store)?
+					.into_iter()
+					.map(|Each| (Each.Namespace, Each.Name))
+					.collect();
+			Eliminated
+		},
 	})
 }
 
@@ -573,7 +583,6 @@ fn Protocol_From_Store(
 		);
 	}
 
-
 	Ok(Schema::Schema::Inventory::Protocol::Struct {
 		Shapes:Inventory.Shapes,
 
@@ -589,7 +598,11 @@ fn Protocol_From_Store(
 
 		Proxy_Identifiers:Inventory.ProxyIdentifiers,
 
-		Proxy_Order: { let Eliminated: Vec<String> = Fact.ProxyOrder.iter().map(|Each| Each.Name.clone()).collect(); Eliminated },
+		Proxy_Order:{
+			let Eliminated:Vec<String> =
+				Fact.ProxyOrder.iter().map(|Each| Each.Name.clone()).collect();
+			Eliminated
+		},
 	})
 }
 

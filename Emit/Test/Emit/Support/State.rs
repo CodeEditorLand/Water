@@ -72,37 +72,41 @@ pub(crate) fn Seed(Root:&Path, Element:&str, Files:&[&str]) {
 		std::fs::create_dir_all(Parent).expect("create Target");
 	}
 
+	Store::Derived::Publish::Fn(&Store_Path, &{
+		let Eliminated:Vec<Store::Derived::Row::Type> = Files
+			.iter()
+			.map(|File| {
+				Store::Derived::Row::Type {
+					Kind:Store::Derived::Kind::Enum::WaterEmitState,
 
-	Store::Derived::Publish::Fn(&Store_Path, &{ let Eliminated: Vec<Store::Derived::Row::Type> = Files
-		.iter()
-		.map(|File| {
-			Store::Derived::Row::Type {
-				Kind:Store::Derived::Kind::Enum::WaterEmitState,
+					Key:format!("{Tree}/{File}"),
 
-				Key:format!("{Tree}/{File}"),
+					Values:vec![
+						Store::Derived::Column::Type {
+							Name:String::from("File"),
 
-				Values:vec![
-					Store::Derived::Column::Type {
-						Name:String::from("File"),
+							Value:Store::Derived::Value::Enum::Text(
+								(*File).to_string(),
+							),
+						},
+						Store::Derived::Column::Type {
+							Name:String::from("Tree"),
 
-						Value:Store::Derived::Value::Enum::Text(
-							(*File).to_string(),
-						),
-					},
-					Store::Derived::Column::Type {
-						Name:String::from("Tree"),
+							Value:Store::Derived::Value::Enum::Text(
+								Tree.clone(),
+							),
+						},
+					],
 
-						Value:Store::Derived::Value::Enum::Text(Tree.clone()),
-					},
-				],
+					Provenance:String::from("Water.Emit.Emit"),
 
-				Provenance:String::from("Water.Emit.Emit"),
-
-				Source_Digest:String::new(),
-			}
-		})
-		.collect(); Eliminated })
-		.expect("seed typed emit state");
+					Source_Digest:String::new(),
+				}
+			})
+			.collect();
+		Eliminated
+	})
+	.expect("seed typed emit state");
 }
 
 fn Text_Of(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {

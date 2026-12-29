@@ -42,7 +42,6 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 
 	Hosted::File::WriteChanged::Fn(&Path, &Body)?;
 
-
 	Ok(
 		json!({ "digest": Hosted::Digest::Bytes::Fn(Body.as_bytes()), "path": Path.display().to_string(), "text": Body }),
 	)

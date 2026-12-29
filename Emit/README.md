@@ -68,7 +68,6 @@ to the `ProductTile` set in `RouteState.json`.
 
     `Registry::TABLE` is derived from `Surfaces::SURFACES`. `Registry::Handle`
     dispatches from the row's `Provider`/`State`:
-
     - `Native` replays through `Surfaces::NATIVE` and returns `Ok(result)`,
       `Err("Native_Miss")` or `Err("Native_Ambiguous")`.
     - `Relay` returns `Err("Relay:<surface>")`.

@@ -14,7 +14,6 @@
  * - Test fixture only: the chained command resolves `IQuickInputService` inline instead of reusing the first handler.
  */
 import { CommandsRegistry } from "../../../../platform/commands/common/commands.js";
-
 import { IQuickInputService } from "../../../../platform/quickinput/common/quickInput.js";
 
 /** Command id for the fixture folder pick. */
