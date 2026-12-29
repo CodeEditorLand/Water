@@ -26,10 +26,8 @@ Events = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }
-napi = { workspace = true, features = ["compat-mode"] }
-napi-derive = { workspace = true, default-features = false, features = [
-	"compat-mode"
-] }
+napi = { workspace = true }
+napi-derive = { workspace = true }
 
 [build-dependencies]
 napi-build = { workspace = true }
