@@ -826,55 +826,65 @@ difference.
 
 ## Ownership Boundaries 🚧
 
-- [**Water**][Water] 💧 owns the route partition and parity ledgers at
-  `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`,
-  `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json` and the
-  `Research/Keys` crate. It reads parsed ledgers and observations and never
-  writes [Mountain][Mountain] ⛰️ `Source/**` or a local classification. It
-  writes generated trees only under `<Mountain>/Configuration/Generated/Surface/`,
+- [**Water**][Water] 💧 is a research archive excluded from the Cargo workspace
+  after the 2026-12-29 retirement. Historically it owned the route partition and
+  parity ledgers at `Target/Coverage.json`, `Target/Policy.json`,
+  `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`,
+  `Target/Parity.json` and the `Research/Keys` crate; `Target/` and
+  `Research/Keys/` are deleted. It read parsed ledgers and observations and
+  never wrote [Mountain][Mountain] ⛰️ `Source/**` or a local classification. It
+  historically wrote generated trees under
+  `<Mountain>/Configuration/Generated/Surface/`,
   `<Mountain>/Configuration/Override/Surface/`, `<Vine>/Configuration/Generated/`
-  and `<Cocoon>/Configuration/Generated/`.
+  and `<Cocoon>/Configuration/Generated/`; Maintain Codegen Surface, Protocol,
+  LanguageFeatureSurface and MainThreadProtocol own those trees today.
 - [**Mountain**][Mountain] ⛰️ owns its source, policy, state and health monitor.
-  It compiles the generated and override trees behind `Surface_Generated` and
-  `Surface_Override`; runtime lookup prefers the override table.
+  It compiles the Maintain-owned generated and override trees behind
+  `Surface_Generated` and `Surface_Override`; runtime lookup prefers the
+  override table.
 - [**Rest**][Rest] ⛱️ owns the compiled `VS Code` tree and the schema parser
-  (`Rest::Schema`); [Water][Water] 💧 reaches the parser through the `Schema`
-  re-export facade and reads [Rest][Rest] ⛱️'s declared fact tables under
-  `<Rest>/Generated/Fact/` when present. [Water][Water] 💧 does not compile or
-  own the `VS Code` tree.
+  (`Rest::Schema`); [Water][Water] 💧's `Schema` research crate reached the
+  parser through a re-export facade and read [Rest][Rest] ⛱️'s declared fact
+  tables under `<Rest>/Generated/Fact/` when present. [Water][Water] 💧 never
+  compiled or owned the `VS Code` tree.
 - [**Cocoon**][Cocoon] 🦋 hosts the vanilla extension host and compiles the
   Maintain-owned `Source/Protocol/Generated/MainThreadProtocol.ts` table;
-  [**Vine**][Vine] 🌿 compiles the generated RPC/proto rows. The [Vine][Vine] 🌿 gRPC contract is loopback-only,
+  [**Vine**][Vine] 🌿 compiles the Maintain Codegen Protocol-owned RPC/proto
+  rows. The [Vine][Vine] 🌿 gRPC contract is loopback-only,
   token-authenticated and optionally TLS-wrapped.
 - [**Wind**][Wind] 🍃 owns its route manifest at
   `<Wind>/Source/Configuration/{Route,RouteCatalog}.ts`; [**Sky**][Sky] 🌌
-  consumes it through `@codeeditorland/wind`. [Water][Water] 💧 emits no shared
-  TypeScript surface tree because `SurfaceTree::Elements::Fn()` returns an empty
-  list.
-- [**Common**][Common] 🧑🏻‍🏭 supplies `ProviderType::Enum` and shared schema types
-  for the FeatureSurface map. [**SideCar**][SideCar] 🚃 receives the patched
-  Node binary from `Node`. [**Maintain**][Maintain] 💪🏻 owns the build, update
-  and format CLI.
+  consumes it through `@codeeditorland/wind`. Historically [Water][Water] 💧
+  emitted no shared TypeScript surface tree because
+  `SurfaceTree::Elements::Fn()` returned an empty list.
+- [**Common**][Common] 🧑🏻‍🏭 supplied `ProviderType::Enum` and shared schema types
+  for the retired FeatureSurface map. [**SideCar**][SideCar] 🚃 receives the
+  patched Node binary from `Node`. [**Maintain**][Maintain] 💪🏻 owns the build,
+  update and format CLI.
 - **Telemetry** is OTLP-only and dev-opt-in; span timestamps are Unix-epoch
-  nanoseconds. [Water][Water] 💧 emits no telemetry spans; its probe events are
+  nanoseconds. [Water][Water] 💧 emits no telemetry spans; its probe events were
   local ledger data. **Builds** are single-Variant through
-  `Maintain Build --Variant <name>`; [Water][Water] 💧 crates also build with
-  Cargo for development. `Target/` is build output and is gitignored: regenerate
-  ledgers with the matching [`Water`][Water] 💧 command rather than hand-editing
-  them.
+  `Maintain Build --Variant <name>`; the surviving [Water][Water] 💧 research
+  crates are excluded from the workspace and are not built by it. `Target/` is
+  build output and is gitignored; the historical ledgers were written by the
+  matching [`Water`][Water] 💧 command rather than by hand.
 
 ---
 
 ## Gates 🚦
 
+The route and ledger gates below are the historical Water research gates. The
+`Emit` gates are retired with the deleted Emit crate; Maintain's own gates own
+the current generated trees.
+
 | Gate                      | Owner                                                              | Refusal / condition                                                                                                        |
 | ------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | Route gate                | `Coverage::Coverage::Gate::Check::Fn` / `Water Route`              | `route/gap > 0`, `route/policyMissing > 0` or `unmatched > 0`                                                              |
 | RouteState check          | `Flow::RouteState::Check::Fn`                                      | Row/state/count inconsistency, corroboration evidence/count mismatch, product boundary violation                           |
-| Product boundary          | `Emit::Gate::Require::Fn`                                          | Missing/invalid ledger (`RouteState_Missing` / `RouteState_Invalid:<reason>`), non-product surface (`Non_Product_Surface`) |
-| Emit schema validation    | `Emit::Emit::Fn`                                                   | `Map_Missing`, `Dictionary_Missing`, `Non_Schema_Surface`, `Override_Invalid`, `Protocol_Invalid`                          |
-| Emit determinism          | `Water Emit --Check` (R22)                                         | Temporary emitted tree differs from the committed generated/override trees                                                 |
-| Naming gate               | `Surface::Surface::Gate::Fn` / `Core::Surface::Name::Gate_All::Fn` | Emitted identifier or map row absent from the schema/dictionary, or not a valid Rust identifier                            |
+| Product boundary          | `Emit::Gate::Require::Fn` (retired)                                | Missing/invalid ledger (`RouteState_Missing` / `RouteState_Invalid:<reason>`), non-product surface (`Non_Product_Surface`) |
+| Emit schema validation    | `Emit::Emit::Fn` (retired)                                         | `Map_Missing`, `Dictionary_Missing`, `Non_Schema_Surface`, `Override_Invalid`, `Protocol_Invalid`                          |
+| Emit determinism          | Historical `Water Emit --Check` (R22; retired)                     | Temporary emitted tree differs from the committed generated/override trees                                                 |
+| Naming gate               | `Surface::Surface::Gate::Fn` (retired) / `Core::Surface::Name::Gate_All::Fn` | Emitted identifier or map row absent from the schema/dictionary, or not a valid Rust identifier                            |
 | Schema fixture round-trip | `Selfcheck` `fixture_round_trip` / `fixture_determinism`           | Regenerated fixtures differ from the stored model, or two renders differ                                                   |
 | Policy gate               | `Selfcheck` `policy`                                               | `Policy.json` absent                                                                                                       |
 | Receipts gate             | `Selfcheck` `receipts`                                             | `Target/receipts/` absent or empty                                                                                         |
@@ -887,13 +897,14 @@ selfcheck sweep records every gate and reports the aggregate `ok`.
 
 ## Related Documentation 📖
 
-- [README.md](./README.md) - current shape, source map, boundaries and commands
+- [README.md](./README.md) - historical shape, source map, boundaries and
+  commands
 - [DeepDive.md](./DeepDive.md) - module-by-module contracts, data shapes, limits
   and gates
 - [README.md](../../README.md) - [Water][Water] 💧 Element overview, integration
-  and CLI reference
-- [Emit/README.md](../../Emit/README.md) - emitted contract, row table, override
-  overlay and per-Element tree contract
+  and historical CLI reference
+- `Emit/README.md` (retired) - the historical emitted contract, row table,
+  override overlay and per-Element tree contract; the Emit crate is deleted
 - [Harness/README.md](../../Harness/README.md) - live server pipeline and
   cleanup guarantee
 - [Node/README.md](../../Node/README.md) - Node patch, build and provision story
