@@ -84,7 +84,6 @@ pub mod Support;
 /// Computes the coverage ledger, writes `<WaterDir>/Coverage.json`, and
 /// returns the written JSON value.
 pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
-
 	let Model = Schema::Load_Schema::Fn(WaterDir, Editor)?;
 
 	let Schema_Declared = Core::Surface::Schema::Declared::Fn(&Model);
@@ -112,15 +111,10 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 	let (Observed, Unmatched, Control, Observed_Present) =
 		Observe::Observed_Of::Fn(
 			WaterDir,
-
 			&Schema_Declared,
-
 			&Dictionary,
-
 			&Route_Declared,
-
 			&Shape_Of,
-
 			&Proxy_Order,
 		)?;
 
@@ -132,7 +126,6 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.iter()
 		.filter(|Item| {
 			!Control.contains(*Item)
-
 				&& (Observed.contains(*Item)
 					|| Observed
 						.iter()
@@ -145,9 +138,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.iter()
 		.filter(|Item| {
 			Route_Declared.contains(*Item)
-
 				&& !Route_Observed.contains(*Item)
-
 				&& !Control.contains(*Item)
 		})
 		.cloned()
@@ -157,9 +148,7 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.iter()
 		.filter(|Item| {
 			!Policy_Surfaces.contains(*Item)
-
 				&& !Control.contains(*Item)
-
 				&& !Route_Policy.contains(*Item)
 		})
 		.cloned()
@@ -169,11 +158,8 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.iter()
 		.filter(|Item| {
 			Route_Declared.contains(*Item)
-
 				&& !Route_Observed.contains(*Item)
-
 				&& !Route_Policy.contains(*Item)
-
 				&& !Control.contains(*Item)
 		})
 		.cloned()
@@ -183,11 +169,8 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 		.iter()
 		.filter(|Item| {
 			!Route_Observed.contains(*Item)
-
 				&& !Route_Policy.contains(*Item)
-
 				&& !Route_Unobservable.contains(*Item)
-
 				&& !Control.contains(*Item)
 		})
 		.cloned()
@@ -283,5 +266,4 @@ pub fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Value, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};

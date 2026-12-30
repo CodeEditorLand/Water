@@ -9,7 +9,6 @@
 /// events metadata carries no inspector port.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -34,7 +33,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&EventsPath,
-
 		&json!({
 			"events": [Row("Node/fs/readFileSync", "flow", 1)],
 			"targets": ["ws://127.0.0.1:58403/b"]
@@ -46,7 +44,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&CDP_Path,
-
 		&json!({
 			"events": [Row("CDP/Runtime.evaluate", "cdp/1", 2)],
 			"port": 9222,
@@ -62,35 +59,29 @@ fn Fn() {
 
 	assert_eq!(
 		Receipt.pointer("/variants/CDP/port").and_then(Value::as_u64),
-
 		Some(9222)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/variants/CDP/flows"),
-
 		vec!["cdp/1"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/variants/CDP/targets"),
-
 		vec!["ws://127.0.0.1:9222/cdp"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(
 			&Receipt,
-
 			"/variants/Renderer/targets"
 		),
-
 		vec!["ws://127.0.0.1:58403/b"]
 	);
 
 	assert_eq!(
 		Receipt.pointer("/digests/cdpEvents").and_then(Value::as_str),
-
 		Some(crate::Support::Text::Digest_File::Fn(&CDP_Path).as_str())
 	);
 }
@@ -98,15 +89,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

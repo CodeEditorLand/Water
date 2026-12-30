@@ -23,7 +23,6 @@
 /// string when the repository cannot be opened, the diff cannot be parsed, or
 /// the patch cannot be applied.
 pub fn Fn(Repo:&Path, Patch:&Path) -> Result<(), String> {
-
 	let mut Repo =
 		git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;
 
@@ -35,9 +34,7 @@ pub fn Fn(Repo:&Path, Patch:&Path) -> Result<(), String> {
 
 	Repo.apply(
 		&Diff,
-
 		git2::ApplyLocation::WorkDir,
-
 		Some(&mut git2::ApplyOptions::new()),
 	)
 	.map_err(|Error| Error.to_string())

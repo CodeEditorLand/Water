@@ -7,7 +7,6 @@
 //!   the loop).
 
 pub(in crate::Flow) fn Fn() -> Result<u16, String> {
-
 	match Hosted::Environment::Read::String("WATER_FLOW_PORT") {
 		Some(Text) if !Text.is_empty() => {
 			Text.parse::<u16>()

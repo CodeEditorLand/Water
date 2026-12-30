@@ -8,7 +8,6 @@
 /// Reads one canonical route count from the typed `Policy::RouteRecord::Rows`
 /// owner.
 pub fn Fn(Key:&str) -> u64 {
-
 	let Rows = Policy::RouteRecord::Rows::Fn();
 
 	match Key {

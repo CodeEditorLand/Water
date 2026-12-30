@@ -13,10 +13,8 @@
 
 /// Returns dictionary aliases of schema callables.
 pub fn Fn(Model:&Model, Dictionary:&BBTreeSet<String>) -> BBTreeSet<String> {
-
 	Core::Surface::Dictionary::Aliases::Fn(Model, Dictionary)
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;

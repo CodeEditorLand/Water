@@ -13,7 +13,6 @@
 //! - Reads the in-memory table; no journal replay.
 
 impl Struct {
-
 	/// Reads rows for `Session` with `Seq >= Cursor`, in sequence order.
 	pub fn Rows_Since(
 		&self,
@@ -26,7 +25,6 @@ impl Struct {
 
 		for (_, Bytes) in
 			self.Events.range((Session, Cursor)..=(Session, u64::MAX))
-
 		{
 			Out.push(
 				crate::Record::Row::Struct::From_JSON(

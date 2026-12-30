@@ -12,14 +12,10 @@ pub(in crate::Parity::Comparison::UI) fn Fn(
 
 	Events:&Value,
 ) -> Result<(String, Vec<Value>), String> {
-
 	for Candidate in [
 		WaterDir.join("UI.json"),
-
 		WaterDir.join("UIScenarios.json"),
-
 		WaterDir.join("Harness").join("Extension").join("UIScenarios.json"),
-
 		WaterDir.join("Harness").join("UIScenarios.json"),
 	] {
 		if Candidate.is_file() {
@@ -33,7 +29,6 @@ pub(in crate::Parity::Comparison::UI) fn Fn(
 				.ok_or_else(|| {
 					format!(
 						"{}: missing array `scenarios`",
-
 						Candidate.display()
 					)
 				})?;
@@ -44,9 +39,7 @@ pub(in crate::Parity::Comparison::UI) fn Fn(
 
 	let mut Packages:Vec<PathBuf> = vec![
 		WaterDir.join("package.json"),
-
 		WaterDir.join("Harness").join("Extension").join("package.json"),
-
 		WaterDir.join("Harness").join("package.json"),
 	];
 
@@ -54,7 +47,6 @@ pub(in crate::Parity::Comparison::UI) fn Fn(
 		.get("serverRoot")
 		.and_then(Value::as_str)
 		.filter(|Item| !Item.is_empty())
-
 	{
 		Packages.push(
 			Path::new(ServerRoot)
@@ -74,7 +66,6 @@ pub(in crate::Parity::Comparison::UI) fn Fn(
 
 		return Ok((
 			Slashed::Fn(&Candidate),
-
 			Scenarios_From_Package::Fn(&Value),
 		));
 	}

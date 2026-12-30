@@ -9,13 +9,11 @@
 pub(in crate::Harness::ExtHost) async fn Fn(
 	Stream:&mut TcpStream,
 ) -> Result<Value, String> {
-
 	loop {
 		let mut Header = [0u8; HeaderLength::Const];
 
 		tokio::time::timeout(
 			StepTimeout::Const,
-
 			Stream.read_exact(&mut Header),
 		)
 		.await
@@ -26,7 +24,6 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 
 		let Length =
 			u32::from_be_bytes([Header[9], Header[10], Header[11], Header[12]])
-
 				as usize;
 
 		if Length > 8 * 1024 * 1024 {
@@ -38,7 +35,6 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 		if Length > 0 {
 			tokio::time::timeout(
 				StepTimeout::Const,
-
 				Stream.read_exact(&mut Body),
 			)
 			.await
@@ -57,9 +53,7 @@ pub(in crate::Harness::ExtHost) async fn Fn(
 }
 
 use serde_json::Value;
-
 use tokio::{io::AsyncReadExt, net::TcpStream};
 
 use crate::Harness::ExtHost::Frame::Contract::{Control, HeaderLength};
-
 use super::Contract::StepTimeout;

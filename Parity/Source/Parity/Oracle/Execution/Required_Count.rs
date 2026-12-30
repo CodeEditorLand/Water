@@ -7,7 +7,6 @@
 
 /// Reads a required unsigned numeric field from an execution receipt.
 pub(super) fn Fn(Value:&Value, Name:&str, Path:&Path) -> Result<u64, String> {
-
 	Value
 		.get(Name)
 		.and_then(Value::as_u64)

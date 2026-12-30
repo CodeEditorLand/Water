@@ -9,7 +9,6 @@
 //! - Pure label lookup; it does not parse state strings.
 
 impl Enum {
-
 	/// Stable string form used in rows and reports.
 	pub fn Str(&self) -> &'static str {
 		match self {

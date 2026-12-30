@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = crate::Support::Editor::Fn(Root.path());
@@ -30,9 +29,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("Events_Invalid") && Error.contains("not an object"),
-
 		"unexpected refusal: {}",
-
 		Error
 	);
 
@@ -40,7 +37,6 @@ fn Fn() {
 
 	crate::Support::Write_Events::Fn(
 		&Invalid_Stack,
-
 		r#"{"events":[{"Port":"VSCodeAPI/workspace/pick","Stack":"bad"}]}"#,
 	);
 
@@ -50,9 +46,7 @@ fn Fn() {
 	assert!(
 		Error.contains("Events_Invalid")
 			&& Error.contains("Stack is not an array"),
-
 		"unexpected refusal: {}",
-
 		Error
 	);
 }

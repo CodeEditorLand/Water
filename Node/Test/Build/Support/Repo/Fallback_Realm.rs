@@ -7,7 +7,6 @@
 
 /// The logged realm source placed after 212 filler lines.
 pub fn Fn() -> String {
-
 	let mut Text = crate::Support::Repo::Filler::Fn(212);
 
 	Text.push_str(crate::Support::Consts::FALLBACK_REALM::Const);

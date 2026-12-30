@@ -6,14 +6,12 @@
 
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
-
 		&json!({
 			"surfaces": [
 				"ExtHostRPC/MainThreadCommandsShape",
@@ -25,7 +23,6 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Dir.join("Protocol.json"),
-
 		&json!({
 			"proxyOrder": [
 				"MainThreadAuthenticationShape",
@@ -47,35 +44,23 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&vec![
 			crate::Support::Events::Event::Fn(
 				"ExtHostRPC/9/$registerCommand",
-
 				4,
-
 				8,
-
 				false,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"ExtHostRPC/MainThreadChatSkills/$getTools",
-
 				4,
-
 				8,
-
 				false,
 			),
-
 			crate::Support::Events::Event::Fn(
 				"ExtHostRPC/MainThreadCommandsShape/$executeCommand",
-
 				4,
-
 				8,
-
 				false,
 			),
 		],
@@ -99,17 +84,14 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/match"),
-
 		vec![
 			"ExtHostRPC/MainThreadCommandsShape",
-
 			"ExtHostRPC/MainThreadLanguageModelToolsShape"
 		]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/unexercised"),
-
 		vec!["registerHoverProvider", "setNotebookTypeResolver"]
 	);
 }
@@ -117,15 +99,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

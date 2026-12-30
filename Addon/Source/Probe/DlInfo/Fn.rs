@@ -46,7 +46,6 @@ unsafe extern "system" {
 
 /// Returns the file path for `Anchor`, or an empty string.
 pub fn Fn(Anchor:*const c_void) -> String {
-
 	#[cfg(unix)]
 	{
 		let mut Info = super::Struct::Struct {
@@ -61,7 +60,6 @@ pub fn Fn(Anchor:*const c_void) -> String {
 
 		if unsafe { dladdr(Anchor, &mut Info) } != 0
 			&& !Info.dli_fname.is_null()
-
 		{
 			return unsafe { std::ffi::CStr::from_ptr(Info.dli_fname) }
 				.to_string_lossy()
@@ -86,9 +84,7 @@ pub fn Fn(Anchor:*const c_void) -> String {
 
 					Eliminated
 				},
-
 				Anchor as *const u16,
-
 				&mut Module,
 			)
 		};

@@ -7,7 +7,6 @@
 
 /// Path to the vendored VS Code `vscode.d.ts`.
 pub fn Fn() -> PathBuf {
-
 	crate::Support::Repo::Fn().join(
 		"Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts",
 	)

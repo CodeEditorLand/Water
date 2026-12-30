@@ -12,7 +12,6 @@
 //! - Returns the first matching ancestor only.
 
 pub(super) fn Fn(Repo:&Path) -> Option<PathBuf> {
-
 	for Ancestor in Repo.ancestors() {
 		let Store = Ancestor.join("Target").join("Knowledge.redb");
 

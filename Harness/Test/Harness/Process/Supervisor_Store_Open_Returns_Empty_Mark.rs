@@ -9,7 +9,6 @@
 /// the empty last mark on a fresh directory.
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().unwrap();
 
 	let (Store, Mark) =

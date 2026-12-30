@@ -6,7 +6,6 @@
 //!   chain.
 
 pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
-
 	match Expression {
 		Expression::Identifier(ID) => Some(ID.name.to_string()),
 
@@ -15,9 +14,7 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 		Expression::StaticMemberExpression(Member) => {
 			Some(format!(
 				"{}.{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.property.name
 			))
 		},
@@ -25,9 +22,7 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 		Expression::PrivateFieldExpression(Member) => {
 			Some(format!(
 				"{}.#{}",
-
 				Callee_Target(&Member.object)?,
-
 				Member.field.name
 			))
 		},
@@ -65,7 +60,6 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -104,7 +98,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{
@@ -154,5 +147,4 @@ use crate::Source::Parse::Module::{
 		Parse_Protocol::Fn as Parse_Protocol,
 	},
 };
-
 use self::Fn as Callee_Target;

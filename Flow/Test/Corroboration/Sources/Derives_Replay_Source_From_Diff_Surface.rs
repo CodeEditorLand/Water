@@ -8,7 +8,6 @@
 /// Proves replay diffs map surfaces and Replay collapses into Probe lineage.
 #[test]
 fn Fn() {
-
 	let (_Temp, Dir) = crate::Support::Fixture::Fn();
 
 	let Coverage_Path = Dir.join("Coverage.json");
@@ -17,17 +16,13 @@ fn Fn() {
 
 	Coverage["route"]["declared"] = json!([
 		"VSCodeAPI/noPolicy",
-
 		"VSCodeAPI/observed",
-
 		"ExtHostRPC/MainThreadChatAgentsShape2",
 	]);
 
 	Coverage["route"]["observed"] = json!([
 		"VSCodeAPI/noPolicy",
-
 		"VSCodeAPI/observed",
-
 		"ExtHostRPC/MainThreadChatAgentsShape2",
 	]);
 
@@ -49,9 +44,7 @@ fn Fn() {
 
 	crate::Support::Write::Fn(
 		&Dir,
-
 		"Replay.json",
-
 		&json!({
 			"diffs": [
 				{
@@ -84,9 +77,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Corroboration, RouteState};

@@ -9,7 +9,6 @@
 pub(in crate::Parity::Comparison::Differential) fn Fn(
 	WaterDir:&Path,
 ) -> Result<Value, String> {
-
 	let Path = WaterDir.join("Policy.json");
 
 	if !Path.is_file() {
@@ -63,5 +62,4 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};

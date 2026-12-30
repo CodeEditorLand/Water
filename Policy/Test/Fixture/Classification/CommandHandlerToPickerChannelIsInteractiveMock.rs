@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = crate::Support::Editor::Fn(Root.path());
@@ -18,10 +17,8 @@ fn Fn() {
 
 	for (Surface_Name, Command_ID) in [
 		("VSCodeAPI/workspace/pickFolder", "_workbench.pickFixtureFolder"),
-
 		(
 			"VSCodeAPI/workspace/pickChainedFolder",
-
 			"_workbench.pickFixtureChainedFolder",
 		),
 	] {
@@ -42,11 +39,8 @@ fn Fn() {
 
 		assert_eq!(
 			Witness.len(),
-
 			5,
-
 			"surface -> helper -> command -> handler -> channel: {:?}",
-
 			Witness
 		);
 
@@ -76,15 +70,11 @@ fn Fn() {
 					"Command:{} -> {}#Command:{} -> \
 					 Workbench/WorkbenchQuickInput/pick",
 					Command_ID,
-
 					"src/vs/workbench/browser/actions/workspaceCommands.ts",
-
 					Command_ID
 				))
 			}),
-
 			"evidence must record command -> handler -> channel: {:?}",
-
 			Evidence
 		);
 	}
@@ -105,9 +95,7 @@ fn Fn() {
 		Unresolved.iter().any(|Fact| {
 			Fact.contains("Command_Missing: _workbench.notRegistered")
 		}),
-
 		"unregistered command must stay unresolved: {:?}",
-
 		Unresolved
 	);
 }

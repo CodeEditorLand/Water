@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Model::Fixture_Model::Fn();
 
 	let Dir = tempfile::tempdir().expect("temp dir");
@@ -25,7 +24,6 @@ fn Fn() {
 	assert_eq!(
 		Build::Synthetic::Fn::Fn(&Schema, &Dictionary, &Out)
 			.expect("synthetic build reads Schema.json"),
-
 		4
 	);
 
@@ -40,12 +38,9 @@ fn Fn() {
 	assert_eq!(
 		Build::Synthetic::Fn::Fn(
 			&Dir.path().join("missing.json"),
-
 			&Dictionary,
-
 			&Out
 		),
-
 		Err("Schema_Missing".to_string())
 	);
 }
@@ -53,7 +48,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

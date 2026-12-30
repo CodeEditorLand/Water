@@ -13,7 +13,6 @@
 /// One durable event row with its ledger address.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Session id.
 	pub Session:u64,
 

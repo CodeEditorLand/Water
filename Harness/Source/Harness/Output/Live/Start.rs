@@ -17,7 +17,6 @@ pub fn Fn(
 
 	Store:Arc<Mutex<Events::Ledger::Durable::Store::Struct>>,
 ) -> Result<Guard, String> {
-
 	#[cfg(not(unix))]
 	{
 		let _ = (WaterDir, Store);

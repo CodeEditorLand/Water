@@ -13,12 +13,8 @@
 
 /// Whether a `Flow` names an expected probe failure.
 pub fn Fn(Flow:&str) -> bool {
-
 	Flow.contains("fuzz/fail")
-
 		|| Flow.contains("ui/fail")
-
 		|| Flow.contains("synthetic/fail")
-
 		|| Flow.contains("/fail")
 }

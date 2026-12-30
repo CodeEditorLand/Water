@@ -11,7 +11,6 @@
 
 /// Declared surfaces plus exported API functions.
 pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
-
 	let mut Out = super::Declared::Fn(Model);
 
 	Out.extend(super::API::Fn(Model));
@@ -20,7 +19,6 @@ pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::Identity::Surface;

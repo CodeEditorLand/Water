@@ -6,12 +6,9 @@
 
 #[test]
 fn Fn() {
-
 	let Model = Schema::Schema::Parse::Fn_With_API::Fn(
 		&crate::Support::Path::Fixture_Features::Fn(),
-
 		&crate::Support::Path::Fixture_ExtHost::Fn(),
-
 		&crate::Support::Path::Fixture_VSCode_Dts::Fn(),
 	)
 	.expect("fixture schema with API parses");
@@ -37,7 +34,6 @@ fn Fn() {
 	assert!(
 		Extension_Text
 			.contains("VSCode.comments.createCommentController(\"\", \"\")"),
-
 		"schema-derived comments call site missing"
 	);
 
@@ -46,7 +42,6 @@ fn Fn() {
 	assert!(
 		Extension_Text
 			.contains("\"VSCodeAPI/comments/createCommentController\""),
-
 		"exact comments surface missing"
 	);
 
@@ -58,7 +53,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

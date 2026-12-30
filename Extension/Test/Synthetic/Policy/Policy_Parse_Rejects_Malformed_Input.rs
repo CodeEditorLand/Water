@@ -7,11 +7,9 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Build::Policy::Parse_Policy::Fn("{\"surfaces\":[]}")
 			.expect("empty policy parses"),
-
 		Vec::new()
 	);
 
@@ -71,7 +69,5 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
-
 use Schema::Schema::Shape::Model::Struct as Model;

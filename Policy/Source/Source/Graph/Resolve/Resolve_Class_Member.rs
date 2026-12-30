@@ -18,7 +18,6 @@ pub(in crate::Source::Graph) fn Fn(
 
 	Out:&mut Resolved,
 ) {
-
 	let Some(Module) = Modules.get(Module_Path) else {
 		return;
 	};
@@ -30,7 +29,6 @@ pub(in crate::Source::Graph) fn Fn(
 	if Class.Methods.contains_key(Method) {
 		Out.Edges.push((
 			format!("{}#{}.{}", Module_Path, Class_Name, Method),
-
 			ReturnUsed,
 		));
 	} else {
@@ -40,7 +38,6 @@ pub(in crate::Source::Graph) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

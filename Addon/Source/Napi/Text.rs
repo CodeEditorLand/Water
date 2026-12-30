@@ -23,17 +23,13 @@ pub unsafe fn Fn(
 
 	Value:&str,
 ) -> napi::Result<napi::sys::napi_value> {
-
 	let mut Result:napi::sys::napi_value = std::ptr::null_mut();
 
 	crate::Napi::Check::Fn(unsafe {
 		napi::sys::napi_create_string_utf8(
 			env,
-
 			Value.as_ptr() as *const std::os::raw::c_char,
-
 			Value.len() as isize,
-
 			&mut Result,
 		)
 	})?;

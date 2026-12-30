@@ -7,7 +7,6 @@
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Surface root id (`VSCodeAPI/<ns>/<method>`).
 	pub Surface:String,
 
@@ -52,7 +51,6 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{

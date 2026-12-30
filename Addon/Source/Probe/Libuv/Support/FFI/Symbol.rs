@@ -7,7 +7,6 @@ pub(in crate::Probe::Libuv) unsafe fn Fn<T>(
 
 	Name:&str,
 ) -> Option<T> {
-
 	let Name = CString::new(Name).ok()?;
 
 	let Pointer = unsafe { Dlsym::dlsym(Handle, Name.as_ptr()) };

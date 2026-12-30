@@ -11,7 +11,6 @@
 
 /// Schema interface fields (non-callable registry slots).
 pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
-
 	let mut Out:BBTreeSet<Surface::Type> = BBTreeSet::new();
 
 	for Interface in Model.Interfaces.iter() {
@@ -24,7 +23,6 @@ pub fn Fn(Model:&Model) -> BBTreeSet<Surface::Type> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::{Identity::Surface, Insert};

@@ -31,7 +31,6 @@ pub mod Policy;
 /// directory, source parsing fails, observed events are malformed, or the
 /// output cannot be written or serialized.
 pub fn Fn(Editor:&Path, Out:&Path) -> Result<Value, String> {
-
 	if !Editor.is_dir() {
 		return Err(format!("Editor_Missing: {}", Editor.display()));
 	}

@@ -19,7 +19,6 @@
  */
 
 class Position {
-
 	line: number;
 
 	character: number;
@@ -35,7 +34,6 @@ const Commands: string[] = ((globalThis as any).__WaterUICommands =
 	(globalThis as any).__WaterUICommands || []);
 
 const Uri: any = {
-
 	parse(Value: string): any {
 		return { path: Value, scheme: "untitled" };
 	},
@@ -46,14 +44,12 @@ const Uri: any = {
 };
 
 const workspace: any = {
-
 	openTextDocument(Item: any): Promise<any> {
 		return Promise.resolve({ kind: "TextDocument", uri: Item });
 	},
 };
 
 const Window: any = {
-
 	activeTextEditor: undefined,
 
 	showTextDocument(_Document: any): Promise<any> {
@@ -62,7 +58,6 @@ const Window: any = {
 };
 
 const commands: any = {
-
 	executeCommand(Command: string, ..._Args: any[]): Promise<any> {
 		Commands.push(Command);
 
@@ -75,7 +70,6 @@ const commands: any = {
 };
 
 module.exports = {
-
 	Position,
 
 	Uri,

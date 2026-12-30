@@ -7,17 +7,11 @@
 
 pub const Const:&[&str] = &[
 	"MainThreadQuickOpen",
-
 	"MainThreadQuickPick",
-
 	"MainThreadDialogs",
-
 	"MainThreadDiaglogs",
-
 	"MainThreadDialogService",
-
 	"WorkbenchQuickInput",
-
 	"WorkbenchDialogService",
 ];
 

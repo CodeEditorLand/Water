@@ -11,7 +11,6 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	Value:&Value,
 ) -> Result<Vec<Call>, String> {
-
 	let Rows = Core::Input::Events::Rows::Fn(Path, Value)?;
 
 	let mut Calls:Vec<Call> = Vec::new();
@@ -69,32 +68,20 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 	Calls.sort_by(|Left, Right| {
 		(
 			&Left.Surface,
-
 			&Left.Args,
-
 			&Left.Result,
-
 			Left.Error,
-
 			&Left.Flow,
-
 			&Left.Stack,
-
 			Left.PID,
 		)
 			.cmp(&(
 				&Right.Surface,
-
 				&Right.Args,
-
 				&Right.Result,
-
 				Right.Error,
-
 				&Right.Flow,
-
 				&Right.Stack,
-
 				Right.PID,
 			))
 	});

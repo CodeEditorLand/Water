@@ -8,7 +8,6 @@
 pub(in crate::Evidence::Scenario) fn Fn(
 	Callee:&Expression<'_>,
 ) -> Option<(String, bool, bool)> {
-
 	match Callee {
 		Expression::Identifier(ID) => {
 			let Name = ID.name.as_str();
@@ -60,7 +59,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -13,6 +13,5 @@
 
 /// Splits `Text` on commas into owned target strings.
 pub fn Fn(Text:&str) -> Vec<String> {
-
 	Text.split(',').map(|Item| Item.to_string()).collect()
 }

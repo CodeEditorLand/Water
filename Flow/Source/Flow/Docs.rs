@@ -29,16 +29,13 @@ mod Count;
 /// Returns an error when the ledgers are unreadable or the output cannot be
 /// written.
 pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
-
 	Hosted::File::Ensure::Fn(DocsDir)?;
 
 	let Path = DocsDir.join("GOALS.md");
 
 	let Body = Eliminate::Stage::Emit::Form::Fn(
 		&Path,
-
 		&Text::Fn(WaterDir)?,
-
 		"Water Flow",
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -53,5 +50,4 @@ pub fn Fn(WaterDir:&Path, DocsDir:&Path) -> Result<Value, String> {
 use std::path::Path;
 
 use Hosted::Markdown;
-
 use serde_json::{Value, json};

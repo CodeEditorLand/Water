@@ -7,10 +7,8 @@
 
 /// Parses the vendored VS Code files into the real schema model.
 pub fn Fn() -> Model {
-
 	Schema::Schema::Parse::Fn(
 		&crate::Support::Real_Features::Fn(),
-
 		&crate::Support::Real_ExtHost::Fn(),
 	)
 	.expect("real schema parses")

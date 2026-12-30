@@ -13,7 +13,6 @@
 /// generated `Surfaces.rs` or override `Surfaces.rs` is malformed, or the
 /// receipt write error.
 pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
-
 	let EventsPath = Core::Input::Events::Events::Fn(WaterDir)?;
 
 	let EventsValue = Hosted::JSON::Read::Fn(&EventsPath)
@@ -85,13 +84,9 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 			let Replayed = Replay::Replay_One::Fn(
 				&Provider,
-
 				&Call.Surface,
-
 				&Call.Args,
-
 				&Index,
-
 				&Native,
 			);
 
@@ -127,19 +122,12 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 				Diffs
 					.entry((
 						"Result".to_string(),
-
 						Call.Surface.clone(),
-
 						Call.Args.clone(),
-
 						Upstream_Result,
-
 						Tile_Result.clone(),
-
 						Chain.clone(),
-
 						Call.Flow.clone(),
-
 						Expected_Flow::Fn(&Call.Flow),
 					))
 					.or_default()
@@ -157,19 +145,12 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 				Diffs
 					.entry((
 						"Error".to_string(),
-
 						Call.Surface.clone(),
-
 						Call.Args.clone(),
-
 						Call.Error.to_string(),
-
 						Tile_Error.to_string(),
-
 						Chain.clone(),
-
 						Call.Flow.clone(),
-
 						Expected_Flow::Fn(&Call.Flow),
 					))
 					.or_default()
@@ -179,7 +160,6 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 			// Chain diff: recorded stack head must name the surface and the
 			// generated tile route must exist.
 			let Chain_Diff = Row.is_none()
-
 				|| Call
 					.Stack
 					.first()
@@ -196,19 +176,12 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 				Diffs
 					.entry((
 						"Chain".to_string(),
-
 						Call.Surface.clone(),
-
 						Call.Args.clone(),
-
 						Call.Stack.join(">"),
-
 						Chain.clone(),
-
 						Chain.clone(),
-
 						Call.Flow.clone(),
-
 						Expected_Flow::Fn(&Call.Flow),
 					))
 					.or_default()
@@ -223,15 +196,10 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 			Seed_Cases.push(Case::New(
 				Seed,
-
 				Call,
-
 				&Tile_Result,
-
 				Tile_Error,
-
 				&Chain,
-
 				Kinds,
 			)?);
 		}
@@ -266,28 +234,18 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 	Cases.sort_by(|Left, Right| {
 		(
 			Left.Seed,
-
 			&Left.Surface,
-
 			&Left.ArgsDigest,
-
 			&Left.UpstreamDigest,
-
 			&Left.TileDigest,
-
 			&Left.Digest,
 		)
 			.cmp(&(
 				Right.Seed,
-
 				&Right.Surface,
-
 				&Right.ArgsDigest,
-
 				&Right.UpstreamDigest,
-
 				&Right.TileDigest,
-
 				&Right.Digest,
 			))
 	});
@@ -383,7 +341,6 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 
 	Hosted::JSON::Write::Fn(
 		&WaterDir.join("receipts").join("Differential.json"),
-
 		&Value,
 	)?;
 
@@ -393,11 +350,9 @@ pub fn Fn(WaterDir:&Path, Parity_Counts:&Value) -> Result<Value, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::Parity::{Expected_Flow, Replay};
-
 use super::{
 	Case::Struct as Case,
 	Classify::{Diff_Class, Tile_Chain},

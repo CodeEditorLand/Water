@@ -9,7 +9,6 @@
 /// activation events without a synthetic extension.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().unwrap();
 
 	let Data =

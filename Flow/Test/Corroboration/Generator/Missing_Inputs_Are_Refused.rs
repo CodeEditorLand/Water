@@ -8,7 +8,6 @@
 /// Proves missing `Coverage.json` and missing events are refused.
 #[test]
 fn Fn() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Error =
@@ -29,9 +28,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Corroboration, RouteState};

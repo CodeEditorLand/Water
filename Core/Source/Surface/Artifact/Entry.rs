@@ -19,7 +19,6 @@
 /// One shared surface identity row.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Struct {
-
 	/// Exact surface identity (schema symbol, API `Namespace.Name` or
 	/// dictionary path).
 	pub ID:String,

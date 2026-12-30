@@ -8,7 +8,6 @@
 /// One `languages` namespace method of the fixture model with its target
 /// symbols.
 pub fn Fn(Name:&str, Target:&[&str]) -> Method {
-
 	Method {
 		Name:Name.into(),
 
@@ -31,7 +30,6 @@ pub fn Fn(Name:&str, Target:&[&str]) -> Method {
 
 				Rest:false,
 			},
-
 			Method_Param {
 				Name:"provider".into(),
 
@@ -50,13 +48,9 @@ pub fn Fn(Name:&str, Target:&[&str]) -> Method {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::Selfcheck;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -23,7 +23,6 @@
 ///
 /// Returns the `<path>: <error>` refusal of `Canonical::Fn`.
 pub fn Fn(WaterDir:&Path) -> Result<String, String> {
-
 	let mut Hasher = Hosted::Digest::Stream::Struct::New();
 
 	for Name in Files::Entries {

@@ -13,12 +13,9 @@
 /// Resolves the directory holding `Coverage.json` / `RouteState.json` /
 /// `Corroboration.json` through the shared Substrate marker resolver.
 pub(super) fn Fn(WaterDir:&Path) -> PathBuf {
-
 	Hosted::File::ResolveMarked::Fn(
 		WaterDir,
-
 		"Target",
-
 		&["Coverage.json", "RouteState.json", "Corroboration.json"],
 	)
 }

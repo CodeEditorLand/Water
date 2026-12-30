@@ -16,26 +16,20 @@ pub(in crate::Synthetic) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Argument<'a> {
-
 	if Param.Rest {
 		let Builder = AstBuilder::new(Allocator);
 
 		let mut Elements:Syntactic::TypeScript::Oxc::Vec<
 			'a,
-
 			ArrayExpressionElement<'a>,
-
 		> = Syntactic::TypeScript::Oxc::Vec::new_in(&Builder);
 
 		if Param.Type.contains("string") {
 			Elements.push(ArrayExpressionElement::from(
 				Expression::new_string_literal(
 					SPAN,
-
 					Allocator.alloc_str("."),
-
 					None,
-
 					&Builder,
 				),
 			));
@@ -57,5 +51,4 @@ use Syntactic::TypeScript::Oxc::{
 	},
 	SPAN,
 };
-
 use Schema::Schema::Shape::Method_Param::Struct as Method_Param;

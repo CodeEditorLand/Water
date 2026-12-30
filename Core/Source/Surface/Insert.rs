@@ -10,7 +10,6 @@
 
 /// Inserts a non-empty exact name verbatim.
 pub(super) fn Fn(Set:&mut BBTreeSet<Surface::Type>, Name:&str) {
-
 	if !Name.is_empty() {
 		Set.insert(Name.to_string());
 	}

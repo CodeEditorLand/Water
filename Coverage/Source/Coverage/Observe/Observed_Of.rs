@@ -33,11 +33,8 @@ pub(crate) fn Fn(
 	Proxy_Order:&[String],
 ) -> Result<
 	(BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>, bool),
-
 	String,
-
 > {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Unmatched:BBTreeSet<String> = BBTreeSet::new();
@@ -60,9 +57,7 @@ pub(crate) fn Fn(
 				.ok_or_else(|| {
 					format!(
 						"{}: event {} missing string `Port`",
-
 						EventsPath.display(),
-
 						Index
 					)
 				})?;
@@ -75,15 +70,10 @@ pub(crate) fn Fn(
 
 			if let Some(Name) = Normalize_Port::Fn(
 				Port,
-
 				Schema,
-
 				Dictionary,
-
 				Route,
-
 				Shape_Of,
-
 				Proxy_Order,
 			) {
 				Insert::Fn(&mut Out, &Name);
@@ -111,22 +101,16 @@ pub(crate) fn Fn(
 				.ok_or_else(|| {
 					format!(
 						"{}: tile receipt missing string `Surface`",
-
 						File.display()
 					)
 				})?;
 
 			if let Some(Name) = Normalize_Port::Fn(
 				Surface,
-
 				Schema,
-
 				Dictionary,
-
 				Route,
-
 				Shape_Of,
-
 				Proxy_Order,
 			) {
 				Insert::Fn(&mut Out, &Name);
@@ -146,5 +130,4 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::Normalize_Port;
-
 use crate::Coverage::Support::Insert;

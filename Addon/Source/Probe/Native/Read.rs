@@ -16,7 +16,6 @@
 /// `Ptr` MUST be null or point to a NUL-terminated C string valid for the
 /// duration of the call.
 pub unsafe fn Fn(Ptr:*const c_char) -> String {
-
 	if Ptr.is_null() {
 		return String::new();
 	}

@@ -7,7 +7,6 @@
 //!   (the `Scenario::Fn` contract).
 
 pub fn Fn(Editor:&Path) -> Result<Vec<Scenario>, String> {
-
 	let mut Out:Vec<Scenario> = Vec::new();
 
 	for Path in Test_Source::Files::Fn(Editor) {
@@ -30,7 +29,6 @@ pub fn Fn(Editor:&Path) -> Result<Vec<Scenario>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Program};
 
 use crate::{

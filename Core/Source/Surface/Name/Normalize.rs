@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Declared:&BBTreeSet<Surface::Type>,
 ) -> Option<Surface::Type> {
-
 	if Declared.contains(Name) {
 		return Some(Name.to_string());
 	}

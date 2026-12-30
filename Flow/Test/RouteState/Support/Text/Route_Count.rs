@@ -8,7 +8,6 @@
 /// Reads one canonical route count from the typed `Policy::RouteRecord::Rows`
 /// owner.
 pub fn Fn(Key:&str) -> u64 {
-
 	let Rows = Policy::RouteRecord::Rows::Fn();
 
 	match Key {
@@ -63,9 +62,6 @@ pub fn Fn(Key:&str) -> u64 {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

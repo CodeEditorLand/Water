@@ -8,7 +8,6 @@
 pub(in crate::Corroboration) fn Fn(
 	Target:&Path,
 ) -> Result<BBTreeMap<String, String>, String> {
-
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Path = Target.join("Unobservable.json");
@@ -24,7 +23,6 @@ pub(in crate::Corroboration) fn Fn(
 	let Some(Rows) = Value.as_array() else {
 		return Err(format!(
 			"Corroboration refused: {}: expected an array of unobservable rows",
-
 			Path.display()
 		));
 	};
@@ -39,12 +37,10 @@ pub(in crate::Corroboration) fn Fn(
 						"Corroboration refused: {}: unobservable row {} missing \
 					 non-empty string `Surface`",
 						Path.display(),
-
 						Index
 					)
 				})?
 				.to_string(),
-
 			Row.get("Witness")
 				.and_then(|Item| Item.as_str())
 				.filter(|Item| !Item.trim().is_empty())
@@ -53,7 +49,6 @@ pub(in crate::Corroboration) fn Fn(
 						"Corroboration refused: {}: unobservable row {} missing \
 					 non-empty string `Witness`",
 						Path.display(),
-
 						Index
 					)
 				})?
@@ -67,7 +62,6 @@ pub(in crate::Corroboration) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::{

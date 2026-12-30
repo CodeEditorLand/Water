@@ -8,7 +8,6 @@
 /// Proves a Water root resolves to its `Target/` directory.
 #[test]
 fn Fn() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Root = Temp.path();
@@ -19,9 +18,7 @@ fn Fn() {
 
 	crate::Support::Fixture::Write::Fn(
 		&Target,
-
 		"Coverage.json",
-
 		&json!({
 			"route": {
 				"control": [],
@@ -39,7 +36,6 @@ fn Fn() {
 
 	assert_eq!(
 		RouteState::Fn::Fn(Root).expect("ledger")["counts"]["Observed"],
-
 		json!(1)
 	);
 
@@ -51,9 +47,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

@@ -7,7 +7,6 @@
 
 /// Extracts a string literal from an expression.
 pub(super) fn Fn(Expr:&syn::Expr) -> Option<String> {
-
 	match Expr {
 		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
 			Some(Value.value())

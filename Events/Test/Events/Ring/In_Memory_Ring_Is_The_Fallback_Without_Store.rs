@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	Events::Ring::Armed::Set::Fn(true);
 
 	assert!(Events::Ring::Armed::Get::Fn());

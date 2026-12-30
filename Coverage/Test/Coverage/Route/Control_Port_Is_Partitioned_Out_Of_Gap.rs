@@ -10,7 +10,6 @@
 /// still passes with a closed route partition.
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -19,26 +18,19 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Policy::Fn(
 		&Dir,
-
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider",
 		],
 	);
 
 	crate::Support::Fixture::Write_Events::Fn(
 		&Dir,
-
 		&[
 			"CDP/switch",
-
 			"VSCodeAPI/languages/registerHoverProvider",
-
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider",
 		],
 	);
@@ -48,25 +40,21 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/route/control"),
-
 		vec!["CDP/switch"]
 	);
 
 	assert_eq!(
 		Value.pointer("/route/counts/control").and_then(|Item| Item.as_u64()),
-
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/route/counts/gap").and_then(|Item| Item.as_u64()),
-
 		Some(0)
 	);
 
 	assert_eq!(
 		Value.pointer("/route/counts/unmatched").and_then(|Item| Item.as_u64()),
-
 		Some(0)
 	);
 
@@ -85,7 +73,6 @@ fn Fn() {
 
 	assert!(
 		Detail.contains("control 1") && Detail.contains("gap 0"),
-
 		"unexpected detail: {Detail}"
 	);
 }
@@ -93,15 +80,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::json;
-
 use tempfile::TempDir;
-
 use Coverage::Coverage;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

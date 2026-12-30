@@ -9,7 +9,6 @@
 /// end to end.
 #[test]
 fn Fn() {
-
 	let Model = crate::Support::Real_Model::Fn();
 
 	let Filtered = Fixture::Text::Without_Field::Fn(&Model, "hoverProvider");
@@ -27,7 +26,6 @@ fn Fn() {
 
 	assert_eq!(
 		Fixture::Fn(&Filtered, Dir.path()).expect("filtered fixture generated"),
-
 		31 + 1 + 35
 	);
 
@@ -42,13 +40,11 @@ fn Fn() {
 
 	assert!(
 		!Features_Text.contains("HoverProvider"),
-
 		"removed provider alias emitted"
 	);
 
 	assert!(Features_Text.contains(concat!(
 		"readonly completionProvider: ",
-
 		"LanguageFeatureRegistry<CompletionItemProvider>;"
 	)));
 
@@ -67,7 +63,6 @@ fn Fn() {
 			.iter()
 			.find(|Field| Field.Name == "hoverProvider")
 			.is_none(),
-
 		"removed field must not survive the round trip"
 	);
 

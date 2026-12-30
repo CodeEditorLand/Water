@@ -22,7 +22,6 @@ pub(crate) fn Fn(
 
 	Dictionary:&BBTreeSet<String>,
 ) -> BBTreeSet<String> {
-
 	let mut Out = Dictionary.clone();
 
 	let Protocol_Path = WaterDir.join("Protocol.json");
@@ -40,14 +39,12 @@ pub(crate) fn Fn(
 			for Key in ["shapeNames", "proxyOrder"] {
 				if let Some(Items) =
 					Value.get(Key).and_then(|Item| Item.as_array())
-
 				{
 					Canonical = true;
 
 					for Item in Items {
 						if let Some(Name) =
 							Item.as_str().filter(|Name| !Name.trim().is_empty())
-
 						{
 							Shapes.insert(Name.to_string());
 						}
@@ -85,7 +82,6 @@ pub(crate) fn Fn(
 
 		Insert::Fn(
 			&mut Out,
-
 			&format!("VSCodeAPI/{}/{}", Method.Namespace, Method.Name),
 		);
 	}
@@ -97,7 +93,6 @@ pub(crate) fn Fn(
 
 		Insert::Fn(
 			&mut Out,
-
 			&format!("VSCodeAPI/{}/{}", API.Namespace, API.Name),
 		);
 	}
@@ -108,7 +103,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Coverage::Support::Insert;

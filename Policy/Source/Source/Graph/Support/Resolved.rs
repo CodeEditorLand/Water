@@ -7,7 +7,6 @@
 
 #[derive(Debug, Clone, Default)]
 pub(in crate::Source::Graph) struct Struct {
-
 	pub(in crate::Source::Graph) Edges:Vec<(String, bool)>,
 
 	pub(in crate::Source::Graph) Unresolved:Vec<String>,
@@ -16,7 +15,6 @@ pub(in crate::Source::Graph) struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

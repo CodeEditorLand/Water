@@ -25,7 +25,6 @@ pub(crate) fn Fn(
 
 	Proxy_Order:&[String],
 ) -> Option<String> {
-
 	if let Some(Name) = Normalize_Preferred::Fn(Port, Schema, Dictionary) {
 		return Some(Name);
 	}
@@ -37,7 +36,6 @@ pub(crate) fn Fn(
 
 		if let Some(Name) =
 			Normalize_Preferred::Fn(&Canonical, Schema, Dictionary)
-
 		{
 			return Some(Name);
 		}
@@ -50,7 +48,6 @@ pub(crate) fn Fn(
 
 		if let Some(Name) =
 			Normalize_Preferred::Fn(&Canonical, Schema, Dictionary)
-
 		{
 			return Some(Name);
 		}

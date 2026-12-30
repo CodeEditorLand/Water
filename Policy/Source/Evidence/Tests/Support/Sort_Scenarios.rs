@@ -6,15 +6,11 @@
 //!   router contract applies.
 
 pub(in crate::Evidence::Tests) fn Fn(Rows:&mut Vec<Scenario>) {
-
 	Rows.sort_by(|Left, Right| {
 		(&Left.File, Left.Start, &Left.Kind, &Left.Name).cmp(&(
 			&Right.File,
-
 			Right.Start,
-
 			&Right.Kind,
-
 			&Right.Name,
 		))
 	});
@@ -30,7 +26,6 @@ pub(in crate::Evidence::Tests) fn Fn(Rows:&mut Vec<Scenario>) {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Program};
 
 use crate::{

@@ -20,7 +20,6 @@ pub mod Str;
 /// Layer kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Observes, mutates, traces or caches the call.
 	Middleware,
 

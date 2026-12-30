@@ -10,7 +10,6 @@ pub(in crate::Surface::Classify) fn Fn(
 
 	Closure:&Closure,
 ) -> String {
-
 	let Reachable:BBTreeSet<&String> = Closure.Nodes.iter().collect();
 
 	let mut Body = String::new();
@@ -43,7 +42,6 @@ pub(in crate::Surface::Classify) fn Fn(
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::json;
 
 use crate::{

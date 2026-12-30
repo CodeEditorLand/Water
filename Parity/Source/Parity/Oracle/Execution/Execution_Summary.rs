@@ -14,7 +14,6 @@
 /// Returns a path-prefixed error when the report is unreadable, not UTF-8,
 /// malformed JSON, missing a required typed field or has inconsistent counts.
 pub fn Fn(Path:&Path) -> Result<Value, String> {
-
 	if !Path.is_file() {
 		return Ok(json!({
 			"cases": [],
@@ -63,9 +62,7 @@ pub fn Fn(Path:&Path) -> Result<Value, String> {
 	if Passed + Failed + Skipped != Tests {
 		return Err(format!(
 			"{}: passed+failed+skipped ({}) must equal tests ({Tests})",
-
 			Path.display(),
-
 			Passed + Failed + Skipped
 		));
 	}
@@ -122,5 +119,4 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use super::{Required_Count, Required_Text};
-
 use crate::Parity::Oracle::Contract::Cases;

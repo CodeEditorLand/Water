@@ -16,7 +16,6 @@ pub(super) fn Fn(
 
 	Allowed:&BBTreeSet<String>,
 ) -> Result<BBTreeSet<String>, String> {
-
 	let Dir = WaterDir.join(Generated::Const);
 
 	if !Dir.is_dir() {
@@ -43,7 +42,6 @@ pub(super) fn Fn(
 			Hosted::Code::Const::Fn(&Text, "SURFACE").ok_or_else(|| {
 				format!(
 					"Reverse_Stub_Invalid: {}: missing string const `SURFACE`",
-
 					File.display()
 				)
 			})?;
@@ -59,7 +57,6 @@ pub(super) fn Fn(
 		if !Allowed.contains(&Surface) {
 			return Err(format!(
 				"Reverse_Stub_Invalid: {}: surface `{Surface}` is not declared",
-
 				File.display()
 			));
 		}
@@ -75,7 +72,6 @@ pub(super) fn Fn(
 		if !Out.contains(&Surface) {
 			return Err(format!(
 				"Reverse_Stub_Missing: {Surface} ({}/{Surface}.rs)",
-
 				Dir.display()
 			));
 		}
@@ -87,7 +83,6 @@ pub(super) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Parity::Contract::Generated;

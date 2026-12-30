@@ -7,7 +7,6 @@
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Struct {
-
 	/// Full target chain text, e.g. `this._proxy.$showMessage`,
 	/// `proxy.$input`, `extHostQuickOpen.showQuickPick`, `executeCommand`.
 	pub Target:String,
@@ -33,7 +32,6 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -72,7 +70,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	let Value = Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())

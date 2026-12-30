@@ -12,7 +12,6 @@
 //!   `Row_Port_Missing` from `From_Value`.
 
 impl Struct {
-
 	/// Parses a row from one JSON object string.
 	///
 	/// # Errors

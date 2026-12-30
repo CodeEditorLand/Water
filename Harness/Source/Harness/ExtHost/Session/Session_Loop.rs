@@ -17,7 +17,6 @@ pub(super) async fn Fn(
 
 	InitWatch:watch::Sender<bool>,
 ) {
-
 	let InitBytes =
 		serde_json::to_vec(&InitData).unwrap_or_else(|_| b"{}".to_vec());
 
@@ -193,7 +192,6 @@ pub(super) async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	net::TcpStream,

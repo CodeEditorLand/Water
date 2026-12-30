@@ -7,21 +7,13 @@
 
 pub const Const:&[&str] = &[
 	"InputBoxOptions",
-
 	"IInputBoxOptions",
-
 	"QuickPickOptions",
-
 	"IPickOptions",
-
 	"OpenDialogOptions",
-
 	"SaveDialogOptions",
-
 	"WorkspaceFolderPickOptions",
-
 	"MainThreadDialogOpenOptions",
-
 	"MainThreadDialogSaveOptions",
 ];
 

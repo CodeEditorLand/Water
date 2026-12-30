@@ -7,7 +7,6 @@
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct Struct {
-
 	/// Observed port string.
 	pub Port:String,
 
@@ -17,7 +16,6 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{

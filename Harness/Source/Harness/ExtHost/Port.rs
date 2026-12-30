@@ -20,7 +20,6 @@ pub mod Distinct_Port;
 ///
 /// Returns `Port_Unavailable` when no local port can be bound or read.
 pub fn Free_Port() -> Result<u16, String> {
-
 	TcpListener::bind("127.0.0.1:0")
 		.map_err(|_| "Port_Unavailable".to_string())?
 		.local_addr()

@@ -18,10 +18,8 @@
 
 /// Loads `Promoter.json` from `Root`, or returns the defaults.
 pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
-
 	let Some(Value) =
 		Hosted::JSON::ReadOptional::Fn(&Root.join("Promoter.json"))
-
 	else {
 		return super::Defaults::Fn();
 	};
@@ -34,13 +32,11 @@ pub fn Fn(Root:&Path) -> Vec<crate::Promoter::Rule::Struct> {
 
 	for Item in List {
 		let Some(Match) = Tabular::Record::JSON::Field::Str::Fn(Item, "match")
-
 		else {
 			continue;
 		};
 
 		let Some(Class) = Tabular::Record::JSON::Field::Str::Fn(Item, "class")
-
 		else {
 			continue;
 		};

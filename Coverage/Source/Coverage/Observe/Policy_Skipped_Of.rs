@@ -12,7 +12,6 @@
 
 /// Reads `<WaterDir>/Policy.json` rows marked `Skip`/`Strategy: Skip`.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
-
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = WaterDir.join("Policy.json");
@@ -32,7 +31,6 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 	for Row in Rows {
 		if !(Row.get("Skip").and_then(|Item| Item.as_bool()).unwrap_or(false)
 			|| Hosted::JSON::Field::Str::Fn(Row, "Strategy") == Some("Skip"))
-
 		{
 			continue;
 		}

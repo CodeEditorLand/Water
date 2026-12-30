@@ -7,7 +7,6 @@
 
 /// Sidecar path under the harness output root.
 pub fn Fn(WaterDir:&Path) -> PathBuf {
-
 	WaterDir.join("Harness").join("CDP.json")
 }
 

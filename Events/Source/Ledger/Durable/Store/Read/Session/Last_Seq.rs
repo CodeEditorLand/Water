@@ -10,7 +10,6 @@
 //! - Returns `None` when the session has no rows.
 
 impl Struct {
-
 	/// The highest sequence stored for `Session`, if any.
 	pub fn Last_Seq(&self, Session:u64) -> Option<u64> {
 		self.Events

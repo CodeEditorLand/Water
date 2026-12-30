@@ -6,7 +6,6 @@
 //!   initializer shape.
 
 pub fn Fn(Expression:&Expression<'_>) -> Option<Var_Init> {
-
 	let Expression = Unwrap_Expression(Expression);
 
 	match Expression {
@@ -28,7 +27,6 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<Var_Init> {
 					if let Some(Argument) = Argument_Expression(First) {
 						if let Expression::Identifier(ID) =
 							Unwrap_Expression(Argument)
-
 						{
 							return Some(Var_Init::Get(ID.name.to_string()));
 						}
@@ -64,7 +62,6 @@ pub fn Fn(Expression:&Expression<'_>) -> Option<Var_Init> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -103,7 +100,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{
@@ -153,5 +149,4 @@ use crate::Source::Parse::Module::{
 		Parse_Protocol::Fn as Parse_Protocol,
 	},
 };
-
 use self::Fn as Infer_Var_Init;

@@ -8,20 +8,13 @@
 /// `Flow --Live` parses with the default pass cap.
 #[test]
 fn Fn() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Flow",
-
 		"--Editor",
-
 		"Editor",
-
 		"--WaterDir",
-
 		"WaterDir",
-
 		"--Live",
 	])
 	.expect("parse Flow --Live");
@@ -44,5 +37,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};

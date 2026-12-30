@@ -7,22 +7,16 @@
 
 /// Returns lowercase hex sha256 of a file's bytes.
 pub fn Fn(Path:&Path) -> String {
-
 	Hosted::Digest::File::Fn(Path).expect("read digest input")
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -16,7 +16,6 @@ pub fn Fn(
 
 	EventsValue:&Value,
 ) -> Result<Value, String> {
-
 	let Value = super::Fn::Fn(Context, EventsValue)?;
 
 	Hosted::JSON::Write::Fn(&super::Path::Fn(Context.WaterDir), &Value)

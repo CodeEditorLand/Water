@@ -16,7 +16,6 @@
 /// for an event row without a non-empty string `Port`, and the write error
 /// when either output cannot be written.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
-
 	let SchemaPath = WaterDir.join("Schema.json");
 
 	if !SchemaPath.is_file() {
@@ -62,13 +61,9 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Events = Load_Events::Fn(
 		&EventsPath,
-
 		&Shape_Of,
-
 		&Proxy_Order,
-
 		&Schema,
-
 		&Dictionary,
 	)?;
 
@@ -128,11 +123,8 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 	// unproven until an independent comparison exists.
 	let Comparison = Hosted::Comparison::Pair(
 		Contract::Reference::Const,
-
 		Contract::Candidate::Const,
-
 		false,
-
 		false,
 	);
 
@@ -158,7 +150,6 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	Hosted::JSON::Write::Fn(
 		&WaterDir.join(Contract::Receipt::Const),
-
 		&Receipt,
 	)?;
 
@@ -174,9 +165,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
-
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Parity::{
@@ -190,5 +179,4 @@ use crate::Parity::{
 	Shortcuts,
 	UI,
 };
-
 use super::{Digests_Of, Load_Events, Load_Stubs, Merge};

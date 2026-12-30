@@ -8,7 +8,6 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Ordered rule table used for classification.
 	pub Rules:Vec<Rule>,
 
@@ -48,7 +47,6 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{

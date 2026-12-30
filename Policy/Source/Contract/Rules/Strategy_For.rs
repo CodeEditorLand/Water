@@ -6,7 +6,6 @@
 //!   effect.
 
 pub fn Fn(Effect:Effect) -> Strategy {
-
 	match Effect {
 		Effect::Pure | Effect::Read | Effect::Notify => Strategy::Fuzz,
 

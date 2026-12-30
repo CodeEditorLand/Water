@@ -8,7 +8,6 @@
 pub(in crate::Evidence::Scenario) fn Fn(
 	Template:&TemplateLiteral<'_>,
 ) -> Option<String> {
-
 	if !Template.expressions.is_empty() || Template.quasis.len() != 1 {
 		return None;
 	}
@@ -37,7 +36,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -8,14 +8,11 @@
 /// Generates corroboration, clears the fixture route gap and promotes the
 /// observed surface through `Promotion::Fn`, returning the promoted target.
 pub fn Fn() -> (TempDir, PathBuf) {
-
 	let (Temp, Dir) = crate::Support::Fixture::Fixture::Fn();
 
 	crate::Support::Fixture::Write::Fn(
 		&Dir,
-
 		"Corroboration.json",
-
 		&json!([
 			{
 				"Agree": true,
@@ -39,7 +36,6 @@ pub fn Fn() -> (TempDir, PathBuf) {
 
 	assert_eq!(
 		RouteState::Fn::Fn(&Dir).expect("route state")["counts"]["Corroborated"],
-
 		json!(1)
 	);
 
@@ -55,9 +51,6 @@ pub fn Fn() -> (TempDir, PathBuf) {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

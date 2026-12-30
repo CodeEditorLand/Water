@@ -7,7 +7,6 @@
 
 #[test]
 fn Fn() {
-
 	let Out = tempfile::tempdir().expect("temp out");
 
 	crate::Support::Write_Dictionary::Fn(Out.path());
@@ -17,9 +16,7 @@ fn Fn() {
 
 	assert_eq!(
 		Value["surfaces"].as_array().expect("surfaces array").len(),
-
 		550,
-
 		"total surfaces"
 	);
 

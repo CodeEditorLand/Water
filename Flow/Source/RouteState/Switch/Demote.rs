@@ -6,7 +6,6 @@
 //!   witness is stale; refuses `Gap`.
 
 pub fn Fn(From:State) -> Result<State, String> {
-
 	if From == State::Gap {
 		return Err("RouteState refused: Already_Gap".into());
 	}
@@ -17,7 +16,6 @@ pub fn Fn(From:State) -> Result<State, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::RouteState::{

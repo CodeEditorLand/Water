@@ -6,7 +6,6 @@
 
 /// The default root: `ExamplePassthrough` under the system temp directory.
 pub(super) fn Fn() -> PathBuf {
-
 	std::env::temp_dir().join("ExamplePassthrough")
 }
 

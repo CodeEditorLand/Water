@@ -9,7 +9,6 @@
 /// `CDP/switch` row recorded when the probe is switched on.
 #[test]
 fn Fn() {
-
 	let Main = "ws://127.0.0.1:9229/devtools/page/1";
 
 	let ExtHost = "ws://127.0.0.1:9230/devtools/page/2";
@@ -33,24 +32,18 @@ fn Fn() {
 	let Drained = vec![
 		(
 			Main.to_string(),
-
 			serde_json::to_string(&vec![crate::Support::EventRow::Fn(
 				"CDP/switch",
-
 				1,
 			)])
 			.unwrap(),
 		),
-
 		(
 			ExtHost.to_string(),
-
 			serde_json::to_string(&vec![
 				crate::Support::EventRow::Fn("CDP/switch", 2),
-
 				crate::Support::EventRow::Fn(
 					"VSCodeAPI/commands/executeCommand",
-
 					2,
 				),
 			])
@@ -62,7 +55,6 @@ fn Fn() {
 
 	assert!(
 		Value["counts"][Main].as_u64().unwrap_or(0) > 0,
-
 		"main target count was zero"
 	);
 
@@ -79,9 +71,7 @@ fn Fn() {
 				.unwrap()
 				.iter()
 				.any(|Event| Event["Port"].as_str() == Some("CDP/switch")),
-
 			"target {} did not record CDP/switch",
-
 			Target
 		);
 	}

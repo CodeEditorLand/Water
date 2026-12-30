@@ -21,7 +21,6 @@
 /// Returns `Bad_URL` when the URL does not parse, its scheme is not `ws` or it
 /// has no host; returns `Bad_Port` when no port and no known default exist.
 pub fn Fn(URL:&str) -> Result<(String, u16, String), String> {
-
 	let Parsed = url::Url::parse(URL).map_err(|_| "Bad_URL")?;
 
 	if Parsed.scheme() != "ws" {
@@ -76,13 +75,11 @@ mod Tests {
 	fn Refuses_Non_Ws_And_Bad_URLs() {
 		assert_eq!(
 			crate::Shock::Parse::Fn("http://127.0.0.1:9229/").unwrap_err(),
-
 			"Bad_URL"
 		);
 
 		assert_eq!(
 			crate::Shock::Parse::Fn("not a url").unwrap_err(),
-
 			"Bad_URL"
 		);
 	}

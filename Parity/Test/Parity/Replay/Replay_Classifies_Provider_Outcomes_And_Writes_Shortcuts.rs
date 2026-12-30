@@ -9,106 +9,69 @@
 /// outcome is counted and diffed, while `Shortcuts.json` is written.
 #[test]
 fn Fn() {
-
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	crate::Support::Surfaces::Write_Surfaces::Fn(
 		&Dir,
-
 		&[
 			("registerHoverProvider", "Native"),
-
 			("setNotebookTypeResolver", "Discard"),
-
 			("VSCodeAPI/tasks/fetchTasks", "Relay"),
-
 			("VSCodeAPI/tasks/registerTaskProvider", "Passthrough"),
 		],
 	);
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
-
 		&vec![
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/languages/registerHoverProvider",
-
 				false,
-
 				"{\"a\":1}",
-
 				"{\"ok\":true}",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/languages/registerHoverProvider",
-
 				false,
-
 				"{\"b\":2}",
-
 				"{\"ok\":false}",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/languages/registerHoverProvider",
-
 				false,
-
 				"",
-
 				"",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"setNotebookTypeResolver",
-
 				false,
-
 				"[]",
-
 				"",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"setNotebookTypeResolver",
-
 				false,
-
 				"[1]",
-
 				"x",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
-
 				false,
-
 				"{}",
-
 				"r",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
-
 				false,
-
 				"q",
-
 				"r",
 			),
-
 			crate::Support::Events::Event_Sample::Fn(
 				"VSCodeAPI/tasks/registerTaskProvider",
-
 				true,
-
 				"err",
-
 				"boom",
 			),
 		],
@@ -123,7 +86,6 @@ fn Fn() {
 
 	assert_eq!(
 		Replay.get("basis").and_then(Value::as_str),
-
 		Some("recorded_samples_vs_generated_native_table")
 	);
 
@@ -131,19 +93,16 @@ fn Fn() {
 
 	assert_eq!(
 		Replay.pointer("/counts/match").and_then(Value::as_u64),
-
 		Some(3)
 	);
 
 	assert_eq!(
 		Replay.pointer("/counts/mismatch").and_then(Value::as_u64),
-
 		Some(3)
 	);
 
 	assert_eq!(
 		Replay.pointer("/counts/skipped").and_then(Value::as_u64),
-
 		Some(2)
 	);
 
@@ -161,25 +120,20 @@ fn Fn() {
 
 	assert_eq!(
 		Surfaces,
-
 		vec![
 			"VSCodeAPI/tasks/fetchTasks",
-
 			"VSCodeAPI/tasks/registerTaskProvider",
-
 			"setNotebookTypeResolver"
 		]
 	);
 
 	assert_eq!(
 		Diffs[0].get("Replayed").and_then(Value::as_str),
-
 		Some("Err:Relay:VSCodeAPI/tasks/fetchTasks")
 	);
 
 	assert_eq!(
 		Diffs[1].get("Replayed").and_then(Value::as_str),
-
 		Some("Err:Passthrough:VSCodeAPI/tasks/registerTaskProvider")
 	);
 
@@ -187,7 +141,6 @@ fn Fn() {
 
 	assert_eq!(
 		Diffs[0].get("Class").and_then(Value::as_str),
-
 		Some("Provider_Relay")
 	);
 
@@ -195,7 +148,6 @@ fn Fn() {
 
 	assert_eq!(
 		Diffs[1].get("Class").and_then(Value::as_str),
-
 		Some("Provider_Passthrough")
 	);
 
@@ -203,7 +155,6 @@ fn Fn() {
 
 	assert_eq!(
 		Diffs[2].get("Class").and_then(Value::as_str),
-
 		Some("Provider_Discard")
 	);
 
@@ -211,37 +162,31 @@ fn Fn() {
 
 	assert_eq!(
 		Replay.pointer("/counts/expected").and_then(Value::as_u64),
-
 		Some(2)
 	);
 
 	assert_eq!(
 		Replay.pointer("/counts/skipped_error").and_then(Value::as_u64),
-
 		Some(1)
 	);
 
 	assert_eq!(
 		Replay.pointer("/counts/skipped_args").and_then(Value::as_u64),
-
 		Some(1)
 	);
 
 	assert_eq!(
 		Replay.pointer("/classes/Provider_Passthrough").and_then(Value::as_u64),
-
 		Some(1)
 	);
 
 	assert_eq!(
 		Replay.pointer("/classes/Provider_Relay").and_then(Value::as_u64),
-
 		Some(1)
 	);
 
 	assert_eq!(
 		Replay.pointer("/classes/Provider_Discard").and_then(Value::as_u64),
-
 		Some(1)
 	);
 
@@ -267,7 +212,6 @@ fn Fn() {
 			.expect("shortcuts parses")
 			.pointer("/counts/proposed")
 			.and_then(Value::as_u64),
-
 		Some(0)
 	);
 }
@@ -275,15 +219,10 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity;
-
 use Hosted::JSON;
-
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

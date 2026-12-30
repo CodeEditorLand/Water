@@ -9,14 +9,12 @@
 /// conflicting digest.
 #[test]
 fn Fn() {
-
 	assert!(Repository::Merge::Fn(None, "row-a").unwrap());
 
 	assert!(!Repository::Merge::Fn(Some("row-a"), "row-a").unwrap());
 
 	assert_eq!(
 		Repository::Merge::Fn(Some("row-a"), "row-b").unwrap_err(),
-
 		"Digest_Conflict"
 	);
 }
@@ -24,7 +22,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -43,7 +40,5 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
-
 use Lexical::Lexeme::Token;
-
 use Spatial::Path as SharedPath;

@@ -63,11 +63,8 @@ mod Tests {
 	fn Scratch(Name:&str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir().join(format!(
 			"Typecheck-{}-{}-{}",
-
 			std::process::id(),
-
 			Name,
-
 			Counter.fetch_add(1, Ordering::SeqCst)
 		));
 
@@ -82,7 +79,6 @@ mod Tests {
 	fn Project(Root:&std::path::Path, Source:&str) {
 		JSON::Write::Fn(
 			&Root.join("tsconfig.json"),
-
 			&serde_json::json!({
 				"compilerOptions": {
 					"module": "ESNext",
@@ -226,7 +222,6 @@ mod Tests {
 
 		assert_eq!(
 			Summary_Value["digest"].as_str(),
-
 			Some(Hosted::Digest::File::Fn(&Path).unwrap().as_str())
 		);
 
@@ -234,7 +229,6 @@ mod Tests {
 
 		assert_eq!(
 			Summary_Value["rows"].as_array().map(Vec::len),
-
 			Summary_Value["rowsTotal"]
 				.as_u64()
 				.map(|Total| Total.min(64) as usize)

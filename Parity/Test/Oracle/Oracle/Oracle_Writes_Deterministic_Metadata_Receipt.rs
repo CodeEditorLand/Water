@@ -9,7 +9,6 @@
 /// explicit execution gap.
 #[test]
 fn Fn() {
-
 	let (_Root, Editor, Water) = crate::Support::Fixture::Fn();
 
 	let Value = Oracle::Fn::Fn(&Editor, &Water).expect("oracle");
@@ -30,7 +29,6 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "corroborationInteractive"),
-
 		Some(1)
 	);
 
@@ -42,7 +40,6 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Count::Fn(&Value, "diagnosticsPresent"),
-
 		Some(0)
 	);
 
@@ -59,7 +56,6 @@ fn Fn() {
 			Gap.get(Key)
 				.and_then(Value::as_str)
 				.is_some_and(|Text| !Text.is_empty()),
-
 			"gap {Key} must be non-empty"
 		);
 	}
@@ -75,7 +71,6 @@ fn Fn() {
 
 	assert_eq!(
 		Scenarios[0].get("file").and_then(Value::as_str),
-
 		Some("src/vs/workbench/api/test/Sample.test.ts")
 	);
 
@@ -88,13 +83,11 @@ fn Fn() {
 
 	assert_eq!(
 		Sources[0].get("bytes").and_then(Value::as_u64),
-
 		Some(crate::Support::SOURCE::Const.len() as u64)
 	);
 
 	assert_eq!(
 		Sources[0].get("digest").and_then(Value::as_str),
-
 		Some(
 			Hosted::Digest::File::Fn(
 				&Editor.join("src/vs/workbench/api/test/Sample.test.ts")
@@ -114,7 +107,6 @@ fn Fn() {
 
 	assert_eq!(
 		Diagnostics.get("present").and_then(Value::as_bool),
-
 		Some(false)
 	);
 
@@ -125,7 +117,6 @@ fn Fn() {
 	for Key in ["diagnostics", "events", "parity", "policy"] {
 		assert!(
 			Digests.get(Key).is_some_and(Value::is_null),
-
 			"digest {Key} must be null"
 		);
 	}
@@ -134,7 +125,6 @@ fn Fn() {
 
 	assert_eq!(
 		Policy.get("mode").and_then(Value::as_str),
-
 		Some("bounded-mocha-subset")
 	);
 
@@ -144,13 +134,11 @@ fn Fn() {
 
 	assert_eq!(
 		Subset.get("scope").and_then(Value::as_str),
-
 		Some("src/vs/workbench/api/test/common/**")
 	);
 
 	assert_eq!(
 		Subset.get("execution").and_then(Value::as_str),
-
 		Some("OracleExecution.json")
 	);
 
@@ -162,7 +150,6 @@ fn Fn() {
 		Full.get("command")
 			.and_then(Value::as_str)
 			.is_some_and(|Text| Text.contains("scripts/test.sh")),
-
 		"fullSuite command must name the Editor harness"
 	);
 
@@ -171,20 +158,17 @@ fn Fn() {
 			Full.get(Key)
 				.and_then(Value::as_array)
 				.is_some_and(|Items| !Items.is_empty()),
-
 			"fullSuite {Key} must be a non-empty list"
 		);
 	}
 
 	assert_eq!(
 		JSON::Read::Fn(&Water.join("Oracle.json")).expect("Oracle.json"),
-
 		Value
 	);
 
 	assert_eq!(
 		JSON::Read::Fn(&Water.join("receipts/Oracle.json")).expect("receipt"),
-
 		Value
 	);
 
@@ -199,14 +183,12 @@ fn Fn() {
 
 	assert_eq!(
 		First,
-
 		std::fs::read_to_string(Water.join("Oracle.json"))
 			.expect("second Oracle.json")
 	);
 
 	assert_eq!(
 		First_Receipt,
-
 		std::fs::read_to_string(Water.join("receipts/Oracle.json"))
 			.expect("second receipt")
 	);
@@ -215,9 +197,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Parity::Parity::Oracle;
-
 use Hosted::JSON;

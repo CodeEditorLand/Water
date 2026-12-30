@@ -9,7 +9,6 @@
 /// and with same-family sources (Harness+Replay, Policy+Unobservable).
 #[test]
 fn Fn() {
-
 	let Cases:Vec<(Value, &str)> = vec![
 		(
 			json!([
@@ -21,10 +20,8 @@ fn Fn() {
 					"Witness": "independent without agreement",
 				},
 			]),
-
 			"Independent_Requires_Agree",
 		),
-
 		(
 			json!([
 				{
@@ -35,10 +32,8 @@ fn Fn() {
 					"Witness": "same probe lineage",
 				},
 			]),
-
 			"Independent_Requires_Two_Families",
 		),
-
 		(
 			json!([
 				{
@@ -49,7 +44,6 @@ fn Fn() {
 					"Witness": "same static lineage",
 				},
 			]),
-
 			"Independent_Requires_Two_Families",
 		),
 	];
@@ -68,9 +62,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

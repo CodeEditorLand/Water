@@ -8,7 +8,6 @@
 /// Proves missing `Coverage.json` is refused.
 #[test]
 fn Fn() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Error = RouteState::Fn::Fn(Temp.path()).expect_err("must refuse");
@@ -19,9 +18,6 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-
 use tempfile::TempDir;
-
 use Hosted::JSON;
-
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

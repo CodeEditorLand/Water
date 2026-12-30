@@ -22,7 +22,6 @@
 /// dependent, not VS Code API parity mismatches. A `Node/*` surface with any
 /// recorded error classifies as `Expected`; otherwise `Match`.
 pub fn Fn(Surface:&str, Records:&[Struct]) -> Enum {
-
 	if !Surface.starts_with("Node/") {
 		return super::Fn(Records);
 	}

@@ -8,7 +8,6 @@
 pub(in crate::Evidence::Corroborate) fn Fn(
 	Callee:&Expression<'_>,
 ) -> Option<String> {
-
 	match Callee {
 		Expression::Identifier(ID) => Some(ID.name.to_string()),
 
@@ -38,7 +37,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

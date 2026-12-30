@@ -16,7 +16,6 @@
 /// Summary of one Splash loop pass.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Number of tiles in the pass.
 	pub Tile:usize,
 

@@ -26,12 +26,10 @@ pub fn Fn(
 
 	Implemented:&[String],
 ) -> Vec<crate::Gap::Struct> {
-
 	let mut Port:bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 
 	for Item in Declared.iter().chain(Observed).chain(Tested).chain(Implemented)
-
 	{
 		Port.insert(Item.clone());
 	}
@@ -49,9 +47,7 @@ pub fn Fn(
 
 		if !HasImplemented && (HasDeclared || HasObserved || HasTested) {
 			let Class = if Port.starts_with("Node/")
-
 				|| Port.starts_with("ExtHostRPC/")
-
 			{
 				"mechanical"
 			} else {

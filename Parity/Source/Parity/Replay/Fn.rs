@@ -14,7 +14,6 @@ pub fn Fn(
 
 	Events:&BBTreeMap<String, Vec<Struct>>,
 ) -> Result<Value, String> {
-
 	let (Providers, Native) = Surfaces_Of::Fn(WaterDir)?;
 
 	let mut Index:BBTreeMap<(String, String), BBTreeSet<String>> =
@@ -24,9 +23,7 @@ pub fn Fn(
 		for Record in Records.iter() {
 			if Record.Error
 				|| Record.Args.is_empty()
-
 				|| Record.Result.is_empty()
-
 			{
 				continue;
 			}
@@ -76,13 +73,9 @@ pub fn Fn(
 
 			let Replayed = Replay_One::Fn(
 				&Provider,
-
 				Surface,
-
 				&Record.Args,
-
 				&Index,
-
 				&Native,
 			);
 
@@ -101,15 +94,10 @@ pub fn Fn(
 
 				Diffs.insert((
 					Surface.clone(),
-
 					Record.Args.clone(),
-
 					Provider.clone(),
-
 					Record.Result.clone(),
-
 					Replayed.unwrap_or_else(|Error| format!("Err:{Error}")),
-
 					Class.to_string(),
 				));
 			}
@@ -152,11 +140,9 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use crate::Parity::Record::Struct;
-
 use super::{
 	Contract::Basis,
 	Diff_Class,

@@ -9,7 +9,6 @@
 /// generation.
 #[test]
 fn Fn() {
-
 	let Cases = [
 		Verb::Enum::Emit {
 			Mountain:PathBuf::from("Mountain"),
@@ -18,7 +17,6 @@ fn Fn() {
 
 			Check:false,
 		},
-
 		Verb::Enum::Flow {
 			Editor:PathBuf::from("Editor"),
 
@@ -28,7 +26,6 @@ fn Fn() {
 
 			Live:false,
 		},
-
 		Verb::Enum::Harness {
 			Editor:PathBuf::from("Editor"),
 

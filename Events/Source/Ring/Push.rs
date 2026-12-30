@@ -25,7 +25,6 @@
 /// Returns `Store_Poisoned` when the mutex is poisoned and
 /// `Store_Insert_Failed` when the map rejects the insert.
 pub fn Fn(Row:crate::Record::Row::Struct) -> Result<(), String> {
-
 	let mut Guard = crate::Ring::Store::Fn()
 		.lock()
 		.map_err(|_| "Store_Poisoned".to_string())?;

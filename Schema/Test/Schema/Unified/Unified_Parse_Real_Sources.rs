@@ -9,25 +9,19 @@
 /// owning modules and refuses a missing protocol source.
 #[test]
 fn Fn() {
-
 	let Protocol_Path = crate::Support::Real_Protocol::Fn();
 
 	let Unified = Schema::Unified::Parse::Fn(
 		&crate::Support::Real_Features::Fn(),
-
 		&crate::Support::Real_ExtHost::Fn(),
-
 		&crate::Support::Real_Dts::Fn(),
-
 		&Protocol_Path,
 	)
 	.expect("unified parse succeeds");
 
 	let Model = Schema::Parse::Fn_With_API::Fn(
 		&crate::Support::Real_Features::Fn(),
-
 		&crate::Support::Real_ExtHost::Fn(),
-
 		&crate::Support::Real_Dts::Fn(),
 	)
 	.expect("model parses");
@@ -61,11 +55,8 @@ fn Fn() {
 
 	let Error = Schema::Unified::Parse::Fn(
 		&crate::Support::Real_Features::Fn(),
-
 		&crate::Support::Real_ExtHost::Fn(),
-
 		&crate::Support::Real_Dts::Fn(),
-
 		&Missing,
 	)
 	.expect_err("missing protocol refused");

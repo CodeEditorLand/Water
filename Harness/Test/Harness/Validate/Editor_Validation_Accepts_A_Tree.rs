@@ -9,14 +9,12 @@
 /// path.
 #[test]
 fn Fn() {
-
 	let Editor = crate::Support::EditorTree::Fn();
 
 	assert!(Validate::Editor::Fn(Editor.path()).is_ok());
 
 	assert_eq!(
 		Validate::Editor::Fn(Path::new("/nonexistent-editor-xyz")),
-
 		Err("Editor_Missing".into())
 	);
 }

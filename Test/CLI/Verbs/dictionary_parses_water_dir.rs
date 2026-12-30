@@ -8,14 +8,10 @@
 /// `Dictionary --WaterDir` parses the water directory flag.
 #[test]
 fn Fn() {
-
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
-
 		"Dictionary",
-
 		"--WaterDir",
-
 		"WaterDir",
 	])
 	.expect("parse Dictionary");
@@ -32,5 +28,4 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
-
 use LibraryWater::CLI::{Root, Verb};

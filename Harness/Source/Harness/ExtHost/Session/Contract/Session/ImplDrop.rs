@@ -7,7 +7,6 @@
 //!   contract applies.
 
 impl Drop for Struct {
-
 	fn drop(&mut self) { self.Task.abort(); }
 }
 

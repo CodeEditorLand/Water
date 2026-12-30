@@ -7,7 +7,6 @@
 
 /// Returns the real VS Code Editor dependency root.
 pub fn Fn() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../..")
 		.join("Dependency/Microsoft/Dependency/Editor")
