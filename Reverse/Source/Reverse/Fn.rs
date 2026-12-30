@@ -14,6 +14,7 @@
 /// `Port`, when the naming gate refuses an identifier, or when generated
 /// source does not parse as Rust.
 pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
+
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
 	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
@@ -78,8 +79,11 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 
 	let Paths = Write_Artifacts::Fn(
 		WaterDir,
+
 		&Artifacts,
+
 		&Schema_Observed,
+
 		&Schema_Emitted,
 	)?;
 
@@ -112,6 +116,7 @@ pub fn Fn(WaterDir:&Path) -> Result<Value, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
 
 use super::{

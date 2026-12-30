@@ -15,6 +15,7 @@
 /// Reads `<WaterDir>/Schema.json` when present, otherwise parses the Editor's
 /// vendored `languageFeatures.ts` and `extHost.api.impl.ts` via `Schema`.
 pub(crate) fn Fn(WaterDir:&Path, Editor:&Path) -> Result<Model, String> {
+
 	let SchemaPath = WaterDir.join("Schema.json");
 
 	if SchemaPath.is_file() {

@@ -6,6 +6,7 @@
 //!   contract applies.
 
 impl Struct {
+
 	/// Builds a case with a SHA-256 digest over its canonical fields.
 	pub(in crate::Parity::Comparison::Differential) fn New(
 		Seed:u64,
@@ -75,4 +76,5 @@ impl Struct {
 use serde_json::json;
 
 use super::Struct;
+
 use crate::Parity::Comparison::Differential::Contract::Call::Struct as Call;

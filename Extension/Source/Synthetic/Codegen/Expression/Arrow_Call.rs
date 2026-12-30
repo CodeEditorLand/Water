@@ -13,6 +13,7 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Expression<'a> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	let Body = ArrowFunctionBody::new_call_expression(
@@ -21,7 +22,9 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 	let Params = FormalParameters::boxed(
 		SPAN,
+
 		FormalParameterKind::ArrowFormalParameters,
+
 		{
 			let Eliminated:Syntactic::TypeScript::Oxc::Vec<
 				'a,
@@ -30,7 +33,9 @@ pub(in crate::Synthetic::Codegen) fn Fn<'a>(
 
 			Eliminated
 		},
+
 		None,
+
 		&Builder,
 	);
 

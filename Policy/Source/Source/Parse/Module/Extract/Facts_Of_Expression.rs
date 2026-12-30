@@ -8,6 +8,7 @@
 pub(in crate::Source::Parse::Module) fn Fn(
 	Expression:&Expression<'_>,
 ) -> Facts {
+
 	let mut Collector = Facts_Collector::default();
 
 	Collector.visit_expression(Expression);
@@ -16,6 +17,7 @@ pub(in crate::Source::Parse::Module) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -54,6 +56,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

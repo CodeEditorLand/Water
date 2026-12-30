@@ -11,6 +11,7 @@
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum Enum {
+
 	DriverCandidate,
 
 	Observed,
@@ -27,6 +28,7 @@ pub enum Enum {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::RouteState::{

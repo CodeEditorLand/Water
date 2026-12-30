@@ -20,10 +20,12 @@
 /// Module registration hook.
 #[module_exports]
 pub fn Fn(exports:napi::JsObject, env:napi::Env) -> napi::Result<()> {
+
 	let RawExports = unsafe { exports.raw() };
 
 	super::Install::Fn(&env, RawExports)
 }
 
 use napi::NapiRaw;
+
 use napi_derive::module_exports;

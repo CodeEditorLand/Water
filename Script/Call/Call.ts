@@ -14,5 +14,6 @@
  */
 
 function Call(this: any, Probe: string): string {
+
 	return this(Probe);
 }

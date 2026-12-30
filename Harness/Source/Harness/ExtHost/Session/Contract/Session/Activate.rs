@@ -7,6 +7,7 @@
 //!   contract applies.
 
 impl Struct {
+
 	/// Waits for the extension host to finish `Initialized`, then sends
 	/// `$initializeWorkspace` to start extension activation.
 	///
@@ -49,6 +50,7 @@ impl Struct {
 use std::time::Duration;
 
 use super::Struct;
+
 use crate::Harness::{
 	ExtHost::Session::Contract::Command::Enum as Command,
 	Stage::Activate::{Contract::ExtHostWorkspace, Data::Workspace_Args},

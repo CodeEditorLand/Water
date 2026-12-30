@@ -14,6 +14,7 @@
 /// Reads optional `<WaterDir>/Unobservable.json` rows `{Surface, Witness}`
 /// (a JSON array) and returns the classified surfaces.
 pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	let Path = WaterDir.join("Unobservable.json");
@@ -40,7 +41,9 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 			.ok_or_else(|| {
 				format!(
 					"{}: unobservable row {} missing non-empty string `Surface`",
+
 					Path.display(),
+
 					Index
 				)
 			})?;
@@ -50,10 +53,13 @@ pub(crate) fn Fn(WaterDir:&Path) -> Result<BBTreeSet<String>, String> {
 			.and_then(|Item| Item.as_str())
 			.map(|Item| Item.trim().is_empty())
 			.unwrap_or(true)
+
 		{
 			return Err(format!(
 				"{}: unobservable row {} missing non-empty string `Witness`",
+
 				Path.display(),
+
 				Index
 			));
 		}

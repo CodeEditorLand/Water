@@ -7,6 +7,7 @@
 
 /// Initialises a git repository at `Dir` and commits `Files` as `fixture`.
 pub fn Fn(Dir:&Path, Files:&[(&str, &str)]) {
+
 	let Repo = git2::Repository::init(Dir).expect("init repo");
 
 	{

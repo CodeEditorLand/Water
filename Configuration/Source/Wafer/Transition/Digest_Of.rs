@@ -13,17 +13,28 @@
 
 /// Seals a Wafer row over its identity, routing, state, owner and depth.
 pub fn Fn(Wafer:&crate::Wafer::Struct) -> String {
+
 	crate::Seal::Fn(&format!(
 		"{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
+
 		Wafer.ID,
+
 		Wafer.Route,
+
 		Wafer.Surface,
+
 		Wafer.Provider,
+
 		Wafer.Handler,
+
 		Wafer.To,
+
 		Wafer.Via,
+
 		Wafer.State.Str(),
+
 		Wafer.Owner,
+
 		Wafer.Depth
 	))
 }

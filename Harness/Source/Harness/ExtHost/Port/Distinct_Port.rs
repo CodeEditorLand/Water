@@ -16,6 +16,7 @@
 /// Returns `Port_Unavailable` when `Free_Port` fails or sixteen draws all
 /// collide with `Avoid`.
 pub fn Fn(Avoid:&[u16]) -> Result<u16, String> {
+
 	for _ in 0..16 {
 		let Port = super::Free_Port()?;
 

@@ -12,6 +12,7 @@
 
 /// Resolves the store path from `WATER_EVENTS_STORE`, else `None`.
 pub fn Fn() -> Option<PathBuf> {
+
 	std::env::var("WATER_EVENTS_STORE")
 		.ok()
 		.map(|Value| Value.trim().to_string())

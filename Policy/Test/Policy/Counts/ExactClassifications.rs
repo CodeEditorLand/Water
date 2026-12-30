@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Out = tempfile::tempdir().expect("temp out");
 
 	let Value = Policy::Policy::Fn(&crate::Support::Editor::Fn(), Out.path())
@@ -36,6 +37,7 @@ fn Fn() {
 
 			Skip:false,
 		},
+
 		Expected {
 			Surface:"VSCodeAPI/window/showInputBox",
 
@@ -47,6 +49,7 @@ fn Fn() {
 
 			Skip:false,
 		},
+
 		Expected {
 			Surface:"VSCodeAPI/window/showQuickPick",
 
@@ -58,6 +61,7 @@ fn Fn() {
 
 			Skip:false,
 		},
+
 		Expected {
 			Surface:"VSCodeAPI/window/showOpenDialog",
 
@@ -69,6 +73,7 @@ fn Fn() {
 
 			Skip:false,
 		},
+
 		Expected {
 			Surface:"VSCodeAPI/window/showSaveDialog",
 
@@ -80,6 +85,7 @@ fn Fn() {
 
 			Skip:false,
 		},
+
 		Expected {
 			Surface:"VSCodeAPI/workspace/applyEdit",
 
@@ -91,6 +97,7 @@ fn Fn() {
 
 			Skip:false,
 		},
+
 		Expected {
 			Surface:"VSCodeAPI/env/openExternal",
 
@@ -102,6 +109,7 @@ fn Fn() {
 
 			Skip:true,
 		},
+
 		// The `_workbench.pickWorkspaceFolder` command resolves to its
 		// workbench handler, which calls `IQuickInputService.pick`, so the
 		// closure reaches the WorkbenchQuickInput picker channel.
@@ -121,29 +129,41 @@ fn Fn() {
 
 		assert_eq!(
 			Row["Effect"].as_str(),
+
 			Some(Case.Effect),
+
 			"effect of {}",
+
 			Case.Surface
 		);
 
 		assert_eq!(
 			Row["Strategy"].as_str(),
+
 			Some(Case.Strategy),
+
 			"strategy of {}",
+
 			Case.Surface
 		);
 
 		assert_eq!(
 			Row["Channel"].as_str(),
+
 			Some(Case.Channel),
+
 			"channel of {}",
+
 			Case.Surface
 		);
 
 		assert_eq!(
 			Row["Skip"].as_bool(),
+
 			Some(Case.Skip),
+
 			"skip of {}",
+
 			Case.Surface
 		);
 	}

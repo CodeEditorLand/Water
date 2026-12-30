@@ -9,6 +9,7 @@
 /// agrees with `Module.rs` and `Matrix.rs`.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -21,6 +22,7 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Events_Root::Fn(
 		&Dir,
+
 		&["VSCodeAPI/languages/registerHoverProvider"],
 	);
 
@@ -40,7 +42,9 @@ fn Fn() {
 
 		assert_eq!(
 			Code::Const::Fn(&Text, "SURFACE").as_deref(),
+
 			Some(Surface.as_str()),
+
 			"SURFACE const drifted for {Surface}"
 		);
 
@@ -59,7 +63,9 @@ fn Fn() {
 					}
 				})
 				.as_deref(),
+
 			Some(Surface.as_str()),
+
 			"trait not keyed by exact surface name for {Surface}"
 		);
 
@@ -82,7 +88,9 @@ fn Fn() {
 					}
 				})
 				.as_deref(),
+
 			Some(Surface.as_str()),
+
 			"impl not keyed by exact surface name for {Surface}"
 		);
 	}
@@ -107,6 +115,7 @@ fn Fn() {
 
 	assert_eq!(
 		Modules,
+
 		Surfaces
 			.iter()
 			.map(|Name| Name.to_string())
@@ -116,6 +125,7 @@ fn Fn() {
 	for Surface in &Surfaces {
 		assert!(
 			Module_Text.contains(&format!("#[path = \"{Surface}.rs\"]")),
+
 			"Module.rs missing #[path] for {Surface}"
 		);
 	}
@@ -128,6 +138,7 @@ fn Fn() {
 	for Surface in &Surfaces {
 		assert!(
 			Matrix_Text.contains(Surface.as_str()),
+
 			"Matrix.rs missing {Surface}"
 		);
 	}
@@ -136,9 +147,13 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::{Code, JSON};
+
 use Reverse::Identity::{
 	Aliases,
 	Callable,
@@ -150,6 +165,7 @@ use Reverse::Identity::{
 	Symbols,
 	Union,
 };
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

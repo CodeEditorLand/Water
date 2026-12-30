@@ -6,6 +6,7 @@
 //!   applies.
 
 pub(in crate::Selfcheck) fn Fn(WaterDir:&Path) -> Result<String, String> {
+
 	let Model = Core::Input::Schema::Fn(WaterDir)?;
 
 	let Dictionary = Core::Input::Dictionary::Fn(WaterDir)?;
@@ -41,6 +42,7 @@ pub(in crate::Selfcheck) fn Fn(WaterDir:&Path) -> Result<String, String> {
 			if File.extension().and_then(|Item| Item.to_str()) == Some("rs") {
 				if let Some(Stem) =
 					File.file_stem().and_then(|Item| Item.to_str())
+
 				{
 					if !Stem.is_empty() {
 						Emitted.insert(Stem.to_string());
@@ -98,6 +100,7 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::Selfcheck::{

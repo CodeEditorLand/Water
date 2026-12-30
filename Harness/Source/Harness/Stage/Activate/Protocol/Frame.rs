@@ -7,6 +7,7 @@
 
 /// Encodes one `PersistentProtocol` frame.
 pub fn Fn(Type:u8, ID:u32, AckID:u32, Body:&[u8]) -> Vec<u8> {
+
 	let mut Out = Vec::with_capacity(13 + Body.len());
 
 	Out.push(Type);

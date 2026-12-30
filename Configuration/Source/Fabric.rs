@@ -33,6 +33,7 @@ pub mod Find;
 /// Parsed graph of ports, wires and weaves.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Port in the Fabric.
 	pub Port:Vec<crate::Port::Struct>,
 

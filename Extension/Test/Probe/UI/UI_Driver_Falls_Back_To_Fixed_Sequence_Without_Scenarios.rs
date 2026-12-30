@@ -9,6 +9,7 @@
 /// `UIScenarios.json` is present.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Out = crate::Support::Helper::Build_UI_Extension::Fn(Dir.path(), None);
@@ -23,6 +24,7 @@ fn Fn() {
 			.and_then(Value::as_array)
 			.expect("loaded array")
 			.is_empty(),
+
 		"no scenarios loaded"
 	);
 
@@ -42,10 +44,13 @@ fn Fn() {
 
 	assert!(
 		Steps.iter().all(|Item| Item.ends_with(":ok")),
+
 		"all fallback steps succeed: {Steps:?}"
 	);
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;
+
 use LibraryExtension::Build;

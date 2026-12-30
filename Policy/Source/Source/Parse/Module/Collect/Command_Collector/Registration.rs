@@ -6,6 +6,7 @@
 //!   `Policy::Source::Parse::Module`; the parent router contract applies.
 
 impl<'a> Struct<'a> {
+
 	pub(in crate::Source::Parse::Module) fn Registration(
 		&mut self,
 
@@ -44,6 +45,7 @@ impl<'a> Struct<'a> {
 		};
 
 		let Expression::ObjectExpression(Object) = Unwrap_Expression(Argument)
+
 		else {
 			return;
 		};
@@ -93,6 +95,7 @@ impl<'a> Struct<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -131,6 +134,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{
@@ -181,4 +185,5 @@ use crate::Source::Parse::Module::{
 		Parse_Protocol::Fn as Parse_Protocol,
 	},
 };
+
 use super::Struct;

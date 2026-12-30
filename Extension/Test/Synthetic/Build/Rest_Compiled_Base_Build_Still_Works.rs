@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("temp dir");
 
 	let Water = Dir.path();
@@ -23,11 +24,13 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Fixture::FuzzSkip_Surfaces::Fn(&FuzzSkip).len(),
+
 		1
 	);
 
 	assert_eq!(
 		FuzzSkip["FuzzSkip"][0]["Reason"],
+
 		serde_json::json!("opens an external application")
 	);
 
@@ -36,6 +39,7 @@ fn Fn() {
 	assert_eq!(
 		crate::Support::Fixture::Strategy_Entry_Surfaces::Fn(&FuzzSkip, "Mock")
 			.len(),
+
 		5
 	);
 
@@ -44,20 +48,25 @@ fn Fn() {
 			&FuzzSkip, "Sandbox"
 		)
 		.len(),
+
 		1
 	);
 
 	assert_eq!(
 		crate::Support::Fixture::Fuzzable_Surfaces::Fn(&FuzzSkip).len(),
+
 		2
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Out.join("extension.js"))
 			.expect("read extension.js"),
+
 		Eliminate::Stage::Emit::Form::Fn(
 			&Out.join("extension.js"),
+
 			Compiled::Text,
+
 			LibraryExtension::Producer,
 		)
 		.expect("render extension.js")
@@ -83,12 +92,16 @@ fn Fn() {
 
 	for Surface in [
 		"VSCodeAPI/commands/executeCommand",
+
 		"VSCodeAPI/workspace/openTextDocument",
+
 		"VSCodeAPI/window/showTextDocument",
+
 		"VSCodeAPI/window/activeTextEditor",
 	] {
 		assert!(
 			Compiled::Text.contains(&format!("\"{Surface}\"")),
+
 			"compiled extension missing exact surface {Surface}"
 		);
 	}
@@ -108,11 +121,13 @@ fn Fn() {
 
 	assert!(
 		Commands.iter().all(|Each| !Each.starts_with("waterProbe.call.")),
+
 		"base build has no schema-derived commands"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Out.join("Dictionary.json")).unwrap(),
+
 		"{\"surfaces\":[]}\n"
 	);
 }
@@ -120,5 +135,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryExtension::{Build, Extension as Compiled, Synthetic};
+
 use Schema::Schema::Shape::Model::Struct as Model;

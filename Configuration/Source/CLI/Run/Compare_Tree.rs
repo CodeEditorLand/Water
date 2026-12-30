@@ -19,6 +19,7 @@ pub(super) fn Fn(
 
 	Diff:&mut Vec<String>,
 ) -> Result<(), String> {
+
 	super::Collect::Fn(Left, Left, &mut |Relative, Bytes| {
 		match std::fs::read(Right.join(&Relative)) {
 			Ok(Other) => {

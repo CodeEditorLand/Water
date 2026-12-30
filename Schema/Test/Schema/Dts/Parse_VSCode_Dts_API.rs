@@ -9,6 +9,7 @@
 /// namespaces.
 #[test]
 fn Fn() {
+
 	let API = Schema::Parse::API::Fn(&crate::Support::Real_Dts::Fn())
 		.expect("vscode.d.ts parses");
 
@@ -35,20 +36,35 @@ fn Fn() {
 
 	for Expected in [
 		"authentication",
+
 		"chat",
+
 		"commands",
+
 		"comments",
+
 		"debug",
+
 		"env",
+
 		"extensions",
+
 		"l10n",
+
 		"languages",
+
 		"lm",
+
 		"notebooks",
+
 		"scm",
+
 		"tasks",
+
 		"tests",
+
 		"window",
+
 		"workspace",
 	] {
 		assert!(Unique.contains(&Expected), "missing namespace {Expected}");
@@ -65,12 +81,14 @@ fn Fn() {
 
 	assert_eq!(
 		Execute.Params,
+
 		vec![
 			Schema::Shape::API_Param::Struct {
 				Name:"command".to_string(),
 				Type:"string".to_string(),
 				Optional:false,
 			},
+
 			Schema::Shape::API_Param::Struct {
 				Name:"rest".to_string(),
 				Type:"any[]".to_string(),

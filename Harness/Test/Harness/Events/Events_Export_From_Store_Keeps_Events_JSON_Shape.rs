@@ -9,6 +9,7 @@
 /// `Harness_Events::Fn`.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().unwrap();
 
 	let mut Store = Events::Ledger::Durable::Store::Struct::Open(
@@ -23,11 +24,13 @@ fn Fn() {
 	Store
 		.Append(
 			Session,
+
 			&[
 				Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("A", 1),
 				)
 				.unwrap(),
+
 				Events::Record::Row::Struct::From_Value(
 					&crate::Support::EventRow::Fn("B", 1),
 				)
@@ -57,14 +60,23 @@ fn Fn() {
 
 	let Expected_Keys = [
 		"counts",
+
 		"drained",
+
 		"editor",
+
 		"environment",
+
 		"events",
+
 		"port",
+
 		"serverRoot",
+
 		"synthetic",
+
 		"targets",
+
 		"waterDir",
 	];
 
@@ -88,13 +100,18 @@ fn Fn() {
 
 	assert_eq!(
 		Value,
+
 		Harness_Events::Fn::Fn(
 			&Context,
+
 			&Target,
+
 			&vec![(
 				"ws://target/1".to_string(),
+
 				serde_json::to_string(&vec![
 					crate::Support::EventRow::Fn("A", 1),
+
 					crate::Support::EventRow::Fn("B", 1)
 				])
 				.unwrap(),

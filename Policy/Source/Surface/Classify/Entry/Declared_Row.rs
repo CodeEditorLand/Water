@@ -19,6 +19,7 @@ pub fn Fn(
 
 	Witness:Vec<String>,
 ) -> Surface_Evidence {
+
 	let ClosureDigest = Digest::Text::Fn(&format!("node:{}\n", Surface));
 
 	let mut Row = Surface_Evidence {
@@ -49,9 +50,13 @@ pub fn Fn(
 		} else {
 			vec![format!(
 				"{} => {} [{}] ({})",
+
 				Witness.join(" -> "),
+
 				Effect.Key(),
+
 				Strategy.Key(),
+
 				Reason
 			)]
 		},
@@ -73,6 +78,7 @@ pub fn Fn(
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{

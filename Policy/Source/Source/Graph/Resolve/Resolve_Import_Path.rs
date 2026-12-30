@@ -6,6 +6,7 @@
 //!   a relative TypeScript import to a module path key.
 
 pub fn Fn(From_Module:&str, Source:&str) -> Option<String> {
+
 	if !Source.starts_with('.') {
 		return None;
 	}
@@ -44,6 +45,7 @@ pub fn Fn(From_Module:&str, Source:&str) -> Option<String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

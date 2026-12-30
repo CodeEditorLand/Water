@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 impl Struct {
+
 	/// Builds the server launch settings for one harness run.
 	pub fn New(
 		ServerRoot:&Path,
@@ -27,6 +28,7 @@ impl Struct {
 
 			Environment:vec![(
 				"WATER_EVENTS_SOCK".to_string(),
+
 				crate::Harness::Output::Live::Socket::Fn(WaterDir)
 					.to_string_lossy()
 					.to_string(),

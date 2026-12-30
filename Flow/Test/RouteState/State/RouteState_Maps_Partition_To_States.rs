@@ -8,6 +8,7 @@
 /// Proves the initial state mapping and counts from the fixture partition.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Fixture::Fn();
 
 	let Value = RouteState::Fn::Fn(&Dir).expect("route state");
@@ -28,6 +29,7 @@ fn Fn() {
 
 	assert_eq!(
 		Value["states"]["DriverCandidate"],
+
 		json!(["VSCodeAPI/policyCandidate"])
 	);
 
@@ -35,9 +37,12 @@ fn Fn() {
 
 	assert_eq!(
 		Value["states"]["Classified"],
+
 		json!([
 			"CDP/switch",
+
 			"ExtHostRPC/unobservable",
+
 			"VSCodeAPI/policySkipped",
 		])
 	);
@@ -137,6 +142,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

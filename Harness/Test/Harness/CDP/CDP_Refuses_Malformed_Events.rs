@@ -8,6 +8,7 @@
 /// Proves `CDP::Fn` refuses an events document without `drained`.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().unwrap();
 
 	let Context = Events::Context::Struct {

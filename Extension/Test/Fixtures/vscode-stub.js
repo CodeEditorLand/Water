@@ -3,6 +3,7 @@
 // generated extension.js resolves `require("vscode")` against it.
 
 class Position {
+
 	constructor(line, character) {
 		this.line = line;
 
@@ -11,6 +12,7 @@ class Position {
 }
 
 class Range {
+
 	constructor(startLine, startCharacter, endLine, endCharacter) {
 		this.start = { character: startCharacter, line: startLine };
 
@@ -19,6 +21,7 @@ class Range {
 }
 
 class Location {
+
 	constructor(uri, position) {
 		this.uri = uri;
 
@@ -27,6 +30,7 @@ class Location {
 }
 
 class CancellationTokenSource {
+
 	constructor() {
 		this.token = {
 			isCancellationRequested: false,
@@ -39,12 +43,14 @@ class CancellationTokenSource {
 }
 
 class Disposable {
+
 	constructor(fn) {
 		this.dispose = fn;
 	}
 }
 
 const Uri = {
+
 	file(path) {
 		return { fsPath: path, path: path, scheme: "file" };
 	},
@@ -55,12 +61,14 @@ const Uri = {
 };
 
 const workspace = {
+
 	openTextDocument(uri) {
 		return Promise.resolve({ kind: "TextDocument", uri: uri });
 	},
 };
 
 module.exports = {
+
 	CancellationTokenSource,
 
 	Disposable,

@@ -2,6 +2,7 @@
 
 /// Applies `Patch` to the repository at `Repo` with git2 (never shell git).
 pub(in crate::Build) fn Fn(Repo:&Path, Patch:&Path) -> Result<(), String> {
+
 	let mut Repo =
 		git2::Repository::open(Repo).map_err(|Error| Error.to_string())?;
 
@@ -13,7 +14,9 @@ pub(in crate::Build) fn Fn(Repo:&Path, Patch:&Path) -> Result<(), String> {
 
 	Repo.apply(
 		&Diff,
+
 		git2::ApplyLocation::WorkDir,
+
 		Some(&mut git2::ApplyOptions::new()),
 	)
 	.map_err(|Error| Error.to_string())

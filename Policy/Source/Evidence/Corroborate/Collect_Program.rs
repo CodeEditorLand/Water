@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 pub(crate) fn Fn<'a>(Text:&'a str, Program:&Program<'a>) -> Vec<Evidence> {
+
 	let mut Collector = Collector { Text, Rows:Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
@@ -31,6 +32,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

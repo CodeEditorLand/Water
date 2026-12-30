@@ -8,22 +8,26 @@
 /// Asserts shared path helpers normalise, relate, strip suffixes and slug.
 #[test]
 fn Fn() {
+
 	let Root = std::path::Path::new("/tmp/water-root");
 
 	let File = Root.join("Configuration").join("Source").join("Map.rs");
 
 	assert_eq!(
 		SharedPath::Relative::Fn(Root, &File).as_deref(),
+
 		Some("Configuration/Source/Map.rs")
 	);
 
 	assert_eq!(
 		SharedPath::Relative::Fn(crate::Support::SharedPath_Root::Fn(), &File),
+
 		None
 	);
 
 	assert_eq!(
 		SharedPath::Relative_Or::Fn(Root, &File),
+
 		"Configuration/Source/Map.rs"
 	);
 
@@ -34,8 +38,10 @@ fn Fn() {
 	assert_eq!(
 		SharedPath::Slug::Fn(
 			"VSCodeAPI/workspace/openTextDocument",
+
 			&['/', '.', '$']
 		),
+
 		"VSCodeAPI_workspace_openTextDocument"
 	);
 }
@@ -43,6 +49,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -61,5 +68,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

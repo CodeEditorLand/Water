@@ -8,11 +8,16 @@
 /// `Route --WaterDir --Promote` parses the explicit promotion flag.
 #[test]
 fn Fn() {
+
 	let Parsed = Root::Struct::try_parse_from([
 		"Water",
+
 		"Route",
+
 		"--WaterDir",
+
 		"WaterDir",
+
 		"--Promote",
 	])
 	.expect("parse Route --Promote");
@@ -31,4 +36,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use clap::{CommandFactory, Parser};
+
 use LibraryWater::CLI::{Root, Verb};

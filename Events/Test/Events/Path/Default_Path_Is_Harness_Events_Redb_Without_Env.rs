@@ -7,11 +7,13 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().unwrap();
 
 	if Events::Ledger::Durable::Env::Fn().is_none() {
 		assert_eq!(
 			Path::Fn(Dir.path()),
+
 			Dir.path().join("Harness").join("Events.redb")
 		);
 	}

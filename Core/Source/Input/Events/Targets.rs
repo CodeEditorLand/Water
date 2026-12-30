@@ -12,6 +12,7 @@
 
 /// Sorted, deduplicated target URLs from the events metadata.
 pub fn Fn(Value:&Value) -> Vec<String> {
+
 	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Some(Targets) = Value.get("targets").and_then(Value::as_array) {
@@ -40,4 +41,5 @@ pub fn Fn(Value:&Value) -> Vec<String> {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::Value;

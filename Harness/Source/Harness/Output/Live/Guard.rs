@@ -7,6 +7,7 @@
 
 /// The running reader; `Stop` ends it and removes the socket.
 pub struct Struct {
+
 	pub(in crate::Harness::Output::Live) Sender:Option<watch::Sender<bool>>,
 
 	pub(in crate::Harness::Output::Live) Task:

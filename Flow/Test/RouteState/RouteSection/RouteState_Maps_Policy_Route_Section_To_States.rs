@@ -9,6 +9,7 @@
 /// sorted IDs, `routeCounts`, `inputs.Policy.routes` and per-state rows.
 #[test]
 fn Fn() {
+
 	let (_Temp, Dir) = crate::Support::Fixture::Fixture::Fn();
 
 	let Policy_Path = Dir.join("Policy.json");
@@ -17,11 +18,17 @@ fn Fn() {
 
 	let Wanted = [
 		"R2",
+
 		"R4",
+
 		"R17",
+
 		"Combination/Tauri/Static/CocoonNode/TauriIPC",
+
 		"Combination/Electron/Static/CocoonNode/TauriIPC",
+
 		"Profile/debug",
+
 		"Overlay/Bundled",
 	];
 
@@ -43,6 +50,7 @@ fn Fn() {
 
 	assert_eq!(
 		Value["routeCounts"],
+
 		json!({
 			"Classified": 3,
 			"DriverCandidate": 3,
@@ -68,6 +76,7 @@ fn Fn() {
 
 	assert!(
 		IDs.windows(2).all(|Pair| Pair[0] < Pair[1]),
+
 		"route rows must be sorted by unique ID: {IDs:?}"
 	);
 
@@ -100,11 +109,13 @@ fn Fn() {
 			.as_str()
 			.unwrap_or("")
 			.starts_with("Invalid_Route: "),
+
 		"{Invalid_Route}"
 	);
 
 	let Valid_Combination = crate::Support::Text::Route_Entry::Fn(
 		&Value,
+
 		"Combination/Tauri/Static/CocoonNode/TauriIPC",
 	);
 
@@ -114,6 +125,7 @@ fn Fn() {
 
 	let Invalid_Combination = crate::Support::Text::Route_Entry::Fn(
 		&Value,
+
 		"Combination/Electron/Static/CocoonNode/TauriIPC",
 	);
 
@@ -123,11 +135,13 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Route_Entry::Fn(&Value, "Profile/debug")["State"],
+
 		json!("DriverCandidate")
 	);
 
 	assert_eq!(
 		crate::Support::Text::Route_Entry::Fn(&Value, "Overlay/Bundled")["State"],
+
 		json!("DriverCandidate")
 	);
 
@@ -137,6 +151,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Hosted::JSON;
+
 use Flow::{Promotion, RouteState, RouteState::State::Enum as State};

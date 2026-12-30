@@ -13,6 +13,7 @@
 
 /// Syncs the journal when a store is open.
 pub fn Fn() -> Result<(), String> {
+
 	let mut Guard = super::Lock::Fn()?;
 
 	if let Some(Store) = Guard.Store.as_mut() {

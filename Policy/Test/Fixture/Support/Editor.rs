@@ -6,6 +6,7 @@
 //!   contract applies.
 
 pub fn Fn(Root:&Path) -> PathBuf {
+
 	let Editor = Root.join("Editor");
 
 	let Common = Editor.join("src/vs/workbench/api/common");
@@ -14,18 +15,21 @@ pub fn Fn(Root:&Path) -> PathBuf {
 
 	fs::write(
 		Common.join("extHost.protocol.ts"),
+
 		crate::Support::Fixture::Fn("extHost.protocol.ts"),
 	)
 	.expect("protocol");
 
 	fs::write(
 		Common.join("extHost.helper.ts"),
+
 		crate::Support::Fixture::Fn("extHost.helper.ts"),
 	)
 	.expect("helper");
 
 	fs::write(
 		Common.join("extHost.api.impl.ts"),
+
 		crate::Support::Fixture::Fn("extHost.api.impl.ts"),
 	)
 	.expect("api impl");
@@ -36,6 +40,7 @@ pub fn Fn(Root:&Path) -> PathBuf {
 
 	fs::write(
 		Actions.join("workspaceCommands.ts"),
+
 		crate::Support::Fixture::Fn("workspaceCommands.ts"),
 	)
 	.expect("workbench commands");

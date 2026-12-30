@@ -7,6 +7,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp root");
 
 	let Editor = crate::Support::Editor::Fn(Root.path());
@@ -19,6 +20,7 @@ fn Fn() {
 
 	crate::Support::Write_Events::Fn(
 		&First,
+
 		&format!(r#"{{"events":[{},{}]}}"#, Event_Pick, Event_Observed),
 	);
 
@@ -26,6 +28,7 @@ fn Fn() {
 
 	crate::Support::Write_Events::Fn(
 		&Second,
+
 		&format!(r#"{{"events":[{},{}]}}"#, Event_Observed, Event_Pick),
 	);
 
@@ -37,29 +40,35 @@ fn Fn() {
 
 	assert_eq!(
 		First_Value["surfaces"], Second_Value["surfaces"],
+
 		"surface classifications must be permutation invariant"
 	);
 
 	assert_eq!(
 		First_Value["counts"], Second_Value["counts"],
+
 		"counts must be permutation invariant"
 	);
 
 	assert_eq!(
 		crate::Support::Surface::Fn(
 			&First_Value,
+
 			"VSCodeAPI/workspace/observed"
 		)["Effect"]
 			.as_str(),
+
 		Some("Mutating")
 	);
 
 	assert_eq!(
 		crate::Support::Surface::Fn(
 			&Second_Value,
+
 			"VSCodeAPI/workspace/observed"
 		)["Effect"]
 			.as_str(),
+
 		Some("Mutating")
 	);
 }

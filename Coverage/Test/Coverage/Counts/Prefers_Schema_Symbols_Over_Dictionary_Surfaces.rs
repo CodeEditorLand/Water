@@ -9,6 +9,7 @@
 /// observed counts.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -17,6 +18,7 @@ fn Fn() {
 
 	JSON::Write::Fn(
 		&Dir.join("Dictionary.json"),
+
 		&json!({
 			"surfaces": [
 				"VSCodeAPI/languages/registerHoverProvider",
@@ -30,9 +32,12 @@ fn Fn() {
 
 	crate::Support::Fixture::Write_Events::Fn(
 		&Dir,
+
 		&[
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			"VSCodeAPI/tasks/fetchTasks",
+
 			"VSCodeAPI/tasks/fetchTasksExtra",
 		],
 	);
@@ -42,11 +47,13 @@ fn Fn() {
 
 	assert_eq!(
 		Value.pointer("/counts/declared").and_then(|Item| Item.as_u64()),
+
 		Some(6)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaDeclared").and_then(|Item| Item.as_u64()),
+
 		Some(4)
 	);
 
@@ -54,21 +61,25 @@ fn Fn() {
 		Value
 			.pointer("/counts/dictionaryDeclared")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/emitted").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/observed").and_then(|Item| Item.as_u64()),
+
 		Some(2)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/schemaObserved").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
@@ -76,26 +87,31 @@ fn Fn() {
 		Value
 			.pointer("/counts/dictionaryObserved")
 			.and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/unmatched").and_then(|Item| Item.as_u64()),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Value.pointer("/counts/gap").and_then(|Item| Item.as_u64()),
+
 		Some(4)
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/observed"),
+
 		vec!["VSCodeAPI/tasks/fetchTasks", "registerHoverProvider"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Value, "/unmatched"),
+
 		vec!["VSCodeAPI/tasks/fetchTasksExtra"]
 	);
 
@@ -104,34 +120,45 @@ fn Fn() {
 
 	let Dictionary:BBTreeSet<String> = BBTreeSet::from([
 		"VSCodeAPI/languages/registerHoverProvider".to_string(),
+
 		"VSCodeAPI/tasks/fetchTasks".to_string(),
+
 		"fetchTasks".to_string(),
 	]);
 
 	assert_eq!(
 		Coverage::Port::Normalize_Preferred::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
+
 			&Schema,
+
 			&Dictionary
 		),
+
 		Some("registerHoverProvider".to_string())
 	);
 
 	assert_eq!(
 		Coverage::Port::Normalize_Preferred::Fn(
 			"VSCodeAPI/tasks/fetchTasks",
+
 			&Schema,
+
 			&Dictionary
 		),
+
 		Some("VSCodeAPI/tasks/fetchTasks".to_string())
 	);
 
 	assert_eq!(
 		Coverage::Port::Normalize_Preferred::Fn(
 			"Other/fetchTasks",
+
 			&Schema,
+
 			&Dictionary
 		),
+
 		Some("fetchTasks".to_string())
 	);
 }
@@ -139,10 +166,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use tempfile::TempDir;
+
 use Coverage::Coverage;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

@@ -6,6 +6,7 @@
 //!   applies.
 
 pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> {
+
 	let Parsed = Parse_Editor(Editor)?;
 
 	Graph::Build::Fn(Graph::Input::Struct {
@@ -28,6 +29,7 @@ pub fn Fn(Editor:&Path) -> Result<Graph_Model, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::{Protocol, Protocol::Struct as Protocol_Struct};
 
 use crate::{

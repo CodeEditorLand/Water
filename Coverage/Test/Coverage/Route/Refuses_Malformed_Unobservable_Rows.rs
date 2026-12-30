@@ -8,6 +8,7 @@
 /// Checks refusals for malformed `Unobservable.json` shapes and rows.
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("temp dir");
 
 	let Dir = Root.path().join("Water");
@@ -30,6 +31,7 @@ fn Fn() {
 	// Non-array top-level shape.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!({
 			"Surface": "VSCodeAPI/tasks/fetchTasks",
 			"Witness": "witness"
@@ -42,12 +44,14 @@ fn Fn() {
 
 	assert!(
 		Error.contains("expected an array of unobservable rows"),
+
 		"unexpected error: {Error}"
 	);
 
 	// Row missing Surface.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Witness": "witness" }]),
 	)
 	.expect("write missing Surface row");
@@ -60,6 +64,7 @@ fn Fn() {
 	// Row with non-string Surface.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": 1, "Witness": "witness" }]),
 	)
 	.expect("write non-string Surface row");
@@ -72,6 +77,7 @@ fn Fn() {
 	// Row with empty Surface.
 	JSON::Write::Fn(
 		&Dir.join("Unobservable.json"),
+
 		&json!([{ "Surface": "   ", "Witness": "witness" }]),
 	)
 	.expect("write empty Surface row");
@@ -85,10 +91,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::json;
+
 use tempfile::TempDir;
+
 use Coverage::Coverage;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

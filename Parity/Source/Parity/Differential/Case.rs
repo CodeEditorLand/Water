@@ -7,6 +7,7 @@
 
 /// One deterministic sampled differential case reduced for receipt evidence.
 pub(in crate::Parity::Comparison::Differential) struct Struct {
+
 	pub(in crate::Parity::Comparison::Differential) Seed:u64,
 
 	pub(in crate::Parity::Comparison::Differential) Surface:String,

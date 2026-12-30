@@ -8,6 +8,7 @@
 /// Proves `Server::Target` ends in `Target/Microsoft/VSCode`.
 #[test]
 fn Fn() {
+
 	assert!(
 		Server::Tree::Target::Fn(Path::new("/rest"))
 			.ends_with("Target/Microsoft/VSCode")

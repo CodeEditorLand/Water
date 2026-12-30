@@ -12,6 +12,7 @@
 //! - `diagnostic_sink` always returns `Some`; the other methods add no policy.
 
 impl System for Struct {
+
 	fn fs(&self) -> Arc<dyn FS> { self.Inner.fs() }
 
 	fn default_library_path(&self) -> &str { self.Inner.default_library_path() }

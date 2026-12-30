@@ -6,8 +6,10 @@
 //!   contract applies.
 
 pub(in crate::Source::Graph) fn Fn(Name:&str) -> bool {
+
 	matches!(
 		Name,
+
 		"Promise"
 			| "Object"
 			| "Array"
@@ -50,6 +52,7 @@ pub(in crate::Source::Graph) fn Fn(Name:&str) -> bool {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,

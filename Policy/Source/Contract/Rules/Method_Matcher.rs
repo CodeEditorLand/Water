@@ -6,6 +6,7 @@
 //!   contract applies.
 
 pub(in crate::Contract::Rules) fn Fn(Name:&str) -> Matcher {
+
 	Matcher {
 		Channel:None,
 

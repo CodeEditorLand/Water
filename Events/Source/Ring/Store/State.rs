@@ -11,6 +11,7 @@
 
 /// The store state: ordered rows, next sequence, current count.
 pub struct Struct {
+
 	/// Rows keyed by sequence.
 	pub Map:BBTreeMap<u64, crate::Record::Row::Struct>,
 

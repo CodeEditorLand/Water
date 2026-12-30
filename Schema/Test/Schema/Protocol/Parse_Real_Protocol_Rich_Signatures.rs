@@ -10,11 +10,13 @@
 /// event/register flags, returns and type-reference names.
 #[test]
 fn Fn() {
+
 	let Text = std::fs::read_to_string(crate::Support::Real_Protocol::Fn())
 		.expect("vendored extHost.protocol.ts readable");
 
 	let Protocol = Schema::Protocol::Parse::Parse::Fn(
 		&Text,
+
 		&crate::Support::Real_Protocol::Fn(),
 	)
 	.expect("vendored extHost.protocol.ts parses");
@@ -37,6 +39,7 @@ fn Fn() {
 
 	assert_eq!(
 		Execute.Params,
+
 		vec![
 			Schema::Protocol::Shape::Param_Signature::Struct {
 				Name:"id".to_string(),
@@ -44,16 +47,19 @@ fn Fn() {
 				Optional:false,
 				Rest:false,
 			},
+
 			Schema::Protocol::Shape::Param_Signature::Struct {
 				Name:"args".to_string(),
 				Type:concat!(
 					"unknown[] | ",
+
 					"SerializableObjectWithBuffers<unknown[]>"
 				)
 				.to_string(),
 				Optional:false,
 				Rest:false,
 			},
+
 			Schema::Protocol::Shape::Param_Signature::Struct {
 				Name:"retry".to_string(),
 				Type:"boolean".to_string(),
@@ -65,6 +71,7 @@ fn Fn() {
 
 	assert_eq!(
 		Execute.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
+
 		vec!["SerializableObjectWithBuffers"]
 	);
 
@@ -72,6 +79,7 @@ fn Fn() {
 
 	assert_eq!(
 		Execute.Return_Names.iter().map(String::as_str).collect::<Vec<_>>(),
+
 		vec!["Promise"]
 	);
 
@@ -151,8 +159,10 @@ fn Fn() {
 
 	assert_eq!(
 		Log.Type_Params,
+
 		vec![
 			"E extends ClassifiedEvent<OmitMetadata<T>> = never".to_string(),
+
 			"T extends IGDPRProperty = never".to_string(),
 		]
 	);
@@ -175,6 +185,7 @@ fn Fn() {
 
 	assert_eq!(
 		Log.Param_Types.iter().map(String::as_str).collect::<Vec<_>>(),
+
 		vec!["E", "StrictPropertyCheck", "T"]
 	);
 

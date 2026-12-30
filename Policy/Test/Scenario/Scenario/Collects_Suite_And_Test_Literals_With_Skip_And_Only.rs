@@ -9,6 +9,7 @@
 /// dynamic-title exclusion.
 #[test]
 fn Fn() {
+
 	let Source = "\
 suite('Alpha', () => {
 	test('runs', () => {});
@@ -38,10 +39,15 @@ test('concat' + 'x', () => {});
 		.map(|Row| {
 			(
 				Row.Kind.as_str(),
+
 				Row.Name.as_str(),
+
 				Row.Skip,
+
 				Row.Only,
+
 				Row.Line,
+
 				Row.Column,
 			)
 		})
@@ -49,13 +55,20 @@ test('concat' + 'x', () => {});
 
 	assert_eq!(
 		Summary,
+
 		vec![
 			("suite", "Alpha", false, false, 1, 1),
+
 			("test", "runs", false, false, 2, 2),
+
 			("test", "skipped", true, false, 3, 2),
+
 			("test", "focused", false, true, 4, 2),
+
 			("suite", "Beta", true, false, 7, 1),
+
 			("test", "Gamma", false, false, 9, 1),
+
 			("test", "Delta", false, false, 11, 1),
 		]
 	);
@@ -73,6 +86,7 @@ test('concat' + 'x', () => {});
 
 		assert!(
 			Slice.starts_with("suite") || Slice.starts_with("test"),
+
 			"unexpected span text: {Slice}"
 		);
 
@@ -83,17 +97,20 @@ test('concat' + 'x', () => {});
 
 		assert_eq!(
 			Row.Column,
+
 			Prefix
 				.rsplit('\n')
 				.next()
 				.map(|Each| Each.chars().count() + 1)
 				.unwrap_or(1),
+
 			"column drifted"
 		);
 	}
 
 	assert_eq!(
 		Rows,
+
 		Policy::Scenario::Fn::Fn(&Editor).expect("second scenarios")
 	);
 }

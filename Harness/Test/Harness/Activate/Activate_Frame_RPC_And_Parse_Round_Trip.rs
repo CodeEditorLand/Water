@@ -9,10 +9,14 @@
 /// reply values round-trip.
 #[test]
 fn Fn() {
+
 	let Frame = Activate::Protocol::Frame::Fn(
 		Activate::Contract::Regular::Const,
+
 		7,
+
 		3,
+
 		b"hi",
 	);
 
@@ -26,6 +30,7 @@ fn Fn() {
 
 	assert_eq!(
 		u32::from_be_bytes([Frame[9], Frame[10], Frame[11], Frame[12]]),
+
 		2
 	);
 
@@ -33,8 +38,11 @@ fn Fn() {
 
 	let Body = Activate::Protocol::RPC_Request::Fn(
 		4,
+
 		Activate::Contract::ExtHostWorkspace::Const,
+
 		"$initializeWorkspace",
+
 		&Activate::Data::Workspace_Args::Fn(),
 	);
 
@@ -62,31 +70,37 @@ fn Fn() {
 
 	assert_eq!(
 		Activate::Protocol::Reply_For::Fn("$initializeExtensionStorage"),
+
 		serde_json::json!(null)
 	);
 
 	assert_eq!(
 		Activate::Protocol::Reply_For::Fn("$showOpenDialog"),
+
 		serde_json::json!(null)
 	);
 
 	assert_eq!(
 		Activate::Protocol::Reply_For::Fn("$showSaveDialog"),
+
 		serde_json::json!(null)
 	);
 
 	assert_eq!(
 		Activate::Protocol::Reply_For::Fn("$checkExists"),
+
 		serde_json::json!(false)
 	);
 
 	assert_eq!(
 		Activate::Protocol::Reply_For::Fn("$getKeys"),
+
 		serde_json::json!([])
 	);
 
 	assert_eq!(
 		Activate::Protocol::Reply_For::Fn("$anythingElse"),
+
 		serde_json::json!(null)
 	);
 }

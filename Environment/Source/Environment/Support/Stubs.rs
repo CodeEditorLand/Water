@@ -12,6 +12,7 @@
 
 /// Type declarations stubbed for the `development` environment.
 pub(in super::super) fn Fn() -> &'static str {
+
 	"declare module \"electron\";\ndeclare module \"original-fs\";\ndeclare \
 	 namespace Electron { type CrossProcessExports = any; }\n"
 }

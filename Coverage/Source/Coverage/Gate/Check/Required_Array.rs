@@ -19,9 +19,11 @@ pub(super) fn Fn<'A>(
 
 	Path:&Path,
 ) -> Result<&'A Vec<Value>, String> {
+
 	Value.pointer(Pointer).and_then(Value::as_array).ok_or_else(|| {
 		format!(
 			"Coverage_Invalid: {}: `{Pointer}` is missing or not an array",
+
 			Path.display()
 		)
 	})

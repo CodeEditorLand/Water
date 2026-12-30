@@ -11,6 +11,7 @@ pub(in crate::Parity::Comparison::Differential) fn Fn(
 
 	Row:Option<&Row>,
 ) -> String {
+
 	match Row {
 		Some(Item) => format!("{}>{}>{}", Surface, Item.Provider, Item.Tile),
 

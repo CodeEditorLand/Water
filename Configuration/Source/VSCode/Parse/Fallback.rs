@@ -20,12 +20,18 @@ pub(super) fn Fn(
 ) -> Result<
 	(
 		Schema::Schema::Inventory::Dts::Struct,
+
 		Vec<Schema::Schema::Shape::Method::Struct>,
+
 		Vec<Schema::Schema::API::Struct>,
+
 		Schema::Schema::Inventory::Protocol::Struct,
 	),
+
 	String,
+
 > {
+
 	let DtsPath = Repo.join("src/vscode-dts/vscode.d.ts");
 
 	let DtsText = Hosted::File::Read::Fn(&DtsPath)
@@ -73,10 +79,14 @@ pub(super) fn Fn(
 
 	Ok((
 		Dts,
+
 		Methods,
+
 		API,
+
 		Schema::Schema::Inventory::Parse::Protocol::Fn(
 			&ProtocolText,
+
 			&ProtocolPath,
 		)?,
 	))

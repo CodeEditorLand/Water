@@ -18,6 +18,7 @@
 /// One promoter rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Pattern: exact port id or prefix ending in `*`.
 	pub Match:String,
 

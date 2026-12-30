@@ -8,6 +8,7 @@
 pub(in crate::RouteState) fn Fn(
 	Target:&Path,
 ) -> Result<(BBTreeMap<String, String>, bool), String> {
+
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Path = Target.join("Unobservable.json");
@@ -23,6 +24,7 @@ pub(in crate::RouteState) fn Fn(
 	let Some(Rows) = Value.as_array() else {
 		return Err(format!(
 			"RouteState refused: {}: expected an array of unobservable rows",
+
 			Path.display()
 		));
 	};
@@ -37,10 +39,12 @@ pub(in crate::RouteState) fn Fn(
 						"RouteState refused: {}: unobservable row {} missing \
 					 non-empty string `Surface`",
 						Path.display(),
+
 						Index
 					)
 				})?
 				.to_string(),
+
 			Row.get("Witness")
 				.and_then(|Item| Item.as_str())
 				.filter(|Item| !Item.trim().is_empty())
@@ -49,6 +53,7 @@ pub(in crate::RouteState) fn Fn(
 						"RouteState refused: {}: unobservable row {} missing \
 					 non-empty string `Witness`",
 						Path.display(),
+
 						Index
 					)
 				})?
@@ -62,6 +67,7 @@ pub(in crate::RouteState) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use crate::RouteState::{

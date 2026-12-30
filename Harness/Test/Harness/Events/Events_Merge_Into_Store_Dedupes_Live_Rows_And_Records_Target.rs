@@ -8,6 +8,7 @@
 /// session and persists across reopen.
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().unwrap();
 
 	let File = Dir.path().join("Events.redb");
@@ -22,6 +23,7 @@ fn Fn() {
 	Store
 		.Append(
 			Live,
+
 			&[Events::Record::Row::Struct::From_Value(
 				&crate::Support::EventRow::Fn("Live", 9),
 			)
@@ -31,8 +33,10 @@ fn Fn() {
 
 	let Drained = vec![(
 		"ws://target/1".to_string(),
+
 		serde_json::to_string(&vec![
 			crate::Support::EventRow::Fn("Live", 9),
+
 			crate::Support::EventRow::Fn("OnlyDrain", 9),
 		])
 		.unwrap(),
@@ -40,8 +44,11 @@ fn Fn() {
 
 	Harness_Events::Merge::Fn(
 		&mut Store,
+
 		None,
+
 		&vec!["ws://target/1".to_string()],
+
 		&Drained,
 	)
 	.unwrap();
@@ -69,6 +76,7 @@ fn Fn() {
 		Events::Ledger::Durable::Store::Struct::Open(&File)
 			.unwrap()
 			.Count_All(),
+
 		2
 	);
 }

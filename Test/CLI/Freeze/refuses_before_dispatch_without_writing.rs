@@ -9,6 +9,7 @@
 /// ledger directory.
 #[tokio::test]
 async fn Fn() {
+
 	let Nonce = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Each| Each.as_nanos())
@@ -31,6 +32,7 @@ async fn Fn() {
 
 			Check:false,
 		},
+
 		Verb::Enum::Flow {
 			Editor:Editor.clone(),
 
@@ -40,6 +42,7 @@ async fn Fn() {
 
 			Live:false,
 		},
+
 		Verb::Enum::Harness {
 			Editor:Editor.clone(),
 
@@ -59,6 +62,7 @@ async fn Fn() {
 
 	assert!(
 		!Root.exists(),
+
 		"frozen verbs must not create any ledger or generated tree"
 	);
 }

@@ -28,6 +28,7 @@
 /// Returns `ExtHost_Prepare_Failed: <message>` when the stale `vsda.disabled`
 /// directory cannot be removed or the rename fails.
 pub fn Disable_Stub_Vsda(ServerRoot:&Path) -> Result<(), String> {
+
 	let Modules = ServerRoot.join("node_modules");
 
 	let Vsda = Modules.join("vsda");
@@ -56,6 +57,7 @@ pub fn Disable_Stub_Vsda(ServerRoot:&Path) -> Result<(), String> {
 
 	Hosted::BestEffort_Stderr!(
 		"disabled stub vsda module at {}",
+
 		Vsda.display()
 	);
 

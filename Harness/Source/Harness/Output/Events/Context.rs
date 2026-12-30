@@ -7,6 +7,7 @@
 
 /// The run facts recorded beside the events.
 pub struct Struct<'a> {
+
 	/// The VS Code checkout the run used.
 	pub Editor:&'a Path,
 

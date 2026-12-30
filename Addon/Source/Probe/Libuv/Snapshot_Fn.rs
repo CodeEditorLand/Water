@@ -15,6 +15,7 @@
 /// Records one `Libuv/handles` row when armed and returns the handle count.
 #[napi(js_name = "uv_snapshot")]
 pub fn Fn() -> napi::Result<u32> {
+
 	let Current = super::Collect::Fn();
 
 	let Count = Current.Handles.len() as u32;
@@ -27,12 +28,15 @@ pub fn Fn() -> napi::Result<u32> {
 
 	crate::Probe::Native::Record::Fn(
 		"Libuv/handles",
+
 		&Args,
+
 		&(if Current.Available {
 			format!("alive={},now={}", i32::from(Current.Alive), Current.Now)
 		} else {
 			String::new()
 		}),
+
 		false,
 	)
 	.map_err(napi::Error::from_reason)?;

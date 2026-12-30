@@ -16,6 +16,7 @@
 //!   branches; their rows are preserved so no configuration is discarded.
 
 pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
+
 	struct Named {
 		ID:&'static str,
 
@@ -57,6 +58,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R1, §8 verified",
 			},
+
 			Named {
 				ID:"R2",
 
@@ -76,6 +78,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R2, §8 verified",
 			},
+
 			Named {
 				ID:"R3",
 
@@ -96,6 +99,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 preserved)",
 				Evidence:"Route-Matrix-2026-12-18.md §2 R3, §8 verified",
 			},
+
 			Named {
 				ID:"R4",
 
@@ -115,6 +119,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 not wired in Mountain",
 				Evidence:"Route-Matrix-2026-12-18.md §2 R4, §8",
 			},
+
 			Named {
 				ID:"R5",
 
@@ -134,6 +139,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R5, §8",
 			},
+
 			Named {
 				ID:"R6",
 
@@ -153,6 +159,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R6",
 			},
+
 			Named {
 				ID:"R7",
 
@@ -172,6 +179,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 target",
 				Evidence:"Route-Matrix-2026-12-18.md §2 R7, §8",
 			},
+
 			Named {
 				ID:"R8",
 
@@ -191,6 +199,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §2 R8",
 			},
+
 			Named {
 				ID:"R9",
 
@@ -210,6 +219,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 isolation",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R9",
 			},
+
 			Named {
 				ID:"R10",
 
@@ -229,6 +239,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §6 R10, §8",
 			},
+
 			Named {
 				ID:"R11",
 
@@ -248,6 +259,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 not wired",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R11",
 			},
+
 			Named {
 				ID:"R12",
 
@@ -267,6 +279,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §6 R12, §8",
 			},
+
 			Named {
 				ID:"R13",
 
@@ -286,6 +299,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §6 R13",
 			},
+
 			Named {
 				ID:"R14",
 
@@ -305,6 +319,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 not implemented",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R14",
 			},
+
 			Named {
 				ID:"R15",
 
@@ -324,6 +339,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 legacy WS direct",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R15, §8",
 			},
+
 			Named {
 				ID:"R16",
 
@@ -343,6 +359,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 not wired",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R16",
 			},
+
 			Named {
 				ID:"R17",
 
@@ -362,6 +379,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 Transport=ServerWS",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R17; §4 invariants",
 			},
+
 			Named {
 				ID:"R18",
 
@@ -381,6 +399,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 unfinished",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R18",
 			},
+
 			Named {
 				ID:"R19",
 
@@ -400,6 +419,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 docs/preview/disabled mode",
 				Evidence:"Route-Matrix-2026-12-18.md §6 R19, §8",
 			},
+
 			Named {
 				ID:"R20",
 
@@ -419,6 +439,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Route-Matrix-2026-12-18.md §6 R20, §8",
 			},
+
 			Named {
 				ID:"R21",
 
@@ -438,6 +459,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R21",
 			},
+
 			Named {
 				ID:"R22",
 
@@ -457,6 +479,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R22",
 			},
+
 			Named {
 				ID:"R23",
 
@@ -476,6 +499,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 not wired",
 				Evidence:"Variants-2026-12-18.md §3 R23",
 			},
+
 			Named {
 				ID:"R24",
 
@@ -495,6 +519,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 hop variants; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R24",
 			},
+
 			Named {
 				ID:"R25",
 
@@ -514,6 +539,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R25",
 			},
+
 			Named {
 				ID:"R26",
 
@@ -533,6 +559,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 IMainProcessService/ChannelClient framing; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R26",
 			},
+
 			Named {
 				ID:"R27",
 
@@ -552,6 +579,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R27",
 			},
+
 			Named {
 				ID:"R28",
 
@@ -571,6 +599,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 wired",
 				Evidence:"Variants-2026-12-18.md §3 R28",
 			},
+
 			Named {
 				ID:"R29",
 
@@ -590,6 +619,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 simultaneously; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R29",
 			},
+
 			Named {
 				ID:"R30",
 
@@ -609,6 +639,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 Cocoon; embedded incomplete",
 				Evidence:"Variants-2026-12-18.md §3 R30; Monitor-Build-Organization.md",
 			},
+
 			Named {
 				ID:"R31",
 
@@ -628,6 +659,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R31",
 			},
+
 			Named {
 				ID:"R32",
 
@@ -647,6 +679,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R32",
 			},
+
 			Named {
 				ID:"R33",
 
@@ -666,6 +699,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 or shell; route smoke gate pending",
 				Evidence:"Variants-2026-12-18.md §3 R33",
 			},
+
 			Named {
 				ID:"R34",
 
@@ -685,6 +719,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 not wired",
 				Evidence:"Variants-2026-12-18.md §3 R34",
 			},
+
 			Named {
 				ID:"R35",
 
@@ -704,6 +739,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 server/Cocoon/Mountain; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R35",
 			},
+
 			Named {
 				ID:"R36",
 
@@ -723,6 +759,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 
 				Evidence:"Variants-2026-12-18.md §3 R36",
 			},
+
 			Named {
 				ID:"R37",
 
@@ -742,6 +779,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 concurrently; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R37",
 			},
+
 			Named {
 				ID:"R38",
 
@@ -761,6 +799,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 local Mountain only shell",
 				Evidence:"Variants-2026-12-18.md §3 R38",
 			},
+
 			Named {
 				ID:"R39",
 
@@ -780,6 +819,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 Tauri embedded payload; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R39",
 			},
+
 			Named {
 				ID:"R40",
 
@@ -799,6 +839,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 ExtensionHostWorker; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R40",
 			},
+
 			Named {
 				ID:"R41",
 
@@ -818,6 +859,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 			 Mountain reload; not wired",
 				Evidence:"Variants-2026-12-18.md §3 R41",
 			},
+
 			Named {
 				ID:"R42",
 
@@ -838,6 +880,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 				Evidence:"Route-Matrix-2026-12-18.md §8 R3 shim verified with \
 			 fixture; Variants R42",
 			},
+
 			Named {
 				ID:"R43",
 
@@ -881,6 +924,7 @@ pub(in crate::Surface::RouteRecord) fn Fn() -> Vec<Row> {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::Surface::RouteRecord::{

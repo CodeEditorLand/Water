@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 impl Drop for Struct {
+
 	fn drop(&mut self) { self.Stop(); }
 }
 

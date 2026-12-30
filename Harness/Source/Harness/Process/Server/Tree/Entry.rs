@@ -12,6 +12,7 @@
 /// Returns `Server_Entry_Missing` when neither `serve.js` nor
 /// `out/server-main.js` is a file.
 pub fn Fn(ServerRoot:&Path) -> Result<String, String> {
+
 	for Relative in ["serve.js", "out/server-main.js"] {
 		if ServerRoot.join(Relative).is_file() {
 			return Ok(Relative.to_string());

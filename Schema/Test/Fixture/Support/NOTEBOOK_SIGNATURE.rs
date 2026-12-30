@@ -8,5 +8,6 @@
 /// Exact `setNotebookTypeResolver` signature expected in the fixture.
 pub const Const:&str = concat!(
 	"setNotebookTypeResolver(resolver: ",
+
 	"NotebookInfoResolver | undefined): void"
 );

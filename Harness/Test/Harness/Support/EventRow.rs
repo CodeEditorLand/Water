@@ -7,6 +7,7 @@
 
 /// Builds one serialized event row for store tests.
 pub fn Fn(Port:&str, PID:u32) -> serde_json::Value {
+
 	serde_json::json!({
 		"ArgsBytes": 1,
 		"DurationMS": 1,

@@ -15,10 +15,12 @@ pub fn Fn(
 
 	Dictionary:&BBTreeSet<Surface::Type>,
 ) -> BBTreeSet<Surface::Type> {
+
 	super::Union::Fn(&crate::Surface::Schema::Declared::Fn(Model), Dictionary)
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Schema::Schema::Shape::Model::Struct as Model;
 
 use crate::Surface::Identity::Surface;

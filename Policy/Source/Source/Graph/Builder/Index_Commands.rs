@@ -6,6 +6,7 @@
 //!   router contract applies.
 
 impl Struct {
+
 	pub(in crate::Source::Graph) fn Index_Commands(&mut self) {
 		let Commands = self.Commands.clone();
 
@@ -14,6 +15,7 @@ impl Struct {
 
 			self.Graph.Symbols.insert(
 				Command_Node.clone(),
+
 				Symbol {
 					ID:Command_Node.clone(),
 					Module:Registration.Module.clone(),
@@ -31,6 +33,7 @@ impl Struct {
 				Command_Handler::Inline(Function) => {
 					let ID = format!(
 						"{}#Command:{}",
+
 						Registration.Module, Registration.ID
 					);
 
@@ -47,6 +50,7 @@ impl Struct {
 
 					self.Graph.Symbols.insert(
 						ID.clone(),
+
 						Symbol {
 							ID:ID.clone(),
 							Module:Registration.Module.clone(),
@@ -70,6 +74,7 @@ impl Struct {
 							.or_default()
 							.insert(format!(
 								"Command_Handler_Missing: {} -> {}",
+
 								Registration.ID, Name
 							));
 
@@ -90,6 +95,7 @@ impl Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Schema::Schema::Protocol::{
 	Shape::Host_Method::Struct as Host_Method,
 	Struct as Protocol,
@@ -135,4 +141,5 @@ use crate::{
 		},
 	},
 };
+
 use super::Struct;

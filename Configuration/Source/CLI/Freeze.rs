@@ -21,6 +21,7 @@
 //!   operators invoke; refusing before dispatch keeps `Element/Water/Target`
 //!   ledgers and the committed generated trees read-only during the migration.
 pub fn Check(Verb:&Enum) -> Result<(), String> {
+
 	match Verb {
 		Enum::Emit { Check: true, .. } => Ok(()),
 

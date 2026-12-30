@@ -42,6 +42,7 @@ mod Emit_Check;
 ///
 /// Returns the selected verb's error message.
 pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+
 	if let Some(Current) = Verb.as_ref() {
 		crate::CLI::Freeze::Check(Current)?;
 	}
@@ -66,12 +67,19 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						"tiles={} active={} clones={} gap={} profiles={} \
 						 events={} receipts={} layers={}",
 						Report.Tile,
+
 						Report.Active,
+
 						Report.Clone,
+
 						Report.Gap,
+
 						Report.Profile,
+
 						Report.Events,
+
 						Report.Receipt,
+
 						Report.Layer
 					);
 
@@ -82,6 +90,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 					for Item in Files {
 						println!(
 							"  {}",
+
 							Item.strip_prefix(&Root).unwrap_or(&Item).display()
 						);
 					}
@@ -101,7 +110,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 			match Shock::Shock::Multi::Fn(
 				&crate::Target::Fn(&TargetArg),
+
 				&Dir,
+
 				&Probe,
 			)
 			.await
@@ -121,6 +132,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Some(Enum::Switch { Target: TargetArg, Mode }) => {
 			match Shock::Shock::Switch::Multi::Fn(
 				&crate::Target::Fn(&TargetArg),
+
 				&Mode,
 			)
 			.await
@@ -146,7 +158,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				Ok(Count) => {
 					println!(
 						"mapped {} surface(s) -> {}/Map/Mountain.json",
+
 						Count,
+
 						WaterDir.display()
 					);
 
@@ -164,6 +178,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						"augmented dictionary to {} surface(s) -> \
 						 {}/Dictionary.json",
 						Count,
+
 						WaterDir.display()
 					);
 
@@ -181,6 +196,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						"surface table {} row(s) -> \
 						 {}/SurfaceTable.json",
 						Count,
+
 						WaterDir.display()
 					);
 
@@ -200,8 +216,11 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						Ok(Count) => {
 							println!(
 								"emitted {} file(s) -> {}/{}",
+
 								Count,
+
 								Mountain.display(),
+
 								Emit::Tree::For::Fn("Mountain")
 									.map(|Contract| Contract.Generated)
 									.unwrap_or("Configuration/Generated/Water")
@@ -221,8 +240,11 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				Ok(Count) => {
 					println!(
 						"environment {} -> {} ({} packages)",
+
 						Role,
+
 						Out.display(),
+
 						Count
 					);
 
@@ -248,7 +270,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				Err(Output) => {
 					Err(format!(
 						"typecheck refused: {}: {}",
+
 						Dir.display(),
+
 						Output
 					))
 				},
@@ -274,13 +298,17 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 			match Schema::Schema::Operation::Fn::Fn(
 				&LanguageFeatures,
+
 				&ExtHost,
+
 				&WaterDir,
 			) {
 				Ok(Count) => {
 					println!(
 						"schema {} declaration(s) -> {}/Schema.json",
+
 						Count,
+
 						WaterDir.display()
 					);
 
@@ -308,9 +336,13 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						"coverage declared={} emitted={} observed={} gap={} \
 						 -> {}/Coverage.json",
 						Field("declared"),
+
 						Field("emitted"),
+
 						Field("observed"),
+
 						Field("gap"),
+
 						WaterDir.display()
 					);
 
@@ -337,9 +369,13 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							 total {} -> {}/RouteState.json",
 							Hosted::JSON::Field::Str::Fn(&Value, "gate")
 								.unwrap_or(""),
+
 							Field("promoted"),
+
 							Field("productTile"),
+
 							Field("total"),
+
 							WaterDir.display()
 						);
 
@@ -366,7 +402,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				Ok(Value) => {
 					println!(
 						"corroboration {} row(s) -> {}/Corroboration.json",
+
 						Value.as_array().map(|Items| Items.len()).unwrap_or(0),
+
 						WaterDir.display()
 					);
 
@@ -395,12 +433,19 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						 Classified {} Corroborated {} ProductTile {} Gap {} \
 						 -> {}/RouteState.json",
 						Field("total"),
+
 						Field("DriverCandidate"),
+
 						Field("Observed"),
+
 						Field("Classified"),
+
 						Field("Corroborated"),
+
 						Field("ProductTile"),
+
 						Field("Gap"),
+
 						WaterDir.display()
 					);
 
@@ -429,13 +474,21 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						 invalid {} gate {} profiles {} overlays {} -> \
 						 {}/Routes.json",
 						Field("total"),
+
 						Field("routes"),
+
 						Field("combinations"),
+
 						Field("valid"),
+
 						Field("invalid"),
+
 						Field("gate"),
+
 						Field("profiles"),
+
 						Field("overlays"),
+
 						WaterDir.display()
 					);
 
@@ -464,11 +517,17 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						 declared_only={} unmatched={} artifacts={} -> \
 						 {}/Reverse.json",
 						Field("declared"),
+
 						Field("observed"),
+
 						Field("emitted"),
+
 						Field("declared_only"),
+
 						Field("unmatched"),
+
 						Field("artifacts"),
+
 						WaterDir.display()
 					);
 
@@ -496,11 +555,17 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						"parity declared={} observed={} unexercised={} \
 						 match={} mismatch={} expected={} -> {}/Parity.json",
 						Field("declared"),
+
 						Field("observed"),
+
 						Field("unexercised"),
+
 						Field("match"),
+
 						Field("mismatch"),
+
 						Field("expected"),
+
 						WaterDir.display()
 					);
 
@@ -537,10 +602,15 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							.get("stable")
 							.and_then(|Item| Item.as_bool())
 							.unwrap_or(false),
+
 						Passes.len(),
+
 						MaxPasses,
+
 						Live,
+
 						Digest,
+
 						WaterDir.display()
 					);
 
@@ -572,13 +642,21 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							 observed={} gap={} parity match={} mismatch={} \
 							 expected={} unexercised={}",
 							Number,
+
 							Digest,
+
 							Field(&Coverage, "declared"),
+
 							Field(&Coverage, "observed"),
+
 							Field(&Coverage, "gap"),
+
 							Field(&Parity, "match"),
+
 							Field(&Parity, "mismatch"),
+
 							Field(&Parity, "expected"),
+
 							Field(&Parity, "unexercised")
 						);
 
@@ -589,8 +667,11 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 							println!(
 								"  pass {} live events={} exit={}",
+
 								Number,
+
 								Field(Live_Item, "events"),
+
 								Exit
 							);
 						}
@@ -619,8 +700,11 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 					println!(
 						"selfcheck ok={} checks={} -> {}/Selfcheck.json",
+
 						Ok_Flag,
+
 						Checks.len(),
+
 						WaterDir.display()
 					);
 
@@ -634,6 +718,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 						println!(
 							"  [{}] {}: {}",
+
 							if Item
 								.get("ok")
 								.and_then(|Item| Item.as_bool())
@@ -643,7 +728,9 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							} else {
 								"fail"
 							},
+
 							Name,
+
 							Detail
 						);
 					}
@@ -669,8 +756,10 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 				Ok(Value) => {
 					println!(
 						"docs digest={} -> {}/GOALS.md",
+
 						Hosted::JSON::Field::Str::Fn(&Value, "digest")
 							.unwrap_or(""),
+
 						DocsDir.display()
 					);
 
@@ -691,6 +780,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							Ok(()) => {
 								println!(
 									"node checkout reset: {}",
+
 									Repo.display()
 								);
 							},
@@ -698,6 +788,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							Err(Error) => {
 								return Err(format!(
 									"Node reset refused: {}",
+
 									Error
 								));
 							},
@@ -736,6 +827,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						Ok(()) => {
 							println!(
 								"{}",
+
 								serde_json::json!({
 									"events": Count,
 									"eventsPath": Path.to_string_lossy(),
@@ -751,6 +843,7 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						Err(Error) => {
 							Err(format!(
 								"Harness refused: Events_Write_Failed: {}",
+
 								Error
 							))
 						},
@@ -800,8 +893,11 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 							.get("total")
 							.and_then(|Item| Item.as_u64())
 							.unwrap_or(0),
+
 						Effects,
+
 						Strategies,
+
 						Out.display()
 					);
 
@@ -830,17 +926,29 @@ pub async fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 						 corroboration={} diagnostics={} executed={} files/{} suites/{} \
 						 tests ({} passed, {} failed, {} skipped) -> {}/Oracle.json",
 						Field("scenarios"),
+
 						Field("suites"),
+
 						Field("tests"),
+
 						Field("files"),
+
 						Field("corroboration"),
+
 						Field("diagnostics"),
+
 						Field("executedFiles"),
+
 						Field("executedSuites"),
+
 						Field("executedTests"),
+
 						Field("executedPassed"),
+
 						Field("executedFailed"),
+
 						Field("executedSkipped"),
+
 						WaterDir.display()
 					);
 

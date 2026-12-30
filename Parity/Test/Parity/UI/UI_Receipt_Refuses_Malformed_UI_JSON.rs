@@ -9,6 +9,7 @@
 /// path-prefixed error.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
@@ -18,6 +19,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[json!({
 			"Args": "command:water.alpha",
 			"ArgsBytes": 18,
@@ -37,6 +39,7 @@ fn Fn() {
 
 	assert!(
 		Error.starts_with(&Dir.join("UI.json").display().to_string()),
+
 		"error names UI.json path: {Error}"
 	);
 }
@@ -44,10 +47,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

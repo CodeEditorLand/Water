@@ -7,6 +7,7 @@
 //!   proxy bindings and variable initializer shapes.
 
 pub fn Fn(Text:&str, Relative_Path:&str) -> Result<Module, String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed =
@@ -18,7 +19,9 @@ pub fn Fn(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 
 		return Err(format!(
 			"{}: parse errors: {}",
+
 			Relative_Path,
+
 			Errors.join("; ")
 		));
 	}
@@ -37,6 +40,7 @@ pub fn Fn(Text:&str, Relative_Path:&str) -> Result<Module, String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -75,6 +79,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

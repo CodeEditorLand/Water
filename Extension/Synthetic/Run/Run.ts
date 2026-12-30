@@ -22,6 +22,7 @@ async function __WaterSyntheticCall(
 
 	Invoke: () => any,
 ): Promise<any> {
+
 	const Result = { DurationMS: 0, Error: "", Ok: false, Surface: Surface };
 
 	const Start = Date.now();
@@ -67,6 +68,7 @@ function __WaterSyntheticRecord(
 
 	DurationMS: number,
 ): void {
+
 	const Native = globalThis.__WaterNative;
 
 	if (Native && typeof Native.record === "function") {
@@ -94,6 +96,7 @@ function __WaterSyntheticRecord(
 
 /** Run every synthetic method once and return the ok/failed summary. */
 async function __WaterSyntheticRun(): Promise<any> {
+
 	const Results = [];
 
 	for (const Method of __WaterSyntheticMethods) {

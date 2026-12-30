@@ -7,6 +7,7 @@
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Struct {
+
 	/// Module specifier as written in the source.
 	pub Source:String,
 
@@ -21,6 +22,7 @@ pub struct Struct {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -59,6 +61,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

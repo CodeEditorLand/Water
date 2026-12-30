@@ -7,12 +7,14 @@
 
 #[derive(Debug, Clone, Default)]
 pub(in crate::Source::Parse::Module) struct Struct {
+
 	pub(in crate::Source::Parse::Module) Call_Spans:BBTreeSet<u32>,
 
 	pub(in crate::Source::Parse::Module) Refs:BBTreeSet<String>,
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -51,6 +53,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use Schema::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;
 
 use crate::Source::Parse::Module::{

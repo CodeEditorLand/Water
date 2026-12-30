@@ -56,5 +56,7 @@ pub mod Generate;
 mod Internal;
 
 pub use Spec::*;
+
 pub use Generate::*;
+
 use Internal::{Combination, Named_Rows};

@@ -8,6 +8,7 @@
 /// missing dictionary as `Dictionary_Missing`.
 #[test]
 fn Fn() {
+
 	let Water = tempfile::tempdir().unwrap();
 
 	let ServerRoot = tempfile::tempdir().unwrap();
@@ -20,6 +21,7 @@ fn Fn() {
 
 	assert_eq!(
 		Synthetic::Prepare(Water.path(), ServerRoot.path()).unwrap_err(),
+
 		"Dictionary_Missing"
 	);
 }

@@ -10,12 +10,14 @@
 /// and scenario coverage.
 #[test]
 fn Fn() {
+
 	let Root = crate::Support::Model::Fixture::Fn();
 
 	let Dir = Root.path().join("Water");
 
 	JSON::Write::Fn(
 		&Dir.join("Harness/Extension/package.json"),
+
 		&json!({
 			"contributes": {
 				"commands": [
@@ -38,6 +40,7 @@ fn Fn() {
 
 	crate::Support::Events::Write_Events_Harness::Fn(
 		&Dir,
+
 		&[
 			json!({
 				"Args": "command:water.hello",
@@ -51,6 +54,7 @@ fn Fn() {
 				"ResultBytes": 2,
 				"Stack": []
 			}),
+
 			json!({
 				"Args": "view:water:water.view",
 				"ArgsBytes": 21,
@@ -63,10 +67,14 @@ fn Fn() {
 				"ResultBytes": 4,
 				"Stack": []
 			}),
+
 			crate::Support::Events::Event::Fn(
 				"VSCodeAPI/tasks/fetchTasks",
+
 				1,
+
 				1,
+
 				false,
 			),
 		],
@@ -93,11 +101,13 @@ fn Fn() {
 
 	assert_eq!(
 		Receipt.pointer("/flows/ui~1ok").and_then(Value::as_u64),
+
 		Some(1)
 	);
 
 	assert_eq!(
 		Receipt.pointer("/flows/ui~1fail").and_then(Value::as_u64),
+
 		Some(1)
 	);
 
@@ -113,11 +123,13 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/observed"),
+
 		vec!["command:water.hello", "view:water:water.view"]
 	);
 
 	assert_eq!(
 		crate::Support::Text::Strings::Fn(&Receipt, "/missing"),
+
 		vec!["menu:view/title:water.hello"]
 	);
 
@@ -135,9 +147,12 @@ fn Fn() {
 
 	assert_eq!(
 		Scenario_IDs,
+
 		vec![
 			"command:water.hello",
+
 			"menu:view/title:water.hello",
+
 			"view:water:water.view"
 		]
 	);
@@ -151,16 +166,19 @@ fn Fn() {
 
 	assert_eq!(
 		Failures[0].get("Step").and_then(Value::as_str),
+
 		Some("view:water:water.view")
 	);
 
 	assert_eq!(
 		Failures[0].get("Surface").and_then(Value::as_str),
+
 		Some("VSCodeAPI/window/showInformationMessage")
 	);
 
 	assert_eq!(
 		Failures[0].get("Flow").and_then(Value::as_str),
+
 		Some("ui/fail")
 	);
 
@@ -178,10 +196,15 @@ fn Fn() {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use tempfile::TempDir;
+
 use Parity::Parity;
+
 use Hosted::JSON;
+
 use Schema::Schema::Shape::{
 	Field::Struct as Field,
 	Interface::Struct as Interface,

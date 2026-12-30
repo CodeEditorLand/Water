@@ -10,6 +10,7 @@ pub(in crate::Surface::Classify) fn Fn(
 
 	Path:&[String],
 ) -> Vec<String> {
+
 	let mut Out = Vec::new();
 
 	for Pair in Path.windows(2) {
@@ -17,6 +18,7 @@ pub(in crate::Surface::Classify) fn Fn(
 			.Adjacency
 			.get(&Pair[0])
 			.and_then(|Neighbors| Neighbors.get(&Pair[1]))
+
 		else {
 			continue;
 		};
@@ -30,6 +32,7 @@ pub(in crate::Surface::Classify) fn Fn(
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{

@@ -8,6 +8,7 @@
 /// `Emit --Check` and non-generation verbs stay allowed by the freeze policy.
 #[test]
 fn Fn() {
+
 	let Read_Only = Verb::Enum::Emit {
 		Mountain:PathBuf::from("Mountain"),
 
@@ -21,6 +22,7 @@ fn Fn() {
 
 	for Allowed in [
 		Verb::Enum::Selfcheck { WaterDir:PathBuf::from("WaterDir") },
+
 		Verb::Enum::Map { WaterDir:PathBuf::from("WaterDir") },
 	] {
 		LibraryWater::CLI::Freeze::Check(&Allowed)

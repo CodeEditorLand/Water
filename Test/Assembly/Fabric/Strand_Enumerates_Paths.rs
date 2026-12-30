@@ -8,10 +8,14 @@
 /// Asserts strand enumeration finds the single path through the boundary.
 #[test]
 fn Fn() {
+
 	let Strands = Fabric::Strand::Fn(
 		&crate::Support::Mini::Fn(),
+
 		"A/Surface",
+
 		"C/Surface",
+
 		8,
 	);
 
@@ -23,6 +27,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -41,5 +46,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

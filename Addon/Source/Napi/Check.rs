@@ -12,6 +12,7 @@
 
 /// Converts a napi status into a result.
 pub fn Fn(Status:napi::sys::napi_status) -> napi::Result<()> {
+
 	if Status == napi::sys::Status::napi_ok {
 		Ok(())
 	} else {

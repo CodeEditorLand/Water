@@ -28,12 +28,14 @@ mod Timeout;
 /// Returns an `Err` when the target cannot be resolved or parsed, the
 /// handshake fails (`connect:<error>`), or the timeout elapses (`Timeout`).
 pub async fn Fn(Target:&str) -> Result<Stream::Type, String> {
+
 	let URL = crate::Shock::Resolve::Fn(Target).await?;
 
 	let _ = crate::Shock::Parse::Fn(&URL)?;
 
 	let (Stream, _) = tokio::time::timeout(
 		Timeout::Const,
+
 		tokio_tungstenite::connect_async(URL.as_str()),
 	)
 	.await

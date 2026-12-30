@@ -6,6 +6,7 @@
 //!   parent router contract applies.
 
 impl Enum {
+
 	pub fn Key(self) -> &'static str {
 		match self {
 			Strategy::Fuzz => "fuzz",
@@ -20,6 +21,7 @@ impl Enum {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde::{Deserialize, Serialize};
 
 use crate::Contract::Model::{
@@ -43,4 +45,5 @@ use crate::Contract::Model::{
 		Symbol::Struct as Symbol,
 	},
 };
+
 use super::Enum;

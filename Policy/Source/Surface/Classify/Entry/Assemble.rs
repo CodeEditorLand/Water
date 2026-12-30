@@ -6,6 +6,7 @@
 //!   surface row set.
 
 pub fn Fn(mut Surfaces:Vec<Surface_Evidence>) -> Classified {
+
 	Surfaces.sort_by(|Left, Right| Left.Surface.cmp(&Right.Surface));
 
 	let Counts = Count(&Surfaces);
@@ -18,6 +19,7 @@ pub fn Fn(mut Surfaces:Vec<Surface_Evidence>) -> Classified {
 use std::collections::VecDeque;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::json;
 
 use crate::{

@@ -8,12 +8,14 @@
 /// collapsed text.
 #[test]
 fn Fn() {
+
 	let Editor = Path::new("/tmp/Editor");
 
 	let Root = Policy::Test_Source::Root(Editor);
 
 	assert_eq!(
 		Root,
+
 		Editor
 			.join("src")
 			.join("vs")
@@ -24,6 +26,7 @@ fn Fn() {
 
 	assert_eq!(
 		Policy::Test_Source::Relative::Fn(Editor, &Root.join("Sample.test.ts")),
+
 		"src/vs/workbench/api/test/Sample.test.ts"
 	);
 

@@ -11,10 +11,12 @@
 ///
 /// Returns `Probe_Missing` when no candidate is a file.
 pub fn Fn(WaterDir:&Path, Given:&str) -> Result<String, String> {
+
 	Resolve_With::Fn(WaterDir, Given, &Home::Probe::Fn())
 }
 
 use std::path::Path;
 
 use super::Resolve_With;
+
 use crate::Harness::Process::Home;

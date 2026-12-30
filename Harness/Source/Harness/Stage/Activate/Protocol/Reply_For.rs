@@ -7,6 +7,7 @@
 
 /// Harmless reply for a `MainThread*` request the harness does not emulate.
 pub fn Fn(Method:&str) -> Value {
+
 	match Method {
 		"$initializeExtensionStorage"
 		| "$getPassword"

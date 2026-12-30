@@ -9,6 +9,7 @@
 /// and clone files.
 #[test]
 fn Fn() {
+
 	let Root =
 		std::env::temp_dir().join(format!("WaterTest-{}", std::process::id()));
 
@@ -41,8 +42,11 @@ fn Fn() {
 	assert!(
 		Repository::Path::Clone::Fn(
 			&Root,
+
 			"R3",
+
 			"VSCodeAPI/workspace/openTextDocument",
+
 			1,
 		)
 		.exists()
@@ -51,7 +55,9 @@ fn Fn() {
 	assert!(
 		Repository::Read::Fn(
 			&Repository::Handle::Struct::New(&Root),
+
 			"R3",
+
 			"Node/fs/readFileSync"
 		)
 		.is_some()
@@ -63,6 +69,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use LibraryWater::{
 	Example,
 	Fabric,
@@ -81,5 +88,7 @@ use LibraryWater::{
 	Weave,
 	Wire,
 };
+
 use Lexical::Lexeme::Token;
+
 use Spatial::Path as SharedPath;

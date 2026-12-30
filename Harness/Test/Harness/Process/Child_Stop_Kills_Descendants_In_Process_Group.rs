@@ -9,6 +9,7 @@
 #[cfg(unix)]
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().unwrap();
 
 	let PIDFile = Root.path().join("child.pid");
@@ -23,6 +24,7 @@ fn Fn() {
 		.stderr(Stdio::null())
 		.process_group(0)
 		.spawn()
+
 	else {
 		return;
 	};
@@ -53,7 +55,9 @@ fn Fn() {
 			.status()
 			.map(|Status| Status.success())
 			.unwrap_or(false),
+
 		"descendant {} was not alive before Stop",
+
 		Descendant
 	);
 
@@ -68,7 +72,9 @@ fn Fn() {
 			.status()
 			.map(|Status| Status.success())
 			.unwrap_or(false),
+
 		"descendant {} survived Stop",
+
 		Descendant
 	);
 

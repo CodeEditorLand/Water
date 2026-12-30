@@ -16,6 +16,7 @@ pub(in crate::Reverse) fn Fn(
 
 	Emitted:&BBTreeSet<String>,
 ) -> Result<Vec<String>, String> {
+
 	let Out = WaterDir.join("Reverse").join("Mountain").join("Generated");
 
 	// This directory is owned by the generator: drop previous outputs first so
@@ -33,7 +34,9 @@ pub(in crate::Reverse) fn Fn(
 
 		Eliminate::Stage::Emit::Write(
 			&Out.join(format!("{Surface}.rs")),
+
 			&Body,
+
 			"Water",
 		)
 		.map_err(|Each| Each.to_string())?;
@@ -53,6 +56,7 @@ pub(in crate::Reverse) fn Fn(
 
 	Eliminate::Stage::Emit::Write(
 		&Out.join("Module.rs"),
+
 		&Render::Fn(
 			quote! {
 				/// Shared Mountain-side stub target implemented by every surface
@@ -61,21 +65,26 @@ pub(in crate::Reverse) fn Fn(
 
 				#(#Modules)*
 			},
+
 			"//! # Reverse::Mountain::Generated::Module",
 		)?,
+
 		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
 
 	Eliminate::Stage::Emit::Write(
 		&Out.join("Matrix.rs"),
+
 		&Render::Fn(
 			quote! {
 				/// Surface status table: `(surface, status)`.
 				pub const MATRIX:&[(&str, &str)] = &[#(#Rows),*];
 			},
+
 			"//! # Reverse::Mountain::Generated::Matrix",
 		)?,
+
 		"Water",
 	)
 	.map_err(|Each| Each.to_string())?;
@@ -86,8 +95,11 @@ pub(in crate::Reverse) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use proc_macro2::TokenStream;
+
 use quote::quote;
 
 use super::Artifacts_Of;
+
 use crate::Reverse::Emit::{Render, Surface_Source};

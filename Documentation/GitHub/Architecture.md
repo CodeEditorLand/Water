@@ -57,14 +57,14 @@ they name a sibling Element. `<Mountain>`, `<Vine>`, `<Cocoon>`, `<Wind>`,
 | Attribute       | Value                                                                                                                                                                                                                                                      |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language        | Rust (edition 2024), with TypeScript assets historically compiled by [Rest][Rest] ⛱️                                                                                                                                                                       |
-| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; [`Water`][Water] 💧 (bin) at `Configuration/Source/Binary.rs` (research archive, excluded from the workspace)                                                                                  |
+| Crate targets   | `LibraryWater` (rlib) at `Configuration/Source/Library.rs`; [`Water`][Water] 💧 (bin) at `Configuration/Source/Binary.rs` (research archive, excluded from the workspace)                                                                                   |
 | Model           | `Fabric → Weave → Strand → Seep → Tile → Layer → Water → Splash`                                                                                                                                                                                           |
 | Repository      | Historical research output: `Target/Water.redb` plus `Target/Tile/<Route>/<slug>.json` projections, sealed by SHA-256; `Target/` is deleted                                                                                                                |
 | Owned ledgers   | Historical research outputs: `Target/Coverage.json`, `Target/Policy.json`, `Target/Unobservable.json`, `Target/RouteState.json`, `Target/Replay.json`, `Target/Parity.json`; `Target/` is deleted                                                          |
 | Generated trees | Historical Water Emit outputs; Maintain Codegen Surface/Protocol/LanguageFeatureSurface now own `<Mountain>/Configuration/Generated/Surface/`, `<Mountain>/Configuration/Override/Surface/`, `<Vine>/Configuration/Generated/` and `MainThreadProtocol.ts` |
 | Shared identity | Historical research output `Target/SurfaceTable.{json,rs,ts}` written by `Core::Surface::Artifact::Table::Fn`                                                                                                                                              |
 | Upstream        | [Rest][Rest] ⛱️'s compiled `VS Code` tree and schema parser; the vendored Editor checkout; [Rest][Rest]'s declared fact tables                                                                                                                             |
-| Downstream      | [Mountain][Mountain] ⛰️ compiles the Maintain-owned generated tree behind `Surface_Generated` and override tree behind `Surface_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile Maintain-owned generated trees                                  |
+| Downstream      | [Mountain][Mountain] ⛰️ compiles the Maintain-owned generated tree behind `Surface_Generated` and override tree behind `Surface_Override`; [Vine][Vine] 🌿 and [Cocoon][Cocoon] 🦋 compile Maintain-owned generated trees                                    |
 
 Historically, [Water][Water] 💧 was the generation, probing and reconciliation
 layer of Land. It read the vendored `VS Code` tree, produced the generated rows
@@ -694,7 +694,7 @@ writes `Target/Selfcheck.json`:
 | `fixture_determinism` | Two fixture renders are byte-identical.                                                                                                       |
 | `policy`              | `Policy.json` exists.                                                                                                                         |
 | `receipts`            | `Target/receipts/` exists and holds at least one file.                                                                                        |
-| `tests`               | Runs `cargo test --no-fail-fast` for every [Water][Water] 💧 workspace crate and sums the pass/fail counts.                                   |
+| `tests`               | Runs `cargo test --no-fail-fast` for every [Water][Water] 💧 workspace crate and sums the pass/fail counts.                                    |
 
 A failing gate is recorded as `ok: false` with its error as `detail` while the
 sweep continues; `ok` is true only when every check passes. The CLI exits 0 when
@@ -723,11 +723,11 @@ authored overrides won over generated rows for the same surface.
 > hand-edit them. [Water][Water] 💧's writes into sibling Element trees were
 > limited to the generated and override roots declared by `Emit::Tree`.
 
-| Element                 | Historical owner       | Historical generated root                     | Historical override root                     | Features                                |
-| ----------------------- | ---------------------- | --------------------------------------------- | -------------------------------------------- | --------------------------------------- |
-| [Cocoon][Cocoon] 🦋     | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`           | -                                            | `Surface_Generated`                     |
+| Element                 | Historical owner      | Historical generated root                     | Historical override root                     | Features                                |
+| ----------------------- | --------------------- | --------------------------------------------- | -------------------------------------------- | --------------------------------------- |
+| [Cocoon][Cocoon] 🦋      | [Water][Water] 💧 Emit | `<Cocoon>/Configuration/Generated/`           | -                                            | `Surface_Generated`                     |
 | [Mountain][Mountain] ⛰️ | [Water][Water] 💧 Emit | `<Mountain>/Configuration/Generated/Surface/` | `<Mountain>/Configuration/Override/Surface/` | `Surface_Generated`, `Surface_Override` |
-| [Vine][Vine] 🌿         | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`             | -                                            | `Surface_Generated`                     |
+| [Vine][Vine] 🌿          | [Water][Water] 💧 Emit | `<Vine>/Configuration/Generated/`             | -                                            | `Surface_Generated`                     |
 
 The Cocoon row is historical only: by retirement Water Emit wrote no Cocoon
 generated tree; Maintain Codegen MainThreadProtocol owns

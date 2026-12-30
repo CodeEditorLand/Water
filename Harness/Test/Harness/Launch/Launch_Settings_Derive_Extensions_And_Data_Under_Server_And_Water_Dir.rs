@@ -8,11 +8,16 @@
 /// directories under the server and Water roots.
 #[test]
 fn Fn() {
+
 	let Settings = Launch::Settings::Struct::New(
 		Path::new("/server"),
+
 		Path::new("/water"),
+
 		"serve.js",
+
 		9333,
+
 		8001,
 	);
 
@@ -20,11 +25,13 @@ fn Fn() {
 
 	assert_eq!(
 		Settings.UserDataDir,
+
 		PathBuf::from("/water/Harness/Server/User")
 	);
 
 	assert_eq!(
 		Settings.ServerDataDir,
+
 		PathBuf::from("/water/Harness/Server/Data")
 	);
 }
