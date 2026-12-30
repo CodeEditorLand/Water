@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the parser (`Root`, `Verb`, `Run`, `Version`) and the
-//!   generation freeze (`Freeze`).
+//! - Declares the parser (`Root`, `Verb`, `Run`, `Version`) and the generation
+//!   freeze (`Freeze`).
 //! - `MUST` write out every command, long flag and value spelling explicitly;
 //!   the parser is the single definition of the command surface.
 //! - `MUST NOT` re-export a child: a caller names the leaf (`CLI::Run::Fn`)

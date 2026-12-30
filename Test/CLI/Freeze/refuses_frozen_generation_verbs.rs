@@ -17,7 +17,6 @@ fn Fn() {
 
 			Check:false,
 		},
-
 		Verb::Enum::Flow {
 			Editor:PathBuf::from("Editor"),
 
@@ -27,7 +26,6 @@ fn Fn() {
 
 			Live:false,
 		},
-
 		Verb::Enum::Harness {
 			Editor:PathBuf::from("Editor"),
 
@@ -41,10 +39,7 @@ fn Fn() {
 		let Error = LibraryWater::CLI::Freeze::Check(&Case)
 			.expect_err("frozen generation verb must be refused");
 
-		assert!(
-			Error.contains("frozen"),
-			"error names the freeze: {Error}"
-		);
+		assert!(Error.contains("frozen"), "error names the freeze: {Error}");
 	}
 }
 

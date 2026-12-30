@@ -8,11 +8,10 @@
 //!   `Runtime` (`Splash`, `Example`, `Node`, `Promoter`, `Repository`,
 //!   `VSCode`) and `Interface` (`CLI`, `Target`, `Token`, `Seal`).
 //! - Re-exports every module at the crate root (`Atom`, `CLI`, `Wafer`,
-//!   `Event`, `Example`, `Fabric`, `Gap`, `Layer`, `LayerKind`,
-//!   `Port`, `Node`, `Promoter`, `Profile`, `Receipt`, `Report`, `Repository`,
-//!   `Role`, `Seal`, `Seep`, `Splash`, `State`, `Tile`, `Token`, `Target`,
-//!   `VSCode`, `Weave`, `Wire`) so existing `LibraryWater::<Module>` paths stay
-//!   stable.
+//!   `Event`, `Example`, `Fabric`, `Gap`, `Layer`, `LayerKind`, `Port`, `Node`,
+//!   `Promoter`, `Profile`, `Receipt`, `Report`, `Repository`, `Role`, `Seal`,
+//!   `Seep`, `Splash`, `State`, `Tile`, `Token`, `Target`, `VSCode`, `Weave`,
+//!   `Wire`) so existing `LibraryWater::<Module>` paths stay stable.
 //! - Re-exports the generator and probe crates under their `LibraryWater::*`
 //!   names: `Map::Map`, `Emit::Emit`, `Shock::Shock`,
 //!   `Environment::Environment`, `Typecheck::Typecheck`, and `Hosted::{Code,

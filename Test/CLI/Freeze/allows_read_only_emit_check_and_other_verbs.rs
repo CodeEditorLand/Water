@@ -21,7 +21,6 @@ fn Fn() {
 
 	for Allowed in [
 		Verb::Enum::Selfcheck { WaterDir:PathBuf::from("WaterDir") },
-
 		Verb::Enum::Map { WaterDir:PathBuf::from("WaterDir") },
 	] {
 		LibraryWater::CLI::Freeze::Check(&Allowed)

@@ -22,25 +22,25 @@
 //!   ledgers and the committed generated trees read-only during the migration.
 pub fn Check(Verb:&Enum) -> Result<(), String> {
 	match Verb {
-		Enum::Emit { Check:true, .. } => Ok(()),
+		Enum::Emit { Check: true, .. } => Ok(()),
 
 		Enum::Emit { .. } => Err(
 			"Water generation is frozen: `Water Emit` is disabled; Maintain \
 			 owns generation. `Water Emit --Check` stays read-only."
-			.to_string(),
+				.to_string(),
 		),
 
 		Enum::Flow { .. } => Err(
 			"Water generation is frozen: `Water Flow` is disabled; Maintain \
 			 owns generation and `Element/Water/Target` ledgers are read-only."
-			.to_string(),
+				.to_string(),
 		),
 
 		Enum::Harness { .. } => Err(
 			"Water probe generation is frozen: `Water Harness` is disabled; \
 			 Maintain owns generation and `Element/Water/Target` ledgers are \
 			 read-only."
-			.to_string(),
+				.to_string(),
 		),
 
 		_ => Ok(()),

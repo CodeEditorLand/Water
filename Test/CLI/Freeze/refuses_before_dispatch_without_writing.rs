@@ -14,10 +14,8 @@ async fn Fn() {
 		.map(|Each| Each.as_nanos())
 		.unwrap_or(0);
 
-	let Root = std::env::temp_dir().join(format!(
-		"water-freeze-{}-{Nonce}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("water-freeze-{}-{Nonce}", std::process::id()));
 
 	let Mountain = Root.join("Mountain");
 
@@ -33,7 +31,6 @@ async fn Fn() {
 
 			Check:false,
 		},
-
 		Verb::Enum::Flow {
 			Editor:Editor.clone(),
 
@@ -43,7 +40,6 @@ async fn Fn() {
 
 			Live:false,
 		},
-
 		Verb::Enum::Harness {
 			Editor:Editor.clone(),
 
@@ -58,10 +54,7 @@ async fn Fn() {
 			.await
 			.expect_err("frozen generation verb must refuse before dispatch");
 
-		assert!(
-			Error.contains("frozen"),
-			"error names the freeze: {Error}"
-		);
+		assert!(Error.contains("frozen"), "error names the freeze: {Error}");
 	}
 
 	assert!(

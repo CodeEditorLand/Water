@@ -4,18 +4,17 @@
 //!
 //! - `Enum`: the closed set of Water verbs, one variant per command spelling
 //!   (`Demo`, `VSCode`, `Shock`, `Switch`, `Drain`, `Map`, `Dictionary`,
-//!   `SurfaceTable`, `Emit`, `Environment`, `Typecheck`, `Schema`,
-//!   `Coverage`, `Route`, `Corroborate`, `RouteState`, `Reverse`, `Parity`,
-//!   `Flow`, `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`, `Policy`,
-//!   `Oracle`).
+//!   `SurfaceTable`, `Emit`, `Environment`, `Typecheck`, `Schema`, `Coverage`,
+//!   `Route`, `Corroborate`, `RouteState`, `Reverse`, `Parity`, `Flow`,
+//!   `Selfcheck`, `Docs`, `Node`, `Harness`, `NodeBuild`, `Policy`, `Oracle`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
 //! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism: `match`
 //!   without a wildcard).
-//! - `MUST` keep the generation freeze out of the enum: frozen generation
-//!   verbs stay parseable and `CLI::Freeze::Check` refuses them before
-//!   dispatch (mechanism: `CLI::Run::Fn` calls `CLI::Freeze::Check` first).
+//! - `MUST` keep the generation freeze out of the enum: frozen generation verbs
+//!   stay parseable and `CLI::Freeze::Check` refuses them before dispatch
+//!   (mechanism: `CLI::Run::Fn` calls `CLI::Freeze::Check` first).
 //! - Refuses a lowercase or derived command spelling when clap parses the
 //!   command line (mechanism: explicit `#[command(name = "...")]`).
 //!
