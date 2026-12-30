@@ -76,7 +76,7 @@ Regenerate locally only if needed for research; never commit them.
   runtime; Maintain owns all generation.
 - Maintain element scanners skip workspace-excluded Elements through the shared
   workspace-exclude filter (`Hosted::Workspace::Element_Directories` /
-  `Validate::Repository::Walk`).
+  `ValidateModel::Repository::Walk`).
 - Exchange's Element scans no longer project `Element/Water` (its retired
   `Export` declaration is deleted) and the pnpm workspace excludes
   `Element/Water/**`.

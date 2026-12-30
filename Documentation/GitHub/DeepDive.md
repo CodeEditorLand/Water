@@ -747,10 +747,8 @@ The `VS Code` repository adapter: parse the vendored tree into a `Fabric` and a
 | `Configuration/Source/VSCode.rs`                      | Declaration file exposing `Parse` and `Report`.                                                          |
 | `Configuration/Source/VSCode/Parse.rs`                | `Fn(Repo) -> Result<Report, String>`: fact tables or OXC fallback; builds the `Fabric`.                  |
 | `Configuration/Source/VSCode/Report.rs`               | `Report::Struct`: count fields, `Fabric` and `Protocol`.                                                 |
-| `Configuration/Source/VSCode/Parse/Facts.rs`          | Locates `<Rest>/Generated/Fact/` by walking `Repo`'s ancestors; requires all three tables.               |
-| `Configuration/Source/VSCode/Parse/Read_Fact.rs`      | Reads and decodes one declared fact table, naming the table on failure.                                  |
+| `Configuration/Source/VSCode/Parse/Facts.rs`          | Locates `<Land>/Target/Knowledge.redb` by walking `Repo`'s ancestors and verifies the three typed Upstream rows. |
 | `Configuration/Source/VSCode/Parse/Fallback.rs`       | Full OXC parse of `vscode.d.ts`, `extHost.protocol.ts`, `languageFeatures.ts` and `extHost.api.impl.ts`. |
-| `Configuration/Source/VSCode/Parse/Protocol_Table.rs` | Deserialization view for `vscode-protocol.json`.                                                         |
 | `Configuration/Source/VSCode/Parse/CountDirs.rs`      | Counts directories directly under a path.                                                                |
 
 ### Data shapes 🧾
