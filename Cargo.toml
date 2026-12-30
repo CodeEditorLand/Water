@@ -72,6 +72,7 @@ Identity = { workspace = true }
 
 [dev-dependencies]
 Lexical = { workspace = true }
+TestSupport = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]

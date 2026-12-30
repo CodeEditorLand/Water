@@ -9,10 +9,7 @@
 /// and clone files.
 #[test]
 fn Fn() {
-	let Root =
-		std::env::temp_dir().join(format!("WaterTest-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("WaterTest", "tree");
 
 	let Report = Example::Fn(&Root).unwrap();
 
@@ -57,7 +54,7 @@ fn Fn() {
 		.is_some()
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
 use std::path::PathBuf;

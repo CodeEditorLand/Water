@@ -10,10 +10,7 @@
 /// published.
 #[test]
 fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("WaterFactsFixture-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("WaterFactsFixture", "tree");
 
 	let Land = Root.join("Land");
 
@@ -264,7 +261,7 @@ fn Fn() {
 
 	assert_eq!(Report.Fabric.Weave.len(), 1);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
 use std::path::PathBuf;

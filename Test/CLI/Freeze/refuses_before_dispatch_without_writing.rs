@@ -14,8 +14,7 @@ async fn Fn() {
 		.map(|Each| Each.as_nanos())
 		.unwrap_or(0);
 
-	let Root = std::env::temp_dir()
-		.join(format!("water-freeze-{}-{Nonce}", std::process::id()));
+	let Root = TestSupport::Scratch::File::Fn("water-freeze", &format!("{Nonce}"), "");
 
 	let Mountain = Root.join("Mountain");
 

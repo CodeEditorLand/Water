@@ -10,10 +10,7 @@
 /// (no Rest fact tables exist above the fixture).
 #[test]
 fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("WaterFixture-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("WaterFixture", "tree");
 
 	std::fs::create_dir_all(Root.join("src/vscode-dts")).unwrap();
 
@@ -103,7 +100,7 @@ fn Fn() {
 		"bare namespace API function must be a dictionary surface"
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
 use std::path::PathBuf;
