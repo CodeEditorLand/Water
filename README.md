@@ -242,7 +242,7 @@ no shared TypeScript surface tree. [Wind][Wind] 🍃 reads its route manifest 
     (`Target/Map/Mountain.json`, 403 exact rows; no fuzzy matching; historical
     output and `Target/` is deleted). The `FeatureSurface` map moved to Maintain
     Codegen LanguageFeatureSurface
-    (`Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface`);
+    (`Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface`);
     Water's `Surface` crate and CLI verb are removed. `Core::Surface` is the
     single identity owner (`Schema::Declared`, `Schema::Callable`,
     `Schema::Fields`, `Schema::API`, `Dictionary::Dictionary`,
