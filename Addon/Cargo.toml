@@ -26,11 +26,19 @@ Events = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }
-napi = { workspace = true }
-napi-derive = { workspace = true }
+# napi-rs is declared directly here: Water is an excluded research archive
+# and root [workspace.dependencies] keeps no napi entry without an active
+# member consumer. The paths resolve to the vendored napi-rs source beside
+# the workspace, preserving the archived addon's dependency declaration.
+napi = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/napi", features = [
+	"compat-mode"
+] }
+napi-derive = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/macro", default-features = false, features = [
+	"compat-mode"
+] }
 
 [build-dependencies]
-napi-build = { workspace = true }
+napi-build = { path = "../../../Dependency/Development/Dependency/napi-rs/crates/build" }
 
 [dev-dependencies]
 tempfile = { workspace = true }
